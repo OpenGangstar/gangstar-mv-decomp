@@ -1,10 +1,19 @@
 // Inactive bodies of GS3DStuff::checkVehicleProximity and GS3DStuff::checkForDespawn.
 // The class view they need is in GS3DStuffOpenBodiesView.cpp.
 
-inline bool isWithinRange(const glitch::core::vector3d<float>& offset, float range)
+// Tells the HUD whether the player can enter the vehicle it already wants.
+static inline Vehicle* refreshNearCar(Player* const& player)
 {
-    return range > __builtin_fabsf(offset.X) && range > __builtin_fabsf(offset.Y)
-        && range > __builtin_fabsf(offset.Z);
+    Vehicle* car;
+    if ((car = player->m_stealVehicle) != 0 || (car = player->m_moveTarget) != 0) {
+        if (car->canBeEntered(player) && player->isFree()
+            && !ScriptManager::getInstance()->isInCinematic()) {
+            CHudManager::s_hudManager->nearCar();
+            return car;
+        }
+    }
+    CHudManager::s_hudManager->notNearCar();
+    return car;
 }
 
 bool GS3DStuff::checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicle*> >& vehicles)
@@ -20,14 +29,16 @@ bool GS3DStuff::checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicl
     Vehicle* nearest = 0;
     for (int i = 0; static_cast<unsigned int>(i) < vehicles.size(); ++i) {
         glitch::core::vector3d<float> offset = vehicles[i]->getPosition() - playerPosition;
-        if (isWithinRange(offset, vehicles[i]->m_enterDistance)
-            && (!nearest || offset.getLengthSQ() < nearestOffset.getLengthSQ())) {
-            if ((vehicles[i]->isDoorClear(true, Player::s_player->getBody())
-                 || vehicles[i]->isDoorClear(false, Player::s_player->getBody()))
-                && vehicles[i]->getSpeed() < 30.0f) {
-                nearest = vehicles[i];
-                nearestOffset = offset;
-            }
+        Vehicle* vehicle = vehicles[i];
+        const float range = vehicle->m_enterDistance;
+        if (range > __builtin_fabsf(offset.X) && range > __builtin_fabsf(offset.Y)
+            && range > __builtin_fabsf(offset.Z)
+            && (!nearest || offset.getLengthSQ() < nearestOffset.getLengthSQ())
+            && (vehicle->isDoorClear(true, Player::s_player->getBody())
+                || vehicles[i]->isDoorClear(false, Player::s_player->getBody()))
+            && vehicles[i]->getSpeed() < 30.0f) {
+            nearest = vehicles[i];
+            nearestOffset = offset;
         }
     }
 
@@ -41,11 +52,7 @@ bool GS3DStuff::checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicl
     }
 
     Player::s_player->m_stealVehicle = 0;
-    Vehicle* target = Player::s_player->getWantedVehicle();
-    if (target && target->canBeEntered(Player::s_player) && Player::s_player->isFree() && !ScriptManager::getInstance()->isInCinematic())
-        CHudManager::s_hudManager->nearCar();
-    else
-        CHudManager::s_hudManager->notNearCar();
+    refreshNearCar(Player::s_player);
     return false;
 }
 

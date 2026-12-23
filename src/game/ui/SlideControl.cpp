@@ -9,8 +9,7 @@
 //
 // Not selected here: processTouch and its +8 thunk (the body is unmatched; the
 // verified thunk stays in unit slide-control-process-touch), and the unmatched
-// update, processTouchRelease with its +8 thunk, constructors and static initializer.
-// update, processTouchRelease, constructors and destructors.
+// update and processTouchRelease with its +8 thunk.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ui/SlideControl.cpp:143 and :165, without the WCH colour-array setup. See
@@ -33,12 +32,60 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
+// Sprite tables are unaligned, so their halfwords are read bytewise.
+struct SpriteFrame {
+    unsigned char unknown0[20];
+    short firstFModule;  // +20
+} __attribute__((packed));
+
+struct SpriteFModule {
+    unsigned short module;  // +0
+    short x;                // +2
+    short y;                // +4
+} __attribute__((packed));
+
+struct SpriteModule {
+    unsigned char unknown0[6];
+    short width;   // +6
+    short height;  // +8
+} __attribute__((packed));
+
 class ASprite {
 public:
     void PaintFrame(int frame, int x, int y, int flags) const;
+    const SpriteFrame* GetFrame(int frame) const;
+    const SpriteFModule* GetFModule(int fmodule) const;
+    const SpriteModule* GetModule(int module) const;
 };
 
-struct HudTouchRegion;
+// irr::core::vector2d<f32> / dimension2d<f32> / rect<f32> shapes for the touch region.
+struct vector2df {
+    vector2df() {}
+    vector2df(float x, float y) : X(x), Y(y) {}
+    vector2df(const vector2df& other) : X(other.X), Y(other.Y) {}
+    vector2df& operator=(const vector2df& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    float X;
+    float Y;
+};
+
+struct dimension2df {
+    dimension2df(float width, float height) : Width(width), Height(height) {}
+    float Width;
+    float Height;
+};
+
+struct HudTouchRegion {
+    HudTouchRegion() {}
+    HudTouchRegion(const vector2df& position, const dimension2df& size)
+        : UpperLeftCorner(position), LowerRightCorner(position.X + size.Width, position.Y + size.Height) {}
+    vector2df UpperLeftCorner;
+    vector2df LowerRightCorner;
+};
 
 class HudThunkPrimary {
 public:
@@ -63,6 +110,7 @@ public:
 
 class HudElement : public HudThunkPrimary, public HudThunkDrawable, public HudThunkTouchable {
 public:
+    HudElement(ASprite* sprite, int frame, bool hand);
     virtual ~HudElement();
     virtual void update(double elapsed);
     virtual void hide();
@@ -84,7 +132,10 @@ public:
 
 protected:
     unsigned int flags;   // +12: bit 0 visible, bit 1 sliding
-    unsigned char unknown16[28];
+    HudTouchRegion touchRegion;  // +16
+    float positionX;      // +32
+    float positionY;      // +36
+    unsigned char unknown40[4];
     ASprite* sprite;      // +44
     int trackFrame;       // +48
     unsigned char unknown52[12];
@@ -95,6 +146,9 @@ protected:
 
 class SlideControl : public HudElement {
 public:
+    enum SlideControlMode { Horizontal, Vertical, SlideControlModeForceWidth = 0x7fffffff };
+
+    SlideControl(ASprite* sprite, int trackFrame, int knobFrame, SlideControlMode mode);
     // processTouch is not matched yet; declared first, it is the key function here,
     // so the SlideControl vtable and the processTouch thunk stay out of this file.
     virtual void processTouch(long touch);
@@ -103,17 +157,20 @@ public:
     virtual void draw2d() const;
     void reset();
 
-    enum SlideControlMode { Horizontal, Vertical };
-
 private:
-    unsigned char unknown88[16];
-    int mode;             // +104
+    int minimumX;         // +88
+    int maximumX;         // +92
+    int minimumY;         // +96
+    int maximumY;         // +100
+    SlideControlMode mode; // +104
     float knobOffset;     // +108
     float knobX;          // +112
     float knobY;          // +116
-    unsigned char unknown120[8];
+    float knobCenterX;    // +120
+    float knobCenterY;    // +124
     bool releasedUp;      // +128
     bool releasedRight;   // +129
+    bool horizontal;      // +130
     int knobFrame;        // +132
 };
 
@@ -136,4 +193,53 @@ void SlideControl::draw2d() const
     sprite->PaintFrame(trackFrame, 0, 0, 0);
     sprite->PaintFrame(knobFrame, static_cast<int>(knobX), static_cast<int>(knobY), 0);
     resetAlpha();
+}
+
+// Reads the track and knob placement from the sprite and derives the knob's travel
+// limits and the touch region, which is widened across the direction of travel.
+SlideControl::SlideControl(ASprite* sprite, int trackFrame, int knobFrame, SlideControlMode mode)
+    : HudElement(sprite, trackFrame, true)
+{
+    this->mode = mode;
+    knobOffset = 0.0f;
+    knobX = 0.0f;
+    knobY = 0.0f;
+    knobCenterX = 0.0f;
+    knobCenterY = 0.0f;
+    releasedUp = false;
+    releasedRight = false;
+    this->knobFrame = knobFrame;
+
+    const SpriteFrame* trackSpriteFrame = this->sprite->GetFrame(this->trackFrame);
+    const SpriteFModule* track = this->sprite->GetFModule(trackSpriteFrame->firstFModule);
+    const float trackY = track->y;
+    const float trackX = track->x;
+    positionX = trackX;
+    positionY = trackY;
+    const SpriteModule* trackModule = this->sprite->GetModule(track->module);
+    const SpriteFrame* knobSpriteFrame = this->sprite->GetFrame(this->knobFrame);
+    const SpriteFModule* knob = this->sprite->GetFModule(knobSpriteFrame->firstFModule);
+    knobX = 0.0f;
+    knobY = 0.0f;
+    const SpriteModule* knobModule = this->sprite->GetModule(knob->module);
+    const float centerY = (knobModule->height >> 1) + knob->y;
+    const float centerX = (knobModule->width >> 1) + knob->x;
+    knobCenterX = centerX;
+    knobCenterY = centerY;
+
+    if (this->mode == Horizontal) {
+        horizontal = true;
+        const int halfHeightDifference = (trackModule->height - knobModule->height) >> 1;
+        minimumX = knob->x - track->x - halfHeightDifference;
+        maximumX = track->x + trackModule->width - knob->x - knobModule->width - halfHeightDifference;
+        touchRegion = HudTouchRegion(vector2df(track->x, track->y - 20),
+                                     dimension2df(trackModule->width, trackModule->height + 40));
+    } else {
+        horizontal = false;
+        const int halfWidthDifference = (trackModule->width - knobModule->width) >> 1;
+        minimumY = knob->y - track->y - halfWidthDifference;
+        maximumY = track->y + trackModule->height - knob->y - knobModule->height - halfWidthDifference;
+        touchRegion = HudTouchRegion(vector2df(track->x - 16, track->y),
+                                     dimension2df(trackModule->width + 32, trackModule->height));
+    }
 }

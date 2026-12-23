@@ -1,0 +1,158 @@
+--- a/src/game/characters/Character.cpp
++++ b/src/game/characters/Character.cpp
+@@ -541,6 +541,8 @@
+ }
+ }
+ extern bool gDebugPathFinding;
++extern bool gDebugPlayerCover;
++extern bool gDebugNPCCover;
+ extern bool gDebugCharacter;
+ static const char kLeftHandWeaponNode[] = "l_h_weapon-node";
+ static const char kRightHandWeaponNode[] = "r_h_weapon-node";
+@@ -2661,6 +2663,13 @@
+     return b2Vec2(s * a.x, s * a.y);
+ }
+ 
++inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b) { return b2Vec2(a.x + b.x, a.y + b.y); }
++inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b) { return b2Vec2(a.x - b.x, a.y - b.y); }
++
++struct b2Segment {
++    b2Vec2 p1, p2;
++};
++
+ inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
+ {
+     return a.x * b.x + a.y * b.y;
+@@ -2681,7 +2690,9 @@
+     float m_angle;  // +0x38 character-set-position
+     unsigned char _g40[0x4];
+     b2Vec2 linearVelocity;  // +0x40 character-body
+-    unsigned char _g64[0x1c];
++    unsigned char _g58[0x10];
++    b2World* m_world;  // +0x58
++    unsigned char _g64[0x8];
+     b2Shape* m_shapeList;  // +0x64 character-collisions-splash-kick
+     unsigned char _g90[0x28];
+     union {
+@@ -2996,6 +3007,15 @@
+     void onCombat();
+     void allowCatchup();
+     int getCoverIdleAnim() const;
++    bool canMoveInCover(bool left) const;
++    static int getCoverPoint(b2Shape* shape, float& fraction, b2Vec2& normal, b2Segment& segment, bool entered,
++        bool targeted);
++    bool isDebuggingCover() const
++    {
++        return (gDebugPlayerCover && isCurrentPlayer()) || (gDebugNPCCover && !isCurrentPlayer());
++    }
++    bool canUseAsCover(const Box2DUserInfo* info, LevelObject* owner) const;
++    void resetCover();
+     glitch::core::vector3d<float> getCoverDestination() const;
+     void lowerWeapon(bool immediate);
+     const CharacterDispatch__f27* dispatch__f27() const { return *reinterpret_cast<const CharacterDispatch__f27* const*>(this); }
+@@ -3174,11 +3194,12 @@
+     Vector3 movementNormal;  // +0x400 character-update-cover-movement-direction
+     Vector3 unknown1036;  // +0x40c
+     Vector3 cameraDirection;  // +0x418 character-update-cover-movement-direction
+-    unsigned char _g42c[0x8];
++    b2Vec2 coverEdge;  // +0x424
+     union {
+         struct { CoverInfo* cover; };  // +0x42c character-take-cover
+         struct { CoverNode* m_coverNode; };  // +0x42c character-leave-cover
+         struct { b2PolygonShape* m_coverShape; };  // +0x42c character-move-covered
++        struct { b2Shape* coverShape; };  // +0x42c
+         struct { unsigned char _pz42c[0x4]; };
+     };
+     union {
+@@ -3877,12 +3898,17 @@
+         struct { unsigned char _p236[0x2]; b2FilterData__f47 m_filter__f47; };  // +0x22 character-visibility
+         struct { unsigned char _pz20[0x8]; };
+     };
++    bool m_isSensor;  // +0x28
+ };
+ 
+ class b2PolygonShape : public b2Shape {
+ public:
+-    unsigned char _g28[0x10];
++    unsigned char _g28[0xc];
+     b2OBB m_obb;  // +0x38 character-move-covered
++    b2Vec2 m_vertices[4];  // +0x58
++    b2Vec2 m_normals[4];
++    b2Vec2 m_coreVertices[4];
++    int m_vertexCount;  // +0xb8
+ };
+ 
+ struct b2AABB {
+@@ -3968,9 +3994,12 @@
+     static void Free(void* pointer);
+     Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
+     LevelObject* m_owner;  // +0x0 character-aoe-damage
+-    unsigned char _g8[0x4];
++    float bottom;  // +0x4
+     float height;  // +0x8 character-climb
+-    unsigned char _end[0x18];
++    unsigned char _g14[0x8];
++    bool active;  // +0x14
++    int segmentIndex;  // +0x18
++    unsigned char _end[0x8];
+ };
+ 
+ class CControlManager {
+@@ -4056,9 +4085,57 @@
+ }
+ }
+ 
++// A segment of the level mesh. Types 4 and 5 can be used as cover.
++struct SSegmentExt {
++    short type;
++};
++
++class BatchMesh {
++public:
++    void grab() { ++referenceCount; }
++    void drop() const { reinterpret_cast<const glitch::IReferenceCounted*>(this)->drop(); }
++    const SSegmentExt* getSegment(int index) const
++    {
++        return *reinterpret_cast<SSegmentExt**>(segments + segmentStride * index + 44);
++    }
++
++    void* dispatch;
++    int referenceCount;
++    char* segments;  // +0x8
++    unsigned char unknown12[100];
++    int segmentStride;  // +0x70
++};
++
++namespace boost {
++template<class T> class intrusive_ptr {
++public:
++    intrusive_ptr(const intrusive_ptr& other) : p(other.p)
++    {
++        if (p)
++            p->grab();
++    }
++    ~intrusive_ptr()
++    {
++        if (p)
++            p->drop();
++    }
++    T* operator->() const { return p; }
++
++private:
++    T* p;
++};
++}
++
+ class GS3DStuff {
+ public:
+     static unsigned int s_dt;
++    static boost::intrusive_ptr<BatchMesh> s_batchMesh;
++    static void drawShape(b2Shape* shape, glitch::video::SColor color);
++    static void drawSegment(b2Segment segment, float height, glitch::video::SColor color);
++    static void drawAABB(const b2AABB& aabb, glitch::video::SColor color);
++    static void drawPoint(glitch::core::vector3d<float> point, float height, float size, glitch::video::SColor color);
++    static void drawLine(glitch::core::vector3d<float> from, glitch::core::vector3d<float> to, float height,
++        glitch::video::SColor color);
+     static void draw3DLineBuffered(const Vector3& origin, const Vector3& endpoint, glitch::video::SColor color);
+ };
+ 

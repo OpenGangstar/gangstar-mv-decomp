@@ -158,16 +158,17 @@ void Vehicle::UpdateCarTireTrails(int, int alpha)
         return;
 
     for (int i = 0; i < wheelCount; i++) {
+        const unsigned char shade = static_cast<unsigned char>(alpha);
         if (wheels[i].onGround && (skidAmount > 0.0f || ((flags180 & 2u) && unknown64 == 1))) {
-            if (!wheels[i].trail)
+            if (!wheels[i].trail) {
                 wheels[i].trail = GS3DStuff::GetTrailMgr()->AllocTrail();
-            if (wheels[i].trail) {
-                glitch::core::vector3d<float> up(0.0f, 0.0f, 1.0f);
-                wheels[i].trail->SetColor(static_cast<unsigned char>(alpha));
-                glitch::core::vector3d<float> position =
-                    wheels[i].position + glitch::core::vector3d<float>(0.0f, 0.0f, 3.0f);
-                wheels[i].trail->Update(position, up, false);
+                if (!wheels[i].trail)
+                    continue;
             }
+            glitch::core::vector3d<float> up(0.0f, 0.0f, 1.0f);
+            wheels[i].trail->SetColor(shade);
+            glitch::core::vector3d<float> position = wheels[i].position + glitch::core::vector3d<float>(0.0f, 0.0f, 3.0f);
+            wheels[i].trail->Update(position, up, false);
         }
     }
 }

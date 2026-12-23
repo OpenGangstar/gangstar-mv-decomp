@@ -1,7 +1,8 @@
-// Research candidate for the static CCustomBatchGridSceneNode::CreateCollisions
-// (0x2d094c). See BatchGridCreateTriangle.md. This is the whole source of unit
-// tu-batch-grid with the candidate (attempt 6) added.
+// Research candidate for CCustomBatchGridSceneNode::updateBillboards (0x2d1084). See
+// BatchGridUpdateBillboards.md. This is the whole source of unit tu-batch-grid with the
+// candidate (attempt 5) added.
 //
+
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
 // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
 // sources/Game/GLitchExtensions/CCustomBatchGridSceneNode.cpp), verified in per-TU
@@ -32,6 +33,9 @@
 
 void operator delete(void*) throw();
 extern "C" float ceilf(float value);
+extern "C" float cosf(float value);
+extern "C" float sinf(float value);
+extern "C" float acosf(float value);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 inline void* operator new(__SIZE_TYPE__ size, const char* file, int line, int category)
@@ -41,10 +45,29 @@ inline void* operator new(__SIZE_TYPE__ size, const char* file, int line, int ca
 
 namespace glitch {
 namespace core {
+template <class T>
+inline const T& min_(const T& a, const T& b)
+{
+    return a < b ? a : b;
+}
+
+template <class T>
+inline const T& max_(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <class T>
+inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
+
 template <typename T>
 struct vector2d {
     vector2d(T x, T y) : X(x), Y(y) {}
     vector2d(const vector2d<T>& other) : X(other.X), Y(other.Y) {}
+    T getLengthSQ() const { return X * X + Y * Y; }
     T X;
     T Y;
 };
@@ -65,9 +88,19 @@ struct dimension2d {
 
 template <typename T>
 struct vector3d {
+    vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     bool operator!=(const vector3d<T>& other) const { return X != other.X || Y != other.Y || Z != other.Z; }
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     vector3d<T> operator+(const vector3d<T>& other) const
     {
         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
@@ -76,6 +109,12 @@ struct vector3d {
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
+    T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    vector3d<T> crossProduct(const vector3d<T>& other) const
+    {
+        return vector3d<T>(-other.Y * Z + other.Z * Y, -other.Z * X + Z * other.X, Y * -other.X + other.Y * X);
+    }
+    vector3d<T>& normalize();
     bool operator<=(const vector3d<T>& other) const
     {
         return X <= other.X && Y <= other.Y && Z <= other.Z;
@@ -97,6 +136,7 @@ struct aabbox3d {
     {
         return MinEdge <= other.MaxEdge && MaxEdge >= other.MinEdge;
     }
+    vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
 };
@@ -112,6 +152,7 @@ class IReferenceCounted : public SReferenceCount {
 public:
     virtual ~IReferenceCounted();
     virtual void onDelete();
+    void drop() const;
 };
 
 namespace io {
@@ -123,10 +164,110 @@ public:
 };
 }
 
-namespace video { class CMaterial; }
+namespace video {
+class CMaterial;
+
+enum E_BUFFER_MAP_ACCESS { EBMA_READ_WRITE = 5 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    virtual void slot3(); virtual void slot4(); virtual void slot5();
+    virtual void slot6(); virtual void slot7(); virtual void slot8();
+    virtual void commitMapped();               // slot 9
+
+    void* map(E_BUFFER_MAP_ACCESS access);
+    void unmap()
+    {
+        unsigned int count = mapState & 0x1f;
+        if (count > 1) {
+            mapState = (mapState & ~0x1f) | (count - 1);
+            return;
+        }
+        if (flags22 & 0x20)
+            commitMapped();
+        mapState = 0;
+    }
+
+    unsigned char unknown8[0x16 - 8];
+    unsigned char flags22;                     // +0x16
+    unsigned char mapState;                    // +0x17: low 5 bits = map count
+};
+
+// The mapped vertices of one stream, for the lifetime of the scope object.
+struct SVertexStream {
+    IBuffer* buffer;                           // +0
+    unsigned int offset;                       // +4
+    unsigned char unknown8[6];
+    unsigned short stride;                     // +14
+
+    struct SMapPositions {
+        explicit SMapPositions(SVertexStream& target)
+            : stream(&target), data(static_cast<char*>(target.buffer->map(EBMA_READ_WRITE)) + target.offset)
+        {
+        }
+        ~SMapPositions()
+        {
+            if (data)
+                stream->buffer->unmap();
+        }
+        core::vector3d<float>& operator[](unsigned int index) const
+        {
+            return *reinterpret_cast<core::vector3d<float>*>(data + index * stream->stride);
+        }
+
+        SVertexStream* stream;
+        char* data;
+    };
+};
+
+// The stream records follow this 20-byte header, the position stream first.
+class CVertexStreams {
+public:
+    SVertexStream& getPositionStream() { return *reinterpret_cast<SVertexStream*>(this + 1); }
+
+private:
+    unsigned char unknown0[20];
+};
 }
 
-namespace boost { template <class T> class intrusive_ptr { T* px; }; }
+namespace scene {
+class CMeshBuffer : public IReferenceCounted {
+public:
+    video::CVertexStreams* vertexStreams;      // +8
+};
+}
+}
+
+namespace boost {
+template <class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr(T* pointer) : px(pointer)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+    T* operator->() const { return px; }
+
+private:
+    T* px;
+};
+}
+
+namespace glitch {
+inline void intrusive_ptr_add_ref(IReferenceCounted* object) { ++object->referenceCount; }
+inline void intrusive_ptr_release(IReferenceCounted* object) { object->drop(); }
+}
 
 struct SSegmentExt;
 
@@ -160,27 +301,35 @@ public:
     virtual void m0(); virtual void m1();
 };
 
-class CBatchMesh {
+class CBatchMesh : public IReferenceCounted {
 public:
-    // One batch segment (stride bytes apart in the pool).
-    struct SSegment {
-        void* reference;                       // +0
-        int index;                             // +4
-        unsigned char unknown8[4];
-        core::aabbox3d<float>* bounds;         // +12
-        unsigned char unknown16[16];
-        bool active;                           // +32
-        unsigned char unknown33[11];
-        SSegmentExt* ext;                      // +44
-    };
-
     struct SRange {
         int group;
         int index;
     };
 
+    struct SReference {
+        SRange* ranges;
+    };
+
+    // One batch segment (stride bytes apart in the pool).
+    struct SSegment {
+        SReference* reference;                 // +0
+        int index;                             // +4
+        unsigned char unknown8[4];
+        core::aabbox3d<float>* bounds;         // +12
+        unsigned char unknown16[16];
+        bool active;                           // +32
+        unsigned char unknown33[3];
+        unsigned short firstVertex;            // +36
+        unsigned short lastVertex;             // +38
+        unsigned char unknown40[4];
+        SSegmentExt* ext;                      // +44
+    };
+
     struct SGroup {
-        unsigned char unknown0[12];
+        CMeshBuffer* meshBuffer;               // +0
+        unsigned char unknown4[8];
         unsigned short firstSegment;           // +12
         unsigned char unknown14[6];
     };
@@ -197,8 +346,11 @@ public:
         return reinterpret_cast<SSegment*>(
             segments + (groups[range.group].firstSegment + range.index) * segmentStride);
     }
+    boost::intrusive_ptr<CMeshBuffer> getMeshBuffer(int group) const
+    {
+        return boost::intrusive_ptr<CMeshBuffer>(groups[group].meshBuffer);
+    }
 
-    unsigned char unknown0[8];
     char* segments;                            // +8
     unsigned char unknown12[8];
     SRange* ranges;                            // +20
@@ -633,6 +785,44 @@ struct b2MassData {
     b2Vec2 center;
     float I;
 };
+// The active camera, through the application's scene manager.
+class CameraNode {
+public:
+#define SLOTS8(n) virtual void c##n##0(); virtual void c##n##1(); virtual void c##n##2(); virtual void c##n##3(); \
+    virtual void c##n##4(); virtual void c##n##5(); virtual void c##n##6(); virtual void c##n##7();
+    SLOTS8(0) SLOTS8(1) SLOTS8(2) SLOTS8(3) SLOTS8(4)
+    virtual const glitch::core::vector3d<float>& getPosition() const;   // slot 40
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47();
+    SLOTS8(6) SLOTS8(7)
+    virtual void slot64(); virtual void slot65();
+    virtual const glitch::core::vector3d<float>& getTarget() const;     // slot 66
+    virtual void slot67(); virtual void slot68(); virtual void slot69(); virtual void slot70();
+    virtual void slot71();
+    virtual float getFarValue() const;                                  // slot 72
+#undef SLOTS8
+};
+
+struct SceneManagerView {
+    unsigned char unknown0[0xe4];
+    CameraNode* activeCamera;                  // +0xe4
+};
+
+struct DeviceView {
+    unsigned char unknown0[0x1c];
+    SceneManagerView* sceneManager;            // +0x1c
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    CameraNode* getActiveCamera() const { return device->sceneManager->activeCamera; }
+
+private:
+    unsigned char unknown0[0x179bc];
+    DeviceView* device;                        // +0x179bc
+};
+
 
 struct b2BodyDef {
     b2BodyDef()
@@ -906,7 +1096,8 @@ void CCustomBatchGridSceneNode::CreateCollisions(const glitch::core::vector3d<fl
     static int count = 0;
     b2BodyDef bodyDef;
     b2Vec2 center;
-    if (d != glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f)) {
+    const bool quad = d.X != 0.0f || d.Y != 0.0f || d.Z != 0.0f;
+    if (quad) {
         center.x = (a.X + b.X + c.X + d.X) * 0.25f;
         center.y = (a.Y + b.Y + c.Y + d.Y) * 0.25f;
     } else {
@@ -957,6 +1148,77 @@ void CCustomBatchGridSceneNode::CreateCollisions(const glitch::core::vector3d<fl
     b2Body* body = PhysicAttributes::s_world->CreateBody(&bodyDef);
     body->CreateShape(&shape);
     bodies->push_back(body);
+}
+
+// Applies the two rows of a flat rotation and translation to a point.
+inline void transformPoint(glitch::core::vector3d<float>& point, float xx, float xy, float moveX, float yx,
+                           float yy, float moveY)
+{
+    const float x = point.X;
+    const float y = point.Y;
+    point.X = xx * x + xy * y + moveX;
+    point.Y = yx * x + yy * y + moveY;
+}
+
+// Turns each billboard of the loaded cells about the vertical axis through its centre
+// until it faces the camera direction. Billboards behind the camera or too far away, and
+// those less than 0.01 rad off, stay as they are.
+void CCustomBatchGridSceneNode::updateBillboards()
+{
+    typedef glitch::core::vector3d<float> vector3df;
+    if (!Application::GetInstance()->getActiveCamera())
+        return;
+    if (cellSegments.size() == 0)
+        return;
+
+    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(m_segments);
+    vector3df normal;
+    const vector3df position = Application::GetInstance()->getActiveCamera()->getPosition();
+    vector3df direction = Application::GetInstance()->getActiveCamera()->getTarget() - position;
+    direction.Z = 0.0f;
+    direction.normalize();
+    const float farValue = Application::GetInstance()->getActiveCamera()->getFarValue();
+    const float maxDistance = farValue * (farValue * 1.5f);
+
+    for (unsigned int i = 0; i < cellSegments.size(); ++i) {
+        for (unsigned int j = 0; j < cellSegments[i].size(); ++j) {
+            glitch::scene::CBatchMesh::SSegment* segment = cellSegments[i][j];
+            glitch::scene::CBatchMesh::SSegment* source =
+                mesh->getSourceSegment(reinterpret_cast<void*>(segment->index));
+            boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer =
+                mesh->getMeshBuffer(source->reference->ranges[source->index].group);
+            const vector3df center = segment->bounds->getCenter();
+            int first = segment->firstVertex;
+            const int last = segment->lastVertex;
+
+            const glitch::core::vector2d<float> offset(center.X - position.X, center.Y - position.Y);
+            if (offset.getLengthSQ() >= maxDistance)
+                continue;
+            if (offset.X * direction.X + offset.Y * direction.Y < 0.0f)
+                continue;
+
+            glitch::video::SVertexStream::SMapPositions vertices(buffer->vertexStreams->getPositionStream());
+            const vector3df a = vertices[first] - vertices[first + 1];
+            const vector3df b = vertices[first + 2] - vertices[first + 1];
+            normal = -b.crossProduct(a);
+            normal.Z = 0.0f;
+            normal.normalize();
+
+            float angle = acosf(glitch::core::clamp(direction.dotProduct(normal), -1.0f, 1.0f));
+            if (__builtin_fabsf(angle) < 0.01f)
+                continue;
+            if (-normal.Y * direction.X + normal.X * direction.Y + 0.0f * direction.Z < 0.0f)
+                angle = -angle;
+
+            const float c = cosf(angle);
+            const float s = sinf(angle);
+            const float minusS = -s;
+            const float moveX = center.X - c * center.X + s * center.Y - 0.0f * center.Z;
+            const float moveY = center.Y - s * center.X - c * center.Y - 0.0f * center.Z;
+            for (; first < last; ++first)
+                transformPoint(vertices[first], c, minusS, moveX, s, c, moveY);
+        }
+    }
 }
 
 // Billboards are refreshed only while collision creation is enabled.

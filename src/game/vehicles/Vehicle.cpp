@@ -39,6 +39,8 @@
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" long lrand48();
 extern "C" double sqrt(double);
+extern "C" float sinf(float);
+extern "C" void* memmove(void*, const void*, unsigned int);
 extern "C" float __aeabi_fmul(float, float) __attribute__((const));
 
 static inline int rand()
@@ -46,7 +48,17 @@ static inline int rand()
     return (int)lrand48();
 }
 
+class CCarMorphingMesh;
+
+template<class T> inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
+template<class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
+template<class T> inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
+
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int pool);
 void operator delete(void*) throw();
 void operator delete[](void*) throw();
@@ -78,6 +90,14 @@ public:
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    vector3d<T> operator/(T v) const
+    {
+        T i = (T)1.0 / v;
+        return vector3d<T>(X * i, Y * i, Z * i);
+    }
+    T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    vector3d<T> operator*(T v) const { return vector3d<T>(X * v, Y * v, Z * v); }
+    vector3d<T>& normalize();
     T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T getDistanceFromSQ(const vector3d<T>& other) const
@@ -252,7 +272,7 @@ public:
     virtual void slot1();
     virtual void slot2();
     virtual void setCurrentTime(int time);                     // +0x0c
-    virtual void slot4();
+    virtual void setClip(int index);                           // +0x10
     virtual void slot5();
     virtual void slot6();
     virtual void slot7();
@@ -312,7 +332,7 @@ public:
     virtual const char* getName() const;
     virtual void setName(const char*);
     virtual void setName(const void*);
-    virtual const void* getBoundingBox() const;
+    virtual const core::aabbox3d<float>& getBoundingBox() const;             // +0x30
     virtual const core::aabbox3d<float>& getTransformedBoundingBox() const;   // +0x34
     virtual const core::matrix4& getAbsoluteTransformation() const;          // +0x38
     virtual void setAbsoluteTransformation(core::matrix4&);
@@ -327,7 +347,7 @@ public:
     virtual bool removeChild(ISceneNode* child);                             // +0x60
     virtual void slot25();
     virtual void slot26();
-    virtual void slot27();
+    virtual void addAnimator(ISceneNodeAnimator* animator);                  // +0x6c
     virtual void removeAnimator(ISceneNodeAnimator* animator);               // +0x70
     virtual void slot29();
     virtual void slot30();
@@ -347,13 +367,13 @@ public:
     virtual void slot44();
     virtual void slot45();
     virtual void slot46();
-    virtual void slot47();
+    virtual int getType() const;                                             // +0xbc
     virtual void slot48();
     virtual void slot49();
     virtual void slot50();
     virtual void slot51();
     virtual void slot52();
-    virtual void slot53();
+    virtual void setRenderingLayer(int layer);                               // +0xd4
     virtual void slot54();
     virtual void slot55();
     virtual void resetTransform(bool recursive);                             // +0xe0
@@ -362,7 +382,17 @@ public:
     ISceneNode* getSceneNodeFromUID(const char* uid);
     const ISceneNodeAnimatorList& getAnimators() const;
 
-    unsigned char unobserved4[0x11c - 4];
+    // The child list links the hook at +4 of each node.
+    ISceneNode* getFirstChild() const
+    {
+        if (!firstChildHook)
+            return 0;
+        return reinterpret_cast<ISceneNode*>(firstChildHook - 4);
+    }
+
+    unsigned char unobserved4[0xf4 - 4];
+    char* firstChildHook;                                                    // +0xf4
+    unsigned char unobservedf8[0x11c - 0xf8];
     unsigned int flags;                                                      // +0x11c, bit 0 visible
 };
 } // namespace scene
@@ -371,6 +401,18 @@ namespace collada {
 class CColladaFactory;
 
 class CAnimator : public scene::ISceneNodeAnimator {};
+
+// The morphing mesh of the body is held by a record of the root node.
+struct MorphingRecord {
+    unsigned char unobserved0[8];
+    CCarMorphingMesh* mesh;    // +0x08
+};
+
+class CRootSceneNode : public scene::ISceneNode {
+public:
+    unsigned char unobserved120[0x164 - 0x120];
+    MorphingRecord* morphing;  // +0x164
+};
 
 class CColladaDatabase {
 public:
@@ -399,6 +441,7 @@ public:
 
 template<class T> class vector {
 public:
+    vector() : start(0), finish(0) { storage.data = 0; }
     ~vector()
     {
         if (start)
@@ -425,8 +468,39 @@ private:
 };
 } // namespace std
 
+// Growth of a vector of trivial elements, after STLport's _M_insert_overflow.
+template<class T> static T* copyTrivial(const T* first, const T* last, T* result)
+{
+    const int bytes = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return bytes ? reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, bytes)) + bytes) : result;
+}
+
+template<class T> static void insertOverflow(T*& start, T*& finish, T*& endOfStorage, T* position, const T& value)
+{
+    const unsigned int oldSize = finish - start;
+    const unsigned int size = oldSize + max_(oldSize, 1u);
+    T* newStart = static_cast<T*>(CustomAlloc(size * sizeof(T)));
+    T* newFinish = copyTrivial(start, position, newStart);
+    *newFinish = value;
+    ++newFinish;
+    CustomFree(start, 0);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + size;
+}
+
 template<class T> class CustomVector {
 public:
+    CustomVector() : start(0), finish(0), endOfStorage(0) {}
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            insertOverflow(start, finish, endOfStorage, finish, value);
+        }
+    }
     ~CustomVector()
     {
         if (start)
@@ -449,6 +523,8 @@ private:
 // Box2D (partial).
 
 struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x_, float y_) : x(x_), y(y_) {}
     float x;
     float y;
 };
@@ -533,19 +609,86 @@ class Trail;
 class TireSmoke;
 class IMesh;
 class Box2DUserInfo;
-namespace Structs { struct Vehicle; }
+namespace Structs {
+struct GameObjectBasic {
+    unsigned char unobserved0[0x10];
+    int value16;                            // +0x10
+    unsigned char unobserved14[0x40 - 0x14];
+};
+
+struct Vehicle : public GameObjectBasic {
+    int controlType;                        // +0x40
+    int value68;                            // +0x44
+    int reverseForce;                       // +0x48
+    float reverseScale;                     // +0x4c
+    int achievementId;                      // +0x50
+    int vehicleIndex;                       // +0x54
+    int value88;                            // +0x58
+    int value92;                            // +0x5c
+    int radioStation;                       // +0x60
+    int valueCount;                         // +0x64
+    int* values;                            // +0x68
+    float value108;                         // +0x6c
+    int value112;                           // +0x70
+    float value116;                         // +0x74
+    float doorAnimSpeed;                    // +0x78
+    int value124;                           // +0x7c
+    float value128;                         // +0x80
+    int value132;                           // +0x84
+    int health;                             // +0x88
+    char* enterAnim;                        // +0x8c
+    float value144;                         // +0x90
+    float value148;                         // +0x94
+    bool lowVehicle;                        // +0x98
+    unsigned char unobserved99[0x9c - 0x99];
+    unsigned int mass;                      // +0x9c
+    float value160;                         // +0xa0
+    int maxHealth;                          // +0xa4
+    int maxSpeed;                           // +0xa8
+    float value172;                         // +0xac
+    int npcEngineType;                      // +0xb0
+    int forwardForce;                       // +0xb4
+    char* exitAnim;                         // +0xb8
+    unsigned int engineType;                // +0xbc
+    float value192;                         // +0xc0
+    float value196;                         // +0xc4
+    float value200;                         // +0xc8
+    float value204;                         // +0xcc
+    float value208;                         // +0xd0
+    float value212;                         // +0xd4
+    float skidThreshold;                    // +0xd8
+    float damageFactor;                     // +0xdc
+    int value224;                           // +0xe0
+    int value228;                           // +0xe4
+    unsigned int trailWidth;                // +0xe8
+};
+}
 
 struct PhysicMaterial {
     unsigned short type;
+    unsigned short triangle;                    // +0x02
+    unsigned char unobserved4[0x56 - 4];
+    unsigned short lane;                        // +0x56
+    unsigned char unobserved58[208 - 0x58];
+};
+
+struct HeightmapVertex {
+    short x;
+    short y;
+    short z;
 };
 
 class PhysicAttributes {
 public:
     ~PhysicAttributes();
     float GetWaterHeight(const Vector3& position);
+    void Update(int elapsed);
 
     static b2World* s_world;
     static int MATERIAL_TYPE_WATER;
+    static unsigned char** s_neighborsWrongWay;
+    static unsigned short** s_heightmapIndex;
+    static HeightmapVertex* s_heightmapPosition;
 
     unsigned char unknown0[0x30];
     PhysicMaterial* material; // +0x30
@@ -560,6 +703,7 @@ public:
 
 class CollisionMesh {
 public:
+    CollisionMesh();
     ~CollisionMesh();
     const glitch::core::aabbox3d<float>& getAABB() const;
     void transform(const glitch::core::CMatrix4<float>& matrix);
@@ -568,6 +712,7 @@ public:
 };
 
 struct CarSoundParameters {
+    CarSoundParameters();
     ~CarSoundParameters();
 
     int mode;           // +0x00
@@ -669,6 +814,7 @@ struct CarSoundSettings
 
 class CarSounds {
 public:
+    CarSounds();
     ~CarSounds();
     void Init(CarSoundSettings* settings);
     void Update(CarSoundParameters* parameters);
@@ -678,10 +824,22 @@ public:
 
 class CCarMorphingMesh {
 public:
+    struct Weight {
+        unsigned char unobserved0[8];
+    };
+
+    int getWeightCount() const { return lastWeight - firstWeight; }
+    void addFrontWeight(float amount);
+    void addBackWeight(float amount);
     float getFrontWeight();
     float getBackWeight();
     void setFrontWeight(float weight);
     void setBackWeight(float weight);
+
+private:
+    unsigned char unobserved0[0x24];
+    Weight* firstWeight;        // +0x24
+    Weight* lastWeight;         // +0x28
 };
 
 class TrailMgr {
@@ -692,7 +850,8 @@ public:
 
 class GS3DStuff {
 public:
-    enum eColorType { Color0 };
+    enum eColorType { Color0, Color1, Color2, Color3 };
+    static void SetColor(glitch::scene::ISceneNode* node, glitch::video::SColor color, eColorType type);
     static void draw3DLineBuffered(const Vector3& start, const Vector3& end, glitch::video::SColor color);
     static void SetVisibility(glitch::scene::ISceneNode* node, bool visible);
     static void forceDespawn(LevelObject* object);
@@ -715,7 +874,19 @@ public:
     }
     int playEx(int id, const Vector3* position, bool, float volume, int fadeMs, bool, float pitch,
                void (*callback)());
+    int play3D(int id, const Vector3& position, bool loop, bool restart, int fadeMs)
+    {
+        positionalOverride = true;
+        const int handle = playEx(id, &position, loop, 1.0f, fadeMs, restart, 1.0f, 0);
+        positionalOverride = false;
+        return handle;
+    }
     bool isSoundPlaying(int id, int channel);
+    float getSfxVolume() const;
+    void setPitch(int id, int handle, float pitch);
+    void setVolume(int id, int handle, float volume);
+    void setSourcePos(int id, int handle, const Vector3& position);
+    void setVelocity(int id, int handle, const Vector3& velocity);
     static bool isSoundPlayingCallback(int, int);
     static void playSoundCallback(int, bool, float, float);
     static void stopSoundCallback(int, int);
@@ -732,6 +903,7 @@ class ScriptManager {
 public:
     static ScriptManager* getInstance();
     void setLockedVehicle(Vehicle* vehicle);
+    void taggedKilled();
     bool isInCinematic() const;
     bool areBlockingCommandsSkipped() const;
 
@@ -743,13 +915,63 @@ class CHudManager {
 public:
     static CHudManager* s_hudManager;
     static void displayOnMinimap(LevelObject* object, bool show, bool force);
+    void pokeCarBar(bool flag);
     void hide();
     void show();
 };
 
+class AchievementManager {
+public:
+    void recordDestroyedVehicle(const Vehicle& vehicle);
+    void recordDamage(int damage);
+    void recordVehicleSpeed(int speed);
+
+    static AchievementManager* s_achievementManager;
+};
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+    void incrementMayhemPoints(int points);
+};
+
+class Explosion {
+public:
+    static void drawExplosion(int type, const Vector3& position, Vector3 scale);
+    static void applyExplosionDamage(LevelObject* source, LevelObject* attacker,
+                                     Vector3 position, float radius, int damage, bool flag);
+};
+
+class Lock {
+public:
+    static Lock* getInstance();
+    void setTarget(LevelObject* object);
+
+    unsigned char unobserved0[4];
+    LevelObject* target;        // +0x04
+};
+
+struct PhonePerf {
+    bool npcEngineSounds;       // +0x00
+    unsigned char unobserved1[8 - 1];
+    bool shadows;               // +0x08
+};
+extern PhonePerf gPhonePerf;
+extern bool gTweakEnableShadow;
+
+namespace glf {
+struct Calendar {
+    int seconds;
+    int minutes;
+    int hours;                  // +0x08
+    int unobserved0c[6];
+};
+}
+
 class DayTime {
 public:
     static DayTime s_dayTime;
+    void getTime(glf::Calendar& calendar) const;
     int getHour() const;
 };
 
@@ -801,6 +1023,9 @@ public:
     static bool isVehicle(const LevelObject* object);
     static bool isBoat(LevelObject* object);
     static bool isCharacter(const LevelObject* object);
+    static bool isCop(LevelObject* object);
+    static bool isCop(const Character* character);
+    void despawn(LevelObject* object);
 };
 
 class FactionsManager {
@@ -814,7 +1039,7 @@ public:
     virtual void slot0();
     virtual void slot1();
     virtual void slot2();
-    virtual void slot3();
+    virtual unsigned int getRealTime(); // +0x0c
     virtual int getTime(); // +0x10
 };
 
@@ -853,6 +1078,7 @@ extern FlickerInterval gFlickerIntervals[];
 
 class LevelObject {
 public:
+    LevelObject();
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);       // 0
     virtual void dropSceneNode();
     virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
@@ -910,6 +1136,8 @@ public:
     bool TestRay(const Vector3& from, const Vector3& to, bool a, bool b, bool c, Vector3* hitPoint,
                  Vector3* hitNormal, b2Shape** hitShape, Vector3* hitOther);
     void showHighlight(int highlight);
+    int GetMetatype();
+    void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
     bool hasSceneNodePool() const { return s_nodePoolID[objectType] != 255; }
 
     static unsigned char s_nodePoolID[256];
@@ -924,7 +1152,8 @@ public:
     };
     unsigned char unobserved14[0x18 - 0x14];
     PhysicAttributes* physics;                      // +0x18
-    unsigned char unobserved1c[0x24 - 0x1c];
+    void* attachedBody;                             // +0x1c, only tested against null
+    unsigned char unobserved20[0x24 - 0x20];
     unsigned char objectType;                       // +0x24, index into s_nodePoolID / s_type
     unsigned char unobserved25[0x2c - 0x25];
 };
@@ -943,7 +1172,7 @@ public:
     virtual void c58();
     virtual void c59();
     virtual void c60();
-    virtual void c61();
+    virtual void die(bool, bool);                   // 61 (+0xf4)
     virtual void c62();
     virtual void c63();
     virtual void c64();
@@ -976,12 +1205,18 @@ public:
     bool isCurrentPlayer() const;
     bool isInAVehicle() const;
     void reparentToWorld();
+    void onVehicleBumped();
+    bool isDriving() { return (stateFlags & 0x400) && getVehicle(); }
 
     unsigned char unobserved2c[0x454 - 0x2c];
     bool canDriveAway;                              // +0x454
     unsigned char unobserved455[0x560 - 0x455];
     Vehicle* lastHitVehicle;                        // +0x560
-    unsigned char unobserved564[0x598 - 0x564];
+    unsigned char unobserved564[0x578 - 0x564];
+    int health;                                     // +0x578
+    unsigned char unobserved57c[0x584 - 0x57c];
+    unsigned int stateFlags;                        // +0x584
+    unsigned char unobserved588[0x598 - 0x588];
     int faction;                                    // +0x598
     unsigned char unobserved59c[0x64c - 0x59c];
     Vehicle* chaseVehicle;                          // +0x64c
@@ -991,7 +1226,9 @@ public:
 // primary). Its real name is not recovered.
 class MarkerInterface {
 public:
-    virtual int getMarkerType() = 0;
+    // Retail has no _ZTV15MarkerInterface. Declared without "= 0" so that this is the key
+    // function and the constructor of Vehicle does not make this file emit that vtable.
+    virtual int getMarkerType();
 };
 
 class Player : public MarkerInterface, public Character {
@@ -1018,6 +1255,8 @@ public:
     void initMoveTo(const Vehicle*);
 
     Vehicle* getMoveTarget() const { return moveTarget; }
+
+    static Player* GetPlayer() { return s_player; }
 
     static Player* s_player;
 
@@ -1164,7 +1403,20 @@ public:
         } state;
     };
 
+    struct SavedMass : public b2MassData {
+        SavedMass()
+        {
+            mass = 0.0f;
+            center.x = 0.0f;
+            center.y = 0.0f;
+            I = 0.0f;
+        }
+    };
+
+    Vehicle();
+
     static bool s_radioOn;
+    static const int s_splashSounds[2];
     static float getSpawnInitialSpeed(int spawnType);
 
     void _shiftWeight(Vector3& weight, float amount);
@@ -1207,6 +1459,7 @@ public:
     void Init4CylTurboSounds();
     void InitNPCEngineSounds(int type);
     void resetPreviousPos();
+    const glitch::core::aabbox3d<float>& GetMeshBoundingBox(const glitch::scene::ISceneNode* node) const;
     void setHasBeenStolen();
     bool getHasBeenStolen();
     void playHorn();
@@ -1253,6 +1506,7 @@ public:
     void InitV6naSounds();
     void InitV12LamborghiniSounds();
     void InitSuperbikeSounds();
+    void InitMotocrossSounds();
     void InitHeliSounds();
     void InitSwampBoatSounds();
     void InitSpeedBoatSounds();
@@ -1271,11 +1525,15 @@ public:
     void playSiren();
     void repair(bool silent);
     void HandleLights(float dt);
+    void _updateNPCEngine(const Vector3& position, int elapsed);
+    void explode(bool playSound, bool visible);
 
     // Defined in other units.
     void CreateBody();
     void SetUv(bool enable);
     void _adjustEnginePitch(unsigned int);
+    void _shiftGears(unsigned int speed);
+    void changeEnvMapTex(bool day);
     void getCollisionRect(Vector3* corners, float margin);
     void notifyCharactersOfDespawn();
     void setSpeed();
@@ -1286,49 +1544,72 @@ public:
         flags |= 0x1000;
     }
 
-    unsigned char unobserved30[0x3c - 0x30];
+    Vector3 basis30;                                // +0x30
     Vector3 basisY;                                 // +0x3c
     Vector3 basisX;                                 // +0x48
     Vector3 basisZ;                                 // +0x54
-    unsigned char unobserved60[0x64 - 0x60];
+    float impactForce;                              // +0x60
     int driveState;                                 // +0x64, control mode / drive state
-    unsigned char unobserved68[0x6c - 0x68];
+    int init68;                                     // +0x68
     bool isPlayerVehicle;                           // +0x6c
-    unsigned char unobserved6d[0x74 - 0x6d];
+    unsigned char unobserved6d[0x70 - 0x6d];
+    float init70;                                   // +0x70
     LevelObject* aiTarget;                          // +0x74
     float rotationZ;                                // +0x78
     float rotationX;                                // +0x7c
     float rotationY;                                // +0x80
     int wheelCount;                                 // +0x84
     VehicleWheel* wheels;                           // +0x88
-    unsigned char unobserved8c[0x90 - 0x8c];
+    float init8c;                                   // +0x8c
     float forwardForce;                             // +0x90 (also the reverse speed base)
     float reverseForce;                             // +0x94
-    unsigned char unobserved98[0x9c - 0x98];
+    unsigned int init98;                            // +0x98
     float skidThreshold;                            // +0x9c
-    unsigned char unobservedA0[0xc8 - 0xa0];
+    float inita0;                                   // +0xa0
+    float inita4;                                   // +0xa4
+    float inita8;                                   // +0xa8
+    float initac;                                   // +0xac
+    int initb0;                                     // +0xb0
+    float initb4;                                   // +0xb4
+    float initb8;                                   // +0xb8
+    bool initbc;                                    // +0xbc
+    unsigned char unobservedbd[0xc0 - 0xbd];
+    float initc0;                                   // +0xc0
+    float initc4;                                   // +0xc4
     int radioStation;                               // +0xc8
     int engineSound;                                // +0xcc
     int engineSound2;                               // +0xd0
     int engineHandle;                               // +0xd4
     int engineHandle2;                              // +0xd8
-    unsigned char unobservedDC[0xe4 - 0xdc];
+    int engineFadeTime;                             // +0xdc
+    int engineCycleTime;                            // +0xe0
     bool engineLoadFlag;                            // +0xe4
-    unsigned char unobservedE5[0xf8 - 0xe5];
+    unsigned char unobservede5[0xe8 - 0xe5];
+    float inite8;                                   // +0xe8
+    float initec;                                   // +0xec
+    float initf0;                                   // +0xf0
+    float initf4;                                   // +0xf4
     unsigned int trailWidth;                        // +0xf8
-    unsigned char unobservedFC[0x100 - 0xfc];
+    int initfc;                                     // +0xfc
     int fireStartTime;                              // +0x100
     int fireTime;                                   // +0x104
-    unsigned char unobserved108[0x114 - 0x108];
+    float init108;                                  // +0x108
+    float init10c;                                  // +0x10c
+    int controlType;                                // +0x110
     int field114;                                   // +0x114
-    unsigned char unobserved118[0x120 - 0x118];
+    int init118;                                    // +0x118
+    float init11c;                                  // +0x11c
     int defaultRadioStation;                        // +0x120
     bool boatFlag;                                  // +0x124
     bool field125;                                  // +0x125
     bool lowVehicle;                                // +0x126
-    unsigned char unobserved127[0x134 - 0x127];
+    unsigned char unobserved127[0x128 - 0x127];
+    Vector3 vector128;                              // +0x128
     Vector3 velocity;                               // +0x134
-    unsigned char unobserved140[0x14c - 0x140];
+    bool init140;                                   // +0x140
+    unsigned char unobserved141[0x144 - 0x141];
+    int init144;                                    // +0x144
+    float init148;                                  // +0x148
     float doorAnimSpeed;                            // +0x14c
     glitch::scene::ISceneNode* leftDoorDummy;       // +0x150
     glitch::scene::ISceneNode* rightDoorDummy;      // +0x154
@@ -1342,19 +1623,22 @@ public:
     float turnAmount;                               // +0x178
     float pitch;                                    // +0x17c
     unsigned int flags;                             // +0x180
-    unsigned char unobserved184[0x18c - 0x184];
+    int init184;                                    // +0x184
+    float init188;                                  // +0x188
     float accelerationAmount;                       // +0x18c
     float brakeAmount;                              // +0x190, also brake/reverse scale
     int gear;                                       // +0x194
-    unsigned char unobserved198[0x1a8 - 0x198];
+    Vector3 impactFront;                            // +0x198
+    unsigned char unobserved1a4[0x1a8 - 0x1a4];
     bool field1a8;                                  // +0x1a8
     bool field1a9;                                  // +0x1a9
     unsigned char unobserved1aa[0x1ac - 0x1aa];
     float targetSpeed;                              // +0x1ac
     float minBrakeSpeed;                            // +0x1b0
-    unsigned char unobserved1b4[0x1bc - 0x1b4];
+    int init1b4;                                    // +0x1b4
+    int init1b8;                                    // +0x1b8
     boost::intrusive_ptr<glitch::video::ITexture> repairTexture;     // +0x1bc
-    boost::intrusive_ptr<glitch::IReferenceCounted> reference1c0;    // +0x1c0
+    boost::intrusive_ptr<glitch::video::ITexture> damageTexture;     // +0x1c0
     glitch::scene::ISceneNode* repairMaterialNode;  // +0x1c4
     bool repairMaterialPending;                     // +0x1c8
     bool explosionFlag;                             // +0x1c9
@@ -1370,7 +1654,7 @@ public:
     unsigned char unobserved1e9[0x1ec - 0x1e9];
     int idleRpm;                                    // +0x1ec
     int rpmRange;                                   // +0x1f0
-    unsigned char unobserved1f4[0x1f8 - 0x1f4];
+    float init1f4;                                  // +0x1f4
     float enginePitchSpeed;                         // +0x1f8
     float soundMaximumSpeed;                        // +0x1fc
     int load;                                       // +0x200
@@ -1379,11 +1663,13 @@ public:
     float gearFloat;                                // +0x20c
     Vector3 previousPosition;                       // +0x210
     bool hasBeenStolen;                             // +0x21c
-    unsigned char unobserved21d[0x220 - 0x21d];
+    bool init21d;                                   // +0x21d
+    unsigned char unobserved21e[0x220 - 0x21e];
     LevelObject* destination;                       // +0x220
-    unsigned char unobserved224[0x225 - 0x224];
+    bool init224;                                   // +0x224
     union {
         bool field225;                              // +0x225
+        unsigned char impactFlags;
         struct {
             unsigned char keepEngine : 1;
             unsigned char unobserved225 : 7;
@@ -1392,13 +1678,13 @@ public:
     unsigned char collisionFlags;                   // +0x226
     unsigned char unobserved227[0x228 - 0x227];
     int collisionTime;                              // +0x228
-    unsigned char unobserved22c[0x238 - 0x22c];
+    Vector3 vector22c;                              // +0x22c
     Vector3 bodyOffset;                             // +0x238
     Vector3 transformedOffset;                      // +0x244
     b2Body* body;                                   // +0x250
-    b2MassData savedMass;                           // +0x254
+    SavedMass savedMass;                            // +0x254
     float field264;                                 // +0x264
-    unsigned char unobserved268[0x26c - 0x268];
+    float init268;                                  // +0x268
     float groundOffset;                             // +0x26c
     glitch::scene::ISceneNode* enabledSceneNode;    // +0x270
     unsigned char unobserved274[0x278 - 0x274];
@@ -1438,20 +1724,25 @@ public:
     CCarMorphingMesh* morphingMesh;                 // +0x38c
     bool field390;                                  // +0x390
     bool field391;                                  // +0x391
-    unsigned char unobserved392[0x398 - 0x392];
+    unsigned char unobserved392[0x394 - 0x392];
+    float damageFactor;                             // +0x394
     int maxHealth;                                  // +0x398
     int health;                                     // +0x39c
     int achievementId;                              // +0x3a0
     int field3a4;                                   // +0x3a4
-    unsigned char unobserved3a8[0x3ac - 0x3a8];
+    int init3a8;                                    // +0x3a8
     int sirenChannel;                               // +0x3ac
-    unsigned char unobserved3b0[0x3c4 - 0x3b0];
+    float init3b0;                                  // +0x3b0
+    float init3b4;                                  // +0x3b4
+    float init3b8;                                  // +0x3b8
+    float init3bc;                                  // +0x3bc
+    float init3c0;                                  // +0x3c0
     glitch::scene::ISceneNodeAnimator* explosionAnimator;   // +0x3c4
     glitch::scene::ITimelineController* explosionTimeline;  // +0x3c8
     int field3cc;                                   // +0x3cc
     int animationClipIndex;                         // +0x3d0
     float speed;                                    // +0x3d4
-    unsigned char unobserved3d8[0x3dc - 0x3d8];
+    float init3d8;                                  // +0x3d8
     union {
         float field3dc;                             // +0x3dc
         int field3dcWord;
@@ -1461,34 +1752,23 @@ public:
         int field3e0Word;
     };
     float field3e4;                                 // +0x3e4
-    int field3e8;                                   // +0x3e8
+    union {
+        float field3e8Float;                        // +0x3e8
+        int field3e8;
+    };
     bool sceneDropped;                              // +0x3ec
     unsigned char unobserved3ed;
     b2FilterData collisionFilter;                   // +0x3ee
-    union {
-        bool doorClosed[2];                         // +0x3f4
-        struct {
-            bool leftDoorClosed;
-            bool rightDoorClosed;
-        };
-    };
-    union {
-        bool doorClosing[2];                        // +0x3f6
-        struct {
-            bool leftDoorClosing;
-            bool rightDoorClosing;
-        };
-    };
-    union {
-        bool doorOpening[2];                        // +0x3f8
-        struct {
-            bool leftDoorOpening;
-            bool rightDoorOpening;
-        };
-    };
+    bool leftDoorClosed;                            // +0x3f4
+    bool rightDoorClosed;                           // +0x3f5
+    bool leftDoorClosing;                           // +0x3f6
+    bool rightDoorClosing;                          // +0x3f7
+    bool leftDoorOpening;                           // +0x3f8
+    bool rightDoorOpening;                          // +0x3f9
     bool field3fa;                                  // +0x3fa
     bool immobilized;                               // +0x3fb
-    unsigned char unobserved3fc[0x410 - 0x3fc];
+    float init3fc;                                  // +0x3fc
+    unsigned char unobserved400[0x410 - 0x400];
     std::vector<Character*> passengers;             // +0x410
 };
 // ---------------------------------------------------------------------------
@@ -1498,6 +1778,13 @@ static const char s_carCloseDoor[] = "car_close_door";
 static const char s_carExitCar[] = "car_exit_car";
 static const char s_carOpenDoor[] = "car_open_door";
 static const char s_closedIdleAnimation[] = "car_closed_idle";
+static const char s_openedIdleAnimation[] = "car_opened_idle";
+static const char s_playerCloseDoorLeft[] = "fo__player__car_close_door_left";
+static const char s_playerCloseDoorRight[] = "fo__player__car_close_door_right";
+static const char s_exitCarLowLeft[] = "car_exit_car_low_left";
+static const char s_exitCarLowRight[] = "car_exit_car_low_right";
+static const char s_exitCarHighLeft[] = "car_exit_car_hi_left";
+static const char s_exitCarHighRight[] = "car_exit_car_hi_right";
 
 void doorTransitionCallback(glitch::scene::ITimelineController* controller, void* userData);
 void aTransitionCallback(glitch::scene::ITimelineController* timeline, void* data);
@@ -1509,6 +1796,80 @@ Vehicle::LightNodeInfo::LightNodeInfo()
     secondDummy = 0;
     firstDummy = 0;
     pool = -1;
+}
+
+template<class T> static inline const T& smaller(const T& a, const T& b) { return a < b ? a : b; }
+
+static inline Vector3 heightmapVertex(int region, int index)
+{
+    const HeightmapVertex& vertex = PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]];
+    return Vector3((float)(vertex.x * 4), (float)(vertex.y * 4), (float)vertex.z);
+}
+
+// Gives a spawned vehicle its speed along its front and finds the lane of the road it is on.
+void Vehicle::setSpeed()
+{
+    if (immobilized)
+        return;
+    const PhysicMaterial* current = physics->material;
+    int lanes = static_cast<unsigned int>(
+        PhysicAttributes::s_neighborsWrongWay[current->type][static_cast<unsigned short>(current->triangle / 3)]) >> 6;
+    if (lanes != 0) {
+        // Keep the number from the road data. The order of the two arms decides the block layout.
+    } else {
+        lanes = 1;
+    }
+    const Vector3 front = GetFront();
+    if (controlType == 6) {
+        speed = 0.0f;
+    } else {
+        const float spawnSpeed = getSpawnInitialSpeed(0);
+        if (!(flags & 0x20000000))
+            targetSpeed29c = spawnSpeed;
+        speed = targetSpeed29c;
+    }
+    const b2Vec2 startVelocity(speed * front.X, speed * front.Y);
+    body->linearVelocity = startVelocity;
+    const b2Vec2 bodyVelocity(body->linearVelocity.x, body->linearVelocity.y);
+    velocity.X = bodyVelocity.x;
+    velocity.Y = bodyVelocity.y;
+    if (!physics)
+        return;
+
+    const PhysicMaterial* road = physics->material;
+    const unsigned short region = road->type;
+    const unsigned char neighbors =
+        PhysicAttributes::s_neighborsWrongWay[region][static_cast<unsigned short>(road->triangle / 3)];
+    const unsigned short triangle = road->triangle;
+    const int wrongWay = (neighbors >> 4) & 3;
+    int edge;
+    if (wrongWay) {
+        edge = wrongWay % 3;
+    } else {
+        edge = ((neighbors & 3) + 1) % 3;
+        if (edge < 0)
+            return;
+    }
+    Vector3 direction(0.0f, 0.0f, 0.0f);
+    Vector3 offset;
+    if (wrongWay) {
+        const Vector3 first = heightmapVertex(region, triangle + edge);
+        edge = (edge + 1) % 3;
+        const Vector3 second = heightmapVertex(region, triangle + edge);
+        direction = first - second;
+        offset = GetPosition() - heightmapVertex(region, triangle + edge);
+    } else {
+        const Vector3 first = heightmapVertex(region, triangle + (edge + 1) % 3);
+        const Vector3 second = heightmapVertex(region, triangle + edge);
+        direction = first - second;
+        offset = GetPosition() - heightmapVertex(region, triangle + edge);
+    }
+    direction.normalize();
+    physics->material->lane = static_cast<unsigned short>(offset.dotProduct(direction) / 500.0f + 1.0f);
+    int lane = physics->material->lane;
+    if (lane == 0)
+        lane = 1;
+    physics->material->lane = smaller(lanes, lane);
 }
 
 bool Vehicle::LightNodeInfo::HasDummies()
@@ -1891,6 +2252,16 @@ void Vehicle::InitNPCEngineSounds(int type)
     }
 }
 
+enum { COLLADA_MESH_NODE = 0x6d656164, COLLADA_SKINNED_MESH_NODE = 0x73656164 };  // "daem", "daes"
+
+// Bounding box of the first COLLADA mesh or skinned mesh below the node (four-character node types).
+const glitch::core::aabbox3d<float>& Vehicle::GetMeshBoundingBox(const glitch::scene::ISceneNode* node) const
+{
+    if (node->getType() == COLLADA_MESH_NODE || node->getType() == COLLADA_SKINNED_MESH_NODE)
+        return node->getTransformedBoundingBox();
+    return GetMeshBoundingBox(node->getFirstChild());
+}
+
 void Vehicle::resetPreviousPos()
 {
     const glitch::core::matrix4& transform = sceneNode->getAbsoluteTransformation();
@@ -2039,6 +2410,44 @@ glitch::scene::ISceneNode* Vehicle::getNearestDoorDummy(glitch::core::vector3d<f
     if (point.getDistanceFromSQ(left) < point.getDistanceFromSQ(right))
         return leftDoorDummy;
     return rightDoorDummy;
+}
+
+// Property ids 70 and 143 to 150 are vehicle properties. Several queries evaluate their virtual
+// call twice and discard the first result, as retail does.
+int Vehicle::getProperty(int property) const
+{
+    switch (property) {
+    case 70:
+        return (flags >> 27) & 1;
+    case 143:
+        hasDoors();
+        return hasDoors();
+    case 144:
+        return field3fa;
+    case 145:
+        getOpenedDoors();
+        return getOpenedDoors();
+    case 146:
+        return driver != 0;
+    case 147:
+        getSpeed();
+        return static_cast<int>(getSpeed());
+    case 148:
+        if (!secondPooledNode)
+            return 0;
+        isDead();
+        if (!secondPooledNode)
+            return 0;
+        return isDead();
+    case 149:
+        return 0;
+    case 150:
+        if (collisionFlags & 1)
+            getSpeed();
+        return !immobilized && (collisionFlags & 1) && getSpeed() > 0.0f;
+    default:
+        return LevelObject::getProperty(property);
+    }
 }
 
 void Vehicle::rent(bool rented)
@@ -2201,6 +2610,19 @@ void Vehicle::_processBrake(int)
     if (!keepEngine)
         Stop();
     flags |= 2;
+}
+
+// A door animation of the body ended: go on with the idle animation of the closed or open doors.
+void aTransitionCallback(glitch::scene::ITimelineController*, void* data)
+{
+    Vehicle* vehicle = static_cast<Vehicle*>(data);
+    if (vehicle->isCurrentAnim(s_playerCloseDoorLeft) || vehicle->isCurrentAnim(s_playerCloseDoorRight)
+        || vehicle->isCurrentAnim(s_exitCarLowLeft) || vehicle->isCurrentAnim(s_exitCarLowRight)
+        || vehicle->isCurrentAnim(s_exitCarHighLeft) || vehicle->isCurrentAnim(s_exitCarHighRight))
+        vehicle->setAnim(s_closedIdleAnimation, false, 1.0f);
+    else if (vehicle->isCurrentAnim(s_carOpenDoor))
+        vehicle->setAnim(s_openedIdleAnimation, false, 1.0f);
+    vehicle->playCurAnimFromStart();
 }
 
 bool Vehicle::isCurrentAnim(const char* name)
@@ -3038,6 +3460,57 @@ void Vehicle::InitV12LamborghiniSounds()
     delete settings;
 }
 
+void Vehicle::InitMotocrossSounds()
+{
+    CarSoundSettings* settings = new (CustomAlloc(sizeof(CarSoundSettings),
+        "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Vehicle\\Vehicle.cpp", 5355, 1)) CarSoundSettings();
+    settings->initialLoad = 0;
+    load = 1;
+    idleRpm = 3000;
+    maxRpm = 13500;
+    rpmRange = 10500;
+    settings->maximumRpm = maxRpm;
+    rpm = settings->initialRpm = idleRpm;
+    settings->unknownGear16 = -1;
+    settings->unknownGear20 = 1;
+    settings->initialGear = gear;
+    gearFloat = static_cast<float>(gear);
+    settings->filterRpm = true;
+    settings->filterFrequency = 0.1f;
+
+    settings->onEngineCount = 2;
+    settings->onEngineGain = 100.0f;
+    settings->onEngineIds[0] = 1614;
+    settings->onEngineIds[1] = 1615;
+    settings->onEngineReferenceRpm[0] = 3000;
+    settings->onEngineReferenceRpm[1] = 8000;
+    settings->onEngineLowerRpm[0] = 0;
+    settings->onEngineLowerRpm[1] = 3300;
+    settings->onEngineUpperRpm[0] = 12000;
+    settings->onEngineUpperRpm[1] = 13500;
+
+    settings->offEngineCount = 2;
+    settings->offEngineGain = 100.0f;
+    settings->offEngineIds[0] = 1614;
+    settings->offEngineIds[1] = 1615;
+    settings->offEngineReferenceRpm[0] = 3000;
+    settings->offEngineReferenceRpm[1] = 8000;
+    settings->offEngineLowerRpm[0] = 0;
+    settings->offEngineLowerRpm[1] = 3300;
+    settings->offEngineUpperRpm[0] = 12000;
+    settings->offEngineUpperRpm[1] = 13500;
+
+    settings->rumbleEnabled = false;
+    settings->startupEnabled = true;
+    settings->startupSound = 1616;
+    settings->startupGain = 100.0f;
+    settings->clutchEnabled = false;
+    settings->turboEnabled = false;
+
+    carSounds->Init(settings);
+    delete settings;
+}
+
 void Vehicle::InitSuperbikeSounds()
 {
     CarSoundSettings* settings = new (CustomAlloc(sizeof(CarSoundSettings),
@@ -3434,7 +3907,7 @@ void Vehicle::dropSceneNode()
     skinMesh = 0;
     interior = 0;
     repairTexture.clear();
-    reference1c0.clear();
+    damageTexture.clear();
     repairMaterialNode = 0;
 
     for (int i = 0; i < wheelCount; ++i)
@@ -3515,7 +3988,7 @@ glitch::scene::ISceneNode* Vehicle::grabSceneNode(int type, void*** data)
     node158 = (glitch::scene::ISceneNode*)info[5];
     node15c = (glitch::scene::ISceneNode*)info[6];
     repairTexture = (glitch::video::ITexture*)info[7];
-    reference1c0 = (glitch::IReferenceCounted*)info[8];
+    damageTexture = (glitch::video::ITexture*)info[8];
     repairMaterialNode = (glitch::scene::ISceneNode*)info[9];
     enabledSceneNode = (glitch::scene::ISceneNode*)info[10];
     if (enabledSceneNode)
@@ -3717,33 +4190,33 @@ void doorTransitionCallback(glitch::scene::ITimelineController* controller, void
     {
         if (left)
         {
-            vehicle->doorClosed[0] = true;
-            vehicle->doorClosing[0] = false;
-            vehicle->doorOpening[0] = false;
+            vehicle->leftDoorClosed = true;
+            vehicle->leftDoorClosing = false;
+            vehicle->leftDoorOpening = false;
         }
         else
         {
-            vehicle->doorClosed[1] = true;
-            vehicle->doorClosing[1] = false;
-            vehicle->doorOpening[1] = false;
+            vehicle->rightDoorClosed = true;
+            vehicle->rightDoorClosing = false;
+            vehicle->rightDoorOpening = false;
         }
         vehicle->onDoorClosed();
     }
     else if (vehicle->isDoorAnim(s_carOpenDoor, left))
     {
         if (left)
-            vehicle->doorClosed[0] = false;
+            vehicle->leftDoorClosed = false;
         else
-            vehicle->doorClosed[1] = false;
+            vehicle->rightDoorClosed = false;
     }
 }
 
 void Vehicle::openDoorFromInside(bool left)
 {
     if (left)
-        doorClosed[0] = false;
+        leftDoorClosed = false;
     else
-        doorClosed[1] = false;
+        rightDoorClosed = false;
     toggleInterior(true);
     enableSkinning(true);
     setDoorAnim(s_carExitCar, left);
@@ -3761,9 +4234,9 @@ void Vehicle::openDoor(bool left)
     if (isPlayerVehicle)
         SoundManager::getInstance()->fireAndForget(285, getDoorPosition(left ? 1 : 2));
     if (left)
-        doorOpening[0] = true;
+        leftDoorOpening = true;
     else
-        doorOpening[1] = true;
+        rightDoorOpening = true;
     if (hasDoors())
         showOccupants();
 }
@@ -3792,6 +4265,146 @@ int Vehicle::getVelDirec()
         }
     }
     return 0;
+}
+
+Vehicle::Vehicle()
+    : basis30(0.0f, 1.0f, 0.0f),
+      driveState(0),
+      init68(0),
+      init70(1.5707963705062866f),
+      aiTarget(0),
+      rotationZ(0.0f),
+      rotationX(0.0f),
+      rotationY(0.0f),
+      wheelCount(0),
+      wheels(0),
+      init8c(0.0f),
+      forwardForce(0.0f),
+      reverseForce(0.0f),
+      init98(0),
+      skidThreshold(0.0f),
+      inita4(0.0f),
+      initac(0.0f),
+      initbc(true),
+      initc0(0.0f),
+      initc4(0.0f),
+      radioStation(0),
+      engineSound(-1),
+      engineSound2(-1),
+      engineHandle(-1),
+      engineHandle2(-1),
+      engineCycleTime(0),
+      engineLoadFlag(true),
+      inite8(0.0f),
+      initec(0.0f),
+      initf0(0.0f),
+      initf4(0.0f),
+      trailWidth(0),
+      initfc(0),
+      fireStartTime(0),
+      fireTime(0),
+      init108(0.0f),
+      init10c(1.0f),
+      controlType(-1),
+      field114(0),
+      init118(-1),
+      init11c(0.0f),
+      boatFlag(false),
+      field125(false),
+      lowVehicle(false),
+      init140(false),
+      init144(-1),
+      node158(0),
+      node15c(0),
+      skinMesh(0),
+      interior(0),
+      turnLeft(true),
+      turnAmount(0.0f),
+      pitch(0.0f),
+      flags(0),
+      init184(-1),
+      init188(0.0f),
+      accelerationAmount(0.0f),
+      brakeAmount(0.0f),
+      gear(1),
+      field1a8(true),
+      field1a9(false),
+      targetSpeed(0.0f),
+      minBrakeSpeed(0.0f),
+      init1b4(0),
+      init1b8(0),
+      repairTexture(0),
+      damageTexture(0),
+      repairMaterialPending(false),
+      explosionFlag(false),
+      vehicleIndex(-1),
+      carSounds(0),
+      carSoundParameters(0),
+      carSoundMode(0),
+      carSoundTrigger(false),
+      init1f4(1.0f),
+      enginePitchSpeed(0.0f),
+      soundMaximumSpeed(0.0f),
+      loadDuration(10),
+      hasBeenStolen(false),
+      init21d(false),
+      destination(0),
+      init224(false),
+      field225(false),
+      body(0),
+      field264(0.0f),
+      init268(0.0f),
+      groundOffset(0.0f),
+      enabledSceneNode(0),
+      beaconNode(0),
+      driver(0),
+      enterAnim(0),
+      exitAnim(0),
+      maxSpeed2a0(0.0f),
+      field2a4(0),
+      spawnType(-1),
+      hornPlaying(false),
+      skidHandle(-1),
+      skidPlaying(false),
+      firstPool(-1),
+      firstPooledNode(0),
+      node2c0(0),
+      secondPool(-1),
+      secondPooledNode(0),
+      collisionMeshData(0),
+      exploding(false),
+      explosionFinished(false),
+      fireSwitch(false),
+      doorSoundSuppression(0),
+      morphingMesh(0),
+      field390(false),
+      field391(false),
+      maxHealth(100),
+      health(100),
+      achievementId(-1),
+      field3a4(0),
+      sirenChannel(-1),
+      field3cc(-5000),
+      animationClipIndex(999999),
+      speed(0.0f),
+      init3d8(0.0f),
+      field3dc(0.0f),
+      field3e0(0.0f),
+      field3e4(0.0f),
+      field3e8Float(0.0f),
+      leftDoorClosed(true),
+      rightDoorClosed(true),
+      leftDoorClosing(false),
+      rightDoorClosing(false),
+      leftDoorOpening(false),
+      rightDoorOpening(false),
+      field3fa(false),
+      immobilized(false),
+      init3fc(1000.0f)
+{
+    sceneDropped = true;
+    initb4 = 20.0f * 1000.0f / 3600.0f;  // 20 km/h in m/s
+    Application::GetInstance();
 }
 
 Vehicle::~Vehicle()
@@ -3855,12 +4468,7 @@ Vehicle::~Vehicle()
 
 void Vehicle::playSiren()
 {
-    SoundManager* sound = SoundManager::getInstance();
-    Vector3 position = GetPosition();
-    sound->positionalOverride = true;
-    const int channel = sound->playEx(115, &position, true, 1.0f, 2000, true, 1.0f, 0);
-    sound->positionalOverride = false;
-    sirenChannel = channel;
+    sirenChannel = SoundManager::getInstance()->play3D(115, GetPosition(), true, true, 2000);
 }
 
 void Vehicle::SetRotation(const glitch::core::quaternion& rotation)
@@ -4127,4 +4735,244 @@ void Vehicle::HandleLights(float dt)
             }
         }
     }
+}
+
+// One frame of a vehicle: fire and destruction, water, driver input, speed and sounds. The four
+// vector3d products of the ground force stay in the order of the argument evaluation.
+void Vehicle::Update(int elapsed)
+{
+    const bool fading = explosionFinished && !attachedBody;
+    if (fading) {
+        field3cc += elapsed;
+        int alpha = static_cast<int>(static_cast<float>(field3cc) / 3000.0f * -255.0f + 255.0f);
+        alpha = clamp(alpha, 0, 255);
+        if (!alpha) {
+            flags4 |= 0x1000;
+            return;
+        }
+    }
+    const bool shadowVisible = enabledSceneNode && (enabledSceneNode->flags & 1);
+    if (shadowVisible)
+        enabledSceneNode->setVisible(gPhonePerf.shadows ? gTweakEnableShadow : false);
+    glf::Calendar calendar;
+    DayTime::s_dayTime.getTime(calendar);
+    changeEnvMapTex(calendar.hours > 5 && calendar.hours < 18);
+
+    if (fireSwitch) {
+        _setFire(elapsed);
+        if (static_cast<unsigned int>(Application::GetInstance()->GetDevice()->timer->getTime() - fireTime) > 1000) {
+            applyDamage(10, 2, 0);
+            fireTime = Application::GetInstance()->GetDevice()->timer->getTime();
+        }
+        if (static_cast<unsigned int>(Application::GetInstance()->GetDevice()->timer->getTime() - fireStartTime) > 5000)
+            fireSwitch = false;
+        if (health <= 0)
+            fireSwitch = false;
+    } else if (!explosionFinished) {
+        _handleDestruction(elapsed);
+        if (sirenChannel != -1) {
+            if (!(flags & 0x8000000))
+                stopSiren();
+            else if (!SoundManager::getInstance()->isSoundPlaying(115, sirenChannel))
+                sirenChannel = -1;
+            else
+                SoundManager::getInstance()->setSourcePos(115, sirenChannel, GetPosition());
+        } else if (flags & 0x8000000) {
+            playSiren();
+        }
+    } else {
+        if (flags & 0x2000000) {
+            tagForKill(false);
+            ScriptManager::getInstance()->taggedKilled();
+        }
+        glitch::scene::ITimelineController* timeline =
+            firstPooledNode->getAnimators().front()->getTimelineCtrl();
+        if (timeline) {
+            timeline->setCurrentTime(timeline->startTime);
+            timeline->setSpeed(0.0f);
+        }
+        timeline = secondPooledNode->getAnimators().front()->getTimelineCtrl();
+        if (timeline) {
+            timeline->setCurrentTime(timeline->startTime);
+            timeline->setSpeed(0.0f);
+        }
+        if (skidPlaying) {
+            SoundManager::getInstance()->stop(288, skidHandle, 0.0f);
+            skidHandle = -1;
+            skidPlaying = false;
+        }
+        return;
+    }
+
+    const bool wasInWater = field125;
+    if (physics->material[0].type == PhysicAttributes::MATERIAL_TYPE_WATER) {
+        if (GetPosition().Z < 0.0f)
+            field125 = true;
+        else
+            field125 = false;
+    } else {
+        field125 = false;
+    }
+    if (field125 != wasInWater && field125)
+        SoundManager::getInstance()->fireAndForget(s_splashSounds[rand() % 2], GetPosition());
+    physics->Update(elapsed);
+
+    const Vector3 position = GetPosition();
+    driveState = getVelDirec();
+    const unsigned int time = Application::GetInstance()->GetDevice()->timer->getRealTime();
+    if (flags & 0x20000) {
+        if (impactForce < velocity.getLength() / 1000.0f * 3600.0f)
+            flags &= ~0x20000;
+    }
+    if (driver && driver->isCurrentPlayer() && field264 <= 0.0f) {
+        if (driveState != 1 && driveState != 2 && init68 == 1 && isCompletelyGrounded() && !(flags & 0x20000)) {
+            Stop();
+            flags |= 0x60;
+            init184 = time;
+        }
+        if ((flags & 0x20) && time - init184 > 199)
+            flags &= ~0x60;
+    }
+    init1b4 += elapsed;
+    if (field3dc > 0.0f)
+        accelerate(field3dc);
+    else if (field3dc < 0.0f)
+        brake(-field3dc);
+    if (field3e0 > 0.0f)
+        turn(true, field3e0);
+    else if (field3e0 < 0.0f)
+        turn(false, -field3e0);
+    if (initbc) {
+        if (field3e4 > 0.0f)
+            turn(true, field3e4);
+        else if (field3e4 < 0.0f)
+            turn(false, -field3e4);
+    }
+    if (field3e8Float != 0.0f)
+        motionPitch(field3e8Float);
+    field1a9 = false;
+    targetSpeed = 0.0f;
+    if (flags & 1)
+        _processAccel(elapsed);
+    else if (flags & 2)
+        _processBrake(elapsed);
+    else if (flags & 8)
+        _processReverse(elapsed);
+    else
+        field1a9 = true;
+
+    const float magnitude = velocity.getLength();
+    if (!(flags & 4)) {
+        const Vector3 force = -basisY * (magnitude * 100.0f / 200.0f) * static_cast<float>(elapsed);
+        basis30.X += force.X;
+        basis30.Y += force.Y;
+        basis30.Z += force.Z;
+        basis30.normalize();
+    }
+    speed = magnitude;
+    const float kph = magnitude / 1000.0f * 3600.0f;
+    if (Player::s_player->getVehicle() == this)
+        AchievementManager::s_achievementManager->recordVehicleSpeed(static_cast<int>(kph));
+    _applyStopCondition();
+    spinWheels(static_cast<float>(elapsed));
+    init68 = driveState;
+    const unsigned int displayedSpeed = static_cast<unsigned int>(kph);
+    _shiftGears(displayedSpeed);
+    playDriveSfx(displayedSpeed);
+    _updateNPCEngine(position, elapsed);
+    if (kph > 10.0f) {
+        if (isDoorOpened(true) && !leftDoorClosing)
+            closeDoor(true);
+        if (isDoorOpened(false) && !rightDoorClosing)
+            closeDoor(false);
+    }
+    if (carSoundMode)
+        UpdateCarSounds();
+    if (collisionFlags) {
+        if (static_cast<unsigned int>(Application::GetInstance()->GetDevice()->timer->getTime()) > static_cast<unsigned int>(collisionTime + 500))
+            collisionFlags = 0;
+    }
+}
+
+void Vehicle::explode(bool playSound, bool visible)
+{
+    if (exploding)
+        return;
+    if (driver && driver->isCurrentPlayer())
+        driver->reparentToWorld();
+    exploding = true;
+    if (explosionTimeline) {
+        if (interior) {
+            enableSkinning(true);
+            toggleInterior(true);
+        }
+        sceneNode->addAnimator(explosionAnimator);
+        explosionTimeline->setClip(0);
+        explosionTimeline->setLoop(false);
+        if (visible)
+            explosionTimeline->setCurrentTime(explosionTimeline->startTime);
+        else
+            explosionTimeline->setCurrentTime(explosionTimeline->endTime);
+        glitch::scene::ITimelineController* timeline = explosionTimeline;
+        timeline->userData = this;
+        timeline->callback = VehicleExplosionAnimCallback;
+    } else {
+        postExplosion();
+    }
+
+    if (morphingMesh) {
+        morphingMesh->addFrontWeight(1.0f);
+        morphingMesh->addBackWeight(1.0f);
+    }
+    if (!repairMaterialPending
+        && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.5f) {
+        boost::intrusive_ptr<glitch::video::CMaterial> material;
+        if (repairMaterialNode)
+            material = repairMaterialNode->getMaterial(0).get();
+        else
+            material = skinNode->getMaterial(0);
+        GS3DStuff::ChangeMaterialTexture(material, damageTexture);
+        repairMaterialPending = true;
+    }
+
+    health = 0;
+    if (Player::s_player->getVehicle() == this) {
+        Player::s_player->health = 0;
+        Player* player = Player::s_player;
+        player->stateFlags |= 0x4000;
+        player->stateFlags &= ~0x2000;
+    }
+    if (playSound) {
+        if (ScriptManager::getInstance()->isInCinematic())
+            SoundManager::getInstance()->fireAndForget(286, 0, false, 0);
+        else
+            SoundManager::getInstance()->fireAndForget(286, GetPosition());
+    }
+    if (visible)
+        Explosion::drawExplosion(0, GetPosition(), Vector3(50.0f, 50.0f, 50.0f));
+    Explosion::applyExplosionDamage(this, this, GetPosition(), 700.0f, 800, false);
+
+    Character* occupant = driver;
+    if (occupant && occupant != Player::GetPlayer()) {
+        occupant->health = 0;
+        occupant->die(true, true);
+        if (!occupant->attachedBody) {
+            if (GameObjectManager::isCop(occupant))
+                WantedLevelManager::getInstance()->incrementMayhemPoints(9);
+            else
+                WantedLevelManager::getInstance()->incrementMayhemPoints(8);
+            GameObjectManager::s_gom->despawn(occupant);
+        } else if (GameObjectManager::isBoat(this)) {
+            occupant->hide();
+        }
+    }
+    stopDriving();
+    Stop();
+    EventManager::s_eventManager->raise(EvVehicleDestroyed(this));
+    stopSiren();
+    explosionFlag = true;
+    showHighlight(-1);
+    CHudManager::displayOnMinimap(this, false, true);
+    AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
+    driver = 0;
 }

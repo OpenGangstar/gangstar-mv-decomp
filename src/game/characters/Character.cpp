@@ -2656,6 +2656,11 @@ inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
     return u;
 }
 
+inline b2Vec2 operator*(float s, const b2Vec2& a)
+{
+    return b2Vec2(s * a.x, s * a.y);
+}
+
 inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
 {
     return a.x * b.x + a.y * b.y;
@@ -2664,6 +2669,7 @@ inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
 class b2Body {
 public:
     void SetXForm(const b2Vec2& position, float angle);
+    void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
     void* GetUserData() { return m_userData; }
     void SetUserData(void* data) { m_userData = data; }
     void* CreateShape(b2ShapeDef* def);
@@ -3106,6 +3112,7 @@ public:
     Character();
     virtual ~Character();
     void meleeAttack();
+    void meleeKick();
     int meleeChance() const
         {
             if (meleeCombo <= 0)
@@ -3905,6 +3912,8 @@ public:
             return s_instance;
         }
     void playSFX(Character* character, int id) const;
+    void playMeleeWooshSFX(Character* character, int combo) const;
+    void playMeleeAttackSFX(Character* character, int combo) const;
     unsigned char _size[0x14];
 };
 
@@ -5772,6 +5781,49 @@ void Character::meleeAttack()
     lastMeleeTime = now;
     lastCombatTime = currentTime();
     onCombat();
+}
+
+void Character::meleeKick()
+{
+    if (isMeleeBlocked() || (isCurrentPlayer() && Application::GetInstance()->controls->isLocked())) {
+        meleeHits = 0;
+        meleeCombo = -1;
+        meleeChained = false;
+        return;
+    }
+    if (isCurrentMainAnimation(103) && !isMainAnimationEnded())
+        return;
+
+    AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, lrand48() % 2 + 38);
+    if (AnimationManager::getInstance()->getAnimation(animationSet, 103) <= 0)
+        return;
+
+    setAnimation2(103, 1.0f, false, 1, 125, onMeleeKickAnimationEnd);
+    lastCombatTime = currentTime() + 2000;
+    if (!isInMeleeRange()) {
+        CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+        return;
+    }
+
+    CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+    CharacterSFXManager::getInstance()->playMeleeAttackSFX(this, meleeCombo);
+    turnToward(target->GetPosition(), false);
+    switch (LevelObject::s_type[target->typeIndex]) {
+    case 8:
+    case 11:
+        static_cast<Character*>(target)->meleeKicked();
+        if (isCurrentPlayer()) {
+            const Vector3 position = GetPosition();
+            const Vector3 targetPosition = target->GetPosition();
+            Vector3 away = position - targetPosition;
+            away.normalize();
+            const Vector3 front = GetFront();
+            const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);
+            collisionBody->SetLinearVelocity(velocity);
+        }
+        break;
+    }
+    target->applyDamage(10, 1, this);
 }
 
 void Character::lowerWeapon(bool resetCombat)

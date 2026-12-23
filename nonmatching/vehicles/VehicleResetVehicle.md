@@ -8,7 +8,7 @@ GOT-free. It makes a virtual SetPosition call (+108) and a direct call to
 
 Usual Thumb set with `-mtune=xscale -fno-strict-aliasing` (see attempt 4).
 
-## Attempts (5)
+## Attempts (6, the limit)
 
 | # | Change | Result |
 |---|---|---|
@@ -17,6 +17,7 @@ Usual Thumb set with `-mtune=xscale -fno-strict-aliasing` (see attempt 4).
 | 3 | `rotationY = 0` moved before the 1.0 stores | store order changes, diff +0x1a |
 | 4 | Attempt 1 without `-mtune=xscale -fno-strict-aliasing` | prologue diff at +0x2 (rejected) |
 | 5 | Early dead `rotationZ/rotationX = 0` stores after the 1.0 block | DSE removes them; same first diff +0x1b as 1 |
+| 6 | In the full class of `Vehicle.cpp`: `basisX.X = basisY.Y = basisZ.Z = 1.0f` chained, `basis30 = Vector3(0, 1.5f, 0)` | 116 bytes; the three 1.0 stores are reversed, 1.0f still in r3 |
 
 ## Remaining difference
 

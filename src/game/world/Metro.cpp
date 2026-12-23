@@ -29,6 +29,14 @@ extern "C" double sin(double);
 extern "C" double cos(double);
 
 void CustomFree(void* pointer, int hint);
+void* CustomAlloc(unsigned int size, const char* file, int line, int category);
+
+inline void* operator new(unsigned int size, const char* file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+
+#define METRO_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Metro.cpp"
 
 namespace glitch {
 namespace core {
@@ -61,6 +69,11 @@ public:
     vector3d<T>& normalize();
 };
 typedef vector3d<float> vector3df;
+
+template<class T> struct aabbox3d {
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
 
 class quaternion {
 public:
@@ -105,6 +118,7 @@ public:
     quaternion& normalize();
     quaternion& fromAngleAxis(float angle, const vector3df& axis);
     quaternion operator*(const quaternion& other) const;
+    void toEulerDegree(vector3df& euler) const;
 
     float X;
     float Y;
@@ -121,7 +135,8 @@ public:
     virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
     virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
     virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual const core::aabbox3d<float>& getBoundingBox() const;     // +48
+    virtual void slot13(); virtual void slot14(); virtual void slot15();
     virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
     virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
     virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
@@ -196,38 +211,153 @@ template<> inline vector<int, GameAllocator<int> >::~vector()
 }
 } // namespace std
 
+class LevelObject;
+
+// The Box2D views are altered excerpts of Box2D 2.0 (zlib licence, Erin Catto), as in
+// CoverObject.cpp.
 struct b2Vec2 {
+    b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
+    void SetZero() { x = 0.0f; y = 0.0f; }
+    void Set(float x_, float y_) { x = x_; y = y_; }
     float x, y;
 };
 
-struct BodyUserData {
-    int unknown0;
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        massData.center.SetZero();
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;
+    void* userData;         // +16
+    b2Vec2 position;
+    float angle;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;        // +40
+    bool isSleeping;
+    bool fixedRotation;
+    bool isBullet;
+};
+
+struct b2FilterData {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+enum b2ShapeType {
+    e_unknownShape = -1,
+    e_circleShape,
+    e_polygonShape,
+    e_forceWordSize = 0x7fffffff // the ARM EABI toolchain uses short enums
+};
+
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = e_unknownShape;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2ShapeType type;      // +4
+    void* userData;        // +8
+    float friction;        // +12
+    float restitution;     // +16
+    float density;         // +20
+    bool isSensor;         // +24
+    b2FilterData filter;   // +26
+};
+
+struct b2CircleDef : public b2ShapeDef {
+    b2CircleDef()
+    {
+        type = e_circleShape;
+        localPosition.SetZero();
+        radius = 1.0f;
+    }
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2Vec2 localPosition;  // +32
+    float radius;          // +40
+};
+
+struct b2PolygonDef : public b2ShapeDef {
+    b2PolygonDef()
+    {
+        type = e_polygonShape;
+        vertexCount = 0;
+    }
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2Vec2 vertices[4];    // +32
+    int vertexCount;       // +64
+};
+
+class Box2DUserInfo {
+public:
+    Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
+
+private:
+    int unknown0[9];
 };
 
 class b2Body {
 public:
     const b2Vec2& GetPosition() const { return position; }
     void SetXForm(const b2Vec2& position, float angle);
+    void* CreateShape(b2ShapeDef* def);
+    void SetUserData(Box2DUserInfo* data) { userData = data; }
+    void SetMassFromShapes();
+    void SetMass(const b2MassData* data);
 
     int unknown0;
     b2Vec2 position;          // +4
     unsigned char unknown12[44];
     float angle;              // +56
     unsigned char unknown60[84];
-    BodyUserData* userData;   // +144
+    Box2DUserInfo* userData;  // +144
 };
 
 class b2World {
 public:
+    b2Body* CreateBody(const b2BodyDef* def);
     void DestroyBody(b2Body* body);
 };
 
 class PhysicAttributes {
 public:
+    PhysicAttributes(int type, b2Body* body, bool simulated);
     ~PhysicAttributes();
+    void SetIsOnGround(int index, bool onGround);
 
     static b2World* s_world;
+
+private:
+    int unknown0[22];
 };
 
 namespace Structs {
@@ -247,7 +377,7 @@ public:
     virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
     virtual void slot20(); virtual void slot21(); virtual void slot22();
     virtual glitch::core::vector3df GetPosition() const;      // +92
-    virtual void slot24();
+    virtual const glitch::core::quaternion& GetRotation() const; // +96
     virtual glitch::core::vector3df getDirection() const;     // +100
     virtual glitch::core::vector3df getForward() const;       // +104
     virtual ~LevelObject();
@@ -286,12 +416,10 @@ private:
     // The constructor's float zero for +64..+104 stays apart from the pointer zero of
     // +44, so the five words before the path endpoints are floats.
     b2Body* body;                            // +44
-    int unknown48[4];
-    float unknown64;
-    float unknown68;
-    float unknown72;
-    float unknown76;
-    float unknown80;
+    b2MassData massData;                     // +48
+    float length;                            // +64
+    float width;                             // +68
+    glitch::core::vector3d<float> rotation;  // +72, Euler angles in degrees
     glitch::core::vector3d<float> pathStart; // +84
     glitch::core::vector3d<float> pathEnd;   // +96
     int pathIndex;                           // +108
@@ -471,6 +599,67 @@ void Metro::clean()
     }
 }
 
+// Builds the train's body as a capsule: a box between two circles whose radius is half the
+// width, all taken from the scene node's bounding box.
+void Metro::init()
+{
+    b2BodyDef def;
+    def.allowSleep = false;
+    body = PhysicAttributes::s_world->CreateBody(&def);
+    body->userData = 0;
+
+    const glitch::core::aabbox3d<float> box = sceneNode->getBoundingBox();
+    glitch::core::vector3df euler;
+    GetRotation().toEulerDegree(euler);
+    rotation = euler;
+    const glitch::core::vector3df maxEdge = box.MaxEdge - GetPosition();
+    const glitch::core::vector3df minEdge = box.MinEdge - GetPosition();
+    length = maxEdge.Y - minEdge.Y;
+    width = maxEdge.X - minEdge.X;
+    const float radius = maxEdge.X / 100.0f;
+    const float bottom = maxEdge.X / 100.0f + minEdge.Y / 100.0f;
+    const float top = maxEdge.Y / 100.0f - radius;
+
+    b2PolygonDef middle;
+    middle.vertexCount = 4;
+    middle.vertices[0].Set(-radius, bottom);
+    middle.vertices[1].Set(radius, bottom);
+    middle.vertices[2].Set(radius, top);
+    middle.vertices[3].Set(-radius, top);
+    middle.density = 1.0f;
+    middle.filter.categoryBits = 8;
+
+    b2CircleDef front;
+    front.density = 1.0f;
+    front.filter = middle.filter;
+    front.radius = radius;
+    front.localPosition.Set(0.0f, top);
+
+    b2CircleDef back;
+    back.density = 1.0f;
+    back.filter = middle.filter;
+    back.radius = radius;
+    back.localPosition.Set(0.0f, bottom);
+
+    body->CreateShape(&middle);
+    body->CreateShape(&front);
+    body->CreateShape(&back);
+    body->SetXForm(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f),
+                   rotation.Z * -glitch::core::DEGTORAD);
+    body->SetMassFromShapes();
+
+    const float boxWidth = radius * 2.0f;
+    const float boxLength = radius * 2.0f + (top - bottom);
+    massData.I = (boxWidth * radius * 2.0f + boxLength * boxLength) * 10000.0f / 12.0f;
+    massData.center.SetZero();
+    massData.mass = 10000.0f;
+    body->SetMass(&massData);
+    body->SetUserData(new (METRO_FILE, 153, 0)
+        Box2DUserInfo(this, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f));
+    physics = new (METRO_FILE, 155, 1) PhysicAttributes(1, body, true);
+    physics->SetIsOnGround(0, false);
+}
+
 void Metro::SetPosition(const glitch::core::vector3d<float>& position)
 {
     LevelObject::SetPosition(position);
@@ -487,9 +676,7 @@ Metro::~Metro()
 }
 
 Metro::Metro()
-    : body(0), unknown64(0.0f), unknown68(0.0f), unknown72(0.0f), unknown76(0.0f),
-      unknown80(0.0f),
-      pathIndex(-1)
+    : body(0), length(0.0f), width(0.0f), pathIndex(-1)
 {
 }
 

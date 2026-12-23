@@ -307,7 +307,8 @@ public:
     virtual void slot10(); virtual void slot11();
     virtual void slot12();
     virtual const core::aabbox3d<float>& getTransformedBoundingBox() const;   // slot 13 (+52)
-    virtual void slot14(); virtual void slot15();
+    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;   // slot 14 (+56)
+    virtual void slot15();
     virtual void slot16(); virtual void slot17();
     virtual void setVisible(bool visible);                // slot 18 (+72)
     virtual void slot19(); virtual void slot20();
@@ -328,6 +329,7 @@ public:
     virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
     virtual void slot52();
     virtual void setAutomaticCulling(int state);          // slot 53 (+212)
+    ISceneNode* getParent() const;
     const SChildList& getChildren() const;
     ISceneNode* getSceneNodeFromUID(const char* uid);
     bool isVisible() const { return flags & 1; }
@@ -407,8 +409,29 @@ public:
     virtual void saveSegmentExtraData(const void* data, io::IWriteFile* file, bool swap) const;
     virtual void loadSegmentExtraData(void* data, io::IReadFile* file, bool swap);  // slot 17
 
+    // A compile segment names a batch and a segment within it.
+    struct SCompileSegment {
+        int batch;                   // +0
+        int offset;                  // +4
+    };
+    struct SBatch {
+        unsigned char unknown0[12];
+        unsigned short firstSegment; // +12
+        unsigned char unknown14[6];
+    };
+    SSegment* getCompiledSegment(int index) const
+    {
+        const SCompileSegment& segment = compileSegments[index];
+        return reinterpret_cast<SSegment*>(
+            segments + (batches[segment.batch].firstSegment + segment.offset) * segmentStride);
+    }
+
     char* segments;                  // +8
-    unsigned char unknown12[100];
+    unsigned char unknown12[8];
+    SCompileSegment* compileSegments; // +20
+    unsigned char unknown24[8];
+    SBatch* batches;                 // +32
+    unsigned char unknown36[76];
     int segmentStride;               // +112
     unsigned char unknown116[8];
 };
@@ -606,6 +629,7 @@ public:
 namespace scene {
 class CSceneManager {
 public:
+    ISceneNode* getCurrentRenderedNode(void** segment, int* index) const;
     unsigned char unknown0[228];
     ISceneNode* root;                 // +228
 };
@@ -749,6 +773,42 @@ static const char phonePerformanceFile[]
     __attribute__((section(".rodata._ZL20phonePerformanceFile"))) = "./PhonePerformanceSelector.array";
 static const char gs3dStuffSource[] __attribute__((section(".rodata._ZL15gs3dStuffSource"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\States\\GS3DStuff.cpp";
+
+// Node-name fragments that SCustomBatchCompileCallback::operator() tests. In retail they
+// follow "Circle" and "circle" of the unmatched CreateStaticBodies, so they are named arrays
+// as well. The last four are merged with strings of other files.
+static const char lamppostName[]
+    __attribute__((section(".rodata._ZL12lamppostName"))) = "lamppost_";
+static const char lampostName[] __attribute__((section(".rodata._ZL11lampostName"))) = "lampost_";
+static const char lightName[] __attribute__((section(".rodata._ZL9lightName"))) = "light_";
+static const char neonName[] __attribute__((section(".rodata._ZL8neonName"))) = "neon_";
+static const char propPrefix[] __attribute__((section(".rodata._ZL10propPrefix"))) = "prop_";
+static const char upperPropName[] __attribute__((section(".rodata._ZL13upperPropName"))) = "Prop";
+static const char pivotName[] __attribute__((section(".rodata._ZL9pivotName"))) = "PIVOT";
+static const char lowerCoverName[]
+    __attribute__((section(".rodata._ZL14lowerCoverName"))) = "cover";
+static const char billboardName[]
+    __attribute__((section(".rodata._ZL13billboardName"))) = "Billboard";
+static const char lowerBillboardName[]
+    __attribute__((section(".rodata._ZL18lowerBillboardName"))) = "billboard";
+static const char lowerCappingName[]
+    __attribute__((section(".rodata._ZL16lowerCappingName"))) = "capping";
+static const char lowerHiddencapName[]
+    __attribute__((section(".rodata._ZL18lowerHiddencapName"))) = "hiddencap";
+static const char lowerColimaconName[]
+    __attribute__((section(".rodata._ZL18lowerColimaconName"))) = "colimacon";
+static const char lowerSwimmingName[]
+    __attribute__((section(".rodata._ZL17lowerSwimmingName"))) = "swimming";
+static const char cappingName[] __attribute__((section(".rodata._ZL11cappingName"))) = "Capping";
+static const char hiddencapName[]
+    __attribute__((section(".rodata._ZL13hiddencapName"))) = "Hiddencap";
+static const char colimaconName[]
+    __attribute__((section(".rodata._ZL13colimaconName"))) = "Colimacon";
+static const char swimmingName[] __attribute__((section(".rodata._ZL12swimmingName"))) = "Swimming";
+static const char propName[] __attribute__((section(".rodata._ZL8propName"))) = "prop";
+static const char coverName[] __attribute__((section(".rodata._ZL9coverName"))) = "Cover";
+static const char meshName[] __attribute__((section(".rodata._ZL8meshName"))) = "mesh";
+static const char meshSuffix[] __attribute__((section(".rodata._ZL10meshSuffix"))) = "-mesh";
 
 class LevelObject {
 public:
@@ -970,9 +1030,14 @@ public:
 extern std::vector<SpawnZone*, GameAllocator<SpawnZone*> > gVisibleSpawnZones;
 
 class CStreamTexture;
+struct SSegmentExt;
 typedef std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> > StreamTextureList;
 class CCustomBatchGridSceneNode {
 public:
+    static void CreateCollisionsList(const glitch::scene::SCompileInfo& info,
+                                     glitch::scene::CBatchMesh::SSegment* segment,
+                                     SSegmentExt* extension,
+                                     const glitch::core::CMatrix4<float>& transform);
     void updateTexturePool(const glitch::scene::SViewFrustum* frustum,
                            glitch::core::vector3d<float>& position, float radius,
                            float safeToDelete, float maximum, StreamTextureList& poolable,
@@ -1281,6 +1346,7 @@ struct b2BodyDef {
 
 extern int gNumSegments;
 extern int g_numSavedCapping;
+extern int g_numCapping;
 
 // Box2D user-data record attached to bodies. Field meanings are provisional.
 class Box2DUserInfo {
@@ -1324,6 +1390,7 @@ struct BodyVector {
 // A pooled Box2D body definition: the bodies built from it, the body
 // definition, and its shape definition built in place.
 struct CollisionBodyDef {
+    CollisionBodyDef();
     // Retail calls the destructor out of line.
     __attribute__((noinline)) ~CollisionBodyDef()
     {
@@ -1670,16 +1737,177 @@ private:
     int m_value20;      // +20
 };
 
+// STLport view of the maps keyed by scene-node name. Their string members and
+// _M_lower_bound are out of line in retail.
+namespace std {
+template <class T> struct char_traits;
+template <class T> class allocator {
+public:
+    allocator() {}
+    allocator(const allocator&) {}
+    ~allocator() {}
+};
+template <class First, class Second> struct pair {
+    typedef First first_type;
+    pair(const First& a, const Second& b) : first(a), second(b) {}
+    pair(const pair& other) : first(other.first), second(other.second) {}
+    First first;
+    Second second;
+};
+template <class T> struct less {
+    bool operator()(const T& x, const T& y) const { return x < y; }
+};
+}  // namespace std
+
+namespace stlp_priv {
+template <class Value, class Base> struct _STLP_alloc_proxy : public Base {
+    _STLP_alloc_proxy(const Base& allocator, Value value) : Base(allocator), _M_data(value) {}
+    Value _M_data;
+};
+template <class C, class A> class _String_base {
+protected:
+    enum { DEFAULT_SIZE = 16 };
+    _String_base(const A& allocator, unsigned int size)
+        : _M_finish(_M_static_buf), _M_end_of_storage(allocator, _M_static_buf + DEFAULT_SIZE)
+    {
+        _M_allocate_block(size);
+    }
+    ~_String_base() { _M_deallocate_block(); }
+    void _M_allocate_block(unsigned int size);
+    void _M_deallocate_block();
+
+    union {
+        C* _M_dynamic_buf;
+        C _M_static_buf[16];
+    };
+    C* _M_finish;           // +16
+    _STLP_alloc_proxy<C*, A> _M_end_of_storage;   // +20
+};
+}  // namespace stlp_priv
+
+namespace std {
+template <class C, class Traits, class A>
+class basic_string : protected stlp_priv::_String_base<C, A> {
+    typedef stlp_priv::_String_base<C, A> Base;
+
+public:
+    basic_string() : Base(A(), Base::DEFAULT_SIZE) { _M_terminate_string(); }
+    basic_string(const C* text, const A& allocator = A());
+    basic_string(const basic_string& other);
+    ~basic_string() {}
+    basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
+
+private:
+    static void _M_construct_null(C* position) { *position = C(); }
+    void _M_terminate_string() { _M_construct_null(this->_M_finish); }
+    basic_string& _M_assign(const C* first, const C* last);
+};
+template <class C, class Traits, class A>
+bool operator<(const basic_string<C, Traits, A>& x, const basic_string<C, Traits, A>& y);
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
+}  // namespace std
+
+namespace stlp_priv {
+template <class Pair> struct _Select1st;
+template <class T> struct _MapConstTraitsT;
+template <class T> struct _MapTraitsT {
+    typedef T& reference;
+    typedef _MapConstTraitsT<T> _ConstTraits;
+    typedef _MapTraitsT<T> _NonConstTraits;
+};
+template <class T> struct _MapConstTraitsT {
+    typedef const T& reference;
+    typedef _MapConstTraitsT<T> _ConstTraits;
+    typedef _MapTraitsT<T> _NonConstTraits;
+};
+struct _Rb_tree_node_base {
+    int _M_color;
+    _Rb_tree_node_base* _M_parent;
+    _Rb_tree_node_base* _M_left;
+    _Rb_tree_node_base* _M_right;
+};
+template <class Value> struct _Rb_tree_node : _Rb_tree_node_base {
+    Value _M_value_field;   // +16
+};
+struct _Rb_tree_base_iterator {
+    _Rb_tree_base_iterator(_Rb_tree_node_base* node) : _M_node(node) {}
+    _Rb_tree_node_base* _M_node;
+};
+template <class Value, class Traits> struct _Rb_tree_iterator : _Rb_tree_base_iterator {
+    typedef _Rb_tree_iterator<Value, typename Traits::_NonConstTraits> iterator;
+    typedef _Rb_tree_iterator<Value, typename Traits::_ConstTraits> const_iterator;
+
+    explicit _Rb_tree_iterator(_Rb_tree_node_base* node) : _Rb_tree_base_iterator(node) {}
+    _Rb_tree_iterator(const iterator& other) : _Rb_tree_base_iterator(other._M_node) {}
+    typename Traits::reference operator*() const
+    {
+        return static_cast<_Rb_tree_node<Value>*>(_M_node)->_M_value_field;
+    }
+    bool operator==(const_iterator other) const { return _M_node == other._M_node; }
+};
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+class _Rb_tree {
+public:
+    typedef _Rb_tree_iterator<Value, Traits> iterator;
+    template <class KT> iterator lower_bound(const KT& key) { return iterator(_M_lower_bound(key)); }
+    iterator end() { return iterator(&_M_header); }
+    iterator insert_unique(iterator position, const Value& value);
+    Compare key_comp() const { return _M_key_compare; }
+
+private:
+    template <class KT> _Rb_tree_node_base* _M_lower_bound(const KT& key) const;
+    _Rb_tree_node_base _M_header;
+    unsigned int _M_node_count;
+    Compare _M_key_compare;
+};
+}  // namespace stlp_priv
+
+namespace std {
+template <class Key, class T, class Compare = less<Key>,
+          class Alloc = allocator<pair<const Key, T> > >
+class map {
+public:
+    typedef pair<const Key, T> value_type;
+    typedef stlp_priv::_Rb_tree<Key, Compare, value_type, stlp_priv::_Select1st<value_type>,
+                                stlp_priv::_MapTraitsT<value_type>, Alloc> Tree;
+    typedef typename Tree::iterator iterator;
+
+    iterator end() { return _M_t.end(); }
+    Compare key_comp() const { return _M_t.key_comp(); }
+    template <class KT> iterator lower_bound(const KT& key) { return _M_t.lower_bound(key); }
+    iterator insert(iterator position, const value_type& value)
+    {
+        return _M_t.insert_unique(position, value);
+    }
+    template <class KT> T& operator[](const KT& key);
+
+private:
+    Tree _M_t;
+};
+
+template <class Key, class T, class Compare, class Alloc>
+template <class KT>
+T& map<Key, T, Compare, Alloc>::operator[](const KT& key)
+{
+    iterator it = lower_bound(key);
+    if (it == end() || key_comp()(key, (*it).first))
+        it = insert(it, value_type(key, T()));
+    return (*it).second;
+}
+}  // namespace std
+
+extern std::map<std::string, unsigned int> g_neonNameMap;
+extern std::map<std::string, std::string> g_neonSourceTarget;
 // Classes with a key function in this file, defined in reverse retail vtable
 // order (CCustomBatchMeshExt, GS3DStuff, then this one): GCC emits their
 // vtables into .data.rel.ro in reverse order of definition.
-// operator() is the key function: its uncredited stand-in below makes this
-// file emit _ZTV27SCustomBatchCompileCallback, as retail does.
+// operator() is the key function of _ZTV27SCustomBatchCompileCallback.
 struct SCustomBatchCompileCallback : public glitch::scene::ISegmentCompileCallback {
     SCustomBatchCompileCallback(glitch::scene::CSceneManager* manager);
     virtual ~SCustomBatchCompileCallback() {}
     virtual void operator()(glitch::scene::CBatchMesh* mesh, void* segment,
                             const glitch::scene::SCompileInfo& info);
+    CollisionBodyDef* CreateStaticBodies(glitch::scene::ISceneNode* node, void* data);
 
     glitch::scene::CSceneManager* m_manager; // +4
 };
@@ -2982,12 +3210,197 @@ void CCustomBatchMeshExt::loadSegmentExtraData(void* data, glitch::io::IReadFile
     }
 }
 
-// Uncredited key-function stand-in (extra_definitions): its definition makes
-// GCC emit _ZTV27SCustomBatchCompileCallback here, as retail does. The retail
-// body is not reproduced.
-void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh*, void*,
-                                             const glitch::scene::SCompileInfo&)
+// The extension pointer that CBatchMeshExt keeps behind each segment.
+static inline SSegmentExt*& segmentExtension(glitch::scene::CBatchMesh* mesh, int index)
 {
+    return *reinterpret_cast<SSegmentExt**>(mesh->segments + mesh->segmentStride * index + 44);
+}
+
+// Classifies the segment of the node being compiled by the node's name, and
+// creates its extension, its bodies and its neon links.
+void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, void* segment,
+                                             const glitch::scene::SCompileInfo& info)
+{
+    const int index = reinterpret_cast<int>(segment);
+    segmentExtension(mesh, index) = 0;
+    glitch::scene::ISceneNode* node = m_manager->getCurrentRenderedNode(0, 0);
+    node->getParent();
+    const char* name = node->getName();
+    if (strstr(name, lamppostName) || strstr(name, lampostName) || strstr(name, lightName)
+        || strstr(name, neonName) || strstr(name, propPrefix))
+        g_neonNameMap[name] = index;
+
+    if (strstr(node->getName(), upperPropName) || strstr(node->getName(), propName)) {
+        SSegmentExt* extension = new SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        if (extension->type == 4) {
+            extension->type = 5;
+        } else {
+            extension->type = 3;
+            glitch::scene::ISceneNode* body;
+            if (strstr(node->getParent()->getName(), pivotName)) {
+                body = GS3DStuff::FindNodeByName(
+                    GS3DStuff::FindNodeByName(node->getParent()->getParent(), planeNodeName), meshName);
+                if (!body)
+                    body = GS3DStuff::FindNodeByName(
+                        GS3DStuff::FindNodeByName(node->getParent()->getParent(), lowerPlaneNodeName), meshName);
+            } else {
+                body = GS3DStuff::FindNodeByName(
+                    GS3DStuff::FindNodeByName(node->getParent(), planeNodeName), meshName);
+                if (!body)
+                    body = GS3DStuff::FindNodeByName(
+                        GS3DStuff::FindNodeByName(node->getParent(), lowerPlaneNodeName), meshName);
+            }
+            if (body)
+                extension->body = CreateStaticBodies(body, segment);
+        }
+    } else if (strstr(node->getName(), coverName) || strstr(node->getName(), lowerCoverName)) {
+        SSegmentExt* extension = new SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        if (extension->type == 3) {
+            extension->type = 5;
+        } else {
+            extension->type = 4;
+            glitch::scene::ISceneNode* body;
+            if (strstr(node->getParent()->getName(), pivotName)) {
+                body = GS3DStuff::FindNodeByName(
+                    GS3DStuff::FindNodeByName(node->getParent()->getParent(), planeNodeName), meshName);
+                if (!body)
+                    body = GS3DStuff::FindNodeByName(
+                        GS3DStuff::FindNodeByName(node->getParent()->getParent(), lowerPlaneNodeName), meshName);
+            } else {
+                body = GS3DStuff::FindNodeByName(
+                    GS3DStuff::FindNodeByName(node->getParent(), planeNodeName), meshName);
+                if (!body)
+                    body = GS3DStuff::FindNodeByName(
+                        GS3DStuff::FindNodeByName(node->getParent(), lowerPlaneNodeName), meshName);
+            }
+            if (body)
+                extension->body = CreateStaticBodies(body, segment);
+        }
+    } else if (strstr(node->getName(), planeNodeName) || strstr(node->getName(), jumpNodeName)
+               || strstr(node->getName(), lowerPlaneNodeName) || strstr(node->getName(), lowerJumpNodeName)) {
+        // A helper below a prop, billboard or cover belongs to that node's body.
+        bool owned = false;
+        glitch::scene::ISceneNode* parent = node;
+        while (parent && !owned) {
+            owned = strstr(parent->getName(), upperPropName) || strstr(parent->getName(), propName)
+                || strstr(parent->getName(), billboardName) || strstr(parent->getName(), lowerBillboardName)
+                || strstr(parent->getName(), coverName) || strstr(parent->getName(), lowerCoverName);
+            parent = parent->getParent();
+        }
+        if (owned) {
+            segmentExtension(mesh, index) = 0;
+        } else {
+            SSegmentExt* extension = new SSegmentExt;
+            segmentExtension(mesh, index) = extension;
+            extension->type = 1;
+            extension->body = CreateStaticBodies(node, reinterpret_cast<void*>(-1));
+        }
+        mesh->getCompiledSegment(index)->active = false;
+    } else if (strstr(node->getName(), billboardName) || strstr(node->getName(), lowerBillboardName)) {
+        SSegmentExt* extension = new SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        extension->type = 2;
+        glitch::scene::ISceneNode* body;
+        if (strstr(node->getParent()->getName(), pivotName)) {
+            body = GS3DStuff::FindNodeByName(
+                GS3DStuff::FindNodeByName(node->getParent()->getParent(), planeNodeName), meshName);
+            if (!body)
+                body = GS3DStuff::FindNodeByName(
+                    GS3DStuff::FindNodeByName(node->getParent()->getParent(), lowerPlaneNodeName), meshName);
+        } else {
+            body = GS3DStuff::FindNodeByName(
+                GS3DStuff::FindNodeByName(node->getParent(), planeNodeName), meshName);
+            if (!body)
+                body = GS3DStuff::FindNodeByName(
+                    GS3DStuff::FindNodeByName(node->getParent(), lowerPlaneNodeName), meshName);
+        }
+        if (body)
+            extension->body = CreateStaticBodies(body, segment);
+    } else if (strstr(node->getName(), cappingName) || strstr(node->getName(), lowerCappingName)) {
+        ++g_numCapping;
+        SSegmentExt* extension = ::new (gs3dStuffSource, 4642, 0) SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        extension->type = 6;
+        extension->body = new (gs3dStuffSource, 4645, 0) CollisionBodyDef;
+        glitch::scene::CBatchMesh::SSegment* compiled = mesh->getCompiledSegment(index);
+        CCustomBatchGridSceneNode::CreateCollisionsList(info, compiled, extension,
+                                                        node->getAbsoluteTransformation());
+        compiled->active = true;
+    } else if (strstr(node->getName(), hiddencapName) || strstr(node->getName(), lowerHiddencapName)) {
+        ++g_numCapping;
+        SSegmentExt* extension = ::new (gs3dStuffSource, 4657, 0) SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        extension->type = 9;
+        extension->body = new (gs3dStuffSource, 4660, 0) CollisionBodyDef;
+        glitch::scene::CBatchMesh::SSegment* compiled = mesh->getCompiledSegment(index);
+        CCustomBatchGridSceneNode::CreateCollisionsList(info, compiled, extension,
+                                                        node->getAbsoluteTransformation());
+        compiled->active = false;
+    } else if (strstr(node->getName(), colimaconName) || strstr(node->getName(), lowerColimaconName)) {
+        ++g_numCapping;
+        SSegmentExt* extension = ::new (gs3dStuffSource, 4671, 0) SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        extension->type = 9;
+        extension->body = new (gs3dStuffSource, 4674, 0) CollisionBodyDef;
+        glitch::scene::CBatchMesh::SSegment* compiled = mesh->getCompiledSegment(index);
+        CCustomBatchGridSceneNode::CreateCollisionsList(info, compiled, extension,
+                                                        node->getAbsoluteTransformation());
+        compiled->active = true;
+    } else if (strstr(node->getName(), swimmingName) || strstr(node->getName(), lowerSwimmingName)) {
+        ++g_numCapping;
+        SSegmentExt* extension = ::new (gs3dStuffSource, 4685, 0) SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        extension->type = 10;
+        extension->body = new (gs3dStuffSource, 4688, 0) CollisionBodyDef;
+        glitch::scene::CBatchMesh::SSegment* compiled = mesh->getCompiledSegment(index);
+        CCustomBatchGridSceneNode::CreateCollisionsList(info, compiled, extension,
+                                                        node->getAbsoluteTransformation());
+        compiled->active = false;
+    } else if ((strstr(node->getName(), neonName) || strstr(node->getName(), lamppostName)
+                || strstr(name, lampostName) || strstr(node->getName(), lightName))
+               && strstr(node->getName(), meshSuffix)) {
+        SSegmentExt* extension = ::new (gs3dStuffSource, 4699, 0) SSegmentExt;
+        segmentExtension(mesh, index) = extension;
+        if (strstr(node->getName(), neonName))
+            extension->type = 7;
+        else
+            extension->type = 8;
+        const char* sourceName = node->getName();
+        if ((strstr(node->getName(), neonName) || strstr(node->getName(), lamppostName)
+                || strstr(sourceName, lampostName) || strstr(node->getName(), lightName))
+               && strstr(node->getName(), meshSuffix)) {
+            if (node->getParent() && node->getParent()->getParent()
+                && node->getParent()->getParent()->getParent()) {
+                glitch::scene::ISceneNode* parent = node->getParent();
+                const char* targetName = parent->getName();
+                while (targetName && !strstr(targetName, propPrefix)) {
+                    if (!parent)
+                        break;
+                    parent = parent->getParent();
+                    if (parent)
+                        targetName = parent->getName();
+                    else
+                        targetName = 0;
+                }
+                if (targetName) {
+                    targetName = 0;
+                    const glitch::scene::SChildList& children = parent->getChildren();
+                    for (glitch::scene::SChildIterator it = children.begin(); it != children.end(); ++it) {
+                        if (strstr((*it)->getName(), propName)) {
+                            targetName = (*it)->getName();
+                            break;
+                        }
+                    }
+                }
+                if (targetName)
+                    g_neonSourceTarget[targetName] = sourceName;
+            }
+        }
+    } else {
+        segmentExtension(mesh, index) = 0;
+    }
 }
 
 // Uncredited stand-in (local_extras) for the vector's out-of-line growth, the
