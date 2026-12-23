@@ -6,10 +6,10 @@
 // address order. Retail compiled this file with -fstack-protector (evaluate's text
 // buffer is guarded).
 //
-// Not selected here: the destructors (closed miami_mission_condition_be_quick_dtors_v2
-// profile, unit mission-condition-be-quick-destructors); the retail-WEAK
-// IMissionCondition destructors and cause (no matched caller; cause stays in unit
-// mission-trivial); and the static initializer.
+// It also defines the destructors (formerly the closed
+// miami_mission_condition_be_quick_dtors_v2 profile unit) and emits the vtable. The
+// retail-WEAK IMissionCondition D1, D0 and cause come in through the interface's weak
+// vtable (a declared COMDAT referrer). Not selected here: the static initializer.
 //
 // Reconstructed from Miami retail assembly.
 
@@ -34,20 +34,20 @@ public:
     static bool s_isInMenu;
 };
 
-// The mission condition interface. Its members are declared here only.
+// The mission condition interface: header inlines only, so retail keeps its vtable, its
+// D1/D0 and cause as weak copies in this file (no D2; discarded here).
 class IMissionCondition {
 public:
-    virtual ~IMissionCondition();
+    virtual ~IMissionCondition() {}
     virtual bool evaluate(int elapsed) = 0;
     virtual void draw() = 0;
+    virtual int cause() const { return -1; }
 };
 
 // A countdown: the mission fails when the time runs out.
 class MissionConditionBeQuick : public IMissionCondition {
 public:
     explicit MissionConditionBeQuick(int time);
-    // Defined in this file by unit mission-condition-be-quick-destructors; declared
-    // first, it is the key function and keeps the vtable out of this source.
     virtual ~MissionConditionBeQuick();
     virtual bool evaluate(int elapsed);
     virtual void draw();
@@ -82,4 +82,10 @@ bool MissionConditionBeQuick::evaluate(int elapsed)
         MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
     }
     return true;
+}
+
+// Clears the mission timer text.
+MissionConditionBeQuick::~MissionConditionBeQuick()
+{
+    MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
 }

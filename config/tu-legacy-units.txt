@@ -258,7 +258,6 @@ menus-services-got-focus
 menus-services-notify
 menus-small-members
 menus-splash-ctor
-mission-condition-be-quick-destructors
 mission-condition-evaluate
 mission-trivial
 objective-update-localization

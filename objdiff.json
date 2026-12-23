@@ -134,11 +134,6 @@
       "base_path": "build/android-arm/base/character-blood-puddle-objects.objdiff.elf"
     },
     {
-      "name": "mission-condition-be-quick-destructors",
-      "target_path": "build/android-arm/target/mission-condition-be-quick-destructors.o",
-      "base_path": "build/android-arm/base/mission-condition-be-quick-destructors.objdiff.elf"
-    },
-    {
       "name": "character-remove-collisions",
       "target_path": "build/android-arm/target/character-remove-collisions.o",
       "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"

@@ -5,11 +5,6 @@
 class IEvent;
 class EventManager;
 
-class IMissionCondition {
-public:
-    // Retail exports this body WEAK: it was an inline (header) body.
-    __attribute__((used)) int cause() const { return -1; }
-};
 
 // MissionConditionDriveWell::draw is defined in MissionConditionDriveWell.cpp (its
 // retail TU).
