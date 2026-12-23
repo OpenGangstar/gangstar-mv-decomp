@@ -5,7 +5,7 @@ Source: [SlideControlProcessTouchRelease.cpp](SlideControlProcessTouchRelease.cp
 
 | Symbol | Address | Size | Best result |
 | --- | --- | --- | --- |
-| `_ZN12SlideControl19processTouchReleaseEv` | 0x2be198 | 132 | 152 B: block layout only |
+| `_ZN12SlideControl19processTouchReleaseEv` | 0x2be198 | 148 | 152 B: block layout only |
 | `_ZThn8_N12SlideControl19processTouchReleaseEv` | 0x2be184 | 20 | emitted; verify once the function matches |
 
 Unit context:
@@ -45,3 +45,11 @@ The thunk has the retail bytes in each case, but it cannot be selected on its ow
 `miami_tu_v1`: a body larger than retail needs `oversize_bounds`, and a smaller one is
 refused with `extra-only bindings are allowed only on legacy units`. It stays out until
 the body matches.
+
+Checked again on 2026-12-24 (r14-lost) against got-tools v3.7.15, without a compile: nothing changed for
+the thunk 0x2be184. The compiler emits it only with a definition of its target. Retail's target has 148
+bytes (0x2be198 to 0x2be22c) and the compiled forms have 140, 152, 156 and 176, so none can be an extra
+definition. An extra of the right size would still be refused, because only it would use
+`EventManager::raise`, `s_eventManager` and the two event vtables. The old unit
+`slide-control-process-touch-release` was a legacy unit, where `oversize_bounds` is allowed. The function
+has 6 attempts, which is the limit.
