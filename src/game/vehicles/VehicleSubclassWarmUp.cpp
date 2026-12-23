@@ -1,5 +1,5 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/vehicles/Vehicle.cpp:665. See src/game/world/WCH-LICENSE.txt.
-// Miami Boat, Car, Helicopter and Moto WarmUp overrides; same body as
+// Miami Car, Helicopter and Moto WarmUp overrides (Boat's moved to the tu-boat unit); same body as
 // Vehicle::WarmUp with each class's scene-node category.
 
 class LevelObject {
@@ -18,11 +18,6 @@ public:
     bool manage(int poolID, LevelObject* owner, int category);
 };
 
-class Boat : public LevelObject {
-public:
-    void WarmUp();
-};
-
 class Car : public LevelObject {
 public:
     void WarmUp();
@@ -37,15 +32,6 @@ class Moto : public LevelObject {
 public:
     void WarmUp();
 };
-
-void Boat::WarmUp()
-{
-    LevelObject::WarmUp();
-    if (s_nodePoolID[objectType] != 0xff) {
-        SceneNodeManager* manager = SceneNodeManager::getInstance();
-        manager->manage(s_nodePoolID[objectType], this, 26);
-    }
-}
 
 void Car::WarmUp()
 {

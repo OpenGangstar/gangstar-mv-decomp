@@ -1,15 +1,5 @@
 // Reconstructed from Miami retail assembly.
-// Partial Miami ABI views only: both classes have empty constructor or
-// destructor bodies.
-
-class AnimationManager {
-public:
-    AnimationManager();
-};
-
-AnimationManager::AnimationManager()
-{
-}
+// Partial Miami ABI view only: the destructor body is empty.
 
 class CharacterAnimator {
 public:

@@ -3501,7 +3501,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e9624	36	thumb	7	62907		scripting		game	pending	
 0x2e9648	36	thumb	7	70275		scripting		game	pending	
 0x2e966c	36	thumb	7	60131		scripting		game	pending	
-0x2e9690	20	thumb	7	59635		scripting		game	pending	
+0x2e9690	20	thumb	7	59635		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2e96a4	36	thumb	7	50044		scripting		game	pending	
 0x2e96c8	36	thumb	7	66130		scripting		game	pending	
 0x2e96ec	36	thumb	7	71998		scripting		game	pending	
@@ -3655,7 +3655,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2eaa74	36	thumb	7	59484		scripting		game	matched	src/game/scripting/ScriptCommandsConstructorsH.cpp
 0x2eaa98	36	thumb	7	47183		scripting		game	matched	src/game/scripting/ScriptCommandsConstructorsH.cpp
 0x2eaabc	8	thumb	7	46628		scripting		game	matched	src/game/scripting/ScriptCommandsStubs.cpp
-0x2eaac4	34	thumb	7	67461		scripting		game	pending	
+0x2eaac4	34	thumb	7	67461		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2eaae8	44	thumb	7	53612		scripting		game	matched	src/game/scripting/ScriptCommandsStoryWait.cpp
 0x2eab14	44	thumb	7	72165		scripting		game	matched	src/game/scripting/ScriptCommandsStoryWait.cpp
 0x2eab40	36	thumb	7	54309		scripting		game	pending	
@@ -4625,27 +4625,27 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f1b24	16	thumb	7	66042		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
 0x2f1b34	30	thumb	7	69612		scripting		game	pending	
 0x2f1b54	42	thumb	7	47734		scripting		game	pending	
-0x2f1b80	24	thumb	7	69497		scripting		game	pending	
+0x2f1b80	24	thumb	7	69497		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f1b98	28	thumb	7	50349		scripting		game	pending	
-0x2f1bb4	22	thumb	7	47822		scripting		game	pending	
-0x2f1bcc	32	thumb	7	53570		scripting		game	pending	
-0x2f1bec	22	thumb	7	72074		scripting		game	pending	
-0x2f1c04	30	thumb	7	71708		scripting		game	pending	
+0x2f1bb4	22	thumb	7	47822		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1bcc	32	thumb	7	53570		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1bec	22	thumb	7	72074		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1c04	30	thumb	7	71708		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f1c24	22	thumb	7	54871		scripting		game	pending	
-0x2f1c3c	64	thumb	7	70141		scripting		game	pending	
+0x2f1c3c	64	thumb	7	70141		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f1c7c	18	thumb	7	66956		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
-0x2f1c90	24	thumb	7	58568		scripting		game	pending	
-0x2f1ca8	24	thumb	7	48833		scripting		game	pending	
+0x2f1c90	24	thumb	7	58568		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1ca8	24	thumb	7	48833		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f1cc0	16	thumb	7	55489		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
 0x2f1cd0	16	thumb	7	46752		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
 0x2f1ce0	16	thumb	7	68397		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
 0x2f1cf0	44	thumb	7	47465		scripting		game	pending	
-0x2f1d1c	84	thumb	7	70598		scripting		game	pending	
-0x2f1d70	84	thumb	7	54812		scripting		game	pending	
-0x2f1dc4	40	thumb	7	50100		scripting		game	pending	
-0x2f1dec	36	thumb	7	53025		scripting		game	pending	
-0x2f1e10	24	thumb	7	71718		scripting		game	pending	
-0x2f1e28	28	thumb	7	60893		scripting		game	pending	
+0x2f1d1c	84	thumb	7	70598		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1d70	84	thumb	7	54812		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1dc4	40	thumb	7	50100		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1dec	36	thumb	7	53025		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1e10	24	thumb	7	71718		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f1e28	28	thumb	7	60893		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f1e44	16	thumb	7	55501		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
 0x2f1e54	24	thumb	7	46512		scripting		game	pending	
 0x2f1e6c	48	thumb	7	61012		scripting		game	pending	
@@ -4654,7 +4654,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f1f00	48	thumb	7	52483		scripting		game	pending	
 0x2f1f30	60	thumb	7	69652		scripting		game	pending	
 0x2f1f6c	60	thumb	7	57093		scripting		game	pending	
-0x2f1fa8	68	thumb	7	69738		scripting		game	pending	
+0x2f1fa8	68	thumb	7	69738		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f1fec	28	thumb	7	72456		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2008	92	thumb	7	46684		scripting		game	matched	src/game/scripting/ScriptCommandsCombatI.cpp
 0x2f2064	176	thumb	7	49531		scripting		game	matched	src/game/scripting/ScriptCommandsCombatE.cpp
@@ -4662,19 +4662,19 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f2140	10	thumb	7	61443		scripting		game	matched	src/game/scripting/ScriptCommandsForwarders.cpp
 0x2f214c	26	thumb	7	55609		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2168	10	thumb	7	70011		scripting		game	matched	src/game/scripting/ScriptCommandsForwarders.cpp
-0x2f2174	60	thumb	7	56056		scripting		game	pending	
-0x2f21b0	48	thumb	7	68768		scripting		game	pending	
-0x2f21e0	72	thumb	7	52165		scripting		game	pending	
-0x2f2228	34	thumb	7	61407		scripting		game	pending	
+0x2f2174	60	thumb	7	56056		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f21b0	48	thumb	7	68768		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f21e0	72	thumb	7	52165		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f2228	34	thumb	7	61407		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f224c	16	thumb	7	66141		scripting		game	matched	src/game/scripting/ScriptCommandsForwarders.cpp
 0x2f225c	68	thumb	7	64978		scripting		game	matched	src/game/scripting/ScriptCommandsCombatH.cpp
 0x2f22a0	34	thumb	7	49571		scripting		game	pending	
 0x2f22c4	34	thumb	7	56802		scripting		game	pending	
 0x2f22e8	68	thumb	7	68014		scripting		game	matched	src/game/scripting/ScriptCommandsCombatH.cpp
 0x2f232c	26	thumb	7	69372		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
-0x2f2348	32	thumb	7	59862		scripting		game	pending	
+0x2f2348	32	thumb	7	59862		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2368	120	thumb	7	46059		scripting		game	matched	src/game/scripting/ScriptCommandsCombatC.cpp
-0x2f23e0	56	thumb	7	55124		scripting		game	pending	
+0x2f23e0	56	thumb	7	55124		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2418	132	thumb	7	71665		scripting		game	matched	src/game/scripting/ScriptCommandsCombatC.cpp
 0x2f249c	8	thumb	7	53204		scripting		game	matched	src/game/scripting/ScriptCommandsForwarders.cpp
 0x2f24a4	48	thumb	7	54228		scripting		game	pending	
@@ -4701,25 +4701,25 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f29b0	72	thumb	7	54424		scripting		game	pending	
 0x2f29f8	92	thumb	7	60097		scripting		game	pending	
 0x2f2a54	380	thumb	7	71965		scripting		game	matched	src/game/scripting/ScriptCommandsScriptAssign.cpp
-0x2f2bd0	52	thumb	7	64595		scripting		game	pending	
+0x2f2bd0	52	thumb	7	64595		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2c04	18	thumb	7	69053		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
-0x2f2c18	48	thumb	7	56364		scripting		game	pending	
+0x2f2c18	48	thumb	7	56364		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2c48	28	thumb	7	51269		scripting		game	matched	src/game/scripting/ScriptCommandsCombatJ.cpp
 0x2f2c64	28	thumb	7	70588		scripting		game	matched	src/game/scripting/ScriptCommandsCombatJ.cpp
 0x2f2c80	64	thumb	7	61229		scripting		game	matched	src/game/scripting/ScriptCommandsCombatH.cpp
 0x2f2cc0	30	thumb	7	56488		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
-0x2f2ce0	46	thumb	7	63873		scripting		game	pending	
+0x2f2ce0	46	thumb	7	63873		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2d10	26	thumb	7	59423		scripting		game	pending	
 0x2f2d2c	56	thumb	7	71874		scripting		game	pending	
 0x2f2d64	160	thumb	7	67734		scripting		game	matched	src/game/scripting/ScriptCommandsCombatE.cpp
 0x2f2e04	30	thumb	7	56400		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
-0x2f2e24	80	thumb	7	58554		scripting		game	pending	
-0x2f2e74	56	thumb	7	55357		scripting		game	pending	
+0x2f2e24	80	thumb	7	58554		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f2e74	56	thumb	7	55357		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2eac	30	thumb	7	57600		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2ecc	180	thumb	7	55746		scripting		game	matched	src/game/scripting/ActorExitClimbSetup.cpp
 0x2f2f80	26	thumb	7	49926		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2f9c	28	thumb	7	53412		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
-0x2f2fb8	50	thumb	7	70072		scripting		game	pending	
+0x2f2fb8	50	thumb	7	70072		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f2fec	144	thumb	7	59942		scripting		game	matched	src/game/scripting/ScriptCommandsCombatD.cpp
 0x2f307c	400	thumb	7	59119		scripting		game	pending	
 0x2f320c	56	thumb	7	58802		scripting		game	matched	src/game/scripting/ScriptCommandsCombatK.cpp
@@ -4735,7 +4735,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f3618	94	thumb	7	56432		scripting		game	pending	
 0x2f3678	8	thumb	7	50819		scripting		game	matched	src/game/scripting/ScriptCommandsForwarders.cpp
 0x2f3680	8	thumb	7	53727		scripting		game	matched	src/game/scripting/ScriptCommandsForwarders.cpp
-0x2f3688	40	thumb	7	48299		scripting		game	pending	
+0x2f3688	40	thumb	7	48299		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f36b0	44	thumb	7	57902		scripting		game	matched	src/game/scripting/ScriptCommandsCombatK.cpp
 0x2f36dc	38	thumb	7	64398		scripting		game	pending	
 0x2f3704	36	thumb	7	56212		scripting		game	pending	
@@ -4755,8 +4755,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f3ae8	32	thumb	7	53400		scripting		game	matched	src/game/scripting/ScriptCommandsCombatJ.cpp
 0x2f3b08	96	thumb	7	49254		scripting		game	pending	
 0x2f3b68	14	thumb	7	72504		scripting		game	matched	src/game/scripting/ScriptCommandsForwarders.cpp
-0x2f3b78	44	thumb	7	54504		scripting		game	pending	
-0x2f3ba4	36	thumb	7	63905		scripting		game	pending	
+0x2f3b78	44	thumb	7	54504		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f3ba4	36	thumb	7	63905		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f3bc8	88	thumb	7	47875		scripting		game	pending	
 0x2f3c20	20	thumb	7	46013		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f3c34	176	thumb	7	59254		scripting		game	matched	src/game/scripting/ScriptCommandsCombatE.cpp
@@ -4767,12 +4767,12 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f3d3c	62	thumb	7	59112		scripting		game	pending	
 0x2f3d7c	52	thumb	7	65404		scripting		game	pending	
 0x2f3db0	44	thumb	7	54043		scripting		game	pending	
-0x2f3ddc	48	thumb	7	69934		scripting		game	pending	
-0x2f3e0c	68	thumb	7	61615		scripting		game	pending	
-0x2f3e50	46	thumb	7	68876		scripting		game	pending	
-0x2f3e80	76	thumb	7	69913		scripting		game	pending	
-0x2f3ecc	56	thumb	7	48881		scripting		game	pending	
-0x2f3f04	60	thumb	7	60172		scripting		game	pending	
+0x2f3ddc	48	thumb	7	69934		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f3e0c	68	thumb	7	61615		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f3e50	46	thumb	7	68876		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f3e80	76	thumb	7	69913		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f3ecc	56	thumb	7	48881		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f3f04	60	thumb	7	60172		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f3f40	18	thumb	7	58323		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
 0x2f3f54	18	thumb	7	52761		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
 0x2f3f68	18	thumb	7	52143		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
@@ -4782,16 +4782,16 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f3fb8	18	thumb	7	48253		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
 0x2f3fcc	18	thumb	7	57995		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
 0x2f3fe0	18	thumb	7	57687		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
-0x2f3ff4	88	thumb	7	46886		scripting		game	pending	
+0x2f3ff4	88	thumb	7	46886		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f404c	12	thumb	7	57045		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
 0x2f4058	74	thumb	7	64142		scripting		game	pending	
-0x2f40a4	76	thumb	7	63506		scripting		game	pending	
+0x2f40a4	76	thumb	7	63506		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f40f0	116	thumb	7	60455		scripting		game	matched	src/game/scripting/ScriptCommandsCombatA.cpp
 0x2f4164	324	thumb	7	64245		scripting		game	pending	
 0x2f42a8	80	thumb	7	71978		scripting		game	pending	
 0x2f42f8	108	thumb	7	63308		scripting		game	matched	src/game/scripting/ScriptCommandsCombatB.cpp
 0x2f4364	116	thumb	7	52655		scripting		game	matched	src/game/scripting/ScriptCommandsCombatC.cpp
-0x2f43d8	40	thumb	7	50295		scripting		game	pending	
+0x2f43d8	40	thumb	7	50295		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f4400	82	thumb	7	48022		scripting		game	pending	
 0x2f4454	18	thumb	7	66877		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
 0x2f4468	18	thumb	7	65971		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
@@ -4799,11 +4799,11 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f4490	18	thumb	7	58138		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
 0x2f44a4	18	thumb	7	50357		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
 0x2f44b8	18	thumb	7	57178		scripting		game	matched	src/game/scripting/ScriptCommandsActorActions.cpp
-0x2f44cc	74	thumb	7	53258		scripting		game	pending	
+0x2f44cc	74	thumb	7	53258		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f4518	12	thumb	7	66390		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
 0x2f4524	12	thumb	7	58729		scripting		game	matched	src/game/scripting/ScriptCommandsTargetSetup.cpp
-0x2f4530	52	thumb	7	52922		scripting		game	pending	
-0x2f4564	76	thumb	7	56174		scripting		game	pending	
+0x2f4530	52	thumb	7	52922		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2f4564	76	thumb	7	56174		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f45b0	28	thumb	7	65059		scripting		game	matched	src/game/scripting/ScriptCommandsCombatJ.cpp
 0x2f45cc	28	thumb	7	54952		scripting		game	matched	src/game/scripting/ScriptCommandsCombatJ.cpp
 0x2f45e8	40	thumb	7	72112		scripting		game	matched	src/game/scripting/ScriptCommandsCombatK.cpp
@@ -5376,10 +5376,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2f9c9c	20	arm	7	71827		scripting		game	matched	src/game/scripting/ScriptCommandsDestructorsI.cpp
 0x2f9cb0	56	thumb	7	62553		scripting		game	matched	src/game/scripting/ScriptCommandsDestructorsI.cpp
 0x2f9ce8	228	thumb	7	60170		scripting		game	pending	
-0x2f9dcc	60	thumb	7	70210		scripting		game	pending	
+0x2f9dcc	60	thumb	7	70210		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f9e08	372	thumb	7	48414		scripting		game	pending	
 0x2f9f7c	62	thumb	7	50363		scripting		game	pending	
-0x2f9fbc	58	thumb	7	72064		scripting		game	pending	
+0x2f9fbc	58	thumb	7	72064		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2f9ff8	264	thumb	7	61195		scripting		game	pending	
 0x2fa100	168	thumb	7	56769		scripting		game	pending	
 0x2fa1a8	120	thumb	7	55289		scripting		game	matched	src/game/scripting/ScriptCommandsCombatC.cpp
@@ -5388,7 +5388,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2fa4f4	156	thumb	7	71684		scripting		game	matched	src/game/scripting/ScriptCommandsCombatD.cpp
 0x2fa590	188	thumb	7	54093		scripting		game	matched	src/game/scripting/ScriptCommandsCombatF.cpp
 0x2fa64c	346	thumb	7	67945		scripting		game	pending	
-0x2fa7a8	36	thumb	7	70502		scripting		game	pending	
+0x2fa7a8	36	thumb	7	70502		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2fa7cc	64	thumb	7	59917		scripting		game	pending	
 0x2fa80c	72	thumb	7	51704		scripting		game	matched	src/game/scripting/ScriptCommandsCombatH.cpp
 0x2fa854	72	thumb	7	70231		scripting		game	matched	src/game/scripting/ScriptCommandsCombatH.cpp
@@ -5563,16 +5563,16 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2fc8e8	28	thumb	7	67258		scripting		game	matched	src/game/scripting/ScriptCommandsSystemForwarders.cpp
 0x2fc904	28	thumb	7	49337		scripting		game	matched	src/game/scripting/ScriptCommandsSystemForwarders.cpp
 0x2fc920	28	thumb	7	48609		scripting		game	matched	src/game/scripting/ScriptCommandsSystemForwarders.cpp
-0x2fc93c	54	thumb	7	46554		scripting		game	pending	
-0x2fc974	62	thumb	7	48667		scripting		game	pending	
+0x2fc93c	54	thumb	7	46554		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
+0x2fc974	62	thumb	7	48667		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2fc9b4	98	thumb	7	58292		scripting		game	pending	
 0x2fca18	32	thumb	7	61174		scripting		game	pending	
 0x2fca38	376	thumb	7	69665		scripting		game	pending	
 0x2fcbb0	388	thumb	7	51367		scripting		game	pending	
-0x2fcd34	68	thumb	7	59352		scripting		game	pending	
+0x2fcd34	68	thumb	7	59352		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2fcd78	132	thumb	7	58097		scripting		game	matched	src/game/scripting/ScriptCommandsCombatD.cpp
 0x2fcdfc	20	thumb	7	62364		scripting		game	matched	src/game/scripting/ScriptCommandsSystemForwarders.cpp
-0x2fce10	54	thumb	7	54755		scripting		game	pending	
+0x2fce10	54	thumb	7	54755		scripting		game	matched	src/game/scripting/ScriptCommandsObjectForwarders.cpp
 0x2fce48	164	thumb	7	62355		scripting		game	matched	src/game/scripting/ScriptCommandsCombatE.cpp
 0x2fceec	108	thumb	7	67350		scripting		game	matched	src/game/scripting/ScriptCommandsCombatB.cpp
 0x2fcf58	648	thumb	7	60236		scripting		game	pending	
@@ -6849,37 +6849,37 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x32fc88	32	thumb	7	69504		characters		game	matched	src/game/characters/TransformationDestructors.cpp
 0x32fca8	52	thumb	7	56307		characters		game	matched	src/game/characters/TransformationDestructors.cpp
 0x32fcdc	52	thumb	7	71563		characters		game	matched	src/game/characters/TransformationDestructors.cpp
-0x32fd10	2	thumb	7	61250		rendering		game	matched	src/game/rendering/SceneNodeStubs.cpp
-0x32fd14	2	thumb	7	60602		rendering		game	matched	src/game/rendering/SceneNodeStubs.cpp
-0x32fd18	2	thumb	7	57805		characters		game	matched	src/game/characters/AnimationTrivialCtors.cpp
-0x32fd1c	2	thumb	7	62646		characters		game	matched	src/game/characters/AnimationTrivialCtors.cpp
-0x32fd20	54	thumb	7	58906		characters		game	matched	src/game/characters/AnimationManagerSync.cpp
-0x32fd58	28	thumb	7	55937		characters		game	matched	src/game/characters/AnimationManagerAccessors.cpp
-0x32fd74	24	thumb	7	55590		characters		game	matched	src/game/characters/AnimationManagerQueries.cpp
-0x32fd8c	24	thumb	7	59047		characters		game	matched	src/game/characters/AnimationManagerQueries.cpp
-0x32fda4	30	thumb	7	51536		characters		game	matched	src/game/characters/AnimationManagerPredicates.cpp
-0x32fdc4	32	thumb	7	50823		characters		game	matched	src/game/characters/AnimationManagerPredicates.cpp
-0x32fde4	28	thumb	7	65763		characters		game	matched	src/game/characters/AnimationManagerAccessors.cpp
-0x32fe00	8	thumb	7	59008		characters		game	matched	src/game/characters/AnimationManagerQueries.cpp
-0x32fe08	36	thumb	7	67122		characters		game	matched	src/game/characters/AnimationManagerAccessors.cpp
-0x32fe2c	4	thumb	7	59544		characters		game	matched	src/game/characters/AnimationManagerQueries.cpp
-0x32fe30	8	thumb	7	69216		characters		game	matched	src/game/characters/AnimationManagerQueries.cpp
-0x32fe38	30	thumb	7	59780		characters		game	matched	src/game/characters/AnimationManagerSwitch.cpp
-0x32fe58	62	thumb	7	61352		characters		game	matched	src/game/characters/AnimationManagerSwitchAll.cpp
-0x32fe98	68	thumb	7	51102		characters		game	matched	src/game/characters/AnimationManagerAnimLists.cpp
+0x32fd10	2	thumb	7	61250		rendering		game	matched	src/game/characters/AnimationManager.cpp
+0x32fd14	2	thumb	7	60602		rendering		game	matched	src/game/characters/AnimationManager.cpp
+0x32fd18	2	thumb	7	57805		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fd1c	2	thumb	7	62646		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fd20	54	thumb	7	58906		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fd58	28	thumb	7	55937		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fd74	24	thumb	7	55590		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fd8c	24	thumb	7	59047		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fda4	30	thumb	7	51536		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fdc4	32	thumb	7	50823		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fde4	28	thumb	7	65763		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fe00	8	thumb	7	59008		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fe08	36	thumb	7	67122		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fe2c	4	thumb	7	59544		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fe30	8	thumb	7	69216		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fe38	30	thumb	7	59780		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fe58	62	thumb	7	61352		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32fe98	68	thumb	7	51102		characters		game	matched	src/game/characters/AnimationManager.cpp
 0x32fedc	164	thumb	7	51735		characters		game	pending	
-0x32ff80	44	thumb	7	68150		characters		game	matched	src/game/characters/AnimationManagerAnimLists.cpp
-0x32ffac	32	thumb	7	69844		characters		game	matched	src/game/characters/AnimationManagerPredicates.cpp
+0x32ff80	44	thumb	7	68150		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x32ffac	32	thumb	7	69844		characters		game	matched	src/game/characters/AnimationManager.cpp
 0x32ffcc	68	thumb	7	13366	13336	characters		game	pending	
-0x330010	172	thumb	7	68954		characters		game	matched	src/game/characters/AnimationManagerLoad.cpp
-0x3300bc	164	thumb	7	59662		characters		game	matched	src/game/characters/AnimationManagerLoad.cpp
-0x330160	40	thumb	7	53264		characters		game	matched	src/game/characters/AnimationManagerLifetime.cpp
-0x330188	96	thumb	7	52037		characters		game	matched	src/game/characters/AnimationManagerFilter.cpp
-0x3301e8	64	thumb	7	70933		characters		game	matched	src/game/characters/AnimationManagerLifetime.cpp
-0x330228	64	thumb	7	66054		characters		game	matched	src/game/characters/AnimationManagerLifetime.cpp
-0x330268	44	thumb	7	58583		characters		game	matched	src/game/characters/AnimationManagerLifetime.cpp
-0x330294	9968	thumb	7	56770		rendering		game	matched	src/game/rendering/DataAnimationSetRead.cpp
-0x332984	294	thumb	7	72466		rendering		game	matched	src/game/rendering/AnimationDescriptorRead.cpp
+0x330010	172	thumb	7	68954		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x3300bc	164	thumb	7	59662		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x330160	40	thumb	7	53264		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x330188	96	thumb	7	52037		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x3301e8	64	thumb	7	70933		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x330228	64	thumb	7	66054		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x330268	44	thumb	7	58583		characters		game	matched	src/game/characters/AnimationManager.cpp
+0x330294	9968	thumb	7	56770		rendering		game	matched	src/game/characters/AnimationManager.cpp
+0x332984	294	thumb	7	72466		rendering		game	matched	src/game/characters/AnimationManager.cpp
 0x332aac	24	thumb	7	57159		characters		game	pending	
 0x332ac4	52	thumb	7	65979		characters		game	matched	src/game/characters/AnimatorTreeSelectorLifetime.cpp
 0x332af8	52	thumb	7	51816		characters		game	matched	src/game/characters/AnimatorTreeSelectorLifetime.cpp
@@ -6970,26 +6970,26 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x335b34	34	thumb	7	46755		libraries	stlport	stlport	excluded	
 0x335b58	76	thumb	7	54339		characters		game	matched	src/game/characters/SceneAnimationSetBuffers.cpp
 0x335ba4	68	thumb	7	49291		characters		game	matched	src/game/characters/SceneAnimationSet.cpp
-0x335be8	4	thumb	7	61857		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335bec	8	thumb	7	65691		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335bf4	8	thumb	7	63372		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335bfc	8	thumb	7	55818		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x335c04	8	thumb	7	63862		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x335c0c	8	thumb	7	63987		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x335c14	8	thumb	7	70997		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x335c1c	14	thumb	7	46608		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335c2c	4	thumb	7	66590		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335c30	4	thumb	7	61040		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335c34	8	thumb	7	61166		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335c3c	14	thumb	7	55093		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335c4c	20	arm	7	46794		vehicles		game	pending	
-0x335c60	6	thumb	7	51892		vehicles		game	matched	src/game/vehicles/VehicleMarkerType.cpp
-0x335c68	32	thumb	7	59436		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x335c88	8	thumb	7	64578		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335c90	38	thumb	7	71311		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x335cb8	34	thumb	7	66007		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x335cdc	8	thumb	7	66496		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x335ce4	8	thumb	7	59777		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
+0x335be8	4	thumb	7	61857		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335bec	8	thumb	7	65691		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335bf4	8	thumb	7	63372		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335bfc	8	thumb	7	55818		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c04	8	thumb	7	63862		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c0c	8	thumb	7	63987		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c14	8	thumb	7	70997		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c1c	14	thumb	7	46608		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c2c	4	thumb	7	66590		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c30	4	thumb	7	61040		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c34	8	thumb	7	61166		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c3c	14	thumb	7	55093		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c4c	20	arm	7	46794		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c60	6	thumb	7	51892		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c68	32	thumb	7	59436		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c88	8	thumb	7	64578		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335c90	38	thumb	7	71311		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335cb8	34	thumb	7	66007		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335cdc	8	thumb	7	66496		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335ce4	8	thumb	7	59777		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335cec	16	thumb	7	57423		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335cfc	4	thumb	7	50003		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335d00	4	thumb	7	58381		vehicles		game	matched	src/game/vehicles/Boat.cpp
@@ -7002,36 +7002,36 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x335d28	6	thumb	7	71621		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335d30	6	thumb	7	59160		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335d38	40	thumb	7	57225		vehicles		game	matched	src/game/vehicles/Boat.cpp
-0x335d60	36	thumb	7	58310		vehicles		game	matched	src/game/vehicles/VehicleImpactSounds.cpp
-0x335d84	36	thumb	7	59062		vehicles		game	matched	src/game/vehicles/VehicleImpactSounds.cpp
-0x335da8	36	thumb	7	62150		vehicles		game	matched	src/game/vehicles/VehicleImpactSounds.cpp
-0x335dcc	58	thumb	7	64411		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
+0x335d60	36	thumb	7	58310		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335d84	36	thumb	7	59062		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335da8	36	thumb	7	62150		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x335dcc	58	thumb	7	64411		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335e08	84	thumb	7	51481		vehicles		game	pending	
-0x335e60	836	thumb	7	53320		vehicles		game	matched	src/game/vehicles/BoatHandleDestruction.cpp
+0x335e60	836	thumb	7	53320		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x3361a8	28	thumb	7	55335		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x3361c4	28	thumb	7	56121		vehicles		game	matched	src/game/vehicles/Boat.cpp
-0x3361e0	284	thumb	7	64346		vehicles		game	matched	src/game/vehicles/BoatSpinWheels.cpp
-0x3362fc	188	thumb	7	67477		vehicles		game	matched	src/game/vehicles/BoatDriveSfx.cpp
-0x3363b8	142	thumb	7	61617		vehicles		game	matched	src/game/vehicles/BoatInitDynamicHeight.cpp
+0x3361e0	284	thumb	7	64346		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x3362fc	188	thumb	7	67477		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x3363b8	142	thumb	7	61617		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x336448	20	thumb	7	66669		vehicles		game	matched	src/game/vehicles/Boat.cpp
-0x33645c	468	thumb	7	67554		vehicles		game	matched	src/game/vehicles/BoatGrabSceneNode.cpp
-0x336630	240	thumb	7	65853		vehicles		game	matched	src/game/vehicles/BoatSetupSceneNode.cpp
-0x336720	152	thumb	7	48540		vehicles		game	matched	src/game/vehicles/BoatDropSceneNode.cpp
-0x3367b8	472	thumb	7	66055		vehicles		game	matched	src/game/vehicles/BoatGrabSceneNode.cpp
-0x336990	52	thumb	7	64831		vehicles		game	matched	src/game/vehicles/VehicleSubclassWarmUp.cpp
+0x33645c	468	thumb	7	67554		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x336630	240	thumb	7	65853		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x336720	152	thumb	7	48540		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x3367b8	472	thumb	7	66055		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x336990	52	thumb	7	64831		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x3369c4	464	thumb	7	56746		vehicles		game	pending	
-0x336b94	40	thumb	7	50496		vehicles		game	matched	src/game/vehicles/BoatDestructors.cpp
-0x336bbc	18	thumb	7	52517		vehicles		game	matched	src/game/vehicles/BoatDestructors.cpp
-0x336bd0	40	thumb	7	69060		vehicles		game	matched	src/game/vehicles/BoatDestructors.cpp
+0x336b94	40	thumb	7	50496		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x336bbc	18	thumb	7	52517		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x336bd0	40	thumb	7	69060		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x336bf8	352	thumb	7	13664	13587	vehicles		game	pending	
-0x336d58	272	thumb	7	45977		vehicles		game	matched	src/game/vehicles/BoatConstructors.cpp
-0x336e68	272	thumb	7	64852		vehicles		game	matched	src/game/vehicles/BoatConstructors.cpp
+0x336d58	272	thumb	7	45977		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x336e68	272	thumb	7	64852		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x336f78	1272	thumb	7	65747		vehicles		game	pending	
-0x337470	540	thumb	7	64941		vehicles		game	matched	src/game/vehicles/VehicleSubclassCollision.cpp
+0x337470	540	thumb	7	64941		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x33768c	2224	thumb	7	63351		vehicles		game	pending	
 0x337f40	6280	thumb	7	72354		vehicles		game	pending	
-0x3397c8	276	thumb	7	51630		vehicles		game	matched	src/game/vehicles/BoatCreateWheels.cpp
-0x3398dc	408	thumb	7	65291		vehicles		game	matched	src/game/vehicles/BoatResetBodyPosition.cpp
+0x3397c8	276	thumb	7	51630		vehicles		game	matched	src/game/vehicles/Boat.cpp
+0x3398dc	408	thumb	7	65291		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x339a74	8	thumb	7	63797		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
 0x339a7c	4	thumb	7	63628		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
 0x339a80	48	thumb	7	68265		rendering		game	matched	src/game/rendering/SetupRenderLayer.cpp

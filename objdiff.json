@@ -9,11 +9,6 @@
       "base_path": "build/android-arm/base/libpng-probe.o"
     },
     {
-      "name": "vehicle-left-eject-animation",
-      "target_path": "build/android-arm/target/vehicle-left-eject-animation.o",
-      "base_path": "build/android-arm/base/vehicle-left-eject-animation.o"
-    },
-    {
       "name": "gs3dstuff-optimize-hierarchy",
       "target_path": "build/android-arm/target/gs3dstuff-optimize-hierarchy.o",
       "base_path": "build/android-arm/base/gs3dstuff-optimize-hierarchy.o"
@@ -974,11 +969,6 @@
       "base_path": "build/android-arm/base/script-manager-checkpoint.elf"
     },
     {
-      "name": "animation-descriptor-read",
-      "target_path": "build/android-arm/target/animation-descriptor-read.o",
-      "base_path": "build/android-arm/base/animation-descriptor-read.elf"
-    },
-    {
       "name": "actor-exit-climb-setup",
       "target_path": "build/android-arm/target/actor-exit-climb-setup.o",
       "base_path": "build/android-arm/base/actor-exit-climb-setup.elf"
@@ -1032,16 +1022,6 @@
       "name": "car-drop-scene-node",
       "target_path": "build/android-arm/target/car-drop-scene-node.o",
       "base_path": "build/android-arm/base/car-drop-scene-node.elf"
-    },
-    {
-      "name": "boat-drop-scene-node",
-      "target_path": "build/android-arm/target/boat-drop-scene-node.o",
-      "base_path": "build/android-arm/base/boat-drop-scene-node.elf"
-    },
-    {
-      "name": "boat-init-dynamic-height",
-      "target_path": "build/android-arm/target/boat-init-dynamic-height.o",
-      "base_path": "build/android-arm/base/boat-init-dynamic-height.elf"
     },
     {
       "name": "helicopter-apply-stop-condition",
@@ -1204,19 +1184,9 @@
       "base_path": "build/android-arm/base/car-reset-body-position.objdiff.elf"
     },
     {
-      "name": "boat-reset-body-position",
-      "target_path": "build/android-arm/target/boat-reset-body-position.o",
-      "base_path": "build/android-arm/base/boat-reset-body-position.objdiff.elf"
-    },
-    {
       "name": "car-create-wheels",
       "target_path": "build/android-arm/target/car-create-wheels.o",
       "base_path": "build/android-arm/base/car-create-wheels.objdiff.elf"
-    },
-    {
-      "name": "boat-create-wheels",
-      "target_path": "build/android-arm/target/boat-create-wheels.o",
-      "base_path": "build/android-arm/base/boat-create-wheels.objdiff.elf"
     },
     {
       "name": "helicopter-create-wheels",
@@ -1939,11 +1909,6 @@
       "base_path": "build/android-arm/base/moto-members.elf"
     },
     {
-      "name": "boat-members",
-      "target_path": "build/android-arm/target/boat-members.o",
-      "base_path": "build/android-arm/base/boat-members.elf"
-    },
-    {
       "name": "helicopter-members",
       "target_path": "build/android-arm/target/helicopter-members.o",
       "base_path": "build/android-arm/base/helicopter-members.elf"
@@ -2142,11 +2107,6 @@
       "name": "weapon-manager-inventory",
       "target_path": "build/android-arm/target/weapon-manager-inventory.o",
       "base_path": "build/android-arm/base/weapon-manager-inventory.o"
-    },
-    {
-      "name": "vehicle-trivial-accessors",
-      "target_path": "build/android-arm/target/vehicle-trivial-accessors.o",
-      "base_path": "build/android-arm/base/vehicle-trivial-accessors.o"
     },
     {
       "name": "grenade-molotov-explode",
@@ -2979,11 +2939,6 @@
       "base_path": "build/android-arm/base/hud-element-draw2d-thunk.objdiff.elf"
     },
     {
-      "name": "boat-destructors",
-      "target_path": "build/android-arm/target/boat-destructors.o",
-      "base_path": "build/android-arm/base/boat-destructors.objdiff.elf"
-    },
-    {
       "name": "helicopter-destructors",
       "target_path": "build/android-arm/target/helicopter-destructors.o",
       "base_path": "build/android-arm/base/helicopter-destructors.objdiff.elf"
@@ -3024,11 +2979,6 @@
       "base_path": "build/android-arm/base/molotov-destructors.objdiff.elf"
     },
     {
-      "name": "animation-manager-accessors",
-      "target_path": "build/android-arm/target/animation-manager-accessors.o",
-      "base_path": "build/android-arm/base/animation-manager-accessors.objdiff.elf"
-    },
-    {
       "name": "animobject-destructors",
       "target_path": "build/android-arm/target/animobject-destructors.o",
       "base_path": "build/android-arm/base/animobject-destructors.objdiff.elf"
@@ -3052,11 +3002,6 @@
       "name": "scene-animation-set",
       "target_path": "build/android-arm/target/scene-animation-set.o",
       "base_path": "build/android-arm/base/scene-animation-set.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-lifetime",
-      "target_path": "build/android-arm/target/animation-manager-lifetime.o",
-      "base_path": "build/android-arm/base/animation-manager-lifetime.objdiff.elf"
     },
     {
       "name": "animation-manager-get-instance",
@@ -3084,19 +3029,9 @@
       "base_path": "build/android-arm/base/character-collisions-splash-kick.objdiff.elf"
     },
     {
-      "name": "animation-manager-anim-lists",
-      "target_path": "build/android-arm/target/animation-manager-anim-lists.o",
-      "base_path": "build/android-arm/base/animation-manager-anim-lists.objdiff.elf"
-    },
-    {
       "name": "physic-attributes-small",
       "target_path": "build/android-arm/target/physic-attributes-small.o",
       "base_path": "build/android-arm/base/physic-attributes-small.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-load",
-      "target_path": "build/android-arm/target/animation-manager-load.o",
-      "base_path": "build/android-arm/base/animation-manager-load.objdiff.elf"
     },
     {
       "name": "character-particles-fx",
@@ -3127,11 +3062,6 @@
       "name": "data-animation-set-assign",
       "target_path": "build/android-arm/target/data-animation-set-assign.o",
       "base_path": "build/android-arm/base/data-animation-set-assign.o"
-    },
-    {
-      "name": "data-animation-set-read",
-      "target_path": "build/android-arm/target/data-animation-set-read.o",
-      "base_path": "build/android-arm/base/data-animation-set-read.o"
     },
     {
       "name": "renderfx-initialize-glyph-texture-cache",
@@ -4159,16 +4089,6 @@
       "base_path": "build/android-arm/base/player-trivial.o"
     },
     {
-      "name": "animation-manager-queries",
-      "target_path": "build/android-arm/target/animation-manager-queries.o",
-      "base_path": "build/android-arm/base/animation-manager-queries.elf"
-    },
-    {
-      "name": "animation-manager-switch",
-      "target_path": "build/android-arm/target/animation-manager-switch.o",
-      "base_path": "build/android-arm/base/animation-manager-switch.elf"
-    },
-    {
       "name": "animator-tree-selector-controls",
       "target_path": "build/android-arm/target/animator-tree-selector-controls.o",
       "base_path": "build/android-arm/base/animator-tree-selector-controls.elf"
@@ -4182,11 +4102,6 @@
       "name": "physic-attributes-trivial",
       "target_path": "build/android-arm/target/physic-attributes-trivial.o",
       "base_path": "build/android-arm/base/physic-attributes-trivial.o"
-    },
-    {
-      "name": "animation-manager-predicates",
-      "target_path": "build/android-arm/target/animation-manager-predicates.o",
-      "base_path": "build/android-arm/base/animation-manager-predicates.elf"
     },
     {
       "name": "wanted-level-manager",
@@ -4209,11 +4124,6 @@
       "base_path": "build/android-arm/base/character-misc.elf"
     },
     {
-      "name": "animation-manager-sync",
-      "target_path": "build/android-arm/target/animation-manager-sync.o",
-      "base_path": "build/android-arm/base/animation-manager-sync.o"
-    },
-    {
       "name": "player-misc",
       "target_path": "build/android-arm/target/player-misc.o",
       "base_path": "build/android-arm/base/player-misc.objdiff.elf"
@@ -4227,11 +4137,6 @@
       "name": "player-state",
       "target_path": "build/android-arm/target/player-state.o",
       "base_path": "build/android-arm/base/player-state.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-switch-all",
-      "target_path": "build/android-arm/target/animation-manager-switch-all.o",
-      "base_path": "build/android-arm/base/animation-manager-switch-all.elf"
     },
     {
       "name": "character-shout",
@@ -4252,11 +4157,6 @@
       "name": "player-vehicle-exit",
       "target_path": "build/android-arm/target/player-vehicle-exit.o",
       "base_path": "build/android-arm/base/player-vehicle-exit.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-filter",
-      "target_path": "build/android-arm/target/animation-manager-filter.o",
-      "base_path": "build/android-arm/base/animation-manager-filter.elf"
     },
     {
       "name": "character-props",
@@ -4629,11 +4529,6 @@
       "base_path": "build/android-arm/base/helicopter-stop-driving.objdiff.elf"
     },
     {
-      "name": "boat-setup-scene-node",
-      "target_path": "build/android-arm/target/boat-setup-scene-node.o",
-      "base_path": "build/android-arm/base/boat-setup-scene-node.objdiff.elf"
-    },
-    {
       "name": "character-die",
       "target_path": "build/android-arm/target/character-die.o",
       "base_path": "build/android-arm/base/character-die.objdiff.elf"
@@ -4647,11 +4542,6 @@
       "name": "vehicle-subclass-collision",
       "target_path": "build/android-arm/target/vehicle-subclass-collision.o",
       "base_path": "build/android-arm/base/vehicle-subclass-collision.elf"
-    },
-    {
-      "name": "vehicle-queries",
-      "target_path": "build/android-arm/target/vehicle-queries.o",
-      "base_path": "build/android-arm/base/vehicle-queries.elf"
     },
     {
       "name": "car-grab-scene-node",
@@ -4704,11 +4594,6 @@
       "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"
     },
     {
-      "name": "boat-drive-sfx",
-      "target_path": "build/android-arm/target/boat-drive-sfx.o",
-      "base_path": "build/android-arm/base/boat-drive-sfx.objdiff.elf"
-    },
-    {
       "name": "moto-load-extra-nodes",
       "target_path": "build/android-arm/target/moto-load-extra-nodes.o",
       "base_path": "build/android-arm/base/moto-load-extra-nodes.objdiff.elf"
@@ -4717,11 +4602,6 @@
       "name": "car-constructors",
       "target_path": "build/android-arm/target/car-constructors.o",
       "base_path": "build/android-arm/base/car-constructors.objdiff.elf"
-    },
-    {
-      "name": "boat-constructors",
-      "target_path": "build/android-arm/target/boat-constructors.o",
-      "base_path": "build/android-arm/base/boat-constructors.objdiff.elf"
     },
     {
       "name": "moto-constructors",
@@ -4737,11 +4617,6 @@
       "name": "helicopter-grab-scene-node",
       "target_path": "build/android-arm/target/helicopter-grab-scene-node.o",
       "base_path": "build/android-arm/base/helicopter-grab-scene-node.objdiff.elf"
-    },
-    {
-      "name": "boat-grab-scene-node",
-      "target_path": "build/android-arm/target/boat-grab-scene-node.o",
-      "base_path": "build/android-arm/base/boat-grab-scene-node.objdiff.elf"
     },
     {
       "name": "helicopter-setup-scene-node",
@@ -4857,11 +4732,6 @@
       "name": "input-driving-acceleration",
       "target_path": "build/android-arm/target/input-driving-acceleration.o",
       "base_path": "build/android-arm/base/input-driving-acceleration.objdiff.elf"
-    },
-    {
-      "name": "vehicles-boat-handle-destruction",
-      "target_path": "build/android-arm/target/vehicles-boat-handle-destruction.o",
-      "base_path": "build/android-arm/base/vehicles-boat-handle-destruction.objdiff.elf"
     },
     {
       "name": "vehicles-helicopter-spin-wheels",
@@ -5692,11 +5562,6 @@
       "name": "collision-body-def-write",
       "target_path": "build/android-arm/target/collision-body-def-write.o",
       "base_path": "build/android-arm/base/collision-body-def-write.objdiff.elf"
-    },
-    {
-      "name": "boat-spin-wheels",
-      "target_path": "build/android-arm/target/boat-spin-wheels.o",
-      "base_path": "build/android-arm/base/boat-spin-wheels.objdiff.elf"
     },
     {
       "name": "mv-point-inside-triangle",
@@ -6667,6 +6532,16 @@
       "name": "vehicle-start-driving",
       "target_path": "build/android-arm/target/vehicle-start-driving.o",
       "base_path": "build/android-arm/base/vehicle-start-driving.objdiff.elf"
+    },
+    {
+      "name": "tu-animation-manager",
+      "target_path": "build/android-arm/target/tu-animation-manager.o",
+      "base_path": "build/android-arm/base/tu-animation-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-boat",
+      "target_path": "build/android-arm/target/tu-boat.o",
+      "base_path": "build/android-arm/base/tu-boat.objdiff.elf"
     }
   ]
 }

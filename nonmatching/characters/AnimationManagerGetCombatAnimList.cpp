@@ -1,5 +1,5 @@
 // Near match for AnimationManager::getCombatAnimList (0x32fedc, 164 B).
-// Compile together with the declarations in src/game/characters/AnimationManagerLoad.cpp.
+// Compile together with the declarations in src/game/characters/AnimationManager.cpp (tu-animation-manager).
 
 void AnimationManager::getCombatAnimList(Character& character, const Weapon& weapon) const
 {
