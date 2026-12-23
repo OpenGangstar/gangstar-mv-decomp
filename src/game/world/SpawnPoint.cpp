@@ -17,6 +17,8 @@ extern "C" double sqrt(double value);
 
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
+extern "C" void* memset(void* destination, int value, unsigned int size);
+
 void CustomFree(void* pointer, int hint);
 
 namespace glitch {
@@ -143,11 +145,9 @@ public:
     ~vector();
     T* begin() { return start; }
     T* end() { return finish; }
-    void clear()
-    {
-        if (start != finish)
-            finish = start;
-    }
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+    void clear() { erase(begin(), end()); }
     void push_back(const T& value)
     {
         if (finish != endOfStorage) {
@@ -159,6 +159,18 @@ public:
     }
     void _M_insert_overflow(T* position, const T& value, const __true_type& trivial,
                             unsigned int count, bool atEnd);
+    static T* copyTrivial(const T* first, const T* last, T* result)
+    {
+        const unsigned int size = (const char*)last - (const char*)first;
+        return size != 0 ? (T*)((char*)memmove(result, first, size) + size) : result;
+    }
+    // STLport's range erase; clear() uses it for the whole vector, where the copy is empty.
+    T* erase(T* first, T* last)
+    {
+        if (first != last)
+            finish = copyTrivial(last, finish, first);
+        return first;
+    }
     T* erase(T* position)
     {
         if (position + 1 != finish) {
@@ -325,7 +337,7 @@ public:
     virtual void slot1();
     virtual void slot2();
     virtual void slot3();
-    virtual void slot4();
+    virtual void release();                                        // +16
     virtual void slot5();
     virtual void slot6();
     virtual void slot7();
@@ -478,6 +490,7 @@ typedef std::vector<SpawnZone*, GameAllocator<SpawnZone*> > SpawnZoneVector;
 
 extern MetatypeSpawnConstants* s_metatypesSpawnCst[];
 extern unsigned char* s_spawnMetatypes[];
+extern unsigned char s_metatypesCount[];
 extern bool gUseSpawn;
 extern LevelObject* s_spawnPool[];
 extern SpawnInfo gSpawnInfos[7];
@@ -540,6 +553,7 @@ public:
     static LevelObject* spawn(int metatype);
     static void releaseSpawnObject(LevelObject* object);
     static void UpdateSpawnCenters(unsigned int elapsed);
+    static void ClearAllSpawnInstances();
 
     static vector3df s_innerCenterCar;
     static vector3df s_innerCenterParkedCar;
@@ -1027,6 +1041,35 @@ void SpawnPoint::_initRoadBlock()
 SpawnPoint::SpawnPoint()
 {
     gSpawnPoints.push_back(this);
+}
+
+// Releases every pooled object and metatype list, resets the spawn tables, deletes all
+// spawn zones and spawn points and forgets the chased vehicle. Retail clears only the
+// first 256 bytes of the pointer table s_spawnMetatypes.
+void SpawnPoint::ClearAllSpawnInstances()
+{
+    for (int i = 0; i < 256; i++) {
+        if (s_spawnPool[i]) {
+            s_spawnPool[i]->release();
+            s_spawnPool[i] = 0;
+        }
+    }
+    for (int i = 0; i < 256; i++) {
+        delete[] s_spawnMetatypes[i];
+        s_spawnMetatypes[i] = 0;
+    }
+    memset(s_metatypesCount, 0, 256);
+    memset(s_spawnMetatypes, 0, 256);
+    memset(s_metatypesSpawnCst, 0, 1024);
+    memset(s_spawnPool, 0, 1024);
+    s_spawnedCops = 0;
+    for (unsigned int i = 0; i < gSpawnZones.size(); i++)
+        delete gSpawnZones[i];
+    for (unsigned int i = 0; i < gSpawnPoints.size(); i++)
+        delete gSpawnPoints[i];
+    gSpawnZones.clear();
+    gSpawnPoints.clear();
+    gChasedVehicle = 0;
 }
 
 // Erases a zone from the global spawn-zone vector.

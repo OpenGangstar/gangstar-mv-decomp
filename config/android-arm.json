@@ -4645,6 +4645,10 @@
           "kind": "code",
           "address": "0x32e551"
         },
+        "_ZN10SpawnPoint22ClearAllSpawnInstancesEv": {
+          "kind": "code",
+          "address": "0x32e5b1"
+        },
         "_ZN9SpawnZone6RemoveEPS_": {
           "kind": "code",
           "address": "0x32e6e5"
@@ -4913,6 +4917,12 @@
           "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
           "plt_got": "0x673c08"
         },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "plt_got": "0x673d68",
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+        },
         "sqrt": {
           "address": "0x27e730",
           "size": 12,
@@ -5001,6 +5011,9 @@
         },
         "gUseSpawn": {
           "got_slot": "0x676898"
+        },
+        "s_metatypesCount": {
+          "got_slot": "0x677148"
         },
         "s_metatypesSpawnCst": {
           "got_slot": "0x674548"
