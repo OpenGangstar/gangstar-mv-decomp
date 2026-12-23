@@ -76566,11 +76566,10 @@
         }
       },
       "local_rodata": {
-        ".rodata.kRadioFile": {
+        ".rodata.str1.4": {
           "address": "0x5b9b38",
           "size": 64,
-          "sha256": "1898b4f59e41692fea56519927955aa5fa485b3b9537ce1b7a01f0605922d102",
-          "merged_foreign": true
+          "sha256": "1898b4f59e41692fea56519927955aa5fa485b3b9537ce1b7a01f0605922d102"
         }
       }
     },

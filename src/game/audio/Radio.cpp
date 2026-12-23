@@ -17,10 +17,9 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
     return CustomAlloc(size, filename, line, category);
 }
 
-// Retail merges this path into CarBar.cpp's .rodata; the named array keeps it at
-// its retail address.
-static const char kRadioFile[] __attribute__((section(".rodata.kRadioFile"))) =
-    "..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\Elements\\Radio.cpp";
+// The source path is a plain literal, as in WCH; it lands in the pooled
+// .rodata.str1.4 at its retail address in CarBar.cpp's .rodata.
+#define RADIO_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\Elements\\Radio.cpp"
 
 class ASprite {
 public:
@@ -164,7 +163,7 @@ void Radio::processTouch(long touch)
 
 Radio::Radio(ASprite* sprite, int frame, int stationAnimation, int unknown100, int unknown104,
              int disabledFrame, int mutedAnimation)
-    : SwipeButton(sprite, frame), animation(new (kRadioFile, 20, 1) AnimObject),
+    : SwipeButton(sprite, frame), animation(new (RADIO_FILE, 20, 1) AnimObject),
       stationAnimation(stationAnimation), unknown100(unknown100), unknown104(unknown104),
       disabledFrame(disabledFrame), mutedAnimation(mutedAnimation), radioFlags(0)
 {
