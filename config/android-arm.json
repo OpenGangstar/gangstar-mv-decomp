@@ -55820,6 +55820,10 @@
         "_ZN21CStreamTextureManager3GetEv": {
           "kind": "code",
           "address": "0x2e17e1"
+        },
+        "_ZN21CStreamTextureManager6UninitEv": {
+          "address": "0x2e1b89",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -55853,6 +55857,11 @@
           "size": 4,
           "sha256": "317d0a67fe94ccd9a6fe24dc4ba8ced36decd2940643b8dd8fd20a623341eb6a"
         },
+        "_ZN14CStreamTextureD1Ev": {
+          "address": "0x2dfd11",
+          "size": 156,
+          "sha256": "dbda8809c49b16a24e26fcbcdca74065d439cbb3530e75cb549b29ae212b3f89"
+        },
         "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
           "address": "0x283bc5",
           "size": 36,
@@ -55863,10 +55872,20 @@
           "size": 32,
           "sha256": "7c6fab3f230325a4c0cd6fa38943b7e637d55b7be3dc594b28a84e982514fce1"
         },
+        "_ZNSt6vectorIP14CStreamTexture13GameAllocatorIS1_EE14_M_fill_insertEPS1_jRKS1_": {
+          "address": "0x2e1b59",
+          "size": 48,
+          "sha256": "6c107de5226aa43c05b8aa06851f6df44d56a3a02c5895d6b4a952796d7955dd"
+        },
         "_ZNSt6vectorIP14CStreamTexture13GameAllocatorIS1_EE20_M_allocate_and_copyIPS1_EES6_RjT_S8_": {
           "address": "0x2e1699",
           "size": 32,
           "sha256": "65020729f5980f1522af1cf101d583e3cd6674e6d3e4e2e5027074a00c12a035"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
         "__aeabi_atexit": {
           "address": "0x27e844",

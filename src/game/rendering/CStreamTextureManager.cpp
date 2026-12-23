@@ -15,6 +15,7 @@
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int hint);
+void operator delete(void*) throw();
 
 extern bool gUseTextureStreaming;
 
@@ -69,6 +70,22 @@ public:
     unsigned int capacity() const { return _M_end_of_storage - _M_start; }
     T& operator[](unsigned int index) { return _M_start[index]; }
 
+    void resize(unsigned int count, const T& value = T())
+    {
+        if (count < size())
+            erase(_M_start + count, _M_finish);
+        else
+            _M_fill_insert(_M_finish, count - size(), value);
+    }
+
+    void erase(T* first, T* last)
+    {
+        if (first != last)
+            _M_finish = first;
+    }
+
+    void _M_fill_insert(T* position, unsigned int count, const T& value);
+
     void _M_set(T* start, T* finish, T* end)
     {
         _M_start = start;
@@ -87,6 +104,7 @@ public:
 
 class CStreamTexture {
 public:
+    ~CStreamTexture();
     int getPoolMaterialID();
     boost::intrusive_ptr<glitch::video::CMaterial> getPoolMaterial();
 };
@@ -214,4 +232,13 @@ CStreamTextureManager* CStreamTextureManager::Get()
 {
     static CStreamTextureManager s_Inst;
     return &s_Inst;
+}
+
+void CStreamTextureManager::Uninit()
+{
+    for (int i = 0; m_textures.size() > i; ++i) {
+        if (m_textures[i])
+            delete m_textures[i];
+    }
+    m_textures.resize(0);
 }
