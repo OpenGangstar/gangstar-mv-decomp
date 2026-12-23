@@ -25,14 +25,157 @@
 // in retail address order. Partial Miami ABI views only: the pool index
 // sits at +0, the pool vector at +24, the CRC table at +36, the update
 // timer at +0x424 and its interval at +0x428. Node's inline constructor
-// and destructor (retail WEAK, no matched caller here) stay in units
-// node-constructor and node-destructor; getPoolID(const char*) stays in
-// its bespoke-profile unit.
+// and destructor are retail WEAK with no matched caller here, so they are
+// kept_weak (emitted with the used attribute). getPoolID(const char*) and
+// its file-system views come from the retired bespoke-profile unit
+// scene-node-manager-get-pool-id (WCH SceneNodeManager.cpp:228-234); it
+// needs -fstack-protector, which the other functions tolerate.
 
 namespace glitch {
 namespace scene {
-class ISceneNode;
+class ISceneNode {
+public:
+    virtual void unknownSceneNodeSlot0();
+    virtual void unknownSceneNodeSlot1();
+    virtual void unknownSceneNodeSlot2();
+    virtual void unknownSceneNodeSlot3();
+    virtual void unknownSceneNodeSlot4();
+    virtual void unknownSceneNodeSlot5();
+    virtual void unknownSceneNodeSlot6();
+    virtual void unknownSceneNodeSlot7();
+    virtual void unknownSceneNodeSlot8();
+    virtual void unknownSceneNodeSlot9();
+    virtual void unknownSceneNodeSlot10();
+    virtual void unknownSceneNodeSlot11();
+    virtual void unknownSceneNodeSlot12();
+    virtual void unknownSceneNodeSlot13();
+    virtual void unknownSceneNodeSlot14();
+    virtual void unknownSceneNodeSlot15();
+    virtual void unknownSceneNodeSlot16();
+    virtual void unknownSceneNodeSlot17();
+    virtual void setVisible(bool visible);     // slot 18 (+72)
+    virtual void unknownSceneNodeSlot19();
+    virtual void unknownSceneNodeSlot20();
+    virtual void unknownSceneNodeSlot21();
+    virtual void unknownSceneNodeSlot22();
+    virtual void addChild(ISceneNode* child);  // slot 23 (+92)
+    virtual void unknownSceneNodeSlot24();
+    virtual void unknownSceneNodeSlot25();
+    virtual void remove();                     // slot 26 (+104)
+};
+
+struct ISceneManager {
+    void* vtable;
+    ISceneNode* root;  // +4
+};
 } // namespace scene
+} // namespace glitch
+
+void dropAllInOne(glitch::scene::ISceneNode* node);
+
+void GlitchFree(void* allocation);
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { DefaultMemoryHint = 0 };
+}
+
+namespace core {
+template<class T, memory::E_MEMORY_HINT Hint>
+class SAllocator {};
+}
+
+class IReferenceCounted {
+public:
+    virtual ~IReferenceCounted();
+    virtual void onDelete();
+
+    void grab() const { ++referenceCount; }
+    bool drop() const;
+
+private:
+    mutable int referenceCount;
+};
+}
+
+// Narrow STLport view for the string specialization in the Miami library.
+namespace std {
+template<class T> struct char_traits;
+template<class T, class Traits, class Allocator> class basic_string;
+
+template<class Allocator>
+class basic_string<char, char_traits<char>, Allocator> {
+public:
+    basic_string(const char* source, const Allocator& allocator = Allocator());
+
+    ~basic_string()
+    {
+        if (storageLimit != storage.local + sizeof(storage.local) && storage.heap)
+            GlitchFree(storage.heap);
+    }
+
+    const char* c_str() const
+    {
+        return storageLimit == storage.local + sizeof(storage.local)
+            ? storage.local : storage.heap;
+    }
+
+private:
+    union {
+        char local[16];
+        char* heap;
+    } storage;
+    char* finish;
+    char* storageLimit;
+};
+}
+
+namespace glitch {
+namespace io {
+class IReadFile;
+class IWriteFile;
+typedef std::basic_string<char, std::char_traits<char>,
+    core::SAllocator<char, memory::DefaultMemoryHint> > FilePath;
+
+class IFileSystem : public IReferenceCounted {
+public:
+    virtual IReadFile* createAndOpenFile(const char*) = 0;
+    virtual IReadFile* createMemoryReadFile(void*, int, const char*, bool) = 0;
+    virtual IWriteFile* createAndWriteFile(const char*, bool) = 0;
+    virtual bool addZipFileArchive(const char*, bool, bool) = 0;
+    virtual bool addFolderFileArchive(const char*, bool, bool) = 0;
+    virtual bool addPakFileArchive(const char*, bool, bool) = 0;
+    virtual void addObfuscationFileMap(const char*, unsigned char, FilePath) = 0;
+    virtual bool removeFileArchive(const char*) = 0;
+    virtual const char* getWorkingDirectory() = 0;
+    virtual bool changeWorkingDirectoryTo(const char*) = 0;
+    virtual FilePath getAbsolutePath(const FilePath&) const = 0;
+};
+}
+
+namespace {
+class FileSystemReference {
+public:
+    explicit FileSystemReference(io::IFileSystem* fileSystem) : pointer(fileSystem)
+    {
+        if (pointer)
+            pointer->grab();
+    }
+
+    ~FileSystemReference()
+    {
+        if (pointer)
+            pointer->drop();
+    }
+
+    io::IFileSystem* operator->() const { return pointer; }
+
+private:
+    FileSystemReference(const FileSystemReference&);
+    FileSystemReference& operator=(const FileSystemReference&);
+    io::IFileSystem* pointer;
+};
+}
 } // namespace glitch
 
 namespace std {
@@ -150,6 +293,8 @@ public:
 
 class Node {
 public:
+    __attribute__((used)) Node(glitch::scene::ISceneNode* node);
+    __attribute__((used)) ~Node();
     void setupUnmanaged(int parameterCount);
 
     bool active;                          // +0
@@ -167,18 +312,24 @@ public:
     GameVector<Node*> nodes; // +24
 };
 
-// report() only forwards to one virtual slot (+12) of an object reached
-// through Application +0x179bc and +0x20; the names are unknown.
+// report() only forwards to one virtual slot (+12) of the timer reached
+// through Application +0x179bc (the device) and +0x20; Node's constructor
+// reads the creation time from the same slot.
 struct ReportTarget {
     virtual void slot0();
     virtual void slot1();
     virtual void slot2();
-    virtual void report(); // +12
+    virtual unsigned int getRealTime(); // +12
 };
 
 struct ReportOwner {
-    unsigned char unknown0[0x20];
+    glitch::io::IFileSystem* getFileSystem() const { return fileSystem; }
+
+    unsigned char unknown0[0x1c];
+    glitch::scene::ISceneManager* sceneManager; // +0x1c
     ReportTarget* target; // +0x20
+    unsigned char unknown24[0x34 - 0x24];
+    glitch::io::IFileSystem* fileSystem; // +0x34
 };
 
 class Application {
@@ -188,6 +339,30 @@ public:
     ReportOwner* reportOwner; // +0x179bc
 };
 
+// Retail WEAK; no matched caller here, so both are kept_weak.
+inline Node::Node(glitch::scene::ISceneNode* node)
+    : active(true), sceneNode(node), parameters(0),
+      creationTime(Application::GetInstance()->reportOwner->target->getRealTime()), onRemove(0)
+{
+    node->setVisible(false);
+    Application::GetInstance()->reportOwner->sceneManager->root->addChild(node);
+}
+
+inline Node::~Node()
+{
+    if (sceneNode) {
+        if (onRemove)
+            onRemove(0, sceneNode, 0, reinterpret_cast<char*>(parameters));
+        sceneNode->remove();
+        dropAllInOne(sceneNode);
+        sceneNode = 0;
+    }
+    if (parameters) {
+        delete[] reinterpret_cast<char*>(parameters);
+        parameters = 0;
+    }
+}
+
 class SceneNodeManager {
 public:
     SceneNodeManager();
@@ -195,6 +370,8 @@ public:
 
     void setup();
     int getPoolID(int key) const;
+    int getPoolID(const char* path) const;
+    unsigned int crc(const char* name) const;
     void report() const;
     void reclaimGarbage(bool force);
     void update(int elapsed);
@@ -244,7 +421,7 @@ int SceneNodeManager::getPoolID(int key) const
 
 void SceneNodeManager::report() const
 {
-    Application::GetInstance()->reportOwner->target->report();
+    Application::GetInstance()->reportOwner->target->getRealTime();
 }
 
 void SceneNodeManager::update(int elapsed)
@@ -279,4 +456,13 @@ bool SceneNodeManager::manage(int poolID, LevelObject* owner, int count)
 SceneNodeManager::~SceneNodeManager()
 {
     tearDown();
+}
+
+typedef char FilePathSize[sizeof(glitch::io::FilePath) == 24 ? 1 : -1];
+
+int SceneNodeManager::getPoolID(const char* path) const
+{
+    glitch::FileSystemReference fileSystem(Application::GetInstance()->reportOwner->getFileSystem());
+    const int key = crc(fileSystem->getAbsolutePath(path).c_str());
+    return getPoolID(key);
 }

@@ -129,11 +129,6 @@
       "base_path": "build/android-arm/base/item-grab-scene-node.elf"
     },
     {
-      "name": "scene-node-manager-get-pool-id",
-      "target_path": "build/android-arm/target/scene-node-manager-get-pool-id.o",
-      "base_path": "build/android-arm/base/scene-node-manager-get-pool-id.objdiff.elf"
-    },
-    {
       "name": "hud-manager-blink",
       "target_path": "build/android-arm/target/hud-manager-blink.o",
       "base_path": "build/android-arm/base/hud-manager-blink.objdiff.elf"
@@ -2517,16 +2512,6 @@
       "name": "core-trivial-family",
       "target_path": "build/android-arm/target/core-trivial-family.o",
       "base_path": "build/android-arm/base/core-trivial-family.o"
-    },
-    {
-      "name": "node-destructor",
-      "target_path": "build/android-arm/target/node-destructor.o",
-      "base_path": "build/android-arm/base/node-destructor.objdiff.elf"
-    },
-    {
-      "name": "node-constructor",
-      "target_path": "build/android-arm/target/node-constructor.o",
-      "base_path": "build/android-arm/base/node-constructor.objdiff.elf"
     },
     {
       "name": "pinch-camera-zoom",

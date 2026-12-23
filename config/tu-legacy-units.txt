@@ -369,8 +369,6 @@ mission-condition-evaluate
 mission-condition-protect-car-destructors
 mission-forwarders
 mission-trivial
-node-constructor
-node-destructor
 objective-update-localization
 option-game-settings-got-focus
 option-game-settings-lost-focus
@@ -383,7 +381,6 @@ pinch-camera-zoom
 rendering-misc-globals
 resume-state-from-interrupt
 safe-delete-array
-scene-node-manager-get-pool-id
 scene-node-stubs
 script-command-gettype-a
 script-command-gettype-b
