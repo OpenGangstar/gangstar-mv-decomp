@@ -33411,7 +33411,9 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN7EnvZone8ContainsERKN6glitch4core8vector3dIfEE": {
@@ -33507,6 +33509,10 @@
           "kind": "code",
           "address": "0x32184d"
         },
+        "_ZN12EnvZoneTweakC1Ev": {
+          "kind": "code",
+          "address": "0x321ad1"
+        },
         "_ZN10EnvZoneMgrC1Ev": {
           "kind": "code",
           "address": "0x321c45"
@@ -33533,6 +33539,11 @@
           "size": 196,
           "sha256": "3e567db2b8f8e864203067139914064afcda5f13751a6841fe6fd421ee48ea97"
         },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
         "_ZN11LevelObjectC2Ev": {
           "address": "0x29f615",
           "size": 80,
@@ -33542,11 +33553,6 @@
           "address": "0x2a2325",
           "size": 136,
           "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
-        },
-        "_ZN12EnvZoneTweakC1Ev": {
-          "address": "0x321ad1",
-          "size": 372,
-          "sha256": "24f01b211b6d0d8446c17b76c3d5bc187c5c7211665441327ef7f22e2be05e2d"
         },
         "_ZN12SoundManager11getInstanceEv": {
           "address": "0x284f9d",
@@ -33558,6 +33564,36 @@
           "size": 216,
           "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
         },
+        "_ZN6glitch8debugger10CTweakable16registerVariableEPKcRNS_5video6SColorE": {
+          "address": "0x3219f9",
+          "size": 92,
+          "sha256": "fefe5fffecc560882d1702fa50332ee30259079d7963269c3f1b57c8e7da4466"
+        },
+        "_ZN6glitch8debugger10CTweakable16registerVariableEPKcRf": {
+          "address": "0x28ab81",
+          "size": 92,
+          "sha256": "5e1566a86b5b8f060f2560289d5c596663dfb6c358a359f6f61a123363f7bc1b"
+        },
+        "_ZN6glitch8debugger10CTweakable20registerVariableNameEPKc": {
+          "address": "0x28a229",
+          "size": 92,
+          "sha256": "52191b333fbe0261340fd95d229cbb4c9ffd199775dc2b864660f513e3e569fa"
+        },
+        "_ZN6glitch8debugger10CTweakable8SMappingC1ENS_2io16E_ATTRIBUTE_TYPEEPv": {
+          "address": "0x28a351",
+          "size": 56,
+          "sha256": "4f588ab621dc58146a91bbbcee1fcfb1b8f028f8cf755c476b283d6de6b78716"
+        },
+        "_ZN6glitch8debugger10CTweakable8SMappingaSERKS2_": {
+          "address": "0x28ab35",
+          "size": 74,
+          "sha256": "85842a365dc09b59396b61c9fea715615adc23c37dd27884e7098e63ee9258e1"
+        },
+        "_ZN6glitch8debugger10CTweakableC2EPNS_7IDeviceE": {
+          "address": "0x28a285",
+          "size": 116,
+          "sha256": "01c62f73c8c5db59543830864d1f3e2b2b6fedaa6fd1509e45ec8babfcac33b9"
+        },
         "_ZN6glitch8debugger10CTweakableD2Ev": {
           "address": "0x289641",
           "size": 96,
@@ -33567,6 +33603,21 @@
           "address": "0x320fa5",
           "size": 228,
           "sha256": "30d99865e0658063eb386c5e65191d2751931ffd055c6ef60e7bc0496415f475"
+        },
+        "_ZN9stlp_priv12_String_baseIcSaIcEE19_M_deallocate_blockEv": {
+          "address": "0x283be9",
+          "size": 36,
+          "sha256": "3a002a3b5f1bb5fc42939008c76957a4acc40a00120f48344a300f97b25a25f3"
+        },
+        "_ZNSs9_M_assignEPKcS0_": {
+          "address": "0x28aa8d",
+          "size": 168,
+          "sha256": "36b3fca8c0abc6e675dcc5d09f99210ebe00ec3b238b997f83b9fe9310f1b85d"
+        },
+        "_ZNSt3mapISsN6glitch8debugger10CTweakable8SMappingESt4lessISsESaISt4pairIKSsS3_EEEixIPKcEERS3_RKT_": {
+          "address": "0x28a389",
+          "size": 288,
+          "sha256": "897926ad6784d6156493c27914bc112d4459abb7336cb412582b9a47fc6a8b7c"
         },
         "_ZNSt6vectorIP7EnvZone13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb": {
           "address": "0x321531",
@@ -33594,6 +33645,12 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
         }
       },
       "external_globals": {
@@ -33603,11 +33660,23 @@
         "_ZTV7EnvZone": {
           "got_slot": "0x67500c"
         },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
+        },
         "gBottomColor": {
           "got_slot": "0x676668"
         },
+        "gEnvZoneDayStart": {
+          "got_slot": "0x6766fc"
+        },
         "gEnvZoneMgr": {
           "got_slot": "0x674d0c"
+        },
+        "gEnvZoneNightStart": {
+          "got_slot": "0x675f68"
+        },
+        "gEnvZoneOverride": {
+          "got_slot": "0x6763a8"
         },
         "gEnvZoneTransitionTime": {
           "got_slot": "0x674928"
@@ -33618,24 +33687,31 @@
         "gMiddleColor": {
           "got_slot": "0x67598c"
         },
+        "gTopBottomRatio": {
+          "got_slot": "0x6762c4"
+        },
         "gTopColor": {
           "got_slot": "0x6770e4"
         }
       },
       "local_rodata": {
+        ".rodata._ZL4kTop": {
+          "address": "0x5caf48",
+          "size": 4,
+          "sha256": "46a73685d49bef3eb0caebd51995e96141b01a6d9c957ab069bd0dc82bd05c2c",
+          "merged_foreign": true,
+          "suffix": true
+        },
         ".rodata.str1.4": {
-          "address": "0x5bd95c",
-          "size": 64,
-          "sha256": "a3ecc210f86e230f069da52149345d9e9670fe56eb022e5635cc64b9e3396dd8"
+          "address": "0x5bd8f8",
+          "size": 164,
+          "sha256": "f76fc2bfb7c6b6188997fe758d4135cea7f5581b959e6f9b431b09c89eed88be"
         }
       },
       "tu": {
         "name": "EnvZone.cpp",
         "file_symbol_index": 12378
       },
-      "discarded_definitions": [
-        "_ZN12EnvZoneTweakD2Ev"
-      ],
       "extra_definitions": [
         "_ZTV12EnvZoneTweak",
         "gBottomColor",
