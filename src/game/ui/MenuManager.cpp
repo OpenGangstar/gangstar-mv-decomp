@@ -32,7 +32,6 @@ public:
     void setTutorialIds(int, int);
     int isInGameMenu() const;
     int getCharAutoLineFeed();
-    int getMapMode() const;
 };
 
 void MenuManager::setRepairCost(int cost)
@@ -59,9 +58,4 @@ int MenuManager::isInGameMenu() const
 int MenuManager::getCharAutoLineFeed()
 {
     return 17;
-}
-
-int MenuManager::getMapMode() const
-{
-    return mapMode;
 }

@@ -26,14 +26,6 @@ public:
     void ClearFocus();
 };
 
-class TargetMarker {
-public:
-    static TargetMarker* getInstance();
-
-    unsigned char unobserved0[16];
-    bool enabled; // +16
-};
-
 class MenuManager {
 public:
     void resetWidgetVisibility();
@@ -46,7 +38,6 @@ public:
     void enableAnims(bool enable);
     bool areAnimsEnabled() const;
     MenuState* getState(const char* name) const;
-    void cleanupMap();
 
 private:
     unsigned char unobserved0[180];
@@ -83,5 +74,3 @@ bool MenuManager::areAnimsEnabled() const { return animsEnabled; }
 MenuState* MenuManager::getState(const char* name) const { return menuFX->GetState(name); }
 
 void MyMenuFX::ClearFocus() { SetFocus(0, 0); }
-
-void MenuManager::cleanupMap() { TargetMarker::getInstance()->enabled = true; }

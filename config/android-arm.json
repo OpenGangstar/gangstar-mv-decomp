@@ -206,10 +206,6 @@
         "_ZN11MenuManager19getCharAutoLineFeedEv": {
           "address": "0x35499d",
           "kind": "code"
-        },
-        "_ZNK11MenuManager10getMapModeEv": {
-          "address": "0x357b49",
-          "kind": "code"
         }
       }
     },
@@ -12563,10 +12559,6 @@
         "_ZN8MyMenuFX10ClearFocusEv": {
           "kind": "code",
           "address": "0x356139"
-        },
-        "_ZN11MenuManager10cleanupMapEv": {
-          "kind": "code",
-          "address": "0x358025"
         }
       },
       "external_functions": {
@@ -12579,11 +12571,6 @@
           "address": "0x3b3b1d",
           "size": 356,
           "sha256": "36fb4d91b8845718015bf5626ea44201b4af8b2d91aa5d2f8913e4d9c7bc064a"
-        },
-        "_ZN12TargetMarker11getInstanceEv": {
-          "address": "0x2bba91",
-          "size": 84,
-          "sha256": "f7911b35d9f0cc0cef452b86da3ab01456d70a750d1701f524b191be004fcb68"
         }
       }
     },
@@ -79567,6 +79554,45 @@
         "_ZN12TargetMarker4initEP7ASpriteii": {
           "address": "0x2bf055",
           "kind": "code"
+        }
+      }
+    },
+    "tu-menu-manager-map": {
+      "source": "src/game/ui/MenuManager_Map.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "MenuManager_Map.cpp",
+        "file_symbol_index": 14916
+      },
+      "symbols": {
+        "_ZNK11MenuManager10getMapModeEv": {
+          "address": "0x357b49",
+          "kind": "code"
+        },
+        "_ZN11MenuManager10cleanupMapEv": {
+          "kind": "code",
+          "address": "0x358025"
+        }
+      },
+      "external_functions": {
+        "_ZN12TargetMarker11getInstanceEv": {
+          "address": "0x2bba91",
+          "size": 84,
+          "sha256": "f7911b35d9f0cc0cef452b86da3ab01456d70a750d1701f524b191be004fcb68"
         }
       }
     }

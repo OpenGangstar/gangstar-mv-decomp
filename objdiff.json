@@ -4802,6 +4802,11 @@
       "name": "tu-target-marker",
       "target_path": "build/android-arm/target/tu-target-marker.o",
       "base_path": "build/android-arm/base/tu-target-marker.objdiff.elf"
+    },
+    {
+      "name": "tu-menu-manager-map",
+      "target_path": "build/android-arm/target/tu-menu-manager-map.o",
+      "base_path": "build/android-arm/base/tu-menu-manager-map.objdiff.elf"
     }
   ]
 }
