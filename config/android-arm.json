@@ -39748,6 +39748,10 @@
           "kind": "code",
           "address": "0x33acd9"
         },
+        "_ZN3Car10stepPhysicEv": {
+          "kind": "code",
+          "address": "0x33aef5"
+        },
         "_ZN3Car12CreateWheelsEP13Box2DUserInfo": {
           "kind": "code",
           "address": "0x33d0a9"
@@ -39984,6 +39988,50 @@
           "size": 12,
           "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
           "plt_got": "0x673c88"
+        },
+        "_ZN6Player20addDistanceTravelledEfi": {
+          "address": "0x32819d",
+          "size": 240,
+          "sha256": "ee8354f8bfa349d9ff72433ea7fe6737fe8df4bf0d2e7b13f97e7113c3da0dee"
+        },
+        "_ZN6Player22addCurrentJumpDistanceEf": {
+          "address": "0x3276bd",
+          "size": 32,
+          "sha256": "563563964e6f8b0791834d4ae6ef8e7798dab325d242d0c5707af4cc53a504b3"
+        },
+        "_ZN6Player23addCurrentDriftDistanceEf": {
+          "address": "0x32769d",
+          "size": 30,
+          "sha256": "6a6320eba2cafbbf7b6dd56db5b6293dc4f0674e1df8ac623a83c7232d42ebda"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
         }
       },
       "external_globals": {
