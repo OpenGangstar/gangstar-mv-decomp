@@ -8,7 +8,7 @@ from unittest.mock import patch
 from tools.elf import ElfFile, Section, Symbol
 import struct
 
-from tools.objdiff_view import linked_symbol_view, zero_section_addresses
+from tools.objdiff_view import INLINE_ARGUMENT_LIMIT, linked_symbol_view, objcopy, zero_section_addresses
 
 
 class ObjdiffViewTests(unittest.TestCase):
@@ -160,6 +160,38 @@ class ObjdiffViewTests(unittest.TestCase):
     def test_view_addresses_are_zeroed_after_objcopy_for_each_view_section(self):
         self.invoke()
         self.assertEqual(self.zeroed, [(self.output.resolve(), {'.text.constructor'})])
+
+
+class ObjcopyArgumentTests(unittest.TestCase):
+    def run_objcopy(self, options):
+        calls = []
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def tool(*args):
+                text = Path(args[1][1:]).read_text() if str(args[1]).startswith("@") else None
+                calls.append((args, text))
+            objcopy(tool, options, root / "in.elf", root / "out.elf")
+            self.assertEqual(list(root.iterdir()), [])
+        (args, text), = calls
+        self.assertEqual((args[0], args[-2].name, args[-1].name), ("objcopy", "in.elf", "out.elf"))
+        return args, text
+
+    def test_short_options_stay_on_the_command_line(self):
+        args, text = self.run_objcopy(["--strip-all", "--keep-symbol=$t"])
+        self.assertEqual((args[1:-2], text), (("--strip-all", "--keep-symbol=$t"), None))
+
+    def test_long_options_go_through_a_response_file_unchanged(self):
+        options = [f"--keep-symbol=_ZN9Character{index}fooEv" for index in range(3000)]
+        self.assertGreater(sum(map(len, options)), 32767)
+        args, text = self.run_objcopy(options)
+        self.assertEqual((len(args), text.splitlines()), (4, options))
+
+    def test_options_the_response_file_would_split_or_unescape_are_refused(self):
+        padding = ["--strip-all" + "x" * INLINE_ARGUMENT_LIMIT]
+        for bad in ("--keep-symbol=a b", "--keep-symbol=a\\b", "--keep-symbol='a'", ""):
+            with self.subTest(option=bad), self.assertRaisesRegex(ValueError, "needs quoting"):
+                self.run_objcopy([*padding, bad])
 
 
 def tiny_elf(section_address=0x280fec, symbol_value=0x280fed, flags=6, shndx=1, phnum=1):
