@@ -16,11 +16,14 @@ differently:
 Attempts: separate early returns; an `&&` chain; `!isGun() || ...` with
 `return !isProjectile()`. All three gave identical output.
 
-## nextWeapon, 0x2c7c0c, 94 bytes (compiled 94 plus padding), 3 attempts
-Same instructions; the loop layout differs:
-- Retail enters with `b header` and tests `i == current` as `beq exit` placed
-  directly before the header.
-- The compiled version puts the header first and tests with `bne header`.
+## nextWeapon, 0x2c7c0c, 94 bytes (compiled 94), 5 attempts
+Same calls and tests; the loop layout differs, 68 bytes outside relocations:
+- Retail enters with `b` to the step and tests `i == current` with `beq exit`
+  directly before the step.
+- The compiled version falls into the step and tests with `bne` back to it.
 
 Attempts: for(;;) with breaks; do/while with separate wrap ifs; inverted
-found-test with continue.
+found-test with continue; in `tu-weapon-manager`, `while (true)` with
+`else if (i <= 0)` for the second wrap and a break at the end; the same with a
+`done` flag as the loop condition. The last two give identical bytes, and all
+five have the layout above. No explanation for the retail layout is known.
