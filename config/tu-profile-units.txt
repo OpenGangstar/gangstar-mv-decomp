@@ -13,8 +13,6 @@ character-onspawn	profile	profile
 character-remove-collisions	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
-hit-warning-constructors	profile	profile
-hit-warning-destructors	profile	profile
 hud-manager-blink	profile	profile
 hud-wanted-meter-draw2d-thunk	residual	verified thunk whose target WantedMeter::draw2d is unmatched (near miss); a TU unit cannot emit the thunk without defining draw2d (rendering)
 item-setup-scene-node	profile	profile

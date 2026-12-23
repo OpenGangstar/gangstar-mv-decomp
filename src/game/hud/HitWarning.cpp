@@ -4,10 +4,10 @@
 // Translation unit Game/HUD/Elements/HitWarning.cpp (HitWarning.cpp#3351),
 // in retail address order. Miami keeps the four tint colours in the object
 // (+0x44) instead of a stack array; timers are at +0x58 and frames at
-// +0x68. Partial observed storage: no complete HudElement inheritance or
-// extent claim. The constructors and destructors stay in their
-// bespoke-profile units, and the destructor (the key function) is not
-// defined here, so _ZTV10HitWarning stays external.
+// +0x68. HudElement storage is only partly named. The constructors and destructors come from the former
+// hit-warning-constructors and hit-warning-destructors units. The
+// destructor is the key function, so this file emits _ZTV10HitWarning, as
+// retail does.
 namespace irr {
 namespace video {
 class SColor {
@@ -28,43 +28,72 @@ public:
     void PaintFrame(int frame, int x, int y, int flags) const;
 };
 
-// Interface bases of the Miami HUD elements: primary at +0, drawable at +4,
-// touchable at +8.
-class HudThunkPrimary {
+class IUpdatable {
 public:
-    virtual ~HudThunkPrimary();
+    virtual ~IUpdatable();
     virtual void update(double elapsed) = 0;
 };
 
-class HudThunkDrawable {
+class IDrawable {
 public:
-    virtual ~HudThunkDrawable();
+    virtual ~IDrawable();
     virtual void draw() const = 0;
     virtual void draw2d() const = 0;
     virtual int getDrawingLayer() const = 0;
 };
 
-class HudThunkTouchable {
+class ITouchable {
 public:
-    virtual void processTouch(long) = 0;
+    virtual void processTouch(long touch) = 0;
     virtual void processTouchRelease() = 0;
     virtual bool isUsed() const = 0;
 };
 
-class HitWarning : public HudThunkPrimary, public HudThunkDrawable, public HudThunkTouchable {
+struct HudTouchRegion;
+
+// Primary vptr at +0, IDrawable at +4, ITouchable at +8; 88 bytes.
+class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
-    virtual ~HitWarning();
+    HudElement(ASprite* sprite, int frame, bool visible);
+    virtual ~HudElement();
     virtual void update(double elapsed);
+    virtual void hide();
+    virtual void show();
+    virtual bool isVisible() const;
+    virtual bool isBlinking() const;
+    virtual HudTouchRegion getTouchRegion();
+    virtual void reset();
+    virtual void setHand(bool hand);
+    virtual void processTouch(long touch);
+    virtual void processTouchRelease();
+    virtual bool isUsed() const;
+    virtual void setUsed(bool used);
+    virtual void draw() const;
     virtual void draw2d() const;
-private:
+    virtual int getDrawingLayer() const;
+
+protected:
     unsigned char unobserved12[0x2c - 12];
     ASprite* sprite;                       // +0x2c
     unsigned char unobserved30[0x44 - 0x30];
     mutable irr::video::SColor colors[4];  // +0x44
     unsigned char unobserved54[4];
+};
+
+class HitWarning : public HudElement {
+public:
+    HitWarning(ASprite* sprite, int firstFrame);
+    virtual ~HitWarning();
+    virtual void update(double elapsed);
+    virtual void draw2d() const;
+
+private:
     int timers[4];                         // +0x58
     int frames[4];                         // +0x68
 };
+
+typedef char HudElementExtent[sizeof(HudElement) == 88 ? 1 : -1];
+typedef char HitWarningExtent[sizeof(HitWarning) == 120 ? 1 : -1];
 
 void HitWarning::update(double elapsed)
 {
@@ -110,4 +139,21 @@ void HitWarning::draw2d() const
         sprite->PaintFrame(frames[3], 0, 0, 0);
     }
     ASprite::s_global_color = 0;
+}
+
+HitWarning::~HitWarning()
+{
+}
+
+HitWarning::HitWarning(ASprite* sprite, int firstFrame)
+    : HudElement(sprite, firstFrame, true)
+{
+    frames[0] = firstFrame;
+    timers[0] = 0;
+    timers[1] = 0;
+    timers[2] = 0;
+    timers[3] = 0;
+    frames[1] = firstFrame + 1;
+    frames[2] = firstFrame + 2;
+    frames[3] = firstFrame + 3;
 }

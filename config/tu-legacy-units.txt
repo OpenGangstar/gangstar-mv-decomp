@@ -224,8 +224,6 @@ helicopter-point-in-poly
 helicopter-reset-body-position
 helicopter-setup-scene-node
 helicopter-stop-driving
-hit-warning-constructors
-hit-warning-destructors
 hud-bar-updates
 hud-element-draw-thunk
 hud-element-flags

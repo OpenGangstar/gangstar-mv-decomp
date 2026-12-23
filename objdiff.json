@@ -154,16 +154,6 @@
       "base_path": "build/android-arm/base/menu-focus-family.objdiff.elf"
     },
     {
-      "name": "hit-warning-constructors",
-      "target_path": "build/android-arm/target/hit-warning-constructors.o",
-      "base_path": "build/android-arm/base/hit-warning-constructors.objdiff.elf"
-    },
-    {
-      "name": "hit-warning-destructors",
-      "target_path": "build/android-arm/target/hit-warning-destructors.o",
-      "base_path": "build/android-arm/base/hit-warning-destructors.objdiff.elf"
-    },
-    {
       "name": "character-blood-puddle-objects",
       "target_path": "build/android-arm/target/character-blood-puddle-objects.o",
       "base_path": "build/android-arm/base/character-blood-puddle-objects.objdiff.elf"
