@@ -73172,6 +73172,10 @@
           "kind": "code",
           "address": "0x2f24d5"
         },
+        "_ZN14ScriptCommands14StoryWaitPhoto6updateEi": {
+          "kind": "code",
+          "address": "0x2f2531"
+        },
         "_ZN14ScriptCommands14StoryWaitPhoto5setupEv": {
           "kind": "code",
           "address": "0x2f2669"
@@ -73508,6 +73512,10 @@
           "kind": "code",
           "address": "0x2f3d29"
         },
+        "_ZN14ScriptCommands13ActorWaitStop4skipEv": {
+          "kind": "code",
+          "address": "0x2f3d3d"
+        },
         "_ZN14ScriptCommands13ActorWaitStop6updateEi": {
           "kind": "code",
           "address": "0x2f3d7d"
@@ -73611,6 +73619,10 @@
         "_ZN14ScriptCommands12ActorSetMood5setupEv": {
           "kind": "code",
           "address": "0x2f43d9"
+        },
+        "_ZN14ScriptCommands13ActorSetAnim25setupEv": {
+          "kind": "code",
+          "address": "0x2f4401"
         },
         "_ZN14ScriptCommands12ActorCopStop5setupEv": {
           "kind": "code",
@@ -76684,6 +76696,10 @@
           "kind": "code",
           "address": "0x2fca19"
         },
+        "_ZN14ScriptCommands6Dialog5setupEv": {
+          "kind": "code",
+          "address": "0x2fcbb1"
+        },
         "_ZN14ScriptCommands13CineExplosion5setupEv": {
           "kind": "code",
           "address": "0x2fcd35"
@@ -76751,6 +76767,10 @@
         "_ZN14ScriptCommands11ActorAttack5setupEv": {
           "kind": "code",
           "address": "0x2fd831"
+        },
+        "_ZN14ScriptCommands14ActorWaitGetIn6updateEi": {
+          "kind": "code",
+          "address": "0x2fd8c5"
         },
         "_ZN4Data13ActorDriveBad4readEP11IStreamBase": {
           "kind": "code",
@@ -78059,18 +78079,6 @@
         "_ZN13ScriptCommandIN4Data11SystemDebugEE8readDataEP11IStreamBase": {
           "kind": "code",
           "address": "0x306c41"
-        },
-        "_ZN14ScriptCommands13ActorSetAnim25setupEv": {
-          "kind": "code",
-          "address": "0x2f4401"
-        },
-        "_ZN14ScriptCommands6Dialog5setupEv": {
-          "kind": "code",
-          "address": "0x2fcbb1"
-        },
-        "_ZN14ScriptCommands13ActorWaitStop4skipEv": {
-          "kind": "code",
-          "address": "0x2f3d3d"
         }
       },
       "verification_mode": "miami_tu_v1",

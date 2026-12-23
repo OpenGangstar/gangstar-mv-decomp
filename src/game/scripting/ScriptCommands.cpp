@@ -503,7 +503,11 @@ public:
     int weaponIndex;                        // +0x6b4
     unsigned char unknown6b8[0x6d8 - 0x6b8];
     int attackMode;                         // +0x6d8, name provisional
-    unsigned char unknown6dc[0x704 - 0x6dc];
+    unsigned char unknown6dc[0x6fc - 0x6dc];
+    bool hasPhotoFlag(unsigned int flag) const { return (photoFlags & flag) == flag; }
+
+    unsigned int photoFlags;                // +0x6fc
+    int unknown700;
     Vehicle* vehicle;                       // +0x704
 };
 
@@ -631,6 +635,8 @@ public:
     unsigned char unknown088[0x180 - 136];
     unsigned int vehicleFlags;              // +0x180
     unsigned char unknown184[0x280 - 0x184];
+    Character* getDriver() const { return driver; }
+
     Character* driver;                      // +0x280
     unsigned char unknown284[0x29c - 0x284];
     float targetSpeed;                      // +0x29c
@@ -1032,6 +1038,7 @@ public:
     };
 
     LevelObject* findObject(const char* name) const;
+    Vehicle* findVehicle(const char* name) const { return static_cast<Vehicle*>(findObject(name)); }
     void lock();
     void playScript(int id);
     void run();
@@ -7760,6 +7767,19 @@ ActorWaitGetIn::ActorWaitGetIn(Script* owner) : ScriptCommand<Data::ActorWaitGet
 {
 }
 
+bool ActorWaitGetIn::update(int elapsed)
+{
+    Character* actor = static_cast<Character*>(script->target);
+    Vehicle* vehicle = script->findVehicle(vehicleName);
+    if (actor->getVehicle() != vehicle)
+        return false;
+    if (actor == vehicle->getDriver())
+        return true;
+    if (!(actor->stateFlags & 0x2000000))
+        return false;
+    return actor->getVehicle() != 0;
+}
+
 void ActorWaitGetIn::setup()
 {
     script->target = script->findObject(actorName);
@@ -9785,6 +9805,42 @@ IScriptCommand* StoryWaitKilled::create(Script* owner)
 
 StoryWaitPhoto::StoryWaitPhoto(Script* owner) : ScriptCommand<Data::StoryWaitPhoto>(owner)
 {
+}
+
+bool StoryWaitPhoto::update(int elapsed)
+{
+    Weapon* weapon = Player::s_player->getWeapon();
+    timer -= elapsed;
+    Character* object = static_cast<Character*>(script->target);
+    if (!taken) {
+        if (weapon && weapon->getWeaponType() == 15 && clip != weapon->getClip()) {
+            timer = 2000;
+            if (object->hasPhotoFlag(0x40000))
+                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12386, 0);
+            else if (object->hasPhotoFlag(0x20000))
+                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12389, 0);
+            else if (object->hasPhotoFlag(0x80000))
+                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12387, 0);
+            else if (object->hasPhotoFlag(0x100000))
+                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12388, 0);
+            else
+                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12385, 0);
+            clip = weapon->getClip();
+        }
+        if (object->hasPhotoFlag(0x10000)) {
+            timer = 2000;
+            MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12384, 0);
+            taken = true;
+            end();
+        }
+    }
+    if (timer > 0)
+        return false;
+    MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, -1, 0);
+    if (taken)
+        return true;
+    timer = 2000;
+    return false;
 }
 
 void StoryWaitPhoto::setup()
