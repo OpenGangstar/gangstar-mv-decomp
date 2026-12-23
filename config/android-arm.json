@@ -13408,6 +13408,10 @@
           "kind": "code",
           "address": "0x2ccd21"
         },
+        "_ZN18AchievementManager5setupEv": {
+          "kind": "code",
+          "address": "0x2ccd5d"
+        },
         "_ZN18AchievementManager27hasNewCompletedAchievementsEv": {
           "kind": "code",
           "address": "0x2ccd71"
@@ -13911,6 +13915,20 @@
       "tu": {
         "name": "Achievements.cpp",
         "file_symbol_index": 4869
+      },
+      "local_data": {
+        ".bss._ZZN18AchievementManager5setupEvE3man": {
+          "address": "0xaa5470",
+          "size": 4,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              1,
+              "_ZZN18AchievementManager5setupEvE3man"
+            ]
+          ]
+        }
       }
     },
     "tu-toggle-button": {
