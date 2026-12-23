@@ -62292,6 +62292,10 @@
           "kind": "code",
           "address": "0x30fd5d"
         },
+        "_ZN9Character15showBloodPuddleERKN6glitch4core8vector3dIfEEb": {
+          "address": "0x30fdfd",
+          "kind": "code"
+        },
         "_ZN9Character23triggerSmallWaterSplashEf": {
           "kind": "code",
           "address": "0x30fec1"
@@ -62368,6 +62372,10 @@
           "kind": "code",
           "address": "0x310f4d"
         },
+        "_ZN9Character17updateCoverFacingEv": {
+          "address": "0x31216d",
+          "kind": "code"
+        },
         "_ZN9Character15currentWaypointERN6glitch4core8vector3dIfEE": {
           "address": "0x312211",
           "kind": "code"
@@ -62403,6 +62411,10 @@
         "_ZN9Character13orientTowardsERN6glitch4core8vector3dIfEE": {
           "kind": "code",
           "address": "0x313579"
+        },
+        "_ZN9Character4moveEff": {
+          "address": "0x3137fd",
+          "kind": "code"
         },
         "_ZN9Character10leaveCoverEv": {
           "kind": "code",
@@ -62507,6 +62519,10 @@
         "_ZN9Character4hideEv": {
           "kind": "code",
           "address": "0x319005"
+        },
+        "_ZN9Character15updateSceneNodeEv": {
+          "address": "0x319175",
+          "kind": "code"
         },
         "_ZN9Character3dieEbb": {
           "kind": "code",
@@ -63162,11 +63178,6 @@
           "size": 24,
           "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
         },
-        "_ZN9Character15showBloodPuddleERKN6glitch4core8vector3dIfEEb": {
-          "address": "0x30fdfd",
-          "size": 196,
-          "sha256": "6209887e026c12cd61df1d1c77a4b7780abbf7a570fb6538b03c3b5af6cfbcc7"
-        },
         "_ZN9Character16removeCollisionsEv": {
           "address": "0x310b8d",
           "size": 72,
@@ -63652,6 +63663,22 @@
           "address": "0x36cda9",
           "size": 122,
           "sha256": "dab479008284e015fc17eb4e4e241f7d9898b295f5b53b061714107554eecf42"
+        },
+        "_ZN13CameraManager9enterModeEiP11LevelObjectfi": {
+          "address": "0x3509a9",
+          "size": 524,
+          "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
+        },
+        "_ZN9Character17calculateRotationEff": {
+          "address": "0x313661",
+          "size": 412,
+          "sha256": "b38c6efa21eaf264140fb79a4f36ad1f754fe2d616ab37c707bf9bc43cb81e81"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
         }
       },
       "external_globals": {

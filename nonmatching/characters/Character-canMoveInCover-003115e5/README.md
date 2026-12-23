@@ -1,25 +1,25 @@
 # Character::canMoveInCover(bool) const (`_ZNK9Character14canMoveInCoverEb`, 0x3115e4, 336 B)
 
-Status: nonmatching after 4 attempts (round 6, worker audio). Unit `character-can-move-in-cover`, GOT generic mode (got-tools-v2).
+Status: nonmatching after 6 attempts. Source: `canMoveInCover` in
+`../CharacterTuNearMisses/CharacterTuNearMisses.cpp` with `declarations-6.patch`.
+Size is 336 / 336 with 38 differing bytes.
 
-Best result: sizes equal at 336 B, 148 non-reloc diffs. All of them come from register allocation and the order of the
-coverDirection loads. The control flow, calls, constants and colour handling match.
+Findings:
+- The cover direction at 0x3f4 is the `vector3d<float>` member `coverNormal`. The function converts it to a
+  `b2Vec2` and later reads X and Y again for the side vector.
+- Retail loads Y twice. The negation reads it as an integer, so the RTL pass that removes the second load of
+  X cannot merge the Y loads. This needs a store between the two reads at the tree level.
+- The offset factor is 1.001f. The earlier source had 1.0025f.
 
-Retail details:
-- Retail keeps the GOT base in r8 and materialises 0x3f8 in r7.
-- It loads coverDirection.x into sl and coverDirection.y into sb, computes position - direction, then **reloads**
-  coverDirection.y (`ldr r6, [r5, r7]`) before negating it for the side vector. coverDirection.x is not reloaded.
-- Our build loads each component once.
+The only difference left is the order at the start: retail stores `segment.p1` before it loads the
+normal, ours loads the normal first (instructions +0x16 to +0x3a).
 
-Tried:
-- The plain form.
-- Storing `segment.p2 = position - coverDirection` first. Both components are then reloaded: 344 B.
-- A local copy of x plus the p2 store: the reload disappears again, 336 B.
-- `-fno-tree-fre`: no change, so the difference arises in RTL or IRA rather than in tree FRE.
+Attempts:
+- Four earlier forms with a separate `b2Vec2` member: 148 differing bytes, or 344 B.
+- The normal copied to a local before `segment.p1 = position` (current source): 38 differing bytes.
+- `segment.p1` first, then the normal stored in `segment.p2` and subtracted from there: 340 B. The order at the
+  start is then right and the only extra instructions are the two stores to `segment.p2` with a register move.
+  The original therefore has something between the reads that leaves no store behind.
 
-Possible lead: the retail side vector might read y through a different field or type view (for example a union or
-a second b2Vec2 member at 0x3f4) that value numbering does not unify.
-
-Data: 0x3d4 bool cover side; 0x3f4 b2Vec2 cover direction; 0x42c b2Shape* cover shape;
-0x550 b2Body* (position at +4). gDebugNPCCover is reached through the GOT (slot 0x3014).
+Data: 0x3d4 bool cover side; 0x42c b2Shape* cover shape; 0x550 b2Body* (position at +4).
 getCoverPoint is static: (b2Shape*, float&, b2Vec2&, b2Segment&, bool, bool), returning -1 on failure.

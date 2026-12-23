@@ -978,7 +978,9 @@ public:
     };
     unsigned char _g3a9[0x1];
     bool m_resetBlendOut;  // +0x3a9 character-set-animation2
-    unsigned char _end[0x26];
+    unsigned char _g3aa[0x6];
+    bool cameraOffsetEnabled;  // +0x3b0
+    unsigned char _end[0x1f];
 };
 
 struct CharacterPrimaryDispatch {
@@ -1435,7 +1437,10 @@ struct AnimationDescriptor__f33 {
 };
 
 struct PlaneGround {
-    unsigned char unknown0[0x58];
+    unsigned char unknown0[0x28];
+    glitch::core::vector3d<float> normal;  // +0x28
+    bool onGround;  // +0x34
+    unsigned char unknown53[0x58 - 0x35];
     bool unknown88;
     unsigned char unknown89[0xa4 - 0x59];
     float normalX;  
@@ -1963,6 +1968,7 @@ public:
     virtual void setSpeed(float speed);
     unsigned char pad[0x10 - 4];
     int m_startTime;
+    int m_endTime;
 };
 
 class SceneNodeAnimator {
@@ -2842,6 +2848,7 @@ public:
     virtual void setWeapon(int);  // slot 62
     virtual void updatePhysic(int);  // slot 63
     virtual void updateSceneNode(int);  // slot 64
+    void updateSceneNode();
     virtual void render();  // slot 65
     virtual void setVehicle(Vehicle*);  // slot 66
     virtual Vehicle* getVehicle() const;  // slot 67
@@ -3146,6 +3153,8 @@ public:
     void initAsPassenger();
     void climb(Box2DUserInfo* info, glitch::core::vector3d<float> target);
     bool canRotate(float angle, float target, float tolerance);
+    glitch::core::quaternion calculateRotation(float angle, float speed);
+    bool hasMeleeWeapon() const { return getWeapon() && getWeapon()->isMelee(); }
     static bool onMeleeFlinchAnimationEnd(Character* character, AnimationManager::Clip clip);
     void finishThrownOutOfVehicle();
     bool isProgressingTowardDestination();
@@ -3505,7 +3514,7 @@ public:
         struct { unsigned char _p162[0x1]; bool field665; };  // +0x665 character-set-move-animation
         struct { unsigned char _pz664[0x4]; };
     };
-    int unknown1640;  // +0x668
+    glitch::scene::ISceneNode* m_bloodPuddle;  // +0x668
     union {
         struct { int fireNodeId; };  // +0x66c character-free-fire-objects
         struct { int m_fireEffectId; };  // +0x66c character-show-fire-splash
@@ -4821,6 +4830,23 @@ void Character::startParticlesFX(glitch::scene::ISceneNode* node, bool stop, boo
     }
 }
 
+void Character::showBloodPuddle(const glitch::core::vector3d<float>&, bool animate)
+{
+    if (b_isBloodOn) {
+        if (!m_bloodPuddle)
+            m_bloodPuddle = SceneNodeManager::getInstance()->grab(s_bloodpuddle, 0, 0, 0);
+        sceneNode->addChild(m_bloodPuddle);
+        m_bloodPuddle->setVisible(true);
+        TimelineController* controller =
+            reinterpret_cast<SceneNodeAnimator*>(m_bloodPuddle->getAnimators().first->animator)->getTimelineController();
+        if (!animate)
+            controller->setTime(controller->m_endTime);
+        controller->setLooping(false);
+        m_bloodPuddle->setPosition(glitch::core::vector3d<float>(0.0f, 0.0f, 3.0f));
+    }
+    m_shadow->setVisible(false);
+}
+
 void Character::triggerSmallWaterSplash(float height)
 {
     if (!smallWaterSplash)
@@ -5100,6 +5126,16 @@ float Character::getSpeed() const
         return current->dispatch__f29()->getSpeed(current);
     }
     return filteredSpeed;
+}
+
+void Character::updateCoverFacing()
+{
+    turnToward(GetPosition() + getCoverFacing(), false);
+    if (coverAnimation <= 1 && isCurrentPlayer() && isCovered()) {
+        if (coverAnimation == 1)
+            CameraManager::getInstance()->enterMode(0, this, 0.3f, coverMovingLeft ? 5 : 4);
+        ++coverAnimation;
+    }
 }
 
 bool Character::currentWaypoint(glitch::core::vector3d<float>& position)
@@ -6262,6 +6298,32 @@ void Character::changeWeapon(int id)
     }
 }
 
+void Character::updateSceneNode()
+{
+    if (!isInAVehicle() && body)
+        LevelObject::SetPosition(Vector3(body->m_xf.position.x * 100.0f, body->m_xf.position.y * 100.0f, GetPosition().Z));
+    sceneNode->setRotation(GetRotation());
+
+    Vector3 shadowPosition;
+    if (state == 8)
+        shadowPosition = mountNode->getAbsolutePosition();
+    else
+        shadowPosition = sceneNode->getAbsolutePosition();
+    shadowPosition.Z = waterLevel + 3.0f;
+    m_shadow->setPosition(shadowPosition);
+
+    const PhysicAttributes* attributes = physics;
+    const PlaneGround* ground = attributes->planes;
+    if (ground->onGround) {
+        glitch::core::quaternion rotation;
+        if (ground->normal.dotProduct(Vector3(0.0f, 0.0f, 1.0f)) <= -1.0f)
+            rotation.fromAngleAxis(glitch::core::PI, Vector3(0.0f, 0.0f, 1.0f));
+        else
+            rotation.rotationFromTo(attributes->planes->normal, Vector3(0.0f, 0.0f, 1.0f));
+        m_shadow->setRotation(rotation);
+    }
+}
+
 void Character::die(bool idleDeath, bool)
 {
     slot71__f62();
@@ -6465,6 +6527,50 @@ void Character::fireUpdate()
     } else if (m_fireEffect) {
         m_fireEffect->setActive(false);
     }
+}
+
+void Character::move(float direction, float speed)
+{
+    if (isCovered()) {
+        moveCovered(direction, speed);
+        return;
+    }
+    if (hurdling || m_climbing || state__f62) {
+        if (speed == 0.0f) {
+            movementFlags &= ~1u;
+            m_rotateDirection = true;
+        }
+        return;
+    }
+    if (AnimationManager::isFullAnimation(currentAnimation) && isCurrentMainAnimation(1) && meleeCombo != -1) {
+        if (weaponRaised) {
+        } else {
+            return;
+        }
+    }
+    if (isCurrentMainAnimation(103) && !isMainAnimationEnded())
+        return;
+    m_meleeActive = false;
+    meleeCombo = -1;
+    meleeTarget = 0;
+    m_flinchVariant = -1;
+    m_lastFlinchVariant = -1;
+    if (weaponRaised__f61 && hasMeleeWeapon())
+        weaponRaised__f61 = 1;
+    if (speed == 0.0f) {
+        movementFlags &= ~1u;
+        m_rotateDirection = true;
+    } else {
+        movementFlags |= 1u;
+        if (!isLocked() || getWeapon()->isMelee() || getWeapon()->getWeaponType() != 15
+            || canRotate(direction, speed, 0.01f)) {
+            const glitch::core::quaternion rotation = calculateRotation(direction, speed);
+            sceneNode->setRotation(rotation);
+        }
+    }
+    const float offset = setMoveAnimation(speed, m_rotateDirection);
+    if (cameraOffsetEnabled)
+        updateCameraOffset(offset);
 }
 
 void Character::leaveCover()
@@ -7541,7 +7647,7 @@ Character::Character()
     , b1637(false)
     , running(false)
     , unknown1639(false)
-    , unknown1640(0)
+    , m_bloodPuddle(0)
     , doorIndex(0)
     , cameraFacesFront(true)
     , lockOnWeapon(false)
@@ -7596,9 +7702,9 @@ Character::~Character()
 {
     if (s_nodePoolID[m_type] == 255 && m_shadow)
         Application::GetInstance()->sceneHolder->scene->root->removeChild(m_shadow);
-    if (unknown1640) {
+    if (m_bloodPuddle) {
         s_bloodpuddle = -1;
-        unknown1640 = 0;
+        m_bloodPuddle = 0;
     }
     delete aiController;
     aiController = 0;

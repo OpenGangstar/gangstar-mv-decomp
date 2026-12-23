@@ -46,27 +46,19 @@ Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
     float closestDistance;
     const vector3df position = GetPosition();
     for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
-        if (!GameObjectManager::isVehicle(object) || object->isDead())
-            continue;
-        Vehicle* car = static_cast<Vehicle*>(object);
-        if (!car->unknown592 || car->isDead())
-            continue;
-        if (car->m_body && lastVehicle != car)
-            continue;
-        if (s_type[car->typeIndex] == 6)
-            continue;
-        if (s_type[car->typeIndex] == 5)
-            continue;
-        if (car->m_driver || (car->tagger && GameObjectManager::isCop(car->tagger))) {
-            if (GameObjectManager::isCop(this) || ignoreOwn || Player::s_player == car->m_driver)
-                continue;
-        }
-        if (GameObjectManager::isCop(this) && !GameObjectManager::isCop(static_cast<LevelObject*>(car)))
-            continue;
-        const float distance = (car->GetPosition() - position).getLengthSQ();
-        if (!closest || closestDistance > distance) {
-            closest = car;
-            closestDistance = distance;
+        if (GameObjectManager::isVehicle(object) && !object->isDead()) {
+            Vehicle* car = static_cast<Vehicle*>(object);
+            if (car->unknown592 && !car->isDead() && (!car->m_body || lastVehicle == car)
+                && car->getType() != 6 && car->getType() != 5
+                && ((!car->m_driver && (!car->tagger || !GameObjectManager::isCop(car->tagger)))
+                    || (!GameObjectManager::isCop(this) && !ignoreOwn && Player::s_player != car->m_driver))
+                && (!GameObjectManager::isCop(this) || GameObjectManager::isCop(static_cast<LevelObject*>(car)))) {
+                const float distance = (car->GetPosition() - position).getLengthSQ();
+                if (!closest || closestDistance > distance) {
+                    closest = car;
+                    closestDistance = distance;
+                }
+            }
         }
     }
     if (closest) {
@@ -2294,4 +2286,54 @@ void Character::Update(int elapsed)
 
     if (b1105 && target && !isDead() && !isKnockedOut())
         onAttacked();
+}
+
+bool Character::canMoveInCover(bool left) const
+{
+    const b2Vec2& position = body->GetPosition();
+    b2Segment segment;
+    const b2Vec2 normal(coverNormal.X, coverNormal.Y);
+    segment.p1 = position;
+    const b2Vec2 behind = position - normal;
+    const b2Vec2 side(-coverNormal.Y, coverNormal.X);
+    const b2Vec2 offset = 1.001f * side;
+    if (left) {
+        segment.p1 = segment.p1 - side;
+        segment.p2 = behind - offset;
+    } else {
+        segment.p1 = segment.p1 + side;
+        segment.p2 = behind + offset;
+    }
+    float fraction;
+    b2Vec2 point;
+    const int result = getCoverPoint(m_coverShape, fraction, point, segment, m_crouched, false);
+    if (gDebugNPCCover) {
+        glitch::video::SColor color(255, 255, 255, 255);
+        GS3DStuff::drawShape(m_coverShape, color);
+        if (result != -1) {
+            color.g = 0;
+            color.r = 0;
+        }
+        GS3DStuff::drawSegment(segment, 400.0f, color);
+    }
+    return result != -1;
+}
+
+void Character::moveOutOfVehicle(bool)
+{
+    if (doorIndex == 2)
+        reparentNodeAndInheritOrientation(getVehicle()->passengerDoor, sceneNode);
+    else
+        reparentNodeAndInheritOrientation(getVehicle()->driverDoor, sceneNode);
+    if ((movementFlags & 0x2000000) && getVehicle())
+        getVehicle()->removePassenger(this);
+    else
+        getVehicle()->setDriver(0);
+    setVehicle(0);
+    show(true);
+    reparentToWorld();
+    goToIdle();
+    intentions = 0;
+    movementFlags &= ~0x10000u;
+    resetCollisions();
 }
