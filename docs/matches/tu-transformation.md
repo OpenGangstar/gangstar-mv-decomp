@@ -5,7 +5,7 @@ TU unit for `Transformation.cpp` (file symbol 13304, Game/Gangstar), source
 
 All 17 selectable functions, 512 bytes, already verified on main. They come from
 transformation and transformation-deleting-destructor, which were absorbed whole.
-`_GLOBAL__I_` (28 bytes) is not selectable.
+`_GLOBAL__I_` (28 bytes, `vHalf`) is matched.
 
 Notes:
 

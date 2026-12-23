@@ -23,7 +23,7 @@
 // - init stores each achievement's one-based index at +24, then gives stat 36 the flags 0x5aa3.
 // - The Android build has no trophy service, so uploadTrophy is empty.
 //
-// Not matched yet: setup, evaluateRule, clear and the static initializer. updateRule and
+// Not matched yet: evaluateRule, clear and the static initializer. updateRule and
 // updateStat come from the former bespoke units (AchievementUpdateRule.cpp,
 // AchievementUpdateStat.cpp).
 
@@ -343,7 +343,7 @@ public:
     bool evaluateRule(AchievementRule& rule) const;
     bool IsAchievementCompleted(int id);
     int GetNumAchievementCompleted();
-    void setup();
+    static AchievementManager* setup();
     bool hasNewCompletedAchievements();
     void updateProgressStat();
     void resetNumMissionStat();
@@ -452,6 +452,12 @@ int AchievementManager::GetNumAchievementCompleted()
         if (s_achievements[i].flags & FLAG_COMPLETED)
             ++completed;
     return completed;
+}
+
+AchievementManager* AchievementManager::setup()
+{
+    static AchievementManager man;
+    return &man;
 }
 
 bool AchievementManager::hasNewCompletedAchievements()

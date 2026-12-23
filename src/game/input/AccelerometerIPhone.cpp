@@ -6,6 +6,19 @@
 // is AccelerometerIPhone's key function, so this file emits
 // _ZTV19AccelerometerIPhone, as retail does.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 class IUpdatable {
 public:
     virtual ~IUpdatable() {}

@@ -1,0 +1,403 @@
+diff --git a/src/game/characters/CharacterAnimator.cpp b/src/game/characters/CharacterAnimator.cpp
+index 5e376752..fc4cf7e3 100644
+--- a/src/game/characters/CharacterAnimator.cpp
++++ b/src/game/characters/CharacterAnimator.cpp
+@@ -6,8 +6,7 @@
+ // units CharacterAnimatorSetMainAnimation.cpp and CharacterAnimatorSetAnimationClip.cpp, on
+ // one class view. Functions appear in retail address order.
+ // Not reconstructed here yet: updateMotion (draft in
+-// nonmatching/characters/CharacterAnimatorUpdateMotion.cpp), updateAnimation,
+-// setSubAnimation and the static initializer.
++// nonmatching/characters/CharacterAnimatorUpdateMotion.cpp), setSubAnimation and the static initializer.
+ //
+ // Reconstructed from Miami retail assembly (no West Coast Hustle counterpart for most
+ // bodies). Partial Miami ABI views only; field names are provisional.
+@@ -29,6 +28,19 @@ struct vector3d {
+     {
+         return vector3d(X - other.X, Y - other.Y, Z - other.Z);
+     }
++    vector3d operator-() const { return vector3d(-X, -Y, -Z); }
++    vector3d& operator*=(T value)
++    {
++        X *= value;
++        Y *= value;
++        Z *= value;
++        return *this;
++    }
++    T dotProduct(const vector3d& other) const
++    {
++        return X * other.X + Y * other.Y + Z * other.Z;
++    }
++    vector3d& normalize();
+     vector3d& operator=(const vector3d& other)
+     {
+         X = other.X;
+@@ -41,9 +53,31 @@ struct vector3d {
+     T Y;
+     T Z;
+ };
++class quaternion {
++public:
++    vector3d<float> operator*(const vector3d<float>& value) const;
++};
+ }
+ namespace scene {
+-class ISceneNode;
++// Partial view: only the last slot is established.
++class ISceneNode {
++public:
++    core::vector3d<float> getAbsolutePosition() const;
++
++    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
++    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
++    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
++    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
++    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
++    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
++    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
++    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
++    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
++    virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
++    virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
++    virtual void v44(); virtual void v45();
++    virtual void updateAbsolutePosition(bool recursive); // +0xb8
++};
+ }
+ }
+ class IStreamBase;
+@@ -58,41 +92,171 @@ public:
+ };
+ } // namespace Data
+ 
+-class Character {
+-public:
+-    int getAnimationDataBaseID();
+-    void updateSubAnimation();
+-
+-    unsigned char unobserved0[0x2c];
+-    Data::AnimationSet animationSet;           // +0x2c
+-};
++class Character;
+ 
+ class AnimationManager {
+ public:
+     struct Clip {
++        typedef bool (*EndCallback)(Character*, Clip);
++
+         Clip()
+-            : loop(false), started(false), finished(false), blendIn(0), anim(-1), blendOut(125),
+-              speed(1.0f), requestedAnim(-1), clipId(-1), flags(0) {}
++            : loop(false), started(false), finished(false), mode(0), anim(-1), blendOut(125),
++              speed(1.0f), requestedAnim(-1), clipId(-1), onEnd(0) {}
+ 
+         bool loop;              // +0
+         bool started;           // +1
+         bool finished;          // +2
+-        int blendIn;            // +4
++        int mode;               // +4
+         int anim;               // +8
+         int blendOut;           // +12
+         float speed;            // +16
+         int requestedAnim;      // +20
+         int clipId;             // +24
+-        int flags;              // +28
++        EndCallback onEnd;      // +28
++    };
++
++    struct Descriptor {
++        unsigned char unknown0[20];
++        int soundMap;           // +20
+     };
+ 
+     static AnimationManager* getInstance();
++    static Descriptor* getAnimationDescriptor(int id);
+     int getAnimation(const Data::AnimationSet& set, int animation) const;
+     static bool isFullAnimation(int anim);
+     static bool isSubAnimation(int anim);
+     static int getFilter(const Data::AnimationSet& set, const Clip& main, const Clip& sub);
+ };
+ 
++// Box2D body view.
++struct b2Vec2 {
++    b2Vec2(float x, float y) : x(x), y(y) {}
++
++    float x;
++    float y;
++};
++
++class b2Body {
++public:
++    enum { e_sleepFlag = 8 };
++
++    void SetLinearVelocity(const b2Vec2& velocity) { m_linearVelocity = velocity; }
++    void WakeUp()
++    {
++        m_flags &= ~e_sleepFlag;
++        m_sleepTime = 0.0f;
++    }
++
++    unsigned short m_flags;     // +0
++    unsigned char unknown2[62];
++    b2Vec2 m_linearVelocity;    // +64
++    unsigned char unknown72[68];
++    float m_sleepTime;          // +140
++};
++
++// Surface the character pushes against, reached through its contact record.
++struct ContactSurface {
++    unsigned char unknown0[40];
++    glitch::core::vector3d<float> edge;   // +40
++    unsigned char unknown52[100];
++    glitch::core::vector3d<float> normal; // +152
++};
++struct CharacterContact {
++    unsigned char unknown0[44];
++    bool active;                // +44
++    ContactSurface* surface;    // +48
++};
++
++class Character {
++public:
++    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
++    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
++    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
++    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
++    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
++    virtual void v20(); virtual void v21(); virtual void v22();
++    virtual glitch::core::vector3d<float> getPosition() const;                 // +0x5c
++    virtual const glitch::core::quaternion& getRotation() const;               // +0x60
++    virtual void v25(); virtual void v26();
++    virtual void setPosition(const glitch::core::vector3d<float>& value);      // +0x6c
++    virtual void v28(); virtual void v29(); virtual void v30();
++    virtual b2Body* getBody();                                                 // +0x7c
++    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
++    virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
++    virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
++    virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
++    virtual void v48(); virtual void v49(); virtual void v50(); virtual void v51();
++    virtual void v52(); virtual void v53(); virtual void v54(); virtual void v55();
++    virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59();
++    virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63();
++    virtual void v64(); virtual void v65(); virtual void v66(); virtual void v67();
++    virtual bool v68();                                                        // +0x110
++
++    int getAnimationDataBaseID();
++    void updateSubAnimation();
++    bool isCurrentPlayer() const;
++    bool isInAVehicle() const;
++    bool isContactIdle() const { return contact && !contact->active; }
++    static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
++
++    unsigned char unobserved4[12];
++    glitch::scene::ISceneNode* sceneNode;      // +0x10
++    int unobserved14;
++    CharacterContact* contact;                 // +0x18
++    unsigned char unobserved1c[0x10];
++    Data::AnimationSet animationSet;           // +0x2c
++    unsigned char unobserved2e4[4];
++    glitch::scene::ISceneNode* rootNode;       // +0x2e8
++    unsigned char unobserved2ec[0x45d - 0x2ec];
++    bool motionLocked;                         // +0x45d
++};
++
++// Non-owning access. The inlined constructor leaves a label before the call made
++// through it, which the retail block frequencies require.
++template <class T>
++class Handle {
++public:
++    explicit Handle(T* object) : object(object) {}
++    T* operator->() const { return object; }
++
++private:
++    T* object;
++};
++
++class ScriptManager {
++public:
++    static ScriptManager* getInstance();
++    bool isInCinematic() const;
++};
++
++class CharacterSFXManager {
++public:
++    static CharacterSFXManager* getInstance();
++    void triggerAnimationMapSound(Character* character, int soundMap, int from, int to,
++                                  bool looped) const;
++};
++
++// Playback position of one animator.
++class Timeline {
++public:
++    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
++    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
++    virtual void v8(); virtual void v9(); virtual void v10();
++    virtual int getStart() const; // +0x2c
++    virtual int getEnd() const;   // +0x30
++
++    int time;                   // +4
++};
++class SceneNodeAnimator {
++public:
++    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
++    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
++    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
++    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
++    virtual void v16();
++    virtual Timeline* getTimeline(); // +0x44
++};
++
+ // Animator-tree dispatch is observed through raw function tables.
+ struct ControlDispatch {
+     void* unknown0[4];
+@@ -114,10 +278,13 @@ public:
+     void switchAnimation(int database, AnimationManager::Clip* clip, int blend,
+                          AnimationManager::Clip* subClip, int filter);
+     void setMainScale(float scale);
++    bool update(int elapsed, int mainAnimation, int subAnimation);
+ 
+     const void* vtable;
+     TreeNode* nodes[6];         // +4
+     int current;                // +28
++    SceneNodeAnimator* mainAnimator; // +32
++    SceneNodeAnimator* subAnimator;  // +36
+ };
+ 
+ class CharacterAnimator {
+@@ -130,6 +297,7 @@ public:
+     bool isAnimationEnded(bool main) const;
+     void animate(glitch::scene::ISceneNode* node);
+     void updateMotion(bool extract, bool store, int lockedAxes);
++    bool updateAnimation(int elapsed);
+     void resetMotion(glitch::scene::ISceneNode* node, int time);
+     bool setSubAnimation(const AnimationManager::Clip& clip, int blend);
+     bool setMainAnimation(const AnimationManager::Clip& clip, int blend);
+@@ -205,6 +373,120 @@ void CharacterAnimator::resetMotion(glitch::scene::ISceneNode* node, int time)
+     updateMotion(false, true, time);
+ }
+ 
++// Advances the animation tree by elapsed milliseconds, moves the character by the
++// extracted motion, records which clips ended and reports them. Returns true once a
++// main clip that does not loop has ended.
++bool CharacterAnimator::updateAnimation(int elapsed)
++{
++    if (!tree)
++        return true;
++    const bool changed = selector->update(elapsed, mainClip.requestedAnim, subClip.requestedAnim);
++    if (changed)
++        unknown37c = true;
++    if (motionNode && unknown37c) {
++        const bool vertical = Handle<Character>(character)->v68() || mainClip.mode == 8;
++        resetMotion(character->sceneNode, vertical ? 4 : 2);
++        unknown37c = false;
++    }
++    const float time = elapsed;
++    motionTime = static_cast<int>(motionTime + time * timeScale);
++    if (!selector->mainAnimator)
++        return false;
++    Timeline* main = selector->mainAnimator->getTimeline();
++    Timeline* sub = selector->subAnimator ? selector->subAnimator->getTimeline() : 0;
++    const int previousMain = main->time;
++    const int previousSub = sub ? sub->time : 0;
++    animate(character->sceneNode);
++    const int currentMain = main->time;
++    const bool looped = previousMain > currentMain;
++
++    if (character->isCurrentPlayer() && !ScriptManager::getInstance()->isInCinematic()) {
++        const AnimationManager::Descriptor* descriptor =
++            AnimationManager::getInstance()->getAnimationDescriptor(mainClip.clipId);
++        if (descriptor->soundMap != -1) {
++            const int from = previousMain - main->getStart();
++            const int to = currentMain - main->getStart();
++            CharacterSFXManager::getInstance()->triggerAnimationMapSound(
++                character, descriptor->soundMap, from, to, looped);
++        }
++    }
++
++    if (sub) {
++        const int currentSub = sub->time;
++        const int end = sub->getEnd();
++        subClip.finished = changed ? false : previousSub > currentSub || currentSub >= end - 1;
++    }
++
++    const bool vertical = mainClip.mode == 9;
++    if (vertical || mainClip.mode == 7) {
++        if (motionNode) {
++            if (vertical)
++                updateMotion(!looped, true, 4);
++            else
++                updateMotion(!looped, true, Handle<Character>(character)->v68() ? 4 : 2);
++        }
++        if (looped) {
++            // A restarted clip keeps the previous motion.
++        } else {
++            motion = character->getRotation() * motion;
++            if (!character->isInAVehicle())
++                Handle<glitch::scene::ISceneNode>(character->sceneNode)->updateAbsolutePosition(false);
++            if (character->getBody() && !character->motionLocked) {
++                if (character->isContactIdle()) {
++                    character->getBody()->SetLinearVelocity(
++                        b2Vec2(motion.X / (time / 1000.0f) / 100.0f,
++                               motion.Y / (time / 1000.0f) / 100.0f));
++                } else {
++                    glitch::core::vector3d<float> direction = -character->contact->surface->normal;
++                    const ContactSurface* surface = character->contact->surface;
++                    if (surface->edge.Z < -direction.Z) {
++                        direction.X = surface->edge.X;
++                        direction.Y = surface->edge.Y;
++                    }
++                    const glitch::core::vector3d<float> velocity(
++                        motion.X / (time / 1000.0f) / 100.0f,
++                        motion.Y / (time / 1000.0f) / 100.0f, 0.0f);
++                    direction.Z = 0.0f;
++                    direction.normalize();
++                    const float dot = velocity.dotProduct(direction);
++                    if (dot < 0.0f) {
++                        direction *= dot;
++                        character->getBody()->SetLinearVelocity(
++                            b2Vec2(velocity.X - direction.X, velocity.Y - direction.Y));
++                    } else {
++                        character->getBody()->SetLinearVelocity(b2Vec2(velocity.X, velocity.Y));
++                    }
++                    character->contact->active = false;
++                }
++                character->getBody()->WakeUp();
++            }
++        }
++    }
++
++    const int end = main->getEnd();
++    mainClip.finished = changed ? false : looped || currentMain >= end - 1;
++
++    if (subClip.finished) {
++        if (subClip.onEnd)
++            subClip.finished = !subClip.onEnd(character, subClip);
++        else
++            subClip.finished = !Character::onAnimationEnd(character, subClip);
++    }
++    if (mainClip.finished) {
++        if (mainClip.mode == 8) {
++            glitch::core::vector3d<float> position = character->rootNode->getAbsolutePosition();
++            position.Z = character->getPosition().Z;
++            character->setPosition(position);
++            updateMotion(false, false, 4);
++        }
++        if (mainClip.onEnd)
++            mainClip.finished = !mainClip.onEnd(character, mainClip);
++        else
++            mainClip.finished = !Character::onAnimationEnd(character, mainClip);
++    }
++    return !mainClip.loop && mainClip.finished;
++}
++
+ bool CharacterAnimator::setMainAnimation(const AnimationManager::Clip& clip, int blend)
+ {
+     if (clip.anim == mainClip.anim) {
+@@ -212,7 +494,7 @@ bool CharacterAnimator::setMainAnimation(const AnimationManager::Clip& clip, int
+         selector->setMainScale(clip.speed);
+         return false;
+     }
+-    if (mainClip.blendIn == 8)
++    if (mainClip.mode == 8)
+         blend = 0;
+     mainClip = clip;
+     if (AnimationManager::isFullAnimation(mainClip.clipId) || subClip.anim == -2) {

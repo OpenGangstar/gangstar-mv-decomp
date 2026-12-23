@@ -9,7 +9,21 @@
 // Miami raises the events through EventManager::s_eventManager, sets the
 // pressed bit again only while the button is active, and on release also
 // resets the touch state at +64 and +84. setFrame is reconstructed from Miami retail
-// assembly (frame at +48).
+// assembly (frame at +48). The inline destructor is folded in from the legacy-b pool
+// worker (HudButtonDestructors.cpp).
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class IEvent {
 public:
@@ -51,14 +65,20 @@ public:
     void raise(const IEvent& event);
 };
 
+struct HudTouchRegion;
+
 class HudPrimary {
 public:
     virtual ~HudPrimary();
+    virtual void update(double elapsed) = 0;
 };
 
 class HudSecondary {
 public:
     virtual ~HudSecondary();
+    virtual void draw() const = 0;
+    virtual void draw2d() const = 0;
+    virtual int getDrawingLayer() const = 0;
 };
 
 // ITouchable: the third base, at +8. Overriding its slots emits the
@@ -73,6 +93,21 @@ public:
 class HudElement : public HudPrimary, public HudSecondary, public HudTertiary {
 public:
     virtual ~HudElement();
+    virtual void update(double elapsed);
+    virtual void hide();
+    virtual void show();
+    virtual bool isVisible() const;
+    virtual bool isBlinking() const;
+    virtual HudTouchRegion getTouchRegion();
+    virtual void reset();
+    virtual void setHand(bool hand);
+    virtual void processTouch(long touch);
+    virtual void processTouchRelease();
+    virtual bool isUsed() const;
+    virtual void setUsed(bool used);
+    virtual void draw() const;
+    virtual void draw2d() const;
+    virtual int getDrawingLayer() const;
 
 protected:
     unsigned int flags;  // 12
@@ -88,7 +123,10 @@ protected:
 
 class VirtualButton : public HudElement {
 public:
-    virtual ~VirtualButton();
+    // update is not matched yet; it is the key function, so the vtable stays external and
+    // the inline destructor is emitted through `used`.
+    virtual void update(double elapsed);
+    __attribute__((used)) virtual ~VirtualButton() {}
     virtual void processTouch(long touch);
     virtual void processTouchRelease();
     void setFrame(int frame);

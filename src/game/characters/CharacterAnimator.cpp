@@ -5,8 +5,9 @@
 // CharacterMisc.cpp and CharacterAnimatorSubAnimation.cpp, and the unintegrated legacy-b
 // units CharacterAnimatorSetMainAnimation.cpp and CharacterAnimatorSetAnimationClip.cpp, on
 // one class view. Functions appear in retail address order.
-// Not reconstructed here yet: updateMotion, updateAnimation, setSubAnimation,
-// isCurrentMainAnimation and the static initializer.
+// Not reconstructed here yet: updateMotion (draft in
+// nonmatching/characters/CharacterAnimatorUpdateMotion.cpp), updateAnimation and
+// setSubAnimation.
 //
 // Reconstructed from Miami retail assembly (no West Coast Hustle counterpart for most
 // bodies). Partial Miami ABI views only; field names are provisional.
@@ -17,7 +18,38 @@
 // animation clips from +0x2d8: +0x2f8 is the main clip and +0x318 the sub clip, which
 // starts at animation -2. GCC 4.4 emits identical complete (C1) and base (C2) bodies.
 
-namespace glitch { namespace scene { class ISceneNode; } }
+namespace glitch {
+namespace core {
+template <typename T>
+struct vector3d {
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d operator-(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d& operator=(const vector3d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+
+    T X;
+    T Y;
+    T Z;
+};
+}
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+namespace scene {
+class ISceneNode;
+}
+}
 class IStreamBase;
 
 namespace Data {
@@ -101,7 +133,7 @@ public:
     bool isSubAnimationEnded() const;
     bool isAnimationEnded(bool main) const;
     void animate(glitch::scene::ISceneNode* node);
-    void updateMotion(bool, bool, int time);
+    void updateMotion(bool extract, bool store, int lockedAxes);
     void resetMotion(glitch::scene::ISceneNode* node, int time);
     bool setSubAnimation(const AnimationManager::Clip& clip, int blend);
     bool setMainAnimation(const AnimationManager::Clip& clip, int blend);
@@ -112,7 +144,7 @@ public:
 
     Data::AnimationSet animationSet;           // 0x000
     Character* character;                      // 0x2b8
-    int unknown2bc;                            // 0x2bc
+    glitch::scene::ISceneNode* motionNode;     // 0x2bc
     int unknown2c0;                            // 0x2c0
     int unknown2c4;                            // 0x2c4
     unsigned char unknown2c8[8];
@@ -129,21 +161,16 @@ public:
     float timeScale;                           // 0x380
     bool enabled;                              // 0x384
     int priority;                              // 0x388
-    float unknown38c;                          // 0x38c
-    float unknown390;                          // 0x390
-    float unknown394;                          // 0x394
-    float unknown398;                          // 0x398
-    float unknown39c;                          // 0x39c
-    float unknown3a0;                          // 0x3a0
+    glitch::core::vector3d<float> motion;      // 0x38c
+    glitch::core::vector3d<float> lastPosition; // 0x398
 };
 
 // ---------------------------------------------------------------------------
 // Bodies, retail address order.
 
 CharacterAnimator::CharacterAnimator()
-    : unknown2bc(0), unknown2c0(0), unknown2c4(0), tree(0), selector(0), motionTime(0),
-      unknown37c(false), unknown37d(false), timeScale(1.0f), enabled(true), priority(125),
-      unknown38c(0.0f), unknown390(0.0f), unknown394(0.0f), unknown398(0.0f), unknown39c(0.0f), unknown3a0(0.0f)
+    : motionNode(0), unknown2c0(0), unknown2c4(0), tree(0), selector(0), motionTime(0),
+      unknown37c(false), unknown37d(false), timeScale(1.0f), enabled(true), priority(125)
 {
     subClip.anim = -2;
 }
@@ -225,6 +252,13 @@ bool CharacterAnimator::isCurrentSubAnimation(int animation) const
     const int current = subClip.clipId;
     const int requested = AnimationManager::getInstance()->getAnimation(animationSet, animation);
     return current - requested == 0;
+}
+
+bool CharacterAnimator::isCurrentMainAnimation(int animation) const
+{
+    if (animation >= 0)
+        return mainClip.clipId == AnimationManager::getInstance()->getAnimation(animationSet, animation);
+    return mainClip.anim == animation;
 }
 
 bool CharacterAnimator::isCurrentAnimation(int animation, bool main) const

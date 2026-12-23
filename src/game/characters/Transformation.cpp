@@ -7,7 +7,7 @@
 // Merged from transformation and transformation-deleting-destructor. Miami Load
 // passes a null factory and omits the WCH material-range check. grabSceneNode is
 // the key function, so _ZTV14Transformation is emitted here; the LevelObject
-// slots follow the retail vtable. _GLOBAL__I_ is not selectable.
+// slots follow the retail vtable.
 
 namespace glitch {
 namespace core {
@@ -79,6 +79,13 @@ public:
 };
 }  // namespace scene
 }  // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace Structs {
 struct GameObjectBasic {

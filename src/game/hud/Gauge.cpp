@@ -12,10 +12,22 @@
 //
 // HudElement derives from IUpdatable, IDrawable (+4) and ITouchable (+8); its virtual
 // order is read from retail _ZTV10HudElement. Gauge's key function is update, so
-// _ZTV5Gauge is emitted here (an uncredited extra). The retail static initializer
-// (_GLOBAL__I_, anchor only) is not reconstructed.
+// _ZTV5Gauge is emitted here (an uncredited extra).
 
 // The sprite tables are unaligned, so their halfwords are read bytewise.
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 struct SpriteFrame {
     unsigned char unknown0[20];
     short firstFModule;  // +20

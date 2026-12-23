@@ -1,0 +1,33 @@
+# PhysicAttributes::FillPointsFromZone research
+
+Inactive source for
+`_ZN16PhysicAttributes18FillPointsFromZoneEiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EE`
+(0x2aff18, 932 bytes). No credit. Uses the class views of PhysicAttributes.cpp.
+
+The block order, the static material tables, the height clamp, the three inside tests, the
+rotation and the park counter follow retail. Open: the evaluation order of the triangle
+centre, and the stack slots that depend on it.
+
+## Attempts (4)
+
+1. Vector operators for the centre, unsigned counters, by-value range helper: arms in the
+   wrong order, both table pointers walked.
+2. Null defaults for the material table instead of an early return: the arm order is right.
+   Component sums over references: every load is delayed into its sum.
+3. Three heightmapVertex values, direct comparisons joined with `inside &= ...`: the clamp and
+   the inside tests agree.
+4. **Kept:** signed counters compared with unsigned counts: both loops index as in retail
+   (`adds r3, r5` before the back edge). The centre in a helper: loads delayed again.
+
+## Findings
+
+- Retail converts Y and Z of all three vertices first, then evaluates the whole X sum, the Y
+  sum and the Z sum. The X loads are delayed into the X sum while the Y and Z loads are not.
+- The vertex index of the second and third corner comes from an unsigned `first + 1`, so the
+  helper parameter should be unsigned.
+- `const vector3df center` from an inline helper gives retail's `fcmple min, center` order.
+
+## Limits
+
+The function-local statics sit behind the header statics and the LoadArrays buffer in the
+unit's `.bss`, so this function also needs the decision described in PhysicLoadArrays.md.

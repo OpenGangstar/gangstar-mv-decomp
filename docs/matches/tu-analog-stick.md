@@ -33,7 +33,7 @@ Flags: the TouchScreenAndroid.cpp TU set.
 - The six stick-event destructors (D1/D0) and `Point2D<short>`'s D1/D0: retail-WEAK and
   reached only from the open functions. Selecting them needs forced emission and their
   own COMDAT vtables. `Point2D<short>` is a foreign COMDAT in tu-touch-screen-android.
-- `_GLOBAL__I_` (glitch::ps::vHalf initializer): not selectable.
+- `_GLOBAL__I_` (glitch::ps::vHalf initializer): matched, see docs/BUILDING.md (got-tools v3.7.11).
 
 ## Verification status
 

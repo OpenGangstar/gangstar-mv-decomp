@@ -1,0 +1,455 @@
+diff --git a/config/android-arm.json b/config/android-arm.json
+index bdbdb88c..b60a0663 100644
+--- a/config/android-arm.json
++++ b/config/android-arm.json
+@@ -70263,7 +70263,9 @@
+         "-fno-asynchronous-unwind-tables",
+         "-mtune=xscale",
+         "-fno-strict-aliasing",
+-        "-fsigned-char"
++        "-fsigned-char",
++        "-fstack-protector",
++        "-finline-limit=72"
+       ],
+       "symbols": {
+         "_ZN13CLightFactoryC2Eb": {
+@@ -70345,6 +70347,10 @@
+         "_ZN16CCarMorphingMeshD0Ev": {
+           "kind": "code",
+           "address": "0x2db365"
++        },
++        "_ZN12CGameFactory14createMaterialERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SMaterialEPNS1_14CRootSceneNodeE": {
++          "kind": "code",
++          "address": "0x2daeed"
+         }
+       },
+       "verification_mode": "miami_tu_v1",
+diff --git a/src/game/rendering/CGameFactory.cpp b/src/game/rendering/CGameFactory.cpp
+index eef9035f..1a598ad0 100644
+--- a/src/game/rendering/CGameFactory.cpp
++++ b/src/game/rendering/CGameFactory.cpp
+@@ -14,12 +14,124 @@
+ extern "C" char* strstr(const char* text, const char* pattern);
+ 
+ void* CustomAlloc(unsigned int size, const char* source, int line, int category);
++void GlitchFree(void* pointer);
+ 
+ inline void* operator new(unsigned int size, const char* source, int line, int category)
+ {
+     return CustomAlloc(size, source, line, category);
+ }
+ 
++namespace glitch {
++namespace memory {
++enum E_MEMORY_HINT {
++    EMH_DEFAULT
++};
++}
++namespace core {
++template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {};
++}
++}
++
++// The parts of STLport that the material map and the texture names use.
++namespace stlp_priv {
++template <class Traits> struct _Eq_traits {};
++}
++
++namespace std {
++template <class T> struct char_traits {};
++template <class T> struct less {};
++template <class T> class allocator {};
++
++template <class A, class B> struct pair {
++    pair(const A& first, const B& second) : first(first), second(second) {}
++    ~pair();
++
++    A first;
++    B second;
++};
++
++template <class First, class Second, class Predicate>
++First search(First first, First last, Second patternFirst, Second patternLast, Predicate predicate);
++
++template <class C, class Traits, class Alloc>
++class basic_string {
++public:
++    static const unsigned int npos = ~0u;
++
++    basic_string(const C* text)
++    {
++        endOfStorage = buffer.staticBuffer + 16;
++        finish = buffer.staticBuffer;
++        _M_range_initialize(text, text + __builtin_strlen(text));
++    }
++
++    basic_string(const basic_string& other)
++    {
++        endOfStorage = buffer.staticBuffer + 16;
++        finish = buffer.staticBuffer;
++        _M_range_initialize(other.begin(), other.finish);
++    }
++
++    ~basic_string()
++    {
++        if (endOfStorage != buffer.staticBuffer + 16 && buffer.start != 0)
++            GlitchFree(buffer.start);
++    }
++
++    basic_string& operator=(const basic_string& other)
++    {
++        if (&other != this)
++            _M_assign(other.begin(), other.finish);
++        return *this;
++    }
++
++    basic_string& operator=(const C* text)
++    {
++        _M_assign(text, text + __builtin_strlen(text));
++        return *this;
++    }
++
++    const C* begin() const
++    {
++        return endOfStorage == buffer.staticBuffer + 16 ? buffer.staticBuffer : buffer.start;
++    }
++
++    unsigned int size() const { return finish - begin(); }
++
++    unsigned int find(const C* text, unsigned int position = 0) const
++    {
++        return find(text, position, __builtin_strlen(text));
++    }
++
++    unsigned int find(const C* text, unsigned int position, unsigned int count) const
++    {
++        const unsigned int length = size();
++        if (position >= length || position + count > length)
++            return npos;
++        const C* result = search(begin() + position, static_cast<const C*>(finish), text, text + count,
++                                 stlp_priv::_Eq_traits<Traits>());
++        return result != finish ? result - begin() : npos;
++    }
++
++private:
++    void _M_range_initialize(const C* first, const C* last);
++    basic_string& _M_assign(const C* first, const C* last);
++
++    union {
++        C* start;
++        C staticBuffer[16];
++    } buffer;         // +0
++    C* finish;        // +16
++    C* endOfStorage;  // +20
++};
++
++template <class C, class Traits, class Alloc>
++bool operator<(const basic_string<C, Traits, Alloc>& left, const basic_string<C, Traits, Alloc>& right);
++}
++
++typedef std::basic_string<char, std::char_traits<char>,
++                          glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > MaterialName;
++
+ namespace boost {
+ template <bool B, class T = void>
+ struct enable_if_c {
+@@ -32,18 +144,39 @@ struct enable_if : public enable_if_c<Cond::value, T> {
+ template <class T>
+ class intrusive_ptr {
+ public:
++    intrusive_ptr() : px(0) {}
+     intrusive_ptr(T* p) : px(p)
+     {
+         if (px)
+             intrusive_ptr_add_ref(px);
+     }
++    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
++    {
++        if (px)
++            intrusive_ptr_add_ref(px);
++    }
+     ~intrusive_ptr()
+     {
+         if (px)
+             intrusive_ptr_release(px);
+     }
++    intrusive_ptr& operator=(const intrusive_ptr& other)
++    {
++        intrusive_ptr(other).swap(*this);
++        return *this;
++    }
++    void swap(intrusive_ptr& other)
++    {
++        T* saved = px;
++        px = other.px;
++        other.px = saved;
++    }
+     T* operator->() const { return px; }
+ 
++    // boost's safe bool.
++    typedef T* intrusive_ptr::*unspecified_bool_type;
++    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
++
+ private:
+     T* px;
+ };
+@@ -87,13 +220,21 @@ class IVideoDriver;
+ class CMaterialVertexAttributeMap;
+ 
+ class ITexture : public IReferenceCounted {
++public:
++    const MaterialName& getName() const { return name; }
++
++private:
++    int unknown8;
++    MaterialName name; // +0x0c
+ };
+ 
+ enum E_SHADER_PARAMETER_TYPE {
++    ESPT_TEXTURE = 2,
+     ESPT_COLOR_5 = 5,
+     ESPT_COLOR_6 = 6,
+     ESPT_COLOR_7 = 7,
+-    ESPT_COLOR_8 = 8
++    ESPT_COLOR_8 = 8,
++    ESPT_FLOAT_10 = 10
+ };
+ 
+ struct SColor {
+@@ -133,10 +274,21 @@ public:
+     unsigned char technique;     // +8
+ };
+ 
+-void intrusive_ptr_add_ref(CMaterial* material);
++inline void intrusive_ptr_add_ref(CMaterial* material)
++{
++    ++material->referenceCount;
++}
+ void intrusive_ptr_release(CMaterial* material);
+ }
+ 
++}
++
++// Emitted by another translation unit.
++namespace boost {
++template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
++}
++
++namespace glitch {
+ namespace scene {
+ class IMesh : public IReferenceCounted {
+ public:
+@@ -281,6 +433,9 @@ class CGameFactory : public glitch::collada::CColladaFactory {
+ public:
+     virtual __attribute__((used)) ~CGameFactory() {}
+     virtual void createMaterialRenderer();
++    virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
++        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
++        glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root);
+ };
+ 
+ class CLightFactory : public glitch::collada::CColladaFactory {
+@@ -455,26 +610,6 @@ boost::intrusive_ptr<CCarMorphingMesh> CLightFactory::createMorph(
+     return new (gameFactorySource, 256, 1) CCarMorphingMesh(database, driver, *controller, root);
+ }
+ 
+-// map::clear() on the global material map, inlined.
+-namespace glitch {
+-namespace memory {
+-enum E_MEMORY_HINT {
+-    EMH_DEFAULT
+-};
+-}
+-namespace core {
+-template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {};
+-}
+-}
+-
+-namespace std {
+-template <class T> struct char_traits {};
+-template <class T> struct less {};
+-template <class T> class allocator {};
+-template <class A, class B> struct pair {};
+-template <class C, class Traits, class Alloc> class basic_string {};
+-}
+-
+ namespace stlp_priv {
+ 
+ struct _Rb_tree_node_base {
+@@ -487,10 +622,83 @@ struct _Rb_tree_node_base {
+ template <class P> struct _Select1st {};
+ template <class P> struct _MapTraitsT {};
+ 
++template <class Value>
++struct _Rb_tree_node : public _Rb_tree_node_base {
++    Value value; // +16
++};
++
++template <class Value> struct _MapTraitsT;
++template <class Value> struct _ConstMapTraitsT;
++
++struct _Rb_tree_base_iterator {
++    explicit _Rb_tree_base_iterator(_Rb_tree_node_base* node) : node(node) {}
++
++    _Rb_tree_node_base* node;
++};
++
++template <class Value, class Traits>
++struct _Rb_tree_iterator : public _Rb_tree_base_iterator {
++    typedef _Rb_tree_iterator<Value, _MapTraitsT<Value> > iterator;
++    typedef _Rb_tree_iterator<Value, _ConstMapTraitsT<Value> > const_iterator;
++
++    explicit _Rb_tree_iterator(_Rb_tree_node_base* node) : _Rb_tree_base_iterator(node) {}
++    _Rb_tree_iterator(const iterator& other) : _Rb_tree_base_iterator(other.node) {}
++
++    Value& operator*() const { return static_cast<_Rb_tree_node<Value>*>(node)->value; }
++    bool operator==(const_iterator other) const { return node == other.node; }
++    bool operator!=(const_iterator other) const { return node != other.node; }
++};
++
+ template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+ class _Rb_tree {
+ public:
++    typedef _Rb_tree_iterator<Value, Traits> iterator;
++
+     void _M_erase(_Rb_tree_node_base* node);
++    iterator insert_unique(iterator position, const Value& value);
++
++    static const Key& key(_Rb_tree_node_base* node)
++    {
++        return static_cast<_Rb_tree_node<Value>*>(node)->value.first;
++    }
++
++    iterator end() { return iterator(&_M_header); }
++
++    _Rb_tree_node_base* lowerBound(const Key& wanted)
++    {
++        _Rb_tree_node_base* bound = &_M_header;
++        _Rb_tree_node_base* node = _M_header.parent;
++        while (node != 0) {
++            if (!(key(node) < wanted)) {
++                bound = node;
++                node = node->left;
++            } else {
++                node = node->right;
++            }
++        }
++        return bound;
++    }
++
++    _Rb_tree_node_base* findNode(const Key& wanted)
++    {
++        _Rb_tree_node_base* bound = &_M_header;
++        _Rb_tree_node_base* node = _M_header.parent;
++        while (node != 0) {
++            if (!(key(node) < wanted)) {
++                bound = node;
++                node = node->left;
++            } else {
++                node = node->right;
++            }
++        }
++        if (bound != &_M_header) {
++            if (wanted < key(bound))
++                bound = &_M_header;
++        }
++        return bound;
++    }
++
++    iterator find(const Key& wanted) { return iterator(findNode(wanted)); }
+ 
+     void clear()
+     {
+@@ -510,8 +718,6 @@ private:
+ 
+ }
+ 
+-typedef std::basic_string<char, std::char_traits<char>,
+-                          glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > MaterialName;
+ typedef std::pair<const MaterialName, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialEntry;
+ typedef stlp_priv::_Rb_tree<MaterialName, std::less<MaterialName>, MaterialEntry,
+                             stlp_priv::_Select1st<MaterialEntry>, stlp_priv::_MapTraitsT<MaterialEntry>,
+@@ -523,3 +729,83 @@ void ClearMapTexMat()
+ {
+     mapTexMat.clear();
+ }
++
++// std::map's operator[] on mapTexMat. Retail calls an IPA clone in which the map argument
++// is propagated; this function stands in for it.
++static __attribute__((noinline)) boost::intrusive_ptr<glitch::video::CMaterial>& materialForName(
++    const MaterialName& name)
++{
++    MaterialMapTree::iterator entry(mapTexMat.lowerBound(name));
++    if (entry == mapTexMat.end() || name < (*entry).first) {
++        entry = mapTexMat.insert_unique(
++            entry, MaterialEntry(name, boost::intrusive_ptr<glitch::video::CMaterial>()));
++    }
++    return (*entry).second;
++}
++
++static const char kNoTexture[] = "*NOTEX*";
++static const char kAlphaBlend[] = "alphablend";
++static const char kGlowEffects[] = "gloweffects";
++static const char kWater[] = "water";
++
++// Materials are shared by texture name. A new material is built by glitch's collada factory;
++// unless one of its textures is a transparent one, its texture, two colours and a float
++// parameter are set, and with dynamic lights it switches to the "fog+lighting" technique.
++boost::intrusive_ptr<glitch::video::CMaterial> CGameFactory::createMaterial(
++    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
++    glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root)
++{
++    MaterialName name(kNoTexture);
++    const char* transparentNames[] = {kAlphaBlend, kGlowEffects, kWater};
++
++    for (int i = 0; i < material->getParameterCount(); ++i) {
++        glitch::collada::SEffectParameter& parameter = material->parameters[i];
++        if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
++            boost::intrusive_ptr<glitch::video::ITexture> texture((*parameter.image)->source->texture);
++            if (texture) {
++                name = texture->getName();
++                if (name.size() == 0)
++                    name = kNoTexture;
++            }
++        }
++    }
++
++    if (mapTexMat.find(name) != mapTexMat.end())
++        return materialForName(name);
++
++    boost::intrusive_ptr<glitch::video::CMaterial> result =
++        glitch::collada::CColladaFactory::createMaterial(database, driver, material, root);
++    bool transparent = false;
++    for (int i = 0; i < material->getParameterCount(); ++i) {
++        glitch::collada::SEffectParameter& parameter = material->parameters[i];
++        if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
++            boost::intrusive_ptr<glitch::video::ITexture> texture((*parameter.image)->source->texture);
++            if (texture) {
++                const MaterialName& textureName = texture->getName();
++                for (int j = 0; j < 3; ++j) {
++                    if (textureName.find(transparentNames[j]) != MaterialName::npos) {
++                        transparent = true;
++                        break;
++                    }
++                }
++            }
++            if (!transparent) {
++                setParamIfPresent(result, glitch::video::ESPT_TEXTURE, texture);
++                setParamIfPresent(result, glitch::video::ESPT_COLOR_6,
++                                  glitch::video::SColor(255, 255, 255, 255));
++                setParamIfPresent(result, glitch::video::ESPT_COLOR_5,
++                                  glitch::video::SColor(255, 255, 255, 255));
++                setParamIfPresent(result, glitch::video::ESPT_FLOAT_10, 0.5f);
++            }
++        }
++    }
++
++    if (gUseDynamicLights && !transparent) {
++        const unsigned char technique = result->renderer->getTechniqueID("fog+lighting");
++        if (technique != 0xff)
++            result->technique = technique;
++    }
++    boost::intrusive_ptr<glitch::video::CMaterial>& entry = materialForName(name);
++    boost::intrusive_ptr<glitch::video::CMaterial>(result).swap(entry);
++    return result;
++}

@@ -6,6 +6,8 @@
 // src/game/rendering/RenderFX.h. Their MIT notice is retained in
 // ../rendering/WCH-LICENSE.txt. Functions without a WCH counterpart are
 // reconstructed from Miami retail assembly.
+// The cheat getters and pop are folded in from the legacy-b pool worker, isChapterTexture
+// and formatMenuFXText from ui-2 and StrToLower from misc-2.
 //
 // Miami differences: 23 text slots (WCH 17), 35 widget slots, menu sounds
 // through SoundManager::fireAndForget, menu file callbacks through
@@ -19,6 +21,9 @@ typedef __builtin_va_list va_list;
 
 extern "C" int strcmp(const char* left, const char* right);
 extern "C" void* memset(void*, int, __SIZE_TYPE__);
+extern "C" __SIZE_TYPE__ strlen(const char* text);
+extern "C" char* strcat(char* destination, const char* source);
+extern "C" const short* _tolower_tab_;
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 
@@ -173,7 +178,21 @@ enum orientation_mode {
 
 extern bool bIsInCutScene;
 
-class StateMachine;
+class StateMachine {
+public:
+    static bool s_isInMainMenu;
+};
+
+class DayTime {
+public:
+    static DayTime s_dayTime;
+
+private:
+    unsigned char before28[28];
+
+public:
+    bool paused; // +28, name provisional
+};
 
 class DataStream {
 public:
@@ -284,6 +303,11 @@ class Arrows {
 public:
     void ResetCurrentPage();
 };
+
+class Volumes {
+public:
+    static int s_playlist;
+};
 } // namespace Widgets
 
 class RenderFX {
@@ -305,6 +329,8 @@ public:
     void SetOrientation(gameswf::orientation_mode mode);
     void SetViewport(int x, int y, int width, int height);
     void Render();
+    void FormatText(gameswf::character* character, const char* format, ...);
+    void FormatHTML(gameswf::character* character, const char* format, ...);
 };
 
 class MenuState;
@@ -383,7 +409,10 @@ public:
     bool getTutorialIds(int& id, int& textId) const;
     void setRepairCost(int cost);
     int getRepairCost() const;
+    bool areCheatsUnlocked() const;
+    void allowCheatsUnlock(bool allow);
     bool isCheatsUnlockAllowed() const;
+    int getPlaylist() const;
     bool isClearingFocus() const;
     MyMenuFX* getMenuFX();
     int getDepth() const;
@@ -437,6 +466,7 @@ public:
 
     friend void chapterIntroEndCallback(const gameswf::fn_call&);
 
+    static int s_currentSequenceId;
     static int s_swipeDistance;
     static int s_swipeDistanceY;
     static int s_swipeCycles;
@@ -521,15 +551,31 @@ enum {
     WIDGET_ARROWS = 18,
 };
 
-static const char menuMapStateName[] = "Map";
-static const char tutorialStateName[] = "Tutorial";
-static const char chapterIntroTarget[] = "_root";
-static const char chapterIntroMethod[] = "showChapterIntro";
-static const char hideChapterIntroMethod[] = "hideChapterIntro";
-static const char dialogArrowName[] = "dialogArrow";
-static const char textsName[] = "Texts";
-static const char textWidthMember[] = "textWidth";
-static const char menuManagerSourcePath[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuManager.cpp";
+// The unit is built with -fno-data-sections, because retail reaches the chapter texture
+// statics and the formatMenuFXText buffer from one section anchor. Retail scatters these
+// strings, so each names the section that -fdata-sections would give it.
+static const char menuMapStateName[]
+    __attribute__((section(".rodata._ZL16menuMapStateName"))) = "Map";
+static const char chapterIntroTarget[]
+    __attribute__((section(".rodata._ZL18chapterIntroTarget"))) = "_root";
+static const char chapterIntroMethod[]
+    __attribute__((section(".rodata._ZL18chapterIntroMethod"))) = "showChapterIntro";
+static const char hideChapterIntroMethod[]
+    __attribute__((section(".rodata._ZL22hideChapterIntroMethod"))) = "hideChapterIntro";
+static const char menuFXSmallFontOpen[]
+    __attribute__((section(".rodata._ZL19menuFXSmallFontOpen"))) = "<font size=\"90%%\">";
+static const char menuFXSmallFontClose[]
+    __attribute__((section(".rodata._ZL20menuFXSmallFontClose"))) = "</font>";
+static const char dialogArrowName[]
+    __attribute__((section(".rodata._ZL15dialogArrowName"))) = "dialogArrow";
+static const char textsName[]
+    __attribute__((section(".rodata._ZL9textsName"))) = "Texts";
+static const char textWidthMember[]
+    __attribute__((section(".rodata._ZL15textWidthMember"))) = "textWidth";
+static const char menuManagerSourcePath[]
+    __attribute__((section(".rodata._ZL21menuManagerSourcePath"))) = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuManager.cpp";
+static const char tutorialStateName[]
+    __attribute__((section(".rodata._ZL17tutorialStateName"))) = "Tutorial";
 
 void MenuManager::resetSwipe()
 {
@@ -572,7 +618,23 @@ int MenuManager::getRepairCost() const
     return repairCost;
 }
 
+bool MenuManager::areCheatsUnlocked() const
+{
+    return cheatsUnlocked && !StateMachine::s_isInMainMenu;
+}
+
+void MenuManager::allowCheatsUnlock(bool allow)
+{
+    cheatsUnlockAllowed = allow;
+    s_currentSequenceId = 0;
+}
+
 bool MenuManager::isCheatsUnlockAllowed() const { return cheatsUnlockAllowed; }
+
+int MenuManager::getPlaylist() const
+{
+    return Widgets::Volumes::s_playlist;
+}
 
 bool MenuManager::isClearingFocus() const { return clearingFocus; }
 
@@ -681,6 +743,50 @@ void MenuManager::hideChapterIntro()
     menuFX->InvokeASCallback(chapterIntroTarget, hideChapterIntroMethod, 0, 0);
 }
 
+// Set by code that is not matched yet, so `used` keeps GCC from folding them to zero.
+static int s_chapterTexturesCount __attribute__((used));
+static const char** s_chapterTexturesNames __attribute__((used));
+
+bool isChapterTexture(const char* name)
+{
+    for (int i = 0; i < s_chapterTexturesCount; ++i) {
+        if (strcmp(name, s_chapterTexturesNames[i]) == 0)
+            return true;
+    }
+    return false;
+}
+
+// In-place lower-casing through bionic's tolower table.
+static inline int ToLower(int c)
+{
+    return ((unsigned int)c > 255) ? c : _tolower_tab_[c + 1];
+}
+
+char* StrToLower(char* text)
+{
+    const int length = strlen(text);
+    for (int i = 0; i < length; ++i)
+        text[i] = ToLower((signed char)text[i]);
+    return text;
+}
+
+void MenuManager::formatMenuFXText(gameswf::character* character, const char* format, ...)
+{
+    static char buffer[1024];
+    va_list args;
+    va_start(args, format);
+    if (asianFont) {
+        buffer[0] = 0;
+        strcat(buffer, menuFXSmallFontOpen);
+        strcat(buffer, format);
+        strcat(buffer, menuFXSmallFontClose);
+        menuFX->FormatHTML(character, buffer, args);
+    } else {
+        menuFX->FormatText(character, format, args);
+    }
+    va_end(args);
+}
+
 void MenuManager::formatMenuFXText(const char* name, const char* format, ...)
 {
     va_list arguments;
@@ -763,6 +869,25 @@ bool MenuManager::isCurrentState(const char* name) const
 }
 
 MenuState* MenuManager::getState(const char* name) const { return menuFX->GetState(name); }
+
+void MenuManager::pop(bool silent)
+{
+    bool poppedMap = false;
+    if (getDepth() > 0 && strcmp(menuFX->GetCurrentState()->getName(), menuMapStateName) == 0) {
+        mapDepth = 0;
+        DayTime::s_dayTime.paused = false;
+        poppedMap = true;
+    }
+
+    transitionTimer = 0;
+    if (getDepth() > 0)
+        menuFX->PopMenu();
+    if (getDepth() > 0)
+        menuFX->GetCurrentState()->UpdateLocalization();
+
+    if (poppedMap && !silent)
+        SoundManager::getInstance()->fireAndForget(100, 0, false, 0);
+}
 
 void MenuManager::popTo(const char* name, bool popTarget, bool silent)
 {

@@ -27,7 +27,20 @@
 // the HUD screen and parks the visible mission objective texts while it is open.
 // IsKindOf is defined in the class (retail WEAK, emitted with the vtable).
 // The static members and mission objective globals are defined elsewhere in this
-// TU's data and are referenced as externals; _GLOBAL__I_ is not selectable.
+// TU's data and are referenced as externals.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace glitch {
 namespace core {

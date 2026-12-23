@@ -2,7 +2,7 @@
 // path Game/Gangstar/DayTime.cpp), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It
 // merges the former per-function units DayTimeLerpByteColor.cpp ... DayTimeSetAmbientLightName.cpp
 // and the pool units DayTimeInit.cpp, DayTimeDestructor.cpp and DayTimeDeinit.cpp on one class
-// view. Functions appear in retail address order. The constructors, UpdateNeonObjects,
+// view. Functions appear in retail address order. UpdateNeonObjects,
 // ParseSceneNodeList, adjustTime, UpdateSkyEntity, UpdateInfo and the static initializer are
 // not matched yet.
 //
@@ -20,6 +20,9 @@ extern void* Matrix4Pool;
 namespace video {
 // glitch::video::SColor interpolates byte 3 (alpha) first, then bytes 0..2.
 struct SColor {
+    SColor() {}
+    SColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
+        : c0(r), c1(g), c2(b), alpha(a) {}
     unsigned char c0;
     unsigned char c1;
     unsigned char c2;
@@ -27,6 +30,7 @@ struct SColor {
 };
 
 struct SColorf {
+    SColorf() : r(0.0f), g(0.0f), b(0.0f), a(1.0f) {}
     float r;
     float g;
     float b;
@@ -164,6 +168,22 @@ public:
     enum State {};
 
     struct SkyColors {
+        void set(const glitch::video::SColor& c0, const glitch::video::SColor& c1,
+                 const glitch::video::SColor& c2, const glitch::video::SColor& c3,
+                 const glitch::video::SColor& c4, const glitch::video::SColor& sunColor,
+                 const glitch::video::SColor& fogColor, float a, float b, float c)
+        {
+            gradient[0] = c0;
+            gradient[1] = c1;
+            gradient[2] = c2;
+            gradient[3] = c3;
+            gradient[4] = c4;
+            sun = sunColor;
+            fog = fogColor;
+            value28 = a;
+            value32 = b;
+            value36 = c;
+        }
         glitch::video::SColor gradient[5];  // +0
         glitch::video::SColor sun;          // +20
         glitch::video::SColor fog;          // +24
@@ -172,6 +192,16 @@ public:
         float value36;                      // +36
     };
 
+    // The four key palettes, one per DayTime state. The constructor writes the skyColors array
+    // through this view: one shared base pointer, stored from night down to dawn.
+    struct SkyTable {
+        SkyColors dawn;
+        SkyColors day;
+        SkyColors dusk;
+        SkyColors night;
+    };
+
+    DayTime();
     virtual ~DayTime();
     virtual void update(double dt);
 
@@ -189,6 +219,7 @@ public:
     void UpdateInfo();
 
     static DayTime s_dayTime;
+    static float StartTime;
 
 private:
     int state;                              // +4
@@ -196,22 +227,23 @@ private:
     long long previousTime;                 // +16
     float timeScale;                        // +24
     bool paused;                            // +28
-    unsigned char unknown29[7];
+    bool stateChanged;                      // +29
+    unsigned char unknown30[6];
     int currentHour;                        // +36
     bool useFixedHour;                      // +40
     float fixedHour;                        // +44
-    unsigned char unknown48[224];
+    bool useAmbientColor;                   // +48
+    glitch::video::SColorf ambientColor;    // +52
+    bool useDirectColor;                    // +68
+    glitch::video::SColorf directColor;     // +72
+    glitch::video::SColorf finalColor;      // +88
+    bool doubleDirect;                      // +104
+    bool subtractAmbient;                   // +105
+    float value108;                         // +108
+    SkyColors skyColors[4];                 // +112: dawn, day, dusk, night
     LightSceneNode* ambientNode;            // +272
     int ambientBlendTime;                   // +276: countdown in milliseconds
     glitch::video::SColorf previousColor;   // +280
-};
-
-// Unpacks a 0xAARRGGBB value into byte order R, G, B, A. The byte-aligned four-byte colour is
-// returned in r0, so GCC builds it in a stack slot and reassembles it byte by byte.
-struct HexaColor {
-    HexaColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
-        : c0(r), c1(g), c2(b), c3(a) {}
-    unsigned char c0, c1, c2, c3;
 };
 
 static const char ambientLightUidFormat[] = "%s-light";
@@ -267,9 +299,52 @@ void lerpColor(DayTime::SkyColors& out, const DayTime::SkyColors& from,
     out.value36 = lerpValue(from.value36, to.value36, t);
 }
 
-HexaColor FromHexa(unsigned int value)
+// Unpacks a 0xAARRGGBB value into byte order R, G, B, A. The byte-aligned four-byte colour is
+// returned in r0, so GCC builds it in a stack slot and reassembles it byte by byte.
+glitch::video::SColor FromHexa(unsigned int value)
 {
-    return HexaColor(value >> 16, value >> 8, value, value >> 24);
+    return glitch::video::SColor(value >> 16, value >> 8, value, value >> 24);
+}
+
+DayTime::DayTime()
+{
+    time = 43200000;
+    previousTime = 43199999;
+    ambientBlendTime = 0;
+    ambientNode = 0;
+    timeScale = 1.0f;
+    fixedHour = 0.0f;
+    useFixedHour = false;
+    useAmbientColor = false;
+    useDirectColor = false;
+    doubleDirect = true;
+    subtractAmbient = true;
+    paused = false;
+    for (int i = 0; i < 4; ++i)
+        g_tweaks[i] = 0;
+    g_dayTweak = 0;
+    StartTime = 3.0f;
+    value108 = -110.0f;
+
+    SkyColors night, dusk, day, dawn;
+    dawn.set(FromHexa(0xffa581be), FromHexa(0xffb08787), FromHexa(0xfff9cbaf),
+             FromHexa(0xfff2e6b6), FromHexa(0), FromHexa(0xffbd9fa2), FromHexa(0xfff5bcbc),
+             1.0f, 1.0f, 35000.0f);
+    day.set(FromHexa(0xff3b4fa3), FromHexa(0xff8ac5dd), FromHexa(0x92fadfcd),
+            FromHexa(0x96f6e7e7), FromHexa(0), FromHexa(0xffffffff), FromHexa(0xffedffff),
+            1.0f, 1.0f, 50000.0f);
+    dusk.set(FromHexa(0xff544769), FromHexa(0xffbc8269), FromHexa(0xffffde8a),
+             FromHexa(0x96ffffff), FromHexa(0), FromHexa(0xffddc09a), FromHexa(0xffe0ba93),
+             1.0f, 1.0f, 50000.0f);
+    night.set(FromHexa(0xff00113f), FromHexa(0xff00003b), FromHexa(0xff1a2d53),
+              FromHexa(0xff3a576f), FromHexa(0), FromHexa(0xff3b3b5c), FromHexa(0xff212136),
+              1.0f, 1.0f, 50000.0f);
+
+    SkyTable* table = (SkyTable*)skyColors;
+    table->night = night;
+    table->dusk = dusk;
+    table->day = day;
+    table->dawn = dawn;
 }
 
 DayTime::~DayTime()

@@ -9,6 +9,19 @@
 // destructor is the key function: this file emits _ZTV12RenderObject, an uncredited data
 // extra that justifies the Render selection (comdat_referrers).
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 class GameObject;
 
 namespace glitch {

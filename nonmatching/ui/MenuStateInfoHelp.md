@@ -56,3 +56,27 @@ InfoHelp ctor: 3 (single `.rodata` block, diff 32; `-fdata-sections`,
 diff 42; separate section for the tables, diff 0). InfoHelp::GotFocus: 3
 (ternary, diff 72; `void*` helper, identical; `__builtin_expect`, diff 0).
 Service ctors: 5 (4 in round 8, plus this unit, diff 0).
+
+## In the tu-menu-state unit
+
+r5-menu added all seven functions to `tu-menu-state` (constructors before
+`InGameWeaponShop`, `InGameCarRental` and `InfoAchievements`; the header tables
+after `glitch::ps::vHalf`). Every function is byte-identical there at object
+level, `InfoHelp::GotFocus` with the plain `getWidgetByIndex` and without
+`__builtin_expect`. `suggest` finds the 68-byte static initializer and the
+40-byte `.bss` block. The link is refused because of `.rodata`:
+
+- Retail has one 392-byte `.rodata` for this file at 0x5c3778: the jump table
+  of `Infos::Notify` (20), the three transition tables (240),
+  `s_helpCategories` (96), `ServiceCarRental` `C.2098` (16) and
+  `ServiceWeaponShop` `C.2061` (20).
+- In `miami_tu_v1` with `-fno-data-sections` such a shared section is a
+  `jump_tables` entry whose `parts` may only be jump tables and `CSWTCH.N`
+  (`shared_rodata_parts`).
+- A section attribute must use the default name of its object. The transition
+  tables then get one section each, so the initializer cannot reach them from
+  one anchor.
+
+The missing rule: `parts` that also accept the `named` and `C.N` rows that
+`local_rodata` already accepts, with the same proofs. That would release
+680 bytes.

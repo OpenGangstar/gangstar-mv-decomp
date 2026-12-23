@@ -2,16 +2,29 @@
 // (STT_FILE #3854, Game/HUD/Elements), verified in per-TU mode (miami_tu_v1). It merges the
 // former units WantedMeter.cpp (update) and WantedMeterDestructors.cpp on one class view.
 // Functions appear in retail address order.
-// Not reconstructed here yet: the static initializer and draw2d. draw2d is a near match
-// (nonmatching/hud/WantedMeterDraw2d.cpp); its non-virtual thunk, emitted only with it,
-// stays verified in the legacy unit hud-wanted-meter-draw2d-thunk until draw2d matches.
+// Not reconstructed here yet: the static initializer. draw2d reads the level through an
+// inline getter; that is what gives retail's loop comparison operand order.
+// Not reconstructed here yet: draw2d, a near match
 //
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h, WantedMeter.h and src/game/missions/WantedMeter.cpp:64-95. See
 // src/game/world/WCH-LICENSE.txt. Miami's meter owns five AnimObject stars starting at +88,
 // selects the alternate animation block from the meter byte at +112 and passes the elapsed time to AnimObject::UpdateFrame(float).
-// draw2d is declared as the key function, so this file emits no vtable; the constructors
-// and destructors reach _ZTV11WantedMeter through the GOT.
+// draw2d is the key function, so this file emits _ZTV11WantedMeter (an uncredited extra);
+// the constructors and destructors reach it through the GOT.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite;
 
@@ -20,6 +33,7 @@ public:
     AnimObject();
     ~AnimObject();
     void SetAnim(int animation);
+    void Draw();
     void UpdateFrame(float elapsed);
 private:
     unsigned char unknown0[40];
@@ -122,7 +136,7 @@ public:
     virtual void show();
     virtual bool isVisible() const;
     virtual bool isBlinking() const;
-    virtual HudTouchRegion getTouchRegion() const;
+    virtual HudTouchRegion getTouchRegion();
     virtual void reset();
     virtual void setHand(bool hand);
     virtual void processTouch(long touch);
@@ -149,11 +163,19 @@ protected:
 
 };
 
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+    int getWantedLevel() const { return wantedLevel; }
+
+private:
+    int unknown0;
+    int wantedLevel;  // +4
+};
+
 class WantedMeter : public HudElement {
 public:
     WantedMeter(ASprite* sprite, int animation);
-    // draw2d, defined outside this unit for now, is declared first so that it is the key
-    // function: this file then emits no vtable that would reference it.
     virtual void draw2d() const;
     virtual void update(double elapsed);
     virtual ~WantedMeter();
@@ -166,6 +188,16 @@ private:
 
 // ---------------------------------------------------------------------------
 // Bodies, retail address order.
+
+void WantedMeter::draw2d() const
+{
+    if (!(flags & 1))
+        return;
+
+    const int level = WantedLevelManager::getInstance()->getWantedLevel();
+    for (int i = 0; i < level; ++i)
+        stars[i]->Draw();
+}
 
 void WantedMeter::update(double elapsed)
 {

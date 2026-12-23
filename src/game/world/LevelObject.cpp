@@ -3,7 +3,7 @@
 // bodies of the former per-function units (LevelObject.cpp, LevelObjectAccessors.cpp ...
 // LevelObjectWithinRange.cpp and the unintegrated misc-2 LevelObject units) on one class
 // view. Functions appear in retail address order.
-// Not reconstructed here yet: TestRay, Load, loadHighlights, disable and the static
+// Not reconstructed here yet: TestRay, Load and the static
 // initializer. WarmUp is the empty base default.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -234,9 +234,70 @@ public:
     static Application* GetInstance();
 };
 
+class Stream {
+public:
+    virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void* destination, int size) = 0;
+    virtual int Write(const void* source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream& source, int size);
+    virtual int Peek(void* destination, int size);
+
+protected:
+    bool isOpen;
+};
+
+class BufferStream : public Stream {
+public:
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream& source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char* data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
+public:
+    ResStream(const char* file, int mode);
+    virtual ~ResStream();
+};
+
+class DataStream : public Stream {
+public:
+    enum endian { LittleEndian, BigEndian };
+
+    DataStream(Stream& stream, endian order);
+    virtual ~DataStream() {}
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+
+    int ReadInt();
+    char* ReadAndAllocateString();
+
+private:
+    Stream* stream;
+    bool swapBytes;
+};
+
 class SceneNodeManager {
 public:
     static SceneNodeManager* getInstance();
+    int findOrCreatePool(const char* path, int count, glitch::collada::CColladaFactory* factory);
     bool drop(int pool, glitch::scene::ISceneNode* node);
     glitch::scene::ISceneNode* grab(int pool, LevelObject* owner, int variant, void*** userData);
 };
@@ -245,13 +306,34 @@ class GameObjectManager {
 public:
     virtual void slot0();
     virtual void slot1();
-    virtual void removeObject(LevelObject* object);                         // +0x08
+    virtual bool Remove(LevelObject* object);                               // +0x08
 
     int GetMetatypeFromName(const char* name);
     void Add(LevelObject* object, int list);
     void AddGameObjectOfType(int type);
+    void RemoveGameObjectOfType(int type);
 
     static GameObjectManager* s_gom;
+};
+
+class Lock {
+public:
+    static Lock* getInstance();
+    void setTarget(LevelObject* target);
+    LevelObject* getTarget() const { return target; }
+
+    int unknown0;
+    LevelObject* target;                            // +0x04
+};
+
+class Player {
+public:
+    LevelObject* getInteractTarget() const { return interactTarget; }
+
+    static Player* s_player;
+
+    unsigned char unobserved0[0x650];
+    LevelObject* interactTarget;                    // +0x650
 };
 
 void dropAllInOne(glitch::scene::ISceneNode* node);
@@ -324,6 +406,7 @@ public:
     virtual int playSFX(int) { return 0; }                                  // 51
 
     static void setup();
+    static void loadHighlights(const char* file);
     static void freeHighlights();
     int GetMetatype() const;
     unsigned char GetMetatype();
@@ -352,7 +435,7 @@ public:
     glitch::scene::ISceneNode* highlightNode;       // +0x14
     PhysicAttributes* physics;                      // +0x18
     char* name;                                     // +0x1c
-    int unknown20;                                  // +0x20
+    void* objectList;                               // +0x20
     unsigned char objectType;                       // +0x24, metatype, index into s_type
     unsigned char highlightPoolID;                  // +0x25
     unsigned char highlight;                        // +0x26
@@ -408,7 +491,7 @@ void LevelObject::setFrameActions(int actions)
 
 LevelObject::LevelObject()
     : flags(0), unknown8(0), unknownc(0), sceneNode(0), highlightNode(0), physics(0), name(0),
-      unknown20(0), objectType(0xff), highlightPoolID(0xff), highlight(0xff), packedProperties(0)
+      objectList(0), objectType(0xff), highlightPoolID(0xff), highlight(0xff), packedProperties(0)
 {
     setMapIcon(-1);
     setFrameActions(-1);
@@ -575,6 +658,30 @@ glitch::scene::ISceneNode* LevelObject::grabSceneNode(int variant, void*** userD
     return sceneNode;
 }
 
+// Takes the object out of the player's and the lock's targets, hides and drops its scene node
+// and moves it to the manager's list 2.
+void LevelObject::disable()
+{
+    if (!isEnabled())
+        return;
+    if (this == Player::s_player->getInteractTarget()) {
+        Player::s_player->interactTarget = 0;
+        if (this == Lock::getInstance()->getTarget())
+            Lock::getInstance()->setTarget(0);
+    }
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    flags &= ~0x803;
+    if (sceneNode) {
+        sceneNode->setVisible(false);
+        if (s_nodePoolID[objectType] != 0xff)
+            dropSceneNode();
+    }
+    gom->Remove(this);
+    gom->Add(this, 2);
+    gom->RemoveGameObjectOfType(getSpawnType());
+    setSpawnType(s_type[objectType]);
+}
+
 void LevelObject::enable()
 {
     flags &= ~0x800;
@@ -586,7 +693,7 @@ void LevelObject::enable()
         grabSceneNode(0, 0);
     if (sceneNode)
         sceneNode->setVisible(true);
-    GameObjectManager::s_gom->removeObject(this);
+    GameObjectManager::s_gom->Remove(this);
     GameObjectManager::s_gom->Add(this, 0);
     gom->AddGameObjectOfType(s_type[objectType]);
 }
@@ -650,6 +757,28 @@ void LevelObject::moveTo(LevelObject* other)
         SetPosition(other->GetPosition());
         physics->Init(other->GetMatID(), other->GetTriID(), GetPosition());
     }
+}
+
+// Reads the highlight scene names (one node pool each), then their map icons.
+void LevelObject::loadHighlights(const char* file)
+{
+    ResStream buffer(file, 1);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    int count = stream.ReadInt();
+    s_highlights = (int*)CustomAlloc(count * sizeof(int),
+        "..\\..\\..\\project_vs2008/..\\sources\\Game\\World\\LevelObject.cpp", 344, 2);
+    for (int i = 0; i < count; ++i) {
+        char* sceneName = stream.ReadAndAllocateString();
+        s_highlights[i] = SceneNodeManager::getInstance()->findOrCreatePool(sceneName, 6, 0);
+        delete[] sceneName;
+    }
+    count = stream.ReadInt();
+    s_highlightsIcons = (int*)CustomAlloc(count * sizeof(int),
+        "..\\..\\..\\project_vs2008/..\\sources\\Game\\World\\LevelObject.cpp", 353, 2);
+    for (int i = 0; i < count; ++i)
+        s_highlightsIcons[i] = stream.ReadInt();
+    stream.Close();
+    buffer.Close();
 }
 
 LevelObject::~LevelObject()

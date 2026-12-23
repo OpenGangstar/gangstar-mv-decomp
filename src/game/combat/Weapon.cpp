@@ -16,6 +16,9 @@
 // complete object size is claimed.
 
 extern "C" void* memset(void* dest, int value, unsigned int size);
+extern "C" double sqrt(double);
+extern "C" float acosf(float);
+extern "C" long lrand48();
 
 namespace glitch {
 namespace core {
@@ -30,6 +33,10 @@ public:
     vector3d operator-(const vector3d& other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+    vector3d& operator-=(const vector3d& other) { X -= other.X; Y -= other.Y; Z -= other.Z; return *this; }
+    vector3d& normalize();
+    T dotProduct(const vector3d& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
 };
 template<class T> class CMatrix4 {
 public:
@@ -206,8 +213,22 @@ public:
     void stop(int sound, int handle, float fade);
 };
 
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    const Vector3& getPosition() const;
+    const Vector3& getLookAt() const;
+    float getFOV() const;
+};
+
+class BulletTraceManager {
+public:
+    void PlayBulletTrace(const Vector3& start, const Vector3& end, bool showImpact, const Vector3& normal);
+};
+
 class GS3DStuff {
 public:
+    static BulletTraceManager* GetBulletManager();
     static void draw3DLineBuffered(const Vector3& start, const Vector3& end,
                                    glitch::video::SColor color);
 };
@@ -230,6 +251,18 @@ public:
     bool areAmmoUnlimited(WeaponInfos& infos) const;
     int getAmmo(int type, WeaponInfos& infos);
     static WeaponManager* s_weaponManager;
+};
+
+class LevelObject;
+
+struct b2Body {
+    unsigned char unknown00[0x90];
+    LevelObject** userData;         // +0x90
+};
+
+struct b2Shape {
+    unsigned char unknown00[0x0c];
+    b2Body* body;                   // +0x0c
 };
 
 class LevelObject {
@@ -280,17 +313,23 @@ public:
     virtual void disable();
     virtual void init();
     virtual void clean();                                                 // 45
-    virtual void applyDamage(int, int, LevelObject*);
+    virtual bool applyDamage(int, int, LevelObject*);
     virtual void setAnimation(int, int, bool, int, bool);
     virtual void setAnimation(int, float, bool, int, int);
     virtual void setNextAnimation(int, int, bool, int, bool);
     virtual void debug(glitch::video::IVideoDriver*);                     // 50
     virtual void playSFX(int);
 
+    bool isVisibleOnScreen();
+    int GetMetatype();
+    bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
+                 Vector3* hitPosition, Vector3* hitNormal, b2Shape** hitShape, Vector3*);
+
     static signed char s_type[];
 
     unsigned short flags;           // +0x04
-    unsigned char unknown06[0x10 - 0x06];
+    unsigned char unknown06[0x0c - 0x06];
+    LevelObject* next;              // +0x0c
     ISceneNode* sceneNode;          // +0x10
     unsigned char unknown14[0x24 - 0x14];
     unsigned char type;             // +0x24
@@ -299,14 +338,55 @@ public:
     unsigned char unknown34[0x38 - 0x34];
 };
 
+class Rocket : public LevelObject {
+public:
+    void setLauncher(Character* character);
+    void launch(Vector3 direction);
+};
+
+// The guided flight fields of Grenade and Molotov are laid out differently. Names inferred from use.
 class Grenade : public LevelObject {
 public:
     void startTimer();
+    void setLauncher(Character* character);
+    void launch(Vector3 direction, Vector3 position, bool detonate);
+    void setTarget(const Vector3& position)
+    {
+        target = position;
+        hasTarget = true;
+    }
+
+    unsigned char unknown38[0x58 - 0x38];
+    int explosionType;              // +0x58
+    unsigned char unknown5c[0x62 - 0x5c];
+    bool hasTarget;                 // +0x62
+    unsigned char unknown63[0x88 - 0x63];
+    Vector3 target;                 // +0x88
+};
+
+class Molotov : public LevelObject {
+public:
+    void setLauncher(Character* character);
+    void launch(Vector3 direction, Vector3 position, bool detonate);
+    void setTarget(const Vector3& position)
+    {
+        target = position;
+        hasTarget = true;
+    }
+
+    unsigned char unknown38[0x58 - 0x38];
+    int explosionType;              // +0x58
+    unsigned char unknown5c[0x66 - 0x5c];
+    bool hasTarget;                 // +0x66
+    unsigned char unknown67[0x8c - 0x67];
+    Vector3 target;                 // +0x8c
 };
 
 class GameObjectManager {
 public:
+    static bool isCharacter(const LevelObject* object);
     LevelObject* CreateGameObjectFromMetatype(int metatype);
+    LevelObject* GetFirst(int type);
     void AddGameObjectOfType(int type);
     static GameObjectManager* s_gom;
 };
@@ -332,8 +412,51 @@ public:
     virtual void unknownSlot63(); virtual void unknownSlot64(); virtual void unknownSlot65();
     virtual void unknownSlot66();
     virtual LevelObject* getVehicle();      // +268
+    virtual bool isCrouching();             // +272; name inferred
+    virtual void unknownSlot69(); virtual void unknownSlot70();
+    virtual void unknownSlot71(); virtual void unknownSlot72();
+    virtual void unknownSlot73(); virtual void unknownSlot74();
+    virtual void unknownSlot75(); virtual void unknownSlot76();
+    virtual void unknownSlot77(); virtual void unknownSlot78();
+    virtual Weapon* getCurrentWeapon();     // +316
+    virtual void unknownSlot80(); virtual void unknownSlot81();
+    virtual void unknownSlot82(); virtual void unknownSlot83();
+    virtual void unknownSlot84(); virtual void unknownSlot85();
+    virtual void unknownSlot86(); virtual void unknownSlot87();
+    virtual void unknownSlot88(); virtual void unknownSlot89();
+    virtual void unknownSlot90(); virtual void unknownSlot91();
+    virtual void unknownSlot92();
+    virtual bool isInSnipingHUD();          // +372
 
     bool isInAVehicle() const;
+    bool isCurrentPlayer() const;
+    float getSpread() { return isCrouching() ? crouchingSpread : standingSpread; }
+    void showBloodSplash(const Vector3& position, const Vector3& normal);
+
+    unsigned char unknown38[0x2e8 - 0x38];
+    ISceneNode* bodyNode;           // +0x2e8
+    unsigned char unknown2ec[0x2f4 - 0x2ec];
+    ISceneNode* headNode;           // +0x2f4
+    unsigned char unknown2f8[0x64c - 0x2f8];
+    LevelObject* target;            // +0x64c
+    unsigned char unknown650[0x6c8 - 0x650];
+    float standingSpread;           // +0x6c8
+    float crouchingSpread;          // +0x6cc
+};
+
+enum PhotoResult {
+    PHOTO_GOOD = 0x10000,
+    PHOTO_BLOCKED = 0x20000,
+    PHOTO_OFF_SCREEN = 0x40000,
+    PHOTO_BAD_ANGLE = 0x80000,
+    PHOTO_TOO_FAR = 0x100000,
+    PHOTO_MASK = 0x1e0000
+};
+
+class NPC : public Character {
+public:
+    unsigned char unknown6d0[0x6fc - 0x6d0];
+    unsigned int photoFlags;        // +0x6fc
 };
 
 class Weapon : public LevelObject {
@@ -355,7 +478,7 @@ public:
     int getClip() const;
     int getRange() const;
     int getRangeSQ() const;
-    int getCone() const;
+    float getCone() const;
     int getDamage() const;
     int getShootfrequency() const;
     int getDryShootfrequency() const;
@@ -384,6 +507,9 @@ public:
     void stopShootSound();
     void playDrySound(Character* character);
     void playReloadSound(Character* character);
+    void playShootSound(Character* character);
+    void photo(Character* photographer);
+    void shoot(Character* shooter, Vector3 position, Vector3 direction, bool detonate);
     void drawMuzzleFlash(ISceneNode* node, ITimelineController* controller);
     void loadGatlingFlash(const char* file, ISceneNode* parent, ISceneNode*& flash,
         ITimelineController*& controller);
@@ -395,8 +521,8 @@ public:
     int angle;                              // +0x40
     int clip;                               // +0x44
     int range;                              // +0x48
-    int cone;                               // +0x4c
-    unsigned char unknown50[0x54 - 0x50];
+    float cone;                             // +0x4c
+    int bulletCount;                        // +0x50
     int damage;                             // +0x54
     int shootFrequency;                     // +0x58
     int dryShootFrequency;                  // +0x5c
@@ -407,9 +533,9 @@ public:
     int value70;                            // +0x70
     int value74;                            // +0x74
     int value78;                            // +0x78
-    LevelObject* rocket;                    // +0x7c
+    Rocket* rocket;                         // +0x7c
     Grenade* grenade;                       // +0x80
-    LevelObject* molotov;                   // +0x84
+    Molotov* molotov;                       // +0x84
     int shootSoundHandle;                   // +0x88
     ISceneNode* gatlingFlash;               // +0x8c
     ITimelineController* gatlingController; // +0x90
@@ -450,7 +576,7 @@ int Weapon::getAngle() const { return angle; }
 int Weapon::getClip() const { return clip; }
 int Weapon::getRange() const { return range; }
 int Weapon::getRangeSQ() const { return range * range; }
-int Weapon::getCone() const { return cone; }
+float Weapon::getCone() const { return cone; }
 int Weapon::getDamage() const { return damage; }
 int Weapon::getShootfrequency() const { return shootFrequency; }
 int Weapon::getDryShootfrequency() const { return dryShootFrequency; }
@@ -556,7 +682,7 @@ void Weapon::reloadMolotov(WeaponInfos* infos)
         return;
     flags |= 2;
     show();
-    molotov = GameObjectManager::s_gom->CreateGameObjectFromMetatype(158);
+    molotov = static_cast<Molotov*>(GameObjectManager::s_gom->CreateGameObjectFromMetatype(158));
     ISceneNode* bone = sceneNode->getSceneNodeFromUID("flash_dummy_gun-node");
     if (bone) {
         bone->addChild(molotov->sceneNode);
@@ -594,7 +720,7 @@ void Weapon::reloadRocket(WeaponInfos* infos)
         return;
     if (getClip() <= 0 && infos && !WeaponManager::s_weaponManager->areAmmoUnlimited(*infos))
         return;
-    rocket = GameObjectManager::s_gom->CreateGameObjectFromMetatype(185);
+    rocket = static_cast<Rocket*>(GameObjectManager::s_gom->CreateGameObjectFromMetatype(185));
     ISceneNode* bone = sceneNode->getSceneNodeFromUID("rocket_dummy_gun-node");
     if (bone) {
         bone->addChild(rocket->sceneNode);
@@ -652,6 +778,153 @@ void Weapon::startGrenadeTimer()
 {
     if (getWeaponType() == 12 && grenade)
         grenade->startTimer();
+}
+
+// Takes a picture: every NPC on the object list gets a flag that says how well it was caught.
+void Weapon::photo(Character* photographer)
+{
+    Vector3 position = CameraManager::getInstance()->getPosition();
+    Vector3 view = CameraManager::getInstance()->getLookAt() - position;
+    view.normalize();
+    Vector3 direction(0.0f, 0.0f, 0.0f);
+    ++clip;
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (LevelObject::s_type[object->type] == 8) {
+            NPC* npc = static_cast<NPC*>(object);
+            if (npc->isVisibleOnScreen()) {
+                direction = npc->headNode->getAbsolutePosition() - position;
+                float distance = direction.getLength();
+                direction.normalize();
+                float angle = acosf(view.dotProduct(direction));
+                float size = static_cast<float>(getRange()) / distance / CameraManager::getInstance()->getFOV();
+                float offset = angle * 57.295776f / CameraManager::getInstance()->getFOV();
+                npc->photoFlags &= ~PHOTO_MASK;
+                if (!photographer->TestRay(position, direction * static_cast<float>(getRange()), true,
+                                           true, false, 0, 0, 0, 0)) {
+                    if (view.dotProduct(npc->GetFront()) <= 0.0f && offset <= 0.25f) {
+                        if (size >= 0.2f)
+                            npc->photoFlags |= PHOTO_GOOD;
+                        else
+                            npc->photoFlags |= PHOTO_TOO_FAR;
+                    } else {
+                        npc->photoFlags |= PHOTO_BAD_ANGLE;
+                    }
+                } else {
+                    npc->photoFlags |= PHOTO_BLOCKED;
+                }
+            } else {
+                npc->photoFlags |= PHOTO_OFF_SCREEN;
+            }
+        }
+    }
+    lastShotTime = Application::GetInstance()->device->timer->getTime();
+    playShootSound(0);
+}
+
+// Random value in [-1, 1] in steps of 0.01.
+static inline float randomSpread()
+{
+    return (lrand48() % 201 - 100) * 0.01f;
+}
+
+// Fires bulletCount shots. From a car the muzzle comes from the vehicle (metatype 62 has gun dummies);
+// on foot the shot follows the target or, in the sniper view, the camera. Rockets, grenades and
+// molotovs are launched; type 10 damages an area; everything else traces a ray.
+void Weapon::shoot(Character* shooter, Vector3 position, Vector3 direction, bool detonate)
+{
+    if (shooter->isInAVehicle() && LevelObject::s_type[shooter->getVehicle()->type] != 4
+        && LevelObject::s_type[shooter->getVehicle()->type] != 5) {
+        if (shooter->getVehicle()->GetMetatype() != 62) {
+            position = shooter->getVehicle()->GetPosition();
+            position.Z += 100.0f;
+            direction = shooter->getVehicle()->GetFront();
+        } else {
+            position = shooter->getVehicle()->sceneNode->getSceneNodeFromUID("flash_dummy_gun-node")
+                           ->getAbsolutePosition();
+            direction = (position - shooter->getVehicle()->sceneNode
+                                        ->getSceneNodeFromUID("end_barrel_gun_dummy-node")
+                                        ->getAbsolutePosition()).normalize();
+        }
+    }
+    if (getWeaponType() != 15 && getWeaponType() != 4 && clip >= 0)
+        --clip;
+
+    for (int i = 0; i < bulletCount; ++i) {
+        Vector3 shot(0.0f, 0.0f, 0.0f);
+        if (shooter->isInSnipingHUD()) {
+            shot = CameraManager::getInstance()->getLookAt() - CameraManager::getInstance()->getPosition();
+            position = CameraManager::getInstance()->getPosition();
+        } else {
+            if (shooter->target) {
+                if (GameObjectManager::isCharacter(shooter->target)) {
+                    if (static_cast<Character*>(shooter->target)->isInAVehicle())
+                        direction = static_cast<Character*>(shooter->target)->getVehicle()->GetPosition();
+                    else if (static_cast<Character*>(shooter->target)->isCrouching())
+                        direction = static_cast<Character*>(shooter->target)->headNode->getAbsolutePosition();
+                    else
+                        direction = static_cast<Character*>(shooter->target)->bodyNode->getAbsolutePosition();
+                } else {
+                    direction = shooter->target->GetPosition();
+                }
+                direction -= position;
+                direction.normalize();
+            }
+            Vector3 spread(randomSpread() * cone, randomSpread() * cone, randomSpread() * cone);
+            shot = spread * shooter->getSpread() + direction;
+        }
+
+        if (weaponType == 11) {
+            rocket->setLauncher(shooter);
+            rocket->launch(shot);
+            rocket = 0;
+        } else if (weaponType == 12) {
+            grenade->explosionType = value6c;
+            if (shooter->target)
+                grenade->setTarget(shooter->target->GetPosition());
+            grenade->setLauncher(shooter);
+            grenade->launch(shot, GetPosition(), detonate);
+            grenade = 0;
+            if (shooter->isCurrentPlayer()) {
+                hide();
+                flags &= ~2;
+            }
+        } else if (weaponType == 13) {
+            molotov->explosionType = value6c;
+            if (shooter->target)
+                molotov->setTarget(shooter->target->GetPosition());
+            molotov->setLauncher(shooter);
+            molotov->launch(shot, GetPosition(), detonate);
+            molotov = 0;
+            if (shooter->isCurrentPlayer()) {
+                hide();
+                flags &= ~2;
+            }
+        } else if (weaponType == 10) {
+            AOEDamage(shooter, shooter->GetPosition(), shooter->GetFront(),
+                      shooter->getCurrentWeapon()->getRange(), shooter->getCurrentWeapon()->getAngle(),
+                      shooter->getCurrentWeapon()->getDamage());
+        } else {
+            Vector3 hitPosition(0.0f, 0.0f, 0.0f);
+            Vector3 hitNormal(0.0f, 0.0f, 0.0f);
+            shot.normalize();
+            b2Shape* shape = 0;
+            bool hit = !shooter->TestRay(position, shot * static_cast<float>(getRange()), true, true, false,
+                                         &hitPosition, &hitNormal, &shape, 0);
+            LevelObject* object = shape && shape->body->userData ? *shape->body->userData : 0;
+            if (hit)
+                shot = hitPosition;
+            else
+                shot = shot * 7500.0f + position;
+            GS3DStuff::GetBulletManager()->PlayBulletTrace(position, shot, hit, hitNormal);
+            if (object) {
+                bool damaged = object->applyDamage(getDamage(), 0, shooter);
+                if (GameObjectManager::isCharacter(object) && damaged)
+                    static_cast<Character*>(object)->showBloodSplash(hitPosition, hitNormal);
+            }
+        }
+    }
+    lastShotTime = Application::GetInstance()->device->timer->getTime();
+    playShootSound(shooter);
 }
 
 void Weapon::stopShootSound()

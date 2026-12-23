@@ -7,6 +7,19 @@
 // Partial Miami ABI views only. Miami moves the LevelObject link fields to
 // +8/+12/+32 and LevelObject::Update to primary vtable slot 40 (+160).
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" int strcmp(const char* left, const char* right);
 
 class LevelObject;
@@ -26,6 +39,7 @@ public:
 // Retail vtable _ZTV22IterationConditionName: one slot, IsRespected.
 class IterationConditionName : public IterationCondition {
 public:
+    IterationConditionName(const char* name) : name(name) {}
     bool IsRespected(LevelObject& object, int context) const;
 
 private:
@@ -33,7 +47,8 @@ private:
 };
 
 // Miami primary vtable: slots 3/4 are the destructors (Clear and
-// RemoveAndDestroy call slot 4, +16), slot 40 (+160) is Update(int).
+// RemoveAndDestroy call slot 4, +16), slot 34 (+136) reports a placeholder
+// that asks to be replaced, slot 40 (+160) is Update(int).
 // Unnamed slots are placeholders for methods not used here.
 class LevelObject {
 public:
@@ -70,7 +85,7 @@ public:
     virtual void slot31();
     virtual void slot32();
     virtual void slot33();
-    virtual void slot34();
+    virtual bool needsReplacement(); // +136
     virtual void slot35();
     virtual void slot36();
     virtual void slot37();
@@ -78,12 +93,31 @@ public:
     virtual void slot39();
     virtual void Update(int elapsed); // +160
 
+    int GetMetatype();
+    void SetName(const char* name);
+
+    static signed char s_type[256];
+
     unsigned char unknown4[4];       // +4
     LevelObject* previous;           // +8
     LevelObject* next;               // +12
     unsigned char unknown16[12];     // +16
     const char* name;                // +28
     class GameObjectList* objectList; // +32
+    unsigned char typeIndex;         // +36
+};
+
+class GameObjectManager {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void remove(LevelObject* object); // +12
+
+    LevelObject* CreateGameObjectFromMetatype(int metatype);
+    void Add(LevelObject* object, int list);
+
+    static GameObjectManager* s_gom;
 };
 
 // Observed 12-byte list prefix. Retail vtable _ZTV14GameObjectList:
@@ -104,6 +138,7 @@ public:
     LevelObject* GetNext(const IterationCondition& condition, const LevelObject* object,
                          bool flag, int* context = 0) const;
     LevelObject* GetFirst(const IterationCondition& condition, bool flag, int* context = 0) const;
+    LevelObject* GetGameObjectByName(const char* name, bool flag, bool replace) const;
     void ForEachIf(ForEachFunction& function, const IterationCondition& condition, bool flag) const;
     bool FillList(const IterationCondition& condition, int capacity, LevelObject** objects,
                   int& count, bool flag) const;
@@ -260,6 +295,22 @@ void GameObjectList::ForEachIf(ForEachFunction& function, const IterationConditi
     for (LevelObject* object = GetFirst(condition, flag); object;
          object = GetNext(condition, object, flag, &context))
         function.Apply(*object, context);
+}
+
+// Finds an object by name. On request, a placeholder (type 3) that asks to be
+// replaced is swapped for a freshly created object of its metatype.
+LevelObject* GameObjectList::GetGameObjectByName(const char* name, bool flag, bool replace) const
+{
+    LevelObject* object = GetFirst(IterationConditionName(name), flag, 0);
+    if (replace && object && LevelObject::s_type[object->typeIndex] == 3
+        && object->needsReplacement()) {
+        int metatype = object->GetMetatype();
+        GameObjectManager::s_gom->remove(object);
+        object = GameObjectManager::s_gom->CreateGameObjectFromMetatype(metatype);
+        object->SetName(name);
+        GameObjectManager::s_gom->Add(object, 0);
+    }
+    return object;
 }
 
 bool IterationConditionName::IsRespected(LevelObject& object, int) const

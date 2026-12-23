@@ -12,8 +12,7 @@
 // Camera's 11-slot vtable has no destructor (Camera's destructor is not virtual, so
 // there is no D0). VehicleCamera declares its overrides in slot order; init, the first,
 // is the key function, so _ZTV13VehicleCamera is emitted here (an uncredited extra).
-// update is the unmatched slot 2 and stays undefined. The retail static initializer
-// (_GLOBAL__I_, anchor only) is not reconstructed.
+// update is the unmatched slot 2 and stays undefined.
 //
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // Altered excerpts of Irrlicht 1.4.2 vector3d.h and quaternion.h: partial interfaces only.
@@ -65,6 +64,44 @@ public:
     vector3d<float> operator*(const vector3d<float>&) const;
 };
 } }
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 namespace glitch { namespace scene { class ISceneNode; } namespace video { class IVideoDriver; } }
 typedef glitch::core::vector3d<float> CameraVector;
 

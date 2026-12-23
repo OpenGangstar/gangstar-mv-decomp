@@ -24,3 +24,7 @@ Attempts: 3, all producing the same bytes:
 Untried:
 - A non-bool flag type.
 - The slot-41 call written as a separate inline helper that has its own early return.
+
+Update: matched in `src/game/input/OnFootControlHandler.cpp`. `__builtin_expect(!weaponHolstered, 0)`
+on the second flag alone moves the slot-41 call out of line; the same hint on the whole condition
+does not.

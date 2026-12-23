@@ -16,7 +16,7 @@ Notes:
   extra. The StateBase slots follow the retail vtable.
 - The "InGameCarRental" menu name is a plain string literal, as in WCH. It lands in the
   pooled `.rodata.str1.4`, at its retail address in GS3DStuff.cpp's .rodata.
-- `_GLOBAL__I_` (28 bytes) is not selectable.
+- `_GLOBAL__I_` (28 bytes, `vHalf`) is matched.
 - Flags: the Vehicle.cpp TU set.
 
 Verification: `tryunit tu-gs-car-rental-menu game-menu-state-structors ui-gs-menu-stubs`

@@ -2,7 +2,7 @@
 // (STT_FILE #1544), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
 // former GSBustedMenuCtor.cpp and GSBustedMenuUpdate.cpp units and the GSBustedMenu functions
 // of GameMenuStateStructors.cpp and GSMenuStubs.cpp. Functions appear in retail address
-// order; GSBustedMenu::dtor is not matched yet and is only declared.
+// order. GSBustedMenu::dtor is folded in from the legacy-b pool worker (GSMenuStateDtors.cpp).
 //
 // Adapted from WCH commit 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ui/GSBustedMenu.cpp and src/game/core/StateBase.h. Its MIT notice is retained in
@@ -16,6 +16,19 @@
 // StateBase's virtuals are inline (retail WEAK) except as noted: its out-of-line declarations
 // here keep the StateBase vtable and members external; only the inline StateBase destructor's
 // vtable store survives in GSBustedMenu's destructors.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace glitch {
 namespace core {
@@ -55,6 +68,7 @@ class ScriptManager {
 public:
     static ScriptManager* getInstance();
     void pause();
+    void resume();
 };
 
 class MenuState;
@@ -64,6 +78,7 @@ public:
     static MenuManager* getInstance();
     int getDepth() const;
     void hideTexts();
+    void showTexts();
     MenuState* getState(const char* name) const;
     void push(const char* name, bool keep);
     int getRepairCost() const;
@@ -96,6 +111,7 @@ class CHudManager {
 public:
     static CHudManager* s_hudManager;
     void hide();
+    void show();
 };
 
 struct WeaponInfos;
@@ -206,6 +222,13 @@ void GSBustedMenu::update(StateMachine*)
     }
     Player::s_player->refresh();
     StateMachine::getInstance()->popState();
+}
+
+void GSBustedMenu::dtor(const StateMachine*)
+{
+    MenuManager::getInstance()->showTexts();
+    CHudManager::s_hudManager->show();
+    ScriptManager::getInstance()->resume();
 }
 
 void GSBustedMenu::ctor(const StateMachine*)

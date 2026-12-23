@@ -6,19 +6,28 @@
 // radio button from src/game/input/CDrivingControlHandler.cpp:552
 // (CHudManager follows WCH too). See src/game/world/WCH-LICENSE.txt.
 // The class views are partial: only the fields and virtual slots that the
-// matched functions use. FlyingControlHandler declares onEvent (not matched
-// yet) first, as key function, so its vtable stays external.
+// matched functions use. onEvent is FlyingControlHandler's key function, so
+// this file emits its vtable.
 
 extern "C" float atan2f(float y, float x);
 extern "C" float sqrtf(float value);
 
-class IEvent;
 class EventManager;
 class LevelObject;
+class Character;
+
+class IEvent {
+public:
+    virtual ~IEvent();
+    virtual int getType() const; // slot 2 (+8)
+
+    int eventID; // +4
+};
 
 struct EvVirtualButton {
     unsigned char unobserved0[8];
     int type; // +8; 1..3 are touch states, 2 = released
+    int id;   // +12: which button
 };
 
 struct EvLeftRightStickMove {
@@ -84,8 +93,16 @@ public:
 
 class CControlManager {
 public:
+    bool isLocked() const;
+
     unsigned char unobserved0[26];
     bool changeCamera; // +26
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
 };
 
 class Application {
@@ -113,6 +130,15 @@ class StateMachine {
 public:
     static StateMachine* getInstance();
     template <class T> T* pushState();
+
+    static bool s_isInMainMenu;
+};
+
+struct ExitInfo;
+
+class PhysicAttributes {
+public:
+    static unsigned short MATERIAL_TYPE_SIDEWALK;
 };
 
 class LevelObject {
@@ -128,9 +154,87 @@ public:
 
 class Vehicle : public LevelObject {
 public:
+    virtual void unknownVehicleSlot1();
+    virtual void unknownVehicleSlot2();
+    virtual void unknownVehicleSlot3();
+    virtual void unknownVehicleSlot4();
+    virtual void unknownVehicleSlot5();
+    virtual void unknownVehicleSlot6();
+    virtual void unknownVehicleSlot7();
+    virtual void unknownVehicleSlot8();
+    virtual void unknownVehicleSlot9();
+    virtual void unknownVehicleSlot10();
+    virtual void unknownVehicleSlot11();
+    virtual void unknownVehicleSlot12();
+    virtual void unknownVehicleSlot13();
+    virtual void unknownVehicleSlot14();
+    virtual void unknownVehicleSlot15();
+    virtual void unknownVehicleSlot16();
+    virtual void unknownVehicleSlot17();
+    virtual void unknownVehicleSlot18();
+    virtual void unknownVehicleSlot19();
+    virtual void unknownVehicleSlot20();
+    virtual void unknownVehicleSlot21();
+    virtual void unknownVehicleSlot22();
+    virtual void unknownVehicleSlot23();
+    virtual void unknownVehicleSlot24();
+    virtual void unknownVehicleSlot25();
+    virtual void unknownVehicleSlot26();
+    virtual void unknownVehicleSlot27();
+    virtual void unknownVehicleSlot28();
+    virtual void unknownVehicleSlot29();
+    virtual void unknownVehicleSlot30();
+    virtual void unknownVehicleSlot31();
+    virtual void unknownVehicleSlot32();
+    virtual void unknownVehicleSlot33();
+    virtual void unknownVehicleSlot34();
+    virtual void unknownVehicleSlot35();
+    virtual void unknownVehicleSlot36();
+    virtual void unknownVehicleSlot37();
+    virtual void unknownVehicleSlot38();
+    virtual void unknownVehicleSlot39();
+    virtual void unknownVehicleSlot40();
+    virtual void unknownVehicleSlot41();
+    virtual void unknownVehicleSlot42();
+    virtual void unknownVehicleSlot43();
+    virtual void unknownVehicleSlot44();
+    virtual void unknownVehicleSlot45();
+    virtual void unknownVehicleSlot46();
+    virtual void unknownVehicleSlot47();
+    virtual void unknownVehicleSlot48();
+    virtual void unknownVehicleSlot49();
+    virtual void unknownVehicleSlot50();
+    virtual void unknownVehicleSlot51();
+    virtual void unknownVehicleSlot52();
+    virtual void unknownVehicleSlot53();
+    virtual void unknownVehicleSlot54();
+    virtual void unknownVehicleSlot55();
+    virtual void unknownVehicleSlot56();
+    virtual void unknownVehicleSlot57();
+    virtual void unknownVehicleSlot58();
+    virtual void unknownVehicleSlot59();
+    virtual void unknownVehicleSlot60();
+    virtual void unknownVehicleSlot61();
+    virtual void unknownVehicleSlot62();
+    virtual void unknownVehicleSlot63();
+    virtual void unknownVehicleSlot64();
+    virtual void unknownVehicleSlot65();
+    virtual void unknownVehicleSlot66();
+    virtual void unknownVehicleSlot67();
+    virtual void unknownVehicleSlot68();
+    virtual void unknownVehicleSlot69();
+    virtual void unknownVehicleSlot70();
+    virtual void unknownVehicleSlot71();
+    virtual void unknownVehicleSlot72();
+    virtual void unknownVehicleSlot73();
+    virtual void unknownVehicleSlot74();
+    virtual bool releaseOccupant(bool leftSide, const ExitInfo* info);  // slot 75 (+300)
+
     static bool s_radioOn;
 
-    unsigned char unobserved37[959];
+    unsigned char unobserved37[603];
+    Character* driver; // +640
+    unsigned char unobserved644[352];
     float turn;  // +996, also the accelerometer tilt
     float pitch; // +1000
 };
@@ -185,7 +289,7 @@ public:
     virtual void unknownCharacterSlot28();
     virtual void unknownCharacterSlot29();
     virtual void unknownCharacterSlot30();
-    virtual void unknownCharacterSlot31();
+    virtual const ExitInfo* getExitInfo();          // slot 31 (+124)
     virtual void unknownCharacterSlot32();
     virtual void unknownCharacterSlot33();
     virtual void unknownCharacterSlot34();
@@ -215,6 +319,7 @@ public:
     virtual void steer(bool released, float value); // slot 58 (+232)
 
     void useWeapon(bool secondary);
+    void teleportToNearestTriangle(unsigned short material);
 };
 
 class PlayerPrimary {
@@ -263,6 +368,7 @@ class Player : public PlayerPrimary, public Character {
 public:
     static Player* s_player;
     void switchWeapon(int direction, bool immediate);
+    void stopDriving(bool leftSide);
 
     unsigned char unobserved44[0x588 - 44];
     unsigned int stateFlags; // +0x588; 0x1000 = driving controls
@@ -422,6 +528,8 @@ public:
     void handleLeftRightStickMove(const EvLeftRightStickMove* event);
     void handleUpDownStickMove(const EvUpDownStickMove* event);
     void handleWheelTurn(const EvWheelTurn* event);
+    void handleVirtualButton(const EvVirtualButton* button);
+    void handleEnterCarButton(const EvVirtualButton* button);
     void handleRadioButton(const EvVirtualButton* button);
     void handleRadioToggleButton(const EvVirtualButton* button);
     void handleMiniMapButton(const EvVirtualButton* event);
@@ -522,6 +630,21 @@ void FlyingControlHandler::disableAccelerometer()
     CameraManager::getInstance()->updateUpVector(0.0f);
 }
 
+void FlyingControlHandler::handleEnterCarButton(const EvVirtualButton* button)
+{
+    if (button->type != 2)
+        return;
+    if (__builtin_expect(target->releaseOccupant(true, Player::s_player->getExitInfo()), 0)) {
+        CameraManager::getInstance()->updateUpVector(0.0f);
+        Player::s_player->stopDriving(true);
+    } else if (target->releaseOccupant(false, Player::s_player->getExitInfo())) {
+        CameraManager::getInstance()->updateUpVector(0.0f);
+        Player::s_player->stopDriving(false);
+    } else {
+        target->driver->teleportToNearestTriangle(PhysicAttributes::MATERIAL_TYPE_SIDEWALK);
+    }
+}
+
 void FlyingControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)
 {
     switch (button->type) {
@@ -549,6 +672,40 @@ void FlyingControlHandler::handleAttackButton(const EvVirtualButton* button)
         break;
     }
     Player::s_player->useWeapon(false);
+}
+
+// Buttons 4 and 5 are the throttle and the brake, at full strength.
+void FlyingControlHandler::handleVirtualButton(const EvVirtualButton* button)
+{
+    switch (button->id) {
+    case 11:
+        handleRadioButton(button);
+        break;
+    case 0:
+        handleAttackButton(button);
+        break;
+    case 2:
+        handleEnterCarButton(button);
+        break;
+    case 4:
+        Player::s_player->accelerate(1.0f);
+        break;
+    case 5:
+        Player::s_player->brake(1.0f);
+        break;
+    case 7:
+        handleSwitchWeaponButton(button, 1);
+        break;
+    case 8:
+        handleSwitchWeaponButton(button, -1);
+        break;
+    case 10:
+        handleRadioToggleButton(button);
+        break;
+    case 9:
+        handleMiniMapButton(button);
+        break;
+    }
 }
 
 // Steers the helicopter from the accelerometer: doubled, clamped tilt on y
@@ -627,6 +784,40 @@ void FlyingControlHandler::handleStickMove(const EvStickMove* event)
     Vehicle* vehicle = Player::s_player->getVehicle();
     if (LevelObject::s_type[vehicle->typeId] == 6)
         static_cast<Helicopter*>(vehicle)->tipRotorBlades(event->angle, event->strength);
+}
+
+// Events are ignored without a driver in the vehicle, while the control
+// manager is locked, during cinematics or in the main menu.
+void FlyingControlHandler::onEvent(const IEvent* event, const EventManager*)
+{
+    if (!target || !target->driver)
+        return;
+    if (Application::GetInstance()->controlManager->isLocked())
+        return;
+    if (ScriptManager::getInstance()->isInCinematic())
+        return;
+    if (StateMachine::s_isInMainMenu)
+        return;
+    switch (event->getType()) {
+    case 14:
+        handleWheelTurn(reinterpret_cast<const EvWheelTurn*>(event));
+        break;
+    case 13:
+        handleVirtualButton(reinterpret_cast<const EvVirtualButton*>(event));
+        break;
+    case 11:
+        handleUpDownStickMove(reinterpret_cast<const EvUpDownStickMove*>(event));
+        break;
+    case 9:
+        handleLeftRightStickMove(reinterpret_cast<const EvLeftRightStickMove*>(event));
+        break;
+    case 7:
+        handleStickMove(reinterpret_cast<const EvStickMove*>(event));
+        break;
+    case 6:
+        handleAcceleration(reinterpret_cast<const EvAcceleration*>(event));
+        break;
+    }
 }
 
 // Driving and flying handlers attach events 9, 11, 14, 13 and 6 (flying also

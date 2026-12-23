@@ -20,3 +20,9 @@
 - Also tried, with no change in size:
   - swapping the push_back branches;
   - `__builtin_expect` on the overflow test.
+- Update (2026-12-23): both functions match, byte for byte in the object, when GCC
+  itself clones the vector's growth path instead of calling a separate function: use the
+  explicit specialisation in SpawnZoneInsertOverflow.cpp inside tu-spawn-point with
+  `-finline-limit=72` and write both functions as in SpawnZoneLists.cpp. They cannot be
+  selected yet, because that clone's own bytes differ from retail in one register pair and
+  an unverified local extra may not import CustomAlloc.

@@ -9,9 +9,22 @@
 // It also defines the destructors (formerly the closed
 // miami_mission_condition_be_quick_dtors_v2 profile unit) and emits the vtable. The
 // retail-WEAK IMissionCondition D1, D0 and cause come in through the interface's weak
-// vtable (a declared COMDAT referrer). Not selected here: the static initializer.
+// vtable (a declared COMDAT referrer).
 //
 // Reconstructed from Miami retail assembly.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 extern "C" int sprintf(char* buffer, const char* format, ...);
 

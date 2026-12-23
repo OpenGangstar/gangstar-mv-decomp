@@ -21,3 +21,11 @@ Tried:
 - `if (!inHospitalZone) { loop }`: 312 bytes
 - `__builtin_expect(!inHospitalZone, 0)`: worse, 300 bytes
 - an inline `enterHospitalZone` helper: same as the first form
+
+Later attempts (worker r4-ui, 6 of 6 used):
+
+- a signed `int` loop index compared with an unsigned `size()`, and a separate
+  `if (inHospitalZone)` after the loop: 316 bytes against 316. The block order and the loop
+  index now match. Only the registers on the `started` path are still swapped (52 in r3 and
+  the byte in r1; retail has them the other way round). This is the source in the folder.
+- the same source without `-fno-strict-aliasing`: further away, so the flag stays.

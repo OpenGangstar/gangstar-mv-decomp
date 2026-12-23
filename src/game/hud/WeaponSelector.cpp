@@ -1,11 +1,26 @@
 // WeaponSelector.cpp: Miami translation unit (retail file symbol index 3880).
-// Reconstructed from Miami retail assembly. setWeapon, drawNumber, drawAmmo
-// and the static initializer are not matched yet.
+// Reconstructed from Miami retail assembly. drawNumber, drawAmmo and the static
+// initializer are not matched yet.
+// Reconstructed from Miami retail assembly. setWeapon, drawNumber and
+// drawAmmo are not matched yet.
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h. See src/game/world/WCH-LICENSE.txt.
 // Miami chain: HudElement (88 B) <- VirtualButton (+88) <- AnimatedButton
 // (animation at +92) <- WeaponSelector (animation at +100). The button
 // destructors are inline; AnimatedButton's is emitted out of line here.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite;
 
@@ -19,6 +34,11 @@ private:
     unsigned char unknown0[40];
 public:
     ASprite* sprite;  // +40
+};
+
+class Weapon {
+public:
+    int getWeaponType() const;
 };
 
 class IEvent {
@@ -197,7 +217,7 @@ public:
     }
 protected:
     AnimObject* animation;  // +92
-    int unknown96;
+    Weapon* weapon;         // +96
 };
 
 // update is the key function (not matched), so the vtable stays external.
@@ -213,6 +233,7 @@ public:
     virtual void processTouchRelease();
     virtual void draw2d() const;
     void drawAmmo() const;
+    void setWeapon(Weapon* weapon);
 private:
     AnimObject* selectorAnimation;  // +100
     int swipe;                      // +104
@@ -263,10 +284,35 @@ void WeaponSelector::processTouch(long id)
         flags |= 2;
 }
 
+// Picks the selector icon animation from the weapon type.
+void WeaponSelector::setWeapon(Weapon* newWeapon)
+{
+    weapon = newWeapon;
+    if (!newWeapon)
+        return;
+    switch (newWeapon->getWeaponType()) {
+    case 15: selectorAnimation->SetAnim(24); break;
+    case 1: selectorAnimation->SetAnim(15); break;
+    case 2: selectorAnimation->SetAnim(55); break;
+    case 3: selectorAnimation->SetAnim(16); break;
+    case 4: selectorAnimation->SetAnim(59); break;
+    case 5: selectorAnimation->SetAnim(23); break;
+    case 6: selectorAnimation->SetAnim(21); break;
+    case 7: selectorAnimation->SetAnim(17); break;
+    case 8: selectorAnimation->SetAnim(22); break;
+    case 9: selectorAnimation->SetAnim(18); break;
+    case 10: selectorAnimation->SetAnim(56); break;
+    case 11: selectorAnimation->SetAnim(19); break;
+    case 12: selectorAnimation->SetAnim(57); break;
+    case 13: selectorAnimation->SetAnim(58); break;
+    case 14: selectorAnimation->SetAnim(20); break;
+    }
+}
+
 WeaponSelector::WeaponSelector(ASprite* sprite, int frame)
     : AnimatedButton(sprite, frame, static_cast<EvVButton::ButtonType::Type>(6), true)
 {
-    unknown96 = 0;
+    weapon = 0;
     unknown56 = 2000;
     unknown60 = 1000;
     unknown52 = 100;

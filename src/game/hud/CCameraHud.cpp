@@ -4,8 +4,20 @@
 // License retained in ../rendering/WCH-LICENSE.txt.
 // Miami widens the element mask (+8) to 64 bits and keeps the manager at +16.
 // The IHud queries are header-inline virtuals; retail keeps them as WEAK
-// copies reached through the IHud and CCameraHud vtables. The static
-// initializer is not matched yet.
+// copies reached through the IHud and CCameraHud vtables.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class CHudManager;
 

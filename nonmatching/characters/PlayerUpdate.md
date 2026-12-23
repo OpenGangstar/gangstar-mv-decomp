@@ -1,0 +1,351 @@
+# Player::Update(int) (0x32acd8, 1740 B) - nonmatching (register allocation)
+
+Unit `tu-player`, its flags unchanged, measured with `tryunit --measure`. Six forms were compiled, which is
+the limit. The last form has retail's size (1740 B), stack frame, calls, literals and block order. Only
+the choice of high registers and the one spill slot differs:
+
+| Value | Retail | Form 6 |
+| --- | --- | --- |
+| GOT offset of `CHudManager::s_hudManager` | sl | [sp] |
+| `application` | sb | sl |
+| `now` | [sp] | fp |
+| `step` | fp | sb |
+| `hud` in the shop block | sl | r6 |
+| `stealVehicle` in the shop block | r7 | sl |
+| offset of `closestShop` | r6 | r7 |
+
+So retail gives `now` the lowest allocation priority, and form 6 gives it to the reused GOT offset.
+
+| Form | Size | Result |
+| --- | --- | --- |
+| 1 | 1704 | getters per flag, early return for other characters |
+| 2 | 1708 | plain `!flag` tests, `const float&` range |
+| 3 | 1724 | `isFree()` and the `const float` range and distance; frame correct |
+| 4 | 1720 | flag tests through `hasMovementFlag` (`== flag`), `isSprinting()` |
+| 5 | 1720 | `if (isCurrentPlayer()) ... else ...`, tweak copy corrected |
+| 6 | 1740 | `!hasMovementFlag(0x800)`; block order equal to retail |
+
+Findings that hold in the last form:
+- `bool isFree() const { return !a && !b; }` as one const member gives retail's `eors` tests. Separate
+  getters or tests written in place give a plain compare.
+- `if (g_saveBatch) health = g_tweakedPlayerHealth; g_tweakedPlayerHealth = health;` gives retail's shared
+  store. An if/else does not.
+- `const float range` from two `getRadius()` calls plus `const float distance` from `getDistanceFromSQ`
+  converts the range before the two `GetPosition` calls.
+- The early-return form changes GCC's prediction of the last `notNearShop` block; the if/else form is right.
+
+Not tried: a different scope or type for `now` and `step`, reading `hud` through another expression, and
+naming `stealVehicle` in a local. Any of these can change the allocation priorities.
+
+The thunk 0x32acc4 (20 B) depends on this function.
+
+The form-6 change against `src/game/characters/Player.cpp`:
+
+```diff
+diff --git a/src/game/characters/Player.cpp b/src/game/characters/Player.cpp
+index 7f4cfbc1..1df9a77c 100644
+--- a/src/game/characters/Player.cpp
++++ b/src/game/characters/Player.cpp
+@@ -24,6 +24,9 @@
+ extern "C" int printf(const char* format, ...);
+ extern "C" void* memset(void* dest, int value, unsigned int size);
++extern "C" double sqrt(double value);
+ 
+ extern bool gDebugTestRay;
++extern bool g_saveBatch;
++extern int g_tweakedPlayerHealth;
+ 
+ void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+@@ -67,4 +70,10 @@ public:
+     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
+     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
++    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
++    T getDistanceFromSQ(const vector3d<T>& other) const
++    {
++        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
++    }
++    T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
+     vector3d<T>& normalize();
+ 
+@@ -136,4 +145,9 @@ public:
+     virtual void slot38();
+     virtual void setRotation(const core::vector3d<float>& rotation); // 39 (+0x9c)
++
++    bool isVisible() const { return (nodeFlags & 1) != 0; }
++
++    unsigned char unobserved4[0x11c - 4];
++    unsigned int nodeFlags;                                         // +0x11c, bit 0 = visible
+ };
+ 
+@@ -281,7 +295,11 @@ public:
+ 
+     static b2World* s_world;
++    static const unsigned short MATERIAL_TYPE_SIDEWALK;
++    static const int MATERIAL_TYPE_DEATH_WATER;
+ 
+     int index;
+-    unsigned char unobserved4[88 - 4];
++    unsigned char unobserved4[0x30 - 4];
++    const unsigned short* material;                 // +0x30
++    unsigned char unobserved34[88 - 0x34];
+ };
+ 
+@@ -427,4 +445,9 @@ public:
+     bool isInSniperHud() const;
+     bool isInCameraHud() const;
++    void hideSprint(bool);
++    void showSprint();
++    bool isNearShop() const;
++    void nearShop();
++    void notNearShop();
+ 
+     static CHudManager* s_hudManager;
+@@ -448,4 +471,6 @@ public:
+     void recordDistanceByChopper();
+     void recordDistanceByBoat();
++    void recordWantedLevel(int level);
++    void recordTimeInCover(int minutes);
+ 
+     static AchievementManager* s_achievementManager;
+@@ -458,4 +483,6 @@ public:
+     void enterVehicle(Character* character, Vehicle* vehicle, bool animate);
+     void exitVehicle(bool animate);
++    bool isInTransition();
++    void update();
+ };
+ 
+@@ -521,4 +548,5 @@ public:
+     static bool isVehicle(const LevelObject* object);
+     static bool isBoat(LevelObject* object);
++    static bool isMoto(LevelObject* object);
+     static bool isCharacter(const LevelObject* object);
+     static bool isCop(const Character* character);
+@@ -542,4 +570,8 @@ public:
+     static WantedLevelManager* getInstance();
+     void incrementMayhemPoints(int points);
++    void forceWantedLevel(int level);
++
++    int unknown0;
++    int wantedLevel;                                // +0x04
+ };
+ 
+@@ -554,4 +586,5 @@ public:
+     static CameraManager* getInstance();
+     void goToSide(bool left);
++    void updateUpVector(float angle);
+ };
+ 
+@@ -572,7 +605,10 @@ public:
+ };
+ 
+-class Shop {
++class MenuManager {
+ public:
+-    void trigger(bool enabled);
++    enum eText { TEXT_COLLECTIBLE = 19, TEXT_FORCE_INT = 0x7fffffff };   // names inferred from this use
++
++    static MenuManager* getInstance();
++    void setText(eText text, int id, int* values);
+ };
+ 
+@@ -657,4 +693,14 @@ public:
+ };
+ 
++class Shop : public LevelObject {
++public:
++    void trigger(bool enabled);
++
++    int getRadius() const { return radius; }
++
++    unsigned char unobserved2c[0x4c - 0x2c];
++    int radius;                                     // +0x4c
++};
++
+ // ---------------------------------------------------------------------------
+ // Character: LevelObject, unrecovered prefix data, and the event-listener base at +0x3d0.
+@@ -713,4 +759,5 @@ public:
+     virtual int applyDamage(int, int, LevelObject*);
+     virtual void playSFX(int);
++    virtual void Update(int);
+ 
+     // Character's own slots, retail order from 52 (+0xd0).
+@@ -783,4 +830,13 @@ public:
+     void setDestination(const Vector3& destination, int mode);
+     void cleanPhysic();
++    void teleportToNearestTriangle(unsigned short material);
++
++    // Inline predicates; the names are inferred.
++    bool isFree() const { return !stopFlag455 && !stopFlag456; }
++    bool hasMovementFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
++    bool isBeyondReach()
++    {
++        return hasMovementFlag(0x4000) && !hasMovementFlag(0x2000) && !isInSnipingHUD();
++    }
+     Character* getTarget() const { return reinterpret_cast<Character*>(target); }
+ 
+@@ -826,5 +882,6 @@ public:
+     unsigned char unobserved5c0[0x5d8 - 0x5c0];
+     int loaded5d8;                                  // +0x5d8
+-    unsigned char unobserved5dc[0x649 - 0x5dc];
++    unsigned char unobserved5dc[0x648 - 0x5dc];
++    bool coverPending;                              // +0x648
+     bool drivingInput;                              // +0x649
+     unsigned char unobserved64a[0x64c - 0x64a];
+@@ -905,4 +962,7 @@ public:
+ 
+     bool isAirborne() const;
++    bool isCompletelyGrounded() const;
++    bool isLowVehicle() const;
++    bool isHiVehicle() const;
+     bool isOnWater() const;
+     void rent(bool rented);
+@@ -1036,9 +1096,15 @@ public:
+     void lockTarget(LevelObject* target, bool force);
+     void delockTarget();
++    void updateLockTarget();
++    bool isSprinting() const { return stopFlag71c || (stateFlags & 0x82); }   // name inferred
++    void SetSpeed();
+ 
++    static int s_collectibleTimer;
+     static Player* s_player;
+     static Player* s_defaultPlayer;
+ 
+-    unsigned char unobserved654[0x674 - 0x654];
++    unsigned char unobserved654[0x669 - 0x654];
++    bool unknown669;                                // +0x669
++    unsigned char unobserved66a[0x674 - 0x66a];
+     int drivingState;                               // +0x674
+     bool canLock;                                   // +0x678
+@@ -1056,5 +1122,7 @@ public:
+     unsigned char unobserved6d4[0x6e4 - 0x6d4];
+     int pendingAnimation;                           // +0x6e4
+-    unsigned char unobserved6e8[0x700 - 0x6e8];
++    unsigned char unobserved6e8[0x6f4 - 0x6e8];
++    bool unknown6f4;                                // +0x6f4
++    unsigned char unobserved6f5[0x700 - 0x6f5];
+     float unknown700;                               // +0x700
+     Vehicle* stealVehicle;                          // +0x704
+@@ -1997,4 +2065,122 @@ void Player::moveOutOfVehicle(bool animated)
+ }
+ 
++// Per-frame update: HUD hints, distance and cover statistics, forced exits and deaths, then the
++// animation, physics, controls and the nearest-shop prompt.
++void Player::Update(int elapsed)
++{
++    Character::Update(elapsed);
++    if (isCurrentPlayer()) {
++        if (!unknown669 && isFree() && !unknown6f4 && !isCovered()
++            && isSprinting())
++            CHudManager::s_hudManager->showSprint();
++        else
++            CHudManager::s_hudManager->hideSprint(false);
++
++        if (s_collectibleTimer > 0)
++            s_collectibleTimer -= elapsed;
++        else
++            MenuManager::getInstance()->setText(MenuManager::TEXT_COLLECTIBLE, -1, 0);
++
++        if (!isBeyondReach() && WantedLevelManager::getInstance()->wantedLevel == 5)
++            AchievementManager::s_achievementManager->recordWantedLevel(5);
++
++        if (!isInAVehicle()) {
++            const float distance = (GetPosition() - unknown7bc).getLength();
++            if (distance < 300.0f && distance > 0.0f)
++                addDistanceTravelled(distance, 0);
++        } else if (GameObjectManager::isMoto(vehicle) && vehicle->boatFlag && vehicle->isCompletelyGrounded()) {
++            CameraManager::getInstance()->updateUpVector(0.0f);
++            if (vehicle->isDoorClear(true, static_cast<b2Body*>(const_cast<void*>(getBody()))))
++                stopDriving(true);
++            else if (vehicle->isDoorClear(false, static_cast<b2Body*>(const_cast<void*>(getBody()))))
++                stopDriving(false);
++            else
++                teleportToNearestTriangle(PhysicAttributes::MATERIAL_TYPE_SIDEWALK);
++        }
++        unknown7bc = GetPosition();
++
++        if (isCovered()) {
++            unknown7b8 += elapsed;
++            if (unknown7b8 > 60000) {
++                unknown7b8 = 0;
++                AchievementManager::s_achievementManager->recordTimeInCover(1);
++            }
++        }
++
++        if (g_saveBatch)
++            health = g_tweakedPlayerHealth;
++        g_tweakedPlayerHealth = health;
++
++        Application* application = Application::GetInstance();
++        Device* device = application->device;
++        isCovered();
++        if (!Application::GetInstance()->controlManager->isInTransition() && !unknown669 && isFree()
++            && !hasMovementFlag(0x2000))
++            updateLockTarget();
++
++        const unsigned int now = device->timer->getRealTime();
++        const int step = now - createTime;
++
++        if (isInAVehicle() && vehicle->boatFlag) {
++            const float height = vehicle->GetPosition().Z;
++            if ((LevelObject::s_type[vehicle->objectType] == 4 && height < 200.0f)
++                || (vehicle->isLowVehicle() && height < 200.0f)
++                || (vehicle->isHiVehicle() && height < 200.0f))
++                applyDamage(1, 5, 0);
++        }
++        if (*physics->material == PhysicAttributes::MATERIAL_TYPE_DEATH_WATER)
++            health = 0;
++        if (isBeyondReach())
++            WantedLevelManager::getInstance()->forceWantedLevel(0);
++
++        body->SetAngularVelocity(0.0f);
++        if (isInSnipingHUD())
++            updateAnim(static_cast<float>(step));
++        if (!hasMovementFlag(0x800)) {
++            if (coverRange == 1 && coverPending) {
++                coverRange = 2;
++                toggleInCover();
++            }
++            if (!cinematicVehicle)
++                finishedStopDriving();
++            if (!sceneNode->isVisible())
++                sceneNode->setVisible(true);
++            updateAnim(static_cast<float>(step));
++            for (b2Shape* shape = static_cast<const b2Body*>(getBody())->m_shapeList; shape; shape = shape->m_next)
++                PhysicAttributes::s_world->Refilter(shape);
++            updatePhysic(step);
++        } else if (vehicle && sceneNode->isVisible() && shadowNode->isVisible()) {
++            shadowNode->setVisible(false);
++        }
++
++        application->controlManager->update();
++        if (flags4 & 0x10)
++            unknown744 = vehicle->getSpeed();
++        else
++            SetSpeed();
++
++        CHudManager* hud = CHudManager::s_hudManager;
++        if (closestShop && !stealVehicle) {
++            const float range = static_cast<float>(closestShop->getRadius() * closestShop->getRadius());
++            const float distance = closestShop->GetPosition().getDistanceFromSQ(GetPosition());
++            if (range > distance) {
++                if (!hud->isNearShop())
++                    hud->nearShop();
++            } else if (hud->isNearShop()) {
++                hud->notNearShop();
++                closestShop = 0;
++            }
++        } else if (hud->isNearShop()) {
++            hud->notNearShop();
++            closestShop = 0;
++        }
++        createTime = now;
++    } else {
++        body->SetAngularVelocity(0.0f);
++        updateAnim(static_cast<float>(elapsed));
++        updatePhysic(elapsed);
++    }
++}
++
+ void Player::disable()
+ {
+```

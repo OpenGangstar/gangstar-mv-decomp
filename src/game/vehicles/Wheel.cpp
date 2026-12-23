@@ -1,11 +1,24 @@
 // Wheel.cpp: Miami translation unit (retail file symbol index 3925).
 // Reconstructed from Miami retail assembly. update is Wheel's key function,
 // so its vtable is emitted here. Not matched yet: processTouch (a near miss,
-// see nonmatching/vehicles/WheelProcessTouch.md), the constructors, draw2d
-// and the static initializer. EvWheelTurn is raised only by processTouch, so
+// see nonmatching/vehicles/WheelProcessTouch.md), the constructors
+// and draw2d. EvWheelTurn is raised only by processTouch, so
 // its retail-WEAK destructors are emitted here through a `used` inline
 // destructor. That also emits EvWheelTurn's weak vtable, a declared COMDAT
 // referrer. The D2, which retail lacks, is discarded.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite;
 

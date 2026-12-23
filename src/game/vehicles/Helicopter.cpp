@@ -7,8 +7,8 @@
 // HelicopterStopDriving.cpp, HelicopterConstructors.cpp and the Helicopter parts of
 // VehicleSubclassCollision.cpp, VehicleSubclassLoadExplosion.cpp, VehicleSubclassWarmUp.cpp and
 // VehicleSubclassImpactSound.cpp on one class view. Functions appear in retail address order.
-// Not matched yet: step, stepPhysic, UpdatePhysic, handleRotorCollision, loadExtraNodeElements
-// and the static initializer.
+// loadExtraNodeElements is folded in from the vehicles pool worker. Not matched yet: step,
+// stepPhysic, UpdatePhysic, handleRotorCollision and the static initializer.
 //
 // Reconstructed from Miami retail assembly; no WCH counterpart exists for most bodies.
 // CreateWheels, ResetBodyPosition and the WarmUp override adapt gangstar-wch-decomp
@@ -19,10 +19,10 @@
 // retail loads and stores, and field and sound names are inferred from use.
 //
 // Virtual slot order follows the retail _ZTV10Helicopter vtable (428 bytes: 102 primary slots
-// and the secondary marker base at +44). loadExtraNodeElements is declared first in Helicopter
-// and is not defined here, so this source does not emit the vtable (it is referenced through
-// the GOT). hasWheels, hasDoors, _processAccel, _processBrake, UpdateCarSounds and
-// loadExplosion are header-inline overrides, WEAK in retail, kept through kept_weak.
+// and the secondary marker base at +44). loadExtraNodeElements is declared first in Helicopter,
+// so this source emits the vtable, as retail does. hasWheels, hasDoors, _processAccel,
+// _processBrake, UpdateCarSounds and loadExplosion are header-inline overrides, WEAK in retail;
+// the vtable references them.
 // SoundManager::play(int, bool, int, bool) is header-inline; every call fixes its last argument
 // to true, so GCC emits a local IPA clone, as retail does (.clone.1 at 0x340b2c).
 // The unit compiles with -finline-limit=40 (every size matches retail for limits 38 to 46). With
@@ -474,7 +474,9 @@ public:
     static unsigned char s_nodePoolID[256];
 
     unsigned short objectFlags;         // +0x04, bit 0 = has physics body
-    unsigned char unknown06[0x24 - 0x06];
+    unsigned char unknown06[0x10 - 0x06];
+    glitch::scene::ISceneNode* sceneNode;   // +0x10
+    unsigned char unknown14[0x24 - 0x14];
     unsigned char objectType;           // +0x24
     unsigned char unknown25[0x2c - 0x25];
 };
@@ -542,11 +544,39 @@ public:
     virtual void respondToCollision(const Vector3&, float);
     virtual float getMaxSpeed() const;
 
-    // LevelObject overrides called directly from Helicopter.
+    // LevelObject overrides that retail _ZTV7Vehicle holds.
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
+    virtual void dropSceneNode();
     virtual int setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
     virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vector3 getTargetingOffset() const;
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual void SetPosition(const Vector3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void enable();
+    virtual void disable();
     virtual void init();
+    virtual void clean();
+    virtual void applyDamage(int, int, LevelObject*);
+    virtual void debug(glitch::video::IVideoDriver*);
 
     void loadExplosion(const char* animation);
     void _adjustEnginePitch(unsigned int);
@@ -579,7 +609,9 @@ public:
     Vector3 bodyOffset;                         // +0x238
     unsigned char unknown244[0x250 - 0x244];
     b2Body* body;                               // +0x250
-    unsigned char unknown254[0x280 - 0x254];
+    unsigned char unknown254[0x278 - 0x254];
+    glitch::scene::ISceneNode* bodyNode;        // +0x278
+    unsigned char unknown27c[0x280 - 0x27c];
     void* driver;                               // +0x280
     float distanceSQ;                           // +0x284
     float accelerationSQ;                       // +0x288
@@ -602,18 +634,18 @@ static const char helicopterExplosionAnimation[] = "./anim_heli_explode.bdae";
 
 class Helicopter : public Vehicle {
 public:
-    // Declared first so this file does not own Helicopter's vtable.
+    // Declared first: the key function.
     virtual void loadExtraNodeElements();
     Helicopter();
     virtual ~Helicopter();
     virtual void Load(const Structs::Helicopter&);
 
-    virtual bool hasWheels() const __attribute__((used)) { return false; }
-    virtual bool hasDoors() const __attribute__((used)) { return true; }
-    virtual void _processAccel(int) __attribute__((used)) {}
-    virtual void _processBrake(int) __attribute__((used)) {}
-    virtual void UpdateCarSounds() __attribute__((used)) {}
-    virtual void loadExplosion() __attribute__((used))
+    virtual bool hasWheels() const { return false; }
+    virtual bool hasDoors() const { return true; }
+    virtual void _processAccel(int) {}
+    virtual void _processBrake(int) {}
+    virtual void UpdateCarSounds() {}
+    virtual void loadExplosion()
     {
         Vehicle::loadExplosion(helicopterExplosionAnimation);
     }
@@ -637,6 +669,11 @@ public:
     virtual void startDriving();
     virtual void stopDriving();
     virtual int getImpactSound(float force, int material, Vehicle* other);
+
+    // Not matched yet; declared for the vtable.
+    virtual void step();
+    virtual void stepPhysic();
+    virtual void UpdatePhysic(float dt);
 
     void tipRotorBlades(float pitch, float roll);
     bool isPointInB2Poly(const b2Vec2* vertices, int count, const b2Vec2& point);
@@ -839,6 +876,23 @@ void Helicopter::ResetBodyPosition()
     }
     bodyOffset = sum / static_cast<float>(wheelCount);
     resetDistance = 1000.0f;
+}
+
+void Helicopter::loadExtraNodeElements()
+{
+    Application::GetInstance();
+    rotorMeshes[0] = sceneNode->getSceneNodeFromUID(k_Helis_00_mesh);
+    rotorMeshes[1] = sceneNode->getSceneNodeFromUID(k_Helis_01_mesh);
+    rotorAlphaMeshes[0] = sceneNode->getSceneNodeFromUID(k_Helis_00_alpha_mesh);
+    rotorAlphaMeshes[1] = sceneNode->getSceneNodeFromUID(k_Helis_01_alpha_mesh);
+    wheels[0].node = sceneNode->getSceneNodeFromUID(k_wheel_front_left_node);
+    wheels[1].node = sceneNode->getSceneNodeFromUID(k_wheel_front_right_node);
+    wheels[2].node = sceneNode->getSceneNodeFromUID(k_wheel_back_left_node);
+    wheels[3].node = sceneNode->getSceneNodeFromUID(k_wheel_back_right_node);
+    interiorNode = sceneNode->getSceneNodeFromUID(k_interior_node);
+    bodyNode = sceneNode->getSceneNodeFromUID(k_car_body_node);
+    lodNode = sceneNode->getSceneNodeFromUID(k_car_body_mesh_morpher_skin);
+    toggleInterior(false);
 }
 
 void Helicopter::init()

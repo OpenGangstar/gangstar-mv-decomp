@@ -24,12 +24,15 @@
 // Translation unit Game/World/SceneNodeManager.cpp (SceneNodeManager.cpp#2690),
 // in retail address order. Partial Miami ABI views only: the pool index
 // sits at +0, the pool vector at +24, the CRC table at +36, the update
-// timer at +0x424 and its interval at +0x428. Node's inline constructor
-// and destructor are retail WEAK with no matched caller here, so they are
-// kept_weak (emitted with the used attribute). getPoolID(const char*) and
+// timer at +0x424 and its interval at +0x428. Pool::extend is
+// retail WEAK with no matched caller here, so it is kept_weak (emitted with
+// the used attribute). getPoolID(const char*) and
 // its file-system views come from the retired bespoke-profile unit
 // scene-node-manager-get-pool-id (WCH SceneNodeManager.cpp:228-234); it
-// needs -fstack-protector, which the other functions tolerate.
+// needs -fstack-protector, which the other functions tolerate. Pool::extend
+// and Node::setupUnmanaged are header-inline; extend keeps the nodes in use at
+// the end of the vector. getInstance's function-local singleton follows
+// glitch::ps::vHalf (from the particle headers) in the TU's .bss.
 
 namespace glitch {
 namespace scene {
@@ -71,7 +74,56 @@ struct ISceneManager {
 } // namespace scene
 } // namespace glitch
 
+extern "C" void* memset(void* destination, int value, unsigned int size);
+void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+inline void* operator new(unsigned int size, const char* file, int line)
+{
+    return CustomAlloc(size, file, line, 1);
+}
+
+namespace glitch {
+namespace core {
+template <class T> class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+} // namespace core
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+} // namespace ps
+namespace video {
+class IVideoDriver;
+}
+namespace collada {
+class CColladaFactory;
+
+class CColladaDatabase {
+public:
+    CColladaDatabase() : file(0), factory(&DefaultFactory) {}
+    CColladaDatabase(const char* fileName, CColladaFactory* factory);
+    ~CColladaDatabase();
+    CColladaDatabase& operator=(const CColladaDatabase& other);
+    scene::ISceneNode* constructScene(video::IVideoDriver* driver, bool unknown) const;
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* fileName,
+                                             CColladaFactory* factory);
+
+    static CColladaFactory DefaultFactory;
+
+private:
+    void* file;               // +0
+    CColladaFactory* factory; // +4
+};
+} // namespace collada
+} // namespace glitch
+
+glitch::video::IVideoDriver* GetVideoDriver();
+
+#define SCENE_NODE_MANAGER_FILE \
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\World\\SceneNodeManager.cpp"
+
 void dropAllInOne(glitch::scene::ISceneNode* node);
+glitch::scene::ISceneNode* grabAllInOne(const char* fileName);
 
 void GlitchFree(void* allocation);
 
@@ -178,14 +230,59 @@ private:
 }
 } // namespace glitch
 
+void CustomFree(void* pointer, int hint);
+
 namespace std {
+struct __true_type {};
 template <class T> struct less;
 template <class First, class Second> struct pair {
     First first;
     Second second;
 };
 template <class T> class allocator;
+
+template <class T, class Allocator>
+class vector {
+public:
+    vector() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    ~vector()
+    {
+        if (_M_start)
+            CustomFree(_M_start, 0);
+    }
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int i) { return _M_start[i]; }
+    T* begin() { return _M_start; }
+    T* end() { return _M_finish; }
+    bool empty() const { return _M_finish == _M_start; }
+    void clear() { erase(begin(), end()); }
+    void pop_back() { --_M_finish; }
+    T* erase(T* first, T* last)
+    {
+        if (first != last)
+            _M_finish = first;
+        return first;
+    }
+    void resize(unsigned int newSize, const T& value);
+    void push_back(const T& value)
+    {
+        if (_M_finish != _M_end_of_storage) {
+            *_M_finish = value;
+            ++_M_finish;
+        } else {
+            _M_insert_overflow(_M_finish, value, __true_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(T* position, const T& value, const __true_type& trivial,
+                            unsigned int count, bool atEnd);
+
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
+};
 } // namespace std
+
+template <class T> class GameAllocator {};
 
 void CustomFree(void* pointer, int hint);
 
@@ -275,6 +372,15 @@ struct GameVector {
     }
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int n) { return start[n]; }
+    T* begin() { return start; }
+    T* end() { return finish; }
+    void clear() { erase(begin(), end()); }
+    T* erase(T* first, T* last)
+    {
+        if (first != last)
+            finish = first;
+        return first;
+    }
 
     T* start;        // +0
     T* finish;       // +4
@@ -294,7 +400,7 @@ public:
 class Node {
 public:
     __attribute__((used)) Node(glitch::scene::ISceneNode* node);
-    __attribute__((used)) ~Node();
+    ~Node();
     void setupUnmanaged(int parameterCount);
 
     bool active;                          // +0
@@ -307,9 +413,18 @@ public:
 class Pool {
 public:
     ~Pool();
+    int size() const { return nodes.size(); }
+    // Distance of the last free node from the end of the vector.
+    int endOffset() const { return usedCount + 1; }
+    void extend(int newSize);
 
-    unsigned char unknown0[24];
-    GameVector<Node*> nodes; // +24
+    const char* fileName;                            // +0
+    glitch::collada::CColladaFactory* factory;       // +4
+    int unknown8;
+    unsigned int lastExtendTime;                     // +12
+    int usedCount;                                   // +16
+    int count;                                       // +20
+    std::vector<Node*, GameAllocator<Node*> > nodes; // +24
 };
 
 // report() only forwards to one virtual slot (+12) of the timer reached
@@ -325,7 +440,9 @@ struct ReportTarget {
 struct ReportOwner {
     glitch::io::IFileSystem* getFileSystem() const { return fileSystem; }
 
-    unsigned char unknown0[0x1c];
+    unsigned char unknown0[0x10];
+    glitch::video::IVideoDriver* driver; // +0x10
+    unsigned char unknown14[0x1c - 0x14];
     glitch::scene::ISceneManager* sceneManager; // +0x1c
     ReportTarget* target; // +0x20
     unsigned char unknown24[0x34 - 0x24];
@@ -339,7 +456,7 @@ public:
     ReportOwner* reportOwner; // +0x179bc
 };
 
-// Retail WEAK; no matched caller here, so both are kept_weak.
+// Retail WEAK, like the destructor below.
 inline Node::Node(glitch::scene::ISceneNode* node)
     : active(true), sceneNode(node), parameters(0),
       creationTime(Application::GetInstance()->reportOwner->target->getRealTime()), onRemove(0)
@@ -363,11 +480,49 @@ inline Node::~Node()
     }
 }
 
+// Header-inline (WEAK in retail); manage calls it out of line.
+inline void Node::setupUnmanaged(int parameterCount)
+{
+    if (parameterCount > 0) {
+        if (__builtin_expect(parameters == 0, 1)) {
+            parameters = (void**)CustomAlloc(parameterCount * sizeof(void*), SCENE_NODE_MANAGER_FILE, 94, 2);
+            memset(parameters, 0, parameterCount * sizeof(void*));
+        }
+    }
+}
+
+// Grows the pool to newSize instances of its collada scene. No matched caller
+// yet, so `used` emits it (kept_weak).
+__attribute__((used)) inline void Pool::extend(int newSize)
+{
+    if (newSize - count <= 0)
+        return;
+    int oldSize = nodes.size();
+    if (newSize <= oldSize) {
+        count = newSize;
+        return;
+    }
+    nodes.resize(newSize, 0);
+    lastExtendTime = Application::GetInstance()->reportOwner->target->getRealTime();
+    while (count < newSize) {
+        glitch::scene::ISceneNode* sceneNode =
+            glitch::collada::CColladaDatabase::constructScene(GetVideoDriver(), fileName, factory);
+        Node* node = new (SCENE_NODE_MANAGER_FILE, 171) Node(sceneNode);
+        nodes[count++] = node;
+    }
+    for (int i = 0; i < usedCount; ++i) {
+        Node* swap = nodes[oldSize - 1 - i];
+        nodes[oldSize - 1 - i] = nodes[count - 1 - i];
+        nodes[count - 1 - i] = swap;
+    }
+}
+
 class SceneNodeManager {
 public:
     SceneNodeManager();
     ~SceneNodeManager();
 
+    static SceneNodeManager* getInstance();
     void setup();
     int getPoolID(int key) const;
     int getPoolID(const char* path) const;
@@ -376,6 +531,7 @@ public:
     void reclaimGarbage(bool force);
     void update(int elapsed);
     bool manage(int poolID, LevelObject* owner, int count);
+    glitch::scene::ISceneNode* grab(int poolID, LevelObject* owner, int parameterCount, void*** parameters);
     void tearDown();
 
 private:
@@ -424,6 +580,34 @@ void SceneNodeManager::report() const
     Application::GetInstance()->reportOwner->target->getRealTime();
 }
 
+// Deletes the scene nodes that have been unused for a second from every pool that has
+// grown past its fixed size.
+void SceneNodeManager::reclaimGarbage(bool force)
+{
+    const unsigned int now = Application::GetInstance()->reportOwner->target->getRealTime();
+    for (Pool** it = pools.begin(); it != pools.end(); ++it) {
+        Pool* pool = *it;
+        int size = pool->size();
+        if (size <= pool->count)
+            continue;
+        if (!(now - pool->lastExtendTime > 1000 || force))
+            continue;
+        for (int i = 0; i < size; ++i) {
+            Node* node = pool->nodes[i];
+            if (!node->active || size <= pool->count)
+                break;
+            if (now - node->creationTime > 1000) {
+                delete node;
+                pool->nodes[i] = pool->nodes[size - pool->endOffset()];
+                pool->nodes[size - pool->endOffset()] = pool->nodes[size - 1];
+                --size;
+                pool->nodes.pop_back();
+                --i;
+            }
+        }
+    }
+}
+
 void SceneNodeManager::update(int elapsed)
 {
     if (updateInterval > 0) {
@@ -453,6 +637,34 @@ bool SceneNodeManager::manage(int poolID, LevelObject* owner, int count)
     return true;
 }
 
+// Constructed on first use and destroyed at exit.
+SceneNodeManager* SceneNodeManager::getInstance()
+{
+    static SceneNodeManager sceneNodeManager;
+    return &sceneNodeManager;
+}
+
+// Deletes the file name and every scene node. Header-inline (WEAK in retail).
+inline Pool::~Pool()
+{
+    delete[] fileName;
+    fileName = 0;
+    if (!nodes.empty()) {
+        for (Node** it = nodes.begin(); it != nodes.end(); ++it)
+            delete *it;
+        nodes.clear();
+    }
+}
+
+// Deletes every pool and forgets the pool ids.
+void SceneNodeManager::tearDown()
+{
+    for (Pool** it = pools.begin(); it != pools.end(); ++it)
+        delete *it;
+    pools.clear();
+    poolIndex.clear();
+}
+
 SceneNodeManager::~SceneNodeManager()
 {
     tearDown();
@@ -465,4 +677,49 @@ int SceneNodeManager::getPoolID(const char* path) const
     glitch::FileSystemReference fileSystem(Application::GetInstance()->reportOwner->getFileSystem());
     const int key = crc(fileSystem->getAbsolutePath(path).c_str());
     return getPoolID(key);
+}
+
+// Takes a free scene node from a pool, loading another instance when none is left.
+glitch::scene::ISceneNode* SceneNodeManager::grab(int poolID, LevelObject* owner, int parameterCount,
+                                                  void*** parameters)
+{
+    if (poolID < 0 || static_cast<unsigned int>(poolID) >= pools.size())
+        return 0;
+    Node* node = 0;
+    Pool* pool = pools[poolID];
+    const int size = pool->size();
+    if (size > 0 && pool->nodes[0]->active) {
+        node = pool->nodes[0];
+        if (size - 1 > pool->usedCount) {
+            pool->nodes[0] = pool->nodes[size - pool->endOffset()];
+            pool->nodes[size - pool->endOffset()] = node;
+        }
+        if (parameterCount && !node->parameters)
+            node->setupUnmanaged(parameterCount);
+    }
+    if (!node) {
+        glitch::scene::ISceneNode* sceneNode = grabAllInOne(pool->fileName);
+        if (sceneNode) {
+            node = new (SCENE_NODE_MANAGER_FILE, 397) Node(sceneNode);
+        } else {
+            glitch::collada::CColladaDatabase database;
+            if (pool->factory)
+                database = glitch::collada::CColladaDatabase(pool->fileName, pool->factory);
+            else
+                database = glitch::collada::CColladaDatabase(
+                    pool->fileName, &glitch::collada::CColladaDatabase::DefaultFactory);
+            sceneNode = database.constructScene(Application::GetInstance()->reportOwner->driver, true);
+            node = new (SCENE_NODE_MANAGER_FILE, 420) Node(sceneNode);
+        }
+        node->setupUnmanaged(parameterCount);
+        if (owner)
+            node->onRemove = owner->setupSceneNode(poolID, node->sceneNode, parameterCount, node->parameters);
+        pool->nodes.push_back(node);
+    }
+    node->active = false;
+    ++pool->usedCount;
+    if (parameters)
+        *parameters = node->parameters;
+    node->sceneNode->setVisible(true);
+    return node->sceneNode;
 }

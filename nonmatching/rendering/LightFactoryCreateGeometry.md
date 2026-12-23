@@ -25,3 +25,25 @@ Variants tried:
 - a two-word struct element: same loop shape as retail;
 - the SVertexStreamData temporary built before `getVertexStreams()`: the
   two grabs are now separate, as in retail.
+
+## Attempts 5 and 6 (limit reached: 6 of 6)
+
+The base form and the three variants above count as attempts 1 to 4. Attempts 5 and 6 were
+compiled on their own with the flags of `tu-cgame-factory` plus `-finline-limit=72
+-fstack-protector`, and compared by aligned instructions. Nothing was linked.
+
+| # | Form | Size | Instructions | Differing |
+|---|------|------|--------------|-----------|
+| 5 | streams reached as an array behind the object (`this + 1`) | 520 vs 540 | 239 vs 249 | 122 |
+| 6 | as 5, with a raw `IMeshBuffer*`, `copy->map(4)` and an 8-byte copy element (the source here) | 528 vs 540 | 243 vs 249 | 109 |
+
+- Form 5 fixes the first remaining difference: `&stream` now stays in a register and
+  valueType is addressed from it, as in retail. The size gap falls from the earlier forms.
+- Form 6 gives retail's r5, r6, r7, r8 and sl for the first half and retail's
+  `movs r0, #0` before `map(4)`. It also keeps `meshBuffer.get()` in a register, as retail
+  does in fp.
+- The 8-byte element is wrong: the copy loop becomes `stm r2!, {r0, r1}`. Retail loads both
+  words and then stores them at `destination + i * 8`. The two-word struct in form 5 does not
+  give that order either; it interleaves the loads and stores.
+- `getVertexStreams()` is still evaluated after the second grab in form 6; retail evaluates it
+  between the two grabs.

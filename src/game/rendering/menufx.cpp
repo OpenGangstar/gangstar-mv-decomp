@@ -92,6 +92,8 @@ void free_internal(void* pointer, unsigned int size);
 void log_msg(const char* format, ...);
 template <class T> void destruct(const T* object);
 unsigned int decode_next_unicode_character(const char** text);
+class tu_string;
+void removeHTML(tu_string& text);
 bool get_verbose_parse();
 
 class ref_counted {
@@ -238,11 +240,21 @@ struct weak_proxy {
     int refCount;
     bool alive;
 
-    static void operator delete(void* pointer) { free_internal(pointer, 0); }
+    static void operator delete(void* pointer)
+    {
+        if (pointer)
+            free_internal(pointer, 0);
+    }
     void drop_ref()
     {
         if (--refCount == 0)
             delete this;
+    }
+    // The same without the null test of operator delete; SetTexture needs this branch weight.
+    void drop_ref_unchecked()
+    {
+        if (--refCount == 0)
+            free_internal(this, 0);
     }
 };
 
@@ -252,6 +264,11 @@ struct smart_ptr_proxy {
     void drop_inline()
     {
         m_ptr->drop_ref();
+        m_ptr = 0;
+    }
+    void drop_inline_unchecked()
+    {
+        m_ptr->drop_ref_unchecked();
         m_ptr = 0;
     }
 };
@@ -273,6 +290,16 @@ struct weak_ptr {
         T* result = m_ptr;
         if (result && __builtin_expect(!m_proxy.m_ptr->alive, 0)) {
             m_proxy.drop_inline();
+            m_ptr = 0;
+            result = 0;
+        }
+        return result;
+    }
+    T* get_ptr_inline_unchecked()
+    {
+        T* result = m_ptr;
+        if (result && __builtin_expect(!m_proxy.m_ptr->alive, 0)) {
+            m_proxy.drop_inline_unchecked();
             m_ptr = 0;
             result = 0;
         }
@@ -362,6 +389,9 @@ public:
 class player {
 public:
     root* get_root();
+
+    unsigned char unknown0[148];
+    RenderFX* m_renderFX;  // +0x94
 };
 
 class character_def {
@@ -691,6 +721,7 @@ public:
                       bool bold, bool italic, const gameswf::filter* filter);
     int PreloadGlyphs(const char* text, const char* fontName, int size, bool bold, bool italic,
                       const gameswf::filter* filter);
+    int PreloadGlyphs(gameswf::character* character);
     void SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value);
     void SetMember(const char* characterName, const char* member, gameswf::as_value& value);
     void SetMember(const char* characterName, const char* member, const char* value);
@@ -851,6 +882,34 @@ struct EditTextStorage {
     gameswf::tu_string text;           // +328
 };
 
+// Fields read when an edit text's glyphs are preloaded. A filter record is 44 bytes.
+struct FilterRecord {
+    unsigned char bytes[44];
+};
+
+struct TextEffectsView {
+    unsigned char unknown0[4];
+    gameswf::array<FilterRecord> filters;   // +4
+};
+
+struct TextFontView {
+    unsigned char unknown0[48];
+    gameswf::tu_string name;                // +48
+    unsigned char unknown68[8];
+    bool italic;                            // +76
+    bool bold;                              // +77
+};
+
+struct TextGlyphView {
+    unsigned char unknown0[96];
+    TextEffectsView* effects;               // +96
+    unsigned char unknown100[228];
+    gameswf::tu_string text;                // +328
+    unsigned char unknown348[40];
+    float textHeight;                       // +388
+    TextFontView* font;                     // +392
+};
+
 class DisplayRoot {
 public:
     explicit DisplayRoot(gameswf::root* root) : m_root(root)
@@ -954,33 +1013,6 @@ public:
     bool m_mouseEnabled;          // +172
     unsigned char unobserved173[77];
     bool m_enabled;               // +250
-};
-
-// Stand-in view for fscommand_callback_handler (see below).
-struct StandInProxy {
-    int refCount;
-    bool alive;
-};
-
-struct StandInPlayerRef {
-    PlayerOwnerView* get_ptr()
-    {
-        if (pointer != 0 && !proxy->alive) {
-            if (--proxy->refCount == 0)
-                gameswf::free_internal(proxy, 0);
-            proxy = 0;
-            pointer = 0;
-        }
-        return pointer;
-    }
-
-    StandInProxy* proxy;      // +0
-    PlayerOwnerView* pointer; // +4
-};
-
-struct StandInCharacter {
-    unsigned char unknown0[44];
-    StandInPlayerRef owner;   // +44
 };
 
 }  // namespace
@@ -1576,6 +1608,31 @@ int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size, bo
     return result;
 }
 
+int RenderFX::PreloadGlyphs(gameswf::character* character)
+{
+    if (!character)
+        character = reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot;
+    const gameswf::array<gameswf::character*>& found = FindCharacters(character, 0, 0);
+    for (int i = 0; i < found.size(); ++i) {
+        if (characterMethods(found[i]).is(found[i], 32)) {
+            TextGlyphView* text = reinterpret_cast<TextGlyphView*>(found[i]);
+            for (int j = 0; j < text->effects->filters.size(); ++j) {
+                const gameswf::filter* filter =
+                    reinterpret_cast<const gameswf::filter*>(&text->effects->filters[j]);
+                gameswf::tu_string plain(text->text);
+                gameswf::removeHTML(plain);
+                PreloadGlyphs(plain.c_str(), text->font->name.c_str(), static_cast<int>(text->textHeight / 20.0f),
+                              text->font->bold, text->font->italic, filter);
+            }
+            gameswf::tu_string plain(text->text);
+            gameswf::removeHTML(plain);
+            PreloadGlyphs(plain.c_str(), text->font->name.c_str(), static_cast<int>(text->textHeight / 20.0f),
+                          text->font->bold, text->font->italic, 0);
+        }
+    }
+    return 1;
+}
+
 void RenderFX::SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value)
 {
     gameswf::tu_string variableName(variable);
@@ -1783,12 +1840,9 @@ void RenderFX::InvokeASCallback(const char* name, const char* function, const ga
     InvokeASCallback(Find(name), function, arguments, count);
 }
 
-// STAND-IN, uncredited local extra: the right size and logic but not retail's block
-// layout (the dead-proxy release is out of line in retail). It only gives
-// RenderFX::Initialize's GOT-relative word its target.
 static void fscommand_callback_handler(gameswf::character* movie, const char* command, const char* arguments)
 {
-    reinterpret_cast<StandInCharacter*>(movie)->owner.get_ptr()->renderFX->FSCommand(command, arguments);
+    movie->m_player.get_ptr_inline()->m_renderFX->FSCommand(command, arguments);
 }
 
 bool MenuFX::CanHandleEvent(Event& event)
@@ -1875,7 +1929,7 @@ void RenderFX::SetTexture(const char* name, glitch::video::ITexture* texture, bo
         gameswf::player* owner = character->m_player.get_ptr();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, &bound);
     } else {
-        gameswf::player* owner = character->m_player.get_ptr_inline();
+        gameswf::player* owner = character->m_player.get_ptr_inline_unchecked();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, 0);
     }
     character->replace_me(replacement);

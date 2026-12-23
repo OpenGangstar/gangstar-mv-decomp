@@ -4,8 +4,8 @@ TU unit for `Radio.cpp` (file symbol 3540, Game/HUD/Elements), source
 `src/game/audio/Radio.cpp`.
 
 All 11 selectable functions, 576 bytes, already verified on main. They come from
-radio-lifetime and radio-members, which were absorbed whole. `_GLOBAL__I_` (28 bytes) is
-not selectable.
+radio-lifetime and radio-members, which were absorbed whole. `_GLOBAL__I_` (28 bytes, `vHalf`) is
+matched.
 
 Notes:
 

@@ -3,12 +3,25 @@
 // (miami_tu_v1). It merges the DataReloaderManager bodies of the former units
 // DataReloaderManagerDestructors.cpp and WorldMiscAccessors.cpp, and misc-2's unintegrated
 // DataReloaderManagerConstructor.cpp, on one class view. Functions appear in retail
-// address order. Not reconstructed here yet: checkFiles and the static initializer.
+// address order. Not reconstructed here yet: checkFiles.
 //
 // Reconstructed from Miami retail assembly. The release build compiles _trace and
 // monitorFiles to empty bodies. The destructor deletes every monitored entry (two STLport
 // strings each), then frees the vector storage. It is the key function, so the two-slot
 // vtable is emitted here (an uncredited extra).
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class IDataReloader;
 

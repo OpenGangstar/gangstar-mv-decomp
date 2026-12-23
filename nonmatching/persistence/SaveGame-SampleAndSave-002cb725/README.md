@@ -79,3 +79,29 @@ non-coalesced IV in the interlock loop (r1 index vs r7 next) suggests the
 loop index there is a different variable from the counter (e.g. index read
 from a copy, or a `while` form). A `-fdump-tree-*`/`-fdump-rtl-*` compile of each
 variant through the harness can confirm the SSA order before byte checks.
+
+## Attempts 5 and 6 (limit reached: 6 of 6)
+
+Both were compiled on their own with the flags of `tu-save-game` plus `-finline-limit=72` and
+compared by aligned instructions. Nothing was linked.
+
+| # | Form | Size | Differing instructions |
+|---|------|------|------------------------|
+| 5 | the source here, unchanged, with `-finline-limit=72` | 1732 vs 1744 | 34 of 692 |
+| 6 | as 5, with the two changes below | 1744 vs 1744 | 84 of 692 |
+
+Attempt 6 changed:
+- The interlock loop to `for (int i = 0; static_cast<unsigned int>(i) <
+  s_missionInterLockID.size(); ++i)`. The loop now has retail's separate index copy
+  (`adds r1, r7, #0`, `lsls r1, r1, #2`) and the function has retail's size. The same loop form
+  matches in `buildBatchMesh`.
+- The player position to a virtual `getPosition()` on a `Character` data member of `Player`.
+  This was a mistake: GCC knows the exact type of a member object and calls
+  `Character::getPosition` directly. The missing vtable load changes the register use of the
+  first half and causes most of the 84 differences.
+
+Not tried, and the obvious next form if another attempt is allowed: keep the `int` interlock
+loop, but make `Character` a second base class of `Player` at +4, as the matched
+`SaveGame::MiniSaveSave` does in `src/game/persistence/SaveGame.cpp`, so that the call stays
+virtual. What would then remain is the register that holds the GOT base in the mask and
+interlock loops, and one spill slot (sp+8 in retail, sp+16 here).

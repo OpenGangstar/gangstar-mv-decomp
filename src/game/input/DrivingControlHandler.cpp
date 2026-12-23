@@ -38,6 +38,7 @@ public:
 struct EvVirtualButton {
     unsigned char unobserved0[8];
     int state;                          // +8; 1..3 are touch states, 2 = released
+    int button;                         // +12
 };
 
 struct EvLeftRightStickMove {
@@ -111,6 +112,8 @@ public:
 
 class CControlManager {
 public:
+    bool isLocked() const;
+
     unsigned char unobserved0[26];
     bool changeCamera;                  // +26
 };
@@ -122,28 +125,81 @@ public:
     CControlManager* controlManager;    // +0x179e4
 };
 
-class GSMinisave;
-class GSInGameMenu {
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+#define STATE_MACHINE_HEADER "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h"
+
+class StateBase {
+};
+
+class ScriptManager {
 public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
+};
+
+class SideMissionManager {
+public:
+    static void start();
+    static void stop(bool cancel);
+};
+
+class GSMinisave : public StateBase {
+public:
+    GSMinisave();
+private:
+    unsigned char storage[20];
+};
+
+class GSInGameMenu : public StateBase {
+public:
+    GSInGameMenu();
     static void switchFadein(bool fadein);
 };
 
 class StateMachine {
 public:
+    static bool s_isInMainMenu;
     static StateMachine* getInstance();
     template <class T>
     T* pushState();
+    void _pushState(StateBase* state);
 };
+
+// Header template: tagged allocation, constructor, hand-over.
+template <class T> __attribute__((noinline)) T* StateMachine::pushState()
+{
+    T* state = new (STATE_MACHINE_HEADER, 93, 1) T();
+    _pushState(state);
+    return state;
+}
+
+// Retail keeps the copy emitted by Application.cpp.
+extern template GSInGameMenu* StateMachine::pushState<GSInGameMenu>();
 
 class LevelObject {
 public:
     static unsigned char s_type[];
     virtual void unknownLevelObjectSlot0();
 
-    unsigned char unobserved4[36 - 4];
+    unsigned short flags;               // +4; bit 0 is tested before events are handled
+    unsigned char unobserved6[36 - 6];
     unsigned char typeId;               // +36
 };
 
+struct ExitInfo;
+
+class PhysicAttributes {
+public:
+    static unsigned short MATERIAL_TYPE_SIDEWALK;
+};
+
+// The occupant; its Character view takes teleportToNearestTriangle.
 struct VehiclePedals {
     unsigned char unobserved0[1096];
     float throttle;                     // +1096
@@ -153,7 +209,49 @@ class Vehicle : public LevelObject {
 public:
     static bool s_radioOn;
 
-    unsigned char unobserved37[640 - 37];
+    virtual void unknownVehicleSlot1(); virtual void unknownVehicleSlot2();
+    virtual void unknownVehicleSlot3(); virtual void unknownVehicleSlot4();
+    virtual void unknownVehicleSlot5(); virtual void unknownVehicleSlot6();
+    virtual void unknownVehicleSlot7(); virtual void unknownVehicleSlot8();
+    virtual void unknownVehicleSlot9(); virtual void unknownVehicleSlot10();
+    virtual void unknownVehicleSlot11(); virtual void unknownVehicleSlot12();
+    virtual void unknownVehicleSlot13(); virtual void unknownVehicleSlot14();
+    virtual void unknownVehicleSlot15(); virtual void unknownVehicleSlot16();
+    virtual void unknownVehicleSlot17(); virtual void unknownVehicleSlot18();
+    virtual void unknownVehicleSlot19(); virtual void unknownVehicleSlot20();
+    virtual void unknownVehicleSlot21(); virtual void unknownVehicleSlot22();
+    virtual void unknownVehicleSlot23(); virtual void unknownVehicleSlot24();
+    virtual void unknownVehicleSlot25(); virtual void unknownVehicleSlot26();
+    virtual void unknownVehicleSlot27(); virtual void unknownVehicleSlot28();
+    virtual void unknownVehicleSlot29(); virtual void unknownVehicleSlot30();
+    virtual void unknownVehicleSlot31(); virtual void unknownVehicleSlot32();
+    virtual void unknownVehicleSlot33(); virtual void unknownVehicleSlot34();
+    virtual void unknownVehicleSlot35(); virtual void unknownVehicleSlot36();
+    virtual void unknownVehicleSlot37(); virtual void unknownVehicleSlot38();
+    virtual void unknownVehicleSlot39(); virtual void unknownVehicleSlot40();
+    virtual void unknownVehicleSlot41(); virtual void unknownVehicleSlot42();
+    virtual void unknownVehicleSlot43(); virtual void unknownVehicleSlot44();
+    virtual void unknownVehicleSlot45(); virtual void unknownVehicleSlot46();
+    virtual void unknownVehicleSlot47(); virtual void unknownVehicleSlot48();
+    virtual void unknownVehicleSlot49(); virtual void unknownVehicleSlot50();
+    virtual void unknownVehicleSlot51(); virtual void unknownVehicleSlot52();
+    virtual void unknownVehicleSlot53(); virtual void unknownVehicleSlot54();
+    virtual void unknownVehicleSlot55(); virtual void unknownVehicleSlot56();
+    virtual void unknownVehicleSlot57(); virtual void unknownVehicleSlot58();
+    virtual void unknownVehicleSlot59(); virtual void unknownVehicleSlot60();
+    virtual void unknownVehicleSlot61(); virtual void unknownVehicleSlot62();
+    virtual void unknownVehicleSlot63(); virtual void unknownVehicleSlot64();
+    virtual void unknownVehicleSlot65(); virtual void unknownVehicleSlot66();
+    virtual void unknownVehicleSlot67(); virtual void unknownVehicleSlot68();
+    virtual void unknownVehicleSlot69(); virtual void unknownVehicleSlot70();
+    virtual void unknownVehicleSlot71(); virtual void unknownVehicleSlot72();
+    virtual void unknownVehicleSlot73(); virtual void unknownVehicleSlot74();
+    virtual bool releaseOccupant(bool leftSide, const ExitInfo* info);  // slot 75 (+300)
+    bool isInWater() const;
+
+    unsigned char unobserved37[548 - 37];
+    bool isBoat;                        // +548
+    unsigned char unobserved549[640 - 549];
     VehiclePedals* pedals;              // +640
     unsigned char unobserved644[996 - 644];
     float steer;                        // +996
@@ -217,7 +315,8 @@ public:
     virtual void unknownCharacterSlot24(); virtual void unknownCharacterSlot25();
     virtual void unknownCharacterSlot26(); virtual void unknownCharacterSlot27();
     virtual void unknownCharacterSlot28(); virtual void unknownCharacterSlot29();
-    virtual void unknownCharacterSlot30(); virtual void unknownCharacterSlot31();
+    virtual void unknownCharacterSlot30();
+    virtual const ExitInfo* getExitInfo();          // slot 31 (+124)
     virtual void unknownCharacterSlot32(); virtual void unknownCharacterSlot33();
     virtual void unknownCharacterSlot34(); virtual void unknownCharacterSlot35();
     virtual void unknownCharacterSlot36(); virtual void unknownCharacterSlot37();
@@ -235,12 +334,14 @@ public:
     virtual void steer(bool released, float value); // slot 58 (+232)
 
     void useWeapon(bool secondary);
+    void teleportToNearestTriangle(unsigned short material);
 };
 
 class Player : public PlayerPrimary, public Character {
 public:
     static Player* s_player;
     void switchWeapon(int direction, bool immediate);
+    void stopDriving(bool leftSide);
 
     unsigned char unobserved8[0x588 - 8];
     unsigned int stateFlags;                // +0x588; 0x1000 = driving controls
@@ -274,7 +375,7 @@ protected:
 
 class DrivingControlHandler : public IControlHandler {
 public:
-    // Declared first: the key function, defined outside this file's verified set.
+    // Declared first: the key function, so this file emits _ZTV21DrivingControlHandler.
     virtual void onEvent(const IEvent* event, const EventManager* manager);
     DrivingControlHandler();
     virtual ~DrivingControlHandler();
@@ -293,9 +394,11 @@ public:
     void handleMiniSaveButton(const EvVirtualButton* event);
     void handleRadioToggleButton(const EvVirtualButton* button);
     void handleMiniMapButton(const EvVirtualButton* event);
+    void handleEnterCarButton(const EvVirtualButton* button);
     void handleSwitchWeaponButton(const EvVirtualButton* button, int direction);
     void handleAttackButton(const EvVirtualButton* button);
     void handleAcceleration(const EvAcceleration* event);
+    void handleVirtualButton(const EvVirtualButton* button);
 
 private:
     bool accelerometerEnabled;              // +8
@@ -406,6 +509,27 @@ void DrivingControlHandler::exit()
     CameraManager::getInstance()->updateUpVector(0.0f);
 }
 
+// Leaves the vehicle on the left, else on the right; when neither exit is free the driver is
+// moved to the nearest sidewalk triangle. A boat can only be left while it is in the water.
+void DrivingControlHandler::handleEnterCarButton(const EvVirtualButton* button)
+{
+    if (button->state != 2)
+        return;
+    SideMissionManager::stop(true);
+    if (__builtin_expect(target->isBoat, 0) && !target->isInWater())
+        return;
+    if (target->releaseOccupant(true, Player::s_player->getExitInfo())) {
+        CameraManager::getInstance()->updateUpVector(0.0f);
+        Player::s_player->stopDriving(true);
+    } else if (__builtin_expect(target->releaseOccupant(false, Player::s_player->getExitInfo()), 0)) {
+        CameraManager::getInstance()->updateUpVector(0.0f);
+        Player::s_player->stopDriving(false);
+    } else {
+        reinterpret_cast<Character*>(target->pedals)->teleportToNearestTriangle(
+            PhysicAttributes::MATERIAL_TYPE_SIDEWALK);
+    }
+}
+
 void DrivingControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)
 {
     switch (button->state) {
@@ -433,6 +557,46 @@ void DrivingControlHandler::handleAttackButton(const EvVirtualButton* button)
         break;
     }
     Player::s_player->useWeapon(false);
+}
+
+void DrivingControlHandler::handleVirtualButton(const EvVirtualButton* button)
+{
+    switch (button->button) {
+    case 0:
+        handleAttackButton(button);
+        break;
+    case 2:
+        handleEnterCarButton(button);
+        break;
+    case 4:
+        Player::s_player->accelerate(1.0f);
+        break;
+    case 5:
+        Player::s_player->brake(1.0f);
+        break;
+    case 7:
+        handleSwitchWeaponButton(button, 1);
+        break;
+    case 8:
+        handleSwitchWeaponButton(button, -1);
+        break;
+    case 9:
+        handleMiniMapButton(button);
+        break;
+    case 10:
+        handleRadioToggleButton(button);
+        break;
+    case 11:
+        handleRadioButton(button);
+        break;
+    case 16:
+        handleMiniSaveButton(button);
+        break;
+    case 13:
+        if (button->state == 2)
+            SideMissionManager::start();
+        break;
+    }
 }
 
 // Steers the car from the accelerometer when accelerometer steering (0x800000) is
@@ -535,6 +699,36 @@ void DrivingControlHandler::activate()
     events->attach(6, this);
     DebugConsole::getInstance()->activateProfile(3);
     Player::s_player->stateFlags |= 0x1000;
+}
+
+void DrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
+{
+    if (!target || !target->pedals || !(target->flags & 1))
+        return;
+    if (Application::GetInstance()->controlManager->isLocked())
+        return;
+    if (ScriptManager::getInstance()->isInCinematic())
+        return;
+    if (StateMachine::s_isInMainMenu)
+        return;
+
+    switch (event->getEventID()) {
+    case 6:
+        handleAcceleration(static_cast<const EvAcceleration*>(event));
+        break;
+    case 9:
+        handleLeftRightStickMove(reinterpret_cast<const EvLeftRightStickMove*>(event));
+        break;
+    case 11:
+        handleUpDownStickMove(reinterpret_cast<const EvUpDownStickMove*>(event));
+        break;
+    case 13:
+        handleVirtualButton(reinterpret_cast<const EvVirtualButton*>(event));
+        break;
+    case 14:
+        handleWheelTurn(reinterpret_cast<const EvWheelTurn*>(event));
+        break;
+    }
 }
 
 void DrivingControlHandler::enter(float blend)

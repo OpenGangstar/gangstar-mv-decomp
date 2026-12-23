@@ -9,6 +9,7 @@ Verification and game credit always use the original compiler/linker
 images; this diagnostic is never an input to matching verification.
 """
 
+from dataclasses import replace
 import json
 from pathlib import Path
 import re
@@ -93,7 +94,7 @@ def zero_section_addresses(path, names):
     path.write_bytes(bytes(data))
 
 
-def linked_symbol_view(image, output, names, *, tool, kind="code", companions=()):
+def linked_symbol_view(image, output, names, *, tool, kind="code", companions=(), linked_names=None):
     if type(kind) is not str or kind not in ("code", "data"):
         raise ValueError("objdiff view requires code or data symbols")
     source, output = Path(image.path).resolve(), Path(output).resolve()
@@ -105,7 +106,10 @@ def linked_symbol_view(image, output, names, *, tool, kind="code", companions=()
     names = tuple(names)
     if not names or len(set(names)) != len(names):
         raise ValueError("objdiff view requires distinct selected symbols")
-    symbols = [select(image, name, kind=kind) for name in names]
+    # got-tools-v3.7.11: a credited static initializer has our input path in its linked name; the
+    # view, like its sections, carries the configured (retail) name so objdiff can pair it.
+    renamed = {name: linked for name, linked in (linked_names or {}).items() if name != linked}
+    symbols = [replace(select(image, renamed.get(name, name), kind=kind), name=name) for name in names]
     prefix = ".text." if kind == "code" else ".data."
     # One view section per input section, named after the symbol at its start. A COMDAT
     # section may hold several selected functions (inline virtual plus its ARM thunk).
@@ -125,7 +129,8 @@ def linked_symbol_view(image, output, names, *, tool, kind="code", companions=()
     options = [*[f"--only-section={name}" for name in sorted(sections)], "--strip-all",
                  *[f"--rename-section={name}={prefix}{symbol.name}"
                    for name, symbol in sorted(leaders.items())],
-                 *[f"--keep-symbol={name}" for name in names],
+                 *[f"--redefine-sym={linked}={name}" for name, linked in sorted(renamed.items())],
+                 *[f"--keep-symbol={name}" for name in (*names, *sorted(renamed.values()))],
                  *[f"--keep-symbol={marker}" for marker in
                    (("$t", "$d") if kind == "code" else ("$d",))]]
     objcopy(tool, options, source, output)

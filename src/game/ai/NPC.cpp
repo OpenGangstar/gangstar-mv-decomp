@@ -4,9 +4,9 @@
 // NPCUpdate.cpp, NPCLoad.cpp, NPCDestructors.cpp, NPCNotifyAttacked.cpp,
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
-// closed warmup-family profile. Not selected here yet: NpcUnsetupSceneNode, NPC::debug,
-// onEvent, notifyTargeted, OnDespawn, die, clean, init, the constructors, requestToken,
-// hasMeleeToken and the file's static initializer.
+// closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
+// onEvent, notifyTargeted, OnDespawn, die, clean, init, the constructors and the file's
+// static initializer.
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
@@ -28,11 +28,27 @@
 namespace glitch {
 namespace core {
 template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d operator-(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getDistanceFromSQ(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
+    }
+    void rotateXYBy(double degrees, const vector3d& center);
     T X, Y, Z;
 };
 template <class T> struct aabbox3d { vector3d<T> MinEdge, MaxEdge; };
-class quaternion;
+class quaternion {
+public:
+    vector3d<float> operator*(const vector3d<float>& vector) const;
+
+    float X, Y, Z, W;
+};
 }
 namespace collada {
 class CColladaFactory;
@@ -78,6 +94,31 @@ public:
     virtual void addChild(ISceneNode* child);                                    // +0x5c
     virtual void slot24();
     virtual void removeAll();                                                    // +0x64
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void* getUnknown50();                                                // +0xc8
 
     ISceneNode* getSceneNodeFromUID(const char* uid);
 
@@ -470,13 +511,13 @@ struct NPC : GameObjectBasic {
     int unknown64;
     int unknown68;
     int unknown6c;
-    int unknown70;
-    int unknown74;
-    int unknown78;
+    float guardAngle;   // +0x70
+    float guardRange;   // +0x74
+    float guardRadius;  // +0x78
     int unknown7c;
     int health;         // +0x80
     int unknown84;
-    int unknown88;
+    float attackRange;  // +0x88
     int unknown8c;
     int unknown90;
     int unknown94;
@@ -497,17 +538,34 @@ class Behavior;
 
 typedef void (*SceneNodeCleanup)(int, ISceneNode*, int, void**);
 
+class AnimationObject {
+public:
+    virtual ~AnimationObject();
+};
 
 void NpcUnsetupSceneNode(int id, ISceneNode* node, int count, void** parameters);
+
+class IClock {
+public:
+    virtual void unknownClockSlot0();
+    virtual void unknownClockSlot1();
+    virtual void unknownClockSlot2();
+    virtual void unknownClockSlot3();
+    virtual unsigned int getTime();                     // +0x10
+};
 
 class Application {
 public:
     static Application* GetInstance();
 };
 
+extern bool gDebugNPCAttackRange;
+extern bool gDebugGuard;
+extern bool gDebugNPCToken;
+
 // Application scene root chain: +0x179bc -> +0x1c -> +0x04.
 struct SceneRootHolder { int unknown0; ISceneNode* root; };
-struct SceneRootOwner { unsigned char unknown0[0x1c]; SceneRootHolder* holder; };
+struct SceneRootOwner { unsigned char unknown0[0x1c]; SceneRootHolder* holder; IClock* clock; };
 struct ApplicationScene {
     unsigned char unknown0[0x179bc];
     SceneRootOwner* sceneOwner;     // +0x179bc
@@ -574,12 +632,16 @@ class GS3DStuff {
 public:
     enum eColorType { Color0, Color1, Color2, Color3 };
     static void SetColor(ISceneNode* node, glitch::video::SColor color, eColorType type);
+    static void drawCircle(const Vector3& center, float radius, unsigned int segments,
+                           const glitch::video::SColor& color);
+    static void draw3DLineBuffered(const Vector3& from, const Vector3& to, glitch::video::SColor color);
 };
 
 class Weapon {
 public:
     int getWeaponType() const;
     bool isDouble() const;
+    int getRange() const;
 
     unsigned char unobserved0[16];
     ISceneNode* sceneNode;              // +0x10
@@ -756,6 +818,13 @@ public:
     unsigned char unobserved304[0x3d0 - 0x304];
 };
 
+class Transformation {
+public:
+    const glitch::core::quaternion& GetRotation() const;
+
+    unsigned char unobserved0[0x4c];
+};
+
 class Character : public CharacterBase, public IEventReceiver {
 public:
     virtual ~Character();
@@ -843,10 +912,15 @@ public:
     virtual bool canDetect(Character*);                              // 100
     virtual float getThreatFactor(Character*);
 
+    virtual void debug(glitch::video::IVideoDriver*);
+    bool isKnockedOut() const;
+    Vector3 getGuardZoneCenter() const;
     void loadAnimationSet(int id);
     void bindAnimation(CharacterAnimator::AnimationInfo& info, ISceneNode* node, bool loop);
 
-    unsigned char unobserved3d4[0x451 - 0x3d4];
+    unsigned char unobserved3d4[0x430 - 0x3d4];
+    bool unknown430;                                    // +0x430
+    unsigned char unobserved431[0x451 - 0x431];
     bool unknown451;                                    // +0x451
     unsigned char unobserved452[0x45f - 0x452];
     bool unknown45f;                                    // +0x45f
@@ -873,7 +947,8 @@ public:
     int unknown5bc;                                     // +0x5bc
     unsigned char unobserved5c0[0x5d8 - 0x5c0];
     int unknown5d8;                                     // +0x5d8
-    unsigned char unobserved5dc[0x63c - 0x5dc];
+    unsigned char unobserved5dc[0x5f0 - 0x5dc];
+    Transformation transformation;                      // +0x5f0
 };
 
 class IMapTrackable {
@@ -930,10 +1005,16 @@ public:
     void equipWeapon();
     void notifyAttacked(LevelObject* attacker);
     void UpdateCarPosIfUnderWheel();
+    LevelObject* getAttacker() const { return attacker; }
+    static bool requestToken(const NPC* npc, bool renew);
 
-    int unknown63c;                                     // +0x63c
-    int unknown640;                                     // +0x640
-    int unknown644;                                     // +0x644
+    // Only the token owner may attack the player in melee.
+    static const NPC* s_currentTokenOwner;
+    static unsigned int s_tokenTimer;
+
+    float guardRadius;                                  // +0x63c
+    float guardRange;                                   // +0x640
+    float guardAngle;                                   // +0x644
     unsigned char unobserved648[0x64c - 0x648];
     LevelObject* attacker;                              // +0x64c
     unsigned char unobserved650[0x6b0 - 0x650];
@@ -946,7 +1027,7 @@ public:
     int unknown6c8;                                     // +0x6c8
     int unknown6cc;                                     // +0x6cc
     int unknown6d0;                                     // +0x6d0
-    int unknown6d4;                                     // +0x6d4
+    float attackRange;                                  // +0x6d4, multiplies the weapon range
     int unknown6d8;                                     // +0x6d8
     unsigned char unobserved6dc[0x6e0 - 0x6dc];
     int pendingAnimation;                               // +0x6e0
@@ -963,6 +1044,17 @@ public:
 
 // ---------------------------------------------------------------------------
 // Definitions, in retail address order.
+
+// Frees the two animation objects setupSceneNode stored, unless +0xc8 returns an object.
+void NpcUnsetupSceneNode(int, ISceneNode* node, int, void** parameters)
+{
+    AnimationObject* first = static_cast<AnimationObject*>(parameters[5]);
+    AnimationObject* second = static_cast<AnimationObject*>(parameters[6]);
+    if (node->getUnknown50() == 0) {
+        delete second;
+        delete first;
+    }
+}
 
 void NPC::attachWeaponToHand(ISceneNode* hand, ISceneNode* model)
 {
@@ -1034,8 +1126,8 @@ void NPC::equipWeapon()
     GameObjectManager::s_gom->RemoveAndDestroy(reinterpret_cast<LevelObject*>(weapon));
     weapon = WeaponManager::createWeapon(weaponType);
 
-    ISceneNode* mainModel = 0;
     ISceneNode* secondaryModel = 0;
+    ISceneNode* mainModel = 0;
     if (weapon->getWeaponType() != 1) {
         mainModel = weapon->sceneNode;
         if (weapon->isDouble())
@@ -1120,7 +1212,7 @@ void NPC::Load(const Structs::NPC& data)
     unknown6c8 = data.unknown7c;
     unknown6cc = data.unknown60;
     unknown6d0 = data.unknown90;
-    unknown6d4 = data.unknown88;
+    attackRange = data.attackRange;
     unknown6d8 = 0;
     unknown700 = data.unknown54;
     faction = data.unknown64;
@@ -1129,9 +1221,9 @@ void NPC::Load(const Structs::NPC& data)
     unknown464 = data.unknown98;
     animationSetId = data.animationSet;
     animator.animationSet = AnimationManager::getInstance()->getAnimationSet(animationSetId);
-    unknown63c = data.unknown78;
-    unknown640 = data.unknown74;
-    unknown644 = data.unknown70;
+    guardRadius = data.guardRadius;
+    guardRange = data.guardRange;
+    guardAngle = data.guardAngle;
     unknown5bc = data.unknown94;
     if (__builtin_expect(LevelObject::s_nodePoolID[objectType] == 255, 0)) {
         bindAnimation(animationInfo, 0, true);
@@ -1198,4 +1290,43 @@ NPC::~NPC()
         GameObjectManager::s_gom->RemoveAndDestroy(reinterpret_cast<LevelObject*>(weapon));
     weapon = 0;
     NPC::clean();
+}
+
+// Grants the melee token to npc unless its current owner is a live, enabled NPC that also
+// targets the player and is at least as close to it. The owner loses the token when it has not
+// renewed it for three seconds.
+bool NPC::requestToken(const NPC* npc, bool renew)
+{
+    unsigned int now = reinterpret_cast<ApplicationScene*>(Application::GetInstance())->sceneOwner->clock->getTime();
+    if (s_currentTokenOwner == npc) {
+        if (renew) {
+            s_tokenTimer = now;
+        } else if (now >= s_tokenTimer + 3000) {
+            s_currentTokenOwner = 0;
+            return false;
+        }
+        return true;
+    }
+    if (gDebugNPCToken && s_currentTokenOwner) {
+        s_currentTokenOwner->isKnockedOut();
+        if (gDebugNPCToken)
+            s_currentTokenOwner->isDead();
+    }
+    if (!s_currentTokenOwner || s_currentTokenOwner->unknown5ac || s_currentTokenOwner->isKnockedOut()
+        || !(s_currentTokenOwner->flags4 & 2) || s_currentTokenOwner->isDead()
+        || s_currentTokenOwner->getAttacker() != Player::s_player
+        || s_currentTokenOwner->GetPosition().getDistanceFromSQ(s_currentTokenOwner->attacker->GetPosition())
+            > npc->GetPosition().getDistanceFromSQ(s_currentTokenOwner->attacker->GetPosition())) {
+        s_currentTokenOwner = npc;
+        s_tokenTimer = now;
+        return true;
+    }
+    return false;
+}
+
+bool NPC::hasMeleeToken() const
+{
+    if (attacker && attacker == Player::s_player)
+        return requestToken(this, unknown430);
+    return true;
 }

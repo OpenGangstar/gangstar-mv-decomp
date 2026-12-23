@@ -90,7 +90,7 @@ public:
 
 class MenuManager {
 public:
-    enum eText { Text11 = 11 };
+    enum eText { ObjectiveText = 10, Text11 = 11 };
     static MenuManager* getInstance();
     void setText(eText slot, int id, int* parameters);
 };
@@ -126,11 +126,14 @@ public:
     virtual void slot12(); virtual void slot13(); virtual void slot14();
     virtual void slot15(); virtual void slot16();
     virtual void showMessage(int text, int duration, int priority); // +68
+    void clearMessage(bool clearAnimation);
 };
 
 class CHudManager {
 public:
-    unsigned char unknown0[0xcc];
+    unsigned char unknown0[0xc4];
+    Message* missionMessage;        // +196
+    unsigned char unknown200[4];
     Message* objectiveMessage;      // +204
     void hideMinisave();
     static CHudManager* s_hudManager;
@@ -193,6 +196,7 @@ public:
 
 class AnimObject {
 public:
+    AnimObject();
     ~AnimObject();
 
     unsigned int unobserved00[0x2c / 4];  // word aligned: the intro member sits at +36
@@ -242,7 +246,9 @@ public:
         STATE_FAILED = 6
     };
 
+    Mission();
     virtual ~Mission();
+    void idle();
     int setTextToPrint(int id);
     Structs::Mission* mission(int index) const;
     int getLastObjectiveText() const;
@@ -283,9 +289,10 @@ private:
     int conditionCount;                  // +120
     int cause;                           // +124
     int failures;                        // +128
-    unsigned char unknown132;
+    bool unknown132;
     bool fadeOutSkipped;                 // +133
-    unsigned char unknown134[0x90 - 0x86];
+    float savedSfxVolume;                // +136
+    unsigned char unknown140[4];
     int m_missionMask[8];                // +144
 };
 
@@ -324,6 +331,7 @@ public:
     const SpriteModule* GetModule(int index) const;
 };
 
+// The Rct<int> destructors and vtable are WEAK copies that retail keeps here.
 template <class T>
 struct Rct {
     Rct(T left, T top, T right, T bottom) : left(left), top(top), right(right), bottom(bottom) {}
@@ -333,8 +341,6 @@ struct Rct {
     T right;
     T bottom;
 };
-
-extern template struct Rct<int>;
 
 int Mission::setTextToPrint(int id)
 {
@@ -425,6 +431,21 @@ void Mission::skipFadeOut()
 void Mission::resumeFadeOut()
 {
     fadeOutSkipped = false;
+}
+
+void Mission::idle()
+{
+    currentMissionId = -1;
+    textTimer = 0;
+    textDuration = 0;
+    setTextToPrint(-1);
+    clearConditions();
+    MenuManager::getInstance()->setText(MenuManager::Text11, -1, 0);
+    MenuManager::getInstance()->setText(MenuManager::ObjectiveText, -1, 0);
+    CHudManager* hud = CHudManager::s_hudManager;
+    hud->objectiveMessage->clearMessage(true);
+    hud->missionMessage->clearMessage(true);
+    state = 0;
 }
 
 void Mission::draw()
@@ -538,6 +559,17 @@ void Mission::load(const char* file)
             missions[i] = mission;
         }
     }
+}
+
+// conditions is cleared before m_missionMask: the store order in retail shows it.
+Mission::Mission()
+    : currentMissionId(-1), textTimer(-1), textDuration(0), unknown16(1),
+      currentMessage(-1), lastObjectiveText(-1), state(0), chapterStartup(false),
+      missions(0), conditionCount(0), cause(-1), failures(0),
+      unknown132(false), fadeOutSkipped(false)
+{
+    memset(conditions, 0, sizeof(conditions));
+    memset(m_missionMask, 0, sizeof(m_missionMask));
 }
 
 Mission::~Mission()

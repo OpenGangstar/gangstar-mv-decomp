@@ -3,6 +3,7 @@
 // sources/Game/GLitchExtensions/CCustomBatchGridSceneNode.cpp), verified in per-TU
 // mode (miami_tu_v1). It merges the former units
 // CCustomBatchGridSceneNodeIsAllDoneLoading, BatchGridSetReleased,
+// CCustomBatchGridSceneNodeSetLoaded,
 // CustomBatchGridDoRelease, CollisionCallbackCreate and CollisionCallbackDestroy, and
 // this file's functions from BatchGridRegisterAndSpriteRenderer and WorldFreeStubs,
 // on one class view. Functions appear in retail address order.
@@ -11,9 +12,12 @@
 // too: SViewRectSub, buildTextureMatIdMap<256> and the SToProcess destructors and out
 // as kept_weak; the IViewCallback and SToDelete destructors, in and out through their
 // weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
-// here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md) and
-// the large unmatched members (collision building, billboards, cells, texture pool,
-// constructors and destructor).
+// here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md),
+// removeCollisions, buildCollisions and createCollisions
+// (nonmatching/rendering/BatchGridCollisions.md) and the large unmatched members (billboards, cells, texture pool, destructor).
+//
+// The constructors call a local IPA clone of vector<bool>::push_back (value folded to
+// false); pushBackFalse stands in for it in the same way (verified equal, uncredited).
 //
 // setReleased calls a local IPA clone of vector<SSegment*>::resize (size argument
 // folded to 0); resizeSegmentsToZero stands in for it (a local extra whose linked
@@ -43,56 +47,206 @@ struct position2d {
     T X;
     T Y;
 };
-}
-
-namespace scene {
-class CBatchSceneNode;
-class CBatchMesh {
-public:
-    struct SSegment;
-};
-
-template <class Node, class Mesh> class CBatchGridSceneNodeTmpl {
-public:
-    void onRegisterSceneNode();
-};
-}
-}
-
-// Minimal STLport-shaped containers: vector::push_back, the vector<bool> bit
-// reference, and deque<void*>::push_back (finish iterator at +16).
-namespace std {
-struct __false_type {};
 
 template <typename T>
-class allocator {};
-
-template <typename T, typename A = allocator<T> >
-class vector {
-public:
-    unsigned int size() const { return _M_finish - _M_start; }
-    T& operator[](unsigned int index) { return _M_start[index]; }
-
-    void push_back(const T& value)
-    {
-        if (_M_finish != _M_end_of_storage) {
-            new (_M_finish) T(value);
-            ++_M_finish;
-        } else {
-            _M_insert_overflow_aux(_M_finish, value, __false_type(), 1, true);
-        }
-    }
-
-    void _M_insert_overflow_aux(T* position, const T& value, const __false_type&,
-                                unsigned int count, bool atEnd);
-    void _M_fill_insert(T* position, unsigned int count, const T& value);
-
-    T* _M_start;
-    T* _M_finish;
-    T* _M_end_of_storage;
+struct dimension2d {
+    T Width;
+    T Height;
 };
 
+template <typename T>
+struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    bool operator<=(const vector3d<T>& other) const
+    {
+        return X <= other.X && Y <= other.Y && Z <= other.Z;
+    }
+    bool operator>=(const vector3d<T>& other) const
+    {
+        return X >= other.X && Y >= other.Y && Z >= other.Z;
+    }
+    T X;
+    T Y;
+    T Z;
+};
+
+template <typename T>
+struct aabbox3d {
+    aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
+    aabbox3d(const aabbox3d<T>& other) : MinEdge(other.MinEdge), MaxEdge(other.MaxEdge) {}
+    bool intersectsWithBox(const aabbox3d<T>& other) const
+    {
+        return MinEdge <= other.MaxEdge && MaxEdge >= other.MinEdge;
+    }
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
+}
+
+// The reference count and its vtable belong to another translation unit.
+struct SReferenceCount {
+    SReferenceCount() : referenceCount(1) {}
+    int referenceCount;
+};
+
+class IReferenceCounted : public SReferenceCount {
+public:
+    virtual ~IReferenceCounted();
+    virtual void onDelete();
+};
+
+namespace io {
+class IAttributeExchangingObject : public virtual IReferenceCounted {
+public:
+    virtual void serializeAttributes();
+    virtual void deserializeAttributes();
+    virtual ~IAttributeExchangingObject() {}
+};
+}
+
+namespace video { class CMaterial; }
+}
+
+namespace boost { template <class T> class intrusive_ptr { T* px; }; }
+
+struct SSegmentExt;
+
+namespace glitch {
+namespace scene {
+// Virtual lists sized to the retail vtables; the slot names are placeholders.
+class ISceneNode : public virtual io::IAttributeExchangingObject {
+public:
+    ISceneNode();
+    virtual ~ISceneNode();
+    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
+    virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
+    virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11();
+    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
+    virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
+    virtual void s20(); virtual void s21(); virtual void s22(); virtual void s23();
+    virtual void s24(); virtual void s25(); virtual void s26(); virtual void s27();
+    virtual void s28(); virtual void s29(); virtual void s30(); virtual void s31();
+    virtual void s32(); virtual void s33(); virtual void s34(); virtual void s35();
+    virtual void s36(); virtual void s37(); virtual void s38(); virtual void s39();
+    virtual void s40(); virtual void s41(); virtual void s42(); virtual void s43();
+    virtual void s44(); virtual void s45(); virtual void s46(); virtual void s47();
+    virtual void s48(); virtual void s49(); virtual void s50(); virtual void s51();
+    virtual void s52(); virtual void s53(); virtual void s54(); virtual void s55();
+    virtual void s56();
+};
+
+class IMeshSceneNode : public ISceneNode {
+public:
+    IMeshSceneNode();
+    virtual void m0(); virtual void m1();
+};
+
+class CBatchMesh {
+public:
+    // One batch segment (stride bytes apart in the pool).
+    struct SSegment {
+        void* reference;                       // +0
+        int index;                             // +4
+        unsigned char unknown8[4];
+        core::aabbox3d<float>* bounds;         // +12
+        unsigned char unknown16[16];
+        bool active;                           // +32
+        unsigned char unknown33[11];
+        SSegmentExt* ext;                      // +44
+    };
+
+    struct SRange {
+        int group;
+        int index;
+    };
+
+    struct SGroup {
+        unsigned char unknown0[12];
+        unsigned short firstSegment;           // +12
+        unsigned char unknown14[6];
+    };
+
+    SSegment* getSegment(int index)
+    {
+        return reinterpret_cast<SSegment*>(segments + index * segmentStride);
+    }
+
+    // Maps a compiled segment handle to its source segment.
+    SSegment* getSourceSegment(void* handle) const
+    {
+        const SRange& range = ranges[reinterpret_cast<int>(handle)];
+        return reinterpret_cast<SSegment*>(
+            segments + (groups[range.group].firstSegment + range.index) * segmentStride);
+    }
+
+    unsigned char unknown0[8];
+    char* segments;                            // +8
+    unsigned char unknown12[8];
+    SRange* ranges;                            // +20
+    unsigned char unknown24[8];
+    SGroup* groups;                            // +32
+    unsigned char unknown36[76];
+    int segmentStride;                         // +112
+};
+
+class CBatchSceneNode : public IMeshSceneNode {
+public:
+    CBatchSceneNode();
+    virtual ~CBatchSceneNode();
+    virtual void b0(); virtual void b1(); virtual void b2(); virtual void b3(); virtual void b4();
+
+    unsigned char unknown4[0x12c - 4];
+    CBatchMesh* m_segments;                    // +0x12c
+    unsigned char unknown130[0x15c - 0x130];
+    core::dimension2d<unsigned int> gridSize;  // +0x15c
+    unsigned char unknown164[0x180 - 0x164];
+};
+
+template <class Node, class Mesh> class CBatchGridSceneNodeTmpl : public Node {
+public:
+    CBatchGridSceneNodeTmpl(const core::dimension2d<unsigned int>& size, unsigned int first, int second);
+    CBatchGridSceneNodeTmpl(const core::dimension2d<unsigned int>& size, unsigned int first, int second,
+                            boost::intrusive_ptr<Mesh>& mesh);
+    virtual ~CBatchGridSceneNodeTmpl();
+    void onRegisterSceneNode();
+
+    void* gridCells;                           // +0x180
+    void* gridVisible;                         // +0x184
+};
+}
+}
+
+void CustomFree(void* pointer, int flags);
+
+namespace std {
+struct random_access_iterator_tag {};
+
+template <typename T>
+class allocator {
+public:
+    T* allocate(unsigned int count, const void* hint);
+};
+
+class __node_alloc {
+public:
+    static void _M_deallocate(void* pointer, unsigned int bytes);
+};
+
+}
+
+// STLport's bit iterators and vector<bool> storage.
+namespace stlp_priv {
 struct _Bit_reference {
+    _Bit_reference(unsigned int* p, unsigned int mask) : _M_p(p), _M_mask(mask) {}
     unsigned int* _M_p;
     unsigned int _M_mask;
 
@@ -107,44 +261,268 @@ struct _Bit_reference {
     }
 };
 
-struct _Bit_iterator {
+struct _Bit_iterator_base {
+    _Bit_iterator_base(unsigned int* p, unsigned int offset) : _M_p(p), _M_offset(offset) {}
+    void _M_bump_up()
+    {
+        if (_M_offset++ == 31) {
+            _M_offset = 0;
+            ++_M_p;
+        }
+    }
+    void _M_advance(int count)
+    {
+        int offset = count + _M_offset;
+        _M_p += offset / 32;
+        offset = offset % 32;
+        if (offset < 0) {
+            offset += 32;
+            --_M_p;
+        }
+        _M_offset = offset;
+    }
+    int _M_subtract(const _Bit_iterator_base& other) const
+    {
+        return 32 * (_M_p - other._M_p) + _M_offset - other._M_offset;
+    }
+
     unsigned int* _M_p;
     unsigned int _M_offset;
+};
 
+template <class Ref, class Ptr>
+struct _Bit_iter : public _Bit_iterator_base {
+    _Bit_iter() : _Bit_iterator_base(0, 0) {}
+    _Bit_iter(unsigned int* p, unsigned int offset) : _Bit_iterator_base(p, offset) {}
+    _Bit_iter(const _Bit_iter& other) : _Bit_iterator_base(other) {}
+    Ref operator*() const { return Ref(_M_p, 1U << _M_offset); }
+    _Bit_iter& operator++()
+    {
+        _M_bump_up();
+        return *this;
+    }
+    _Bit_iter operator++(int)
+    {
+        _Bit_iter old = *this;
+        _M_bump_up();
+        return old;
+    }
+    _Bit_iter operator+(int count) const
+    {
+        _Bit_iter result = *this;
+        result._M_advance(count);
+        return result;
+    }
+    int operator-(const _Bit_iter& other) const { return _M_subtract(other); }
+};
+
+template <class InputIter, class OutputIter, class Distance>
+OutputIter __copy(InputIter first, InputIter last, OutputIter result,
+                  const std::random_access_iterator_tag&, Distance*);
+
+template <class BidirectionalIter1, class BidirectionalIter2, class Distance>
+BidirectionalIter2 __copy_backward(BidirectionalIter1 first, BidirectionalIter1 last,
+                                   BidirectionalIter2 result,
+                                   const std::random_access_iterator_tag&, Distance*);
+
+template <class InputIter, class OutputIter>
+inline OutputIter __copy_aux(InputIter first, InputIter last, OutputIter result)
+{
+    return __copy(first, last, result, std::random_access_iterator_tag(), (int*)0);
+}
+
+template <class InputIter, class OutputIter>
+inline OutputIter copy(InputIter first, InputIter last, OutputIter result)
+{
+    return __copy_aux(first, last, result);
+}
+
+// The allocator proxy: the allocator base and the storage end share one word.
+template <class Value, class Alloc>
+struct _STLP_alloc_proxy : public Alloc {
+    _STLP_alloc_proxy(Value value) : _M_data(value) {}
+    Value _M_data;
+};
+
+template <class Alloc>
+struct _Bvector_base {
+    typedef _Bit_iter<_Bit_reference, _Bit_reference*> iterator;
+    _Bvector_base() : _M_start(), _M_finish(), _M_end_of_storage(0) {}
+    unsigned int* _M_bit_alloc(unsigned int count)
+    {
+        return _M_end_of_storage.allocate((count + 31) / 32, 0);
+    }
+    void _M_deallocate();
+
+    iterator _M_start;
+    iterator _M_finish;
+    _STLP_alloc_proxy<unsigned int*, std::allocator<unsigned int> > _M_end_of_storage;
+};
+}
+
+// Minimal STLport-shaped containers: vector, the vector<bool> bit
+// reference, and deque<void*> (start iterator at +0, finish iterator at +16).
+namespace std {
+struct __false_type {};
+struct __true_type {};
+
+template <typename T, typename A = allocator<T> >
+class vector : private A {
+public:
+    vector() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    ~vector()
+    {
+        if (_M_start)
+            CustomFree(_M_start, 0);
+    }
+
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int index) { return _M_start[index]; }
+
+    void push_back(const T& value)
+    {
+        if (_M_finish != _M_end_of_storage) {
+            new (_M_finish) T(value);
+            ++_M_finish;
+        } else {
+            _M_insert_overflow_aux(_M_finish, value, __false_type(), 1, true);
+        }
+    }
+    void resize(unsigned int count, const T& value)
+    {
+        T* finish = _M_finish;
+        T* start = _M_start;
+        const unsigned int size = finish - start;
+        if (count < size) {
+            if (finish != start + count)
+                _M_finish = start + count;
+        } else {
+            _M_fill_insert(finish, count - size, value);
+        }
+    }
+
+    void _M_insert_overflow_aux(T* position, const T& value, const __false_type&,
+                                unsigned int count, bool atEnd);
+    void _M_insert_overflow(T* position, const T& value, const __true_type&,
+                            unsigned int count, bool atEnd);
+    void _M_fill_insert(T* position, unsigned int count, const T& value);
+
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
 };
 
 template <typename A>
-class vector<bool, A> {
+class vector<bool, A> : public stlp_priv::_Bvector_base<A> {
 public:
-    _Bit_reference operator[](unsigned int index);
+    typedef typename stlp_priv::_Bvector_base<A>::iterator iterator;
+    stlp_priv::_Bit_reference operator[](unsigned int index);
+    iterator begin() { return this->_M_start; }
+    iterator end() { return this->_M_finish; }
+    unsigned int size() { return (unsigned int)(end() - begin()); }
 
-    _Bit_iterator _M_start;
-    _Bit_iterator _M_finish;
-    unsigned int* _M_end_of_storage;
+    void push_back(bool value)
+    {
+        if (this->_M_finish._M_p != this->_M_end_of_storage._M_data) {
+            *this->_M_finish = value;
+            ++this->_M_finish;
+        } else {
+            _M_insert_aux(this->_M_finish, value);
+        }
+    }
+
+    // push_back takes only the reallocating branch; GCC drops the other one.
+    void _M_insert_aux(iterator position, bool value)
+    {
+        if (this->_M_finish._M_p != this->_M_end_of_storage._M_data) {
+            stlp_priv::__copy_backward(position, this->_M_finish, this->_M_finish + 1,
+                                       random_access_iterator_tag(), (int*)0);
+            *position = value;
+            ++this->_M_finish;
+        } else {
+            unsigned int length = size() ? 2 * size() : 32;
+            unsigned int* storage = this->_M_bit_alloc(length);
+            iterator it = stlp_priv::copy(begin(), position, iterator(storage, 0));
+            *it++ = value;
+            this->_M_finish = stlp_priv::copy(position, end(), it);
+            this->_M_deallocate();
+            this->_M_end_of_storage._M_data = storage + (length + 31) / 32;
+            this->_M_start = iterator(storage, 0);
+        }
+    }
+};
+
+// A deque iterator; a node holds 32 pointers.
+template <class T>
+struct _Deque_iterator {
+    _Deque_iterator(const _Deque_iterator& other)
+        : cur(other.cur), first(other.first), last(other.last), node(other.node) {}
+    int operator-(const _Deque_iterator& other) const
+    {
+        return 32 * (node - other.node - 1) + (cur - first) + (other.last - other.cur);
+    }
+    void setNode(T** newNode)
+    {
+        node = newNode;
+        first = *newNode;
+        last = first + 32;
+    }
+
+    T* cur;    // +0
+    T* first;  // +4
+    T* last;   // +8
+    T** node;  // +12
 };
 
 template <class T, class A = allocator<T> > class deque {
 public:
+    typedef _Deque_iterator<T> iterator;
+    iterator begin() const { return start; }
+    iterator end() const { return finish; }
+    unsigned int size() const
+    {
+        const iterator first = start;
+        return finish - first;
+    }
+    T& front() { return *start.cur; }
     void push_back(const T& value)
     {
-        if (finishCur != finishLast - 1) {
-            *finishCur = value;
-            ++finishCur;
+        if (finish.cur != finish.last - 1) {
+            *finish.cur = value;
+            ++finish.cur;
         } else {
             _M_push_back_aux_v(value);
+        }
+    }
+    void pop_front()
+    {
+        if (start.cur != start.last - 1) {
+            ++start.cur;
+        } else {
+            if (start.first)
+                __node_alloc::_M_deallocate(start.first, 128);
+            start.setNode(start.node + 1);
+            start.cur = start.first;
         }
     }
     void _M_push_back_aux_v(const T& value);
 
 private:
-    T* startCur;
-    T* startFirst;
-    T* startLast;
-    T** startNode;
-    T* finishCur;   // +16
-    T* finishFirst; // +20
-    T* finishLast;  // +24
-    T** finishNode; // +28
+    iterator start;   // +0
+    iterator finish;  // +16
+};
+
+template <class T1, class T2> struct pair { T1 first; T2 second; };
+
+template <class T, class C = deque<T> > class queue {
+public:
+    unsigned int size() const { return c.size(); }
+    T& front() { return c.front(); }
+    void push(const T& value) { c.push_back(value); }
+    void pop() { c.pop_front(); }
+
+private:
+    C c;
 };
 }
 
@@ -180,20 +558,31 @@ public:
     StreamTextureVector& getTexturesToStream();
 };
 
-struct SCollisionShape {
-    short type;
-};
+class b2Body;
+struct b2ShapeDef;
 
-struct SSegmentEntry {
+struct b2BodyDef {
     unsigned char unknown0[44];
-    SCollisionShape* collision;  // +44
 };
 
-struct SSegmentTable {
-    unsigned char unknown0[8];
-    char* entries;               // +8
-    unsigned char unknown12[100];
-    int stride;                  // +112
+typedef std::vector<b2Body*, GameAllocator<b2Body*> > BodyVector;
+
+// A pooled Box2D body definition and the bodies built from it.
+struct CollisionBodyDef {
+    BodyVector bodies;                         // +0
+    b2BodyDef bodyDef;                         // +12
+    b2ShapeDef* shape;                         // +56
+};
+
+// The collision types 2, 3 and 5 are restored after their bodies are rebuilt; types
+// 6, 9 and 10 build one body per triangle.
+struct SSegmentExt {
+    void Restore();
+    short getType() const { return type; }
+
+    short type;                                // +0
+    unsigned short flags;                      // +2
+    CollisionBodyDef* body;                    // +4
 };
 
 typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >
@@ -205,13 +594,17 @@ typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::
 void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment* const& value);
 
 extern bool g_createCollisions;
-extern std::deque<void*> gCollisionSegmentHandles;
-extern std::deque<void*> g_removedCollisionSegmentHandles;
+extern std::queue<void*> gCollisionSegmentHandles;
+extern std::queue<void*> g_removedCollisionSegmentHandles;
+
+// Stands in for the retail clone of vector<bool>::push_back(bool) with the value folded
+// to false.
+void pushBackFalse(std::vector<bool>* bits);
 
 void DestroyCollisionCallback(int unused, void* handle, void* user);
 
-// The base template's members are not modelled; the fields below are this class's
-// view from offset 0.
+// s0 stands for the class's key function, so its vtable is not emitted here. The retail
+// virtuals are declared non-virtual until their slots are established.
 class CCustomBatchGridSceneNode
     : public glitch::scene::CBatchGridSceneNodeTmpl<glitch::scene::CBatchSceneNode, glitch::scene::CBatchMesh> {
 public:
@@ -290,21 +683,43 @@ public:
         }
     }
 
+    CCustomBatchGridSceneNode(const glitch::core::dimension2d<unsigned int>& size, unsigned int first,
+                              int second);
+    CCustomBatchGridSceneNode(const glitch::core::dimension2d<unsigned int>& size, unsigned int first,
+                              int second, boost::intrusive_ptr<glitch::scene::CBatchMesh>& mesh);
+    virtual void s0();
+    virtual ~CCustomBatchGridSceneNode();
+
     bool IsAllDoneLoading();
     void onRegisterSceneNode();
     void updateBillboards();
+    void setLoaded(int x, int y);
     void setReleased(int x, int y);
     bool doRelease(void* segment) const;
+    void CreateCollisions(void* segment);
 
-    unsigned char unknown0[300];
-    SSegmentTable* m_segments;                                      // +0x12c
-    unsigned char unknown130[0x15c - 0x130];
-    int gridWidth;                                                  // +0x15c
-    unsigned char unknown160[0x1d8 - 0x160];
-    SegmentList* cellSegments;                                      // +0x1d8
-    unsigned char unknown1dc[0x204 - 0x1dc];
+    SToProcess toProcess;                                           // +0x188
+    SToDelete toDelete;                                             // +0x194
+    std::vector<glitch::core::vector2d<int> > cellsToProcess;       // +0x1a0
+    std::vector<glitch::core::vector2d<int> > cellsToDelete;        // +0x1ac
+    glitch::core::vector3d<float> lastPosition;                     // +0x1b8
+    std::vector<bool> visited;                                      // +0x1c4
+    std::vector<SegmentList, GameAllocator<SegmentList> > cellSegments;   // +0x1d8
+    std::vector<std::vector<std::pair<int, boost::intrusive_ptr<glitch::video::CMaterial> > > >
+        materials;                                                  // +0x1e4
+    int lastLoadedX;                                                // +0x1f0
+    int lastLoadedY;                                                // +0x1f4
+    std::vector<glitch::core::position2d<int> > loaded;            // +0x1f8
     std::vector<glitch::core::position2d<int> > released;          // +0x204
 };
+
+namespace std {
+// Out-of-line weak copies.
+template <>
+void vector<SegmentList, GameAllocator<SegmentList> >::push_back(const SegmentList& value);
+template <>
+void vector<SegmentList, GameAllocator<SegmentList> >::resize(unsigned int count, const SegmentList& value);
+}
 
 bool isSegmentLoaded(CCustomBatchGridSceneNode* node, void* segment)
 {
@@ -338,25 +753,76 @@ void CCustomBatchGridSceneNode::onRegisterSceneNode()
                                            glitch::scene::CBatchMesh>::onRegisterSceneNode();
 }
 
+// Queues the loaded cell and remembers it as the last one.
+void CCustomBatchGridSceneNode::setLoaded(int x, int y)
+{
+    loaded.push_back(glitch::core::position2d<int>(x, y));
+    lastLoadedX = x;
+    lastLoadedY = y;
+}
+
 // Queues the released cell and clears its segment list.
 void CCustomBatchGridSceneNode::setReleased(int x, int y)
 {
     released.push_back(glitch::core::position2d<int>(x, y));
-    resizeSegmentsToZero(&cellSegments[y * gridWidth + x], 0);
+    resizeSegmentsToZero(&cellSegments[y * gridSize.Width + x], 0);
+}
+
+void pushBackFalse(std::vector<bool>* bits)
+{
+    bits->push_back(false);
+}
+
+CCustomBatchGridSceneNode::CCustomBatchGridSceneNode(
+    const glitch::core::dimension2d<unsigned int>& size, unsigned int first, int second)
+    : glitch::scene::CBatchGridSceneNodeTmpl<glitch::scene::CBatchSceneNode, glitch::scene::CBatchMesh>(
+          size, first, second),
+      lastPosition(0.0f, 0.0f, 0.0f), lastLoadedX(0xffff), lastLoadedY(0xffff)
+{
+    const glitch::core::dimension2d<unsigned int> cells = gridSize;
+    for (unsigned int y = 0; y < cells.Height; ++y)
+        for (unsigned int x = 0; x < cells.Width; ++x)
+            cellSegments.push_back(SegmentList());
+
+    for (unsigned int y = 0; y < size.Height; ++y)
+        for (unsigned int x = 0; x < size.Width; ++x)
+            pushBackFalse(&visited);
+
+    toProcess.cells = &cellsToProcess;
+    toProcess.visited = &visited;
+    toDelete.cells = &cellsToDelete;
+    toDelete.visited = &visited;
+}
+
+CCustomBatchGridSceneNode::CCustomBatchGridSceneNode(
+    const glitch::core::dimension2d<unsigned int>& size, unsigned int first, int second,
+    boost::intrusive_ptr<glitch::scene::CBatchMesh>& mesh)
+    : glitch::scene::CBatchGridSceneNodeTmpl<glitch::scene::CBatchSceneNode, glitch::scene::CBatchMesh>(
+          size, first, second, mesh),
+      lastPosition(0.0f, 0.0f, 0.0f), lastLoadedX(0xffff), lastLoadedY(0xffff)
+{
+    cellSegments.resize(gridSize.Width * gridSize.Height, SegmentList());
+
+    for (unsigned int y = 0; y < size.Height; ++y)
+        for (unsigned int x = 0; x < size.Width; ++x)
+            pushBackFalse(&visited);
+
+    toProcess.cells = &cellsToProcess;
+    toProcess.visited = &visited;
+    toDelete.cells = &cellsToDelete;
+    toDelete.visited = &visited;
 }
 
 void DestroyCollisionCallback(int unused, void* handle, void* user)
 {
-    g_removedCollisionSegmentHandles.push_back(handle);
+    g_removedCollisionSegmentHandles.push(handle);
 }
 
 // A segment whose collision shape is of type 1 is queued for collision removal and
 // kept; any other segment may be released.
 bool CCustomBatchGridSceneNode::doRelease(void* segment) const
 {
-    SSegmentTable* table = m_segments;
-    SSegmentEntry* entry = reinterpret_cast<SSegmentEntry*>(table->entries + table->stride * (int)segment);
-    SCollisionShape* collision = entry->collision;
+    SSegmentExt* collision = m_segments->getSegment(reinterpret_cast<int>(segment))->ext;
     if (collision && collision->type == 1) {
         DestroyCollisionCallback(0, segment, (void*)this);
         return false;
@@ -368,5 +834,5 @@ bool CCustomBatchGridSceneNode::doRelease(void* segment) const
 void CreateCollisionCallback(int unused, void* handle, void* user)
 {
     if (__builtin_expect(g_createCollisions, 0))
-        gCollisionSegmentHandles.push_back(handle);
+        gCollisionSegmentHandles.push(handle);
 }

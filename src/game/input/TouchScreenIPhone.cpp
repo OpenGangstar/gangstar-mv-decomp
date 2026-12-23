@@ -14,6 +14,19 @@
 // those getters. TouchScreenBase::update is declared ahead of its destructor so the base
 // vtable stays external. Miami TouchScreenIPhone stores its bounds as shorts at +472..+478.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 namespace glitch {
 namespace core {
 template <class T>

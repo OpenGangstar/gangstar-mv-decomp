@@ -1,0 +1,17 @@
+# Weapon::playShootSound (nonmatching)
+
+| Symbol | Address | Size | Source |
+| --- | --- | --- | --- |
+| `_ZN6Weapon14playShootSoundEP9Character` | 0x2c6084 | 664 | [WeaponPlayShootSound.cpp](WeaponPlayShootSound.cpp) |
+
+Compiled inside `src/game/combat/Weapon.cpp` with the flags of unit `tu-weapon`. Best: 672 of 664
+bytes. Zero match credit. The jump table, every case and its block order agree. What differs:
+
+- the reload registers of the position temporary (kept in r8): retail reloads it through r3 and r1
+  in the `GetPosition()` branch, GCC here through r1 and r2. Retail's two copies then end in the same
+  three instructions and are merged (`b +0x3c`); here they differ in one register and are not (+8 bytes);
+- the scratch register of `shootSoundHandle == -2` (r2 in retail, r1 here), from the same rotation.
+
+Forms tried (6): case 15 last, first, and before case 13 (this order gives retail's layout); the loop
+handle in a local (fixes the store order); the loop start as an inline SoundManager helper (same
+bytes); the inverted position test (688 bytes).

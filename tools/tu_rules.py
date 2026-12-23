@@ -52,10 +52,12 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
+from types import MappingProxyType
 
 TU_MODE = "miami_tu_v1"
 LEGACY_LIST = "config/tu-legacy-units.txt"
@@ -125,6 +127,7 @@ CLONE_SPELLING = re.compile(r"[A-Za-z_]\w*\.(?:clone|constprop|isra|part)\.\d+")
 # SHF_MERGE sections: ld keeps one copy of each merged string or constant, often from another TU,
 # so their spans are never TU-owned. They stay byte- and SHA-verified by got_generic.
 MERGED_SECTION = re.compile(r"\.rodata\.(?:str\d+\.\d+|cst\d+)\Z")
+INITIALIZER_PREFIX = "_GLOBAL__I_"
 STT_FUNC = 2
 STT_OBJECT = 1
 
@@ -158,19 +161,20 @@ _SYMBOLS_CACHE = {}
 
 
 def read_symbols(path):
-    """Defined .symtab globals by name: [(section, value, size, type)]. Read-only: the result of
-    the last file content is shared between callers."""
-    key = hashlib.sha256(Path(path).read_bytes()).digest()
+    """Defined .symtab globals by name: ((section, value, size, type), ...). Immutable: the result
+    of the last file content is shared between callers."""
+    raw = Path(path).read_bytes()
+    key = hashlib.sha256(raw).digest()
     if key not in _SYMBOLS_CACHE:
-        found = _parse_symbols(path)
+        found = MappingProxyType({name: tuple(rows) for name, rows in _parse_symbols(raw).items()})
         _SYMBOLS_CACHE.clear()
         _SYMBOLS_CACHE[key] = found
     return _SYMBOLS_CACHE[key]
 
 
-def _parse_symbols(path):
+def _parse_symbols(raw):
     found = {}
-    with open(path, encoding="utf-8", newline="") as handle:
+    with io.StringIO(raw.decode("utf-8"), newline="") as handle:
         for row in csv.DictReader(handle, delimiter="\t"):
             if row["binding"] in ("1", "2") and row["section"] and row["value"]:
                 found.setdefault(row["name"], []).append(
@@ -297,6 +301,23 @@ def code_tu(rows, address):
     if not row["tu"]:
         return None, f"{address & ~1:#x} is unresolved in config/tu.tsv"
     return (row["tu"], row["file_symbol_index"]), ""
+
+
+def initializer_error(rows, name, address, key):
+    """got-tools-v3.7.11: why the selection *name* at *address* is not the one static initializer of
+    TU *key*, or None. The tu.tsv row must carry exactly that retail symbol, be anchored by its own
+    source-file marker (not by neighbours) and be the TU's only `_GLOBAL__I_` row."""
+    row = rows.get(address & ~1)
+    if row is None or (row["tu"], row["file_symbol_index"]) != key:
+        return None  # already reported by the selection rule
+    if row["symbol"] != name:
+        return f"config/tu.tsv names {row['symbol']} at {address & ~1:#x}"
+    if not row["evidence"].split(";")[0].endswith(f",{name}]={key[0]}#{key[1]}"):
+        return f"{address & ~1:#x} is not anchored by the TU's own source-file marker in config/tu.tsv"
+    if sum(1 for other in rows.values() if (other["tu"], other["file_symbol_index"]) == key
+           and other.get("symbol", "").startswith(INITIALIZER_PREFIX)) != 1:
+        return "the TU has several static initializers in config/tu.tsv"
+    return None
 
 
 def foreign_location_error(rows, ranges, section, value, size, kind, key):
@@ -439,6 +460,10 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
         for name, entry in spec["symbols"].items():
             found, reason = code_tu(rows, int(entry["address"], 16))
             expect(found, reason, f"selection {name}")
+            if name.startswith(INITIALIZER_PREFIX):
+                problem = initializer_error(rows, name, int(entry["address"], 16), key)
+                if problem:
+                    errors.append(f"{unit}: static initializer {name}: {problem}")
         for name in spec.get("extra_definitions", []):
             matches = symbols.get(name, [])
             if len(matches) != 1:

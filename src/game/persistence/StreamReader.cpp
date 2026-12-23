@@ -1,10 +1,22 @@
 // StreamReader.cpp: Miami translation unit (retail file symbol index 188).
-// Not matched yet: the static initializer.
 // Adapted from OpenGangstar West Coast Hustle, commit
 // 69988911f45f44aa0abe5305ed57be7161e1d984, StreamReader.cpp and headers.
 // See src/game/rendering/WCH-LICENSE.txt for the retained MIT notice.
 // This isolated model uses the observed seven-slot IStreamBase interface prefix.
 // Complete class layouts and the original return-type spelling remain unverified.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class IStreamBase {
 public:

@@ -14,3 +14,10 @@ Attempts:
 
 Next hypothesis: real Irrlicht-style list/iterator classes with a real virtual ISceneNodeAnimator
 (as in WCH) to change pseudo-register creation order, or `-fno-strict-aliasing` off.
+
+Later attempts (worker r4-ui, 6 of 6 used):
+
+5. Real virtual `ISceneNodeAnimator` and `ITimelineController` classes: 58 bytes, the same register
+   swap, and the loop comparison operands are swapped as well (`cmp r3, r0`).
+6. The first form with the TU's own dispatch views, compiled without `-fno-strict-aliasing`: the
+   same difference as 5.

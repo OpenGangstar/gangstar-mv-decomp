@@ -17,3 +17,26 @@
   - The draft schedules the 3600000.0f literal load one instruction early.
   - Moving the time-state logic into an inline helper did not change the
     result, and neither did moving the declaration of `pattern`.
+
+## Revised source (attempts 5 and 6, limit reached)
+
+[DayTimeUpdateNeonObjectsRevised.cpp](DayTimeUpdateNeonObjectsRevised.cpp) was compiled inside
+`src/game/world/DayTime.cpp` with the flags of unit `tu-day-time`. It is 536 of 536 bytes and still
+not a match; zero match credit. It corrects four errors in the earlier draft, each read from retail:
+
+- `gNeonTransition` gives the duration and `gStartHidingNeonTime` the start of the fade-out. The
+  earlier draft had them the other way round.
+- The last test is `now > hideStart + duration && now < showStart`, which gives pattern 0; every
+  other time gives 5.
+- Material type 7 goes through the `flags & 16` test as well, not only type 8.
+- The pattern table is 6 by 5 and belongs to this function (`sProgressivePattern`).
+
+Remaining differences:
+
+- Retail keeps the pattern in sl for the final store and in r3 for the compare and the table index,
+  and sets both on every incoming edge. GCC here uses r8 for both. An unsigned variable (attempt 5)
+  and an unsigned copy (attempt 6) do not separate them.
+- The 3600000.0f literal is loaded one instruction early.
+- GCC folds the two material types into a range test. Two calls of an inline `isType(int)` keep the
+  separate compares (attempt 6), but the object then is 544 bytes.
+- The segment loop reuses the first load of the end pointer; retail loads it again after a skip.

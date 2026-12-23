@@ -35,6 +35,7 @@
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" long lrand48();
 extern "C" double sqrt(double);
+extern "C" float acosf(float);
 extern "C" float __aeabi_fmul(float, float) __attribute__((const));
 
 static inline int rand()
@@ -75,6 +76,7 @@ public:
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    vector3d<T> operator*(const T v) const { return vector3d<T>(X * v, Y * v, Z * v); }
     vector3d<T> operator/(const T v) const
     {
         T i = (T)1.0 / v;
@@ -83,6 +85,11 @@ public:
     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getDistanceFrom(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLength();
+    }
+    vector3d<T>& normalize();
     T getDistanceFromSQ(const vector3d<T>& other) const
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
@@ -115,6 +122,12 @@ public:
         return *this;
     }
     const T& operator[](unsigned int index) const { return M[index]; }
+    void rotateVect(vector3d<float>& out, const vector3d<float>& in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10];
+    }
 
     T M[16];
     bool definitelyIdentityMatrix;
@@ -130,9 +143,18 @@ template<class T> inline const T clamp(const T& value, const T& low, const T& hi
     return min_(max_(value, low), high);
 }
 
+const float PI = 3.14159265359f;
+const float RADTODEG = 180.0f / PI;
+const float DEGTORAD = PI / 180.0f;
+
 class quaternion {
 public:
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    quaternion(const vector3df& vec) { set(vec.X, vec.Y, vec.Z); }
+    quaternion operator*(const quaternion& other) const;
+    quaternion& set(float x, float y, float z);
+    quaternion& rotationFromTo(const vector3df& from, const vector3df& to);
     void toEulerDegree(vector3d<float>& euler) const;
     quaternion& fromAngleAxis(float angle, const vector3df& axis);
 
@@ -211,6 +233,91 @@ inline void intrusive_ptr_release(IReferenceCounted* object)
     object->drop();
 }
 } // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
+// Shared header statics: the gearbox profiles (engine pitch range, shift speeds and gear powers).
+namespace gameloft {
+namespace vehicle {
+namespace gear_profiles {
+
+struct GearProfile {
+    GearProfile(unsigned int gearCount, float minPitch, float maxPitch,
+                const float* shiftSpeeds, const float* gearRatios)
+        : gearCount(gearCount), minPitch(minPitch), maxPitch(maxPitch),
+          shiftPitch(minPitch + (maxPitch - minPitch) * 0.2f),
+          shiftSpeeds(shiftSpeeds), gearRatios(gearRatios) {}
+
+    unsigned int gearCount;    // +0
+    float minPitch;            // +4
+    float maxPitch;            // +8
+    float shiftPitch;          // +12
+    const float* shiftSpeeds;  // +16
+    const float* gearRatios;   // +20
+};
+
+static const float car0_gearChangeSpeeds[] = { 0.35f, 0.55f, 0.8f, 0.91f, 1.0f };
+static const float car0_gearPowers[] = { 2.2f, 1.35f, 0.9f, 0.3f, 0.15f };
+static const float car1_gearChangeSpeeds[] = { 0.4f, 0.6f, 0.8f, 0.92f, 1.0f };
+static const float car1_gearPowers[] = { 1.5f, 1.2f, 0.8f, 0.6f, 0.1f };
+static const float car2_gearChangeSpeeds[] = { 0.5f, 0.6f, 0.74f, 0.84f, 0.95f, 1.0f };
+static const float car2_gearPowers[] = { 1.5f, 1.2f, 0.7f, 0.5f, 0.2f, 0.01f };
+static const float truck1_gearChangeSpeeds[] = { 0.34f, 0.47f, 0.65f, 0.85f, 1.0f };
+static const float truck1_gearPowers[] = { 1.5f, 1.3f, 0.9f, 0.5f, 0.15f };
+static const float boat1_gearPowers[] = { 1.0f };
+static const float boat2_gearChangeSpeeds[] = { 0.34f, 0.65f, 1.0f };
+static const float boat2_gearPowers[] = { 1.5f, 1.3f, 0.9f };
+static const float bike2_gearChangeSpeeds[] = { 0.5f, 0.75f, 0.88f, 1.0f };
+static const float bike2_gearPowers[] = { 1.3f, 0.8f, 0.5f, 0.2f };
+
+static const GearProfile car0(5, 0.28f, 1.2f, car0_gearChangeSpeeds, car0_gearPowers);
+static const GearProfile car1(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers);
+static const GearProfile car2(6, 0.28f, 1.0f, car2_gearChangeSpeeds, car2_gearPowers);
+static const GearProfile truck1(5, 0.28f, 1.0f, truck1_gearChangeSpeeds, truck1_gearPowers);
+static const GearProfile boat1(1, 0.28f, 2.0f, 0, boat1_gearPowers);
+static const GearProfile boat2(3, 0.28f, 2.0f, boat2_gearChangeSpeeds, boat2_gearPowers);
+static const GearProfile bike2(4, 0.28f, 1.0f, bike2_gearChangeSpeeds, bike2_gearPowers);
+static const GearProfile profiles[] = { car0, car1, car2, truck1, boat1, boat2, bike2 };
+
+}
+}
+}
 
 namespace boost {
 template<class T> class intrusive_ptr {
@@ -295,7 +402,7 @@ public:
     virtual void slot1();
     virtual void slot2();
     virtual void slot3();
-    virtual void slot4();
+    virtual void slot4(int, int);                              // +0x10
     virtual void slot5();
     virtual void slot6();
     virtual void slot7();
@@ -360,7 +467,7 @@ public:
     virtual void slot43();
     virtual void slot44();
     virtual void slot45();
-    virtual void slot46();
+    virtual void slot46(int);
     virtual void slot47();
     virtual void slot48();
     virtual void slot49();
@@ -563,6 +670,8 @@ struct Boat {
 
 struct PhysicMaterial {
     unsigned short type;
+    unsigned char unobserved2[0x28 - 2];
+    Vector3 normal;       // +0x28, ground normal
 };
 
 class PhysicAttributes {
@@ -951,6 +1060,7 @@ public:
     bool TestRay(const Vector3& from, const Vector3& to, bool a, bool b, bool c, Vector3* hitPoint,
                  Vector3* hitNormal, b2Shape** hitShape, Vector3* hitOther);
     void showHighlight(int highlight);
+    int GetMetatype();
     bool hasSceneNodePool() const { return s_nodePoolID[objectType] != 255; }
 
     static unsigned char s_nodePoolID[256];
@@ -1059,6 +1169,10 @@ public:
     void initMoveTo(const Vehicle*);
 
     Vehicle* getMoveTarget() const { return moveTarget; }
+
+    void addDistanceTravelled(float distance, int kind);
+    void addCurrentDriftDistance(float distance);
+    void addCurrentJumpDistance(float distance);
 
     static Player* s_player;
 
@@ -1279,6 +1393,7 @@ public:
     bool hasAWheelDown() const;
     VehicleWheel* getWheel(int index);
     bool isOnWater() const;
+    Character* getDriver() const { return driver; }
     void adjustPosForSquishedPedestrian(const glitch::core::aabbox3d<float>& box);
     void setDriver(Character* driver);
     void initializeDriver();
@@ -1395,7 +1510,7 @@ public:
     bool engineLoadFlag;                            // +0xe4
     unsigned char unobservedE5[0xf8 - 0xe5];
     unsigned int trailWidth;                        // +0xf8
-    unsigned char unobservedFC[0x100 - 0xfc];
+    unsigned int wheelSpacing;                      // +0xfc
     int fireStartTime;                              // +0x100
     int fireTime;                                   // +0x104
     unsigned char unobserved108[0x114 - 0x108];
@@ -1405,7 +1520,8 @@ public:
     bool boatFlag;                                  // +0x124
     bool field125;                                  // +0x125
     bool lowVehicle;                                // +0x126
-    unsigned char unobserved127[0x134 - 0x127];
+    unsigned char unobserved127[0x128 - 0x127];
+    Vector3 previousVelocity;                       // +0x128
     Vector3 velocity;                               // +0x134
     unsigned char unobserved140[0x14c - 0x140];
     float doorAnimSpeed;                            // +0x14c
@@ -1458,7 +1574,8 @@ public:
     float gearFloat;                                // +0x20c
     Vector3 previousPosition;                       // +0x210
     bool hasBeenStolen;                             // +0x21c
-    unsigned char unobserved21d[0x220 - 0x21d];
+    bool jumping;                                   // +0x21d
+    unsigned char unobserved21e[0x220 - 0x21e];
     LevelObject* destination;                       // +0x220
     bool wasAirborne;                               // +0x224
     union {
@@ -1633,7 +1750,8 @@ public:
     glitch::scene::ISceneNode* wakeNodes[2];        // +0x430
     int wakePool;                                   // +0x438
     bool field43c;                                  // +0x43c
-    unsigned char unobserved43d[0x444 - 0x43d];
+    unsigned char unobserved43d[0x440 - 0x43d];
+    float leanRate;                                 // +0x440
     float propellerMaxSpeed;                        // +0x444
     int propellerState;                             // +0x448
     float propellerSpeed;                           // +0x44c
@@ -1728,6 +1846,90 @@ void Boat::CreateWheels(Box2DUserInfo*)
     }
 }
 
+// Places the scene node after a physics step, as Car::stepPhysic does. The hull also leans against its
+// sideways motion, and both tilt angles are limited to 45 degrees.
+void Boat::stepPhysic()
+{
+    const VehicleWheel& wheel0 = wheels[0];
+    const VehicleWheel& wheel1 = wheels[1];
+    const VehicleWheel& wheel2 = wheels[2];
+    const VehicleWheel& wheel3 = wheels[3];
+    sceneNode->getAbsoluteTransformation().rotateVect(transformedOffset, bodyOffset);
+    Vector3 position(body->position.x * 100.0f, body->position.y * 100.0f,
+        (wheel0.position.Z + wheel1.position.Z + wheel2.position.Z + wheel3.position.Z) / (float)wheelCount
+            - transformedOffset.Z);
+    Vector3 forward = (wheel1.position + wheel0.position) * 0.5f - (wheel3.position + wheel2.position) * 0.5f;
+    Vector3 right = (wheel1.position + wheel3.position) * 0.5f - (wheel0.position + wheel2.position) * 0.5f;
+    forward.normalize();
+    right.normalize();
+    Vector3 normal(
+        -forward.Y * right.Z + forward.Z * right.Y,
+        -forward.Z * right.X + right.Z * forward.X,
+        right.Y * -forward.X + forward.Y * right.X);
+    normal.normalize();
+    if (__builtin_fabsf(forward.Z) > 0.95f) {
+        wheels[0].onGround = false;
+        wheels[1].onGround = false;
+        wheels[2].onGround = false;
+        wheels[3].onGround = false;
+        resetDistance = 1000.0f;
+    }
+    Vector3 flatForward(forward);
+    Vector3 flatRight(right);
+    flatForward.Z = 0.0f;
+    flatRight.Z = 0.0f;
+    flatForward.normalize();
+    flatRight.normalize();
+    float forwardAngle = acosf(glitch::core::clamp(flatForward.dotProduct(forward), -1.0f, 1.0f));
+    float rightAngle = acosf(glitch::core::clamp(flatRight.dotProduct(right), -1.0f, 1.0f));
+    if (!field43c) {
+        const Vector3 motion = velocity;
+        const float speedSQ = motion.getLengthSQ();
+        if (speedSQ != 0.0f) {
+            const float sideways = motion.dotProduct(flatRight);
+            const float slip = speedSQ > 0.01f ? sideways * sideways / speedSQ : 0.0f;
+            const float ratio = speed / maxSpeed2a0;
+            const float target = glitch::core::clamp(
+                (turnLeft ? 1.0f : -1.0f) * (1.0f - slip) * 0.35f * turnAmount * ratio, -1.25f, 1.25f);
+            rotationY = glitch::core::clamp(
+                rotationY + leanRate * ((target - rotationY) / 0.75f), -0.225f, 0.225f);
+        } else {
+            rotationY = 0.0f;
+        }
+    }
+    if (Vector3(0.0f, 0.0f, 1.0f).dotProduct(right) > 0.0f)
+        rightAngle = -rightAngle;
+    if (Vector3(0.0f, 0.0f, 1.0f).dotProduct(forward) < 0.0f)
+        forwardAngle = -forwardAngle;
+    const float roll = glitch::core::clamp(rightAngle, -glitch::core::PI / 4.0f, glitch::core::PI / 4.0f);
+    const float pitch = glitch::core::clamp(forwardAngle, -glitch::core::PI / 4.0f, glitch::core::PI / 4.0f);
+    if (forwardAngle != pitch || rightAngle != roll) {
+        for (int i = 0; i < wheelCount; ++i)
+            wheels[i].field30 = 0.0f;
+    }
+    glitch::core::quaternion yawRotation;
+    glitch::core::quaternion pitchRotation;
+    glitch::core::quaternion rollRotation;
+    yawRotation.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, Vector3(0.0f, 0.0f, 1.0f));
+    pitchRotation.fromAngleAxis(pitch, Vector3(1.0f, 0.0f, 0.0f));
+    rollRotation.fromAngleAxis(roll, Vector3(0.0f, 1.0f, 0.0f));
+    sceneNode->setRotation(yawRotation * pitchRotation * rollRotation);
+    sceneNode->setPosition(position);
+    sceneNode->slot46(0);
+    if (getDriver() == Player::s_player) {
+        const float distance = position.getDistanceFrom(previousPosition);
+        if (GetMetatype() == 96 && !isInWater() && !isOnWater())
+            Player::s_player->addDistanceTravelled(distance, 1);
+        else
+            Player::s_player->addDistanceTravelled(distance, 3);
+        if (field264 > 0.0f)
+            Player::s_player->addCurrentDriftDistance(distance);
+        if (jumping)
+            Player::s_player->addCurrentJumpDistance(distance);
+    }
+    previousPosition = position;
+}
+
 void Boat::respondToCollision(const Vector3& normal, float force)
 {
     const Vector3 forwardVector = GetFront();
@@ -1758,6 +1960,84 @@ void Boat::respondToCollision(const Vector3& normal, float force)
     wheels[1].onGround = false;
     wheels[2].onGround = false;
     wheels[3].onGround = false;
+}
+
+// One physics step: keeps the last velocity, drives the two wake effects from the speed over water,
+// tilts the hull and wheel nodes, and lays the enabled-node (shadow) on the ground normal.
+void Boat::step()
+{
+    if (!isEnabled())
+        return;
+    if (driver && driver->isCurrentPlayer())
+        UpdateCarTireTrails(1, 192);
+    flags &= ~15u;
+    turnLeft = false;
+    turnAmount = 0.0f;
+    previousVelocity = velocity;
+    velocity = Vector3(body->linearVelocity.x, body->linearVelocity.y, velocity.Z);
+
+    const Vector3 position = GetPosition();
+    const float wakeSpeed = maxSpeed2a0 * 0.2;
+    const float excess = speed - wakeSpeed;
+    const float ratio = excess / (maxSpeed2a0 - wakeSpeed);
+    const bool onWater = physics->material->type == PhysicAttributes::MATERIAL_TYPE_WATER;
+    if (wakeParents[0]) {
+        wakeNodes[0]->setVisible(true);
+        glitch::scene::ITimelineController* timeline = wakeNodes[0]->getAnimators().front()->getTimelineCtrl();
+        if (timeline) {
+            if (position.Z < 0.0f && excess > 0.0f && onWater) {
+                timeline->setCurrentTime((int)((float)(timeline->startTime + timeline->endTime) * 0.5f * ratio));
+            } else {
+                timeline->setCurrentTime(timeline->startTime);
+                wakeNodes[0]->getAnimators().front()->slot4(0, 0);
+            }
+        }
+    }
+    if (wakeParents[1]) {
+        wakeNodes[1]->setVisible(true);
+        glitch::scene::ITimelineController* timeline = wakeNodes[1]->getAnimators().front()->getTimelineCtrl();
+        if (timeline) {
+            if (position.Z < 0.0f && excess > 0.0f && onWater)
+                timeline->setCurrentTime((int)((float)(timeline->startTime + timeline->endTime) * 0.5f * ratio));
+            else
+                timeline->setCurrentTime(timeline->startTime);
+        }
+    }
+    _updateWaterSound();
+    rotationZ = body->m_angle * -glitch::core::RADTODEG;
+    _setYaw(rotationZ * glitch::core::DEGTORAD);
+
+    if (!field43c) {
+        if (!isDead()) {
+            hullNode->setPosition(Vector3(0.0f, 0.0f,
+                (wheels[0].field3c + wheels[1].field3c + wheels[2].field3c + wheels[3].field3c) / 4.0f));
+            hullNode->setRotation(glitch::core::quaternion(Vector3(0.0f, rotationY, 0.0f)));
+        } else {
+            hullNode->setPosition(Vector3(0.0f, 0.0f, 0.0f));
+            hullNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f));
+        }
+    }
+    for (int i = 0; i < wheelCount; i += 2) {
+        const Vector3 left = wheels[i].offset + Vector3(0.0f, 0.0f, wheelSpacing + wheels[i].field28);
+        const Vector3 right = wheels[i + 1].offset + Vector3(0.0f, 0.0f, wheelSpacing + wheels[i + 1].field28);
+        wheels[i].node->setPosition((left + right) * 0.5f);
+    }
+    if (enabledSceneNode) {
+        Vector3 ground = GetPosition();
+        ground.Z = groundOffset + 3.0f;
+        enabledSceneNode->setPosition(ground);
+        const Vector3 normal = physics->material->normal;
+        glitch::core::quaternion yaw;
+        glitch::core::quaternion tilt;
+        if (normal.dotProduct(Vector3(0.0f, 0.0f, 1.0f)) <= -1.0f)
+            tilt.fromAngleAxis(glitch::core::PI, Vector3(0.0f, 0.0f, 1.0f));
+        else
+            tilt.rotationFromTo(physics->material->normal, Vector3(0.0f, 0.0f, 1.0f));
+        yaw.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, Vector3(0.0f, 0.0f, 1.0f));
+        enabledSceneNode->setRotation(tilt * yaw);
+    }
+    for (int i = 0; i < wheelCount; ++i)
+        wheels[i].squishHeight = 0.0f;
 }
 
 Boat::Boat()

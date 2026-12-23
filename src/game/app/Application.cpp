@@ -85,6 +85,7 @@ extern int TotalInterruptCount;
 extern int gUpdateTime;
 extern int prevOrientation;
 extern bool g_saveBatch;
+extern bool gUseDynamicLights;
 extern bool gUseRotatedScreen;
 extern bool gUseTextureStreaming;
 extern int g_perfConfig;
@@ -528,6 +529,9 @@ namespace video {
 class CTextureManager {
 public:
     int unloadAllTexture() const;
+
+    unsigned char unknown000[116];
+    unsigned int flags;                     // +116
 };
 
 enum E_ORIENTATION {};
@@ -611,13 +615,16 @@ public:
     virtual long getPos() const;            // +36
 };
 
+class IWriteFile : public IReferenceCounted {
+};
+
 class IFileSystem {
 public:
     virtual ~IFileSystem();
     virtual void slot08();
     virtual IReadFile* createAndOpenFile(const char* name); // +12
     virtual void slot10();
-    virtual void slot14();
+    virtual IWriteFile* createAndWriteFile(const char* name, bool append); // +20
     virtual void slot18();
     virtual void slot1c();
     virtual void slot20();
@@ -627,6 +634,10 @@ public:
     virtual bool changeWorkingDirectoryTo(const char* path); // +0x30
 };
 
+}
+
+namespace scene {
+class CSceneManager;
 }
 
 class DeviceTimer {
@@ -661,7 +672,8 @@ public:
 
     unsigned char unknown04[16 - 4];
     video::IVideoDriver* videoDriver;       // +16
-    unsigned char unknown14[32 - 20];
+    unsigned char unknown14[28 - 20];
+    scene::CSceneManager* sceneManager;     // +28
     DeviceTimer* timer;                     // +32
     unsigned char unknown24[52 - 36];
     io::IFileSystem* fileSystem;            // +52
@@ -1166,6 +1178,7 @@ class Vehicle;
 class SceneNodeManager {
 public:
     static SceneNodeManager* getInstance();
+    void setup();
     void report() const;
 };
 
@@ -2339,6 +2352,349 @@ Application* NewApp(int argc, char** argv)
     if (!trackMem)
         gTrackMem = false;
     return new (kApplicationSource, 3428, 1) Application;
+}
+
+// Declarations used only by buildBatchMesh. They stay below NewApp: placed above it, they
+// change which register holds one zero there.
+extern "C" {
+void* fopen(const char* path, const char* mode);
+int fclose(void* file);
+int remove(const char* path);
+}
+
+void GlitchFree(void* pointer);
+
+static const char kSunScene[] STRING_SECTION(_ZL9kSunScene) = "sun.bdae";
+static const char kSunDummyNode[] STRING_SECTION(_ZL13kSunDummyNode) = "sun_dummy-node";
+static const char kReadBinary[] STRING_SECTION(_ZL11kReadBinary) = "rb";
+
+namespace std {
+template <class T, class Alloc>
+class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
+    {
+        if (start)
+            GlitchFree(start);
+    }
+
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+}
+
+namespace boost {
+// The counted objects keep their count at +4.
+template <class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr(T* p) : px(p)
+    {
+        if (px)
+            ++px->referenceCount;
+    }
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            ++px->referenceCount;
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            px->drop();
+    }
+
+    T* get() const { return px; }
+    T* operator->() const { return px; }
+
+private:
+    T* px;
+};
+}
+
+namespace glitch {
+namespace core {
+
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X;
+    T Y;
+    T Z;
+};
+
+template <class T> struct dimension2d {
+    dimension2d(T width, T height) : Width(width), Height(height) {}
+    T Width;
+    T Height;
+};
+
+}
+}
+
+// The scene classes that buildBatchMesh works on; unnamed slots are placeholders.
+namespace glitch {
+namespace scene {
+
+enum E_SCENE_NODE_TYPE { ESNT_LIGHT = 0x7468676c }; // 'lght'
+
+class ISceneNode : public virtual IReferenceCounted {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void setVisible(bool visible);  // +0x48
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void addChild(ISceneNode* child); // +0x5c
+    virtual void slot24();
+    virtual void slot25();
+    virtual void remove();                  // +0x68
+
+    void getSceneNodesFromType(E_SCENE_NODE_TYPE type,
+                               std::vector<ISceneNode*, core::SAllocator<ISceneNode*, memory::EMH_DEFAULT> >& nodes);
+    ISceneNode* getSceneNodeFromUID(const char* uid);
+};
+
+class CDummyTransformationSceneNode : public ISceneNode {
+public:
+    CDummyTransformationSceneNode(int id);
+
+private:
+    unsigned char unknown004[400 - 4];
+};
+
+class CLightSceneNode : public ISceneNode {
+public:
+    CLightSceneNode(bool directional);
+
+private:
+    unsigned char unknown004[344 - 4];
+};
+
+class CBatchMesh : public IReferenceCounted {
+public:
+    CBatchMesh(unsigned int segmentCount);
+    virtual ~CBatchMesh();
+    void quantizeComponents(bool positions, bool normals, video::IVideoDriver* driver);
+
+    int referenceCount;                     // +4
+
+private:
+    unsigned char unknown008[124 - 8];
+};
+
+class ISegmentCompileCallback {
+public:
+    virtual ~ISegmentCompileCallback() {}
+    virtual void keyFunction();
+};
+
+class CSceneManager {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void compile(ISceneNode* root, ISceneNode* target, int flags, ISegmentCompileCallback* callback,
+                         int unknown, const core::vector3d<float>& offset); // +0x58
+
+    ISceneNode* rootNode;                   // +4
+    unsigned char unknown008[592 - 8];
+    bool flag250;                           // +592, cleared while the batch is compiled
+};
+
+}
+
+namespace collada {
+
+class CColladaDatabase {
+public:
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* file,
+                                             CColladaFactory* factory);
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* file, bool unknown,
+                                             CColladaFactory* factory);
+};
+
+}
+}
+
+// A glitch::collada factory; only its vtable is used here, so the base is not declared.
+class CCustomResFactory {
+public:
+    CCustomResFactory() {}
+    virtual void keyFunction();
+};
+
+namespace glitch {
+namespace collada {
+
+class CResFileManager {
+public:
+    static CResFileManager* Inst;
+
+    unsigned char unknown00[36];
+    CCustomResFactory* factory;             // +36
+};
+
+}
+}
+
+class CCustomBatchMeshExt : public glitch::scene::CBatchMesh {
+public:
+    CCustomBatchMeshExt(unsigned int segmentCount)
+        : glitch::scene::CBatchMesh(segmentCount), unknown07c(0), unknown080(0), unknown084(0)
+    {
+    }
+    virtual void keyFunction();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void write(glitch::io::IWriteFile* file, glitch::video::IVideoDriver* driver, int unknown0,
+                       bool unknown1, bool unknown2); // +0x34
+
+private:
+    int unknown07c;
+    int unknown080;
+    int unknown084;
+};
+
+class CCustomBatchGridSceneNode : public glitch::scene::ISceneNode {
+public:
+    CCustomBatchGridSceneNode(const glitch::core::dimension2d<unsigned int>& cells, unsigned int levels, int id,
+                              boost::intrusive_ptr<glitch::scene::CBatchMesh>& mesh);
+
+private:
+    unsigned char unknown004[536 - 4];
+};
+
+struct SCustomBatchCompileCallback : public glitch::scene::ISegmentCompileCallback {
+    SCustomBatchCompileCallback(glitch::scene::CSceneManager* manager);
+    // An undefined key function that keeps the vtable external; the slot is not claimed.
+    virtual void callbackKeyFunction();
+
+    glitch::scene::CSceneManager* manager;
+};
+
+class CStreamTextureManager {
+public:
+    static CStreamTextureManager* Get();
+    void Init();
+};
+
+void PostBatchCompilationStep(boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh);
+
+// Builds the static batch file: loads the level scene, hides its lights, attaches the sun,
+// compiles everything into a CCustomBatchMeshExt owned by a grid scene node, and writes the
+// mesh to g_batchFileName.
+void buildBatchMesh()
+{
+    glitch::IDevice* device = Application::GetInstance()->device;
+    glitch::video::IVideoDriver* driver = device->videoDriver;
+    glitch::scene::CSceneManager* manager = device->sceneManager;
+    SceneNodeManager::getInstance()->setup();
+    driver->setTextureCreationFlag(256, true);
+    driver->setTextureCreationFlag(16, true);
+    driver->textureManager->flags &= ~1u;
+    CCustomResFactory* factory = new (kApplicationSource, 737, 1) CCustomResFactory;
+    glitch::collada::CResFileManager::Inst->factory = factory;
+    CStreamTextureManager::Get()->Init();
+
+    glitch::scene::ISceneNode* scene = glitch::collada::CColladaDatabase::constructScene(
+        driver, g_loadBdaeFileName, CGameFactory::getInstance());
+    std::vector<glitch::scene::ISceneNode*,
+                glitch::core::SAllocator<glitch::scene::ISceneNode*, glitch::memory::EMH_DEFAULT> > lights;
+    scene->getSceneNodesFromType(glitch::scene::ESNT_LIGHT, lights);
+    for (int i = 0; static_cast<unsigned int>(i) < lights.size(); ++i)
+        lights[i]->setVisible(false);
+
+    glitch::scene::ISceneNode* sunAnchor =
+        new (kApplicationSource, 760, 1) glitch::scene::CDummyTransformationSceneNode(0);
+    glitch::scene::ISceneNode* sunDummy;
+    if (gUseDynamicLights) {
+        glitch::scene::ISceneNode* sun = glitch::collada::CColladaDatabase::constructScene(
+            driver, kSunScene, true, CLightFactory::getInstance());
+        glitch::scene::ISceneNode* light = new (kApplicationSource, 766, 1) glitch::scene::CLightSceneNode(true);
+        manager->rootNode->addChild(sun);
+        manager->rootNode->addChild(light);
+        sunDummy = sun->getSceneNodeFromUID(kSunDummyNode);
+    } else {
+        sunDummy = scene->getSceneNodeFromUID(kSunDummyNode);
+    }
+    if (sunDummy)
+        sunDummy->addChild(sunAnchor);
+
+    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(new (kApplicationSource, 787, 1) CCustomBatchMeshExt(48));
+    glitch::core::dimension2d<unsigned int> cells(48, 48);
+    CCustomBatchGridSceneNode* grid = new (kApplicationSource, 789, 1) CCustomBatchGridSceneNode(cells, 2, -1, mesh);
+    manager->rootNode->addChild(grid);
+    SCustomBatchCompileCallback callback(manager);
+    manager->flag250 = false;
+    manager->rootNode->addChild(scene);
+    scene->drop();
+    manager->compile(manager->rootNode, grid, 0, &callback, 0,
+                     glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f));
+    PostBatchCompilationStep(mesh);
+    manager->flag250 = true;
+    scene->remove();
+    mesh->quantizeComponents(false, false, driver);
+    grid->drop();
+
+    void* existing = fopen(g_batchFileName, kReadBinary);
+    if (existing) {
+        fclose(existing);
+        remove(g_batchFileName);
+    }
+    glitch::io::IWriteFile* file = device->fileSystem->createAndWriteFile(g_batchFileName, false);
+    static_cast<CCustomBatchMeshExt*>(mesh.get())->write(file, driver, 0, true, true);
+    file->drop();
 }
 
 Application::~Application()

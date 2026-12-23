@@ -9,8 +9,8 @@
 // .bss anchor.
 // Character::isInAVehicle and CHudManager::isAnyMessageDisplayed are retail-WEAK
 // copies whose only callers in this TU are unmatched: kept_weak, emitted with
-// __attribute__((used)). Not selected: pushState<GSBustedMenu> (called only from
-// the open GS3DStuff::update).
+// __attribute__((used)). pushState<GSBustedMenu> (called only from the open
+// GS3DStuff::update) is instantiated explicitly and also kept_weak.
 //
 // Reconstructed from Miami retail assembly. Several fragments were adapted from
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984 (see
@@ -49,6 +49,7 @@ void appDebugLog(const char* tag, const char* message);
 int nativeGetDeviceType();
 }
 
+namespace glf { int Stricmp(const char* a, const char* b); }
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int flags);
@@ -224,15 +225,22 @@ namespace video {
 }  // namespace video
 
 namespace scene {
-enum E_SCENE_NODE_TYPE { ESNT_ANY = 0x5f796e61 };
+enum E_SCENE_NODE_TYPE {
+    ESNT_ANY = 0x5f796e61,
+    ESNT_COLLADA_MESH = 0x6d656164,     // 'daem'
+    ESNT_COLLADA_SKINNED = 0x73656164   // 'daes'
+};
 struct SListHook {
     SListHook* next;
     SListHook* prev;
 };
 class ISceneNode;
+// The comparison takes the form !(a == b), as in boost::intrusive: with a plain
+// `node != other.node` GCC copies the loop header, which retail does not have.
 struct SChildIterator {
     explicit SChildIterator(SListHook* hook) : node(hook) {}
-    bool operator!=(const SChildIterator& other) const { return node != other.node; }
+    bool operator==(const SChildIterator& other) const { return node == other.node; }
+    bool operator!=(const SChildIterator& other) const { return !(*this == other); }
     SChildIterator& operator++()
     {
         node = node->next;
@@ -244,7 +252,10 @@ struct SChildIterator {
 struct SChildList {
     SChildIterator begin() { return SChildIterator(header.next); }
     SChildIterator end() { return SChildIterator(&header); }
-    SListHook header;
+    const SChildIterator begin() const { return SChildIterator(header.next); }
+    const SChildIterator end() const { return SChildIterator(const_cast<SListHook*>(&header)); }
+    int unknown0;
+    SListHook header;                     // +4
 };
 // The scene node holds IReferenceCounted as a virtual base and its child-list
 // hook at +4.
@@ -252,11 +263,15 @@ class ISceneNode : public virtual IReferenceCounted, public SListHook {
 public:
     virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
     virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
-    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot8();
+    virtual const char* getDebugName() const;             // slot 9 (+36)
+    virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
     virtual void slot16(); virtual void slot17();
     virtual void setVisible(bool visible);                // slot 18 (+72)
-    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual void slot19(); virtual void slot20();
+    virtual const char* getName() const;                  // slot 21 (+84)
+    virtual void slot22();
     virtual void addChild(ISceneNode* child);             // slot 23 (+92)
     virtual void slot24(); virtual void slot25();
     virtual void remove();                                // slot 26 (+104)
@@ -266,13 +281,16 @@ public:
     virtual void slot39();
     virtual const core::vector3d<float>& getAbsolutePosition() const;  // slot 40 (+160)
     virtual void slot41(); virtual void slot42();
-    virtual void slot43(); virtual void slot44(); virtual void slot45(); virtual void slot46();
+    virtual void slot43(); virtual void slot44(); virtual void slot45();
+    virtual void updateAbsolutePosition(bool recursive);  // slot 46 (+184)
     virtual E_SCENE_NODE_TYPE getType() const;            // slot 47
     virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
     virtual void slot52();
     virtual void setAutomaticCulling(int state);          // slot 53 (+212)
-    unsigned char unknownC[0xf4 - 0xc];
-    SChildList children;  // +0xf4
+    const SChildList& getChildren() const;
+    ISceneNode* getSceneNodeFromUID(const char* uid);
+    unsigned char unknownC[0xf0 - 0xc];
+    SChildList children;  // +0xf0
 };
 inline ISceneNode* SChildIterator::operator*() const
 {
@@ -631,7 +649,11 @@ public:
     virtual bool isDrawable() { return true; }
 };
 
-#define STATE_MACHINE_HEADER "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h"
+// Retail keeps the StateMachine.h string at 0x5b76dc, in the string run of the first
+// translation unit that includes the header, so it is a named array in its own section
+// rather than a literal of this file's string run.
+static const char stateMachineHeader[] __attribute__((section(".rodata._ZL18stateMachineHeader"))) =
+    "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
 
 class StateMachine {
 public:
@@ -642,7 +664,7 @@ public:
 
 template <class T> __attribute__((noinline)) T* StateMachine::pushState()
 {
-    T* state = new (STATE_MACHINE_HEADER, 93, 1) T();
+    T* state = new (stateMachineHeader, 93, 1) T();
     _pushState(state);
     return state;
 }
@@ -654,16 +676,28 @@ private:
     unsigned char storage[16];  // 20 bytes with the vtable pointer
 };
 
-// Retail keeps this copy's StateMachine.h string at 0x5b76dc, in another
-// translation unit's string run, so it is not instantiated here.
-extern template GSMainMenu* StateMachine::pushState<GSMainMenu>();
+class GSBustedMenu : public StateBase {
+public:
+    GSBustedMenu();
+private:
+    unsigned char storage[8];   // 12 bytes with the vtable pointer
+};
 
-// Retail places these two strings at 0x5b8378 and 0x5b838c, ahead of strings
-// of the open FindAMesh and setPerformanceType, so they are named arrays, each
-// in the section -fdata-sections would give it, rather than literals of the
-// merged string run.
+template GSBustedMenu* StateMachine::pushState<GSBustedMenu>();
+
+// Retail places these strings from 0x5b8370 to 0x5b8414 and merges "plane" with the tail of
+// "clipplane" of another TU (0x5d0920). They are therefore named arrays, each in the section
+// -fdata-sections would give it, rather than literals of the merged string run.
+static const char pivotNodeName[] __attribute__((section(".rodata._ZL13pivotNodeName"))) = "_PIVOT";
+static const char planeNodeName[] __attribute__((section(".rodata._ZL13planeNodeName"))) = "Plane";
+static const char jumpNodeName[] __attribute__((section(".rodata._ZL12jumpNodeName"))) = "Jump";
+static const char lowerPlaneNodeName[] __attribute__((section(".rodata._ZL18lowerPlaneNodeName"))) = "plane";
+static const char lowerJumpNodeName[] __attribute__((section(".rodata._ZL17lowerJumpNodeName"))) = "jump";
+static const char shadowMeshUID[] __attribute__((section(".rodata._ZL13shadowMeshUID"))) = "shadow-mesh";
 static const char cityPartsFile[] __attribute__((section(".rodata._ZL13cityPartsFile"))) =
     "./cityparts.array";
+static const char phonePerformanceFile[]
+    __attribute__((section(".rodata._ZL20phonePerformanceFile"))) = "./PhonePerformanceSelector.array";
 static const char gs3dStuffSource[] __attribute__((section(".rodata._ZL15gs3dStuffSource"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\States\\GS3DStuff.cpp";
 
@@ -1473,6 +1507,11 @@ public:
     void unload();
     static void tearDown();
     static void forceDespawn(LevelObject* object);
+    static void SetDebugDataVisible(glitch::scene::ISceneNode* node, int visible);
+    static glitch::scene::ISceneNode* FindNodeByName(glitch::scene::ISceneNode* node, const char* name);
+    static void CleanNode(glitch::scene::ISceneNode* node);
+    static glitch::scene::ISceneNode* FindAMesh(glitch::scene::ISceneNode* node);
+    static void setPerformanceType(const char* phone);
     static void streamingInit();
     static void streamingDraw2d();
     static void updateStreaming(const glitch::scene::SViewFrustum* frustum,
@@ -1595,6 +1634,13 @@ GS3DStuff::~GS3DStuff()
     EventManager::s_eventManager->detach(4, this);
 }
 
+// Only the child walk is left of the debug-data update.
+void GS3DStuff::SetDebugDataVisible(glitch::scene::ISceneNode* node, int visible)
+{
+    for (glitch::scene::SChildIterator it = node->children.begin(); it != node->children.end(); ++it)
+        SetDebugDataVisible(*it, visible);
+}
+
 void GS3DStuff::SetVisibility(glitch::scene::ISceneNode*, bool) {}
 
 void GS3DStuff::SetAlpha(glitch::scene::ISceneNode*, unsigned char, eColorType) {}
@@ -1637,6 +1683,36 @@ void GS3DStuff::onEvent(const IEvent* event, const EventManager*)
 void GS3DStuff::loadCityGameObjects(const WorldDescriptor& descriptor, bool spawnPointsOnly)
 {
     World::GetInstance()->AddFromDescriptor(descriptor, spawnPointsOnly);
+}
+
+glitch::scene::ISceneNode* GS3DStuff::FindNodeByName(glitch::scene::ISceneNode* node, const char* name)
+{
+    if (!node)
+        return 0;
+    if (strstr(node->getName(), name))
+        return node;
+    for (glitch::scene::SChildIterator it = node->children.begin(); it != node->children.end(); ++it) {
+        glitch::scene::ISceneNode* found = FindNodeByName(*it, name);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+
+// Removes the pivotNodeName nodes that have no children.
+void GS3DStuff::CleanNode(glitch::scene::ISceneNode* node)
+{
+    if (!node)
+        return;
+    for (glitch::scene::SChildIterator it = node->children.begin(); it != node->children.end();) {
+        glitch::scene::ISceneNode* child = *it;
+        ++it;
+        CleanNode(child);
+    }
+    if (strstr(node->getDebugName(), pivotNodeName)) {
+        if (node->getChildren().begin() == node->getChildren().end())
+            node->remove();
+    }
 }
 
 void GS3DStuff::SetCurrentOrientation(glitch::video::E_ORIENTATION orientation)
@@ -1703,6 +1779,26 @@ void GS3DStuff::updateStreaming(const glitch::scene::SViewFrustum* frustum,
                                         5000.0f,
                                         CStreamTextureManager::Get()->getPoolableTextures(),
                                         CStreamTextureManager::Get()->getTexturesToStream());
+}
+
+// Returns the first collada mesh or skinned node that is not a plane or jump helper and is
+// not the shadow mesh.
+glitch::scene::ISceneNode* GS3DStuff::FindAMesh(glitch::scene::ISceneNode* node)
+{
+    node->updateAbsolutePosition(false);
+    if ((node->getType() == glitch::scene::ESNT_COLLADA_MESH
+         || node->getType() == glitch::scene::ESNT_COLLADA_SKINNED)
+        && !strstr(node->getName(), planeNodeName) && !strstr(node->getName(), jumpNodeName)
+        && !strstr(node->getName(), lowerPlaneNodeName) && !strstr(node->getName(), lowerJumpNodeName)
+        && !node->getSceneNodeFromUID(shadowMeshUID))
+        return node;
+
+    for (glitch::scene::SChildIterator it = node->children.begin(); it != node->children.end(); ++it) {
+        glitch::scene::ISceneNode* mesh = FindAMesh(*it);
+        if (mesh && mesh != node->getSceneNodeFromUID(shadowMeshUID))
+            return mesh;
+    }
+    return 0;
 }
 
 void GS3DStuff::streamingUpdate(int elapsed)
@@ -2684,4 +2780,34 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh*, void*,
 void insertSceneNodeOverflow(NodeVector*, glitch::scene::ISceneNode**,
                              glitch::scene::ISceneNode* const&)
 {
+}
+
+// Finds the configuration of ./PhonePerformanceSelector.array that lists the
+// phone name (compared without case) and stores its index in s_perfConfig, or 0.
+void GS3DStuff::setPerformanceType(const char* phone)
+{
+    ResStream buffer(phonePerformanceFile, 1);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    const int configCount = stream.ReadInt();
+    s_perfConfig = 0;
+    for (int config = 0; config < configCount; ++config) {
+        bool found = false;
+        const int phoneCount = stream.ReadInt();
+        for (int i = 0;; ++i) {
+            if (i >= phoneCount)
+                break;
+            char* name = stream.ReadAndAllocateString();
+            if (glf::Stricmp(phone, name) == 0) {
+                s_perfConfig = config;
+                delete[] name;
+                found = true;
+                break;
+            }
+            delete[] name;
+        }
+        if (found)
+            break;
+    }
+    stream.Close();
+    buffer.Close();
 }

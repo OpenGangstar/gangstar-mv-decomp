@@ -17,6 +17,19 @@
 // accents stripped, and removeAccent replaces UTF-8 upper-case accented letters (lead
 // byte 0xC3) with their plain ASCII letter in place, comparing signed bytes.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" {
 unsigned int strlen(const char*);
 int strcmp(const char* left, const char* right);

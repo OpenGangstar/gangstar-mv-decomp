@@ -10,6 +10,19 @@
 // copy D0 GLOBAL. Read, Write, Seek and Tell are pure. Miami sign-extends Read() (ldrb +
 // lsl/asr #24); it is modelled as a signed char return so plain-char flags still match.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 class Stream {
 public:
     Stream();

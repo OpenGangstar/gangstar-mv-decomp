@@ -3,8 +3,7 @@
 // per-function units (GSMoviePlayerDtor.cpp, and the GSMoviePlayer parts of
 // GameStateIsKindOf.cpp and GameStateStructors.cpp) and pool work (setMovie, from
 // ApplicationLifecycle.cpp, and the ctor state hook, from GSMoviePlayerCtor.cpp) on
-// one class view. Functions appear in retail address order. Not defined here yet:
-// update. The GSMoviePlayer vtable is emitted here, as in retail, and IsKindOf is
+// one class view. Functions appear in retail address order. The GSMoviePlayer vtable is emitted here, as in retail, and IsKindOf is
 // inline (retail WEAK); the StateBase virtual list follows the retail
 // _ZTV13GSMoviePlayer and its destructor is inline.
 //
@@ -12,11 +11,20 @@
 // src/game/app/GSMoviePlayer.cpp and src/game/core/StateBase.h. MIT notice retained
 // in src/game/rendering/WCH-LICENSE.txt. Miami differences are reconstructed from
 // Miami retail assembly: the ctor hook hides the Korean rating clips, and the dtor
-// hook clears menu text slot 18 and stops the movie player. Field roles are
+// hook clears menu text slot 18 and stops the movie player. update leaves for GSLoading
+// once 5000 ms have passed or an interrupt was counted, and until then shows text 0x6004. Field roles are
 // inferred from the retail bodies. The clip names are plain literals, as in WCH:
 // retail pooled them into another TU's string data.
 
-class StateMachine;
+class GSLoading;
+
+class StateMachine {
+public:
+    template <class T> T* switchState();
+};
+
+extern unsigned int m_timerWarning;
+extern int TotalInterruptCount;
 
 class RenderFX {
 public:
@@ -38,11 +46,30 @@ public:
     virtual void stop();                   // +8
 };
 
+class ITimer {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual unsigned int getTime();  // vtable +0x10
+};
+
+class Device {
+public:
+    ITimer* getTimer() { return timer; }
+
+    unsigned char unknown0[32];
+    ITimer* timer;  // +32
+};
+
 class Application {
 public:
     static Application* GetInstance();
 
-    unsigned char unknown0[0x179d8];
+    unsigned char unknown0[0x179bc];
+    Device* device;            // +0x179bc
+    unsigned char unknown179c0[0x179d8 - 0x179c0];
     MoviePlayer* moviePlayer;  // +0x179d8
 };
 
@@ -95,6 +122,16 @@ void GSMoviePlayer::setMovie(const char* name)
     if (movie && player) {
         player->open(movie);
     }
+}
+
+void GSMoviePlayer::update(StateMachine* machine)
+{
+    if (!m_timerWarning)
+        m_timerWarning = Application::GetInstance()->device->timer->getTime();
+    if (Application::GetInstance()->device->timer->getTime() - m_timerWarning > 5000 || TotalInterruptCount > 0)
+        machine->switchState<GSLoading>();
+    else
+        MenuManager::getInstance()->setText(MenuManager::MovieText, 0x6004, 0);
 }
 
 void GSMoviePlayer::dtor(const StateMachine*)

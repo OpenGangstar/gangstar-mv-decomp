@@ -779,8 +779,9 @@ def validate_spec(spec, root=ROOT):
             "generic GOT units require a source path and position-independent flags")
     check_flags(spec["flags"])
     check_source(spec, root)
+    require(isinstance(spec["symbols"], dict) and spec["symbols"], "selected symbols must be a nonempty mapping")
+    spec = proof_spec(spec)  # v3.7.11: a credited static initializer is proven as static_initializer
     symbols = spec["symbols"]
-    require(isinstance(symbols, dict) and symbols, "selected symbols must be a nonempty mapping")
     for name, entry in symbols.items():
         require(NAME.fullmatch(name) and isinstance(entry, dict)
                 and set(entry) in ({"kind", "address"}, {"kind", "address", "binding"})
@@ -1328,7 +1329,8 @@ def check_clone_selection(compiled, name, symbol, spec, selected_sections):
 
 
 def static_initializer_of(spec):
-    """The declared static initializer {address, size, sha256}, or None. Uncredited."""
+    """The declared static initializer {address, size, sha256}, or None. Credited only through a
+    `symbols` entry (credited_initializer)."""
     if "static_initializer" not in spec:
         return None
     entry = spec["static_initializer"]
@@ -1339,6 +1341,75 @@ def static_initializer_of(spec):
     value = _hex(entry["address"], "static_initializer address")
     require(value & 1 or entry["size"] % 4 == 0, "static_initializer ARM size must be a multiple of 4")
     return entry
+
+
+def credited_initializer(spec):
+    """got-tools-v3.7.11: the `symbols` name that credits the TU's static initializer, or None.
+
+    Only a miami_tu_v1 unit may carry it, once, as {"kind": "code", "address", "binding": "local"}
+    under its retail name (`_GLOBAL__I_<retail input path>`, ending in the TU's file name) and at
+    the address of the declared `static_initializer`, whose proofs it rests on."""
+    names = [name for name in spec.get("symbols", ()) if name.startswith(STATIC_INIT_PREFIX)]
+    if not names:
+        return None
+    require(len(names) == 1, "a unit has one static initializer; two are selected")
+    name, entry = names[0], spec["symbols"][names[0]]
+    declared, tu = static_initializer_of(spec), spec.get("tu")
+    require(spec["verification_mode"] == TU_MODE and tu is not None,
+            f"{name}: a static initializer cannot be selected outside a miami_tu_v1 unit")
+    require(isinstance(entry, dict) and set(entry) == {"kind", "address", "binding"}
+            and (entry["kind"], entry["binding"]) == ("code", "local"),
+            f"{name}: a selected static initializer requires exactly kind code, address and binding local")
+    require(declared is not None and entry["address"] == declared["address"],
+            f"{name}: a selected static initializer must be the declared static_initializer")
+    require(NAME.fullmatch(name) is not None and name.endswith("_" + input_path_name(tu["name"])),
+            f"{name}: the static initializer is not named after the TU {tu['name']}")
+    return name
+
+
+def input_path_name(path):
+    """GCC's spelling of an input path inside `_GLOBAL__I_<path>`."""
+    return re.sub(r"[^A-Za-z0-9_.$]", "_", path)
+
+
+def proof_spec(spec):
+    """The unit without its credited static initializer, which is not proven as a `.text.<name>`
+    selection but by the complete static_initializer checks (one body, one proof)."""
+    credited = credited_initializer(spec)
+    if credited is None:
+        return spec
+    return {**spec, "symbols": {name: entry for name, entry in spec["symbols"].items() if name != credited}}
+
+
+def object_symbol_name(image, spec, name):
+    """The name *name* has in the unit's compiled or linked image. Only the credited static
+    initializer differs, and only in the input path GCC was given. GCC drops everything up to the
+    last `/`, so ours ends in the unit's source when the host spells the path with backslashes and
+    is the bare file name when it uses slashes."""
+    if name != credited_initializer(spec):
+        return name
+    found = [s.name for s in _symbol_table(image) if s.name.startswith(STATIC_INIT_PREFIX)]
+    source = input_path_name(spec["source"])
+    basename = input_path_name(spec["source"].rsplit("/", 1)[-1])
+    require(len(found) == 1 and (found[0] in (STATIC_INIT_PREFIX + source, STATIC_INIT_PREFIX + basename)
+                                 or found[0].endswith("_" + source)),
+            f"{name}: the image needs exactly one static initializer, named after {spec['source']}; found {found}")
+    return found[0]
+
+
+def validate_retail_credited_initializer(retail, spec):
+    """By address: the retail function is this unexported local, and its .symtab file group (the
+    last STT_FILE symbol before it) is the unit's TU."""
+    name = credited_initializer(spec)
+    if name is None:
+        return
+    entry, tu = spec["symbols"][name], spec["tu"]
+    validate_retail_local_selection(retail, name, entry)
+    table = _symbol_table(retail)
+    index = next(i for i, s in enumerate(table) if s.name == name and s.st_value == int(entry["address"], 0))
+    group = max((i for i in range(index) if table[i].st_type == 4), default=None)
+    require(group == tu["file_symbol_index"] and table[group].name == tu["name"],
+            f"{name}: the retail static initializer is not in the .symtab file group of {tu['name']}")
 
 
 def static_initializer_layout(compiled, spec):
@@ -1658,6 +1729,8 @@ def validate_retail(retail, spec, root=ROOT):
     """Prove every declared context identity against the live pinned retail image."""
     from .thumb_calls import retail_bindings
     bindings, globals_, rodata = validate_spec(spec, root)
+    validate_retail_credited_initializer(retail, spec)
+    spec = proof_spec(spec)
     base = load_base(root)
     require(digest(retail.data) == retail_got.RETAIL_SHA256
             and (retail.e_type, retail.e_machine, retail.e_flags) == (ET_DYN, EM_ARM, 0x05000002),
@@ -1736,6 +1809,7 @@ def selected_layout(compiled, spec):
     section must be named after one of them, and every symbol must agree on one retail
     section address. Returns ({section index: (name, address, size, [symbols])}, {name: start}).
     """
+    spec = proof_spec(spec)
     sections, starts = {}, {}
     companions = companions_of(spec)
     rows = retail_definition_rows() if companions else {}
@@ -2221,6 +2295,7 @@ def selected_owner(sections, index, location):
 def analyze_object(compiled, spec, root=ROOT):
     """Classify every relocation of the unchanged compiler object; reject anything unproven."""
     bindings, globals_, rodata = validate_spec(spec, root)
+    spec = proof_spec(spec)
     require((compiled.e_type, compiled.e_machine, compiled.e_flags) == (ET_REL, EM_ARM, 0x05000000),
             "compiler output must be ARM EABI5 ET_REL")
     table = _symbol_table(compiled)
@@ -2453,10 +2528,12 @@ def analyze_object(compiled, spec, root=ROOT):
         word = struct.unpack_from("<I", symbol_bytes(compiled, owner), offset)[0]
         row = {"function": function, "offset": offset, "type": site.type_id,
                "symbol": target.name, "implicit": word}
-        # The static initializer may only call declared bindings and never uses REL32.
+        # The static initializer may only call declared bindings and (v3.7.11) selected functions of
+        # its own TU, and never uses REL32.
         require(not initializer or site.type_id != R_ARM_REL32,
                 f"{function}+{offset:#x}: REL32 is not allowed in the static initializer")
-        if site.type_id == R_ARM_THM_CALL and initializer:
+        if site.type_id == R_ARM_THM_CALL and initializer and (target.is_undefined
+                                                               or target.name not in spec["symbols"]):
             require(site.location % 2 == 0 and target.is_undefined and target.st_bind == 1 and target.name in bindings,
                     f"{function}+{offset:#x}: static initializer call to undeclared {target.name or '<local>'}")
             binding = bindings[target.name]
@@ -3171,6 +3248,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     from .race_reset_context import validate_seed_objects
     obj, output = Path(obj).absolute(), Path(output).absolute()
     compiled = ElfFile.load(str(obj))
+    credited, spec = credited_initializer(spec), proof_spec(spec)
     locals_ = local_bindings(spec, load_base(root))
     analysis = analyze_object(compiled, spec, root)
     check_oversize_overrun(spec, analysis["extras"], retail)
@@ -3266,6 +3344,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
          unit_object, metadata["late_metadata"].name, *local_objects_, cwd=directory)
     require(digest((directory / unit_object).read_bytes()) == before, "selected object changed during link")
     linked = ElfFile.load(str(linked_path))
+    require(not any(s.name == UNIT_NAMES for s in linked.sections), "early context name references were not discarded")
     validate_linked_unit_sections(linked, compiled, placements, placed_data(spec), analysis["extras"],
                                   analysis["discarded"], sinit)
     validate_linked_static_initializer(linked, sinit)
@@ -3330,7 +3409,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
                                     for e in extras if "local" in e],
         "oversize_relocations": analysis.get("oversize_relocations", []),
         "local_bindings": sorted(locals_),
-        "static_initializer": sinit,
+        "static_initializer": sinit, "credited_static_initializer": credited,
         "retail_mode": "live" if retail is not None else "recorded_replay", "credit": ZERO,
     }, indent=2) + "\n", encoding="utf-8")
     os.replace(linked_path, output)
@@ -4100,7 +4179,7 @@ def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
     symbols, grouped = read_symbols(config / "symbols.tsv"), grouped_sections(compiled)
     for name, extra in chosen.items():
         check_comdat_copy(compiled, name, extra, grouped, "library")
-        require(symbols.get(name) == [(".text", extra["address"] | 1, extra["retail_size"], 2)],
+        require(list(symbols.get(name, ())) == [(".text", extra["address"] | 1, extra["retail_size"], 2)],
                 f"{name}: a library COMDAT needs exactly one retail function at its address")
         for anchors in tables:
             problem = library_location_error(rows, functions, anchors, extra["address"], extra["retail_size"],
@@ -4352,6 +4431,7 @@ def suggest(spec, compiled, retail, root=ROOT):
     for key in ("external_functions", "external_globals", "local_rodata", "extra_definitions", "local_data",
                 "static_initializer", "jump_tables", "oversize_bounds"):
         unit.pop(key, None)
+    spec = proof_spec(spec)
     discarded = discarded_of(spec)
     base = load_base(root)
     plt = {int(row["address"], 16): row for row in base["plt_imports"]}

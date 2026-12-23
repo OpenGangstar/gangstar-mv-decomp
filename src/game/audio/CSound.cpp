@@ -12,15 +12,23 @@
 // The CSound vtable order (destructor, Play, Stop, Pause, Resume, SetPosition, Update,
 // SetVolume, SetPitch, SetVelocity) is read from retail _ZTV6CSound; GetStatus is not
 // virtual. The destructor is the key function, so _ZTV6CSound is emitted here (an
-// uncredited extra). The retail static initializer (_GLOBAL__I_, anchor only) is not
-// reconstructed.
+// uncredited extra).
 
 namespace glitch { namespace core {
 template<class T> class vector3d {
 public:
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     T X, Y, Z;
 };
 } }
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace vox {
 

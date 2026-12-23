@@ -3,7 +3,8 @@
 // src/game/world/Trail.cpp and TrailMgr.cpp. See src/game/world/WCH-LICENSE.txt.
 // Partial Miami ABI view: only the fields that the matched functions use.
 // ~Trail is the key function, so the two-slot vtable is emitted here.
-// Not matched yet: BuildPoint, AddPoint, both Update overloads,
+// AddPoint shifts the ring by one point and moves the vertex pairs along through the
+// mapped vertex buffer. Not matched yet: BuildPoint, both Update overloads,
 // CreateMeshSceneNode and the static initializer.
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
@@ -16,6 +17,7 @@ inline void* operator new[](unsigned int size, const char* file, int line, int t
 namespace glitch {
 class IReferenceCounted {
 public:
+    void grab() { ++ReferenceCounter; }
     bool drop() const;
 
 private:
@@ -41,7 +43,14 @@ template <class T> struct vector3d {
 
 namespace video {
 class CMaterial;
-class ITexture : public IReferenceCounted {};
+
+// Access mode 5 is the only one observed here.
+enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 5 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    void* map(E_BUFFER_MAP_ACCESS access);
+};
 } // namespace video
 
 namespace scene {
@@ -61,6 +70,11 @@ public:
 } // namespace scene
 } // namespace glitch
 
+inline void intrusive_ptr_add_ref(glitch::IReferenceCounted* p)
+{
+    p->grab();
+}
+
 inline void intrusive_ptr_release(const glitch::IReferenceCounted* p)
 {
     p->drop();
@@ -70,11 +84,17 @@ namespace boost {
 template <class T> class intrusive_ptr {
 public:
     intrusive_ptr() : px(0) {}
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
     ~intrusive_ptr()
     {
         if (px)
             intrusive_ptr_release(px);
     }
+    T* operator->() const { return px; }
     void reset()
     {
         if (px) {
@@ -92,6 +112,22 @@ private:
 template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 } // namespace boost
 
+namespace glitch {
+namespace video {
+// Maps a buffer for writing for the lifetime of the scope object.
+struct SMapBufferWrite {
+    SMapBufferWrite(const boost::intrusive_ptr<IBuffer>& target, E_BUFFER_MAP_ACCESS access)
+        : buffer(target), data(target->map(access))
+    {
+    }
+    ~SMapBufferWrite();
+
+    boost::intrusive_ptr<IBuffer> buffer;
+    void* data;
+};
+} // namespace video
+} // namespace glitch
+
 template <class T> inline void DropZ(T*& node)
 {
     if (node) {
@@ -106,15 +142,22 @@ public:
     static Application* GetInstance();
 };
 
+typedef glitch::core::vector3d<float> Vector3;
+
 struct TrailPoint {
-    TrailPoint() : x(0), y(0), z(0), nx(0), ny(0), nz(0), time(0.0f) {}
-    int x, y, z;
-    int nx, ny, nz;
-    // Init clears the word as a float; ModifyLife scales it as an int.
-    union {
-        float time;
-        int remainingLife; // +24
-    };
+    TrailPoint() : remainingLife(0) {}
+
+    Vector3 left;      // +0
+    Vector3 right;     // +12
+    int remainingLife; // +24
+};
+
+struct TrailVertex {
+    Vector3 position;
+    Vector3 normal;
+    unsigned int color;
+    float u;
+    float v;
 };
 
 class Trail {
@@ -124,6 +167,8 @@ public:
     void SetSegmentWidth(float width);
     void SetLastAddedPoint(glitch::core::vector3d<float> point);
     void Render();
+    void AddPoint(Vector3& left, Vector3& right, bool buildFlag);
+    void BuildPoint(int index, bool buildFlag);
     void ModifyLife(float scale);
     void CleanUp();
     bool Init(int pointCount, int unknownB, int unknownC, float width, float fadeDistance);
@@ -149,7 +194,7 @@ private:
     unsigned char colorA;  // +67
     bool active;           // +68
     boost::intrusive_ptr<glitch::video::CMaterial> material;   // +72
-    boost::intrusive_ptr<glitch::video::ITexture> texture;     // +76
+    boost::intrusive_ptr<glitch::video::IBuffer> vertexBuffer; // +76
     boost::intrusive_ptr<glitch::scene::IMeshBuffer> mesh;     // +80
     glitch::scene::ISceneNode* meshSceneNode;                  // +84
 };
@@ -193,6 +238,31 @@ void Trail::ModifyLife(float scale)
         points[i].remainingLife = static_cast<int>(points[i].remainingLife * scale);
         ++activePointCount;
     }
+}
+
+void Trail::AddPoint(Vector3& left, Vector3& right, bool buildFlag)
+{
+    glitch::video::SMapBufferWrite mapped(vertexBuffer, glitch::video::EBMA_WRITE);
+    TrailVertex* vertices = static_cast<TrailVertex*>(mapped.data);
+    lastAdded = left;
+
+    for (int i = trailPointCount - 1; i > 0; --i) {
+        points[i] = points[i - 1];
+        TrailVertex* previous = &vertices[2 * i - 2];
+        vertices[2 * i] = previous[0];
+        vertices[2 * i + 1] = previous[1];
+    }
+
+    points[0].remainingLife = trailLifetime;
+    points[0].left = left;
+    points[0].right = right;
+    ++activePointCount;
+    if (activePointCount > trailPointCount)
+        activePointCount = trailPointCount;
+    if (activePointCount == 2)
+        BuildPoint(1, buildFlag);
+    if (activePointCount > 1)
+        BuildPoint(0, buildFlag);
 }
 
 // Miami drops the mesh scene node and mesh directly instead of queueing the

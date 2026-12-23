@@ -5,7 +5,8 @@
 // the SideMission parts of MissionTrivial.cpp and MissionForwarders.cpp) and pool
 // work from SideMissionLifecycle.cpp, SideMissionEnableCheckpoints.cpp and
 // StateMachineTransitions.cpp on one class view. Functions appear in retail address
-// order. Not defined here yet: SideMission::update and SideMission::getCheckpoints.
+// order. Not defined here yet: SideMission::update. getCheckpoints inlines STLport's
+// vector push_back; the vector view follows STLport 5.1's trivial-copy overflow path.
 // No SideMission virtual is defined here, so its vtable stays external, as in retail.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -55,16 +56,73 @@ typedef glitch::core::vector3d<float> Vector3;
 
 namespace std {
 
-template<class T> class allocator {};
+typedef unsigned int size_t;
+
+extern "C" void* memmove(void* destination, const void* source, size_t count);
+
+template<class T> class allocator {
+public:
+    T* allocate(size_t count, size_t& allocated);
+    void deallocate(T* pointer, size_t count);
+};
+
+namespace priv {
+
+// STLport 5.1: the allocator proxy holds the end-of-storage pointer.
+template<class T, class Alloc> struct _STLP_alloc_proxy : public Alloc {
+    T _M_data;
+};
+
+template<class T> inline T* __ucopy_trivial(const T* first, const T* last, T* result)
+{
+    const size_t count = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return count == 0 ? result
+        : reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, count)) + count);
+}
+
+}  // namespace priv
+
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
 
 template<class T, class Alloc> class vector {
 public:
     unsigned int size() const { return static_cast<unsigned int>(_M_finish - _M_start); }
     T& operator[](unsigned int index) { return _M_start[index]; }
 
+    void push_back(const T& value)
+    {
+        if (_M_finish != _M_end_of_storage._M_data) {
+            *_M_finish = value;
+            ++_M_finish;
+        } else {
+            _M_insert_overflow(_M_finish, value, 1);
+        }
+    }
+
     T* _M_start;
     T* _M_finish;
-    T* _M_end_of_storage;
+    priv::_STLP_alloc_proxy<T*, Alloc> _M_end_of_storage;
+
+private:
+    // The at-end form of STLport's trivial-copy overflow path.
+    void _M_insert_overflow(T* position, const T& value, size_t fillLength)
+    {
+        const size_t oldSize = size();
+        size_t length = oldSize + (max)(oldSize, fillLength);
+        T* newStart = _M_end_of_storage.allocate(length, length);
+        T* newFinish = priv::__ucopy_trivial(_M_start, position, newStart);
+        for (; fillLength > 0; --fillLength, ++newFinish)
+            *newFinish = value;
+        _M_end_of_storage.deallocate(_M_start, _M_end_of_storage._M_data - _M_start);
+        _M_set(newStart, newFinish, newStart + length);
+    }
+
+    void _M_set(T* start, T* finish, T* endOfStorage)
+    {
+        _M_start = start;
+        _M_finish = finish;
+        _M_end_of_storage._M_data = endOfStorage;
+    }
 };
 
 }  // namespace std
@@ -123,7 +181,17 @@ public:
     virtual void debug(glitch::video::IVideoDriver*);
     virtual void playSFX(int);
 
+    int GetMetatype();
+    int getObjectType() const { return typeId; }
+
+    static signed char s_type[];
+
     unsigned short flags;           // +4
+    unsigned char unobserved6[0xc - 0x6];
+    LevelObject* next;              // +12
+    unsigned char unobserved10[0x24 - 0x10];
+    unsigned char typeId;           // +36
+    unsigned char unobserved25[0x2c - 0x25];
 };
 
 class Checkpoint : public LevelObject {
@@ -131,7 +199,7 @@ public:
     int getRadius() const { return radius; }
 
 private:
-    unsigned char unobserved6[76 - 6];
+    unsigned char unobserved2c[76 - 0x2c];
     int radius;                     // +76
 };
 
@@ -162,7 +230,6 @@ public:
 
     void goToIdle();
 
-    unsigned char unknown6[0x2c - 0x6];
     CharacterAnimator animator;     // +44
 };
 
@@ -178,6 +245,7 @@ public:
     virtual void Remove(LevelObject* object);                   // +8
     virtual void RemoveAndDestroy(LevelObject* object);         // +12
 
+    LevelObject* GetFirst(int layer);
     void Add(LevelObject* object, int layer);
     LevelObject* CreateGameObjectFromMetatype(int metatype);
     NPC* spawnNPC(int type, int model, Vector3 position, unsigned short zone,
@@ -291,6 +359,7 @@ public:
     void start();
     void addNPC(int type, int model, Vector3 position, unsigned short zone,
         unsigned short node);
+    static void getCheckpoints(int metatype, CheckpointVector& checkpoints);
     static void disableCheckpoints(CheckpointVector& checkpoints);
     static Checkpoint* enableCheckpoints(CheckpointVector& checkpoints, Vector3 position);
     static void removeCheckpoint(Checkpoint*& checkpoint);
@@ -466,6 +535,15 @@ LevelObject* SideMission::addCheckpoint(int metatype, Vector3 origin, float minD
     checkpoint->enable();
     CHudManager::displayOnMinimap(checkpoint, true, true);
     return checkpoint;
+}
+
+// s_type value 9 is the checkpoint class.
+void SideMission::getCheckpoints(int metatype, CheckpointVector& checkpoints)
+{
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(2); object; object = object->next) {
+        if (LevelObject::s_type[object->getObjectType()] == 9 && object->GetMetatype() == metatype)
+            checkpoints.push_back(static_cast<Checkpoint*>(object));
+    }
 }
 
 bool SideMission::isInCheckpointRange(Vector3 position, Checkpoint* checkpoint)

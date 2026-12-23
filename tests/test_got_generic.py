@@ -177,6 +177,30 @@ class GenericGotSpecTests(unittest.TestCase):
         # Everything else is the assembly the seed renderer already produced.
         self.assertEqual(text.replace(block, ""), g.retail_got._render_sources(context)["early_metadata"][1])
 
+    def test_metadata_object_pins_the_name_references(self):
+        from tools.got_build import _metadata_object
+
+        def loaded(rows):
+            return ElfFile("early", b"", e_type=1, e_machine=40, e_flags=0x05000000,
+                           sections=[Section(0, "", 0, 0, 0, 0, 0, 0, 0, 0, 0)],
+                           symbols=[Symbol(name, int(address, 16), size, binding << 4 | kind, visibility,
+                                           0 if undefined else 0xfff1)
+                                    for name, address, size, binding, kind, visibility, undefined in rows])
+        first = ["first", "0x100", 4, 1, 1, 0, False]
+        reference = [SELECTED, "0x0", 0, 1, 0, 0, True]
+        last = ["last", "0x201", 8, 2, 2, 0, False]
+        expected = [first, reference, last]
+        path = Path("early-context.o")
+        with patch("tools.got_build.ElfFile.load", return_value=loaded(expected)):
+            _metadata_object(path, expected)
+        cases = {"retail definition": [first, [SELECTED, "0x36b44d", 1240, 1, 2, 0, False], last],
+                 "function import": [first, [SELECTED, "0x0", 0, 1, 2, 0, True], last],
+                 "dropped": [first, last], "reordered": [reference, first, last]}
+        for label, rows in cases.items():
+            with self.subTest(label), patch("tools.got_build.ElfFile.load", return_value=loaded(rows)):
+                with self.assertRaisesRegex(ValueError, "metadata public"):
+                    _metadata_object(path, expected)
+
     def test_linker_script_never_names_the_unit_object_as_a_plain_file(self):
         # A quoted or bare file name in a SECTIONS input statement makes GNU ld
         # load that object while reading the script, ahead of the metadata and

@@ -4,8 +4,8 @@
 // CashSetColor.cpp, CashGetColor.cpp, CashAlign.cpp, HudElementStructors.cpp and
 // CashCtor.cpp, and the unintegrated legacy-b unit CashUpdate.cpp, on one class view.
 // Functions appear in retail address order.
-// Not reconstructed here yet: updateCounter, drawCash, draw2d (near matches under
-// nonmatching/ui/) and the static initializer. The draw2d non-virtual thunk is emitted only
+// Not reconstructed here yet: updateCounter, drawCash and draw2d (near matches under
+// nonmatching/ui/). The draw2d non-virtual thunk is emitted only
 // with draw2d, so it stays verified in the legacy unit cash-draw2d-thunk.
 //
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -15,6 +15,19 @@
 // the other two money palettes. draw2d, not defined in this unit, is declared first so
 // that it is Cash's key function: this file emits no vtable, and the constructors and
 // destructors reach _ZTV4Cash through the GOT.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite;
 

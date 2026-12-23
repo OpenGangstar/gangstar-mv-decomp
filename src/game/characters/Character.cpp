@@ -15,7 +15,7 @@
 // src/game/world/WCH-LICENSE.txt. Most bodies have no WCH counterpart and follow the Miami
 // listing alone.
 //
-// Class view: LevelObject (44 bytes, retail 52-slot vtable), CharacterCore (the Character
+// Class view: LevelObject (44 bytes, retail 52-slot vtable), CharacterAnimator (the Character
 // members at +0x2c..+0x3d0, a non-polymorphic base standing in for the unknown original
 // layering) and Character (virtual slots in retail _ZTV9Character order, IEventReceiver at
 // +976). aiSetVehicle is declared first among Character's virtuals, so this file emits
@@ -78,7 +78,7 @@ class ISceneNode;
 }
 }
 class LevelObject;
-class CharacterCore;
+class CharacterAnimator;
 class Character;
 class AnimationManager;
 struct CharacterPrimaryDispatch;
@@ -273,6 +273,7 @@ struct AnimationDescriptor__f39;
 struct LevelObjectDispatch__f40;
 class FactionsManager;
 class CameraManager;
+class CameraController;
 struct CharacterDispatch__f40;
 struct LevelObjectDispatch__f41;
 struct CharacterDispatch__f41;
@@ -300,6 +301,7 @@ class CControlManager;
 struct CoverMarker;
 struct CoverSlot;
 struct CoverInfo;
+class b2PolygonShape;
 class Camera;
 struct b2MassData;
 struct b2BodyDef;
@@ -358,7 +360,12 @@ struct SceneRoot__f87;
 struct SceneHolder__f87;
 struct SceneRoot__f92;
 struct SceneHolder__f92;
-class EventManager;  // retail vtable parameter
+class EventManager {
+public:
+    static EventManager* s_eventManager;
+    bool attach(int event, IEventReceiver* receiver);
+    void detach(int event, IEventReceiver* receiver);
+};
 class IEvent;  // retail vtable parameter
 namespace Structs {
 class GameObjectBasic;
@@ -457,6 +464,7 @@ class Application;
 
 class AnimationManager {
 public:
+    const Data::AnimationSet& getAnimationSet(int id) const;
     struct Clip {
         bool loop;
         bool started;
@@ -468,14 +476,43 @@ public:
         int requestedAnim;
         int clipId;
         bool (*onEnd)(Character*, Clip);
+
+        void set(int newAnim, float newSpeed, bool newLoop, int newBlendIn, int newBlendOut,
+            bool (*callback)(Character*, Clip))
+        {
+            anim = newAnim;
+            speed = newSpeed;
+            loop = newLoop;
+            blendIn = newBlendIn;
+            started = false;
+            finished = false;
+            blendOut = newBlendOut;
+            onEnd = callback;
+        }
+
+        void reset()
+        {
+            anim = -1;
+            loop = false;
+            speed = 1.0f;
+            started = false;
+            finished = false;
+            blendIn = 0;
+            blendOut = 125;
+            requestedAnim = -1;
+            clipId = -1;
+            onEnd = 0;
+        }
     };
     static AnimationManager* getInstance();
+    void resetCombatAnimList(Character& character) const;
     void switchAnimation(Data::AnimationSet& destination, int destinationId,
                              const Data::AnimationSet& source, int sourceId) const;
     int getAnimation(const Data::AnimationSet& set, int animation) const;
     const void* getDrivingAnimList(Character& character, const Vehicle& vehicle) const;
     static AnimationDescriptor__f33* getAnimationDescriptor(int animation);
     static bool isFullAnimation(int animation);
+    static bool canBeInterrupted(int animation);
     const void* getCombatAnimList(Character& character, const Weapon& weapon) const;
     static bool isSubAnimation(int anim);
 };
@@ -530,7 +567,6 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
 // ---- classes
 static const int S_quaternion = 0x0;
 static const int S_LevelObject = 0x4;
-static const int S_CharacterCore = 0x2c;
 static const int S_Character = 0x3d4;
 static const int S_AnimationSet = 0x0;
 static const int S_Vehicle = 0x2c;
@@ -568,8 +604,18 @@ public:
     vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
     vector3d& operator*=(T value) { X *= value; Y *= value; Z *= value; return *this; }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+    vector3d& set(const T x, const T y, const T z) { X = x; Y = y; Z = z; return *this; }
+    T getLength() const { return (T)sqrt((double)(X*X + Y*Y + Z*Z)); }
+    void rotateXYBy(double degrees, const vector3d& center);
     T X, Y, Z;
 };
+
+template<class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
+template<class T> inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
+template<class T> inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
 }
 }
 
@@ -843,20 +889,6 @@ public:
 };
 }
 
-class CharacterAnimator {
-public:
-    bool isCurrentMainAnimation(int animation) const;
-    void animate(glitch::scene::ISceneNode* node);
-    bool isMainAnimationEnded() const;
-    bool isCurrentSubAnimation(int animation) const;
-    bool isCurrentAnimation(int animation, bool main) const;
-    bool isSubAnimationEnded() const;
-    unsigned char _g2d4[0x2d4 - S_CharacterAnimator];
-    AnimatorTree* tree;  // +0x2d4 character-misc
-    unsigned char _g378[0xa0];
-    int motionTime;  // +0x378 character-misc
-};
-
 class AnimatorTreeSelector {
 public:
     void setBlend2Weights(int blender, float first, float second);
@@ -901,15 +933,24 @@ struct QueuedAnimation__f66 {
     AnimationEndCallback onEnd;
 };
 
-class CharacterCore {
+class CharacterAnimator {
 public:
+    CharacterAnimator();
+    ~CharacterAnimator();
+    bool isCurrentMainAnimation(int animation) const;
+    void animate(glitch::scene::ISceneNode* node);
+    bool isMainAnimationEnded() const;
+    bool isCurrentSubAnimation(int animation) const;
+    bool isCurrentAnimation(int animation, bool main) const;
+    bool isSubAnimationEnded() const;
+    bool isAnimationEnded(bool main) const;
+    bool setAnimationClip(const AnimationManager::Clip& clip, int blend);
     union {
-        struct { CharacterAnimator animator; };  // +0x2c character-die
-        struct { CharacterAnimator m_animator; };  // +0x2c character-is-ready-to-shoot
         struct { Data::AnimationSet animationSet; };  // +0x2c character-change-weapon
         struct { Data::AnimationSet m_animationSet; };  // +0x2c character-knock-out
         struct { unsigned char animationSet__f7[1]; };  // +0x2c character-eject-from-vehicle
         struct { unsigned char unknown44[0x300 - 0x2c]; };  // +0x2c character-misc
+        struct { unsigned char _p24a[0x2b8]; Character* m_animatedCharacter; };  // +0x2e4 character-constructor
         struct { unsigned char _p24[0x2bc]; glitch::scene::ISceneNode* attachNode; };  // +0x2e8 character-get-position
         struct { unsigned char _p25[0x2bc]; glitch::scene::ISceneNode* mountNode; };  // +0x2e8 character-check-destination
         struct { unsigned char _p26[0x2c0]; void* skinMesh; };  // +0x2ec character-trivial
@@ -926,13 +967,18 @@ public:
         struct { unsigned char _p37[0x320]; int m_subAnimationClip; };  // +0x34c character-update-sub-animation
         struct { unsigned char _p38[0x32c]; int m_subAnimation; };  // +0x358 character-update-sub-animation
         struct { unsigned char _p39[0x330]; int aimAnimation; };  // +0x35c character-aim
+        struct { unsigned char _p40a[0x2d8]; AnimationManager::Clip m_currentClip; };  // +0x304 character-set-animation
+        struct { unsigned char _p40b[0x2f8]; AnimationManager::Clip m_mainClip; };  // +0x324 character-init
+        struct { unsigned char _p40c[0x318]; AnimationManager::Clip m_subClip; };  // +0x344 character-init
         struct { unsigned char _p40[0x338]; QueuedAnimation__f65 m_nextAnimation; };  // +0x364 character-set-next-animation
         struct { unsigned char _p41[0x338]; QueuedAnimation__f66 m_nextAnimation__f66; };  // +0x364 character-set-next-animation2
         struct { unsigned char _p42[0x358]; QueuedAnimation__f65 m_nextSubAnimation; };  // +0x384 character-set-next-animation
         struct { unsigned char _p43[0x358]; QueuedAnimation__f66 m_nextSubAnimation__f66; };  // +0x384 character-set-next-animation2
         struct { unsigned char _pz2c[0x37c]; };
     };
-    unsigned char _end[0x28];
+    unsigned char _g3a9[0x1];
+    bool m_resetBlendOut;  // +0x3a9 character-set-animation2
+    unsigned char _end[0x26];
 };
 
 struct CharacterPrimaryDispatch {
@@ -1383,10 +1429,15 @@ struct CharacterDispatch__f33 {
 struct AnimationDescriptor__f33 {
     int unknown0;
     union { int blender; int anim; };
+    int unknown8;
+    bool loop;
+    int blendIn;
 };
 
 struct PlaneGround {
-    unsigned char unknown0[0xa4];
+    unsigned char unknown0[0x58];
+    bool unknown88;
+    unsigned char unknown89[0xa4 - 0x59];
     float normalX;  
     float normalY;  
     float normalZ;  
@@ -1633,6 +1684,16 @@ public:
     ITimer__f50* timer;                    
 };
 
+struct BoundingBox {
+    vector3df minEdge;
+    vector3df maxEdge;
+};
+
+struct Wheel {
+    unsigned char unknown0[12];
+    vector3df position;
+};
+
 struct CoverMarker { unsigned char unknown0[20]; bool active; };
 
 struct CoverSlot { unsigned char unknown0[144]; CoverMarker* marker; };
@@ -1775,6 +1836,7 @@ public:
 
 template<class T> class GameVector {
 public:
+    GameVector() : start(0), finish(0), endOfStorage(0) {}
     ~GameVector()
     {
         if (start)
@@ -1935,9 +1997,40 @@ struct SceneHolder__f87 {
     SceneRoot__f87* root;
 };
 
+namespace glitch {
+namespace core {
+template<class T> class position2d {
+public:
+    position2d() {}
+    position2d(T x, T y) : X(x), Y(y) {}
+    position2d(const position2d& other) : X(other.X), Y(other.Y) {}
+    T X, Y;
+};
+
+template<class T> class line3d {
+public:
+    vector3d<T> start;
+    vector3d<T> end;
+};
+}
+namespace scene {
+class ISceneCollisionManager {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual core::line3d<float> getRayFromScreenCoordinates(core::position2d<int> position, const Camera* camera);  // slot 5
+};
+}
+}
+
 struct SceneRoot__f92 {
     int unknown0;
     glitch::scene::ISceneNode* root; 
+    int unknown8[9];
+    glitch::scene::ISceneCollisionManager* collisionManager;  // +0x2c character-aim
 };
 
 struct SceneHolder__f92 {
@@ -1963,8 +2056,19 @@ public:
 }
 }
 
+namespace glitch {
+namespace os {
+class Randomizer {
+public:
+    static int rand();
+};
+}
+}
+
 class PhysicAttributes {
 public:
+    float GetHeight(const glitch::core::vector3d<float>& position, float height, int, bool);
+    void Init(unsigned short room, unsigned short triangle, const glitch::core::vector3d<float>& position);
     static int MATERIAL_TYPE_WATER;
     static b2World* s_world;
     void SetPhysicInfo(const PhysicAttributes& other, int, int);
@@ -1991,6 +2095,7 @@ public:
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);  // slot 0
     virtual void dropSceneNode();  // slot 1
     virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);  // slot 2
+    LevelObject();
     virtual ~LevelObject();  // slot 3
     virtual void aiSetSource(LevelObject*);  // slot 5
     virtual LevelObject* aiGetSource() const;  // slot 6
@@ -2033,7 +2138,7 @@ public:
     virtual void disable();  // slot 43
     virtual void init();  // slot 44
     virtual void clean();  // slot 45
-    virtual void applyDamage(int, int, LevelObject*);  // slot 46
+    virtual bool applyDamage(int, int, LevelObject*);  // slot 46
     virtual void setAnimation(int, int, bool, int, bool);  // slot 47
     virtual void setAnimation(int, float, bool, int, int);  // slot 48
     virtual void setNextAnimation(int, int, bool, int, bool);  // slot 49
@@ -2321,7 +2426,11 @@ public:
         struct { PhysicAttributes* physics__f56; };  // +0x18 character-init-physic
         struct { unsigned char _pz18[0x4]; };
     };
-    int unknown28;  // +0x1c character-helpers
+    union {
+        struct { int unknown28; };  // +0x1c character-helpers
+        struct { b2Body* m_body; };  // +0x1c character-apply-damage
+        struct { void* m_collisionBody__f8; };  // +0x1c character-throw-out-driver
+    };
     ObjectRegistry* registry;  // +0x20 character-visibility
     union {
         struct { unsigned char m_type; };  // +0x24 character-on-despawn
@@ -2330,11 +2439,25 @@ public:
         struct { unsigned char _p17[0x2]; unsigned char m_highlightColour; };  // +0x26 character-start-driving
         struct { unsigned char _pz24[0x4]; };
     };
-    unsigned char _end[0x4];
+    unsigned short unknown40;  // +0x28 character-set-property
+    unsigned char _end[0x2];
 };
 
 class Vehicle : public LevelObject {
 public:
+    int getRightExitAnimation() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[66])(this); }  // slot 66
+    int getLeftExitAnimation() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[65])(this); }  // slot 65
+    void stopDriving() { reinterpret_cast<void (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[61])(this); }  // slot 61
+    int getClosestEntryPoint(const Character& character) { return reinterpret_cast<int (*)(Vehicle*, const Character&)>((*reinterpret_cast<void* const* const*>(this))[59])(this, character); }  // slot 59
+    void openDoorFromInside(bool left);
+    int getFreeRightSeat() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[64])(this); }
+    int getFreeLeftSeat() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[63])(this); }
+    void reverse(float value);
+    bool isLeftDoor(int door) const;
+    Wheel* getWheel(int index);
+    void steer(bool left, float amount) { reinterpret_cast<void (*)(Vehicle*, bool, float)>((*reinterpret_cast<void* const* const*>(this))[68])(this, left, amount); }  // slot 68
+    bool isDoorOpening(bool left) { return reinterpret_cast<bool (*)(Vehicle*, bool)>((*reinterpret_cast<void* const* const*>(this))[96])(this, left); }  // slot 96
+    bool hasDoors() { return reinterpret_cast<bool (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[77])(this); }  // slot 77
     int getLeftCloseDoorFromInsideAnimation();
     int getRightCloseDoorFromInsideAnimation();
     void closeDoor(bool left);
@@ -2436,7 +2559,14 @@ public:
     Character* tagger;  // +0x114 character-helpers
     unsigned char _g124[0xc];
     bool animationLocked;  // +0x124 character-eject-from-vehicle
-    unsigned char _g158[0x33];
+    unsigned char _g144[0x1f];
+    int m_animationSetId;  // +0x144 character-throw-out-driver
+    float m_enterAnimationSpeed;  // +0x148 character-get-in-vehicle
+    float m_exitAnimationSpeed;  // +0x14c character-get-out-of-vehicle
+    union {
+        struct { glitch::scene::ISceneNode* driverDoor; glitch::scene::ISceneNode* passengerDoor; };  // +0x150 character-move-out-of-vehicle
+        struct { glitch::scene::ISceneNode* doorNodes[2]; };  // +0x150 character-move-out-of-vehicle
+    };
     union {
         struct { glitch::scene::ISceneNode* doorParentNode; };  // +0x158 character-close-vehicle-door-from-inside
         struct { glitch::scene::ISceneNode* m_seatNode__f79; };  // +0x158 character-start-driving
@@ -2450,7 +2580,9 @@ public:
         struct { unsigned int m_flags; };  // +0x180 character-drive
         struct { unsigned char _pz180[0x4]; };
     };
-    unsigned char _g280[0xfc];
+    unsigned char _g198[0x14];
+    glitch::core::vector3d<float> m_front;  // +0x198 character-correct-crash
+    unsigned char _g280[0xdc];
     union {
         struct { Character* driver__f62; };  // +0x280 character-die
         struct { Character* m_driver; };  // +0x280 character-move-to-vehicle
@@ -2477,6 +2609,7 @@ public:
 class Application {
 public:
     static Application* GetInstance();
+    void getScreenCenter(glitch::core::position2d<int>& center) const;
     unsigned char unknown0[0x179bc];  // +0x0 character-reparent-to-world
     union {
         struct { ApplicationSubsystem* subsystem; };  // +0x179bc character-on-melee-hit-animation-end
@@ -2500,6 +2633,34 @@ public:
     CControlManager* controls;  // +0x179e4 character-melee-attack
 };
 
+struct b2Mat22 {
+    b2Vec2 col1;
+    b2Vec2 col2;
+};
+
+struct b2XForm {
+    b2Vec2 position;
+    b2Mat22 R;
+};
+
+struct b2OBB {
+    b2Mat22 R;
+    b2Vec2 center;
+    b2Vec2 extents;
+};
+
+inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
+{
+    b2Vec2 u;
+    u.Set(v.x * A.col1.x + A.col2.x * v.y, v.x * A.col1.y + A.col2.y * v.y);
+    return u;
+}
+
+inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
+{
+    return a.x * b.x + a.y * b.y;
+}
+
 class b2Body {
 public:
     void SetXForm(const b2Vec2& position, float angle);
@@ -2508,7 +2669,9 @@ public:
     void* CreateShape(b2ShapeDef* def);
     void SetMassFromShapes();
     float GetAngle() const { return m_angle; }
-    unsigned char _g38[0x38 - S_b2Body];
+    unsigned char _g4[0x4 - S_b2Body];
+    b2XForm m_xf;  // +0x4 character-move-covered
+    unsigned char _g1c[0x1c];
     float m_angle;  // +0x38 character-set-position
     unsigned char _g40[0x4];
     b2Vec2 linearVelocity;  // +0x40 character-body
@@ -2526,6 +2689,11 @@ class Weapon {
 public:
     static bool s_loadGatlingFlash;
     int getWeaponType() const;
+    int getClip() const;
+    int getRangeSQ() const;
+    void reloadRocket(WeaponInfos* infos);
+    void reloadGrenade(WeaponInfos* infos);
+    void reloadMolotov(WeaponInfos* infos);
     bool isGrenade() const;
     bool shoot(class Character* owner, bool held);
     void startGrenadeTimer();
@@ -2546,9 +2714,14 @@ public:
 
 class Transformation {
 public:
+    Transformation();
+    ~Transformation();
     glitch::core::vector3d<float> GetPosition() const;
     void SetPosition(const glitch::core::vector3d<float>& position);
     void SetRotation(const glitch::core::quaternion& rotation);
+    unsigned char unobserved0[0x24];
+    signed char unknown36;  // +0x24 character-constructor
+    unsigned char unobserved37[0x4c - 0x25];
 };
 
 class Path {
@@ -2582,13 +2755,38 @@ public:
     virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
 };
 
-class Character : public LevelObject, public CharacterCore, public IEventReceiver {
+class Character : public LevelObject, public CharacterAnimator, public IEventReceiver {
 public:
+    bool isInAVehicle__i() const { return (movementFlags & 0x400) && getVehicle(); }
+    bool isHighlighted2() const { if (!m_controller) return false; return m_controller->flags & 1; }
+    void hideHighlight() { if (m_controller && (m_controller->flags & 1)) vehicle->showHighlight(-1); }
+    bool isHighlighted() const { return m_controller && (m_controller->flags & 1); }
+    void playIfAvailable(int animation) { if (AnimationManager::getInstance()->getAnimation(animationSet, animation) > 0) setAnimation2(animation, 1.0f, false, 6, 125, 0); }
+    void getOutOfVehicle(bool left, bool animate);
+    void thrownOutOfVehicle(bool left);
+    void throwOutDriver(bool left);
+    void drive(const vector3df& point);
+    void correctCrash();
+    void getInVehicle(Vehicle& target);
+    bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
+    float boundingHeight() { const BoundingBox* box = static_cast<const BoundingBox*>(getBoundingBox()); return box->maxEdge.Z - box->minEdge.Z; }
+    void resetTurning(bool reorient);
+    void steerTowardDeepWater();
+    Vehicle* getClosestVehicleFrom(bool ignoreOwn) const;
+    static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
+    void collisionWithVehicle(Vehicle* other, vector3df velocity);
+    void useWeapon(bool held);
+    LevelObject* lastVictim() const { return m_lastVehicle; }
+    LevelObject* lastAttacker() const { return target; }
+    bool canBurst() const;
+    void copStop();
+    bool moveTo(glitch::core::vector3d<float> target);
     static bool b_isFireOn;
     static int s_bigWaterSplash;
     static int s_smallWaterSplash;
     static bool b_isBloodOn;
     static int s_bloodsplash;
+    static int s_bloodpuddle;
     static glitch::scene::ISceneNode* m_bloodSplash;
     virtual void aiSetVehicle(LevelObject*);  // override slot 11
     virtual void aiSetSource(LevelObject*);  // override slot 5
@@ -2622,7 +2820,7 @@ public:
     virtual void disable();  // override slot 43
     virtual void init();  // override slot 44
     virtual void clean();  // override slot 45
-    virtual void applyDamage(int, int, LevelObject*);  // override slot 46
+    virtual bool applyDamage(int, int, LevelObject*);  // override slot 46
     virtual void debug(glitch::video::IVideoDriver*);  // override slot 50
     virtual void playSFX(int);  // override slot 51
     virtual void Load(Structs::GameObjectBasic const&, glitch::collada::CColladaFactory*);  // slot 52
@@ -2670,7 +2868,7 @@ public:
     virtual void AOEDamage(LevelObject*, glitch::core::vector3d<float>, glitch::core::vector3d<float>, float, float, int);  // slot 94
     virtual void move(float, float);  // slot 95
     virtual void setNextAnimation(int, int, bool, int);  // slot 96
-    virtual void setAnimation(int, float, bool, int, int, bool (*)(Character*, AnimationManager::Clip));  // slot 97
+    virtual bool setAnimation(int, float, bool, int, int, bool (*)(Character*, AnimationManager::Clip));  // slot 97
     virtual bool setAnimation2(int, float, bool, int, int, bool (*)(Character*, AnimationManager::Clip));  // slot 98
     virtual bool isTargetable();  // slot 99
     virtual bool canDetect(Character* other);  // slot 100
@@ -2726,7 +2924,7 @@ public:
     void ejectFromVehicle(bool left);
     void reparentToWorld();
     void resetCollisions();
-    void removeSubAnimation(int layer);
+    bool removeSubAnimation(int layer);
     void setTurnDirection(glitch::core::vector3d<float> direction);
     void setDestination(const glitch::core::vector3d<float>& point, int limit);
     void turnTowardTarget(float step);
@@ -2735,7 +2933,6 @@ public:
     void openVehicleDoorFromInside(bool left);
     void initInVehicle(Vehicle* value);
     void enterVehicle(bool left, bool getIn, bool);
-    void getInVehicle(Vehicle& value);
     void removeCollisions();
     bool isInDeepWater() const;
     LevelObject* asLevelObject() { return reinterpret_cast<LevelObject*>(this); }
@@ -2808,7 +3005,7 @@ public:
     void stopForObject();
     static void stopParticlesFX(glitch::scene::ISceneNode* node);
     void initDriving(Vehicle* value);
-    void removeMainAnimation(int blend);
+    bool removeMainAnimation(int blend);
     void setTaggedVehicle(Vehicle* value);
     void detachProp();
     glitch::core::vector3d<float> getCoverFacing() const;
@@ -2875,6 +3072,7 @@ public:
     void attachProp(const Prop* prop);
     const void* dispatch__f37() const { return *reinterpret_cast<const void* const*>(this); }
     void aim(float first, float second);
+    bool aim(bool force);
     const void* dispatch__f39() const { return *reinterpret_cast<const void* const*>(this); }
     unsigned char* unknown44__nv() { return reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x2c); }
     const unsigned char* unknown44__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x2c); }
@@ -2905,6 +3103,7 @@ public:
     const void* vtable__f46() const { return *reinterpret_cast<const void* const*>(this); }
     const void* vtable__f47() const { return *reinterpret_cast<const void* const*>(this); }
     void cleanPhysic();
+    Character();
     virtual ~Character();
     void meleeAttack();
     int meleeChance() const
@@ -2957,18 +3156,22 @@ public:
         struct { unsigned char _p51[0x3]; bool coverMoving; };  // +0x3d7 character-take-cover
         struct { unsigned char _pz3d4[0x4]; };
     };
-    unsigned char _g3e0[0x8];
+    bool coverMovingLeft;  // +0x3d8
+    bool coverMovingRight;  // +0x3d9
+    unsigned char _g3dc[0x2];
+    int coverAnimation;  // +0x3dc
     int coverDirection;  // +0x3e0 character-take-cover
-    unsigned char _g3e8[0x4];
+    float coverAngle;  // +0x3e4
     glitch::core::vector3d<float> coverDestination;  // +0x3e8 character-accessors
     glitch::core::vector3d<float> coverNormal;  // +0x3f4 character-helpers
     Vector3 movementNormal;  // +0x400 character-update-cover-movement-direction
-    unsigned char _g418[0xc];
+    Vector3 unknown1036;  // +0x40c
     Vector3 cameraDirection;  // +0x418 character-update-cover-movement-direction
     unsigned char _g42c[0x8];
     union {
         struct { CoverInfo* cover; };  // +0x42c character-take-cover
         struct { CoverNode* m_coverNode; };  // +0x42c character-leave-cover
+        struct { b2PolygonShape* m_coverShape; };  // +0x42c character-move-covered
         struct { unsigned char _pz42c[0x4]; };
     };
     union {
@@ -2996,42 +3199,56 @@ public:
     int m_flinchVariant;  // +0x43c character-drive
     int m_lastFlinchVariant;  // +0x440 character-melee-flinch
     bool shootingStopped;  // +0x444 character-helpers
-    unsigned char _g44c[0x7];
+    bool unknown1093;  // +0x445
+    unsigned char _u446[0x2];
+    float unknown1096;  // +0x448
     float filteredSpeed;  // +0x44c character-helpers
     union {
-        struct { bool destinationPending; };  // +0x450 character-members
+        struct {
+            bool destinationPending;  // +0x450 character-members
+            bool b1105;  // +0x451 character-die
+            bool unknown1106;  // +0x452
+            bool inVehicleTransition;  // +0x453 character-eject-from-vehicle
+        };
         struct { bool followingDestination; };  // +0x450 character-state
-        struct { unsigned char _p69[0x1]; bool b1105; };  // +0x451 character-die
         struct { unsigned char _p70[0x1]; bool m_thrown; };  // +0x451 character-finish-thrown-out
-        struct { unsigned char _p71[0x3]; bool inVehicleTransition; };  // +0x453 character-eject-from-vehicle
         struct { unsigned char _p72[0x3]; bool m_isPassenger; };  // +0x453 character-finish-thrown-out
         struct { unsigned char _p73[0x3]; bool seatedInVehicle; };  // +0x453 character-tiny-accessors
         struct { unsigned char _p74[0x3]; bool unknown1107; };  // +0x453 character-vehicle
         struct { unsigned char _pz450[0x4]; };
     };
     union {
-        struct { unsigned char _p75[0x1]; bool hurdling; };  // +0x455 character-hurdle
-        struct { unsigned char _p76[0x2]; bool coverLeft; };  // +0x456 character-take-cover
+        struct {
+            bool unknown1108;  // +0x454
+            bool hurdling;  // +0x455 character-hurdle
+            bool coverLeft;  // +0x456 character-take-cover
+            bool coverRight;  // +0x457 character-take-cover
+        };
         struct { unsigned char _p77[0x2]; bool m_climbing; };  // +0x456 character-climb
-        struct { unsigned char _p78[0x3]; bool coverRight; };  // +0x457 character-take-cover
         struct { unsigned char _p79[0x3]; bool m_highClimb; };  // +0x457 character-climb
         struct { unsigned char _pz454[0x4]; };
     };
     union {
-        struct { bool coverPeekLeft; };  // +0x458 character-take-cover
+        struct {
+            bool coverPeekLeft;  // +0x458 character-take-cover
+            bool coverPeekRight;  // +0x459 character-take-cover
+            bool unknown1114;  // +0x45a
+            bool unknown1115;  // +0x45b
+        };
         struct { bool m_lowClimb; };  // +0x458 character-climb
-        struct { unsigned char _p82[0x1]; bool coverPeekRight; };  // +0x459 character-take-cover
         struct { unsigned char _p83[0x1]; bool m_waterClimb; };  // +0x459 character-climb
         struct { unsigned char _pz458[0x4]; };
     };
     bool m_positionChanged;  // +0x45c character-set-position
-    unsigned char _g460[0x3];
+    bool unknown1117;  // +0x45d
+    bool unknown1118;  // +0x45e
+    bool unknown1119;  // +0x45f
     union {
         struct { int intentions; };  // +0x460 character-tiny-accessors
         struct { unsigned int m_physicsFlags; };  // +0x460 character-drive
         struct { unsigned char _pz460[0x4]; };
     };
-    unsigned char _g468[0x4];
+    int unknown1124;  // +0x464
     float acceleration;  // +0x468 character-accessors
     float braking;  // +0x46c character-accessors
     float turnAmount;  // +0x470 character-helpers
@@ -3039,27 +3256,40 @@ public:
     unsigned char _g478[0x3];
     float pitch;  // +0x478 character-accessors
     union {
-        struct { bool gunshotHeard; };  // +0x47c character-tiny-accessors
-        struct { unsigned char _p87[0x1]; bool b1149; };  // +0x47d character-die
+        struct {
+            bool gunshotHeard;  // +0x47c character-tiny-accessors
+            bool b1149;  // +0x47d character-die
+            bool unknown1150;  // +0x47e
+        };
         struct { unsigned char _pz47c[0x4]; };
     };
-    unsigned char _g484[0x4];
+    int unknown1152;  // +0x480
     union {
         struct { int coverState; };  // +0x484 character-helpers
         struct { int movementState; };  // +0x484 character-take-cover
         struct { void* m_cover; };  // +0x484 character-leave-cover
         struct { unsigned char _pz484[0x4]; };
     };
-    unsigned char _g48c[0x4];
+    float unknown1160;  // +0x488
     int state__f62;  // +0x48c character-die
-    unsigned char _g49c[0xc];
+    float unknown1168;  // +0x490
+    bool unknown1172;  // +0x494
+    unsigned char _g498[0x3];
+    int crashSide;  // +0x498
     int maneuver;  // +0x49c character-bump-maneuver
     bool isShutDown;  // +0x4a0 character-scene-objects-and-ai
-    unsigned char _g4a8[0x7];
+    bool unknown1185;  // +0x4a1
+    bool unknown1186;  // +0x4a2
+    unsigned char _g4a4[0x1];
+    int unknown1188;  // +0x4a4
     union {
-        struct { bool aiming; };  // +0x4a8 character-lower-weapon
+        struct {
+            bool aiming;  // +0x4a8 character-lower-weapon
+            bool hitReturned;  // +0x4a9 character-melee-callbacks
+            bool unknown1194;  // +0x4aa
+            bool unknown1195;  // +0x4ab
+        };
         struct { bool field4a8; };  // +0x4a8 character-set-move-animation
-        struct { unsigned char _p93[0x1]; bool hitReturned; };  // +0x4a9 character-melee-callbacks
         struct { unsigned char _p94[0x1]; bool weaponRaised; };  // +0x4a9 character-lower-weapon
         struct { unsigned char _pz4a8[0x4]; };
     };
@@ -3067,7 +3297,10 @@ public:
     unsigned char _g4b0[0x3];
     int m_positionCounter;  // +0x4b0 character-set-position
     int previousWeapon;  // +0x4b4 character-tiny-accessors
-    unsigned char _g4c4[0xc];
+    int unknown1208;  // +0x4b8
+    int unknown1212;  // +0x4bc
+    bool unknown1216;  // +0x4c0
+    unsigned char _u4c1[0x3];
     union {
         struct { FireEffect* m_fireEffect; };  // +0x4c4 character-fire-update
         struct { glitch::scene::ISceneNode* fireNode; };  // +0x4c4 character-free-fire-objects
@@ -3090,13 +3323,13 @@ public:
     };
     AIController* aiController;  // +0x4e8 character-scene-objects-and-ai
     int behaviorId;  // +0x4ec character-scene-objects-and-ai
-    unsigned char _g4f4[0x4];
+    int unknown1264;  // +0x4f0
     union {
         struct { b2FilterData__f22 collisionFilter; };  // +0x4f4 character-collisions-splash-kick
         struct { b2FilterData__f56 collisionFilter__f56; };  // +0x4f4 character-init-physic
         struct { unsigned char _pz4f4[0x8]; };
     };
-    unsigned char _g508[0xc];
+    Vector3 unknown1276;  // +0x4fc
     glitch::core::vector3d<float> cameraOffset;  // +0x508 character-members
     Vector3 destination;  // +0x514 character-check-destination
     Vector3 reachableDestination;  // +0x520 character-check-destination
@@ -3111,7 +3344,7 @@ public:
         struct { int destinationLimitSquared; };  // +0x53c character-members
         struct { unsigned char _pz53c[0x4]; };
     };
-    unsigned char _g54c[0xc];
+    Vector3 unknown1344;  // +0x540
     float waterLevel;  // +0x54c character-state
     union {
         struct { b2Body* body; };  // +0x550 character-collisions-splash-kick
@@ -3133,13 +3366,14 @@ public:
         struct { Vehicle* vehicle; };  // +0x558 character-accessors
         struct { unsigned char _pz558[0x4]; };
     };
-    unsigned char _g560[0x4];
+    int unknown1372;  // +0x55c
     union {
         struct { LevelObject* m_lastVehicle; };  // +0x560 character-finish-thrown-out
         struct { int unknown1376; };  // +0x560 character-get-up
         struct { unsigned char _pz560[0x4]; };
     };
-    unsigned char _g574[0x10];
+    int unknown1380;  // +0x564
+    unsigned char _g574[0xc];
     int maxHealth;  // +0x574 character-tiny-accessors
     union {
         struct { int health; };  // +0x578 character-trivial
@@ -3147,7 +3381,7 @@ public:
         struct { unsigned char _pz578[0x4]; };
     };
     int armor;  // +0x57c character-accessors
-    unsigned char _g584[0x4];
+    unsigned int m_lastDamageTime;  // +0x580
     union {
         struct { unsigned int m_flags; };  // +0x584 character-drive
         struct { unsigned int m_stateFlags; };  // +0x584 character-set-position
@@ -3155,44 +3389,61 @@ public:
         struct { unsigned int stateFlags; };  // +0x584 character-check-destination
         struct { unsigned char _pz584[0x4]; };
     };
-    unsigned char _g598[0x10];
+    unsigned char _g58c[0x4];
+    int unknown1420;  // +0x58c
+    int unknown1424;  // +0x590
+    unsigned char _g598[0x4];
     int faction;  // +0x598 character-threat
-    unsigned char _g5a4[0x8];
+    int unknown1436;  // +0x59c
+    int unknown1440;  // +0x5a0
     union {
-        struct { unsigned char _p129[0x2]; bool fallen; };  // +0x5a6 character-movement-helpers
+        struct {
+            bool unknown1444;  // +0x5a4
+            bool unknown1445;  // +0x5a5
+            bool fallen;  // +0x5a6 character-movement-helpers
+            bool unknown1447;  // +0x5a7
+        };
         struct { unsigned char _p130[0x2]; bool m_flinching; };  // +0x5a6 character-finish-thrown-out
         struct { unsigned char _p131[0x2]; bool m_meleeFlinching; };  // +0x5a6 character-melee-animation-end
         struct { unsigned char _pz5a4[0x4]; };
     };
     union {
-        struct { bool knockedOut; };  // +0x5a8 character-trivial
+        struct {
+            bool knockedOut;  // +0x5a8 character-trivial
+            bool unknown1449;  // +0x5a9 character-get-up
+            bool unknown1450;  // +0x5aa
+        };
         struct { bool m_knocked; };  // +0x5a8 character-knock-out
-        struct { unsigned char _p134[0x1]; bool unknown1449; };  // +0x5a9 character-get-up
         struct { unsigned char _pz5a8[0x4]; };
     };
     union {
         struct { int m_hitCount; };  // +0x5ac character-knock-out
         struct { int subAnimation; };  // +0x5ac character-die
+        struct { LevelObject* meleeOpponent; };  // +0x5ac character-aoe-damage
         struct { int unknown1452; };  // +0x5ac character-get-up
         struct { unsigned int fallTime; };  // +0x5ac character-movement-helpers
         struct { unsigned char _pz5ac[0x4]; };
     };
     int m_meleeRecoverTime;  // +0x5b0 character-melee-animation-end
     unsigned int targetDistance;  // +0x5b4 character-shoot
-    unsigned char _g5bc[0x4];
+    int unknown1464;  // +0x5b8
     int nameStrID;  // +0x5bc character-tiny-accessors
-    unsigned char _g5d0[0x10];
+    Vector3 unknown1472;  // +0x5c0
+    unsigned char _u5cc[0x4];
     union {
         struct { AttachedProp* prop; };  // +0x5d0 character-helpers
         struct { const Prop* attachedProp; };  // +0x5d0 character-props
         struct { unsigned char _pz5d0[0x4]; };
     };
     union {
-        struct { bool fightAllowed; };  // +0x5d4 character-tiny-accessors
-        struct { unsigned char _p142[0x1]; bool fightPlayerAllowed; };  // +0x5d5 character-tiny-accessors
+        struct {
+            bool fightAllowed;  // +0x5d4 character-tiny-accessors
+            bool fightPlayerAllowed;  // +0x5d5 character-tiny-accessors
+        };
         struct { unsigned char _pz5d4[0x4]; };
     };
-    unsigned char _g5e0[0x8];
+    unsigned char _g5dc[0x4];
+    int* unknown1500;  // +0x5dc
     union {
         struct { Path* m_path; };  // +0x5e0 character-waypoints
         struct { const Path* followPath; };  // +0x5e0 character-misc
@@ -3212,9 +3463,14 @@ public:
         struct { unsigned char _pz5ec[0x4]; };
     };
     Transformation guardZone;  // +0x5f0 character-misc
-    unsigned char _g648[0x57];
+    float m_farDetectionRadius;  // +0x63c
+    float m_nearDetectionRadius;  // +0x640
+    float m_detectionAngle;  // +0x644
     union {
-        struct { bool closeToDestination; };  // +0x648 character-vehicle-moves
+        struct {
+            bool closeToDestination;  // +0x648 character-vehicle-moves
+            bool exitingVehicle;  // +0x649
+        };
         struct { bool destinationReached; };  // +0x648 character-members
         struct { unsigned char _pz648[0x4]; };
     };
@@ -3233,13 +3489,16 @@ public:
     glitch::core::vector3d<float> turnDirection;  // +0x654 character-members
     float turnSpeed;  // +0x660 character-start-turn
     union {
-        struct { bool turning; };  // +0x664 character-start-turn
-        struct { unsigned char _p161[0x1]; bool b1637; };  // +0x665 character-die
+        struct {
+            bool turning;  // +0x664 character-start-turn
+            bool b1637;  // +0x665 character-die
+            bool running;  // +0x666 character-set-move-animation
+            bool unknown1639;  // +0x667
+        };
         struct { unsigned char _p162[0x1]; bool field665; };  // +0x665 character-set-move-animation
-        struct { unsigned char _p163[0x2]; bool running; };  // +0x666 character-set-move-animation
         struct { unsigned char _pz664[0x4]; };
     };
-    unsigned char _g66c[0x4];
+    int unknown1640;  // +0x668
     union {
         struct { int fireNodeId; };  // +0x66c character-free-fire-objects
         struct { int m_fireEffectId; };  // +0x66c character-show-fire-splash
@@ -3252,14 +3511,21 @@ public:
         struct { unsigned char _pz670[0x4]; };
     };
     union {
-        struct { bool cameraFacesFront; };  // +0x674 character-update-camera-offset
+        struct {
+            bool cameraFacesFront;  // +0x674 character-update-camera-offset
+            bool lockOnWeapon;  // +0x675 character-state
+            bool cameraTracksTarget;  // +0x676 character-update-camera-offset
+            bool turnPending;  // +0x677
+        };
         struct { bool m_rotateDirection; };  // +0x674 character-can-rotate
-        struct { unsigned char _p171[0x1]; bool lockOnWeapon; };  // +0x675 character-state
-        struct { unsigned char _p172[0x2]; bool cameraTracksTarget; };  // +0x676 character-update-camera-offset
         struct { unsigned char _p173[0x2]; bool lockOn; };  // +0x676 character-state
         struct { unsigned char _pz674[0x4]; };
     };
-    unsigned char _g684[0xc];
+    bool unknown1656;  // +0x678
+    bool stoppedDriving;  // +0x679
+    unsigned char _u67a[0x2];
+    float unknown1660;  // +0x67c
+    int unknown1664;  // +0x680
     union {
         struct { int lastCombatTime; };  // +0x684 character-lower-weapon
         struct { int weaponRaised__f61; };  // +0x684 character-change-weapon
@@ -3279,7 +3545,7 @@ public:
         struct { unsigned int burstStartTime; };  // +0x690 character-queries
         struct { unsigned char _pz690[0x4]; };
     };
-    unsigned char _g698[0x4];
+    int unknown1684;  // +0x694
     unsigned int lastClimbTime;  // +0x698 character-state
     unsigned int lastShoutTime;  // +0x69c character-shout
     union {
@@ -3289,14 +3555,20 @@ public:
     };
     float m_lastTarget;  // +0x6a4 character-can-rotate
     union {
-        struct { bool m_lastSmall; };  // +0x6a8 character-can-rotate
-        struct { unsigned char _p186[0x1]; bool m_lastNegative; };  // +0x6a9 character-can-rotate
-        struct { unsigned char _p187[0x2]; bool m_savedDirection; };  // +0x6aa character-can-rotate
-        struct { unsigned char _p188[0x3]; bool coverLocked; };  // +0x6ab character-take-cover
+        struct {
+            bool m_lastSmall;  // +0x6a8 character-can-rotate
+            bool m_lastNegative;  // +0x6a9 character-can-rotate
+            bool m_savedDirection;  // +0x6aa character-can-rotate
+            bool coverLocked;  // +0x6ab character-take-cover
+        };
         struct { unsigned char _pz6a8[0x4]; };
     };
     union {
-        struct { unsigned char _p189[0x1]; bool coverPending; };  // +0x6ad character-take-cover
+        struct {
+            bool unknown1708;  // +0x6ac
+            bool coverPending;  // +0x6ad character-take-cover
+        };
+        struct { bool m_weaponOffsetValid; };  // +0x6ac character-use-weapon
         struct { unsigned char _p190[0x1]; bool coverShotPending; };  // +0x6ad character-shoot
         struct { unsigned char _p191[0x1]; bool m_aimReady; };  // +0x6ad character-is-ready-to-shoot
         struct { unsigned char _pz6ac[0x4]; };
@@ -3311,15 +3583,22 @@ public:
         struct { int weaponType; };  // +0x6b4 character-accessors
         struct { unsigned char _pz6b4[0x4]; };
     };
-    unsigned char _g6d0[0x18];
+    unsigned char _g6bc[0x4];
+    int burstDelay;  // +0x6bc
+    int burstDuration;  // +0x6c0
+    float unknown1732;  // +0x6c4
+    unsigned char _u6c8[0x8];
     float minSweetSpot;  // +0x6d0 character-misc
     float maxSweetSpot;  // +0x6d4 character-misc
-    unsigned char _g6e0[0x8];
+    int unknown1752;  // +0x6d8
+    unsigned char _g6e0[0x4];
     int nextAnimation;  // +0x6e0 character-helpers
     union {
-        struct { bool m_firing; };  // +0x6e4 character-fire-update
+        struct {
+            bool m_firing;  // +0x6e4 character-fire-update
+            bool burning;  // +0x6e5 character-die
+        };
         struct { bool onFire; };  // +0x6e4 character-set-on-fire
-        struct { unsigned char _p198[0x1]; bool burning; };  // +0x6e5 character-die
         struct { unsigned char _pz6e4[0x4]; };
     };
     int fireStartTime;  // +0x6e8 character-set-on-fire
@@ -3329,6 +3608,8 @@ public:
         struct { unsigned char _pz6ec[0x4]; };
     };
     bool coverTransition;  // +0x6f0 character-take-cover
+    bool unknown1777;  // +0x6f1
+    bool unknown1778;  // +0x6f2
 };
 
 class GameObjectManager {
@@ -3427,6 +3708,7 @@ const void* dispatch__f18() const { return *reinterpret_cast<const void* const*>
 
 class Player : public SavePositionInterface, public Character {
 public:
+    Vehicle* playerVehicle() { return reinterpret_cast<Vehicle* (*)(Player*)>((*reinterpret_cast<void* const* const*>(this))[17])(this); }  // slot 17 of the Player vtable at +0
     static Player* s_player;
     Attachment* attachment() { return reinterpret_cast<Attachment* (*)(Player*)>((*reinterpret_cast<void* const* const*>(this))[18])(this); }  // slot 18 of the Player vtable at +0
     virtual void unobservedSlot1();  // slot 1
@@ -3530,6 +3812,7 @@ public:
     void _SetTarget(LevelObject* target, bool force);
     Character* character() { return (Character*)((unsigned char*)this + 4); }
     void delockTarget();
+    void onObjectKilled(LevelObject* object);
     unsigned char _g4f8[0x4f8 - S_Player];
     b2FilterData__f47 collisionFilter;  // +0x4f8 character-visibility
     unsigned char _g554[0x56];
@@ -3560,16 +3843,28 @@ public:
     static const Behavior* SHUTDOWN;
 };
 
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+    void incrementMayhemPoints(int points);
+};
+
 class AIController {
 public:
+    explicit AIController(LevelObject* object);
+    ~AIController();
     void setBehavior(const Behavior* behavior);
+    void reset();
+    unsigned char unobserved[0x188];
 };
 
 class b2Shape {
 public:
-    unsigned char _g8[0x8 - S_b2Shape];
+    unsigned char _g4[0x4 - S_b2Shape];
+    int m_type;  // +0x4 character-move-covered
     b2Shape* m_next;  // +0x8 character-collisions-splash-kick
-    unsigned char _g20[0x14];
+    b2Body* m_body;  // +0xc character-aoe-damage
+    unsigned char _g20[0x10];
     union {
         struct { unsigned char _p235[0x2]; b2FilterData__f22 m_filter; };  // +0x22 character-collisions-splash-kick
         struct { unsigned char _p236[0x2]; b2FilterData__f47 m_filter__f47; };  // +0x22 character-visibility
@@ -3577,8 +3872,20 @@ public:
     };
 };
 
+class b2PolygonShape : public b2Shape {
+public:
+    unsigned char _g28[0x10];
+    b2OBB m_obb;  // +0x38 character-move-covered
+};
+
+struct b2AABB {
+    b2Vec2 lowerBound;
+    b2Vec2 upperBound;
+};
+
 class b2World {
 public:
+    int Query(const b2AABB& aabb, b2Shape** shapes, int maxCount);
     void Refilter(b2Shape* shape);
     void DestroyBody(b2Body* body);
     b2Body* CreateBody(const b2BodyDef* def);
@@ -3603,16 +3910,31 @@ public:
 
 class FactionsManager {
 public:
+    bool isFriendly(int first, int second);
     static FactionsManager* getInstance();
     bool isHostile(int first, int second);
     int getReputationLevel(int first, int second);
 };
 
+class CameraController {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual Vector3 getRight() const;  // slot 5
+};
+
 class CameraManager {
 public:
     static CameraManager* getInstance();
+    const Vector3& getLookAt() const;
+    const Vector3& getPosition() const;
     void enterMode(int mode, LevelObject* target, float blend, int flags);
     Camera* camera;  // +0x0 character-update-cover-movement-direction
+    int unknown4;
+    CameraController* controller;  // +0x8 character-use-weapon
 };
 
 class NPC {
@@ -3627,6 +3949,8 @@ public:
     void recordCarStolen(int car);
     void recordNumPplBurntStat();
     void recordDeath(Character& character);
+    void recordFallToDeath();
+    void recordRanOverPed();
 };
 
 class Box2DUserInfo {
@@ -3634,14 +3958,19 @@ public:
     ~Box2DUserInfo();
     static void Free(void* pointer);
     Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
-    unsigned char _g8[0x8 - S_Box2DUserInfo];
+    LevelObject* m_owner;  // +0x0 character-aoe-damage
+    unsigned char _g8[0x4];
     float height;  // +0x8 character-climb
     unsigned char _end[0x18];
 };
 
 class CControlManager {
 public:
+    void exitVehicle(bool animated);
     bool isLocked() const;
+    void lock();
+    void unlock();
+    void enterSniping(bool animated);
 };
 
 struct b2BodyDef {
@@ -3732,30 +4061,197 @@ public:
     void unlockWeapon(int weapon, WeaponInfos& infos, bool notify);
 };
 
+template<class T> class GameAllocator {};
+
+namespace std {
+template<class T> class allocator {};
+struct __true_type {};
+
+// The STLport vector, with the members that this unit uses.
+template<class T> class vector<T, allocator<T> > {
+public:
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+    void resize(unsigned int count, const T& value = T());
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+template<class T> class vector<T, GameAllocator<T> > {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    vector(const vector& other);
+    ~vector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+    unsigned int size() const { return finish - start; }
+    const T& operator[](unsigned int index) const { return start[index]; }
+    T* begin() { return start; }
+    T* end() { return finish; }
+    T* erase(T* first, T* last)
+    {
+        if (first != last)
+            finish = first;
+        return first;
+    }
+    void insert(T* position, unsigned int count, const T& value) { _M_fill_insert(position, count, value); }
+    void resize(unsigned int count, const T& value = T())
+    {
+        if (count < size())
+            erase(begin() + count, end());
+        else
+            insert(end(), count - size(), value);
+    }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
+        }
+    }
+    void _M_fill_insert(T* position, unsigned int count, const T& value);
+    void _M_insert_overflow(T* position, const T& value, const __true_type& trivial, unsigned int count, bool atEnd);
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+}
+
+namespace glitch {
+namespace collada {
+class CColladaFactory {
+};
+
+struct SGeometry {
+    int unknown0;
+    const char* name;
+};
+
+struct SLibraries {
+    unsigned char unknown0[0x64];
+    unsigned int geometryCount;
+};
+
+struct SCollada {
+    unsigned char unknown0[0x20];
+    SLibraries* libraries;
+};
+
+struct CResFile {
+    unsigned char unknown0[0x24];
+    SCollada* collada;
+};
+
+class CColladaDatabase {
+public:
+    CColladaDatabase(const char* file, CColladaFactory* factory);
+    const SGeometry* getGeometry(int index) const;
+    CColladaDatabase() : resource(0), factory(&DefaultFactory) {}
+    CColladaDatabase(const CColladaDatabase& other);
+    ~CColladaDatabase();
+    CColladaDatabase& operator=(const CColladaDatabase& other);
+
+    static CColladaFactory DefaultFactory;
+
+    CResFile* resource;
+    CColladaFactory* factory;
+};
+}
+}
+
 class AllInOneDefinition {
 public:
     int GetMeshIdx(const char* name) const;
 
-private:
-    unsigned char unknown0[20];
-    GameVector<const char*> meshNames; 
+    const char* file;
+    unsigned int count;
+    int unknown8;
+    glitch::collada::CColladaDatabase database;  // +0xc
+    std::vector<const char*, GameAllocator<const char*> > meshNames;  // +0x14
+};
+
+struct AllInOneAnimation {
+    AllInOneAnimation() : root(0), mesh(0), shadow(0), helperA(0), helperB(0) {}
+
+    glitch::scene::ISceneNode* root;
+    void* mesh;
+    glitch::scene::ISceneNode* shadow;
+    glitch::scene::ISceneNode* head;
+    int unknown16;
+    AllInOneHelper* helperA;  // the SceneAnimationSet
+    AllInOneHelper* helperB;  // the AnimatorTreeSelector
 };
 
 class AllInOneInfo {
 public:
-    __attribute__((used)) ~AllInOneInfo();
+    AllInOneInfo()
+    {
+        inUse = false;
+        node = 0;
+        rootNode = 0;
+        shadowNode = 0;
+    }
+    __attribute__((used, noinline)) ~AllInOneInfo();
+    void Construct(AllInOneDefinition& definition);
 
-private:
-    int unknown0;
-    glitch::scene::ISceneNode* node; 
-    GameVector<int> entries;         
-    unsigned char unknown20[28];
-    AllInOneHelper* helperA;         
-    AllInOneHelper* helperB;         
+    bool inUse;
+    glitch::scene::ISceneNode* node;
+    GameVector<glitch::scene::ISceneNode*> meshes;
+    glitch::scene::ISceneNode* rootNode;
+    glitch::scene::ISceneNode* shadowNode;
+    AllInOneAnimation animation;  // +0x1c
 };
+
+// push_back has several callers in the retail unit. The explicit instantiation declaration keeps
+// GCC from inlining it early, as it does with a function that has a single caller.
+extern template void std::vector<const char*, GameAllocator<const char*> >::push_back(const char* const&);
+
+void InitAllInOnes();
+
+class CLightFactory : public glitch::collada::CColladaFactory {
+public:
+    static CLightFactory* getInstance();
+};
+
+struct MemStat {
+    int values[2];
+};
+
+void GetMemStat(MemStat& stat);
+
+static const char kCharacterMeshPrefix[] = "char_";
+
+extern bool gUseAllInOneAnims;
+extern bool gTempFirstTime;
+extern AllInOneDefinition gAllInOneDefinitions[4];
+extern std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> > gAllInOnes[4];
 
 extern "C" double sin(double);
 extern "C" double cos(double);
+extern "C" float acosf(float);
+
+template<class T> void glitch::core::vector3d<T>::rotateXYBy(double degrees, const vector3d<T>& center)
+{
+    degrees *= 3.14159265358979323846 / 180.0;
+    const T cs = (T)cos(degrees);
+    const T sn = (T)sin(degrees);
+    X -= center.X;
+    Y -= center.Y;
+    set((T)(X * cs - Y * sn), (T)(X * sn + Y * cs), Z);
+    X += center.X;
+    Y += center.Y;
+}
+
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 
 namespace glitch {
@@ -4056,7 +4552,7 @@ void Character::goToIdle()
 {
     if (isInAVehicle())
         return;
-    if (!animator.isCurrentMainAnimation(83))
+    if (!isCurrentMainAnimation(83))
         dispatch__f8()->setAnimation(this, 83, 1.0f, false, 6, 125, false);
 }
 
@@ -4460,17 +4956,17 @@ void Character::startBurst()
 
 bool Character::isThrowingDriver() const
 {
-    return animator.isCurrentMainAnimation(160) || animator.isCurrentMainAnimation(161);
+    return isCurrentMainAnimation(160) || isCurrentMainAnimation(161);
 }
 
 bool Character::isGoingBehindCover() const
 {
-    return animator.isCurrentMainAnimation(128) || animator.isCurrentMainAnimation(129);
+    return isCurrentMainAnimation(128) || isCurrentMainAnimation(129);
 }
 
 inline __attribute__((noinline)) bool Character::isDown() const
 {
-    return animator.isCurrentMainAnimation(-1) || animator.isCurrentMainAnimation(73);
+    return isCurrentMainAnimation(-1) || isCurrentMainAnimation(73);
 }
 
 void Character::fall()
@@ -4939,7 +5435,7 @@ bool Character::isStopped() const
         return hasReachedDestination();
     if (getVehicle())
         return getVehicle()->isStopped();
-    return animator.isCurrentMainAnimation(83);
+    return isCurrentMainAnimation(83);
 }
 
 void Character::onAttacked()
@@ -4959,14 +5455,14 @@ float Character::calculateScale(float height)
 
 bool Character::isBehindCover() const
 {
-    return animator.isCurrentMainAnimation(86) || animator.isCurrentMainAnimation(166)
-        || animator.isCurrentMainAnimation(168) || animator.isCurrentMainAnimation(84)
-        || animator.isCurrentMainAnimation(121);
+    return isCurrentMainAnimation(86) || isCurrentMainAnimation(166)
+        || isCurrentMainAnimation(168) || isCurrentMainAnimation(84)
+        || isCurrentMainAnimation(121);
 }
 
 void Character::lean(float first, float second)
 {
-    if (animator.isCurrentMainAnimation(2) || bumpTarget__f34)
+    if (isCurrentMainAnimation(2) || bumpTarget__f34)
         return;
     int animation = AnimationManager::getInstance()->getAnimation(animationSetRef(), 156);
     treeSelector->setBlend2Weights(animation, first, second);
@@ -5260,7 +5756,7 @@ void Character::meleeAttack()
     }
 
     if (meleeCombo < 0) {
-        if (!animator.isCurrentMainAnimation(103) || animator.isMainAnimationEnded()) {
+        if (!isCurrentMainAnimation(103) || isMainAnimationEnded()) {
             meleeChained = false;
             meleeCombo = 0;
             meleeHits = 0;
@@ -5294,7 +5790,7 @@ void Character::lowerWeapon(bool resetCombat)
         } else {
             playFullAnimation(83);
         }
-    } else if (!animator.isCurrentSubAnimation(121)) {
+    } else if (!isCurrentSubAnimation(121)) {
         removeSubAnimation(125);
     }
 
@@ -5304,6 +5800,85 @@ void Character::lowerWeapon(bool resetCombat)
     weaponRaised = false;
     if (resetCombat)
         lastCombatTime = 0;
+}
+
+void Character::moveCovered(float angle, float speed)
+{
+    if (Application::GetInstance()->subsystem->timer->getTime() < lastShotTime + 300)
+        return;
+    if (isCurrentMainAnimation(121))
+        return;
+
+    float scale = calculateScale(speed);
+    int animation;
+    if (isCurrentMainAnimation(1)) {
+        animation = coverCrouched ? 84 : 86;
+        scale = 1.0f;
+        coverRequested = true;
+    } else {
+        if (speed >= 1.0f) {
+            glitch::core::quaternion rotation;
+            Vector3 direction;
+            rotation.fromAngleAxis(-(angle - glitch::core::PI), Vector3(0.0f, 0.0f, 1.0f));
+            direction = rotation * cameraDirection;
+            direction.Z = 0.0f;
+            direction.normalize();
+            const Vector3 forward(movementNormal);
+            const float facing = forward.dotProduct(direction);
+            if (facing > 0.9396926f) {
+                Vector3 look;
+                look = rotation.fromAngleAxis(angle, Vector3(0.0f, 0.0f, 1.0f))
+                    * (CameraManager::getInstance()->getLookAt() - CameraManager::getInstance()->getPosition()).normalize();
+                if (isCurrentPlayer() && -forward.X * look.X + -forward.Y * look.Y + -forward.Z * look.Z > 0.707f && !hurdling && !m_climbing
+                    && !isCurrentMainAnimation(121) && m_coverShape->m_type == 1) {
+                    Box2DUserInfo* info = static_cast<Box2DUserInfo*>(m_coverShape->m_body->GetUserData());
+                    if (info->height - GetPosition().Z <= 110.0f && info->height - GetPosition().Z >= 40.0f) {
+                        const b2Vec2 size = m_coverShape->m_obb.extents;
+                        const b2Mat22 orientation = m_coverShape->m_obb.R;
+                        const b2Vec2 normal(movementNormal.X, movementNormal.Y);
+                        const b2Vec2 extents = b2Mul(m_coverShape->m_body->m_xf.R, b2Mul(orientation, size));
+                        const float thickness = __builtin_fabsf(b2Dot(normal, extents)) * 2.0f;
+                        if (thickness > 0.15f) {
+                            Vector3 hit;
+                            if (!Player::s_player->TestRay(Player::s_player->GetPosition() + Vector3(0.0f, 0.0f, 120.0f),
+                                    -movementNormal * 160.0f, false, true, false, &hit, 0, 0, 0)) {
+                                if ((Player::s_player->GetPosition() + Vector3(0.0f, 0.0f, 120.0f) - hit).getLengthSQ()
+                                    > 6400.0f) {
+                                    leaveCover();
+                                    climb(info, movementNormal);
+                                }
+                            } else {
+                                leaveCover();
+                                if (info->height - GetPosition().Z >= 90.0f && thickness <= 1.1f
+                                    && !Player::s_player->TestRay(Player::s_player->GetPosition()
+                                                + Vector3(0.0f, 0.0f, 60.0f) - movementNormal * 160.0f,
+                                        Vector3(30.0f, 0.0f, -120.0f), false, true, false, 0, 0, 0, 0))
+                                    hurdle(movementNormal);
+                                else
+                                    climb(info, movementNormal);
+                            }
+                            return;
+                        }
+                    }
+                }
+                speed = 0.0f;
+            } else if (facing < -0.9396927f) {
+                if (isCurrentPlayer())
+                    static_cast<Player*>(this)->unobservedSlot31();
+                speed = 0.0f;
+            }
+        }
+        if (speed > 0.0f) {
+            if (isCurrentPlayer())
+                updateCoverMovementDirection(angle);
+            animation = coverCrouched ? 166 : 168;
+        } else {
+            animation = coverCrouched ? 84 : 86;
+            coverMoving = true;
+            scale = 1.0f;
+        }
+    }
+    setAnimation2(animation, scale, true, 1, 125, 0);
 }
 
 void Character::takeCover()
@@ -5331,8 +5906,8 @@ void Character::takeCover()
     coverRequested = true;
     coverPending = true;
     if (coverCrouched) {
-        if (animator.isCurrentAnimation(127, true)) {
-            if (animator.isMainAnimationEnded()) {
+        if (isCurrentAnimation(127, true)) {
+            if (isMainAnimationEnded()) {
                 setAnimation2(128, 1.0f, false, 6, 125, 0);
                 setNextAnimation2(84, 1.0f, true, 1, 125);
             }
@@ -5341,8 +5916,8 @@ void Character::takeCover()
             setNextAnimation2(84, 1.0f, true, 1, 125);
         }
     } else {
-        if (animator.isCurrentAnimation(127, true)) {
-            if (animator.isMainAnimationEnded())
+        if (isCurrentAnimation(127, true)) {
+            if (isMainAnimationEnded())
                 setAnimation2(86, 1.0f, false, 6, 125, 0);
         } else {
             setAnimation2(86, 1.0f, false, 6, 125, 0);
@@ -5642,11 +6217,11 @@ void Character::die(bool idleDeath, bool)
     if (!subAnimation)
         removeSubAnimation(0);
 
-    if (idleDeath && !animator.isCurrentMainAnimation(74) && !animator.isCurrentMainAnimation(73)
-        && !animator.isCurrentMainAnimation(72) && !animator.isCurrentMainAnimation(26)
-        && !animator.isCurrentMainAnimation(27) && !animator.isCurrentMainAnimation(28)
-        && !animator.isCurrentMainAnimation(29) && !animator.isCurrentMainAnimation(30)
-        && !animator.isCurrentMainAnimation(94) && !isInAVehicle() && (owner->flags & 1)
+    if (idleDeath && !isCurrentMainAnimation(74) && !isCurrentMainAnimation(73)
+        && !isCurrentMainAnimation(72) && !isCurrentMainAnimation(26)
+        && !isCurrentMainAnimation(27) && !isCurrentMainAnimation(28)
+        && !isCurrentMainAnimation(29) && !isCurrentMainAnimation(30)
+        && !isCurrentMainAnimation(94) && !isInAVehicle() && (owner->flags & 1)
         && !subAnimation) {
         slot98__f62(89, 1.0f, false, 6, 125, 0);
         stateFlags |= 0x2000;
@@ -5692,7 +6267,7 @@ void Character::die(bool idleDeath, bool)
     stateFlags &= ~1u;
 }
 
-inline __attribute__((used)) int AllInOneDefinition::GetMeshIdx(const char* name) const
+inline __attribute__((used, noinline)) int AllInOneDefinition::GetMeshIdx(const char* name) const
 {
     for (unsigned int i = 0; i < meshNames.size(); ++i) {
         if (strstr(name, meshNames[i]))
@@ -5703,10 +6278,10 @@ inline __attribute__((used)) int AllInOneDefinition::GetMeshIdx(const char* name
 
 inline AllInOneInfo::~AllInOneInfo()
 {
-    delete helperB;
-    helperB = 0;
-    delete helperA;
-    helperA = 0;
+    delete animation.helperB;
+    animation.helperB = 0;
+    delete animation.helperA;
+    animation.helperA = 0;
     node->drop();
 }
 
@@ -5759,17 +6334,17 @@ bool Character::isReadyToShoot() const
 {
     if (!hasWeaponDrawn())
         return true;
-    if (m_animator.isCurrentAnimation(127, true))
+    if (isCurrentAnimation(127, true))
         return true;
-    if (m_animator.isCurrentAnimation(1, true)) {
+    if (isCurrentAnimation(1, true)) {
         if (!m_aimReady)
             return true;
-        if (m_animator.isMainAnimationEnded())
+        if (isMainAnimationEnded())
             return true;
     }
-    if (__builtin_expect(m_animator.isCurrentAnimation(85, true), 0)
-        || m_animator.isCurrentAnimation(87, true))
-        return m_animator.isMainAnimationEnded();
+    if (__builtin_expect(isCurrentAnimation(85, true), 0)
+        || isCurrentAnimation(87, true))
+        return isMainAnimationEnded();
     return false;
 }
 
@@ -5798,7 +6373,7 @@ void Character::updateSubAnimation()
         return;
     AnimationManager::getInstance();
     if (m_subAnimationClip >= 0 && !m_subAnimationLoop) {
-        if (!m_animator.isSubAnimationEnded()
+        if (!isSubAnimationEnded()
             && (!(m_flags & 1) || !ScriptManager::getInstance()->isInCinematic()))
             return;
         if (m_subAnimation == 1 || m_subAnimation == 127 || m_subAnimation == 121)
@@ -5958,6 +6533,24 @@ bool Character::canRotate(float angle, float target, float tolerance)
     }
     m_lastTarget = target;
     return result;
+}
+
+void DeinitAllInOnes()
+{
+    for (int i = 0; i < 4; ++i) {
+        std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> >& infos = gAllInOnes[i];
+        for (int j = 0; j < infos.size(); ++j) {
+            AllInOneInfo*& info = infos[j];
+            delete info;
+            info = 0;
+        }
+        infos.resize(0);
+    }
+    for (int i = 0; i < 4; ++i) {
+        gAllInOneDefinitions[i].database = glitch::collada::CColladaDatabase();
+        gAllInOneDefinitions[i].meshNames.resize(0);
+    }
+    gTempFirstTime = true;
 }
 
 void Character::startDriving()
@@ -6120,7 +6713,7 @@ void Character::meleeFlinch()
 {
     if (m_knocked)
         return;
-    if (!m_animator.isCurrentMainAnimation(103) || m_animator.isMainAnimationEnded()
+    if (!isCurrentMainAnimation(103) || isMainAnimationEnded()
         || m_flinchVariant != m_lastFlinchVariant) {
         m_lastFlinchVariant = m_flinchVariant;
         AnimationManager::getInstance()->switchAnimation(m_animationSet, 103, m_animationSet,
@@ -6219,3 +6812,778 @@ void Character::reparentToWorld()
     getBody()->SetXForm(b2Vec2(position.X / 100.0f, position.Y / 100.0f), 0.0f);
 }
 
+// ---- fragments matched on this class view after the merge
+
+bool Character::removeMainAnimation(int blend)
+{
+    return setAnimation(-1, 1.0f, false, 6, blend, 0);
+}
+
+bool Character::removeSubAnimation(int blend)
+{
+    return setAnimation(-2, 1.0f, false, 6, blend, 0);
+}
+
+bool Character::setAnimation(int anim, float speed, bool loop, int blendIn, int blendOut,
+    AnimationEndCallback callback)
+{
+    m_currentClip.set(anim, speed, loop, blendIn, blendOut, callback);
+    if (anim < 0)
+        m_currentClip.clipId = anim;
+    if (AnimationManager::isSubAnimation(m_currentClip.clipId))
+        m_nextSubAnimation.anim = -1;
+    else
+        m_nextAnimation.anim = -1;
+    return setAnimationClip(m_currentClip, blendOut);
+}
+
+void Character::teleportTo(const LevelObject* object)
+{
+    if (isInAVehicle()) {
+        if (getVehicle())
+            getVehicle()->Stop();
+        setAnimation2(83, 1.0f, false, 6, 125, 0);
+        CControlManager* controls = Application::GetInstance()->controls;
+        controls->exitVehicle(!ScriptManager::getInstance()->isInCinematic());
+        getWeapon()->show();
+        setVehicle(0);
+    }
+    sceneNode->setRotation(object->GetRotation());
+    SetPosition(object->GetPosition());
+    PhysicAttributes* attributes = physics;
+    unsigned short room = object->GetMatID();
+    unsigned short triangle = object->GetTriID();
+    attributes->Init(room, triangle, GetPosition());
+}
+
+void Character::clean()
+{
+    EventManager* events = EventManager::s_eventManager;
+    events->detach(22, this);
+    events->detach(21, this);
+
+    if (vehicle && (movementFlags & 0x2000000) && getVehicle()) {
+        vehicle->removePassenger(this);
+        movementFlags &= ~0x2000000u;
+    }
+
+    const bool keep4 = LevelObject::m_flags & 4;
+    const bool keep256 = LevelObject::m_flags & 0x100;
+    LevelObject::m_flags = 0;
+    if (keep4)
+        LevelObject::m_flags |= 4;
+    else
+        LevelObject::m_flags &= ~4u;
+    if (keep256)
+        LevelObject::m_flags |= 0x100;
+    else
+        LevelObject::m_flags &= ~0x100u;
+
+    turnDirection.X = 0.0f;
+    turnDirection.Y = 0.0f;
+    turnDirection.Z = 0.0f;
+    turning = false;
+    cleanPhysic();
+    vehicle = 0;
+    target = 0;
+    removeBloodPuddle();
+
+    stopParticlesFX(bigWaterSplash);
+    stopParticlesFX(smallWaterSplash);
+    acceleration = 0.0f;
+    braking = 0.0f;
+    turnAmount = 0.0f;
+    pitch = 0.0f;
+    aiSetDestination(0);
+    aiSetTarget(0);
+    clearFollowPath();
+
+    if (taggedVehicle) {
+        taggedVehicle->tagger = 0;
+        taggedVehicle = 0;
+    }
+    if (prop)
+        detachProp();
+    lastVehicle = 0;
+    if (fireNode) {
+        fireNode->setVisible(false);
+        freeFireObjects();
+    }
+
+    aiming = false;
+    weaponRaised = false;
+    intentions = 0;
+    m_mainClip.reset();
+    m_subClip.reset();
+
+    if (!GameObjectManager::isCritter(this))
+        AnimationManager::getInstance()->resetCombatAnimList(*this);
+    setAnimation2(83, 1.0f, false, 6, 125, 0);
+    setAnimation2(91, 1.0f, false, 6, 125, 0);
+
+    b1149 = false;
+    doorIndex = 0;
+    unknown1752 = 0;
+    seatedInVehicle = false;
+    m_thrown = false;
+    if (coverEntered && cover)
+        cover->slot->marker->active = false;
+    coverEntered = false;
+    coverMoving = true;
+    coverMovingLeft = false;
+    coverMovingRight = false;
+    coverAnimation = 4;
+    coverDirection = -1;
+    coverAngle = 0.0f;
+    cover = 0;
+    coverState = 0;
+    unknown1108 = true;
+    if (previousWeapon >= 0) {
+        setWeapon(previousWeapon);
+        previousWeapon = -1;
+    }
+    coverLocked = false;
+}
+
+void Character::enable()
+{
+    const int wasEnabled = isEnabled();
+    LevelObject::enable();
+    m_thrown = false;
+    unknown1119 = true;
+    intentions = 0;
+    if (!wasEnabled) {
+        init();
+        setAnimation2(83, 1.0f, false, 1, 0, 0);
+        setAnimation2(91, 1.0f, false, 1, 0, 0);
+    }
+    physics->ResetPlaneGrounds();
+}
+
+void Character::copStop()
+{
+    Vehicle* car = getVehicle();
+    car->brake(1.0f);
+    vector3df direction = target->GetPosition() - vehicle->GetPosition();
+    if (car->getSpeed() <= 0.0f || direction.dotProduct(vehicle->GetFront()) <= 0.0f) {
+        unknown1195 = true;
+        maneuver = 0;
+    } else {
+        car->steer(1, 1.0f);
+    }
+}
+
+bool Character::canBurst() const
+{
+    unsigned int now = currentTime();
+    if (burstStartTime == 0 || burstStartTime + burstDelay > now)
+        return true;
+    int multiplier = 1;
+    if (isInAVehicle())
+        multiplier = 5;
+    return now > burstStartTime + burstDelay + multiplier * burstDuration;
+}
+
+class IEvent {
+public:
+    virtual ~IEvent();
+    virtual int getType() const;
+};
+class ObjectEvent : public IEvent {
+public:
+    int unknown4;
+    LevelObject* object;
+};
+
+void Character::onEvent(const IEvent* event, const EventManager*)
+{
+    LevelObject* object;
+    const int type = event->getType();
+    if (type == 21)
+        object = static_cast<const ObjectEvent*>(event)->object;
+    else if (type == 22)
+        object = static_cast<const ObjectEvent*>(event)->object;
+    if (object == lastAttacker())
+        target = 0;
+    if (object == lastVictim())
+        m_lastVehicle = 0;
+    if (!isDriving() && object == getVehicle())
+        setVehicle(0);
+    if (object == aiGetDestination())
+        aiSetDestination(0);
+}
+
+void Character::turnToward(const vector3df& point, bool onlyWhileTurning)
+{
+    if (onlyWhileTurning && !turnPending)
+        return;
+    const vector3df offset = point - GetPosition();
+    vector3df direction(offset.X, offset.Y, 0.0f);
+    direction.normalize();
+    glitch::core::quaternion rotation;
+    if (vector3df(-direction.X, direction.Y, direction.Z).dotProduct(vector3df(0.0f, -1.0f, 0.0f)) <= -1.0f)
+        rotation.fromAngleAxis(3.14159265f, vector3df(0.0f, 0.0f, 1.0f));
+    else
+        rotation.rotationFromTo(vector3df(0.0f, -1.0f, 0.0f), vector3df(-offset.X, offset.Y, 0.0f));
+    rotation.normalize();
+    sceneNode->setRotation(rotation);
+    sceneNode->updateAbsolutePosition(false);
+    turnPending = false;
+}
+
+void Character::finishedStopDriving()
+{
+    stoppedDriving = true;
+    if (isCurrentPlayer() && getVehicle() && getVehicle()->GetMetatype() == 62)
+        WeaponManager::s_weaponManager->lockWeapon(4, *Player::s_player->getWeaponInfos());
+    if (hasFlag(0x2000000)) {
+        vehicle->removePassenger(this);
+        movementFlags &= ~0x2000000u;
+    }
+    movementFlags &= ~0x800400u;
+    if (hasFlag(0x40000000))
+        movementFlags &= ~0x40000000u;
+    resetCollisions();
+    if (vehicle && vehicle->getBody() && vehicle->m_immobile)
+        vehicle->mobilize();
+    const bool animationLocked = vehicle->animationLocked;
+    setVehicle(0);
+    aiSetVehicle(0);
+    intentions &= ~12;
+    reparentToWorld();
+    movementFlags &= ~0x10000u;
+    if (animationLocked)
+        setAnimation2(134, 1.0f, false, 6, 125, 0);
+}
+
+void Character::steerTowardDeepWater()
+{
+    Vehicle* car = vehicle;
+    if (maneuver != 4)
+        car->accelerate(hasFlag(4) ? 1.0f : 0.5f);
+    float left = physics->GetHeight(car->getWheel(0)->position, boundingHeight(), 0, false);
+    float right = physics->GetHeight(car->getWheel(1)->position, boundingHeight(), 0, false);
+    if (left < right)
+        car->steer(0, right / 250.0f + 1.0f);
+    else
+        car->steer(1, right / 250.0f + 1.0f);
+}
+
+void Character::getInVehicle(Vehicle& target)
+{
+    int targetDoor = doorIndex;
+    vehicle = &target;
+    bool left = target.isLeftDoor(targetDoor);
+    if (vehicle && !hasFlag(0x10000)) {
+        movementFlags |= 0x10000;
+        removeCollisions();
+        vehicle->immobilize();
+        if (left) {
+            if (!vehicle->m_driver
+                || FactionsManager::getInstance()->isFriendly(faction, vehicle->m_driver->faction)) {
+                if (vehicle->getFreeLeftSeat() != -1) {
+                    AnimationManager::getInstance()->switchAnimation(animationSet, 148, animationSet, 149);
+                    setAnimation2(148, vehicle->m_enterAnimationSpeed, false, 0, 125, 0);
+                } else {
+                    inVehicleTransition = true;
+                }
+            }
+        } else if (vehicle->getFreeRightSeat() != -1) {
+            AnimationManager::getInstance()->switchAnimation(animationSet, 148, animationSet, 150);
+            setAnimation2(148, vehicle->m_enterAnimationSpeed, false, 0, 125, 0);
+        } else {
+            inVehicleTransition = true;
+        }
+    }
+}
+
+void Character::correctCrash()
+{
+    vehicle->reverse(hasFlag(4) ? 1.0f : 0.5f);
+
+    vector3df position = vehicle->GetPosition();
+    vector3df away = destination - position;
+    away.rotateXYBy(90.0, vector3df());
+    float side = away.dotProduct(vehicle->GetFront());
+
+    vector3df toTarget = reachableDestination - vehicle->GetPosition();
+    float dot = toTarget.dotProduct(-vehicle->GetFront());
+    double distanceSQ = toTarget.getLengthSQ();
+    double distance = sqrt(distanceSQ);
+    float cosine = dot / (-vehicle->GetFront().getLength() * (float)distance);
+    float angle = acosf(glitch::core::clamp(cosine, -1.0f, 1.0f));
+    if (distanceSQ < 0.1)
+        angle = 0;
+
+    bool reset;
+    if (side > 0) {
+        if (crashSide == 2) {
+            crashSide = 1;
+            reset = false;
+        } else {
+            reset = crashSide == 0;
+        }
+        vehicle->steer(0, 1.0f);
+    } else {
+        if (crashSide == 2) {
+            crashSide = 0;
+            reset = false;
+        } else {
+            reset = crashSide == 1;
+        }
+        vehicle->steer(1, 1.0f);
+    }
+
+    if (vehicle->m_front.dotProduct(GetFront()) < 0 || angle < 0.2f || reset)
+        vehicle->flags &= ~0x80000u;
+}
+
+void Character::drive(const vector3df& point)
+{
+    if (hasFlag(0x100) && Player::s_player->playerVehicle())
+        vehicle->flags |= 0x10000000u;
+
+    vector3df toTarget = destination - vehicle->GetPosition();
+    vector3df away = toTarget;
+    away.rotateXYBy(90.0, vector3df());
+    float side = away.dotProduct(vehicle->GetFront());
+
+    float angle = 0.0f;
+    double distanceSQ = toTarget.getLengthSQ();
+    if (!(distanceSQ < 0.1)) {
+        float dot = toTarget.dotProduct(-vehicle->GetFront());
+        double distance = sqrt(distanceSQ);
+        float cosine = dot / (-vehicle->GetFront().getLength() * (float)distance);
+        angle = acosf(glitch::core::clamp(cosine, -1.0f, 1.0f));
+    }
+    float amount = angle > 1.57079633f ? 1.0f : angle / 1.57079633f;
+    if (side < 0)
+        vehicle->steer(0, amount);
+    else
+        vehicle->steer(1, amount);
+    if (maneuver != 4)
+        vehicle->accelerate(hasFlag(4) ? 1.0f : 0.5f);
+}
+
+void Character::getOutOfVehicle(bool left, bool animate)
+{
+    if (!vehicle)
+        return;
+
+    if (isHighlighted())
+        vehicle->showHighlight(-1);
+    movementFlags |= 0x10000;
+    vehicle->immobilize();
+    exitingVehicle = true;
+    if (hasFlag(0x2000000)) {
+        vehicle->removePassenger(this);
+        movementFlags &= ~0x2000000u;
+    }
+    movementFlags &= ~0x400u;
+    if (isCurrentPlayer() && getVehicle() && getVehicle()->GetMetatype() == 62)
+        WeaponManager::s_weaponManager->lockWeapon(4, *Player::s_player->getWeaponInfos());
+    if (vehicle->physics)
+        physics->SetPhysicInfo(*vehicle->physics, 0, 0);
+    show(false);
+    removeSubAnimation(0);
+
+    int animation;
+    if (left) {
+        animation = vehicle->getLeftExitAnimation();
+        reparentNodeAndInheritOrientation(vehicle->driverDoor, sceneNode);
+    } else {
+        animation = vehicle->getRightExitAnimation();
+        reparentNodeAndInheritOrientation(vehicle->passengerDoor, sceneNode);
+    }
+    if (animate && animation != -1) {
+        setAnimation2(animation, vehicle->m_exitAnimationSpeed, false, 0, 0, 0);
+    } else {
+        reparentToWorld();
+        inVehicleTransition = false;
+        setAnimation2(83, 1.0f, false, 6, 125, 0);
+        setAnimation2(91, 1.0f, false, 6, 125, 0);
+    }
+
+    if (this == vehicle->getDriver()) {
+        vehicle->stopDriving();
+        vehicle->setDriver(0);
+    }
+}
+
+void Character::thrownOutOfVehicle(bool left)
+{
+    if (!vehicle)
+        return;
+
+    movementFlags |= 0x10000;
+    removeSubAnimation(0);
+
+    int animation;
+    if (left) {
+        if (AnimationManager::getInstance()->getAnimation(animationSet, 145) >= 0)
+            animation = 145;
+        else if (vehicle->hasDoors()
+            && AnimationManager::getInstance()->getAnimation(animationSet, vehicle->getLeftEjectAnimation()) >= 0)
+            animation = vehicle->getLeftEjectAnimation();
+        else
+            animation = -1;
+    } else {
+        animation = AnimationManager::getInstance()->getAnimation(animationSet, 146) >= 0 ? 146 : -1;
+    }
+    if (animation >= 0) {
+        setAnimation2(animation, 1.0f, false, 6, 125, 0);
+    } else {
+        if (left)
+            reparentNodeAndInheritOrientation(vehicle->driverDoor, sceneNode);
+        else
+            reparentNodeAndInheritOrientation(vehicle->passengerDoor, sceneNode);
+        if (isInDeepWater())
+            setAnimation2(134, 1.0f, false, 6, 125, 0);
+        else
+            setAnimation2(73, 1.0f, false, 6, 125, 0);
+        finishThrownOutOfVehicle();
+    }
+    reparentToWorld();
+    glitch::core::CMatrix4<float> transform(sceneNode->getRelativeTransformation__f7());
+    transform[14] = vehicle->GetPosition().Z;
+    if (GameObjectManager::isBoat(vehicle))
+        transform[14] += 50.0f;
+    sceneNode->setRelativeTransformation__f7(transform);
+    physics->SetPhysicInfo(*vehicle->physics, 0, 0);
+
+    if (this == vehicle->getDriver()) {
+        if (isHighlighted())
+            vehicle->showHighlight(-1);
+        vehicle->stopDriving();
+        vehicle->setDriver(0);
+    }
+}
+
+bool Character::applyDamage(int damage, int type, LevelObject* source)
+{
+    if (isPlayer() || (flags & 4)) {
+        m_flinching = !isInAVehicle();
+        if (m_flinching && Player::s_player == source && canFightPlayer())
+            fightAllowed = true;
+        if (this == Lock::getInstance()->target)
+            Lock::getInstance()->animate();
+
+        switch (type) {
+        case 0:
+            damage = damageArmor(damage);
+            health -= damage;
+            unknown1447 = true;
+            b1105 = true;
+            if (!isInAVehicle())
+                playSFX(13);
+            break;
+        case 1:
+            health -= damage;
+            b1105 = true;
+            break;
+        case 2:
+            health -= damage;
+            break;
+        case 3:
+            health -= damage;
+            damageArmor(damage);
+            unknown1447 = true;
+            b1105 = GameObjectManager::isCharacter(source);
+            break;
+        case 4: {
+            const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+            if (now >= m_lastDamageTime + 200) {
+                health -= 10;
+                damageArmor(10);
+                m_lastDamageTime = now;
+            }
+            m_flinching = false;
+            break;
+        }
+        case 5: {
+            const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+            if (now >= m_lastDamageTime + 200) {
+                health -= 1;
+                m_lastDamageTime = now;
+                shout(28);
+            }
+            break;
+        }
+        case 6:
+            health = 0;
+            if (isPlayer() && !ScriptManager::getInstance()->isInCinematic())
+                AchievementManager::s_achievementManager->recordFallToDeath();
+            break;
+        case 7: {
+            const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+            if (now >= m_lastDamageTime + 1000) {
+                health -= 10;
+                m_lastDamageTime = now;
+            }
+            break;
+        }
+        case 8:
+            health -= damage;
+            b1105 = !(source && source->m_body && GameObjectManager::isCharacter(source)
+                && static_cast<Character*>(source)->guardObject && source != Player::s_player);
+            if (isInAVehicle())
+                m_flinching = false;
+            break;
+        case 9:
+            if (!hasFlag(0x100000))
+                health = 0;
+            break;
+        }
+    }
+    return true;
+}
+
+void Character::AOEDamage(LevelObject* source, vector3df position, vector3df direction, float radius, float angle,
+    int damage)
+{
+    b2World* world = PhysicAttributes::s_world;
+    b2Shape* shapes[100] = { 0 };
+    b2AABB aabb;
+    aabb.lowerBound.x = (position.X - radius) / 100.0f;
+    aabb.lowerBound.y = (position.Y - radius) / 100.0f;
+    aabb.upperBound.x = (position.X + radius) / 100.0f;
+    aabb.upperBound.y = (position.Y + radius) / 100.0f;
+    world->Query(aabb, shapes, 100);
+
+    for (int i = 0; i < 100; ++i) {
+        if (!shapes[i])
+            break;
+        Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shapes[i]->m_body->GetUserData());
+        if (!info || !info->m_owner || info->m_owner == source)
+            continue;
+        if (source && GameObjectManager::isCharacter(source) && GameObjectManager::isCharacter(info->m_owner)
+            && FactionsManager::getInstance()->isFriendly(static_cast<Character*>(info->m_owner)->faction,
+                static_cast<Character*>(source)->faction))
+            continue;
+
+        LevelObject* object = info->m_owner;
+        if ((object->GetPosition() - source->GetPosition()).normalize().dotProduct(direction)
+            > cos(angle * 3.14159265 / 180.0)) {
+            const float distance = (object->GetPosition() - source->GetPosition()).getLength();
+            const float ratio = glitch::core::clamp((radius - distance) / radius, 0.0f, 1.0f);
+            if (GameObjectManager::isCharacter(object) && !static_cast<Character*>(object)->meleeOpponent) {
+                Character* character = static_cast<Character*>(object);
+                character->b1105 = true;
+                character->m_flinchVariant = meleeCombo;
+                character->turnToward(GetPosition(), false);
+            }
+            object->applyDamage((int)(damage * ratio), 1, source);
+        }
+    }
+}
+
+Character::Character()
+    : m_meleeActive(false)
+    , kickCount(0)
+    , kickState(-1)
+    , m_flinchVariant(-1)
+    , m_lastFlinchVariant(-1)
+    , shootingStopped(true)
+    , unknown1093(false)
+    , unknown1096(2.0f)
+    , filteredSpeed(0.0f)
+    , destinationPending(false)
+    , b1105(false)
+    , unknown1106(false)
+    , inVehicleTransition(false)
+    , unknown1108(true)
+    , hurdling(false)
+    , coverLeft(false)
+    , coverRight(false)
+    , coverPeekLeft(false)
+    , coverPeekRight(false)
+    , unknown1114(false)
+    , unknown1115(false)
+    , m_positionChanged(false)
+    , unknown1117(false)
+    , unknown1119(true)
+    , intentions(0)
+    , unknown1124(-1)
+    , acceleration(0.0f)
+    , braking(0.0f)
+    , turnAmount(0.0f)
+    , pitch(0.0f)
+    , gunshotHeard(false)
+    , b1149(false)
+    , unknown1150(false)
+    , unknown1152(0)
+    , coverState(0)
+    , unknown1160(0.0f)
+    , state__f62(0)
+    , unknown1168(0.0f)
+    , unknown1172(true)
+    , crashSide(2)
+    , maneuver(0)
+    , isShutDown(false)
+    , unknown1185(false)
+    , unknown1186(false)
+    , unknown1188(-5000)
+    , aiming(false)
+    , hitReturned(false)
+    , unknown1194(false)
+    , unknown1195(false)
+    , hidden(false)
+    , m_positionCounter(0)
+    , previousWeapon(-1)
+    , unknown1208(0)
+    , unknown1212(0)
+    , unknown1216(false)
+    , m_fireEffect(0)
+    , bigWaterSplash(0)
+    , smallWaterSplash(0)
+    , aiSource(0)
+    , aiDestination(0)
+    , aiTarget(0)
+    , aiVehicle(0)
+    , lastVehicle(0)
+    , m_chaseTarget(0)
+    , aiController(0)
+    , unknown1264(0)
+    , m_progressFrames(0)
+    , arrivalRadius(10000)
+    , waterLevel(0.0f)
+    , body(0)
+    , m_vehicle__f71(0)
+    , unknown1372(0)
+    , m_lastVehicle(0)
+    , unknown1380(0)
+    , maxHealth(100)
+    , health(100)
+    , armor(0)
+    , m_lastDamageTime(0)
+    , m_flags(0)
+    , unknown1436(0)
+    , unknown1440(-1)
+    , unknown1444(false)
+    , unknown1445(false)
+    , fallen(false)
+    , unknown1447(false)
+    , knockedOut(false)
+    , unknown1449(false)
+    , unknown1450(false)
+    , m_hitCount(0)
+    , m_meleeRecoverTime(0)
+    , targetDistance(0)
+    , unknown1464(0)
+    , nameStrID(-1)
+    , prop(0)
+    , fightAllowed(true)
+    , fightPlayerAllowed(true)
+    , m_path(0)
+    , followLoop(false)
+    , followWaypoint(0)
+    , followDirection(-1)
+    , m_farDetectionRadius(0.0f)
+    , m_nearDetectionRadius(0.0f)
+    , m_detectionAngle(0.0f)
+    , closeToDestination((guardZone.unknown36 = -102, false))
+    , exitingVehicle(false)
+    , target__f42(0)
+    , turnSpeed(1.0f)
+    , turning(false)
+    , b1637(false)
+    , running(false)
+    , unknown1639(false)
+    , unknown1640(0)
+    , doorIndex(0)
+    , cameraFacesFront(true)
+    , lockOnWeapon(false)
+    , cameraTracksTarget(false)
+    , turnPending(false)
+    , unknown1656(false)
+    , stoppedDriving(false)
+    , unknown1660(0.0f)
+    , unknown1664(0)
+    , lastCombatTime(0)
+    , combatTarget(0)
+    , lastShotTime(0)
+    , aimTime(0)
+    , unknown1684(0)
+    , lastClimbTime(0)
+    , lastShoutTime(0)
+    , lastAttackedTime(0)
+    , m_lastTarget(-1.0f)
+    , m_lastSmall(false)
+    , m_lastNegative(false)
+    , m_savedDirection(true)
+    , coverLocked(false)
+    , unknown1708(false)
+    , coverPending(false)
+    , m_weapon(0)
+    , unknown1732(1.0f)
+    , minSweetSpot(0.0f)
+    , maxSweetSpot(1.0f)
+    , unknown1752(0)
+    , nextAnimation(-1)
+    , m_firing(false)
+    , burning(false)
+    , fireStartTime(0)
+    , fireTime(0)
+    , coverTransition(false)
+    , unknown1777(false)
+{
+    aiController = new (CHARACTER_FILE, 0x326, 1) AIController(this);
+    coverEntered = false;
+    coverMoving = true;
+    coverMovingLeft = false;
+    coverMovingRight = false;
+    coverAnimation = 4;
+    coverDirection = -1;
+    coverAngle = 0.0f;
+    cover = 0;
+    m_animatedCharacter = this;
+    unknown1500 = static_cast<int*>(CustomAlloc(39 * sizeof(int), CHARACTER_FILE, 0x32b, 2));
+}
+
+Character::~Character()
+{
+    if (s_nodePoolID[m_type] == 255 && m_shadow)
+        Application::GetInstance()->sceneHolder->scene->root->removeChild(m_shadow);
+    if (unknown1640) {
+        s_bloodpuddle = -1;
+        unknown1640 = 0;
+    }
+    delete aiController;
+    aiController = 0;
+    delete[] unknown1500;
+    unknown1500 = 0;
+}
+
+// Loads the all-in-one scenes: collects the names of the character meshes and creates the scenes.
+void InitAllInOnes()
+{
+    if (!gTempFirstTime)
+        return;
+    gTempFirstTime = false;
+    if (!gUseAllInOneAnims)
+        return;
+
+    for (int i = 0; i < 4; ++i) {
+        AllInOneDefinition& definition = gAllInOneDefinitions[i];
+        MemStat before;
+        MemStat loaded;
+        GetMemStat(before);
+        glitch::collada::CColladaDatabase database(gAllInOneDefinitions[i].file, CLightFactory::getInstance());
+        if (!database.resource)
+            continue;
+        GetMemStat(loaded);
+        gAllInOneDefinitions[i].database = database;
+        for (int j = 0; j < database.resource->collada->libraries->geometryCount; ++j) {
+            if (strstr(database.getGeometry(j)->name, kCharacterMeshPrefix))
+                gAllInOneDefinitions[i].meshNames.push_back(static_cast<const char*>(database.getGeometry(j)->name));
+        }
+        gAllInOnes[i].resize(gAllInOneDefinitions[i].count);
+        for (int j = 0; j < gAllInOneDefinitions[i].count; ++j) {
+            AllInOneInfo* info = new (CHARACTER_FILE, 275, 1) AllInOneInfo();
+            gAllInOnes[i][j] = info;
+            info->Construct(definition);
+        }
+        MemStat after;
+        GetMemStat(after);
+    }
+}

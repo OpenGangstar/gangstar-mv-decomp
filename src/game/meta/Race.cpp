@@ -5,8 +5,36 @@
 // addOpponent: the opponent's vehicle is flagged, given a km/h speed limit
 // converted to m/s, highlighted and shown on the minimap before the opponent
 // starts following the path.
+// setNextTurnRotation and setPlayerPath are folded in from the misc-2 pool worker.
+// The player checkpoint is turned to face from the target toward the player's next
+// waypoint, as a whole-degree Z rotation. setPlayerPath adapts the reference
+// project's Race.cpp: Miami keeps the waypoint index on the player.
 
-class Path;
+extern "C" float atanf(float value);
+
+namespace glitch {
+namespace core {
+template <class T> class vector3d {
+public:
+    vector3d(T nx, T ny, T nz) : X(nx), Y(ny), Z(nz) {}
+    vector3d& operator-=(const vector3d& other)
+    {
+        X -= other.X;
+        Y -= other.Y;
+        Z -= other.Z;
+        return *this;
+    }
+    T X, Y, Z;
+};
+}
+}
+
+typedef glitch::core::vector3d<float> Vector3;
+
+class Path {
+public:
+    bool getWaypoint(int index, Vector3& position) const;
+};
 
 // Only the virtual slots used here are named; the rest are unexamined.
 class LevelObject {
@@ -19,13 +47,15 @@ public:
     virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
+    virtual void v24(); virtual void v25(); virtual void v26();
+    virtual void SetPosition(const Vector3& position);  // +0x6c
+    virtual void SetRotation(const Vector3& rotation);  // +0x70
+    virtual void v29(); virtual void v30(); virtual void v31();
     virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual void v40();
     virtual void Stop();  // +0xa4
-    virtual void v42();
+    virtual void enable();  // +0xa8
     virtual void disable();  // +0xac
     void showHighlight(int mode);
 
@@ -52,12 +82,15 @@ public:
     void allowCatchup();
     void setFollowPath(const Path* path, bool loop, int mode);
     void clearFollowPath();
+    bool getNextWaypoint(Vector3& waypoint);
     void setDriveRecklessly(bool reckless);
 
     // The interval before the two observed words is unexamined storage.
     unsigned char unknown2a0[0x59c - 0x2a0];
     unsigned int unknown59c;        // +0x59c
     int unknown5a0;                 // +0x5a0
+    unsigned char unknown5a4[0x5ec - 0x5a4];
+    int currentWaypoint;            // +0x5ec
 };
 
 class Player {
@@ -72,6 +105,11 @@ public:
 class CHudManager {
 public:
     static void displayOnMinimap(LevelObject*, bool, bool);
+};
+
+class ScriptManager {
+public:
+    static LevelObject* findObject(const char* name);
 };
 
 class MenuManager {
@@ -93,6 +131,8 @@ public:
     void go();
     Checkpoint* getCheckpoint() const;
     void reset();
+    void setNextTurnRotation(const Vector3& target);
+    void setPlayerPath(const Path* path);
     bool addOpponent(Character* opponent, const Path* path, float speedKmh);
 
     Checkpoint* currentCheckpoint;  // +0x04
@@ -118,6 +158,20 @@ void Race::go() { state = 2; }
 Checkpoint* Race::getCheckpoint() const
 {
     return currentCheckpoint ? currentCheckpoint : finishCheckpoint;
+}
+
+void Race::setNextTurnRotation(const Vector3& target)
+{
+    Vector3 next(0, 0, 0);
+    if (!Player::s_player->characterContext()->getNextWaypoint(next))
+        return;
+    next -= target;
+    int angle;
+    if (next.X >= 0)
+        angle = (int)(atanf(next.Y / next.X) * -57.295776f + 90.0f);
+    else
+        angle = (int)(atanf(next.Y / next.X) * -57.295776f + 270.0f);
+    currentCheckpoint->SetRotation(Vector3(0, 0, (float)angle));
 }
 
 void Race::reset()
@@ -169,6 +223,28 @@ bool Race::addOpponent(Character* opponent, const Path* path, float speedKmh)
     opponent->setDriveRecklessly(true);
     state = 2;
     return true;
+}
+
+static const char checkpointDummy[] = "CheckpointRace_dummy";
+static const char checkpointEndDummy[] = "CheckpointRaceEnd_dummy";
+
+void Race::setPlayerPath(const Path* path)
+{
+    Player::s_player->characterContext()->setFollowPath(path, false, 1);
+    Player::s_player->characterContext()->currentWaypoint = 0;
+    Vector3 position(0, 0, 0);
+    if (!currentCheckpoint) {
+        currentCheckpoint = static_cast<Checkpoint*>(ScriptManager::findObject(checkpointDummy));
+        finishCheckpoint = static_cast<Checkpoint*>(ScriptManager::findObject(checkpointEndDummy));
+    }
+    if (path->getWaypoint(Player::s_player->characterContext()->currentWaypoint, position)) {
+        setNextTurnRotation(position);
+        currentCheckpoint->enable();
+        currentCheckpoint->SetPosition(position);
+        CHudManager::displayOnMinimap(currentCheckpoint, true, true);
+    }
+    Player::s_player->characterContext()->unknown59c = 0;
+    Player::s_player->characterContext()->unknown5a0 = -1;
 }
 
 Race::Race()

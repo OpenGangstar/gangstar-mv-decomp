@@ -80,3 +80,17 @@ exists.
 Further source work needs independent evidence for the flag representation
 or a comparison that explains why the retail compiler retained two tests.
 The observed halfword access alone cannot establish separate C++ bitfields.
+
+## Inside the TU source (r4-misc)
+
+`GameObjectManagerLoadTu.cpp` is the closest form, compiled in
+`tu-game-object-manager`: 324/324 B, every instruction and branch agrees, and
+only r5 and r6 are swapped (retail keeps the record size and the object in r5
+and the index in r6). This form keeps the two flag tests apart: the first test
+is written as `(flags & mask) == mask`, which `ifcombine` does not merge with a
+plain `flags & 2`.
+
+Attempts in the TU (4, six in all, limit reached): `hasFlag(1) || hasFlag(2)`
+and its negation put the getFrameActions block out of line; `hasFlag(1) ||
+(flags & 2)` gives the retail block order; declaring the size and the object
+before the loop does not change the registers.
