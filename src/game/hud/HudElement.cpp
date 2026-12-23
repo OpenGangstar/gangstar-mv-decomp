@@ -1,13 +1,11 @@
 // HudElement.cpp: one source for the retail translation unit HudElement.cpp
 // (STT_FILE #3378, Game/HUD/Elements), verified in per-TU mode (miami_tu_v1). It merges the
 // HudElement bodies of the former units HudElement.cpp, HudElementTouch.cpp,
-// HudElementConstructors.cpp, HudElementResetAlpha.cpp, HudElementDraw2d.cpp and
+// HudElementConstructors.cpp, HudElementDestructors.cpp (the retired
+// miami_hud_element_dtors_v1 profile), HudElementResetAlpha.cpp, HudElementDraw2d.cpp and
 // HudElementDraw2dThunk.cpp, and ui-1's unintegrated getDrawingLayer thunk, on one class
 // view. Functions appear in retail address order.
-// Not reconstructed here yet: setAlpha and the static initializer. Kept in legacy units
-// for now: the destructors (hud-element-destructors, a dedicated verification profile)
-// and the retail-WEAK update (hud-element-touch), whose COMDAT needs the vtable that the
-// destructor, the key function, would emit.
+// Not reconstructed here yet: setAlpha and the static initializer.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.cpp, HudElement.h and src/game/core/FrameInterfaces.h. The
@@ -16,13 +14,14 @@
 // while visible, draws on layer 1 and rescales the touch region.
 //
 // Class view: HudElement derives from IUpdatable (+0), IDrawable (+4) and ITouchable (+8)
-// and fills the retail 17-slot primary vtable. The destructor (the key function) is not
-// defined here, so this file emits no HudElement vtable; the constructors reach
-// _ZTV10HudElement through the GOT. The interface destructors are only declared here
-// (their retail copies are WEAK elsewhere), so only ITouchable's vtable is emitted, as an
-// uncredited COMDAT extra. The retail-WEAK virtuals (update, hide, show,
-// isVisible, isBlinking, reset, setHand, processTouch, processTouchRelease, isUsed,
-// setUsed, draw) are only declared here.
+// and fills the retail 17-slot primary vtable. The destructor, the key function, is
+// defined here, so this file emits _ZTV10HudElement: an uncredited data extra that
+// justifies the class-inline (retail-WEAK) update selection (comdat_referrers). The inline
+// interface destructors and vtables are emitted as uncredited COMDAT extras (foreign
+// COMDATs: retail keeps those copies in StateMachine.cpp). The other
+// retail-WEAK virtuals (hide, show, isVisible, isBlinking, reset, setHand, processTouch,
+// processTouchRelease, isUsed, setUsed, draw) are emitted by another unit and are only
+// declared here.
 
 class ASprite {
 public:
@@ -33,13 +32,13 @@ public:
 
 class IUpdatable {
 public:
-    virtual ~IUpdatable();
+    virtual ~IUpdatable() {}
     virtual void update(double elapsed) = 0;
 };
 
 class IDrawable {
 public:
-    virtual ~IDrawable();
+    virtual ~IDrawable() {}
     virtual void draw() const = 0;
     virtual void draw2d() const = 0;
     virtual int getDrawingLayer() const = 0;
@@ -61,7 +60,7 @@ class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
     HudElement(ASprite* sprite, int frame, bool hand);
     virtual ~HudElement();
-    virtual void update(double);
+    virtual void update(double) {}
     virtual void hide();
     virtual void show();
     virtual bool isVisible() const;
@@ -110,6 +109,10 @@ HudElement::HudElement(ASprite* value, int firstFrame, bool hand)
       unknown56(0), unknown60(0), unknown64(0)
 {
     if (hand) flags = 4;
+}
+
+HudElement::~HudElement()
+{
 }
 
 HudTouchRegion HudElement::getTouchRegion()

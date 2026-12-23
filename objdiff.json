@@ -279,11 +279,6 @@
       "base_path": "build/android-arm/base/hit-warning-destructors.objdiff.elf"
     },
     {
-      "name": "hud-element-destructors",
-      "target_path": "build/android-arm/target/hud-element-destructors.o",
-      "base_path": "build/android-arm/base/hud-element-destructors.objdiff.elf"
-    },
-    {
       "name": "character-blood-puddle-objects",
       "target_path": "build/android-arm/target/character-blood-puddle-objects.o",
       "base_path": "build/android-arm/base/character-blood-puddle-objects.objdiff.elf"

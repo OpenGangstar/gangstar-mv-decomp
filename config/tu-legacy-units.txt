@@ -291,7 +291,6 @@ hit-warning-constructors
 hit-warning-destructors
 hit-warning-update
 hud-bar-updates
-hud-element-destructors
 hud-element-draw-thunk
 hud-element-flags
 hud-element-touch
