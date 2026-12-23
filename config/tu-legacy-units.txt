@@ -20,7 +20,6 @@ android-get-sound-file-name
 android-jni-forwarders
 android-platform-stubs
 android-touch-event
-animatable-vector-update
 animation-manager-get-instance
 animation-trivial-ctors
 animator-blender-apply
@@ -100,7 +99,6 @@ buffer-stream-write-stream
 build-texture-mat-id-map
 camera-enters
 camera-facing
-camera-manager-update
 camera-sniper-hud-hide
 camera-sniper-hud-show
 camera-zoom

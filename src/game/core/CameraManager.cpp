@@ -3,10 +3,9 @@
 // (miami_tu_v1). It merges the former per-function units CameraManagerQueries.cpp ...
 // CameraManagerDtor.cpp and the pool units CameraManagerClean.cpp ... CameraManagerDebug.cpp
 // on one class view. Functions appear in retail address order.
-// CameraManager::update stays in CameraManagerUpdate.cpp for its closed
-// miami_camera_manager_update_v1 profile. AnimatableType<vector3d<float> >::update is retail
-// WEAK with no matched caller yet, so it stays in AnimatableVectorUpdate.cpp for now.
-// enterMode and updateFreeLook are not matched yet.
+// CameraManager::update (formerly CameraManagerUpdate.cpp, profile miami_camera_manager_update_v1)
+// and AnimatableType<vector3d<float> >::update (formerly AnimatableVectorUpdate.cpp; retail WEAK,
+// emitted here for update) are absorbed. enterMode and updateFreeLook are not matched yet.
 //
 // Reconstructed from Miami retail assembly. Names follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 (src/game/core/CameraManager.cpp) where an
@@ -97,13 +96,16 @@ public:
     virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual const vector3df& getAbsolutePosition() const;   // +0xa0
-    virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44();
-    virtual void v45(); virtual void v46(); virtual void v47(); virtual void v48();
+    virtual void setPosition(const vector3df& position);    // +0xa4
+    virtual void v42(); virtual void v43(); virtual void v44();
+    virtual void v45();
+    virtual void updateAbsolutePosition(bool);              // +0xb8
+    virtual void v47(); virtual void v48();
     virtual void v49(); virtual void v50(); virtual void v51(); virtual void v52();
     virtual void v53(); virtual void v54(); virtual void v55(); virtual void v56();
     virtual void v57(); virtual void v58(); virtual void v59(); virtual void v60();
     virtual void v61(); virtual void v62(); virtual void v63(); virtual void v64();
-    virtual void v65();
+    virtual void setTarget(const vector3df& target);        // +0x104
     virtual const vector3df& getTarget() const;             // +0x108
     virtual void v67(); virtual void v68();
     virtual void setUpVector(const vector3df& up);          // +0x114
@@ -200,6 +202,17 @@ public:
     static Player* s_player;
 };
 
+class Explosion {
+public:
+    static vector3df updateShakeFx(int milliseconds);
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void setListenerPos(const vector3df& position, const vector3df& direction, const vector3df& up);
+};
+
 class Camera {
 public:
     virtual bool isOnWater() const;
@@ -217,6 +230,7 @@ public:
     static void clean();
     const vector3df& getPosition() const;
     const vector3df& getLookAt() const;
+    float getHeight(vector3df pos) const;
 
     LevelObject* target;    // +0x04
     vector3df position;     // +0x08
@@ -279,7 +293,7 @@ public:
 template <class T>
 class AnimatableType {
 public:
-    void update(float elapsed);
+    void update(float elapsed);   // retail WEAK: implicit instantiation, emitted for update(int)
     void begin(const T& from, T to, float time)
     {
         start = from;
@@ -299,6 +313,48 @@ public:
     bool interpolate;                       // +44
     float duration;                         // +48
 };
+
+// Miami AnimatableType<T>::update. WCH reference: games/gangstar-wch/src/game/core/CameraManager.cpp
+// (AnimatableType::Update). Miami adds mode 4, which repeats mode 1.
+template <class T>
+void AnimatableType<T>::update(float elapsed)
+{
+    switch (interpolationMode) {
+    case 1:
+    case 4:
+        if (duration > 0.0f)
+            progress += elapsed / duration;
+        if (progress > 1.0f || duration == 0.0f)
+            progress = 1.0f;
+        break;
+    case 2:
+        if (duration > 0.0f)
+            progress += elapsed / duration;
+        if (progress > 1.0f || duration == 0.0f)
+            progress = 0.0f;
+        break;
+    case 3:
+        if (interpolate) {
+            if (duration > 0.0f)
+                progress += elapsed / duration;
+            if (progress > 1.0f || duration == 0.0f) {
+                interpolate = false;
+                progress = 1.0f;
+            }
+        } else {
+            if (duration > 0.0f)
+                progress -= elapsed / duration;
+            if (progress < 0.0f || duration == 0.0f) {
+                interpolate = true;
+                progress = 0.0f;
+            }
+        }
+        break;
+    default:
+        return;
+    }
+    current = start + (end - start) * progress;
+}
 
 class CameraManager {
 public:
@@ -323,6 +379,8 @@ public:
     const vector3df& getLookAt() const;
     void goBehind(LevelObject* object);
     void updateUpVector(float angle);
+    void updateFreeLook(int milliseconds);
+    void update(int milliseconds);
 
     static CameraManager* s_instance;
 
@@ -579,5 +637,46 @@ void CameraManager::clean()
         delete s_instance;
         s_instance = 0;
         Camera::clean();
+    }
+}
+
+void CameraManager::update(int milliseconds)
+{
+    if (!currentCamera)
+        return;
+    const float elapsed = milliseconds * 0.001f;
+    currentCamera->update(elapsed);
+    if (behind && positionTransition.interpolationMode == 1
+        && positionTransition.progress >= 1.0f
+        && lookAtTransition.interpolationMode == 1
+        && lookAtTransition.progress >= 1.0f) {
+        currentCamera->enter();
+        behind = false;
+    }
+    updateFreeLook(milliseconds);
+    if (!behind) {
+        startPositionTransition(currentCamera->getPosition(), 0.1f);
+        startLookAtTransition(currentCamera->getLookAt(), 0.1f);
+    }
+    positionTransition.update(elapsed);
+    lookAtTransition.update(elapsed);
+    const vector3df shake = Explosion::updateShakeFx(milliseconds);
+    const float height = currentCamera->getHeight(currentCamera->getPosition());
+    vector3df position = positionTransition.current + shake;
+    if (currentCamera->isOnWater() && position.Z < 25.0f) {
+        position.Z = 25.0f;
+    } else if (static_cast<unsigned int>(unknown4) <= 1 && height > position.Z - 50.0f) {
+        position.Z = height + 50.0f;
+    }
+    sceneCamera->setPosition(position);
+    sceneCamera->setTarget(lookAtTransition.current + shake);
+    sceneCamera->updateAbsolutePosition(false);
+    const vector3df& nodeTarget = sceneCamera->getTarget();
+    const vector3df& nodePosition = sceneCamera->getAbsolutePosition();
+    vector3df direction(nodeTarget.X - nodePosition.X, nodeTarget.Y - nodePosition.Y, 0.0f);
+    direction.normalize();
+    if (unknown26) {
+        SoundManager* const sound = SoundManager::getInstance();
+        sound->setListenerPos(Player::s_player->getPosition(), direction, vector3df(0.0f, 0.0f, 1.0f));
     }
 }
