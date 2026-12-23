@@ -4183,40 +4183,6 @@
         }
       }
     },
-    "teleport-accessors": {
-      "source": "src/game/world/TeleportAccessors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK8Teleport8unlockedEv": {
-          "address": "0x32f2d5",
-          "kind": "code"
-        },
-        "_ZNK8Teleport9triggeredEv": {
-          "address": "0x32f2e1",
-          "kind": "code"
-        },
-        "_ZN8Teleport5getIdEv": {
-          "address": "0x32f2e9",
-          "kind": "code"
-        },
-        "_ZN8Teleport7triggerEb": {
-          "address": "0x32f2dd",
-          "kind": "code"
-        }
-      }
-    },
     "sound-manager-members": {
       "source": "src/game/audio/SoundManagerMembers.cpp",
       "flags": [
@@ -26305,187 +26271,6 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
-        }
-      }
-    },
-    "teleport-load": {
-      "source": "src/game/world/TeleportLoad.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN8Teleport4LoadERKN7Structs18CheckpointTeleportE": {
-          "kind": "code",
-          "address": "0x32f711"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN10Checkpoint4LoadERKN7Structs10CheckpointE": {
-          "address": "0x31dd71",
-          "size": 42,
-          "sha256": "46b69b20fb134fb640f00596a0e5c1dccb755206399111df1402a020ca434f8c"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN7MiniMap22registerForMapTrackingEP11LevelObjectb": {
-          "address": "0x2bbcc5",
-          "size": 124,
-          "sha256": "d6e9b5df71e169b9e7cae516d10805be663486c1410028ca82b3878523e7d3ee"
-        }
-      },
-      "external_globals": {
-        "_ZN11CHudManager12s_hudManagerE": {
-          "got_slot": "0x67702c"
-        }
-      }
-    },
-    "teleport-unlock": {
-      "source": "src/game/world/TeleportUnlock.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN8Teleport6unlockEv": {
-          "kind": "code",
-          "address": "0x32f559"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN13CameraManager11getInstanceEv": {
-          "address": "0x350e6d",
-          "size": 84,
-          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
-        },
-        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
-          "address": "0x29da91",
-          "size": 56,
-          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
-        },
-        "_ZN7MiniMap22registerForMapTrackingEP11LevelObjectb": {
-          "address": "0x2bbcc5",
-          "size": 124,
-          "sha256": "d6e9b5df71e169b9e7cae516d10805be663486c1410028ca82b3878523e7d3ee"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        }
-      },
-      "external_globals": {
-        "_ZN11CHudManager12s_hudManagerE": {
-          "got_slot": "0x67702c"
-        },
-        "_ZN17GameObjectManager5s_gomE": {
-          "got_slot": "0x675d34"
-        }
-      }
-    },
-    "teleport-destructors": {
-      "source": "src/game/world/TeleportDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN8TeleportD2Ev": {
-          "kind": "code",
-          "address": "0x32fa41"
-        },
-        "_ZN8TeleportD1Ev": {
-          "kind": "code",
-          "address": "0x32fa89"
-        },
-        "_ZN8TeleportD0Ev": {
-          "kind": "code",
-          "address": "0x32fad1"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN10CheckpointD2Ev": {
-          "address": "0x31de0d",
-          "size": 32,
-          "sha256": "ad21e96580eb6423d62ff5bde642e7e2b8ae8ff45324381361130f9a57b8950f"
-        },
-        "_ZN7MiniMap24deregisterForMapTrackingEP11LevelObject": {
-          "address": "0x2bbbb1",
-          "size": 72,
-          "sha256": "2b1af1fe2fa0757c6e72c3d44916a5a983801b542814898105d5724819d8ab14"
-        },
-        "_ZNSt6vectorIP8Teleport13GameAllocatorIS1_EE6resizeEjRKS1_.clone.1": {
-          "address": "0x32fa1d",
-          "size": 36,
-          "sha256": "d2254f4110a38620b66f11690d2f2c7958f24afcd83d252e3a4222189f5ee604"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZN11CHudManager12s_hudManagerE": {
-          "got_slot": "0x67702c"
-        },
-        "_ZTV8Teleport": {
-          "got_slot": "0x676fd4"
         }
       }
     },
@@ -71305,6 +71090,154 @@
       "extra_definitions": [
         "_ZTV26MissionConditionProtectCar"
       ]
+    },
+    "tu-teleport": {
+      "source": "src/game/world/Teleport.cpp",
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Teleport.cpp",
+        "file_symbol_index": 13255
+      },
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK8Teleport8unlockedEv": {
+          "address": "0x32f2d5",
+          "kind": "code"
+        },
+        "_ZN8Teleport7triggerEb": {
+          "address": "0x32f2dd",
+          "kind": "code"
+        },
+        "_ZNK8Teleport9triggeredEv": {
+          "address": "0x32f2e1",
+          "kind": "code"
+        },
+        "_ZN8Teleport5getIdEv": {
+          "address": "0x32f2e9",
+          "kind": "code"
+        },
+        "_ZN8Teleport6unlockEv": {
+          "kind": "code",
+          "address": "0x32f559"
+        },
+        "_ZN8Teleport4lockEv": {
+          "kind": "code",
+          "address": "0x32f635"
+        },
+        "_ZN8Teleport4LoadERKN7Structs18CheckpointTeleportE": {
+          "kind": "code",
+          "address": "0x32f711"
+        },
+        "_ZN8TeleportD2Ev": {
+          "kind": "code",
+          "address": "0x32fa41"
+        },
+        "_ZN8TeleportD1Ev": {
+          "kind": "code",
+          "address": "0x32fa89"
+        },
+        "_ZN8TeleportD0Ev": {
+          "kind": "code",
+          "address": "0x32fad1"
+        }
+      },
+      "external_functions": {
+        "_ZN10Checkpoint4LoadERKN7Structs10CheckpointE": {
+          "address": "0x31dd71",
+          "size": 42,
+          "sha256": "46b69b20fb134fb640f00596a0e5c1dccb755206399111df1402a020ca434f8c"
+        },
+        "_ZN10CheckpointD2Ev": {
+          "address": "0x31de0d",
+          "size": 32,
+          "sha256": "ad21e96580eb6423d62ff5bde642e7e2b8ae8ff45324381361130f9a57b8950f"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
+          "address": "0x29da91",
+          "size": 56,
+          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
+        },
+        "_ZN7MiniMap22registerForMapTrackingEP11LevelObjectb": {
+          "address": "0x2bbcc5",
+          "size": 124,
+          "sha256": "d6e9b5df71e169b9e7cae516d10805be663486c1410028ca82b3878523e7d3ee"
+        },
+        "_ZN7MiniMap24deregisterForMapTrackingEP11LevelObject": {
+          "address": "0x2bbbb1",
+          "size": 72,
+          "sha256": "2b1af1fe2fa0757c6e72c3d44916a5a983801b542814898105d5724819d8ab14"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        }
+      },
+      "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZN17GameObjectManager5s_gomE": {
+          "got_slot": "0x675d34"
+        },
+        "_ZTV8Teleport": {
+          "got_slot": "0x676fd4"
+        }
+      },
+      "local_extras": {
+        "_Z22teleportsResizeToEmptyRKP8Teleport": {
+          "retail_name": "_ZNSt6vectorIP8Teleport13GameAllocatorIS1_EE6resizeEjRKS1_.clone.1",
+          "address": "0x32fa1d",
+          "size": 36
+        }
+      }
     }
   }
 }

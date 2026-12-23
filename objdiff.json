@@ -354,11 +354,6 @@
       "base_path": "build/android-arm/base/analog-stick-draw2d.objdiff.elf"
     },
     {
-      "name": "teleport-accessors",
-      "base_path": "build/android-arm/base/teleport-accessors.o",
-      "target_path": "build/android-arm/target/teleport-accessors.o"
-    },
-    {
       "name": "sound-manager-members",
       "target_path": "build/android-arm/target/sound-manager-members.o",
       "base_path": "build/android-arm/base/sound-manager-members.elf"
@@ -1577,21 +1572,6 @@
       "name": "all-in-one-mesh-info",
       "base_path": "build/android-arm/base/all-in-one-mesh-info.elf",
       "target_path": "build/android-arm/target/all-in-one-mesh-info.o"
-    },
-    {
-      "name": "teleport-load",
-      "target_path": "build/android-arm/target/teleport-load.o",
-      "base_path": "build/android-arm/base/teleport-load.objdiff.elf"
-    },
-    {
-      "name": "teleport-unlock",
-      "target_path": "build/android-arm/target/teleport-unlock.o",
-      "base_path": "build/android-arm/base/teleport-unlock.objdiff.elf"
-    },
-    {
-      "name": "teleport-destructors",
-      "target_path": "build/android-arm/target/teleport-destructors.o",
-      "base_path": "build/android-arm/base/teleport-destructors.objdiff.elf"
     },
     {
       "name": "custom-scene-manager-dtor",
@@ -2842,6 +2822,11 @@
       "name": "tu-mission-condition-protect-car",
       "target_path": "build/android-arm/target/tu-mission-condition-protect-car.o",
       "base_path": "build/android-arm/base/tu-mission-condition-protect-car.objdiff.elf"
+    },
+    {
+      "name": "tu-teleport",
+      "target_path": "build/android-arm/target/tu-teleport.o",
+      "base_path": "build/android-arm/base/tu-teleport.objdiff.elf"
     }
   ]
 }

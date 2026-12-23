@@ -374,10 +374,6 @@ str2lang
 stream-reader-read-as
 stream-texture-accessors
 structs-car-rental-read
-teleport-accessors
-teleport-destructors
-teleport-load
-teleport-unlock
 typed-animator-tree-node
 ui-menu-manager-accessors
 ui-menu-state-stubs
