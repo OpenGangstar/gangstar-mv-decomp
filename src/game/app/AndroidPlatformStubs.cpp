@@ -1,5 +1,6 @@
 // Reconstructed from Miami retail assembly.
-// Android platform hooks that the Miami build leaves as constant stubs.
+// Android platform hooks that the Miami build leaves as constant stubs. ExecCommand moved
+// to the Android.cpp TU unit.
 
 // Returned by value; the Android build reports no preferred languages.
 struct PreferredLanguages {
@@ -40,11 +41,6 @@ void hideStatusBar()
 
 void openBrowser(const char*)
 {
-}
-
-int ExecCommand(const char*)
-{
-    return -1;
 }
 
 bool isAcceptingInteractionEvents()

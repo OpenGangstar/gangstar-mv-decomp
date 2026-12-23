@@ -17198,10 +17198,6 @@
           "kind": "code",
           "address": "0x366d01"
         },
-        "_Z11ExecCommandPKc": {
-          "kind": "code",
-          "address": "0x362f99"
-        },
         "_Z21GetPreferredLanguagesv": {
           "kind": "code",
           "address": "0x2823f1"
@@ -77834,6 +77830,34 @@
       "tu": {
         "name": "MissionConditionSetUsUpTheBomb.cpp",
         "file_symbol_index": 6401
+      }
+    },
+    "tu-android": {
+      "source": "src/game/app/Android.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_Z11ExecCommandPKc": {
+          "kind": "code",
+          "address": "0x362f99"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Android.cpp",
+        "file_symbol_index": 15773
       }
     }
   }

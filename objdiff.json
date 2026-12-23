@@ -4402,6 +4402,11 @@
       "name": "tu-mission-condition-set-us-up-the-bomb",
       "target_path": "build/android-arm/target/tu-mission-condition-set-us-up-the-bomb.o",
       "base_path": "build/android-arm/base/tu-mission-condition-set-us-up-the-bomb.objdiff.elf"
+    },
+    {
+      "name": "tu-android",
+      "target_path": "build/android-arm/target/tu-android.o",
+      "base_path": "build/android-arm/base/tu-android.objdiff.elf"
     }
   ]
 }
