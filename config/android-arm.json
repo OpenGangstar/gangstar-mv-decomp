@@ -9417,8 +9417,7 @@
           "kind": "code",
           "address": "0x2eab89"
         }
-      },
-      "external_functions": {}
+      }
     },
     "script-commands-actor-actions": {
       "source": "src/game/scripting/ScriptCommandsActorActions.cpp",
