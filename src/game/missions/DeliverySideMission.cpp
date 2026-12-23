@@ -2,11 +2,12 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/missions/DeliverySideMission.cpp. See src/game/world/WCH-LICENSE.txt.
 // Reconstructed from Miami retail assembly; partial Miami ABI views only,
-// field names are provisional. The std::vector view only gives the
-// three-pointer layout and the mangled name. The mission hooks are declared
-// non-virtual and no virtual of LevelObject is defined here, so no vtable is
-// emitted. Not matched yet: begin, the constructors, the destructors and the
-// static initializer.
+// field names are provisional. The checkpoint vector follows the STLport
+// layout: an allocator proxy holds the end-of-storage pointer, and deallocation
+// goes through the out-of-line std::allocator member. Retail side-mission
+// destructors are not virtual, and update is only declared, so no vtable is
+// emitted. begin, the constructors and the destructors are folded in from the
+// legacy-a pool worker. Not matched yet: update and the static initializer.
 
 namespace glitch {
 namespace core {
@@ -20,13 +21,41 @@ public:
 }
 
 namespace std {
-template<class T> class allocator;
-template<class T, class A = allocator<T> > class vector {
-    T* start;
-    T* finish;
-    T* endOfStorage;
+
+template<class T> class allocator {
+public:
+    void deallocate(T* pointer, unsigned int count);
 };
-}
+
+namespace priv {
+
+template<class T, class Alloc> struct _STLP_alloc_proxy : public Alloc {
+    T _M_data;
+};
+
+} // namespace priv
+
+template<class T, class Alloc = allocator<T> > class vector {
+public:
+    vector() : _M_start(0), _M_finish(0) { _M_end_of_storage._M_data = 0; }
+    ~vector()
+    {
+        if (_M_start)
+            _M_end_of_storage.deallocate(_M_start, _M_end_of_storage._M_data - _M_start);
+    }
+    void clear()
+    {
+        if (_M_start != _M_finish)
+            _M_finish = _M_start;
+    }
+
+    T* _M_start;
+    T* _M_finish;
+    priv::_STLP_alloc_proxy<T*, Alloc> _M_end_of_storage;
+};
+
+} // namespace std
+
 
 using glitch::core::vector3d;
 
@@ -53,7 +82,14 @@ public:
 
 class SideMission {
 public:
-    virtual void sideMissionKeyFunction();
+    SideMission()
+        : unknown4(0), level(0), unknown12(0), timer(0.0f), unknown20(0), npc(0), active(false)
+    {
+    }
+    virtual void update(int elapsed);
+    void init();
+    static void getCheckpoints(int type, std::vector<Checkpoint*>& checkpoints);
+    static Checkpoint* enableCheckpoints(std::vector<Checkpoint*>& checkpoints, vector3d<float> position);
 
     static void getRange(float& minDistance, float& maxDistance, int level, int range1,
         int range2, int range3, int range4);
@@ -70,11 +106,19 @@ public:
 protected:
     int unknown4;
     int level;                      // +8
-    unsigned char unknown12[0x20 - 0xc];
+    int unknown12;
+    float timer;                    // +16
+    int unknown20;
+    LevelObject* npc;               // +24
+    bool active;                    // +28
 };
 
 class DeliverySideMission : public SideMission {
 public:
+    DeliverySideMission();
+    ~DeliverySideMission();
+    virtual void update(int elapsed);
+    void begin(vector3d<float> position, int startLevel, int& time, float& money);
     void end();
     int getMoneyReward();
     int getGoalMessage();
@@ -155,4 +199,27 @@ bool DeliverySideMission::pickUp(vector3d<float> position, int& time, float& mon
     time += travelTime;
     money += reward;
     return true;
+}
+
+void DeliverySideMission::begin(vector3d<float> position, int startLevel, int& time, float& money)
+{
+    level = startLevel;
+    Checkpoint* pickup = enableCheckpoints(pickups, position);
+    const int pickupTime = calculateTime(position, pickup->getPosition(), level == 1 ? 150 : 65, level);
+    const float pickupMoney = calculateMoney(position, pickup->getPosition(), 50, level);
+    time += pickupTime;
+    money = pickupMoney;
+}
+
+DeliverySideMission::~DeliverySideMission()
+{
+    pickups.clear();
+}
+
+DeliverySideMission::DeliverySideMission()
+{
+    init();
+    getCheckpoints(43, pickups);
+    checkpoint = 0;
+    active = false;
 }

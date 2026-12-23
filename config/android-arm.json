@@ -18247,6 +18247,26 @@
         "_ZN19DeliverySideMission6pickUpEN6glitch4core8vector3dIfEERiRfi": {
           "kind": "code",
           "address": "0x2e33ed"
+        },
+        "_ZN19DeliverySideMission5beginEN6glitch4core8vector3dIfEEiRiRf": {
+          "kind": "code",
+          "address": "0x2e34ed"
+        },
+        "_ZN19DeliverySideMissionD1Ev": {
+          "kind": "code",
+          "address": "0x2e3585"
+        },
+        "_ZN19DeliverySideMissionC1Ev": {
+          "kind": "code",
+          "address": "0x2e35c1"
+        },
+        "_ZN19DeliverySideMissionC2Ev": {
+          "kind": "code",
+          "address": "0x2e3609"
+        },
+        "_ZN19DeliverySideMissionD2Ev": {
+          "kind": "code",
+          "address": "0x2e3651"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -18270,10 +18290,20 @@
           "size": 160,
           "sha256": "ec0e76356c068911c68a1997945f15ce765c2107832ed49b7809bcda2d64097a"
         },
+        "_ZN11SideMission14getCheckpointsEiRSt6vectorIP10CheckpointSaIS2_EE": {
+          "address": "0x2e3f39",
+          "size": 228,
+          "sha256": "6f8fd3e0b73e172ac3b02a66207e2bb04206cdedcf2495faccc640fc8eeff3e8"
+        },
         "_ZN11SideMission16removeCheckpointERP10Checkpoint": {
           "address": "0x2e3e55",
           "size": 60,
           "sha256": "e11f1cfec4e1b839b7b59e75300bff233d38060782d856b228dbba36b71c917b"
+        },
+        "_ZN11SideMission17enableCheckpointsERSt6vectorIP10CheckpointSaIS2_EEN6glitch4core8vector3dIfEE": {
+          "address": "0x2e3cf5",
+          "size": 352,
+          "sha256": "77b453766b60d9595c6e73bbe3f40d0286180c4ea710502eb1164a420f25d3cb"
         },
         "_ZN11SideMission18disableCheckpointsERSt6vectorIP10CheckpointSaIS2_EE": {
           "address": "0x2e3cb1",
@@ -18290,10 +18320,20 @@
           "size": 80,
           "sha256": "2e2c19ac6b39c84f9f47ec48394c29d81d27853f1ef5112468a66b887ed7a03e"
         },
+        "_ZN11SideMission4initEv": {
+          "address": "0x2e36f9",
+          "size": 28,
+          "sha256": "0b3eb338d60f76590447f9ba1b0a2873e030ceb6c7b7bc7a6742953f5fb4599e"
+        },
         "_ZN11SideMission8getRangeERfS0_iiiii": {
           "address": "0x2e368d",
           "size": 70,
           "sha256": "38a000ce5636527122afd2305a98392f3b656d88600223a7a47b88c3c0edf069"
+        },
+        "_ZNSaIP10CheckpointE10deallocateEPS0_j": {
+          "address": "0x2e3229",
+          "size": 24,
+          "sha256": "ef536736de69fea867c0b3495911fe21cfc3b506d5ca89d137916f561e9c6138"
         },
         "__aeabi_fadd": {
           "address": "0x27efdc",
@@ -18305,6 +18345,9 @@
       "external_globals": {
         "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE": {
           "got_slot": "0x6756b4"
+        },
+        "_ZTV19DeliverySideMission": {
+          "got_slot": "0x674fec"
         }
       }
     },
