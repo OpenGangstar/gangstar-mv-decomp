@@ -4862,6 +4862,11 @@
       "name": "tu-debug-profile",
       "target_path": "build/android-arm/target/tu-debug-profile.o",
       "base_path": "build/android-arm/base/tu-debug-profile.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-drive-well",
+      "target_path": "build/android-arm/target/tu-mission-condition-drive-well.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-drive-well.objdiff.elf"
     }
   ]
 }

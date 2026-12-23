@@ -20,14 +20,8 @@ void MissionConditionBeQuick::draw()
 {
 }
 
-class MissionConditionDriveWell {
-public:
-    void draw();
-};
-
-void MissionConditionDriveWell::draw()
-{
-}
+// MissionConditionDriveWell::draw is defined in MissionConditionDriveWell.cpp (its
+// retail TU).
 
 class MissionConditionProtectCar {
 public:
