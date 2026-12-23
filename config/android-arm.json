@@ -55206,6 +55206,10 @@
         "_ZN8TeleportD0Ev": {
           "kind": "code",
           "address": "0x32fad1"
+        },
+        "_ZN8Teleport15PairUpTeleportsEv": {
+          "kind": "code",
+          "address": "0x32f665"
         }
       },
       "external_functions": {
@@ -55294,11 +55298,23 @@
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
         },
+        "memcmp": {
+          "address": "0x27ead8",
+          "size": 12,
+          "sha256": "7f08b57544af825a22e4bfeb3b1324d941d1a55094fab19d7e243213add4302b",
+          "plt_got": "0x673de8"
+        },
         "memmove": {
           "address": "0x27e538",
           "size": 12,
           "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
           "plt_got": "0x673c08"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         }
       },
       "external_globals": {
