@@ -1,5 +1,12 @@
 # StoryManager::addEscapeTarget (0x2ce468, 42 B) and addProtectTarget (0x2ce494, 42 B)
 
+**Both functions are selected in `tu-story-manager` since r19 (2026-12-24).** They call an empty,
+uncredited stand-in for the growth clone (`insertTargetOverflow`, listed in `local_extras`), as
+SpawnPoint.cpp and GS3DStuff.cpp do for their clones. The earlier refusal came from a stand-in with a
+body, which was the only user of `CustomAlloc(unsigned int)`. An empty one needs no binding. The clone
+itself (0x2ce408) is library code of STLport by `functions.tsv` and stays unmatched; the rest of this
+note is about its form.
+
 Both bodies are exact (matched by the legacy-a pool worker, whose unit bound the callee
 through an assembler label). They are not in `tu-story-manager` because of that callee.
 

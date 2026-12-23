@@ -57,6 +57,8 @@ extern "C" void* memmove(void*, const void*, unsigned int);
 void CustomFree(void* pointer, int hint);
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
+inline void* operator new(unsigned int, void* place) { return place; }
+
 // The StoryManager singleton allocates through the game's tagged operator new.
 inline void* operator new(unsigned int size, const char* file, int line, int type)
 {
@@ -248,6 +250,23 @@ private:
     int unknown4;
 };
 
+struct TargetEntry {
+    TargetEntry(LevelObject* object, int value) : object(object), value(value) {}
+    TargetEntry(const TargetEntry& other) : object(other.object), value(other.value) {}
+
+    LevelObject* object;
+    int value;
+};
+
+template<class T> class GameVector;
+
+// Uncredited stand-in (local_extras) for the vector's out-of-line growth, the retail LOCAL
+// IPA clone of _M_insert_overflow at 0x2ce408 (94 bytes): same call shape, no body. See
+// nonmatching/missions/StoryManagerAddTargets.md for the near matches of the clone itself.
+void insertTargetOverflow(GameVector<TargetEntry>*, TargetEntry*, const TargetEntry&)
+{
+}
+
 template<class T> class GameVector {
 public:
     GameVector() : start(0), finish(0), endOfStorage(0) {}
@@ -266,6 +285,16 @@ public:
             finish = start;
     }
 
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            new (finish) T(value);
+            ++finish;
+        } else {
+            insertTargetOverflow(this, finish, value);
+        }
+    }
+
     void erase(T* position)
     {
         T* next = position + 1;
@@ -280,11 +309,6 @@ public:
     T* start;
     T* finish;
     T* endOfStorage;
-};
-
-struct TargetEntry {
-    LevelObject* object;
-    int value;
 };
 
 #define STORY_MANAGER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Story\\StoryManager.cpp"
@@ -317,6 +341,8 @@ public:
     void clearProtectList();
     void clearFailConditions();
     void missionStop();
+    void addEscapeTarget(LevelObject* object, int value);
+    void addProtectTarget(LevelObject* object, int value);
     void clearEscapeList();
     void removeProtectTarget(LevelObject* object);
     void removeEscapeTarget(const LevelObject* object);
@@ -509,6 +535,16 @@ void StoryManager::setup()
 {
     if (!s_instance)
         s_instance = new (STORY_MANAGER_FILE, 60, 1) StoryManager();
+}
+
+void StoryManager::addEscapeTarget(LevelObject* object, int value)
+{
+    escapeTargets.push_back(TargetEntry(object, value));
+}
+
+void StoryManager::addProtectTarget(LevelObject* object, int value)
+{
+    protectTargets.push_back(TargetEntry(object, value));
 }
 
 void StoryManager::clearProtectList()

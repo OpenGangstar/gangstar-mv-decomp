@@ -22233,6 +22233,14 @@
           "address": "0x2ce2d5",
           "kind": "code"
         },
+        "_ZN12StoryManager15addEscapeTargetEP11LevelObjecti": {
+          "kind": "code",
+          "address": "0x2ce469"
+        },
+        "_ZN12StoryManager16addProtectTargetEP11LevelObjecti": {
+          "kind": "code",
+          "address": "0x2ce495"
+        },
         "_ZN12StoryManager16clearProtectListEv": {
           "address": "0x2ce4c1",
           "kind": "code"
@@ -22573,6 +22581,13 @@
               "_ZN8gameloft2aiL16scripted_vehicleE"
             ]
           ]
+        }
+      },
+      "local_extras": {
+        "_Z20insertTargetOverflowP10GameVectorI11TargetEntryEPS0_RKS0_": {
+          "retail_name": "_ZNSt6vectorISt4pairIP11LevelObjectiE13GameAllocatorIS3_EE18_M_insert_overflowEPS3_RKS3_RKSt11__true_typejb.clone.1",
+          "address": "0x2ce409",
+          "size": 94
         }
       }
     },
