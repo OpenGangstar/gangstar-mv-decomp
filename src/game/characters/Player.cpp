@@ -422,6 +422,7 @@ class Behavior;
 
 class BehaviorManager {
 public:
+    static Behavior* NOPATH;
     static Behavior* PLAYER;
 };
 
@@ -545,6 +546,7 @@ public:
     void enterVehicle(Character* character, Vehicle* vehicle, bool animate);
     void exitVehicle(bool animate);
     void unlock();
+    void resetToPlayer();
 };
 
 class ITimer {
@@ -586,6 +588,10 @@ public:
 
 class GameObjectManager {
 public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual LevelObject* Remove(LevelObject* object); // 2 (+0x08)
+    void Add(LevelObject* object, int list);
     static bool isVehicle(const LevelObject* object);
     static bool isBoat(LevelObject* object);
     static bool isCharacter(const LevelObject* object);
@@ -856,6 +862,7 @@ public:
     void changeWeapon(int index);
     void teleportShapeToVehicle();
     void initAsPassenger();
+    void reparentToWorld();
     Vector3 getCoverDestination() const;
     void setDestination(const Vector3& destination, int mode);
     void cleanPhysic();
@@ -864,9 +871,12 @@ public:
     bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
     void updateSubAnimation();
 
-    unsigned char unobserved3d4[0x450 - 0x3d4];
+    unsigned char unobserved3d4[0x43c - 0x3d4];
+    int unknown43c;                                 // +0x43c
+    unsigned char unobserved440[0x450 - 0x440];
     bool coverFlag;                                 // +0x450
-    unsigned char unobserved451[0x453 - 0x451];
+    bool unknown451;                                // +0x451
+    unsigned char unobserved452;
     bool enteringVehicle;                           // +0x453
     unsigned char unobserved454;
     bool stopFlag455;                               // +0x455
@@ -901,7 +911,9 @@ public:
     int loaded588;                                  // +0x588
     unsigned char unobserved58c[0x598 - 0x58c];
     int faction;                                    // +0x598
-    unsigned char unobserved59c[0x5bc - 0x59c];
+    unsigned char unobserved59c[0x5a6 - 0x59c];
+    bool unknown5a6;                                // +0x5a6
+    unsigned char unobserved5a7[0x5bc - 0x5a7];
     int loaded5bc;                                  // +0x5bc
     unsigned char unobserved5c0[0x5d8 - 0x5c0];
     int loaded5d8;                                  // +0x5d8
@@ -1061,6 +1073,7 @@ public:
     enum eContext { CONTEXT_NONE = -1, CONTEXT_DEFAULT, CONTEXT_INTERIOR };
 
     static void DeletePlayer();
+    static void switchPlayer(Player* player);
     LevelObject* _GetTarget();
     void _SetTarget(LevelObject* target, bool force);
     void initMoveTo(const Vehicle* vehicle);
@@ -1773,6 +1786,54 @@ void Player::switchContext(eContext context, bool save)
         SaveGame saveGame;
         saveGame.SampleAndSave(SaveGame::GetDefaultFilename());
     }
+}
+
+// Hands control from the current player to another one: the old player becomes an ordinary game
+// object without a path, and the new one gets the player behavior, camera and HUD.
+void Player::switchPlayer(Player* player)
+{
+    if (s_player == player) {
+        static_cast<AIController*>(static_cast<Character&>(*s_player).getAIController())->setBehavior(BehaviorManager::PLAYER);
+        return;
+    }
+    if (s_player) {
+        s_player->Stop();
+        GameObjectManager::s_gom->Add(s_player, 0);
+        if (s_player->getVehicle()) {
+            Vector3 position = s_player->getVehicle()->GetPosition();
+            s_player->moveOutOfVehicle(true);
+            static_cast<Character&>(*s_player).SetPosition(position);
+        }
+        s_player->flag47d = false;
+        s_player->stateFlags &= ~64u;
+        s_player->unknown451 = false;
+        s_player->unknown5a6 = false;
+        s_player->unknown43c = -1;
+        static_cast<AIController*>(static_cast<Character&>(*s_player).getAIController())->setBehavior(BehaviorManager::NOPATH);
+        WeaponManager::s_weaponManager->unlimitedAmmo(*s_player->getWeaponInfos(), true);
+    }
+
+    s_player = player;
+    Character* character = &static_cast<Character&>(*player);
+    character->init();
+    static_cast<AIController*>(character->getAIController())->setBehavior(BehaviorManager::PLAYER);
+    player->currentContext = CONTEXT_NONE;
+    player->switchContext(CONTEXT_DEFAULT, false);
+    if (player->vehicle) {
+        player->moveTo(player->vehicle);
+    } else {
+        character->reparentToWorld();
+        Application::GetInstance()->controlManager->exitVehicle(true);
+        character->setAnimation2(83, 1.0f, false, 6, 125, 0);
+        character->setAnimation2(91, 1.0f, false, 6, 125, 0);
+    }
+    player->flag47d = true;
+    GameObjectManager::s_gom->Remove(character);
+    Application::GetInstance()->controlManager->resetToPlayer();
+    if (HudSpeedometer* speedometer = CHudManager::s_hudManager->speedometer)
+        speedometer->owner = character;
+    AnimationManager::getInstance()->getCombatAnimList(*character, *player->getWeapon());
+    WeaponManager::s_weaponManager->unlimitedAmmo(*player->getWeaponInfos(), false);
 }
 
 Player::~Player()

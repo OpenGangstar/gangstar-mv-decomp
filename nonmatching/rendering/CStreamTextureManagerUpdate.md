@@ -35,8 +35,19 @@ tests of the loop over `m_textures`:
   than the size (`D.3010_139`). In the first loop the index is not a simple
   induction variable, so the old name stays and the order is that of retail.
 
-## Next idea (not compiled, the limit is reached)
+## Analysis of 2026-12-24 (one extra attempt allowed by the user, not used)
 
-An `unsigned int` index in the second loop, converted to `int` for the element
-access. The test would then read the index itself, whose version is lower than
-the size, and the copy in r6 would come from the conversion.
+- An `unsigned int` index in the second loop, converted to `int` for the element
+  access, cannot match: the conversion there and back folds away. One index is
+  left, and the copy in r6, which retail has, is lost.
+- An accessor for the size does not help. The size already comes from the inline
+  `size()`, and no name of the inlined code can be above the index name that
+  ivopts makes.
+- That index name is a recycled one. ivopts takes the last name that `dceloop1`
+  freed: `MPT.437_476`, the dead memory PHI of the last block, which jump
+  threading in `dom1` made for the edges that go straight to `isStreamed()`.
+  Every form with this block order has that block. The test has retail's order
+  if the PHI gets a name below the size (139). `ch` made the names 475 to 482
+  and freed them again, and `dom1` took them. For lower names, about eight
+  more names must be free when `ch` runs. No source form with that effect is
+  known.

@@ -8,7 +8,6 @@ object-only diffs with relocation fields ignored.
 |---|---|---|---|
 | `Menus::ServiceCarRental` C1/C2 | 0x35da24, 0x35da74 | 80 each | no difference; `.rodata` block order |
 | `Menus::ServiceWeaponShop` C1/C2 | 0x35db7c, 0x35dbd4 | 88 each | no difference; `.rodata` block order |
-| `MenuState::~MenuState` D1/D2 | 0x35cc7c, 0x35c190 | 124 each | 2 bytes differ; open |
 
 The Service functions come from worker ui-1 (see `MenuStateInfoHelp.md`). SetAchievement (0x35a3a4)
 is in the unit since got-tools v3.7.13. `InfoHelp::GotFocus`, `InfoHelp` C1/C2 and the 68-byte static
@@ -48,22 +47,5 @@ order without a section attribute.
 
 ## MenuState::~MenuState
 
-The one differing instruction is in the inlined `gameswf::array<int>` destructor. Retail
-reloads `elements` through the array's `this` (`ldr r1, [r0, #0]`); GCC here uses the state
-pointer (`ldr r1, [r4, #92]`). To reproduce it, remove `__attribute__((used))` from
-`MenuFX::State::~State` in the included source; with the attribute the base destructor is not
-inlined and the size is 76.
-
-The `if (this)` test in `weak_proxy::dropRef` (the null test of `delete this`) settled the
-block layout of this function, of `MenuFX::State::~State` and of the `weak_ptr` assignment.
-
-Array forms tried, all with the same 2-byte difference: `operator[]` in the construction loop,
-a `clear()` wrapper, a `construct(i)` helper, a reference to the pointer, and a separate
-`reserve(0)` with a fourth field (which also breaks other functions).
-
-## Attempt count: 9 (limit 6)
-
-~MenuState (0x35c190 and 0x35cc7c): three forms are in MenuFrameworkDestructors.md; the current
-form and five array forms are above, all with the same 2-byte difference. The deleting
-destructor 0x35ccf8 follows 0x35cc7c. Untried idea: read `elements` through an opaque array
-pointer.
+Matched in `tu-menu-state` since round 16 (D0, D1 and D2), so `MenuStateOpen.cpp` no longer holds it. The cause of the
+last difference is described at `extern template class array<int>;` in `src/game/ui/MenuState.cpp`. `MenuStateOpen.cpp` was not compiled again after that cut.

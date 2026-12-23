@@ -1,4 +1,22 @@
-# RenderFX::SearchIndex::Clear checkpoint (C6)
+# RenderFX::SearchIndex::Clear checkpoint (C7)
+
+Status: 7 attempts, the 7th by the user's exception of 2026-12-24. The limit is reached.
+`RenderFXSearchIndexClear-7.patch` (`git apply`, unit `tu-menufx`) compiles to all 118 retail
+bytes apart from the two unresolved calls: every instruction, register and branch agrees.
+It is not selected, because retail has the function as a WEAK (COMDAT) symbol and this form
+defines it as a normal member function. tryunit answers "retail WEAK (COMDAT) selection must be
+a compiler-emitted COMDAT definition in a section group, not a hand-written one".
+
+What is left is one word, not compiled: `inline` in front of the definition of Clear (the
+destructor of SearchIndex calls it). The unit also needs the selection at 0x3b2649 instead of
+the external Clear, and the external `_ZN7gameswf8destructINS_5arrayIN8RenderFX11SearchIndex5EntryEEEEEvPKT_`
+(0x3b1d61, 70 bytes, sha256 f67d7f7866b59c9cd65fc83cf6a196cf9356b65d09ec278610481b947dd45708).
+
+Why form 7 fixes the compare: GCC puts the lower SSA version first. With the scan of begin()
+working on the iterator's own index, that loop takes one more recycled SSA name, and the
+index of the main loop then gets a version below that of the mask.
+
+The notes below describe forms 1 to 6.
 
 - Symbol: `_ZN8RenderFX11SearchIndex5ClearEv`, retail 0x3b2649 (Thumb), 118 bytes.
 - Source: `RenderFXSearchIndexClear.cpp` (attempt 5).
@@ -26,10 +44,3 @@ and each value is released through `gameswf::destruct<array<Entry>>` instead of
 4. `operator++` early return `if (m_index > mask) return;`: same as 3.
 5. `operator++` guard `mask >= m_index`: same as 3.
 6. `is_end` as `mask < m_index`: same as 3.
-
-## Next hypothesis
-
-The comparison comes from jump threading of `operator++`'s guard into `is_end`.
-Try a `const_iterator` holding `const hash*` (so `m_hash->m_table` loads are not
-re-read), or an explicit `int index = m_index;` copy taken after the `destruct`
-call in the loop body, to change SSA version order for the canonicalized compare.

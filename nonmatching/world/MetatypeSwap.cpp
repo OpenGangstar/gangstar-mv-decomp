@@ -18,10 +18,12 @@ int GetMetatype(int metatype)
 {
     if (!gPhonePerf.swapMetatypes)
         return metatype;
-    int i;
-    for (i = 0; i < 14 && gMetatypeSwaps[i].from != metatype; ++i)
-        ;
-    if (i == 14)
-        return metatype;
+    int i = 0;
+    int from = gMetatypeSwaps[0].from;
+    while (from != metatype) {
+        if (++i == 14)
+            return metatype;
+        from = gMetatypeSwaps[i].from;
+    }
     return gMetatypeSwaps[i].to;
 }

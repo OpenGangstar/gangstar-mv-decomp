@@ -79,11 +79,6 @@
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
     },
     {
-      "name": "android-touch-event",
-      "target_path": "build/android-arm/target/android-touch-event.o",
-      "base_path": "build/android-arm/base/android-touch-event.o"
-    },
-    {
       "name": "character-deleting-destructor",
       "target_path": "build/android-arm/target/character-deleting-destructor.o",
       "base_path": "build/android-arm/base/character-deleting-destructor.objdiff.elf"
@@ -174,11 +169,6 @@
       "base_path": "build/android-arm/base/tu-stream-reader.objdiff.elf"
     },
     {
-      "name": "tu-vox",
-      "target_path": "build/android-arm/target/tu-vox.o",
-      "base_path": "build/android-arm/base/tu-vox.objdiff.elf"
-    },
-    {
       "name": "tu-mission-condition-protect-npc",
       "target_path": "build/android-arm/target/tu-mission-condition-protect-npc.o",
       "base_path": "build/android-arm/base/tu-mission-condition-protect-npc.objdiff.elf"
@@ -217,11 +207,6 @@
       "name": "tu-sniper-hud",
       "target_path": "build/android-arm/target/tu-sniper-hud.o",
       "base_path": "build/android-arm/base/tu-sniper-hud.objdiff.elf"
-    },
-    {
-      "name": "tu-app",
-      "target_path": "build/android-arm/target/tu-app.o",
-      "base_path": "build/android-arm/base/tu-app.objdiff.elf"
     },
     {
       "name": "tu-bullet-trace-manager",
@@ -357,11 +342,6 @@
       "name": "tu-custom-billboard",
       "target_path": "build/android-arm/target/tu-custom-billboard.o",
       "base_path": "build/android-arm/base/tu-custom-billboard.objdiff.elf"
-    },
-    {
-      "name": "tu-adpcm-state",
-      "target_path": "build/android-arm/target/tu-adpcm-state.o",
-      "base_path": "build/android-arm/base/tu-adpcm-state.objdiff.elf"
     },
     {
       "name": "tu-analog-stick",
@@ -517,11 +497,6 @@
       "name": "tu-gs-upsell",
       "target_path": "build/android-arm/target/tu-gs-upsell.o",
       "base_path": "build/android-arm/base/tu-gs-upsell.objdiff.elf"
-    },
-    {
-      "name": "tu-gameswf-allocator",
-      "target_path": "build/android-arm/target/tu-gameswf-allocator.o",
-      "base_path": "build/android-arm/base/tu-gameswf-allocator.objdiff.elf"
     },
     {
       "name": "tu-debug-profile",
@@ -1062,11 +1037,6 @@
       "name": "tu-script-commands",
       "target_path": "build/android-arm/target/tu-script-commands.o",
       "base_path": "build/android-arm/base/tu-script-commands.objdiff.elf"
-    },
-    {
-      "name": "tu-pvrt-decompress",
-      "target_path": "build/android-arm/target/tu-pvrt-decompress.o",
-      "base_path": "build/android-arm/base/tu-pvrt-decompress.objdiff.elf"
     }
   ]
 }

@@ -1,3 +1,5 @@
+// glf framework code, not counted as game code: see README.md.
+//
 // app.cpp: one source for the retail translation unit app.cpp (STT_FILE #38790),
 // verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former units
 // AndroidAppForwarders.cpp, AndroidSetOrientation.cpp, PauseDueInt.cpp,

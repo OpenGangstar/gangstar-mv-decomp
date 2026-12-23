@@ -7,7 +7,7 @@ Flags: usual Thumb set (-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fd
 LevelObject::isEnabled/showHighlight, GameObjectManager::isVehicle/isCharacter/isBoat,
 Character::isKnockedOut, CHudManager::displayOnMinimap.
 
-## updateHitList (6 of 6 attempts)
+## updateHitList (7 attempts: the limit of 6 and the user's one extra of 2026-12-24)
 `StoryManagerUpdateHitList.patch` applies to `src/game/missions/StoryManager.cpp` (`git apply`),
 unit `tu-story-manager`. Object level: 208 of 208 bytes, 2 bytes differ, the other functions of the
 unit keep their bytes. Retail compares `cmp r3, r5` (finish, position) at the loop test and after
@@ -20,7 +20,15 @@ erase. 5 (saved): that erase takes the position by reference. The comparison the
 order until the tree pass `pre` gives finish a new name, and `copyprop4` swaps the operands.
 6: a local that holds finish in the loop: 212 bytes, 160 differ, the loop is rotated.
 
-Next: a loop in which `pre` does not rename finish.
+7 (extra attempt, not kept): form 5 with the loop test in an inline `hasMore(position)` and with
+`position + 1` and finish read again for every use in eraseAt. 208 bytes, but worse: the two
+compares keep the wrong order and finish moves from r3 to r2 in the whole loop.
+
+What the dumps show: the compare follows the SSA versions. The renamed finish of the loop header
+takes a recycled name. In form 5 it is 71 against 8 for the position; in form 7 it is 68 against 66,
+because the name comes from a virtual operand that `mergephi2` freed and not from the reads that
+`copyprop2` removes. A form that matches needs a position name above all names of the alias pass,
+or a finish that is not renamed.
 
 ## addHitTarget (6 attempts)
 STLport push_back with inlined _M_insert_overflow. With `length = 1; if (oldSize) length = oldSize;

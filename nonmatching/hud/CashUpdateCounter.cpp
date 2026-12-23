@@ -88,20 +88,20 @@ void Cash::updateCounter(double dt)
     if (CHudManager::s_hudManager->cash->changed) {
         delta = CHudManager::s_hudManager->cash->GetCash();
         unsigned int duration;
-        if (!counting) {
-            startTime = now + 3000;
-            endTime = now + 4500;
-            duration = 1500;
-        } else {
+        if (counting) {
             delta = delta - step * counter;
             if (now < startTime) {
                 startTime = now + 3000;
                 endTime = now + 4500;
                 duration = 1500;
             } else {
-                endTime = endTime + 3000;
-                duration = endTime - now;
+                duration = endTime + 3000 - now;
+                endTime += 3000;
             }
+        } else {
+            startTime = now + 3000;
+            endTime = now + 4500;
+            duration = 1500;
         }
         counting = true;
         step = static_cast<int>(delta / (duration / dt));
@@ -111,22 +111,22 @@ void Cash::updateCounter(double dt)
         CHudManager::s_hudManager->cash->changed = false;
     }
 
-    if (counting) {
-        if (now >= endTime) {
-            counting = false;
-            return;
-        }
-        if (now < startTime)
-            return;
-        if (counter * step > static_cast<unsigned int>(delta))
-            return;
-        if (CHudManager::s_hudManager->cash->getColor() == 1)
-            displayed = (player->money - delta) + counter * step;
-        else if (CHudManager::s_hudManager->cash->getColor() == 2)
-            displayed = player->money + delta - step * counter;
-        ++counter;
-    } else {
+    if (counting && now >= endTime) {
+        counting = false;
+        return;
+    }
+    if (!counting) {
         CHudManager::s_hudManager->cash->SetCash(0);
         displayed = player->money;
+        return;
     }
+    if (now < startTime)
+        return;
+    if (counter * step > static_cast<unsigned int>(delta))
+        return;
+    if (CHudManager::s_hudManager->cash->getColor() == 1)
+        displayed = (player->money - delta) + counter * step;
+    else if (CHudManager::s_hudManager->cash->getColor() == 2)
+        displayed = delta + player->money - step * counter;
+    ++counter;
 }

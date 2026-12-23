@@ -1,4 +1,4 @@
-# StateMachine::wakeup and StateMachine::_pushState (near matches)
+# StateMachine::_pushState (near match)
 
 Source: `StateMachineWakeupPushState.cpp` (full StateMachine translation unit;
 every other function in it verifies EXACT through unit `state-machine`,
@@ -8,19 +8,9 @@ Flags: `-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections
 -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables
 -mtune=xscale -fno-strict-aliasing` (GCC 4.4.0).
 
-## `_ZN12StateMachine6wakeupEv` @ 0x28e239, 30 bytes
-
-Same size. One byte differs at +0x18: the loop-back compare is emitted as
-`cmp r3, r4` (0x42a3); retail has `cmp r4, r3` (0x429c).
-
-Attempts:
-1. `for (StateBase** it = first; it != last; ++it)` (WCH form): 1 byte diff.
-2. Operands swapped (`last != it`): identical output to attempt 1.
-3. Forward iterator wrapper with inline `operator!=`: worse (26 bytes,
-   loop rotated differently).
-
-Next hypothesis: a `while` loop with the increment inside the body, or an
-STLport `vector::iterator`/`for_each`-style helper taking iterators by value.
+`StateMachine::wakeup` has since been matched in that file. Its loop end is read through an inline
+`end()` accessor: the inlined value gets a later SSA version than the iterator, which gives retail's
+operand order in the loop compare.
 
 ## `_ZN12StateMachine10_pushStateEP9StateBase` @ 0x28e451, 142 bytes
 
@@ -56,16 +46,8 @@ function"); they need a dedicated verification mode such as the one used by
 The StateMachine.cpp TU unit (`tu-state-machine`) now verifies every other
 function of the file, including the Miami `update` (main-menu path), the
 constructors, destructors and the IUpdatable/IDrawable/ISleepable COMDATs.
-`wakeup` is emitted there as an uncredited extra (its thunk needs it);
 `_pushState` is not defined there, because its CustomAlloc/memmove imports
 would be extra-only bindings, which miami_tu_v1 rejects.
-
-`wakeup`, further forms (all still 1 byte, or worse):
-4. `while (it != last) { ...; ++it; }`: same bytes as attempt 1.
-5. `last != it` in the TU source: same bytes as attempt 1.
-6. Index loop `states[i]`: 23-line diff.
-7. Forward iterator struct with inline `operator!=`: 9-line diff.
-8. `it < last`: 7-line diff.
 
 `_pushState` growth clamp, further forms (none removes the clamp difference):
 4. `count < one ? one : count` with a local `one`: 9-line diff.

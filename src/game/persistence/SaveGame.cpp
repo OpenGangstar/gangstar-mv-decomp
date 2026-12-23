@@ -5,8 +5,7 @@
 // SaveGameResetCollectibles.cpp, SaveGameGetDefaultFilename.cpp and
 // SaveGameExists.cpp) and pool work (the mini-save accessors and the SaveGame
 // constructors and destructors) on one class view. Functions appear in retail address
-// order. Not defined here yet: MiniSaveLoad (nonmatching/persistence/
-// SaveGameMiniSaveLoad.cpp) and LoadAndApply. ~SaveGame and the
+// order. Not defined here yet: LoadAndApply. ~SaveGame and the
 // block Read functions are key functions, so the four SaveGame vtables are emitted
 // here, as in retail; the block destructors are inline (retail WEAK). The static
 // members and the mini-save record are defined at the end of the file; their
@@ -191,6 +190,12 @@ public:
     virtual void slot22();
     virtual glitch::core::vector3d<float> getPosition();
     virtual const glitch::core::quaternion& getRotation();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void setPosition(const glitch::core::vector3d<float>& position);
+    virtual void slot28();
+    virtual void setRotation(const glitch::core::quaternion& rotation);
+    void reparentToWorld();
 };
 
 class PlayerBase {
@@ -202,6 +207,8 @@ class WeaponInfos;
 
 class Player : public PlayerBase, public Character {
 public:
+    enum eContext { CONTEXT_ANY = -1, CONTEXT_LAST = 0x7fffffff };
+
     virtual void playerSlot2();
     virtual void playerSlot3();
     virtual void playerSlot4();
@@ -256,6 +263,7 @@ public:
 
     Script* getParent() const;
     int getState() const;
+    void run();
 
     unsigned char unknown0[8];
     int state;     // +8
@@ -266,9 +274,14 @@ public:
 class Mission {
 public:
     int* getMissionMasks();
+    bool startSilent(int missionId);
 
     int unknown0;
-    int state;   // +4
+    int state;           // +4
+    unsigned char unknown8[0x18 - 8];
+    int unknown18;       // +0x18
+    unsigned char unknown1c[0x7c - 0x1c];
+    int unknown7c;       // +0x7c
 };
 
 // The mini save (mission checkpoint) is a global record.
@@ -458,6 +471,7 @@ class ScriptManager {
 public:
     static ScriptManager* getInstance();
     Script* getScript(int index, Script::eType type) const;
+    void freezeRunningScripts(const Script* except, Player::eContext context, int value);
 
     static bool s_bTutoCallContact;
 
@@ -560,6 +574,7 @@ public:
     int MiniSaveCurrentMissionID() const;
     void MiniSaveSave(Script* script, Mission* mission);
     void MiniSaveErase();
+    bool MiniSaveLoad();
     static bool Exists();
     bool SampleAndSave(const char* name);
 
@@ -681,6 +696,24 @@ void SaveGame::BlockWeapon::Read(DataStream* stream)
     clip = stream->ReadInt();
     context = stream->ReadInt();
     locked = stream->ReadByte();
+}
+
+// Freezes the running scripts, returns the player to the world at the saved transform,
+// restarts the mission silently in its saved state and runs the saved script.
+bool SaveGame::MiniSaveLoad()
+{
+    if (!minisave.valid)
+        return false;
+    ScriptManager::getInstance()->freezeRunningScripts(0, Player::CONTEXT_ANY, -1);
+    Player::s_player->reparentToWorld();
+    Player::s_player->setPosition(minisave.position);
+    Player::s_player->setRotation(minisave.rotation);
+    minisave.mission->state = minisave.missionState;
+    minisave.mission->unknown18 = minisave.mission->unknown7c = -1;
+    minisave.mission->startSilent(minisave.missionState);
+    minisave.script->state = minisave.scriptState;
+    minisave.script->run();
+    return minisave.valid;
 }
 
 // Reports whether the default save file opens for reading (FileStream flags 129).

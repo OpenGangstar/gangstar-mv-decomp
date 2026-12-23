@@ -21,17 +21,10 @@
     ],
     "app": [
       "Android",
-      "AndroidAddAccEvent",
-      "AndroidAddTouchEvent",
-      "AndroidDestroy",
-      "AndroidUpdate",
       "Android_app",
       "Android_main",
-      "Androidmain",
       "Application",
       "CreateGLLive",
-      "Destruct",
-      "DeviceKeyPress",
       "ExecCommand",
       "GSFade",
       "GSFailure",
@@ -48,9 +41,6 @@
       "IUpdatable",
       "MediaPlayerIPhone",
       "NewApp",
-      "OnInternalInterrupt",
-      "PauseDueInt",
-      "ResumeFromInt",
       "ResumeStateFromInterrupt",
       "Str2Lang",
       "Win32",
@@ -65,7 +55,6 @@
     ],
     "audio": [
       "AdpcmDecoder",
-      "AdpcmState",
       "AndroidGetSoundFielName",
       "CSound",
       "CarSoundCallbacks",
@@ -106,7 +95,6 @@
       "Player",
       "RenderObject",
       "SceneAnimationSet",
-      "SetOrientation",
       "Transformation",
       "TypedAnimatorTreeNode",
       "aTransitionCallback"
@@ -145,7 +133,6 @@
       "GetMemMgr",
       "GetMemStat",
       "GetSystemAllocatedMemory",
-      "GetTimeDT",
       "GlitchAlloc",
       "GlitchFree",
       "GlitchRealloc",
@@ -178,7 +165,6 @@
       "VehicleCamera",
       "VoxAlloc",
       "VoxFree",
-      "_GetTime",
       "memory",
       "removeAccent",
       "strRev",
@@ -348,8 +334,6 @@
       "IsNeonVisible",
       "LODSceneNode",
       "MyBillboard",
-      "PVRTCDecompress",
-      "PVRTDecompress",
       "PostBatchCompilationStep",
       "ReadAsyncCallback",
       "RenderFX",
@@ -375,8 +359,7 @@
       "setupRenderLayer",
       "MaterialData",
       "cross",
-      "normalize",
-      "util_number_is_power_2"
+      "normalize"
     ],
     "scripting": [
       "Event",
@@ -592,7 +575,24 @@
     "huff_init_lut": "musepack",
     "jzero_far": "libjpeg",
     "GetNativeResourceFull": "igp",
-    "GetNativeSoundRaw": "igp"
+    "GetNativeSoundRaw": "igp",
+    "AdpcmState": "vox",
+    "GetTimeDT": "vox",
+    "_GetTime": "vox",
+    "util_number_is_power_2": "powervr",
+    "PVRTCDecompress": "powervr",
+    "InterpolateColours": "powervr",
+    "GetModulationValue": "powervr",
+    "TwiddleUV": "powervr",
+    "AndroidDestroy": "glf",
+    "AndroidUpdate": "glf",
+    "DeviceKeyPress": "glf",
+    "ResumeFromInt": "glf",
+    "OnInternalInterrupt": "glf",
+    "PauseDueInt": "glf",
+    "AndroidAddTouchEvent": "glf",
+    "AndroidAddAccEvent": "glf",
+    "Androidmain": "glf"
   },
   "library_c_prefixes": {
     "png_": "libpng",
@@ -1048,6 +1048,9 @@
       "b2Math",
       "b2PolygonShape",
       "b2WorldCallbacks"
+    ],
+    "powervr": [
+      "PVRTDecompress"
     ]
   },
   "symbol_patterns": [
@@ -1349,6 +1352,47 @@
       "pattern": "^(Java_com_gameloft_|app(Init|Update|Destroy|Resume|Pause|OnTouch|Key|TrackBall)|native[A-Z]|VZPurchase_|Jni|InitGL$|NotifyTrophy$)",
       "area": "app",
       "evidence": "Android/JNI platform entry point"
+    },
+    {
+      "pattern": "^_Z14SetOrientationN3glf11OrientationE$",
+      "target": "symbol",
+      "area": "libraries",
+      "component": "glf",
+      "evidence": "defined in app.cpp, which retail built from lib/glf/source/app"
+    },
+    {
+      "pattern": "^_Z14SetOrientationN3glf5EventE$",
+      "target": "symbol",
+      "area": "characters",
+      "evidence": "game function defined in Application.cpp"
+    },
+    {
+      "pattern": "^_Z8DestructIN3vox",
+      "target": "symbol",
+      "area": "libraries",
+      "component": "vox",
+      "evidence": "vox destroy helper instantiated for a vox type in vox_internal.cpp"
+    },
+    {
+      "pattern": "^_Zn[aw]jN3swf7MemHintE",
+      "target": "symbol",
+      "area": "libraries",
+      "component": "gameswf",
+      "evidence": "allocation operator with a gameswf memory hint in gameswf_allocator.cpp"
+    },
+    {
+      "pattern": "^_ZnwjPvj$",
+      "target": "symbol",
+      "area": "libraries",
+      "component": "glf",
+      "evidence": "checked placement new of glf iConfig.hpp in thread.cpp"
+    },
+    {
+      "pattern": "^_Zn[aw]jPKc$",
+      "target": "symbol",
+      "area": "libraries",
+      "component": "igp",
+      "evidence": "allocation operator of the IGP library in GLMemory.cpp"
     },
     {
       "pattern": "^_Z(n[aw]|d[al])",

@@ -79,6 +79,21 @@ public:
     T X, Y, Z;
 };
 
+template <class T> inline const T& min_(const T& a, const T& b)
+{
+    return a < b ? a : b;
+}
+
+template <class T> inline const T& max_(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <class T> inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
+
 class quaternion {
 public:
     float X, Y, Z, W;
@@ -382,11 +397,14 @@ public:
                                bool (*callback)(Character*, int));
 
     void aim(bool aiming);
+    void checkDestination();
     bool currentWaypoint(Vector3& waypoint);
     bool getNextWaypoint(Vector3& waypoint);
     bool hasReachedDestination() const;
+    bool isProgressingTowardDestination();
     bool isStopped() const;
     bool moveTo(Vector3 position);
+    void setMoveAnimation(float speed, bool loop);
     bool nextWaypoint(Vector3& waypoint);
     void parkVehicle(const Vector3& position, bool instant);
     void reparentToWorld();
@@ -423,8 +441,9 @@ public:
     void initInVehicle(Vehicle* vehicle);
     bool isCurrentPlayer() const;
     bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
+    bool isInVehicle() const { return hasState(0x400) && getVehicle(); }
     bool isEnteringVehicle() const { return hasState(0x2000000) && getVehicle(); }
-    bool isInAVehicle() const;
+    bool isInAVehicle() const { return isInVehicle() || isEnteringVehicle(); }
     bool isDying() const { return stateFlags >> 13 & 1; }
     bool isMarkedDead() const { return stateFlags >> 14 & 1; }
     bool isPlayer() const;
@@ -489,7 +508,8 @@ public:
     LevelObject* followTarget;              // +0x4f0, name provisional
     unsigned char unknown4f4[0x514 - 0x4f4];
     Vector3 driveDestination;               // +0x514
-    unsigned char unknown520[0x584 - 0x520];
+    Vector3 destination;                    // +0x520
+    unsigned char unknown52c[0x584 - 0x52c];
     unsigned int stateFlags;                // +0x584
     unsigned char unknown588[0x598 - 0x588];
     int faction;                            // +0x598
@@ -500,7 +520,8 @@ public:
     unsigned int stunTime;                  // +0x5b0
     unsigned char unknown5b4[0x5e0 - 0x5b4];
     int sailPath;                           // +0x5e0, name provisional
-    unsigned char unknown5e4[0x5ec - 0x5e4];
+    bool followPathPaused;                  // +0x5e4, name provisional
+    unsigned char unknown5e5[0x5ec - 0x5e5];
     int followPathIndex;                    // +0x5ec
     unsigned char unknown5f0[0x63c - 0x5f0];
     float guardRadius;                      // +0x63c, name provisional
@@ -633,8 +654,36 @@ public:
     virtual void slot75();
     virtual void slot76();
     virtual bool canShowHighlight() const;  // +308, name provisional
+    virtual void slot78();
+    virtual void slot79();
+    virtual void slot80();
+    virtual void slot81();
+    virtual void slot82();
+    virtual void slot83();
+    virtual void slot84();
+    virtual void slot85();
+    virtual void slot86();
+    virtual void slot87();
+    virtual void slot88();
+    virtual void slot89();
+    virtual void slot90();
+    virtual void slot91();
+    virtual void slot92();
+    virtual void slot93();
+    virtual void slot94();
+    virtual void slot95();
+    virtual void slot96();
+    virtual void slot97();
+    virtual void slot98();
+    virtual void slot99();
+    virtual float getMaxSpeed() const;      // +400
 
     void brake(float amount);
+    void setTargetSpeed(float speed)
+    {
+        vehicleFlags |= 0x20000000;
+        targetSpeed = speed;
+    }
     void addPassenger(Character* passenger);
     void closeAllDoors();
     void closeDoor(bool left);
@@ -6550,6 +6599,20 @@ void ActorFollowPath::revert()
     static_cast<Character*>(script->findObject(actorName))->followPathIndex = -1;
 }
 
+void ActorFollowPath::skip()
+{
+    Character* actor = static_cast<Character*>(script->target);
+    if (actor->followPathPaused)
+        return;
+    Vector3 waypoint;
+    if (!actor->nextWaypoint(waypoint))
+        return;
+    if (actor->isInVehicle())
+        actor->getVehicle()->SetPosition(waypoint);
+    else
+        actor->SetPosition(waypoint);
+}
+
 IScriptCommand* ActorFollowPath::create(Script* owner)
 {
     return new (scriptCommandsFile, 258, 1) ActorFollowPath(owner);
@@ -6559,10 +6622,27 @@ ActorFollowTarget::ActorFollowTarget(Script* owner) : ScriptCommand<Data::ActorF
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void ActorFollowTarget::setup()
 {
+    Character* actor = static_cast<Character*>(script->findObject(actorName));
+    LevelObject* target = actor->followTarget;
+    if (actor->getVehicle()) {
+        if (actor->isEnteringVehicle())
+            return;
+        Vehicle* vehicle = actor->getVehicle();
+        Vector3 destination = target->GetPosition();
+        actor->setDestination(destination, 100);
+        Vector3 offset = destination - actor->GetPosition();
+        float maxSpeed = vehicle->getMaxSpeed();
+        float factor = (offset.getLengthSQ() - 360000.0f) / 1080000.0f;
+        factor = glitch::core::clamp(factor, 0.0f, 1.0f);
+        if (factor < 0.25f && vehicle->getSpeed() < 2.0f)
+            vehicle->setTargetSpeed(0.0f);
+        else
+            vehicle->setTargetSpeed(factor * maxSpeed);
+    } else {
+        actor->aiSetDestination(target);
+    }
 }
 
 IScriptCommand* ActorFollowTarget::create(Script* owner)
@@ -6574,10 +6654,25 @@ ActorGoTo::ActorGoTo(Script* owner) : ScriptCommand<Data::ActorGoTo>(owner)
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void ActorGoTo::setup()
 {
+    Character* actor = static_cast<Character*>(script->findObject(actorName));
+    actor->checkDestination();
+    if (actor->isInVehicle())
+        return;
+    if (!ScriptManager::getInstance()->isInCinematic()) {
+        if (!actor->isProgressingTowardDestination())
+            actor->setProperty(112, 0);
+        if (actor->isCurrentPlayer() && actor->running)
+            actor->setMoveAnimation(1.0f, true);
+    }
+    actor->turnToward(actor->destination, false);
+    if (!actor->hasReachedDestination())
+        return;
+    actor->Stop();
+    if (actor->aiGetDestination()
+        && LevelObject::s_type[actor->aiGetDestination()->typeIndex] == 14)
+        actor->SetRotation(actor->aiGetDestination()->GetRotation());
 }
 
 IScriptCommand* ActorGoTo::create(Script* owner)

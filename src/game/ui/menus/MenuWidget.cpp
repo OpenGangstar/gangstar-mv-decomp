@@ -33,8 +33,19 @@ char* strcat(char* destination, const char* source);
 
 namespace glitch {
 namespace core {
-template <class T> class vector3d;
+template <class T>
+class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
 }
+
+// Header static of every TU that includes the engine's particle headers. Its constructor
+// makes up the static initializer.
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}  // namespace ps
 }  // namespace glitch
 
 namespace gameswf {
@@ -281,6 +292,18 @@ public:
 private:
     unsigned char unknownPrefix[0x179e0];
     StringManager* stringManager;  // +0x179e0
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+
+private:
+    unsigned char unknown0[28];
+
+public:
+    int steeringMode;  // +28
+    int throttleMode;  // +32
 };
 
 class LevelObject;
@@ -769,6 +792,11 @@ private:
     bool expanded;   // +52
 };
 
+struct ControlChoice {
+    int value;
+    int textId;
+};
+
 class Controls : public MenuWidget {
 public:
     Controls();
@@ -776,9 +804,12 @@ public:
     virtual void OnEvent(RenderFX::Event& event);
     virtual void UpdateLocalization();
 
+    static const ControlChoice s_choiceSteerings[3];
+    static const ControlChoice s_choiceThrottles[2];
+
 private:
-    int selected;       // +20
-    int pressedButton;  // +24
+    int selectedSteering;  // +20, index into s_choiceSteerings
+    int selectedThrottle;  // +24, index into s_choiceThrottles
 };
 
 class Language : public MenuWidget {
@@ -868,6 +899,10 @@ static const char mainMenuMoreText[] = "widgetMainMenu.btnMore.text";           
 static const char helpTextPath[] = "widgetHelp.text";                                     // 0x5c3bf8
 static const char gameSettingTitlePath[] = "widgetGameSetting.txtTitle";                  // 0x5c3c08
 static const char gameSettingValuePath[] = "widgetGameSetting.txtValue";                  // 0x5c3c24
+static const char controlsSteeringTitle[] = "widgetControls.steering.txtTitle";            // 0x5c3c40
+static const char controlsSteeringValue[] = "widgetControls.steering.txtValue";            // 0x5c3c64
+static const char controlsThrottleTitle[] = "widgetControls.throttle.txtTitle";            // 0x5c3c88
+static const char controlsThrottleValue[] = "widgetControls.throttle.txtValue";            // 0x5c3cac
 static const char demoBuyConfirmText[] = "widgetBuy.btnBuy.text";                         // 0x5c3cd0
 static const char demoBuyBackText[] = "widgetBuy.btnBack.text";                           // 0x5c3ce8
 static const char demoBuyDescription0[] = "widgetBuy.groupTxt.txtBuy0";                   // 0x5c3d00
@@ -1302,6 +1337,40 @@ void Widgets::GameSetting::SetTitle(const char* title)
         renderFX->SetText(gameSettingTitlePath, title, true);
 }
 
+// Throttle mode 0x300008 is shown as 0xc004.
+void Widgets::Controls::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    Application::GetInstance();
+    if (selectedSteering == -1) {
+        const int steering = CHudManager::s_hudManager->steeringMode;
+        for (int i = 0; i < 3; ++i) {
+            if (s_choiceSteerings[i].value == steering) {
+                selectedSteering = i;
+                break;
+            }
+        }
+    }
+    if (selectedThrottle == -1) {
+        int mode = CHudManager::s_hudManager->throttleMode;
+        if (mode == 0x300008)
+            mode = 0xc004;
+        const int throttle = mode;
+        for (int i = 0; i < 2; ++i) {
+            if (s_choiceThrottles[i].value == throttle) {
+                selectedThrottle = i;
+                break;
+            }
+        }
+    }
+
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    renderFX->SetText(controlsSteeringTitle, strings->getString(0x101f), true);
+    renderFX->SetText(controlsSteeringValue, strings->getString(s_choiceSteerings[selectedSteering].textId), true);
+    renderFX->SetText(controlsThrottleTitle, strings->getString(0x1020), true);
+    renderFX->SetText(controlsThrottleValue, strings->getString(s_choiceThrottles[selectedThrottle].textId), true);
+}
+
 void Widgets::DemoBuy::UpdateLocalization()
 {
     MenuWidget::UpdateLocalization();
@@ -1723,7 +1792,7 @@ Widgets::Corruption::Corruption() : MenuWidget(widgetCorruptionName), wantedLeve
 {
 }
 
-Widgets::Controls::Controls() : MenuWidget(widgetControlsName), selected(-1), pressedButton(-1)
+Widgets::Controls::Controls() : MenuWidget(widgetControlsName), selectedSteering(-1), selectedThrottle(-1)
 {
 }
 

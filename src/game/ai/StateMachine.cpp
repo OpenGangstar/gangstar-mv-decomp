@@ -16,10 +16,8 @@
 // - The destructor only releases the state vector's storage.
 // The interface destructors are inline, so this file emits the WEAK IUpdatable,
 // IDrawable and ISleepable vtables and destructors that retail keeps from it.
-// wakeup() (an uncredited extra here, emitted with its thunk) and _pushState() (not
-// defined here; its near match and the inlined STLport growth path are in
-// nonmatching/ai/StateMachineWakeupPushState.cpp) remain near matches: see
-// nonmatching/ai/StateMachineWakeupPushState.md.
+// _pushState() is not defined here; its near match and the inlined STLport growth path are in
+// nonmatching/ai/StateMachineWakeupPushState.cpp: see nonmatching/ai/StateMachineWakeupPushState.md.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -91,6 +89,8 @@ struct StateStack {
             CustomFree(first, 0);
     }
 
+    StateBase** begin() const { return first; }
+    StateBase** end() const { return last; }
     unsigned int size() const { return last - first; }
     StateBase* back() const { return last[-1]; }
     StateBase* operator[](unsigned int n) const { return first[n]; }
@@ -188,7 +188,7 @@ void StateMachine::sleep()
 
 void StateMachine::wakeup()
 {
-    for (StateBase** it = states.first; it != states.last; ++it)
+    for (StateBase** it = states.begin(); it != states.end(); ++it)
         (*it)->wakeup(this);
 }
 

@@ -536,6 +536,19 @@ THREAD = {"name": "thread.cpp", "file_symbol_index": 38254}
 THREAD_KEY = ("thread.cpp", "38254")
 NEW_ENTRY = {"kind": "code", "address": "0x510909"}
 SLOT, VALUE, START, END = 0x674068, 0xAE0185, 0x510908, 0x510948
+THREAD_ROW = {"address": "0x510908", "size": "64", "symbol": NEW, "tu": "thread.cpp", "file_symbol_index": "38254",
+              "status": "anchor_only", "evidence": "anchor:start@0x510908[$t]=thread.cpp#38254; scope:-"}
+
+
+class ThreadRowTests(unittest.TestCase):
+    """The example function is glf code, which config/tu.tsv does not list. These tests of the committed
+    tables add the row that tu-layout wrote for it while areas.json still called it a game function."""
+    def setUp(self):
+        self.assertNotIn(START, r.read_tu_rows(g.ROOT / "config/tu.tsv"))
+        original = r.read_tu_rows
+        patcher = patch.object(r, "read_tu_rows", lambda path: {**original(path), START: dict(THREAD_ROW)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
 
 def thread_spec(**change):
@@ -556,7 +569,7 @@ class StaticOwnerTests(unittest.TestCase):
                 self.assertEqual(r.static_owner(name), owner)
 
 
-class WeakStaticLocationTests(unittest.TestCase):
+class WeakStaticLocationTests(ThreadRowTests):
     """The retail layout: MemoryProfiler.cpp#38238's run holds the flag; console.cpp#38371 has the next."""
     RUNS = (DataRange(".bss", 0xAE016C, 0xAE0178, "EGLExtension.cpp", "38226", 1, ""),
             DataRange(".bss", 0xAE0178, 0xAE0188, "MemoryProfiler.cpp", "38238", 1, ""),
@@ -698,7 +711,7 @@ class WeakStaticSchemaTests(unittest.TestCase):
             g.validate_tu_key({"verification_mode": g.MODE, "weak_statics": []})
 
 
-class WeakStaticProofTests(unittest.TestCase):
+class WeakStaticProofTests(ThreadRowTests):
     SITE = {"function": NEW, "offset": 4, "symbol": FLAG, "kind": "got"}
 
     def compiled(self, bind=2, grouped=True):

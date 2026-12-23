@@ -55,6 +55,9 @@ Rules:
    unit selects, in a run of tu-data.tsv that only reaches it because no local symbol follows
    (weak_static_error); it never uses the exception list. got_generic proves against retail that
    nothing but the function uses it.
+12. got-tools-v3.7.17: an ``open_extras`` function is an unmatched game function of the unit's own TU, of
+   its retail size in tu.tsv, that no unit selects (open_extra_error); it never uses the exception list.
+   got_generic checks its size and the bindings it lists; its bytes are not compared, and it is never credited.
 """
 
 from __future__ import annotations
@@ -390,6 +393,25 @@ def static_owner(name):
     return "_Z" + name[3:found[0].start()]
 
 
+def open_extra_error(name, symbols, rows, selected, key):
+    """got-tools-v3.7.17: why *name* cannot be an open extra of TU *key*, or None. It is one retail
+    function with a tu.tsv row of that name and size in the TU, and no unit selects it: *selected* holds
+    the name and the even address of every selection of every unit."""
+    matches = symbols.get(name, [])
+    if len(matches) != 1 or matches[0][0] != ".text" or matches[0][3] != STT_FUNC:
+        return "it is not one retail function"
+    _, value, size, _ = matches[0]
+    found, reason = code_tu(rows, value)
+    if found != key:
+        return reason or f"it belongs to {found[0]}#{found[1]}"
+    row = rows[value & ~1]
+    if int(row["size"]) != size or row["symbol"] != name:
+        return "its config/tu.tsv row has another size or symbol"
+    if name in selected or value & ~1 in selected:
+        return "a unit selects it"
+    return None
+
+
 def read_bss_locals(path):
     """got-tools-v3.7.16: sorted (address, size, file symbol index) of the LOCAL symbols of .bss."""
     with open(path, encoding="utf-8", newline="") as handle:
@@ -576,6 +598,8 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
     errors = []
     owners = {}
     tu_units = {}
+    selected = {item for spec in units.values() for name, entry in spec["symbols"].items()
+                for item in (name, int(entry["address"], 0) & ~1)}
     for unit, spec in sorted(units.items()):
         try:
             key = unit_tu(spec)
@@ -654,6 +678,12 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
                     errors.append(f"{unit}: foreign COMDAT {name} must lie outside the unit TU ({problem})")
                 continue
             expect(found, reason, f"extra {name}", (unit, name) in exceptions)
+        for name in spec.get("open_extras", {}):
+            # v3.7.17: never waived by the exception list.
+            problem = open_extra_error(name, symbols, rows, selected, key)
+            if problem:
+                errors.append(f"{unit}: open extra {name} must be an unselected game function of the unit TU "
+                              f"({problem})")
         for name in spec.get("comdat_referrers", {}):
             # got-tools-v3.7.4: a COMDAT referrer's retail span lies in the unit's TU,
             # unconditionally: the exception list never waives it.

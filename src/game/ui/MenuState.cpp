@@ -25,6 +25,7 @@
 
 extern "C" {
 int strcmp(const char* first, const char* second);
+char* strstr(const char* text, const char* pattern);
 char* strcat(char* destination, const char* source);
 int sprintf(char* destination, const char* format, ...);
 void appDebugLog(const char* tag, const char* message);
@@ -35,6 +36,7 @@ void nativeOpenBrowser(const char* url);
 void operator delete(void*) throw();
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
 void CustomFree(void* pointer, int hint);
+void* CustomAlloc(unsigned int size, const char* source, int line, int category);
 
 void createIGP(int language);
 int CreateGLLive(int mode);
@@ -126,6 +128,11 @@ public:
     int capacity;
 };
 
+// The members are inlined here, but not in GCC's early pass, which counts the size of an
+// offline copy as saved when it may drop that copy. In ~MenuState the loop over the elements
+// then keeps the array pointer, as in retail.
+extern template class array<int>;
+
 struct weak_proxy {
     int refCount;
     bool alive;
@@ -198,6 +205,8 @@ public:
             CustomFree(start, 0);
     }
 
+    T* begin() { return start; }
+    T* end() { return finish; }
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int index) { return start[index]; }
     void clear()
@@ -223,12 +232,81 @@ class RenderFX {
 public:
     class Event {
     public:
-        unsigned char unobserved0[36];
+        const char* GetCharacterPath();
+
+        int unknown0;
+        const char* characterName;  // +4
+        int type;                   // +8
+        unsigned char unknown12[36 - 12];
         bool consumed;  // +36
     };
 
     static void ClearFonts(gameswf::player_context* context);
     void SetVisible(const char* path, bool visible);
+    void SetFocus(const char* path, int controller);
+};
+
+// Stream views follow the verified LoadMetatypes unit. The game settings constructor reads
+// the chapter script table through a DataStream over a ResStream, both on its stack.
+class Stream {
+public:
+    virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void* destination, int size) = 0;
+    virtual int Write(const void* source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream& source, int size);
+    virtual int Peek(void* destination, int size);
+
+protected:
+    bool isOpen;
+};
+
+class BufferStream : public Stream {
+public:
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream& source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char* data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
+public:
+    ResStream(const char* filename, int mode);
+    virtual ~ResStream();
+
+private:
+    bool unknown1053;
+};
+
+class DataStream : public Stream {
+public:
+    enum endian { LittleEndian, BigEndian };
+
+    DataStream(Stream& stream, endian order);
+    virtual ~DataStream() {}
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    int ReadInt();
+
+private:
+    Stream* stream;
+    bool swapBytes;
 };
 
 class GS3DStuff {
@@ -417,6 +495,12 @@ private:
 
 public:
     int cash;  // +0x74c
+
+private:
+    int unknown750;
+
+public:
+    int contextWord;  // +0x754
 };
 
 class WeaponManager {
@@ -564,6 +648,7 @@ public:
 class WantedLevelManager {
 public:
     static WantedLevelManager* getInstance();
+    void forceWantedLevel(int level);
 
     int unknown0;
     int level;  // +4
@@ -727,6 +812,13 @@ public:
     void ResetCurrentPage();
 };
 
+class Shop : public MenuWidget {
+public:
+    int GetSelectedItem() const;
+    void Reset();
+    void SetItem(int slot, int textId, int price, const char* frame, int flags);
+};
+
 class Volumes : public MenuWidget {
 public:
     void SetPlaylist(int playlist);
@@ -771,6 +863,13 @@ class Mission : public MenuWidget {
 public:
     void Start();
     void Abort();
+    bool Available() const;
+    Script* GetScript() const { return script; }
+    void SetScript(Script* value)
+    {
+        if (value)
+            script = value;
+    }
 
     Script* script;          // +20
     Script* previousScript;  // +24
@@ -785,7 +884,8 @@ extern "C" void _ZN7Widgets6Arrows16ResetCurrentPageEv(MenuWidget* arrows);
 // --- Menu manager ----------------------------------------------------------------------
 
 struct CarRentalOffer {
-    unsigned char unknown0[8];
+    const char* frame;
+    int textId;    // +4
     int price;     // +8
     int metatype;  // +12
 };
@@ -804,6 +904,7 @@ public:
 
     int getDepth() const;
     int consumedCursors() const;
+    void consumeCursor();
     void updateMap();
     void updateMarkers(int elapsed);
     void resetHasTutorialActive();
@@ -840,8 +941,12 @@ public:
 
 private:
     unsigned char unobservedPrefix[488];
+
+public:
     MenuWidget** widgets;  // +488
     int widgetCount;       // +492
+
+private:
     unsigned char unknown496[8];
 
 public:
@@ -866,9 +971,7 @@ public:
             second = 0;
             unknown88 = 0;
         }
-        // used: keeps the base-object copy that the open ~MenuState calls, which GCC's
-        // block layout of the complete destructor depends on.
-        __attribute__((used)) virtual ~State() {}
+        virtual ~State() {}
         virtual void Create() {}
         virtual void Show() {}
         virtual void Hide() {}
@@ -881,8 +984,10 @@ public:
         virtual void OnEvent(RenderFX::Event&) {}
         virtual void OnFSCommand(const char*, const char*) {}
         virtual bool CanHandleEvent(RenderFX::Event&) { return true; }
+    protected:
+        RenderFX* menu;                                // +4
+
     private:
-        MenuFX* menu;                                  // +4
         char name[64];                                 // +8
         gameswf::weak_ptr<gameswf::character> first;   // +72
         gameswf::weak_ptr<gameswf::character> second;  // +80
@@ -1091,6 +1196,7 @@ public:
         enum eOrientation { LandscapeLeft, LandscapeRight, Automatic, OrientationMax = 0x7fffffff };
     };
 
+    OptionGameSettings();
     virtual void GotFocus();
     virtual ~OptionGameSettings();
     virtual void LostFocus();
@@ -1100,9 +1206,9 @@ public:
     static void SetOrientation(stGameSetting::eOrientation orientation);
     static void SetOrientation(int orientation);
 private:
-    unsigned char unobserved112[36];
-    char** values;  // +148
-    char* labels;   // +152
+    int selections[9];           // +112
+    int** chapterScripts;        // +148
+    int* chapterScriptCounts;    // +152
 };
 
 class Infos : public InGameMenu {
@@ -1352,6 +1458,18 @@ static const char serviceCarRentalName[] __attribute__((section(".rodata._ZL20se
     "ServiceCarRental";
 static const char optionGameSettingsName[] __attribute__((section(".rodata._ZL22optionGameSettingsName"))) =
     "OptionGameSettings";
+static const char chapterScriptsPath[] __attribute__((section(".rodata._ZL18chapterScriptsPath"))) =
+    "./ChapterScripts.pyarray";
+static const char menuStateSource[] __attribute__((section(".rodata._ZL15menuStateSource"))) =
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuState.cpp";
+static const char widgetButtonPrefix[] __attribute__((section(".rodata._ZL18widgetButtonPrefix"))) =
+    "btn";
+static const char selectedFrameSuffix[] __attribute__((section(".rodata._ZL19selectedFrameSuffix"))) =
+    "_sel";
+static const char partFormat[] __attribute__((section(".rodata._ZL10partFormat"))) =
+    "%s%s";
+static const char emptyText[] __attribute__((section(".rodata._ZL9emptyText"))) =
+    "";
 static const char updateStatisticsCommand[] __attribute__((section(".rodata._ZL23updateStatisticsCommand"))) =
     "UpdateStatistics";
 static const char updateAchievementsCommand[] __attribute__((section(".rodata._ZL25updateAchievementsCommand"))) =
@@ -1690,6 +1808,35 @@ void Menus::OptionVolumes::GotFocus()
         ->SetActiveButton(Widgets::IGMenu::Button0, true);
 }
 
+void MenuState::OnEvent(RenderFX::Event& event)
+{
+    const int count = widgetIds.count();
+    MenuManager* manager = MenuManager::getInstance();
+    bool focusedButton = false;
+    if (event.type == 8 && strstr(event.characterName, widgetButtonPrefix) == event.characterName) {
+        menu->SetFocus(event.GetCharacterPath(), 0);
+        focusedButton = true;
+    }
+    for (int index = 0; index < count && !event.consumed; ++index) {
+        const int id = widgetIds.elements[index];
+        MenuWidget* widget;
+        if (id < 0 || id >= manager->widgetCount)
+            widget = 0;
+        else
+            widget = manager->widgets[id];
+        if (widget->IsVisible())
+            widget->OnEvent(event);
+    }
+    if (!event.consumed && !focusedButton)
+        return;
+    if (event.consumed) {
+        manager->consumeCursor();
+        return;
+    }
+    event.consumed = true;
+    manager->consumeCursor();
+}
+
 void MenuState::UpdateLocalization()
 {
     const int count = widgetIds.count();
@@ -1907,6 +2054,201 @@ void Menus::ServiceMissions::Show()
     arrows->SetListener(this);
     _ZN7Widgets6Arrows16ResetCurrentPageEv(arrows);
     arrows->GetListener()->Notify(arrows, 1);
+}
+
+// The tutorials look their widget up in place: the accessor's result would be the second
+// operand of the comparison, which retail has the other way round.
+bool Menus::Tutorial::Notify(const MenuWidget* widget, int event)
+{
+    if (MenuState::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    MenuWidget* tutorial = 0;
+    if (23 < manager->widgetCount)
+        tutorial = manager->widgets[23];
+    if (tutorial == widget && event == 1) {
+        manager->closeTutorial();
+        SoundManager::getInstance()->fireAndForget(107, 0, false, 0);
+        return true;
+    }
+    return false;
+}
+
+bool Menus::BlockingTutorial::Notify(const MenuWidget* widget, int event)
+{
+    if (Tutorial::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    MenuWidget* tutorial = 0;
+    if (24 < manager->widgetCount)
+        tutorial = manager->widgets[24];
+    if (tutorial == widget && event == 1) {
+        manager->pop(true);
+        SoundManager::getInstance()->fireAndForget(107, 0, false, 0);
+        return true;
+    }
+    return false;
+}
+
+bool Menus::ServiceMissions::Notify(const MenuWidget* widget, int event)
+{
+    if (Services::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
+    if (widget != arrows)
+        return false;
+    switch (event) {
+    case 1:
+    case 2:
+        break;
+    default:
+        return false;
+    }
+
+    ScriptManager* scriptManager = ScriptManager::getInstance();
+    ScriptList scripts;
+    scriptManager->getAvailableMissionScripts(scripts, false);
+    const Mission* mission = StoryManager::getInstance()->mission;
+    Application::GetInstance();
+    arrows->GetCurrentPage();
+
+    Script* chosen = 0;
+    const Structs::Mission* record = 0;
+    int valid = 0;
+    for (int index = 0; static_cast<unsigned int>(scripts.end() - scripts.begin()) > index
+                        && arrows->GetCurrentPage() >= valid; ++index) {
+        record = mission->mission(scripts[index]->getMissionID());
+        if (record) {
+            chosen = scripts[index];
+            ++valid;
+        }
+    }
+
+    Widgets::Mission* missionWidget = static_cast<Widgets::Mission*>(manager->getWidgetByIndex(6));
+    if (!record && missionWidget->GetScript())
+        record = mission->mission(missionWidget->GetScript()->getMissionID());
+    missionWidget->SetScript(chosen);
+    missionWidget->UpdateLocalization();
+
+    Widgets::Title* title = static_cast<Widgets::Title*>(manager->getWidgetByIndex(15));
+    if (record && missionWidget->Available())
+        title->SetTextId(record->titleTextId);
+    else
+        title->SetTextId(0x1054);
+    title->UpdateLocalization();
+    return true;
+}
+
+// The null test keeps GCC's first range pass from merging this lookup with the next one:
+// retail loads the widget table again for the second widget.
+static inline MenuWidget* findWidget(const MenuManager* manager, int index)
+{
+    MenuWidget* widget = manager->getWidgetByIndex(index);
+    if (!widget)
+        return 0;
+    return widget;
+}
+
+bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
+{
+    if (Services::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(findWidget(manager, 18));
+    Widgets::Shop* shop = static_cast<Widgets::Shop*>(findWidget(manager, 3));
+    MenuWidget* cash = manager->getWidgetByIndex(16);
+    if (widget == arrows) {
+        if (event != 1 && event != 2)
+            return false;
+        shop->Reset();
+        Player* player = Player::s_player;
+        for (int i = 0; i < 4; ++i) {
+            const int index = arrows->GetCurrentPage() * 4 + i;
+            if (index >= MenuManager::s_CarRentalDataCount)
+                break;
+            const int price = static_cast<int>(MenuManager::s_CarRentalData[index]->price * scale);
+            const char* name;
+            const char* suffix;
+            int flags;
+            if (player->contextWord == 0 && (player->isRichAsCroesus() || price <= player->cash)) {
+                flags = 7;
+                name = MenuManager::s_CarRentalData[index]->frame;
+                suffix = selectedFrameSuffix;
+            } else {
+                flags = 6;
+                name = MenuManager::s_CarRentalData[index]->frame;
+                suffix = emptyText;
+            }
+            char frame[32];
+            sprintf(frame, partFormat, name, suffix);
+            shop->SetItem(i, MenuManager::s_CarRentalData[index]->textId, price, frame, flags);
+        }
+        shop->UpdateLocalization();
+        cash->UpdateLocalization();
+        arrows->UpdateLocalization();
+        return true;
+    }
+    if (widget != shop)
+        return false;
+    if (event == 1 && !MenuManager::s_swipeAction) {
+        const int item = shop->GetSelectedItem();
+        selectedVehicle = arrows->GetCurrentPage() * 4 + item;
+        static_cast<Dialog*>(manager->getState(confirmName))->SetMessage(0x1029);
+        manager->push(confirmName, false);
+        return true;
+    }
+    return false;
+}
+
+bool Menus::ServiceWeaponShop::Notify(const MenuWidget* widget, int event)
+{
+    if (Services::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(findWidget(manager, 18));
+    Widgets::Shop* shop = static_cast<Widgets::Shop*>(findWidget(manager, 3));
+    if (widget == arrows) {
+        if (event != 1 && event != 2)
+            return false;
+        Refresh();
+        return true;
+    }
+    if (widget != shop)
+        return false;
+    if (event == 1 && !MenuManager::s_swipeAction) {
+        const int item = shop->GetSelectedItem();
+        selectedWeapon = arrows->GetCurrentPage() * 4 + item;
+        static_cast<Dialog*>(manager->getState(confirmName))->SetMessage(0x1028);
+        manager->push(confirmName, false);
+        return true;
+    }
+    return false;
+}
+
+bool Menus::ServiceCorruption::Notify(const MenuWidget* widget, int event)
+{
+    if (Services::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Corruption* corruption =
+        static_cast<Widgets::Corruption*>(manager->getWidgetByIndex(5));
+    if (widget != corruption)
+        return false;
+    if (event != 1)
+        return false;
+    SoundManager::getInstance()->fireAndForget(96, 0, false, 0);
+    int level = WantedLevelManager::getInstance()->level;
+    Player* player = Player::s_player;
+    if (level > 0 && (__builtin_expect(player->isRichAsCroesus(), 1) || player->cash >= 5000)) {
+        --level;
+        WantedLevelManager::getInstance()->forceWantedLevel(level);
+        player->subCash(5000);
+        corruption->SetWantedLevel(level);
+        UpdateLocalization();
+        return true;
+    }
+    return false;
 }
 
 bool Menus::Options::Notify(const MenuWidget* widget, int event)
@@ -2461,11 +2803,11 @@ Menus::OptionGameSettings::~OptionGameSettings()
 {
     const int count = ScriptManager::getInstance()->getGameSettingCount();
     for (int i = 0; i < count; i++) {
-        char*& value = values[i];
-        SafeDeleteArray(value);
+        int*& scripts = chapterScripts[i];
+        SafeDeleteArray(scripts);
     }
-    SafeDeleteArray(values);
-    SafeDeleteArray(labels);
+    SafeDeleteArray(chapterScripts);
+    SafeDeleteArray(chapterScriptCounts);
 }
 
 bool Menus::Infos::Notify(const MenuWidget* widget, int event)
@@ -2597,6 +2939,10 @@ MenuState::MenuState(const char* name)
 {
 }
 
+MenuState::~MenuState()
+{
+}
+
 namespace Menus {
 
 Tutorial::Tutorial(const char* name) : MenuState(name)
@@ -2712,6 +3058,30 @@ OptionLanguage::OptionLanguage()
 {
     const int widgetId = 9;
     widgetIds.append(&widgetId, 1);
+}
+
+// Reads one int array of script ids per chapter.
+OptionGameSettings::OptionGameSettings()
+    : Options(optionGameSettingsName)
+{
+    int ids[2];
+    ids[0] = 18;
+    ids[1] = 28;
+    widgetIds.append(ids, 2);
+    __builtin_memset(selections, 0, sizeof(selections));
+    ResStream resource(chapterScriptsPath, 1);
+    DataStream stream(resource, DataStream::LittleEndian);
+    const int count = ScriptManager::getInstance()->getGameSettingCount();
+    const char* const source = menuStateSource;
+    chapterScripts = static_cast<int**>(CustomAlloc(count * sizeof(int*), source, 1872, 2));
+    chapterScriptCounts = static_cast<int*>(CustomAlloc(count * sizeof(int), source, 1873, 2));
+    for (int i = 0; i < count; ++i) {
+        const int scripts = stream.ReadInt();
+        chapterScripts[i] = static_cast<int*>(CustomAlloc(scripts * sizeof(int), source, 1877, 2));
+        chapterScriptCounts[i] = scripts;
+        for (int j = 0; j < scripts; ++j)
+            chapterScripts[i][j] = stream.ReadInt();
+    }
 }
 
 Infos::Infos(const char* name)

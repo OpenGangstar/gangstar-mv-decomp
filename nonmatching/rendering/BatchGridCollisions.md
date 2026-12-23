@@ -1,21 +1,18 @@
-# removeCollisions, buildCollisions and createCollisions
+# buildCollisions and createCollisions
 
-Source: `BatchGridCollisions.cpp`. They are free functions of
-CCustomBatchGridSceneNode.cpp (unit `tu-batch-grid`):
+They are free functions of CCustomBatchGridSceneNode.cpp (unit `tu-batch-grid`):
 
-- removeCollisions, 0x2d3a14, 500 B
-- buildCollisions, 0x2d5340, 692 B
-- createCollisions, 0x2d55f4, 608 B
+- removeCollisions, 0x2d3a14, 500 B: matched and selected in the unit (2026-12-24)
+- buildCollisions, 0x2d5340, 692 B: nonmatching; compiled in the unit as an uncredited open extra
+- createCollisions, 0x2d55f4, 608 B: nonmatching; source in `BatchGridCollisions.cpp`
 
-Status: nonmatching, 6 attempts each (limit reached). All three compile to exactly
-the retail size.
+6 attempts each (limit reached). All three compile to exactly the retail size.
 
-## removeCollisions
+## Why buildCollisions is in the unit
 
-The source is exact (`--measure`: no non-relocation difference) while buildCollisions is in the
-same translation unit. Without it 18 bytes differ: the operands of the comparison in
-`std::min(g_collisionIterations, count)` are exchanged, and with them the stack slots sp+0 and sp+4.
-Both results were repeated on 2026-12-24 in the current `tu-batch-grid` source; no new form was compiled.
+removeCollisions is exact only while buildCollisions is in the same translation unit. Without it 18 bytes
+differ: the operands of the comparison in `std::min(g_collisionIterations, count)` are exchanged, and with
+them the stack slots sp+0 and sp+4.
 
 Cause, from the inliner dumps of the two builds: `std::min` is inlined early in both and plays no part.
 `queue<void*>::size()`, `queue<void*>::pop()` and `aabbox3d<float>::intersectsWithBox` differ. With one
@@ -24,18 +21,9 @@ size would grow" and the later inliner takes them. The value `count` comes from 
 probably what changes the operand order. A legitimate context is therefore a second caller of these
 helpers, and in this file only buildCollisions and createCollisions use the queues that way.
 
-buildCollisions as an uncredited extra definition compiles to its retail size, leaves every selection of
-the unit without a difference, and makes removeCollisions exact at object level. The verifier refuses it:
-
-    extra-only bindings are allowed only on legacy units, not in miami_tu_v1:
-    _Z18isCollisionSegmentP25CCustomBatchGridSceneNodePv, _ZN11SSegmentExt7RestoreEv,
-    _ZN25CCustomBatchGridSceneNode16CreateCollisionsEPv
-
-createCollisions would need extra-only bindings too (isCollisionSegment, buildCollisions,
-g_criticalCollisions, gMutexCreateCollision). The matched static CreateCollisions uses neither the queue
-nor the box test.
-
-Once buildCollisions matches, select both: the source of removeCollisions needs no change.
+buildCollisions is the only code in the unit that uses isCollisionSegment, SSegmentExt::Restore and
+CreateCollisions, so the unit lists it in `open_extras` (tools v3.7.17, docs/BUILDING.md). Once it
+matches, select it and remove that entry.
 
 ## buildCollisions
 

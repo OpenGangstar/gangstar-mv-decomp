@@ -1,3 +1,5 @@
+// glf framework code, not counted as game code: see README.md.
+//
 // Reconstructed from Miami retail assembly.
 // AndroidAddTouchEvent forwards Java touch actions to the glf touch pad.
 // glf::App::Run is compiled as an unselected extra definition only: its

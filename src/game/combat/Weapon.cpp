@@ -19,6 +19,11 @@ extern "C" void* memset(void* dest, int value, unsigned int size);
 extern "C" double sqrt(double);
 extern "C" float acosf(float);
 extern "C" long lrand48();
+extern "C" unsigned int strlen(const char* text);
+extern "C" char* strcpy(char* destination, const char* source);
+extern "C" float sinf(float value);
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int kind);
 
 namespace glitch {
 namespace core {
@@ -86,6 +91,7 @@ public:
     AnimCallback callback;          // +8
     void* userData;                 // +12
     int startTime;                  // +16
+    int endTime;                    // +20
 };
 
 class ISceneNodeAnimator {
@@ -110,21 +116,17 @@ struct AnimatorList {
     AnimatorListNode* next;
     AnimatorListNode* prev;
 
-    struct const_iterator {
-        const AnimatorListNode* node;
-        bool operator==(const const_iterator& other) const { return node == other.node; }
-        bool operator!=(const const_iterator& other) const { return !(*this == other); }
-        const_iterator& operator++() { node = node->next; return *this; }
-    };
-    const_iterator begin() const { const_iterator it = { next }; return it; }
-    const_iterator end() const { const_iterator it = { (const AnimatorListNode*)this }; return it; }
-
-    unsigned int size() const
+    const AnimatorListNode* begin() const { return next; }
+    const AnimatorListNode* end() const { return (const AnimatorListNode*)this; }
+    int size() const
     {
         int count = 0;
-        const_iterator last = end();
-        for (const_iterator first = begin(); first != last; ++first)
+        const AnimatorListNode* it = begin();
+        const AnimatorListNode* last = end();
+        while (it != last) {
+            it = it->next;
             ++count;
+        }
         return count;
     }
     bool empty() const { return next == (const AnimatorListNode*)this; }
@@ -154,13 +156,18 @@ public:
     virtual void slot19(); virtual void slot20(); virtual void slot21();
     virtual void slot22();
     virtual void addChild(ISceneNode* child);                                  // +92
-    virtual void slot24(); virtual void slot25();
+    virtual void attachChild(ISceneNode* child);                               // +96
+    virtual void slot25();
     virtual void remove();                                                     // +104
     virtual void slot27(); virtual void slot28(); virtual void slot29();
     virtual void slot30(); virtual void slot31(); virtual void slot32();
     virtual void slot33(); virtual void slot34(); virtual void slot35();
     virtual void slot36();
     virtual void setScale(const core::vector3d<float>& scale);                 // +148
+    virtual void slot38(); virtual void slot39(); virtual void slot40();
+    virtual void slot41(); virtual void slot42(); virtual void slot43();
+    virtual void slot44(); virtual void slot45();
+    virtual void updateAbsolutePosition(bool recursive);                       // +184
 
     core::vector3d<float> getAbsolutePosition() const;
     ISceneNode* getSceneNodeFromUID(const char* uid);
@@ -174,6 +181,8 @@ class CColladaDatabase {
 public:
     static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* file,
         bool shared, CColladaFactory* factory);
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* file,
+        CColladaFactory* factory);
     static CColladaFactory DefaultFactory;
 };
 }
@@ -229,11 +238,22 @@ public:
     virtual unsigned int getTime();         // +16
 };
 
+struct SceneManager {
+    int unknown00;
+    ISceneNode* rootSceneNode;              // +0x04
+};
+
 struct Device {
     unsigned char unknown00[0x10];
     glitch::video::IVideoDriver* driver;    // +0x10
-    unsigned char unknown14[0x20 - 0x14];
+    unsigned char unknown14[0x1c - 0x14];
+    SceneManager* sceneManager;             // +0x1c
     ITimer* timer;                          // +0x20
+};
+
+class CLightFactory {
+public:
+    static glitch::collada::CColladaFactory* getInstance();
 };
 
 class Application {
@@ -291,6 +311,38 @@ public:
     static WeaponManager* s_weaponManager;
 };
 
+// Partial views of the level data records; the fields without a known use keep their offset.
+namespace Structs {
+struct GameObjectBasic {
+    unsigned char unknown00[0x18];
+    const char* sceneName;          // +0x18
+    unsigned char unknown1c[0x40 - 0x1c];
+};
+
+struct Weapon : public GameObjectBasic {
+    int ammoType;                   // +0x40
+    int angle;                      // +0x44
+    int clipSize;                   // +0x48
+    int cone;                       // +0x4c, degrees
+    int value50;                    // +0x50
+    int damage;                     // +0x54, shared by all bullets of a shot
+    int dryShootFrequency;          // +0x58
+    int value5c;                    // +0x5c
+    int value60;                    // +0x60
+    char* flashName;                // +0x64
+    bool automatic;                 // +0x68
+    bool isDouble;                  // +0x69
+    unsigned char unknown6a;
+    bool twoHanded;                 // +0x6b
+    int value6c;                    // +0x6c
+    int bulletCount;                // +0x70
+    int range;                      // +0x74
+    int shootFrequency;             // +0x78
+    int value7c;                    // +0x7c
+    int weaponType;                 // +0x80
+};
+}
+
 class LevelObject;
 
 struct b2Body {
@@ -306,6 +358,7 @@ struct b2Shape {
 class LevelObject {
 public:
     LevelObject();
+    void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
     virtual ISceneNode* grabSceneNode(int, void***);                      // 0
     virtual void dropSceneNode();
     virtual void setupSceneNode(int, ISceneNode*, int, void**);
@@ -369,11 +422,17 @@ public:
     unsigned char unknown06[0x0c - 0x06];
     LevelObject* next;              // +0x0c
     ISceneNode* sceneNode;          // +0x10
-    unsigned char unknown14[0x24 - 0x14];
+    unsigned char unknown14[0x1c - 0x14];
+    char* name1c;                   // +0x1c
+    unsigned char unknown20[0x24 - 0x20];
     unsigned char type;             // +0x24
-    unsigned char unknown25[0x30 - 0x25];
-    Weapon* owner;                  // +0x30
-    unsigned char unknown34[0x38 - 0x34];
+    unsigned char unknown25[0x2c - 0x25];
+    int value2c;                    // +0x2c
+    union {
+        Weapon* owner;              // +0x30, projectiles
+        int value30;                // +0x30, weapons
+    };
+    int value34;                    // +0x34
 };
 
 class Rocket : public LevelObject {
@@ -505,6 +564,7 @@ public:
     virtual void AOEDamage(LevelObject*, Vector3, Vector3, float, float, int);
 
     Weapon();
+    void Load(const Structs::Weapon& data);
     static bool s_loadGatlingFlash;
 
     Vector3 getSecondWeaponFront() const;
@@ -579,7 +639,8 @@ public:
     ITimelineController* gatlingController; // +0x90
     ISceneNode* secondNode;                 // +0x94
     ISceneNode* secondEffect;               // +0x98
-    unsigned char unknown9c[0xa1 - 0x9c];
+    ITimelineController* secondController;  // +0x9c
+    unsigned char unknowna0;
     bool locked;                            // +0xa1
     bool automatic;                         // +0xa2
     bool visible;                           // +0xa3
@@ -1122,6 +1183,85 @@ void Weapon::loadWeaponFlash(const char* file, ISceneNode* parent, ISceneNode*& 
         animators.size();
         controller = animators.front()->getTimelineController();
     }
+}
+
+static const char kWeaponFile[] __attribute__((section(".rodata._ZL11kWeaponFile"))) =
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\Weapon\\Weapon.cpp";
+
+void Weapon::Load(const Structs::Weapon& data)
+{
+    char* name = (char*)CustomAlloc(strlen(data.sceneName) + 1, kWeaponFile, 87, 2);
+    strcpy(name, data.sceneName);
+    LevelObject::Load(data, 0);
+    if (sceneNode)
+        Application::GetInstance()->device->sceneManager->rootSceneNode->attachChild(sceneNode);
+    Device* device = Application::GetInstance()->device;
+    weaponType = data.weaponType;
+    clipSize = data.clipSize;
+    angle = data.angle;
+    clip = clipSize;
+    range = data.range;
+    cone = sinf((float)data.cone * 0.017453292f * 0.5f);
+    bulletCount = data.bulletCount;
+    damage = data.damage / bulletCount;
+    shootFrequency = data.shootFrequency;
+    dryShootFrequency = data.dryShootFrequency;
+    automatic = data.automatic;
+    value2c = data.value60;
+    value30 = data.value6c;
+    value34 = data.value50;
+    value70 = data.value5c;
+    value74 = data.value7c;
+    if (data.isDouble)
+        weaponFlags |= 1;
+    else
+        weaponFlags &= ~1U;
+    if (data.twoHanded)
+        weaponFlags |= 4;
+    else
+        weaponFlags &= ~4U;
+    ammoType = data.ammoType;
+    if (sceneNode && weaponType != 4)
+        loadWeaponFlash(data.flashName, sceneNode, gatlingFlash, gatlingController);
+    if (isDouble()) {
+        secondNode = glitch::collada::CColladaDatabase::constructScene(device->driver, name,
+            CLightFactory::getInstance());
+        if (sceneNode && (flags & 2))
+            sceneNode->setVisible(true);
+        secondNode->updateAbsolutePosition(false);
+        loadWeaponFlash(data.flashName, secondNode, secondEffect, secondController);
+        const glitch::scene::AnimatorList& animators = secondNode->getAnimators();
+        if (animators.size()) {
+            ITimelineController* controller = animators.front()->getTimelineController();
+            if (controller) {
+                controller->setLoop(false);
+                controller->setCurrentTime(controller->endTime);
+            }
+        }
+    }
+    if (sceneNode) {
+        const glitch::scene::AnimatorList& animators = sceneNode->getAnimators();
+        if (animators.size()) {
+            ITimelineController* controller = animators.front()->getTimelineController();
+            if (controller) {
+                controller->setLoop(false);
+                controller->setCurrentTime(controller->endTime);
+            }
+        }
+    }
+    if (name)
+        delete[] name;
+    if (data.flashName)
+        delete[] data.flashName;
+    if (name1c)
+        delete[] name1c;
+    name1c = 0;
+    if (weaponType == 11)
+        reloadRocket(0);
+    if (weaponType == 12)
+        reloadGrenade(0);
+    if (weaponType == 13)
+        reloadMolotov(0);
 }
 
 Weapon::~Weapon()

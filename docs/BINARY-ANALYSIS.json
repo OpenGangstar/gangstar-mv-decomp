@@ -744,12 +744,12 @@
       "code_bytes": 19748
     },
     "app": {
-      "functions": 273,
-      "code_bytes": 28402
+      "functions": 263,
+      "code_bytes": 27768
     },
     "audio": {
-      "functions": 201,
-      "code_bytes": 24516
+      "functions": 197,
+      "code_bytes": 24488
     },
     "boost": {
       "functions": 52,
@@ -764,8 +764,8 @@
       "code_bytes": 2478
     },
     "characters": {
-      "functions": 626,
-      "code_bytes": 135374
+      "functions": 625,
+      "code_bytes": 135342
     },
     "combat": {
       "functions": 165,
@@ -776,8 +776,8 @@
       "code_bytes": 84
     },
     "core": {
-      "functions": 281,
-      "code_bytes": 32168
+      "functions": 272,
+      "code_bytes": 31880
     },
     "dlmalloc": {
       "functions": 51,
@@ -788,12 +788,12 @@
       "code_bytes": 205834
     },
     "gameswf": {
-      "functions": 2419,
-      "code_bytes": 354762
+      "functions": 2423,
+      "code_bytes": 354794
     },
     "glf": {
-      "functions": 387,
-      "code_bytes": 21598
+      "functions": 398,
+      "code_bytes": 22318
     },
     "glitch": {
       "functions": 8450,
@@ -808,8 +808,8 @@
       "code_bytes": 33890
     },
     "igp": {
-      "functions": 519,
-      "code_bytes": 109098
+      "functions": 521,
+      "code_bytes": 109170
     },
     "input": {
       "functions": 293,
@@ -839,9 +839,13 @@
       "functions": 295,
       "code_bytes": 21750
     },
+    "powervr": {
+      "functions": 5,
+      "code_bytes": 1910
+    },
     "rendering": {
-      "functions": 534,
-      "code_bytes": 118732
+      "functions": 529,
+      "code_bytes": 116822
     },
     "scripting": {
       "functions": 2746,
@@ -864,8 +868,8 @@
       "code_bytes": 107950
     },
     "vox": {
-      "functions": 812,
-      "code_bytes": 69472
+      "functions": 819,
+      "code_bytes": 69630
     },
     "world": {
       "functions": 508,
@@ -878,11 +882,11 @@
   },
   "mixed_alias_groups": 0,
   "game_scope": {
-    "total_code": 918742,
-    "total_data": 67236,
-    "total_functions": 8045,
-    "excluded_function_extents": 16941,
-    "excluded_data_extents": 2253,
+    "total_code": 915850,
+    "total_data": 67204,
+    "total_functions": 8016,
+    "excluded_function_extents": 16970,
+    "excluded_data_extents": 2255,
     "unattributed_stored_data_bytes": 151873,
     "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded"
   },

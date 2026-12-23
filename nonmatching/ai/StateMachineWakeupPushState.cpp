@@ -1,5 +1,5 @@
-// NONMATCHING: wakeup() (1 byte) and _pushState() (vector growth clamp).
-// Other functions here are verified EXACT in src/game/ai/StateMachine.cpp.
+// NONMATCHING: _pushState() (vector growth clamp).
+// The matched wakeup() reads the vector through begin()/end() accessors. The other functions here are verified EXACT in src/game/ai/StateMachine.cpp.
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ai/StateMachine.cpp:31 and src/game/ai/StateMachine.h.
 // See src/game/world/WCH-LICENSE.txt.

@@ -4,7 +4,6 @@
 # for the reason given (e.g. flags the TU unit cannot take). Shrink-only: remove a line when the unit joins its TU unit.
 # Every unit listed must exist and stay legacy; no TU unit may select its symbols.
 achievements-localization	profile	profile
-android-touch-event	residual	AndroidTouchEvent needs -fno-data-sections for its anchored .bss statics; the app.cpp TU unit needs -fdata-sections for its named .rodata arrays (legacy-a)
 application-instance	profile	profile
 cash-draw2d-thunk	residual	verified thunk whose target Cash::draw2d is unmatched; a TU unit cannot emit the thunk without defining draw2d (rendering)
 character-blood-puddle-objects	profile	profile

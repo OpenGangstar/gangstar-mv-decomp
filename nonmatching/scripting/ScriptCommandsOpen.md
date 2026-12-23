@@ -4,30 +4,20 @@
 that adds it. It adds the best draft of each open function, plus the declarations they need. The
 first version of the patch compiled with the unit's flags, and the functions selected at that time
 still matched at object level. The figures below were measured with that version. The present patch
-is the same set of drafts carried over to the current source; it was only checked for syntax. None of
-the drafts is credited.
+is the same set of drafts, without those matched since, carried over to the current source. The last
+carry-over was only checked to apply; it was not compiled. None of the drafts is credited.
 
 Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside relocated fields, in an object comparison.
 
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
-| ActorFollowPath::skip | 0x2f46c4 | 104/104 | 0 | matched in the first version of the patch; see below |
 | Data::StoryWaitCheckpointVehicle::read | 0x306474 | 484/484 | 8 | two registers swapped; the unit source holds this body, uncredited |
-| ActorFollowTarget::setup | 0x2f9e08 | 372/372 | 79 | block order |
-| ActorGoTo::setup | 0x2f9ce8 | 228/228 | 82 | block order |
 | Dialog::update | 0x2fca38 | 376/376 | 221 | block order |
 | UpdateCheckpoint | 0x2fcf58 | 648/648 | 297 | block order and one register |
 | StoryWaitEscape::hasEscapedFrom | 0x2f9ff8 | 280/264 | 197 | GCC sinks the three subtractions |
 | ActorSetWeapon::setWeapon | 0x2f4164 | 328/324 | 222 | block order |
 | RaceStart::update | 0x2fc79c | 300/304 | 95 | registers, and the .bss position of `buffer` |
 | ActorDriveBad::update | 0x2fd3b8 | 880/884 | 561 | see below |
-
-ActorFollowPath::skip matches only when two other things are in the file: the inline
-`Character::isInAVehicle` and a body for ActorGoTo::setup that uses `isInVehicle`. With an empty
-ActorGoTo::setup its last blocks move. The near-match body cannot be used as the stand-in, because
-`miami_tu_v1` refuses bindings that only an extra definition needs. Tryunit reported:
-"extra-only bindings are allowed only on legacy units, not in miami_tu_v1:
-_ZN9Character16checkDestinationEv, ...". Matching ActorGoTo::setup should release both.
 
 RaceStart::update forms tried here: a local for the remaining time, and references instead of
 pointers for the two managers. Neither gave the retail registers.
@@ -58,7 +48,7 @@ UpdateCheckpoint forms tried: nested conditions per metatype, an `allowed` flag 
 message variable, the same with a `switch`, a message chosen from the metatype, and a message set
 in each case. The `switch` gives the retail test order for metatypes 44 and 57.
 
-The earlier notes for ActorGoTo::setup, StoryWaitEscape::hasEscapedFrom, Dialog, the static
+The earlier notes for StoryWaitEscape::hasEscapedFrom, Dialog, the static
 buffers, and ActorSetWeapon::setWeapon are in this folder.
 
 ## Flag tests and block order
@@ -69,12 +59,12 @@ the branch another probability, and the block order follows from the probabiliti
 
     bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
 
-gives the retail order. ActorGoTo::setup, ActorFollowTarget::setup and ActorFollowPath::skip call
-`isInVehicle` and `isEnteringVehicle`, which test the same flags. With the exact
-ActorUpdateVehicleInteraction::setup in the file and `isInVehicle` still written as
-`(stateFlags & 0x400) && getVehicle()`, ActorFollowPath::skip has 61 differing bytes, all from the block
-order. These three are at the attempt limit, so the form `hasState(0x400) && getVehicle()` was not compiled for them.
-It is the first thing to try if they are reopened.
+gives the retail order. ActorGoTo::setup, ActorFollowTarget::setup and ActorFollowPath::skip have also been
+matched since, each in one form beyond the limit of six. The first and the last needed only `isInVehicle`
+written as `hasState(0x400) && getVehicle()`. ActorFollowTarget::setup already had the flag test in that
+form. It also needed `clamp` as `min_(max_(value, low), high)` and the result assigned back to the
+variable that is passed to `clamp`. With a separate variable for the clamped value, `factor * maxSpeed`
+is compiled with `maxSpeed` as the first operand; assigned back, `factor` comes first, as in retail.
 
 ActorWaitGetIn::update needed the found vehicle and its driver to come from inline helpers. A value
 that an inlined helper returns gets a later SSA version, and GCC orders the operands of a compare by

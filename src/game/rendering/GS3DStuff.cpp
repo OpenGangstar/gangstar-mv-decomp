@@ -3061,6 +3061,65 @@ CCustomBatchMeshExt::~CCustomBatchMeshExt()
 // ---------------------------------------------------------------------------
 // Debug drawing.
 
+// Stand-ins for the growth clones of the three line buffers (retail LOCAL, 0x291518,
+// 0x291730 and 0x292694). The clones drop `this` and the type tag. Declared in local_extras.
+void insertPositionOverflow(glitch::core::vector3d<float>* position,
+                            const glitch::core::vector3d<float>& value, unsigned int count, bool atEnd);
+void insertColorOverflow(glitch::video::SColor* position, const glitch::video::SColor& value,
+                         unsigned int count, bool atEnd);
+void insertIndexOverflow(unsigned short* position, const unsigned short& value, unsigned int count,
+                         bool atEnd);
+
+namespace std {
+template <>
+inline void vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > >::push_back(
+    const glitch::core::vector3d<float>& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        new (_M_finish) glitch::core::vector3d<float>(value);
+        ++_M_finish;
+    } else {
+        insertPositionOverflow(_M_finish, value, 1, true);
+    }
+}
+
+template <>
+inline void vector<glitch::video::SColor, GameAllocator<glitch::video::SColor> >::push_back(
+    const glitch::video::SColor& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        new (_M_finish) glitch::video::SColor(value);
+        ++_M_finish;
+    } else {
+        insertColorOverflow(_M_finish, value, 1, true);
+    }
+}
+
+template <>
+inline void vector<unsigned short, GameAllocator<unsigned short> >::push_back(const unsigned short& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        new (_M_finish) unsigned short(value);
+        ++_M_finish;
+    } else {
+        insertIndexOverflow(_M_finish, value, 1, true);
+    }
+}
+}  // namespace std
+
+// Queues one debug line: two positions, two colors and two indexes.
+void GS3DStuff::draw3DLineBuffered(const glitch::core::vector3d<float>& start,
+                                   const glitch::core::vector3d<float>& end,
+                                   glitch::video::SColor color)
+{
+    BufferedLinePositions.push_back(start);
+    BufferedLinePositions.push_back(end);
+    BufferedLineColor.push_back(color);
+    BufferedLineColor.push_back(color);
+    BufferedLineIndexes.push_back(BufferedLineIndexes.size());
+    BufferedLineIndexes.push_back(BufferedLineIndexes.size());
+}
+
 // Queues the twelve edges of an axis-aligned box as buffered debug lines.
 void GS3DStuff::draw3DBoxBuffered(const glitch::core::aabbox3d<float>& box,
                                   glitch::video::SColor color)
@@ -3480,6 +3539,21 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
 // retail body is not reproduced.
 void insertSceneNodeOverflow(NodeVector*, glitch::scene::ISceneNode**,
                              glitch::scene::ISceneNode* const&)
+{
+}
+
+// Uncredited stand-ins (local_extras) for the growth clones of the line buffers. The
+// retail bodies are not reproduced.
+void insertPositionOverflow(glitch::core::vector3d<float>*, const glitch::core::vector3d<float>&,
+                            unsigned int, bool)
+{
+}
+
+void insertColorOverflow(glitch::video::SColor*, const glitch::video::SColor&, unsigned int, bool)
+{
+}
+
+void insertIndexOverflow(unsigned short*, const unsigned short&, unsigned int, bool)
 {
 }
 

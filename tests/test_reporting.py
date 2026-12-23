@@ -40,9 +40,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 615716)
+            self.assertEqual(progress["linked_code_bytes"], 629346)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 7562)
+            self.assertEqual(report["measures"]["matched_functions"], 7598)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -50,7 +50,7 @@ class ReportingTests(unittest.TestCase):
                         "total_functions", "matched_functions"):
                 self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
                                  report["measures"][key])
-            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
+            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8016)
             boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp (retail)")
             selected = {int(symbol["address"], 16) & ~1 for spec in CONFIG["units"].values()
                         for symbol in spec["symbols"].values() if symbol["kind"] == "code"}
