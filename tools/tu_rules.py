@@ -49,6 +49,8 @@ Rules:
    ``foreign_comdats`` function with such a retail copy is refused. Both rules read
    ``config/functions.tsv`` and ``config/symbols.tsv``, whose hashes are not pinned: a live build
    compares the anchors of ``symbols.tsv`` with the retail image, but replay relies on the two files.
+   got-tools-v3.7.16: several of them may share one input section (``"shared"``), and the first
+   function of the TU's object is accepted on the evidence of first_function_error.
 """
 
 from __future__ import annotations
@@ -271,30 +273,107 @@ def library_location_error(rows, functions, anchors, value, size, key):
     the function's own start names the object that supplied this copy. Every local symbol there
     must belong to the TU's .symtab file group. The nearest addresses with local symbols below the
     start and from the end on, and every one inside the function, must belong to it alone too, so
-    the copy lies inside the TU's code range and not at its edge.
+    the copy lies inside the TU's code range. Only the object's first function may have another
+    object below it (v3.7.16, first_function_error).
 
     The local symbols of an object without an STT_FILE symbol fall into the file group before them,
     so a copy from such an object could pass for that group's TU; that would misattribute it, but its
     bytes are still compared with retail and it is never credited."""
-    start, end, owner = value & ~1, (value & ~1) + size, {key[1]}
-    if start in rows:
-        return "it is a game function in config/tu.tsv"
-    found = functions.get(start, [])
-    if (len(found) != 1 or found[0]["area"] != "libraries" or found[0]["origin"] == "game"
-            or found[0]["size"] != str(size) or "," in found[0]["symbol_indices"]):
-        return "it is not one library function in config/functions.tsv"
+    return library_section_error(rows, functions, anchors, [(value | 1, size)], key)
+
+
+def library_section_error(rows, functions, anchors, members, key):
+    """library_location_error for one input section holding *members*, [(value with its Thumb bit,
+    size)] in address order. got-tools-v3.7.16: they lie one after another with under 4 bytes of
+    padding, each is a library function on its own, and the mapping symbol at the section's start
+    is `$a` when the first one is ARM code. The owner is proven once, for the whole section: a
+    member without a mapping symbol of its own continues the code before it, because the assembler
+    marks the first instruction of every code section."""
+    start, end, owner = members[0][0] & ~1, (members[-1][0] & ~1) + members[-1][1], {key[1]}
+    cursor = start
+    for value, size in members:
+        if value & ~1 in rows:
+            return "it is a game function in config/tu.tsv"
+        found = functions.get(value & ~1, [])
+        if (len(found) != 1 or found[0]["area"] != "libraries" or found[0]["origin"] == "game"
+                or found[0]["size"] != str(size) or "," in found[0]["symbol_indices"]):
+            return "it is not one library function in config/functions.tsv"
+        if not 0 <= (value & ~1) - cursor < 4:
+            return f"the functions sharing its section are not adjacent at {value & ~1:#x}"
+        cursor = (value & ~1) + size
     owners, labels = anchors.get(start, (set(), set()))
-    if "$t" not in labels:
-        return f"no Thumb mapping symbol marks its start {start:#x}"
+    mark, mode = ("$t", "Thumb") if members[0][0] & 1 else ("$a", "ARM")
+    if mark not in labels:
+        return f"no {mode} mapping symbol marks its start {start:#x}"
     if owners != owner:
         return f"the local symbols at its start {start:#x} are not the unit TU's alone"
     below, above = max((a for a in anchors if a < start), default=None), min((a for a in anchors if a >= end),
                                                                              default=None)
-    if any(side is None or anchors[side][0] != owner for side in (below, above)):
-        return f"[{start:#x}, {end:#x}) does not lie inside the unit TU's code range"
+    outside = f"[{start:#x}, {end:#x}) does not lie inside the unit TU's code range"
+    if above is None or anchors[above][0] != owner:
+        return outside
+    if below is None or anchors[below][0] != owner:
+        problem = first_function_error(anchors, start, end, below, key)
+        if problem:
+            return f"{outside}, and {problem}"
     if any(anchors[a][0] != owner for a in anchors if start < a < end):
         return "it holds a local symbol of another object"
     return None
+
+
+def first_function_error(anchors, start, end, below, key):
+    """got-tools-v3.7.16: why the code [start, end), whose start only TU *key*'s local symbols mark,
+    is not the first code of that TU's object, or None. *below* is the nearest address before it
+    with local symbols.
+
+    The linker takes the objects in link order, both for .symtab (each object's STT_FILE symbol, then
+    its other local symbols) and for .text (all sections of one object together). In the pinned
+    library the 746 file groups follow each other in .text in .symtab order. So the evidence is:
+    - *below* belongs to one other object, with an earlier STT_FILE symbol;
+    - no local symbol of the TU's group lies before *start*;
+    - after the code the group holds the TU's own `_GLOBAL__I_` function, which GCC names after the
+      source file. An object without an STT_FILE symbol would add its symbols to the group after it,
+      and its code would lie after it too, so everything up to that function is this object's.
+      That holds even if the mapping symbol at *start* is that of an empty section."""
+    owners = anchors[below][0] if below is not None else set()
+    if len(owners) != 1 or None in owners or int(next(iter(owners))) >= int(key[1]):
+        return "the code before it is not one earlier object's"
+    if any(key[1] in anchors[a][0] for a in anchors if a < start):
+        return "it is not the first code of the unit TU's group"
+    if not any(a >= end and found == {key[1]} and any(
+            label.startswith(INITIALIZER_PREFIX) and label.endswith("_" + key[0]) for label in labels)
+               for a, (found, labels) in anchors.items()):
+        return "no source-file marker of the unit TU follows it"
+    return None
+
+
+def library_comdat_error(name, entries, symbols, rows, functions, anchors, key):
+    """Why the library COMDAT *name* of a unit with these ``library_comdats`` *entries* was not kept
+    from TU *key*'s object, or None. *symbols* is read_symbols.
+
+    got-tools-v3.7.16: ``"shared": <first function>`` names the input section of a function that
+    does not have one for itself. Its members are all entries with that value, the first function
+    included. An ARM member is GCC's non-virtual thunk `_ZThn<k>_<f>` of a member `_Z<f>`."""
+    from .got_generic import NON_VIRTUAL_THUNK
+    first = entries[name].get("shared")
+    names = [name] if first is None else [other for other in entries if entries[other].get("shared") == first]
+    members = []
+    for member in names:
+        found = symbols.get(member, ())
+        if len(found) != 1 or found[0][0] != ".text" or found[0][3] != STT_FUNC:
+            return "it is not a function" if member == name else f"{member} in its section is not a function"
+        members.append((found[0][1], found[0][2], member))
+    if first is None:
+        value, size, _ = members[0]
+        return library_location_error(rows, functions, anchors, value, size, key)
+    members.sort(key=lambda member: member[0] & ~1)
+    if len(members) < 2 or members[0][2] != first:
+        return f"{first} is not the first of several library COMDATs in one section"
+    for value, _, member in members:
+        thunk = NON_VIRTUAL_THUNK.fullmatch(member)
+        if not value & 1 and (thunk is None or "_Z" + thunk[1] not in names):
+            return f"ARM code {member} is not the non-virtual thunk of a function in its section"
+    return library_section_error(rows, functions, anchors, [member[:2] for member in members], key)
 
 
 def read_list(text):
@@ -484,8 +563,8 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
             section, value, size, kind = matches[0]
             if name in spec.get("library_comdats", {}):
                 # v3.7.14: never waived by the exception list.
-                problem = ("it is not a function" if kind != STT_FUNC or section != ".text" else
-                           library_location_error(rows, functions or {}, anchors or {}, value, size, key))
+                problem = library_comdat_error(name, spec["library_comdats"], symbols, rows, functions or {},
+                                               anchors or {}, key)
                 if problem:
                     errors.append(f"{unit}: library COMDAT {name} must be a library function kept from the "
                                   f"unit TU ({problem})")

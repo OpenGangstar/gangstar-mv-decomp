@@ -225,7 +225,8 @@ def foreign_comdats_of(spec):
 
 def library_comdats_of(spec):
     """got-tools-v3.7.14, miami_tu_v1: WEAK library functions (no tu.tsv row) whose retail copy the
-    linker kept from this TU's object, {name: {"sha256", "relocations_sha256"}}; never credited."""
+    linker kept from this TU's object, {name: {"sha256", "relocations_sha256"}}; never credited.
+    got-tools-v3.7.16: "shared" names the first function of a section that holds several of them."""
     return {name: dict(entry) for name, entry in spec.get("library_comdats", {}).items()}
 
 
@@ -888,11 +889,16 @@ def validate_spec(spec, root=ROOT):
             and list(library) == sorted(library), "library_comdats must be a sorted nonempty mapping")
     for name, entry in library.items():
         require(name in extras and name not in foreign and defined[name][3:5] == [2, 2]
-                and int(defined[name][1], 16) & 1 and isinstance(entry, dict)
-                and set(entry) == {"sha256", "relocations_sha256"}
-                and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
+                and isinstance(entry, dict) and (int(defined[name][1], 16) & 1 or "shared" in entry)
+                and set(entry) - {"shared"} == {"sha256", "relocations_sha256"}
+                and all(isinstance(entry[key], str) and SHA.fullmatch(entry[key])
+                        for key in ("sha256", "relocations_sha256")),
                 f"{name}: a library COMDAT must be a retail-WEAK Thumb function in extra_definitions (and not "
                 "in foreign_comdats) with sha256 and relocations_sha256")
+        require("shared" not in entry or (isinstance(entry["shared"], str) and entry["shared"] in library
+                                          and isinstance(library[entry["shared"]], dict)
+                                          and library[entry["shared"]].get("shared") == entry["shared"]),
+                f"{name}: \"shared\" must name the first library COMDAT of its section, which names itself")
     validate_local_extras(spec, root)
     validate_oversize_bounds(spec)
     validate_companions(spec, root)
@@ -2546,9 +2552,12 @@ def analyze_object(compiled, spec, root=ROOT):
                     or (sinit is not None and section.index in (sinit["index"], sinit["array"])),
                     f"object allocates undeclared section {section.name}")
     # got-tools-v3.7.14: a library COMDAT's relocations are classified and proven like a selection's.
-    libraries = {index: [s for s in all_definitions if s.name == extra["name"]][0]
+    # v3.7.16: a shared section holds several, in offset order.
+    libraries = {index: sorted((s for s in all_definitions if s.st_shndx == index
+                                and s.name in library_comdats_of(spec)), key=address)
                  for index, extra in extra_sections.items() if extra["name"] in library_comdats_of(spec)}
-    starts = {**starts, **{symbol.name: extra_sections[index]["address"] for index, symbol in libraries.items()}}
+    starts = {**starts, **{symbol.name: extra_sections[index]["address"] + address(symbol)
+                           for index, symbols_ in libraries.items() for symbol in symbols_}}
     sites, used_functions, used_globals, extra_imports, extra_relocations = [], set(), set(), set(), 0
     extra_called, extra_got, oversize_sites = set(), set(), []
     verified_called = set()  # got-tools-v3.7.7: bindings reached from verified local extras
@@ -2583,7 +2592,8 @@ def analyze_object(compiled, spec, root=ROOT):
                                                           selected, extra_sections))
             continue
         initializer = sinit is not None and site.target_section == sinit["index"]
-        library = libraries.get(site.target_section)
+        library = [s for s in libraries.get(site.target_section, ()) if address(s) <= site.location][-1:]
+        library = library[0] if library else None  # the library COMDAT holding the site
         require((site.target_section in selected or initializer or library) and site.symbol_table == ".symtab"
                 and site.addend is None and site.overlap_width == 4,
                 "relocation outside selected code or not canonical REL")
@@ -3662,7 +3672,10 @@ def check_shared_code_group(compiled, spec, section, members, defined_rows):
     member is a declared foreign COMDAT, which check_foreign_comdats and check_foreign_comdats_linked
     then prove one by one (each member's bytes, padding and relocations against retail, so the whole
     tiled section). A mix is refused: ld keeps or drops an input section whole, so one part cannot
-    come from the unit TU and another from a foreign TU. Each member's compiled
+    come from the unit TU and another from a foreign TU. (v3.7.16) Or every member is a library
+    COMDAT whose "shared" names the first one, and no other entry does; check_library_comdats and
+    check_library_comdats_linked then prove the owner of the section and each member's bytes, padding
+    and relocations. Each member's compiled
     type, binding, Thumb mode and size equal its retail row; the members tile the section from
     offset 0 in compiled order at one retail base (so retail keeps them contiguous, as one input
     section), with only alignment padding (under 4 bytes, zero or Thumb nop) between them and
@@ -3675,13 +3688,17 @@ def check_shared_code_group(compiled, spec, section, members, defined_rows):
             f"{section.name}: a shared code section mixes foreign COMDATs with other members: "
             f"{', '.join(sorted(names - foreign))} must be a plain extra function or, like the rest, in "
             "foreign_comdats (all members or none)")
-    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec)) | set(library_comdats_of(spec))
+    library = library_comdats_of(spec)
+    if names == {name for name, entry in library.items() if entry.get("shared") == members[0].name}:
+        library = {}
+    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec)) | set(library)
     for member in members:
         row = defined_rows[member.name]
         require(member.name not in special and member.st_type == 2 == row[4] and member.st_bind == row[3]
                 and member.is_thumb == bool(int(row[1], 16) & 1) and member.st_size == row[2] > 0,
                 f"{member.name}: a member of shared {section.name} must be a plain extra function "
-                "(or one of an all-foreign COMDAT group) whose compiled size, binding and mode equal retail")
+                "(or one of an all-foreign COMDAT group, or of the library COMDATs that declare this section "
+                "as \"shared\") whose compiled size, binding and mode equal retail")
     others = []
     for symbol in table:
         if symbol.st_shndx != section.index or symbol.st_type not in (1, 2) or symbol.name in names:
@@ -4328,8 +4345,9 @@ def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
     must agree with a live retail image (committed_text_anchors). No reference is required: retail's
     caller may not be matched yet, and the mapping symbol at its start proves that this object
     emitted it. analyze_object checks its relocations like a selection's; validate_linked_sites and
-    check_library_comdats_linked prove the linked result."""
-    from .tu_rules import library_location_error, read_function_rows, read_symbols, read_tu_rows, unit_tu
+    check_library_comdats_linked prove the linked result. got-tools-v3.7.16: the "shared" entries are
+    exactly those in a shared section of the object (check_shared_code_group compared the members)."""
+    from .tu_rules import library_comdat_error, read_function_rows, read_symbols, read_tu_rows, unit_tu
     chosen = comdat_copy_extras(library_comdats_of(spec), extras, "library")
     if not chosen:
         return
@@ -4339,10 +4357,14 @@ def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
     symbols, grouped = read_symbols(config / "symbols.tsv"), grouped_sections(compiled)
     for name, extra in chosen.items():
         check_comdat_copy(compiled, name, extra, grouped, "library")
-        require(list(symbols.get(name, ())) == [(".text", extra["address"] | 1, extra["retail_size"], 2)],
+        value = int(retail_definition_rows(root)[name][1], 16)
+        require(value & ~1 == extra["address"]
+                and list(symbols.get(name, ())) == [(".text", value, extra["retail_size"], 2)],
                 f"{name}: a library COMDAT needs exactly one retail function at its address")
-        problem = library_location_error(rows, functions, anchors, extra["address"], extra["retail_size"],
-                                         unit_tu(spec))
+        entries = library_comdats_of(spec)
+        require(("shared" in entries[name]) == ("shared" in extra),
+                f"{name}: \"shared\" is declared exactly for a library COMDAT in a shared section")
+        problem = library_comdat_error(name, entries, symbols, rows, functions, anchors, unit_tu(spec))
         require(problem is None, f"{name}: a library COMDAT's retail copy must come from the unit TU ({problem})")
 
 
@@ -4465,7 +4487,9 @@ def check_foreign_comdats_linked(linked, spec, extras, retail=None):
 
 def check_library_comdats_linked(linked, spec, extras, retail=None):
     """got-tools-v3.7.14: the same proof for each library COMDAT."""
-    return check_comdat_copies_linked(linked, library_comdats_of(spec), extras, retail, "library")
+    digests = {name: {key: value for key, value in entry.items() if key != "shared"}
+               for name, entry in library_comdats_of(spec).items()}
+    return check_comdat_copies_linked(linked, digests, extras, retail, "library")
 
 
 def check_comdat_copies_linked(linked, entries, extras, retail, what):

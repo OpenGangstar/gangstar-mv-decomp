@@ -1,6 +1,9 @@
-"""got-tools-v3.7.16: GCC's local `.LTHUNKn` alias of a member of a shared code section."""
+"""got-tools-v3.7.16: GCC's local `.LTHUNKn` alias of a member of a shared code section, library COMDATs
+that share a section, and the first function of a TU's object as a library COMDAT."""
 
+import json
 import struct
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -155,6 +158,375 @@ class SharedThunkAliasTests(unittest.TestCase):
         self.refuse("not at one retail base", rows={**ROWS, BODY: [BODY, "0x2dc115", 100, 2, 2, 0, False]})
         self.refuse("defines undeclared symbols: _ZL1f", compiled=unit_object(
             extra=[Symbol("_ZL1f", 0x15, 100, LOCAL_FUNC, 0, 1)]))
+
+
+KEY = ("A.cpp", "5")
+MARKER = "_GLOBAL__I_.._src_A.cpp"
+DIGESTS = {"sha256": "0" * 64, "relocations_sha256": "0" * 64}
+SKYBOX = {"name": "CustomSkyBoxSceneNode.cpp", "file_symbol_index": 5680}
+SKYBOX_KEY = ("CustomSkyBoxSceneNode.cpp", "5680")
+FIRST = "_ZN6glitch5scene10IBillboardD1Ev"      # 0x2dced0, the first function of the retail object
+UNMARKED = "_ZTv0_n24_N6glitch5scene19CBillboardSceneNodeD0Ev"   # 0x2ddafc, no mapping symbol
+
+
+def structors(name):
+    return [prefix + name for prefix in ("_ZThn4_", "_Z", "_ZTv0_n24_", "_ZTv0_n12_")]
+
+
+def shared(names):
+    return {name: {**DIGESTS, "shared": names[0]} for name in names}
+
+
+def committed():
+    config = g.ROOT / "config"
+    return (r.read_symbols(config / "symbols.tsv"), r.read_tu_rows(config / "tu.tsv"),
+            r.read_function_rows(config / "functions.tsv"), r.read_text_anchors(config / "symbols.tsv"))
+
+
+class SectionLocationTests(unittest.TestCase):
+    """An ARM thunk [0x100, 0x114), its function [0x114, 0x12e), padding and a virtual thunk [0x130, 0x140)
+    without a mapping symbol, in one section of object 5."""
+    MEMBERS = ((0x100, 20), (0x115, 26), (0x131, 16))
+    ANCHORS = {0xF0: ({"5"}, {"$t"}), 0x100: ({"5"}, {"$a"}), 0x110: ({"5"}, {"$d"}), 0x114: ({"5"}, {"$t"}),
+               0x140: ({"5"}, {"$t"}), 0x160: ({"6"}, {"$t"})}
+
+    def error(self, members=MEMBERS, rows=(), anchors=(), drop=(), functions=()):
+        table = {k: v for k, v in {**self.ANCHORS, **dict(anchors)}.items() if k not in drop}
+        library = {value & ~1: [{"size": str(size), "area": "libraries", "origin": "glitch", "symbol_indices": "7"}]
+                   for value, size in members}
+        return r.library_section_error(dict(rows), {**library, **dict(functions)}, table, list(members), KEY)
+
+    def test_the_section_start_names_the_owner(self):
+        self.assertIsNone(self.error())
+        thumb = self.MEMBERS[1:]
+        self.assertIsNone(self.error(thumb))
+
+    def test_the_mapping_symbol_of_the_first_function(self):
+        self.assertIn("no ARM mapping symbol", self.error(anchors={0x100: ({"5"}, {"$t"})}))
+        self.assertIn("no ARM mapping symbol", self.error(drop=[0x100]))
+        self.assertIn("no Thumb mapping symbol", self.error(self.MEMBERS[1:], anchors={0x114: ({"5"}, {"$a"})}))
+        self.assertIn("no Thumb mapping symbol", self.error(self.MEMBERS[2:]))   # alone, it proves nothing
+        self.assertIn("not the unit TU's alone", self.error(anchors={0x100: ({"5", "6"}, {"$a"})}))
+
+    def test_every_member_is_a_library_function(self):
+        for address in (0x100, 0x114, 0x130):
+            with self.subTest(address=hex(address)):
+                self.assertIn("is a game function", self.error(rows={address: {"tu": "A.cpp"}}))
+                self.assertIn("not one library function", self.error(functions={address: []}))
+
+    def test_members_are_adjacent(self):
+        self.assertIn("not adjacent at 0x134", self.error((*self.MEMBERS[:2], (0x135, 16))))
+        self.assertIn("not adjacent at 0x110", self.error((self.MEMBERS[0], (0x111, 30), self.MEMBERS[2])))
+        self.assertIsNone(self.error((*self.MEMBERS[:2], (0x12F, 18))))
+
+    def test_the_whole_section_is_the_owners(self):
+        for address in (0x110, 0x114, 0x12E, 0x138):
+            with self.subTest(address=hex(address)):
+                self.assertIn("holds a local symbol of another object",
+                              self.error(anchors={address: ({"6"}, {"$t"})}))
+        self.assertIn("does not lie inside", self.error(anchors={0x140: ({"6"}, {"$t"})}))
+        self.assertIn("does not lie inside", self.error(anchors={0xF0: ({"4"}, {"$t"})}))
+
+
+class FirstFunctionTests(unittest.TestCase):
+    """[0x100, 0x120) is the first code of object 5; 0x130 starts its `_GLOBAL__I_` function."""
+    FUNCTIONS = {0x100: [{"size": "32", "area": "libraries", "origin": "glitch", "symbol_indices": "7"}]}
+    ANCHORS = {0xE0: ({"3"}, {"$t"}), 0xF0: ({"4"}, {"$t"}), 0x100: ({"5"}, {"$t"}), 0x120: ({"5"}, {"$t"}),
+               0x130: ({"5"}, {"$t", MARKER}), 0x140: ({"6"}, {"$t"})}
+
+    def error(self, anchors=(), drop=(), key=KEY):
+        table = {k: v for k, v in {**self.ANCHORS, **dict(anchors)}.items() if k not in drop}
+        return r.library_location_error({}, self.FUNCTIONS, table, 0x101, 32, key)
+
+    def test_the_first_function(self):
+        self.assertIsNone(self.error())
+        self.assertIsNone(self.error(drop=[0x120]))   # the marker's function follows directly
+
+    def refuse(self, message, **change):
+        error = self.error(**change)
+        self.assertIn("does not lie inside the unit TU's code range, and " + message, error)
+
+    def test_the_object_before_it(self):
+        message = "the code before it is not one earlier object's"
+        self.refuse(message, anchors={0xF0: ({"4", "3"}, {"$t"})})
+        self.refuse(message, anchors={0xF0: ({"4", "5"}, {"$t"})})
+        self.refuse(message, anchors={0xF0: ({None}, {"$t"})})
+        self.refuse(message, anchors={0xF0: ({"6"}, {"$t"})})
+        self.refuse(message, anchors={0xF0: ({"10"}, {"$t"})})   # compared as numbers
+        self.refuse(message, drop=[0xE0, 0xF0])
+
+    def test_nothing_of_the_group_lies_before(self):
+        self.refuse("it is not the first code of the unit TU's group", anchors={0xE0: ({"5"}, {"$t"})})
+        self.refuse("it is not the first code of the unit TU's group", anchors={0xE0: ({"3", "5"}, {"$t"})})
+
+    def test_the_source_file_marker(self):
+        message = "no source-file marker of the unit TU follows it"
+        for label, change in {
+                "none": {"drop": [0x130]}, "another file's": {"anchors": {0x130: ({"5"}, {"$t", "_GLOBAL__I_.._src_B.cpp"})}},
+                "a longer name": {"anchors": {0x130: ({"5"}, {"$t", "_GLOBAL__I_.._src_AA.cpp"})}},
+                "another function": {"anchors": {0x130: ({"5"}, {"$t", "_ZL6_A.cpp"})}},
+                "shared with another object": {"anchors": {0x130: ({"5", "6"}, {"$t", MARKER})}},
+                "another object's": {"anchors": {0x130: ({"6"}, {"$t", MARKER})}},
+                "inside the function": {"anchors": {0x130: ({"5"}, {"$t"}), 0x110: ({"5"}, {MARKER})}},
+        }.items():
+            with self.subTest(label):
+                self.refuse(message, **change)
+
+    def test_the_last_function_stays_refused(self):
+        self.assertTrue(self.error(anchors={0x120: ({"6"}, {"$t"})}).endswith("the unit TU's code range"))
+        self.assertTrue(self.error(drop=[0x120, 0x130, 0x140]).endswith("the unit TU's code range"))
+
+    def test_the_other_conditions_hold(self):
+        self.assertIn("not the unit TU's alone", self.error(anchors={0x100: ({"4", "5"}, {"$t"})}))
+        self.assertIn("no Thumb mapping symbol", self.error(anchors={0x100: ({"5"}, {"$d"})}))
+        self.assertIn("another object", self.error(anchors={0x110: ({"4"}, {"$d"})}))
+
+    def test_link_order_of_the_committed_table(self):
+        """The fact behind the rule: file groups follow each other in .text in .symtab order."""
+        spans = {}
+        for address, (owners, _) in committed()[3].items():
+            for owner in owners:
+                low, high = spans.get(owner, (address, address))
+                spans[owner] = min(low, address), max(high, address)
+        self.assertNotIn(None, spans)
+        ordered = [spans[owner] for owner in sorted(spans, key=int)]
+        self.assertGreater(len(ordered), 700)
+        self.assertTrue(all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])))
+
+
+class ComdatErrorTests(unittest.TestCase):
+    ENTRIES = {**{name: dict(DIGESTS) for name in (FIRST, "_ZN6glitch5scene10IBillboardD0Ev")},
+               **{name: entry for kind in "IC" for variant in ("D1", "D0")
+                  for name, entry in shared(structors(f"N6glitch5scene19{kind}BillboardSceneNode{variant}Ev")).items()}}
+
+    def error(self, name=BODY, entries=None, key=SKYBOX_KEY, symbols=()):
+        table, *rest = committed()
+        return r.library_comdat_error(name, entries or self.ENTRIES, {**table, **dict(symbols)}, *rest, key)
+
+    def test_the_retail_functions(self):
+        self.assertEqual(len(self.ENTRIES), 18)
+        for name in self.ENTRIES:
+            with self.subTest(name):
+                self.assertIsNone(self.error(name))
+                self.assertIsNotNone(self.error(name, key=("CustomSkinnedMeshSceneNode.cpp", "5672")))
+
+    def test_without_the_section_the_older_rule_applies(self):
+        single = {name: dict(DIGESTS) for name in self.ENTRIES}
+        self.assertIn("no Thumb mapping symbol", self.error(UNMARKED, single))
+        self.assertIn("no Thumb mapping symbol", self.error(THN, single))
+
+    def test_the_first_function_names_the_section(self):
+        names = [THN, BODY, TV24, TV12]
+        entries = lambda chosen, first: {name: {**DIGESTS, "shared": first} for name in chosen}
+        message = "is not the first of several library COMDATs in one section"
+        self.assertIn(message, self.error(entries=entries(names, BODY)))
+        self.assertIn(message, self.error(entries=entries(names[1:], THN)))
+        self.assertIn(message, self.error(entries=entries([BODY], BODY)))
+        self.assertIn("not adjacent", self.error(entries=entries([THN, BODY, TV12], THN)))
+
+    def test_arm_code_is_a_thunk_of_a_member(self):
+        other = "_ZThn4_NK6glitch5scene19CBillboardSceneNode7getTypeEv"   # 0x2dcee8
+        entries = shared([other, "_ZNK21CustomSkyBoxSceneNode7getTypeEv"])
+        self.assertIn("ARM code", self.error(other, entries))
+        symbols = committed()[0]
+        section, value, size, kind = symbols[TV24][0]
+        self.assertIn("ARM code " + TV24, self.error(symbols={TV24: ((section, value & ~1, size, kind),)}))
+
+    def test_members_are_functions(self):
+        section, value, size, kind = committed()[0][TV24][0]
+        for rows in ((), ((section, value, size, kind),) * 2, ((".data", value, size, kind),),
+                     ((section, value, size, 1),)):
+            with self.subTest(rows=rows):
+                self.assertEqual(self.error(symbols={TV24: rows}), f"{TV24} in its section is not a function")
+                self.assertEqual(self.error(TV24, symbols={TV24: rows}), "it is not a function")
+
+    def test_repository_rule(self):
+        symbols, rows, functions, anchors = committed()
+
+        def errors(entries, exceptions=()):
+            unit = {"source": "src/CustomSkyBoxSceneNode.cpp", "verification_mode": r.TU_MODE, "tu": SKYBOX, "symbols": {},
+                    "extra_definitions": sorted(self.ENTRIES), "library_comdats": entries}
+            return r.check_units({"u": unit}, rows, [], symbols, set(), set(exceptions), lambda path: "",
+                                 functions=functions, anchors=anchors)
+        self.assertEqual(errors(self.ENTRIES), [])
+        broken = {name: dict(DIGESTS) if name == TV12 else entry for name, entry in self.ENTRIES.items()}
+        self.assertEqual(errors(broken), [])   # it has its own mapping symbol; the object check refuses it
+        broken = {name: dict(DIGESTS) if name == UNMARKED else entry for name, entry in self.ENTRIES.items()}
+        for exceptions in ((), {("u", name) for name in self.ENTRIES}):
+            self.assertEqual(len(errors(broken, exceptions)), 4)
+        partial = {name: entry for name, entry in self.ENTRIES.items() if name != TV12}
+        self.assertIn("is not a game function", errors(partial)[0])
+
+
+class SharedLibraryObjectTests(unittest.TestCase):
+    """The IBillboardSceneNode D1 section in an object that selects f."""
+    F = "_Z1fv"
+    FADD = {"address": "0x27efdc", "size": 12, "plt_got": "0x673f94",
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"}
+    IMPORT = 8
+
+    def spec(self, entries=None, **change):
+        unit = {"source": "src/x.cpp", "flags": ["-fPIC"], "verification_mode": r.TU_MODE, "tu": SKYBOX,
+                "symbols": {self.F: {"kind": "code", "address": "0x2c0001"}}, "extra_definitions": sorted(ROWS),
+                "library_comdats": dict(sorted((entries or shared([THN, BODY, TV24, TV12])).items())),
+                "external_functions": {"__aeabi_fadd": self.FADD}, **change}
+        return {key: value for key, value in unit.items() if value is not None}
+
+    def compiled(self, grouped=True, own=False, tail=b""):
+        body = bytearray(0x98) + tail
+        struct.pack_into("<i", body, 16, 5)
+        group = struct.pack("<II", 1, 2) if grouped else struct.pack("<I", 1)
+        sections = [Section(0, "", 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                    Section(1, ".text." + self.F, 1, 6, 0, 0, 16, 0, 0, 4, 0),
+                    Section(2, ".text." + BODY, 1, 6, 0, 16, len(body), 0, 0, 4, 0),
+                    Section(3, ".group", 17, 0, 0, 16 + len(body), len(group), 0, 0, 4, 4)]
+        table = [Symbol("", 0, 0, 0, 0, 0), Symbol(self.F, 1, 16, 0x12, 0, 1),
+                 *(Symbol(name, value, size, WEAK, 0, 2) for name, value, size in LAYOUT),
+                 Symbol("$t", 0x14, 0, 0, 0, 2), Symbol(ALIAS, 0x15, 100, LOCAL_FUNC, 0, 2),
+                 Symbol("__aeabi_fadd", 0, 0, 0x10, 0, 0)]
+        return ElfFile("unit.o", bytes(16) + bytes(body) + group, 1, 40, 0, 0x05000000, sections, table)
+
+    THUNK = literal(symbol=7, section=2)
+
+    def call(self, location, symbol=IMPORT, kind=10):
+        return literal(symbol, location, kind, 2)
+
+    def analyze(self, sites=None, compiled=None, **change):
+        sites = [self.THUNK, self.call(0x20)] if sites is None else sites
+        with patch.object(g, "relocations", lambda elf: iter(sites)), patch.object(g, "check_source"):
+            return g.analyze_object(compiled or self.compiled(), self.spec(**change))
+
+    def refuse(self, message, **change):
+        with self.assertRaisesRegex(ValueError, message):
+            self.analyze(**change)
+
+    def test_each_member_is_placed_and_its_relocations_are_its_own(self):
+        analysis = self.analyze([self.THUNK, self.call(0x20), self.call(0x14 + 96), self.call(0x78), self.call(0x88 + 12)])
+        starts = {THN: 0x2DD0BC, BODY: 0x2DD0D0, TV24: 0x2DD134, TV12: 0x2DD144}
+        self.assertEqual({name: analysis["starts"][name] for name in starts}, starts)
+        self.assertEqual([(row["function"], row["offset"], row["kind"], row["library"]) for row in analysis["sites"]],
+                         [(THN, 16, "rel32", True), (BODY, 12, "plt", True), (BODY, 96, "plt", True),
+                          (TV24, 0, "plt", True), (TV12, 12, "plt", True)])
+        self.assertEqual(analysis["sites"][0]["target_address"], starts[BODY])
+        self.assertEqual({row["name"]: row["address"] for row in analysis["extras"]}, starts)
+        self.assertEqual(analysis["extra_only_bindings"], ["__aeabi_fadd"])
+
+    def test_bindings_stay_checked(self):
+        self.refuse("call to undeclared __aeabi_fadd", external_functions=None)
+        self.refuse("unsupported relocation type 2", sites=[self.THUNK, self.call(0x20, kind=2)])
+        self.refuse("padding after a shared code member carries a relocation", sites=[self.THUNK, self.call(0x14 + 98)])
+        # The same section as plain extras: the binding only they use is refused, as before.
+        self.refuse("extra-only bindings are allowed only on legacy units", library_comdats=None)
+
+    def test_all_members_or_none(self):
+        names = [THN, BODY, TV24, TV12]
+        message = 'must be a plain extra function .*library COMDATs that declare this section'
+        for label, entries in {
+                "none shared": {name: dict(DIGESTS) for name in names},
+                "a plain extra": shared(names[:3]),
+                "one with a section for itself": {**shared(names[:3]), TV12: dict(DIGESTS)},
+                "one of another section": {**shared(names[:2]), **shared(names[2:])},
+                "another first function": {name: {**DIGESTS, "shared": BODY} for name in names},
+                "one more elsewhere": shared([*names, FIRST]),
+        }.items():
+            extras = sorted({*names, *entries})
+            compiled = self.compiled()
+            members = [s for s in compiled.symbols if s.name in names]
+            with self.subTest(label), patch.object(g, "relocations", return_value=[self.THUNK]), \
+                    self.assertRaisesRegex(ValueError, message):
+                g.check_shared_code_group(compiled, self.spec(entries, extra_definitions=extras), compiled.sections[2],
+                                          members, ROWS)
+        self.refuse("mixes foreign COMDATs with other members", entries=shared(names[:3]),
+                    foreign_comdats={TV12: dict(DIGESTS)})
+
+    def test_an_undeclared_function_in_the_section(self):
+        compiled = self.compiled()
+        compiled.symbols.append(Symbol("_ZL1g", 0x15, 100, LOCAL_FUNC, 0, 2))
+        self.refuse("defines undeclared symbols: _ZL1g", compiled=compiled)
+
+    def test_schema(self):
+        def check(entries):
+            with patch.object(g, "check_source"):
+                g.validate_spec(self.spec(entries))
+        names = [THN, BODY, TV24, TV12]
+        check(shared(names))
+        with patch.object(g, "check_source"):
+            self.assertEqual(g.record_fields(self.spec())["library_comdats"][TV12]["shared"], THN)
+        with self.assertRaisesRegex(ValueError, "must be a retail-WEAK Thumb function"):
+            check({THN: dict(DIGESTS)})   # ARM code alone
+        with self.assertRaisesRegex(ValueError, "must be a retail-WEAK Thumb function"):
+            check({**shared(names), BODY: {"sha256": "0" * 64, "shared": THN}})
+        for value in (None, 1, [THN], FIRST, BODY, ""):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "must name the first library COMDAT"):
+                check({**shared(names), TV12: {**DIGESTS, "shared": value}})
+
+    def prove(self, compiled=None, entries=None, unit=None, retail=None, **change):
+        compiled = compiled or self.compiled()
+        unit = unit or self.spec(entries)
+        with patch.object(g, "relocations", lambda elf: iter([self.THUNK])):
+            shared_sections = g.shared_code_groups(compiled, self.spec(), sorted(ROWS),
+                                                   [s for s in compiled.symbols if s.st_bind])
+            rows = g.retail_definition_rows()
+            extras = g.check_shared_code_group(compiled, self.spec(), compiled.sections[2], shared_sections[2], rows)["members"]
+            extras = [{**extra, **change} for extra in extras]
+            g.check_library_comdats(compiled, unit, extras, g.ROOT, retail)
+
+    def test_owner_and_object(self):
+        self.prove()
+        with self.assertRaisesRegex(ValueError, "must be compiled WEAK in a section group"):
+            self.prove(self.compiled(grouped=False))
+        with self.assertRaisesRegex(ValueError, "must come from the unit TU"):
+            self.prove(unit=self.spec(tu={"name": "Vehicle.cpp", "file_symbol_index": 14083}))
+        image = SimpleNamespace(symbols=[], section=lambda name: SimpleNamespace(index=7))
+        with self.assertRaisesRegex(ValueError, "differ from the retail image's"):
+            self.prove(retail=image)
+
+    def test_the_key_matches_the_object(self):
+        message = '"shared" is declared exactly for a library COMDAT in a shared section'
+        with self.assertRaisesRegex(ValueError, message):
+            self.prove(entries={**shared([THN, BODY, TV24]), TV12: dict(DIGESTS)})
+        compiled = self.compiled()
+        row = {"name": BODY, "section": ".text." + BODY, "address": 0x2DD0D0, "size": 100, "retail_size": 100,
+               "compiled_size": 100, "nobits": False}
+        with patch.object(g, "relocations", return_value=[]), patch.object(g, "check_referrer_padding"), \
+                self.assertRaisesRegex(ValueError, message):
+            g.check_library_comdats(compiled, self.spec({BODY: {**DIGESTS, "shared": BODY}}), [row], g.ROOT)
+
+    def test_retail_symbol_mode(self):
+        symbols = r.read_symbols(g.ROOT / "config/symbols.tsv")
+        section, value, *rest = symbols[BODY][0]
+        with patch.object(r, "read_symbols", return_value={**symbols, BODY: ((section, value & ~1, *rest),)}), \
+                self.assertRaisesRegex(ValueError, "needs exactly one retail function at its address"):
+            self.prove()
+
+    def test_every_linked_member_is_compared(self):
+        body = bytes(range(0x98))
+        base = 0x2DD0BC
+
+        class Image:
+            symbols = []
+
+            def __init__(self, data):
+                self.data = data
+
+            def read_at(self, address, size):
+                return self.data[address - base:address - base + size]
+
+        spans = {name: (value & ~1, size) for name, value, size in LAYOUT}
+        extras = [{"name": name, "address": base + at, "size": size, "retail_size": size} for name, (at, size) in spans.items()]
+        entries = {name: {"sha256": g.digest(body[at:at + size]), "relocations_sha256": g.digest(json.dumps([]).encode()),
+                          "shared": THN} for name, (at, size) in spans.items()}
+
+        def prove(linked, retail):
+            with patch.object(g, "relocations", return_value=[]):
+                return g.check_library_comdats_linked(Image(linked), {"library_comdats": entries}, extras,
+                                                      retail and Image(retail))
+        for retail in (body, None):
+            self.assertEqual(set(prove(body, retail)), set(ROWS))
+            for name, (at, size) in spans.items():
+                changed = body[:at + size - 1] + b"\xff" + body[at + size:]
+                with self.subTest(name, live=retail is not None), self.assertRaisesRegex(ValueError, name + ": linked"):
+                    prove(changed, retail)
 
 
 if __name__ == "__main__":
