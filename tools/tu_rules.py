@@ -51,6 +51,10 @@ Rules:
    compares the anchors of ``symbols.tsv`` with the retail image, but replay relies on the two files.
    got-tools-v3.7.16: several of them may share one input section (``"shared"``), and the first
    function of the TU's object is accepted on the evidence of first_function_error.
+11. got-tools-v3.7.16: a ``weak_statics`` extra is the WEAK `.bss` static of an inline function that the
+   unit selects, in a run of tu-data.tsv that only reaches it because no local symbol follows
+   (weak_static_error); it never uses the exception list. got_generic proves against retail that
+   nothing but the function uses it.
 """
 
 from __future__ import annotations
@@ -376,6 +380,68 @@ def library_comdat_error(name, entries, symbols, rows, functions, anchors, key):
     return library_section_error(rows, functions, anchors, [member[:2] for member in members], key)
 
 
+def static_owner(name):
+    """got-tools-v3.7.16: `_Z<f>` for the function-local static `_ZZ<f>E<length><identifier>`, else
+    None. A static with a discriminator (`..._0`) has no owner here."""
+    found = [match for match in re.finditer(r"E(\d+)", name)
+             if re.fullmatch(r"[A-Za-z_]\w*", name[match.end():]) and len(name) - match.end() == int(match[1])]
+    if not name.startswith("_ZZ") or len(found) != 1 or found[0].start() < 4:
+        return None
+    return "_Z" + name[3:found[0].start()]
+
+
+def read_bss_locals(path):
+    """got-tools-v3.7.16: sorted (address, size, file symbol index) of the LOCAL symbols of .bss."""
+    with open(path, encoding="utf-8", newline="") as handle:
+        return sorted((int(row["value"], 16), int(row["size"]), row["preceding_local_file"])
+                      for row in csv.DictReader(handle, delimiter="\t")
+                      if row["binding"] == "0" and row["section"] == ".bss" and row["type"] in ("0", "1", "2"))
+
+
+def weak_static_error(name, selections, symbols, rows, ranges, bss_locals, key):
+    """got-tools-v3.7.16: why the retail WEAK static *name* is not one that TU *key*'s object may have
+    supplied, or None.
+
+    tu-data.tsv gives a run to the object of the last local symbol before it, up to the next local
+    symbol. A WEAK static in its own COMDAT section has no local symbol, so past the run owner's last
+    one the table only says "this object or a later one, before the next owner". The linker keeps the
+    first copy in link order. The evidence is:
+    - *name* is a static of a function `_Z<f>` that the unit selects, and a mapping symbol of the unit
+      TU marks that function's own start (`anchor:start` in tu.tsv). The object that supplied the
+      function references its static, so it emitted it too; the kept copy is its own or an earlier one.
+    - The run belongs to an object linked before the unit TU and the next run to one linked after it.
+    - No local symbol of any object lies in the run from *name* on, or covers it, so none proves an
+      owner.
+    An earlier object in the run could have emitted the static only if its code used it; the live
+    check (got_generic.check_retail_static_uses) shows that nothing in retail but `_Z<f>` does."""
+    found = symbols.get(name, ())
+    if len(found) != 1 or found[0][0] != ".bss" or found[0][3] != STT_OBJECT or found[0][2] < 1:
+        return "it is not one sized .bss object"
+    _, value, size, _ = found[0]
+    owner = static_owner(name)
+    if owner is None or owner not in selections:
+        return "it is not a static of a function that the unit selects"
+    start = int(selections[owner]["address"], 16) & ~1
+    row = rows.get(start)
+    if (row is None or (row["tu"], row["file_symbol_index"]) != key
+            or not row["evidence"].startswith(f"anchor:start@{start:#x}[")):
+        return f"no mapping symbol of the unit TU marks the start of {owner}"
+    runs = sorted((item for item in ranges if item.section == ".bss"), key=lambda item: item.start)
+    inside = [i for i, item in enumerate(runs) if item.start <= value and value + size <= item.end]
+    if len(inside) != 1 or inside[0] + 1 == len(runs):
+        return "it does not lie in one .bss run with another after it"
+    run, following = runs[inside[0]], runs[inside[0] + 1]
+    if (run.tu, run.file_symbol_index) == key:
+        return "it lies in the unit TU's own run: a plain extra definition is enough"
+    if not run.tu or not following.tu:
+        return "a .bss run beside it has several owners"
+    if not int(run.file_symbol_index) < int(key[1]) < int(following.file_symbol_index):
+        return f"the unit TU is not linked between {run.tu} and {following.tu}"
+    if bss_locals is None or any(a + max(s, 1) > value and a < run.end for a, s, _ in bss_locals):
+        return "a local symbol of another object lies at or after it in the run"
+    return None
+
+
 def read_list(text):
     return [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
 
@@ -502,7 +568,7 @@ def check_profile_units(units, profile_units, legacy, rows=None):
 
 
 def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, profile_units=frozenset(),
-                local_clones=None, functions=None, anchors=None):
+                local_clones=None, functions=None, anchors=None, bss_locals=None):
     """All per-unit TU rules; returns error strings."""
     from .got_generic import discarded_twin
     from .tu_layout import data_tu
@@ -568,6 +634,12 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
                 if problem:
                     errors.append(f"{unit}: library COMDAT {name} must be a library function kept from the "
                                   f"unit TU ({problem})")
+                continue
+            if name in spec.get("weak_statics", []):
+                # v3.7.16: never waived by the exception list.
+                problem = weak_static_error(name, spec["symbols"], symbols, rows, ranges, bss_locals, key)
+                if problem:
+                    errors.append(f"{unit}: weak static {name} must be one that the unit TU supplied ({problem})")
                 continue
             if kind == STT_FUNC:
                 found, reason = code_tu(rows, value)
@@ -834,7 +906,8 @@ def check_repository(root, config, base_ref="origin/main", bootstrap=False):
                           lambda source: (root / source).read_text(encoding="utf-8"), coexist,
                           read_local_clones(root / "config/symbols.tsv"),
                           read_function_rows(root / "config/functions.tsv"),
-                          read_text_anchors(root / "config/symbols.tsv"))
+                          read_text_anchors(root / "config/symbols.tsv"),
+                          read_bss_locals(root / "config/symbols.tsv"))
     changed = recorded_changes(root, base_ref)
     notices = ([f"NOTICE: coordinator-recorded TU files differ from {base_ref}: {', '.join(changed)}. "
                 "Only the coordinator records these (tu-layout and record against retail); CI cannot "
