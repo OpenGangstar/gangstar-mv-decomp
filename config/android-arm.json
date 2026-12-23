@@ -47424,13 +47424,29 @@
           "kind": "code",
           "address": "0x3528e5"
         },
+        "_ZN12FollowCamera6updateEf": {
+          "address": "0x352c79",
+          "kind": "code"
+        },
         "_ZN12FollowCamera4initEP11LevelObjecti": {
           "kind": "code",
           "address": "0x352f6d"
         },
-        "_ZN12FollowCamera6updateEf": {
-          "address": "0x352c79",
-          "kind": "code"
+        "_ZN12FollowCameraD1Ev": {
+          "kind": "code",
+          "address": "0x352f81"
+        },
+        "_ZN12FollowCameraD2Ev": {
+          "kind": "code",
+          "address": "0x352fa1"
+        },
+        "_ZN12FollowCameraC1EP9Character": {
+          "kind": "code",
+          "address": "0x352fc1"
+        },
+        "_ZN12FollowCameraC2EP9Character": {
+          "kind": "code",
+          "address": "0x352ff5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -47459,6 +47475,16 @@
           "address": "0x34ff89",
           "size": 14,
           "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "_ZN6CameraC2Ev": {
+          "address": "0x3501b9",
+          "size": 100,
+          "sha256": "f928ddb5d318f1636e86d597a30448e549d712df4f281fbc275351fda135046c"
+        },
+        "_ZN6CameraD2Ev": {
+          "address": "0x350115",
+          "size": 64,
+          "sha256": "46fa1732fe659ce8396403ef2dba9c89f6eeeafc97d94835024e7c5ad7aceffe"
         },
         "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
           "address": "0x2a5085",
@@ -47555,6 +47581,9 @@
       "external_globals": {
         "_ZN6Camera12s_physicAttrE": {
           "got_slot": "0x6745ac"
+        },
+        "_ZTV12FollowCamera": {
+          "got_slot": "0x674a40"
         }
       },
       "extra_definitions": [
