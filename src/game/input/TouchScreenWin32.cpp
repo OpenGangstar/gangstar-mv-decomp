@@ -49,7 +49,9 @@ struct SEvent {
 class IEventReceiver {
 public:
     virtual ~IEventReceiver() {}
-    virtual bool onEvent(const SEvent& event) = 0;
+    // Declared without a body: IEventReceiver's key function is undefined here, so its
+    // vtable and inline destructors stay with their retail owner.
+    virtual bool onEvent(const SEvent& event);
 };
 }  // namespace glitch
 

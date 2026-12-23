@@ -83588,6 +83588,12 @@
         }
       },
       "verification_mode": "miami_tu_v1",
+      "comdat_referrers": {
+        "_ZTV16TouchScreenWin32": {
+          "sha256": "3244064c2fe33a200f00b37a5dc9fbec6a65b23c84a4f7afb4f5e4bfcd778ae2",
+          "relocations_sha256": "c9345c2324bd57afb9e873c742f13973d4583cf7cfe0ef54c836e805a5d35084"
+        }
+      },
       "external_functions": {
         "_ZN11Application11GetInstanceEv": {
           "address": "0x282409",
@@ -83628,10 +83634,7 @@
         }
       },
       "extra_definitions": [
-        "_ZN6glitch14IEventReceiverD0Ev",
-        "_ZN6glitch14IEventReceiverD1Ev",
-        "_ZTV16TouchScreenWin32",
-        "_ZTVN6glitch14IEventReceiverE"
+        "_ZTV16TouchScreenWin32"
       ],
       "local_data": {
         ".bss": {
@@ -83660,26 +83663,6 @@
       "tu": {
         "name": "TouchScreenWin32.cpp",
         "file_symbol_index": 16204
-      },
-      "comdat_referrers": {
-        "_ZTV16TouchScreenWin32": {
-          "sha256": "3244064c2fe33a200f00b37a5dc9fbec6a65b23c84a4f7afb4f5e4bfcd778ae2",
-          "relocations_sha256": "c9345c2324bd57afb9e873c742f13973d4583cf7cfe0ef54c836e805a5d35084"
-        }
-      },
-      "foreign_comdats": {
-        "_ZN6glitch14IEventReceiverD0Ev": {
-          "sha256": "c6172e48cb21c286c5de238d27c5c9b9df99cbb1c3ece1137221be285b8163d5",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN6glitch14IEventReceiverD1Ev": {
-          "sha256": "26c3f7c4d90ee7578495bb5e33b9db2778df40ab7fea34edf11db83962259507",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZTVN6glitch14IEventReceiverE": {
-          "sha256": "1cc845dbfe759e5bfe4a57a05a9850d76779b40062e74954aac878ed5f0e1dc3",
-          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
-        }
       }
     }
   }
