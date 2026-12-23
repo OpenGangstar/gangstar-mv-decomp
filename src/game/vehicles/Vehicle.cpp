@@ -41,6 +41,7 @@ extern "C" long lrand48();
 extern "C" double sqrt(double);
 extern "C" float sinf(float);
 extern "C" void* memmove(void*, const void*, unsigned int);
+extern "C" int strcmp(const char* a, const char* b);
 extern "C" float __aeabi_fmul(float, float) __attribute__((const));
 
 static inline int rand()
@@ -66,6 +67,12 @@ inline void* operator new(unsigned int, void* where) { return where; }
 
 // ---------------------------------------------------------------------------
 // glitch (Miami's Irrlicht derivative): partial value types and node interfaces.
+
+namespace boost {
+template<bool B, class T = void> struct enable_if_c { typedef T type; };
+template<class T> struct enable_if_c<false, T> {};
+template<class Cond, class T = void> struct enable_if : public enable_if_c<Cond::value, T> {};
+}
 
 namespace glitch {
 namespace core {
@@ -193,6 +200,16 @@ public:
 };
 } // namespace video
 
+template<class T> class ISharedMemoryBlockHeader;
+
+namespace core {
+struct SSharedStringData {
+    int referenceCount;
+    char text[1];                           // +0x04
+};
+inline const char* c_str(const SSharedStringData* data) { return data ? data->text : 0; }
+}
+
 // Non-polymorphic here, with the vtable word spelled out: the retail virtual-base
 // adjustment reads the vbase offset at vptr-12 (no vcall offset precedes it).
 class IReferenceCounted {
@@ -262,10 +279,44 @@ struct CVertexStreams {
 };
 
 class ITexture : public IReferenceCounted {};
+class CMaterial;
+
+namespace detail {
+template<class T> struct SIsValidSetMaterialParamaterOverload { static const bool value = true; };
+
+template<class TMaterial, class THeader> class IMaterialParameters {
+public:
+    template<class TValue>
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<TValue>, bool>::type
+    setParameter(unsigned short parameter, unsigned int index, const TValue& value);
+};
+}
+
+struct SShaderParameterDef {
+    core::SSharedStringData* name;
+    unsigned char unobserved4[0x10 - 0x04];
+};
+
+class CMaterialRenderer {
+public:
+    const SShaderParameterDef* getParameterDef(unsigned short index) const
+    {
+        return index < parameterCount ? &parameterDefs[index] : 0;
+    }
+
+    unsigned char unobserved0[0x0e];
+    unsigned short parameterCount;          // +0x0e
+    unsigned char unobserved10[0x20 - 0x10];
+    SShaderParameterDef* parameterDefs;     // +0x20
+};
+
 // Not reference-counted through IReferenceCounted: retail keeps the count at +0.
-class CMaterial {
+class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
 public:
     int referenceCount;
+    CMaterialRenderer* renderer;            // +0x04
+    unsigned char unobserved8[0x10 - 0x08];
+    core::SSharedStringData* name;          // +0x10
 };
 }
 
@@ -316,6 +367,7 @@ public:
         return *this;
     }
     T* get() const { return px; }
+    T* operator->() const { return px; }
     void swap(intrusive_ptr& rhs)
     {
         T* tmp = px;
@@ -341,6 +393,17 @@ template<> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 
 namespace glitch {
 namespace video {
+class CTextureManager {
+public:
+    boost::intrusive_ptr<ITexture> getTexture(const char* name, const char* group);
+};
+
+class IVideoDriver {
+public:
+    unsigned char unobserved0[0xe0];
+    CTextureManager* textureManager;        // +0xe0
+};
+
 // Keeps a buffer mapped for the lifetime of the object.
 template<E_BUFFER_MAP_ACCESS Access> class SMapBuffer {
 public:
@@ -470,7 +533,7 @@ public:
     virtual void slot31();
     virtual void slot32();
     virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index);   // +0x84
-    virtual void slot34();
+    virtual unsigned int getMaterialCount() const;                           // +0x88
     virtual void slot35();
     virtual void slot36();
     virtual void slot37();
@@ -1279,6 +1342,8 @@ struct Device {
     ITimer* timer;                      // +32
 };
 
+glitch::video::IVideoDriver* GetVideoDriver();
+
 class Application {
 public:
     static Application* GetInstance();
@@ -1981,7 +2046,7 @@ public:
         float field3e8Float;                        // +0x3e8
         int field3e8;
     };
-    bool sceneDropped;                              // +0x3ec
+    bool dayEnvMap;                                 // +0x3ec, set again when the node is dropped
     unsigned char unobserved3ed;
     b2FilterData collisionFilter;                   // +0x3ee
     bool leftDoorClosed;                            // +0x3f4
@@ -4189,6 +4254,39 @@ void Vehicle::Init4CylNaSounds()
     delete settings;
 }
 
+static const char s_reflectionNightTexture[] = "car_body_reflection_night.tga";
+static const char s_reflectionDayTexture[] = "car_body_reflection.tga";
+static const char s_carTextureMaterial[] = "car_texture";
+static const char s_reflectionSampler[] = "reflexion-sampler";
+
+// Binds the day or night environment map to the reflection sampler of the body material.
+// The signed node index gives the operand order of the outer loop compare in retail.
+void Vehicle::changeEnvMapTex(bool day)
+{
+    if (dayEnvMap == day)
+        return;
+    const char* textureName = day ? s_reflectionDayTexture : s_reflectionNightTexture;
+    glitch::scene::ISceneNode* node = sceneNode;
+    if (!node)
+        return;
+    for (int i = 0; i < node->getMaterialCount(); ++i) {
+        boost::intrusive_ptr<glitch::video::CMaterial> material = node->getMaterial(i);
+        if (strcmp(glitch::core::c_str(material->name), s_carTextureMaterial) == 0) {
+            for (unsigned short j = 0; j < material->renderer->parameterCount; ++j) {
+                const glitch::video::SShaderParameterDef* def = material->renderer->getParameterDef(j);
+                if (strcmp(glitch::core::c_str(def->name), s_reflectionSampler) == 0) {
+                    boost::intrusive_ptr<glitch::video::ITexture> texture =
+                        GetVideoDriver()->textureManager->getTexture(textureName, 0);
+                    material->setParameter(j, 0, texture);
+                    dayEnvMap = day;
+                    return;
+                }
+            }
+        }
+    }
+    dayEnvMap = day;
+}
+
 void Vehicle::dropSceneNode()
 {
     SceneNode* node = sceneNode;
@@ -4238,7 +4336,7 @@ void Vehicle::dropSceneNode()
         light.firstDummy = 0;
         light.pool = -1;
     }
-    sceneDropped = true;
+    dayEnvMap = true;
 }
 
 enum {
@@ -4295,7 +4393,7 @@ glitch::scene::ISceneNode* Vehicle::grabSceneNode(int type, void*** data)
     enabledSceneNode = (glitch::scene::ISceneNode*)info[10];
     if (enabledSceneNode)
         device->sceneManager->root->addChild(enabledSceneNode);
-    sceneDropped = true;
+    dayEnvMap = true;
     if (info[12]) {
         firstPool = (int)info[13];
         secondPool = (int)info[14];
@@ -4704,7 +4802,7 @@ Vehicle::Vehicle()
       immobilized(false),
       init3fc(1000.0f)
 {
-    sceneDropped = true;
+    dayEnvMap = true;
     initb4 = 20.0f * 1000.0f / 3600.0f;  // 20 km/h in m/s
     Application::GetInstance();
 }

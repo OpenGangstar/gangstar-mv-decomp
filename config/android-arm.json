@@ -2114,6 +2114,10 @@
         "_ZN7Vehicle19UpdateCarTireTrailsEii": {
           "address": "0x3487d1",
           "kind": "code"
+        },
+        "_ZN7Vehicle15changeEnvMapTexEb": {
+          "kind": "code",
+          "address": "0x34ba1d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -2513,11 +2517,6 @@
           "size": 1216,
           "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
         },
-        "_ZN7Vehicle15changeEnvMapTexEb": {
-          "address": "0x34ba1d",
-          "size": 320,
-          "sha256": "c92d1253e13e1c602d536d84898d3168070f2068de8d4a8ea8fb2015b7c146df"
-        },
         "_ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi": {
           "address": "0x34c549",
           "size": 1208,
@@ -2871,6 +2870,27 @@
           "address": "0x56c9b5",
           "size": 24,
           "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
+        },
+        "_Z14GetVideoDriverv": {
+          "address": "0x28241d",
+          "size": 20,
+          "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
+        },
+        "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
+          "address": "0x448bdd",
+          "size": 264,
+          "sha256": "92613ee93c3e865eab2f5dd8463d9e431b1c8bf25195f6c3e908196fa357595c"
+        },
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+          "address": "0x437e5d",
+          "size": 130,
+          "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
         }
       },
       "external_globals": {
@@ -3191,6 +3211,27 @@
           "address": "0x5c2a40",
           "size": 16,
           "sha256": "08fa1eda7ccc359855045164bf091d019231bd4a08c1b200d513202013855908"
+        },
+        ".rodata._ZL24s_reflectionNightTexture": {
+          "address": "0x5c292c",
+          "size": 32,
+          "sha256": "5ded88fde848b5a0887ea919488105fdb4363ccd0b1c104f884db78ea0cd999e"
+        },
+        ".rodata._ZL22s_reflectionDayTexture": {
+          "address": "0x5c294c",
+          "size": 24,
+          "sha256": "c9377ab427c3e478a235262fc4a85398e4b6775951ae8444a8fad7097891d89f"
+        },
+        ".rodata._ZL20s_carTextureMaterial": {
+          "address": "0x5bb2c4",
+          "size": 12,
+          "sha256": "882dc9e530dc1cd492e78db918d9993d44c5a5b1729fe96d111fca0f304767ef",
+          "merged_foreign": true
+        },
+        ".rodata._ZL19s_reflectionSampler": {
+          "address": "0x5c2964",
+          "size": 20,
+          "sha256": "ba21e37e4ff9f161317d29c648706fa24b99050b0de4dbdbb95ceaaa246a3f59"
         }
       },
       "tu": {
@@ -3224,30 +3265,6 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.147": {
-          "address": "0x63d328",
-          "size": 48,
-          "kind": "relro",
-          "objects": [
-            [
-              0,
-              48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.147"
-            ]
-          ],
-          "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
-          "relocations": [
-            0,
-            8,
-            12,
-            16,
-            24,
-            28,
-            32,
-            40,
-            44
-          ]
-        },
         ".bss": {
           "address": "0xaa7d18",
           "size": 372,
@@ -3313,6 +3330,30 @@
               24,
               "_ZN8gameloft7vehicle13gear_profilesL5bike2E"
             ]
+          ]
+        },
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.156": {
+          "address": "0x63d328",
+          "size": 48,
+          "kind": "relro",
+          "objects": [
+            [
+              0,
+              48,
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.156"
+            ]
+          ],
+          "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
+          "relocations": [
+            0,
+            8,
+            12,
+            16,
+            24,
+            28,
+            32,
+            40,
+            44
           ]
         }
       },
