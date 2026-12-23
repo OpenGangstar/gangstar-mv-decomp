@@ -19,18 +19,32 @@ register/scheduling differences. The rest of the control flow is aligned:
   with r5=0x17c, r6=0x184, r7=92).
 - The compiled version loads curDepth into r2 before setting up the constants.
 
-## Attempts (5 used)
+## Attempts (6 used, at the limit)
 1. First draft. Compiled size was 792. The decision when level==0 was wrong
    (descend must stay 1).
 2. Fixed descend semantics with `goto unwind` when resolveChild returns null.
-   Size 782, first diff at +0x12. This is the current source.
+   Size 782, first diff at +0x12. This is the source in
+   AIControllerUpdate.cpp.
 3. Swapped the copy/non-copy branch order. Output identical to attempt 2.
 4. `next = 0; if (canEnter) next = behavior; while (next && curDepth < 2)`.
    Elapsed then went to fp, which matches retail, but the size grew to 800.
 5. Attempt 4 with the `if (!next) break` restored. Size still differed.
+6. `AIControllerUpdateAttempt6.patch`, which applies to src/game/ai/AIController.cpp
+   (unit tu-ai-controller, standard flags). Plain loops without goto:
+   `while (next && subStackIndex < 2)` outside and `while (next && level <= 10)`
+   inside, with `next = child ? child->behavior : 0`. Size 776 against 782, 375
+   instructions against 378, non_reloc_diff 640. The other 14 functions stay clean.
 
-## Next hypothesis (1 attempt left)
-Start from attempt 4, which got fp right, and reduce the duplicated loop tests.
-Try a `do { ... } while (next && curDepth < 2)` after an explicit entry guard.
-Alternatively, cache curDepth in a local that is re-stored, so that GCC keeps it
-in r0 across the back-edge.
+Attempt 6 has retail's elapsed register (fp), keeps curDepth in r0 across the outer
+back edge, and gets the `level <= 10` flag that retail holds in r3 from partial
+redundancy elimination, so the loop shapes are probably the original ones. Most of
+its byte differences are r5 and r6 exchanged (the 0x17c and 0x184 offsets).
+
+## Untested ideas
+- The copy loop: retail keeps the count in a stack slot and copies it to r8 before
+  the decrement, and after a failed canExit it restores r8 from the slot. Attempt 6
+  computes `level - 1` straight into the slot.
+- The final swap: retail loads stacks (+0x180) before subStacks (+0x184), attempt 6
+  the other way round.
+- The compare of the root behavior: retail has the stack entry in r3 as a temporary,
+  attempt 6 gives it sl, which `next` occupies in retail.
