@@ -70036,6 +70036,64 @@
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
         }
       }
+    },
+    "tu-pvrt-decompress": {
+      "source": "src/game/rendering/PVRTDecompress.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_Z22util_number_is_power_2j": {
+          "kind": "code",
+          "address": "0x4c45dd"
+        },
+        "_ZL18InterpolateColoursPKiS0_S0_S0_iiiPi": {
+          "kind": "code",
+          "address": "0x4c45f5",
+          "binding": "local"
+        },
+        "_ZL18GetModulationValueiiiPA16_KiS1_PiS2_": {
+          "kind": "code",
+          "address": "0x4c4729",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "PVRTDecompress.cpp",
+        "file_symbol_index": 34076
+      },
+      "local_rodata": {
+        ".rodata": {
+          "address": "0x5d829c",
+          "size": 32,
+          "sha256": "0be3eb704a144034f8624ab33c66b9c76f5f40cf846b2708a96a00fae95497bd",
+          "local_objects": [
+            [
+              0,
+              16,
+              "_ZZL18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals0",
+              "exact"
+            ],
+            [
+              16,
+              16,
+              "_ZZL18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals1",
+              "exact"
+            ]
+          ]
+        }
+      }
     }
   }
 }
