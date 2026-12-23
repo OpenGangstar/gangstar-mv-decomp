@@ -2644,11 +2644,6 @@
       "base_path": "build/android-arm/base/application-suspend.o"
     },
     {
-      "name": "app-callback-flags",
-      "target_path": "build/android-arm/target/app-callback-flags.o",
-      "base_path": "build/android-arm/base/app-callback-flags.o"
-    },
-    {
       "name": "launch-twitter",
       "target_path": "build/android-arm/target/launch-twitter.o",
       "base_path": "build/android-arm/base/launch-twitter.o"
@@ -2684,11 +2679,6 @@
       "base_path": "build/android-arm/base/sound-manager-source-setters.o"
     },
     {
-      "name": "app-key-pressed",
-      "target_path": "build/android-arm/target/app-key-pressed.o",
-      "base_path": "build/android-arm/base/app-key-pressed.o"
-    },
-    {
       "name": "car-sounds-clutch",
       "target_path": "build/android-arm/target/car-sounds-clutch.o",
       "base_path": "build/android-arm/base/car-sounds-clutch.o"
@@ -2712,11 +2702,6 @@
       "name": "car-sounds-startup",
       "target_path": "build/android-arm/target/car-sounds-startup.o",
       "base_path": "build/android-arm/base/car-sounds-startup.o"
-    },
-    {
-      "name": "app-update",
-      "target_path": "build/android-arm/target/app-update.o",
-      "base_path": "build/android-arm/base/app-update.o"
     },
     {
       "name": "ievent-destructor",
@@ -2797,11 +2782,6 @@
       "name": "resume-state-from-interrupt",
       "target_path": "build/android-arm/target/resume-state-from-interrupt.o",
       "base_path": "build/android-arm/base/resume-state-from-interrupt.o"
-    },
-    {
-      "name": "android-accelerometer-bridge",
-      "target_path": "build/android-arm/target/android-accelerometer-bridge.o",
-      "base_path": "build/android-arm/base/android-accelerometer-bridge.o"
     },
     {
       "name": "application-internal-interrupt",
@@ -4887,6 +4867,11 @@
       "name": "tu-save-game",
       "target_path": "build/android-arm/target/tu-save-game.o",
       "base_path": "build/android-arm/base/tu-save-game.objdiff.elf"
+    },
+    {
+      "name": "tu-android-app",
+      "target_path": "build/android-arm/target/tu-android-app.o",
+      "base_path": "build/android-arm/base/tu-android-app.objdiff.elf"
     }
   ]
 }

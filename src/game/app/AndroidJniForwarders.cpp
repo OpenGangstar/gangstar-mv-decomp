@@ -2,24 +2,13 @@
 // Small Android glue that forwards to the app layer. The JNI entry points that
 // lived here moved to the Android_main.c TU unit.
 
-const char* AndroidGetSoundFielName(int index);
-void Androidmain();
 
 extern "C" {
 
-void InitGL();
 int nativeOpenGLive(int mode);
 
-const char* JniGetSoundFielName(int index)
-{
-    return AndroidGetSoundFielName(index);
-}
-
-void appInit()
-{
-    InitGL();
-    Androidmain();
-}
+// JniGetSoundFielName and appInit are defined in Android_app.cpp (their
+// retail TU).
 
 }
 

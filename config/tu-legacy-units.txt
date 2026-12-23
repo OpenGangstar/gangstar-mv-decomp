@@ -10,7 +10,6 @@ ai-decision-ctor
 all-in-one-mesh-info
 analog-stick-draw2d
 analogstick-state
-android-accelerometer-bridge
 android-get-sound-file-name
 android-jni-forwarders
 android-platform-stubs
@@ -35,9 +34,6 @@ animator-tree-selector-lifetime
 animator-tree-selector-select
 animator-tree-selector-set-blend9-weights
 animator-tree-selector-update
-app-callback-flags
-app-key-pressed
-app-update
 application-accessors
 application-forwarders
 application-instance

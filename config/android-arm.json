@@ -19494,10 +19494,6 @@
           "kind": "code",
           "address": "0x358b01"
         },
-        "appTrackBall": {
-          "kind": "code",
-          "address": "0x372bf1"
-        },
         "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeSetStopOnMusic": {
           "kind": "code",
           "address": "0x373cf5"
@@ -19544,35 +19540,12 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "JniGetSoundFielName": {
-          "kind": "code",
-          "address": "0x372c2d"
-        },
         "_Z12CreateGLLivei": {
           "kind": "code",
           "address": "0x35b255"
-        },
-        "appInit": {
-          "kind": "code",
-          "address": "0x372fcd"
         }
       },
       "external_functions": {
-        "InitGL": {
-          "address": "0x372f7d",
-          "size": 80,
-          "sha256": "e14ee5ee00aceaccb50e1e8662ea3283d7e6be04367132242d422cf502d7a170"
-        },
-        "_Z11Androidmainv": {
-          "address": "0x51578d",
-          "size": 144,
-          "sha256": "18523bc257f4da7b0d1d641decf71100460239cdcb3e9eaf55cb75ef5b218ba2"
-        },
-        "_Z23AndroidGetSoundFielNamei": {
-          "address": "0x283c0d",
-          "size": 28,
-          "sha256": "60e7e33915428a6fd87c8d7e9d466d323e7adad8ccb340b3bc8d2ba614234a93"
-        },
         "nativeOpenGLive": {
           "address": "0x373261",
           "size": 48,
@@ -35069,70 +35042,6 @@
         }
       }
     },
-    "app-callback-flags": {
-      "source": "src/game/app/AppCallbackFlags.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "appDestroy": {
-          "kind": "code",
-          "address": "0x372bd9"
-        },
-        "appKeyReleased": {
-          "kind": "code",
-          "address": "0x372c15"
-        },
-        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_MyVideoView_nativeSetOnVideoCompletion": {
-          "kind": "code",
-          "address": "0x372bf5"
-        },
-        "appOnTouch": {
-          "kind": "code",
-          "address": "0x372e11"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z16IGPAddTouchEventiiiii": {
-          "address": "0x29a245",
-          "size": 164,
-          "sha256": "ac17df4a66f2e2ed7312e7ed03897ba5e6eb37dc174f15451c6510c7bece60b6"
-        },
-        "_Z20AndroidAddTouchEventiiiii": {
-          "address": "0x5154e5",
-          "size": 168,
-          "sha256": "9daad778775e7bd293cca7b9c8f11ba77bf7169200d94c52b86b2f57cb55fe63"
-        }
-      },
-      "external_globals": {
-        "ExitInitialised": {
-          "got_slot": "0x67556c"
-        },
-        "KepPressed": {
-          "got_slot": "0x675888"
-        },
-        "g_SuspendMainLoop": {
-          "got_slot": "0x676978"
-        },
-        "g_bIntroVideoPlaying": {
-          "got_slot": "0x6769d0"
-        },
-        "isInIgp": {
-          "got_slot": "0x675d84"
-        }
-      }
-    },
     "launch-twitter": {
       "source": "src/game/app/LaunchTwitter.cpp",
       "flags": [
@@ -35497,49 +35406,6 @@
         },
         "SOUND_PITCH": {
           "got_slot": "0x674e3c"
-        },
-        "gUseSounds": {
-          "got_slot": "0x674618"
-        }
-      }
-    },
-    "app-key-pressed": {
-      "source": "src/game/app/AppKeyPressed.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "appKeyPressed": {
-          "kind": "code",
-          "address": "0x372c35"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z14DeviceKeyPressi": {
-          "address": "0x515055",
-          "size": 32,
-          "sha256": "4d60c254400c741c0547c8d99f6134e515fc58f495ae420273564bbde1660a61"
-        },
-        "nativeGetDeviceSoundType": {
-          "address": "0x374349",
-          "size": 44,
-          "sha256": "415bfa26597d32007ef9f90bfc6f828d7ac189bd7772f0395df2a6e3ec39ba0f"
-        }
-      },
-      "external_globals": {
-        "KepPressed": {
-          "got_slot": "0x675888"
         },
         "gUseSounds": {
           "got_slot": "0x674618"
@@ -35915,72 +35781,6 @@
       "external_globals": {
         "_ZN9CarSounds16s_SoundCallbacksE": {
           "got_slot": "0x6769f0"
-        }
-      }
-    },
-    "app-update": {
-      "source": "src/game/app/AppUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "appUpdate": {
-          "kind": "code",
-          "address": "0x372f01"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z13AndroidUpdatev": {
-          "address": "0x515039",
-          "size": 28,
-          "sha256": "a2202639d71dd1d176841b066043a323942a07beb67f898ea07455be03cb84e0"
-        },
-        "_Z9IGPupdatev": {
-          "address": "0x29a465",
-          "size": 88,
-          "sha256": "578e070b5546dbf4a95b56467feecc83ccaf61a04fc639272651cb032f7669bd"
-        },
-        "nativeExit": {
-          "address": "0x373831",
-          "size": 64,
-          "sha256": "c163531575d0e20705e859b4ee373ef1200b444d9f3405a5830d00d84dab9911"
-        },
-        "nativeLoadMovie": {
-          "address": "0x3742cd",
-          "size": 76,
-          "sha256": "8130cc029ae16d5dcdee7d6190a4ea699717e5e5cbd1b4465a64d0c9a44a65df"
-        }
-      },
-      "external_globals": {
-        "ExitInitialised": {
-          "got_slot": "0x67556c"
-        },
-        "g_SuspendMainLoop": {
-          "got_slot": "0x676978"
-        },
-        "g_bIntroVideoPlaying": {
-          "got_slot": "0x6769d0"
-        },
-        "isInIgp": {
-          "got_slot": "0x675d84"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c5b98",
-          "size": 12,
-          "sha256": "6341d3d1ee510e112c52d0a02cef48bc5e2e38c34dfd88032b69cf9a1a7b9b8f"
         }
       }
     },
@@ -37545,76 +37345,6 @@
         },
         "isInIgp": {
           "got_slot": "0x675d84"
-        }
-      }
-    },
-    "android-accelerometer-bridge": {
-      "source": "src/game/app/AndroidAccelerometerBridge.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeAccelerometer": {
-          "kind": "code",
-          "address": "0x372e41"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z14SetOrientationN3glf5EventE": {
-          "address": "0x28374d",
-          "size": 60,
-          "sha256": "b091f3cbc42e0c94eb95bd803c0d4c4bd2e77e4ba04189d76a8317f58df920cb"
-        },
-        "_Z18AndroidAddAccEventfff": {
-          "address": "0x515729",
-          "size": 100,
-          "sha256": "9ebb166fcd9e068b3c2e59d456d48006e998ba68b9482ad8a45a0a31c17c5928"
-        },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
-        },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        }
-      },
-      "external_globals": {
-        "mAccelerometerX": {
-          "got_slot": "0x674ec4"
-        },
-        "mAccelerometerY": {
-          "got_slot": "0x675510"
-        },
-        "mAccelerometerZ": {
-          "got_slot": "0x6741a0"
         }
       }
     },
@@ -79574,6 +79304,232 @@
         "_ZTVN8SaveGame9BlockAmmoE": {
           "relocations_sha256": "3afbb187de30ebc8bed31013873861bbbc97ac2503b65975715001f7e33a555a",
           "sha256": "fa36886e4e63510fed5d40783efeb9f64265a526acf33f94aee0fd72951581a2"
+        }
+      }
+    },
+    "tu-android-app": {
+      "source": "src/game/app/Android_app.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "appDestroy": {
+          "kind": "code",
+          "address": "0x372bd9"
+        },
+        "appTrackBall": {
+          "kind": "code",
+          "address": "0x372bf1"
+        },
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_MyVideoView_nativeSetOnVideoCompletion": {
+          "kind": "code",
+          "address": "0x372bf5"
+        },
+        "appKeyReleased": {
+          "kind": "code",
+          "address": "0x372c15"
+        },
+        "JniGetSoundFielName": {
+          "kind": "code",
+          "address": "0x372c2d"
+        },
+        "appKeyPressed": {
+          "kind": "code",
+          "address": "0x372c35"
+        },
+        "appOnTouch": {
+          "kind": "code",
+          "address": "0x372e11"
+        },
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeAccelerometer": {
+          "kind": "code",
+          "address": "0x372e41"
+        },
+        "appUpdate": {
+          "kind": "code",
+          "address": "0x372f01"
+        },
+        "InitGL": {
+          "kind": "code",
+          "address": "0x372f7d"
+        },
+        "appInit": {
+          "kind": "code",
+          "address": "0x372fcd"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Android_app.cpp",
+        "file_symbol_index": 17039
+      },
+      "external_functions": {
+        "_Z11Androidmainv": {
+          "address": "0x51578d",
+          "size": 144,
+          "sha256": "18523bc257f4da7b0d1d641decf71100460239cdcb3e9eaf55cb75ef5b218ba2"
+        },
+        "_Z13AndroidUpdatev": {
+          "address": "0x515039",
+          "size": 28,
+          "sha256": "a2202639d71dd1d176841b066043a323942a07beb67f898ea07455be03cb84e0"
+        },
+        "_Z14DeviceKeyPressi": {
+          "address": "0x515055",
+          "size": 32,
+          "sha256": "4d60c254400c741c0547c8d99f6134e515fc58f495ae420273564bbde1660a61"
+        },
+        "_Z14SetOrientationN3glf5EventE": {
+          "address": "0x28374d",
+          "size": 60,
+          "sha256": "b091f3cbc42e0c94eb95bd803c0d4c4bd2e77e4ba04189d76a8317f58df920cb"
+        },
+        "_Z16IGPAddTouchEventiiiii": {
+          "address": "0x29a245",
+          "size": 164,
+          "sha256": "ac17df4a66f2e2ed7312e7ed03897ba5e6eb37dc174f15451c6510c7bece60b6"
+        },
+        "_Z18AndroidAddAccEventfff": {
+          "address": "0x515729",
+          "size": 100,
+          "sha256": "9ebb166fcd9e068b3c2e59d456d48006e998ba68b9482ad8a45a0a31c17c5928"
+        },
+        "_Z20AndroidAddTouchEventiiiii": {
+          "address": "0x5154e5",
+          "size": 168,
+          "sha256": "9daad778775e7bd293cca7b9c8f11ba77bf7169200d94c52b86b2f57cb55fe63"
+        },
+        "_Z23AndroidGetSoundFielNamei": {
+          "address": "0x283c0d",
+          "size": 28,
+          "sha256": "60e7e33915428a6fd87c8d7e9d466d323e7adad8ccb340b3bc8d2ba614234a93"
+        },
+        "_Z9IGPupdatev": {
+          "address": "0x29a465",
+          "size": 88,
+          "sha256": "578e070b5546dbf4a95b56467feecc83ccaf61a04fc639272651cb032f7669bd"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "glClear": {
+          "address": "0x27e550",
+          "size": 12,
+          "sha256": "f8bc77215b38a8fb654915ba46553c55a0743cd53feee9127442167a95b3595b",
+          "plt_got": "0x673c10"
+        },
+        "glClearColor": {
+          "address": "0x27ee14",
+          "size": 12,
+          "sha256": "b34440f7f6c426d32a667e9cd2176e0a3e526daf9a1e801ab3a89c1bb3389f4c",
+          "plt_got": "0x673efc"
+        },
+        "glClearDepthf": {
+          "address": "0x27e970",
+          "size": 12,
+          "sha256": "d82c271a04482f7f87f6252d54404b6d3d5cf9864506b2f12314b18d3df1022f",
+          "plt_got": "0x673d70"
+        },
+        "glDepthFunc": {
+          "address": "0x27e7e4",
+          "size": 12,
+          "sha256": "2440acec2ef8549387cc111003e29c4ca815df9d1a1252325c52251f3b280264",
+          "plt_got": "0x673cec"
+        },
+        "glDepthMask": {
+          "address": "0x27e784",
+          "size": 12,
+          "sha256": "a105d404c092cccb343874a823f8cc8e1f9f9cf2177930383415292aee97c891",
+          "plt_got": "0x673ccc"
+        },
+        "glDisable": {
+          "address": "0x27e55c",
+          "size": 12,
+          "sha256": "445cc114e2ad57cd4ea1529b9bce8e82cde90c5097db51dd9beec454b459f555",
+          "plt_got": "0x673c14"
+        },
+        "nativeExit": {
+          "address": "0x373831",
+          "size": 64,
+          "sha256": "c163531575d0e20705e859b4ee373ef1200b444d9f3405a5830d00d84dab9911"
+        },
+        "nativeGetDeviceSoundType": {
+          "address": "0x374349",
+          "size": 44,
+          "sha256": "415bfa26597d32007ef9f90bfc6f828d7ac189bd7772f0395df2a6e3ec39ba0f"
+        },
+        "nativeLoadMovie": {
+          "address": "0x3742cd",
+          "size": 76,
+          "sha256": "8130cc029ae16d5dcdee7d6190a4ea699717e5e5cbd1b4465a64d0c9a44a65df"
+        }
+      },
+      "external_globals": {
+        "ExitInitialised": {
+          "got_slot": "0x67556c"
+        },
+        "KepPressed": {
+          "got_slot": "0x675888"
+        },
+        "gUseSounds": {
+          "got_slot": "0x674618"
+        },
+        "g_SuspendMainLoop": {
+          "got_slot": "0x676978"
+        },
+        "g_bIntroVideoPlaying": {
+          "got_slot": "0x6769d0"
+        },
+        "isInIgp": {
+          "got_slot": "0x675d84"
+        },
+        "mAccelerometerX": {
+          "got_slot": "0x674ec4"
+        },
+        "mAccelerometerY": {
+          "got_slot": "0x675510"
+        },
+        "mAccelerometerZ": {
+          "got_slot": "0x6741a0"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c5b98",
+          "size": 12,
+          "sha256": "6341d3d1ee510e112c52d0a02cef48bc5e2e38c34dfd88032b69cf9a1a7b9b8f"
         }
       }
     }

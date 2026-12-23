@@ -55,11 +55,9 @@ bool isAcceptingInteractionEvents()
     return true;
 }
 
-extern "C" {
+// appTrackBall is defined in Android_app.cpp (its retail TU).
 
-void appTrackBall(int)
-{
-}
+extern "C" {
 
 int Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSounds(JNIEnv*, jobject)
 {
