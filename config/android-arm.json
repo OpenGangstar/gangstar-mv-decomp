@@ -28230,6 +28230,10 @@
           "kind": "code",
           "address": "0x2cb61d"
         },
+        "_ZN8SaveGame12MiniSaveLoadEv": {
+          "kind": "code",
+          "address": "0x2cb651"
+        },
         "_ZN8SaveGame6ExistsEv": {
           "kind": "code",
           "address": "0x2cb6cd"
@@ -28324,6 +28328,26 @@
           "address": "0x2ca631",
           "size": 24,
           "sha256": "818fa727b1cd6e33cdf518b35ab5dd525acdb1f419b86b5620f801c4f4efe943"
+        },
+        "_ZN13ScriptManager20freezeRunningScriptsEPK6ScriptN6Player8eContextEi": {
+          "address": "0x307af9",
+          "size": 144,
+          "sha256": "d11825d6ffe3d86c6bccbb0334c6d96c75f27147a71dad5a6b66cf81a44f8ebb"
+        },
+        "_ZN6Script3runEv": {
+          "address": "0x2e7be1",
+          "size": 14,
+          "sha256": "7d107cd2cb9c2ad7e208c9cb436faa177cbdece62393e58977ce17986238772c"
+        },
+        "_ZN7Mission11startSilentEi": {
+          "address": "0x2e5255",
+          "size": 72,
+          "sha256": "ef7359a7ddc0d6e027e9472f5eec199d36e8535a788780be58b55db1be67b289"
+        },
+        "_ZN9Character15reparentToWorldEv": {
+          "address": "0x315225",
+          "size": 236,
+          "sha256": "2c97cbb0410b4c838fd8a30ba49e9c65a4c34c68de36db4d1ab4c972bca0a4ce"
         },
         "_ZNK11Persistence5Block4SizeEv": {
           "address": "0x2ca661",
