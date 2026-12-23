@@ -14,19 +14,41 @@
 // _ZTC18BulletTraceManager0_N6glitch2io26IAttributeExchangingObjectE (vbase IReferenceCounted
 // at +0x300). Partial private declarations only.
 //
-// onAnimate is declared first in BulletTraceManager, so it is the key function; it is
-// not matched yet and stays undefined, so the vtable, VTT and construction vtables are
-// not emitted here (PlayBulletTrace, onAnimate, render and the constructors are still
-// open). The TU also carries glitch::ps::vHalf from the particle headers, whose static
+// onAnimate is declared first in BulletTraceManager, so it is the key function and this file
+// emits the vtable, VTT and construction vtables. PlayBulletTrace, render and the
+// constructors are still open. The TU also carries glitch::ps::vHalf from the particle headers, whose static
 // initializer precedes the getBoundingBox guard in the TU's .bss.
+
+namespace std {
+template <typename CharT>
+struct char_traits;
+template <typename CharT, typename Traits, typename Allocator>
+class basic_string;
+}  // namespace std
 
 namespace glitch {
 
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}  // namespace memory
+
 namespace core {
+template <typename T, memory::E_MEMORY_HINT Hint>
+class SAllocator;
+template <typename T>
+class CMatrix4;
+
 template <typename T>
 class vector3d {
 public:
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d& operator=(const vector3d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
 
     T X;
     T Y;
@@ -41,6 +63,14 @@ public:
 
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
+};
+
+class quaternion {
+public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+
+    float X, Y, Z, W;
 };
 }  // namespace core
 
@@ -65,8 +95,14 @@ class IAttributeExchangingObject : public virtual IReferenceCounted {
 public:
     virtual void serializeAttributes(IAttributes*, SAttributeReadWriteOptions*) const;
     virtual void deserializeAttributes(IAttributes*, SAttributeReadWriteOptions*);
-    virtual ~IAttributeExchangingObject() {}
+    virtual ~IAttributeExchangingObject();
 };
+
+// Inline in the engine header. Its retail copies are attributed to
+// CCustomBatchGridSceneNode.cpp, so this file only inlines it and emits no copy.
+extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttributeExchangingObject()
+{
+}
 }  // namespace io
 
 namespace video {
@@ -95,13 +131,82 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 
 namespace scene {
-class ISceneNodeAnimator;
 class ITriangleSelector;
-struct SceneNodeString;
-struct Matrix4;
-struct Quaternion;
-struct Vector3;
+typedef std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> >
+    SceneNodeString;
+typedef core::CMatrix4<float> Matrix4;
+typedef core::quaternion Quaternion;
+typedef core::vector3d<float> Vector3;
 typedef core::aabbox3d<float> BoundingBox;
+
+class ITimelineController {
+public:
+    typedef void (*Callback)(ITimelineController*, void*);
+
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void jumpTo(int time);          // +0x0c
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void unknownSlot9();
+    virtual void unknownSlot10();
+    virtual void unknownSlot11();
+    virtual void unknownSlot12();
+    virtual void unknownSlot13();
+    virtual void unknownSlot14();
+    virtual void unknownSlot15();
+    virtual void setLoop(bool loop);        // +0x40
+
+    void setCallback(Callback function, void* data)
+    {
+        callback = function;
+        callbackData = data;
+    }
+
+    int unknown4;
+    Callback callback;                      // +0x08
+    void* callbackData;                     // +0x0c
+    int startTime;                          // +0x10
+};
+
+class ISceneNodeAnimator {
+public:
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void unknownSlot9();
+    virtual void unknownSlot10();
+    virtual void unknownSlot11();
+    virtual void unknownSlot12();
+    virtual void unknownSlot13();
+    virtual void unknownSlot14();
+    virtual void unknownSlot15();
+    virtual void unknownSlot16();
+    virtual ITimelineController* getTimelineCtrl();  // +0x44
+};
+
+// Circular list: the head links to the first node, whose value follows its two links.
+struct AnimatorListNode {
+    AnimatorListNode* next;
+    AnimatorListNode* previous;
+    ISceneNodeAnimator* value;
+};
+
+struct AnimatorList {
+    AnimatorListNode* begin() const { return head.next; }
+
+    AnimatorListNode head;
+};
 
 enum E_CULLING_TYPE { EAC_OFF = 0, EAC_FORCE_32BIT = 0x7fffffff };
 
@@ -130,7 +235,7 @@ public:
     virtual bool onRegisterSceneNode();
     virtual void onAnimate(unsigned int);
     virtual void onUpdateTime(unsigned int);
-    virtual void render(void*);
+    virtual void render(void*) = 0;
     virtual int getRenderVertexCount(void*) const;
     virtual const char* getName() const;
     virtual void setName(const char*);
@@ -186,6 +291,7 @@ public:
     virtual void onChangedSceneManager();
 
     void setAutomaticCulling(E_CULLING_TYPE state);
+    const AnimatorList& getAnimators() const;
 
 protected:
     unsigned char unknown004[0x110 - 4];
@@ -216,6 +322,20 @@ template <>
 intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 }  // namespace boost
 
+// Finishes an impact flash (defined in Weapon.cpp).
+void WepaonAnimCallback(glitch::scene::ITimelineController* controller, void* data);
+
+struct BulletTraceRecord {
+    glitch::core::vector3d<float> start;     // +0x00
+    glitch::core::vector3d<float> target;    // +0x0c
+    glitch::core::vector3d<float> impact;    // +0x18
+    bool showImpact;                         // +0x24
+    float current;                           // +0x28
+    float progress;                          // +0x2c
+    float rate;                              // +0x30
+    float width;                             // +0x34
+};
+
 class BulletTraceManager : public glitch::scene::ISceneNode {
 public:
     virtual void onAnimate(unsigned int);
@@ -227,7 +347,8 @@ public:
     glitch::scene::ISceneNode** getImpacts();
 
 private:
-    unsigned char unknown11c[0x2ec - 0x11c];
+    unsigned char unknown11c[0x12c - 0x11c];
+    BulletTraceRecord traces[8];                                     // +0x12c
     int traceCount;                                                  // +0x2ec
     boost::intrusive_ptr<glitch::video::CMaterial> material;         // +0x2f0
     boost::intrusive_ptr<glitch::video::CVertexStreams> vertexStreams;
@@ -260,6 +381,35 @@ const glitch::scene::BoundingBox& BulletTraceManager::getBoundingBox() const
 {
     static glitch::core::aabbox3d<float> EmptyBox(0, 0, 0, 0, 0, 0);
     return EmptyBox;
+}
+
+// Advances every trace. A trace that has reached its target shows its impact flash, turned
+// towards the impact normal, and is replaced by the last active trace.
+void BulletTraceManager::onAnimate(unsigned int)
+{
+    for (int i = 0; i < traceCount; ++i) {
+        traces[i].current += traces[i].progress;
+        if (traces[i].current > 1.0f) {
+            if (traces[i].showImpact) {
+                impacts[i]->setVisible(true);
+                impacts[i]->setPosition(traces[i].target);
+                glitch::core::quaternion rotation;
+                rotation.rotationFromTo(traces[i].impact, glitch::core::vector3d<float>(1.0f, 0.0f, 0.0f));
+                impacts[i]->setRotation(rotation);
+                impacts[i]->updateAbsolutePosition(true);
+                glitch::scene::ITimelineController* controller =
+                    impacts[i]->getAnimators().begin()->value->getTimelineCtrl();
+                if (controller) {
+                    controller->setLoop(false);
+                    controller->jumpTo(controller->startTime);
+                    controller->setCallback(WepaonAnimCallback, impacts[i]);
+                }
+            }
+            --traceCount;
+            traces[i] = traces[traceCount];
+            --i;
+        }
+    }
 }
 
 BulletTraceManager::~BulletTraceManager()
