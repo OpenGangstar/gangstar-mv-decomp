@@ -506,6 +506,7 @@ class VtableComdatTests(unittest.TestCase):
     def test_referrer_spec_shape(self):
         units = json.loads((Path(__file__).resolve().parents[1] / "config/android-arm.json").read_bytes())["units"]
         spec = deepcopy(units["tu-vehicle"])
+        spec["symbols"].pop(KEY, None)
         spec["extra_definitions"] = sorted({*spec["extra_definitions"], VTABLE, KEY})
         digests = {"sha256": "1" * 64, "relocations_sha256": "2" * 64}
         g.validate_spec(spec | {"comdat_referrers": {VTABLE: digests}})
