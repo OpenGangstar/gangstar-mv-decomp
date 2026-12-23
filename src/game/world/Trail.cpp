@@ -17,11 +17,12 @@ inline void* operator new[](unsigned int size, const char* file, int line, int t
 namespace glitch {
 class IReferenceCounted {
 public:
+    virtual ~IReferenceCounted();
+    virtual void onDelete();
     void grab() { ++ReferenceCounter; }
     bool drop() const;
 
 private:
-    void* vtable;
     int ReferenceCounter;
 };
 
@@ -50,6 +51,28 @@ enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 5 };
 class IBuffer : public IReferenceCounted {
 public:
     void* map(E_BUFFER_MAP_ACCESS access);
+    // Drops one map count; the last one hands the memory back to the driver.
+    void unmap()
+    {
+        const unsigned int count = mapState & 0x1f;
+        if (count > 1) {
+            mapState = (mapState & ~0x1f) | (count - 1);
+            return;
+        }
+        if (mapped)
+            unmapImpl();
+        mapState = 0;
+    }
+
+private:
+    virtual void slot12(); virtual void slot16(); virtual void slot20();
+    virtual void slot24(); virtual void slot28(); virtual void slot32();
+    virtual void unmapImpl();  // +36
+
+    unsigned char unknown8[14];
+    unsigned char flags : 5;   // +22
+    unsigned char mapped : 1;
+    unsigned char mapState;    // +23: low five bits are the map count
 };
 } // namespace video
 
@@ -120,7 +143,12 @@ struct SMapBufferWrite {
         : buffer(target), data(target->map(access))
     {
     }
-    ~SMapBufferWrite();
+    // Out of line in retail, where CreateMeshSceneNode uses it as well.
+    __attribute__((noinline)) ~SMapBufferWrite()
+    {
+        if (data)
+            buffer->unmap();
+    }
 
     boost::intrusive_ptr<IBuffer> buffer;
     void* data;

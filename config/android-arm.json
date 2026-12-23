@@ -6185,6 +6185,10 @@
           "kind": "code",
           "address": "0x2e1e15"
         },
+        "_ZN6glitch5video15SMapBufferWriteD1Ev": {
+          "kind": "code",
+          "address": "0x2e1e8d"
+        },
         "_ZN5Trail8AddPointERN6glitch4core8vector3dIfEES4_b": {
           "kind": "code",
           "address": "0x2e21d9"
@@ -6224,11 +6228,6 @@
           "address": "0x283bc5",
           "size": 36,
           "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
-        },
-        "_ZN6glitch5video15SMapBufferWriteD1Ev": {
-          "address": "0x2e1e8d",
-          "size": 68,
-          "sha256": "109e9e9f80ff18c335c772db920397fd19fe65a3c0df230456c48a3ff0a6ab2f"
         },
         "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
           "address": "0x42b531",
