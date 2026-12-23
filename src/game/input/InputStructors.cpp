@@ -2,9 +2,10 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/AccelerometerBase.cpp/.h, IControlHandler.h, the
 // C*ControlHandler/SniperControlHandler files and src/game/core/FrameInterfaces.h.
-// The Android and IPhone accelerometer structors are reconstructed from
-// Miami retail assembly. The AccelerometerBase, AccelerometerGlf and
-// EvAcceleration members moved to the AccelerometerBase.cpp TU unit.
+// The IPhone accelerometer structors are reconstructed from Miami retail
+// assembly. The AccelerometerBase, AccelerometerGlf and EvAcceleration members
+// moved to the AccelerometerBase.cpp TU unit, the AccelerometerAndroid ones to
+// AccelerometerAndroid.cpp.
 // Reference license retained in ../rendering/WCH-LICENSE.txt.
 
 class IUpdatable {
@@ -44,27 +45,12 @@ private:
 
 // Platform accelerometers. update() is declared ahead of each destructor so
 // the class vtables stay external to this translation unit.
-class AccelerometerAndroid : public AccelerometerBase {
-public:
-    AccelerometerAndroid();
-    virtual void update(double elapsed);
-    virtual ~AccelerometerAndroid();
-};
-
 class AccelerometerIPhone : public AccelerometerBase {
 public:
     AccelerometerIPhone();
     virtual void update(double elapsed);
     virtual ~AccelerometerIPhone();
 };
-
-AccelerometerAndroid::~AccelerometerAndroid()
-{
-}
-
-AccelerometerAndroid::AccelerometerAndroid()
-{
-}
 
 AccelerometerIPhone::~AccelerometerIPhone()
 {
