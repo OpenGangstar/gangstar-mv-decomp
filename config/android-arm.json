@@ -66116,6 +66116,10 @@
           "kind": "code",
           "address": "0x30ccfd",
           "binding": "local"
+        },
+        "_ZN9Character12nextWaypointERN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x3122c5"
         }
       },
       "verification_mode": "miami_tu_v1",

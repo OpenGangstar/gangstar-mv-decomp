@@ -3139,6 +3139,7 @@ public:
     void showBloodPuddle(const glitch::core::vector3d<float>& position, bool idleDeath);
     void removeBloodPuddle();
     bool getNextWaypoint(glitch::core::vector3d<float>& out);
+    bool nextWaypoint(glitch::core::vector3d<float>& out);
     void setNextAnimation(int anim, float speed, bool loop, int blendIn, int blendOut,
             AnimationEndCallback callback);
     unsigned char* m_animationSet__f66__nv() { return reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x2c); }
@@ -6480,6 +6481,21 @@ bool Character::getNextWaypoint(glitch::core::vector3d<float>& out)
     if (m_waypointIndex + 1 < m_path->getWaypointCount())
         return m_path->getWaypoint(m_waypointIndex + 1, out);
     return false;
+}
+
+// Moves on to the next waypoint. At the end a looping path starts again and any other path stops.
+bool Character::nextWaypoint(glitch::core::vector3d<float>& out)
+{
+    if (!m_path)
+        return false;
+    ++m_waypointIndex;
+    if (!m_loopPath) {
+        if (m_waypointIndex >= m_path->getWaypointCount())
+            Stop();
+    } else if (m_waypointIndex >= m_path->getWaypointCount()) {
+        m_waypointIndex = 0;
+    }
+    return m_path->getWaypoint(m_waypointIndex, out);
 }
 
 void Character::setNextAnimation(int anim, float speed, bool loop, int blendIn, int blendOut,
