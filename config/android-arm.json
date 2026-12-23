@@ -69243,7 +69243,41 @@
       "kept_weak": [
         "_ZTv0_n24_N23CLowResCitySceneManagerD0Ev",
         "_ZTv0_n24_N23CLowResCitySceneManagerD1Ev"
-      ]
+      ],
+      "foreign_comdats": {
+        "_ZN6glitch2io26IAttributeExchangingObject21deserializeAttributesEPNS0_11IAttributesEPNS0_26SAttributeReadWriteOptionsE": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "e287dff864f37f3c71cdb140d7eebe15385d894bc81c583e5b5194ce85aee76b"
+        },
+        "_ZN6glitch2io26IAttributeExchangingObjectD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "03209305b16643478f4dda41ede6a5b1561e071b1b94103c139e1e44625586da"
+        },
+        "_ZN6glitch2io26IAttributeExchangingObjectD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "69d9f3a9e5403c55021206595ef24baf3d9fdb1eeaf9f626141654e5aace0366"
+        },
+        "_ZNK6glitch2io26IAttributeExchangingObject19serializeAttributesEPNS0_11IAttributesEPNS0_26SAttributeReadWriteOptionsE": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "e287dff864f37f3c71cdb140d7eebe15385d894bc81c583e5b5194ce85aee76b"
+        },
+        "_ZTTN6glitch2io26IAttributeExchangingObjectE": {
+          "relocations_sha256": "efaa1c15586e77fd81cb6ee56695980568a63896c3325592aeb72fc291f2bdc8",
+          "sha256": "764d447bbb067fcfa73f2f8f3d52cbd7b6296dbe65af6c8936168b91a4b2b186"
+        },
+        "_ZTVN6glitch2io26IAttributeExchangingObjectE": {
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9",
+          "sha256": "85fa62c2d035292d077f0cd352a728204ca03a327a81911a9d8bb5c55eb7fee8"
+        },
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "a9b680587618e99dda5bc9d33a32e550fde97b434b26361c7a7f665a9130dad9"
+        },
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "4d5dce3b80be52d615f3cfeeb05a5c9adbd78406cb463cee9b7e69cc9e255e17"
+        }
+      }
     }
   }
 }
