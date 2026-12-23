@@ -94,26 +94,8 @@ GSMinisave::GSMinisave() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) 
 
 GSMinisave::~GSMinisave() {}
 
-class GSMoviePlayer : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSMoviePlayer();
-    virtual ~GSMoviePlayer();
-
-private:
-    int unknown4;
-    int unknown8;
-    bool unknown12;
-    bool unknown13;
-    int unknown16;
-};
-
-GSMoviePlayer::GSMoviePlayer()
-    : unknown4(0), unknown8(0), unknown12(false), unknown13(false), unknown16(0)
-{
-}
-
-GSMoviePlayer::~GSMoviePlayer() {}
+// GSMoviePlayer's constructors and destructors are defined in GSMoviePlayer.cpp (its
+// retail TU).
 
 class GSSplash : public StateBase {
 public:

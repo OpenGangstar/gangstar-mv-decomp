@@ -1554,11 +1554,6 @@
       "base_path": "build/android-arm/base/gsfade-draw2d.elf"
     },
     {
-      "name": "gsmovieplayer-dtor",
-      "target_path": "build/android-arm/target/gsmovieplayer-dtor.o",
-      "base_path": "build/android-arm/base/gsmovieplayer-dtor.elf"
-    },
-    {
       "name": "touch-screen-iphone-bounds",
       "target_path": "build/android-arm/target/touch-screen-iphone-bounds.o",
       "base_path": "build/android-arm/base/touch-screen-iphone-bounds.o"
@@ -4852,6 +4847,11 @@
       "name": "tu-explosion",
       "target_path": "build/android-arm/target/tu-explosion.o",
       "base_path": "build/android-arm/base/tu-explosion.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-movie-player",
+      "target_path": "build/android-arm/target/tu-gs-movie-player.o",
+      "base_path": "build/android-arm/base/tu-gs-movie-player.objdiff.elf"
     }
   ]
 }

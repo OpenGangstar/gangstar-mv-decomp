@@ -366,7 +366,6 @@ gsfade-draw2d
 gsfade-update
 gsfailure-draw2d
 gsloading-trivial
-gsmovieplayer-dtor
 health-bar-update
 helicopter-apply-stop-condition
 helicopter-constructors

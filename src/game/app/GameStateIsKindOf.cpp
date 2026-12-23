@@ -1,7 +1,6 @@
 // Reconstructed from Miami retail assembly.
 // Game state kind checks; kind ids are observed in Miami.
-class GSMoviePlayer { public: bool IsKindOf(int kind); };
-bool GSMoviePlayer::IsKindOf(int kind) { return kind == 0; }
+// GSMoviePlayer::IsKindOf is defined in GSMoviePlayer.cpp (its retail TU).
 
 class GSLoading { public: bool IsKindOf(int kind); };
 bool GSLoading::IsKindOf(int kind) { return kind == 1; }
