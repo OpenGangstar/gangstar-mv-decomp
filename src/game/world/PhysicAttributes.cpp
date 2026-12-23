@@ -652,10 +652,10 @@ struct IntTriple {
 class PhysicAttributes {
 public:
     PhysicAttributes(int count, b2Body* body, bool pooled);
-    // Header inline; retail keeps a WEAK copy at 0x2a2ff0, still verified by the
-    // legacy physic-attributes-small unit (its callers GetPathPos, GetHeight and
-    // IntersectSegmentWithHeightMap are not matched here).
-    static vector3df GetHeightmapPosition(int row, int column)
+    // Header inline; retail keeps a WEAK copy at 0x2a2ff0. Its callers GetPathPos,
+    // GetHeight and IntersectSegmentWithHeightMap are not matched here, so it is
+    // kept by `used` and listed in the unit's kept_weak.
+    __attribute__((used)) static vector3df GetHeightmapPosition(int row, int column)
     {
         const short* position =
             &reinterpret_cast<const short*>(s_heightmapPosition)[s_heightmapIndex[row][column] * 3];

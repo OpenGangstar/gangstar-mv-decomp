@@ -1959,11 +1959,6 @@
       "base_path": "build/android-arm/base/character-collisions-splash-kick.objdiff.elf"
     },
     {
-      "name": "physic-attributes-small",
-      "target_path": "build/android-arm/target/physic-attributes-small.o",
-      "base_path": "build/android-arm/base/physic-attributes-small.objdiff.elf"
-    },
-    {
       "name": "character-particles-fx",
       "target_path": "build/android-arm/target/character-particles-fx.o",
       "base_path": "build/android-arm/base/character-particles-fx.objdiff.elf"

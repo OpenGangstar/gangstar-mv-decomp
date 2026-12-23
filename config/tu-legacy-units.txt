@@ -615,7 +615,6 @@ path-debug
 path-destructors
 path-get-waypoint
 path-load
-physic-attributes-small
 physic-attributes-trivial
 pinch-camera-zoom
 player-cash-and-status

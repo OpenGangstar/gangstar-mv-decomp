@@ -22790,46 +22790,6 @@
         }
       }
     },
-    "physic-attributes-small": {
-      "source": "src/game/world/PhysicAttributesSmall.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN16PhysicAttributes20GetHeightmapPositionEii": {
-          "kind": "code",
-          "address": "0x2a2ff1"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        }
-      },
-      "external_globals": {
-        "_ZN16PhysicAttributes16s_heightmapIndexE": {
-          "got_slot": "0x67604c"
-        },
-        "_ZN16PhysicAttributes19s_heightmapPositionE": {
-          "got_slot": "0x676094"
-        }
-      }
-    },
     "character-particles-fx": {
       "source": "src/game/characters/CharacterParticlesFX.cpp",
       "flags": [
@@ -76498,6 +76458,10 @@
         "-finline-limit=72"
       ],
       "symbols": {
+        "_ZN16PhysicAttributes20GetHeightmapPositionEii": {
+          "kind": "code",
+          "address": "0x2a2ff1"
+        },
         "_ZN23CappingCollisionManager13shouldCollideEP7b2ShapeS1_": {
           "kind": "code",
           "address": "0x2a309d"
@@ -76998,7 +76962,10 @@
           "size": 68,
           "sha256": "16fc97735b1333568cfc9cf6d8c19eef52e4a3c35ac493468c08299d88104457"
         }
-      }
+      },
+      "kept_weak": [
+        "_ZN16PhysicAttributes20GetHeightmapPositionEii"
+      ]
     },
     "tu-touch-screen-base": {
       "source": "src/game/input/TouchScreenBase.cpp",
