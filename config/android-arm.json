@@ -70967,12 +70967,20 @@
         "_ZL21reserveStreamTexturesPSt6vectorIP14CStreamTexture13GameAllocatorIS1_EE": {
           "retail_name": "_ZNSt6vectorIP14CStreamTexture13GameAllocatorIS1_EE7reserveEj.clone.1",
           "address": "0x2e16d9",
-          "size": 80
+          "size": 80,
+          "verified": {
+            "sha256": "3875c8458b4a365a1d00ab96e8069c81fd15cc9e1e1bec7bba5676d878a86231",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         },
         "_ZL19reservePoolTexturesPSt6vectorIP11PoolTexture13GameAllocatorIS1_EE": {
           "retail_name": "_ZNSt6vectorIP11PoolTexture13GameAllocatorIS1_EE7reserveEj.clone.2",
           "address": "0x2e1729",
-          "size": 80
+          "size": 80,
+          "verified": {
+            "sha256": "b3b6ff02f8bb55712613d4f48a345c47a131bc01ab606d21b158e0fc01fa1551",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       }
     },
