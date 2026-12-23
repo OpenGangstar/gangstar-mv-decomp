@@ -38,7 +38,6 @@ setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (worl
 soundfade-clean	profile	profile
 spawn-npc	profile	profile
 statistics-constructors	profile	profile
-stream-write-stream	profile	profile
 structs-spawnpoint-read	profile	profile
 structs-vehicle-read	profile	profile
 warmup-family	profile	profile

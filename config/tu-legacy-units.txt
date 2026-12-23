@@ -707,7 +707,6 @@ stream-texture-manager-ctor
 stream-texture-manager-dtor
 stream-texture-manager-get
 stream-texture-mat-lookup
-stream-write-stream
 structs-basic-read
 structs-car-rental-read
 structs-checkpoint

@@ -1,9 +1,7 @@
 // Stream.cpp: one source for the retail translation unit Stream.cpp (STT_FILE #16542),
 // verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former Stream.cpp
-// (Close), StreamPeekRead.cpp and StreamWrite.cpp units and the constructors reconstructed
-// by the legacy-a worker. Functions appear in retail address order. Write(Stream&, int) stays
-// in the bespoke-profile unit stream-write-stream (StreamWriteStream.cpp) until got-tools
-// v3.7.7 retires the profile; its absorbed form is in nonmatching/persistence/StreamAbsorb.
+// (Close), StreamPeekRead.cpp, StreamWrite.cpp and StreamWriteStream.cpp units and the
+// constructors reconstructed by the legacy-a worker. Functions appear in retail address order.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/persistence/Stream.cpp and Stream.h. License in ../rendering/WCH-LICENSE.txt.
@@ -51,6 +49,17 @@ signed char Stream::Read()
 void Stream::Write(char value)
 {
     Write(&value, 1);
+}
+
+void Stream::Write(Stream& source, int size)
+{
+    char buffer[1024];
+    while (size != 0) {
+        int count = size > 1024 ? 1024 : size;
+        source.Read(buffer, count);
+        Write(buffer, count);
+        size -= count;
+    }
 }
 
 int Stream::Peek(void* destination, int size)

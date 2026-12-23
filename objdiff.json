@@ -329,11 +329,6 @@
       "base_path": "build/android-arm/base/game-object-manager-create-from-metatype.objdiff.elf"
     },
     {
-      "name": "stream-write-stream",
-      "target_path": "build/android-arm/target/stream-write-stream.o",
-      "base_path": "build/android-arm/base/stream-write-stream.objdiff.elf"
-    },
-    {
       "name": "item-grab-scene-node",
       "target_path": "build/android-arm/target/item-grab-scene-node.o",
       "base_path": "build/android-arm/base/item-grab-scene-node.elf"
