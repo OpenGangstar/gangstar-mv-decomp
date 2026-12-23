@@ -118,46 +118,6 @@ int MissionConditionSneakFrom::cause() const
     return 0x305e;
 }
 
-// Both bases are really polymorphic so GCC emits the ARM this-adjusting
-// thunk for onEvent (IEventReceiver at +4); each base declares a bodiless
-// virtual first, so this TU emits no vtables.
-class MissionConditionBase {
-public:
-    virtual void missionConditionKey();
-};
-
-class IEventReceiver {
-public:
-    virtual void eventReceiverKeyFunction();
-    virtual void onEvent(const IEvent* event, const EventManager* manager);
-};
-
-class MissionConditionStayBetween : public MissionConditionBase, public IEventReceiver {
-public:
-    virtual void missionConditionKey();
-    virtual void onEvent(const IEvent* event, const EventManager* manager);
-
-    void draw();
-    int cause() const;
-
-private:
-    unsigned char unknown8[0x14 - 0x8];
-    int failCause; // +20
-};
-
-void MissionConditionStayBetween::draw()
-{
-}
-
-void MissionConditionStayBetween::onEvent(const IEvent*, const EventManager*)
-{
-}
-
-int MissionConditionStayBetween::cause() const
-{
-    return failCause;
-}
-
 class MissionConditionStayWithin {
 public:
     int cause() const;

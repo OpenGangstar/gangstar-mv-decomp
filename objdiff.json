@@ -5582,6 +5582,11 @@
       "name": "tu-gs-gameloft-logo",
       "target_path": "build/android-arm/target/tu-gs-gameloft-logo.o",
       "base_path": "build/android-arm/base/tu-gs-gameloft-logo.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-stay-between",
+      "target_path": "build/android-arm/target/tu-mission-condition-stay-between.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-stay-between.objdiff.elf"
     }
   ]
 }
