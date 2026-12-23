@@ -46,4 +46,3 @@ stream-write-stream	profile	profile
 structs-spawnpoint-read	profile	profile
 structs-vehicle-read	profile	profile
 warmup-family	profile	profile
-weapon-destructors	profile	profile

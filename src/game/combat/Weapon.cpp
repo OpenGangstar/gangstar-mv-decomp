@@ -9,9 +9,9 @@
 // Reconstructed from Miami retail assembly. WCH Weapon.cpp (gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984, MIT; see ../world/WCH-LICENSE.txt) was used as
 // the naming reference for the accessors, the anim callback and show/hide; Miami's
-// shootFromCar is an empty body. The Weapon destructors stay in their bespoke-profile unit
-// (WeaponDestructors.cpp) and are only declared here. ~Weapon is Weapon's first virtual,
-// so this file does not emit _ZTV6Weapon (the constructor reaches it through the GOT).
+// shootFromCar is an empty body. The destructors absorb the former bespoke-profile unit
+// (WeaponDestructors.cpp); defining ~Weapon, Weapon's first virtual, emits _ZTV6Weapon,
+// declared as a COMDAT referrer (got-tools v3.7.6).
 // Offsets are those of the retail loads and stores; gaps are unobserved padding. No
 // complete object size is claimed.
 
@@ -147,7 +147,8 @@ public:
     virtual void slot19(); virtual void slot20(); virtual void slot21();
     virtual void slot22();
     virtual void addChild(ISceneNode* child);                                  // +92
-    virtual void slot24(); virtual void slot25(); virtual void slot26();
+    virtual void slot24(); virtual void slot25();
+    virtual void remove();                                                     // +104
     virtual void slot27(); virtual void slot28(); virtual void slot29();
     virtual void slot30(); virtual void slot31(); virtual void slot32();
     virtual void slot33(); virtual void slot34(); virtual void slot35();
@@ -260,6 +261,31 @@ public:
     virtual Vector3 GetRotation() const;
     virtual Vector3 GetRight() const;                                     // 25
     virtual Vector3 GetFront() const;                                     // 26, +104
+    virtual void SetPosition(const Vector3&);
+    virtual void SetRotation(const Vector3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);                                    // 30
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;                                       // 35
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);                                             // 40
+    virtual void Stop();
+    virtual void enable();
+    virtual void disable();
+    virtual void init();
+    virtual void clean();                                                 // 45
+    virtual void applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);                     // 50
+    virtual void playSFX(int);
 
     static signed char s_type[];
 
@@ -298,16 +324,8 @@ public:
 
 class Character : public LevelObject {
 public:
-    // LevelObject's slots 0-26 come first; getVehicle is slot 67.
-    virtual void unknownSlot27(); virtual void unknownSlot28(); virtual void unknownSlot29();
-    virtual void unknownSlot30(); virtual void unknownSlot31(); virtual void unknownSlot32();
-    virtual void unknownSlot33(); virtual void unknownSlot34(); virtual void unknownSlot35();
-    virtual void unknownSlot36(); virtual void unknownSlot37(); virtual void unknownSlot38();
-    virtual void unknownSlot39(); virtual void unknownSlot40(); virtual void unknownSlot41();
-    virtual void unknownSlot42(); virtual void unknownSlot43(); virtual void unknownSlot44();
-    virtual void unknownSlot45(); virtual void unknownSlot46(); virtual void unknownSlot47();
-    virtual void unknownSlot48(); virtual void unknownSlot49(); virtual void unknownSlot50();
-    virtual void unknownSlot51(); virtual void unknownSlot52(); virtual void unknownSlot53();
+    // LevelObject's slots 0-51 come first; getVehicle is slot 67.
+    virtual void unknownSlot52(); virtual void unknownSlot53();
     virtual void unknownSlot54(); virtual void unknownSlot55(); virtual void unknownSlot56();
     virtual void unknownSlot57(); virtual void unknownSlot58(); virtual void unknownSlot59();
     virtual void unknownSlot60(); virtual void unknownSlot61(); virtual void unknownSlot62();
@@ -320,9 +338,10 @@ public:
 
 class Weapon : public LevelObject {
 public:
-    virtual ~Weapon();                      // first virtual: defined in WeaponDestructors.cpp
+    virtual ~Weapon();
     virtual Vector3 GetFront() const;
     virtual void debug(glitch::video::IVideoDriver* driver);
+    virtual void AOEDamage(LevelObject*, Vector3, Vector3, float, float, int);
 
     Weapon();
     static bool s_loadGatlingFlash;
@@ -395,7 +414,7 @@ public:
     ISceneNode* gatlingFlash;               // +0x8c
     ITimelineController* gatlingController; // +0x90
     ISceneNode* secondNode;                 // +0x94
-    int value98;                            // +0x98
+    ISceneNode* secondEffect;               // +0x98
     unsigned char unknown9c[0xa1 - 0x9c];
     bool locked;                            // +0xa1
     bool automatic;                         // +0xa2
@@ -403,6 +422,7 @@ public:
 };
 
 void WepaonAnimCallback(ITimelineController* controller, void* userData);
+void dropAllInOne(ISceneNode* node);
 void WeaponFlameAnimCallback(ITimelineController* controller, void* userData);
 
 // ---------------------------------------------------------------------------
@@ -791,6 +811,25 @@ void Weapon::loadWeaponFlash(const char* file, ISceneNode* parent, ISceneNode*& 
     }
 }
 
+Weapon::~Weapon()
+{
+    if (gatlingFlash)
+        gatlingFlash->remove();
+    if (secondEffect)
+        secondEffect->remove();
+    if (secondNode) {
+        secondNode->remove();
+        dropAllInOne(secondNode);
+    }
+
+    delete rocket;
+    rocket = 0;
+    delete molotov;
+    molotov = 0;
+    delete grenade;
+    grenade = 0;
+}
+
 Weapon::Weapon()
 {
     grenade = 0;
@@ -798,7 +837,7 @@ Weapon::Weapon()
     shootSoundHandle = -2;
     gatlingFlash = 0;
     secondNode = 0;
-    value98 = 0;
+    secondEffect = 0;
     locked = true;
     lastShotTime = 0;
     value6c = 0;

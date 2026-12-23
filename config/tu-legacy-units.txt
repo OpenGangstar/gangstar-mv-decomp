@@ -966,7 +966,6 @@ wanted-level-manager
 wanted-level-manager-ctor
 wanted-meter-destructors
 warmup-family
-weapon-destructors
 wheel-hud
 world-descriptor-constructors
 world-descriptor-destructors
