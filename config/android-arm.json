@@ -53635,6 +53635,18 @@
         "_ZN16CollisionHelpers12canGoToPointERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
           "kind": "code",
           "address": "0x29cf61"
+        },
+        "_ZNK16CollisionHelpers9Segment2D8classifyERK6b2Vec2": {
+          "kind": "code",
+          "address": "0x29c8c9"
+        },
+        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Segment2DERfR6b2Vec2": {
+          "kind": "code",
+          "address": "0x29cbdd"
+        },
+        "_ZN16CollisionHelpers9intersectERKNS_9Capsule2DES2_RfS3_R6b2Vec2": {
+          "kind": "code",
+          "address": "0x29ccb1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -53643,15 +53655,20 @@
         "file_symbol_index": 2033
       },
       "external_functions": {
-        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Segment2DERfR6b2Vec2": {
-          "address": "0x29cbdd",
-          "size": 108,
-          "sha256": "1da3fc3baa52b4d9cb95ef783030b6bebac7da2fab1d430b3402124afbda9e37"
+        "_ZN16CollisionHelpers9intersectERKNS_9Segment2DES2_RfS3_R6b2Vec2": {
+          "address": "0x29c91d",
+          "size": 704,
+          "sha256": "16348cb2ce47b935fb82ffbadf4394795e180fae17850ee370e94f11776400df"
         },
         "_ZN6b2Vec29NormalizeEv": {
           "address": "0x29cf05",
           "size": 90,
           "sha256": "b3cdcd3c356c3f378d12f71dfd9fa0cfa4033a9f47367d539d57b73212031f10"
+        },
+        "_ZNK16CollisionHelpers9Segment2D15getClosestPointERK6b2Vec2Rf": {
+          "address": "0x29c795",
+          "size": 306,
+          "sha256": "ade1af5a6e8d1e12de575c9c5209be1d8d96090c2db21a200a6e237ab76a92d4"
         },
         "__aeabi_fadd": {
           "address": "0x27efdc",
