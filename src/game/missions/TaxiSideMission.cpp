@@ -1,8 +1,16 @@
-// TaxiSideMission::begin.
-// Reconstructed from Miami retail assembly.
-// Partial Miami ABI views only; field names are provisional. The virtual slots
-// before the named ones are placeholders, and an undefined virtual comes first
-// in each class, so no vtable is emitted.
+// Translation unit Game/SideMissions/TaxiSideMission.cpp
+// (TaxiSideMission.cpp#6154), in retail address order.
+// Reconstructed from Miami retail assembly; adapted from gangstar-wch-decomp
+// 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/missions/{SideMission,TaxiSideMission}.cpp. See
+// src/game/world/WCH-LICENSE.txt. Partial Miami ABI views only; field
+// names are provisional and the placeholder virtual slots are unobserved.
+//
+// Retail side-mission destructors are not virtual, and retail has no
+// deleting destructor for TaxiSideMission. Its first declared virtual is
+// out of line and not defined here, so this unit does not emit
+// _ZTV15TaxiSideMission, and its virtual members are called directly as
+// plain members. pickUp and dropOff are not matched yet.
 
 namespace glitch {
 namespace core {
@@ -29,6 +37,16 @@ public:
     virtual void slot21(); virtual void slot22();
     virtual vector3d<float> getPosition() const;                // +92
 };
+
+#define UNOBSERVED_SLOT(n) virtual void unobservedSlot##n();
+
+class Checkpoint : public LevelObject {
+public:
+    UNOBSERVED_SLOT(24) UNOBSERVED_SLOT(25) UNOBSERVED_SLOT(26) UNOBSERVED_SLOT(27) UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29) UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31) UNOBSERVED_SLOT(32) UNOBSERVED_SLOT(33) UNOBSERVED_SLOT(34) UNOBSERVED_SLOT(35) UNOBSERVED_SLOT(36) UNOBSERVED_SLOT(37) UNOBSERVED_SLOT(38) UNOBSERVED_SLOT(39) UNOBSERVED_SLOT(40) UNOBSERVED_SLOT(41) UNOBSERVED_SLOT(42)
+    virtual void hide(); // +172
+};
+
+#undef UNOBSERVED_SLOT
 
 class Character : public LevelObject {
 public:
@@ -74,30 +92,98 @@ public:
 
 class SideMission {
 public:
-    virtual void sideMissionKeyFunction();
+    SideMission()
+        : unknown04(0), level(0), unknown0c(0), timer(0.0f), unknown14(0), npc(0), active(false)
+    {
+    }
+    virtual void update(int elapsed);
+    void init();
 
     static void getRange(float& minDistance, float& maxDistance, int level, int range1,
         int range2, int range3, int range4);
     void addNPC(int type, int model, vector3d<float> position, unsigned short zone,
         unsigned short node);
-    static LevelObject* addCheckpoint(int metatype, vector3d<float> origin, float minDistance,
+    static Checkpoint* addCheckpoint(int metatype, vector3d<float> origin, float minDistance,
         float maxDistance, unsigned short zone, unsigned short& node);
+    static void removeCheckpoint(Checkpoint*& checkpoint);
     static int calculateTime(vector3d<float> from, vector3d<float> to, int speed, int level);
     static float calculateMoney(vector3d<float> from, vector3d<float> to, int rate, int level);
 
 protected:
-    int unknown4;
-    int level;                      // +8
-    unsigned char unknown12[0x18 - 0xc];
-    NPC* npc;                       // +24
-    bool active;                    // +28
-    LevelObject* checkpoint;        // +32
+    int unknown04;
+    int level;          // +0x08
+    int unknown0c;
+    float timer;        // +0x10
+    int unknown14;
+    NPC* npc;           // +0x18
+    bool active;        // +0x1c
 };
 
 class TaxiSideMission : public SideMission {
 public:
+    TaxiSideMission();
+    virtual void update(int elapsed);
+    ~TaxiSideMission();
+
     void begin(vector3d<float> origin, int newLevel, int& time, float& money);
+    void end();
+    void clean();
+    int getMoneyReward();
+    int getGoalMessage();
+    int getStartMessage();
+    int getEndMessage();
+    int getObj1Message();
+    int getObj2Message();
+
+private:
+    Checkpoint* checkpoint;  // +0x20
+    int unknown24;           // +0x24
+    bool pickedUp;           // +0x28
 };
+
+TaxiSideMission::~TaxiSideMission()
+{
+}
+
+void TaxiSideMission::end()
+{
+}
+
+int TaxiSideMission::getMoneyReward()
+{
+    return 3000;
+}
+
+int TaxiSideMission::getGoalMessage()
+{
+    return 0x312d;
+}
+
+int TaxiSideMission::getStartMessage()
+{
+    return 0x312c;
+}
+
+int TaxiSideMission::getEndMessage()
+{
+    return 0x3139;
+}
+
+int TaxiSideMission::getObj1Message()
+{
+    return 0x312e;
+}
+
+int TaxiSideMission::getObj2Message()
+{
+    return 0x312f;
+}
+
+void TaxiSideMission::clean()
+{
+    removeCheckpoint(checkpoint);
+    unknown24 = 0;
+}
 
 void TaxiSideMission::begin(vector3d<float> origin, int newLevel, int& time, float& money)
 {
@@ -117,4 +203,13 @@ void TaxiSideMission::begin(vector3d<float> origin, int newLevel, int& time, flo
     float reward = calculateMoney(origin, checkpoint->getPosition(), 100, level);
     time += travelTime;
     money = reward;
+}
+
+TaxiSideMission::TaxiSideMission()
+{
+    init();
+    checkpoint = 0;
+    unknown24 = 0;
+    pickedUp = false;
+    active = false;
 }

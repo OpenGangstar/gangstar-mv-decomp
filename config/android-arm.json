@@ -6958,12 +6958,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN15TaxiSideMission5cleanEv": {
-          "address": "0x2e4865",
-          "kind": "code"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN11SideMission16removeCheckpointERP10Checkpoint": {
           "address": "0x2e3e55",
@@ -26127,10 +26122,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN15TaxiSideMission3endEv": {
-          "address": "0x2e47ed",
-          "kind": "code"
-        },
         "_ZN23MissionConditionBeQuick4drawEv": {
           "address": "0x2e5a8d",
           "kind": "code"
@@ -26145,30 +26136,6 @@
         },
         "_ZNK17IMissionCondition5causeEv": {
           "address": "0x2e5a55",
-          "kind": "code"
-        },
-        "_ZN15TaxiSideMission14getMoneyRewardEv": {
-          "address": "0x2e47f1",
-          "kind": "code"
-        },
-        "_ZN15TaxiSideMission14getGoalMessageEv": {
-          "address": "0x2e47f9",
-          "kind": "code"
-        },
-        "_ZN15TaxiSideMission15getStartMessageEv": {
-          "address": "0x2e4801",
-          "kind": "code"
-        },
-        "_ZN15TaxiSideMission13getEndMessageEv": {
-          "address": "0x2e4809",
-          "kind": "code"
-        },
-        "_ZN15TaxiSideMission14getObj1MessageEv": {
-          "address": "0x2e4811",
-          "kind": "code"
-        },
-        "_ZN15TaxiSideMission14getObj2MessageEv": {
-          "address": "0x2e4819",
           "kind": "code"
         }
       },
@@ -27383,67 +27350,6 @@
         "_ZN9CharacterD2Ev",
         "_ZThn976_N9CharacterD1Ev"
       ]
-    },
-    "taxi-side-mission-begin": {
-      "source": "src/game/missions/TaxiSideMissionBegin.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN15TaxiSideMission5beginEN6glitch4core8vector3dIfEEiRiRf": {
-          "kind": "code",
-          "address": "0x2e4ae9"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11SideMission13addCheckpointEiN6glitch4core8vector3dIfEEfftRt": {
-          "address": "0x2e3ee1",
-          "size": 88,
-          "sha256": "e88b2a599360da475fdb3b9cea13c2f2d13babc57003a5b0031b4a51b31d3498"
-        },
-        "_ZN11SideMission13calculateTimeEN6glitch4core8vector3dIfEES3_ii": {
-          "address": "0x2e41a5",
-          "size": 212,
-          "sha256": "64f6612e598c63782fb56d28457f934de49f17012644ff33c28d36a8071363e4"
-        },
-        "_ZN11SideMission14calculateMoneyEN6glitch4core8vector3dIfEES3_ii": {
-          "address": "0x2e4105",
-          "size": 160,
-          "sha256": "ec0e76356c068911c68a1997945f15ce765c2107832ed49b7809bcda2d64097a"
-        },
-        "_ZN11SideMission6addNPCEiiN6glitch4core8vector3dIfEEtt": {
-          "address": "0x2e3c65",
-          "size": 76,
-          "sha256": "16cd76e45fa644ad0c8391af3654c30116a89ac094a352b30f89aa8c3423c4ef"
-        },
-        "_ZN11SideMission8getRangeERfS0_iiiii": {
-          "address": "0x2e368d",
-          "size": 70,
-          "sha256": "38a000ce5636527122afd2305a98392f3b656d88600223a7a47b88c3c0edf069"
-        },
-        "_ZN9Character8shutDownEb": {
-          "address": "0x30d009",
-          "size": 76,
-          "sha256": "d6634c162ef1d97b41e0a8969bcfbf47784c151a98ca738dc421f16a79b8540d"
-        }
-      },
-      "external_globals": {
-        "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE": {
-          "got_slot": "0x6756b4"
-        }
-      }
     },
     "mission-condition-be-quick-evaluate": {
       "source": "src/game/missions/MissionConditionBeQuickEvaluate.cpp",
@@ -74477,6 +74383,132 @@
       "external_globals": {
         "_ZN7ASprite14s_global_colorE": {
           "got_slot": "0x675354"
+        }
+      }
+    },
+    "tu-taxi-side-mission": {
+      "source": "src/game/missions/TaxiSideMission.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "_ZN15TaxiSideMissionD2Ev": {
+          "kind": "code",
+          "address": "0x2e47bd"
+        },
+        "_ZN15TaxiSideMissionD1Ev": {
+          "kind": "code",
+          "address": "0x2e47d5"
+        },
+        "_ZN15TaxiSideMission3endEv": {
+          "address": "0x2e47ed",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission14getMoneyRewardEv": {
+          "address": "0x2e47f1",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission14getGoalMessageEv": {
+          "address": "0x2e47f9",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission15getStartMessageEv": {
+          "address": "0x2e4801",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission13getEndMessageEv": {
+          "address": "0x2e4809",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission14getObj1MessageEv": {
+          "address": "0x2e4811",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission14getObj2MessageEv": {
+          "address": "0x2e4819",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission5cleanEv": {
+          "address": "0x2e4865",
+          "kind": "code"
+        },
+        "_ZN15TaxiSideMission5beginEN6glitch4core8vector3dIfEEiRiRf": {
+          "kind": "code",
+          "address": "0x2e4ae9"
+        },
+        "_ZN15TaxiSideMissionC1Ev": {
+          "kind": "code",
+          "address": "0x2e4c0d"
+        },
+        "_ZN15TaxiSideMissionC2Ev": {
+          "kind": "code",
+          "address": "0x2e4c49"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "TaxiSideMission.cpp",
+        "file_symbol_index": 6154
+      },
+      "external_functions": {
+        "_ZN11SideMission13addCheckpointEiN6glitch4core8vector3dIfEEfftRt": {
+          "address": "0x2e3ee1",
+          "size": 88,
+          "sha256": "e88b2a599360da475fdb3b9cea13c2f2d13babc57003a5b0031b4a51b31d3498"
+        },
+        "_ZN11SideMission13calculateTimeEN6glitch4core8vector3dIfEES3_ii": {
+          "address": "0x2e41a5",
+          "size": 212,
+          "sha256": "64f6612e598c63782fb56d28457f934de49f17012644ff33c28d36a8071363e4"
+        },
+        "_ZN11SideMission14calculateMoneyEN6glitch4core8vector3dIfEES3_ii": {
+          "address": "0x2e4105",
+          "size": 160,
+          "sha256": "ec0e76356c068911c68a1997945f15ce765c2107832ed49b7809bcda2d64097a"
+        },
+        "_ZN11SideMission16removeCheckpointERP10Checkpoint": {
+          "address": "0x2e3e55",
+          "size": 60,
+          "sha256": "e11f1cfec4e1b839b7b59e75300bff233d38060782d856b228dbba36b71c917b"
+        },
+        "_ZN11SideMission4initEv": {
+          "address": "0x2e36f9",
+          "size": 28,
+          "sha256": "0b3eb338d60f76590447f9ba1b0a2873e030ceb6c7b7bc7a6742953f5fb4599e"
+        },
+        "_ZN11SideMission6addNPCEiiN6glitch4core8vector3dIfEEtt": {
+          "address": "0x2e3c65",
+          "size": 76,
+          "sha256": "16cd76e45fa644ad0c8391af3654c30116a89ac094a352b30f89aa8c3423c4ef"
+        },
+        "_ZN11SideMission8getRangeERfS0_iiiii": {
+          "address": "0x2e368d",
+          "size": 70,
+          "sha256": "38a000ce5636527122afd2305a98392f3b656d88600223a7a47b88c3c0edf069"
+        },
+        "_ZN9Character8shutDownEb": {
+          "address": "0x30d009",
+          "size": 76,
+          "sha256": "d6634c162ef1d97b41e0a8969bcfbf47784c151a98ca738dc421f16a79b8540d"
+        }
+      },
+      "external_globals": {
+        "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE": {
+          "got_slot": "0x6756b4"
+        },
+        "_ZTV15TaxiSideMission": {
+          "got_slot": "0x675780"
         }
       }
     }

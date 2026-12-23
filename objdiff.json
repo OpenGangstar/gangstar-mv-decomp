@@ -1864,11 +1864,6 @@
       "base_path": "build/android-arm/base/character-deleting-destructor.objdiff.elf"
     },
     {
-      "name": "taxi-side-mission-begin",
-      "target_path": "build/android-arm/target/taxi-side-mission-begin.o",
-      "base_path": "build/android-arm/base/taxi-side-mission-begin.objdiff.elf"
-    },
-    {
       "name": "mission-condition-be-quick-evaluate",
       "target_path": "build/android-arm/target/mission-condition-be-quick-evaluate.o",
       "base_path": "build/android-arm/base/mission-condition-be-quick-evaluate.objdiff.elf"
@@ -3497,6 +3492,11 @@
       "name": "tu-hit-warning",
       "target_path": "build/android-arm/target/tu-hit-warning.o",
       "base_path": "build/android-arm/base/tu-hit-warning.objdiff.elf"
+    },
+    {
+      "name": "tu-taxi-side-mission",
+      "target_path": "build/android-arm/target/tu-taxi-side-mission.o",
+      "base_path": "build/android-arm/base/tu-taxi-side-mission.objdiff.elf"
     }
   ]
 }

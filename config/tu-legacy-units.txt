@@ -504,7 +504,6 @@ stream-texture-mat-lookup
 structs-car-rental-read
 structs-world-descriptor
 sun-moon-setup
-taxi-side-mission-begin
 teleport-accessors
 teleport-destructors
 teleport-load

@@ -1,8 +1,8 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/missions/AmbulanceSideMission.cpp:112. DeliverySideMission's clean
 // and dropOff are in DeliverySideMission.cpp.
-// See src/game/world/WCH-LICENSE.txt. TaxiSideMission::clean and the extra
-// Miami field clears are reconstructed from Miami retail assembly.
+// See src/game/world/WCH-LICENSE.txt. The extra Miami field clears are
+// reconstructed from Miami retail assembly.
 // Partial Miami ABI views only.
 
 namespace std {
@@ -36,17 +36,3 @@ protected:
 
 };
 
-class TaxiSideMission : public SideMission {
-public:
-    void clean();
-
-private:
-    Checkpoint* checkpoint; // +32
-    int unknown36;          // +36
-};
-
-void TaxiSideMission::clean()
-{
-    removeCheckpoint(checkpoint);
-    unknown36 = 0;
-}
