@@ -487,8 +487,10 @@ and that `.dynamic` has the pinned tag sequence and unit-independent values (no
 `DT_INIT_ARRAY`/`DT_INIT_ARRAYSZ`), with DT_NEEDED in the pinned DSO order and its
 address entries naming the linked dynamic sections. The GCC name never enters
 `extra_definitions` or `discarded_definitions`; relocation proofs refer to it as
-`<static_initializer>`. It grants no credit, and `provenance.json` lists it as
-`static_initializer`. The `.dynamic` check applies to every generic link.
+`<static_initializer>`. The declaration alone grants no credit, and
+`provenance.json` lists it as `static_initializer`; a `miami_tu_v1` unit may
+also select it (got-tools v3.7.11, below). The `.dynamic` check applies to every
+generic link.
 
 Local selections (got-tools-v3.3): a `symbols` entry may carry
 `"binding": "local"` to select a retail `STB_LOCAL` function (a file-static
@@ -1215,6 +1217,20 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
 
   Exceptions are listed in `config/tu-extra-exceptions.txt` as `unit<TAB>name`, and that list may only shrink.
 - `section_companions`, `oversize_bounds` and extra-only bindings are allowed only on legacy units. `got_generic` refuses them in `miami_tu_v1`.
+- Static initializer selection (got-tools v3.7.11, `miami_tu_v1` only). A unit may credit its TU's `_GLOBAL__I_<input path>` function by adding a `symbols` entry under the retail name beside the `static_initializer` declaration:
+
+  ```json
+  "static_initializer": {"address": "0x2b450d", "size": 28, "sha256": "<64 hex>"},
+  "symbols": {"_GLOBAL__I_.._sources_Game_World_World.cpp": {"kind": "code", "address": "0x2b450d", "binding": "local"}}
+  ```
+
+  The compiler names this function after its input path, so our object cannot carry the retail name. Everything else is proven as for any selection:
+  - Declaration: exactly one such entry, at the address of the declared `static_initializer`. Every `static_initializer` rule above applies: one GCC-emitted LOCAL function, registered by the object's only `.init_array` word, every relocation classified, linked at its retail address and compared in full with no masking. The relocations must resolve to the declared retail targets. From v3.7.11 the initializer may also call a selected function of its own unit (`T* T::instance = setup();`), proven like any call between selections.
+  - Name: the compiled and linked images each hold exactly one `_GLOBAL__I_` symbol, and it ends in the unit's `source` path. The retail name ends in the TU's file name. Nothing but the input path may differ. The source still cannot spell `_GLOBAL__`.
+  - TU: the `tu.tsv` row at the address carries exactly the configured retail symbol, belongs to the unit's TU, is anchored by that TU's own source-file marker, and is the TU's only `_GLOBAL__I_` row. With the retail image, the function must also be the unexported local at that address, inside the `.symtab` file group of the TU's `file_symbol_index`, and named exactly once by the retail `.init_array`.
+  - Credit: `build` compares the size and the linked bytes with the retail record, like every other selection. Only the function body is credited. The storage it initialises (`local_data`) and the discarded `.init_array` word are not.
+
+  The objdiff view shows the function under its retail name; `provenance.json` records it as `credited_static_initializer`. A unit whose only selection would be the initializer is not supported yet.
 - A TU source must never spell a GCC clone name (`.clone.N`, `.constprop.N`, `.isra.N`, `.part.N`). The check matches anywhere in the text, so it also rejects a clone name in a string literal (an asm label included) or in a comment. A clone can be selected only under the name GCC itself generates.
 
 **COMDAT selections.** Some selections are WEAK in retail: a COMDAT copy that the linker kept from this TU. Each one must be compiler-emitted:

@@ -124,6 +124,7 @@ CLONE_SPELLING = re.compile(r"[A-Za-z_]\w*\.(?:clone|constprop|isra|part)\.\d+")
 # SHF_MERGE sections: ld keeps one copy of each merged string or constant, often from another TU,
 # so their spans are never TU-owned. They stay byte- and SHA-verified by got_generic.
 MERGED_SECTION = re.compile(r"\.rodata\.(?:str\d+\.\d+|cst\d+)\Z")
+INITIALIZER_PREFIX = "_GLOBAL__I_"
 STT_FUNC = 2
 STT_OBJECT = 1
 
@@ -226,6 +227,23 @@ def code_tu(rows, address):
     if not row["tu"]:
         return None, f"{address & ~1:#x} is unresolved in config/tu.tsv"
     return (row["tu"], row["file_symbol_index"]), ""
+
+
+def initializer_error(rows, name, address, key):
+    """got-tools-v3.7.11: why the selection *name* at *address* is not the one static initializer of
+    TU *key*, or None. The tu.tsv row must carry exactly that retail symbol, be anchored by its own
+    source-file marker (not by neighbours) and be the TU's only `_GLOBAL__I_` row."""
+    row = rows.get(address & ~1)
+    if row is None or (row["tu"], row["file_symbol_index"]) != key:
+        return None  # already reported by the selection rule
+    if row["symbol"] != name:
+        return f"config/tu.tsv names {row['symbol']} at {address & ~1:#x}"
+    if not row["evidence"].split(";")[0].endswith(f",{name}]={key[0]}#{key[1]}"):
+        return f"{address & ~1:#x} is not anchored by the TU's own source-file marker in config/tu.tsv"
+    if sum(1 for other in rows.values() if (other["tu"], other["file_symbol_index"]) == key
+           and other.get("symbol", "").startswith(INITIALIZER_PREFIX)) != 1:
+        return "the TU has several static initializers in config/tu.tsv"
+    return None
 
 
 def foreign_location_error(rows, ranges, section, value, size, kind, key):
@@ -368,6 +386,10 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
         for name, entry in spec["symbols"].items():
             found, reason = code_tu(rows, int(entry["address"], 16))
             expect(found, reason, f"selection {name}")
+            if name.startswith(INITIALIZER_PREFIX):
+                problem = initializer_error(rows, name, int(entry["address"], 16), key)
+                if problem:
+                    errors.append(f"{unit}: static initializer {name}: {problem}")
         for name in spec.get("extra_definitions", []):
             matches = symbols.get(name, [])
             if len(matches) != 1:
