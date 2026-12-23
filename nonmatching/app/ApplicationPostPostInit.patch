@@ -1,0 +1,477 @@
+diff --git a/config/android-arm.json b/config/android-arm.json
+index e0387644..1d5f9910 100644
+--- a/config/android-arm.json
++++ b/config/android-arm.json
+@@ -58642,7 +58642,8 @@
+         "-mtune=xscale",
+         "-fno-strict-aliasing",
+         "-fno-short-enums",
+-        "-finline-limit=72"
++        "-finline-limit=72",
++        "-fstack-protector"
+       ],
+       "symbols": {
+         "_ZN6IEventD1Ev": {
+@@ -59056,6 +59057,10 @@
+         "_ZN9NPCDebugsC1Ev": {
+           "kind": "code",
+           "address": "0x28b4c5"
++        },
++        "_ZN11Application12PostPostInitEPN6glitch7IDeviceE": {
++          "kind": "code",
++          "address": "0x287b95"
+         }
+       },
+       "verification_mode": "miami_tu_v1",
+@@ -59137,11 +59142,6 @@
+           "size": 20,
+           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+         },
+-        "_ZN11Application12PostPostInitEPN6glitch7IDeviceE": {
+-          "address": "0x287b95",
+-          "size": 952,
+-          "sha256": "85889edf72065cddf1519ec6a640dc3fed916ed73c777eeb291d798c3fc13d0e"
+-        },
+         "_ZN11Application16UpdateAfterMovieEv": {
+           "address": "0x28dc29",
+           "size": 736,
+diff --git a/src/game/app/Application.cpp b/src/game/app/Application.cpp
+index 8463f3fa..5da588eb 100644
+--- a/src/game/app/Application.cpp
++++ b/src/game/app/Application.cpp
+@@ -44,6 +44,8 @@ int strncmp(const char* a, const char* b, unsigned int count);
+ const unsigned char* glGetString(unsigned int name);
+ void appDebugLog(const char* tag, const char* format, ...);
+ int nativegetDeviceWidth();
++int nativeDetectPhoneLang();
++void srand48(long seed);
+ void appDestroy();
+ void nativeSendAppBackground();
+ void* memset(void* destination, int value, unsigned int size);
+@@ -92,6 +94,8 @@ extern bool gTrackMem;
+ extern bool g_loadBatch;
+ extern bool gIsHighRes;
+ extern int gLang;
++extern bool g_enableRenderTarget;
++void sendInfoIGP(int language, char* version);
+ extern char* g_batchFileName;
+ extern char* g_loadBdaeFileName;
+ extern float g_collisionFrontDistance;
+@@ -455,6 +459,53 @@ public:
+     bool drop() const;
+ };
+ 
++// boost::intrusive_ptr. The objects behind the render target pointers have a vtable and
++// the count at +4; materials have the count at +0.
++}
++namespace boost {
++template <class T> inline void intrusive_ptr_add_ref(T* object) { ++object->referenceCount; }
++template <class T> inline void intrusive_ptr_release(T* object) { object->drop(); }
++template <class T> class intrusive_ptr {
++public:
++    intrusive_ptr() : px(0) {}
++    intrusive_ptr(T* p) : px(p)
++    {
++        if (px)
++            intrusive_ptr_add_ref(px);
++    }
++    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
++    {
++        if (px)
++            intrusive_ptr_add_ref(px);
++    }
++    ~intrusive_ptr()
++    {
++        if (px)
++            intrusive_ptr_release(px);
++    }
++    intrusive_ptr& operator=(const intrusive_ptr& other)
++    {
++        intrusive_ptr(other).swap(*this);
++        return *this;
++    }
++    void swap(intrusive_ptr& other)
++    {
++        T* temporary = px;
++        px = other.px;
++        other.px = temporary;
++    }
++    T* get() const { return px; }
++    T* operator->() const { return px; }
++
++    T* px;
++};
++template <bool B, class T> struct enable_if_c { typedef T type; };
++template <class T> struct enable_if_c<false, T> {};
++template <class Condition, class T> struct enable_if : enable_if_c<Condition::value, T> {};
++}
++namespace glitch {
++template <class Block> class ISharedMemoryBlockHeader;
++
+ class IEventReceiver {
+ public:
+     virtual ~IEventReceiver() {}
+@@ -488,9 +539,90 @@ template <class T> struct position2d {
+ 
+ namespace video {
+ 
++class ITexture {
++public:
++    virtual void slot0();
++    int referenceCount;                     // +4
++};
++class IRenderBuffer {
++public:
++    virtual void slot0();
++    int referenceCount;                     // +4
++};
++inline void intrusive_ptr_add_ref(ITexture* object) { ++object->referenceCount; }
++inline void intrusive_ptr_release(ITexture* object) { reinterpret_cast<IReferenceCounted*>(object)->drop(); }
++inline void intrusive_ptr_add_ref(IRenderBuffer* object) { ++object->referenceCount; }
++inline void intrusive_ptr_release(IRenderBuffer* object) { reinterpret_cast<IReferenceCounted*>(object)->drop(); }
++
++struct Size2D {
++    Size2D(unsigned int width, unsigned int height) : Width(width), Height(height) {}
++    unsigned int Width, Height;
++};
++
++class IRenderTarget {
++public:
++    virtual void slot0();
++    virtual void slot1();
++    virtual void slot2();
++    virtual void slot3();
++    virtual void slot4();
++    virtual void slot5();
++    virtual void slot6();
++    virtual void setTarget(int index, const boost::intrusive_ptr<IRenderBuffer>& buffer); // +0x1c
++    virtual void setTarget(int index, const boost::intrusive_ptr<ITexture>& texture, int level, int face); // +0x20
++    int referenceCount;                     // +4
++};
++inline void intrusive_ptr_add_ref(IRenderTarget* object) { ++object->referenceCount; }
++inline void intrusive_ptr_release(IRenderTarget* object) { reinterpret_cast<IReferenceCounted*>(object)->drop(); }
++
++struct STextureDesc {
++    STextureDesc() : type(0), format(5), unknown08(0), unknown0c(0), size(0, 0), depth(1), mipmaps(false),
++        unknown1d(true), unknown1e(true) {}
++    int type;
++    int format;                             // +4
++    int unknown08, unknown0c;
++    Size2D size;                            // +16
++    int depth;                              // +24
++    bool mipmaps;                           // +28
++    bool unknown1d, unknown1e;
++};
++
++enum E_MATERIAL_TYPE { EMT_UNKNOWN };
++enum E_SHADER_PARAMETER_TYPE { ESPT_UNKNOWN };
++
++class CMaterialRenderer {
++public:
++    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
++};
++
++class CMaterial;
++namespace detail {
++template <class T> struct SIsValidSetMaterialParamaterOverload { enum { value = false }; };
++template <> struct SIsValidSetMaterialParamaterOverload<boost::intrusive_ptr<ITexture> > { enum { value = true }; };
++template <class Owner, class Header> class IMaterialParameters {
++public:
++    template <class T>
++    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
++    setParameter(unsigned short id, unsigned int index, const T& value);
++};
++}
++
++class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
++public:
++    int referenceCount;                     // +0
++    CMaterialRenderer* renderer;            // +4
++};
++inline void intrusive_ptr_add_ref(CMaterial* object) { ++object->referenceCount; }
++
++class CMaterialRendererManager {
++public:
++    boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
++};
++
+ class CTextureManager {
+ public:
+     int unloadAllTexture() const;
++    boost::intrusive_ptr<ITexture> addTexture(const char* name, const STextureDesc& desc, bool unknown);
+ 
+     unsigned char unknown000[116];
+     unsigned int flags;                     // +116
+@@ -534,9 +666,9 @@ public:
+     virtual void slot21();
+     virtual void slot22();
+     virtual void slot23();
+-    virtual void slot24();
++    virtual boost::intrusive_ptr<IRenderBuffer> createRenderBuffer(const Size2D& size, int format); // +0x60
+     virtual void slot25();
+-    virtual void slot26();
++    virtual boost::intrusive_ptr<IRenderTarget> createRenderTarget(); // +0x68
+     virtual void slot27();
+     virtual void slot28();
+     virtual void slot29();
+@@ -556,7 +688,8 @@ public:
+     unsigned int flags;                     // +156
+     unsigned char unknown0a0[204 - 160];
+     ScreenTarget** targetsEnd;              // +204
+-    unsigned char unknown0d0[224 - 208];
++    unsigned char unknown0d0[220 - 208];
++    CMaterialRendererManager* materialManager; // +220
+     CTextureManager* textureManager;        // +224
+ };
+ 
+@@ -927,7 +1060,7 @@ private:
+     unsigned char storage[24];
+ };
+ 
+-class StateMachine : public IUpdatable {
++class StateMachine : public IUpdatable, public IDrawable {
+ public:
+     StateMachine();
+     ~StateMachine();
+@@ -972,7 +1105,7 @@ public:
+     GameState* getCurrentState() const { return stackEnd[-1]; }
+ 
+ private:
+-    int unknown04[2];
++    int unknown08;
+     GameState** stackBegin;                 // +12
+     GameState** stackEnd;                   // +16
+     unsigned char unknown14[40 - 20];       // sizeof(StateMachine) == 40
+@@ -1006,6 +1139,20 @@ public:
+     void pop(bool animate);
+     void popTo(const char* name, bool animate, bool unknown);
+     void push(const char* name, bool animate);
++    void setup();
++    void enableAsianFont(bool enable);
++    void preloadGlyphs(bool asian);
++};
++
++class Preferences {
++public:
++    Preferences();
++    ~Preferences();
++    static char* GetDefaultFilename();
++    bool LoadAndApply(const char* filename);
++
++private:
++    int unknown00[2];
+ };
+ 
+ class SoundManager : public IUpdatable {
+@@ -1029,6 +1176,7 @@ public:
+     void init();
+     void unInit();
+     void stopLowFpsMusic();
++    void setDefaultVolumes();
+ 
+     static SoundManager* s_soundManager;
+ 
+@@ -1039,6 +1187,7 @@ public:
+ 
+ class CHudManager {
+ public:
++    void load();
+     void disable();
+     bool isLocked() const;
+     bool isMinimapVisible();
+@@ -1053,11 +1202,15 @@ class ScriptManager {
+ public:
+     static ScriptManager* getInstance();
+     bool isSkipButtonVisible() const;
++    void setup();
++    void loadChapterStartupScriptIDs();
+ };
+ 
+ class AchievementManager {
+ public:
+     void clear();
++    void load(const char* filename);
++    void init();
+ 
+     static AchievementManager* s_achievementManager;
+ };
+@@ -1078,6 +1231,7 @@ class StoryManager {
+ public:
+     static StoryManager* getInstance();
+     static void tearDown();
++    static void setup();
+ 
+     int unknown00;
+     Mission* mission;                       // +4
+@@ -1215,6 +1369,7 @@ public:
+ 
+ class FileManager {
+ public:
++    static void Init();
+     static void Destroy();
+     const char* _GetDvdName(int index);
+ 
+@@ -1287,6 +1442,9 @@ public:
+ 
+     int language;                           // +4
+     unsigned char unknown008[424 - 8];
++    void loadPack(unsigned int pack);
++    void switchPack(unsigned int pack);
++    static bool isAsian(int language);
+ };
+ 
+ class MyProfilerScope {
+@@ -1444,7 +1602,8 @@ public:
+     StringManager* stringManager;                       // +0x179e0
+     CControlManager* controlManager;                    // +0x179e4
+     bool flag179e8;                                     // +0x179e8
+-    int unknown179ec[2];
++    int unknown179ec;
++    int unknown179f0;                                   // +0x179f0
+     unsigned int resumeTime;                            // +0x179f4
+     float value179f8;                                   // +0x179f8
+     int value179fc;                                     // +0x179fc
+@@ -2190,35 +2349,6 @@ private:
+ };
+ }
+ 
+-namespace boost {
+-// The counted objects keep their count at +4.
+-template <class T>
+-class intrusive_ptr {
+-public:
+-    intrusive_ptr(T* p) : px(p)
+-    {
+-        if (px)
+-            ++px->referenceCount;
+-    }
+-    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+-    {
+-        if (px)
+-            ++px->referenceCount;
+-    }
+-    ~intrusive_ptr()
+-    {
+-        if (px)
+-            px->drop();
+-    }
+-
+-    T* get() const { return px; }
+-    T* operator->() const { return px; }
+-
+-private:
+-    T* px;
+-};
+-}
+-
+ namespace glitch {
+ namespace core {
+ 
+@@ -2522,6 +2652,107 @@ Application::~Application()
+         object17a04->drop();
+ }
+ 
++struct ScreenPoint {
++    ScreenPoint(int x, int y) : X(x), Y(y) {}
++    ScreenPoint& operator=(const ScreenPoint& other)
++    {
++        X = other.X;
++        Y = other.Y;
++        return *this;
++    }
++    int X, Y;
++};
++
++struct ScreenRect {
++    ScreenRect(int left, int top, int right, int bottom)
++        : UpperLeftCorner(left, top), LowerRightCorner(right, bottom) {}
++    ScreenPoint UpperLeftCorner, LowerRightCorner;
++};
++
++extern boost::intrusive_ptr<glitch::video::ITexture> g_colorTex;
++extern boost::intrusive_ptr<glitch::video::IRenderBuffer> g_depthBuffer;
++extern boost::intrusive_ptr<glitch::video::IRenderTarget> g_target;
++extern ScreenRect g_colorDestRect;
++extern ScreenRect g_depthDestRect;
++extern ScreenRect g_sourceRect;
++extern boost::intrusive_ptr<glitch::video::CMaterial> g_material;
++
++namespace boost {
++template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
++}
++
++static const char kVersionFormat[] = "%i.%i.%i";
++
++// Loads the language pack, the HUD, the scripts, the achievements, the story, the menus and
++// the preferences, and creates the off-screen render target when it is enabled.
++void Application::PostPostInit(glitch::IDevice*)
++{
++    int phoneLanguage = nativeDetectPhoneLang();
++    char* text = new char[100];
++    sprintf(text, "nativedetectPhoneLang:%d ", phoneLanguage);
++    appDebugLog(logTag, text);
++    delete text;
++    stringManager->loadPack(phoneLanguage);
++    stringManager->switchPack(phoneLanguage);
++    CHudManager* hudManager = CHudManager::s_hudManager;
++    hudManager->load();
++    ScriptManager::getInstance()->setup();
++    RegisterForUpdate(reinterpret_cast<IUpdatable*>(EventManager::s_eventManager));
++    RegisterForUpdate(reinterpret_cast<IUpdatable*>(hudManager));
++    RegisterForDrawingInScene(stateMachine);
++    resumeTime = device->timer->getTime();
++    srand48(resumeTime);
++    unknown179f0 = 60;
++    AchievementManager* achievementManager = AchievementManager::s_achievementManager;
++    achievementManager->load("./Achievements.gmap");
++    achievementManager->init();
++    FileManager::Init();
++    ScriptManager::getInstance()->loadChapterStartupScriptIDs();
++    StoryManager::setup();
++    MenuManager::getInstance()->setup();
++    GetInstance()->startSoundThread();
++    GetInstance()->stopSoundThread();
++    Preferences preferences;
++    if (!preferences.LoadAndApply(Preferences::GetDefaultFilename())) {
++        if (gLang == 8)
++            gLang = phoneLanguage;
++        MenuManager::getInstance()->enableAsianFont(StringManager::isAsian(phoneLanguage));
++        MenuManager::getInstance()->preloadGlyphs(true);
++        SoundManager::getInstance()->setDefaultVolumes();
++    }
++    char version[16];
++    sprintf(version, kVersionFormat, 3, 1, 6);
++    sendInfoIGP(IGPGLLIVELanguageSwitch(GetInstance()->stringManager->language, false), version);
++
++    glitch::video::IVideoDriver* driver = GetVideoDriver();
++    if (g_enableRenderTarget && (driver->flags & 1)) {
++        const glitch::video::ScreenTarget* screen = driver->targetsEnd[-1];
++        const int height = screen->size.Height;
++        const int width = screen->size.Width;
++        glitch::video::Size2D size(1024, 1024);
++        const bool mipmaps = (driver->features >> 4) & 1;
++        driver->setTextureCreationFlag(16, false);
++        glitch::video::STextureDesc desc;
++        desc.size = size;
++        g_colorTex = driver->textureManager->addTexture("MRTColorTarget", desc, true);
++        g_depthBuffer = driver->createRenderBuffer(size, 32);
++        driver->setTextureCreationFlag(16, mipmaps);
++        g_target = driver->createRenderTarget();
++        glitch::video::IRenderTarget* target = g_target.get();
++        target->setTarget(0, g_colorTex, 0, 0);
++        target->setTarget(1, g_depthBuffer);
++        g_colorDestRect = ScreenRect(0, 0, width, height);
++        g_depthDestRect = ScreenRect(0, height - 1, width, height);
++        g_sourceRect = ScreenRect(0, 0, size.Width, size.Height);
++        g_material = driver->materialManager->createMaterialInstance(
++            static_cast<glitch::video::E_MATERIAL_TYPE>(6));
++        glitch::video::CMaterial* material = g_material.get();
++        material->setParameter(
++            material->renderer->getParameterID(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(2), 0),
++            0, g_colorTex);
++    }
++}
++
+ // Miami moves the file system to the resources path. With g_saveBatch set it only
+ // builds the batch mesh and exits. Otherwise it sets up the video driver, logging and
+ // the sprite transform, then creates the control and string managers. PostPostInit and
