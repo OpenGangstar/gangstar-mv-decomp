@@ -4204,11 +4204,6 @@
       "base_path": "build/android-arm/base/taxi-side-mission-begin.objdiff.elf"
     },
     {
-      "name": "delivery-side-mission-pick-up",
-      "target_path": "build/android-arm/target/delivery-side-mission-pick-up.o",
-      "base_path": "build/android-arm/base/delivery-side-mission-pick-up.objdiff.elf"
-    },
-    {
       "name": "side-mission-stop",
       "target_path": "build/android-arm/target/side-mission-stop.o",
       "base_path": "build/android-arm/base/side-mission-stop.objdiff.elf"
@@ -6307,6 +6302,11 @@
       "name": "tu-car-bar",
       "target_path": "build/android-arm/target/tu-car-bar.o",
       "base_path": "build/android-arm/base/tu-car-bar.objdiff.elf"
+    },
+    {
+      "name": "tu-delivery-side-mission",
+      "target_path": "build/android-arm/target/tu-delivery-side-mission.o",
+      "base_path": "build/android-arm/base/tu-delivery-side-mission.objdiff.elf"
     }
   ]
 }

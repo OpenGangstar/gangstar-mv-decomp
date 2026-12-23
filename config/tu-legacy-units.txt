@@ -364,7 +364,6 @@ debug-profile-driving
 debug-profile-help
 debugcamera-scroll
 debugcamera-update-touch-inputs
-delivery-side-mission-pick-up
 destructible-info
 destructible-info-destructors
 destructible-info-hit

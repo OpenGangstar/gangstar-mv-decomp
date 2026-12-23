@@ -263,51 +263,6 @@ int AmbulanceSideMission::getObj2Message()
     return 0x3133;
 }
 
-class DeliverySideMission {
-public:
-    void end();
-    int getMoneyReward();
-    int getGoalMessage();
-    int getStartMessage();
-    int getEndMessage();
-    int getObj1Message();
-    int getObj2Message();
-};
-
-void DeliverySideMission::end()
-{
-}
-
-int DeliverySideMission::getMoneyReward()
-{
-    return 2000;
-}
-
-int DeliverySideMission::getGoalMessage()
-{
-    return 0x3135;
-}
-
-int DeliverySideMission::getStartMessage()
-{
-    return 0x3134;
-}
-
-int DeliverySideMission::getEndMessage()
-{
-    return 0x3138;
-}
-
-int DeliverySideMission::getObj1Message()
-{
-    return 0x3136;
-}
-
-int DeliverySideMission::getObj2Message()
-{
-    return 0x3137;
-}
-
 class TaxiSideMission {
 public:
     void end();
