@@ -70972,13 +70972,20 @@
         },
         "_ZTV8Teleport": {
           "got_slot": "0x676fd4"
+        },
+        "s_teleports": {
+          "got_slot": "0x6767c0"
         }
       },
       "local_extras": {
         "_Z22teleportsResizeToEmptyRKP8Teleport": {
           "retail_name": "_ZNSt6vectorIP8Teleport13GameAllocatorIS1_EE6resizeEjRKS1_.clone.1",
           "address": "0x32fa1d",
-          "size": 36
+          "size": 36,
+          "verified": {
+            "sha256": "d2254f4110a38620b66f11690d2f2c7958f24afcd83d252e3a4222189f5ee604",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       }
     },

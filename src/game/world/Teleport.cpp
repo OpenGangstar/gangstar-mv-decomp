@@ -9,7 +9,8 @@
 //
 // The destructor empties the teleport list through a local IPA clone of
 // vector<Teleport*>::resize (the list and the size 0 folded away);
-// teleportsResizeToEmpty stands in for it (an uncredited local extra).
+// teleportsResizeToEmpty stands in for it (a local extra whose linked bytes and
+// relocations are verified equal to the clone's; uncredited).
 //
 // Reconstructed from Miami retail assembly. Class view: offsets are those of the
 // retail loads and stores; gaps are unobserved; uncalled virtuals are placeholders.
@@ -221,8 +222,18 @@ public:
 
 class Teleport;
 
-// Stand-in for the retail clone of the teleport list's resize(0, value). The stand-in
-// body is not a reconstruction.
+// The teleport list, a vector<Teleport*, GameAllocator<Teleport*> > (start, finish,
+// end of storage).
+struct TeleportList {
+    Teleport** start;
+    Teleport** finish;
+    Teleport** endOfStorage;
+};
+extern TeleportList s_teleports;
+
+// Stands in for the retail clone of s_teleports.resize(0, value), GCC's IPA
+// specialisation with the list and the size folded in; its body reproduces the
+// clone's code (resize to 0 is erase(begin(), end())).
 void teleportsResizeToEmpty(Teleport* const& value);
 
 class Teleport : public Checkpoint {
@@ -305,6 +316,13 @@ void Teleport::Load(const Structs::CheckpointTeleport& data)
 
 void teleportsResizeToEmpty(Teleport* const&)
 {
+    Teleport** finish = s_teleports.finish;
+    Teleport** start = s_teleports.start;
+    unsigned int size = finish - start;
+    if (0 < size) {
+        if (finish != start)
+            s_teleports.finish = start;
+    }
 }
 
 // A teleport stops minimap tracking and empties the teleport list.
