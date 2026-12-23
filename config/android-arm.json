@@ -31844,6 +31844,14 @@
           "kind": "code",
           "address": "0x29aa21"
         },
+        "_ZN18GSInterruptLoading6updateEP12StateMachine": {
+          "kind": "code",
+          "address": "0x29ab75"
+        },
+        "_ZN18GSInterruptLoading4dtorEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x29ac0d"
+        },
         "_ZN18GSInterruptLoading4ctorEPK12StateMachine": {
           "kind": "code",
           "address": "0x29ac51"
@@ -31893,10 +31901,30 @@
           "size": 32,
           "sha256": "e17fa3f6aa06960361ce048aee51508ecfcca99aa2ac745ff3690b42299d20d7"
         },
+        "_ZN12StateMachine8popStateEv": {
+          "address": "0x28e275",
+          "size": 102,
+          "sha256": "283fba6840bb2642f511576e14b139d258de1f9dd3242aebe7eb60fa88741ec8"
+        },
+        "_ZN13ResumeManager15ReloadBOBuffersEv": {
+          "address": "0x42b9c5",
+          "size": 88,
+          "sha256": "03c6b4efb8c603b103349d1fbd8b284b7ef92cc0ca5320852f4476a47609a5f7"
+        },
         "_ZN15TouchScreenBase5clearEv": {
           "address": "0x36723d",
           "size": 24,
           "sha256": "0b61f82e8ee2b51f00f496ced7582aa553868c2340a776f6e215a4af10be3820"
+        },
+        "_ZN6glitch5video15CTextureManager14loadAllTextureERi": {
+          "address": "0x44620d",
+          "size": 196,
+          "sha256": "9b9970c39cabf15be5c0b83b1adc536c434a5387c4c5c527b37ca0bd865a708d"
+        },
+        "_ZN6glitch5video15CTextureManager17LoadLoadingScreenEv": {
+          "address": "0x4462d1",
+          "size": 232,
+          "sha256": "64a74667ec449de65b9ed4f18051317e5bca99af041094af22667e64c2f20d08"
         },
         "_ZN7ASpriteC1EPKc": {
           "address": "0x364b29",
@@ -31912,14 +31940,28 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "appDebugLog": {
+          "address": "0x373821",
+          "size": 16,
+          "sha256": "3f8912d5a780bd63fd91db328937dc04e077d78899a1e44d65937b9d47c654ad"
         }
       },
       "external_globals": {
+        "CResumeManager": {
+          "got_slot": "0x674b14"
+        },
+        "_ZN12StateMachine14s_isInMainMenuE": {
+          "got_slot": "0x676ecc"
+        },
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
         },
         "_ZN18GSInterruptLoading9IsLoadingE": {
           "got_slot": "0x674100"
+        },
+        "_ZN7ASprite14s_global_scaleE": {
+          "got_slot": "0x6752d4"
         },
         "_ZTV18GSInterruptLoading": {
           "got_slot": "0x67487c"
@@ -31939,24 +31981,15 @@
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5b8cc8",
-          "size": 72,
-          "sha256": "b26f7c83864a95f45964a35e8985643b37713fdcb0c061f983d880a9d7fe41d0"
+          "address": "0x5b8c40",
+          "size": 272,
+          "sha256": "93bc6bf6e22e4fc09134fa3ecb8228d8b3e0fb6f8f17abf2dc6ad27a55f07c99"
         },
-        ".rodata._ZL12splashSprite": {
-          "address": "0x5b8d10",
-          "size": 20,
-          "sha256": "016470f6bd75ee4c5a6d83cf74ea819ae6176a1a71c3b02f477e9b3ecf490b3d"
-        },
-        ".rodata._ZL16extraFontsSprite": {
-          "address": "0x5b8d38",
-          "size": 24,
-          "sha256": "bc4551724b7e18cb0b538bd62cbfc7cc9db3b05b32f9e9db9942499eafa8ae2b"
-        },
-        ".rodata._ZL15splash854Sprite": {
-          "address": "0x5b8d24",
-          "size": 20,
-          "sha256": "56bf495e4f138fbfc90e306e7c57396a0e6c1e953ae66cbdc5545cbbca0570a7"
+        ".rodata._ZL6logTag": {
+          "address": "0x5b75ec",
+          "size": 12,
+          "sha256": "649889a15bc78d86055138a44b2ed454bed591a7211d4b7c3c01b14b2b9bf513",
+          "merged_foreign": true
         }
       },
       "jump_tables": {

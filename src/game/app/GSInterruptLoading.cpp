@@ -7,7 +7,7 @@
 //
 // Merged from the GSInterruptLoading parts of game-state-iskindof and
 // game-state-structors. ctor and draw come from the legacy-b pool worker. dtor
-// and update are open; _GLOBAL__I_ is not selectable. Names describe observed
+// and update are reconstructed from Miami retail assembly; _GLOBAL__I_ is not selectable. Names describe observed
 // use only; unnamed vtable slots are placeholders.
 
 #define VSLOT(n) virtual void slot##n();
@@ -19,12 +19,36 @@ inline void* operator new(unsigned int size, const char* source, int line, int c
     return CustomAlloc(size, source, line, category);
 }
 
-class StateMachine;
+class StateMachine {
+public:
+    static bool s_isInMainMenu;
+    void popState();
+};
+
+extern "C" void appDebugLog(const char* tag, const char* format, ...);
+
+namespace glitch {
+namespace video {
+class CTextureManager {
+public:
+    void LoadLoadingScreen();
+    void loadAllTexture(int& progress);
+};
+}
+}
+
+class ResumeManager {
+public:
+    void ReloadBOBuffers();
+};
+
+extern ResumeManager CResumeManager;
 
 class ASprite {
 public:
     ASprite(const char* path);
     virtual ~ASprite();
+    static float s_global_scale;
     void PaintFrame(int frame, int x, int y, int flags) const;
 
 private:
@@ -134,6 +158,8 @@ struct OverlayColor {
 
 class Overlay {
 public:
+    glitch::video::CTextureManager* getTextureManager() { return textureManager; }
+
     VSLOT(0) VSLOT(1) VSLOT(2)
     virtual void begin();  // vtable +0xc
     virtual void end();    // vtable +0x10
@@ -146,6 +172,10 @@ public:
     VSLOT(35) VSLOT(36) VSLOT(37) VSLOT(38) VSLOT(39) VSLOT(40) VSLOT(41) VSLOT(42)
     VSLOT(43) VSLOT(44) VSLOT(45) VSLOT(46)
     virtual void setColor(OverlayColor color);  // vtable +0xbc
+
+private:
+    unsigned char beforeTextureManager[220];
+    glitch::video::CTextureManager* textureManager;  // +0xe0
 };
 
 // Adapted from WCH src/game/core/StateBase.h. The inline destructor's vtable
@@ -182,12 +212,13 @@ private:
     unsigned int unknown4;
     Overlay* overlay;  // +8
     int step;          // +12
+    int progress;      // +16
+    bool inMainMenu;   // +20
 };
 
 #define GSINTERRUPT_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\States\\GSInterruptLoading.cpp"
-static const char splashSprite[] = "./splash.bsprite";
-static const char extraFontsSprite[] = "./ExtraFonts.bsprite";
-static const char splash854Sprite[] = "./splash854.bsprite";
+// Retail pooled this tag into Application.cpp's string data.
+static const char logTag[] = "GameLoft";
 
 GSInterruptLoading::GSInterruptLoading()
 {
@@ -261,16 +292,46 @@ void GSInterruptLoading::ctor(const StateMachine*)
     if (!m_background1) {
         const int width = x2 - x1;
         if (width == 800)
-            m_background1 = new (GSINTERRUPT_SOURCE, 77, 1) ASprite(splashSprite);
+            m_background1 = new (GSINTERRUPT_SOURCE, 77, 1) ASprite("./splash.bsprite");
         else if (width == 854)
-            m_background1 = new (GSINTERRUPT_SOURCE, 82, 1) ASprite(splash854Sprite);
+            m_background1 = new (GSINTERRUPT_SOURCE, 82, 1) ASprite("./splash854.bsprite");
         else
-            m_background1 = new (GSINTERRUPT_SOURCE, 86, 1) ASprite(splashSprite);
+            m_background1 = new (GSINTERRUPT_SOURCE, 86, 1) ASprite("./splash.bsprite");
     }
     if (!m_InterruptFontDummy)
-        m_InterruptFontDummy = new (GSINTERRUPT_SOURCE, 90, 1) ASprite(extraFontsSprite);
+        m_InterruptFontDummy = new (GSINTERRUPT_SOURCE, 90, 1) ASprite("./ExtraFonts.bsprite");
     m_background1->unknown33 = false;
     m_InterruptFontDummy->unknown33 = false;
     MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(7), 0x6000, 0);
     step = 0;
+}
+
+// Loads the loading screen at step 5 and every texture at step 60, then pops the
+// state and restores the main-menu flag.
+void GSInterruptLoading::update(StateMachine* machine)
+{
+    if (step == 5)
+        overlay->getTextureManager()->LoadLoadingScreen();
+    appDebugLog(logTag, "---------------GSInterruptLoading::update 0.1");
+    if (step == 60) {
+        appDebugLog(logTag, "---------------GSInterruptLoading::update 1");
+        overlay->getTextureManager()->loadAllTexture(progress);
+        CResumeManager.ReloadBOBuffers();
+        ++step;
+        appDebugLog(logTag, "---------------GSInterruptLoading::update 2");
+    } else {
+        ++step;
+    }
+    if (step > 61) {
+        machine->popState();
+        StateMachine::s_isInMainMenu = inMainMenu;
+    }
+}
+
+void GSInterruptLoading::dtor(const StateMachine*)
+{
+    ASprite::s_global_scale = 1.0f;
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(7), -1, 0);
+    TouchScreenBase::s_touchScreenBase->clear();
+    bNoScale = false;
 }
