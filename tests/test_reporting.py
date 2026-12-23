@@ -149,7 +149,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(actual_code, expected_code)
             self.assertEqual(actual_data, expected_data)
             self.assertEqual(units["audio/AnimObject.cpp"]["metadata"]["progress_categories"], ["audio"])
-            self.assertEqual(units["combat/HitWarningUpdate.cpp"]["metadata"]["progress_categories"], ["hud"])
+            self.assertEqual(units["hud/HitWarning.cpp"]["metadata"]["progress_categories"], ["hud"])
 
             self.assertEqual(units["world/LevelObjectNodePoolIDs.cpp"]["measures"]["total_data"], 256)
             retail_level_object = units["world/LevelObject.cpp (retail)"]

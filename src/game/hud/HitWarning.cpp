@@ -1,11 +1,13 @@
-// HitWarning::draw2d non-virtual thunk (+4). Source copied from the
-// legacy-b worker's verified unit hit-warning-draw2d with the interface bases
-// added; only the thunk is credited to this unit.
 // Adapted from pinned WCH HitWarning.cpp at
 // 69988911f45f44aa0abe5305ed57be7161e1d984; MIT notice in ../rendering/WCH-LICENSE.txt.
-// Miami keeps the four tint colours in the object (+0x44) instead of a
-// stack array; timers are at +0x58 and frames at +0x68. Partial observed
-// storage: no complete HudElement inheritance/extent claim.
+//
+// Translation unit Game/HUD/Elements/HitWarning.cpp (HitWarning.cpp#3351),
+// in retail address order. Miami keeps the four tint colours in the object
+// (+0x44) instead of a stack array; timers are at +0x58 and frames at
+// +0x68. Partial observed storage: no complete HudElement inheritance or
+// extent claim. The constructors and destructors stay in their
+// bespoke-profile units, and the destructor (the key function) is not
+// defined here, so _ZTV10HitWarning stays external.
 namespace irr {
 namespace video {
 class SColor {
@@ -31,6 +33,7 @@ public:
 class HudThunkPrimary {
 public:
     virtual ~HudThunkPrimary();
+    virtual void update(double elapsed) = 0;
 };
 
 class HudThunkDrawable {
@@ -51,6 +54,7 @@ public:
 class HitWarning : public HudThunkPrimary, public HudThunkDrawable, public HudThunkTouchable {
 public:
     virtual ~HitWarning();
+    virtual void update(double elapsed);
     virtual void draw2d() const;
 private:
     unsigned char unobserved12[0x2c - 12];
@@ -61,6 +65,15 @@ private:
     int timers[4];                         // +0x58
     int frames[4];                         // +0x68
 };
+
+void HitWarning::update(double elapsed)
+{
+    const int amount = static_cast<int>(elapsed * 0.51f);
+    if (timers[0] > 0) timers[0] -= amount;
+    if (timers[1] > 0) timers[1] -= amount;
+    if (timers[2] > 0) timers[2] -= amount;
+    if (timers[3] > 0) timers[3] -= amount;
+}
 
 void HitWarning::draw2d() const
 {

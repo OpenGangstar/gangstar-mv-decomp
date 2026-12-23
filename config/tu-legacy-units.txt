@@ -229,14 +229,12 @@ helicopter-setup-scene-node
 helicopter-stop-driving
 hit-warning-constructors
 hit-warning-destructors
-hit-warning-update
 hud-bar-updates
 hud-element-draw-thunk
 hud-element-flags
 hud-element-touch
 hud-gauge-bars
 hud-gauge-thunks
-hud-hit-warning-draw2d-thunk
 hud-manager-blink
 hud-manager-show
 hud-mode-structors
