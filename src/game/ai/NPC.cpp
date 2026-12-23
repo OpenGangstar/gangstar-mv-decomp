@@ -6,6 +6,9 @@
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
 // closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
 // onEvent, notifyTargeted, OnDespawn, die, init, and the constructors.
+// notifyTargeted, OnDespawn, die, clean, init, and the constructors.
+// NPC::onEvent differs in one branch sense (nonmatching/ai/NPCOnEvent.md); it is an uncredited
+// open extra, because its IEventReceiver thunk matches.
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
@@ -639,6 +642,8 @@ public:
 class FactionsManager {
 public:
     static FactionsManager* getInstance();
+    static bool s_factionStatus[11];
+    bool isActive(int faction) const { return s_factionStatus[faction]; }
     bool isFriendly(int first, int second);
 };
 
@@ -735,6 +740,7 @@ private:
 class EvNPCAttacked : public IEvent {
 public:
     explicit EvNPCAttacked(NPC* npc) : IEvent(19), m_npc(npc) {}
+    NPC* getNPC() const { return m_npc; }
 
 private:
     NPC* m_npc;
@@ -816,6 +822,7 @@ public:
 
     bool isEnabled() const;
     void showHighlight(int mode);
+    bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }
 
     static unsigned char s_nodePoolID[256];
     static signed char s_type[];
@@ -955,6 +962,7 @@ public:
 
     virtual void debug(glitch::video::IVideoDriver*);
     bool isKnockedOut() const;
+    bool isInAVehicle() const;
     Vector3 getGuardZoneCenter() const;
     void loadAnimationSet(int id);
     void bindAnimation(CharacterAnimator::AnimationInfo& info, ISceneNode* node, bool loop);
@@ -962,7 +970,7 @@ public:
     unsigned char unobserved3d4[0x430 - 0x3d4];
     bool unknown430;                                    // +0x430
     unsigned char unobserved431[0x451 - 0x431];
-    bool unknown451;                                    // +0x451
+    bool alerted;                                       // +0x451
     unsigned char unobserved452[0x45f - 0x452];
     bool unknown45f;                                    // +0x45f
     unsigned char unobserved460[0x464 - 0x460];
@@ -1126,7 +1134,7 @@ void NPC::tagForKill(bool tagged)
 void NPC::enable()
 {
     Character::enable();
-    unknown451 = false;
+    alerted = false;
     unknown45f = true;
     unknown5ac = 0;
     unknown5a6 = false;
@@ -1177,6 +1185,33 @@ void NPC::equipWeapon()
     attachWeaponToHand(leftHand, secondaryModel);
     attachWeaponToHand(rightHand, mainModel);
     AnimationManager::getInstance()->getCombatAnimList(*this, *weapon);
+}
+
+// An attack on a friendly NPC within range alerts this one, which adopts the attacker. Its type
+// is 19, the id of EvNPCAttacked.
+void NPC::onEvent(const IEvent* event, const EventManager*)
+{
+    if (!(flags4 & 1))
+        return;
+    if (!(isVisible() || isInAVehicle()))
+        return;
+    if (event->getEventID() != 19)
+        return;
+    if (!FactionsManager::getInstance()->isActive(faction))
+        return;
+    if (alerted)
+        return;
+    NPC* sender = static_cast<const EvNPCAttacked*>(event)->getNPC();
+    int range = isInAVehicle() ? 2000 : 1000;
+    if (!FactionsManager::getInstance()->isFriendly(faction, sender->faction))
+        return;
+    if (!sender->attacker)
+        return;
+    Vector3 offset = GetPosition() - sender->GetPosition();
+    if ((float)(range * range) >= offset.getLengthSQ()) {
+        alerted = true;
+        attacker = sender->attacker;
+    }
 }
 
 void NPC::notifyAttacked(LevelObject* source)

@@ -49093,6 +49093,10 @@
           "kind": "code",
           "address": "0x32575d",
           "binding": "local"
+        },
+        "_ZThn976_N3NPC7onEventEPK6IEventPK12EventManager": {
+          "kind": "code",
+          "address": "0x325d48"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -49384,6 +49388,23 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
+        },
+        "_ZNK9Character12isInAVehicleEv": {
+          "address": "0x28e751",
+          "size": 64,
+          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       },
       "external_globals": {
@@ -49398,6 +49419,9 @@
         },
         "_ZN12EventManager14s_eventManagerE": {
           "got_slot": "0x67408c"
+        },
+        "_ZN15FactionsManager15s_factionStatusE": {
+          "got_slot": "0x676328"
         },
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
@@ -49457,6 +49481,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN3NPC7onEventEPK6IEventPK12EventManager",
         "_ZTV13EvNPCAttacked",
         "_ZTV3NPC"
       ],
@@ -49493,6 +49518,14 @@
             ]
           ]
         }
+      },
+      "open_extras": {
+        "_ZN3NPC7onEventEPK6IEventPK12EventManager": [
+          "_ZN15FactionsManager15s_factionStatusE",
+          "_ZNK9Character12isInAVehicleEv",
+          "__aeabi_fcmpge",
+          "__aeabi_i2f"
+        ]
       }
     },
     "tu-custom-sky-box-scene-node": {
