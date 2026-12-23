@@ -15,10 +15,12 @@ extern "C" float sqrtf(float value);
 
 extern "C" double sqrt(double value);
 
+extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 extern "C" void* memset(void* destination, int value, unsigned int size);
 
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int hint);
 
 namespace glitch {
@@ -134,6 +136,14 @@ namespace std {
 struct __true_type {};
 struct random_access_iterator_tag {};
 
+inline void* __ucopy_trivial(const void* first, const void* last, void* result)
+{
+    return last == first
+        ? result
+        : static_cast<char*>(memcpy(result, first, static_cast<const char*>(last) - static_cast<const char*>(first)))
+            + (static_cast<const char*>(last) - static_cast<const char*>(first));
+}
+
 template <class T> class allocator {};
 
 template <class RandomAccessIter> void random_shuffle(RandomAccessIter first, RandomAccessIter last);
@@ -148,6 +158,35 @@ public:
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int index) { return start[index]; }
     void clear() { erase(begin(), end()); }
+    unsigned int capacity() const { return endOfStorage - start; }
+    void reserve(unsigned int count)
+    {
+        if (capacity() < count) {
+            const unsigned int oldSize = size();
+            T* storage;
+            if (start) {
+                storage = _M_allocate_and_copy(count, start, finish);
+                _M_clear();
+            } else {
+                storage = allocate(count);
+            }
+            _M_set(storage, storage + oldSize, storage + count);
+        }
+    }
+    static T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
+    T* _M_allocate_and_copy(unsigned int count, T* first, T* last)
+    {
+        T* result = allocate(count);
+        __ucopy_trivial(first, last, result);
+        return result;
+    }
+    void _M_clear() { CustomFree(start, 0); }
+    void _M_set(T* newStart, T* newFinish, T* newEndOfStorage)
+    {
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newEndOfStorage;
+    }
     void push_back(const T& value)
     {
         if (finish != endOfStorage) {
@@ -555,6 +594,7 @@ public:
     void resetSpawnTime(int minimum, int maximum);
     void _initRoadBlock();
     bool hasCloseNeighbors(const LevelObject* object) const;
+    static void add(SpawnPoint* point);
     static LevelObject* getSpawnObject(int metatype);
     static LevelObject* spawn(int metatype);
     static void releaseSpawnObject(LevelObject* object);
@@ -597,6 +637,8 @@ public:
     static void Add(SpawnZone* zone);
     static void Remove(SpawnZone* zone);
     static void PostLoadAll();
+    static void GetAllSpawnZones(SpawnZoneVector& zones);
+    static void GetVisibleSpawnZones(SpawnZoneVector& zones);
     void PostLoad();
     void PostLoad2();
     void GetVisiblePoints();
@@ -1082,6 +1124,15 @@ void SpawnPoint::_initRoadBlock()
     car->name = 0;
 }
 
+// Registers a spawn point, first reserving room for 2000. Two registers and the block order
+// differ from retail (nonmatching/world/SpawnPointAdd.md), so it is an uncredited open extra.
+void SpawnPoint::add(SpawnPoint* point)
+{
+    if (s_spawnPoints.capacity() < 2000)
+        s_spawnPoints.reserve(2000);
+    s_spawnPoints.push_back(point);
+}
+
 SpawnPoint::SpawnPoint()
 {
     gSpawnPoints.push_back(this);
@@ -1126,22 +1177,40 @@ void SpawnZone::Remove(SpawnZone* zone)
     gSpawnZones.erase(it);
 }
 
-// Uncredited stand-in for the local IPA clone GCC made of the spawn-zone vector's
-// growth path (retail 0x32e859, 86 bytes): same call shape, no body. See
-// nonmatching/world/SpawnZoneInsertOverflow.md for the near match.
-void insertSpawnZoneOverflow(SpawnZoneVector*, SpawnZone**, SpawnZone* const&)
+inline void* copyTrivial(const void* first, const void* last, void* result)
 {
+    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    if (__builtin_expect(bytes != 0, 1))
+        return static_cast<char*>(memmove(result, first, bytes)) + bytes;
+    return result;
 }
 
-namespace std {
-template <> inline void SpawnZoneVector::push_back(SpawnZone* const& value)
+template <class T> inline const T& maxOf(const T& a, const T& b)
 {
-    if (finish != endOfStorage) {
-        *finish = value;
-        ++finish;
-    } else {
-        insertSpawnZoneOverflow(this, finish, value);
-    }
+    return a < b ? b : a;
+}
+
+// STLport's growth path for the spawn-zone vector. Every caller appends one
+// element at the end, so GCC specialises it into a local IPA clone, as retail does
+// (0x32e859, 86 bytes). The clone is an uncredited local extra: two registers are
+// swapped, see nonmatching/world/SpawnZoneInsertOverflow.md.
+namespace std {
+template <>
+inline void vector<SpawnZone*, GameAllocator<SpawnZone*> >::_M_insert_overflow(
+    SpawnZone** position, SpawnZone* const& value, const __true_type&, unsigned int count, bool atEnd)
+{
+    const unsigned int oldSize = finish - start;
+    const unsigned int length = oldSize + maxOf(oldSize, count);
+    SpawnZone** newStart = static_cast<SpawnZone**>(CustomAlloc(length * sizeof(SpawnZone*)));
+    SpawnZone** newFinish = static_cast<SpawnZone**>(::copyTrivial(start, position, newStart));
+    for (unsigned int n = count; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<SpawnZone**>(::copyTrivial(position, finish, newFinish));
+    CustomFree(start, 0);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
 }
 } // namespace std
 
@@ -1182,6 +1251,20 @@ void SpawnZone::PostLoadAll()
     for (SpawnZone** it = gSpawnZones.begin(); it != gSpawnZones.end(); ++it)
         (*it)->PostLoad2();
     SpawnPoint::s_spawnPoints.clear();
+}
+
+void SpawnZone::GetAllSpawnZones(SpawnZoneVector& zones)
+{
+    for (SpawnZone** it = gSpawnZones.begin(); it != gSpawnZones.end(); ++it)
+        zones.push_back(*it);
+}
+
+void SpawnZone::GetVisibleSpawnZones(SpawnZoneVector& zones)
+{
+    for (SpawnZone** it = gSpawnZones.begin(); it != gSpawnZones.end(); ++it) {
+        if ((*it)->IsVisible())
+            zones.push_back(*it);
+    }
 }
 
 // Uncredited stand-in for the local IPA clone of the visible-point vector's growth path:
