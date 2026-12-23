@@ -1,5 +1,10 @@
 # SceneNodeManager::reclaimGarbage research
 
+The function is now matched in `src/game/world/SceneNodeManager.cpp`. What closed the last eight bytes were
+inline accessors: `pools.end()` in the loop test, `Pool::size()`, and `size - pool->endOffset()` where
+`endOffset()` returns `usedCount + 1`. The archived candidate file below stays as evidence; the rest of this
+page is the earlier record.
+
 The reserved Miami target `_ZN16SceneNodeManager14reclaimGarbageEb` is game Thumb `0x2b35bd` (even `0x2b35bc`, loaded `0x2c35bc`), 240 bytes with SHA-256 `29eb7ed324c852fe64931dd953aa6f7f9d3ff7af1eba98a040b1c77818dabd34`. The target is held as inactive research. The retained listing and fresh live bytes cover all 115 instruction starts and the final scalar word. Ghidra's graph covers 234 bytes and 114 starts. The retained +234 Thumb NOP aligns the literal at +236 and is part of the 240-byte selected symbol. The literal file bytes `bc790100` encode an Application member offset. The selected span has no dynamic relocation or GOT setup.
 
 The original receives the manager in r0 and the bool in r1. The only direct caller found is `SceneNodeManager::update(int)` at `0x2b36ca`. The complete caller resets its update countdown and passes false in r1. This caller discards the return. The three selected Thumb BL sites are Application::GetInstance at `0x2b35ce`, Node's complete-object destructor at `0x2b364c`, and `operator delete(void*)` at `0x2b3652`. Existing default retail binding checks accept all three exact helper bodies. The register BLX at `0x2b35dc` reaches the timer. The live CTimer table at `0x667e18` uses primary address point +8, zero offset-to-top, and +12 points to Thumb `0x4a3f11`. Its live pointer matches the ELF plus its R_ARM_RELATIVE adjustment. IDevice C2 shows the timer stored at device+32. The existing independently captured Application::Init(IDevice*) store establishes the pointer at Application+0x179bc. The exact retained clock value is the low 32-bit millisecond time. The candidate preserves unsigned subtraction and the strict comparison across wraparound.
