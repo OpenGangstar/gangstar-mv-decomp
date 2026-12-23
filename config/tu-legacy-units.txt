@@ -114,8 +114,6 @@ file-manager-constructors
 file-manager-names
 game-billboard-factory-dtors
 game-factory-dtors
-game-state-iskindof
-game-state-structors
 game-state-stubs
 get-low-res-far-plane
 get-renderer-name

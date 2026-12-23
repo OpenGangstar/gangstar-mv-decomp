@@ -404,11 +404,6 @@
       "base_path": "build/android-arm/base/script-commands-stubs.o"
     },
     {
-      "name": "game-state-iskindof",
-      "target_path": "build/android-arm/target/game-state-iskindof.o",
-      "base_path": "build/android-arm/base/game-state-iskindof.o"
-    },
-    {
       "name": "script-command-gettype-d",
       "target_path": "build/android-arm/target/script-command-gettype-d.o",
       "base_path": "build/android-arm/base/script-command-gettype-d.o"
@@ -1544,11 +1539,6 @@
       "base_path": "build/android-arm/base/safe-delete-array.objdiff.elf"
     },
     {
-      "name": "game-state-structors",
-      "target_path": "build/android-arm/target/game-state-structors.o",
-      "base_path": "build/android-arm/base/game-state-structors.objdiff.elf"
-    },
-    {
       "name": "menu-manager-tutorial-push",
       "target_path": "build/android-arm/target/menu-manager-tutorial-push.o",
       "base_path": "build/android-arm/base/menu-manager-tutorial-push.objdiff.elf"
@@ -2517,6 +2507,11 @@
       "name": "tu-helicopter",
       "target_path": "build/android-arm/target/tu-helicopter.o",
       "base_path": "build/android-arm/base/tu-helicopter.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-splash",
+      "target_path": "build/android-arm/target/tu-gs-splash.o",
+      "base_path": "build/android-arm/base/tu-gs-splash.objdiff.elf"
     }
   ]
 }
