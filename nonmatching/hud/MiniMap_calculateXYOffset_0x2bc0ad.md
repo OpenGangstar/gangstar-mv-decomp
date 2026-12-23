@@ -201,3 +201,19 @@ What is left:
 - The registers of self and result, and four stack slots, are exchanged.
 - The rotation has to become GCC's own clone. That needs an inline limit below the size of
   `rotateXYBy` and no `noinline`.
+
+## Where the frequencies come from (worker r13-regs, nothing new compiled, still 5 of 6)
+
+From the profile dump of C2:
+
+- The `north` test is 50/50, because both arms start with a block that contains a call and the two call
+  heuristics (71% and 29%) cancel out.
+- `length == 0` gets 61%: the call heuristic (71%) against the early return heuristic (39%). This leaves the
+  displacement block 1949 of 10000.
+- The angle chain starts at 5000 + 1160 = 6160, so the quarter-pi test runs at 3080.
+
+One estimate would give retail's order: if the call heuristic applied only to the `north` arm, `!north` would get 71%.
+The displacement block would then run at about 2,770 and the quarter-pi test at about 2,300. For that, the
+first block of the `north` arm may not contain a call with side effects, but it has the two `getLength` calls. No
+ordinary source form for this was found. It also would not settle the exchanged registers of self and result
+or the rotation clone, so the last attempt is unused.
