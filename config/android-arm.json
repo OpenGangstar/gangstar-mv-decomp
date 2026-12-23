@@ -59317,6 +59317,10 @@
         "_Z14buildBatchMeshv": {
           "kind": "code",
           "address": "0x28783d"
+        },
+        "_ZN9NPCDebugsC1Ev": {
+          "kind": "code",
+          "address": "0x28b4c5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -59888,11 +59892,6 @@
           "size": 24,
           "sha256": "42ba64b553e42ff1d4c40d346d9441957e2a1334b87926eae52a16553fe55e7d"
         },
-        "_ZN9NPCDebugsC1Ev": {
-          "address": "0x28b4c5",
-          "size": 432,
-          "sha256": "4dd47d3f173df9c9a9d748e573197a473c37b170d1d5e5cfeaec087f2eadb0c9"
-        },
         "_ZNK11CHudManager8isLockedEv": {
           "address": "0x2b5755",
           "size": 6,
@@ -60268,14 +60267,50 @@
         "gAutoDestinationCancelTimer": {
           "got_slot": "0x6751d4"
         },
+        "gDebugActorWithName": {
+          "got_slot": "0x677160"
+        },
+        "gDebugAnimation": {
+          "got_slot": "0x675bc8"
+        },
         "gDebugBoundingBoxes": {
           "got_slot": "0x677200"
+        },
+        "gDebugCharacter": {
+          "got_slot": "0x675dac"
         },
         "gDebugCollision": {
           "got_slot": "0x675bc0"
         },
+        "gDebugGuard": {
+          "got_slot": "0x6756cc"
+        },
         "gDebugMetatype": {
           "got_slot": "0x676274"
+        },
+        "gDebugNPCAI": {
+          "got_slot": "0x676558"
+        },
+        "gDebugNPCAnimation": {
+          "got_slot": "0x6749d8"
+        },
+        "gDebugNPCAttackRange": {
+          "got_slot": "0x67537c"
+        },
+        "gDebugNPCBehavior": {
+          "got_slot": "0x675fd8"
+        },
+        "gDebugNPCCover": {
+          "got_slot": "0x676b9c"
+        },
+        "gDebugNPCToken": {
+          "got_slot": "0x674130"
+        },
+        "gDebugNPCWithID": {
+          "got_slot": "0x674c64"
+        },
+        "gDebugOnlyNPCWithID": {
+          "got_slot": "0x674694"
         },
         "gDebugPathFinding": {
           "got_slot": "0x676ce8"
@@ -60363,6 +60398,12 @@
         },
         "gPrintPlayingSounds": {
           "got_slot": "0x6765dc"
+        },
+        "gProgressionDistance": {
+          "got_slot": "0x67540c"
+        },
+        "gProgressionFrames": {
+          "got_slot": "0x674950"
         },
         "gRegisterLowResSceneNodeResetDelay": {
           "got_slot": "0x6770f0"
@@ -60520,9 +60561,15 @@
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5fb19c",
-          "size": 4,
-          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+          "address": "0x5b7cb0",
+          "size": 20,
+          "sha256": "672e1f64dbbdc76b270c962cd8e36cd46c7f675d30d6de2ff32a915ce14461db",
+          "tail_merged": [
+            [
+              20,
+              0
+            ]
+          ]
         },
         ".rodata._ZL11rendererMBX": {
           "address": "0x5b7574",
@@ -61055,6 +61102,88 @@
           "address": "0x5b7848",
           "size": 12,
           "sha256": "d715d26c933b6cab0754a89935c13b0a0b6ce94216a26588dc2ce2c20b3b65dd"
+        },
+        ".rodata._ZL9kNpcsPage": {
+          "address": "0x5b7c14",
+          "size": 8,
+          "sha256": "3c39a7d7c9edee4d6dae8d6b9bf74c1ff37733947a3d7092e55417e14ab505da"
+        },
+        ".rodata._ZL20kDebugNPCAttackRange": {
+          "address": "0x5b7c1c",
+          "size": 20,
+          "sha256": "364c7a1b192e2301ca6a77851c15e02c79fb491a9779a46c64d20ed71147305e"
+        },
+        ".rodata._ZL9kDebugNPC": {
+          "address": "0x5b7c30",
+          "size": 12,
+          "sha256": "13e80e0f82a1f7a46021ecf1da5c792ef5c865b9151752f2b088e0b85103d280"
+        },
+        ".rodata._ZL11kDebugGuard": {
+          "address": "0x5b7c50",
+          "size": 12,
+          "sha256": "401b403f1229f7ac17e74e18fa5ece8019d6f8fef9266c0767fe317cec9fa945"
+        },
+        ".rodata._ZL14kDebugNPCCover": {
+          "address": "0x5b7c5c",
+          "size": 16,
+          "sha256": "906f53f861391aaf15502b594e3fa536f95ba8177283ee377e8e73e449a02dff"
+        },
+        ".rodata._ZL11kDebugNPCAI": {
+          "address": "0x5b7c6c",
+          "size": 12,
+          "sha256": "66bbfebc58aa881d62d604b02b46da719a890768470da3295b1cac3c523be88e"
+        },
+        ".rodata._ZL19kDebugOnlyNPCWithID": {
+          "address": "0x5b7c78",
+          "size": 20,
+          "sha256": "f1aae41a44f96faab0d1628bc879c6cbb6259812331fbdf04940ad2fb754fdf7"
+        },
+        ".rodata._ZL15kDebugNPCWithID": {
+          "address": "0x5b7c8c",
+          "size": 16,
+          "sha256": "cf9e40124a49e1204b0d4789d0a7e6530041a83e96804fcd4b38e5b41fbfacf9"
+        },
+        ".rodata._ZL17kDebugNPCBehavior": {
+          "address": "0x5b7c9c",
+          "size": 20,
+          "sha256": "1ff464091932773813115300d37dd378d2df3a70262511b698715bf0402a0f42"
+        },
+        ".rodata._ZL10kActorName": {
+          "address": "0x5b7cc4",
+          "size": 12,
+          "sha256": "9b346c1ff3f1cee1697203414017748be236d0adc1a65b6c40342f6c0807ba21"
+        },
+        ".rodata._ZL6kToken": {
+          "address": "0x5b7cd0",
+          "size": 8,
+          "sha256": "8c1810c73a873d799637a5dafcc62bce546a79f026dbef8e4ea42bc119b24095"
+        },
+        ".rodata._ZL18kProgressionFrames": {
+          "address": "0x5b7cd8",
+          "size": 20,
+          "sha256": "9194a69c8246d5d9c26e969e9003d08d50d632a69b368e029d8580846117e32b"
+        },
+        ".rodata._ZL23kProgressionFramesRange": {
+          "address": "0x5b7cec",
+          "size": 8,
+          "sha256": "3a3dcf67850d5c78a787cc34943e7b1756f6d62a68cfc16c950e23ebde0edb61"
+        },
+        ".rodata._ZL20kProgressionDistance": {
+          "address": "0x5b7cf4",
+          "size": 24,
+          "sha256": "ac241d9dc295ee01c81becb4d7ed5257fe8903f4562c2174b9faa45dacaebc73"
+        },
+        ".rodata._ZL25kProgressionDistanceRange": {
+          "address": "0x5b7d0c",
+          "size": 16,
+          "sha256": "638169e2788308f1538b5603deea29b0c66a5d1ad9ddd17d3e992e575b581cb4"
+        },
+        ".rodata._ZL10kEmptyText": {
+          "address": "0x5fb19c",
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "merged_foreign": true,
+          "suffix": true
         }
       },
       "local_data": {

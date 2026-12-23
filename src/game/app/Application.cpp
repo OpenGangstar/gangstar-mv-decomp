@@ -116,6 +116,16 @@ extern bool gDebugPlayer;
 extern bool gDebugTestRay;
 extern bool gDebugPathFinding;
 extern bool gDebugPlayerCover;
+extern bool gDebugNPCAttackRange;
+extern bool gDebugCharacter;
+extern bool gDebugGuard;
+extern bool gDebugNPCCover;
+extern bool gDebugNPCAI;
+extern bool gDebugOnlyNPCWithID;
+extern bool gDebugNPCAnimation;
+extern bool gDebugNPCToken;
+extern int gProgressionFrames;
+extern float gProgressionDistance;
 extern bool gDebugPlayerAI;
 extern bool gDebugPlayerAnimation;
 extern bool gAutoDestinationCancelDebug;
@@ -269,6 +279,22 @@ static const char kCancelDotName[] STRING_SECTION(_ZL14kCancelDotName) = "gAutoD
 static const char kCancelDotRange[] STRING_SECTION(_ZL15kCancelDotRange) = "[-1.0f, 1.0f]";
 static const char kCancelTimerName[] STRING_SECTION(_ZL16kCancelTimerName) = "gAutoDestinationCancelTimer";
 static const char kCancelTimerRange[] STRING_SECTION(_ZL17kCancelTimerRange) = "[0, 1000]";
+static const char kNpcsPage[] STRING_SECTION(_ZL9kNpcsPage) = "NPCs";
+static const char kDebugNPCAttackRange[] STRING_SECTION(_ZL20kDebugNPCAttackRange) = "debugNPCAttackRange";
+static const char kDebugNPC[] STRING_SECTION(_ZL9kDebugNPC) = "debugNPC";
+static const char kDebugGuard[] STRING_SECTION(_ZL11kDebugGuard) = "debugGuard";
+static const char kDebugNPCCover[] STRING_SECTION(_ZL14kDebugNPCCover) = "debugNPCCover";
+static const char kDebugNPCAI[] STRING_SECTION(_ZL11kDebugNPCAI) = "debugNPCAI";
+static const char kDebugOnlyNPCWithID[] STRING_SECTION(_ZL19kDebugOnlyNPCWithID) = "debugOnlyNPCWithID";
+static const char kDebugNPCWithID[] STRING_SECTION(_ZL15kDebugNPCWithID) = "debugNPCWithID";
+static const char kDebugNPCBehavior[] STRING_SECTION(_ZL17kDebugNPCBehavior) = "debugNPCBehavior";
+static const char kActorName[] STRING_SECTION(_ZL10kActorName) = "Actor name";
+static const char kToken[] STRING_SECTION(_ZL6kToken) = "Token";
+static const char kProgressionFrames[] STRING_SECTION(_ZL18kProgressionFrames) = "gProgressionFrames";
+static const char kProgressionFramesRange[] STRING_SECTION(_ZL23kProgressionFramesRange) = "[1, 50]";
+static const char kProgressionDistance[] STRING_SECTION(_ZL20kProgressionDistance) = "gProgressionDistance";
+static const char kProgressionDistanceRange[] STRING_SECTION(_ZL25kProgressionDistanceRange) = "[0.0f, 1000.0f]";
+static const char kEmptyText[] STRING_SECTION(_ZL10kEmptyText) = "";
 static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
 
 namespace std {
@@ -1228,7 +1254,7 @@ public:
 
 class NPCDebugs : public glitch::debugger::CTweakable {
 public:
-    NPCDebugs();
+    __attribute__((noinline)) NPCDebugs();
     virtual __attribute__((used)) ~NPCDebugs() {}
     virtual void keyFunction();
 };
@@ -1242,6 +1268,10 @@ public:
 };
 
 extern glitch::core::stringc gDebugPlayerBehavior;
+extern glitch::core::stringc gDebugNPCWithID;
+extern glitch::core::stringc gDebugNPCBehavior;
+extern glitch::core::stringc gDebugActorWithName;
+extern glitch::core::stringc gDebugAnimation;
 
 extern GlobalTweaks* gGlobalTweaks;
 extern PlayerDebugs* gPlayerDebugs;
@@ -1605,7 +1635,7 @@ void SetOrientation(glf::Event orientation)
     if (prevOrientation == orientation)
         return;
     prevOrientation = orientation;
-    Application::GetInstance()->HandleEvent(orientation, "");
+    Application::GetInstance()->HandleEvent(orientation, kEmptyText);
 }
 
 void Application::suspendGame()
@@ -2541,7 +2571,7 @@ void tweakableSetRangeDesc(glitch::debugger::CTweakable* tweakable, const char* 
         glitch::debugger::CTweakable::MappingNode* found =
             static_cast<glitch::debugger::CTweakable::MappingNode*>(node);
         found->mapping.range = range;
-        found->mapping.desc = "";
+        found->mapping.desc = kEmptyText;
     }
 }
 
@@ -2563,6 +2593,32 @@ inline PlayerDebugs::PlayerDebugs()
     tweakableSetRangeDesc(this, kCancelDotName, kCancelDotRange);
     registerVariable(kCancelTimerName, gAutoDestinationCancelTimer);
     tweakableSetRangeDesc(this, kCancelTimerName, kCancelTimerRange);
+}
+
+// The "NPCs" tweak page: the NPC and guard debug switches, the ID, behaviour and animation
+// filter strings, and the progression tunables with their range descriptions. "Animation" and
+// "debugNPCAnimation" stay literals: the linker keeps the first inside the second.
+inline NPCDebugs::NPCDebugs()
+    : CTweakable(Application::GetInstance()->device)
+{
+    pageName = kNpcsPage;
+    registerVariable(kDebugNPCAttackRange, gDebugNPCAttackRange);
+    registerVariable(kDebugNPC, gDebugCharacter);
+    registerVariable(kDebugPathFinding, gDebugPathFinding);
+    registerVariable(kDebugGuard, gDebugGuard);
+    registerVariable(kDebugNPCCover, gDebugNPCCover);
+    registerVariable(kDebugNPCAI, gDebugNPCAI);
+    registerVariable(kDebugOnlyNPCWithID, gDebugOnlyNPCWithID);
+    registerVariable(kDebugNPCWithID, gDebugNPCWithID);
+    registerVariable(kDebugNPCBehavior, gDebugNPCBehavior);
+    registerVariable("debugNPCAnimation", gDebugNPCAnimation);
+    registerVariable(kActorName, gDebugActorWithName);
+    registerVariable("Animation", gDebugAnimation);
+    registerVariable(kToken, gDebugNPCToken);
+    registerVariable(kProgressionFrames, gProgressionFrames);
+    tweakableSetRangeDesc(this, kProgressionFrames, kProgressionFramesRange);
+    registerVariable(kProgressionDistance, gProgressionDistance);
+    tweakableSetRangeDesc(this, kProgressionDistance, kProgressionDistanceRange);
 }
 
 // A header inline: re-applies the profiler toggle when the "profile" tweak changes.
