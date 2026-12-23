@@ -20,3 +20,15 @@
     string, +28 path string, +52 changed flag.
   - STLport short string: `c_str` is buffer if `[+20] == &[+16]`, else
     `[+0]`.
+
+## Inside the TU source (r4-misc)
+
+The source file now holds the whole TU with STLport's real string accessors
+(`_M_using_static_buf`, `_M_Start`, `c_str`, each inline and const) and a const
+`isFileNewerThan`. Compiled in `tu-data-reloader-manager` it is 360/360 B and
+all branches agree. One difference is left: before the second loop retail has
+`mov sl, r8` (the GOT base) at +0xaa and `adds r7, r6, #0` (`this`) at +0xac,
+ours has them the other way round.
+
+Wrapping the rebuild in `if (anyChanged) { ... if (entry->changed) { ... } }`
+gives the same bytes. Six attempts in all, limit reached.
