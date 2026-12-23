@@ -12002,6 +12002,14 @@
           "kind": "code",
           "address": "0x361cd5"
         },
+        "_ZN7Widgets9MapLegend7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x361d45"
+        },
+        "_ZN7Widgets9Objective7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x361e15"
+        },
         "_ZN7Widgets6IGMenu15SetActiveButtonENS0_7eButtonEb": {
           "kind": "code",
           "address": "0x361ee5"
@@ -13348,20 +13356,10 @@
           "size": 8,
           "sha256": "5da456f05e400741ccf14e272bbc577bc156b04ad3d1925977a03d0eb604e8b0"
         },
-        ".rodata._ZL16legendButtonPath": {
-          "address": "0x5c4a48",
-          "size": 28,
-          "sha256": "4e112faf289898030cce10f324dffd6aeda4f8972340a1743e094919ac49e6a7"
-        },
         ".rodata._ZL9frameOpen": {
           "address": "0x5c4a40",
           "size": 8,
           "sha256": "609467af4c1543985389f48d070b62d42bd3b890a0927c4fa7130a799398c7c0"
-        },
-        ".rodata._ZL19objectiveButtonPath": {
-          "address": "0x5c4a7c",
-          "size": 32,
-          "sha256": "064280f6a57772504726c4af2d2553cbc1f01f5a6833383cf62b66958741af85"
         },
         ".rodata._ZL9frameDown": {
           "address": "0x5c1210",
@@ -13428,6 +13426,21 @@
           "size": 4,
           "sha256": "ab68adc85311edb646c2f51f9501c41f61bbd35dab9992cf5cc4fa8e17efcb3a",
           "merged_foreign": true
+        },
+        ".rodata.str1.4": {
+          "address": "0x5c4a48",
+          "size": 84,
+          "sha256": "5aa112032e857512e1d31023ff24db70503978296b0d9c2043bcef5c211e04a6",
+          "tail_merged": [
+            [
+              28,
+              0
+            ],
+            [
+              96,
+              64
+            ]
+          ]
         }
       },
       "tu": {

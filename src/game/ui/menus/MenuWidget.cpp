@@ -2,7 +2,8 @@
 // retail path Game/Menus/MenuWidget.cpp), verified in got-tools-v3.7 per-TU mode (miami_tu_v1).
 // It merges the bodies of the former per-function units (AchievementsReset.cpp ...
 // WidgetsVolumesShowHide.cpp under src/game/ui/) on one class view. Functions appear in retail
-// address order. src/game/ui/MenuWidget.cpp is a different file: it holds
+// address order, except MapLegend::OnEvent and Show.
+// src/game/ui/MenuWidget.cpp is a different file: it holds
 // Widgets::Objective::UpdateLocalization for the closed miami_objective_localization_v1
 // profile, which pins that path. Widgets::Achievements::UpdateLocalization and the
 // Widgets::Statistics constructors also stay in their closed profiles and are only declared.
@@ -18,6 +19,8 @@
 // destructor (D1, D0) after them. Every string is a named array so that each one gets its
 // own read-only section at its retail address: retail keeps several of them in other
 // translation units' merged string blocks.
+// The exceptions are the MapLegend and Objective button paths, their "btnLegend" and
+// "btnObjective" tails and the MapLegend arrow: literals, so that ld merges the tails as in retail.
 
 extern "C" {
 int sprintf(char* buffer, const char* format, ...);
@@ -948,8 +951,6 @@ static const char startMissionButton[] = "btnStartMission";                     
 static const char abortMissionButton[] = "btnAbortMission";                               // 0x5c4a28
 static const char frameClose[] = "close";                                                 // 0x5c4a38
 static const char frameOpen[] = "open";                                                   // 0x5c4a40
-static const char legendButtonPath[] = "widgetMapLegend.btnLegend";                       // 0x5c4a48
-static const char objectiveButtonPath[] = "widgetObjective.btnObjective";                 // 0x5c4a7c
 static const char objectiveArrowPath[] = "widgetObjective.arrow";                         // 0x5c4a9c
 static const char disabledAnimation[] = "disabled";                                       // 0x5c4ab4
 static const char activateAnimation[] = "activated";                                      // 0x5c4ac0
@@ -2032,6 +2033,24 @@ void Widgets::Mission::Start()
     } while (command->getType() == 142 || command->getType() == 167);
 }
 
+void Widgets::Objective::OnEvent(RenderFX::Event& event)
+{
+    MenuWidget::OnEvent(event);
+    switch (event.type) {
+    case 6:
+        if (strcmp(event.characterName, "btnObjective") == 0) {
+            SoundManager::getInstance()->fireAndForget(95, 0, false, 0);
+            opened = !opened;
+            renderFX->GotoFrame(character, opened ? frameOpen : frameClose, false);
+            renderFX->GotoFrame("widgetObjective.btnObjective", opened ? frameOpen : frameClose, false);
+            renderFX->GotoFrame(objectiveArrowPath, opened ? frameUp : frameDown, false);
+            UpdateLocalization();
+            event.consumed = true;
+        }
+        break;
+    }
+}
+
 void Widgets::IGMenu::SetActiveButton(eButton button, bool refresh)
 {
     char name[128];
@@ -2205,19 +2224,38 @@ void Widgets::Arrows::Show()
     MenuWidget::Show();
 }
 
-void Widgets::MapLegend::Show()
-{
-    MenuWidget::Show();
-    renderFX->GotoFrame(character, expanded ? frameOpen : frameClose, false);
-    renderFX->GotoFrame(legendButtonPath, expanded ? frameOpen : frameClose, false);
-}
-
 void Widgets::Objective::Show()
 {
     MenuWidget::Show();
     renderFX->GotoFrame(character, opened ? frameOpen : frameClose, false);
-    renderFX->GotoFrame(objectiveButtonPath, opened ? frameOpen : frameClose, false);
+    renderFX->GotoFrame("widgetObjective.btnObjective", opened ? frameOpen : frameClose, false);
     renderFX->GotoFrame(objectiveArrowPath, opened ? frameUp : frameDown, false);
+}
+
+// Both MapLegend functions follow Objective::Show, out of address order: GCC expands the later
+// definitions first, which gives the literal pool the retail order (0x5c4a48..0x5c4a9b).
+void Widgets::MapLegend::OnEvent(RenderFX::Event& event)
+{
+    MenuWidget::OnEvent(event);
+    switch (event.type) {
+    case 6:
+        if (strcmp(event.characterName, "btnLegend") == 0) {
+            SoundManager::getInstance()->fireAndForget(95, 0, false, 0);
+            expanded = !expanded;
+            renderFX->GotoFrame(character, expanded ? frameOpen : frameClose, false);
+            renderFX->GotoFrame("widgetMapLegend.btnLegend", expanded ? frameOpen : frameClose, false);
+            renderFX->GotoFrame("widgetMapLegend.arrow", expanded ? frameDown : frameUp, false);
+            event.consumed = true;
+        }
+        break;
+    }
+}
+
+void Widgets::MapLegend::Show()
+{
+    MenuWidget::Show();
+    renderFX->GotoFrame(character, expanded ? frameOpen : frameClose, false);
+    renderFX->GotoFrame("widgetMapLegend.btnLegend", expanded ? frameOpen : frameClose, false);
 }
 
 void Widgets::IGMenu::Show()
