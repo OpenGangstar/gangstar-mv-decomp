@@ -31,3 +31,12 @@ them the other way round, and it moves the copy of the new finish up by two inst
 same two differences, so one correct form of `_M_insert_overflow` should settle all three.
 If `addHitTarget` matches first, `CustomAlloc(unsigned int)` is bound by a selected function
 and an unverified stand-in becomes acceptable.
+
+## Attempt count (2026-12-24)
+
+The callers are equal in every form where the growth function is a call. What does not match is the growth clone, and it has had at
+least 12 forms: the six in the table and the six variants listed under it. That is over the limit of 6, so
+the out-of-class `_M_insert_overflow` with the full body (`fillLength == 1`, `!atEnd`) that fixed
+MetroManager::init was not compiled here. It is the first thing to try if the user reopens these
+functions, together with `-finline-limit=72` on the unit. `addHitTarget` has 6 forms and
+is not selected either, so `CustomAlloc(unsigned int)` is still not bound in `tu-story-manager`.

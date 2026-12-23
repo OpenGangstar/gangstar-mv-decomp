@@ -102,6 +102,44 @@ template <class T> void heapsort(T* array, int size);
 }
 }
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
 namespace std {
 template <class T, class Allocator>
 class vector {
@@ -331,7 +369,9 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
 
 void* operator new(unsigned int size, int hint, int flags, const char* file, int line);
 
-static const char customSceneManagerSource[] =
+// This unit is built without per-object data sections, as in retail, so the default section name of
+// a string that has its own .rodata row is spelled out.
+static const char customSceneManagerSource[] __attribute__((section(".rodata._ZL24customSceneManagerSource"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CCustomSceneManager.cpp";
 
 class CCustomBatchGridSceneNode : public glitch::scene::CBatchSceneNode {

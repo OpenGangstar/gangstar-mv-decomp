@@ -44,6 +44,8 @@ int strncmp(const char* a, const char* b, unsigned int count);
 const unsigned char* glGetString(unsigned int name);
 void appDebugLog(const char* tag, const char* format, ...);
 int nativegetDeviceWidth();
+int nativeDetectPhoneLang();
+void srand48(long seed);
 void appDestroy();
 void nativeSendAppBackground();
 void* memset(void* destination, int value, unsigned int size);
@@ -93,6 +95,8 @@ extern bool gTrackMem;
 extern bool g_loadBatch;
 extern bool gIsHighRes;
 extern int gLang;
+extern bool g_enableRenderTarget;
+void sendInfoIGP(int language, char* version);
 extern char* g_batchFileName;
 extern char* g_loadBdaeFileName;
 extern float g_collisionFrontDistance;
@@ -171,6 +175,12 @@ extern bool gDrawSkybox;
 extern int g_renderTargetWidth;
 extern int g_renderTargetHeight;
 extern bool gUseDraw2dOptim;
+extern int gSkipRender;
+extern int gDrawTime;
+extern int gTimer;
+extern int gTimerNumFrames;
+extern float gAvgUpdate;
+extern float gAvgDraw;
 
 #define STRING_SECTION(mangled) __attribute__((section(".rodata." #mangled), aligned(4)))
 
@@ -378,6 +388,11 @@ public:
 
 namespace glf {
 class App;
+
+class Thread {
+public:
+    static void Sleep(unsigned int milliseconds);
+};
 }
 
 namespace glitch {
@@ -519,6 +534,54 @@ public:
     bool drop() const;
 };
 
+// boost::intrusive_ptr. The objects behind the render target pointers have a vtable and
+// the count at +4; materials have the count at +0.
+}
+namespace boost {
+template <class T> inline void intrusive_ptr_add_ref(T* object) { ++object->referenceCount; }
+template <class T> inline void intrusive_ptr_release(T* object) { object->drop(); }
+template <class T> class intrusive_ptr {
+public:
+    intrusive_ptr() : px(0) {}
+    intrusive_ptr(T* p) : px(p)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* temporary = px;
+        px = other.px;
+        other.px = temporary;
+    }
+    T* get() const { return px; }
+    T* operator->() const { return px; }
+    operator bool() const { return px != 0; }
+
+    T* px;
+};
+template <bool B, class T> struct enable_if_c { typedef T type; };
+template <class T> struct enable_if_c<false, T> {};
+template <class Condition, class T> struct enable_if : enable_if_c<Condition::value, T> {};
+}
+namespace glitch {
+template <class Block> class ISharedMemoryBlockHeader;
+
 class IEventReceiver {
 public:
     virtual ~IEventReceiver() {}
@@ -548,13 +611,127 @@ template <class T> struct position2d {
     T Y;
 };
 
+template <class T> struct vector2d {
+    vector2d() : X(0), Y(0) {}
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d& operator=(const vector2d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+
+    T X;
+    T Y;
+};
+
+template <class T> struct rect {
+    rect() {}
+    rect(T left, T top, T right, T bottom) : UpperLeftCorner(left, top), LowerRightCorner(right, bottom) {}
+
+    vector2d<T> UpperLeftCorner;
+    vector2d<T> LowerRightCorner;
+};
+
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+
+    T X;
+    T Y;
+    T Z;
+};
+
 }
 
 namespace video {
 
+class ITexture {
+public:
+    virtual void slot0();
+    int referenceCount;                     // +4
+};
+class IRenderBuffer {
+public:
+    virtual void slot0();
+    int referenceCount;                     // +4
+};
+inline void intrusive_ptr_add_ref(ITexture* object) { ++object->referenceCount; }
+inline void intrusive_ptr_release(ITexture* object) { reinterpret_cast<IReferenceCounted*>(object)->drop(); }
+inline void intrusive_ptr_add_ref(IRenderBuffer* object) { ++object->referenceCount; }
+inline void intrusive_ptr_release(IRenderBuffer* object) { reinterpret_cast<IReferenceCounted*>(object)->drop(); }
+
+struct Size2D {
+    Size2D(unsigned int width, unsigned int height) : Width(width), Height(height) {}
+    unsigned int Width, Height;
+};
+
+class IRenderTarget {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void setTarget(int index, const boost::intrusive_ptr<IRenderBuffer>& buffer); // +0x1c
+    virtual void setTarget(int index, const boost::intrusive_ptr<ITexture>& texture, int level, int face); // +0x20
+    int referenceCount;                     // +4
+};
+inline void intrusive_ptr_add_ref(IRenderTarget* object) { ++object->referenceCount; }
+inline void intrusive_ptr_release(IRenderTarget* object) { reinterpret_cast<IReferenceCounted*>(object)->drop(); }
+
+struct STextureDesc {
+    STextureDesc() : type(0), format(5), unknown08(0), unknown0c(0), size(0, 0), depth(1), mipmaps(false),
+        unknown1d(true), unknown1e(true) {}
+    int type;
+    int format;                             // +4
+    int unknown08, unknown0c;
+    Size2D size;                            // +16
+    int depth;                              // +24
+    bool mipmaps;                           // +28
+    bool unknown1d, unknown1e;
+};
+
+enum E_MATERIAL_TYPE { EMT_UNKNOWN };
+enum E_SHADER_PARAMETER_TYPE { ESPT_UNKNOWN };
+
+class CMaterialRenderer {
+public:
+    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
+};
+
+class CMaterial;
+namespace detail {
+template <class T> struct SIsValidSetMaterialParamaterOverload { enum { value = false }; };
+template <> struct SIsValidSetMaterialParamaterOverload<boost::intrusive_ptr<ITexture> > { enum { value = true }; };
+template <class Owner, class Header> class IMaterialParameters {
+public:
+    template <class T>
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
+    setParameter(unsigned short id, unsigned int index, const T& value);
+};
+}
+
+class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
+public:
+    unsigned char getTechnique() const;
+
+    int referenceCount;                     // +0
+    CMaterialRenderer* renderer;            // +4
+};
+inline void intrusive_ptr_add_ref(CMaterial* object) { ++object->referenceCount; }
+
+class CMaterialRendererManager {
+public:
+    boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
+};
+
 class CTextureManager {
 public:
     int unloadAllTexture() const;
+    boost::intrusive_ptr<ITexture> addTexture(const char* name, const STextureDesc& desc, bool unknown);
 
     unsigned char unknown000[116];
     unsigned int flags;                     // +116
@@ -567,8 +744,25 @@ struct ScreenSize {
     int Height;
 };
 
-struct ScreenTarget {
-    unsigned char unknown0[12];
+class CMaterialVertexAttributeMap;
+
+struct SColor {
+    SColor(unsigned char a, unsigned char r, unsigned char g, unsigned char b) : A(a), R(r), G(g), B(b) {}
+
+    unsigned char A;
+    unsigned char R;
+    unsigned char G;
+    unsigned char B;
+};
+
+class ScreenTarget {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void setViewport(const core::rect<int>& viewport); // +0x0c
+
+    unsigned char unknown4[12 - 4];
     ScreenSize size;                        // +12
 };
 
@@ -577,17 +771,18 @@ public:
     virtual void slot00();
     virtual void slot01();
     virtual void slot02();
-    virtual void slot03();
-    virtual void slot04();
-    virtual void slot05();
-    virtual void slot06();
+    virtual void beginScene();
+    virtual void endScene();
+    virtual void begin2D();
+    virtual void end2D();
     virtual void slot07();
     virtual void slot08();
     virtual void slot09();
     virtual void slot10();
     virtual void slot11();
     virtual void slot12();
-    virtual void slot13();
+    virtual void draw2DImage(const core::rect<int>& destination, const core::rect<int>& source,
+                             const SColor* colors, const core::rect<int>* clip);
     virtual void slot14();
     virtual void slot15();
     virtual void slot16();
@@ -598,20 +793,39 @@ public:
     virtual void slot21();
     virtual void slot22();
     virtual void slot23();
-    virtual void slot24();
+    virtual boost::intrusive_ptr<IRenderBuffer> createRenderBuffer(const Size2D& size, int format); // +0x60
     virtual void slot25();
-    virtual void slot26();
-    virtual void slot27();
-    virtual void slot28();
+    virtual boost::intrusive_ptr<IRenderTarget> createRenderTarget(); // +0x68
+    virtual void pushRenderTarget(const boost::intrusive_ptr<IRenderTarget>& target);
+    virtual boost::intrusive_ptr<IRenderTarget> popRenderTarget();
     virtual void slot29();
     virtual void slot30();
     virtual void slot31();
     virtual void setTextureCreationFlag(int flag, bool enabled); // +0x80
+    virtual void flush(int unknown);
+    virtual void clearBuffers(int buffers);
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void setClearColor(SColor color);          // +0xbc
 
+    void setMaterial(const boost::intrusive_ptr<CMaterial>& material, unsigned char technique,
+                     const boost::intrusive_ptr<const CMaterialVertexAttributeMap>* map);
+    void setViewport(const core::rect<int>& viewport) { targetsEnd[-1]->setViewport(viewport); }
+    bool getTextureCreationFlag(unsigned int flag) const { return (features & flag) != 0; }
     void setOrientation(E_ORIENTATION orientation);
     int getFPS() const;
-    int getPrimitiveCountDrawn(unsigned int index) const;
-    int getDrawCallCount() const;
+    unsigned int getPrimitiveCountDrawn(unsigned int index) const;
+    unsigned int getDrawCallCount() const;
     int getDrawCall2DCount() const;
 
     unsigned char unknown004[136 - 4];
@@ -620,8 +834,11 @@ public:
     unsigned int flags;                     // +156
     unsigned char unknown0a0[204 - 160];
     ScreenTarget** targetsEnd;              // +204
-    unsigned char unknown0d0[224 - 208];
+    unsigned char unknown0d0[220 - 208];
+    CMaterialRendererManager* materialManager; // +220
     CTextureManager* textureManager;        // +224
+    unsigned char unknown0e4[260 - 228];
+    int unknown104;                         // +260
 };
 
 }
@@ -671,7 +888,7 @@ public:
     virtual void slot00();
     virtual void slot01();
     virtual void slot02();
-    virtual int getTime();                  // +0x0c
+    virtual unsigned int getTime();         // +0x0c
 };
 
 class IEventReceiver;
@@ -695,6 +912,7 @@ public:
     virtual void setResizable(bool resizable); // +0x38
 
     void setEventReceiver(IEventReceiver* receiver);
+    bool run();
 
     unsigned char unknown04[16 - 4];
     video::IVideoDriver* videoDriver;       // +16
@@ -727,6 +945,44 @@ public:
 
 }
 
+}
+
+// Shared header statics. Their dynamic initialisation is part of the file's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
 }
 
 // Both factories are header-inline singletons: getInstance constructs a guarded static on
@@ -925,6 +1181,7 @@ public:
 
     InputManager* GetInputMgr();
     void EnableProfilerEvents(bool enable);
+    void Present();
 
 private:
     unsigned char unknown00004[0x17998 - 4];
@@ -990,6 +1247,8 @@ public:
 class DebugConsole {
 public:
     static DebugConsole* getInstance();
+    void draw();
+    void draw2D();
     void onKeyboardEvent(glitch::SEvent::SKeyInput input);
 };
 
@@ -1003,8 +1262,8 @@ class IDrawable {
 public:
     virtual void slot0();
     virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
+    virtual void draw();                    // +0x08
+    virtual void draw2D();                  // +0x0c
     virtual int getDrawingLayer() const;    // +0x10
 
     // The draw-list ordering predicate, a header inline that retail keeps as a WEAK copy
@@ -1071,12 +1330,13 @@ private:
 class GSInterruptLoading : public StateBase {
 public:
     GSInterruptLoading();
+    static bool IsLoading;
 
 private:
     unsigned char storage[24];
 };
 
-class StateMachine : public IUpdatable {
+class StateMachine : public IUpdatable, public IDrawable {
 public:
     StateMachine();
     ~StateMachine();
@@ -1105,6 +1365,7 @@ public:
         return state;
     }
 
+    bool isDrawable();
     void _pushState(StateBase* state);
     void _switchState(StateBase* state);
     void popState();
@@ -1112,7 +1373,7 @@ public:
     static bool s_isInMainMenu;
 
     virtual void slot03();
-    virtual void slot04();
+    virtual void draw();                    // +0x10
     virtual void slot05();
     virtual void pause();                   // +0x18
     virtual void resume();                  // +0x1c
@@ -1121,7 +1382,7 @@ public:
     GameState* getCurrentState() const { return stackEnd[-1]; }
 
 private:
-    int unknown04[2];
+    int unknown08;
     GameState** stackBegin;                 // +12
     GameState** stackEnd;                   // +16
     unsigned char unknown14[40 - 20];       // sizeof(StateMachine) == 40
@@ -1155,6 +1416,22 @@ public:
     void pop(bool animate);
     void popTo(const char* name, bool animate, bool unknown);
     void push(const char* name, bool animate);
+    void setup();
+    void enableAsianFont(bool enable);
+    void preloadGlyphs(bool asian);
+    void draw(const StateMachine* stateMachine);
+    void drawLowMemory();
+};
+
+class Preferences {
+public:
+    Preferences();
+    ~Preferences();
+    static char* GetDefaultFilename();
+    bool LoadAndApply(const char* filename);
+
+private:
+    int unknown00[2];
 };
 
 class SoundManager : public IUpdatable {
@@ -1178,6 +1455,7 @@ public:
     void init();
     void unInit();
     void stopLowFpsMusic();
+    void setDefaultVolumes();
 
     static SoundManager* s_soundManager;
 
@@ -1186,15 +1464,20 @@ public:
     unsigned char unknown23d[740 - 573];    // sizeof(SoundManager) == 0x2e4
 };
 
+class ASprite;
+
 class CHudManager {
 public:
+    void load();
     void disable();
     bool isLocked() const;
     bool isMinimapVisible();
 
     static CHudManager* s_hudManager;
 
-    unsigned char unknown000[233];
+    unsigned char unknown000[36];
+    ASprite* sprite;                        // +36
+    unsigned char unknown028[233 - 40];
     bool unknown0e9;                        // +233
 };
 
@@ -1221,11 +1504,16 @@ public:
     Vehicle* getVehicleToSteal() const;
     void reachRunningCommand(int command);
     void rewindRunningScripts(int count);
+    void setup();
+    void loadChapterStartupScriptIDs();
+    void draw();
 };
 
 class AchievementManager {
 public:
     void clear();
+    void load(const char* filename);
+    void init();
 
     static AchievementManager* s_achievementManager;
 };
@@ -1246,6 +1534,8 @@ class StoryManager {
 public:
     static StoryManager* getInstance();
     static void tearDown();
+    static void setup();
+    void draw();
 
     int unknown00;
     Mission* mission;                       // +4
@@ -1258,8 +1548,10 @@ public:
     static void streamingInit();
     static void setPerformanceType(const char* renderer);
     static void loadPerformanceProfile(const char* path);
+    static void flushBufferedLines();
 
     static int s_perfConfig;
+    static int s_orientation;
 };
 
 class SaveGame {
@@ -1300,7 +1592,7 @@ public:
     virtual void slot20();
     virtual void slot21();
     virtual void slot22();
-    virtual void slot23();
+    virtual glitch::core::vector3d<float> getPosition() const; // +0x5c
     virtual void slot24();
     virtual void slot25();
     virtual void slot26();
@@ -1428,8 +1720,24 @@ public:
     bool hasFlag588(unsigned int flag) const { return (flags588 & flag) == flag; }
 };
 
+struct SpriteBounds {
+    int left, right, top, bottom;
+};
+
 class ASprite {
 public:
+    const SpriteBounds& GetFrameBoundingRect(int frame) const;
+    void PaintFrame(int frame, int x, int y, int flags) const;
+    int GetFrameWidth(int frame) const { return GetFrameBoundingRect(frame).right - GetFrameBoundingRect(frame).left; }
+    int GetFrameHeight(int frame) const { return GetFrameBoundingRect(frame).bottom - GetFrameBoundingRect(frame).top; }
+
+    class Renderer {
+    public:
+        void Begin();
+        void End();
+    };
+
+    static Renderer* s_renderer;
     static Matrix4 s_global_transform;
 };
 
@@ -1443,6 +1751,7 @@ public:
 
 class FileManager {
 public:
+    static void Init();
     static void Destroy();
     const char* _GetDvdName(int index);
 
@@ -1515,6 +1824,9 @@ public:
 
     int language;                           // +4
     unsigned char unknown008[424 - 8];
+    void loadPack(unsigned int pack);
+    void switchPack(unsigned int pack);
+    static bool isAsian(int language);
 };
 
 class MyProfilerScope {
@@ -1636,6 +1948,7 @@ public:
     void PostPostInit(glitch::IDevice* device);
     void UpdateAfterMovie();
     void _Update(int dt);
+    void _Draw();
     void Quit();
     void Pause();
     void Resume();
@@ -1658,6 +1971,10 @@ public:
     void UnRegisterForUpdate(IUpdatable* updatable);
 
     static bool s_isInIGP;
+    static bool s_isIGPFinishedRelease;
+    static int g_sleepTimer;
+    static bool s_isInIGMFirst;
+    static bool s_inInterrupt;
 
     AppList<IUpdatable*> updatables;                    // +0x1799c
     AppList<IDrawable*> sceneDrawables;                 // +0x179a4
@@ -1673,7 +1990,8 @@ public:
     StringManager* stringManager;                       // +0x179e0
     CControlManager* controlManager;                    // +0x179e4
     bool flag179e8;                                     // +0x179e8
-    int unknown179ec[2];
+    int unknown179ec;
+    int unknown179f0;                                   // +0x179f0
     unsigned int resumeTime;                            // +0x179f4
     float value179f8;                                   // +0x179f8
     int value179fc;                                     // +0x179fc
@@ -1715,6 +2033,10 @@ PreferredLanguages GetPreferredLanguages()
     languages.unknown8 = 0;
     return languages;
 }
+
+bool paintIGP();
+bool releaseIGP();
+void UpdateMemValues();
 
 void showStatusBar(bool)
 {
@@ -2419,44 +2741,8 @@ private:
 };
 }
 
-namespace boost {
-// The counted objects keep their count at +4.
-template <class T>
-class intrusive_ptr {
-public:
-    intrusive_ptr(T* p) : px(p)
-    {
-        if (px)
-            ++px->referenceCount;
-    }
-    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
-    {
-        if (px)
-            ++px->referenceCount;
-    }
-    ~intrusive_ptr()
-    {
-        if (px)
-            px->drop();
-    }
-
-    T* get() const { return px; }
-    T* operator->() const { return px; }
-
-private:
-    T* px;
-};
-}
-
 namespace glitch {
 namespace core {
-
-template <class T> struct vector3d {
-    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-    T X;
-    T Y;
-    T Z;
-};
 
 template <class T> struct dimension2d {
     dimension2d(T width, T height) : Width(width), Height(height) {}
@@ -2559,7 +2845,7 @@ public:
     virtual void slot12();
     virtual void slot13();
     virtual void slot14();
-    virtual void slot15();
+    virtual void slot15(int unknown);       // +0x3c
     virtual void slot16();
     virtual void slot17();
     virtual void slot18();
@@ -2568,6 +2854,8 @@ public:
     virtual void slot21();
     virtual void compile(ISceneNode* root, ISceneNode* target, int flags, ISegmentCompileCallback* callback,
                          int unknown, const core::vector3d<float>& offset); // +0x58
+    virtual void slot23();
+    virtual void drawAll(float unknown0, int unknown1); // +0x60
 
     ISceneNode* rootNode;                   // +4
     unsigned char unknown008[592 - 8];
@@ -2743,6 +3031,25 @@ Application::~Application()
     gNPCDebugs = 0;
     if (object17a04)
         object17a04->drop();
+}
+
+extern boost::intrusive_ptr<glitch::video::ITexture> g_colorTex;
+extern boost::intrusive_ptr<glitch::video::IRenderBuffer> g_depthBuffer;
+extern boost::intrusive_ptr<glitch::video::IRenderTarget> g_target;
+extern glitch::core::rect<int> g_colorDestRect;
+extern glitch::core::rect<int> g_depthDestRect;
+extern glitch::core::rect<int> g_sourceRect;
+extern boost::intrusive_ptr<glitch::video::CMaterial> g_material;
+
+// Library code. The static initializer registers these destructors for the end of the program.
+namespace boost {
+template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+template <> intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
+}
+typedef std::vector<boost::intrusive_ptr<glitch::video::ITexture>,
+                    std::allocator<boost::intrusive_ptr<glitch::video::ITexture> > > TextureVector;
+namespace std {
+template <> TextureVector::~vector();
 }
 
 // Miami moves the file system to the resources path. With g_saveBatch set it only
@@ -3093,3 +3400,81 @@ void Application::Update()
     }
     UpdateAfterMovie();
 }
+
+// ---------------------------------------------------------------------------
+// Zero-initialised data of this file, in retail .bss order. Its initialised data (.data) stays
+// declared only. Types of variables that no function here uses are taken from their size.
+
+// Reserve the retail place of _Draw's function-local static colors and its guard; that function
+// is not reconstructed here.
+static int colorsGuardReserved __attribute__((used));
+static char colorsReserved[16] __attribute__((used));
+
+// The frame statistics of UpdateAfterMovie, which is not part of this file yet.
+static unsigned int s_frameUpdateStart __attribute__((used));
+static float s_frameTotalUpdateTime __attribute__((used));
+static unsigned int s_frameUpdateCount __attribute__((used));
+static float s_frameUpdateTime __attribute__((used));
+
+bool g_useProfilerScope;
+bool g_isInterruptPause;
+bool g_sleepLittle;
+bool g_enableViewportConfig;
+bool g_enableRenderTarget;
+bool g_finishSolid;
+int g_renderTargetWidth;
+int g_renderTargetHeight;
+bool gUseRotatedScreen;
+bool gAddSleepTime;
+bool gIsSuspended;
+Application* gApplication;
+bool gIsHighRes;
+bool Application::s_isInIGP;
+bool Application::s_isInIGMFirst;
+int Application::g_sleepTimer;
+bool Application::s_inInterrupt;
+void* g_rt;
+int gMainThreadSleepEveryFrame;
+bool gDebugSpriteFps;
+bool gUseDraw2dOptim;
+bool gTweakEnableRetroEffect;
+TextureVector g_textures;
+bool g_printFps;
+int g_perfConfigLowResFar;
+int g_perfConfigHightResFar;
+bool g_tweakPlayerHealth;
+bool g_saveBatch;
+bool g_loadBatch;
+bool g_drawEnvMap;
+bool gPrintPlayingSounds;
+bool gDebugSpawn;
+OptimTweaks* gOptimTweaks;
+GlobalTweaks* gGlobalTweaks;
+PlayerDebugs* gPlayerDebugs;
+NPCDebugs* gNPCDebugs;
+int gTimer;
+int gTimerNumFrames;
+int gUpdateTime;
+int gDrawTime;
+float gAvgUpdate;
+float gAvgDraw;
+boost::intrusive_ptr<glitch::video::IRenderTarget> g_target;
+boost::intrusive_ptr<glitch::video::ITexture> g_colorTex;
+boost::intrusive_ptr<glitch::video::IRenderBuffer> g_depthBuffer;
+glitch::core::rect<int> g_colorDestRect;
+glitch::core::rect<int> g_depthDestRect;
+glitch::core::rect<int> g_sourceRect;
+boost::intrusive_ptr<glitch::video::CMaterial> g_material;
+boost::intrusive_ptr<glitch::video::CMaterial> g_blurMat;
+boost::intrusive_ptr<glitch::video::CMaterialRenderer> g_blurMatRend;
+int gSkipRender;
+bool gAfterPostPostInit;
+int gPostPostInitTimer;
+bool gReload;
+bool gIsVoxLoaded;
+bool InGameMenuA;
+int flashResid;
+bool HandlingInterrupt;
+int TotalInterruptCount;
+bool gReloadMovie;
+int prevOrientation;

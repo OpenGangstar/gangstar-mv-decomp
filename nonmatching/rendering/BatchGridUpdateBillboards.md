@@ -42,6 +42,10 @@ Retry after another function that calls `IBuffer::unmap` is in the unit. The ext
 the negation suggests that the angle had its address taken, for example by a helper with a
 `float&` or `const float&` parameter.
 
+Retail's CreateCollisionsList (0x2d161c) is such a function: it inlines `IBuffer::unmap`
+twice. A near miss of it is in BatchGridCreateCollisionsList.cpp. Until it matches, this
+unit has no second user, so the sixth attempt was left unused.
+
 ## Findings
 
 - `-other.Y * Z + other.Z * Y` and so on is the operand order of the engine's

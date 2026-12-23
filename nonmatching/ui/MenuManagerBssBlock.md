@@ -18,10 +18,11 @@ Compiled code against the retail listing, relocated words masked:
 | `MenuManager::freeTexture` | 0x356448 | 132 / 132 | equal | 2 |
 | `setMenuFXText(character*, ...)` | 0x354c20 | 92 / 92 | equal | 2 |
 | `MenuManager::getInstance` | 0x355edc | 84 / 84 | equal | 2 |
+| `MenuManager::drawLowMemory` | 0x356a1c | 444 / 444 | equal | 3 of 6 |
 
 "Equal" is a comparison of the compiled object with the relocated words left out. None
 of these has been linked or credited. The compiled `.bss` has every object at its retail
-offset. `drawLowMemory`'s three statics are placeholders. `update` is the only function
+offset, including `drawLowMemory`'s guard, material and counter (+0xa68, +0xa6c, +0xa70). `update` is the only function
 in the unit that differs.
 
 `MyMenuFX`'s vtable and its two weak destructors (0x356100, 44 B and 0x3563e8, 48 B) now
@@ -40,7 +41,29 @@ changed `resize` and stays equal.
 - Declaring the two as `extra_definitions` was tried. tryunit refuses it: "extra-only
   bindings are allowed only on legacy units, not in miami_tu_v1".
 
-`tearDown` and `setup` use the same block and also wait for `update`.
+`tearDown`, `setup` and `drawLowMemory` use the same block and also wait for `update`.
+
+## drawLowMemory
+
+The function shows `./splash.bmp` for 16 of every 32 calls. Its three statics are at 0xaa89a4 to
+0xaa89af, the last local objects of the block, and it reaches them at +104, +108 and +112 from the
+anchor at +0xa00. It can only be linked with everything before them in place, so it cannot go into the
+accepted unit, whose `.bss` ends at +0x408.
+
+Forms (a first version that did not compile is not counted):
+
+1. `if (!gLowMemoryMat)` through the safe-bool conversion, matrix diagonal set by a chained
+   assignment: the block that creates the material is placed in line, 460 bytes
+   against 444, and the registers differ.
+2. `intrusive_ptr` with Boost's `operator!` (`px == 0`): the block moves to the end as in retail.
+   444 bytes, 4 differ (the order of two stores to the matrix diagonal).
+3. Four separate assignments in the `CMatrix4` constructor, as in GS3DStuff.cpp (kept): equal.
+
+`setDriverMaterial` stands in for the retail clone `IVideoDriver::setMaterial(...).clone.1` (0x3563c8,
+32 B) and has the same instructions. The unit entry lists the function and its three statics. It does not
+yet have the `.rodata` row for "./splash.bmp" (0x5c336c), the clone stand-in, or the entries for the
+callees that `drawLowMemory` adds (setMaterial, getTechnique, draw2DRectangle, CreateMaterial and the material
+pointer's destructor).
 
 ## What fixes the block order
 
@@ -121,7 +144,7 @@ the allocation sizes, and the padding in those classes is not understood.
 
 Every offset, constant, size and symbol name above is from the retail listing and
 symbol table. Ghidra's decompilation (read only) was used as a guide to the control flow of
-SwfTextureLoader, swapTexture, tearDown and setup. The statement shapes of setup
+SwfTextureLoader, swapTexture, tearDown, setup and drawLowMemory. The statement shapes of setup
 and tearDown follow the WCH source named at the top of the .cpp. The fill length and the at-end flag of
 `_M_insert_overflow` are visible in retail symbols of other vectors (names ending in `jb`);
 the rest of the STLport shapes is general knowledge of that library, tested by compiling.

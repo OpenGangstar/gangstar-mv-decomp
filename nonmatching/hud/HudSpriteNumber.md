@@ -24,3 +24,8 @@ How the source is built:
 Only block placement is left. Retail places the cold blocks in this order: posX=4, posY=4, the centred-y block, the centred-x block. GCC emits the centred blocks before the `=4` blocks, with matching r0/r1 swaps in the frames[0] loads.
 
 Seven arrangements of the y/x if-chains were tried (nested `>=`, `>0`-first, `!=0`). None improved on the source as written.
+
+2026-12-24: compiled once more, unchanged, inside `tu-application` with its flags and the file's
+data layout (`nonmatching/app/ApplicationFrame.patch`), instantiated by `_Draw`. Bytes that
+differ outside relocations: int 68 of 480, unsigned 64 of 480, float 214 (508 bytes, retail 504).
+Not selectable.

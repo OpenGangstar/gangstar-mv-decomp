@@ -8,8 +8,8 @@
 // VehicleSubclassCollision.cpp, VehicleSubclassLoadExplosion.cpp, VehicleSubclassWarmUp.cpp and
 // VehicleSubclassImpactSound.cpp on one class view. Functions appear in retail address order.
 // loadExtraNodeElements is folded in from the vehicles pool worker. stepPhysic follows the
-// matched Car, Boat and Moto bodies. Not matched yet: step, UpdatePhysic,
-// handleRotorCollision and the static initializer.
+// matched Car, Boat and Moto bodies. Not matched yet: step, UpdatePhysic and
+// handleRotorCollision.
 //
 // Reconstructed from Miami retail assembly; no WCH counterpart exists for most bodies.
 // CreateWheels, ResetBodyPosition and the WarmUp override adapt gangstar-wch-decomp
@@ -235,6 +235,90 @@ public:
 
     ISceneNode* getSceneNodeFromUID(const char* uid);
 };
+}
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
+namespace gameloft {
+namespace vehicle {
+namespace gear_profiles {
+
+struct GearProfile {
+    GearProfile(unsigned int gearCount, float minPitch, float maxPitch,
+                const float* shiftSpeeds, const float* gearRatios)
+        : gearCount(gearCount), minPitch(minPitch), maxPitch(maxPitch),
+          shiftPitch(minPitch + (maxPitch - minPitch) * 0.2f),
+          shiftSpeeds(shiftSpeeds), gearRatios(gearRatios) {}
+
+    unsigned int gearCount;    // +0
+    float minPitch;            // +4
+    float maxPitch;            // +8
+    float shiftPitch;          // +12
+    const float* shiftSpeeds;  // +16
+    const float* gearRatios;   // +20
+};
+
+static const float car0_gearChangeSpeeds[] = { 0.35f, 0.55f, 0.8f, 0.91f, 1.0f };
+static const float car0_gearPowers[] = { 2.2f, 1.35f, 0.9f, 0.3f, 0.15f };
+static const float car1_gearChangeSpeeds[] = { 0.4f, 0.6f, 0.8f, 0.92f, 1.0f };
+static const float car1_gearPowers[] = { 1.5f, 1.2f, 0.8f, 0.6f, 0.1f };
+static const float car2_gearChangeSpeeds[] = { 0.5f, 0.6f, 0.74f, 0.84f, 0.95f, 1.0f };
+static const float car2_gearPowers[] = { 1.5f, 1.2f, 0.7f, 0.5f, 0.2f, 0.01f };
+static const float truck1_gearChangeSpeeds[] = { 0.34f, 0.47f, 0.65f, 0.85f, 1.0f };
+static const float truck1_gearPowers[] = { 1.5f, 1.3f, 0.9f, 0.5f, 0.15f };
+static const float boat1_gearPowers[] = { 1.0f };
+static const float boat2_gearChangeSpeeds[] = { 0.34f, 0.65f, 1.0f };
+static const float boat2_gearPowers[] = { 1.5f, 1.3f, 0.9f };
+static const float bike2_gearChangeSpeeds[] = { 0.5f, 0.75f, 0.88f, 1.0f };
+static const float bike2_gearPowers[] = { 1.3f, 0.8f, 0.5f, 0.2f };
+
+static const GearProfile car0(5, 0.28f, 1.2f, car0_gearChangeSpeeds, car0_gearPowers);
+static const GearProfile car1(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers);
+static const GearProfile car2(6, 0.28f, 1.0f, car2_gearChangeSpeeds, car2_gearPowers);
+static const GearProfile truck1(5, 0.28f, 1.0f, truck1_gearChangeSpeeds, truck1_gearPowers);
+static const GearProfile boat1(1, 0.28f, 2.0f, 0, boat1_gearPowers);
+static const GearProfile boat2(3, 0.28f, 2.0f, boat2_gearChangeSpeeds, boat2_gearPowers);
+static const GearProfile bike2(4, 0.28f, 1.0f, bike2_gearChangeSpeeds, bike2_gearPowers);
+static const GearProfile profiles[] = { car0, car1, car2, truck1, boat1, boat2, bike2 };
+
+}
 }
 }
 
@@ -680,7 +764,9 @@ public:
     unsigned char unknown400[0x41c - 0x400];
 };
 
-static const char helicopterExplosionAnimation[] = "./anim_heli_explode.bdae";
+// This unit is built without per-object data sections, as in retail, so the default section name of
+// a string that has its own .rodata row is spelled out.
+static const char helicopterExplosionAnimation[] __attribute__((section(".rodata._ZL28helicopterExplosionAnimation"))) = "./anim_heli_explode.bdae";
 
 class Helicopter : public Vehicle {
 public:
@@ -751,20 +837,20 @@ public:
     float rotorRadius;                                  // +0x458
 };
 
-static const char k_Helis_00_mesh[] = "Helis_00-mesh";
-static const char k_Helis_01_mesh[] = "Helis_01-mesh";
-static const char k_Helis_00_alpha_mesh[] = "Helis_00_alpha-mesh";
-static const char k_Helis_01_alpha_mesh[] = "Helis_01_alpha-mesh";
+static const char k_Helis_00_mesh[] __attribute__((section(".rodata._ZL15k_Helis_00_mesh"))) = "Helis_00-mesh";
+static const char k_Helis_01_mesh[] __attribute__((section(".rodata._ZL15k_Helis_01_mesh"))) = "Helis_01-mesh";
+static const char k_Helis_00_alpha_mesh[] __attribute__((section(".rodata._ZL21k_Helis_00_alpha_mesh"))) = "Helis_00_alpha-mesh";
+static const char k_Helis_01_alpha_mesh[] __attribute__((section(".rodata._ZL21k_Helis_01_alpha_mesh"))) = "Helis_01_alpha-mesh";
 // These seven UID strings were pooled by the retail linker into the .rodata of Car.cpp
 // (wheel, interior, morpher skin and collision names) and Boat.cpp (car_body-node).
-static const char k_wheel_front_left_node[] = "wheel_front_left-node";
-static const char k_wheel_front_right_node[] = "wheel_front_right-node";
-static const char k_wheel_back_left_node[] = "wheel_back_left-node";
-static const char k_wheel_back_right_node[] = "wheel_back_right-node";
-static const char k_interior_node[] = "interior-node";
-static const char k_car_body_node[] = "car_body-node";
-static const char k_car_body_mesh_morpher_skin[] = "car_body-mesh-morpher-skin";
-static const char k_collision_mesh[] = "collision-mesh";
+static const char k_wheel_front_left_node[] __attribute__((section(".rodata._ZL23k_wheel_front_left_node"))) = "wheel_front_left-node";
+static const char k_wheel_front_right_node[] __attribute__((section(".rodata._ZL24k_wheel_front_right_node"))) = "wheel_front_right-node";
+static const char k_wheel_back_left_node[] __attribute__((section(".rodata._ZL22k_wheel_back_left_node"))) = "wheel_back_left-node";
+static const char k_wheel_back_right_node[] __attribute__((section(".rodata._ZL23k_wheel_back_right_node"))) = "wheel_back_right-node";
+static const char k_interior_node[] __attribute__((section(".rodata._ZL15k_interior_node"))) = "interior-node";
+static const char k_car_body_node[] __attribute__((section(".rodata._ZL15k_car_body_node"))) = "car_body-node";
+static const char k_car_body_mesh_morpher_skin[] __attribute__((section(".rodata._ZL28k_car_body_mesh_morpher_skin"))) = "car_body-mesh-morpher-skin";
+static const char k_collision_mesh[] __attribute__((section(".rodata._ZL16k_collision_mesh"))) = "collision-mesh";
 
 void Helicopter::CreateWheels(Box2DUserInfo*)
 {

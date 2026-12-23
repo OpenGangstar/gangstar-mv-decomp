@@ -34,3 +34,11 @@ Variants tried, all still 240 lines:
 - an int counter;
 - a while loop;
 - a hand-inlined push_back.
+
+## Attempt count (2026-12-24)
+
+At least 7 forms: the saved one and the six variants above (`__builtin_expect` with 1 and with 0 are two). That is
+over the limit of 6, and no new form was compiled. The saved source, unchanged, compiled with the flags of `tu-gs3dstuff`
+(`-finline-limit=80`, `-fstack-protector`): 352 bytes against 544, because the overflow path is no longer
+inlined. The source also names the vector constructor clone through an assembler label, which the
+unit rules do not allow, so it cannot be used as it is.

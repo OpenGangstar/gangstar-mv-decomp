@@ -1,8 +1,8 @@
 diff --git a/config/android-arm.json b/config/android-arm.json
-index 8cb77c74..28427e15 100644
+index 7f273cd..b75c39d 100644
 --- a/config/android-arm.json
 +++ b/config/android-arm.json
-@@ -47134,6 +47134,7 @@
+@@ -48138,6 +48138,7 @@
        "source": "src/game/rendering/CustomSkyBoxSceneNode.cpp",
        "flags": [
          "-O2",
@@ -10,10 +10,10 @@ index 8cb77c74..28427e15 100644
          "-march=armv5te",
          "-mthumb",
          "-fPIC",
-@@ -47218,6 +47219,38 @@
-         "_ZTv0_n12_N21CustomSkyBoxSceneNodeD1Ev": {
+@@ -48226,6 +48227,38 @@
+         "_ZN21CustomSkyBoxSceneNodeC2EPKci": {
            "kind": "code",
-           "address": "0x2df8fd"
+           "address": "0x2df1bd"
 +        },
 +        "_ZThn4_N11MyBillboardD1Ev": {
 +          "kind": "code",
@@ -49,36 +49,7 @@ index 8cb77c74..28427e15 100644
          }
        },
        "verification_mode": "miami_tu_v1",
-@@ -47296,6 +47329,16 @@
-           "size": 194,
-           "sha256": "14f0b03e6daf2387c9524d61b556e70fa0f215d4f68dfd29110eb1317cb52578"
-         },
-+        "_ZN6glitch5scene19CBillboardSceneNode11setMaterialERKN5boost13intrusive_ptrINS_5video9CMaterialEEE": {
-+          "address": "0x3e50d1",
-+          "size": 42,
-+          "sha256": "8c4b756386c517706dc314cc0bd10e831854363c015036af307157f41dda7f59"
-+        },
-+        "_ZN6glitch5scene19CBillboardSceneNodeC2EPNS_5video12IVideoDriverEiRKNS_4core8vector3dIfEERKNS5_11dimension2dIfEENS2_6SColorESE_": {
-+          "address": "0x3e5af1",
-+          "size": 604,
-+          "sha256": "8298c794c35f16b83ac85fc023921a40a4ccd346d6c22828a852d9df504b6f8d"
-+        },
-         "_ZN6glitch5video14CVertexStreams9getStreamENS0_18E_VERTEX_ATTRIBUTEEPNS0_13SVertexStreamES4_": {
-           "address": "0x42ab75",
-           "size": 40,
-@@ -47316,6 +47359,11 @@
-           "size": 136,
-           "sha256": "c676a5b3ec59e79d19e2293463d23ded6eb4c1e3588ee28926de110d221fc8de"
-         },
-+        "_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE": {
-+          "address": "0x290d4d",
-+          "size": 100,
-+          "sha256": "7ff055e4213752a42e85ca788839fcb9f72f17379dfeebb300c6e8ea667d6a45"
-+        },
-         "_ZN9GS3DStuff18ChangeMaterialTypeEPN6glitch7collada14CMeshSceneNodeEij": {
-           "address": "0x290a65",
-           "size": 336,
-@@ -47472,15 +47520,30 @@
+@@ -48480,9 +48513,15 @@
          "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
            "got_slot": "0x676e98"
          },
@@ -88,28 +59,24 @@ index 8cb77c74..28427e15 100644
          "_ZTT21CustomSkyBoxSceneNode": {
            "got_slot": "0x675084"
          },
-+        "_ZTTN6glitch5scene19CBillboardSceneNodeE": {
-+          "got_slot": "0x674e90"
-+        },
 +        "_ZTV11MyBillboard": {
 +          "got_slot": "0x674cc0"
 +        },
          "_ZTV21CustomSkyBoxSceneNode": {
            "got_slot": "0x674914"
          },
-         "_ZTVN6glitch17IReferenceCountedE": {
-           "got_slot": "0x675ab4"
-         },
-+        "_ZTVN6glitch2io26IAttributeExchangingObjectE": {
-+          "got_slot": "0x675920"
-+        },
-+        "_ZTVN6glitch5scene19CBillboardSceneNodeE": {
-+          "got_slot": "0x6769dc"
-+        },
-         "gDrawSkybox": {
-           "got_slot": "0x67684c"
-         },
-@@ -47527,6 +47590,11 @@
+@@ -48503,7 +48542,9 @@
+         }
+       },
+       "kept_weak": [
+-        "_ZNK21CustomSkyBoxSceneNode7getTypeEv"
++        "_ZNK21CustomSkyBoxSceneNode7getTypeEv",
++        "_ZTv0_n24_N11MyBillboardD0Ev",
++        "_ZTv0_n24_N11MyBillboardD1Ev"
+       ],
+       "local_extras": {
+         "_Z26allocateDefaultStringBlockPv": {
+@@ -48535,6 +48576,15 @@
              "sha256": "fd173506dae2551ea476619fc58a73241d30d7aa50fb01bbecfb6b8b517281d6",
              "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
            }
@@ -117,17 +84,21 @@ index 8cb77c74..28427e15 100644
 +        "_ZN6glitch5scene19CBillboardSceneNodeD2Ev.clone.2": {
 +          "retail_name": "_ZN6glitch5scene19CBillboardSceneNodeD2Ev.clone.4",
 +          "address": "0x2de749",
-+          "size": 144
++          "size": 144,
++          "verified": {
++            "sha256": "432364a7f4b193be1f528a4a81d885d9a7ed6fafe616329f3f0e7327f33724b7",
++            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
++          }
          }
        },
        "local_rodata": {
-@@ -47542,7 +47610,41 @@
+@@ -48545,8 +48595,105 @@
          }
        },
        "extra_definitions": [
--        "_ZN21CustomSkyBoxSceneNodeC2EPKci"
+-        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc"
+-      ]
 +        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc",
-+        "_ZN21CustomSkyBoxSceneNodeC2EPKci",
 +        "_ZN6glitch2io26IAttributeExchangingObjectD0Ev",
 +        "_ZN6glitch2io26IAttributeExchangingObjectD1Ev",
 +        "_ZN6glitch5scene10IBillboardD0Ev",
@@ -161,439 +132,103 @@ index 8cb77c74..28427e15 100644
 +        "_ZTv0_n24_N6glitch5scene19CBillboardSceneNodeD1Ev",
 +        "_ZTv0_n24_N6glitch5scene19IBillboardSceneNodeD0Ev",
 +        "_ZTv0_n24_N6glitch5scene19IBillboardSceneNodeD1Ev"
-       ]
++      ],
++      "foreign_comdats": {
++        "_ZN6glitch2io26IAttributeExchangingObjectD0Ev": {
++          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++          "sha256": "03209305b16643478f4dda41ede6a5b1561e071b1b94103c139e1e44625586da"
++        },
++        "_ZN6glitch2io26IAttributeExchangingObjectD1Ev": {
++          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++          "sha256": "69d9f3a9e5403c55021206595ef24baf3d9fdb1eeaf9f626141654e5aace0366"
++        },
++        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD0Ev": {
++          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++          "sha256": "a9b680587618e99dda5bc9d33a32e550fde97b434b26361c7a7f665a9130dad9"
++        },
++        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev": {
++          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++          "sha256": "4d5dce3b80be52d615f3cfeeb05a5c9adbd78406cb463cee9b7e69cc9e255e17"
++        }
++      },
++      "comdat_referrers": {
++        "_ZTC11MyBillboard0_N6glitch5scene19CBillboardSceneNodeE": {
++          "relocations_sha256": "376e63b4f36df75dd111de61f9a7bb8099aa57785f6cbe21512237f3afae5fd2",
++          "sha256": "7810d98924667d20caab3a43cc4a547bc851481c2e8f64b84fd32b89ff88fde3"
++        },
++        "_ZTC11MyBillboard0_N6glitch5scene19IBillboardSceneNodeE": {
++          "relocations_sha256": "bcdd777e402d9d2f4d73c26948a0d4bb4453be631e6d4b932cd06e05bfcff69c",
++          "sha256": "e0d67d1430815ac3eeae8052f3ed86d9bb84105b9660de2f89e3d4a595b4d87d"
++        },
++        "_ZTC11MyBillboard4_N6glitch2io26IAttributeExchangingObjectE": {
++          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9",
++          "sha256": "f8621c06171e70fc42fdca911fbccd69c2d06d79a5444ab49a7f8a89e93c377e"
++        },
++        "_ZTC11MyBillboard4_N6glitch5scene10ISceneNodeE": {
++          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
++          "sha256": "294a2235eca2443f8e8bbea8036edd5b9bff84c13d02d309d7d636f04615ec17"
++        },
++        "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE": {
++          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
++          "sha256": "2301293a6393e022e83d07d3d21c5bf12093566aba62ed9de866945e0e8a2153"
++        },
++        "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS_2io26IAttributeExchangingObjectE": {
++          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9",
++          "sha256": "bc61fee7167c02f4b9eb772b4da162c270c63bb633ee1bff1f00cb22f521ac4b"
++        },
++        "_ZTT11MyBillboard": {
++          "relocations_sha256": "89d6a0ec7ef114c877dc3ad5edecbe3bb01605c7d400e0bc1bb437e73806bb89",
++          "sha256": "7bf63af627bebaf6b64b9625c89eb1595ef28eb9d53d96860c526cb825adee9b"
++        },
++        "_ZTTN6glitch5scene19IBillboardSceneNodeE": {
++          "relocations_sha256": "2a77d413b138db3beaf9a3ad7334002bcc2ed5321abc64cbd5acd42a1bd74366",
++          "sha256": "e2859e2d9f1d79fb573b36246570bf82ded7a9b8ab6780a0ab8707228ed2a8c6"
++        },
++        "_ZTV11MyBillboard": {
++          "relocations_sha256": "376e63b4f36df75dd111de61f9a7bb8099aa57785f6cbe21512237f3afae5fd2",
++          "sha256": "045fdd7eee4bbc496aca9f88c094360112e34890b2b85dbe3d81861e85a638a5"
++        },
++        "_ZTVN6glitch5scene10IBillboardE": {
++          "relocations_sha256": "eea039e0b8f3c280bb99dc8e2bfaa55e9920f18d06958dcc1da30c8c5183b01d",
++          "sha256": "c9cda800734530783248eda6b8cb262228ab7d87b39d359848ef4424d66c53b5"
++        },
++        "_ZTVN6glitch5scene19IBillboardSceneNodeE": {
++          "relocations_sha256": "bcdd777e402d9d2f4d73c26948a0d4bb4453be631e6d4b932cd06e05bfcff69c",
++          "sha256": "0539e131b192501bbaff67be8d1b22caeb81858a977ef0030e6fbe6342e03d97"
++        }
++      }
      },
      "tu-scene-node-manager": {
+       "source": "src/game/world/SceneNodeManager.cpp",
 diff --git a/src/game/rendering/CustomSkyBoxSceneNode.cpp b/src/game/rendering/CustomSkyBoxSceneNode.cpp
-index f3076852..96cbc205 100644
+index bb5725c..816506f 100644
 --- a/src/game/rendering/CustomSkyBoxSceneNode.cpp
 +++ b/src/game/rendering/CustomSkyBoxSceneNode.cpp
-@@ -5,15 +5,18 @@
- // glitch::scene::ISceneNode derives virtually from
- // IAttributeExchangingObject, which derives virtually from
- // IReferenceCounted, so the destructors are VTT-driven. Only consumed
--// members are declared; names of virtual slots and members are inferred
--// from use. The undefined s0 override is the class's key function here,
-+// members are declared; member names are inferred from use, virtual names
-+// come from retail's vtables. The undefined getID override is the class's key function here,
- // so this file does not emit _ZTV21CustomSkyBoxSceneNode (retail emits it
- // in this file). The retail-WEAK getType, which only the vtable
+@@ -12,7 +12,6 @@
  // references, is kept_weak (emitted with the used attribute). render calls
  // MyBillboard's inline setPositionHack out of line in retail, hence its
  // noinline attribute.
--// MyBillboard's destructors are not defined here.
+-// MyBillboard's destructors are inline here but not emitted.
  
-+namespace std {
-+template <typename C> struct char_traits;
-+template <typename C, typename T, typename A> class basic_string;
-+}
- namespace std { class __node_alloc { public: static void _M_deallocate(void* p, unsigned int n); }; }
- void operator delete(void* pointer);
- extern "C" float atan2f(float y, float x);
-@@ -100,16 +103,34 @@ public:
- };
- 
- namespace io {
-+class IAttributes;
-+struct SAttributeReadWriteOptions;
-+
- class IAttributeExchangingObject : public virtual IReferenceCounted {
- public:
-     IAttributeExchangingObject() {}
--    virtual void serializeAttributes();
--    virtual void deserializeAttributes();
-+    virtual void serializeAttributes(IAttributes*, SAttributeReadWriteOptions*) const;
-+    virtual void deserializeAttributes(IAttributes*, SAttributeReadWriteOptions*);
-     virtual ~IAttributeExchangingObject() {}
- };
- }
- 
-+namespace memory {
-+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
-+}
-+
- namespace core {
-+template <typename T, memory::E_MEMORY_HINT Hint>
-+class SAllocator;
-+
-+template <typename T>
-+class CMatrix4 {
-+public:
-+    CMatrix4(const CMatrix4& other);
-+    T M[16];
-+    bool definitelyIdentity;
-+};
-+
- template <typename T>
- struct vector2d {
-     vector2d(const vector2d<T>& other) : X(other.X), Y(other.Y) {}
-@@ -183,6 +204,13 @@ public:
-     float X, Y, Z, W;
- };
- 
-+template <typename T>
-+struct dimension2d {
-+    dimension2d(T width, T height) : Width(width), Height(height) {}
-+    T Width;
-+    T Height;
-+};
-+
- template <typename T>
- struct aabbox3d {
-     aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
-@@ -198,6 +226,9 @@ struct aabbox3d {
- 
- namespace video {
- struct SColor {
-+    SColor() {}
-+    SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char a)
-+        : c0(red), c1(green), c2(blue), alpha(a) {}
-     unsigned char c0;
-     unsigned char c1;
-     unsigned char c2;
-@@ -209,6 +240,7 @@ public:
-     int referenceCount;
- };
- 
-+enum E_MATERIAL_TYPE { EMT_TYPE_8 = 8 };
- enum E_VERTEX_ATTRIBUTE { EVA_TEXCOORD0 = 0, EVA_POSITION = 1, EVA_COLOR0 = 18 };
- enum E_BUFFER_MAP_ACCESS { EBMA_WRITE_DISCARD = 5 };
- 
-@@ -572,78 +604,130 @@ public:
- 
- enum E_CULLING_TYPE { EAC_OFF = 0 };
- 
-+class ISceneNodeAnimator;
-+class ITriangleSelector;
-+typedef std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> >
-+    SceneNodeString;
-+
- class ISceneNode : public virtual io::IAttributeExchangingObject {
- public:
-     ISceneNode(int id, const core::vector3d<float>& position, const core::quaternion& rotation,
-                const core::vector3d<float>& scale);
-+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
-+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
-     virtual ~ISceneNode();
--    virtual void s0();
--    virtual void s1();
--    virtual void s2();
--    virtual void render(void* userData);                  // +0x1c
--    virtual void s4();
--    virtual void s5();
--    virtual void s6();
--    virtual void s7();
--    virtual void s8();
--    virtual void s9();
--    virtual void s10();
--    virtual void s11();
--    virtual void s12();
--    virtual void s13();
--    virtual void setVisible(bool visible);                // +0x48
--    virtual void s15();
--    virtual void s16();
--    virtual void s17();
--    virtual void s18();
--    virtual void s19();
--    virtual void s20();
--    virtual void s21();
--    virtual void s22();
--    virtual void s23();
--    virtual void s24();
--    virtual void s25();
--    virtual void s26();
--    virtual void s27();
--    virtual void s28();
--    virtual void s29();
--    virtual void s30();
--    virtual void s31();
--    virtual void s32();
--    virtual void setScale(const core::vector3d<float>& scale);         // +0x94
--    virtual void s34();
--    virtual void setRotation(const core::quaternion& rotation);        // +0x9c
--    virtual void s36();
--    virtual void setPosition(const core::vector3d<float>& position);   // +0xa4
--    virtual void s38();
--    virtual void s39();
--    virtual void s40();
--    virtual void s41();
--    virtual void updateAbsolutePosition(bool recursive);   // +0xb8
--    virtual void s43();
--    virtual void s44();
--    virtual void s45();
--    virtual void s46();
--    virtual void s47();
--    virtual void s48();
--    virtual void s49();
--    virtual void s50();
--    virtual void s51();
--    virtual void s52();
--    virtual void s53();
--    virtual void s54();
--    virtual void s55();
--    virtual void s56();
-+    virtual bool onRegisterSceneNode();
-+    virtual void onAnimate(unsigned int);
-+    virtual void onUpdateTime(unsigned int);
-+    virtual void render(void*) = 0;
-+    virtual int getRenderVertexCount(void*) const;
-+    virtual const char* getName() const;
-+    virtual void setName(const char*);
-+    virtual void setName(const SceneNodeString&);
-+    virtual const core::aabbox3d<float>& getBoundingBox() const = 0;
-+    virtual const core::aabbox3d<float> getTransformedBoundingBox() const;
-+    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;
-+    virtual void setAbsoluteTransformation(core::CMatrix4<float>&);
-+    virtual core::CMatrix4<float> getRelativeTransformation() const;
-+    virtual void setRelativeTransformation(const core::CMatrix4<float>&);
-+    virtual void setVisible(bool);
-+    virtual int getID() const;
-+    virtual void setID(int);
-+    virtual int getUID() const;
-+    virtual int getScopeID() const;
-+    virtual void addChild(ISceneNode*);
-+    virtual bool removeChild(ISceneNode*);
-+    virtual void removeAll();
-+    virtual void remove();
-+    virtual void addAnimator(ISceneNodeAnimator*);
-+    virtual void removeAnimator(ISceneNodeAnimator*);
-+    virtual void removeAnimators();
-+    virtual void addBindedAnimator(ISceneNodeAnimator*);
-+    virtual void removeBindedAnimator(ISceneNodeAnimator*);
-+    virtual void removeBindedAnimators();
-+    virtual void* getMaterial(unsigned int) const;
-+    virtual unsigned int getMaterialCount() const;
-+    virtual void notifyMaterialChanged();
-+    virtual const core::vector3d<float>& getScale() const;
-+    virtual void setScale(const core::vector3d<float>&);
-+    virtual const core::quaternion& getRotation() const;
-+    virtual void setRotation(const core::quaternion&);
-+    virtual const core::vector3d<float>& getPosition() const;
-+    virtual void setPosition(const core::vector3d<float>&);
-+    virtual void* getUserProperty() const;
-+    virtual const char* getUserPropertyStr() const;
-+    virtual ITriangleSelector* getTriangleSelector() const;
-+    virtual void setTriangleSelector(ITriangleSelector*);
-+    virtual void updateAbsolutePosition(bool);
-+    virtual int getType() const;
-+    virtual ISceneNode* clone();
-+    virtual void setGameData(void*);
-+    virtual void* getGameData() const;
-+    virtual void setCameraOffset(float);
-+    virtual float getCameraOffset() const;
-+    virtual void setRenderingLayer(int);
-+    virtual int getRenderingLayer() const;
-+    virtual void onMaterialChanged();
-+    virtual void resetTransform(bool);
-+    virtual void setNodeHierarchyAsShadowCaster(bool);
-+    virtual void onDelete();
-+    virtual void notifyVisibilityChanged(bool);
-+    virtual void onChangedSceneManager();
- 
-     void cloneMembers(ISceneNode* toCopyFrom);
--    void addChild(ISceneNode* child);
-     ISceneNode* getSceneNodeFromUID(const char* uid);
-     void setAutomaticCulling(E_CULLING_TYPE type);
-     core::vector3d<float> getAbsolutePosition() const;
- 
-     unsigned char unknown4[0x110 - 4];
-     ISceneManager* sceneManager;                 // +0x110
--    unsigned char unknown114[0x12c - 0x114];
-+    unsigned char unknown114[0x11c - 0x114];
-+    unsigned int flags;                          // +0x11c: bit 0 = visible
-+    unsigned char unknown120[0x12c - 0x120];
-+};
-+
-+// The billboard classes, with the slot order of retail's vtables. The
-+// destructors are inline.
-+class IBillboard {
-+public:
-+    virtual ~IBillboard() {}
-+    virtual void setSize(const core::dimension2d<float>& size) = 0;
-+    virtual const core::dimension2d<float> getSize() const = 0;
-+    virtual void setColor(const video::SColor& color) = 0;
-+    virtual void setColor(const video::SColor& topColor, const video::SColor& bottomColor) = 0;
-+    virtual void getColor(video::SColor& topColor, video::SColor& bottomColor) const = 0;
-+};
-+
-+class IBillboardSceneNode : public IBillboard, public ISceneNode {
-+};
-+
-+class CBillboardSceneNode : public IBillboardSceneNode {
-+public:
-+    CBillboardSceneNode(video::IVideoDriver* driver, int id, const core::vector3d<float>& position,
-+                        const core::dimension2d<float>& size, video::SColor topColor,
-+                        video::SColor bottomColor);
-+    virtual ~CBillboardSceneNode() {}
-+    virtual void setSize(const core::dimension2d<float>& size);
-+    virtual const core::dimension2d<float> getSize() const;
-+    virtual void setColor(const video::SColor& color);
-+    virtual void setColor(const video::SColor& topColor, const video::SColor& bottomColor);
-+    virtual void getColor(video::SColor& topColor, video::SColor& bottomColor) const;
-+    virtual bool onRegisterSceneNode();
-+    virtual void render(void* userData);
-+    virtual const core::aabbox3d<float>& getBoundingBox() const;
-+    virtual boost::intrusive_ptr<video::CMaterial>& getMaterial(unsigned int index);
-+    virtual unsigned int getMaterialCount() const;
-+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
-+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
-+    virtual int getType() const;
-+    virtual ISceneNode* clone();
-+
-+    void setMaterial(const boost::intrusive_ptr<video::CMaterial>& material);
-+
-+    unsigned char unknown130[0x150 - 0x130];
-+    boost::intrusive_ptr<video::CMaterial> billboardMaterial;                  // +0x150
-+    unsigned char unknown154[0x1e4 - 0x154];
-+    boost::intrusive_ptr<const video::CVertexStreams> billboardVertexStreams;  // +0x1e4
- };
- 
- class ISceneNodeView {
-@@ -758,6 +842,8 @@ public:
- 
- class GS3DStuff {
- public:
-+    static boost::intrusive_ptr<glitch::video::CMaterial> CreateMaterial(
-+        const char* name, glitch::video::E_MATERIAL_TYPE type);
-     static void ChangeMaterialType(glitch::collada::CMeshSceneNode* node, int type, unsigned int index);
- };
- 
-@@ -769,59 +855,60 @@ extern bool g_drawSkyBoxTexture;
- // the scene-node subobject at +4: slot 41 (+0xa4) takes the new position,
- // slot 46 (+0xb8) a bool (passed true); slot names are inferred from use.
- // Retail WEAK.
--class MyBillboardNodeView {
--public:
--    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
--    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
--    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
--    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
--    virtual void slot16(); virtual void slot17(); virtual void setVisible(bool visible); virtual void slot19();
--    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
--    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
--    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
--    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
--    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
--    virtual void slot40();
--    virtual void setPosition(const glitch::core::vector3d<float>& position);   // slot 41
--    virtual void slot42(); virtual void slot43(); virtual void slot44(); virtual void slot45();
--    virtual void updateAbsolutePosition(bool recursive);                      // slot 46
--};
--
- struct BillboardFollowTarget {
-     unsigned char unknown0[0xe4];
-     glitch::scene::ISceneNode* node;   // +0xe4
- };
- 
--class MyBillboard : public glitch::scene::SkyBillboardPrimary, public MyBillboardNodeView {
-+class MyBillboard : public glitch::scene::CBillboardSceneNode {
- public:
-+    MyBillboard(glitch::video::IVideoDriver* driver, int id, const glitch::core::vector3d<float>& position,
-+                const glitch::core::dimension2d<float>& size)
-+        : glitch::scene::CBillboardSceneNode(driver, id, position, size,
-+                                             glitch::video::SColor(255, 255, 255, 255),
-+                                             glitch::video::SColor(255, 255, 255, 255)),
-+          billboardSize(size), offset(0, 0, 0)
-+    {
-+    }
-+    virtual ~MyBillboard() {}
-+
-+    BillboardFollowTarget* getFollowTarget() const
-+    {
-+        return reinterpret_cast<BillboardFollowTarget*>(sceneManager);
-+    }
-+
-     __attribute__((noinline)) void setPositionHack()
+ namespace std {
+ template <typename C> struct char_traits;
+@@ -872,9 +871,6 @@ public:
      {
--        target->node->updateAbsolutePosition(true);
--        const glitch::core::vector3d<float> absolute = target->node->getAbsolutePosition();
-+        getFollowTarget()->node->updateAbsolutePosition(true);
-+        const glitch::core::vector3d<float> absolute = getFollowTarget()->node->getAbsolutePosition();
-         const glitch::core::vector3d<float> position = absolute + offset;
-         setPosition(position);
-         updateAbsolutePosition(true);
      }
+     virtual ~MyBillboard() {}
+-    // Key function placeholder, not defined here. Retail emits the vtable and the destructors
+-    // in this file; see nonmatching/rendering/MyBillboardDestructors.md.
+-    virtual int getID() const;
  
--    unsigned char unknown8[0x114 - 8];
--    BillboardFollowTarget* target;               // +0x114
--    unsigned char unknown118[0x120 - 0x118];
--    unsigned int flags;                          // +0x120: bit 0 = visible
--    unsigned char unknown124[0x1f0 - 0x124];
--    glitch::core::vector3d<float> offset;        // +0x1f0
-+    glitch::core::dimension2d<float> billboardSize;   // +0x1e8
-+    glitch::core::vector3d<float> offset;             // +0x1f0
- };
+     BillboardFollowTarget* getFollowTarget() const
+     {
+@@ -1030,7 +1026,8 @@ bool CustomSkyBoxSceneNode::onRegisterSceneNode()
  
- glitch::video::IVideoDriver* GetVideoDriver();
- 
-+struct SceneManagerRootView {
-+    unsigned char unknown0[4];
-+    glitch::scene::ISceneNode* root;            // +4
-+};
-+
- struct DeviceView {
-     unsigned char unknown0[16];
-     glitch::video::IVideoDriver* videoDriver;   // +16
-+    unsigned char unknown20[0x1c - 20];
-+    SceneManagerRootView* sceneManager;         // +0x1c
- };
- 
- class Application {
- public:
-     static Application* GetInstance();
-     glitch::video::IVideoDriver* getVideoDriver() const { return device->videoDriver; }
-+    SceneManagerRootView* getSceneManager() const { return device->sceneManager; }
- 
- private:
-     unsigned char unknown0[0x179bc];
-@@ -848,7 +935,7 @@ extern float g_midZVal;
- 
- class CustomSkyBoxSceneNode : public glitch::scene::ISceneNode {
- public:
--    virtual void s0();   // key function placeholder, not defined here
-+    virtual int getID() const;   // key function placeholder, not defined here
-     CustomSkyBoxSceneNode(const char* textureFile, int id);
-     ~CustomSkyBoxSceneNode();
-     // ISceneNode overrides. Their slots are among the s0..s56 placeholders,
-@@ -937,6 +1024,29 @@ bool CustomSkyBoxSceneNode::onRegisterSceneNode()
-     return true;
- }
- 
-+// The source path passed to CustomAlloc. Retail also uses it in SunMoonBillboardSetup, which
-+// comes first in this file, so it lies before the string literals of the constructors.
-+static const char skyBoxSourceFile[] =
-+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp";
-+
-+// Not exact and not credited (see nonmatching/rendering/SunMoonBillboardSetup.md). Its
-+// inline MyBillboard constructor makes this file emit MyBillboard's vtable and destructors.
-+MyBillboard* SunMoonBillboardSetup(glitch::video::IVideoDriver* driver, CustomSkyBoxSceneNode* skyBox,
-+                                   const char* texture)
-+{
-+    SceneManagerRootView* sceneManager = Application::GetInstance()->getSceneManager();
-+    MyBillboard* billboard = new (skyBoxSourceFile, 48, 1) MyBillboard(
-+        driver, 0, glitch::core::vector3d<float>(0, 0, 0),
-+        glitch::core::dimension2d<float>(1024.0f, 1024.0f));
-+    boost::intrusive_ptr<glitch::video::CMaterial> material =
-+        GS3DStuff::CreateMaterial(texture, glitch::video::EMT_TYPE_8);
-+    billboard->setMaterial(material);
-+    billboard->setVisible(false);
-+    billboard->setRenderingLayer(100);
-+    sceneManager->root->addChild(billboard);
-+    return billboard;
-+}
-+
- // Draws the sky, the city silhouette, the sun and the moon around the camera with a far
- // plane of their own and the far half of the depth range, then restores both. Without
- // gDrawSkybox only the camera and the depth range are set.
-@@ -1063,11 +1173,6 @@ void insertOverflow(HeightVector* vector, glitch::core::vector2d<float>* positio
- }
- }
- 
--// The source path passed to CustomAlloc. Retail also uses it in SunMoonBillboardSetup, which
--// comes first in this file, so it lies before the string literals of the constructors.
--static const char skyBoxSourceFile[] =
--    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp";
--
- // Loads the sky dome scene, groups the dome's vertices by the third component of their
- // attribute 0 (scaled to 0..255) into the cell lists, and saves the city mesh's vertex heights for
- // setNightState.
+ // Not exact and not credited (see nonmatching/rendering/SunMoonBillboardSetup.md). It comes first
+ // in the file and uses the source path, so GCC puts that string before those of the constructors,
+-// as retail does.
++// as retail does. Its inline MyBillboard constructor makes this file emit MyBillboard's vtable and
++// destructors.
+ MyBillboard* SunMoonBillboardSetup(glitch::video::IVideoDriver* driver, CustomSkyBoxSceneNode* skyBox,
+                                    const char* texture)
+ {

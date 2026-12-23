@@ -6,8 +6,8 @@
 // default constructor of their result also splits the basic block, so values computed before
 // it keep their place (classify and the circle against segment test need this).
 // getClosestPoint is folded in from the misc-2 pool worker.
-// Not matched yet: Segment2D::getClosestPoint, the segment against segment intersect, the
-// capsule against capsule canGoToPoint and the static initializer.
+// Not matched yet: Segment2D::getClosestPoint, the segment against segment intersect and the
+// capsule against capsule canGoToPoint.
 // Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
 // through unmatched code. They are kept_weak, emitted here as `used` inline
 // virtuals.
@@ -29,6 +29,45 @@ template <class T> struct line3d {
 };
 }
 }
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
 typedef glitch::core::vector3d<float> vector3df;
 typedef glitch::core::line3d<float> line3df;
 

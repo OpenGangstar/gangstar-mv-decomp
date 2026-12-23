@@ -25,3 +25,13 @@ Forms tried:
 3. Inverted condition with the original loop. This form, kept here, has 175 differences.
 4. `continue` on the metatype test. Same bytes as form 3.
 5. `while (object) { if (!object->active) break; ... }`. Same result as form 2.
+6. In the merged unit (`PlayerRespawnMerged.patch`, applies to `Player.cpp` with its declarations): an inline
+   setter with an early return for `unknown750`, and a `for` loop on `object` with
+   `if (!object->active) break;`. 720 / 728 bytes.
+
+The attempt limit (6) is used up. Findings of form 6, not compiled further:
+- The store after the `unknown749` test now sits after the loop, as in retail, but the two arms are
+  exchanged: retail falls through to the case `unknown749 == 0`.
+- With the direct exits from the loop, the `active` test moves out of the latch position, but the block for
+  metatype 183 becomes part of the main path. Retail keeps it out of line, at the end of the search. In
+  form 3 the block was out of line, because the test of both conditions made the loop body less frequent.

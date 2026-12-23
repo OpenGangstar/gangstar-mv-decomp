@@ -1,5 +1,5 @@
 diff --git a/src/game/scripting/ScriptCommands.cpp b/src/game/scripting/ScriptCommands.cpp
-index e2565bf..36740c2 100644
+index ee36eb8..81942c5 100644
 --- a/src/game/scripting/ScriptCommands.cpp
 +++ b/src/game/scripting/ScriptCommands.cpp
 @@ -22,6 +22,8 @@ class WeaponInfos;
@@ -82,7 +82,7 @@ index e2565bf..36740c2 100644
      void lockWeapon(int slot, WeaponInfos& infos);
      void lockAllWeapons(WeaponInfos& infos);
  };
-@@ -382,23 +402,36 @@ public:
+@@ -382,20 +402,24 @@ public:
                                 bool (*callback)(Character*, int));
  
      void aim(bool aiming);
@@ -107,32 +107,19 @@ index e2565bf..36740c2 100644
 +    void attachProp(const Prop* prop);
      void bumpManeuver();
      void changeWeapon(int weapon);
-+    bool canFightPlayer() const;
-     void clearFollowPath();
-+    void closeVehicleDoorFromInside(bool left);
-+    void ejectFromVehicle(bool left);
-+    void enterVehicle(bool left, bool animate, bool instant);
-+    void getOutOfVehicle(bool left, bool animate);
-+    void initAsPassenger();
-+    void openVehicleDoor(bool left);
-+    void throwOutDriver(bool left);
-+    void thrownOutOfVehicle(bool left);
-     void copStop();
-     void correctCrash();
-     void cutoffManeuver();
-@@ -413,7 +446,10 @@ public:
-     void initDriving(Vehicle* vehicle);
+     bool canFightPlayer() const;
+@@ -423,8 +447,9 @@ public:
      void initInVehicle(Vehicle* vehicle);
      bool isCurrentPlayer() const;
--    bool isInAVehicle() const;
-+    bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
+     bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
 +    bool isInVehicle() const { return (stateFlags & 0x400) && getVehicle(); }
-+    bool isEnteringVehicle() const { return hasState(0x2000000) && getVehicle(); }
+     bool isEnteringVehicle() const { return hasState(0x2000000) && getVehicle(); }
+-    bool isInAVehicle() const;
 +    bool isInAVehicle() const { return isInVehicle() || isEnteringVehicle(); }
      bool isDying() const { return stateFlags >> 13 & 1; }
      bool isMarkedDead() const { return stateFlags >> 14 & 1; }
      bool isPlayer() const;
-@@ -470,7 +506,8 @@ public:
+@@ -481,7 +506,8 @@ public:
      unsigned char climbLow;                 // +0x458, name provisional
      bool climbHigh;                         // +0x459, name provisional
      bool exitingClimb;                      // +0x45a, name provisional
@@ -142,7 +129,7 @@ index e2565bf..36740c2 100644
      int vehicleEntryState;                  // +0x460, name provisional
      unsigned char unknown464[0x4c0 - 0x464];
      bool guarding;                          // +0x4c0, name provisional
-@@ -478,7 +515,8 @@ public:
+@@ -489,7 +515,8 @@ public:
      LevelObject* followTarget;              // +0x4f0, name provisional
      unsigned char unknown4f4[0x514 - 0x4f4];
      Vector3 driveDestination;               // +0x514
@@ -152,7 +139,7 @@ index e2565bf..36740c2 100644
      unsigned int stateFlags;                // +0x584
      unsigned char unknown588[0x598 - 0x588];
      int faction;                            // +0x598
-@@ -489,7 +527,8 @@ public:
+@@ -500,7 +527,8 @@ public:
      unsigned int stunTime;                  // +0x5b0
      unsigned char unknown5b4[0x5e0 - 0x5b4];
      int sailPath;                           // +0x5e0, name provisional
@@ -162,40 +149,18 @@ index e2565bf..36740c2 100644
      int followPathIndex;                    // +0x5ec
      unsigned char unknown5f0[0x63c - 0x5f0];
      float guardRadius;                      // +0x63c, name provisional
-@@ -497,7 +536,9 @@ public:
-     LevelObject* target;                    // +0x64c
-     unsigned char unknown650[0x664 - 0x650];
-     bool turning;                           // +0x664, name provisional
--    unsigned char unknown665[0x670 - 0x665];
-+    unsigned char unknown665;
-+    bool running;                           // +0x666, name provisional
-+    unsigned char unknown667[0x670 - 0x667];
-     int vehicleExitMode;                    // +0x670, name provisional
-     unsigned char unknown674[0x6b4 - 0x674];
-     int weaponIndex;                        // +0x6b4
-@@ -578,7 +619,11 @@ public:
+@@ -591,7 +619,9 @@ public:
      void stopDriving(bool instant);
      void storePosition();
  
--    unsigned char unknown70c[0x749 - 0x70c];
+-    unsigned char unknown70c[0x724 - 0x70c];
 +    unsigned char unknown70c[4];
 +    int unknown710;
 +    unsigned char unknown714[0x724 - 0x714];
-+    int previousWeapon;                     // +0x724, name provisional
-+    unsigned char unknown728[0x749 - 0x728];
+     int previousWeapon;                     // +0x724, name provisional
+     unsigned char unknown728[0x749 - 0x728];
      bool targetLocked;                      // +0x749
-     unsigned char unknown74a[0x750 - 0x74a];
-     bool arresting;                         // +0x750
-@@ -600,7 +645,7 @@ public:
-     virtual void slot57();
-     virtual void slot58();
-     virtual void slot59();
--    virtual void slot60();
-+    virtual void startDriving();
-     virtual void slot61();
-     virtual void slot62();
-     virtual void slot63();
-@@ -618,10 +663,45 @@ public:
+@@ -633,8 +663,36 @@ public:
      virtual void slot75();
      virtual void slot76();
      virtual bool canShowHighlight() const;  // +308, name provisional
@@ -229,19 +194,18 @@ index e2565bf..36740c2 100644
 +        vehicleFlags |= 0x20000000;
 +        targetSpeed = speed;
 +    }
-+    void addPassenger(Character* passenger);
+     void addPassenger(Character* passenger);
      void closeAllDoors();
-+    void closeDoor(bool left);
-+    int getOpenedDoors() const;
-+    bool isLeftDoor(int door) const;
-+    void openDoor(bool left);
-+    void removePassenger(Character* passenger);
+     void closeDoor(bool left);
+@@ -643,6 +701,7 @@ public:
+     void openDoor(bool left);
+     void removePassenger(Character* passenger);
      void explode(bool damage, bool sound);
 +    bool hasAWheelDown() const;
      VehicleWheel* getWheel(int index);
      int getWheelCount() const { return wheelCount; }
      void mobilize();
-@@ -634,12 +714,18 @@ public:
+@@ -655,12 +714,18 @@ public:
      int wheelCount;                         // +132
      unsigned char unknown088[0x180 - 136];
      unsigned int vehicleFlags;              // +0x180
@@ -261,7 +225,7 @@ index e2565bf..36740c2 100644
  };
  
  class AIController {
-@@ -773,6 +859,7 @@ public:
+@@ -794,6 +859,7 @@ public:
      bool isPlayerWinner() const;
      void ready();
      void reset();
@@ -269,7 +233,7 @@ index e2565bf..36740c2 100644
      void setPlayerPath(const Path* path);
  };
  
-@@ -793,6 +880,7 @@ class StoryManager {
+@@ -814,6 +880,7 @@ class StoryManager {
  public:
      static StoryManager* getInstance();
      static int s_raceTimer;
@@ -277,7 +241,7 @@ index e2565bf..36740c2 100644
  
      void addEscapeTarget(LevelObject* object, int distance);
      void addHitTarget(LevelObject* object);
-@@ -822,10 +910,17 @@ struct Radio {
+@@ -843,10 +910,17 @@ struct Radio {
      bool playing;                           // +96, name provisional
  };
  
@@ -295,7 +259,7 @@ index e2565bf..36740c2 100644
      void blink(int element);
      void hide();
      void show();
-@@ -835,6 +930,8 @@ public:
+@@ -856,6 +930,8 @@ public:
  
      unsigned char unknown00[116];
      Radio* radio;                           // +116, name provisional
@@ -304,7 +268,7 @@ index e2565bf..36740c2 100644
  };
  
  class MenuState {
-@@ -862,6 +959,7 @@ public:
+@@ -883,6 +959,7 @@ public:
      void hideDialogArrow();
      void popAll(bool instant);
      bool setText(eText text, int value, int* arguments);
@@ -312,7 +276,7 @@ index e2565bf..36740c2 100644
      void showDialogArrow();
      void setTutorialIds(int first, int second);
      void showTutorial();
-@@ -1053,6 +1151,22 @@ namespace ECinematics_hud {
+@@ -1074,6 +1151,22 @@ namespace ECinematics_hud {
  enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
  }
  
@@ -335,7 +299,7 @@ index e2565bf..36740c2 100644
  class ScriptManager {
  public:
      enum State {
-@@ -1069,20 +1183,26 @@ public:
+@@ -1090,20 +1183,26 @@ public:
      static bool s_useSnipingTransition;
  
      void WaitForStreaming(bool wait);
@@ -366,7 +330,7 @@ index e2565bf..36740c2 100644
      void setLockedVehicle(Vehicle* vehicle);
      void setSaveOnScriptEnd(const Script* script);
      void setState(State state);
-@@ -1097,7 +1217,8 @@ public:
+@@ -1118,7 +1217,8 @@ public:
      int state;                              // +12
      int unknown010;
      Script* missionScript;                  // +20, name provisional
@@ -376,7 +340,7 @@ index e2565bf..36740c2 100644
      int missionStarted;                     // +68, name provisional
      unsigned char unknown048[956 - 72];
      int variables[1];                       // +956
-@@ -6529,6 +6650,20 @@ void ActorFollowPath::revert()
+@@ -6550,6 +6650,20 @@ void ActorFollowPath::revert()
      static_cast<Character*>(script->findObject(actorName))->followPathIndex = -1;
  }
  
@@ -397,7 +361,7 @@ index e2565bf..36740c2 100644
  IScriptCommand* ActorFollowPath::create(Script* owner)
  {
      return new (scriptCommandsFile, 258, 1) ActorFollowPath(owner);
-@@ -6538,10 +6673,26 @@ ActorFollowTarget::ActorFollowTarget(Script* owner) : ScriptCommand<Data::ActorF
+@@ -6559,10 +6673,26 @@ ActorFollowTarget::ActorFollowTarget(Script* owner) : ScriptCommand<Data::ActorF
  {
  }
  
@@ -426,7 +390,7 @@ index e2565bf..36740c2 100644
  }
  
  IScriptCommand* ActorFollowTarget::create(Script* owner)
-@@ -6553,10 +6704,25 @@ ActorGoTo::ActorGoTo(Script* owner) : ScriptCommand<Data::ActorGoTo>(owner)
+@@ -6574,10 +6704,25 @@ ActorGoTo::ActorGoTo(Script* owner) : ScriptCommand<Data::ActorGoTo>(owner)
  {
  }
  
@@ -454,7 +418,7 @@ index e2565bf..36740c2 100644
  }
  
  IScriptCommand* ActorGoTo::create(Script* owner)
-@@ -6734,6 +6900,114 @@ ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>
+@@ -6755,6 +6900,114 @@ ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>
  {
  }
  
@@ -569,7 +533,7 @@ index e2565bf..36740c2 100644
  void ActorDriveBad::setup()
  {
      target = 0;
-@@ -7096,6 +7370,31 @@ ActorSetWeapon::ActorSetWeapon(Script* owner) : ScriptCommand<Data::ActorSetWeap
+@@ -7117,6 +7370,31 @@ ActorSetWeapon::ActorSetWeapon(Script* owner) : ScriptCommand<Data::ActorSetWeap
  {
  }
  
@@ -601,114 +565,7 @@ index e2565bf..36740c2 100644
  void ActorSetWeapon::setup()
  {
      Character* actor = static_cast<Character*>(script->findObject(actorName));
-@@ -7227,10 +7526,104 @@ ActorUpdateVehicleInteraction::ActorUpdateVehicleInteraction(Script* owner) : Sc
- {
- }
- 
--// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
--// as retail does. The retail body is not reproduced.
- void ActorUpdateVehicleInteraction::setup()
- {
-+    Character* actor = static_cast<Character*>(script->findObject(actorName));
-+    Vehicle* vehicle = static_cast<Vehicle*>(script->findObject(vehicleName));
-+    actor->aiSetVehicle(vehicle);
-+    actor->running = false;
-+    actor->setVehicle(vehicle);
-+    switch (interaction) {
-+    case 0:
-+        if (actor->isCurrentPlayer() && actor->getWeapon()) {
-+            actor->lowerWeapon(true);
-+            Player::s_player->previousWeapon = actor->getWeapon()->getWeaponType();
-+        }
-+        actor->openVehicleDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
-+        break;
-+    case 1:
-+        actor->throwOutDriver(vehicle->isLeftDoor(actor->vehicleExitMode));
-+        if (actor->isCurrentPlayer() && vehicle->driver->canFightPlayer())
-+            vehicle->driver->setCanFight(true);
-+        break;
-+    case 2:
-+        if (actor->isCurrentPlayer()) {
-+            if (actor->getWeapon()->getWeaponType() != 1) {
-+                actor->lowerWeapon(true);
-+                Player::s_player->previousWeapon = actor->getWeapon()->getWeaponType();
-+            }
-+            Application::GetInstance()->controlManager->lock();
-+        }
-+        if (actor->isPlayer())
-+            actor->setWeapon(1);
-+        else
-+            actor->changeWeapon(1);
-+        actor->enterVehicle(vehicle->isLeftDoor(actor->vehicleExitMode), true, false);
-+        break;
-+    case 3:
-+        actor->closeVehicleDoorFromInside(vehicle->isLeftDoor(actor->vehicleExitMode));
-+        break;
-+    case 4: {
-+        int door = vehicle->getOpenedDoors();
-+        if (door)
-+            actor->closeVehicleDoorFromInside(vehicle->isLeftDoor(door));
-+        if (actor->isCurrentPlayer())
-+            vehicle->setProperty(144, 1);
-+        break;
-+    }
-+    case 5:
-+        if (actor->isCurrentPlayer())
-+            Application::GetInstance()->controlManager->unlock();
-+        actor->vehicleExitMode = 0;
-+        if (actor->isCurrentPlayer()) {
-+            if (vehicle->driver) {
-+                vehicle->addPassenger(vehicle->driver);
-+                vehicle->driver->initAsPassenger();
-+            }
-+        } else if (vehicle->driver) {
-+            actor->initAsPassenger();
-+            vehicle->addPassenger(actor);
-+            break;
-+        }
-+        actor->drive();
-+        vehicle->startDriving();
-+        break;
-+    case 6:
-+        actor->thrownOutOfVehicle(vehicle->isLeftDoor(actor->vehicleExitMode));
-+        if (actor->isEnteringVehicle())
-+            vehicle->removePassenger(actor);
-+        break;
-+    case 7:
-+        if (actor->isPlayer())
-+            actor->setWeapon(1);
-+        else
-+            actor->changeWeapon(1);
-+        vehicle->openDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
-+        break;
-+    case 8:
-+        if (actor->isCurrentPlayer())
-+            Application::GetInstance()->controlManager->lock();
-+        actor->ejectFromVehicle(vehicle->isLeftDoor(actor->vehicleExitMode));
-+        if (actor->isEnteringVehicle())
-+            vehicle->removePassenger(actor);
-+        break;
-+    case 9:
-+        actor->getOutOfVehicle(vehicle->isLeftDoor(actor->vehicleExitMode), true);
-+        actor->show(false);
-+        break;
-+    case 10:
-+        vehicle->closeDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
-+        if (vehicle->isLeftDoor(actor->vehicleExitMode))
-+            actor->setAnimation2(24, 1.0f, false, 6, 125, 0);
-+        else
-+            actor->setAnimation2(25, 1.0f, false, 6, 125, 0);
-+        break;
-+    case 11:
-+        actor->finishedStopDriving();
-+        vehicle->setProperty(144, 0);
-+        actor->vehicleExitMode = 0;
-+        break;
-+    }
- }
- 
- IScriptCommand* ActorUpdateVehicleInteraction::create(Script* owner)
-@@ -8446,6 +8839,53 @@ void Dialog::setup()
+@@ -8561,6 +8839,53 @@ void Dialog::setup()
      listening = false;
  }
  
@@ -762,7 +619,7 @@ index e2565bf..36740c2 100644
  void Dialog::skip()
  {
      end();
-@@ -9513,6 +9953,20 @@ StoryWaitEscape::StoryWaitEscape(Script* owner) : ScriptCommand<Data::StoryWaitE
+@@ -9628,6 +9953,20 @@ StoryWaitEscape::StoryWaitEscape(Script* owner) : ScriptCommand<Data::StoryWaitE
  {
  }
  
@@ -783,7 +640,7 @@ index e2565bf..36740c2 100644
  void StoryWaitEscape::setup()
  {
  }
-@@ -9639,6 +10093,75 @@ void StoryWaitCheckpoint::skip()
+@@ -9754,6 +10093,75 @@ void StoryWaitCheckpoint::skip()
      CHudManager::displayOnMinimap(object, false, true);
  }
  
@@ -859,7 +716,7 @@ index e2565bf..36740c2 100644
  bool StoryWaitCheckpoint::update(int elapsed)
  {
      return UpdateCheckpoint(reinterpret_cast<Checkpoint*>(script->target), true);
-@@ -10144,6 +10667,39 @@ RaceStart::RaceStart(Script* owner) : ScriptCommand<Data::RaceStart>(owner)
+@@ -10259,6 +10667,39 @@ RaceStart::RaceStart(Script* owner) : ScriptCommand<Data::RaceStart>(owner)
  {
  }
  

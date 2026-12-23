@@ -4,7 +4,7 @@
 // halves of CharacterPhysicTargetCar.cpp and CharacterVisibility.cpp, and the unintegrated
 // legacy-b Player units) on one class view. Functions appear in retail address order.
 // Not reconstructed here yet: the constructors, Update, move, debug, canDetect, Respawn,
-// the context and weapon switches, the static initializer and the other open functions.
+// the context and weapon switches and the other open functions.
 //
 // Reconstructed from Miami retail assembly. The LevelObject and ISceneNode declarations
 // follow the infra-got view used by VehicleDestructors.cpp, which adapts gangstar-wch-decomp
@@ -72,7 +72,20 @@ public:
     T X, Y, Z;
 };
 template<class T> class CMatrix4;
-class quaternion;
+class quaternion {
+public:
+    quaternion() : X(0), Y(0), Z(0), W(1.0f) {}
+    quaternion& operator=(const quaternion& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        W = other.W;
+        return *this;
+    }
+
+    float X, Y, Z, W;
+};
 }
 namespace video {
 class IVideoDriver;
@@ -134,8 +147,10 @@ public:
     virtual void slot35();
     virtual void slot36();
     virtual void slot37();
-    virtual void slot38();
-    virtual void setRotation(const core::vector3d<float>& rotation); // 39 (+0x9c)
+    virtual const core::quaternion& getRotation() const;            // 38 (+0x98)
+    virtual void setRotation(const core::quaternion& rotation);     // 39 (+0x9c)
+    virtual const core::vector3d<float>& getRelativePosition() const; // 40 (+0xa0)
+    virtual void setPosition(const core::vector3d<float>& position); // 41 (+0xa4)
 };
 
 }
@@ -269,10 +284,16 @@ public:
     void Refilter(b2Shape* shape);
 };
 
+class LevelObject;
+
 class Box2DUserInfo {
 public:
+    Box2DUserInfo(LevelObject* owner, float a, float b, float c, float d, bool sensor, void* data,
+                  float e, float f);
     ~Box2DUserInfo();
     static void Free(void* storage);
+
+    unsigned char unobserved0[36];
 };
 
 class PhysicAttributes {
@@ -290,6 +311,46 @@ public:
 
 // ---------------------------------------------------------------------------
 // Game data and managers (partial interfaces).
+
+// Shared header statics; their dynamic initialisation is the TU's static initializer. Retail keeps
+// them and their tables in the plain .bss and .rodata sections, one block with shared anchors each,
+// so they are placed there explicitly; the rest of the file is built with -fdata-sections.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf __attribute__((section(".bss")))(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle __attribute__((section(".bss")))(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle __attribute__((section(".bss")))(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle __attribute__((section(".bss")))(scripted_vehicle_trans, 18);
+
+}
+}
 
 class LevelObject;
 class Character;
@@ -371,6 +432,17 @@ public:
 
 class CharacterAnimator {
 public:
+    struct AnimationInfo {
+        AnimationInfo() : unknown0(0), unknown4(0), node(0), unknown14(0), unknown18(0) {}
+
+        int unknown0;
+        int unknown4;
+        glitch::scene::ISceneNode* node;            // +0x08
+        int unobservedc[2];
+        int unknown14;
+        int unknown18;
+    };
+
     bool isCurrentMainAnimation(int animation) const;
     bool isCurrentSubAnimation(int animation) const;
     bool updateAnimation(int time);
@@ -438,6 +510,7 @@ public:
     void deactivateScreen();
     void setHUDWeapon(Weapon* weapon);
     void hide();
+    void showCash(bool visible);
     bool isInSniperHud() const;
     bool isInCameraHud() const;
 
@@ -471,6 +544,7 @@ public:
     void exitSniping(bool animate, bool instant);
     void enterVehicle(Character* character, Vehicle* vehicle, bool animate);
     void exitVehicle(bool animate);
+    void unlock();
 };
 
 class ITimer {
@@ -482,26 +556,14 @@ public:
     virtual unsigned int getTime();                 // 4 (+0x10)
 };
 
-// The application object exposes a resource owner through an unrecovered pointer chain.
-class ResourceOwner {
-public:
-    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
-    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
-    virtual void release(void* resource);           // 24 (+0x60)
-};
-
-struct ResourceHolder {
+struct SceneManager {
     unsigned char unobserved0[4];
-    ResourceOwner* owner;                           // +0x04
+    glitch::scene::ISceneNode* root;                // +0x04
 };
 
 struct Device {
     unsigned char unobserved0[0x1c];
-    ResourceHolder* holder;                         // +0x1c
+    SceneManager* sceneManager;                     // +0x1c
     ITimer* timer;                                  // +0x20
 };
 
@@ -513,14 +575,6 @@ public:
     Device* device;                                 // +0x179bc
     unsigned char unobserved179c0[0x179e4 - 0x179c0];
     CControlManager* controlManager;                // +0x179e4
-};
-
-class ScriptManager {
-public:
-    static ScriptManager* getInstance();
-    bool isInCinematic() const;
-    bool areBlockingCommandsSkipped() const;
-    void playerDrives(Vehicle* vehicle);
 };
 
 class EnvZoneMgr {
@@ -555,6 +609,7 @@ class WantedLevelManager {
 public:
     static WantedLevelManager* getInstance();
     void incrementMayhemPoints(int points);
+    void resetWantedLevel();
 };
 
 class Lock {
@@ -577,6 +632,7 @@ public:
 
 class GS3DStuff {
 public:
+    static void* getSkyBoxTexture();
     static void draw3DLineBuffered(const Vector3& from, const Vector3& to,
                                    glitch::video::SColor color);
 };
@@ -630,7 +686,7 @@ public:
     virtual unsigned short GetTriID() const;                              // 22 (+0x58)
     virtual Vector3 GetPosition() const;                                  // 23 (+0x5c)
     // Retail returns the rotation by reference; teleportTo hands it to ISceneNode::setRotation.
-    virtual const Vector3& GetRotation() const;                           // 24 (+0x60)
+    virtual const glitch::core::quaternion& GetRotation() const;                         // 24 (+0x60)
     virtual Vector3 GetRight() const;                                     // 25
     virtual Vector3 GetFront() const;                                     // 26 (+0x68)
     virtual void SetPosition(const Vector3&);                             // 27 (+0x6c)
@@ -683,9 +739,9 @@ struct CharacterPrefixFields {
     CharacterAnimator animator;                     // Character +0x2c
     unsigned char unobserved30[0x2e0 - 0x30];
     int animationSetId;                             // Character +0x2e0
-    unsigned char unobserved2e4[0x2f0 - 0x2e4];
-    glitch::scene::ISceneNode* shadowNode;          // Character +0x2f0
-    unsigned char unobserved2f4[0x3d0 - 0x2f4];
+    unsigned char unobserved2e4[0x2e8 - 0x2e4];
+    CharacterAnimator::AnimationInfo animationInfo; // Character +0x2e8
+    unsigned char unobserved304[0x3d0 - 0x304];
 };
 
 class EventListener {
@@ -804,6 +860,9 @@ public:
     void setDestination(const Vector3& destination, int mode);
     void cleanPhysic();
     Character* getTarget() const { return reinterpret_cast<Character*>(target); }
+    void bindAnimation(CharacterAnimator::AnimationInfo& info, glitch::scene::ISceneNode* node, bool reset);
+    bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
+    void updateSubAnimation();
 
     unsigned char unobserved3d4[0x450 - 0x3d4];
     bool coverFlag;                                 // +0x450
@@ -948,17 +1007,6 @@ public:
 // ---------------------------------------------------------------------------
 // Player: IMapTrackable primary, Character at +4 (its listener base at +980).
 
-struct PlayerResourceSlot {
-    PlayerResourceSlot() : unknown0(0), unknown4(0), resource(0), unknown14(0), unknown18(0) {}
-
-    int unknown0;
-    int unknown4;
-    void* resource;                                 // +0x08
-    unsigned char unobservedc[0x14 - 0xc];
-    int unknown14;
-    int unknown18;
-};
-
 class Player : public IMapTrackable, public Character {
 public:
     // Primary slots in retail _ZTV6Player order.
@@ -1010,7 +1058,7 @@ public:
     }
     virtual bool hasGun() const;                                          // 41
 
-    enum eContext { CONTEXT_0 };
+    enum eContext { CONTEXT_NONE = -1, CONTEXT_DEFAULT, CONTEXT_INTERIOR };
 
     static void DeletePlayer();
     LevelObject* _GetTarget();
@@ -1049,7 +1097,7 @@ public:
     void updateAnim(float time);
     void SetSpeed();
     void ResetPlayerTest(bool);
-    void switchContext(eContext context, bool force);
+    void switchContext(eContext context, bool save);
     void stopDriving(bool exitImmediately);
     void onTargetReached();
     void setLastUsedVehicle(Vehicle* vehicle);
@@ -1102,9 +1150,9 @@ public:
     int cash;                                       // +0x74c
     bool unknown750;                                // +0x750
     unsigned char unobserved751[0x754 - 0x751];
-    int skippedSlot;                                // +0x754, slot index the destructor leaves alone
-    glitch::scene::ISceneNode* resourceNodes[2];    // +0x758
-    PlayerResourceSlot resourceSlots[2];            // +0x760
+    eContext currentContext;                        // +0x754
+    glitch::scene::ISceneNode* contextNodes[2];    // +0x758
+    CharacterAnimator::AnimationInfo contextAnimations[2]; // +0x760
     int coverControl;                               // +0x798
     int coverRange;                                 // +0x79c (4: leaving cover)
     int distanceOnFoot;                             // +0x7a0
@@ -1123,6 +1171,51 @@ public:
     bool switchWeaponLocked;                        // +0x7e8
     unsigned char unobserved7e9[0x7ec - 0x7e9];
     WeaponInfos* weaponInfos;                       // +0x7ec
+};
+
+class Script;
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
+    bool areBlockingCommandsSkipped() const;
+    void playerDrives(Vehicle* vehicle);
+    void freezeRunningScripts(const Script* script, Player::eContext context, int id);
+    void unlockFrozenScripts();
+};
+
+class Mission {
+public:
+    int getState() const;
+};
+
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+
+    unsigned char unobserved0[4];
+    Mission* mission;                               // +0x04
+};
+
+class Map {
+public:
+    enum eMapType { MAP_CITY, MAP_INTERIOR };
+
+    static Map* getInstance();
+    void setMap(eMapType type);
+};
+
+class SaveGame {
+public:
+    SaveGame();
+    ~SaveGame();
+    static const char* GetDefaultFilename();
+    void SampleAndSave(const char* file);
+
+private:
+    int unknown0;
+    int unknown4;
 };
 
 enum { PLAYER_MAX_ARMOR = 200 };
@@ -1147,14 +1240,14 @@ void Player::cleanDriving()
 void Player::hide()
 {
     movementFlags |= 0x800;
-    shadowNode->setVisible(false);
+    animationInfo.node->setVisible(false);
     sceneNode->setVisible(false);
 }
 
 void Player::show(bool)
 {
     movementFlags &= ~0x800u;
-    shadowNode->setVisible(true);
+    animationInfo.node->setVisible(true);
     sceneNode->setVisible(true);
 }
 
@@ -1624,20 +1717,78 @@ void Player::ResetPlayerTest(bool)
     resetCollisions();
 }
 
+namespace {
+// Named array because this file does not emit its strings in retail order yet.
+const char playerSourceFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Player.cpp";
+}
+
+// Swaps the scene node, the animation state and the physics user data for those of a context. The
+// first visit to a context keeps the current node and binds a new animation state to it.
+void Player::switchContext(eContext context, bool save)
+{
+    const eContext previous = currentContext;
+    if (previous == context)
+        return;
+
+    if (StoryManager::getInstance()->mission->getState() != 4) {
+        ScriptManager::getInstance()->freezeRunningScripts(0, currentContext, -1);
+        currentContext = context;
+        ScriptManager::getInstance()->unlockFrozenScripts();
+    }
+    currentContext = context;
+
+    Application* application = Application::GetInstance();
+    Vector3 position(0.0f, 0.0f, 0.0f);
+    glitch::core::quaternion rotation;
+    if (sceneNode) {
+        position = sceneNode->getRelativePosition();
+        rotation = sceneNode->getRotation();
+    }
+    WantedLevelManager::getInstance()->resetWantedLevel();
+
+    if (!contextNodes[currentContext]) {
+        contextNodes[currentContext] = sceneNode;
+        bindAnimation(animationInfo, 0, true);
+        contextAnimations[currentContext] = animationInfo;
+        application->device->sceneManager->root->addChild(sceneNode);
+    } else {
+        sceneNode = contextNodes[currentContext];
+        animationInfo = contextAnimations[currentContext];
+    }
+    sceneNode->setRotation(rotation);
+    sceneNode->setPosition(position);
+
+    if (body->userData)
+        ::operator delete(body->userData);
+    b2Body* target = body;
+    target->userData = new (playerSourceFile, 1418, 0)
+        Box2DUserInfo(this, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f);
+    setAnimation2(83, 1.0f, false, 6, 125, 0);
+    resetCollisions();
+    CHudManager::s_hudManager->showCash(currentContext == CONTEXT_DEFAULT);
+    if (currentContext != CONTEXT_INTERIOR)
+        GS3DStuff::getSkyBoxTexture();
+    Map::getInstance()->setMap(static_cast<Map::eMapType>(currentContext == CONTEXT_INTERIOR));
+    if (save && previous != CONTEXT_NONE) {
+        SaveGame saveGame;
+        saveGame.SampleAndSave(SaveGame::GetDefaultFilename());
+    }
+}
+
 Player::~Player()
 {
     WeaponManager::s_weaponManager->releaseWeaponInfos(weaponInfos);
     weaponInfos = 0;
     cleanPhysic();
-    ResourceOwner* owner = Application::GetInstance()->device->holder->owner;
+    glitch::scene::ISceneNode* root = Application::GetInstance()->device->sceneManager->root;
     for (int i = 0; i < 2; ++i) {
-        if (i != skippedSlot) {
-            if (resourceNodes[i]) {
-                resourceNodes[i]->remove();
-                resourceNodes[i]->drop();
+        if (i != currentContext) {
+            if (contextNodes[i]) {
+                contextNodes[i]->remove();
+                contextNodes[i]->drop();
             }
-            if (resourceSlots[i].resource)
-                owner->release(resourceSlots[i].resource);
+            if (contextAnimations[i].node)
+                root->removeChild(contextAnimations[i].node);
         }
     }
     Character::clean();
@@ -1673,7 +1824,7 @@ void Player::Load(const Structs::Player& data, glitch::collada::CColladaFactory*
     animator.animationSet = AnimationManager::getInstance()->getAnimationSet(animationSetId);
     loaded6cc = data.unknown68;
     loaded6d0 = data.unknown60;
-    switchContext(CONTEXT_0, false);
+    switchContext(CONTEXT_DEFAULT, false);
     AnimationManager::getInstance()->getCombatAnimList(*this, *getWeapon());
     loaded5d8 = data.unknown6c;
     init();
@@ -1701,6 +1852,42 @@ int Player::applyDamage(int damage, int type, LevelObject* source)
         return Character::applyDamage(damage, type, source);
     }
     return 0;
+}
+
+void Player::finishedStopDriving()
+{
+    vehicle->setProperty(144, 0);
+    const bool animationLocked = hasFlag(0x40000000);
+    const bool fromBoat = vehicle->boatFlag;
+    Character::finishedStopDriving();
+    if (isCurrentPlayer()) {
+        setWeapon(unknown724);
+        CControlManager* controls = Application::GetInstance()->controlManager;
+        CHudManager* hud;
+        if (!ScriptManager::getInstance()->isInCinematic()) {
+            hud = CHudManager::s_hudManager;
+            hud->activateScreen();
+        } else {
+            hud = CHudManager::s_hudManager;
+        }
+        controls->exitVehicle(!(movementFlags & 0x400)
+            && !ScriptManager::getInstance()->isInCinematic() && !(movementFlags & 0x40000));
+        if (!ScriptManager::getInstance()->isInCinematic() && !hasFlag(0x20))
+            controls->unlock();
+        if (hud->speedometer)
+            hud->speedometer->owner = this;
+    }
+    getWeapon()->show();
+    cinematicVehicle = true;
+    movementFlags &= ~0x10000u;
+    if (!hasFlag(0x20)) {
+        if (fromBoat)
+            setAnimation2(134, 1.0f, false, 6, 125, 0);
+        else if (!animationLocked)
+            setAnimation2(83, 1.0f, false, 6, 125, 0);
+    }
+    updateSubAnimation();
+    movementFlags &= ~0x1000u;
 }
 
 void Player::drive()
@@ -1822,8 +2009,7 @@ inline unsigned int withMovementMode(unsigned int flags, unsigned int mode)
     return preservedFlags | mode;
 }
 
-// Named arrays because this file does not emit its strings in retail order yet.
-const char playerSourceFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Player.cpp";
+// Named array because this file does not emit its strings in retail order yet.
 const char playerSoundSet[] = "PlayerJohnny";
 }
 
@@ -1832,13 +2018,13 @@ Player::Player()
       cinematicVehicle(true), unknown715(false), invulnerable(false), moveX(0.0f),
       stopFlag71c(false), destinationCancelTime(0), unknown724(1), unknown728(0),
       speed(0.0f), rich(false), unknown749(false), cash(10000), unknown750(false),
-      skippedSlot(-1), coverControl(1), coverRange(4), distanceOnFoot(0), distanceByCarBike(0),
+      currentContext(CONTEXT_NONE), coverControl(1), coverRange(4), distanceOnFoot(0), distanceByCarBike(0),
       distanceByChopper(0), distanceByBoat(0), driftDistance(0), jumpDistance(0), unknown7b8(0),
       unknown7bc(0.0f, 0.0f, 0.0f), restorePending(false), savedPosition(0.0f, 0.0f, 0.0f),
       savedMatID(0), savedTriID(0), switchWeaponLocked(false)
 {
     weaponInfos = WeaponManager::s_weaponManager->getWeaponInfos();
-    memset(resourceNodes, 0, sizeof(resourceNodes));
+    memset(contextNodes, 0, sizeof(contextNodes));
     s_player = this;
     Device* device = Application::GetInstance()->device;
     movementFlags = withMovementMode(movementFlags, 1);

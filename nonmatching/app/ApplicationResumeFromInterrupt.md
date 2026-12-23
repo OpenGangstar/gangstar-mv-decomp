@@ -14,3 +14,7 @@
   setters taking (data, driver) and (driver, data), a setter that also takes the
   main-menu flag, and direct member stores. The first four give identical bytes
   (14 differing, same r1/r2 swap); the other two are worse (27 and 18).
+
+2026-12-24: this file compiled once more, unchanged, with the present flags of `tu-application`:
+the r1/r2 swap in the tail is still there. The object is 144 bytes, because this file addresses
+its two strings through one anchor.

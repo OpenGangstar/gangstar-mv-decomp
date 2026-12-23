@@ -55,6 +55,14 @@ public:
 
     T X, Y, Z;
 };
+
+template<class T> class dimension2d {
+public:
+    dimension2d(T width, T height) : Width(width), Height(height) {}
+
+    T Width, Height;
+};
+
 }
 
 namespace ps {
@@ -89,6 +97,12 @@ private:
     };                       // +12
     char* nameFinish;        // +28
     const char* nameStorage; // +32
+
+public:
+    const core::dimension2d<int>& getSize() const { return size; }
+
+private:
+    core::dimension2d<int> size; // +36
 };
 } // namespace video
 
@@ -180,6 +194,7 @@ public:
     // Boost's "safe bool": a pointer to a data member that is null when px is null.
     typedef T* intrusive_ptr::*unspecified_bool_type;
     operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+    bool operator!() const { return px == 0; }
     T* operator->() const { return px; }
     T* get() const { return px; }
 
@@ -333,7 +348,70 @@ private:
 } // namespace std
 
 namespace glitch {
+namespace core {
+template<class T> class CMatrix4 {
+public:
+    CMatrix4()
+    {
+        memset(M, 0, sizeof(M));
+        M[0] = static_cast<T>(1);
+        M[5] = static_cast<T>(1);
+        M[10] = static_cast<T>(1);
+        M[15] = static_cast<T>(1);
+        definitelyIdentity = true;
+    }
+
+    T M[16];
+    bool definitelyIdentity; // +64
+};
+
+template<class T> class position2d {
+public:
+    position2d(T x, T y) : X(x), Y(y) {}
+
+    T X, Y;
+};
+
+template<class T> class rect {
+public:
+    rect(T left, T top, T right, T bottom)
+        : UpperLeftCorner(left, top), LowerRightCorner(right, bottom) {}
+
+    position2d<T> UpperLeftCorner;
+    position2d<T> LowerRightCorner;
+};
+} // namespace core
+
 namespace video {
+
+enum E_TRANSFORMATION_STATE { ETS_VIEW, ETS_WORLD };
+enum E_MATERIAL_TYPE { EMT_TYPE_11 = 11 };
+
+class SColor {
+public:
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+        : b(blue), g(green), r(red), a(alpha) {}
+
+    unsigned char b, g, r, a;
+};
+
+class CVertexAttributeMap;
+
+class CMaterial {
+public:
+    void grab() const { ++referenceCount; }
+    void drop() const;
+    unsigned char getTechnique() const;
+
+private:
+    mutable int referenceCount; // +0
+};
+
+class C2DDriver {
+public:
+    void draw2DRectangle(const core::rect<int>& destination, const core::rect<int>& source,
+                         const SColor* colors, const core::rect<int>* clip);
+};
 
 class CTextureManager {
 public:
@@ -348,6 +426,16 @@ public:
 glitch::video::CTextureManager* GetTextureManager();
 
 typedef boost::intrusive_ptr<glitch::video::ITexture> TexturePtr;
+typedef boost::intrusive_ptr<glitch::video::CMaterial> MaterialPtr;
+
+// Retail calls the material pointer's destructor out of line.
+namespace boost {
+template<> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+}
+
+namespace GS3DStuff {
+MaterialPtr CreateMaterial(const char* texture, glitch::video::E_MATERIAL_TYPE type);
+}
 
 namespace gameswf {
 struct render_state;
@@ -587,7 +675,9 @@ struct RenderTarget {
     ViewportRect viewport;
 };
 
-class VideoDriver {
+namespace glitch {
+namespace video {
+class IVideoDriver {
 public:
     virtual void unknown0();
     virtual void unknown1();
@@ -596,6 +686,23 @@ public:
     virtual void unknown4();
     virtual void beginScene2D();
     virtual void endScene2D();
+    virtual void unknown7();
+    virtual void unknown8();
+    virtual void unknown9();
+    virtual void unknown10();
+    virtual void unknown11();
+    virtual void unknown12();
+    virtual void unknown13();
+    virtual void unknown14();
+    virtual void unknown15();
+    virtual void unknown16();
+    virtual void unknown17();
+    virtual void unknown18();
+    virtual void setTransform(glitch::video::E_TRANSFORMATION_STATE state,
+                              const glitch::core::CMatrix4<float>& matrix); // +76
+
+    void setMaterial(const MaterialPtr& material, unsigned char technique,
+                     const boost::intrusive_ptr<glitch::video::CVertexAttributeMap>* attributeMap);
 
     const ViewportRect& getViewPort() const { return targetsEnd[-1]->viewport; }
     glitch::video::CTextureManager* getTextureManager() const { return textureManager; }
@@ -606,14 +713,20 @@ private:
     unsigned char unknown208[224 - 208];
     glitch::video::CTextureManager* textureManager; // +224
 };
+} // namespace video
+} // namespace glitch
+
+typedef glitch::video::IVideoDriver VideoDriver;
 
 class Device {
 public:
     VideoDriver* getVideoDriver() const { return driver; }
+    glitch::video::C2DDriver* get2DDriver() const { return driver2D; }
 
 private:
     unsigned char unknown0[16];
-    VideoDriver* driver;
+    VideoDriver* driver;                // +16
+    glitch::video::C2DDriver* driver2D; // +20
 };
 
 class Application {
@@ -1345,6 +1458,7 @@ public:
     void initMap();
     void update(StateMachine* machine);
     void draw(const StateMachine* machine);
+    void drawLowMemory();
     void _drawMap() const;
     void switchTo(const char* name, bool silent);
     void clearFocus();
@@ -1467,6 +1581,8 @@ static const char menuManagerSourcePath[]
     __attribute__((section(".rodata._ZL21menuManagerSourcePath"))) = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuManager.cpp";
 static const char emptyTexturePath[]
     __attribute__((section(".rodata._ZL16emptyTexturePath"))) = "./1x1.bmp";
+static const char splashTexturePath[]
+    __attribute__((section(".rodata._ZL17splashTexturePath"))) = "./splash.bmp";
 static const char chapterTwoTexturePath[]
     __attribute__((section(".rodata._ZL21chapterTwoTexturePath"))) = "./chapter2-2.bmp";
 static const char tutorialStateName[]
@@ -1484,12 +1600,6 @@ static TouchRegion s_cheatActivationZonesReference[2] = {
     TouchRegion(0.0f, 0.0f, 100.0f, 50.0f),
     TouchRegion(380.0f, 0.0f, 480.0f, 50.0f),
 };
-
-// drawLowMemory, which is not matched yet, owns these: a function static with its guard and
-// a counter.
-static int lowMemoryGuardStorage __attribute__((used));
-static int lowMemoryMaterialStorage __attribute__((used));
-static int lowMemoryTimerStorage __attribute__((used));
 
 int MenuManager::s_screenWidth;
 int MenuManager::s_screenHeight;
@@ -1976,6 +2086,43 @@ glitch::video::ITexture* SwfTextureLoader(const char* name, int, int)
     if (texture)
         s_textures.push_back(texture);
     return texture.get();
+}
+
+// Reproduces the retail clone of IVideoDriver::setMaterial(material, 0): set the material with
+// its current technique and no attribute map.
+static __attribute__((noinline)) void setDriverMaterial(VideoDriver* driver, const MaterialPtr& material)
+{
+    driver->setMaterial(material, material ? material->getTechnique() : 0xff, 0);
+}
+
+// Blinks the splash texture near the corner of the screen, 16 frames on and 16 frames off.
+void MenuManager::drawLowMemory()
+{
+    using glitch::core::rect;
+    using glitch::video::SColor;
+
+    VideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    glitch::video::C2DDriver* driver2D = Application::GetInstance()->GetDevice()->get2DDriver();
+    static MaterialPtr gLowMemoryMat;
+    static int gTimer;
+
+    if (!gLowMemoryMat)
+        gLowMemoryMat = GS3DStuff::CreateMaterial(splashTexturePath, glitch::video::EMT_TYPE_11);
+    if ((gTimer & 16) == 0) {
+        TexturePtr texture = driver->getTextureManager()->getTexture(splashTexturePath, 0);
+        if (!texture || !gLowMemoryMat)
+            return;
+        driver->setTransform(glitch::video::ETS_WORLD, glitch::core::CMatrix4<float>());
+        const rect<int> source(0, 0, texture->getSize().Width, texture->getSize().Height);
+        const rect<int> destination(16, 16, 32, 32);
+        const SColor colors[4] = {
+            SColor(255, 0, 0, 0), SColor(255, 0, 0, 0), SColor(255, 0, 0, 0), SColor(255, 255, 255, 255),
+        };
+        setDriverMaterial(driver, gLowMemoryMat);
+        driver2D->draw2DRectangle(destination, source, colors, 0);
+        setDriverMaterial(driver, MaterialPtr());
+    }
+    ++gTimer;
 }
 
 void MenuManager::tearDown()
