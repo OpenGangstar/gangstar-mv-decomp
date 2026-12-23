@@ -464,7 +464,6 @@ lowres-city-scene-manager-ctor
 main-menu-update
 make-material-solid
 map-destructors
-memmgr-destructor
 memory-front-ends
 menu-callbacks
 menu-dialog-got-focus

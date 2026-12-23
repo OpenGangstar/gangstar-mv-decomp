@@ -6,8 +6,9 @@
 // Allocation front ends route through the active memory block when one is
 // open, otherwise through the global memory manager. MemMgr serves requests
 // from its dlmalloc mspaces in order and falls back to the system heap.
-// MemMgr::Free/Alloc are retail WEAK (inline header members). MemMgr::~MemMgr (WEAK, referenced
-// only by the open GetMemMgr) stays in memmgr-destructor.
+// MemMgr::Free/Alloc are retail WEAK (inline header members). MemMgr::~MemMgr (WEAK,
+// referenced only by the open GetMemMgr, absorbed from memmgr-destructor) is kept_weak:
+// __attribute__((used)) emits it until GetMemMgr is matched.
 
 extern "C" {
 typedef void* mspace;
@@ -17,6 +18,7 @@ void mspace_free(mspace space, void* pointer);
 void* malloc(unsigned int size);
 unsigned int malloc_usable_size(const void* pointer);
 void free(void* pointer);
+unsigned int destroy_mspace(mspace space);
 }
 
 namespace swf {
@@ -51,6 +53,7 @@ public:
     void Free(void* pointer);
     void* Alloc(unsigned int size, const char* file, int line);
     void* Realloc(void* pointer, unsigned int size, const char* file, int line);
+    __attribute__((used)) ~MemMgr();
 
     void* unknown0;
     MemArena arenas[16];            // +0x04
@@ -171,6 +174,16 @@ inline void* MemMgr::Alloc(unsigned int size, const char*, int)
     if (systemBytes > peakSystemBytes)
         peakSystemBytes = systemBytes;
     return malloc(size);
+}
+
+// Releases the arenas newest first.
+inline MemMgr::~MemMgr()
+{
+    for (int i = arenaCount - 1; i >= 0; --i) {
+        destroy_mspace(arenas[i].space);
+        free(arenas[i].base);
+    }
+    arenaCount = 0;
 }
 
 static inline bool IsStaticPointer(void* pointer)

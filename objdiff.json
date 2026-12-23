@@ -4084,11 +4084,6 @@
       "base_path": "build/android-arm/base/core-trivial-family.o"
     },
     {
-      "name": "memmgr-destructor",
-      "target_path": "build/android-arm/target/memmgr-destructor.o",
-      "base_path": "build/android-arm/base/memmgr-destructor.objdiff.elf"
-    },
-    {
       "name": "node-destructor",
       "target_path": "build/android-arm/target/node-destructor.o",
       "base_path": "build/android-arm/base/node-destructor.objdiff.elf"

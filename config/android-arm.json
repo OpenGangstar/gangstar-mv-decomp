@@ -54290,40 +54290,6 @@
         }
       }
     },
-    "memmgr-destructor": {
-      "source": "src/game/core/MemMgrDestructor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN6MemMgrD1Ev": {
-          "kind": "code",
-          "address": "0x2811d1"
-        }
-      },
-      "external_functions": {
-        "destroy_mspace": {
-          "address": "0x27f4fd",
-          "size": 96,
-          "sha256": "26fdcdc3b841550508b551d02428c7dff6c60d5fe50463e8c628e44f07a24488"
-        },
-        "free": {
-          "address": "0x375be1",
-          "size": 1404,
-          "sha256": "d1e1cdce277583194a74f92122f9bb94e6ffecea2a87b42636615ceebc79c96b"
-        }
-      }
-    },
     "node-destructor": {
       "source": "src/game/core/NodeDestructor.cpp",
       "flags": [
@@ -79229,6 +79195,10 @@
           "address": "0x28109d",
           "kind": "code"
         },
+        "_ZN6MemMgrD1Ev": {
+          "kind": "code",
+          "address": "0x2811d1"
+        },
         "_Z10CustomFreePvi": {
           "address": "0x2813b9",
           "kind": "code"
@@ -79371,6 +79341,11 @@
           "size": 180,
           "sha256": "22ecd055c815ba15434cbdaf8d66845a40e263018dd67cd1bc3b920a9e037eeb"
         },
+        "destroy_mspace": {
+          "address": "0x27f4fd",
+          "size": 96,
+          "sha256": "26fdcdc3b841550508b551d02428c7dff6c60d5fe50463e8c628e44f07a24488"
+        },
         "free": {
           "address": "0x375be1",
           "size": 1404,
@@ -79435,7 +79410,13 @@
           "sha256": "566ff5a8b47fabe75028528088038fd57a6000de3b06ffd13a48b1f2040f3527",
           "merged_foreign": true
         }
-      }
+      },
+      "kept_weak": [
+        "_ZN6MemMgrD1Ev"
+      ],
+      "discarded_definitions": [
+        "_ZN6MemMgrD2Ev"
+      ]
     },
     "tu-jni-glresloader": {
       "source": "src/game/app/jni_GLResLoader.c",
