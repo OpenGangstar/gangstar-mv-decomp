@@ -3100,3 +3100,11 @@ verified Vehicle.cpp functions into one translation-unit source
 Totals are unchanged at 5,234/8,045 functions and 335,796/918,742 code
 bytes. Later TU merges follow this recipe, with ownership per translation
 unit.
+
+### TU rollout batch 1
+
+[tu-batch-1.md](docs/matches/tu-batch-1.md) merges AnimationManager.cpp
+(29 functions) and Boat.cpp (56 functions) into translation-unit units,
+absorbing 27 legacy units, and matches 51 more ScriptCommands vtable-closure
+slots plus a Boat.cpp thunk. The repository reaches 5,286/8,045 functions and
+338,382/918,742 code bytes.
