@@ -87,12 +87,4 @@ void DebugProfile::draw2D(glitch::video::IVideoDriver*)
 {
 }
 
-class SceneCamera {
-public:
-    bool isOnWater() const;
-};
-
-bool SceneCamera::isOnWater() const
-{
-    return false;
-}
+// SceneCamera::isOnWater is defined in SceneCamera.cpp (its retail TU).

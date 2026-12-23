@@ -690,9 +690,6 @@ resume-state-from-interrupt
 safe-delete-array
 scene-animation-set
 scene-animation-set-buffers
-scene-camera-init
-scene-camera-load
-scene-camera-update
 scene-node-manager-constructors
 scene-node-manager-destructors
 scene-node-manager-get-pool-id

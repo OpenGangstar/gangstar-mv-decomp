@@ -239,11 +239,6 @@
       "base_path": "build/android-arm/base/follow-camera-update.objdiff.elf"
     },
     {
-      "name": "scene-camera-load",
-      "target_path": "build/android-arm/target/scene-camera-load.o",
-      "base_path": "build/android-arm/base/scene-camera-load.elf"
-    },
-    {
       "name": "car-sounds-update",
       "target_path": "build/android-arm/target/car-sounds-update.o",
       "base_path": "build/android-arm/base/car-sounds-update.elf"
@@ -1852,16 +1847,6 @@
       "name": "camera-facing",
       "target_path": "build/android-arm/target/camera-facing.o",
       "base_path": "build/android-arm/base/camera-facing.elf"
-    },
-    {
-      "name": "scene-camera-update",
-      "target_path": "build/android-arm/target/scene-camera-update.o",
-      "base_path": "build/android-arm/base/scene-camera-update.elf"
-    },
-    {
-      "name": "scene-camera-init",
-      "target_path": "build/android-arm/target/scene-camera-init.o",
-      "base_path": "build/android-arm/base/scene-camera-init.elf"
     },
     {
       "name": "race-add-opponent",
@@ -4867,6 +4852,11 @@
       "name": "tu-file-stream",
       "target_path": "build/android-arm/target/tu-file-stream.o",
       "base_path": "build/android-arm/base/tu-file-stream.objdiff.elf"
+    },
+    {
+      "name": "tu-scene-camera",
+      "target_path": "build/android-arm/target/tu-scene-camera.o",
+      "base_path": "build/android-arm/base/tu-scene-camera.objdiff.elf"
     }
   ]
 }
