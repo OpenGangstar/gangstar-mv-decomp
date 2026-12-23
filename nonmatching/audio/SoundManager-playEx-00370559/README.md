@@ -28,3 +28,22 @@ Compiled on their own with the flags of `tu-sound-manager`; nothing was linked.
 - Attempt 5: the same vector shape with the normal flags and the nested gate: 672/680 B, 310
   differing. The register assignment is still that of attempt 2: GOT base r4, `this` r5, `id`
   r6 and `loop` r7, against r8, r6, sl and r9 in retail.
+
+## Analysis without a new attempt (still 5 of 6 used)
+
+From the tree dumps of attempt 2, compiled again unchanged:
+
+- The gate is the likely root of the allocation difference. Both conditions jump straight to the -1 of the
+  return value, and GCC then gives the first test 96% towards the -1 return. The body starts at
+  frequency 244 of 10000, while its loops keep about 730 to 870. Values set at the entry (GOT base, `this`,
+  `id`, `loop`) therefore get the low registers. Retail has them in high registers.
+- In retail the first test jumps over the second one to the -1 return, and the second test falls into it.
+  So the second test must be likely after the first.
+- Unrelated small functions with 20 gate forms (inline predicates, nested tests, a result variable, `goto`,
+  `switch`, one shared or two separate returns) all put the -1 return after the first test. An inline
+  predicate `!a || b` does remove the 96% (both tests become 50%), but not the wrong block order.
+- Independent of the gate: retail reads `Sound_Lengths[id]` and the time before the first store into the
+  new object. That points to a constructor, `new LoopedSound(id, Sound_Lengths[id], currentTime)`.
+
+No form explains the block order, so the last attempt was not used. A sixth form should combine the
+constructor with a gate that gives retail's order.
