@@ -8,6 +8,7 @@ android-touch-event	residual	AndroidTouchEvent needs -fno-data-sections for its 
 application-instance	profile	profile
 cash-draw2d-thunk	residual	verified thunk whose target Cash::draw2d is unmatched; a TU unit cannot emit the thunk without defining draw2d (rendering)
 character-blood-puddle-objects	profile	profile
+character-deleting-destructor	residual	D0 calls ~Character D1, and D1/D2 (212 bytes each) are not matched yet
 character-free-blood-objects	profile	profile
 character-onspawn	profile	profile
 character-remove-collisions	profile	profile
