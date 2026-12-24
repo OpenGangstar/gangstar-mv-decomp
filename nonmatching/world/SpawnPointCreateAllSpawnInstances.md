@@ -2,8 +2,8 @@
 
 - Symbol: `_ZN10SpawnPoint23CreateAllSpawnInstancesEv`, retail 0x32d648,
   308 bytes, area world.
-- Attempts: 5 of 6 (1 under got-tools-v3, 4 under got-tools-v3.2).
-- Best: 312/308 bytes, diff_bytes=234, non_reloc_diff=200,
+- Attempts: 6 of 6 (limit). The saved source is form 6 (round 21, last section).
+- Form 5: 312/308 bytes, diff_bytes=234, non_reloc_diff=200,
   first_non_reloc_diff=0xc (flags plus `-fno-data-sections`).
   Suggest fails first with `generic GOT: 0x32d672: not a Thumb BL/BLX`
   because the code differs. local_rodata/static_initializer were never
@@ -57,3 +57,31 @@ load for `deactivate` (`ldmia r4!, {r0}`), so the increment is in the body and t
 The draft steps the pointer at the top of the next iteration and enters the loop with a jump. Retail also keeps the
 running offset on the stack (sp+0), not in sl. The loop shape should be corrected before the registers
 are compared again. No form was found that predicts both, so the last attempt is unused.
+
+## Form 6 (r21-d23): retail's size, two differences left
+
+Form 6 has 308 of 308 bytes. The pool loop, the frame, the spill slots and the register of every
+variable are retail's. It writes the pool loop as West Coast Hustle's exact source does,
+`s_spawnPool[slot]` with `++slot`, instead of stepping a pointer.
+
+Why this works, from the dumps of form 5:
+
+- `s_spawnPool[slot]` is an array reference with a known bound of 256. GCC derives an iteration
+  estimate from it and predicts 99 percent for the loop, where a stepped pointer gives 91 percent.
+- The pool loop is then the hottest loop. `&counts`, used by the first loop nest, gets a lower
+  allocation priority than the hoisted zero. So the zero takes fp and `&counts` goes to the stack.
+- The final value of `slot` is replaced by `slot + count`, as in retail.
+
+Left, both caused by the surrounding unit and not by the statements:
+
+1. Retail adds 112 to the address of the pairs, because the three transition tables come first in
+   `.rodata`. Here the pairs come first. GCC places them when it expands the function, and here the
+   function is expanded before the static initializer (retail has it after, at the higher address).
+   Functions expanded after the initializer are those with a call that is inlined late, or that
+   call a clone. A helper in this function that is inlined late would give retail's order.
+2. Retail sets `metatype` to zero before `slot`, and stores r7 for `slot`. Here `slot` comes first,
+   which also rotates the scratch registers r0 to r3 down to the end of the loop. This is the order
+   of two PHI nodes. In form 5 it was retail's, with the same declaration order, so it is not fixed
+   by the statements. A simple model of the variable hash table did not reproduce it.
+
+Every other difference follows from these two. Not tested: any other form or place in the unit.
