@@ -65,3 +65,18 @@ iterator to be renamed by PRE. A named `const` end iterator in front of the loop
 probably follow from the number of the end address, but that was not derived, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): MenuManagerDrawMap.cpp in today's tu-menu-manager-map: 588/588, 42 differing bytes.
+
+## Round 29 (r29-w5): attempts 7 to 9, parked
+
+All three give the same bytes as the saved form (588 bytes, 42 different), with `cmp it, end` in both loop tests:
+
+| Attempt | Form |
+| --- | --- |
+| 7 | `const iterator end = minimap->trackedObjects.end();` named before the loop |
+| 8 | `operator!=` as `!(*this == other)`, still with the argument by value |
+| 9 | a plain iterator class without a user copy constructor, `operator!=` taking a const reference (the class that matched in `Character::bindAnimation`) |
+
+What the dumps show: early inlining gives the end address a new, high SSA version (117 to 125). The iterator's PHI is made later, by the early scalar
+replacement, and takes the version that forwprop released last. That is 17 in every form, the result of the first call of the loop test. So
+neither the iterator class nor a named end iterator changes the order. The end address must be a plain pointer computed in the function itself (a
+version from the first SSA pass), or the last released version must be one of the inlined ones. Neither was tried. Attempts so far: 9.
