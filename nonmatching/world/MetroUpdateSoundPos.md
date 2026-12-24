@@ -38,3 +38,7 @@ The saved unit form was recompiled unchanged (320 bytes, same difference). Two c
 
 No source for condition 2 was found. The `__builtin_expect` on the sound handle in the saved form is also a stand-in for an unknown
 form, so the structure of the branches is probably still wrong. Attempts: 6.
+
+The round 21 finding about late inlining (r21-d2: a `crossProduct` with a named result) was checked by reading only. None of the four open
+Metro functions calls `crossProduct`; in this file only the exact orientation function does. A small vector helper that is inlined late after an early return
+could give the 61% of the distance test in condition 2. The 39% of the branch before it would still need a source, so there is still no proposal.

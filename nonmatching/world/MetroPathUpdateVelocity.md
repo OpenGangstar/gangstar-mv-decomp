@@ -61,3 +61,9 @@ block of the second test, with both below 20% of the entry frequency. Two separa
 `if (factor > 1.0f) factor = 1.0f;` and then `if (factor < 0.1f) {...}` instead of `else if`. The clamp is then predicted at
 50% (not 39%), and DOM threads the 1.0 edge past the second test, so no instruction is added. The block reordering
 simulator gives retail's order for the resulting frequencies. Not compiled; attempts: 6.
+
+## Correction: snippets counted as attempts (r21-d9)
+
+The test snippets `th.cpp` and `th2.cpp` repeat the statement sequence of this function with other names and fewer fields. That is not allowed,
+so they are not unrelated snippets, and each compiled file counts as an attempt: 2. Attempts so far: 8 (before round 21: 6).
+Each file held several variants. The snippets were compiled on their own, not against retail, and the text for the function itself was not compiled.

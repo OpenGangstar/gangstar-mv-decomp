@@ -39,6 +39,12 @@ The description of the return values above is wrong. Buttons 0 and 2 and an unkn
 0x35a2e4 (`movs r0, #1`). Only the two guards return false. This is why all six forms keep the result in r3. The exact `Options::Notify` and
 `Infos::Notify` in `tu-menu-state` have the same shape and set r0 in each return block. A corrected text for that unit is in
 rollout/r21/proposals/0x35a2cc.md of the worker pool. Open: why retail merges only the pushes of the buttons 0 and 2. Not compiled; attempts: 6.
+
+## Correction: snippets counted as attempts (r21-d9)
+
+The test snippets `ret.cpp`, `ret2.cpp` and `ret3.cpp` repeat the statement sequence of this function with other names and fewer fields. That is not allowed,
+so they are not unrelated snippets, and each compiled file counts as an attempt: 3. Attempts so far: 9 (before round 21: 6).
+Each file held several variants. The snippets were compiled on their own, not against retail, and the text for the function itself was not compiled.
 ## Approved extra compile, round 21: miss
 
 Attempts so far: 10 (6 above, 3 snippets in round 21, and this form, the one extra compile that the user approved). No
