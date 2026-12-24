@@ -36,8 +36,8 @@ saved order, so the branch estimates that give retail's order can be searched:
   about 34 to 44%; 28% (the test alone) gave no hit in 60,000 samples.
   The unit's own `c_str()` (`if (size != -1) return local; return heap;`) has
   37.8% when it is the only one in a function, because the early-return
-  estimate then joins the size test; a second copy in the same function keeps
-  only 28%. This was measured on neutral accessor snippets. A helper that fills
+  estimate then joins the size test; if it is inlined early several times,
+  copies before the last have only 28%. This was measured on neutral accessor snippets. A helper that fills
   the event, called for both notifications and inlined after branch prediction,
   would therefore give 37.8% in both places. That is the best lead here.
 - Both `!(flags & 0x40)` tests need about 61% or more for the notify arm (50%
