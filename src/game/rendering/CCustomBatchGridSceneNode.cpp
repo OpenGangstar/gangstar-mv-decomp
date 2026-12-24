@@ -9,12 +9,12 @@
 // on one class view. Functions appear in retail address order.
 //
 // The retail-WEAK copies that no matched code of this file references are selected
-// too: SViewRectSub, buildTextureMatIdMap<256> and the SToProcess destructors and out
+// too: buildTextureMatIdMap<256> and the SToProcess destructors and out
 // as kept_weak; the IViewCallback and SToDelete destructors, in and out through their
 // weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
 // here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md),
 // createCollisions (nonmatching/rendering/BatchGridCollisions.md) and the large unmatched
-// members (billboards, cells, texture pool).
+// members (billboards, texture pool).
 //
 // onRegisterSceneNode is the key function, so this file emits the class's vtable, VTT and
 // construction vtables (uncredited; the linked vtable and VTT equal retail). They hold the weak
@@ -29,7 +29,8 @@
 //
 // setReleased calls a local IPA clone of vector<SSegment*>::resize (size argument
 // folded to 0); resizeSegmentsToZero stands in for it (a local extra whose linked
-// bytes and relocations are verified equal to the clone's; uncredited).
+// bytes and relocations are verified equal to the clone's; uncredited). updateCells calls
+// the clone for vector<vector2d<int> >, and resizeCellsToZero stands in for that one.
 //
 // Reconstructed from Miami retail assembly. Class view: offsets are those of the
 // retail loads and stores; gaps are unobserved.
@@ -81,6 +82,13 @@ template <typename T>
 struct vector3d {
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
     bool operator!=(const vector3d<T>& other) const { return X != other.X || Y != other.Y || Z != other.Z; }
     vector3d<T> operator+(const vector3d<T>& other) const
     {
@@ -322,7 +330,9 @@ public:
     CBatchMesh* m_segments;                    // +0x12c
     unsigned char unknown130[0x15c - 0x130];
     core::dimension2d<unsigned int> gridSize;  // +0x15c
-    unsigned char unknown164[0x180 - 0x164];
+    unsigned char unknown164[0x170 - 0x164];
+    core::vector2d<float> gridOrigin;          // +0x170
+    core::vector2d<float> gridExtent;          // +0x178
 };
 
 struct SGridCell {
@@ -524,6 +534,8 @@ public:
     }
 
     unsigned int size() const { return _M_finish - _M_start; }
+    T* begin() const { return _M_start; }
+    T* end() const { return _M_finish; }
     T& operator[](unsigned int index) { return _M_start[index]; }
 
     void push_back(const T& value)
@@ -882,6 +894,22 @@ typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::
 // (erase(begin(), end()) when not empty, otherwise an empty fill-insert at the end).
 void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment* const& value);
 
+// The same clone for vector<vector2d<int> >::resize(0, value).
+void resizeCellsToZero(std::vector<glitch::core::vector2d<int> >* list, const glitch::core::vector2d<int>& value);
+
+// How often a segment is held by loaded cells, and by cells loaded in this update.
+struct SSegmentUse {
+    unsigned char cells;
+    unsigned char added;
+};
+
+// The begin and end of a cell's segment list.
+struct SSegmentRange {
+    explicit SSegmentRange(const SegmentList& list) : first(list.begin()), last(list.end()) {}
+    glitch::scene::CBatchMesh::SSegment** first;
+    glitch::scene::CBatchMesh::SSegment** last;
+};
+
 extern bool g_createCollisions;
 extern std::queue<void*> gCollisionSegmentHandles;
 extern std::queue<void*> g_removedCollisionSegmentHandles;
@@ -961,6 +989,11 @@ public:
     };
 
     struct SViewRect {
+        // Converts world coordinates to cells of the node.
+        SViewRect(float x0, float y0, float x1, float y1, const CCustomBatchGridSceneNode& node)
+            : X0(node.toCellX(x0)), Y0(node.toCellY(y0)), X1(node.toCellX(x1)), Y1(node.toCellY(y1)) {}
+        SViewRect(float left, float top, float right, float bottom) : X0(left), Y0(top), X1(right), Y1(bottom) {}
+        SViewRect(const SViewRect& other) : X0(other.X0), Y0(other.Y0), X1(other.X1), Y1(other.Y1) {}
         float X0;   // +0
         float Y0;   // +4
         float X1;   // +8
@@ -968,10 +1001,10 @@ public:
     };
 
     // Visits the cells of view: out() for those also inside other, in() for the rest.
-    // A header inline that retail keeps as a weak copy; its callers are not matched yet,
-    // so `used` emits it (kept_weak).
-    __attribute__((used)) void SViewRectSub(const SViewRect& view, const SViewRect& other,
-                                            IViewCallback& callback, int first, int second)
+    // A header inline that retail keeps as a weak copy and updateCells calls out of line. GCC
+    // inlines it there without `noinline`.
+    __attribute__((used, noinline)) void SViewRectSub(const SViewRect& view, const SViewRect& other,
+                                                      IViewCallback& callback, int first, int second)
     {
         if (view.X1 - view.X0 == 0.0f && view.Y1 - view.Y0 == 0.0f)
             return;
@@ -1007,12 +1040,32 @@ public:
     void updateBillboards();
     void setLoaded(int x, int y);
     void setReleased(int x, int y);
+    bool doStream(glitch::scene::CBatchMesh::SSegment* segment);
     bool doRelease(void* segment) const;
     void CreateCollisions(void* segment);
     static void CreateCollisions(const glitch::core::vector3d<float>& a, const glitch::core::vector3d<float>& b,
                                  const glitch::core::vector3d<float>& c, bool oneSided, void* data,
                                  BodyVector* bodies, const glitch::core::vector3d<float>& d, int triangle,
                                  bool sensor);
+    void updateCells(glitch::core::vector3d<float>& position, float radius, float margin);
+
+    // The extra call level decides the order of the spill slots in updateCells.
+    float scaleX(float x) const { return (x - gridOrigin.X) * gridSize.Width / gridExtent.X; }
+    float scaleY(float y) const { return (y - gridOrigin.Y) * gridSize.Height / gridExtent.Y; }
+    float toCellX(float x) const { return scaleX(x); }
+    float toCellY(float y) const { return scaleY(y); }
+
+    // Converts all four world coordinates before it builds the rectangle.
+    SViewRect getCells(float x0, float y0, float x1, float y1) const
+    {
+        return SViewRect(toCellX(x0), toCellY(y0), toCellX(x1), toCellY(y1));
+    }
+
+    const SegmentList& getCell(int x, int y) const
+    {
+        return reinterpret_cast<const SegmentList*>(gridCells)[x * gridSize.Height + y];
+    }
+    SSegmentUse& getUse(int segment) const { return reinterpret_cast<SSegmentUse*>(gridVisible)[segment]; }
 
     SToProcess toProcess;                                           // +0x188
     SToDelete toDelete;                                             // +0x194
@@ -1183,6 +1236,19 @@ void removeCollisions(CCustomBatchGridSceneNode* node, glitch::core::vector3d<fl
     g_MutexRemovedCollision.Unlock();
 }
 
+void resizeCellsToZero(std::vector<glitch::core::vector2d<int> >* list, const glitch::core::vector2d<int>& value)
+{
+    glitch::core::vector2d<int>* start = list->_M_start;
+    glitch::core::vector2d<int>* finish = list->_M_finish;
+    unsigned int size = finish - start;
+    if (0 < size) {
+        if (finish != start)
+            list->_M_finish = start;
+    } else {
+        list->_M_fill_insert(finish, 0, value);
+    }
+}
+
 // Queues the loaded cell and remembers it as the last one.
 void CCustomBatchGridSceneNode::setLoaded(int x, int y)
 {
@@ -1311,4 +1377,68 @@ void CreateCollisionCallback(int unused, void* handle, void* user)
 {
     if (__builtin_expect(g_createCollisions, 0))
         gCollisionSegmentHandles.push(handle);
+}
+
+// Loads the cells that came into view since the last position and releases those that
+// are now further away than radius plus margin.
+// A header inline that retail keeps as a weak copy; its caller is not matched yet, so `used` emits it (kept_weak).
+inline __attribute__((used)) void CCustomBatchGridSceneNode::updateCells(
+    glitch::core::vector3d<float>& position, float radius, float margin)
+{
+    typedef glitch::core::vector2d<int> Cell;
+    resizeCellsToZero(&cellsToProcess, Cell(0, 0));
+    resizeCellsToZero(&cellsToDelete, Cell(0, 0));
+
+    const SViewRect view(position.X - radius, position.Y - radius, position.X + radius,
+                         position.Y + radius, *this);
+    const SViewRect last(getCells(lastPosition.X - radius, lastPosition.Y - radius, lastPosition.X + radius,
+                                  lastPosition.Y + radius));
+    const SViewRect inner(view);
+    SViewRectSub(inner, last, toProcess, gridSize.Width, gridSize.Height);
+
+    radius += margin;
+    const SViewRect outerView(position.X - radius, position.Y - radius, position.X + radius,
+                              position.Y + radius, *this);
+    const SViewRect outerLast(getCells(lastPosition.X - radius, lastPosition.Y - radius,
+                                       lastPosition.X + radius, lastPosition.Y + radius));
+    const SViewRect outer(outerView);
+    SViewRectSub(outerLast, outer, toDelete, gridSize.Width, gridSize.Height);
+
+    if (cellsToProcess.size() == 0 && cellsToDelete.size() == 0)
+        return;
+
+    for (unsigned int i = 0; i < cellsToProcess.size(); ++i) {
+        const Cell cell = cellsToProcess[i];
+        setLoaded(cell.X, cell.Y);
+        const SSegmentRange range(getCell(cell.X, cell.Y));
+        for (glitch::scene::CBatchMesh::SSegment** it = range.first; it != range.last; ++it) {
+            if (doStream(*it)) {
+                const int index = (*it)->index;
+                ++getUse(index).cells;
+                ++getUse(index).added;
+            }
+        }
+    }
+
+    for (unsigned int i = 0; i < cellsToDelete.size(); ++i) {
+        const Cell cell = cellsToDelete[i];
+        setReleased(cell.X, cell.Y);
+        const SSegmentRange range(getCell(cell.X, cell.Y));
+        for (glitch::scene::CBatchMesh::SSegment** it = range.first; it != range.last; ++it) {
+            const int index = (*it)->index;
+            if (doRelease(reinterpret_cast<void*>(index)) && getUse(index).cells == 1 && getUse(index).added == 0)
+                getUse(index).cells = 0;
+            else if (getUse(index).cells != 0)
+                --getUse(index).cells;
+        }
+    }
+
+    for (unsigned int i = 0; i < cellsToProcess.size(); ++i) {
+        const Cell& cell = cellsToProcess[i];
+        const SSegmentRange range(getCell(cell.X, cell.Y));
+        for (glitch::scene::CBatchMesh::SSegment** it = range.first; it != range.last; ++it)
+            --getUse((*it)->index).added;
+    }
+
+    lastPosition = position;
 }
