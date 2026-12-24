@@ -23,3 +23,9 @@ Remaining differences in attempt 5:
 3. **HUD manager load:** retail loads `s_hudManager` after the `target == meleePartner` compare on each path, with the outer-zone path falling into the inner-zone call that reuses r5. Our hoisted local `hud` loads it before the compare. Without the local, the layout is worse (165 diffs).
 4. **Final compare:** `target->meleePartner == self` gives `subs r0, r7, r0`; retail has `subs r0, r0, r7`. Not resolved with locals either.
 5. Size is 8 B short: the duplicated return block and the HUD load placement.
+
+## Diagnosis r21-d22 (saved form recompiled unchanged; still 6 attempts)
+
+552 of 560 bytes. The four differences are the load of the HUD manager in both arms, one return block, and two compares. The proposal
+for 0x327bd4 (confidence medium) covers all of them: a local copy of `this`, one combined visibility condition, the HUD manager read
+in both arms, and a getter for the melee partner. The block reordering simulator gives retail's order for it. It has not been compiled.
