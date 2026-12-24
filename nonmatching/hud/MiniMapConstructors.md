@@ -25,3 +25,10 @@ call whose arguments are evaluated in retail order.
 The retail tail is 8 bytes longer: it loads each coordinate into a spare register
 (r7/r3) and moves it into the argument register. This suggests the region is
 read through another object or copy rather than directly.
+
+## Round 21 (worker r21-d11)
+
+No proposal. Retail keeps both coordinates of a corner in registers before the first sum: the second one is in r7, which
+survives the call. The scheduler later moves its load down past the library call. Ours delays each load to its sum. The
+source probably reads both coordinates of a corner first and then writes them, but the form that also gives the
+order X, Y for the upper corner was not found. Attempts so far: 6.

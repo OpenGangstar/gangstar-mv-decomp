@@ -32,6 +32,12 @@ Tried:
 
 The status above gives six attempts.
 
+## Round 21 (worker r21-d11)
+
+Proposal: rollout/r21/proposals/0x320090.md, not compiled, medium confidence. It uses an explicit memberwise
+`vector3d::operator=` and `position = position + origin`, which should give the retail order Y, Z, X of the sums. The
+operand order of the Width product and the register at +0x76 are not explained by it. Attempts so far: 18. Twelve
+snippet forms that repeat the addition and the following call are counted, so this is far over the limit of 6.
 ## Approved form (worker r21-x3, 2026-12-24; attempts so far: 19)
 
 The count is the one of the proposal: 6 earlier forms, 12 snippets that repeat statements of this function, and this

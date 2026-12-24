@@ -21,6 +21,11 @@ Next (expected to match): compute the colour as
 `*(const unsigned int*)((bytes + pixel * 4) + paletteOffset)` — the same
 "element first, section offset second" order verified for ASprite records.
 
+## Round 21 (worker r21-d11)
+
+The front end folds `(p + a)[i]` to `p + (a + b)`. The proposal (rollout/r21/proposals/0x3636b8.md, not compiled)
+keeps the first sum in its own variable. Attempts so far: 8. Two snippet bodies that repeat the palette read are
+counted, so this is over the limit of 6.
 ## Object match (worker r21-x3, 2026-12-24; attempts so far: 9)
 
 The user approved one more form, the text of `rollout/r21/ask-1/0x3636b8.md`. It was compiled once, inside

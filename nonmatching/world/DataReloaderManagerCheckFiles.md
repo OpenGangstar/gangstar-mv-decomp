@@ -32,3 +32,10 @@ ours has them the other way round.
 
 Wrapping the rebuild in `if (anyChanged) { ... if (entry->changed) { ... } }`
 gives the same bytes. Six attempts in all, limit reached.
+
+## Round 21 (worker r21-d11)
+
+No proposal. The two moves are register copies that the allocator puts on the edge into the second loop, in ascending order of
+the pseudo registers: `this` is 153 and the GOT base 155. Retail has them reversed, so the value copied to r7 has the
+higher number there. A parameter always gets its number before the GOT base, and a source-level copy of `this` gets a
+lower one still. No source form was found. Attempts so far: 6.
