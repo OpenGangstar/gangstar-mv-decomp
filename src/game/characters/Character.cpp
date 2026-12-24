@@ -1634,6 +1634,32 @@ struct LevelObjectDispatch__f45 {
     vector3df (*getForward)(LevelObject*); 
 };
 
+struct BoundingBox__f96 {
+    unsigned char unknown0[0x8];
+    float minZ;   // +8
+    unsigned char unknown12[0x14 - 0xc];
+    float maxZ;   // +20
+};
+
+struct SceneNodeDispatch__f96 {
+    void* unknown0[14];
+    const float* (*getAbsoluteTransformation)(glitch::scene::ISceneNode*); // +56
+};
+
+struct CharacterDispatch__f96 {
+    void* unknown0[23];
+    vector3df (*getPosition)(Character*);                          // +92
+    const glitch::core::quaternion& (*getRotation)(Character*);    // +96
+    void* unknown100[2];
+    void (*setPosition)(Character*, const vector3df&);             // +108
+    void* unknown112;
+    void (*setRotation)(Character*, const glitch::core::quaternion&); // +116
+    void* unknown120[9];
+    const BoundingBox__f96* (*getBoundingBox)(Character*);         // +156
+    void* unknown160[43];
+    void (*leaveVehicle)(Character*, bool);                        // +332
+};
+
 struct CharacterDispatch__f45 {
     void* unknown0[67];
     LevelObject* (*getVehicle)(Character*); 
@@ -2075,6 +2101,9 @@ class PhysicAttributes {
 public:
     float GetHeight(const glitch::core::vector3d<float>& position, float height, int, bool);
     void Init(unsigned short room, unsigned short triangle, const glitch::core::vector3d<float>& position);
+    static glitch::core::vector3d<float> GetRandomDestination(unsigned short triangle,
+        unsigned short& newTriangle, const glitch::core::vector3d<float>& position, float minRadius,
+        float maxRadius);
     static int MATERIAL_TYPE_WATER;
     static b2World* s_world;
     void SetPhysicInfo(const PhysicAttributes& other, int, int);
@@ -3115,6 +3144,9 @@ public:
     const CharacterDispatch__f44* dispatch__f44() const { return *reinterpret_cast<const CharacterDispatch__f44* const*>(this); }
     void pitManeuver();
     const CharacterDispatch__f45* dispatch__f45() const { return *reinterpret_cast<const CharacterDispatch__f45* const*>(this); }
+    unsigned short teleportToNearestTriangle(unsigned short triangle);
+    const CharacterDispatch__f96* dispatch__f96() const { return *reinterpret_cast<const CharacterDispatch__f96* const*>(this); }
+    float getHeight__f96() { const BoundingBox__f96* box = dispatch__f96()->getBoundingBox(this); return box->maxZ - box->minZ; }
     void elevate(float height);
     const void* vtable__f46() const { return *reinterpret_cast<const void* const*>(this); }
     const void* vtable__f47() const { return *reinterpret_cast<const void* const*>(this); }
@@ -4721,6 +4753,27 @@ void Character::setOnFire()
         if (!isDead())
             shout(15);
     }
+}
+
+unsigned short Character::teleportToNearestTriangle(unsigned short triangle)
+{
+    if (isInAVehicle())
+        dispatch__f96()->leaveVehicle(this, false);
+    unsigned short newTriangle;
+    vector3df destination = PhysicAttributes::GetRandomDestination(triangle, newTriangle,
+        dispatch__f96()->getPosition(this), 0.0f, 0.0f);
+    dispatch__f96()->setPosition(this, destination);
+    glitch::core::quaternion rotation;
+    const vector3df& up = vector3df(0.0f, 0.0f, 1.0f);
+    const float* transform = (*reinterpret_cast<const SceneNodeDispatch__f96* const*>(sceneNode))
+        ->getAbsoluteTransformation(sceneNode);
+    rotation.rotationFromTo(up, vector3df(transform[8], transform[9], transform[10]));
+    dispatch__f96()->setRotation(this, rotation * dispatch__f96()->getRotation(this));
+    physics->Init(triangle, newTriangle, dispatch__f96()->getPosition(this));
+    destination.Z = physics->GetHeight(destination, getHeight__f96(), 0, false);
+    dispatch__f96()->setPosition(this, destination);
+    goToIdle();
+    return newTriangle;
 }
 
 glitch::core::vector3d<float> Character::GetPosition() const

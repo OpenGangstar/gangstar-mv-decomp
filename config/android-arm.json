@@ -68878,6 +68878,10 @@
         "_ZN9Character23reloadWeaponImmediatelyEv": {
           "kind": "code",
           "address": "0x30ef95"
+        },
+        "_ZN9Character25teleportToNearestTriangleEt": {
+          "kind": "code",
+          "address": "0x316729"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -69938,6 +69942,11 @@
           "address": "0x2c6e19",
           "size": 316,
           "sha256": "388a948f94a43d1387d04e3fea95e8f6abc523a38736b1c63b5d2d986f2a2813"
+        },
+        "_ZN16PhysicAttributes20GetRandomDestinationEtRtRKN6glitch4core8vector3dIfEEff": {
+          "address": "0x2af845",
+          "size": 736,
+          "sha256": "20e23553b0dc6b918559accd3e6445c05bf4550358fa4d4168ccc1d82ce64416"
         }
       },
       "external_globals": {
