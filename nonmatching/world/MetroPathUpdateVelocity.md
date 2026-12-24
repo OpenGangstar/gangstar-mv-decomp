@@ -53,3 +53,11 @@ it has here (39% of the near-stop path, from the early-return heuristic).
 
 Earlier attempts 1 to 4: pointer-walk loop (worse), vector-like `StopList` with `operator[]`,
 `operator-=` delta (no change), selecting a stop pointer and copying it afterwards (worse).
+
+## Round 21 diagnosis (r21-d9)
+
+Form 6 was recompiled unchanged (436 bytes). The retail block order needs a 1.0 block that is at least as frequent as the
+block of the second test, with both below 20% of the entry frequency. Two separate tests give this:
+`if (factor > 1.0f) factor = 1.0f;` and then `if (factor < 0.1f) {...}` instead of `else if`. The clamp is then predicted at
+50% (not 39%), and DOM threads the 1.0 edge past the second test, so no instruction is added. The block reordering
+simulator gives retail's order for the resulting frequencies. Not compiled; attempts: 6.
