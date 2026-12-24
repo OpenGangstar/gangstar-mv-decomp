@@ -15467,6 +15467,10 @@
           "kind": "code",
           "address": "0x3508f5"
         },
+        "_ZN13CameraManager9enterModeEiP11LevelObjectfi": {
+          "kind": "code",
+          "address": "0x3509a9"
+        },
         "_ZN13CameraManager14updateUpVectorEf": {
           "kind": "code",
           "address": "0x350bb5"
@@ -15607,6 +15611,11 @@
           "size": 280,
           "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
         },
+        "_ZN9HudScreen10resetTouchEv": {
+          "address": "0x2bd535",
+          "size": 10,
+          "sha256": "a970cc82f2b81955b6c30b348524a1d2b2473ea11811f9b526744e57fc319855"
+        },
         "_ZNK6Camera11getPositionEv": {
           "address": "0x34ff99",
           "size": 4,
@@ -15693,6 +15702,9 @@
         }
       },
       "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
         "_ZN11LevelObject6s_typeE": {
           "got_slot": "0x67412c"
         },
@@ -15720,6 +15732,11 @@
           "address": "0x5c2b30",
           "size": 24,
           "sha256": "30898627b194c09ca8e6d61f239f70e6f6adf92801464a8205e445577d5704d8"
+        },
+        ".rodata._ZN13CameraManager9enterModeEiP11LevelObjectfi": {
+          "address": "0x5c2b48",
+          "size": 24,
+          "sha256": "1d9b1d30227adf654d4e311c0c7e5e97419c29d7acdddbe07db81194e07e70e7"
         }
       },
       "tu": {

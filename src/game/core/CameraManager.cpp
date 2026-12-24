@@ -5,7 +5,7 @@
 // on one class view. Functions appear in retail address order.
 // CameraManager::update (formerly CameraManagerUpdate.cpp, profile miami_camera_manager_update_v1)
 // and AnimatableType<vector3d<float> >::update (formerly AnimatableVectorUpdate.cpp; retail WEAK,
-// emitted here for update) are absorbed. enterMode and updateFreeLook are not matched yet.
+// emitted here for update) are absorbed. updateFreeLook is not matched yet.
 //
 // Reconstructed from Miami retail assembly. Names follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 (src/game/core/CameraManager.cpp) where an
@@ -214,6 +214,18 @@ public:
     static vector3df updateShakeFx(int milliseconds);
 };
 
+class HudScreen {
+public:
+    void resetTouch();
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+    unsigned char unknown0[0x90];
+    HudScreen* screen;                  // +0x90
+};
+
 class SoundManager {
 public:
     static SoundManager* getInstance();
@@ -373,6 +385,7 @@ public:
 
     void setTarget(LevelObject* target);
     LevelObject* getTarget() const;
+    void enterMode(int newMode, LevelObject* target, float transition, int flags);
     void setFOV(float degrees);
     float getFOV() const;
     void zoom(float amount);
@@ -559,6 +572,48 @@ void CameraManager::goBehind(LevelObject* object)
     positionTransition.begin(position, followCamera->getPosition(), 0.3f);
     lookAtTransition.begin(lookAt, followCamera->getLookAt(), 0.3f);
     behind = true;
+}
+
+// Switches to camera mode 0..5 and initialises the new camera. With an old camera and a
+// non-negative transition time the view blends from the old camera to the new one; otherwise the
+// scene camera snaps to the new view.
+void CameraManager::enterMode(int newMode, LevelObject* target, float transition, int flags)
+{
+    CHudManager::s_hudManager->screen->resetTouch();
+    unknown24 = false;
+    unknown4 = newMode;
+
+    vector3df position(0.0f, 0.0f, 0.0f);
+    vector3df lookAt(0.0f, 0.0f, 0.0f);
+    bool hadCamera = false;
+    if (currentCamera) {
+        position = currentCamera->getPosition();
+        lookAt = currentCamera->getLookAt();
+        currentCamera->exit();
+        hadCamera = true;
+    }
+    switch (unknown4) {
+    case 0: currentCamera = followCamera; break;
+    case 1: currentCamera = vehicleCamera; break;
+    case 2: currentCamera = flyingCamera; break;
+    case 3: currentCamera = camera3; break;
+    case 4: currentCamera = fpsCamera; break;
+    case 5: currentCamera = debugCamera; break;
+    }
+    currentCamera->init(target, flags);
+    if (hadCamera && transition >= 0.0f) {
+        positionTransition.begin(position, currentCamera->getPosition(), transition);
+        lookAtTransition.begin(lookAt, currentCamera->getLookAt(), transition);
+        behind = true;
+    } else {
+        sceneCamera->setPosition(currentCamera->getPosition());
+        sceneCamera->setTarget(currentCamera->getLookAt());
+        const vector3df newPosition = currentCamera->getPosition();
+        positionTransition.begin(newPosition, currentCamera->getPosition(), transition);
+        const vector3df newLookAt = currentCamera->getLookAt();
+        lookAtTransition.begin(newLookAt, currentCamera->getLookAt(), transition);
+        currentCamera->enter();
+    }
 }
 
 void CameraManager::updateUpVector(float angle)

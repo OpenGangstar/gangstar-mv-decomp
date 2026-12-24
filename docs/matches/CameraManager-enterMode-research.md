@@ -1,4 +1,10 @@
-# CameraManager::enterMode (0x3509a8, 524 B), nonmatching
+# CameraManager::enterMode (0x3509a8, 524 B)
+
+## Update 2026-12-25: matched
+
+The form proposed in the last section matches: 524 bytes, linked bytes exact, in `src/game/core/CameraManager.cpp`
+(`tu-camera-manager`, all symbols exact). It was the eighth compiled form. The blend branch comes first and the snap branch keeps its
+locals. The sections below are the history from before the match; the saved source they name was removed.
 
 Source: `CameraManagerEnterMode.cpp`. This would be a GOT unit (the HUD
 manager through the GOT, plus a jump table in .rodata). The harness was
@@ -45,4 +51,4 @@ The saved form was rebuilt unchanged in today's unit: 524/524, the same 17 bytes
 - Reload hands out r0, r2 and r3 in rotation over the blocks in source order. With the blend branch first, the last pick before the
   0.0f of the snap branch is r2, so 0.0f gets r3 and the duration r0, as in retail. All other picks stay the same.
 - A model of sched2, checked against the dump of the saved form, then gives retail's order for the whole first `begin`.
-- Next form: blend branch first, with the locals kept. Not compiled; it needs the user's permission (proposal 0x3509a8 of round 28).
+- Next form: blend branch first, with the locals kept. It was compiled once with the user's permission and matched.
