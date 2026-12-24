@@ -5,7 +5,7 @@
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
 // closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
-// onEvent, notifyTargeted, OnDespawn and die.
+// onEvent, OnDespawn and die.
 // NPC::onEvent differs in one branch sense (nonmatching/ai/NPCOnEvent.md); it is an uncredited
 // open extra, because its IEventReceiver thunk matches.
 //
@@ -733,6 +733,7 @@ public:
 class WeaponManager {
 public:
     static Weapon* createWeapon(int type);
+    static bool isMeleeWeapon(int type);
 };
 
 class AnimationManager {
@@ -1020,7 +1021,7 @@ public:
     unsigned char unobserved460[0x464 - 0x460];
     int unknown464;                                     // +0x464
     unsigned char unobserved468[0x4b8 - 0x468];
-    int unknown4b8;                                     // +0x4b8
+    Character* unknown4b8;                              // +0x4b8, the character that targets this one
     unsigned char unobserved4bc[0x4e8 - 0x4bc];
     AIController* ai;                                   // +0x4e8
     int behavior;                                       // +0x4ec
@@ -1101,6 +1102,7 @@ public:
     void tagForKill(bool tagged);
     void equipWeapon();
     void notifyAttacked(LevelObject* attacker);
+    void notifyTargeted(bool targeted, Character* character);
     void UpdateCarPosIfUnderWheel();
     LevelObject* getAttacker() const { return attacker; }
     static bool requestToken(const NPC* npc, bool renew);
@@ -1269,6 +1271,24 @@ void NPC::notifyAttacked(LevelObject* source)
         attacker = source;
         if (!GameObjectManager::isCritter(this))
             EventManager::s_eventManager->raise(EvNPCAttacked(this));
+    }
+}
+
+void NPC::notifyTargeted(bool targeted, Character* character)
+{
+    Application::GetInstance();
+    if (targeted) {
+        if (WeaponManager::isMeleeWeapon(character->getWeapon()->getWeaponType()))
+            return;
+        if (Player::s_player == character) {
+            if (GameObjectManager::isCop(this))
+                WantedLevelManager::getInstance()->incrementMayhemPoints(0);
+        }
+        if (!unknown4b8)
+            playSFX(5);
+        unknown4b8 = character;
+    } else {
+        unknown4b8 = 0;
     }
 }
 

@@ -50334,6 +50334,10 @@
         "_ZN3NPC4initEv": {
           "kind": "code",
           "address": "0x326425"
+        },
+        "_ZN3NPC14notifyTargetedEbP9Character": {
+          "kind": "code",
+          "address": "0x325f05"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -50682,6 +50686,11 @@
           "address": "0x3e9671",
           "size": 6,
           "sha256": "ccc6a42a13ddebe7707591d9ac480ae781757f9cb3ed8ade6b2a6756ff6cb7b8"
+        },
+        "_ZN13WeaponManager13isMeleeWeaponEi": {
+          "address": "0x2c78c5",
+          "size": 36,
+          "sha256": "1e52fca865050cc91d2fc02eb52bc17f0ebf296de80c89c882d249d29ea8f350"
         }
       },
       "external_globals": {
