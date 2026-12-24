@@ -41075,6 +41075,14 @@
         "_ZThn4_N6Player4moveEff": {
           "kind": "code",
           "address": "0x32978c"
+        },
+        "_ZThn4_N6Player9canDetectEP9Character": {
+          "kind": "code",
+          "address": "0x327bc0"
+        },
+        "_ZN6Player9canDetectEP9Character": {
+          "kind": "code",
+          "address": "0x327bd5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -42152,6 +42160,36 @@
           "size": 12,
           "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
           "plt_got": "0x673c20"
+        },
+        "_ZN11LevelObject17isVisibleOnScreenEv": {
+          "address": "0x29fb21",
+          "size": 54,
+          "sha256": "08b009a4c61e883873e8f11e82d75a8bc1850c29c41edf0ecf61e6dee526d9b4"
+        },
+        "_ZNK6Weapon10getRangeSQEv": {
+          "address": "0x2c553d",
+          "size": 8,
+          "sha256": "ca68a54302b785d548f768eacf7327600158282c3dfadfc9c6331070372b17ef"
+        },
+        "_ZNK6Weapon7isMeleeEv": {
+          "address": "0x2c55f1",
+          "size": 16,
+          "sha256": "b17bd29e30d607e1c1be24cd6b348762902d4ab8e4834fbc3e2bf78f6091e900"
+        },
+        "_ZNK9HudScreen23isInsideScreenInnerZoneEP11LevelObject": {
+          "address": "0x2bd7a1",
+          "size": 32,
+          "sha256": "73d50eeffe47b7e6a7dafc037b86081ff87c3af5858d8d0363e16c533e2e346b"
+        },
+        "_ZNK9HudScreen23isInsideScreenOuterZoneEP11LevelObject": {
+          "address": "0x2bd779",
+          "size": 38,
+          "sha256": "3b2e3df6ce48398880be9fed3ff860427e8af8ef0d4a8d146336721ce49285a7"
+        },
+        "_ZN9Character9canDetectEPS_": {
+          "address": "0x30da05",
+          "size": 168,
+          "sha256": "3c9374159f7d80b176673f085b829b6dd31a1fcfeab2eab8218a34d7ce758332"
         }
       },
       "external_globals": {
@@ -42377,7 +42415,6 @@
           "_ZNK7Vehicle12isLowVehicleEv",
           "_ZNK7Vehicle20isCompletelyGroundedEv",
           "__aeabi_d2f",
-          "__aeabi_fcmplt",
           "g_tweakPlayerHealth",
           "g_tweakedPlayerHealth",
           "sqrt"
