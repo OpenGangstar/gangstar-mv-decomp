@@ -74,3 +74,34 @@ towards body creation, because jump threading removes the frequency of the type 
 body arm to stay the likelier one. No source form known.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridCollisions.cpp` (createCollisions) in today's `tu-batch-grid`: 608/608, 58 differing bytes.
+
+## Round 29 (r29-w5): buildCollisions attempts 7 to 12, 6 bytes left, parked
+
+Best form: `BatchGridBuildCollisions.patch` (attempt 11, against `CCustomBatchGridSceneNode.cpp`), 692/692, 6 differing non-relocation bytes.
+`removeCollisions` stays exact with it. The unit itself is unchanged.
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 7 | type read once into `const short type` | 808 bytes, GCC merges the tests into range tests |
+| 8 | the eight type tests in the same `if` as `ext && ext->body && size() == 0` | 692, 18 bytes |
+| 9 | 8 with the existing helper `getSegmentExt` | same bytes as 8 |
+| 10 | 8 with the segment work in a static function with one caller | same bytes as 8, but better frequencies |
+| 11 | 10 with `if (!isSegmentLoaded(..) \|\| !intersectsWithBox(..)) push; else ...` | 692, 6 bytes |
+| 12 | 10 with `const bool ready = a && b; if (!ready) push; else ...` | same bytes as 8 |
+
+Confirmed causes:
+
+- Placement of the `CreateCollisions` block. Type 1 has its own jump past the last `type == 10` test, and GCC subtracts its frequency (28 percent of
+  the first type test) from that test. With two nested `if`s the rest has 0 percent for body creation. With one `if` the edge of the outer condition
+  is larger and body creation keeps 54 to 59 percent.
+- Order of the `_M_push_back_aux_v` call and the `CreateCollisions` block at the end: by frequency. A call as the first statement of the
+  loaded arm (the static function) gives that arm 29 percent, so the two become 37 and 38 instead of 26 and 39.
+- Registers at +0x1da and +0x236: the reload registers go round in the order of the blocks. Retail's entry block of the segment work comes after the loop
+  latch in that order, which the negated condition with `push` first gives.
+
+The six bytes left (+0x14e to +0x15e) exchange r2 and r3 in the inlined `push`. The entry block of `push` has frequency 179 in ours and its
+continuation 507, so the copy of `handle` is allocated before `finish.cur` and takes r3. Retail needs an entry block of more than half the
+continuation's frequency; in attempts 8, 10 and 12 it has 654 and the registers are right, but there the segment work is in line again.
+
+To try next: `if (!isSegmentLoaded(..)) push; else if (!intersectsWithBox(..)) push; else ...`, whose two equal copies GCC can merge after the register
+allocation, or the condition in an inline predicate with an early `return false`. Attempts so far: 12.

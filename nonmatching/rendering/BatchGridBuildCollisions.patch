@@ -1,0 +1,65 @@
+diff --git a/src/game/rendering/CCustomBatchGridSceneNode.cpp b/src/game/rendering/CCustomBatchGridSceneNode.cpp
+index 30baa42c..936014d9 100644
+--- a/src/game/rendering/CCustomBatchGridSceneNode.cpp
++++ b/src/game/rendering/CCustomBatchGridSceneNode.cpp
+@@ -1311,6 +1311,28 @@ CCustomBatchGridSceneNode::CCustomBatchGridSceneNode(
+ 
+ bool isCollisionSegment(CCustomBatchGridSceneNode* node, void* segment);
+ 
++// Builds the body of a loaded segment that has none yet.
++static void createSegmentBody(CCustomBatchGridSceneNode* node, glitch::scene::CBatchMesh::SSegment* segment,
++                              void* handle)
++{
++    SSegmentExt* ext = node->m_segments->getSegment(reinterpret_cast<int>(handle))->ext;
++    if (ext && ext->body && ext->body->bodies.size() == 0
++        && (ext->getType() == 1 || ext->getType() == 3 || ext->getType() == 2 || ext->getType() == 5
++            || ext->getType() == 4 || ext->getType() == 6 || ext->getType() == 9 || ext->getType() == 10)) {
++        if (ext->getType() == 6 || ext->getType() == 9 || ext->getType() == 10) {
++            node->CreateCollisions(reinterpret_cast<void*>(segment->index));
++        } else if (ext->body) {
++            b2Body* body = PhysicAttributes::s_world->CreateBody(&ext->body->bodyDef);
++            body->CreateShape(ext->body->shape);
++            ext->body->bodies.push_back(body);
++            if (ext->getType() == 3 || ext->getType() == 2 || ext->getType() == 5) {
++                ext->Restore();
++                segment->active = true;
++            }
++        }
++    }
++}
++
+ // NONMATCHING, uncredited (open extra; 100 linked bytes differ, same size). See
+ // nonmatching/rendering/BatchGridCollisions.md.
+ // Builds the bodies of the queued segments that lie inside box. Segments that are not
+@@ -1329,28 +1351,10 @@ void buildCollisions(CCustomBatchGridSceneNode* node, std::queue<void*>& segment
+         if (!segment->bounds->intersectsWithBox(box))
+             continue;
+         if (isCollisionSegment(node, handle)) {
+-            if (isSegmentLoaded(node, handle) && segment->bounds->intersectsWithBox(box)) {
+-                SSegmentExt* ext = node->m_segments->getSegment(reinterpret_cast<int>(handle))->ext;
+-                if (ext && ext->body && ext->body->bodies.size() == 0) {
+-                    if (ext->getType() == 1 || ext->getType() == 3 || ext->getType() == 2
+-                        || ext->getType() == 5 || ext->getType() == 4 || ext->getType() == 6
+-                        || ext->getType() == 9 || ext->getType() == 10) {
+-                        if (ext->getType() == 6 || ext->getType() == 9 || ext->getType() == 10) {
+-                            node->CreateCollisions(reinterpret_cast<void*>(segment->index));
+-                        } else if (ext->body) {
+-                            b2Body* body = PhysicAttributes::s_world->CreateBody(&ext->body->bodyDef);
+-                            body->CreateShape(ext->body->shape);
+-                            ext->body->bodies.push_back(body);
+-                            if (ext->getType() == 3 || ext->getType() == 2 || ext->getType() == 5) {
+-                                ext->Restore();
+-                                segment->active = true;
+-                            }
+-                        }
+-                    }
+-                }
+-            } else {
++            if (!isSegmentLoaded(node, handle) || !segment->bounds->intersectsWithBox(box))
+                 segments.push(handle);
+-            }
++            else
++                createSegmentBody(node, segment, handle);
+         }
+     }
+ }
