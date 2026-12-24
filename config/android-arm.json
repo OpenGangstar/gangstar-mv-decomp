@@ -26361,6 +26361,10 @@
         "_ZN10PhysicInfo5ResetEP7b2World": {
           "kind": "code",
           "address": "0x2a50c9"
+        },
+        "_ZN23CappingCollisionManager9pairExistEP7b2ShapeS1_": {
+          "address": "0x2a304d",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -26453,11 +26457,6 @@
           "address": "0x2a6795",
           "size": 188,
           "sha256": "4335ad43fb03d576a627ba1985be0371b8f7f096b39e231073937013416f50c8"
-        },
-        "_ZN23CappingCollisionManager9pairExistEP7b2ShapeS1_": {
-          "address": "0x2a304d",
-          "size": 78,
-          "sha256": "6e964befbac78bece30ea90506fc078855507fc553a599ea22eae512f6a29c8a"
         },
         "_ZN5boost13intrusive_ptrIKN6glitch5video14CVertexStreamsEED1Ev": {
           "address": "0x28fbed",
