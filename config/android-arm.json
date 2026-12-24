@@ -72380,7 +72380,8 @@
         "-fno-strict-aliasing",
         "-fno-data-sections",
         "-finline-limit=72",
-        "-fstack-protector"
+        "-fstack-protector",
+        "-fsigned-char"
       ],
       "symbols": {
         "_ZN6MenuFX5State6CreateEv": {
@@ -72814,6 +72815,10 @@
         "_ZN6MenuFX5StateD0Ev": {
           "kind": "code",
           "address": "0x35bfad"
+        },
+        "_ZN8RenderFX5Event16GetCharacterPathEv": {
+          "kind": "code",
+          "address": "0x35bfc1"
         },
         "_ZN5Menus3Map7OnEventERN8RenderFX5EventE": {
           "kind": "code",
@@ -73962,6 +73967,12 @@
           "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
           "plt_got": "0x673f40"
         },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
+        },
         "strcat": {
           "address": "0x27f198",
           "size": 12,
@@ -74139,11 +74150,6 @@
           "address": "0x2c9e9d",
           "size": 10,
           "sha256": "b97b742296dbf6d8797305a30ab1f6a426cdc5fc52c140d1f4857e93d3ad681b"
-        },
-        "_ZN8RenderFX5Event16GetCharacterPathEv": {
-          "address": "0x35bfc1",
-          "size": 202,
-          "sha256": "aeebae79bad4125d9b4a2de4c3184b8a7c61119a98fe466fdf44f35d6c6d629b"
         },
         "_ZN8RenderFX8SetFocusEPKci": {
           "address": "0x3b3cdd",
