@@ -742,6 +742,16 @@ def structor_siblings(name):
     return {name[:position] + v + name[position + 2:] for v in variants} - {name}
 
 
+def vtable_destructors(name):
+    """got-tools-v3.7.18: the D0/D1/D2 names of the class whose vtable is *name* (`_ZTV<class>`), or an
+    empty set for any other name."""
+    if not name.startswith("_ZTV"):
+        return set()
+    owner = name[4:]
+    stem = "_Z" + owner[:-1] if owner.startswith("N") and owner.endswith("E") else "_ZN" + owner
+    return {f"{stem}{variant}Ev" for variant in ("D0", "D1", "D2")}
+
+
 def discarded_sibling(name, kept):
     """The complete-object variant (D1/C1) of a discarded base-object variant (D2/C2)."""
     if DISCARDED_DESTRUCTOR.fullmatch(name):
@@ -2624,7 +2634,8 @@ def analyze_object(compiled, spec, root=ROOT):
             if target.is_undefined and target.st_bind:
                 extra_imports.add(target.name)
                 (extra_got if site.type_id == R_ARM_GOT_BREL else extra_called).add(target.name)
-                if verified_call_site(extra_sections[site.target_section], local_extras, site):
+                if (verified_call_site(extra_sections[site.target_section], local_extras, site)
+                        or compared_foreign_site(compiled, spec, extra_sections[site.target_section], site)):
                     verified_called.add(target.name)
             check_extra_tail_reference(tail_pools, target, extra_sections[site.target_section]["name"])
             extra_relocations += 1
@@ -3603,17 +3614,31 @@ def verified_call_site(extra, local_extras, site):
     return "verified" in local_extras.get(extra["name"], {}) and site.location < extra["retail_size"]
 
 
+def compared_foreign_site(compiled, spec, extra, site):
+    """got-tools-v3.7.18: a call or a GOT literal inside the body of a declared foreign COMDAT function.
+    check_foreign_comdats requires that the unit reaches the function, and check_foreign_comdats_linked
+    compares its linked bytes with retail, so the site resolves to retail's own target or GOT slot."""
+    if site.type_id not in (R_ARM_THM_CALL, R_ARM_GOT_BREL) or not compiled.sections[site.target_section].is_exec:
+        return False
+    foreign = foreign_comdats_of(spec)
+    for member in extra.get("members", [extra]):
+        offset = site.location - (member["address"] - extra["address"])
+        if member["name"] in foreign and 0 <= offset <= member["retail_size"] - 4:
+            return True
+    return False
+
+
 def check_extra_only_bindings(spec, extra_only, verified_called):
     """got-tools-v3.7.7: in miami_tu_v1 a binding no selected function uses is refused, unless a
     verified local extra (a real clone body compared with retail) calls it, or (v3.7.14) a library
-    COMDAT, which is compared with retail too, or (v3.7.17) a declared open extra lists it
-    (check_open_extras)."""
+    COMDAT or (v3.7.18) a foreign COMDAT function, which are compared with retail too, or (v3.7.17) a
+    declared open extra lists it (check_open_extras)."""
     listed = {use for uses in open_extras_of(spec).values() for use in uses}
     refused = sorted(set(extra_only) - set(verified_called) - listed)
     require(not refused or spec["verification_mode"] != TU_MODE,
             f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(refused)
-            + " (a binding used only by a verified local extra, a library COMDAT or a declared open extra is "
-            "allowed)")
+            + " (a binding used only by a verified local extra, a library or foreign COMDAT function or a declared "
+            "open extra is allowed)")
 
 
 def check_open_extras(compiled, spec, extra_sections, extra_only, verified_called, data_sections, root=ROOT):
@@ -4685,8 +4710,12 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT, retail=None):
     # A WEAK vtable GCC 4.4 emits with no reference left (the inline constructor's vptr store was
     # optimised away) is accepted unreferenced: its bytes still equal retail, it is never credited,
     # and it seeds the frontier for the destructors it points to.
+    # got-tools-v3.7.18: the same holds when only the class's own destructors refer to the vtable, and
+    # they are foreign COMDATs of the unit (an inline virtual destructor stores its own vtable pointer).
     orphans = {name: [] for name, extra in chosen.items()
-               if name not in referenced and extra_is_object(extra, compiled)}
+               if extra_is_object(extra, compiled)
+               and all(set(sections.get(index, [None])) <= vtable_destructors(name)
+                       for index in referenced.get(name, ()))}
     reached = dict(orphans)
     # got-tools-v3.7.8: GCC emits an inline virtual destructor's D0/D1/D2 (or C1/C2) together. A
     # foreign structor COMDAT whose structor sibling the unit selects is accepted unreferenced (the
