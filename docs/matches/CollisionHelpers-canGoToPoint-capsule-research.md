@@ -1,4 +1,26 @@
-# CollisionHelpers::canGoToPoint(Capsule2D, Capsule2D, float&, b2Vec2&) (nonmatching)
+# CollisionHelpers::canGoToPoint(Capsule2D, Capsule2D, float&, b2Vec2&)
+
+## Update 2026-12-25: matched
+
+The function is exact in `tu-collision-helpers` (888 bytes, attempt 7). `Capsule2D`'s constructor
+initialises `start` in its initializer list and assigns `end` as a whole in its body:
+
+```cpp
+Capsule2D(const b2Vec2& start, const b2Vec2& end, float radius) : start(start)
+{
+    this->end = end;
+    this->radius = radius;
+}
+```
+
+Both halves matter. The struct copy gives the loop body retail's schedule, because the loads of
+`position` then depend on both stores to `start`. The inlined empty `b2Vec2()` of `end` leaves a
+label that puts this copy in its own block. ivopts then records the use of `blocked` before the
+use of `position`, so the candidate `&detours` wins the cost tie against `&detours[0].position`,
+and the loop pointer becomes a copy of `&detours`. The final source also uses the unit's current
+`b2Vec2` operators, which made no difference here.
+
+The rest of this note is the earlier research. The saved source file it names was removed.
 
 - Symbol: `_ZN16CollisionHelpers12canGoToPointERKNS_9Capsule2DES2_RfR6b2Vec2`, retail 0x29d07c,
   888 bytes, unit tu-collision-helpers.

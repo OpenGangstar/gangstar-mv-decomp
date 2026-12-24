@@ -58627,6 +58627,10 @@
         "_ZNK16CollisionHelpers9Segment2D15getClosestPointERK6b2Vec2Rf": {
           "kind": "code",
           "address": "0x29c795"
+        },
+        "_ZN16CollisionHelpers12canGoToPointERKNS_9Capsule2DES2_RfR6b2Vec2": {
+          "kind": "code",
+          "address": "0x29d07d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -58680,11 +58684,20 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
         }
       },
       "external_globals": {
         "_ZTVN16CollisionHelpers8Circle2DE": {
           "got_slot": "0x6755e0"
+        },
+        "_ZTVN16CollisionHelpers9Capsule2DE": {
+          "got_slot": "0x675cac"
         },
         "_ZTVN16CollisionHelpers9Segment2DE": {
           "got_slot": "0x674b98"
@@ -58692,11 +58705,16 @@
       },
       "extra_definitions": [
         "_ZTVN16CollisionHelpers8Circle2DE",
+        "_ZTVN16CollisionHelpers9Capsule2DE",
         "_ZTVN16CollisionHelpers9Segment2DE"
       ],
       "comdat_referrers": {
         "_ZTVN16CollisionHelpers8Circle2DE": {
           "sha256": "386a1d51b4f5ea6e72b2bb5f0270c0dbeb1ec8489723aff6f3cd8f4362f517f4",
+          "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
+        },
+        "_ZTVN16CollisionHelpers9Capsule2DE": {
+          "sha256": "56f5016ceb5d97bb5e2ec0cffb895460165b8f1247feeb151cc56745f2b70af2",
           "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
         },
         "_ZTVN16CollisionHelpers9Segment2DE": {
@@ -58705,8 +58723,7 @@
         }
       },
       "kept_weak": [
-        "_ZN16CollisionHelpers6Base2D7getTypeEv",
-        "_ZN16CollisionHelpers9Capsule2D7getTypeEv"
+        "_ZN16CollisionHelpers6Base2D7getTypeEv"
       ],
       "static_initializer": {
         "address": "0x29cec1",
