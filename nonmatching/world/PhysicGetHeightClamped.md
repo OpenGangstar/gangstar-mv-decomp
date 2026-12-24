@@ -41,3 +41,38 @@ libcalls agree in kind and order. The differences are:
 
 The cross product finding of this round does not apply, because the function has no such call. No source form was found that explains the
 repeated address. Attempts: 6 of 6.
+
+## Round 29 (r29-w1): attempts 7 to 12
+
+The saved source is now attempt 10. Only `vector3d::operator!=` has to be added to the present unit; it and this function are the only additions.
+
+| Attempt | Form | Bytes (retail 732) |
+|---|---|---|
+| 7 | both maxima through `const T&`, `return m_infos[slot].position.Z` inside the branch | 744 |
+| 8 | as the old form with `current`, first maximum as `if (ground > height) height = ground`, second through `const T&`, inner return | 728 |
+| 9 | as 8, `height` assigned first and then stored, `current` a reference, last return reads `m_infos[slot]` | 748 |
+| 10 | as 9 with early returns for both empty cases, `maxHeight` test through `m_infos[slot]` (**kept**) | 724 |
+| 11 | as 10, `height = 999999.0f` as default and one test, `current` a pointer for both cases | 744 |
+| 12 | as 11 with both tests in one `||` condition | 740 |
+
+The three differences recorded in round 21 are explained and are gone in attempt 10:
+
+- The second height register: the last maximum takes `height` by reference. `height` is then in memory during the redundancy passes, which gives
+  two PHIs with the same arguments (r4 and sl in retail).
+- The record address formed again after the `m_dirty` store: the `maxHeight` test and the maximum read `m_infos[slot]` after the assignment to
+  `height`. The passes on trees then see separate loads of `m_infos`; partial redundancy elimination adds one after the
+  `m_dirty` store. RTL joins the loads (r8), but not the additions.
+- The address formed once more for the store of Z: the maximum is assigned to `height` before the store.
+- The two loads of the result: there is a return of its own after the store.
+
+From 0xae to the end, attempt 10 has retail's instructions apart from register names, one scheduled pair at 0x1a4, short branches, and the return for the empty cases.
+One cause is left: both empty cases use one block (`mov r3, r8; ldr r0, [r3, #64]`, 0x134), so the record is one variable that reaches a
+shared return. In attempt 10 each has its own return and its own register.
+
+- Attempts 8 and 9 have the shared block, but the test of the result is 50 to 50 there. Block reordering then takes the longer trace,
+  which is the return with the epilogue, and puts it first.
+- Attempt 11 has it too, but jump threading leaves the main path at 5123 instead of about 3100, so the arithmetic moves into line.
+- Attempt 12 shows that a `||` condition does not get the prediction of an early return for this block.
+
+Next (not compiled): the body of attempt 10 inside the nested `if`s of attempt 9. Needed is a main path that is preferred over the shared return
+at the test of the result, without a rise of its frequency. Attempts so far: 12.
