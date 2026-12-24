@@ -44,3 +44,5 @@ the second induction variable takes, for example an inline helper that fills the
 Read only; nothing was compiled. In retail all stores to the key input except PressedDown stay before the test. GCC does not sink a store when the
 address of the object escapes, so the input object may be part of a larger event or be filled through a reference in a function that is not inlined early. This
 is a hypothesis. Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/scripting/EventManagerUpdateEvents.cpp` in today's `tu-event-manager`: 776/776, 484 differing bytes.

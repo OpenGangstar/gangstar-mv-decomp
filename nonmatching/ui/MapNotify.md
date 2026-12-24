@@ -88,3 +88,5 @@ It was compiled once in `src/game/ui/MenuState.cpp` with the flags of `tu-menu-s
   and leaves button 1 alone at +0x9a. So the source order of the cases did not have the predicted effect. No dump was made, and the reason is open.
 - The 241 other selected functions that the object comparison covers keep their bytes. The static initializer was not compared.
 - The source and the unit configuration were restored.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/ui/MapNotify-attempt11.patch` in today's `tu-menu-state`: 216/216, 29 differing bytes.

@@ -89,3 +89,5 @@ nothing was compiled for this function.
 - As the second user of `IBuffer::unmap` it confirms the cause named in BatchGridUpdateBillboards.md.
 - The static initializer (0x2d41ac) and the matched functions need this function at retail's size (4840 bytes) before
   `countcol` can stand in the unit's `.bss`. See BatchGridStaticInitializer.md.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridCreateCollisionsList.cpp` in today's `tu-batch-grid`: 4960/4840, 3160 differing bytes.

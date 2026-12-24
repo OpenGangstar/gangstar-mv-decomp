@@ -80,3 +80,5 @@ The proposed form was compiled once and does not match. It is saved as `BatchGri
 `src/game/rendering/CCustomBatchGridSceneNode.cpp` at commit f9bc4fc8. The size (152 bytes) and the block order are now
 retail's. The registers of the inlined iterator advance differ: retail has the offset in r2, the word pointer in r3
 and the sign term in r1; ours has them in r1, r2 and r3. The function has used all its attempts.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridSToProcess.patch` in today's `tu-batch-grid`: 152/152, 17 differing bytes.

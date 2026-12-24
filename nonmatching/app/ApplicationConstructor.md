@@ -24,3 +24,5 @@ node, a chained assignment. The tree passes remove the dead zeros each time.
 
 Correction to the count: the snippets of this round are a constructor with list members followed by zero stores, which is this constructor's
 statement sequence with fewer fields. The six forms count as attempts, made after the limit: at least 12 in total.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/app/ApplicationConstructor.cpp` (C1 and C2 each) in today's `tu-application`: 184/192, 53 differing bytes.

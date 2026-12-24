@@ -48,3 +48,5 @@ apart from the early-return heuristic, which raises it to 78%.
 
 Verdict: the two points above are safe improvements, but the main difference and the fp/[sp] exchange (which follows
 the frequencies) are unexplained. Attempts: 4, unchanged.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/characters/AnimatorTreeSelectorSwitch.cpp` in today's `tu-animator-tree`: 864/876, 696 differing bytes.

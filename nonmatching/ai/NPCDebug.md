@@ -45,3 +45,5 @@ instead of 3900) moves `driver` to r8 and most values to retail's registers. No 
 frequencies tried gave all of them: at best three values of
 the guard part stay wrong. Together with the +0x200 order this points to a source difference
 inside the guard part, probably where `end` is computed. That form is not known, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/ai/NPCDebug.cpp` in today's `tu-npc`: 696/696, 68 differing bytes.

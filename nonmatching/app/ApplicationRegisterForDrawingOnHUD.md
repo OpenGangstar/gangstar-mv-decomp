@@ -62,3 +62,5 @@ Only the saved form was compiled, unchanged, in a copy of the present Applicatio
 `cmp r4, r5; beq` in front of the loop, the saved form jumps to its test.
 
 No complete form: the reason for the doubled return block has to be found first.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/app/ApplicationRegisterForDrawingOnHUD.patch` in today's `tu-application`: 744/744, 426 differing bytes.

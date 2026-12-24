@@ -58,3 +58,5 @@ What is left is one register exchange, and everything else that differs follows 
 With the manager in r8, retail needs `mov; add; ldr [r2, #0]` for the widget count and table, where ours uses
 `mov; ldr [r7, r2]`. With `this` in r8, ours needs an extra `mov` before each load from it. In the second loop the two
 offset constants are also loaded in the other register order (r2, r1 in retail).
+
+Free recheck 2026-12-25 (not counted): `nonmatching/ui/MenuStateGotFocus.patch` in today's `tu-menu-state`: 266/268, 167 differing bytes.

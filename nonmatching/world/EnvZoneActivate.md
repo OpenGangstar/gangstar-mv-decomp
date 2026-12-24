@@ -14,3 +14,5 @@ stays in line and the sound is held in another register (85 bytes). `__builtin_e
 moves the block out of line and swaps the two registers again.
 
 Next idea: the plain condition with another reason for the block to be cold.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/world/EnvZoneActivate.patch` in today's `tu-env-zone`: 228/228, 14 differing bytes.

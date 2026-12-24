@@ -43,3 +43,5 @@ source is unchanged.
 The saved form was compiled unchanged: 256 of 264 bytes. The aligned comparison shows one pattern: retail keeps the type
 in r0 and a copy of the segment pointer in r2, ours has the type in r3 and the copy in r0. Our copy takes r0 because the
 return byte is read through it into r0. No source form for the other choice is known. The limit is reached.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridDoStream.cpp` in today's `tu-batch-grid`: 256/264, 172 differing bytes.

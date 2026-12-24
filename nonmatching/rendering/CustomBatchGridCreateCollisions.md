@@ -38,3 +38,5 @@ Kept version: 250 vs 252 instructions. Remaining:
 Next hypotheses: declare firstVertex as `int`; convert the void* id
 separately at its two uses (cell lookup and range lookup); try a different
 declaration order of the mesh-buffer pointer and the id.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/CustomBatchGridCreateCollisions.cpp` in today's `tu-batch-grid`: 512/516, 443 differing bytes.

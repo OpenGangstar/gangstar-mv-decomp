@@ -115,3 +115,5 @@ byte count in sl and saves two high registers (see StoryManagerAddTargets.md for
 
 The two bytes are the operand order of one compare, which follows the SSA versions of the two names. An untested idea, low confidence: build the function on the vector
 view with STLport's `erase(iterator)`, which returns the position, so that the position gets a version above the renamed `finish`.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/missions/StoryManagerUpdateHitList.patch` (updateHitList) in today's `tu-story-manager`: 208/208, 2 differing bytes.

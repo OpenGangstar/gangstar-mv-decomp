@@ -15,3 +15,5 @@ one with more dependents: the load has 5 and the move 4. The extra one is the ep
 Retail needs the move to win, so its instruction must have another dependent or a longer chain there. The
 exact sister `show` has the same tie and issues the load first, as retail does. No source form was found.
 Attempts so far: 6.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/missions/CheckpointHide.cpp` in today's `tu-checkpoint`: 76/76, 4 differing bytes.
