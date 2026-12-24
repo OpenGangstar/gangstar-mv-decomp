@@ -45237,6 +45237,10 @@
           "address": "0x2ba971",
           "binding": "local"
         },
+        "_ZNK10HudElement8setAlphaEv": {
+          "address": "0x2ba98d",
+          "kind": "code"
+        },
         "_ZThn4_NK10HudElement6draw2dEv": {
           "kind": "code",
           "address": "0x2bab54"
@@ -45266,10 +45270,20 @@
         }
       },
       "external_functions": {
-        "_ZNK10HudElement8setAlphaEv": {
-          "address": "0x2ba98d",
-          "size": 456,
-          "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZNK11CHudManager13isInCameraHudEv": {
+          "address": "0x2b5829",
+          "size": 12,
+          "sha256": "80c6efa73fc05a12d41c240b784c7e7e65b180250bd994e57f418194e4e27022"
+        },
+        "_ZNK11CHudManager13isInSniperHudEv": {
+          "address": "0x2b581d",
+          "size": 12,
+          "sha256": "f3e297b1d7151834f1072219b1ddbfc3dd4fc7441d0d33894814f7df4c5b8173"
         },
         "_ZNK7ASprite10PaintFrameEiiii": {
           "address": "0x3647c5",
@@ -45281,14 +45295,44 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
         "__aeabi_fmul": {
           "address": "0x27f18c",
           "size": 12,
           "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
           "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       },
       "external_globals": {
+        "_ZN10HudElement4s_dtE": {
+          "got_slot": "0x674300"
+        },
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
         "_ZN7ASprite14s_global_colorE": {
           "got_slot": "0x675354"
         },

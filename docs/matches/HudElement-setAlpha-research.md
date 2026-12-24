@@ -1,4 +1,18 @@
-# HudElement::setAlpha() const (nonmatching)
+# HudElement::setAlpha() const (0x2ba98c, 456 B): research record
+
+Update 2026-12-25: matched in `src/game/hud/HudElement.cpp` (round 29, 3 attempts, 9 in total).
+
+What was missing:
+- Every corner reads the member `alpha` again: `colors[i].set(alpha, 255, 255, 255)`. The first read becomes a joined, already
+  truncated value; the second is a real load after the stores of corner 0; the third and fourth reuse it. The old form read it once.
+- `const float step = 255.0f / fadeDuration * s_dt; alpha = int(alpha - step);` in two statements. The front end cannot turn it into
+  `alpha + (-255 / d) * dt`, and the division stays in front of the conversion of `s_dt`.
+- `set` takes unsigned int arguments, as SColor does. With int arguments one comparison has its operands exchanged: the numbers of
+  the SSA names that partial redundancy elimination creates come from the list of released names, and the operand with the lower
+  number goes first.
+- `CHudManager::s_hudManager` is a const pointer.
+
+# Earlier notes (the source files and patches they name were removed)
 
 - Symbol: `_ZNK10HudElement8setAlphaEv`, 0x2ba98c, 456 B.
 - Source: `HudElementSetAlpha.cpp`. Results are from the standalone probe; no unit was created.

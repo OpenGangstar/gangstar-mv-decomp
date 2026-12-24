@@ -5,7 +5,6 @@
 // miami_hud_element_dtors_v1 profile), HudElementResetAlpha.cpp, HudElementDraw2d.cpp and
 // HudElementDraw2dThunk.cpp, and ui-1's unintegrated getDrawingLayer thunk, on one class
 // view. Functions appear in retail address order.
-// Not reconstructed here yet: setAlpha.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.cpp, HudElement.h and src/game/core/FrameInterfaces.h. The
@@ -36,11 +35,51 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
+// Corner colour of a sprite, as glitch::video::SColor stores it.
+struct SpriteColor {
+    void set(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+    {
+        a = alpha;
+        b = blue;
+        g = green;
+        r = red;
+    }
+    unsigned char b, g, r, a;
+};
+
 class ASprite {
 public:
     void PaintFrame(int frame, int x, int y, int flags) const;
 
-    static unsigned int s_global_color;
+    static SpriteColor* s_global_color;
+};
+
+class Timer {
+public:
+    virtual void unknownTimerSlot0();
+    virtual void unknownTimerSlot1();
+    virtual void unknownTimerSlot2();
+    virtual void unknownTimerSlot3();
+    virtual unsigned int getTime();
+};
+
+struct TimeSource {
+    unsigned char unobserved0[32];
+    Timer* timer;                       // +32
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    unsigned char unobserved0[0x179bc];
+    TimeSource* timeSource;             // +0x179bc
+};
+
+class CHudManager {
+public:
+    bool isInSniperHud() const;
+    bool isInCameraHud() const;
+    static CHudManager* const s_hudManager;
 };
 
 class IUpdatable {
@@ -96,19 +135,22 @@ public:
     void blink(bool enabled, bool force);
     void setWasInRegionLastFrame(bool value);
 
+    static int s_dt;
+
 protected:
-    unsigned int flags;          // +12, bit 0 visible, bit 1 pressed, bit 4 blinking
+    unsigned int flags;          // +12, bit 0 visible, bit 1 pressed, bit 4 blinking, bit 5 translucent
     HudTouchRegion touchRegion;  // +16
     float unknown32;
     float unknown36;
     bool wasInRegionLastFrame;   // +40
     ASprite* sprite;             // +44
     int frame;                   // +48
-    int unknown52;
-    int unknown56;
-    int unknown60;
-    int unknown64;
-    unsigned char unobserved68[20];
+    int minimumAlpha;                // +52
+    unsigned int fadeDelay;          // +56
+    int fadeDuration;                // +60
+    mutable unsigned int fadeTimer;  // +64
+    mutable SpriteColor colors[4];   // +68
+    mutable int alpha;               // +84
 };
 
 typedef char HudElementExtent[sizeof(HudElement) == 88 ? 1 : -1];
@@ -118,8 +160,8 @@ typedef char HudElementExtent[sizeof(HudElement) == 88 ? 1 : -1];
 
 HudElement::HudElement(ASprite* value, int firstFrame, bool hand)
     : flags(8), touchRegion(), unknown32(0.0f), unknown36(0.0f),
-      sprite(value), frame(firstFrame), unknown52(100),
-      unknown56(0), unknown60(0), unknown64(0)
+      sprite(value), frame(firstFrame), minimumAlpha(100),
+      fadeDelay(0), fadeDuration(0), fadeTimer(0)
 {
     if (hand) flags = 4;
 }
@@ -173,6 +215,59 @@ void HudElement::blink(bool enabled, bool force)
 void HudElement::setWasInRegionLastFrame(bool value)
 {
     wasInRegionLastFrame = value;
+}
+
+// Picks the alpha and the tint of the element for this frame: translucent (bit 5), blinking (bit 4) or
+// fading out after a delay. The sniper and camera HUDs keep an alpha of 200.
+void HudElement::setAlpha() const
+{
+    const unsigned int time = Application::GetInstance()->timeSource->timer->getTime();
+    if (flags & 0x20) {
+        colors[0].set(160, 255, 255, 255);
+        colors[1].set(160, 255, 255, 255);
+        colors[2].set(160, 255, 255, 255);
+        colors[3].set(160, 255, 255, 255);
+    } else if (flags & 0x10) {
+        if (time & 0x100) {
+            alpha = 255;
+            colors[0].set(255, 51, 255, 255);
+            colors[1].set(255, 51, 255, 255);
+            colors[2].set(255, 51, 255, 255);
+            colors[3].set(255, 51, 255, 255);
+        } else {
+            if (CHudManager::s_hudManager->isInSniperHud() || CHudManager::s_hudManager->isInCameraHud())
+                alpha = 200;
+            else
+                alpha = minimumAlpha;
+            colors[0].set(alpha, 255, 255, 255);
+            colors[1].set(alpha, 255, 255, 255);
+            colors[2].set(alpha, 255, 255, 255);
+            colors[3].set(alpha, 255, 255, 255);
+        }
+    } else if ((flags & 6) == 4) {
+        if (fadeTimer < fadeDelay) {
+            fadeTimer += s_dt;
+            alpha = 255;
+            return;
+        }
+        const float step = 255.0f / fadeDuration * s_dt;
+        alpha = static_cast<int>(alpha - step);
+        if (minimumAlpha > 0
+            && (CHudManager::s_hudManager->isInSniperHud() || CHudManager::s_hudManager->isInCameraHud())) {
+            if (alpha <= 200)
+                alpha = 200;
+        } else if (alpha <= minimumAlpha) {
+            alpha = minimumAlpha;
+        }
+        colors[0].set(alpha, 255, 255, 255);
+        colors[1].set(alpha, 255, 255, 255);
+        colors[2].set(alpha, 255, 255, 255);
+        colors[3].set(alpha, 255, 255, 255);
+    } else {
+        alpha = 255;
+        return;
+    }
+    ASprite::s_global_color = colors;
 }
 
 void HudElement::draw2d() const
