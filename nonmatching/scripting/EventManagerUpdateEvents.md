@@ -38,3 +38,9 @@ updateEvents therefore also needs a `foreign_comdats` entry for that copy.
 
 Next hypothesis: one form that keeps the stores in place should also free the register that
 the second induction variable takes, for example an inline helper that fills the `SKeyInput`.
+
+## Round 21 (r21-d20)
+
+Read only; nothing was compiled. In retail all stores to the key input except PressedDown stay before the test. GCC does not sink a store when the
+address of the object escapes, so the input object may be part of a larger event or be filled through a reference in a function that is not inlined early. This
+is a hypothesis. Attempts: 6, unchanged.

@@ -34,3 +34,10 @@ Remaining differences, all before the loop:
    `pixelX` at sp+8 and `pixelY` in sl).
 2. 0x17e to 0x230: `border` is in r4 where retail has r7, and the clip address and a zero
    constant are set up at different points. This probably follows from 1.
+
+## Round 21 (r21-d20)
+
+The saved form was compiled again without a change: 1332 bytes. The order of the two products is decided in the front end: GCC puts a plain variable last in a
+product, and `mapX` and `mapY` are plain variables. Members of a position object keep retail's order. A complete proposal
+with `position2d<float> mapPosition` and `Point pixel` exists (rollout/r21/proposals/0x2bc800.md). The exchange of `pixelX` and `pixelY`
+between the stack and sl is not explained with certainty. It has not been compiled. Attempts: 6, unchanged.

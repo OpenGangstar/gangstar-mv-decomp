@@ -30,3 +30,16 @@ are swapped.
 Next idea: keep the start value of the lower-bound search from being recognised as the end of the
 tree, for example through another type or another path to the header. The registers r2 and r3 and
 the block that returns to the comparison may then follow.
+
+## Round 21 (r21-d20)
+
+The first hunk of the saved patch no longer applies, because the unit now declares `strlen`. With the missing declarations added by hand
+the saved form still compiles to 576 of 576 bytes. The cause of the difference is in the `copyprop4` dump: the pointer to the tree end is replaced
+by the start value of the search, which has a lower SSA number (128) than the search result (185). The operands of the
+compare are therefore exchanged, r2 and r3 follow, and the block for an empty tree goes to the end of the function instead of standing before the overflow
+block.
+
+The inline limit does not explain it: with limits 64, 72, 80 and 90 the matched functions of the unit keep their bytes, and with 100 and more
+`manage`, `getPoolID(const char*)` and `setupUnmanaged` change. An idea with low confidence: write `map::operator[]`, `_M_lower_bound` and
+`_M_insert_overflow` as out-of-class templates without `inline`, as in Metro.cpp. They would then be inlined after branch prediction and get
+higher SSA numbers. Attempts: 6, unchanged.

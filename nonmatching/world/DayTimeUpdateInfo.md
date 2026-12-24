@@ -578,3 +578,19 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    }
 +}
 ```
+
+## Round 21 (r21-d20)
+
+The patch applies to the version of the unit in commit 7e972f4d. The saved form still compiles to 2332 of 2332 bytes, and the operands of four
+products differ. The dumps show the cause: copy propagation puts the lower SSA number first when it replaces an operand.
+
+| Product | Here | Retail needs |
+| --- | --- | --- |
+| diffuse green | scale 215, colour 268 (359 before PRE) | a colour number below 215 |
+| ambient red | scale 239, colour 361 | a colour number below 239 |
+| ambient green | scale 239, colour 92 | a colour number above 239 |
+| ambient blue | scale 239, colour 174 | a colour number above 239 |
+
+The colour numbers come from scalar replacement, which reuses released numbers, so any change in the number of temporaries before that pass moves them.
+The form must create the scalars of `light` and `color` in another order or number. Removing the copies `light` and `color` is
+the first idea to try. Its result cannot be predicted from the dumps. Attempts: 6, unchanged.

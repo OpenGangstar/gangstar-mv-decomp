@@ -22,3 +22,8 @@ cone test and the clamp (the cone hint moves `radius` into a register); the hint
 
 GCC orders spill slots by the estimated reference frequency, so a form that raises the block after
 the cone test slightly, less than `__builtin_expect` does, is the next thing to try.
+
+## Round 21 (r21-d20)
+
+The saved source was read only; no command was run on this function and nothing was compiled. No new lead beyond the frequency of the block after the cone test.
+Attempts: 6, unchanged.

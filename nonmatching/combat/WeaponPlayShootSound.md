@@ -15,3 +15,8 @@ bytes. Zero match credit. The jump table, every case and its block order agree. 
 Forms tried (6): case 15 last, first, and before case 13 (this order gives retail's layout); the loop
 handle in a local (fixes the store order); the loop start as an inline SoundManager helper (same
 bytes); the inverted position test (688 bytes).
+
+## Round 21 (r21-d20)
+
+Read only; nothing was compiled. The cause is the order in which reload hands out its scratch registers. That order depends on every earlier
+reload in the function, so the difference must come from a statement before the first position copy. No form was found. Attempts: 6, unchanged.

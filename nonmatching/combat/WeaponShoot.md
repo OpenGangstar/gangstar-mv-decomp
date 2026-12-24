@@ -56,3 +56,9 @@ when the profile is made. That statement was not identified.
 
 Do not try further orders of the if/else chain or other places for the type-8 test: they do not change this frequency.
 Attempts: 6, unchanged.
+
+## Round 21 (r21-d20)
+
+Read only; nothing was compiled. An untested idea for the entry probability of 22% to 29%: a round 21 finding of another worker says that tests in an
+inline bool function get a lower exit estimate than the same tests followed by `return`. The `isReady` test could stand in such a helper.
+Confidence is low. Attempts: 6, unchanged.
