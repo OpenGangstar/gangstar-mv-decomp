@@ -44,3 +44,5 @@ The saved form was recompiled unchanged: 432/432 bytes, 248 differ. No complete 
   for Y is kept in sl across the second call, so both products exist before the first store.
 
 Confidence of the first three points: medium for each, low for the function because of the last one.
+
+Free recheck 2026-12-25 (not counted): `MapDraw.cpp` in today's `tu-map`: 432/432, 248 differing bytes.

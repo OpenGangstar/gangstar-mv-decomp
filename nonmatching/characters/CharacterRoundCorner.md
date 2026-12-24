@@ -44,3 +44,5 @@ was found, so the last attempt is unused.
 The bb-reorder simulator reproduces the block order. The value that retail colours early needs a main path frequency below about 4,440.
 A bool temporary for the first test would give 3900, but then the X test is 50/50 and bb-reorder needs at least 4500 on the main path to keep the
 Y test next. Both conditions cannot hold in that form. No form is proposed, and the sixth attempt is unused.
+
+Free recheck 2026-12-25 (not counted): `CharacterRoundCorner.cpp` in today's `tu-character`: 224/224, 120 differing bytes.

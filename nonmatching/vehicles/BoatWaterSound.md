@@ -19,3 +19,5 @@
 The saved form does contain both runtime tests that the list above calls missing. What is left is the place of the `volume == 1.0f` test and, probably as a
 consequence, the registers of `excess` and `volume` (r5 and r8 in retail, r6 and r5 here). After threading that block has frequency 0 in the saved form and
 goes to the end. In retail it follows the clamp to 1, so it must have a frequency above 0.
+
+Free recheck 2026-12-25 (not counted): `BoatWaterSound.cpp` in today's `tu-boat`: 464/464, 177 differing bytes.

@@ -12,3 +12,5 @@ Source: `CharacterTargetRange.cpp`, 336 / 336. Attempts: 6 (limit reached).
   the `return` in the inner block. A `bool within` with one return after the block gives 29%, and the same instructions at the end.
 
 Form proposed (medium).
+
+Free recheck 2026-12-25 (not counted): `round21-misses.patch` in today's `tu-character`: 336/336, 53 differing bytes.

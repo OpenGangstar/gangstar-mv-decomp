@@ -42,3 +42,5 @@ control flow graph of the saved form. No change of one or two case frequencies b
 **Attempts.** The ledger list says 2, the section above says at least five and to treat it as the limit. The number is
 unknown, so nothing was compiled for the function itself. Four small functions that build a pair from two
 calls repeat part of case 'J' and are counted as 4 further attempts.
+
+Free recheck 2026-12-25 (not counted): `DPDefaultKeyboard.cpp` in today's `tu-debug-console`: 2172/2180, 1618 differing bytes.

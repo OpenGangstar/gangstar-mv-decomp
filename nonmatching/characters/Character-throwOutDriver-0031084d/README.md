@@ -33,3 +33,5 @@ Frequencies of the saved form: the block after the two null tests 7041, the poli
 - the test `hasInsideDoorExit() && isSeatedInVehicle()` leaves no stale frequencies (inner block about 2190).
 
 No source form that removes the call heuristic from both tests was found, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `CharacterThrowOutDriver.cpp` in today's `tu-character`: 424/436, 312 differing bytes.

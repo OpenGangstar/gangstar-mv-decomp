@@ -22,3 +22,5 @@ Tried:
 - A named lifted position: worse.
 - Swapping the quaternion declaration order: worse.
 - A `groundNormal` local copy: matches the retail frame size (0x9c) and the early normal loads.
+
+Free recheck 2026-12-25 (not counted): `HelicopterStep.cpp` in today's `tu-helicopter`: 700/700, 502 differing bytes.

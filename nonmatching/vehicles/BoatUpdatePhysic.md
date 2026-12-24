@@ -49,3 +49,5 @@ Form 6 was recompiled unchanged. One detail for point 1: in retail both tests of
 and 0x78c) jump to one zero arm at 0x49a. Our build has two zero arms (0x4b0 and 0x5a6 in our listing), and the first also holds a load that
 belongs to the code after it. No cause was found, and the function was not analysed further. The same drag question is open in Car
 and Moto, so a result there should be tried here first.
+
+Free recheck 2026-12-25 (not counted): `BoatUpdatePhysic.cpp` in today's `tu-boat`: 6296/6280, 3775 differing bytes.

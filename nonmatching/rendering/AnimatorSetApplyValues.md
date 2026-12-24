@@ -58,3 +58,5 @@ branch as RTL expansion wrote it, and inverts it only if its probability is belo
 - or an expansion in which the body does not follow the `pendingTargets` block.
 
 A source that gives one of them without moving a block was not found. Attempts: 6.
+
+Free recheck 2026-12-25 (not counted): `AnimatorSetApplyValues.cpp` in today's `tu-custom-scene-node-animator`: 294/294, 3 differing bytes.

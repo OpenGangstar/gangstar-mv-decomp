@@ -41,3 +41,5 @@ Only the saved form and the unit of the exact `Data::Behavior::read` were compil
   loaded base pointer in `read`. The second value shares r0 with the first load, which is retail's code.
 - So the difference is whether the pass accepts the substitution, not the shape of the loop. Points-to data do not explain it:
   neither pointer has a name tag in `read`. Still open.
+
+Free recheck 2026-12-25 (not counted): `AchievementClear.cpp` in today's `tu-achievements`: 228/216, 181 differing bytes.
