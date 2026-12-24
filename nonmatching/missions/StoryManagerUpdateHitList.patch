@@ -1,8 +1,8 @@
 diff --git a/src/game/missions/StoryManager.cpp b/src/game/missions/StoryManager.cpp
-index 92aa07bc..f7c4f4b0 100644
+index 6b0f4c09..b0fbb6ee 100644
 --- a/src/game/missions/StoryManager.cpp
 +++ b/src/game/missions/StoryManager.cpp
-@@ -75,11 +75,24 @@ public:
+@@ -78,11 +78,24 @@ public:
      virtual void setVisible(bool visible);  // +72
  };
  
@@ -28,7 +28,7 @@ index 92aa07bc..f7c4f4b0 100644
      unsigned char unknown4[8];
      LevelObject* next;              // +12
      ISceneNode* sceneNode;          // +16
-@@ -87,6 +100,14 @@ public:
+@@ -90,6 +103,14 @@ public:
      unsigned char type;             // +36
  };
  
@@ -43,7 +43,7 @@ index 92aa07bc..f7c4f4b0 100644
  class Shop : public LevelObject {
  public:
      void lock();
-@@ -95,6 +116,9 @@ public:
+@@ -98,6 +119,9 @@ public:
  class GameObjectManager {
  public:
      LevelObject* GetFirst(int list);
@@ -53,7 +53,7 @@ index 92aa07bc..f7c4f4b0 100644
  
      static GameObjectManager* s_gom;
  };
-@@ -151,6 +175,8 @@ public:
+@@ -154,6 +178,8 @@ public:
      UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29) UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
      virtual int getMaxHealth() const;   // +128
  
@@ -62,44 +62,41 @@ index 92aa07bc..f7c4f4b0 100644
      unsigned char unknown4[1400 - 4];
      int health;                         // +1400
      int armor;                          // +1404
-@@ -277,6 +303,19 @@ public:
+@@ -316,11 +342,15 @@ public:
+     void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
+                             bool atEnd);
+ 
+-    void erase(T* position)
++    T* begin() { return start; }
++    T* end() { return finish; }
++
++    T* erase(T* position)
+     {
+         if (position + 1 != finish)
+             __copy_trivial(position + 1, finish, position);
          --finish;
++        return position;
      }
  
-+    // The same for a loop that goes on at position. The reference decides the operand order of
-+    // the loop's comparison with finish.
-+    void eraseAt(T* const& position)
-+    {
-+        T* next = position + 1;
-+        if (next != finish) {
-+            const int bytes = reinterpret_cast<char*>(finish) - reinterpret_cast<char*>(next);
-+            if (__builtin_expect(bytes != 0, 1))
-+                memmove(position, next, bytes);
-+        }
-+        --finish;
-+    }
-+
      T* start;
-     T* finish;
-     T* endOfStorage;
-@@ -321,6 +360,7 @@ public:
-     void removeProtectTarget(LevelObject* object);
+@@ -395,6 +425,7 @@ public:
      void removeEscapeTarget(const LevelObject* object);
+     void addHitTarget(LevelObject* object);
      void removeHitTarget(LevelObject* object);
 +    void updateHitList(bool keepKnockedOut);
  
      static int s_bribeTimer;
      static StoryManager* s_instance;
-@@ -565,3 +605,33 @@ void StoryManager::removeHitTarget(LevelObject* object)
-         }
-     }
+@@ -654,3 +685,33 @@ void StoryManager::addHitTarget(LevelObject* object)
+ {
+     hitTargets.push_back(object);
  }
 +
 +// Drops the targets that are gone, dead or, unless they are to be kept, knocked out.
 +void StoryManager::updateHitList(bool keepKnockedOut)
 +{
-+    LevelObject** it = hitTargets.start;
-+    while (hitTargets.finish != it) {
++    LevelObject** it = hitTargets.begin();
++    while (it != hitTargets.end()) {
 +        LevelObject* target = *it;
 +        bool remove;
 +        if (!target->isEnabled()) {
@@ -118,7 +115,7 @@ index 92aa07bc..f7c4f4b0 100644
 +        if (remove) {
 +            target->showHighlight(-1);
 +            CHudManager::displayOnMinimap(target, false, true);
-+            hitTargets.eraseAt(it);
++            it = hitTargets.erase(it);
 +        } else {
 +            ++it;
 +        }

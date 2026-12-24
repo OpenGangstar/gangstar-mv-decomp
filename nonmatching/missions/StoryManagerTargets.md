@@ -2,7 +2,7 @@
 
 addHitTarget (0x2ce5b0) matched on 2026-12-25: see docs/matches/StoryManager-addHitTarget-research.md.
 
-Source: `StoryManagerTargets.cpp` (reconstructed from Miami retail assembly; no WCH counterpart).
+Source: `StoryManagerUpdateHitList.patch`, for today's `src/game/missions/StoryManager.cpp` (no WCH counterpart).
 Flags: usual Thumb set (-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections
 -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale
 -fno-strict-aliasing). Externals: CustomAlloc/CustomFree, memmove PLT (0x27e538, got 0x673c08),
@@ -38,3 +38,21 @@ The two bytes are the operand order of one compare, which follows the SSA versio
 view with STLport's `erase(iterator)`, which returns the position, so that the position gets a version above the renamed `finish`.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/missions/StoryManagerUpdateHitList.patch` (updateHitList) in today's `tu-story-manager`: 208/208, 2 differing bytes.
+
+## Round 29 (2026-12-25, r29-w4): 3 more forms, 10 in total, parked
+
+The unit now has the vector and `__copy_trivial` that made addHitTarget exact. The hint and the separate `eraseAt` are no
+longer needed: the plain loop has retail's block layout and registers.
+
+| Form | Result |
+|---|---|
+| 8 (saved). `it = begin(); while (it != end())`, one `erase` for all lists that returns the position | 208/208, 2 bytes differ, the same two compares |
+| 9. form 8, return value of `erase` ignored | same bytes as form 8 |
+| 10. form 8 with the whole test as one `?:`/`or` condition, no `remove` variable | 212 bytes, memmove out of line |
+
+Cause, from the `ssa`, `pre` and `copyprop4` dumps: the loop's PHI for `it` gets version 3 when SSA form is built. `pre` gives the
+finish of the loop header a recycled name (41 in form 8, 38 in form 9). When `copyprop4` folds the compare, it puts the
+lower version first. Retail needs either a position whose name is made later than SSA construction (an address-taken iterator, renamed by
+`addressables1`), or a finish that receives one of the names 1 and 2.
+Next visit: form 8 with `erase` or the loop test taking the iterator by const reference, in this base. In form 5 (other helpers)
+the renamed position received the recycled name 8, so the result depends on the names freed in `forwprop1`.
