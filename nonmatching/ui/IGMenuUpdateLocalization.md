@@ -37,3 +37,5 @@ All but one leave ours at 256 bytes (retail 260). The control flow and calls mat
 
 The saved form was recompiled unchanged. The exchange affects only `this` and the GOT base, which are both only carried
 through the loop. No source reason for the other order was found.
+
+Free recheck 2026-12-25 (not counted): IGMenuUpdateLocalization.cpp in today's tu-menu-widget: 256/260, 108 differing bytes.

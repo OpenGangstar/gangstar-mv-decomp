@@ -362,3 +362,5 @@ attempt, with these adjustments:
 - The byte tested before the health tweak is `g_tweakPlayerHealth` (GOT slot 0x6764e0, literal
   0x2958 in the listing). The diff above names `g_saveBatch`, which is wrong.
 - `shadowNode`, `unknown744` and `hasMovementFlag` are now `animationInfo.node`, `speed` and `hasFlag`.
+
+Free recheck 2026-12-25 (not counted): form 6 (the body in Player.cpp) in today's tu-player: 1740/1740, 91 differing bytes.

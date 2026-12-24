@@ -47,3 +47,5 @@ Only the saved PersistCore form was compiled again (252/236).
 3. `this` and `flags` swap r8 and sl. This should follow from the reserve block becoming cold.
 
 No source form with both estimates of point 2 was found, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): RenderFXCollectCharactersPersistCore.cpp in today's tu-menufx: 252/236, 136 differing bytes.

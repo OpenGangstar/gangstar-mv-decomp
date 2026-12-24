@@ -37,3 +37,5 @@ should fix the tail and leave the slot and the operand registers.
 ## Round 21 (r21-d20)
 
 Not examined beyond this note. The untried form named above would be a changed form, and the limit is reached. Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted): ASprite.cpp.patch in today's tu-asprite: 1872/1868, 1186 differing bytes.

@@ -39,3 +39,5 @@ No proposal. The two moves are register copies that the allocator puts on the ed
 the pseudo registers: `this` is 153 and the GOT base 155. Retail has them reversed, so the value copied to r7 has the
 higher number there. A parameter always gets its number before the GOT base, and a source-level copy of `this` gets a
 lower one still. No source form was found. Attempts so far: 6.
+
+Free recheck 2026-12-25 (not counted): DataReloaderManagerCheckFiles.cpp in today's tu-data-reloader-manager: 360/360, 4 differing bytes.

@@ -99,3 +99,5 @@ assigned in the same places: identical PHI nodes survive every tree pass (seen i
   copy) the entry pointer would still get r4.
 
 For the unit, the body must also use the names of the class view in `menufx.cpp` (`depthSearch.depthStarts`), with `-fsigned-char`.
+
+Free recheck 2026-12-25 (not counted): RenderFXDepthSearch.cpp (its body is the same in attempt 7) in today's tu-menufx: 424/422, 277 differing bytes.

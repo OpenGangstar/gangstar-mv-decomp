@@ -57,3 +57,7 @@ was measured on neutral snippets. So the three expanded queries of SetMenu (`nex
 Next step if more attempts are allowed: `get_ptr_set()` for all three. Two positions stay unexplained: the
 `current->Hide()` block, which retail puts near the end, and the reserve call of `resize`. For that reason there is no
 proposal.
+
+Free recheck 2026-12-25 (not counted): MenuFXSetMenuPopMenu.cpp in today's tu-menufx: SetMenu 696/712, 535 differing bytes.
+
+Free recheck 2026-12-25 (not counted): MenuFXSetMenuPopMenu.cpp in today's tu-menufx: PopMenu 920/936, 746 differing bytes.

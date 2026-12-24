@@ -37,3 +37,5 @@ pooled `convert`, ATC image. Retail: pooled `convert`, colour and float paramete
 (565, each 29% of 1949), so only the heap order of equal keys decides. If the pooled `convert` block is a little more frequent than the
 other two (tried: 570 and 610), the simulator gives retail's order for the whole function. Swapping the arms of `if (!gUseVRAMPooling)` does not
 give it in the simulator. No source that raises only this block was found. No complete proposal.
+
+Free recheck 2026-12-25 (not counted): CStreamTextureLoadPVRTexture.cpp in today's tu-cstream-texture: 1380/1376, 809 differing bytes.

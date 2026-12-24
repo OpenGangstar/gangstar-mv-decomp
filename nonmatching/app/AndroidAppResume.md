@@ -24,3 +24,5 @@ duplicate. Retail's layout, without the duplicate, needs two things:
 
 No source form was found for the first point: 28% is the value of a plain comparison with a constant. Changing only the second point still gives the duplicate
 in the simulator. No complete proposal.
+
+Free recheck 2026-12-25 (not counted): AndroidAppResume.cpp in today's tu-android-app: 244/248, 121 differing bytes.

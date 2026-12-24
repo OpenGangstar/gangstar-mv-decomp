@@ -52,3 +52,5 @@ The kept form was recompiled unchanged (208 bytes, 114 differ). The block reorde
 Two source shapes would do this. A `bool` that holds the whole guard gives the flag test 50%. If the icon drawing of the
 left arm sits in an inline helper that only the late inliner takes, that arm is one block with a call that returns early, and gets 39%. Neither is supported by
 other evidence, and both are needed at once. Attempts: 6.
+
+Free recheck 2026-12-25 (not counted): CashDraw2d.cpp in today's tu-cash: 208/208, 114 differing bytes.

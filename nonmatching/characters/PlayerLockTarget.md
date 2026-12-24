@@ -55,3 +55,5 @@ Proposed change to the saved form (accessor names invented):
 Prediction: covers both differences. Confidence: about 45%. No verified code has either accessor. The simulation holds
 only with the measured frequencies; when it recomputes all frequencies it does not even give the order of the saved
 form. The evidence for item 2 is a snippet that is close to the tail of this function.
+
+Free recheck 2026-12-25 (not counted): PlayerLockTarget.cpp in today's tu-player: 348/348, 53 differing bytes.

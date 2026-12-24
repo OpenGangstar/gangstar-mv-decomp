@@ -80,3 +80,5 @@ memory references carry a declaration (`%sfp` and `to`), which fits the idea abo
 If the `to` operand were read through a pointer that GCC does not resolve to the local, the store would have to come
 first. That is an inference from how the alias test works; the dump does not show it. No source form is known that
 does this and keeps retail's stack copy of the position. There is no proposal.
+
+Free recheck 2026-12-25 (not counted): SideMissionUpdate.cpp in today's tu-side-mission: 764/804, 572 differing bytes. The unit is built without `-fstack-protector`, which this form needs.

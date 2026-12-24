@@ -51,3 +51,5 @@ at +16 after all zero stores of the matrix, and the spilled values after the sto
 GCC keeps this source order when it cannot tell the stores apart, for example when the objects are built by placement
 new in plain word arrays (shown on an unrelated snippet for RenderFX's GetLocalPosition). Which of the objects are
 built this way is not worked out, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): RenderFXForceTexturesToVRAM.patch in today's tu-menufx: 364/364, 56 differing bytes.

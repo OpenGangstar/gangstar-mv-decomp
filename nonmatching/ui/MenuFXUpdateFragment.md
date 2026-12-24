@@ -34,3 +34,5 @@ The block order simulator reproduces the saved form. Retail's order follows from
 Registers and frame differ as well: retail spills the alive byte at that call, has a 12-byte frame, and keeps the offsets
 156 and 196 of the pending presses in r9 and fp. No source form for the two probabilities was found, and the frequency
 rule above does not explain why the third accessor calls `operator=` while the fourth has it inline. No proposal.
+
+Free recheck 2026-12-25 (not counted): MenuFXUpdateFragment.cpp in today's tu-menufx: 422/432, 367 differing bytes.
