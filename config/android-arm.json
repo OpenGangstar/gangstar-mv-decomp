@@ -2199,6 +2199,10 @@
           "kind": "code",
           "address": "0x345b69"
         },
+        "_ZN7Vehicle13_processAccelEi": {
+          "kind": "code",
+          "address": "0x345f1d"
+        },
         "_ZN7Vehicle12resetVehicleEv": {
           "kind": "code",
           "address": "0x3468e1"
@@ -3525,7 +3529,7 @@
             ]
           ]
         },
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.169": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.173": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3533,7 +3537,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.169"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.173"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",

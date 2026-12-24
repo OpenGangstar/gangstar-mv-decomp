@@ -2420,6 +2420,42 @@ void Vehicle::_adjustTraction(b2Body* body, float amount)
     setBodyFloat(body,64, velocityX - correction * lateralX);
 }
 
+// Sets the wanted speed from the gear powers: the progress through the current gear blends
+// the power of this gear into the next one.
+void Vehicle::_processAccel(int time)
+{
+    using namespace gameloft::vehicle::gear_profiles;
+    if (driveState == 3) {
+        targetSpeed = reverseForce * accelerationAmount;
+    } else {
+        const GearProfile& profile = profiles[init118];
+        float low;
+        float high;
+        float progress;
+        if (profile.gearCount > 1) {
+            low = init8c * profile.gearRatios[gear - 1];
+            high = init8c * profile.gearRatios[gear];
+            if (gear != 1) {
+                const float lower = profile.shiftSpeeds[gear - 2];
+                progress = (speed / 1000.0f * 3600.0f / soundMaximumSpeed - lower)
+                    / (profile.shiftSpeeds[gear - 1] - lower);
+            } else {
+                progress = speed / 1000.0f * 3600.0f / soundMaximumSpeed / profile.shiftSpeeds[0];
+            }
+        } else {
+            high = init8c * profile.gearRatios[gear - 1];
+            low = 0.0f;
+            progress = 1.0f;
+        }
+        progress = clamp(progress, 0.0f, 1.0f);
+        targetSpeed = ((high - low) * progress + low) * accelerationAmount;
+    }
+    minBrakeSpeed += static_cast<float>(time) / -100.0f;
+    if (minBrakeSpeed < 0.0f)
+        minBrakeSpeed = 0.0f;
+    body->WakeUp();
+}
+
 void Vehicle::_processReverse(int)
 {
     targetSpeed = -forwardForce * brakeAmount;

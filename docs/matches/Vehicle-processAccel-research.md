@@ -1,5 +1,19 @@
 # Vehicle::_processAccel (nonmatching)
 
+## Update 2026-12-25: matched (attempt 8, r29-w6)
+
+`src/game/vehicles/Vehicle.cpp`, unit `tu-vehicle`, 440 bytes at 0x345f1c. Two attempts in round 29:
+
+1. One `progress = clamp(progress, 0.0f, 1.0f)` after all three gear branches, with the same `clamp` as the exact `_adjustEnginePitch`. The branch for a
+   single gear sets the progress to 1, and GCC threads that constant through both tests. The threaded edge subtracts its frequency from the
+   `t < 1` block (3600 - 1944 = 1656), which puts it below the limit of 2000 that the round 21 diagnosis asked for. 440 bytes, 4 bytes different.
+2. `minBrakeSpeed += time / -100.0f` instead of `minBrakeSpeed = time / -100.0f + minBrakeSpeed`: exact.
+
+The members have the names of `Vehicle.cpp`: the state is `driveState`, the throttle is `minBrakeSpeed`, the engine sound is `body`, and the last two stores are
+`body->WakeUp()`. The array number of the compiler-generated constant in `grabSceneNode` changed from C.169 to C.173 in the unit's configuration.
+
+The history below is unchanged.
+
 - Symbol: `_ZN7Vehicle13_processAccelEi`, 0x345f1c, 440 B.
 - Census kinds: GOTOFF-bss (gear_profiles::profiles) and PLT.
 - Source: `VehicleProcessAccel.cpp`. It needs `-fno-data-sections` so the header statics form the
