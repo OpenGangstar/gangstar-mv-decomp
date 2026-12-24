@@ -1,19 +1,7 @@
-diff --git a/src/game/ai/AIController.cpp b/src/game/ai/AIController.cpp
-index 570fc14d..c5c635ec 100644
---- a/src/game/ai/AIController.cpp
-+++ b/src/game/ai/AIController.cpp
-@@ -2,8 +2,7 @@
- // (STT_FILE #4518, Game/AI), verified in per-TU mode (miami_tu_v1). It merges the former
- // units AIControllerDecision.cpp, AIControllerReset.cpp, AIControllerLifecycle.cpp and
- // AIControllerDecisionCtor.cpp on one class view. Functions appear in retail address order.
--// Not reconstructed here yet: update (nonmatching/ai/AIControllerUpdate.md) and the static
--// initializer.
-+// Not reconstructed here yet: the static initializer.
- //
- // Reconstructed from Miami retail assembly (no WCH counterpart). AIController keeps its
- // owner at +0x000 and the current Behavior at +0x004, then two pairs of Decision stacks
-@@ -13,7 +12,27 @@
- // stacks reached through +0x184 with the index at +0x17c.
+--- a/src/game/ai/AIController.cpp	2026-12-25 12:07:58.403804300 +1300
++++ b/src/game/ai/AIController.cpp	2026-12-25 12:07:58.382752400 +1300
+@@ -49,7 +49,27 @@
+ }
  
  class LevelObject;
 -class Behavior;
@@ -41,7 +29,7 @@ index 570fc14d..c5c635ec 100644
  
  class BehaviorState {
  public:
-@@ -22,6 +41,8 @@ public:
+@@ -58,6 +78,8 @@
      void reset(const Behavior* behavior);
  
  private:
@@ -50,7 +38,7 @@ index 570fc14d..c5c635ec 100644
      const Behavior* behavior;   // +0x00
      int elapsed;                // +0x04
  };
-@@ -107,6 +128,85 @@ void AIController::reset()
+@@ -143,6 +165,94 @@
      subStackIndex = 0;
  }
  
@@ -66,22 +54,31 @@ index 570fc14d..c5c635ec 100644
 +    while (next && subStackIndex < 2) {
 +        int level = 0;
 +        const Behavior::Child* child = 0;
-+        if (stackIndex > subStackIndex && next == stacks[subStackIndex].states[0].behavior) {
-+            subStacks[subStackIndex] = stacks[subStackIndex];
-+            const Behavior* last = 0;
-+            for (level = subStacks[subStackIndex].count; level > 0; --level) {
-+                last = subStacks[subStackIndex].states[level - 1].behavior;
-+                if (!last->canExit(owner))
-+                    break;
-+            }
-+            if (level != 0) {
-+                child = last->resolveChild(owner, 0);
-+                next = child ? child->behavior : 0;
++        if (stackIndex > subStackIndex) {
++            const Behavior* root = stacks[subStackIndex].states[0].behavior;
++            if (next == root) {
++                subStacks[subStackIndex] = stacks[subStackIndex];
++                const Behavior* last = 0;
++                const int count = subStacks[subStackIndex].count;
++                level = count;
++                while (level > 0) {
++                    --level;
++                    last = subStacks[subStackIndex].states[level].behavior;
++                    if (!last->canExit(owner)) {
++                        ++level;
++                        break;
++                    }
++                }
++                if (level != 0) {
++                    child = last->resolveChild(owner, 0);
++                    next = child ? child->behavior : 0;
++                }
 +            }
 +        }
 +
 +        while (next && level <= 10) {
-+            if (next != subStacks[subStackIndex].states[level].behavior) {
++            const Behavior* current = subStacks[subStackIndex].states[level].behavior;
++            if (next != current) {
 +                while (subStacks[subStackIndex].count > level) {
 +                    subStacks[subStackIndex].top()->behavior->exit(owner);
 +                    subStacks[subStackIndex].pop();
@@ -126,9 +123,9 @@ index 570fc14d..c5c635ec 100644
 +            subStacks[i].states[j].behavior->update(owner, elapsed);
 +    }
 +
-+    Decision* previous = subStacks;
-+    subStacks = stacks;
-+    stacks = previous;
++    Decision* previous = stacks;
++    stacks = subStacks;
++    subStacks = previous;
 +    stackIndex = subStackIndex;
 +    subStackIndex = 0;
 +}

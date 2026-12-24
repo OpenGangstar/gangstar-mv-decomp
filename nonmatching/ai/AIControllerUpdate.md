@@ -29,7 +29,7 @@ register/scheduling differences. The rest of the control flow is aligned:
 4. `next = 0; if (canEnter) next = behavior; while (next && curDepth < 2)`.
    Elapsed then went to fp, which matches retail, but the size grew to 800.
 5. Attempt 4 with the `if (!next) break` restored. Size still differed.
-6. `AIControllerUpdateAttempt6.patch`, which applies to src/game/ai/AIController.cpp
+6. The form of attempt 6 (its patch is now part of `AIControllerUpdateAttempt8.patch`)
    (unit tu-ai-controller, standard flags). Plain loops without goto:
    `while (next && subStackIndex < 2)` outside and `while (next && level <= 10)`
    inside, with `next = child ? child->behavior : 0`. Size 776 against 782, 375
@@ -50,3 +50,23 @@ its byte differences are r5 and r6 exchanged (the 0x17c and 0x184 offsets).
   attempt 6 gives it sl, which `next` occupies in retail.
 
 Free recheck 2026-12-25 (not counted), `AIController::update` (0x2c8240): `AIControllerUpdate.cpp` in today's `tu-ai-controller`: 782/782, 666 differing bytes.
+
+## Round 29 (r29-w2; 2 attempts, total 8)
+
+`AIControllerUpdateAttempt8.patch` is now the best form (780 / 782, 172 differing, 315 of 378 instructions alike). It applies to today's
+`src/game/ai/AIController.cpp` and replaces the patch of attempt 6, which it contains.
+
+- Attempt 7: attempt 6 with `--level` at the top of the copy loop and `++level` before the `break`, and the swap written as
+  `previous = stacks; stacks = subStacks; subStacks = previous`. 776 / 782. The swap is now exact.
+- Attempt 8: the two stack entries that are compared with `next` are locals (`root`, `current`), and the first count is a local. GCC puts a
+  variable last in a comparison with a member, and the equality then replaces `next` by the entry. With two variables the order stays, `next`
+  keeps one register (sl) and most registers of the function become right.
+
+What is left:
+
+1. The exit of the copy loop. Retail sets the level (r8), the last behavior (r9 = 0) and the loop copy (sp+4) before the first test, and a failed
+   `canExit()` goes through the test of `level != 0` again. In every form so far GCC knows that the level is positive there and threads the jump.
+2. The final `++subStackIndex` for a missing child uses the value loaded at the top of the block (r3) when the level is not positive. Ours loads it again.
+   Retail therefore has a partial redundancy elimination there that ours does not get.
+3. r5 and r6 are exchanged, probably as a result of point 2 (one use of the 0x17c constant differs).
+4. `count > level` in the second drop loop has its operands the other way round.
