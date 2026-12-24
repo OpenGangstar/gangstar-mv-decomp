@@ -64,6 +64,8 @@ static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
 
 using glitch::core::vector3d;
 
+class Vehicle;
+
 class LevelObject {
 public:
     virtual void slot0(); virtual void slot1(); virtual void slot2();
@@ -71,7 +73,7 @@ public:
     virtual void slot6(); virtual void slot7(); virtual void slot8();
     virtual void slot9(); virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14();
-    virtual void slot15(); virtual void slot16(); virtual void slot17();
+    virtual void slot15(); virtual void slot16(); virtual Vehicle* getVehicle();  // +68
     virtual void slot18(); virtual void slot19(); virtual void slot20();
     virtual void slot21(); virtual void slot22();
     virtual vector3d<float> getPosition() const;                // +92
@@ -115,7 +117,7 @@ public:
     virtual void slot57(); virtual void slot58(); virtual void slot59();
     virtual void slot60(); virtual void slot61(); virtual void slot62();
     virtual void slot63(); virtual void slot64(); virtual void slot65();
-    virtual void slot66();
+    virtual void setVehicle(Vehicle* vehicle);                  // +264
     virtual bool isBusy();                                      // +268
     virtual void slot68();
     virtual void slot69(); virtual void slot70(); virtual void slot71();
@@ -134,6 +136,7 @@ public:
 
     void shutDown(bool shut);
     void stopDriving();
+    void initAsPassenger();
     bool hasStateFlags(unsigned int mask) const { return (stateFlags & mask) == mask; }
 
     unsigned char unknown6[0x4a0 - 0x6];
@@ -166,6 +169,18 @@ inline Vehicle* playerVehicle()
 class PhysicAttributes {
 public:
     static unsigned short MATERIAL_TYPE_SIDEWALK;
+};
+
+class Script {
+public:
+    enum eType { TYPE_0 };
+    void run();
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    Script* getScript(int id, Script::eType type) const;
 };
 
 class SideMission {
@@ -208,6 +223,7 @@ public:
     void end();
     void clean();
     bool dropOff(vector3d<float> position, int elapsed);
+    bool pickUp(vector3d<float> position, int& time, float& money, int elapsed);
     int getMoneyReward();
     int getGoalMessage();
     int getStartMessage();
@@ -286,6 +302,41 @@ bool TaxiSideMission::dropOff(vector3d<float> position, int)
             playerVehicle()->mobilize();
             unknown24 = 0;
             return true;
+        }
+    }
+    return false;
+}
+
+bool TaxiSideMission::pickUp(vector3d<float> position, int& time, float& money, int elapsed)
+{
+    pickedUp = true;
+    if (isInCheckpointRange(position, checkpoint) || unknown24 > 0) {
+        active = false;
+
+        if (Player::s_player->getVehicle()->passengerAboard) {
+            unknown24 -= elapsed;
+            if (__builtin_expect(unknown24 <= 0, 0)) {
+                ScriptManager::getInstance()->getScript(78, Script::TYPE_0)->run();
+                Player::s_player->getVehicle()->mobilize();
+                npc->setVehicle(Player::s_player->getVehicle());
+                npc->initAsPassenger();
+                return true;
+            }
+        } else {
+            ScriptManager::getInstance()->getScript(79, Script::TYPE_0)->run();
+            Player::s_player->getVehicle()->immobilize();
+            unknown24 = 300;
+            removeCheckpoint(checkpoint);
+
+            float minDistance, maxDistance;
+            getRange(minDistance, maxDistance, level, 300, 400, 600, 700);
+            unsigned short node;
+            checkpoint = addCheckpoint(44, position, minDistance, maxDistance,
+                PhysicAttributes::MATERIAL_TYPE_SIDEWALK, node);
+            int travelTime = calculateTime(position, checkpoint->getPosition(), 80, level);
+            float reward = calculateMoney(position, checkpoint->getPosition(), 100, level);
+            time += travelTime;
+            money += reward;
         }
     }
     return false;

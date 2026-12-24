@@ -53094,6 +53094,10 @@
         "_ZN15TaxiSideMissionC2Ev": {
           "kind": "code",
           "address": "0x2e4c49"
+        },
+        "_ZN15TaxiSideMission6pickUpEN6glitch4core8vector3dIfEERiRfi": {
+          "kind": "code",
+          "address": "0x2e4955"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -53161,6 +53165,32 @@
           "address": "0x30d009",
           "size": 76,
           "sha256": "d6634c162ef1d97b41e0a8969bcfbf47784c151a98ca738dc421f16a79b8540d"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN6Script3runEv": {
+          "address": "0x2e7be1",
+          "size": 14,
+          "sha256": "7d107cd2cb9c2ad7e208c9cb436faa177cbdece62393e58977ce17986238772c"
+        },
+        "_ZN9Character15initAsPassengerEv": {
+          "address": "0x315e5d",
+          "size": 192,
+          "sha256": "9a6ad75a0cf8c12e8e910d1e72fbed38abda60d2984412a49b09e96ece4cde69"
+        },
+        "_ZNK13ScriptManager9getScriptEiN6Script5eTypeE": {
+          "address": "0x306d25",
+          "size": 32,
+          "sha256": "59e42d0d2309d6b6ddb009056d1f8571d5f841168950ddc37afb3d95cd54e3de"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
         }
       },
       "external_globals": {
