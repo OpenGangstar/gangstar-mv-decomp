@@ -54,3 +54,11 @@ The analysis above was read again without a compile. The gate order is unexplain
 not used (5 of 6). The names in the exact unit are `LoopingSound`, `looping`, `soundsBlocked` and `musicTracks`.
 
 Free recheck 2026-12-25 (not counted), `SoundManager::playEx` (0x370558): `SoundManagerPlayEx.cpp` in today's `tu-sound-manager`: 672/680, 519 differing bytes.
+
+## Round 29 (r29-w8), no compile, still 5 of 6
+
+The 96% towards the -1 return probably comes from GCC's negative-return prediction. It marks the block that supplies the -1 as
+unlikely. Here the -1 comes straight from the second test, so the second test itself is marked as unlikely. If the -1 had a block of its
+own, that block would be marked instead, and then the body would follow the second test directly, which is not retail's
+order either. Retail's order therefore needs a gate for which neither prediction applies and the second test still prefers the -1.
+The forms listed above cover the known ways to write it, so the last attempt stays unused.
