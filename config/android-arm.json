@@ -18497,6 +18497,10 @@
         "_ZN4Moto12playDriveSfxEj": {
           "kind": "code",
           "address": "0x341a1d"
+        },
+        "_ZN4Moto15UpdateCarSoundsEv": {
+          "kind": "code",
+          "address": "0x34169d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -18913,6 +18917,17 @@
           "address": "0x370559",
           "size": 680,
           "sha256": "d893605701dd875846a8564be9d8258cd771ac1ad0d37b984dc1e6482686f588"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "_ZN9CarSounds6UpdateEP18CarSoundParameters": {
+          "address": "0x36aed1",
+          "size": 440,
+          "sha256": "46e4dbe20cc0c9d9f4c0607aae6e66fddeb5b88b3f62609534563cd34bc76bc8"
         }
       },
       "external_globals": {

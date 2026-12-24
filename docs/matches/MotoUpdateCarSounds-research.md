@@ -1,4 +1,41 @@
-# Moto::UpdateCarSounds research
+# Moto::UpdateCarSounds
+
+Update 2026-12-25 (round 29, r29-w8): matched. `Moto::UpdateCarSounds` (0x34169c, 464 bytes) is in
+`src/game/vehicles/Moto.cpp`, unit `tu-moto`, which is exact with 40 functions. Four attempts in this visit, 36 in all
+(6, 26 test functions, 4).
+
+The condition is written as in the iPad branch of West Coast Hustle's `Vehicle::UpdateCarSounds`: the failing case first, joined
+with `||`, and then `else if`:
+
+```
+if (previousSoundGear != gear || !(flags & 1u) || rpm == 0 || trigger)
+    load = 0;
+else if (flags & 1u)
+    load = mode;
+else
+    load = previousSoundLoad;
+```
+
+1. The repeated test. `!(flags & 1u)` converts the masked bit to `bool` first, the second test compares the masked word itself.
+   The value range pass knows the range of the `bool` only, so it keeps the second test. In RTL both share one `and`, and the first
+   common subexpression pass knows only that the zero-extended `bool` is not zero, so the test stays there too. The combiner then drops
+   the extension, and what is left is retail's `ands r0, r2` with `beq` and, later, `cmp r0, #0`. With `&&` both tests
+   are the same expression and the second one is removed.
+2. The layout. The compiler does not predict a comparison of two `float` values, so both ways have 50% and the block order takes the
+   true edge. With `!=` that is the block that stores 0; the rest of the condition goes to the end of the function, as in retail.
+
+Forms compiled in this visit:
+
+| Form | Size | Result |
+|---|---|---|
+| `&&` order, signed `throttle` with `!= 0` and then `> 0` | 452 | second test removed by the value range pass |
+| `&&` order, `throttle` as a bit-field, `> 0` inside | 468 | second test kept, but byte loads |
+| `\|\|` order, second read as `unsigned char` | 452 | layout right, second test removed in RTL |
+| `\|\|` order, `else if (flags & 1u)` | 464 | exact |
+
+The rest of this file is the earlier research.
+
+## Moto::UpdateCarSounds research
 
 Inactive source for `_ZN4Moto15UpdateCarSoundsEv` (0x34169d, 464 bytes).
 No credit. Adapted from WCH Vehicle::UpdateCarSounds and from the matched Miami
