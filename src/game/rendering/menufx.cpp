@@ -31,6 +31,8 @@ int sprintf(char* buffer, const char* format, ...);
 int printf(const char* format, ...);
 int puts(const char* text);
 char* strstr(const char* haystack, const char* needle);
+char* strchr(const char* text, int character);
+int strncmp(const char* left, const char* right, unsigned int count);
 int strcmp(const char* first, const char* second);
 struct FILE_ {
     unsigned char storage[84];
@@ -248,6 +250,8 @@ public:
         if (m_heap.m_all_ones == -1)
             free_internal(m_heap.m_buffer, m_heap.m_capacity);
     }
+    // Length without the terminator.
+    int size() const { return m_heap.m_all_ones != -1 ? m_local.m_size - 1 : m_heap.m_size - 1; }
     const char* c_str() const
     {
         return m_heap.m_all_ones == -1 ? m_heap.m_buffer : m_local.m_buffer;
@@ -1174,6 +1178,12 @@ public:
     bool m_enabled;               // +250
 };
 
+// Display list of a sprite (character class 2).
+struct SpriteListView {
+    unsigned char unknown0[0xb8];
+    gameswf::array<gameswf::character*> children;  // +0xb8
+};
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -1408,6 +1418,54 @@ RenderFX::RenderFX() : context(0), inputBehavior(0), listener(0)
 MenuFX::MenuFX()
 {
     SetEventListener(this);
+}
+
+// Searches one level of the queue. An entry whose name is the first part of its path either ends the
+// search or passes the rest of the path to its children; other entries pass on the whole path.
+gameswf::character* RenderFX::DepthSearch(int depth)
+{
+    int begin = depthSearch.depthStarts[depth];
+    int end = depth + 1 < depthSearch.depthStarts.size() ? depthSearch.depthStarts[depth + 1]
+                                                         : depthSearch.entries.size();
+    depthSearch.depthStarts.push_back_construct(depthSearch.entries.size());
+
+    // Children of one sprite share their path, so its first separator is kept.
+    const char* lastPath = 0;
+    const char* lastSeparator = 0;
+    for (int i = begin; i < end; ++i) {
+        DepthSearchEntry& entry = depthSearch.entries[i];
+        const char* path = entry.path;
+        if (!path)
+            return 0;
+        const char* separator = lastSeparator;
+        if (path != lastPath) {
+            lastSeparator = separator = strchr(path, '.');
+            if (!separator)
+                lastSeparator = separator = path + strlen(path);
+        }
+        lastPath = path;
+
+        gameswf::character* character = entry.character;
+        int length = separator - path;
+        const char* childPath = path;
+        if (length == character->m_name.size()
+            && strncmp(character->m_name.c_str(), path, length) == 0) {
+            if (*separator == 0)
+                return character;
+            childPath = separator + 1;
+        }
+
+        if (character->is(2)) {
+            const gameswf::array<gameswf::character*>& children =
+                reinterpret_cast<SpriteListView*>(character)->children;
+            for (int j = 0; j < children.size(); ++j)
+                depthSearch.entries.push_back_construct(DepthSearchEntry(children[j], childPath));
+        }
+    }
+
+    if (depthSearch.depthStarts[depthSearch.depthStarts.size() - 1] == depthSearch.entries.size())
+        return 0;
+    return DepthSearch(depth + 1);
 }
 
 gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)

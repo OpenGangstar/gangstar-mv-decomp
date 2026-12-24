@@ -1,5 +1,20 @@
 # RenderFX::DepthSearch(int): near match (6/6 attempts used)
 
+Update 2026-12-25 (round 29, r29-w3): matched, 422 of 422 bytes, in `src/game/rendering/menufx.cpp` (unit `tu-menufx`).
+Eleven attempts in total, four in this round.
+
+- The unit now has `-fsigned-char`: retail reads `*separator` with `ldrsb`. All other functions of the unit stay exact.
+- Attempt 8 (428 bytes): the two variables `lastSeparator` and `separator` of the round 24 lead, assigned
+  `separator = lastSeparator = value`. Both PHI nodes survive the tree passes, but on every path the RTL has the copy
+  `separator = lastSeparator`, so global copy propagation replaces the one by the other.
+- Attempt 9 (428 bytes): `lastSeparator = separator = value`. The copies now go in different directions on the paths,
+  so both variables stay and `separator` gets r4.
+- Attempt 10 (420 bytes): a separate `begin` for the first index (r4, copied to the slot of `i` at the loop), and a
+  length getter that tests for the local buffer first. With the heap arm first a label comes between the two loads of the
+  length byte, and reload loads the offset 68 twice.
+- Attempt 11 (exact): `lastPath` declared before `lastSeparator`. The zero of `lastSeparator` is then set first and takes
+  a reload register of its own. Reload registers are handed out in turn, so this shifts all later ones by one.
+
 Retail `_ZN8RenderFX11DepthSearchEi`, Thumb 0x3b11d9, 422 bytes. Zero
 credit. No WCH counterpart. Source `RenderFXDepthSearch.cpp` was
 reconstructed from Miami assembly.

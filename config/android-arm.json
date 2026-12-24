@@ -33880,7 +33880,8 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-fstack-protector"
+        "-fstack-protector",
+        "-fsigned-char"
       ],
       "symbols": {
         "_ZN8RenderFX13EventListener14CanHandleEventERNS_5EventE": {
@@ -34034,6 +34035,10 @@
         "_ZN6MenuFXC2Ev": {
           "kind": "code",
           "address": "0x3b114d"
+        },
+        "_ZN8RenderFX11DepthSearchEi": {
+          "kind": "code",
+          "address": "0x3b11d9"
         },
         "_ZN8RenderFX4FindEPKcPN7gameswf9characterE": {
           "address": "0x3b1381",
@@ -34703,11 +34708,6 @@
           "size": 204,
           "sha256": "0b674b7f8c463ccce2f47d6f2e30b15c37df259fca1d30c9fa8f657040e1f4ac"
         },
-        "_ZN8RenderFX11DepthSearchEi": {
-          "address": "0x3b11d9",
-          "size": 422,
-          "sha256": "b78fa0ab1e9f006eb1db5b721e019ab58d5c53f632f44a75964d525c454546af"
-        },
         "_ZN8RenderFX11SearchIndex4InitERS_": {
           "address": "0x3b4ddd",
           "size": 472,
@@ -34957,6 +34957,18 @@
           "address": "0x387695",
           "size": 56,
           "sha256": "a939278b9107a6825eaa2d0fd0c313c475e792508b50fb032c440b5acd70d143"
+        },
+        "strchr": {
+          "address": "0x27f030",
+          "size": 12,
+          "sha256": "10719269be3a9e5d0ae355ec7e3b4d16a2e08953445e4c21e99caf8c765ac04a",
+          "plt_got": "0x673fb0"
+        },
+        "strncmp": {
+          "address": "0x27f09c",
+          "size": 12,
+          "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
+          "plt_got": "0x673fd4"
         }
       },
       "external_globals": {
