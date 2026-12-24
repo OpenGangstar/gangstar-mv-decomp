@@ -14709,17 +14709,21 @@
         ".rodata._ZL18missionMessagePath": {
           "address": "0x5c350c",
           "size": 28,
-          "sha256": "0b15451f196facd6b4f99646f318e516b102e04f3192352eb430006c21083e63"
+          "sha256": "0b15451f196facd6b4f99646f318e516b102e04f3192352eb430006c21083e63",
+          "merged_foreign": true
         },
         ".rodata._ZL24missionLocationTitlePath": {
           "address": "0x5c3534",
           "size": 32,
-          "sha256": "127e02c846ffaf52a0afeb244d91964f808a497616c9045b73302c9532317eda"
+          "sha256": "127e02c846ffaf52a0afeb244d91964f808a497616c9045b73302c9532317eda",
+          "merged_foreign": true
         },
         ".rodata._ZL12questionMark": {
           "address": "0x5d4918",
           "size": 4,
-          "sha256": "1b9e0fe7b740b4e583727aa1c9d27ff8c01491f911d2de0747f8c997ef6b3498"
+          "sha256": "1b9e0fe7b740b4e583727aa1c9d27ff8c01491f911d2de0747f8c997ef6b3498",
+          "merged_foreign": true,
+          "suffix": true
         }
       },
       "tu": {
