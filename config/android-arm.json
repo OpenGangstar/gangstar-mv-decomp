@@ -62878,6 +62878,10 @@
           "kind": "code",
           "address": "0x355541"
         },
+        "_ZN11MenuManager22updateWidgetVisibilityEv": {
+          "kind": "code",
+          "address": "0x3555b9"
+        },
         "_ZN11MenuManager4drawEPK12StateMachine": {
           "kind": "code",
           "address": "0x355639"
@@ -62918,6 +62922,10 @@
           "kind": "code",
           "address": "0x356145"
         },
+        "_ZN11MenuManager13preloadGlyphsEb": {
+          "kind": "code",
+          "address": "0x35615d"
+        },
         "_GLOBAL__I_.._sources_Game_Menus_MenuManager.cpp": {
           "kind": "code",
           "address": "0x35631d",
@@ -62947,6 +62955,14 @@
           "kind": "code",
           "address": "0x356829"
         },
+        "_ZN11MenuManagerD1Ev": {
+          "kind": "code",
+          "address": "0x35697d"
+        },
+        "_ZN11MenuManagerD0Ev": {
+          "kind": "code",
+          "address": "0x3569d9"
+        },
         "_Z12fs_open_funcPKcS0_": {
           "kind": "code",
           "address": "0x3569ed"
@@ -62963,14 +62979,6 @@
           "kind": "code",
           "address": "0x356dd1"
         },
-        "_ZN11MenuManagerD1Ev": {
-          "kind": "code",
-          "address": "0x35697d"
-        },
-        "_ZN11MenuManagerD0Ev": {
-          "kind": "code",
-          "address": "0x3569d9"
-        },
         "_ZN11MenuManagerD2Ev": {
           "kind": "code",
           "address": "0x357939"
@@ -62978,10 +62986,6 @@
         "_ZN11MenuManager13topSetVisibleEb": {
           "kind": "code",
           "address": "0x357995"
-        },
-        "_ZN11MenuManager13preloadGlyphsEb": {
-          "kind": "code",
-          "address": "0x35615d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -63049,11 +63053,6 @@
           "address": "0x358025",
           "size": 12,
           "sha256": "396e57ff72e009152bddc5f202762cc1b32e113926d1b0225275edad9a03535f"
-        },
-        "_ZN11MenuManager22updateWidgetVisibilityEv": {
-          "address": "0x3555b9",
-          "size": 126,
-          "sha256": "3ea12ac425b1529d71c90ff5e9c32574221ad2be3dcbd80060f4d499ea9dc951"
         },
         "_ZN11MenuManager7initMapEv": {
           "address": "0x3583d1",
@@ -64257,7 +64256,6 @@
         "_ZN11MenuManager6updateEP12StateMachine": [
           ".rodata._ZL27optionGameSettingsStateName",
           "_ZN10MenuWidget11GetListenerEv",
-          "_ZN11MenuManager22updateWidgetVisibilityEv",
           "_ZN11MenuManager25s_cheatActivationSequenceE",
           "_ZN11MenuManager7initMapEv",
           "_ZN15TouchScreenBase17s_touchScreenBaseE",

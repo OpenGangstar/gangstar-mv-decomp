@@ -1,5 +1,19 @@
 # MenuManager::updateWidgetVisibility() — near match, not credited
 
+## Update 2026-12-25: matched (r29-w3)
+
+126/126 bytes, EXACT in `tu-menu-manager`. Attempt 7 (first of the return visit).
+
+The cause was the widget accessor. `getWidgetByIndex` also tests `index >= 0`
+(`MenuState.cpp`, exact, shows the same test where the index is not known). In this loop
+VRP folds the test away, so it leaves no code. Its 73 percent estimate stays: the block
+that loads the count keeps 73 percent of the loop frequency, and the block that loads the
+widget half of that. The allocator then ranks `this` below the IsVisible result
+(about 17200 against 21384, same divisor), and the result takes r6.
+
+This is the reduction that the round 21 diagnosis asked for. The block order does not
+change, because the edge into the loading arm keeps 50 percent.
+
 - Symbol `_ZN11MenuManager22updateWidgetVisibilityEv`, Thumb 0x3555b9, 126 bytes. GOT-free.
 - Adapted from pinned WCH `src/game/ui/MenuManager.cpp:410` (69988911). Miami differences:
   35 widget slots, widgets pointer/count at +0x1e8/+0x1ec, character visibility as an

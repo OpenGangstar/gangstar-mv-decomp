@@ -556,6 +556,38 @@ public:
     virtual void slot6();
     virtual void slot7();
     virtual bool get_member(const tu_string& name, as_value* value); // +32
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual int get_play_state() const; // +152
+
+    bool get_visible() const { return visible; }
 
     void set_visible(bool value) { visible = value; }
 
@@ -941,9 +973,11 @@ public:
     virtual void UpdateLocalization(); // +24
     bool IsVisible() const;
     MenuWidgetListener* GetListener();
+    gameswf::character* character() const { return m_character; }
 
 private:
-    unsigned char unknown4[16];
+    gameswf::character* m_character; // +4
+    unsigned char unknown8[12];
 };
 
 // Class sizes are the retail allocation sizes.
@@ -1578,7 +1612,7 @@ public:
 
     MenuWidget* getWidgetByIndex(int index) const
     {
-        return index < widgets.size() ? widgets.m_buffer[index] : 0;
+        return index >= 0 && index < widgets.size() ? widgets.m_buffer[index] : 0;
     }
 
     friend void chapterIntroEndCallback(const gameswf::fn_call&);
@@ -2118,6 +2152,25 @@ void MenuManager::updateLocalization()
         setText(slot, -1, 0);
         setText(slot, previousId, 0);
     }
+}
+
+// Hides the clip of every hidden widget that has stopped on its last frame. Returns whether
+// no widget is showing.
+bool MenuManager::updateWidgetVisibility()
+{
+    bool allHidden = true;
+    for (int index = 0; index < 35; ++index) {
+        MenuWidget* widget = getWidgetByIndex(index);
+        if (widget->IsVisible()) {
+            allHidden = false;
+        } else if (widget->character()->get_visible()) {
+            if (widget->character()->get_play_state() == 1)
+                widget->character()->set_visible(false);
+            else
+                allHidden = false;
+        }
+    }
+    return allHidden;
 }
 
 // Miami enables RenderFX text buffering, skips drawing while a pending
