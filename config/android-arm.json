@@ -32502,6 +32502,10 @@
           "kind": "code",
           "address": "0x3b1f1d"
         },
+        "_Z16GetLocalPositionPN7gameswf9characterEff": {
+          "kind": "code",
+          "address": "0x3b1f5d"
+        },
         "_ZN8RenderFX14SetColorFilterEPKcij": {
           "address": "0x3b20d9",
           "kind": "code"
@@ -33234,6 +33238,11 @@
           "size": 12,
           "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
           "plt_got": "0x674010"
+        },
+        "_ZN7gameswf9character16get_world_matrixEv": {
+          "address": "0x3787cd",
+          "size": 28,
+          "sha256": "2ad92b271fb6839fba8011488b006e293e3364f351782796b29b633f35f75eda"
         }
       },
       "external_globals": {

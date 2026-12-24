@@ -328,6 +328,11 @@ inline float infinite_to_fzero(float value)
     return 0.0f;
 }
 
+struct point {
+    point(float x = 0.0f, float y = 0.0f) : x(x), y(y) {}
+    float x, y;
+};
+
 struct matrix {
     matrix() { set_identity(); }
     void set_identity()
@@ -338,6 +343,11 @@ struct matrix {
     }
     void set_inverse(const matrix& other);
     void transform(rect* bound) const;
+    void transform(point* result, const point& p) const
+    {
+        result->x = m_[0][0] * p.x + m_[0][1] * p.y + m_[0][2];
+        result->y = m_[1][0] * p.x + m_[1][1] * p.y + m_[1][2];
+    }
     void concatenate_translation(float tx, float ty)
     {
         m_[0][2] = infinite_to_fzero(m_[0][0] * tx + m_[0][1] * ty + m_[0][2]);
@@ -479,6 +489,7 @@ public:
     void set_cxform(const cxform& color);
     const cxform& get_world_cxform();
     const matrix& get_matrix() const { return *m_matrix; }
+    const matrix& get_world_matrix();
     void set_matrix(const matrix& value);
 
     unsigned char unknown4[0x2c - 4];
@@ -1667,6 +1678,19 @@ void RenderFX::PreRender()
     if (!gameswf::filter_engine::s_instance)
         return;
     gameswf::filter_engine::s_instance->run(root.get());
+}
+
+// Turns a stage position in pixels into the character's own coordinates (twips).
+gameswf::point GetLocalPosition(gameswf::character* character, float x, float y)
+{
+    gameswf::point input(x * 20.0f, y * 20.0f);
+    gameswf::point result;
+    gameswf::matrix world = character->get_world_matrix();
+    unsigned int storage[6];
+    gameswf::matrix& inverse = *new (storage) gameswf::matrix;
+    inverse.set_inverse(world);
+    inverse.transform(&result, input);
+    return result;
 }
 
 void RenderFX::SetColorFilter(const char* characterName, int filter, unsigned int color)
