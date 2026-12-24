@@ -31637,6 +31637,10 @@
         "_Z10StartBlockjPc": {
           "kind": "code",
           "address": "0x281735"
+        },
+        "_ZN6MemMgr7ReallocEPvjPKci": {
+          "kind": "code",
+          "address": "0x28111d"
         }
       },
       "external_functions": {
@@ -31654,11 +31658,6 @@
           "address": "0x281205",
           "size": 88,
           "sha256": "375579b97b8fc5c14079d7891c7e0e6aad21e82cbf2757b003f3856d7b363c88"
-        },
-        "_ZN6MemMgr7ReallocEPvjPKci": {
-          "address": "0x28111d",
-          "size": 180,
-          "sha256": "22ecd055c815ba15434cbdaf8d66845a40e263018dd67cd1bc3b920a9e037eeb"
         },
         "destroy_mspace": {
           "address": "0x27f4fd",
@@ -31694,6 +31693,16 @@
           "address": "0x27f28d",
           "size": 30,
           "sha256": "bab29fc803017cb24c808d2a874b214b686b58478dd02b3591b69f677cf4ab63"
+        },
+        "mspace_realloc": {
+          "address": "0x280db1",
+          "size": 380,
+          "sha256": "017b17e0307d70285abe9e4782ab4a68227e3a8e723e58088734371a27fec68d"
+        },
+        "realloc": {
+          "address": "0x376df5",
+          "size": 56,
+          "sha256": "77631c7d7f994a4595938ef79ffd536f95a4770cd17f9ea9c3e0b58f54a7e853"
         }
       },
       "external_globals": {
