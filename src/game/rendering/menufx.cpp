@@ -386,6 +386,15 @@ public:
     enum type { UNDEFINED = 0, NUMBER = 2 };
 
     explicit as_value(const char* value) : m_flags(0), m_type(UNDEFINED) { set_string(value); }
+    explicit as_value(int value) : m_flags(0), m_type(NUMBER)
+    {
+        // The payload is only 4-aligned, so the double is stored as two words.
+        double number = value;
+        int* output = reinterpret_cast<int*>(&m_number);
+        const int* input = reinterpret_cast<const int*>(&number);
+        output[0] = input[0];
+        output[1] = input[1];
+    }
     ~as_value() { drop_refs(); }
 
     void set_string(const char* value);
@@ -778,6 +787,7 @@ public:
     int PreloadGlyphs(gameswf::character* character);
     void SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value);
     void SetMember(const char* characterName, const char* member, gameswf::as_value& value);
+    void SetMember(const char* characterName, const char* member, int value);
     void SetMember(const char* characterName, const char* member, const char* value);
     void ReplaceTexture(const char* name, glitch::video::ITexture* texture);
     bool PlayAnim(gameswf::character* character, const char* label, int flags);
@@ -1885,6 +1895,12 @@ void RenderFX::SetMember(const char* characterName, const char* member, gameswf:
     if (character)
         (*reinterpret_cast<const CharacterMemberMethods* const*>(character))
             ->setMember(character, memberName, value);
+}
+
+void RenderFX::SetMember(const char* characterName, const char* member, int value)
+{
+    gameswf::as_value memberValue(value);
+    SetMember(characterName, member, memberValue);
 }
 
 void RenderFX::SetMember(const char* characterName, const char* member, const char* value)

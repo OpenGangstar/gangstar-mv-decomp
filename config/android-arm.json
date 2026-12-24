@@ -32558,6 +32558,10 @@
           "kind": "code",
           "address": "0x3b3321"
         },
+        "_ZN8RenderFX9SetMemberEPKcS1_i": {
+          "kind": "code",
+          "address": "0x3b33c9"
+        },
         "_ZN8RenderFX9SetMemberEPKcS1_S1_": {
           "kind": "code",
           "address": "0x3b3405"
@@ -33224,6 +33228,12 @@
           "size": 12,
           "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
           "plt_got": "0x673c20"
+        },
+        "__aeabi_i2d": {
+          "address": "0x27f150",
+          "size": 12,
+          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
+          "plt_got": "0x674010"
         }
       },
       "external_globals": {
