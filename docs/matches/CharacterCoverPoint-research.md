@@ -1,4 +1,20 @@
-# Character::getCoverPoint (0x311474, 366 B): nonmatching
+# Character::getCoverPoint research
+
+Update 2026-12-25: matched in `tu-character`, 366 bytes, round 29, 4 attempts in that visit.
+
+What made it match:
+
+- The operators follow Box2D: `operator+` and `b2Mul()` declare `b2Vec2 v;`, call `v.Set(...)` and return it. The inlined empty constructor
+  leaves a label that ends the basic block, so both products are computed before the sums. The rest of the unit stays exact with this `operator+`.
+- The extension is a local `direction` whose two members are multiplied in place. The products then belong to the function itself and have
+  older SSA names than the inlined loads of `p1`. GCC puts the older name first in a sum, which gives retail's operand order.
+- There is one `int result = -1;` and one `return`. The three paths that give -1 then share one block. That keeps the circle test a branch
+  (separate `return` statements become arithmetic on the condition), and the negative return heuristic makes the null shape the likely path.
+
+Attempts of round 29: `return` statements with Box2D operators in every place (386 / 366); in-place operators for the difference and the
+product, `bool TestSegment` (368 / 366, 75 differing); the local `direction` and a result variable after the null test (364 / 366); the matched form.
+
+The older history follows.
 
 Source: `CharacterCoverPoint.cpp` (unit `character-cover-point`, removed from config).
 It is a static function: r0 is the b2Shape*. Circle shapes (type 0) call the

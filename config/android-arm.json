@@ -72381,6 +72381,10 @@
           "kind": "code",
           "address": "0x310f4d"
         },
+        "_ZN9Character13getCoverPointEP7b2ShapeRfR6b2Vec2R9b2Segmentbb": {
+          "address": "0x311475",
+          "kind": "code"
+        },
         "_ZNK9Character14canMoveInCoverEb": {
           "address": "0x3115e5",
           "kind": "code"
@@ -73278,11 +73282,6 @@
           "size": 24,
           "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
         },
-        "_ZN9Character13getCoverPointEP7b2ShapeRfR6b2Vec2R9b2Segmentbb": {
-          "address": "0x311475",
-          "size": 366,
-          "sha256": "85ad8781258839f63d86b5ca399139abd452e87968844073d02977d4ea29dcdb"
-        },
         "_ZN9Character16removeCollisionsEv": {
           "address": "0x310b8d",
           "size": 72,
@@ -73297,6 +73296,11 @@
           "address": "0x30dd8d",
           "size": 292,
           "sha256": "e7831e8863011e87321d1291dd1765c4ba876ff5e14eff3f83dfc1c9980955b2"
+        },
+        "_ZN9GS3DStuff11TestSegmentERK14b2PolygonShapeRK7b2XFormPfP6b2Vec2RK9b2Segmentf": {
+          "address": "0x28e889",
+          "size": 566,
+          "sha256": "679eb06d4bbba1dd4e9fb1415fa579290e11de987b8c51fb6f373aebfa81039e"
         },
         "_ZN9GS3DStuff11drawSegmentE9b2SegmentfN6glitch5video6SColorE": {
           "address": "0x292a29",

@@ -605,7 +605,6 @@ static const int S_b2Vec2 = 0x0;
 static const int S_b2Body = 0x0;
 static const int S_Lock = 0x0;
 static const int S_Player = /*TODO*/ 0;
-static const int S_b2Shape = 0x0;
 static const int S_Weapon = 0x0;
 static const int S_Path = 0x0;
 static const int S_CameraManager = 0x0;
@@ -4030,7 +4029,10 @@ public:
 
 class b2Shape {
 public:
-    unsigned char _g4[0x4 - S_b2Shape];
+    virtual void unknownSlot0();
+    virtual int TestSegment(const b2XForm& xf, float* lambda, b2Vec2* normal, const b2Segment& segment,
+                            float maxLambda) const;  // slot 1 (+4)
+
     int m_type;  // +0x4 character-move-covered
     b2Shape* m_next;  // +0x8 character-collisions-splash-kick
     b2Body* m_body;  // +0xc character-aoe-damage
@@ -4046,6 +4048,12 @@ class b2PolygonShape : public b2Shape {
 public:
     unsigned char _g28[0x10];
     b2OBB m_obb;  // +0x38 character-move-covered
+};
+
+class b2CircleShape : public b2Shape {
+public:
+    unsigned char _g28[0x8];
+    b2Vec2 m_localPosition;  // +0x30
 };
 
 struct b2AABB {
@@ -4266,6 +4274,8 @@ public:
     static void draw3DLineBuffered(const Vector3& origin, const Vector3& endpoint, glitch::video::SColor color);
     static void drawShape(b2Shape* shape, glitch::video::SColor color);
     static void drawSegment(b2Segment segment, float height, glitch::video::SColor color);
+    static int TestSegment(const b2PolygonShape& shape, const b2XForm& xf, float* lambda, b2Vec2* normal,
+                           const b2Segment& segment, float maxLambda);
 };
 
 class WeaponManager {
@@ -7808,12 +7818,56 @@ void Character::rotate(float angle, float)
 
 inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
 {
-    return b2Vec2(a.x + b.x, a.y + b.y);
+    b2Vec2 v;
+    v.Set(a.x + b.x, a.y + b.y);
+    return v;
 }
 
 inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
 {
     return b2Vec2(a.x - b.x, a.y - b.y);
+}
+
+inline b2Vec2 b2Mul(const b2XForm& T, const b2Vec2& v)
+{
+    return T.position + b2Mul(T.R, v);
+}
+
+// Tests the segment against a cover shape. keepEnd keeps the end of the segment, which is otherwise moved to
+// the centre of the shape. extend moves the start to the far side. Circles give -2 for a hit and -1 for a miss.
+int Character::getCoverPoint(b2Shape* shape, float& fraction, b2Vec2& normal, b2Segment& segment, bool keepEnd,
+    bool extend)
+{
+    int result = -1;
+    if (shape) {
+        switch (shape->m_type) {
+        case 0:
+            if (!keepEnd)
+                segment.p2 = b2Mul(shape->m_body->m_xf, static_cast<b2CircleShape*>(shape)->m_localPosition);
+            if (extend) {
+                b2Vec2 direction = segment.p2 - segment.p1;
+                direction.x *= 2.0f;
+                direction.y *= 2.0f;
+                segment.p1 = direction + segment.p1;
+            }
+            if (shape->TestSegment(shape->m_body->m_xf, &fraction, &normal, segment, 1.0f))
+                result = -2;
+            break;
+        case 1:
+            if (!keepEnd)
+                segment.p2 = shape->m_body->m_xf.position;
+            if (extend) {
+                b2Vec2 direction = segment.p2 - segment.p1;
+                direction.x *= 2.0f;
+                direction.y *= 2.0f;
+                segment.p1 = direction + segment.p1;
+            }
+            result = GS3DStuff::TestSegment(*static_cast<b2PolygonShape*>(shape), shape->m_body->m_xf, &fraction,
+                &normal, segment, 1.0f);
+            break;
+        }
+    }
+    return result;
 }
 
 // The cover normal of Character read as the two-dimensional vector that Box2D uses. Retail loads its Y
