@@ -34424,6 +34424,10 @@
           "address": "0x3b4ab9",
           "binding": "local"
         },
+        "_ZN6MenuFX6UpdateEib": {
+          "kind": "code",
+          "address": "0x3b4af5"
+        },
         "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE": {
           "kind": "code",
           "address": "0x3b4ca5"

@@ -358,6 +358,14 @@ struct weak_ptr {
         }
         return m_ptr;
     }
+    T* get_ptr_kept()
+    {
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
+        }
+        return m_ptr;
+    }
     template <class S>
     S* get_ptr_reset_as() { return static_cast<S*>(get_ptr_reset()); }
     template <class S>
@@ -2363,6 +2371,34 @@ void RenderFX::Update(int elapsed, bool render)
 void RenderFX::InvokeASCallback(const char* name, const char* function, const gameswf::as_value* arguments, int count)
 {
     InvokeASCallback(Find(name), function, arguments, count);
+}
+
+// Updates the menu on top of the stack and the background of the others. A closed menu whose animation has
+// ended is hidden, unless a controller still holds a pressed character.
+void MenuFX::Update(int elapsed, bool render)
+{
+    RenderFX::Update(elapsed, render);
+    if (stateStack.size() > 0)
+        stateStack[stateStack.size() - 1]->Update(elapsed);
+    for (int index = stateStack.size() - 2; index >= 0; --index) {
+        if (stateStack[index]->firstCharacter->m_visible)
+            stateStack[index]->UpdateBackground(elapsed);
+    }
+    for (int index = 0; index < registeredStates.size(); ++index) {
+        State* state = registeredStates[index];
+        if (state->status != 2 || state->firstCharacter.get_ptr_kept()->get_play_state() != 1 ||
+            !registeredStates[index]->firstCharacter.get_ptr_reset()->m_visible)
+            continue;
+        bool pressed = false;
+        for (int controller = 0; controller < 4; ++controller) {
+            if (controllers[controller].fourth.get()) {
+                pressed = true;
+                break;
+            }
+        }
+        if (!pressed)
+            registeredStates[index]->firstCharacter.get_ptr_kept()->m_visible = false;
+    }
 }
 
 static void fscommand_callback_handler(gameswf::character* movie, const char* command, const char* arguments)
