@@ -12,7 +12,7 @@
 // is not defined here, so this file does not emit _ZTV10Checkpoint. The
 // retail-WEAK isDead, which only that vtable references, is kept_weak
 // (emitted with the used attribute); it has no WCH counterpart and is
-// reconstructed from the Miami retail assembly at 0x31dbbc. Update, hide and
+// reconstructed from the Miami retail assembly at 0x31dbbc. hide and
 // grabSceneNode are kept under nonmatching/missions/.
 
 namespace glitch {
@@ -234,6 +234,7 @@ public:
     };
 
     unsigned short flags;                 // +4, bit 1: shown
+    bool isVisible() const { return (flags & FLAG_VISIBLE) != 0; }
     unsigned char unknown6[0x10 - 0x6];
     glitch::scene::ISceneNode* sceneNode; // +16
     unsigned char unknown14[0x20 - 0x14];
@@ -308,6 +309,20 @@ void Checkpoint::SetPosition(const Vec3& position)
 void Checkpoint::enable()
 {
     LevelObject::enable();
+}
+
+void Checkpoint::Update(int elapsed)
+{
+    // The retail code calls GetPosition twice and uses only the second result.
+    const Vec3 unusedPosition = GetPosition();
+    const Vec3 position = GetPosition();
+    glitch::scene::ISceneNode* camera = CameraManager::getInstance()->camera;
+    const float distanceSquared = position.getDistanceFromSQ(camera->dispatch->getPosition(camera));
+    if (isVisible() && distanceSquared > 100000000.0f)
+        hide();
+    else if (!isVisible() && distanceSquared <= 100000000.0f)
+        show();
+    LevelObject::Update(elapsed);
 }
 
 void Checkpoint::Load(const Structs::Checkpoint& data)

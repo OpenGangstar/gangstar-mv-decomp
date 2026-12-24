@@ -54322,6 +54322,10 @@
         "_ZN10CheckpointC2Ev": {
           "kind": "code",
           "address": "0x31de5d"
+        },
+        "_ZN10Checkpoint6UpdateEi": {
+          "kind": "code",
+          "address": "0x31dcad"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -54369,6 +54373,46 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064",
+          "size": 84
+        },
+        "_ZN11LevelObject6UpdateEi": {
+          "address": "0x29f6d9",
+          "sha256": "f65a635b07e04bb4ffdf8f8e4a0bf7fa6073cd8ae57688c217f2c772fa96cc83",
+          "size": 68
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "plt_got": "0x673d2c",
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "size": 12
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "plt_got": "0x674024",
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "size": 12
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "plt_got": "0x673f94",
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "size": 12
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "plt_got": "0x673ee4",
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "size": 12
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "plt_got": "0x673d08",
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "size": 12
         }
       },
       "external_globals": {

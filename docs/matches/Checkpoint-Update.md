@@ -195,3 +195,11 @@ candidate3's actual complete hashes, 41 mismatch offsets, 12 validated
 original call roles, seven helper pins and both real objdiff scores.
 Candidate1/2/4 remain size200, candidate5 size184, each with immutable
 individual evidence. No active verification unit is registered.
+
+## Matched (round 22)
+
+The function is now exact in `tu-checkpoint` (196 / 196 bytes), with one extra attempt allowed by the user (attempts: 10).
+The hide test stands first, and both conditions read the flag through the inline `isVisible()`:
+`if (isVisible() && distance > limit) hide(); else if (!isVisible() && distance <= limit) show();`.
+The calls inside `&&` give the float compare an even probability, which keeps the `show()` call in line.
+The earlier candidates named above were removed from nonmatching/missions/; they are in the Git history.
