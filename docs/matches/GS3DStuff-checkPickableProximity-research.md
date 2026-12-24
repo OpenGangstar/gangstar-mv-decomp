@@ -1,4 +1,15 @@
-# GS3DStuff::checkPickableProximity (_ZN9GS3DStuff22checkPickableProximityEv, 0x2901fc, 320 B), nonmatching
+# GS3DStuff::checkPickableProximity (0x2901fc, 320 B): research record
+
+## Update 2026-12-25: matched (round 29, 2 attempts this visit)
+
+1. The squared pickup range comes from an inline helper with several returns. Its result gets a higher SSA version than the
+   distance, so the comparison keeps the distance as first operand (`__aeabi_fcmplt(distance, range)`).
+2. The item position is a const reference to the returned temporary and the height offset is subtracted in the expression for z.
+   With a named copy and `itemPosition.Z -= heightOffset` the store of `y` lost the tie in the second scheduling pass.
+
+The view of `Player` now derives from `Character`, as `Player::s_player->isInAVehicle()` with its +4 adjustment requires.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Source: `GS3DStuffCheckPickableProximity.cpp`. This would be a GOT unit
 (`GameObjectManager::s_gom`, `LevelObject::s_type`, `Player::s_player`, with

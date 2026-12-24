@@ -56039,6 +56039,10 @@
           "kind": "code",
           "address": "0x2901a5"
         },
+        "_ZN9GS3DStuff22checkPickableProximityEv": {
+          "address": "0x2901fd",
+          "kind": "code"
+        },
         "_ZN9GS3DStuff6wakeupEPK12StateMachine": {
           "kind": "code",
           "address": "0x2906b9"
@@ -56531,6 +56535,11 @@
           "address": "0x511785",
           "size": 60,
           "sha256": "7d884afaedf637bb78d9bb01a2ad0f1a31a7125b7f26b6397620db4aade4316e"
+        },
+        "_ZN4Item6pickupEv": {
+          "address": "0x32263d",
+          "size": 50,
+          "sha256": "760874ed03698e48bd169497d22ef5832a835f7fcc6b6fbe9f072745d86f88ad"
         },
         "_ZN4Lock5cleanEv": {
           "address": "0x3232f9",
@@ -58081,8 +58090,7 @@
       },
       "kept_weak": [
         "_ZN11CHudManager21isAnyMessageDisplayedEv",
-        "_ZN12StateMachine9pushStateI12GSBustedMenuEEPT_v",
-        "_ZNK9Character12isInAVehicleEv"
+        "_ZN12StateMachine9pushStateI12GSBustedMenuEEPT_v"
       ],
       "static_initializer": {
         "address": "0x291021",

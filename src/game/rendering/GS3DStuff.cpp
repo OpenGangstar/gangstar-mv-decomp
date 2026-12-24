@@ -7,9 +7,8 @@
 // SunMoonSetup, AddTarget and draw fragments) on one class view, built with
 // -fno-data-sections: retail reaches the updateStreaming statics through one
 // .bss anchor.
-// Character::isInAVehicle and CHudManager::isAnyMessageDisplayed are retail-WEAK
-// copies whose only callers in this TU are unmatched: kept_weak, emitted with
-// __attribute__((used)). pushState<GSBustedMenu> (called only from the open
+// CHudManager::isAnyMessageDisplayed is a retail-WEAK copy whose only callers in
+// this TU are unmatched: kept_weak, emitted with __attribute__((used)). pushState<GSBustedMenu> (called only from the open
 // GS3DStuff::update) is instantiated explicitly and also kept_weak.
 //
 // Reconstructed from Miami retail assembly. Several fragments were adapted from
@@ -874,7 +873,8 @@ public:
     virtual void unknownVirtual12(); virtual void unknownVirtual13(); virtual void unknownVirtual14();
     virtual void unknownVirtual15(); virtual void unknownVirtual16(); virtual void unknownVirtual17();
     virtual void unknownVirtual18(); virtual void unknownVirtual19(); virtual void unknownVirtual20();
-    virtual void unknownVirtual21(); virtual void unknownVirtual22(); virtual void unknownVirtual23();
+    virtual void unknownVirtual21(); virtual void unknownVirtual22();
+    virtual glitch::core::vector3d<float> getPosition() const;       // slot 23 (+0x5c)
     virtual void unknownVirtual24(); virtual void unknownVirtual25(); virtual void unknownVirtual26();
     virtual void unknownVirtual27(); virtual void unknownVirtual28(); virtual void unknownVirtual29();
     virtual void unknownVirtual30(); virtual struct b2Body* getBody() const; virtual void unknownVirtual32();
@@ -1152,20 +1152,10 @@ public:
     unsigned char unknown4[0x344];
     CollisionMesh collisionMesh;     // +0x348
 };
-// Partial Character view: only the getVehicle slot (+0x10c) and the movement
+// Partial Character view: the getVehicle slot (+0x10c), the scene node and the movement
 // flags word (+0x584) consumed by isInAVehicle.
-class Character {
+class Character : public Positioned {
 public:
-    virtual void c0(); virtual void c1(); virtual void c2(); virtual void c3();
-    virtual void c4(); virtual void c5(); virtual void c6(); virtual void c7();
-    virtual void c8(); virtual void c9(); virtual void c10(); virtual void c11();
-    virtual void c12(); virtual void c13(); virtual void c14(); virtual void c15();
-    virtual void c16(); virtual void c17(); virtual void c18(); virtual void c19();
-    virtual void c20(); virtual void c21(); virtual void c22(); virtual void c23();
-    virtual void c24(); virtual void c25(); virtual void c26(); virtual void c27();
-    virtual void c28(); virtual void c29(); virtual void c30(); virtual void c31();
-    virtual void c32(); virtual void c33(); virtual void c34(); virtual void c35();
-    virtual void c36(); virtual void c37(); virtual void c38(); virtual void c39();
     virtual void c40(); virtual void c41(); virtual void c42(); virtual void c43();
     virtual void c44(); virtual void c45(); virtual void c46(); virtual void c47();
     virtual void c48(); virtual void c49(); virtual void c50(); virtual void c51();
@@ -1174,9 +1164,11 @@ public:
     virtual void c60(); virtual void c61(); virtual void c62(); virtual void c63();
     virtual void c64(); virtual void c65(); virtual void c66();
     virtual Vehicle* getVehicle() const;   // +0x10c
-    inline bool isInAVehicle() const __attribute__((used));
+    inline bool isInAVehicle() const;
 
-    unsigned char unobserved4[0x584 - 4];
+    unsigned char unobserved4[0x10 - 4];
+    glitch::scene::ISceneNode* sceneNode;   // +0x10
+    unsigned char unobserved14[0x584 - 0x14];
     unsigned int movementFlags;      // +0x584
 };
 
@@ -1199,17 +1191,19 @@ public:
     virtual void p26(); virtual void p27();
     virtual void debug(glitch::video::IVideoDriver* driver);   // slot 28 (+0x70)
 };
-class Player : public PlayerPrimary, public Positioned {
+class Player : public PlayerPrimary, public Character {
 public:
     static void DeletePlayer();
     static Player* s_player;
-    unsigned char unknown8[0x14 - 8];
-    glitch::scene::ISceneNode* sceneNode;   // +0x14
-    unsigned char unknown18[0x704 - 0x18];
+    unsigned char unknown58c[0x704 - 0x58c];
     LevelObject* stealVehicle;              // +0x704
     LevelObject* lastUsedVehicle;           // +0x708
     unsigned char unknown70c[4];
     LevelObject* moveTarget;                // +0x710
+};
+class Item : public LevelObject {
+public:
+    void pickup();
 };
 class SpawnPoint { public: static void ClearAllSpawnInstances(); };
 class SceneNodeManager {
@@ -1722,6 +1716,7 @@ public:
     static void tearDown();
     static void forceDespawn(LevelObject* object);
     static void forceDespawn(int type);
+    static void checkPickableProximity();
     static void SetDebugDataVisible(glitch::scene::ISceneNode* node, int visible);
     static glitch::scene::ISceneNode* FindNodeByName(glitch::scene::ISceneNode* node, const char* name);
     static void CleanNode(glitch::scene::ISceneNode* node);
@@ -2087,6 +2082,39 @@ void GS3DStuff::forceDespawn(int type)
         }
         if (!despawned)
             object = object->m_next;
+    }
+}
+
+// The squared pickup range: 300 from a vehicle, 100 for items with flag 0x200, otherwise 200.
+// A helper with several returns gives retail's operand order in the comparison below.
+static inline float getPickupRangeSQ(const LevelObject* object)
+{
+    if (Player::s_player->isInAVehicle())
+        return 300.0f * 300.0f;
+    if (object->m_flags & 0x200)
+        return 100.0f * 100.0f;
+    return 200.0f * 200.0f;
+}
+
+// Picks up every item (class 24) within reach of the player.
+void GS3DStuff::checkPickableProximity()
+{
+    LevelObject* object = GameObjectManager::s_gom->GetFirst(0);
+    while (object) {
+        LevelObject* next = object->m_next;
+        if (object->getType() == 24) {
+            const float heightOffset = (object->m_flags & 0x200) ? 75.0f : 0.0f;
+            const float rangeSquared = getPickupRangeSQ(object);
+            const glitch::core::vector3d<float> playerPosition = Player::s_player->getPosition();
+            // A reference to the temporary, not a copy: retail stores y before it loads Z.
+            const glitch::core::vector3d<float>& itemPosition = object->getPosition();
+            const float x = playerPosition.X - itemPosition.X;
+            const float y = playerPosition.Y - itemPosition.Y;
+            const float z = playerPosition.Z - (itemPosition.Z - heightOffset);
+            if (x * x + y * y + z * z < rangeSquared)
+                static_cast<Item*>(object)->pickup();
+        }
+        object = next;
     }
 }
 
@@ -3414,8 +3442,8 @@ void GS3DStuff::draw3dAABB(const glitch::core::aabbox3d<float>& box, glitch::vid
 void GS3DStuff::drawAABB(const b2AABB& aabb, glitch::video::SColor color)
 {
     float z = Player::s_player->getPosition().Z;
-    if (Player::s_player->getVehicle())
-        z = Player::s_player->getVehicle()->getPosition().Z + 200.0f;
+    if (static_cast<PlayerPrimary*>(Player::s_player)->getVehicle())
+        z = static_cast<PlayerPrimary*>(Player::s_player)->getVehicle()->getPosition().Z + 200.0f;
     else
         z = z + 200.0f;
     Application::GetInstance();
