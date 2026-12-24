@@ -34204,6 +34204,10 @@
           "kind": "code",
           "address": "0x3b2291"
         },
+        "_ZN8RenderFX19ForceTexturesToVRAMEbPN7gameswf14player_contextE": {
+          "kind": "code",
+          "address": "0x3b22f1"
+        },
         "_ZN8RenderFX11SetPositionEPN7gameswf9characterEii": {
           "address": "0x3b245d",
           "kind": "code"

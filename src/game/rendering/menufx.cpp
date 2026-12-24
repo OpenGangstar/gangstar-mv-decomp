@@ -340,6 +340,15 @@ struct weak_ptr {
     T* m_ptr;
 };
 
+struct rgba {
+    rgba() : m_r(255), m_g(255), m_b(255), m_a(255) {}
+
+    unsigned char m_r;
+    unsigned char m_g;
+    unsigned char m_b;
+    unsigned char m_a;
+};
+
 struct rect {
     float m_x_min;
     float m_x_max;
@@ -547,9 +556,20 @@ public:
     void set_text_value(const tu_string& text, bool html);
 };
 
+class bitmap_info {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void layout();   // slot 2
+    virtual void unload();   // slot 3
+};
+
 class texture_cache {
 public:
     void reset();
+
+    unsigned char unknown0[52];
+    bitmap_info* m_bitmap;   // +0x34
 };
 
 struct glyph_provider {
@@ -602,7 +622,9 @@ public:
     virtual void slot17(); virtual void slot18(); virtual void slot19(); virtual void slot20();
     virtual void slot21(); virtual void slot22(); virtual void slot23(); virtual void slot24();
     virtual void slot25(); virtual void slot26(); virtual void slot27(); virtual void slot28();
-    virtual void slot29(); virtual void slot30(); virtual void slot31(); virtual void slot32();
+    virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void draw_bitmap(const matrix& m, bitmap_info* bitmap, const rect& coords,
+                             const rect& uv_coords, rgba color);  // slot 32
     virtual void set_antialiased(bool enable);            // slot 33
     virtual void slot34(); virtual void slot35(); virtual void slot36(); virtual void slot37();
     virtual void slot38(); virtual void slot39();
@@ -800,6 +822,7 @@ public:
     const gameswf::array<gameswf::character*>& FindCharacters(
         gameswf::character* parent, const char* name, int flags);
     static void UnloadTextures(gameswf::player_context* context);
+    static void ForceTexturesToVRAM(bool draw, gameswf::player_context* context);
     static void InitializeGlyphTextureCache(int width, int height);
     void TraceHierarchy(gameswf::character* character, int flags, int depth);
     void DBG_TraceContextInformation(gameswf::character* character);
@@ -1078,17 +1101,9 @@ inline float finiteColor(float value)
 }
 
 // Movie definition view: bitmap list at +0x9c; the root keeps its definition at +0xc.
-class BitmapUnload {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void unload();   // slot 3
-};
-
 struct MovieDefinitionView {
     unsigned char unknown0[0x9c];
-    gameswf::array<BitmapUnload*> bitmaps;   // +0x9c
+    gameswf::array<gameswf::bitmap_info*> bitmaps;   // +0x9c
 };
 
 struct RootDefinitionView {
@@ -1796,6 +1811,47 @@ void RenderFX::SetAlpha(const char* characterName, float alpha)
         gameswf::cxform color = gameswf::cxform::identity;
         color.channels[3][0] = finiteColor(alpha);
         character->set_cxform(color);
+    }
+}
+
+// Lays out the glyph caches and every movie's bitmaps, and draws each bitmap once with an
+// empty rectangle so that the driver uploads it.
+void RenderFX::ForceTexturesToVRAM(bool draw, gameswf::player_context* context)
+{
+    gameswf::rect bounds;
+    bounds.m_x_min = 0.0f;
+    bounds.m_y_min = 0.0f;
+    bounds.m_x_max = 0.0f;
+    bounds.m_y_max = 0.0f;
+    gameswf::rect uv;
+    uv.m_x_min = 0.0f;
+    uv.m_y_min = 0.0f;
+    uv.m_x_max = 1.0f;
+    uv.m_y_max = 1.0f;
+    gameswf::rgba color;
+    // Built in place, as in GetLocalPosition: the order of the stores above depends on it.
+    unsigned int matrixStorage[6];
+    gameswf::matrix& matrix = *new (matrixStorage) gameswf::matrix;
+
+    if (!context)
+        context = s_default_context;
+    if (gameswf::texture_cache* cache = context->m_glyph_provider->cache)
+        cache->m_bitmap->layout();
+    if (gameswf::texture_cache* cache = context->m_bitmap_glyph_provider->cache)
+        cache->m_bitmap->layout();
+    for (int i = 0; i < context->m_players.size(); ++i) {
+        gameswf::player* player = context->m_players[i];
+        if (draw)
+            player->get_root()->begin_display();
+        MovieDefinitionView* definition =
+            reinterpret_cast<RootDefinitionView*>(player->get_root())->definition;
+        for (int j = 0; j < definition->bitmaps.size(); ++j) {
+            definition->bitmaps[j]->layout();
+            if (draw)
+                gameswf::s_render_handler->draw_bitmap(matrix, definition->bitmaps[j], bounds, uv, color);
+        }
+        if (draw)
+            player->get_root()->end_display();
     }
 }
 
