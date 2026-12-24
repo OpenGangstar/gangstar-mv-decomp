@@ -63,3 +63,17 @@ would be extra-only bindings, which miami_tu_v1 rejects.
 `movs r2,#1; cmp; beq; adds` comes from the out-of-class STLport `_M_insert_overflow` template as written in Metro.cpp. The object match
 of StoryManager::addHitTarget has the same clamp from the same template. A complete proposal exists
 (rollout/r21/proposals/0x28e450.md). It has not been compiled. Attempts: 9, unchanged.
+
+## Round 22 (r22-x4): approved form compiled, miss
+
+The user allowed one further compile, of the text in rollout/r21/ask-2/0x28e450.md. The form is saved as
+`StateMachinePushState-attempt10.patch` (against src/game/ai/StateMachine.cpp). It was compiled once in `tu-state-machine` with the
+unit's flags: 144 bytes, retail has 142. The clamp now materialises the 1 first, as in retail. What remains:
+
+- 0x18: retail `cmp r3, r5`, ours `cmp r5, r3` (`states.size()`); the same swap at 0x46 (the size in the growth path).
+- 0x54: retail `beq.n 0x58; adds r2, r3, #0` in line. Ours `bne.n 0x82`, with `adds r2, r3, #0; b.n 0x56` out of line behind the
+  copy block. This costs the two extra bytes and shifts the branch targets after it.
+
+The other functions before the static initializer in the unit kept their object bytes; the rest of the unit was not compared.
+
+Attempts so far: 10.
