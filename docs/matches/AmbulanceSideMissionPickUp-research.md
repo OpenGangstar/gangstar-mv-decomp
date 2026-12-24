@@ -1,5 +1,27 @@
 # AmbulanceSideMission::pickUp (0x2e2fac, 340 bytes)
 
+## Update 2026-12-25: matched
+
+All 340 bytes match with GCC 4.4.0, and the whole unit `tu-ambulance-side-mission` is exact. It took one attempt in round 29, the
+eighth in total.
+
+The condition for the end of the pick-up is stored in a bool, tested, and returned:
+
+```cpp
+bool done = pickUpTime <= 0;
+if (done) { ... }
+return done;
+```
+
+With two uses GCC does not fold the comparison into the branch before branches are predicted. The branch then has no sign heuristic,
+only the call (29%) and the early return (61%), which give 39%. The delivered block becomes warmer than in the earlier forms and
+block reordering places it before the pick-up block, while the pick-up block keeps the 29% that `&position` needs for r5. The
+earlier notes looked for the cause in the pick-up test; it was in the timer test.
+
+The byte at +0x3fb of the vehicle is a plain bool again, set by `immobilize` and cleared by `mobilize`.
+
+## History before the match
+
 Status: nonmatching, **6 of 6 attempts used, closed**. The best form is attempt 6: only r5 and r6 are exchanged. Source is in
 AmbulanceSideMissionPickUp.cpp.
 
