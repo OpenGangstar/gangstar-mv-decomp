@@ -66,3 +66,18 @@ succeed, as with a helper that returns the free index. One attempt is left.
 A dump of the saved patch shows that pass `128t.lrs` skips every region of this function. The largest basic
 block has 34 statements and the pass needs 39. In this form the pass therefore has no part in
 the remaining differences. Five of six attempts remain used.
+
+## Round 21 (r21-d14, no attempt used)
+
+The patch no longer applies to the current source; it applies to the file as of commit b5bef85b. There the unchanged form gives 3212
+bytes against 3244.
+
+- Correction: in a hot block GCC uses shifts only for the product with 153 (`index * 153 + 1`). The products with 2448 and 306 stay
+  `muls`. The mix in retail therefore fits one rule for both slots: both bodies are hot (10 or more).
+- In the saved form the slot bodies have frequency 0 when RTL is made, because jump threading subtracts it. Their entries have 18 and 24.
+- The 29% call prediction proposed above gives entries of about 10.4 and 13.6, which is retail's order. With a 50% energy test behind
+  it the bodies get at most 5 to 7, which is not hot. Retail needs almost no loss between the entry and the body. The proposal alone is
+  therefore not enough.
+- The visiting order of the first null block is still unexplained.
+
+No form is predicted to be exact, so the last attempt stays unused. Attempts: 5 of 6.

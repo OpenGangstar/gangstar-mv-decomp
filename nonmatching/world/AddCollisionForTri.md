@@ -38,3 +38,15 @@ With that change alone all functions now in PhysicAttributes.cpp keep their exac
 
 This function calls `crossProduct` before the area test, so the named form should be part of the next attempt. Its effect on the three
 moved blocks was not examined. Attempts: 6 of 6.
+
+## Round 21 (r21-d14, no attempt used)
+
+The saved form was compiled again unchanged in the unit (1022 bytes with its pool against 1020). A profile dump answers the question
+above: the late-inlined `crossProduct` does not explain the moved blocks. The call heuristic only applies to a block that is dominated
+by the test and starts with the call. The block with `crossProduct` has four predecessors and is not dominated by any of the
+early-return tests, so its probabilities stay the same. The named form can still change SSA versions and with them registers.
+
+The edge to CreateCollisions is at 39% because the early-return heuristic (61%) is combined with the call heuristic (29%). Without the
+early return it would be 29%, below the third that keeps the block in line. What removes the early return in retail is not known.
+Retail also has the third vertex test in line and the second one out of line, which needs different frequencies for the two. One
+possibility is that retail tests the first vertex again and GCC threads that test, but this was not shown. Attempts: 6 of 6.

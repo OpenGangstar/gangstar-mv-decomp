@@ -40,3 +40,42 @@ With that change alone all functions now in PhysicAttributes.cpp keep their exac
 
 This function calls `crossProduct` too, so the named form should be part of the next attempt. Its effect here was not
 examined, and it does not explain the frame size by itself. Attempts: 6 of 6.
+
+## Round 21 (r21-d14, no attempt used)
+
+The saved form was compiled again unchanged (standalone: 2064 bytes with its pool against 2068, frame 108 against 116).
+
+**The cross product is the unit's own version.** Retail computes, with one `fadd` per component:
+
+- X: `-e0.Y * e1.Z + e0.Z * e1.Y`
+- Y: `-e0.Z * e1.X + e0.X * e1.Z`
+- Z: `e1.Y * -e0.X + e0.Y * e1.X`
+
+This is `e1.crossProduct(e0)` with the `vector3d::crossProduct` that PhysicAttributes.cpp already has (the one with negated operands).
+The saved form uses the textbook formula with `fsub` and `e0.crossProduct(e1)`, which has the opposite sign. This part is read directly
+from the listing. `-e0.Z` is the value that the first Y axis test already computed, and retail keeps it on the stack from there to the
+cross product (stored at sp+0x14 at offset 0x156). That is one more long-lived value, so it probably accounts for at least one of the
+two missing spill slots. The second one is not accounted for.
+
+**The swapped compares.** GCC puts the operand with the lower SSA version first. Retail has the third vertex and the box size before
+the minimum and maximum, so there the minimum and maximum have the later versions. An unrelated snippet shows one source of this: a
+local that a static inline function changes through a reference is in memory during the first SSA pass and gets its versions only after
+that function is inlined, and a later compare with an older value is then swapped. The same code without the function keeps the order.
+Attempt 6 used a function that takes its arguments by value, which does not have this effect.
+
+Next form, not compiled because the limit is reached: attempt 5 inside the unit, with the unit's `vector3d`,
+`normal = e1.crossProduct(e0)`, and FINDMINMAX as
+
+    static inline void findMinMax(float x0, float x1, float x2, float& min, float& max)
+    {
+        min = max = x0;
+        if (x1 < min) min = x1;
+        if (x1 > max) max = x1;
+        if (x2 < min) min = x2;
+        if (x2 > max) max = x2;
+    }
+
+Predicted: the three cross product sums and the compares of the third vertex and the box size agree. Not predicted: the second spill
+slot, the order of the first two edge components (retail computes v1.X, v2.X, e0.X and stores later), and whether the vertex components
+still get versions below those of the minimum, because the function may also be inlined early. For these reasons there is no separate
+proposal file. Attempts: 6 of 6.

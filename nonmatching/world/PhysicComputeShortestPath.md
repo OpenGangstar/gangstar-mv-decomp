@@ -81,3 +81,8 @@ Ruled out:
 Find a natural source form that uses `i * 24` a second time in the goal and parent searches,
 with the goal search written directly in the `while` body. It also has to explain the prologue
 registers before the last attempt is worth using.
+
+## Round 21 (r21-d14, no attempt used)
+
+The matched West Coast Hustle counterpart was compared again. It reaches its layout and registers with hints that create no code, which
+are not ordinary source. No natural form was found that gives the same effect. The last attempt stays unused. Attempts: 5 of 6.
