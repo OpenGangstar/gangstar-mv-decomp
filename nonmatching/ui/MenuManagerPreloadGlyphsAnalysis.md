@@ -19,3 +19,16 @@ the r0 copy, which contradicts retail. No single change was found that covers al
 proposal.
 
 Free recheck 2026-12-25 (not counted), `MenuManager::preloadGlyphs` (0x35615c): `MenuManagerPreloadGlyphs.cpp` of worker legacy-b in today's `tu-menu-manager`: 448/448, 14 differing bytes.
+
+## Round 28 (2026-12-25): cause found, proposal written, not compiled
+
+The saved source and note are now in this folder. The saved form was rebuilt unchanged in `tu-menu-manager` with dumps:
+448/448, the same 14 bytes. No changed form was compiled. Attempts so far: at least 10 (all by legacy-b).
+
+The analysis above missed that `s_GlypOptimizerData` is const: retail keeps it in `.data.rel.ro` (0x63d358). The saved
+form declares it non-const, so GCC makes the field load depend on the terminator store, and the stack argument depend on
+the field load. A load from a const array has no dependence on stores. Without these two edges the terminator store
+drops from priority 34 to 33, and the scheduler's rules give retail's order for all nine instructions.
+
+Proposed change: `static const GlyphOptimizerEntry s_GlypOptimizerData[14];`, body unchanged. This is a prediction from
+the dumps and still has to be compiled.
