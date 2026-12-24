@@ -413,8 +413,42 @@ one, takes the callers of each node first, and emits in the reverse order. The n
 newest copy is `playFullAnimation` in `lowerWeapon`, so `lowerWeapon` and its callers are emitted last. In retail these five functions lie at 0x317395 to
 0x3176fd, well before `loadAnimationFiles`.
 
-**Idea for a later round (not tested).** If `lowerWeapon` calls `playAnimation(animation, 1.0f, false, 6, 125, false)` without a helper that is
-inlined late, its group should no longer come last, and the two weapon node names should be numbered before this function. This can be checked
-without `loadAnimationFiles`: the unit must stay EXACT, and `changeWeapon` must no longer be in the last group of the assembly. The next
-newest copies are `currentTime` in `meleeAttack` and `setOnFire`; those functions were already emitted before this one. A new compile of
-`loadAnimationFiles` needs the user's approval.
+## Round 26: lowerWeapon no longer hides the order (r26-x1)
+
+`loadAnimationFiles` was not compiled for this part; it still has 6 attempts. A 7th needs the user's approval.
+
+**Order rule, checked.** A simulation of the postorder walk over the node list in the final `inline` dump gives the last 22 functions of the
+assembly exactly, for the unit before and after the change. The last group came from the four late copies of
+`playFullAnimation` in `lowerWeapon`.
+
+**Two forms of `lowerWeapon`** (0x317395, matched before; two extra forms, both with retail's bytes):
+
+1. `playAnimation(n, 1.0f, false, 6, 125, false)`: not kept. All function bodies stay the same, but GCC makes a constant-propagated copy of `playAnimation` and
+   inlines that late, so `lowerWeapon` and its callers are still emitted last. The extra copy also renumbers two local clones, so the unit check
+   stops at the declared name `rotateXYByEd....clone.2`.
+2. `setAnimation2(n, 1.0f, false, 6, 125, 0)`: kept, and `playFullAnimation` is removed. All 266 functions are EXACT. Other functions of the file call
+   `setAnimation2` directly, and retail has no symbol for the helper.
+
+With form 2, `changeWeapon` is the 260th of 280 emitted functions and `meleeAttack` is the last. The relative order `lowerWeapon`, `leaveCombat`,
+`changeWeapon`, `openVehicleDoor`, `enterVehicle` is now the order of the retail addresses (0x317395, 0x3174c9, 0x3174dd, 0x317645, 0x3176fd). Before,
+`leaveCombat` came last.
+
+**Strings against retail.** The retail functions before 0x31ca7c refer to 15 strings: the SFX manager path, "./p_fire_00.bdae", the Character.cpp path,
+"Bip01-node", "shadow-node", "Bip01_Head-node", the four "./char_..." files, "char_", "root-node", the two weapon node names, and the AnimationManager.h path, which
+is known only from the pool. The two weapon node names are first used at 0x3174dc, so they do come before `loadAnimationFiles`. Our 18 anchors are these
+15 strings and three that are not strings (`vHalf` and two of the `vehicle_trans` arrays). In retail, where the strings are literals, the other three
+numbers are not identified. The order of the first uses also differs: the retail pool starts with the SFX manager path, ours has
+the static initializer's data and the "./char_..." files first. For the slots only the number of the function's own strings counts, not this order.
+
+**Prediction.** With `loadAnimationFiles-r26.patch` on the current unit the function should equal retail in full.
+
+- The compiled object of attempt 6 has it after `InitAllInOnes`, directly before the old `lowerWeapon` group and after all other functions. Without that
+  group it should be last. Both weapon node names are then numbered 16 and 17, and "./anim_ingame.bdae" gets 18.
+- The hash model (table size 293, constant 106) was calculated again. For 16 it gives exactly the slots measured in attempt 6, for 18 exactly
+  retail's R_UpperArm, R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle.
+- These slots were the only difference of attempt 6.
+
+**Risks.** The place of the function was read from an object that still had the old `lowerWeapon`. The late inliner takes calls from a heap, and calls
+of equal cost could come out in another order without the four `playFullAnimation` calls. In the unit without the function, all other functions keep their
+relative order. If the function is not last, but still after `changeWeapon`, the number is 18 all the same. The other
+selected functions stayed exact in attempt 6, but that must be checked again.
