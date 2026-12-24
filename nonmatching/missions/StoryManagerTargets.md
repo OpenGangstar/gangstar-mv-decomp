@@ -83,3 +83,17 @@ counted.
 
 Next step, not compiled: keep the current `new (finish) T(value)` push_back for `TargetEntry` and use Metro's for the
 pointer list. The growth clone at 0x2ce408 comes out as `_M_insert_overflow...clone.1` with 102 bytes, against 94 in retail.
+
+## addHitTarget: second extra attempt (allowed by the project owner on 2026-12-24), not kept
+
+`StoryManagerAddHitTarget-2.patch` gives only the hit list the new vector and leaves the `TargetEntry` lists as they
+are. Compiled once with `-finline-limit=72`: 100 bytes against 98. All other functions of the file keep their size.
+The registers are right, but the memmove call is out of line again.
+
+This agrees with the diagnosis. The shared `__copy_trivial` must have enough uses for GCC to keep the call in line.
+The first extra form used it for both element types and got it in line; this form uses it only for the hit list.
+So the `TargetEntry` lists also have to use the shared helper, in their growth and erase functions.
+
+Next step, not compiled: the first extra form (`StoryManagerAddHitTarget.patch`) with one change, `new (finish) T(value)`
+instead of `*finish = value` in `push_back` for `TargetEntry`. The growth clone it calls is 102 bytes against 94 in
+retail, so the unit has to declare it as an uncounted stand-in, as it does now for the empty one.
