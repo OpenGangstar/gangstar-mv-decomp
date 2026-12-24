@@ -97,3 +97,16 @@ So the `TargetEntry` lists also have to use the shared helper, in their growth a
 Next step, not compiled: the first extra form (`StoryManagerAddHitTarget.patch`) with one change, `new (finish) T(value)`
 instead of `*finish = value` in `push_back` for `TargetEntry`. The growth clone it calls is 102 bytes against 94 in
 retail, so the unit has to declare it as an uncounted stand-in, as it does now for the empty one.
+
+## addHitTarget: third extra attempt (allowed by the project owner on 2026-12-24), object match, not integrated
+
+`StoryManagerAddHitTarget-3.patch` is the first extra form with in-place construction for `TargetEntry` in
+`push_back`. Compiled once with `-finline-limit=72`. In the object, `addHitTarget` (98 bytes) and the five other
+functions that use the lists have retail's instructions, apart from unlinked call targets. It was not linked or
+verified.
+
+It cannot be selected yet. `addEscapeTarget` and `addProtectTarget` now call the real growth clone, which is 102 bytes
+against 94 at 0x2ce408, and the verifier accepts a local extra only when it is no larger than its retail function. The
+old empty stand-in does not help: without the clone the shared `__copy_trivial` loses two uses, and `addHitTarget` depends on them.
+So `addHitTarget` now waits only for a growth clone of at most 94 bytes. The clone differs in one respect: ours keeps the
+byte count in sl and saves two high registers (see StoryManagerAddTargets.md for its earlier forms).
