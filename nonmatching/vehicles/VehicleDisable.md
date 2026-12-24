@@ -18,3 +18,25 @@
   - A non-null `asCharacter()` helper. This fixed the null-checked cast.
 
 Attempts: at least 7 by the list above, over the limit of 6. No new form may be compiled without a ruling.
+
+## Round 21: the approved extra attempt (attempts so far: 11): object match, not integrated
+
+The count is the 7 above, 3 snippet compiles of round 21 that repeated parts of this function, and this one. The user approved
+one compile of a complete standalone text. `VehicleDisable.cpp` is now exactly that text. It replaces
+the earlier near miss, which is in the Git history.
+
+Compiled once, as that standalone file, with the flags of `tu-vehicle`: 360 of 360 bytes, and no byte differs outside relocated
+fields. Nothing was linked and no unit selects the function, so it earns no credit. The shift test of bit 16, the nested driver
+tests, the `getDriver()` accessor and the pointer type of +0x1c together fix the block order and the registers.
+
+Two things stand between this and a selected function:
+
+1. One call target is wrong. The text declares `CameraManager::enterMode(int, LevelObject*, float, bool)`. The retail
+   function called at 0x34e7a0 is `_ZN13CameraManager9enterModeEiP11LevelObjectfi`, so the last parameter is an `int`. The
+   other ten call targets and the three GOT globals are the retail ones. With `int`, GCC may no longer take the
+   zero from the `isInAVehicle()` register; this has not been compiled.
+2. The body does not compile word for word on the class view of `src/game/vehicles/Vehicle.cpp`. There
+   `LevelObject::isEnabled()` returns `int`, `Player` has the marker base with other names, the fields are called `flags`,
+   `driver`, `attachedBody` (+0x1c, already a `void*`) and `stateFlags`, and `CHudManager` has no minimap field.
+
+Both changes are a new form and need the user's permission.

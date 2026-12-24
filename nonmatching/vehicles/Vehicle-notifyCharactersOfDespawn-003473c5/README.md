@@ -19,3 +19,28 @@ Tried:
 - Typing fields as `LevelObject*`: fixed targetVehicle and target.
 - A local `body` for the shape test.
 - Writing the refilter loops inline instead of a helper.
+
+## Round 21: the approved extra attempt (attempts so far: 10): object match, not integrated
+
+The count is the 6 above, 3 snippet compiles of round 21 that repeated parts of this function, and this one. The user approved
+one compile of a complete standalone text. `VehicleNotifyCharactersOfDespawn.cpp` is now exactly that text. It
+replaces the earlier best source, which is in the Git history.
+
+Compiled once, as that standalone file, with the flags of `tu-vehicle`: 580 of 580 bytes, and no byte differs outside
+relocated fields. All seven call targets and the three GOT globals are the retail ones. Nothing was linked and no unit selects the
+function, so it earns no credit. All three points of the proposal were right: the inline `stopRiding()` member, and
+the inline accessors `GetBody()` and `getTaggedBy()`.
+
+It is not in `src/game/vehicles/Vehicle.cpp`, because the approved body does not compile word for word on that file's class view:
+
+| Approved text | View in Vehicle.cpp |
+| --- | --- |
+| `Player::setHoveredObject` / `GetHoveredObject`, slots 9 and 17 | `Player::setVehicle` and `getVehicle() const`, the same slots |
+| `Vehicle::GetBody()`, returns `b2Body*` | `getBody() const`, returns `const void*`; the vtable emitted there needs this name |
+| `Character::GetVehicle()` | `getVehicle()` |
+| `targetVehicle` 0x560, `target` 0x64c, both `LevelObject*` | `lastHitVehicle`, `chaseVehicle`, both `Vehicle*` |
+| `enterVehicle` 0x710 | `moveTarget` |
+| `taggedBy` +0x114, `LevelObject*` | `field114`, `int` |
+
+The other fields are missing there. Renaming in the body or changing these types is a new form and needs the user's permission.
+The field types matter: `LevelObject*` fixed two compare orders in an earlier attempt.

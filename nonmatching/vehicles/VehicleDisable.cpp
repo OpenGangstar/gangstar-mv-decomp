@@ -117,7 +117,7 @@ public:
     bool isCurrentPlayer() const;
 
     char m_pad04[0x1c - 0x04];
-    int m_spawnState;                   // 0x1c
+    void* m_spawnState;                 // 0x1c, a pointer (unnamed)
 };
 
 class PlayerBase
@@ -256,6 +256,8 @@ public:
     unsigned int m_flags180;            // 0x180
     char m_pad184[0x280 - 0x184];
     Character* m_driver;                // 0x280
+
+    Character* getDriver() const { return m_driver; }
 };
 
 void Vehicle::disable()
@@ -272,8 +274,7 @@ void Vehicle::disable()
         CHudManager* hud = CHudManager::s_hudManager;
         if (hud->m_minimap)
             hud->m_minimap->setFollowedObject(character);
-        bool driving = character->isInAVehicle() || (player->m_stateFlags & 0x10000u);
-        if (driving)
+        if (character->isInAVehicle() || static_cast<int>(player->m_stateFlags << 15) < 0)
         {
             player->exitVehicle(false);
             character->setAnimation(83, 1.0f, false, 6, 125, false);
@@ -283,7 +284,7 @@ void Vehicle::disable()
         }
         else
         {
-            CameraManager::getInstance()->enterMode(0, reinterpret_cast<LevelObject*>(character), 0.3f, driving);
+            CameraManager::getInstance()->enterMode(0, reinterpret_cast<LevelObject*>(character), 0.3f, false);
         }
     }
     if (this == character->getLockedVehicle())
@@ -296,17 +297,20 @@ void Vehicle::disable()
     Stop();
     clean();
 
-    Character* driver = m_driver;
-    if (driver && driver != character)
+    Character* driver = getDriver();
+    if (driver)
     {
-        if (driver->m_spawnState)
+        if (driver != character)
         {
-            if (driver->isCurrentPlayer())
-                static_cast<Player*>(driver)->exitVehicle(true);
-        }
-        else
-        {
-            GameObjectManager::s_gom->despawn(reinterpret_cast<LevelObject*>(driver));
+            if (driver->m_spawnState)
+            {
+                if (driver->isCurrentPlayer())
+                    static_cast<Player*>(driver)->exitVehicle(true);
+            }
+            else
+            {
+                GameObjectManager::s_gom->despawn(reinterpret_cast<LevelObject*>(driver));
+            }
         }
     }
     aiTarget = 0;
