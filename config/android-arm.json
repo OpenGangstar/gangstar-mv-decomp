@@ -32139,6 +32139,10 @@
         "_ZN8RenderFX11SetPositionEPN7gameswf9characterEii": {
           "address": "0x3b245d",
           "kind": "code"
+        },
+        "_ZN8RenderFX14TraceHierarchyEPN7gameswf9characterEii": {
+          "kind": "code",
+          "address": "0x3b15ad"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32647,6 +32651,35 @@
           "size": 12,
           "sha256": "b14c491e1168d503ee3d53eec3ef13ceae7cb2e1e46b21b82169c0f8fb825777",
           "plt_got": "0x673cdc"
+        },
+        "_ZN7gameswf9character16get_world_cxformEv": {
+          "address": "0x378769",
+          "size": 28,
+          "sha256": "d52f909bdb43496efe3a31460f09212cd3b760668d75de0fd4054cf8e15435b4"
+        },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
         }
       },
       "external_globals": {
@@ -32825,6 +32858,11 @@
           "address": "0x5c81cc",
           "size": 20,
           "sha256": "d665f2ff72ee68d033acb6ba1c90ffae52c801668d720935d5dff64a690d7df2"
+        },
+        ".rodata.str1.4": {
+          "address": "0x5c8024",
+          "size": 116,
+          "sha256": "56eb7c360465649b88d421fb4b1ecdf42ee4863ce1e1de820c4ad956dacf3150"
         }
       },
       "static_initializer": {
