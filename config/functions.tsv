@@ -6337,7 +6337,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x31c514	640	thumb	7	54942		characters		game	pending	
 0x31c794	280	thumb	7	60228		characters		game	pending	
 0x31c8ac	464	thumb	7	46405		world		game	matched	src/game/characters/Character.cpp
-0x31ca7c	2996	thumb	7	65398		characters		game	pending	
+0x31ca7c	2996	thumb	7	65398		characters		game	matched	src/game/characters/Character.cpp
 0x31d630	1420	thumb	7	62704		characters		game	pending	
 0x31dbbc	4	thumb	7	58851		missions		game	matched	src/game/missions/Checkpoint.cpp
 0x31dbc0	28	thumb	7	12254	12250	missions		game	matched	src/game/missions/Checkpoint.cpp
@@ -8084,7 +8084,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x363664	10	thumb	7	63003		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x363670	18	thumb	7	58415		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x363684	50	thumb	7	58930		rendering		game	matched	src/game/rendering/ASprite.cpp
-0x3636b8	460	thumb	7	57845		rendering		game	pending	
+0x3636b8	460	thumb	7	57845		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x363884	6	thumb	7	56344		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x36388c	2	thumb	7	59459		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x363890	68	thumb	7	67162		libraries	glitch	glitch	excluded	
