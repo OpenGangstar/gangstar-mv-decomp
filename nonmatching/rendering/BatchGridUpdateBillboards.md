@@ -3,7 +3,7 @@
 Source: `BatchGridUpdateBillboards.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 24 functions stay equal at measure.
 
-Status: nonmatching, 5 attempts (limit 6).
+Status: nonmatching, 6 attempts (limit reached). The source is attempt 6.
 
 | attempt | size | bytes that differ, relocations excluded | change |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Status: nonmatching, 5 attempts (limit 6).
 | 3 | 1428 | 548 | `getLengthSQ`, unsigned `operator[]`, `transformPoint` helper |
 | 4 | 1432 | 280 | the loop advances `first` itself |
 | 5 | 1428 | 405 (shifted) | sign test written out in place of a temporary vector |
+| 6 | 1428 | 82 instruction rows in an aligned comparison | attempt 5 with the near miss of CreateCollisionsList in the unit (r21-d13) |
 
 ## Remaining difference
 
@@ -55,3 +56,24 @@ unit has no second user, so the sixth attempt was left unused.
 - `offset.getLengthSQ() >= maxDistance` compares as retail does.
 - `a - 0.0f * z` becomes `a + z * -0.0f`. Retail has this term in both offsets.
 - The position stream must be reached as `this + 1` of the 20-byte header.
+
+## Attempt 6 (r21-d13, 2026-12-24)
+
+The prediction under "Next form" was right. With CreateCollisionsList in the unit, `IBuffer::unmap` has a second user and
+stays a call until after branch prediction. The 0.01 test then gets 50 percent, the part after it drops from
+frequency 900 to 660, and all long-lived values take retail's registers or stack slots: `j` in r8, `center.Y` in r9, `center.X` in
+fp, the cosine and the first vertex address on the stack. The extra copy at the negation of the angle appears too.
+The two functions therefore have to enter the unit together. CreateCollisionsList is an open extra there, and its
+own size in the merged source is unchanged (4960 bytes). The object was compiled with `-fno-data-sections`, which retail's
+CreateCollisionsList needs.
+
+What is left:
+
+1. 0x236 to 0x25a: retail multiplies the stored vertex index (sp+0, in r0) and only then copies it to r7, the loop variable.
+   Ours makes the copy first and multiplies r7.
+2. The registers r1 to r3 up to 0x2f8 rotate after that place, and sp+72 and sp+76 are swapped.
+3. The vertex loop: retail keeps `j` in fp and spills `mesh`, ours the other way round, and `first + k` has its
+   operands swapped.
+
+Point 1 fits a vertex index that stays `unsigned short` for the first access and is widened to `int` for `first + 1`.
+See the round 21 proposal 0x2d1084.
