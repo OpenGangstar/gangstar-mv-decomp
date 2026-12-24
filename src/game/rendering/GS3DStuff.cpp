@@ -55,6 +55,7 @@ namespace glf { int Stricmp(const char* a, const char* b); }
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int flags);
+void GlitchFree(void* pointer);
 inline void* operator new(unsigned int size, const char* file, int line, int type)
 {
     return CustomAlloc(size, file, line, type);
@@ -82,6 +83,11 @@ public:
             intrusive_ptr_add_ref(px);
     }
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template <class U> intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
     {
         if (px)
             intrusive_ptr_add_ref(px);
@@ -483,7 +489,17 @@ namespace video {
 enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2, ESPT_COLOR = 6 };
 
 class ITexture : public IReferenceCounted {};
-class IShader : public IReferenceCounted {};
+enum E_SHADER_PARAMETER_VALUE_TYPE { ESPVT_TEXTURE = 12 };
+enum E_SHADER_STAGE { ESS_VERTEX, ESS_FRAGMENT };
+class IShader : public IReferenceCounted {
+public:
+    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, E_SHADER_STAGE stage,
+                                  unsigned short index) const;
+};
+struct SShaderParameterDef {
+    unsigned char unknown0[4];
+    unsigned short type;    // +4
+};
 
 class CMaterialRenderer {
 public:
@@ -514,6 +530,21 @@ public:
 };
 
 namespace materialrenderermanager { struct SProperties; }
+namespace renderpass {
+// Two packed state words; bit meanings are provisional.
+struct SRenderState {
+    SRenderState();
+    unsigned int state0;
+    unsigned int state4;
+    unsigned int unknown8[6];
+};
+}  // namespace renderpass
+namespace material {
+struct SRenderState {
+    SRenderState() {}
+    unsigned int unknown0;
+};
+}  // namespace material
 }  // namespace detail
 
 class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
@@ -545,9 +576,50 @@ namespace sidedcollection { struct SValueTraits; }
 template <class TValue, class TId, bool B, class TProperties, class TTraits>
 class SIDedCollection {
 public:
+    TId getId(const char* name) const;
     static const TValue Invalid;
 };
+
+struct SSharedStringHeapEntry {
+    struct SData {
+        static SData* get(const char* text, bool create);
+        static void release(SData* data);
+        int ReferenceCounter;   // +0
+    };
+};
+inline void intrusive_ptr_add_ref(SSharedStringHeapEntry::SData* data) { ++data->ReferenceCounter; }
+inline void intrusive_ptr_release(SSharedStringHeapEntry::SData* data)
+{
+    if (--data->ReferenceCounter == 0)
+        SSharedStringHeapEntry::SData::release(data);
+}
 }  // namespace detail
+
+class SSharedString {
+public:
+    explicit SSharedString(const char* text)
+        : data(detail::SSharedStringHeapEntry::SData::get(text, true)) {}
+    boost::intrusive_ptr<detail::SSharedStringHeapEntry::SData> data;
+};
+
+// STLport 5.2 short-string layout: the inline buffer is in use while the end
+// of storage is the end of the buffer.
+struct RandomString {
+    ~RandomString()
+    {
+        if (!usesStaticBuffer() && buffers.pointer)
+            GlitchFree(buffers.pointer);
+    }
+    bool usesStaticBuffer() const { return endOfStorage == buffers.characters + 16; }
+    const char* c_str() const { return usesStaticBuffer() ? buffers.characters : buffers.pointer; }
+    union {
+        char* pointer;
+        char characters[16];
+    } buffers;
+    char* finish;        // +16
+    char* endOfStorage;  // +20
+};
+RandomString randomString(int length);
 }  // namespace core
 
 namespace video {
@@ -562,6 +634,47 @@ public:
                                           false, detail::materialrenderermanager::SProperties,
                                           core::detail::sidedcollection::SValueTraits>
         Collection;
+    struct STemporaryID {
+        STemporaryID() : id(0) {}
+        int id;
+    };
+
+    unsigned short getId(const char* name) const
+    {
+        return reinterpret_cast<const Collection*>(this)->getId(name);
+    }
+    bool beginMaterialRenderer(const char* name, bool flag);
+    unsigned short endMaterialRenderer();
+    bool beginTechnique(const char* name, bool flag);
+    STemporaryID endTechnique(bool flag, unsigned short id);
+    bool addRenderPass(const boost::intrusive_ptr<const IShader>& shader,
+                       const detail::renderpass::SRenderState& state,
+                       const detail::material::SRenderState& materialState);
+    STemporaryID addParameterInternal(const core::SSharedString& name, E_SHADER_PARAMETER_TYPE type,
+                                      E_SHADER_PARAMETER_VALUE_TYPE valueType, unsigned int count,
+                                      bool flag);
+    // always_inline: retail's layout of the string release needs this call expanded before GCC
+    // estimates its branches, and the unit's inline limit would expand it only afterwards.
+    __attribute__((always_inline)) STemporaryID addParameter(
+        const char* name, E_SHADER_PARAMETER_TYPE type, E_SHADER_PARAMETER_VALUE_TYPE valueType,
+        unsigned int count, bool flag)
+    {
+        if (!current)
+            return STemporaryID();
+        return addParameterInternal(core::SSharedString(name), type, valueType, count, flag);
+    }
+    const SShaderParameterDef* getParameterDef(STemporaryID id) const;
+    bool bindParameter(STemporaryID parameter, E_SHADER_PARAMETER_TYPE type, STemporaryID technique,
+                       unsigned char pass, unsigned short shaderParameter, E_SHADER_STAGE stage);
+    bool bindParameter(STemporaryID parameter, STemporaryID technique, unsigned char pass,
+                       unsigned short shaderParameter, E_SHADER_STAGE stage)
+    {
+        const SShaderParameterDef* def = getParameterDef(parameter);
+        if (!def)
+            return false;
+        return bindParameter(parameter, static_cast<E_SHADER_PARAMETER_TYPE>(def->type), technique,
+                             pass, shaderParameter, stage);
+    }
 
     boost::intrusive_ptr<CMaterialRenderer> getMaterialRenderer(unsigned short id) const
     {
@@ -577,6 +690,8 @@ public:
     SMaterialRendererEntry* entriesEnd;     // +0x1c
     unsigned char unknown20[0xc];
     unsigned short solidRendererId;         // +0x2c, 0xffff until created
+    unsigned char unknown2e[0x90 - 0x2e];
+    void* current;                          // +0x90, the renderer being built
 };
 
 class CTextureManager {
@@ -586,6 +701,8 @@ public:
 
 struct SFixedGLShaderVertexState {
     SFixedGLShaderVertexState() : flags(20) {}
+    void setTexCoordCount(unsigned int count) { flags = (flags & ~0xff0u) | (count << 4); }
+    void setColorArray(bool enabled) { flags = (flags & ~1u) | (enabled ? 1 : 0); }
     unsigned int flags;
 };
 
@@ -821,6 +938,8 @@ static const char jumpNodeName[] __attribute__((section(".rodata._ZL12jumpNodeNa
 static const char lowerPlaneNodeName[] __attribute__((section(".rodata._ZL18lowerPlaneNodeName"))) = "plane";
 static const char lowerJumpNodeName[] __attribute__((section(".rodata._ZL17lowerJumpNodeName"))) = "jump";
 static const char shadowMeshUID[] __attribute__((section(".rodata._ZL13shadowMeshUID"))) = "shadow-mesh";
+static const char textureParameterName[]
+    __attribute__((section(".rodata._ZL20textureParameterName"))) = "texture";
 static const char cityPartsFile[] __attribute__((section(".rodata._ZL13cityPartsFile"))) =
     "./cityparts.array";
 static const char phonePerformanceFile[]
@@ -1685,6 +1804,21 @@ template <> intrusive_ptr<CCustomBatchMeshExt>::~intrusive_ptr();
 }
 
 class NPC;
+// The types CreateMaterialRenderer builds. Named ones follow the renderer names their callers pass;
+// the other names are placeholders.
+enum E_CUSTOM_MATERIAL_TYPE {
+    ECMT_TYPE_17 = 17,
+    ECMT_TYPE_18,
+    ECMT_TYPE_19,
+    ECMT_UNLIT_TEXTURED_ALPHATEST_BACKFACE_CULLING,
+    ECMT_TYPE_21,
+    ECMT_UNLIT_NON_TEXTURED_NO_COLORMASK,
+    ECMT_TYPE_23,
+    ECMT_LIT_TEXTURED_BACKFACE_CULLING,
+    ECMT_UNLIT_TEXTURED_BACKFACE_CULLING,
+    ECMT_COUNT
+};
+
 class GS3DStuff : public StateBase, public IEventReceiver {
 public:
     enum eColorType { COLOR_DIFFUSE };
@@ -1717,6 +1851,7 @@ public:
     static void forceDespawn(LevelObject* object);
     static void forceDespawn(int type);
     static void checkPickableProximity();
+    static unsigned int CreateMaterialRenderer(const char* name, E_CUSTOM_MATERIAL_TYPE type);
     static void SetDebugDataVisible(glitch::scene::ISceneNode* node, int visible);
     static glitch::scene::ISceneNode* FindNodeByName(glitch::scene::ISceneNode* node, const char* name);
     static void CleanNode(glitch::scene::ISceneNode* node);
@@ -3119,6 +3254,85 @@ void GS3DStuff::ChangeMaterialTexture(boost::intrusive_ptr<glitch::video::CMater
     const unsigned short id = material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0);
     if (id != 0xffff)
         material->setParameter(id, 0, texture);
+}
+
+// Finds or builds the material renderer of one custom material type: a fixed-function shader, a
+// render state and one technique, with a texture parameter bound for the textured types.
+unsigned int GS3DStuff::CreateMaterialRenderer(const char* name, E_CUSTOM_MATERIAL_TYPE type)
+{
+    using namespace glitch;
+    video::IVideoDriver* driver = Application::GetInstance()->device->driver;
+    video::CMaterialRendererManager* manager = driver->materialRendererManager;
+    unsigned int id = manager->getId(name);
+    if (id != 0xffff)
+        return id;
+
+    
+    video::detail::material::SRenderState materialState;
+    video::SFixedGLShaderVertexState vertexState;
+    vertexState.flags = ((type >= 17 && type <= 20) || type == 25 || type == 22) ? 4 : 20;
+    if (type == 19)
+        vertexState.flags |= 0x1000;
+
+    video::SFixedGLShaderFragmentState fragmentState;
+    fragmentState.flags = 0;
+    if (type >= 19 && type <= 21) {
+        fragmentState.flags = 9;
+        fragmentState.setActiveUnitCount(1);
+    }
+    if (type == 25) {
+        vertexState.setTexCoordCount(0);
+        vertexState.setColorArray(true);
+        fragmentState.setActiveUnitCount(1);
+    } else if (type == 24) {
+        vertexState.setTexCoordCount(1);
+        vertexState.setColorArray(true);
+        fragmentState.setActiveUnitCount(1);
+    }
+
+    boost::intrusive_ptr<video::IShader> shader = driver->shaderManager->createShader(
+        core::randomString(14).c_str(), vertexState, fragmentState);
+
+    video::detail::renderpass::SRenderState state;
+    if (type == 17) {
+        state.state4 &= ~0x800000u;
+        state.state0 |= 0x80000000u;
+        state.state0 = (state.state0 & ~0xffu) | 20;
+    } else if (type == 18) {
+        state.state4 = (state.state4 & ~0x60000u) | 0x20000;
+        state.state4 = (state.state4 & ~0x180000u) | 0x80000;
+    } else if (type == 19) {
+        state.state4 &= ~0x800000u;
+        state.state0 &= ~0x80000000u;
+        state.state4 &= ~0x1000000u;
+    } else if (type == 22) {
+        state.state0 &= ~0xf000000u;
+    } else if (type == 20) {
+        state.state4 |= 0x200000u;
+        state.state4 &= ~0x18000u;
+    } else if (type == 25) {
+        state.state4 |= 0x200000u;
+        state.state4 &= ~0x18000u;
+    }
+
+    if (manager->beginMaterialRenderer(name, true)) {
+        manager->beginTechnique(core::randomString(14).c_str(), true);
+        manager->addRenderPass(shader, state, materialState);
+        if (type == 19 || type == 20 || type == 25 || type == 24 || type == 21) {
+            video::CMaterialRendererManager::STemporaryID parameter = manager->addParameter(
+                textureParameterName, video::ESPT_TEXTURE, video::ESPVT_TEXTURE, 0xffffffffu, true);
+            video::CMaterialRendererManager::STemporaryID technique = manager->endTechnique(true, 0);
+            unsigned short shaderParameter =
+                shader->getParameterID(video::ESPT_TEXTURE, video::ESS_VERTEX, 0);
+            manager->bindParameter(parameter, technique, 0, shaderParameter, video::ESS_VERTEX);
+        } else {
+            manager->endTechnique(true, 0);
+        }
+        id = manager->endMaterialRenderer();
+    } else {
+        id = manager->getId(name);
+    }
+    return id;
 }
 
 // Gives one material slot of a collada mesh node a fresh material that uses

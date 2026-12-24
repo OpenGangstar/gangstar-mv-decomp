@@ -1,4 +1,23 @@
-# GS3DStuff::CreateMaterialRenderer (0x2976ec, 856 B), nonmatching
+# GS3DStuff::CreateMaterialRenderer (0x2976ec, 856 B): research record
+
+## Update 2026-12-25: matched (round 29, 5 attempts this visit, 11 in total)
+
+Each step was read from the block frequencies of the form before.
+
+1. The vertex flags are one store of a conditional value: `flags = (17..20 || 25 || 22) ? 4 : 20`. With three stores the later
+   `|= 0x1000` had to load the flags again, and the test of type 25 did not move out of line.
+2. `type == 25` is written directly in every condition. GCC keeps the value of the first comparison and tests that; a named
+   `const bool` gives the later branches 50 percent and changes the block order.
+3. `addParameter` is expanded before the branch estimates are made (`always_inline`). Otherwise the release of its string gets the
+   early-return estimate (39 percent) and stays in line; retail has it at the end, which needs 29 percent.
+4. `id` is a 32-bit variable. The two later assignments then each keep their own move, and the allocator gives r6 to the id and r7 to
+   the manager.
+
+Declaration order: the unit now has more declarations, and `GS3DStuff::TestSegment` depends on their number (the order of two
+initial moves follows the declaration numbers). With two to ten fewer than now it differs, with up to 40 more it is exact. If TestSegment changes
+after an edit elsewhere, this is the cause.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Source: `GS3DStuffCreateMaterialRenderer.cpp`, with the class view in
 `GS3DStuffOpenBodiesView.cpp`. Measured inside `tu-gs3dstuff`. 6 attempts, so
