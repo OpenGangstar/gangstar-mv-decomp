@@ -7353,6 +7353,10 @@
         "_ZN5Trail10BuildPointEib": {
           "address": "0x2e1ed1",
           "kind": "code"
+        },
+        "_ZN5Trail6UpdateEv": {
+          "kind": "code",
+          "address": "0x2e2431"
         }
       },
       "verification_mode": "miami_tu_v1",
