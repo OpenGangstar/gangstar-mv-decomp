@@ -46123,6 +46123,10 @@
         "_ZTv0_n12_N31CustomSceneNodeAnimatorSnapShotD1Ev": {
           "kind": "code",
           "address": "0x2dcea5"
+        },
+        "_ZN31CustomSceneNodeAnimatorSnapShot22computeAnimationValuesEj": {
+          "kind": "code",
+          "address": "0x2dc555"
         }
       },
       "verification_mode": "miami_tu_v1",
