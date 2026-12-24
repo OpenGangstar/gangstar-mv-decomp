@@ -170,7 +170,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
     `coverLocked` and distance tests. It does not explain the block order at the end or the reload registers. The saved
     source was not recompiled to check this.
   One attempt is left.
-- `bindAnimation`: see its own note and round 21.
+- `bindAnimation`: matched in round 25.
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
@@ -201,7 +201,7 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
 ## Other results in the merged unit, without a new source here
 
 - `teleportToNearestTriangle`: 274 / 274, 12 differing; three forms gave identical bytes.
-- `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted); a later form is in round 21.
+- `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted); matched in round 25.
 - `aiSetDestination`: 280 / 280, 107 differing (placement of the isDriving block).
 - `parkVehicle`: 200 / 200, 10 differing.
 - `throwOutDriver`: 432 / 436, 330 differing. Retail places the path for `!left` first.
@@ -209,7 +209,7 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
   attempt limit is used up. The block that raises the wanted level is inline in retail, which needs a
   higher predicted probability than a plain `if` gives. A late-inlined helper that ends with that `if`
   would explain it. This was not compiled.
-- `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110.
+- `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110. See round 25 for the latest form.
 
 ## getClosestVehicleFrom: reading of the whole listing (r19-less)
 
@@ -320,3 +320,17 @@ are in `Character.cpp`, and the 260 functions selected before kept their bytes.
 The names "Bip01-node", "shadow-node" and "root-node" are now named arrays of this unit, so `loadAnimationFiles` waits
 only for `bindAnimation`. The declarations of these functions in the older patches must be left out.
 `setAnimation2` (0x30f828) was not compiled; see `../CharacterSetAnimation2.md`.
+
+## Round 25: approved extra attempts (r25-x1)
+
+The user allowed one extra compile for each listed function. Three functions of this file were compiled together, once.
+`moveTo` (0x31c45c, 184 B, attempts so far: at least 16) and `bindAnimation` (0x311134, 328 B, attempts so far: 8, 10 with 2
+borderline snippets) matched and are in `Character.cpp`. Their hunks are gone from `round21-misses.patch`, which now holds only
+`aim` and `isTargetInRange`. The 264 functions selected before kept their bytes.
+
+- `moveTo`: `hasFlag(0x400)` instead of the written-out flag test puts the `Stop()` block first, as in retail.
+- `bindAnimation`: the child loop written in the function itself, not in an inline helper, gives retail's operand order.
+- `setAnimation2` (0x30f828) did not match: 248 / 252. See `../CharacterSetAnimation2.md`.
+
+`Character.cpp` now has the named array `kHeadNodeName` and `bindAnimation`, the last known things that `loadAnimationFiles` waited for.
+It was not compiled in this round.

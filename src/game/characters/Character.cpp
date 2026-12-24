@@ -6608,6 +6608,21 @@ void Character::checkDestination()
     checkDistance(destination);
 }
 
+bool Character::moveTo(glitch::core::vector3d<float> target)
+{
+    vector3df position = GetPosition();
+    position.Z = 0.0f;
+    target.Z = 0.0f;
+    if ((float)arrivalRadius >= (position - target).getLengthSQ()) {
+        Stop();
+        return true;
+    }
+    if (hasFlag(0x400) && getVehicle())
+        return false;
+    turnToward(reachableDestination, false);
+    return false;
+}
+
 void Character::initPhysic()
 {
     if (!collisionBody) {
@@ -6642,6 +6657,45 @@ void Character::initPhysic()
             Box2DUserInfo(this, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f));
     }
     resetCollisions();
+}
+
+static const char kHeadNodeName[] = "Bip01_Head-node";
+
+extern int gNumAnim;
+
+void Character::bindAnimation(AnimationInfo& info, glitch::scene::ISceneNode* node, bool attachShadow)
+{
+    if (!node)
+        node = sceneNode;
+    AnimationInfo* data = static_cast<AnimationInfo*>(node->getUserPointer());
+    if (data) {
+        info.animationSet = data->animationSet;
+        info.treeSelector = data->treeSelector;
+        // The first child that carries animation data.
+        glitch::scene::ISceneNode* child = 0;
+        for (glitch::scene::SceneNodeIterator it = node->children.begin(); it != node->children.end(); ++it) {
+            child = &*it;
+            if (child->getUserPointer())
+                break;
+            child = 0;
+        }
+        if (child) {
+            node->updateAbsolutePosition(false);
+            info.mesh = GS3DStuff::FindAMesh(child);
+        }
+    } else {
+        const int id = getAnimationDataBaseID();
+        info.animationSet = new (CHARACTER_FILE, 3807, 1) SceneAnimationSet(id);
+        info.treeSelector = new (CHARACTER_FILE, 3808, 1) AnimatorTreeSelector();
+        info.treeSelector->createTrees(node, info.animationSet, true, true);
+        ++gNumAnim;
+        info.mesh = GS3DStuff::FindAMesh(node);
+    }
+    info.root = node->getSceneNodeFromUID(kBipNodeName);
+    info.shadow = node->getSceneNodeFromUID(kShadowNodeName);
+    info.head = node->getSceneNodeFromUID(kHeadNodeName);
+    if (attachShadow)
+        Application::GetInstance()->sceneHolder->scene->root->addChild(info.shadow);
 }
 
 void Character::debug(glitch::video::IVideoDriver*)

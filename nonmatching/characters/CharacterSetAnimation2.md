@@ -33,3 +33,21 @@ polymorphic class of the unit has its vptr), a member object `animator` (a base 
 Attempts so far: at least 6. The saved form was rebuilt: 110 differing bytes, block order only. The round 21 text is now written for the
 merged `Character.cpp`. In that unit `animationSet` and the base `CharacterAnimator` give two address expressions that GCC does not join,
 which probably explains the 157 bytes measured there; the new text uses one local reference to the base. Proposed (medium). Not compiled.
+
+## Round 25: the approved extra attempt (r25-x1; attempts so far: at least 7)
+
+The user approved one compile of the round 24 text. It is saved as `CharacterSetAnimation2-7.patch`, against `src/game/characters/Character.cpp`.
+To build it, add the symbol (0x30f829) and the external function `AnimationManager::canBeInterrupted(int)` (0x32ffad, 32 B) to `tu-character`.
+
+Compiled inside `tu-character` with the unit's flags: 248 bytes against 252. In the 248 bytes that both have, 158 differ outside
+relocated fields, the first at +0x6. The other functions of the unit keep their bytes. Differences:
+
+- Registers: retail keeps `speed` in r7 and `this + 0x2c` in r8. Ours has `speed` in r8 and `this + 0x2c` in r7.
+- Retail computes `this + 0x2c` after `AnimationManager::getInstance()` (`movs r2, #44; adds r2, r2, r4`, then copies to r1 and r8).
+  Ours computes it before the call (`adds r7, r4, #0; adds r7, #44`).
+- Blocks: retail falls through from the first `isSubAnimation()` test into `isSubAnimationEnded()` (+0x86) and has the `isFullAnimation()`
+  and `canBeInterrupted(m_subClip.requestedAnim)` tests at the end (+0xd8), after the `anim < 0` path. Ours has the
+  `isSubAnimationEnded()` block and those two tests together at +0xae, before the `anim < 0` path at +0xd6.
+- Retail has a second `movs r0, #0; b` return at the very end (+0xf4). Ours branches to the shared one.
+
+The bool therefore did not give the predicted order, and the local reference to the base did not give retail's registers.
