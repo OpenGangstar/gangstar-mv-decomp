@@ -73861,6 +73861,10 @@
         "_ZN5Menus17ServiceWeaponShopC2EPKc": {
           "kind": "code",
           "address": "0x35dbd5"
+        },
+        "_ZN5Menus3Map6NotifyEPK10MenuWidgeti": {
+          "kind": "code",
+          "address": "0x35a2cd"
         }
       },
       "verification_mode": "miami_tu_v1",

@@ -1,4 +1,25 @@
-# Menus::Map::Notify research
+# Menus::Map::Notify
+
+## Update 2026-12-25: matched
+
+`Menus::Map::Notify` (0x35a2cc, 216 bytes) is in `tu-menu-state`, and the unit is EXACT. The form: the saved body with
+`break` in all four cases and one `return true` after the switch. Two attempts in this visit, 13 in total.
+
+Which two of the equal `push` tails GCC merges depends on the order of the predecessor edges of the return block, and that
+order depends on which cases `break` and which return themselves:
+
+1. A shared `return true` after the switch is an empty forwarder. When it is removed, its edges go to the end of the
+   list; each removal moves the last edge into the hole (`VEC_unordered_remove`).
+2. Out-of-SSA groups edges with equal pending copies (`make_forwarder_block`) and appends the other edges again.
+3. When the RTL leaves cfglayout mode, every block that needs a jump has its edge removed and appended once more.
+4. Crossjumping takes the first pair in the list whose first block has the lower index.
+
+Following these steps by hand gives the known results of the two older forms (cases 1 and 2 merge) and of attempt 12
+(`return true` in every case: 0 and 1 merge), and it predicted 0 and 2 for the matched form.
+
+The rest of this file is the earlier research.
+
+## Menus::Map::Notify research
 
 Inactive source for `_ZN5Menus3Map6NotifyEPK10MenuWidgeti` (0x35a2cd, 216 bytes). No credit.
 
