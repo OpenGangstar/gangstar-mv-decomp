@@ -1,5 +1,7 @@
 # TrailMgr::AllocTrail bounded research
 
+Matched 2026-12-25 in `src/game/world/TrailMgr.cpp`; see `docs/matches/TrailMgr-AllocTrail-research.md`. This file is kept as history.
+
 Miami exports the 70-byte Thumb function at 0x2e2ac5. The full retail bytes and all 35 Ghidra instruction rows agree. The observed direct caller is Vehicle::UpdateCarTireTrails, which stores the returned pointer and tests for null. The selected function has no runtime calls, data symbols or relocations.
 
 The function snapshots its signed count at manager +360 and walks inline 88-byte Trail slots beginning at +4. It checks the flag byte at manager +356 plus the index before reading the Trail's points pointer at +36 and the signed remaining lifetime of the first point at +24. A positive lifetime rejects the slot. The first eligible slot gets flag byte 1 and yields its borrowed inline pointer. An empty or exhausted range returns null. The consumed layout and storage precondition come from native evidence. Complete original class declarations remain open.

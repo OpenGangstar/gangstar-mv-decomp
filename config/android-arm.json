@@ -54575,6 +54575,10 @@
           "kind": "code",
           "address": "0x2e2a8d"
         },
+        "_ZN8TrailMgr10AllocTrailEv": {
+          "kind": "code",
+          "address": "0x2e2ac5"
+        },
         "_ZN8TrailMgr9FreeTrailEP5Trail": {
           "address": "0x2e2be5",
           "kind": "code"

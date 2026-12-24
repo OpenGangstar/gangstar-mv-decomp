@@ -7,8 +7,8 @@
 // address order. Miami's TrailMgr holds four inline 88-byte Trail objects
 // from +4 (after the vptr) instead of a heap array, the allocation flags
 // at +356 and the trail count at +360. The destructor is the key function,
-// so this file emits _ZTV8TrailMgr, as retail does. AllocTrail and
-// AllocTrailList are not matched yet. Member names follow WCH.
+// so this file emits _ZTV8TrailMgr, as retail does. AllocTrailList is
+// not matched yet. Member names follow WCH.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -70,6 +70,27 @@ void TrailMgr::CleanUp() {}
 TrailMgr::~TrailMgr()
 {
     CleanUp();
+}
+
+static inline bool IsTrailDead(const Trail& trail)
+{
+    if (trail.points[0].remainingLife > 0)
+        return false;
+    return true;
+}
+
+Trail* TrailMgr::AllocTrail()
+{
+    const int count = trailCount;
+    for (int i = 0; i < count; ++i) {
+        if (!allocated[i]) {
+            if (IsTrailDead(trails[i])) {
+                allocated[i] = true;
+                return &trails[i];
+            }
+        }
+    }
+    return 0;
 }
 
 void TrailMgr::FreeTrail(Trail* trail)
