@@ -3,9 +3,8 @@
 Source: `BatchGridBuildMaterialList.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 23 functions stay equal at measure with these types.
 
-Status: nonmatching, 7 attempts (the limit of 6 and one the user allowed). The source is attempt 7 (836 bytes), which
-is further from retail than attempt 6; see the last section. Attempt 6 was 832 bytes. 397 instructions
-against 401, and all but three short places are equal, registers and stack slots included.
+Status: nonmatching, 9 attempts. The source is attempt 8 (836 of 840 bytes). One place differs: the multiplication by 12 at 0x2d45c8, and the
+literal pool behind it shifts by four bytes. See the last section. The three items below are the state after attempt 6; items 1 and 2 are solved.
 
 Remaining differences:
 
@@ -60,3 +59,17 @@ Edits 1 and 2 of the proposal should be kept. The higher frequency after `materi
 not tested. The form of attempt 6 is in the Git history of this file (commit cde794de).
 
 Attempts so far: 7.
+
+## Round 29 (r29-w5, attempts 8 and 9, parked)
+
+- Attempt 8 (now the source): attempt 6 with the allocation through the proxy at the storage end and with `_M_set`, and `if (material)` as before.
+  836 bytes, 354 differing bytes, all from one place. Retail computes the index times 12 with shift, add, shift; ours loads 12 and uses `muls`.
+  Registers and stack slots are retail's, so the new differences of attempt 7 did come from `material.get()`.
+- Attempt 9: `if (texture && strcmp(...) != 0)` as one condition. Identical bytes. The profile gives the body 11, but jump threading makes a copy of the
+  flag block with 8, the frequency of the edge from strcmp, and merges the body's first block into it.
+
+The block with the multiplication has frequency 900 x 0.067 x 0.512 x 0.72 x 0.72 x 0.5 = 8. From 10 on GCC prefers speed and emits shift and add. The loop of the
+reallocating append must stay below 10, so the wanted range is about 10 to 13. Changes that reach it on paper: 0.72 instead of 0.512 for `if (material)`
+(the guarded block must then not begin with a call), or more than 0.62 for the strcmp test. `texture.get()` alone gives 9.4 and is not enough.
+
+Attempts so far: 9.
