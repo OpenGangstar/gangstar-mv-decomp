@@ -39,3 +39,9 @@ zero-initialized temporary or a zero argument in the SetPosition vector
 path. It could also be an artifact of different field types (int zero
 stores). Try typed int zero members or a vector3d temporary with zero
 components.
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 6.
+
+Retail has the zero live before the three stores of 1.0: the zero gets r3 and 1.0 gets r2. In the saved form the zero is created after these stores. The source form that creates it earlier is not known.

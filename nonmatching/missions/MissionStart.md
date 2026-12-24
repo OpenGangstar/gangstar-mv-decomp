@@ -21,3 +21,9 @@ These gave identical bytes:
 - splitting the `hud` declaration from its load
 - copying `duration` into a local
 - `retrying = resume` instead of `false`
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 5; the stop rule applies.
+
+Thumb hands out the high registers in the order r8, sl, r9, fp. Retail therefore ranks `resume` before `duration` before the HUD pointer. This needs the body at less than about 0.2516 of the entry frequency; the saved form has 0.3155. No source form is known. The saved form gives 384 bytes only with `-fno-stack-protector`.

@@ -49,3 +49,9 @@ made and each test counts as 50%. A helper too large for early inlining rates ea
 instead (checked with an unrelated snippet), which makes the later comparisons rarer and lowers region further.
 Creating the region pointer earlier, as suggested above, does not address these priorities.
 What raises region above left X in retail is not known. There is no proposal.
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 6.
+
+Only the high registers differ. Thumb hands them out in the order r8, sl, r9, fp, so retail ranks `region` before the left bound before the slot count. The saved form has 619, 755 and 674. `region` needs a higher weight on the later compares. An early `return false` in a helper leaves 61 percent for continuing, which would be enough, but a helper this small is inlined early and the probabilities fall back to 50 percent. No complete form is known.

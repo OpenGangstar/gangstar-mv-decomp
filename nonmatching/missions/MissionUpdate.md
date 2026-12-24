@@ -51,3 +51,9 @@ belong in the next form once one is found:
 
 `got_generic suggest` only works once the layout matches. With mismatched layout it maps a relocation onto the
 wrong retail instruction ("0x2e4f84: not a Thumb BL/BLX").
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 5.
+
+A model of the GCC 4.4 block reordering reproduces all 19 traces of the saved form. No complete form was found, so the last attempt was not used.

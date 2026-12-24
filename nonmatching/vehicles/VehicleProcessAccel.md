@@ -33,3 +33,9 @@ Measured again without a source change inside `tu-vehicle`, where the static ini
 (still 6 forms): 432 bytes against 440. The registers and the order of the calls stay as they were. The block for gear 1 still
 comes after the `t < 1` block, and ours now shares one `t < 0` test with it, where retail has a copy. The layout of
 the statics is therefore not the cause of this difference.
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 6.
+
+The `t < 1` block has a frequency of 2628 and is placed in round 2, before the block for gear 1 (1472). Retail needs it below 2000. It would then follow the block for gear 1, and GCC would copy the `t < 0` test there, as in retail. No source form is known.

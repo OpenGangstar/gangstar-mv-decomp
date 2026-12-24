@@ -20,6 +20,12 @@ Tried:
 - A local `body` for the shape test.
 - Writing the refilter loops inline instead of a helper.
 
+## Round 21 (r21-d3): cause of the remaining difference
+
+The attempt count is now 9: three snippet files that repeated parts of this function were compiled and are counted. The proposed body itself was not compiled.
+
+- The saved refilter helper takes a `Character*`. The conversion from `Player*` adds a null test, which hides the call from the branch predictor and gives the riding block a frequency of 195 instead of 91. With 91 the simulated block order is the retail order. A member function has no null test.
+- Both flipped compares are explained by inline accessors, whose values get a higher SSA number: `shape->GetBody()` and `getTaggedBy()`. This was seen in one of the counted snippets.
 ## Round 21: the approved extra attempt (attempts so far: 10): object match, not integrated
 
 The count is the 6 above, 3 snippet compiles of round 21 that repeated parts of this function, and this one. The user approved
