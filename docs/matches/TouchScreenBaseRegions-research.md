@@ -1,5 +1,20 @@
 # TouchScreenBase region queries (nonmatching)
 
+## Update 2026-12-25: matched (r29-w5, attempts 7 and 8)
+
+`isRegionPressed` (0x3674a8, 148 bytes), `getTouchIDInitiatedInRegion` (0x36753c, 150) and `getTouchIDInRegion` (0x3675d4, 150) are in
+`src/game/input/TouchScreenBase.cpp`, unit `tu-touch-screen-base`. The whole unit is EXACT.
+
+- Attempt 7: `isInside` as a member of the `extern template` Point2D<short>. Same bytes as before, because it is still inlined early.
+- Attempt 8: `rect::isPointInside` as `UpperLeftCorner <= pos && LowerRightCorner >= pos`, with vector2d operators that compare both
+  coordinates. Exact for all three functions.
+
+Cause: each operator call returns an `&&` result of its own. When the profile is made, the test of the second pair stands behind a join
+that has the full frequency of the loop body. Jump threading removes the join later, but the blocks behind it keep 50 and 25 percent
+instead of 25 and 12.5. The region pointer gets a higher weight and the first high register (priorities 818, 692, 622).
+
+Retail places the three functions before `_GLOBAL__I_`, so a helper that is inlined late was never possible. Everything below is history.
+
 Targets (Miami retail Thumb):
 - `_ZNK15TouchScreenBase15isRegionPressedERKN6glitch4core4rectIfEE` 0x3674a9, 148 bytes
 - `_ZNK15TouchScreenBase27getTouchIDInitiatedInRegionERKN6glitch4core4rectIfEE` 0x36753d, 148 bytes

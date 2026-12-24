@@ -27934,6 +27934,10 @@
         "_ZNK15TouchScreenBase27getTouchIDInitiatedInRegionERKN6glitch4core4rectIfEE": {
           "kind": "code",
           "address": "0x36753d"
+        },
+        "_ZNK15TouchScreenBase18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
+          "kind": "code",
+          "address": "0x3675d5"
         }
       },
       "verification_mode": "miami_tu_v1",
