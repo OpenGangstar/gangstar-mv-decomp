@@ -19,6 +19,7 @@ extern "C" void* memcpy(void* destination, const void* source, unsigned int size
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" unsigned int strlen(const char* text);
 
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int hint);
@@ -68,6 +69,7 @@ public:
         : MinEdge(minX, minY, minZ), MaxEdge(maxX, maxY, maxZ)
     {
     }
+    aabbox3d(const vector3d<T>& minimum, const vector3d<T>& maximum) : MinEdge(minimum), MaxEdge(maximum) {}
 
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
@@ -134,6 +136,7 @@ typedef glitch::core::vector3d<float> vector3df;
 
 namespace std {
 struct __true_type {};
+struct __false_type {};
 struct random_access_iterator_tag {};
 
 inline void* __ucopy_trivial(const void* first, const void* last, void* result)
@@ -198,6 +201,23 @@ public:
     }
     void _M_insert_overflow(T* position, const T& value, const __true_type& trivial,
                             unsigned int count, bool atEnd);
+    void resize(unsigned int count, const T& value = T())
+    {
+        if (count < size())
+            erase(begin() + count, end());
+        else
+            insert(end(), count - size(), value);
+    }
+    void insert(T* position, unsigned int count, const T& value)
+    {
+        if (count != 0) {
+            if ((unsigned int)(endOfStorage - finish) >= count)
+                _M_fill_insert_aux(position, count, value, __false_type());
+            else
+                _M_insert_overflow(position, value, __true_type(), count, false);
+        }
+    }
+    void _M_fill_insert_aux(T* position, unsigned int count, const T& value, const __false_type&);
     static T* copyTrivial(const T* first, const T* last, T* result)
     {
         const unsigned int size = (const char*)last - (const char*)first;
@@ -222,10 +242,45 @@ public:
     }
 
 private:
+    bool _M_is_inside(const T& value) const { return &value >= start && &value < finish; }
+
     T* start;
     T* finish;
     T* endOfStorage;
 };
+
+// Only SpawnZone::Load reaches this, through resize, so GCC specialises it into a local
+// IPA clone, as retail does.
+template <class T, class A>
+void vector<T, A>::_M_fill_insert_aux(T* position, unsigned int count, const T& value, const __false_type&)
+{
+    if (_M_is_inside(value)) {
+        T copy = value;
+        _M_fill_insert_aux(position, count, copy, __false_type());
+        return;
+    }
+    const unsigned int elementsAfter = finish - position;
+    T* oldFinish = finish;
+    if (elementsAfter > count) {
+        __ucopy_trivial(oldFinish - count, oldFinish, oldFinish);
+        finish += count;
+        const int bytes = (const char*)(oldFinish - count) - (const char*)position;
+        if (bytes > 0)
+            memmove((char*)oldFinish - bytes, position, bytes);
+        for (T* last = position + count; position != last; ++position)
+            *position = value;
+    } else {
+        T* newFinish = finish + (count - elementsAfter);
+        T* slot = finish;
+        for (int n = newFinish - slot; n > 0; --n, ++slot)
+            *slot = value;
+        finish = newFinish;
+        __ucopy_trivial(position, oldFinish, finish);
+        finish += elementsAfter;
+        for (; position != oldFinish; ++position)
+            *position = value;
+    }
+}
 } // namespace std
 
 template <class T> class GameAllocator {
@@ -271,6 +326,19 @@ private:
 void stringAllocateDefaultBlock(void*)
 {
 }
+
+namespace std {
+template <class T> class char_traits;
+
+template <class C, class Traits, class Allocator>
+class basic_string : public stlp_priv::_String_base<C, Allocator> {
+public:
+    basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
+
+private:
+    basic_string& _M_assign(const C* first, const C* last);
+};
+} // namespace std
 
 template <class It> class ReverseIterator {
 public:
@@ -527,7 +595,22 @@ class SpawnPoint;
 class SpawnZone;
 
 namespace Structs {
-struct SpawnZone;
+// A placed point as exported; its other fields are read by SpawnPoint::Load.
+struct SpawnPoint {
+    char unknown0[4];
+    const char* name;    // +4
+    char unknown8[68];
+    int kind;            // +76
+    int unknown80;
+};
+
+// A placed zone as exported.
+struct SpawnZone : SpawnPoint {
+    int unknown84;
+    int unknown88;
+    int boxMax[3];       // +92
+    int boxMin[3];       // +104
+};
 }
 
 typedef std::vector<SpawnZone*, GameAllocator<SpawnZone*> > SpawnZoneVector;
@@ -594,6 +677,7 @@ public:
     void resetSpawnTime(int minimum, int maximum);
     void _initRoadBlock();
     bool hasCloseNeighbors(const LevelObject* object) const;
+    void Load(const Structs::SpawnPoint& data);
     static void add(SpawnPoint* point);
     static LevelObject* getSpawnObject(int metatype);
     static LevelObject* spawn(int metatype);
@@ -656,7 +740,7 @@ private:
     glitch::core::aabbox3d<float> box;                          // +48
     int type;                                                   // +72
     SpawnPointInfoVector visiblePoints;                         // +76
-    stlp_priv::_String_base<char, std::allocator<char> > name;  // +88
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > name; // +88
     GameVector<RoadBlockInfo> roadBlocks;                       // +112
     GameVectorBase<SpawnPointInfo*> points;                     // +124
     int unknown136;                                             // +136, from the level record
@@ -1165,6 +1249,41 @@ void SpawnPoint::ClearAllSpawnInstances()
     gSpawnZones.clear();
     gSpawnPoints.clear();
     gChasedVehicle = 0;
+}
+
+// Reads an exported zone. The base class registers the point, so the zone takes itself
+// off the spawn-point list again.
+void SpawnZone::Load(const Structs::SpawnZone& data)
+{
+    name = data.name;
+    SpawnPoint::Load(data);
+    s_spawnPoints.resize(s_spawnPoints.size() - 1);
+    box = glitch::core::aabbox3d<float>(vector3df(data.boxMin[0], data.boxMin[1], data.boxMin[2]),
+                                        vector3df(data.boxMax[0], data.boxMax[1], data.boxMax[2]));
+    kind = data.kind;
+    unknown136 = data.unknown84;
+    unknown140 = data.unknown88;
+    switch (kind) {
+    case 8:
+        type = 0;
+        break;
+    case 3:
+        type = 1;
+        break;
+    case 5:
+        type = 3;
+        break;
+    case 6:
+        type = 5;
+        break;
+    case 16:
+        type = 6;
+        break;
+    case 17:
+        type = 2;
+        break;
+    }
+    spawnTime = 2000;
 }
 
 // Erases a zone from the global spawn-zone vector.

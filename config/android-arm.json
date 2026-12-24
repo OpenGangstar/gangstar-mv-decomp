@@ -4725,6 +4725,10 @@
         "_ZN9SpawnZone20GetVisibleSpawnZonesERSt6vectorIPS_13GameAllocatorIS1_EE": {
           "kind": "code",
           "address": "0x32ec65"
+        },
+        "_ZN9SpawnZone4LoadERKN7Structs9SpawnZoneE": {
+          "kind": "code",
+          "address": "0x32e72d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -4749,6 +4753,11 @@
           "address": "0x32e859",
           "size": 86,
           "padding": "c046"
+        },
+        "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.4": {
+          "retail_name": "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.9",
+          "address": "0x32d55d",
+          "size": 236
         }
       },
       "external_functions": {
@@ -5010,6 +5019,28 @@
           "size": 12,
           "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
           "plt_got": "0x673e84"
+        },
+        "_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE": {
+          "address": "0x32e371",
+          "size": 480,
+          "sha256": "df6831fed01db32ba883cedbff001cedc0a675d6088190ef9a7552393d8f1682"
+        },
+        "_ZNSs9_M_assignEPKcS0_": {
+          "address": "0x28aa8d",
+          "size": 168,
+          "sha256": "36b3fca8c0abc6e675dcc5d09f99210ebe00ec3b238b997f83b9fe9310f1b85d"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         }
       },
       "external_globals": {
@@ -5119,33 +5150,6 @@
         "address": "0x32d42d",
         "size": 300,
         "sha256": "3417879e03ac470617220019af44455c9b06fefd812b75ba9e281bf74adae924"
-      },
-      "local_rodata": {
-        ".rodata": {
-          "address": "0x5be150",
-          "size": 240,
-          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
-          "local_objects": [
-            [
-              0,
-              36,
-              "_ZN8gameloft2aiL17civ_vehicle_transE",
-              "named"
-            ],
-            [
-              36,
-              132,
-              "_ZN8gameloft2aiL17cop_vehicle_transE",
-              "named"
-            ],
-            [
-              168,
-              72,
-              "_ZN8gameloft2aiL22scripted_vehicle_transE",
-              "named"
-            ]
-          ]
-        }
       },
       "local_data": {
         ".bss": {
@@ -5311,6 +5315,38 @@
           "_Z11CustomAllocj",
           "memcpy"
         ]
+      },
+      "jump_tables": {
+        ".rodata": {
+          "address": "0x5be114",
+          "size": 300,
+          "sha256": "9181b743061eded883cbb0850a89ae6baf34c41fa9ee109a9900ead4c55f0b24",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 60,
+              "function": "_ZN9SpawnZone4LoadERKN7Structs9SpawnZoneE"
+            },
+            {
+              "offset": 60,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 96,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 228,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
+        }
       }
     },
     "tu-fps-camera": {
