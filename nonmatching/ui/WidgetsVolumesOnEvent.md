@@ -59,3 +59,13 @@ so that one was used instead of the class in this fragment.
   - The blocks `mov r9, r7` and `add r3, sp, #36` of event type 4 are swapped (+0x232 and +0x236).
 - The next thing to look at is the block frequencies of these arms (`-fdump-rtl-bbro` of this patch, unchanged).
   Another form needs the user's permission.
+
+## Round 24 (r24-d3): diagnosis, no new form compiled
+
+Attempt 7 was compiled again unchanged: 840 bytes with the known block order differences. Attempts stay at 7.
+
+The bbro simulator reproduces our order from the dump. It gives retail's order for all blocks when the name test of case 4 is taken with 29% and that of case 5
+with 39% to 50% (tested at 39, 45 and 50). Without the `else { break; }` after case 4 the failing test falls through into case 5, which makes the same pure
+`strcmp` again. If dom1 threads that path to the end, as retail's branch at 0xcc shows, the test of case 5 rises from 29% to 45%. The threading itself is a prediction.
+
+Full text and configuration: `rollout/r21/proposals-4/0x362c50.md`, confidence medium to high.

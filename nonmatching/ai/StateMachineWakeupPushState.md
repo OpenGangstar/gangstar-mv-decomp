@@ -77,3 +77,14 @@ unit's flags: 144 bytes, retail has 142. The clamp now materialises the 1 first,
 The other functions before the static initializer in the unit kept their object bytes; the rest of the unit was not compared.
 
 Attempts so far: 10.
+
+## Round 24 (r24-d3): diagnosis, no new form compiled
+
+`_pushState` 0x28e450: the attempt 10 form was compiled again unchanged and gives the 144 bytes described above. Attempts stay at 10.
+
+- A non-inline growth function with a single caller is still inlined early. `inline` plus an `extern template` declaration of that member keeps it a
+  call until the branch probabilities are set. The matched `AllInOneInfo::Construct` (0x3149f0) works the same way. This gives the clamp retail's place.
+- The operand order of the full test follows SSA versions: a `limit` read directly in `_pushState` is older than the name that PRE makes for `finish`.
+  With `push_back` written out in the body, retail's order results.
+
+Full text and configuration: `rollout/r21/proposals-4/0x28e450.md` in the pool folder, confidence high.

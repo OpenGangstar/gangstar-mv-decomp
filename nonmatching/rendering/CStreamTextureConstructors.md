@@ -70,3 +70,15 @@ and count and tests the pointer itself, and store the three members through STLp
 point 1. Point 2 needs C2 itself or a verifier rule for a table reached through a shared anchor.
 
 Attempts so far: 7 (shared by C1 and C2).
+
+## Round 24 (r24-d3): diagnosis, no new form compiled
+
+Attempt 7 was compiled again unchanged with the result above. Attempts stay at 7.
+
+- Clone 0x2e0458: a `deallocate` that tests the pointer itself takes the count as an argument, so the end of storage is loaded before the test. `_M_set(start, finish,
+  newStart + length)` works the sum out before the stores; the matched `SideMission::getCheckpoints` has this text. Both together should give retail's 148 bytes.
+- C2: we compile C2 before C1, retail the other way round. The inline dump lists the late copies of `std::string::operator=(const char*)` as C1, C2, C1, C2. The last one
+  reuses the original node, so the newest copy belongs to C1, and its owner is compiled last. An inline function used once per constructor and inlined late (C2 first,
+  as `~basic_string` is in the destructors) would reverse that. Which one it is in retail is not known.
+
+Full text and configuration: `rollout/r21/proposals-4/0x2e0828.md`: clone medium to high, C2 is not expected to match.

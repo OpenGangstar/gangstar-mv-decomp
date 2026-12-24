@@ -59,3 +59,29 @@ retail's now, so item 1 above is explained and fixed. 552 of retail's 578 listin
 The form was compiled as its own file, exactly as approved. The body reads `(*it).marker`, while the class view in
 `src/game/hud/MiniMap.cpp` calls that member `icon`. A union with both names makes `registerForMapTracking` differ,
 so a later match has to be folded into the unit with a rename. `MiniMap::update` is matched and does not depend on draw2d.
+
+## Round 24 (r24-d3): diagnosis, one of two causes explained
+
+Attempt 7 was compiled again unchanged: 1336 bytes, differences as above. Attempts stay at 7.
+
+1. **`pixel.X` and `pixel.Y` exchanged: explained.** Both have the same cost, and the dump shows them level in the spill selection. `pixel.Y` conflicts with the
+   address of `clip`, because it is read only after the first store to `clip`. Retail puts that address in sl, the register of `pixel.Y`, so there `pixel.Y` is
+   dead before it. Both corner values must be worked out before `clip` is written:
+
+   ```cpp
+           const int left = pixel.X - (width >> 1);
+           const int top = pixel.Y - (height >> 1);
+           ClipRect clip;
+           clip.UpperLeftCorner.X = left + border;
+           clip.UpperLeftCorner.Y = top + border;
+           clip.LowerRightCorner.X = width - border + left;
+           clip.LowerRightCorner.Y = height - border + top;
+   ```
+
+   `pixel.Y` then has one conflict less, `pixel.X` is spilled first, and `pixel.Y` gets sl.
+2. **`border` in r7, not r4: cause only narrowed down.** The zero constant (0x1c2) and `add r7, sp, #184` (0x230) follow from it: the second
+   scheduler moves each up to the last use of its register. For `border` to avoid r4, the zero constant must already be live in r4 while `border` is. In our RTL
+   it is set only before `PaintFrame`. An earlier zero whose stores are deleted later would do it, for example `ClipRect clip` with the zeroing default
+   constructors of irrlicht's `position2d` and `rect`. Whether GCC deletes those stores late enough is not known (low confidence).
+
+No proposal: the second cause is not certain. The first change alone would leave the register difference of `border`.
