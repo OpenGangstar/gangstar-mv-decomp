@@ -351,3 +351,11 @@ since round 25. Its last difference was the order of seven stack slots, which de
   - `fallDown()` comes before the `rand()` block in retail, ours is the reverse. Both have frequency 56.
   - Retail does not merge the `doorIndex = 0` block with the end of the `getClosestEntryPoint` block, and has it directly after the last
     `aiGetVehicle()` test. The older nested form kept that block apart, the new one merges it (4 bytes).
+
+- `getClosestVehicleFrom` (0x30cdbc), attempt 6 of 6: 604 / 588, 448 differing bytes, so the saved form stays. The filter was moved to an inline
+  member (`bool canTakeVehicle(Vehicle*, bool) const`, one `return false` for each reason), because the second `isDead()` call in retail hints at a
+  separate function, with `car != lastVehicle` and `if (!closest) return closest;` after the loop. The late inliner takes it. Results:
+  `cmp r4, r3` has retail's operand order, and the loop blocks keep retail's order. The closest vehicle no longer gets spilled, but now ranks above
+  `this` and the 0x250 offset (r6, retail sl). In the saved form its uses in the loop weigh almost nothing (stale frequencies 12 and 0), in this form too
+  much (203, 1122 and 758). Retail lies between the two. The return directly after the loop needs a chance of about 50% or less for the ray test part; both forms
+  have 86%.
