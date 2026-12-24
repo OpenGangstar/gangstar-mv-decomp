@@ -29,6 +29,12 @@ Flags: default Miami set. Externals: PLT `__aeabi_fsub/fmul/fadd/fdiv`.
 
 The heights may be read through an inline accessor or array indexing, so each use is a separate load expression. The negation may come from a negated inline helper, for example `-b2Cross(...)`.
 
+## Round 21 (r21-d2, no attempt used)
+
+- Products follow SSA versions. Values made in an inlined `operator-` have higher versions than the caller's own temporaries, which gives retail's operand order.
+- `heights->first` is read again at every use when it is loaded once, never written and gets no register; GCC then uses the memory itself and no stack slot.
+
+A form is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
 ## Attempt 9: `BroadPhaseGroundHeight.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 9 (six above, two compiler snippets that repeated parts of the function,

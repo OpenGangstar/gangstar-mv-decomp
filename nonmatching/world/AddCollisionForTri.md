@@ -28,3 +28,13 @@ GCC gives the edge to CreateCollisions 39% (early-return and call heuristics com
 block only moves out of line below one third, so retail does not see an early return there.
 Look for source in which the blocks after the slope test do not lead straight to the
 function's return.
+
+## Round 21 (r21-d2, no attempt used)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+This function calls `crossProduct` before the area test, so the named form should be part of the next attempt. Its effect on the three
+moved blocks was not examined. Attempts: 6 of 6.

@@ -19,6 +19,19 @@ Tried:
 - A `positions` local passed to the vertex helper: 102 diffs.
 - Declaring ab/bc/ca before pa/pb/pc: 824 B.
 
+## Round 21 (r21-d2, no attempt used)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+- Slots: retail loads `s_heightmapPosition` before `s_heightmapIndex`. The nested read in `packedVertex` of the unit
+  (`s_heightmapPosition[s_heightmapIndex[region][index]]`) does that; the local `indices` row of the saved source does not.
+- Operands: the saved source has `cb.X` and `cb.Y` in loop-exit names with high versions (415, 416), above the negations. The late
+  `crossProduct` moves the negations after them.
+
+A form with both changes is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
 ## Attempt 8: `PhysicAttributesSetHeightAttributes.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 8 (six above, one compiler snippet that repeated the inner loop, and this form).

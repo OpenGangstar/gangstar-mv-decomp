@@ -58,3 +58,13 @@ numbering. In the dumps of form 3 the versions are 507 for `pb.X` and 1592 for `
 these names are recycled ones, and retail needs the opposite order for both products. A
 source change that creates or releases names before the loops, without changing code, is the
 likely missing piece.
+
+## Round 21 (r21-d2, no attempt used)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+The function calls `crossProduct` four times, so this is a change that creates and releases names without changing code. It is proposed
+together with the unchanged patch; the effect on the two products is not proven. Attempts: 6 of 6.

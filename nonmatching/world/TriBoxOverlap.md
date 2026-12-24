@@ -30,3 +30,13 @@ The x2/box compare order suggests x0..x2 get SSA names before the min PHI
 in retail. Try explicit `float` locals for the vertex components loaded
 before FINDMINMAX (keeping the macro), and look for the source of the 8-byte
 larger frame (an extra live float such as a stored `axis` or `p1`).
+
+## Round 21 (r21-d2, no attempt used)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+This function calls `crossProduct` too, so the named form should be part of the next attempt. Its effect here was not
+examined, and it does not explain the frame size by itself. Attempts: 6 of 6.

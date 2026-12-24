@@ -33,6 +33,16 @@ Only the basic-block order differs:
 
 The cause is likely the branch-probability tie-break in bb-reorder. Compare with the rendering worker's free-function result at 0x2a8dc8, which shares the body.
 
+## Round 21 (r21-d2, no attempt used)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+The late call after `u > det` turns the probability of `return false` from 39% to 61%. The block-order simulator then gives retail's
+complete order, and the u product gets retail's operand order. The operand order of the tail (retail `qvec.c * edge2.c`)
+is still open. A form for the unit is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
 ## Attempt 9: `RayTriangleNamedCrossProduct.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user.

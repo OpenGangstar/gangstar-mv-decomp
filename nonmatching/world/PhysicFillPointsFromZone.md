@@ -75,3 +75,9 @@ label the block would have about 39 statements, which is at the limit of the pas
 The unit now declares its static initializer and places its whole .bss (LoadArrays matched),
 so the function-local statics would replace the zone*Reserved placeholders in the source. The
 placement of the real statics has not been verified, because form 6 failed before that check.
+
+## Round 21 (r21-d2, no attempt used)
+
+No new form. One more way to number the corner values after the sums: GCC 4.4.0 inlines a helper early only if the estimated unit size does
+not grow. A corner helper that is above that limit is inlined after the early passes and then gets later versions than the sums.
+Whether the helper here is near the limit was not measured. Attempts: 6 of 6.

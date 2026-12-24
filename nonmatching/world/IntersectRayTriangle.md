@@ -40,6 +40,16 @@ in which the calls are inlined. Retail needs `pvec` above `tvec`, and `tvec` abo
 reason is that `crossProduct` is inlined in a later pass than `operator-`. This is a guess, it was not tested, and it
 does not explain the exchanged r6/r7 in the tail. The form also still contains `__builtin_expect`.
 
+## Round 21 (r21-d2, no attempt used)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+This confirms the guess of r20-regs1 that `crossProduct` is inlined in a later pass. It explains the operands of u and makes the
+`__builtin_expect` unnecessary, because `return false` then has 61% after `u > det`. The tail (mixed operand order, r6/r7) is still
+open. A form is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
 ## Attempt 9: `RayTriangleNamedCrossProduct.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. The patch replaces `vector3d::crossProduct` by a form with a named
