@@ -53,3 +53,26 @@ temporaries, as in retail. What is left:
 The other selected functions of the unit stay the same.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` in today's `tu-script-commands`: 280/264, 197 differing bytes.
+
+## Round 29 (r29-w7, 2 attempts, 15 in total)
+
+Attempt 13 was rebuilt unchanged with dumps (272 of 264, 198 different). Its block order differs from retail's in one respect: retail puts the
+return directly after the first `return true`. Block reordering does this when that block has at least half of the function's frequency; it has
+4681 of 10000. The simulator gives retail's order for these probabilities, among others:
+
+| `isVehicle` | flag at +0x385 | `isDead` | length test |
+|---|---|---|---|
+| 71% (as now) | 50% (as now) | 50% (now 39%) | 50% or more |
+| 50% | 61% to 73% | 29% to 85% | 50% or more |
+
+The 39% of `isDead` is the early return heuristic. GCC skips it for the edge into the last block of the function, so only one of the two arms is
+balanced. The unused word at sp+0 is padding: retail saves seven registers and needs 44 bytes for an aligned stack, our form saves eight and
+needs 40.
+
+| Attempt | Form | Result |
+|---|---|---|
+| 14 | the length test in an inline helper that both arms call | the same bytes as attempt 13; the early inliner takes the helper |
+| 15 | the vehicle test and both length tests in one inline helper | 272 bytes, 196 different; the helper is inlined late, and the test for the player's vehicle gets 39%, which moves its arm to the end |
+
+What to try next: a form in which neither `return true` edge gets the early return heuristic. In AmbulanceSideMission::dropOff this was a result
+variable together with one direct return; here retail shows no other return.
