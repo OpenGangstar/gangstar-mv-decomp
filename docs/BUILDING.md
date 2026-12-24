@@ -186,8 +186,8 @@ of its exact mangled target method when that source is unique. Other methods
 of the same class do not establish ownership. Ambiguous targets and thunks
 with an existing source marker retain their original grouping.
 If a pending retail group and a reconstructed file share a viewer name,
-the pending group receives a ` (retail)` suffix. They remain separate so
-pending functions are not linked to a reconstruction that omits them.
+they form one unit. Its percentage is the matched share of the retail file:
+the functions and data that do not match yet count toward its totals at 0%.
 
 Retail source candidates remain recorded unchanged in the inventory and
 assembly listings as compiler-emission provenance. Viewer class placement

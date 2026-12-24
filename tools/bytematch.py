@@ -129,11 +129,17 @@ def source_units(groups, verified):
 
     if transferred != verified.keys():
         raise ValueError("verified symbols lack exact inventory extents")
-    units = [{"name": name, **unit} for name, unit in owners.items()]
     for name, unit in pending_units.items():
-        if unit["functions"] or unit["total_code"] or unit["total_data"]:
-            # A retail candidate can share a name with the actual configured source.
-            units.append({"name": f"{name} (retail)" if name in owners else name, **unit})
+        if not (unit["functions"] or unit["total_code"] or unit["total_data"]):
+            continue
+        # The open functions and data of a retail file belong to the unit of its reconstructed source.
+        owner = owners.setdefault(name, unit)
+        if owner is not unit:
+            if owner["area"] != unit["area"]:
+                raise ValueError(f"{name}: conflicting report categories")
+            for key in ("functions", "total_code", "total_data", "matched_code", "matched_data"):
+                owner[key] += unit[key]
+    units = [{"name": name, **unit} for name, unit in owners.items()]
     return sorted(units, key=lambda unit: unit["name"])
 
 
