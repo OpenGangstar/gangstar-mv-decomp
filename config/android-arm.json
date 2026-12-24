@@ -58545,6 +58545,14 @@
         "_ZN26MissionConditionProtectCarD2Ev": {
           "kind": "code",
           "address": "0x2e6365"
+        },
+        "_ZN26MissionConditionProtectCarC1EP7Vehiclei": {
+          "kind": "code",
+          "address": "0x2e639d"
+        },
+        "_ZN26MissionConditionProtectCarC2EP7Vehiclei": {
+          "kind": "code",
+          "address": "0x2e63cd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -58562,6 +58570,11 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "_ZN11CHudManager23useDriveBadBGInSpyGaugeEv": {
+          "address": "0x2b5d29",
+          "size": 12,
+          "sha256": "b4acd4b482c12199f1e66e0a8d4a906d86b1f30b569418f1e98c5300d096043d"
         }
       },
       "external_globals": {
