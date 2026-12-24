@@ -1,8 +1,6 @@
 // Wheel.cpp: Miami translation unit (retail file symbol index 3925).
 // Reconstructed from Miami retail assembly. update is Wheel's key function,
-// so its vtable is emitted here. processTouch differs from retail in one register
-// pair (see nonmatching/vehicles/WheelProcessTouch.md). It is an uncredited open
-// extra, because its thunk and EvWheelTurn's destructors match. Not matched yet: draw2d.
+// so its vtable is emitted here. Not matched yet: draw2d.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -277,32 +275,33 @@ void Wheel::processTouchRelease()
 
 void Wheel::processTouch(long id)
 {
-    if (!(m_flags & 1))
-        return;
-    TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
-    TouchInfo* previous = touchScreen->getPreviousTouch();
-    if (!previous)
-        return;
-    TouchPoint position = touchScreen->getTouchPosition(id);
-    TouchInfo* current = touchScreen->getTouch(id);
-    if (!current)
-        return;
-    int delta = previous->y - current->y;
-    if (delta == 0)
-        return;
-    if (delta > 0)
+    if (m_flags & 1)
     {
-        m_direction = true;
+        TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
+        TouchInfo* previous = touchScreen->getPreviousTouch();
+        if (!previous)
+            return;
+        TouchPoint position = touchScreen->getTouchPosition(id);
+        TouchInfo* current = touchScreen->getTouch(id);
+        if (!current)
+            return;
+        int delta = previous->y - current->y;
+        if (delta == 0)
+            return;
+        if (delta > 0)
+        {
+            m_direction = true;
+        }
+        else
+        {
+            m_direction = false;
+            delta = -delta;
+        }
+        m_amount = (float)delta / (float)m_range;
+        if (m_amount > 1.0f)
+            m_amount = 1.0f;
+        EventManager::s_eventManager->raise(EvWheelTurn(m_direction, m_amount));
     }
-    else
-    {
-        m_direction = false;
-        delta = -delta;
-    }
-    m_amount = (float)delta / (float)m_range;
-    if (m_amount > 1.0f)
-        m_amount = 1.0f;
-    EventManager::s_eventManager->raise(EvWheelTurn(m_direction, m_amount));
     if (m_flags & 1)
         m_flags |= 2;
 }

@@ -57253,6 +57253,10 @@
         "_ZN5WheelC2EP7ASpritei": {
           "kind": "code",
           "address": "0x2c0c69"
+        },
+        "_ZN5Wheel12processTouchEl": {
+          "kind": "code",
+          "address": "0x2c0a35"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -57358,10 +57362,12 @@
         },
         "_ZTV6IEvent": {
           "got_slot": "0x6744b4"
+        },
+        "_ZTV11EvWheelTurn": {
+          "got_slot": "0x676900"
         }
       },
       "extra_definitions": [
-        "_ZN5Wheel12processTouchEl",
         "_ZTV11EvWheelTurn",
         "_ZTV15EvWheelReleased",
         "_ZTV5Wheel"
@@ -57398,12 +57404,6 @@
         "address": "0x2c0885",
         "size": 28,
         "sha256": "abcfef876369d5fa968f1274df1e865a05aaecccc6d6ffb899da11c900f7221b"
-      },
-      "open_extras": {
-        "_ZN5Wheel12processTouchEl": [
-          "__aeabi_fcmpgt",
-          "__aeabi_fdiv"
-        ]
       }
     },
     "tu-collision-helpers": {

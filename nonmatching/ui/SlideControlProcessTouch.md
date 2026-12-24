@@ -36,7 +36,7 @@ to 0xda and has retail's frame. Causes of the rest:
   five instructions and GCC merges them. The saved form has four copies. With both merges added to the graph of the
   saved form, the simulator gives retail's complete block order; without them it gives the saved form's order.
 - Tail registers: the body stands inside `if (flags & 1) { ... }`, as in AnalogStick::processTouch. See
-  `nonmatching/vehicles/WheelProcessTouch.md`.
+  `Wheel::processTouch`, which matched with this change.
 - Extra copy of the fraction in the `x >= 0` arm: one local for the whole function instead of one per arm.
 - Operand order of the `y < 0` compare: `-y` is computed before the limit is read.
 
