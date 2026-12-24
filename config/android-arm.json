@@ -33984,6 +33984,11 @@
           "kind": "code",
           "address": "0x3b0b6d"
         },
+        "_GLOBAL__I_.._.._src_menufx_menufx.cpp": {
+          "kind": "code",
+          "address": "0x3b0ba1",
+          "binding": "local"
+        },
         "_ZN8RenderFX14DestroyContextEPN7gameswf14player_contextE": {
           "address": "0x3b0bd5",
           "kind": "code"
@@ -34053,6 +34058,10 @@
         "_ZN8RenderFX27InitializeGlyphTextureCacheEii": {
           "kind": "code",
           "address": "0x3b1595"
+        },
+        "_ZN8RenderFX14TraceHierarchyEPN7gameswf9characterEii": {
+          "kind": "code",
+          "address": "0x3b15ad"
         },
         "_ZN8RenderFX27DBG_TraceContextInformationEPN7gameswf9characterE": {
           "kind": "code",
@@ -34195,6 +34204,10 @@
           "kind": "code",
           "address": "0x3b2291"
         },
+        "_ZN8RenderFX11SetPositionEPN7gameswf9characterEii": {
+          "address": "0x3b245d",
+          "kind": "code"
+        },
         "_ZN8RenderFX11SetPositionEPKcii": {
           "address": "0x3b25b5",
           "kind": "code"
@@ -34250,6 +34263,10 @@
         "_ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE": {
           "kind": "code",
           "address": "0x3b34d9"
+        },
+        "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEPKcb": {
+          "kind": "code",
+          "address": "0x3b3611"
         },
         "_ZN8RenderFX8PlayAnimEPN7gameswf9characterEPKci": {
           "address": "0x3b36b1",
@@ -34320,6 +34337,10 @@
           "address": "0x3b4ab9",
           "binding": "local"
         },
+        "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE": {
+          "kind": "code",
+          "address": "0x3b4ca5"
+        },
         "_ZThn256_N6MenuFX14CanHandleEventERN8RenderFX5EventE": {
           "kind": "code",
           "address": "0x3b4d70"
@@ -34359,23 +34380,6 @@
         "_ZN8RenderFX10SetTextureEPKcPN6glitch5video8ITextureEb": {
           "address": "0x3b54fd",
           "kind": "code"
-        },
-        "_GLOBAL__I_.._.._src_menufx_menufx.cpp": {
-          "kind": "code",
-          "address": "0x3b0ba1",
-          "binding": "local"
-        },
-        "_ZN8RenderFX11SetPositionEPN7gameswf9characterEii": {
-          "address": "0x3b245d",
-          "kind": "code"
-        },
-        "_ZN8RenderFX14TraceHierarchyEPN7gameswf9characterEii": {
-          "kind": "code",
-          "address": "0x3b15ad"
-        },
-        "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE": {
-          "kind": "code",
-          "address": "0x3b4ca5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -34724,11 +34728,6 @@
           "address": "0x3b3b1d",
           "size": 356,
           "sha256": "36fb4d91b8845718015bf5626ea44201b4af8b2d91aa5d2f8913e4d9c7bc064a"
-        },
-        "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEPKcb": {
-          "address": "0x3b3611",
-          "size": 160,
-          "sha256": "52f581c0d1df45f6cbbe0aa4829fbd0521637162083288d51c942954d64b609f"
         },
         "_ZNK7gameswf11ref_counted7add_refEv": {
           "address": "0x37b229",

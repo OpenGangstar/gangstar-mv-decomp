@@ -504,7 +504,8 @@ public:
     virtual void slot35(); virtual void slot36();
     virtual void set_play_state(int state);               // slot 37
     virtual int get_play_state();                         // slot 38
-    virtual void slot39(); virtual void slot40(); virtual void slot41(); virtual void slot42();
+    virtual bool goto_labeled_frame(const tu_string& label); // slot 39
+    virtual void slot40(); virtual void slot41(); virtual void slot42();
     virtual void replace_me(character_def* definition);   // slot 43
     virtual void slot44(); virtual void slot45(); virtual void slot46(); virtual void slot47();
     virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
@@ -2039,6 +2040,19 @@ void RenderFX::Load(const char* name, gameswf::player_context* context)
 
     root.set_ref(player->load_file(name).get());
     SetContext(reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot);
+}
+
+// Jumps a sprite to a frame label and, if the label exists, plays or stops it there.
+bool RenderFX::GotoFrame(gameswf::character* character, const char* label, bool play)
+{
+    if (!character)
+        return false;
+    gameswf::character* sprite = character->is(2) ? character : 0;
+    if (sprite && sprite->goto_labeled_frame(label)) {
+        sprite->set_play_state(!play);
+        return true;
+    }
+    return false;
 }
 
 bool RenderFX::PlayAnim(gameswf::character* character, const char* label, int)

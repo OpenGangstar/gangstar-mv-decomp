@@ -1,5 +1,27 @@
 # RenderFX::GotoFrame(character*, const char*, bool) research
 
+## Update 2026-12-25: matched (r29-w3)
+
+160/160 bytes, EXACT in `tu-menufx`. Attempts 7 to 10 (four of the return visit). No
+`__builtin_expect`.
+
+7. `character && character->is(2) && character->goto_labeled_frame(label)` in one `if`:
+   156 bytes. The success test now has retail's fall-through, because the temporary
+   tu_string turns the condition into a stored result that jump threading resolves. The
+   type test is 29 percent (its successor holds a call), so the block moves away.
+8. Type test through an inline `bool` helper: 160 bytes, 6 instructions differ. The helper's
+   result splits the type test from the call, which gives it 50 percent and retail's layout.
+   Left: `play` and `label` swap r8 and sl.
+9. Form 8 with a result variable: identical bytes. The "early return" estimate comes from
+   the CFG, not from the `return` statement.
+10. **Exact.** Null test with its own return, then a sprite pointer (`is(2) ? character : 0`)
+   tested together with the frame jump.
+
+Reason for the last step: `label` is used in the jump block, `play` in the block after it.
+Both have the same divisor when the allocator compares them, so `label` gets r8 first only
+if the jump block has the higher frequency. In form 8 it has 0.349 against 0.390. With the
+null test outside it has 0.392 against 0.305.
+
 Inactive source for `_ZN8RenderFX9GotoFrameEPN7gameswf9characterEPKcb`
 (0x3b3611, 160 bytes). GOT mode `miami_got_generic_v1` (RECIPE.md flags plus
 `-fstack-protector`). No credit. Reconstructed from Miami retail assembly.
