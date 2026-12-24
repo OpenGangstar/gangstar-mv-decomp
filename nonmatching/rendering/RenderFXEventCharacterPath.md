@@ -53,3 +53,20 @@ behind it at the end of the file).
   compiled. To check then: the callers in this unit must still call it, not inline it.
 - Config for that step: add `_ZN8RenderFX5Event16GetCharacterPathEv` (0x35bfc1) to the symbols, remove it from
   `external_functions`, add `strlen` there and `-fsigned-char` to the flags.
+
+## Round 23 (r23-x3, 2026-12-24): `inline` on the definition breaks ~MenuState; attempts so far: 8
+
+The user approved one compile of the attempt 7 text with `inline` on the definition. It was compiled once in `src/game/ui/MenuState.cpp`
+with the flags of `tu-menu-state` plus `-fsigned-char`, and is saved as `RenderFXEventCharacterPath-attempt8.patch`.
+
+- `GetCharacterPath` is now a WEAK COMDAT of 202 of 202 bytes, equal to retail outside relocation fields. `MenuState::OnEvent` still
+  calls it.
+- tryunit stops with `_ZN9MenuStateD2Ev: compiled size differs from retail`. `MenuState::~MenuState` D2 (0x35c190) and D1 are 76
+  instead of 124 bytes. Both call `MenuFX::State::~State` (`_ZN6MenuFX5StateD2Ev`), which retail has inlined.
+- In an object comparison 240 of 243 selections agree. The others are D1, D2 and the static initializer, whose symbol the
+  comparison script could not select, so it was not checked. Nothing was linked.
+- The source and the unit configuration were restored, because other selected functions must stay exact.
+
+`inline` is the only source change from attempt 7, whose object kept D1 and D2. So the keyword changes GCC's inlining decision for
+the base destructor. Which limit or order is responsible was not examined (no dump was made). A next form has to keep the COMDAT and
+still inline `~State` in `~MenuState`; it is attempt 9 and needs the user's permission. The config steps above stay valid.
