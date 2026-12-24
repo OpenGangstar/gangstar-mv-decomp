@@ -72673,6 +72673,10 @@
           "address": "0x30e6f5",
           "kind": "code"
         },
+        "_ZN9Character14detectIntruderEv": {
+          "address": "0x31c515",
+          "kind": "code"
+        },
         "_ZN9Character16aiSetDestinationEP11LevelObject": {
           "address": "0x31c795",
           "kind": "code"
@@ -73621,6 +73625,12 @@
           "size": 12,
           "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
           "plt_got": "0x673d3c"
+        },
+        "cosf": {
+          "address": "0x27ebf8",
+          "size": 12,
+          "sha256": "b177a72642c0b9f64235e9d98aebab117c8d7c029e9ca18964ab4c2105e4f2ca",
+          "plt_got": "0x673e48"
         },
         "lrand48": {
           "address": "0x27f1c8",

@@ -13,7 +13,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `collisionWithVehicle(Vehicle*, vector3df)` | 0x315f94 | 962 / 962 | see below | 6 |
 | `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
@@ -30,10 +29,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 ## Remaining differences
 
 - `rotate`: matched in round 29, see `docs/matches/CharacterRotate-research.md`.
-- `detectIntruder`: block placement and the choice of r4 and r5. Retail puts the far-radius path
-  first, then the near-radius path, then the common ray test. This source gives the near path first.
-  Inverting the condition gives 632 bytes. Replacing the early returns with a null result gives 636
-  and a frame that is 8 bytes smaller.
+- `detectIntruder`: matched in round 29, see `docs/matches/CharacterDetectIntruder-research.md`. Leave its declarations out of `declarations.patch`.
 - `getClosestVehicleFrom`: writing the loop filter as nested conditions instead of `continue`
   statements gives the retail loop layout, keeps `this` in r6 and puts the distance and the closest
   distance on the stack, as in retail. The remaining difference is register allocation: retail keeps
@@ -247,9 +243,6 @@ The bb-reorder simulator reproduces the layout of the saved forms, apart from on
   threading. The load of the state shared by both entries is not explained. No proposal.
 - `collisionWithVehicle`: raising only the frequency of the `speed >= 50` block to 62 or more (ours 25) moves it to retail's place. Giving it
   71% of its test would do that, but then it would also be placed inline. The swaps of r4/r5 and r6/r7 were not explained. No proposal.
-- `detectIntruder`: retail's order results in the simulator for a small set of probabilities: 39% or 49% for the near radius, 39% or 50% for the
-  far radius and 29% for the vehicle flag test. The `null return` heuristic of the early returns prevents that. A single result converted to
-  `LevelObject*` at the end would remove it. This was not worked out, and r4/r5 are not explained. No proposal.
 - `grabAllInOne`, `getAttackableTarget`, `pollForCover`, `loadAnimationFiles`, `Update`, `getProperty` and `getClosestVehicleFrom`: not reached.
   `loadAnimationFiles` still waits for `Construct` and `bindAnimation`.
 
@@ -327,7 +320,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 
 - Free recheck 2026-12-25 (not counted): `rotate`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 204/204, 11 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
-- Free recheck 2026-12-25 (not counted): `detectIntruder`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 640/640, 232 differing bytes.
 - Free recheck 2026-12-25 (not counted): `collisionWithVehicle`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 962/962, 141 differing bytes.
 - Free recheck 2026-12-25 (not counted): `updatePhysic`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 950/950, 143 differing bytes.
 - Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.

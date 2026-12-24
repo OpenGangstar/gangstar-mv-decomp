@@ -1055,7 +1055,8 @@ public:
         glitch::scene::ISceneNode* m_shadow;  // +0x2f0 character-on-despawn
         glitch::scene::ISceneNode* sceneNode__f62;  // +0x2f0 character-die
     };
-    unsigned char _g2f4[0x300 - 0x2f4];
+    glitch::scene::ISceneNode* m_eyeNode;  // +0x2f4 character-detect-intruder
+    unsigned char _g2f8[0x300 - 0x2f8];
     AnimatorTreeSelector* treeSelector;  // +0x300 character-aim
     AnimationManager::Clip m_currentClip;  // +0x304 character-set-animation
     union {
@@ -3150,6 +3151,7 @@ public:
     void shoot(bool held);
     void setNextAnimation2(int animation, float speed, bool loop, int blendIn, int blendOut);
     void drawWeapon();
+    LevelObject* detectIntruder();
     void parkVehicle(const glitch::core::vector3d<float>& position, bool any);
     void onCombat();
     void allowCatchup();
@@ -4587,6 +4589,7 @@ std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> > gAllInOnes[4];
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" float acosf(float);
+extern "C" float cosf(float);
 extern "C" float sqrtf(float);
 
 template<class T> void glitch::core::vector3d<T>::rotateXYBy(double degrees, const vector3d<T>& center)
@@ -5722,7 +5725,7 @@ void Character::land()
 
 inline __attribute__((used)) bool Character::isDriving() const
 {
-    return (movementFlags & 0x400) && dispatch__f28()->getVehicle(this);
+    return hasFlag(0x400) && dispatch__f28()->getVehicle(this);
 }
 
 void Character::setFollowPath(const Path* path, bool loop, int waypoint)
@@ -8001,6 +8004,38 @@ void Character::parkVehicle(const glitch::core::vector3d<float>& position, bool 
             car->SetPosition(destination);
         }
     }
+}
+
+LevelObject* Character::detectIntruder()
+{
+    LevelObject* intruder = 0;
+    const float distanceSQ = (Player::s_player->GetPosition() - GetPosition()).getLengthSQ();
+    if (m_nearDetectionRadius * m_nearDetectionRadius >= distanceSQ) {
+        if (static_cast<const Player*>(Player::s_player)->isDriving())
+            intruder = Player::s_player->playerVehicle();
+        else
+            intruder = Player::s_player;
+    } else if (m_farDetectionRadius * m_farDetectionRadius >= distanceSQ) {
+        const vector3df direction = (Player::s_player->GetPosition() - GetPosition()).normalize();
+        const vector3df front = GetFront();
+        if (cosf(m_detectionAngle * 0.017453292f) <= direction.dotProduct(front)) {
+            if (static_cast<const Player*>(Player::s_player)->isDriving())
+                intruder = Player::s_player->playerVehicle();
+            else
+                intruder = Player::s_player;
+        }
+    }
+    if (!intruder)
+        return 0;
+    vector3df from = m_eyeNode->getAbsolutePosition();
+    vector3df to = intruder->GetPosition();
+    to.Z += 50.0f;
+    b2Shape* shape = 0;
+    TestRay(from, to - from, false, false, false, 0, 0, &shape, 0);
+    if (shape && shape->m_body->m_userData
+        && static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner == intruder)
+        return Player::s_player;
+    return 0;
 }
 
 void Character::reparentToWorld()

@@ -4,41 +4,6 @@
 
 extern "C" float cosf(float);
 
-// 0x31c514, 640 bytes
-LevelObject* Character::detectIntruder()
-{
-    const float distanceSQ = (Player::s_player->GetPosition() - GetPosition()).getLengthSQ();
-    LevelObject* intruder;
-    if (m_nearDetectionRadius * m_nearDetectionRadius >= distanceSQ) {
-        if (Player::s_player->hasFlag(0x400) && Player::s_player->getVehicle())
-            intruder = Player::s_player->playerVehicle();
-        else
-            intruder = Player::s_player;
-    } else {
-        if (!(m_farDetectionRadius * m_farDetectionRadius >= distanceSQ))
-            return 0;
-        const vector3df direction = (Player::s_player->GetPosition() - GetPosition()).normalize();
-        const vector3df front = GetFront();
-        if (!(cosf(m_detectionAngle * 0.017453292f) <= direction.dotProduct(front)))
-            return 0;
-        if (static_cast<const Player*>(Player::s_player)->isDriving())
-            intruder = Player::s_player->playerVehicle();
-        else
-            intruder = Player::s_player;
-    }
-    if (!intruder)
-        return 0;
-    vector3df from = m_eyeNode->getAbsolutePosition();
-    vector3df to = intruder->GetPosition();
-    to.Z += 50.0f;
-    b2Shape* shape = 0;
-    TestRay(from, to - from, false, false, false, 0, 0, &shape, 0);
-    if (shape && shape->m_body->m_userData
-        && static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner == intruder)
-        return Player::s_player;
-    return 0;
-}
-
 // 0x30cdbc, 588 bytes
 Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
 {
