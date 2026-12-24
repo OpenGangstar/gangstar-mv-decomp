@@ -1,4 +1,22 @@
-# DataReloaderManager::checkFiles (nonmatching)
+# DataReloaderManager::checkFiles
+
+## Update 2026-12-25: matched (r29-w3)
+
+360/360 bytes, EXACT in `tu-data-reloader-manager`. Attempt 7 (first of the return visit).
+
+The body of the saved form was right. Only the place of the destructor in the file was
+wrong. The two swapped moves (`mov sl, r8`, `adds r7, r6, #0`) are copies that IRA puts on
+the edge into the second loop in ascending pseudo number, so retail's GOT base has a lower
+number than `this`. GCC creates the GOT pseudo that early when ivopts prices a symbol
+address, and it does so only once per compilation: `force_expr_to_var_cost` fills static
+cost tables in the first function that needs them. In retail that function is checkFiles,
+in our unit it was the destructor.
+
+The compile order follows the call graph. Undefined callees get their nodes in the order
+in which GCC analyses the callers, last definition first, and the callers of the newest
+node are compiled last. With the destructor defined before checkFiles (as in West Coast
+Hustle's source) checkFiles is compiled before D1/D0/D2, which is also retail's address
+order.
 
 - Symbol: `_ZNK19DataReloaderManager10checkFilesEv`, retail 0x366aac,
   360 bytes, area world.
