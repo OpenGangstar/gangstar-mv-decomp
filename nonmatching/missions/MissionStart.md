@@ -27,3 +27,5 @@ These gave identical bytes:
 No changed form was compiled. The attempt count stays at 5; the stop rule applies.
 
 Thumb hands out the high registers in the order r8, sl, r9, fp. Retail therefore ranks `resume` before `duration` before the HUD pointer. This needs the body at less than about 0.2516 of the entry frequency; the saved form has 0.3155. No source form is known. The saved form gives 384 bytes only with `-fno-stack-protector`.
+
+Free recheck 2026-12-25 (not counted): `MissionStart.cpp` in today's `Mission.cpp`: 416/384, 274 differing bytes.

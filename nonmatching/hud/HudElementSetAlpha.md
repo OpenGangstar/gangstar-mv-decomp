@@ -34,3 +34,5 @@ The saved form was recompiled unchanged: 420 of 456 bytes.
   reads it again after the stores of corner 0 while the fade path has the value before them.
 
 The second point is open, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `HudElementSetAlpha.cpp` in today's `HudElement.cpp`: 420/456, 117 differing bytes.

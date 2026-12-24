@@ -22,3 +22,5 @@ return after the random block; here the tail is in the level 5 block and the ret
 Retail keeps the shared `kind == 5` tail after the case 3 block and the return after the random block. Changing
 one or two branch probabilities in the bbro simulator did not give retail's order, so the cause is probably
 the order of the predecessor edges and not the predictions. No form was found.
+
+Free recheck 2026-12-25 (not counted): `SpawnPointGetCopMetatype.cpp` in today's `SpawnPoint.cpp`: 164/164, 56 differing bytes.

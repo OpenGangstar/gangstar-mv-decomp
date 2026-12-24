@@ -56,3 +56,5 @@ instructions before block reordering. Retail needs the order 1000000, 250000, 36
 250000, because the two PHI edges that set `radiusSQ` to 250000 share one new block at the end of the
 function. The source must give 250000 its own block between the 1000000 block and the loop. No form was found
 that does this: if/else and `?:` give the same PHI.
+
+Free recheck 2026-12-25 (not counted): `SpawnZoneHasCloseNeighbors.cpp` in today's `SpawnPoint.cpp`: 264/264, 4 differing bytes.

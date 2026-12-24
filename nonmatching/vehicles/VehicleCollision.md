@@ -36,3 +36,5 @@ some scheduling and the operands of the two player tests.
   GOT base comes first. The change to the player test does not explain this, nor the spill slots.
 
 This is a low-confidence idea, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `VehicleCollision.cpp` in today's `Vehicle.cpp`: 1222/1222, 151 differing bytes.

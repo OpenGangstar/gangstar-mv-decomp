@@ -197,3 +197,5 @@ index a4ea909e..94a90dfd 100644
  };
 
 ```
+
+Free recheck 2026-12-25 (not counted): `LevelObjectTestRay.cpp` in today's `LevelObject.cpp`: 7972/7908, 5746 differing bytes.

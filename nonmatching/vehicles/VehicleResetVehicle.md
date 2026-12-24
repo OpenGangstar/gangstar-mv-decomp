@@ -45,3 +45,5 @@ components.
 No changed form was compiled. The attempt count stays at 6.
 
 Retail has the zero live before the three stores of 1.0: the zero gets r3 and 1.0 gets r2. In the saved form the zero is created after these stores. The source form that creates it earlier is not known.
+
+Free recheck 2026-12-25 (not counted): `VehicleResetVehicle.cpp` in today's `Vehicle.cpp`: 116/116, 11 differing bytes.

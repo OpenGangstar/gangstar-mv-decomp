@@ -70,3 +70,5 @@ order, a `switch` splits evenly, and a helper with one caller is inlined before 
 above. Car has no test of one value against two states, and point 1 needs a change of about 1e-8 in a frequency, not another
 probability. Points 2 and 3 depend on SSA versions and reference counts, which any edit moves.
 No form was compiled for this check, so the last attempt is still open.
+
+Free recheck 2026-12-25 (not counted): `CarUpdatePhysic.cpp` in today's `Car.cpp`: 7004/7012, 1564 differing bytes.

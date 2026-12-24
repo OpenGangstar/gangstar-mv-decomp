@@ -86,3 +86,5 @@ the test `distance < bestDistance`, now predicted at 50%, must be more likely as
 does not fit, because it would lift two other values above `i*4`.
 
 The two position values tie, and the tie is decided by the pseudo number. No source form was found. There is no proposal.
+
+Free recheck 2026-12-25 (not counted): `SpawnZoneGetClosestSpawnPoint.cpp` in today's `SpawnPoint.cpp`: 604/600, 337 differing bytes.

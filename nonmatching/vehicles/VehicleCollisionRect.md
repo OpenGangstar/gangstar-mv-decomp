@@ -33,3 +33,5 @@ Retail's loop computes `rx`, `ry`, `y = ry + py`, `x = rx + px`, and then stores
 GCC must not substitute `rx` and `y` into their uses. It refuses to do so when the variable that is defined and the variable that
 is substituted have the same root, as in the exact West Coast Hustle form (`float x = r.x; float y = r.y; y += pos.y; ...`).
 Attempt 4 already tried a form of this kind, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `VehicleCollisionRect.cpp` in today's `Vehicle.cpp`: 696/692, 410 differing bytes.

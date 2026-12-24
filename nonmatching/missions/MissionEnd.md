@@ -37,3 +37,5 @@ a change of the statement order.
 No changed form was compiled. The attempt count stays at 8.
 
 Register allocation: the shared zero and `achievements` have the same spill priority (1688: cost 15192, 8 conflicts). GCC breaks the tie by allocno number and takes the zero first. Retail needs `achievements` first, that is one more conflict, a lower cost, or one more use of the zero. No source form is known.
+
+Free recheck 2026-12-25 (not counted): `MissionEnd.cpp` in today's `Mission.cpp`: 232/232, 52 differing bytes.

@@ -47,3 +47,5 @@ arms of an `if` are in the other order in the source.
 Form 5 no longer compiles in the current `Vehicle.cpp`: the member `PhonePerf::farHighRes` is now called `npcEngineSounds`.
 The body was not changed or compiled, and the function was not analysed further. The Character cast on top of form 5
 is still untested.
+
+Free recheck 2026-12-25 (not counted): `VehicleUpdateNPCEngine.cpp` in today's `Vehicle.cpp`: 1200/1208, 746 differing bytes.

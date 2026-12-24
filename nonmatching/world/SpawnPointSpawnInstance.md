@@ -21,3 +21,5 @@ Retail gives r7 to the random value and r8 to the GOT offset of `s_metatypesSpaw
 the scaled metatype. This source does the opposite. The IRA dump of attempt 5 gives the GOT
 offset a priority of 2210 (cost 22104) and the random value 1989 (cost 19896), so retail's
 random value has one more use, or its GOT offset is used in a colder block.
+
+Free recheck 2026-12-25 (not counted): `SpawnPointSpawnInstance.cpp` in today's `SpawnPoint.cpp`: 460/468, 334 differing bytes.

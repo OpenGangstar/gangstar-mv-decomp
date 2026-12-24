@@ -46,3 +46,5 @@ The saved form was recompiled unchanged: 216 of 212 bytes, as recorded. No chang
 
 Ideas with low confidence: a one-case `switch (kind)`, or a done flag in place of the `break`, which makes
 the spawn block part of the loop. No complete proposal. Attempts used: 6 of 6.
+
+Free recheck 2026-12-25 (not counted): `SpawnZoneUpdate.cpp` in today's `SpawnPoint.cpp`: 216/212, 152 differing bytes.

@@ -34,3 +34,5 @@ order with every other probability unchanged. Retail's count was therefore not a
 predicted; the plain loop exit heuristic gives 91 percent. A lead is a helper that takes the table and its
 count and is inlined only after prediction. This was not compiled: 6 of 6 attempts are used. The swapped
 `cmp sl, r0` also needs the unsigned `sizeof` bound form listed above.
+
+Free recheck 2026-12-25 (not counted): `LevelObjectLoad.cpp` in today's `LevelObject.cpp`: 620/624, 62 differing bytes.
