@@ -65037,6 +65037,18 @@
           "kind": "code",
           "address": "0x285b75",
           "binding": "local"
+        },
+        "_Z26displayNumberWithHUDSpriteIiEvT_iiPKc": {
+          "kind": "code",
+          "address": "0x2891f5"
+        },
+        "_Z26displayNumberWithHUDSpriteIjEvT_iiPKc": {
+          "kind": "code",
+          "address": "0x28d419"
+        },
+        "_Z26displayNumberWithHUDSpriteIfEvT_iiPKc": {
+          "kind": "code",
+          "address": "0x28d221"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -66036,6 +66048,28 @@
           "size": 12,
           "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
           "plt_got": "0x673fd4"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
+        "_ZNK7ASprite20GetFrameBoundingRectEi": {
+          "address": "0x363665",
+          "size": 10,
+          "sha256": "fdcde693f1dfe878191146cd63b075e91a5b3f56f1e5515748487ccd5eb328b5"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
         }
       },
       "external_globals": {
@@ -66554,6 +66588,15 @@
         },
         "prevOrientation": {
           "got_slot": "0x674a74"
+        },
+        "_ZZ26displayNumberWithHUDSpriteIfEvT_iiPKcE6frames": {
+          "got_slot": "0x6763b4"
+        },
+        "_ZZ26displayNumberWithHUDSpriteIiEvT_iiPKcE6frames": {
+          "got_slot": "0x675da4"
+        },
+        "_ZZ26displayNumberWithHUDSpriteIjEvT_iiPKcE6frames": {
+          "got_slot": "0x6758a4"
         }
       },
       "local_rodata": {
@@ -67253,6 +67296,11 @@
           "address": "0x5b7820",
           "size": 40,
           "sha256": "acc034ed14a318cfac309c5e426f3b24fdc55efaf65f2ffc7b018254a1c48386"
+        },
+        ".rodata._ZL14kIntegerFormat": {
+          "address": "0x5b78f4",
+          "size": 4,
+          "sha256": "d1e97763888f249b8c91eea0fbb312fcc716428785195f66aa19dc6cdf431673"
         }
       },
       "local_data": {
@@ -67721,6 +67769,9 @@
         "_ZTV12EvMouseWheel",
         "_ZTV13EvMouseButton",
         "_ZTV6IEvent",
+        "_ZZ26displayNumberWithHUDSpriteIfEvT_iiPKcE6frames",
+        "_ZZ26displayNumberWithHUDSpriteIiEvT_iiPKcE6frames",
+        "_ZZ26displayNumberWithHUDSpriteIjEvT_iiPKcE6frames",
         "_ZZN12CGameFactory11getInstanceEvE2gf",
         "_ZZN12StateMachine11getInstanceEvE2sm",
         "_ZZN13CLightFactory11getInstanceEvE13sLightFactory",
@@ -67738,6 +67789,9 @@
         }
       },
       "kept_weak": [
+        "_Z26displayNumberWithHUDSpriteIfEvT_iiPKc",
+        "_Z26displayNumberWithHUDSpriteIiEvT_iiPKc",
+        "_Z26displayNumberWithHUDSpriteIjEvT_iiPKc",
         "_ZN11OptimTweaks10onSetValueERKSs",
         "_ZN11OptimTweaksD0Ev",
         "_ZN11OptimTweaksD1Ev",

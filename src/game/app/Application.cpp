@@ -314,6 +314,7 @@ static const char kEmptyText[] STRING_SECTION(_ZL10kEmptyText) = "";
 static const char kPhoneLanguageFormat[] STRING_SECTION(_ZL20kPhoneLanguageFormat) = "nativedetectPhoneLang:%d ";
 static const char kAchievementsPath[] STRING_SECTION(_ZL17kAchievementsPath) = "./Achievements.gmap";
 static const char kColorTargetName[] STRING_SECTION(_ZL16kColorTargetName) = "MRTColorTarget";
+static const char kIntegerFormat[] STRING_SECTION(_ZL14kIntegerFormat) = "%i";
 static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
 
 namespace std {
@@ -3422,6 +3423,61 @@ static inline bool canUseRenderTarget(const glitch::video::IVideoDriver* driver)
 {
     return g_enableRenderTarget && (driver->flags & 1);
 }
+
+// Prints a non-negative value with the digit frames of the HUD sprite. A negative x or y places the
+// text 4 pixels from the left or top edge, zero centres it, and a positive one places it 4 pixels
+// from the right or bottom edge.
+template <class T>
+void displayNumberWithHUDSprite(T value, int x, int y, const char* format)
+{
+    static const int frames[] = {66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76};
+    char text[12];
+    ASprite* sprite = CHudManager::s_hudManager->m_sprite;
+    if (!sprite)
+        return;
+    T number = value < 0 ? 0 : value;
+    if (format)
+        sprintf(text, format, number);
+    else
+        sprintf(text, kIntegerFormat, number);
+
+    // The screen size is fetched into the final position variables.
+    int posX;
+    int posY;
+    Application::GetInstance()->GetScreenDimensions(posX, posY);
+
+    if (y < 0)
+        posY = 4;
+    else if (y > 0) {
+        int height = sprite->GetFrameHeight(frames[0]);
+        posY = posY - 4 - height;
+    } else
+        posY = (posY - sprite->GetFrameHeight(frames[0])) / 2;
+
+    int width = 0;
+    for (int i = 0; text[i]; ++i) {
+        int frame = (unsigned char)(text[i] - '0') <= 9 ? frames[(signed char)text[i] - '0'] : 76;
+        width += sprite->GetFrameWidth(frame);
+    }
+
+    if (x < 0)
+        posX = 4;
+    else if (x > 0)
+        posX = posX - 4 - width;
+    else
+        posX = (posX - width) / 2;
+
+    for (int i = 0; text[i]; ++i) {
+        int frame = (unsigned char)(text[i] - '0') <= 9 ? frames[(signed char)text[i] - '0'] : 76;
+        sprite->PaintFrame(frame, posX, posY, 0);
+        posX += sprite->GetFrameWidth(frame);
+    }
+}
+
+// The retail caller, _Draw, is not matched yet.
+template void displayNumberWithHUDSprite<int>(int value, int x, int y, const char* format);
+template void displayNumberWithHUDSprite<unsigned int>(unsigned int value, int x, int y, const char* format);
+template void displayNumberWithHUDSprite<float>(float value, int x, int y, const char* format);
 
 // Loads the language pack, the HUD, the scripts, the achievements, the story, the menus and
 // the preferences, and creates the off-screen render target when it is enabled.
