@@ -82,3 +82,20 @@ still the priority of `count`, 633 where retail needs a value between those of t
 the destructor of the string stands in between. No source form that removes it was found. The attempt count does not change.
 
 Free recheck 2026-12-25 (not counted), `GS3DStuff::PrintNodeProperties` (0x29697c): `GS3DStuffPrintNodeProperties.cpp` in today's `tu-gs3dstuff`: 400/400, 6 differing bytes.
+
+## Round 29 (2026-12-25, 3 attempts, total 32): parked
+
+All forms were compiled in `tu-gs3dstuff` with a separate copy of the string view of the saved body.
+
+| Form | Result |
+| --- | --- |
+| Saved body with `if (depth > 0)` around the depth loop (attempt 29 with this string view) | 400/400, `count` goes to r7 as in attempt 29, so the string view was not the reason |
+| Saved body, string classes declared `extern template` | 400/400, 6 bytes, identical to the saved form |
+| The same, with a user-written `~basic_string` that calls an empty `_M_destroy_range` | 400/400, 6 bytes, identical to the saved form |
+
+Confirmed in the dumps: IRA gives `count` 633, the text end 720 and `depth` 825 in all three forms with 6 bytes. In the `profile`
+dump, `if (recursive)` stays at 50 %, because the block with `_M_deallocate_block` and the block with `return` are still separated by a
+label. The label is there whether the destructor is inlined early or late.
+
+Next: a form that changes the cost of `count` or of the text end without a guard. The destructor and string-view
+variants are exhausted.
