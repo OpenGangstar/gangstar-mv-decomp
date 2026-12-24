@@ -1372,11 +1372,79 @@
         "_ZThn8_N12SlideControl12processTouchEl": {
           "kind": "code",
           "address": "0x2be22c"
+        },
+        "_ZN12SlideControl12processTouchEl": {
+          "kind": "code",
+          "address": "0x2be241"
         }
       },
-      "extra_definitions": [
-        "_ZN12SlideControl12processTouchEl"
-      ]
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN12EventManager5raiseERK6IEvent": {
+          "address": "0x370ffd",
+          "size": 110,
+          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      },
+      "external_globals": {
+        "_ZN12EventManager14s_eventManagerE": {
+          "got_slot": "0x67408c"
+        },
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
+        },
+        "_ZTV17EvUpDownStickMove": {
+          "got_slot": "0x6765c8"
+        },
+        "_ZTV20EvLeftRightStickMove": {
+          "got_slot": "0x674f4c"
+        }
+      }
     },
     "cash-draw2d-thunk": {
       "source": "src/game/ui/CashDraw2dThunk.cpp",

@@ -7,8 +7,8 @@
 // The inline destructor is folded in from the legacy-b pool worker
 // (HudButtonDestructors.cpp).
 //
-// Not selected here: processTouch and its +8 thunk (the body is unmatched; the
-// verified thunk stays in unit slide-control-process-touch).
+// Not selected here: processTouch and its +8 thunk (both match in unit
+// slide-control-process-touch).
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ui/SlideControl.cpp:143, :165 and :193 and src/game/input/StickReleaseEvents.h,
@@ -221,7 +221,7 @@ public:
     enum SlideControlMode { Horizontal, Vertical, SlideControlModeForceWidth = 0x7fffffff };
 
     SlideControl(ASprite* sprite, int trackFrame, int knobFrame, SlideControlMode mode);
-    // processTouch is not matched yet; declared first, it is the key function here,
+    // processTouch is defined in SlideControlProcessTouch.cpp; declared first, it is the key function here,
     // so the SlideControl vtable and the processTouch thunk stay out of this file.
     virtual void processTouch(long touch);
     __attribute__((used)) virtual ~SlideControl() {}
