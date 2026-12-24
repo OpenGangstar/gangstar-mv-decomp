@@ -1,4 +1,17 @@
-# FollowCamera::_init (0x3529d0, 680 B), nonmatching
+# FollowCamera::_init (0x3529d0, 680 B)
+
+## Update 2026-12-25: matched
+
+The function is exact in `tu-follow-camera` (attempt 7). It is the form that the round 21
+diagnosis below describes: mode 5 builds the unscaled side vector before it reads the flag, then
+scales it in a second statement. The operand order of the Z sum, which that diagnosis left open,
+came out right as well. With the changed statements PRE's PHI for `sign * 0` gets a version above
+the one of `-normal.Z`.
+
+`sideFlag` (+0x3d6) and `heading` (+0x3f4) of the old source are `coverFacingLeft` and
+`coverNormal` in Character.cpp, so modes 4 and 5 are the views from cover.
+
+The rest of this note is the earlier research. The saved source file it names was removed.
 
 Source: `FollowCameraPrivateInit.cpp`. This would be a GOT unit with a
 jump table for modes 0 to 5. The harness was not run.

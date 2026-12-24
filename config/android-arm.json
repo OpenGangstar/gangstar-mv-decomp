@@ -47929,6 +47929,10 @@
         "_ZN12FollowCameraC2EP9Character": {
           "kind": "code",
           "address": "0x352ff5"
+        },
+        "_ZN12FollowCamera5_initEP11LevelObjecti": {
+          "kind": "code",
+          "address": "0x3529d1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -47937,11 +47941,6 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN12FollowCamera5_initEP11LevelObjecti": {
-          "address": "0x3529d1",
-          "size": 680,
-          "sha256": "fe63409f152ef86b2b0ab927eb6f47cf6b431fa2c3f23f2730ffe21fcca27698"
         },
         "_ZN13CameraManager11getInstanceEv": {
           "address": "0x350e6d",
@@ -47952,6 +47951,11 @@
           "address": "0x34ff79",
           "size": 14,
           "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera4initEP11LevelObjecti": {
+          "address": "0x350075",
+          "size": 96,
+          "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"
         },
         "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
           "address": "0x34ff89",
@@ -47982,6 +47986,11 @@
           "address": "0x28fe79",
           "size": 116,
           "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZNK6Camera9getHeightEN6glitch4core8vector3dIfEE": {
+          "address": "0x35004d",
+          "size": 40,
+          "sha256": "048c69bad48ec24f94e5722371ac0e98200d5a27d5b3053ff7261001d838ea7f"
         },
         "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
           "address": "0x28e545",
@@ -48093,6 +48102,13 @@
         "address": "0x352579",
         "size": 28,
         "sha256": "f30b8b32c585a8d624e8afcd13f86cf4f489078f6472c43ce7dd6e52013ba4b5"
+      },
+      "jump_tables": {
+        ".rodata._ZN12FollowCamera5_initEP11LevelObjecti": {
+          "address": "0x5c2cc4",
+          "size": 24,
+          "sha256": "5cb6c8be631537acc3e64c905a7f771d0bb3f40babd8571119a8126924530852"
+        }
       }
     },
     "tu-buffer-stream": {
