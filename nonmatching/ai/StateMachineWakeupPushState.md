@@ -88,3 +88,23 @@ Attempts so far: 10.
   With `push_back` written out in the body, retail's order results.
 
 Full text and configuration: `rollout/r21/proposals-4/0x28e450.md` in the pool folder, confidence high.
+
+## Round 25 (r25-x3): approved form compiled, miss
+
+The user allowed one further compile, of the text in rollout/r21/ask-4/0x28e450.md: `_M_insert_overflow` as `inline` with an `extern template`
+declaration, and `push_back` written out in `_pushState`. The form is saved as `StateMachinePushState-attempt11.patch` (against
+src/game/ai/StateMachine.cpp). It was compiled once in `tu-state-machine` with the unit's flags: 142 bytes, as in retail; 20 bytes differ outside
+relocation fields, between 0x6 and 0x51. The other 33 selections verified before the comparison stopped at `_pushState`.
+
+The block layout now agrees with retail in full, including the clamp at 0x54 and the copy block behind the last branch. What remains:
+
+- `last` and `limit` have each other's registers. Retail loads `last` (+16) into r5 and `limit` (+20) into r3; ours has `last` in r3 and `limit` in r5
+  (0x6, 0x16, 0x1c, 0x36, 0x38, 0x42, 0x44). The size at 0x8 to 0x12 is therefore computed in r2, in retail in r3.
+- 0x18 and 0x46: retail `cmp r3, r5`, ours `cmp r5, r3`. In both the operands are `limit, last`, so the order of the values is right now and only the
+  registers differ.
+- 0x4a to 0x51: retail `ldr r3, [r4, #12]; movs r2, #1; subs r3, r5, r3; asrs r3, r3, #2`. Ours
+  `ldr r2, [r4, #12]; subs r3, r3, r2; asrs r3, r3, #2; movs r2, #1`.
+
+From 0x52 to the end the code equals retail, except for call fields.
+
+Attempts so far: 11.

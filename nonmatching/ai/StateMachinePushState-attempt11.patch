@@ -1,0 +1,131 @@
+diff --git a/src/game/ai/StateMachine.cpp b/src/game/ai/StateMachine.cpp
+index a9633a58..6bfa76ec 100644
+--- a/src/game/ai/StateMachine.cpp
++++ b/src/game/ai/StateMachine.cpp
+@@ -16,8 +16,7 @@
+ // - The destructor only releases the state vector's storage.
+ // The interface destructors are inline, so this file emits the WEAK IUpdatable,
+ // IDrawable and ISleepable vtables and destructors that retail keeps from it.
+-// _pushState() is not defined here; its near match and the inlined STLport growth path are in
+-// nonmatching/ai/StateMachineWakeupPushState.cpp: see nonmatching/ai/StateMachineWakeupPushState.md.
++// _pushState() has STLport's vector growth path inlined.
+ 
+ // Shared header static; its dynamic initialisation is the TU's static initializer.
+ namespace glitch {
+@@ -32,6 +31,8 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+ }
+ }
+ 
++extern "C" void* memmove(void*, const void*, unsigned int);
++void* CustomAlloc(unsigned int size);
+ void CustomFree(void* pointer, int category);
+ void ResumeStateFromInterrupt();
+ 
+@@ -77,25 +78,76 @@ public:
+     virtual void wakeup() = 0;
+ };
+ 
+-// STLport vector<StateBase*> storage (+0x0c first, +0x10 last, +0x14 limit).
+-struct StateStack {
+-    StateBase** first;
+-    StateBase** last;
+-    StateBase** limit;
++// STLport 5.1 vector excerpts, as in src/game/world/Metro.cpp.
++struct __true_type {};
++
++template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
++
++template<class T> inline T* __ucopy_trivial(const T* first, const T* last, T* result)
++{
++    const unsigned int count = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
++    return count == 0 ? result
++        : reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, count)) + count);
++}
++
++template<class T> class GameAllocator {
++public:
++    T* allocate(unsigned int count, unsigned int& allocated)
++    {
++        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
++        allocated = count;
++        return result;
++    }
++    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
++};
++
++template<class T> struct GameVector {
++    T* first;
++    T* last;
++    T* limit;
+ 
+-    ~StateStack()
++    ~GameVector()
+     {
+         if (first)
+             CustomFree(first, 0);
+     }
+ 
+-    StateBase** begin() const { return first; }
+-    StateBase** end() const { return last; }
++    T* begin() const { return first; }
++    T* end() const { return last; }
+     unsigned int size() const { return last - first; }
+-    StateBase* back() const { return last[-1]; }
+-    StateBase* operator[](unsigned int n) const { return first[n]; }
++    T back() const { return last[-1]; }
++    T operator[](unsigned int n) const { return first[n]; }
++
++    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
++                            bool atEnd);
+ };
+ 
++template<class T>
++inline void GameVector<T>::_M_insert_overflow(T* position, const T& value, const __true_type&,
++                                       unsigned int fillLength, bool atEnd)
++{
++    const unsigned int oldSize = size();
++    unsigned int length = oldSize + (max)(oldSize, fillLength);
++    T* newStart = GameAllocator<T>().allocate(length, length);
++    T* newFinish = __ucopy_trivial(first, position, newStart);
++    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
++        *newFinish = value;
++    if (!atEnd)
++        newFinish = __ucopy_trivial(position, last, newFinish);
++    GameAllocator<T>().deallocate(first, limit - first);
++    first = newStart;
++    last = newFinish;
++    limit = newStart + length;
++}
++
++// STLport vector<StateBase*> storage (+0x0c first, +0x10 last, +0x14 limit).
++typedef GameVector<StateBase*> StateStack;
++
++// The explicit instantiation declaration keeps GCC from inlining the growth path early, so it is still a
++// call when the branches of _pushState() are estimated (as in src/game/characters/Character.cpp).
++extern template void GameVector<StateBase*>::_M_insert_overflow(StateBase** position,
++    StateBase* const& value, const __true_type&, unsigned int fillLength, bool atEnd);
++
+ class StateMachine : public IUpdatable, public IDrawable, public ISleepable {
+ public:
+     StateMachine();
+@@ -204,6 +256,20 @@ void StateMachine::popState()
+     }
+ }
+ 
++void StateMachine::_pushState(StateBase* value)
++{
++    if (states.size())
++        states.back()->pause(this);
++    // vector::push_back, written out.
++    if (states.last != states.limit) {
++        *states.last = value;
++        ++states.last;
++    } else {
++        states._M_insert_overflow(states.last, value, __true_type(), 1, true);
++    }
++    states.back()->ctor(this);
++}
++
+ void StateMachine::_switchState(StateBase* value)
+ {
+     while (states.size()) {
