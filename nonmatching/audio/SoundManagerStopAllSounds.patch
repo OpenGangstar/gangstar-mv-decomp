@@ -1,8 +1,8 @@
 --- a/src/game/audio/SoundManager.cpp
 +++ b/src/game/audio/SoundManager.cpp
-@@ -93,13 +93,15 @@
- char* strcpy(char* destination, const char* source);
- char* strstr(const char* haystack, const char* needle);
+@@ -95,13 +95,15 @@
+ int strcmp(const char* left, const char* right);
+ int memcmp(const void* left, const void* right, unsigned int size);
  void* memcpy(void* destination, const void* source, unsigned int size);
 +void* memmove(void* destination, const void* source, unsigned int size);
  void appDebugLog(const char* tag, const char* format, ...);
@@ -19,7 +19,7 @@
  void nativeStopSoundBig(int sound);
  void nativeResumeSoundBig(int sound);
  void nativePauseSoundBig(int sound);
-@@ -113,6 +115,7 @@
+@@ -115,11 +117,69 @@
  }
  
  void* CustomAlloc(unsigned int size, const char* source, int line, int category);
@@ -27,11 +27,10 @@
  void CustomFree(void* pointer, int flags);
  
  inline void* operator new[](unsigned int size, const char* source, int line, int category)
-@@ -120,11 +123,65 @@
+ {
      return CustomAlloc(size, source, line, category);
- }
- 
--template <class T> class GameAllocator {};
++}
++
 +template <class T> class GameAllocator {
 +public:
 +    T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
@@ -87,8 +86,15 @@
 +{
 +    for (; first != last; ++first)
 +        *first = value;
-+}
+ }
  
+ // STLport string, reduced to what this file uses.
+@@ -194,11 +254,8 @@
+ extern template class basic_string<char>;
+ }
+ 
+-template <class T> class GameAllocator {};
+-
 -// STLport container, reduced to what this file uses.
  namespace std {
 -template <class T, class Alloc> class vector {
@@ -96,7 +102,7 @@
  public:
      vector() : start(0), finish(0), endOfStorage(0) {}
      ~vector()
-@@ -133,17 +190,96 @@
+@@ -207,16 +264,95 @@
              CustomFree(start, 0);
      }
  
@@ -141,6 +147,7 @@
      T* finish;
      T* endOfStorage;
  };
+-}
 +
 +template <class T, class A>
 +void vector<T, A>::resize(unsigned int count, const T& value)
@@ -149,8 +156,8 @@
 +        erase(start + count, finish);
 +    else
 +        _M_fill_insert(finish, count - size(), value);
- }
- 
++}
++
 +template <class T, class A>
 +void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int count,
 +                                      bool atEnd)
@@ -191,11 +198,10 @@
 +    }
 +}
 +} // namespace std
-+
+ 
  extern bool gUseSounds;
  extern float musicGain;
- extern float sfxGain;
-@@ -163,6 +299,10 @@
+@@ -237,6 +373,10 @@
  static const char kGameloftTag[] = "----Gameloft----";
  static const char kStopRadioMessage[] = "-----stopRadio------";
  static const char kStopRadioFormat[] = "stopRadio :%d %d %d ";
@@ -206,7 +212,7 @@
  static const char kPlayRadioMessage[] = "-----playRadio------";
  static const char kMusicPrefix[] = "m_";
  static const char kSfxPrefix[] = "sfx_";
-@@ -280,6 +420,36 @@
+@@ -354,6 +494,36 @@
  
      LoopingSound** begin() { return first; }
      LoopingSound** end() { return last; }
@@ -243,7 +249,7 @@
  
      LoopingSound** first;
      LoopingSound** last;
-@@ -416,7 +586,7 @@
+@@ -491,7 +661,7 @@
      bool unknown27c;                        // +636
      bool unknown27d;                        // +637
      int musicTrackCount;                    // +640
@@ -252,7 +258,7 @@
  };
  
  void soundEndCallback();
-@@ -1006,6 +1176,30 @@
+@@ -1081,6 +1251,30 @@
          nativeStopAllSounds();
  }
  
@@ -283,7 +289,7 @@
  void SoundManager::resumeAllSounds()
  {
      nativeResumeAllSounds();
-@@ -1082,6 +1276,23 @@
+@@ -1157,6 +1351,23 @@
      }
  }
  
@@ -304,10 +310,10 @@
 +    paused = true;
 +}
 +
- void SoundManager::unInit()
+ // Playlists are compared by their first 127 characters, the most getPlaylistName returns.
+ int SoundManager::getPlaylistIndexFromString(const char* name) const
  {
-     if (flags & 2) {
-@@ -1148,30 +1359,30 @@
+@@ -1242,30 +1453,30 @@
      resourceIdBase = ids[0];
      time = -1;
  
@@ -362,7 +368,7 @@
      musicTrackCount = 10;
  
      for (int i = 0; i < 1737; ++i) {
-@@ -1229,3 +1440,52 @@
+@@ -1323,3 +1534,52 @@
          return -1;
      return getInstance()->playEx(sound, 0, loop, volume * 0.01f * getInstance()->getSfxVolume(), 0, true, pitch, 0);
  }

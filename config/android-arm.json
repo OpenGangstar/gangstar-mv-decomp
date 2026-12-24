@@ -69314,6 +69314,10 @@
         "_ZN12SoundManager17playSoundCallbackEibff": {
           "kind": "code",
           "address": "0x370845"
+        },
+        "_ZNK12SoundManager26getPlaylistIndexFromStringEPKc": {
+          "kind": "code",
+          "address": "0x36f9b1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -69672,6 +69676,28 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
+        },
+        "_ZNSsC1EPKcRKSaIcE": {
+          "address": "0x28a0c1",
+          "size": 34,
+          "sha256": "404cae5d60d018c68c7e18f15cfaaddface460ecbaae63a3956d4808df1e5c64"
+        },
+        "memcmp": {
+          "address": "0x27ead8",
+          "size": 12,
+          "sha256": "7f08b57544af825a22e4bfeb3b1324d941d1a55094fab19d7e243213add4302b",
+          "plt_got": "0x673de8"
+        },
+        "_ZN9stlp_priv12_String_baseIcSaIcEE19_M_deallocate_blockEv": {
+          "address": "0x283be9",
+          "size": 36,
+          "sha256": "3a002a3b5f1bb5fc42939008c76957a4acc40a00120f48344a300f97b25a25f3"
         }
       },
       "external_globals": {

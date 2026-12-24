@@ -1,4 +1,32 @@
-# SoundManager::getPlaylistIndexFromString (0x36f9b0, 348 B)
+# SoundManager::getPlaylistIndexFromString
+
+Update 2026-12-25 (round 29, r29-w8): matched. `SoundManager::getPlaylistIndexFromString` (0x36f9b0, 348 bytes) is in
+`src/game/audio/SoundManager.cpp`, unit `tu-sound-manager`, which is exact with 75 functions. Two attempts in this visit, 10 in all.
+
+The function body is the form of round 22. The remaining differences all came from `basic_string::_M_compare`:
+
+1. Retail has the block that compares the two lengths, and the found block, at the end of the function behind the rare small-string
+   blocks. A simulation of the block reordering gives that order only when the `memcmp(...) == 0` edge has 1% to 9%. The
+   nested conditional expression gives 61%. The compiler gives a path to a negative constant return 4%, but only if the
+   constant reaches the return directly from the block with the test. That is so with `return` statements, where the test of the
+   lengths is then the block that returns -1, and not with the conditional expression, whose value is copied once more.
+2. With `if (length1 < length2) return -1;` the two length tests both leave the loop body on the true edge, and the compiler combines
+   them to one `!=`. Retail has `blt` and `bgt`. With `if (length1 >= length2) return length1 > length2 ? 1 : 0; return -1;` the edges
+   differ and both tests stay.
+
+The register differences of round 22 (loop counter, GOT base, guard slot) followed from the block frequencies and are gone.
+Whether the original library source has this text is not known.
+
+Forms compiled in this visit:
+
+| Form | Size | Result |
+|---|---|---|
+| `_M_compare` with returns, `length1 < length2` first | 344 | block order right, the two length tests combined |
+| `_M_compare` with returns, `length1 >= length2` first | 348 | exact |
+
+The rest of this file is the earlier research.
+
+## SoundManager::getPlaylistIndexFromString (0x36f9b0, 348 B)
 
 Source: `SoundManagerGetPlaylistIndex.cpp` (until 2026-12-24 `SoundManagerConstructor.cpp`), an older copy of the
 whole `SoundManager.cpp` translation unit with this function and the constructor added. Build it as

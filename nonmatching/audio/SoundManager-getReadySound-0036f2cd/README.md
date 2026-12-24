@@ -70,8 +70,8 @@ Free recheck 2026-12-25 (not counted), `SoundManager::_getReadySound` (0x36f2cc)
 
 ## Round 29 (r29-w8): six attempts (attempts so far: 13), 276 of 276 bytes
 
-`round29.patch` holds the best form (it also contains `getPlaylistIndexFromString` of round 22 and the literal path, like
-`round22.patch`). Layout, frame, loop, register assignment and every call are retail's. Only the scratch registers of three
+`round29.patch` holds the best form (it also contains the literal path, like `round22.patch`; it was rebased when
+`getPlaylistIndexFromString` was matched, with the same bytes for this function). Layout, frame, loop, register assignment and every call are retail's. Only the scratch registers of three
 instructions groups differ, all in the creation path:
 
 | Offset | Retail | Ours |
