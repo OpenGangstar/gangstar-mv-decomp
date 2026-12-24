@@ -34,6 +34,13 @@ Worker r21-d4 (nothing new compiled, still 6 attempts): cause found. GCC keeps t
 block that comes later in the source, and the if-conversion after reload only moves the constant of a block that ends
 in a jump. So the default case stands after case 2. The full text is in the round 21 proposal for 0x2994a0 and waits
 for the user's permission.
+
+## Correction: snippets counted as attempts
+
+Worker r21-d4 compiled test snippets that repeat statements of this function: build/d4/snip/xj.cpp (two texts). They contain a switch with a default case, a guarded constant case and a shared store tail, in the saved and in the proposed case order.
+Under the stricter snippet rule they count as attempts, although nobody had allowed attempts beyond the limit.
+The count is therefore 8 (6 earlier, 2 from the snippets). Where the text above calls these snippets unrelated or
+says that nothing new was compiled, this correction applies. The function's own text was not compiled in a changed form.
 ## Round 21: the approved extra attempt (attempts so far: 9)
 
 The count is the 6 above, 2 snippets of round 21 that repeated statements of this function, and this one.

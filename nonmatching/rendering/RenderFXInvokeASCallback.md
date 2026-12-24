@@ -47,3 +47,10 @@ code after the parent block runs in every case, so the null result is tested onc
 pointer comparison, which would make null unlikely. A comparison operator, a bool method or a conversion operator of
 weak_ptr does not hide it: all are inlined before the estimate (unrelated snippet). No source form is known that
 gives this, so there is no proposal.
+
+## Correction: snippets counted as attempts
+
+Worker r21-d4 compiled test snippets that repeat statements of this function: build/d4/snip/wp.cpp. They contain only the null test of the weak pointer; a borderline case, counted to be safe.
+Under the stricter snippet rule they count as attempts, although nobody had allowed attempts beyond the limit.
+The count is therefore 7 (6 earlier, 1 from the snippets). Where the text above calls these snippets unrelated or
+says that nothing new was compiled, this correction applies. The function's own text was not compiled in a changed form.
