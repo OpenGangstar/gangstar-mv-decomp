@@ -36,3 +36,37 @@ Remaining differences:
 
 The `ldrsb` hints that the path or separator is not a plain unsigned `char`
 in the original, or that the test is done differently.
+
+## Round 21 (r21-d15): the string class is identified
+
+Only the saved form was compiled again (424/422); attempts stay at 6.
+
+`ldrb; lsls #24; cmp #255`, then `ldrsb; subs #1` in the local arm, then
+`asrs #24; adds #1` for the second test comes from one class. `size()` and
+`c_str()` both test `m_heap.m_all_ones` (signed char), and the local arm reads
+`m_local.m_size`. GCC shares the test byte, but not the other union member's
+field. A neutral snippet with only these two accessors gave the sequence
+instruction for instruction. With `m_local.m_size` in both tests the local arm
+loses its `ldrsb`. MenuWidget.cpp, which is exact, has the same class.
+
+`*separator` read with `ldrsb` means that plain char is signed. All 118 exact
+functions of tu-menufx compile to the same bytes with `-fsigned-char`, and also
+with the class above. The proposal combines both: rollout/r21/proposals/0x3b11d8.md
+in the pool worktree.
+
+## Attempt 7 (worker r22-x7, 2026-12-24; attempts so far: 7)
+
+The user approved one more form, the whole-file text of `rollout/r21/ask-2/0x3b11d8.md`: `RenderFXDepthSearch-attempt7.patch` against
+the source kept here. It was compiled once as that standalone file, with the flags of `tu-menufx` plus `-fsigned-char`. It
+was not put into `menufx.cpp`: the class view there has other member names (`depthSearch.depthStarts`) and another
+`push_back`, so the approved body could not have stayed word for word.
+
+- 426 bytes, retail has 422 (the kept form: 424). Miss.
+- Confirmed: the length tag is loaded once and reused (`ldrb; lsls #24; cmp #255`, later `asrs #24; adds #1`), the local length
+  comes from `ldrsb; subs #1`, and `*separator` is read with `ldrsb`.
+- Not confirmed: the separator does not get a register from this. Retail keeps it in r4 and in sp+12; here it is only in sp+4, so
+  the entry pointer is r4 (r6 in retail), the index sp+8 (sp+4) and the entry offset sp+12 (sp+8). Two further
+  instructions follow from it: `childPath = separator + 1` needs `movs r2, #1; add fp, r2` instead of `adds r4, #1; mov fp, r4`,
+  and `lastPath` is reloaded as a constant 0 (`movs r2, #0`) at +0x76.
+- The open question is the allocation priority of the separator in the outer loop.
+  Another form needs the user's permission.

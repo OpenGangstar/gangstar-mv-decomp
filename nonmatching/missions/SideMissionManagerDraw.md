@@ -67,3 +67,21 @@ The saved form with `-fstack-protector` has 240 of 240 bytes, and only the block
 functions of the exact unit also stay EXACT with that flag. A form with a separate `else if (getText(...)) setText(..., 0)`
 in each of the three tests and two early returns gives retail's order in the simulator when the menu test is between 29% and
 50%. An `&&` wrapper at 39% or more does not. Full text: round 21 proposal for 0x2e4324, confidence medium to high. No new form was compiled in this round; the attempt count is unchanged.
+
+## Round 22 (r22-x4): object match, blocked by the string pool order
+
+The user allowed one further compile, of the text in rollout/r21/ask-2/0x2e4324.md. The form is saved as
+`SideMissionManagerDraw-attempt7.patch` (against src/game/missions/SideMissionManager.cpp; the unit also needs `-fstack-protector`).
+Compiled in `tu-side-mission-manager`, `draw` has 240 of 240 bytes and no difference outside the relocation fields. The other 12
+functions keep their object bytes; the static initializer is only checked by the linked verification, which was not reached.
+
+The unit does not verify, so `draw` is not selected: `.rodata.str1.4` differs in string order. Retail has "%02d:%02d.%02d" at
+0x5bba6c and the file path of `init` at 0x5bba7c. Ours has the file path first. The approved text allows moving the definition of
+`draw` for this. Moving it to the end of the file was compiled and does not change the order: GCC expands `init` first.
+`draw` calls `isInSideMission`, and GCC places the callers of a function together with it when it orders the functions for
+expansion. So the position of `draw` does not matter while `init` is defined after `isInSideMission`.
+
+Next step (needs a new permission, not compiled): leave `draw` as it is and define `init` before `isInSideMission`. By the same
+ordering, `init` is then expanded after `draw`, and the format string comes first.
+
+Attempts so far: 7 (the moved definition is part of the approved text).

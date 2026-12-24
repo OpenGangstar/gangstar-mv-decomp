@@ -32,3 +32,18 @@ Tried: nested ifs for the name filter, and a plain `char` size byte with
 ## Attempt count: at least 7 (limit 6)
 
 RenderFX-collect-characters-research.md has four forms and this note implies at least three.
+
+## Round 21 (r21-d15): causes
+
+Only the saved PersistCore form was compiled again (252/236).
+
+1. The name length: retail has one `ldrsb`, then `subs r2, r3, #1; adds r3, #1; beq`. That is `size()` testing
+   `m_heap.m_all_ones` (signed char) and reading `m_local.m_size` in the local arm. A neutral accessor snippet
+   gave this sequence. The saved form tests `m_local.m_size`, which gives `ldrb` and a sign extension. See
+   RenderFXDepthSearch.md for the same class.
+2. The block order: the simulator reproduces the saved form. It gives retail's order (reserve call out of line, no
+   copy of the second `is(2)`) only when the `flags & 4` arm has about 25% or less (50% here) and the reserve branch
+   about 21% or less (29% here, from the call estimate).
+3. `this` and `flags` swap r8 and sl. This should follow from the reserve block becoming cold.
+
+No source form with both estimates of point 2 was found, so there is no proposal.

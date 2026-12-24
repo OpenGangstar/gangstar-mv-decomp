@@ -25,3 +25,23 @@ Tried for the tail:
 The saved form was rebuilt unchanged (660 bytes against 668). The proposal in `rollout/r21/proposals/0x34d4b8.md` of the
 pool keeps the texture in a local of the helper, assigned in the loop before `break`, and lets `intrusive_ptr`
 assign from a raw pointer through a temporary and a swap. It has not been compiled (6 of 6 attempts used).
+
+## Round 22: the approved extra attempt (attempts so far: 7): 668 of 668 bytes, two bytes differ
+
+The user approved one compile of the round 21 text. `VehicleSetupSceneNode.cpp` is now exactly that text; the earlier form is in the
+Git history. Compiled once as this standalone file with the flags of `tu-vehicle`, it has the retail size, and the separate tail
+for a sampler with a null texture is there as in retail. Outside relocated fields only one compare differs, at the end of the first
+`getMaterialTexture` loop:
+
+| Address | Retail | Ours |
+| --- | --- | --- |
+| 0x34d670 | `cmp r2, r5` | `cmp r5, r2` |
+| 0x34d672 | `bge.n 0x34d6c2` | `ble.n 0x34d6c2` |
+
+r2 is the loop index and r5 the parameter count. The condition is the same with swapped operands. The second copy of the loop
+compares as in retail. Compare operand order usually follows the SSA versions, so an inline accessor for the count is a possible
+next form (not compiled).
+
+Even an exact body would not fit `src/game/vehicles/Vehicle.cpp` word for word. There `SceneNodeManager::findOrCreatePool` returns
+`int`, the timeline getter is `getTimelineCtrl`, and `intrusive_ptr` has separate default and pointer constructors. Folding it in
+is a new form as well.

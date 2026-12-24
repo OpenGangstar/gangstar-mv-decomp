@@ -6,9 +6,7 @@
 // by them. An invalid touch returns without logging, and the knob offsets
 // are kept as integers until they are stored.
 //
-// Only the _ZThn8_ thunk is verified from this unit. The processTouch body
-// is a near match (same size, register allocation differs); see
-// nonmatching/ui/SlideControlProcessTouch.md.
+// processTouch and its _ZThn8_ thunk are both verified from this unit.
 
 class IEvent {
 public:
@@ -149,97 +147,103 @@ void SlideControl::processTouch(long touch)
     float scaleX = 0.0f;
     float scaleY = 0.0f;
     application->GetScreenScaleFactors(scaleX, scaleY);
-    if (!(flags & 1))
-        return;
+    if (flags & 1) {
+        TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
+        const TouchPoint* current = screen->getTouchPoint(touch);
+        if (!current)
+            return;
 
-    TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
-    const TouchPoint* current = screen->getTouchPoint(touch);
-    if (!current)
-        return;
-
-    const TouchPoint* first = screen->getFirstTouchPoint(touch);
-    int x, y;
-    if (horizontal) {
-        x = static_cast<int>(static_cast<float>(current->x - first->x) / scaleX);
-        y = static_cast<int>(static_cast<float>(current->y - first->y) / scaleY);
-    } else {
-        x = static_cast<int>((current->x - scaleX * knobCenterX) / scaleX);
-        y = static_cast<int>((current->y - scaleY * knobCenterY) / scaleY);
-    }
-
-    const int mode = this->mode;
-    if (mode == Horizontal)
-        y = 0;
-    else if (mode == Vertical)
-        x = 0;
-    if (!x && !y)
-        return;
-
-    int xOffset, yOffset;
-    if (mode == Horizontal) {
-        if (x < 0) {
-            rightward = false;
-            const int limit = minimumX;
-            if (-x > limit) {
-                unknown108 = 1.0f;
-                xOffset = -limit;
-                yOffset = y;
-            } else {
-                const float offset = static_cast<float>(x);
-                const float extent = static_cast<float>(limit);
-                const float fraction = offset / extent;
-                unknown108 = fraction > 0.0f ? fraction : -offset / extent;
-                xOffset = x;
-                yOffset = y;
-            }
+        const TouchPoint* first = screen->getFirstTouchPoint(touch);
+        int x, y;
+        if (horizontal) {
+            x = static_cast<int>(static_cast<float>(current->x - first->x) / scaleX);
+            y = static_cast<int>(static_cast<float>(current->y - first->y) / scaleY);
         } else {
-            rightward = true;
-            if (x > maximumX) {
-                unknown108 = 1.0f;
+            x = static_cast<int>((current->x - scaleX * knobCenterX) / scaleX);
+            y = static_cast<int>((current->y - scaleY * knobCenterY) / scaleY);
+        }
+
+        const int mode = this->mode;
+        if (mode == Horizontal)
+            y = 0;
+        else if (mode == Vertical)
+            x = 0;
+        if (!x && !y)
+            return;
+
+        int xOffset, yOffset;
+        float fraction;
+        if (mode == Horizontal) {
+            if (x < 0) {
+                rightward = false;
+                xOffset = minimumX;
+                if (-x > xOffset) {
+                    xOffset = -xOffset;
+                    fraction = 1.0f;
+                    unknown108 = fraction;
+                } else {
+                    const float offset = static_cast<float>(x);
+                    const float extent = static_cast<float>(xOffset);
+                    fraction = offset / extent;
+                    if (!(fraction > 0.0f))
+                        fraction = -offset / extent;
+                    unknown108 = fraction;
+                    xOffset = x;
+                }
+            } else {
+                rightward = true;
                 xOffset = maximumX;
-                yOffset = y;
-            } else {
-                const float offset = static_cast<float>(x);
-                const float extent = static_cast<float>(maximumX);
-                const float fraction = offset / extent;
-                unknown108 = fraction > 0.0f ? fraction : -offset / extent;
-                xOffset = x;
-                yOffset = y;
+                if (x > xOffset) {
+                    fraction = 1.0f;
+                    unknown108 = fraction;
+                } else {
+                    const float offset = static_cast<float>(x);
+                    const float extent = static_cast<float>(xOffset);
+                    fraction = offset / extent;
+                    if (!(fraction > 0.0f))
+                        fraction = -offset / extent;
+                    unknown108 = fraction;
+                    xOffset = x;
+                }
             }
-        }
-    } else if (y < 0) {
-        upward = true;
-        const int limit = minimumY;
-        if (-y > limit) {
-            unknown108 = 1.0f;
-            xOffset = x;
-            yOffset = -limit;
-        } else {
-            unknown108 = static_cast<float>(-y) / static_cast<float>(limit);
-            xOffset = x;
             yOffset = y;
-        }
-    } else {
-        const int limit = maximumY;
-        upward = false;
-        if (y > limit) {
-            unknown108 = 1.0f;
-            xOffset = x;
-            yOffset = limit;
         } else {
-            unknown108 = static_cast<float>(y) / static_cast<float>(limit);
+            if (y < 0) {
+                upward = true;
+                const int distance = -y;
+                yOffset = minimumY;
+                if (distance > yOffset) {
+                    yOffset = -yOffset;
+                    fraction = 1.0f;
+                    unknown108 = fraction;
+                } else {
+                    fraction = static_cast<float>(distance) / static_cast<float>(yOffset);
+                    unknown108 = fraction;
+                    yOffset = y;
+                }
+            } else {
+                upward = false;
+                yOffset = maximumY;
+                if (y > yOffset) {
+                    fraction = 1.0f;
+                    unknown108 = fraction;
+                } else {
+                    fraction = static_cast<float>(y) / static_cast<float>(yOffset);
+                    unknown108 = fraction;
+                    yOffset = y;
+                }
+            }
             xOffset = x;
-            yOffset = y;
         }
+
+        if (this->mode == Horizontal)
+            EventManager::s_eventManager->raise(EvLeftRightStickMove(releasedRight, fraction));
+        else
+            EventManager::s_eventManager->raise(EvUpDownStickMove(releasedUp, fraction));
+
+        knobOffsetX = static_cast<float>(xOffset);
+        knobOffsetY = static_cast<float>(yOffset);
     }
-
-    if (this->mode == Horizontal)
-        EventManager::s_eventManager->raise(EvLeftRightStickMove(releasedRight, unknown108));
-    else
-        EventManager::s_eventManager->raise(EvUpDownStickMove(releasedUp, unknown108));
-
-    knobOffsetX = static_cast<float>(xOffset);
-    knobOffsetY = static_cast<float>(yOffset);
     if (flags & 1)
         flags |= 2;
 }

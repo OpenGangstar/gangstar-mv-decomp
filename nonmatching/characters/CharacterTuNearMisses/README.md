@@ -13,7 +13,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `init()` | 0x3102e8 | 760 / 760 | 0, not verifiable in the unit yet (see round 21) | 8 |
 | `rotate(float, float)` | 0x3139d4 | 204 / 204 | 11 | 7, limit exceeded by one |
 | `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
@@ -30,7 +29,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `getProperty(int) const` | 0x31a81c | 6384 / 6392 | order of 5 tail blocks | 6 |
 | `pollForCover()` | 0x311734 | 2696 / 2616 | register allocation, block order | 5 |
 | `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
-| `AllInOneInfo::Construct` | 0x3149f0 | 360 / 360 | one block, 9 instructions | at least 7 |
 
 ## Remaining differences
 
@@ -101,16 +99,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
   and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
   the function itself, without the inline helper, is further away (356 bytes).
-- `AllInOneInfo::Construct`: apply `AllInOneInfoConstruct.patch` to `Character.cpp`. Everything is
-  equal except the place of the `memmove` call in the inlined vector overflow. Retail skips it with
-  `beq` and continues; ours puts the call at the end of the function and branches there with `bne`.
-  An earlier worker tried at least four forms and three more were tried here, so the limit is
-  exceeded by at least one. What brought it from 104 to 9 instructions is the explicit instantiation
-  declaration of `_M_insert_overflow`: it makes GCC inline that function late, so the overflow path
-  gets the low probability of a call. The same declaration for `push_back` changed nothing. Next
-  idea: the test `size ? memmove(...) + size : result` needs a higher predicted probability. The
-  out-of-line `const char*` copy at 0x314718 has the same first `memmove` inline and its second one
-  out of line, so it is a good place to study the source form of `__copy_trivial`.
 - `getProperty`: jump table (0x5bcd3c, 172 entries), all case blocks before case 44 and their order are
   equal. After the case 44 tests retail and ours have the same blocks, but five groups are placed in
   another order: the three tests of case 171, the `isInAVehicle` and `isInDeepWater` calls, the vehicle
@@ -221,7 +209,6 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
   attempt limit is used up. The block that raises the wanted level is inline in retail, which needs a
   higher predicted probability than a plain `if` gives. A late-inlined helper that ends with that `if`
   would explain it. This was not compiled.
-- `resetTurning`: 248 or 256 / 252.
 - `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110.
 
 ## getClosestVehicleFrom: reading of the whole listing (r19-less)
@@ -294,26 +281,19 @@ The bb-reorder simulator reproduces the layout of the saved forms, apart from on
 ## Round 21: approved extra attempts (r21-x1)
 
 The user allowed one extra compile for each of ten functions of this file. `dropAllInOne`, `calculateRotation`,
-`filterSpeed`, `moveOutOfVehicle` and `useWeapon` matched and are in `Character.cpp`. The other five are in
-`round21-misses.patch`, which applies to that version of `Character.cpp`. All ten were compiled together in one
+`filterSpeed`, `moveOutOfVehicle` and `useWeapon` matched and are in `Character.cpp`. The other five were in
+`round21-misses.patch`; `init` has matched since (round 22), and the patch now holds the remaining four and applies to the round 22 version. All ten were compiled together in one
 object with the flags of `tu-character`; the 254 other selected functions kept their bytes.
 Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and the other declarations of
 `declarations-2.patch` in part, so leave those out of the older patches.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts so far |
 |---|---|---|---|---|
-| `init()` | 0x3102e8 | 760 / 760 | 0 | 8 |
 | `bindAnimation(AnimationInfo&, ISceneNode*, bool)` | 0x311134 | 328 / 328 | 1 | 7 |
 | `isTargetInRange(float, float)` | 0x3145c8 | 336 / 336 | 53 | 26, snippets included |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | 513, block order | 7 (9 with 2 borderline snippets) |
 | `moveTo(vector3d)` | 0x31c45c | 184 / 184 | 28, block order | at least 15, snippets included |
 
-- `init`: the object code equals retail outside the relocation fields. Splitting the anonymous union of
-  `CharacterAnimator` into ordinary members fixed the last swap. It is not selected, because the unit does not verify:
-  `.rodata.str1.4: compiled local read-only section differs from its declaration or alignment`. The approved text has
-  the literal "./p_fire_00.bdae". GCC puts it after the Character.cpp path in the string pool, and retail has it before
-  the path (0x5bd3ec, then 0x5bd400). `showFireSplash` already uses this string through the array `kFireObjectsFile`.
-  Using that array in `init`, declared before it, would probably remove the problem, but it changes the approved text.
 - `bindAnimation`: the loop header is no longer copied. Only the operand order of the loop test at +0x62 differs:
   retail `cmp r8, r4` (end, iterator), ours `cmp r4, r8`. The same iterator gives the retail order in `dropAllInOne`,
   where the loop is written in the function itself and not in an inline helper.
@@ -323,3 +303,20 @@ Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and 
   is still at +0x31a, and the size is still 1448.
 - `moveTo`: the vehicle test now has retail's `cmp r0, #0; beq; movs r0, #0; b`, and the argument is right. The block that
   calls `Stop()` and returns true follows the vehicle block at +0xa0, where retail has it first, at +0x8c.
+
+## Round 22: approved extra attempts (r22-x1)
+
+The user allowed one extra compile for each listed function. All four texts were compiled together, once, and matched. They
+are in `Character.cpp`, and the 260 functions selected before kept their bytes.
+
+- `resetTurning` (0x30d298, 252 B, attempts so far: 7): `<= -1.0f` without `__builtin_expect`.
+- `isUnderVehicle` (0x30dbb4, 432 B, attempts so far: 7): the four differences to the corners are computed before the edges.
+- `AllInOneInfo::Construct` (0x3149f0, 360 B, attempts so far: at least 8): `__copy_trivial` tests the size with
+  `__builtin_expect(size != 0, 1)`, which keeps the `memmove` block inline. `AllInOneHelper` is gone; its two members are
+  `SceneAnimationSet* animationSet` and `AnimatorTreeSelector* treeSelector`.
+- `init` (0x3102e8, 760 B, attempts so far: 9, 11 with 2 borderline snippets): the round 21 form with the named array `kFireObjectsFile`,
+  which now stands before `init`. The string pool order was the only obstacle.
+
+The names "Bip01-node", "shadow-node" and "root-node" are now named arrays of this unit, so `loadAnimationFiles` waits
+only for `bindAnimation`. The declarations of these functions in the older patches must be left out.
+`setAnimation2` (0x30f828) was not compiled; see `../CharacterSetAnimation2.md`.

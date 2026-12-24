@@ -160,6 +160,7 @@ public:
         other.px = temp;
     }
     T* operator->() const { return px; }
+    T* get() const { return px; }
     typedef T* intrusive_ptr::*unspecified_bool_type;
     operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
 
@@ -535,6 +536,12 @@ public:
     void _M_fill_insert(T* position, unsigned int count, const T& value);
     void _M_clear_after_move();
     T* _M_allocate(unsigned int count, unsigned int& allocated) { return this->allocate(count, allocated); }
+    void _M_set(T* start, T* finish, T* end)
+    {
+        _M_start = start;
+        _M_finish = finish;
+        _M_end_of_storage = end;
+    }
 
     T* _M_start;
     T* _M_finish;
@@ -964,7 +971,9 @@ inline void insertOverflow(vector<T>& list, T* position, const T& value, unsigne
 {
     const unsigned int size = list.size();
     unsigned int length = size + max(size, count);
-    T* start = list._M_allocate(length, length);
+    T* start = static_cast<allocator<T>&>(
+                   reinterpret_cast<stlp_priv::_STLP_alloc_proxy<T*, allocator<T> >&>(list._M_end_of_storage))
+                   .allocate(length, length);
     T* finish = start;
     T* from = list._M_start;
     for (int left = position - from; left > 0; --left) {
@@ -975,9 +984,7 @@ inline void insertOverflow(vector<T>& list, T* position, const T& value, unsigne
     new (finish) T(value);
     ++finish;
     list._M_clear_after_move();
-    list._M_start = start;
-    list._M_finish = finish;
-    list._M_end_of_storage = start + length;
+    list._M_set(start, finish, start + length);
 }
 extern template void insertOverflow(vector<MaterialEntry>& list, MaterialEntry* position,
                                     const MaterialEntry& value, unsigned int count);
@@ -1062,7 +1069,7 @@ void CCustomBatchGridSceneNode::buildMaterialList()
                 int index = segment->reference->ranges[segment->index].group;
                 if (found.find(index) == found.end()) {
                     MaterialPtr material = mesh->getMaterial(index);
-                    if (material) {
+                    if (material.get()) {
                         if (material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0) != 0xffff) {
                             boost::intrusive_ptr<glitch::video::ITexture> texture;
                             material->getParameter(

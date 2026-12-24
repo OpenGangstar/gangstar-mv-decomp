@@ -37,3 +37,19 @@ The saved form with the flags of `tu-menu-state` plus `-fsigned-char`: 206/202 b
 the deletion of the weak proxy has 50% instead of 29%, which the null test before `delete` causes. The proposal of round 21 (`0x35bfc0.md`, confidence medium
 to high) adds that, one single return, and a named pointer to the static buffer. `-fsigned-char` leaves all 242 functions of the unit unchanged,
 also together with the new class declarations. Attempts stay at 6.
+
+## Object match, not linkable (worker r22-x7, 2026-12-24; attempts so far: 7)
+
+The user approved one more form, the text of `rollout/r21/ask-2/0x35bfc0.md`. It was compiled once in
+`src/game/ui/MenuState.cpp` with the flags of `tu-menu-state` plus `-fsigned-char`:
+`RenderFXEventCharacterPath-attempt7.patch` (it applies on top of the matched `OptionGameSettings::Notify`; the function stands
+behind it at the end of the file).
+
+- The object's function is 202 of 202 bytes and equal to retail outside relocation fields. All 241 other selected functions that
+  the object comparison covers, including Notify, keep their bytes with the flag and the new declarations.
+- It is not selected. The retail symbol is WEAK, and the approved text defines the function without `inline`. tryunit stops with
+  `retail WEAK (COMDAT) selection must be a compiler-emitted COMDAT definition in a section group, not a hand-written one`.
+- `inline` on the definition would make it a COMDAT. That is a new form (attempt 8) and needs the user's permission. It was not
+  compiled. To check then: the callers in this unit must still call it, not inline it.
+- Config for that step: add `_ZN8RenderFX5Event16GetCharacterPathEv` (0x35bfc1) to the symbols, remove it from
+  `external_functions`, add `strlen` there and `-fsigned-char` to the flags.

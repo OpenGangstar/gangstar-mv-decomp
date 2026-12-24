@@ -3,7 +3,7 @@
 Source: `BatchGridUpdateBillboards.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 24 functions stay equal at measure.
 
-Status: nonmatching, 6 attempts (limit reached). The source is attempt 6.
+Status: nonmatching, 7 attempts (the limit of 6 and one the user allowed). The source is attempt 7.
 
 | attempt | size | bytes that differ, relocations excluded | change |
 |---|---|---|---|
@@ -13,6 +13,7 @@ Status: nonmatching, 6 attempts (limit reached). The source is attempt 6.
 | 4 | 1432 | 280 | the loop advances `first` itself |
 | 5 | 1428 | 405 (shifted) | sign test written out in place of a temporary vector |
 | 6 | 1428 | 82 instruction rows in an aligned comparison | attempt 5 with the near miss of CreateCollisionsList in the unit (r21-d13) |
+| 7 | 1436 | 211 (shifted from 0x4a4) | attempt 6 with `unsigned short` vertex numbers and a separate loop variable (r22-x4) |
 
 ## Remaining difference
 
@@ -77,3 +78,18 @@ What is left:
 
 Point 1 fits a vertex index that stays `unsigned short` for the first access and is widened to `int` for `first + 1`.
 See the round 21 proposal 0x2d1084.
+
+## Attempt 7 (r22-x4, 2026-12-24)
+
+The user allowed one further compile, of the text in rollout/r21/ask-2/0x2d1084.md: attempt 6 with `first` and `last` as `unsigned short`
+and `for (int vertex = first; vertex < last; ++vertex)`. It was built from this file with the unit's flags and `-fno-data-sections`.
+1436 bytes, retail has 1432. Apart from call targets and literal offsets:
+
+- Point 1 of attempt 6 is gone: 0x236 to 0x25a now equals retail, and so do the registers r1 to r3 after it.
+- sp+72 and sp+76 are still swapped (0x104, 0x296, 0x2a8, 0x384, 0x38c, 0x3a0).
+- The vertex loop (0x4a4 to 0x51c) still differs. Retail stores r6 to sp+72 and moves r8 to fp before the loop. Ours moves r6 to fp and stores
+  r8 to sp+60. Inside the loop the scratch registers rotate as a result. This is where the four extra bytes are.
+
+The slot of the value in r6 is sp+72 in retail, shared with an earlier temporary, so the swap of sp+72 and sp+76 may depend on the loop.
+
+Attempts so far: 7.

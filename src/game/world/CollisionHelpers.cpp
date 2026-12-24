@@ -6,8 +6,8 @@
 // default constructor of their result also splits the basic block, so values computed before
 // it keep their place (classify and the circle against segment test need this).
 // getClosestPoint is folded in from the misc-2 pool worker.
-// Not matched yet: Segment2D::getClosestPoint, the segment against segment intersect and the
-// capsule against capsule canGoToPoint.
+// Not matched yet: the segment against segment intersect and the capsule against capsule
+// canGoToPoint.
 // Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
 // through unmatched code. They are kept_weak, emitted here as `used` inline
 // virtuals.
@@ -101,6 +101,7 @@ inline b2Vec2 operator*(float s, const b2Vec2& a)
     v.y = s * a.y;
     return v;
 }
+inline float b2Dot(const b2Vec2& a, const b2Vec2& b) { return a.x * b.x + a.y * b.y; }
 
 namespace CollisionHelpers {
 vector3df getClosestPoint(const line3df& line, const vector3df& point);
@@ -164,6 +165,36 @@ vector3df CollisionHelpers::getClosestPoint(const line3df& line, const vector3df
             return line.end;
     }
     return line.start + direction * (projection / lengthSq);
+}
+
+// Closest point on the segment by projection, clamped to its ends. Reports the clamped ratio.
+b2Vec2 CollisionHelpers::Segment2D::getClosestPoint(const b2Vec2& point, float& ratio) const
+{
+    const b2Vec2 direction = end - start;
+    const float lengthSq = b2Dot(direction, direction);
+    const float projection = b2Dot(point - start, direction);
+    if (lengthSq > 0.0f) {
+        if (projection < 0.0f) {
+            ratio = 0.0f;
+            return start;
+        }
+        if (lengthSq < projection) {
+            ratio = 1.0f;
+            return end;
+        }
+    } else {
+        if (projection > 0.0f) {
+            ratio = 0.0f;
+            return start;
+        }
+        if (lengthSq > projection) {
+            ratio = 1.0f;
+            return end;
+        }
+    }
+    ratio = projection / lengthSq;
+    b2Vec2 closest = start + ratio * direction;
+    return closest;
 }
 
 // Side of the segment on which a point lies: the cross product of the segment's direction and

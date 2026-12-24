@@ -68,3 +68,11 @@ With that change alone all functions now in PhysicAttributes.cpp keep their exac
 
 The function calls `crossProduct` four times, so this is a change that creates and releases names without changing code. It is proposed
 together with the unchanged patch; the effect on the two products is not proven. Attempts: 6 of 6.
+
+## Round 22 (r22-x2, not compiled)
+
+The user allowed one compile of the unchanged patch with the named result in `crossProduct`. It was not used, because the
+exact text is not clear any more. `GetHeight` was matched after this patch was saved, and the unit now has its own `packedVertex(int, int)`,
+which reads the vertex through a second helper, `unpackVertex`. The patch defines a one-level `packedVertex` with the
+same signature, so the unchanged patch is a redefinition error. Dropping the patch's helper or renaming it (and its
+nine calls) are two different forms. Attempts so far: 6.

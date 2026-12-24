@@ -138,7 +138,18 @@ template<class T> class intrusive_ptr {
 public:
     intrusive_ptr(T* p = 0) : px(p) { if (px) ++px->ReferenceCounter; }
     ~intrusive_ptr() { if (px) px->drop(); }
+    intrusive_ptr& operator=(T* rhs)
+    {
+        intrusive_ptr(rhs).swap(*this);
+        return *this;
+    }
     T* get() const { return px; }
+    void swap(intrusive_ptr& rhs)
+    {
+        T* tmp = px;
+        px = rhs.px;
+        rhs.px = tmp;
+    }
 
 private:
     T* px;
@@ -274,15 +285,18 @@ const char kCarTextureDamageMaterial[] = "car_texture_damage";
 inline boost::intrusive_ptr<glitch::video::ITexture> getMaterialTexture(const glitch::collada::CColladaDatabase& database,
                                                                         const char* name)
 {
+    boost::intrusive_ptr<glitch::video::ITexture> texture;
     const glitch::collada::SMaterial* material = database.getMaterial(name);
     if (material) {
         for (int i = 0; i < material->parameterCount; ++i) {
             const glitch::collada::SMaterialParameter& parameter = material->parameters[i];
-            if (parameter.type == 11 && *parameter.sampler)
-                return boost::intrusive_ptr<glitch::video::ITexture>((*parameter.sampler)->image->texture);
+            if (parameter.type == 11 && *parameter.sampler) {
+                texture = (*parameter.sampler)->image->texture;
+                break;
+            }
         }
     }
-    return boost::intrusive_ptr<glitch::video::ITexture>();
+    return texture;
 }
 }
 

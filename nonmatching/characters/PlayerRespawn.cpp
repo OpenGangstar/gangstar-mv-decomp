@@ -250,7 +250,7 @@ void Player::Respawn()
     LevelObject* nearest = 0;
     float nearestDistance = -1.0f;
     for (LevelObject* object = GameObjectManager::s_gom->getObjectList(2)->GetFirst();
-         object && object->active; object = object->next) {
+         object ? object->active : 0; object = object->next) {
         if (object->GetMetatype() == 183) {
             const float distance = character()->GetPosition().getDistanceFromSQ(object->GetPosition());
             if (!nearest || distance < nearestDistance) {

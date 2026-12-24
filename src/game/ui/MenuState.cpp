@@ -620,6 +620,19 @@ public:
     int getPlaylist() const;
 };
 
+class Preferences {
+public:
+    static const char* GetDefaultFilename();
+
+    Preferences();
+    ~Preferences();
+    void SampleAndSave(const char* fileName);
+
+private:
+    int unknown0;
+    int unknown4;
+};
+
 class SaveGame {
 public:
     static bool Exists();
@@ -708,7 +721,7 @@ public:
     void gameLoad(bool newGame);
     void missionAbort();
 
-    void* unknown0;
+    unsigned int flags;
     Mission* mission;  // +4
 };
 
@@ -810,6 +823,18 @@ public:
     void SetPageCount(int count, int page, bool enabled);
     int GetCurrentPage() const;
     void ResetCurrentPage();
+    virtual void UpdateLocalization();
+};
+
+class GameSetting : public MenuWidget {
+public:
+    virtual void UpdateLocalization();
+    void SetTitle(const char* title);
+    void SetTitleId(int textId);
+    void SetValueId(int textId);
+    void ShowSelection();
+    void ShowButtonOk();
+    void HideButtonOk();
 };
 
 class Shop : public MenuWidget {
@@ -930,6 +955,15 @@ public:
         MenuWidget* widget = 0;
         if (index < widgetCount)
             widget = widgets[index];
+        return widget;
+    }
+
+    template <typename Widget>
+    Widget* getWidget(int index) const
+    {
+        Widget* widget = 0;
+        if (index < widgetCount)
+            widget = static_cast<Widget*>(widgets[index]);
         return widget;
     }
 
@@ -1194,6 +1228,11 @@ class OptionGameSettings : public Options {
 public:
     struct stGameSetting {
         enum eOrientation { LandscapeLeft, LandscapeRight, Automatic, OrientationMax = 0x7fffffff };
+        int id;
+        int type;
+        int titleId;
+        const char* title;
+        int count;
     };
 
     OptionGameSettings();
@@ -1206,6 +1245,8 @@ public:
     static void SetOrientation(stGameSetting::eOrientation orientation);
     static void SetOrientation(int orientation);
 private:
+    static const stGameSetting s_gameSettings[];
+
     int selections[9];           // +112
     int** chapterScripts;        // +148
     int* chapterScriptCounts;    // +152
@@ -3219,4 +3260,132 @@ void Menus::Services::GotFocus()
 {
     InGameMenu::GotFocus();
     configureFourButtonMenu<4162, 4158, 4159, 4161, 4154, false>(MenuManager::getInstance());
+}
+
+bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
+{
+    if (Options::Notify(widget, event))
+        return true;
+
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = manager->getWidget<Widgets::Arrows>(18);
+    Widgets::GameSetting* setting = manager->getWidget<Widgets::GameSetting>(28);
+    const int id = s_gameSettings[arrows->GetCurrentPage()].id;
+    if (widget == arrows) {
+        switch (event) {
+        case 1:
+        case 2:
+            setting->SetTitle(s_gameSettings[arrows->GetCurrentPage()].title);
+            setting->SetTitleId(s_gameSettings[arrows->GetCurrentPage()].titleId);
+            switch (s_gameSettings[arrows->GetCurrentPage()].type) {
+            case 0:
+                setting->ShowSelection();
+                setting->HideButtonOk();
+                switch (id) {
+                case 0:
+                    selections[0] = StoryManager::getInstance()->flags & 1;
+                    break;
+                }
+                setting->SetValueId(selections[id] ? 0x102e : 0x102f);
+                break;
+            case 2:
+                selections[id] = 0;
+                setting->ShowSelection();
+                setting->ShowButtonOk();
+                switch (id) {
+                case 1:
+                    if (GS3DStuff::b_isAutoOri) {
+                        selections[1] = stGameSetting::Automatic;
+                        setting->SetValueId(0x1039);
+                    } else {
+                        int value;
+                        if (GS3DStuff::s_orientation == 3) {
+                            selections[1] = stGameSetting::LandscapeLeft;
+                            value = 0x1037;
+                        } else {
+                            selections[1] = stGameSetting::LandscapeRight;
+                            value = 0x1038;
+                        }
+                        setting->SetValueId(value);
+                    }
+                    break;
+                }
+                break;
+            }
+            arrows->UpdateLocalization();
+            setting->UpdateLocalization();
+            return true;
+        }
+        return false;
+    }
+    if (widget != setting)
+        return false;
+
+    int step = 0;
+    switch (event) {
+    case 1:
+        switch (id) {
+        case 1:
+            SetOrientation(selections[1]);
+            break;
+        }
+        goto save;
+    case 2:
+        if (!MenuManager::s_swipeAction)
+            step = -1;
+        break;
+    case 3:
+        if (!MenuManager::s_swipeAction)
+            step = 1;
+        break;
+    default:
+        goto save;
+    }
+    if (step != 0) {
+        if (s_gameSettings[arrows->GetCurrentPage()].count > 0) {
+            selections[id] += step;
+            if (selections[id] >= s_gameSettings[arrows->GetCurrentPage()].count)
+                selections[id] = 0;
+            else if (selections[id] < 0)
+                selections[id] = s_gameSettings[arrows->GetCurrentPage()].count - 1;
+        }
+        switch (s_gameSettings[arrows->GetCurrentPage()].type) {
+        case 0:
+            setting->SetValueId(selections[id] ? 0x102e : 0x102f);
+            switch (id) {
+            case 0:
+                StoryManager* story = StoryManager::getInstance();
+                if (selections[0])
+                    story->flags |= 1;
+                else
+                    story->flags &= ~1u;
+                break;
+            }
+            break;
+        case 2:
+            switch (id) {
+            case 1:
+                switch (selections[1]) {
+                case stGameSetting::LandscapeLeft:
+                    setting->SetValueId(0x1037);
+                    break;
+                case stGameSetting::LandscapeRight:
+                    setting->SetValueId(0x1038);
+                    break;
+                case stGameSetting::Automatic:
+                    setting->SetValueId(0x1039);
+                    break;
+                }
+                break;
+            }
+            break;
+        }
+        setting->UpdateLocalization();
+        return true;
+    }
+
+save:
+    Preferences preferences;
+    preferences.SampleAndSave(Preferences::GetDefaultFilename());
+    return false;
 }

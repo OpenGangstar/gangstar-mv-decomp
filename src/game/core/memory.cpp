@@ -6,7 +6,7 @@
 // Allocation front ends route through the active memory block when one is
 // open, otherwise through the global memory manager. MemMgr serves requests
 // from its dlmalloc mspaces in order and falls back to the system heap.
-// MemMgr::Free/Alloc are retail WEAK (inline header members). MemMgr::~MemMgr (WEAK,
+// MemMgr::Free/Alloc/Realloc are retail WEAK (inline header members). MemMgr::~MemMgr (WEAK,
 // referenced only by the open GetMemMgr, absorbed from memmgr-destructor) is kept_weak:
 // __attribute__((used)) emits it until GetMemMgr is matched.
 
@@ -19,6 +19,8 @@ void* malloc(unsigned int size);
 unsigned int malloc_usable_size(const void* pointer);
 void free(void* pointer);
 unsigned int destroy_mspace(mspace space);
+void* mspace_realloc(mspace space, void* pointer, unsigned int size);
+void* realloc(void* pointer, unsigned int size);
 }
 
 namespace swf {
@@ -175,6 +177,23 @@ inline void* MemMgr::Alloc(unsigned int size, const char*, int)
     if (systemBytes > peakSystemBytes)
         peakSystemBytes = systemBytes;
     return malloc(size);
+}
+
+inline void* MemMgr::Realloc(void* pointer, unsigned int size, const char*, int)
+{
+    largestRequest = max_(size, largestRequest);
+    const unsigned int oldSize = pointer ? malloc_usable_size(pointer) : 0;
+    const int delta = static_cast<int>(size) - static_cast<int>(oldSize);
+    usedBytes += delta;
+    peakUsedBytes = max_(usedBytes, peakUsedBytes);
+    for (unsigned int i = 0; i < arenaCount; ++i) {
+        void* memory = mspace_realloc(arenas[i].space, pointer, size);
+        if (memory)
+            return memory;
+    }
+    systemBytes += size - oldSize;
+    systemBytes = max_(systemBytes, peakSystemBytes);
+    return realloc(pointer, size);
 }
 
 // Releases the arenas newest first.

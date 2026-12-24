@@ -43,3 +43,15 @@ block order needs 85 percent for `object` and at least 95 for `active`. The two 
 The condition `object ? object->active : 0` should give 85 and about 100, because the loop exit rule then applies to the joined value and
 jump threading takes the null case out of it. The block reordering simulator gives the complete retail order for these values,
 including the cold `unknown750` store. The proposal is for 0x329aa8 (confidence medium: the loop registers were not calculated).
+
+## Round 22: approved form compiled (one compile that the user approved)
+
+Attempts so far: 7. No attempt is left.
+
+`PlayerRespawn.cpp` now holds the approved form: form 3 with `object ? object->active : 0` as the loop condition,
+compiled as this standalone file with the flags of unit `tu-player`. It was not put into `Player.cpp`, because the
+approved text is a change to this file and its body does not fit the names of the unit.
+
+Result: 728/728 bytes with 175 differing bytes outside relocations, the first at +0x92. That is the count recorded
+for form 3, so the conditional expression most likely had no effect. The predicted block order did not appear.
+The two objects were not compared with each other.

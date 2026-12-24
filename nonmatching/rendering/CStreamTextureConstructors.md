@@ -44,3 +44,29 @@ The saved form was recompiled unchanged with `-fstack-protector`: C1 1524/1524 w
   form for that was found.
 
 Attempts stay at 6.
+
+## Round 22 (r22-x4): C1 matches as an object, the unit cannot select it
+
+The user allowed one further compile, of the text in rollout/r21/ask-2/0x2e0828.md: the saved form with `glf::VJoinPath` and `JoinPath`
+returning nothing. It was integrated into `src/game/rendering/CStreamTexture.cpp` with the unit's own `vHalf`, the definition of
+`gStreamedTextures` and the vector's constructor and destructor declarations, and built in `tu-cstream-texture` with `-fstack-protector`. The
+source and the configuration tried are in `CStreamTextureConstructors-attempt7.patch`.
+
+- C1 0x2e0828: 1524 of 1524 bytes, no difference outside the relocation fields.
+- C2 0x2e0e1c: 1524 of 1524 bytes, 26 different (the anchor of the two format tables, as before).
+- The unit's other functions, including the static initializer, keep their object bytes.
+
+The linked verification refuses the unit, so C1 is not selected:
+
+1. "extra-only bindings are allowed only on legacy units, not in miami_tu_v1: _ZNSaIP14CStreamTextureE8allocateEjRj, memmove". Only
+   `growStreamedTextures`, the stand-in for the local clone 0x2e0458, calls these two. A stand-in may do that only as a `verified` local
+   extra, that is with retail's bytes. It has the right size and two differences: retail loads the end of storage before the test of the old start
+   (0x4e to 0x52), and computes `newStart + length` before the three stores (0x6a to 0x70).
+2. Not reached, but expected: C2 is an uncredited open extra and the only user of its format table. Retail's C2 reaches that table through
+   the anchor at 0x5bb59c, ours through its own section at 0x5bb5a4, and the check wants the same literal in both.
+
+Next step (needs a new permission, not compiled): in `_M_insert_overflow`, release the old storage through an inline function that takes pointer
+and count and tests the pointer itself, and store the three members through STLport's `_M_set(start, finish, end)`. That addresses both differences in
+point 1. Point 2 needs C2 itself or a verifier rule for a table reached through a shared anchor.
+
+Attempts so far: 7 (shared by C1 and C2).

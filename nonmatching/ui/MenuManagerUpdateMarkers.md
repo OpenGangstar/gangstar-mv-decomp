@@ -49,3 +49,22 @@ Only the saved form was compiled, unchanged. All differences have a cause, and
 - `y - top` must be computed before `TargetMarker::getInstance`. GCC moves the subtraction behind the call, but uses the
   `top` already loaded for the condition.
 - The marker list is the STLport list of MiniMap.cpp (`begin()` before `end()`), advanced separately in both branches.
+
+## Attempt 7 (worker r22-x7, 2026-12-24; attempts so far: 7)
+
+The user approved one more form, the text of `rollout/r21/ask-2/0x358560.md`. It was compiled once in
+`src/game/ui/MenuManager_Map.cpp` with the flags of `tu-menu-manager-map`: `MenuManagerUpdateMarkers-attempt7.patch`. The unit has its
+own `std::list` for the touch points, so the iterator view of MiniMap.cpp is a specialization of it for `TrackedObject`.
+
+- 392 of 392 bytes (attempt 5: 400), 91 bytes differ outside relocation fields. The six other functions of the unit keep their
+  bytes (object comparison).
+- Equal now: the four map bounds loaded together (+0x4e), and the whole marker loop (+0x112 to +0x150) apart from the register that
+  holds `elapsed` (r8 in retail, sl here).
+- The frame is 44 bytes, retail's is 36. The texture height is still spilled (sp+4); retail keeps it in r9. Two words are saved in
+  retail: this one and one that shifts the two position vectors.
+- Retail holds `top` in r9 and `left` in sl after their compares, and `x` in r5. Here `x` is in r8 and `top` in r7.
+- `markerY` is subtracted before `TargetMarker::getInstance` (+0x162); retail subtracts after the call (+0x16a). The expectation
+  that GCC moves the subtraction behind the call was wrong for this form.
+- `markerX`: retail computes `(offsetX - left) + x` completely before the call; here the last addition comes after it.
+
+Another form needs the user's permission.

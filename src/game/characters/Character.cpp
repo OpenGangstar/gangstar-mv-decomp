@@ -327,7 +327,6 @@ class IReferenceCounted;
 }
 template<class T> class GameVector;
 class AllInOneDefinition;
-class AllInOneHelper;
 class AllInOneInfo;
 struct QueuedAnimation__f65;
 struct AnimationDescriptor__f66;
@@ -935,19 +934,21 @@ public:
 class SceneAnimationSet {
 public:
     explicit SceneAnimationSet(int database);
+    virtual ~SceneAnimationSet();
 
-    unsigned char unknown0[0x38];
+    unsigned char unknown4[0x34];
 };
 
 class AnimatorTreeSelector {
 public:
     AnimatorTreeSelector();
+    virtual ~AnimatorTreeSelector();
     void createTrees(glitch::scene::ISceneNode* node, SceneAnimationSet* set, bool shared, bool reset);
     void setBlend2Weights(int blender, float first, float second);
     void setBlend9Weights(int blender, float first, float second);
     void setBlend2_5Weights(int blender, float first, float second);
 
-    unsigned char unknown0[0x58];
+    unsigned char unknown4[0x54];
 };
 
 struct SceneNode__f47 {
@@ -1010,36 +1011,49 @@ public:
     bool isAnimationEnded(bool main) const;
     bool setAnimationClip(const AnimationManager::Clip& clip, int blend);
     union {
-        struct { Data::AnimationSet animationSet; };  // +0x2c character-change-weapon
-        struct { Data::AnimationSet m_animationSet; };  // +0x2c character-knock-out
-        struct { unsigned char animationSet__f7[1]; };  // +0x2c character-eject-from-vehicle
-        struct { unsigned char unknown44[0x300 - 0x2c]; };  // +0x2c character-misc
-        struct { unsigned char _p24a[0x2b8]; Character* m_animatedCharacter; };  // +0x2e4 character-constructor
-        struct { unsigned char _p24[0x2bc]; glitch::scene::ISceneNode* attachNode; };  // +0x2e8 character-get-position
-        struct { unsigned char _p25[0x2bc]; glitch::scene::ISceneNode* mountNode; };  // +0x2e8 character-check-destination
-        struct { unsigned char _p26[0x2c0]; void* skinMesh; };  // +0x2ec character-trivial
-        struct { unsigned char _p27[0x2c4]; SceneNode__f47* shadowNode; };  // +0x2f0 character-visibility
-        struct { unsigned char _p28[0x2c4]; glitch::scene::ISceneNode* m_shadow; };  // +0x2f0 character-on-despawn
-        struct { unsigned char _p29[0x2c4]; glitch::scene::ISceneNode* sceneNode__f62; };  // +0x2f0 character-die
-        struct { unsigned char _p30[0x2d4]; AnimatorTreeSelector* treeSelector; };  // +0x300 character-aim
-        struct { unsigned char _p31[0x2fc]; int state; };  // +0x328 character-get-position
-        struct { unsigned char _p32[0x30c]; int m_mainAnimation; };  // +0x338 character-update-sub-animation
-        struct { unsigned char _p33[0x310]; int currentAnimation; };  // +0x33c character-lower-weapon
-        struct { unsigned char _p34[0x310]; int m_mainClipId; };  // +0x33c character-update-sub-animation
-        struct { unsigned char _p35[0x310]; int vehicleAimAnimation; };  // +0x33c character-aim
-        struct { unsigned char _p36[0x318]; bool m_subAnimationLoop; };  // +0x344 character-update-sub-animation
-        struct { unsigned char _p37[0x320]; int m_subAnimationClip; };  // +0x34c character-update-sub-animation
-        struct { unsigned char _p38[0x32c]; int m_subAnimation; };  // +0x358 character-update-sub-animation
-        struct { unsigned char _p39[0x330]; int aimAnimation; };  // +0x35c character-aim
-        struct { unsigned char _p40a[0x2d8]; AnimationManager::Clip m_currentClip; };  // +0x304 character-set-animation
-        struct { unsigned char _p40b[0x2f8]; AnimationManager::Clip m_mainClip; };  // +0x324 character-init
-        struct { unsigned char _p40c[0x318]; AnimationManager::Clip m_subClip; };  // +0x344 character-init
-        struct { unsigned char _p40[0x338]; QueuedAnimation__f65 m_nextAnimation; };  // +0x364 character-set-next-animation
-        struct { unsigned char _p41[0x338]; QueuedAnimation__f66 m_nextAnimation__f66; };  // +0x364 character-set-next-animation2
-        struct { unsigned char _p42[0x358]; QueuedAnimation__f65 m_nextSubAnimation; };  // +0x384 character-set-next-animation
-        struct { unsigned char _p43[0x358]; QueuedAnimation__f66 m_nextSubAnimation__f66; };  // +0x384 character-set-next-animation2
-        struct { unsigned char _pz2c[0x37c]; };
+        Data::AnimationSet animationSet;  // +0x2c character-change-weapon
+        Data::AnimationSet m_animationSet;  // +0x2c character-knock-out
+        unsigned char animationSet__f7[1];  // +0x2c character-eject-from-vehicle
+        unsigned char unknown44[0x2e4 - 0x2c];  // +0x2c character-misc
     };
+    Character* m_animatedCharacter;  // +0x2e4 character-constructor
+    union {
+        glitch::scene::ISceneNode* attachNode;  // +0x2e8 character-get-position
+        glitch::scene::ISceneNode* mountNode;  // +0x2e8 character-check-destination
+    };
+    void* skinMesh;  // +0x2ec character-trivial
+    union {
+        SceneNode__f47* shadowNode;  // +0x2f0 character-visibility
+        glitch::scene::ISceneNode* m_shadow;  // +0x2f0 character-on-despawn
+        glitch::scene::ISceneNode* sceneNode__f62;  // +0x2f0 character-die
+    };
+    unsigned char _g2f4[0x300 - 0x2f4];
+    AnimatorTreeSelector* treeSelector;  // +0x300 character-aim
+    AnimationManager::Clip m_currentClip;  // +0x304 character-set-animation
+    union {
+        AnimationManager::Clip m_mainClip;  // +0x324 character-init
+        struct { unsigned char _p31[0x4]; int state; };  // +0x328 character-get-position
+        struct { unsigned char _p32[0x14]; int m_mainAnimation; };  // +0x338 character-update-sub-animation
+        struct { unsigned char _p33[0x18]; int currentAnimation; };  // +0x33c character-lower-weapon
+        struct { unsigned char _p34[0x18]; int m_mainClipId; };  // +0x33c character-update-sub-animation
+        struct { unsigned char _p35[0x18]; int vehicleAimAnimation; };  // +0x33c character-aim
+    };
+    union {
+        AnimationManager::Clip m_subClip;  // +0x344 character-init
+        bool m_subAnimationLoop;  // +0x344 character-update-sub-animation
+        struct { unsigned char _p37[0x8]; int m_subAnimationClip; };  // +0x34c character-update-sub-animation
+        struct { unsigned char _p38[0x14]; int m_subAnimation; };  // +0x358 character-update-sub-animation
+        struct { unsigned char _p39[0x18]; int aimAnimation; };  // +0x35c character-aim
+    };
+    union {
+        QueuedAnimation__f65 m_nextAnimation;  // +0x364 character-set-next-animation
+        QueuedAnimation__f66 m_nextAnimation__f66;  // +0x364 character-set-next-animation2
+    };
+    union {
+        QueuedAnimation__f65 m_nextSubAnimation;  // +0x384 character-set-next-animation
+        QueuedAnimation__f66 m_nextSubAnimation__f66;  // +0x384 character-set-next-animation2
+    };
+    unsigned char _g3a4[0x4];
     unsigned char _g3a9[0x1];
     bool m_resetBlendOut;  // +0x3a9 character-set-animation2
     unsigned char _g3aa[0x6];
@@ -1931,7 +1945,6 @@ public:
 
 template<class T> class GameVector {
 public:
-    GameVector() : start(0), finish(0), endOfStorage(0) {}
     ~GameVector()
     {
         if (start)
@@ -1944,11 +1957,6 @@ public:
     T* start;
     T* finish;
     T* endOfStorage;
-};
-
-class AllInOneHelper {
-public:
-    virtual ~AllInOneHelper();
 };
 
 struct AnimationDescriptor__f66 {
@@ -2651,6 +2659,7 @@ public:
     bool getHasBeenStolen();
     void setHasBeenStolen();
     void resetPreviousPos();
+    void getCollisionRect(vector3df* corners, float margin);
     Character* getDriver() const { return driver__f62; }
     void addPassenger(Character* passenger);
     void mobilize();
@@ -2878,6 +2887,7 @@ public:
     bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
     float boundingHeight() { const BoundingBox* box = static_cast<const BoundingBox*>(getBoundingBox()); return box->maxEdge.Z - box->minEdge.Z; }
     void resetTurning(bool reorient);
+    bool isUnderVehicle() const;
     void steerTowardDeepWater();
     Vehicle* getClosestVehicleFrom(bool ignoreOwn) const;
     static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
@@ -4333,6 +4343,7 @@ struct CResFile {
 class CColladaDatabase {
 public:
     CColladaDatabase(const char* file, CColladaFactory* factory);
+    scene::ISceneNode* constructScene(video::IVideoDriver* driver, bool shared) const;
     const SGeometry* getGeometry(int index) const;
     CColladaDatabase() : resource(0), factory(&DefaultFactory) {}
     CColladaDatabase(const CColladaDatabase& other);
@@ -4347,6 +4358,48 @@ public:
 }
 }
 
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+void* CustomAlloc(unsigned int size);
+
+namespace std {
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+template<class T> inline T* __copy_trivial(const T* first, const T* last, T* result)
+{
+    unsigned int size = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    if (__builtin_expect(size != 0, 1))
+        return reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, size)) + size);
+    return result;
+}
+
+template<class T> inline T* __fill_n(T* first, unsigned int count, const T& value)
+{
+    for (; count > 0; --count, ++first)
+        *first = value;
+    return first;
+}
+
+template<class T> inline void vector<T, GameAllocator<T> >::_M_insert_overflow(T* position, const T& value,
+    const __true_type&, unsigned int count, bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, count);
+    T* newStart = static_cast<T*>(CustomAlloc(length * sizeof(T)));
+    T* newFinish = __copy_trivial(start, position, newStart);
+    newFinish = __fill_n(newFinish, count, value);
+    if (!atEnd)
+        newFinish = __copy_trivial(position, finish, newFinish);
+    CustomFree(start, 0);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
+
+// Defined out of line in the retail unit.
+template<> void vector<const char*, GameAllocator<const char*> >::_M_insert_overflow(const char** position,
+    const char* const& value, const __true_type& trivial, unsigned int count, bool atEnd);
+}
+
 class AllInOneDefinition {
 public:
     int GetMeshIdx(const char* name) const;
@@ -4359,15 +4412,15 @@ public:
 };
 
 struct AllInOneAnimation {
-    AllInOneAnimation() : root(0), mesh(0), shadow(0), helperA(0), helperB(0) {}
+    AllInOneAnimation() : root(0), mesh(0), shadow(0), animationSet(0), treeSelector(0) {}
 
     glitch::scene::ISceneNode* root;
     void* mesh;
     glitch::scene::ISceneNode* shadow;
     glitch::scene::ISceneNode* head;
     int unknown16;
-    AllInOneHelper* helperA;  // the SceneAnimationSet
-    AllInOneHelper* helperB;  // the AnimatorTreeSelector
+    SceneAnimationSet* animationSet;
+    AnimatorTreeSelector* treeSelector;
 };
 
 class AllInOneInfo {
@@ -4384,7 +4437,7 @@ public:
 
     bool inUse;
     glitch::scene::ISceneNode* node;
-    GameVector<glitch::scene::ISceneNode*> meshes;
+    std::vector<glitch::scene::ISceneNode*, GameAllocator<glitch::scene::ISceneNode*> > meshes;
     glitch::scene::ISceneNode* rootNode;
     glitch::scene::ISceneNode* shadowNode;
     AllInOneAnimation animation;  // +0x1c
@@ -4415,6 +4468,9 @@ bool dropAllInOne(glitch::scene::ISceneNode* node)
 // push_back has several callers in the retail unit. The explicit instantiation declaration keeps
 // GCC from inlining it early, as it does with a function that has a single caller.
 extern template void std::vector<const char*, GameAllocator<const char*> >::push_back(const char* const&);
+extern template void std::vector<glitch::scene::ISceneNode*, GameAllocator<glitch::scene::ISceneNode*> >::
+    _M_insert_overflow(glitch::scene::ISceneNode** position, glitch::scene::ISceneNode* const& value,
+    const std::__true_type& trivial, unsigned int count, bool atEnd);
 
 void InitAllInOnes();
 
@@ -4430,6 +4486,11 @@ struct MemStat {
 void GetMemStat(MemStat& stat);
 
 static const char kCharacterMeshPrefix[] = "char_";
+static const char kRootNodeName[] = "root-node";
+static const char kBipNodeName[] = "Bip01-node";
+static const char kShadowNodeName[] = "shadow-node";
+
+glitch::video::IVideoDriver* GetVideoDriver();
 
 extern bool gUseAllInOneAnims;
 extern bool gTempFirstTime;
@@ -5020,6 +5081,83 @@ void Character::loadWaterObjects(const char* bigSplash, const char* smallSplash)
 {
     s_bigWaterSplash = SceneNodeManager::getInstance()->findOrCreatePool(bigSplash, 8, 0);
     s_smallWaterSplash = SceneNodeManager::getInstance()->findOrCreatePool(smallSplash, 8, 0);
+}
+
+static const char kFireObjectsFile[] = "./p_fire_00.bdae";
+
+void Character::init()
+{
+    EventManager* events = EventManager::s_eventManager;
+    events->attach(22, this);
+    events->attach(21, this);
+    removeMainAnimation(0);
+    unknown1452 = 0;
+    health = maxHealth;
+    LevelObject::m_flags &= ~0x10;
+    movementFlags = 0;
+    gunshotHeard = false;
+    unknown1444 = false;
+    unknown1445 = false;
+    m_thrown = false;
+    unknown1119 = true;
+    unknown1449 = false;
+    unknown1106 = false;
+    destinationPending = false;
+    destinationReached = false;
+    lastCombatTime = 0;
+    lastMeleeTime = 0;
+    lastShotTime = 0;
+    aimTime = 0;
+    turnPending = false;
+    m_flinching = false;
+    unknown1447 = false;
+    knockedOut = false;
+    m_meleeActive = false;
+    unknown1118 = false;
+    m_meleeTarget = 0;
+    m_meleeCombo = -1;
+    m_flinchVariant = -1;
+    m_lastFlinchVariant = -1;
+    maneuver = 0;
+    crashSide = 2;
+    aiSetDestination(0);
+    state__f62 = 0;
+    unknown1160 = 0.0f;
+    isShutDown = false;
+    unknown1185 = false;
+    unknown1188 = -5000;
+    intentions = 0;
+    aiController->setBehavior(BehaviorManager::getInstance()->getBehavior(behaviorId));
+    aiController->reset();
+    loadFireObjects(kFireObjectsFile);
+    doorIndex = 0;
+    unknown1752 = 0;
+    seatedInVehicle = false;
+    if (coverEntered && cover)
+        cover->slot->marker->active = false;
+    coverEntered = false;
+    coverMoving = true;
+    coverMovingLeft = false;
+    coverMovingRight = false;
+    coverAnimation = 4;
+    coverDirection = -1;
+    coverAngle = 0.0f;
+    cover = 0;
+    unknown1108 = true;
+    unknown1380 = 0;
+    for (int i = 0; i < 39; ++i)
+        unknown1500[i] = -1;
+    m_mainClip.reset();
+    m_subClip.reset();
+    if (!GameObjectManager::isCritter(this))
+        AnimationManager::getInstance()->resetCombatAnimList(*this);
+    setAnimation2(83, 1.0f, false, 6, 125, 0);
+    setAnimation2(91, 1.0f, false, 6, 125, 0);
+    fightAllowed = true;
+    unknown1118 = true;
+    fightPlayerAllowed = true;
+    coverLocked = false;
+    removeBloodPuddle();
 }
 
 void Character::hearGunshot()
@@ -6786,10 +6924,10 @@ inline __attribute__((used, noinline)) int AllInOneDefinition::GetMeshIdx(const 
 
 inline AllInOneInfo::~AllInOneInfo()
 {
-    delete animation.helperB;
-    animation.helperB = 0;
-    delete animation.helperA;
-    animation.helperA = 0;
+    delete animation.treeSelector;
+    animation.treeSelector = 0;
+    delete animation.animationSet;
+    animation.animationSet = 0;
     node->drop();
 }
 
@@ -7153,6 +7291,32 @@ void DeinitAllInOnes()
     gTempFirstTime = true;
 }
 
+// Creates the scene of one all-in-one character with its animation set and animator trees.
+void AllInOneInfo::Construct(AllInOneDefinition& definition)
+{
+    MemStat before;
+    GetMemStat(before);
+    inUse = false;
+    node = definition.database.constructScene(GetVideoDriver(), true);
+    node->setUserPointer(&animation);
+    animation.animationSet = new (CHARACTER_FILE, 167, 1) SceneAnimationSet(0);
+    animation.treeSelector = new (CHARACTER_FILE, 168, 1) AnimatorTreeSelector();
+    animation.treeSelector->createTrees(node, animation.animationSet, true, true);
+    for (glitch::scene::SceneNodeIterator it = node->children.begin(); it != node->children.end(); ++it) {
+        glitch::scene::ISceneNode* child = &*it;
+        if (strstr(child->getName(), kCharacterMeshPrefix)) {
+            child->setVisible(false);
+            meshes.push_back(child);
+        }
+    }
+    rootNode = node->getSceneNodeFromUID(kRootNodeName);
+    if (!rootNode)
+        rootNode = node->getSceneNodeFromUID(kBipNodeName);
+    shadowNode = node->getSceneNodeFromUID(kShadowNodeName);
+    MemStat after;
+    GetMemStat(after);
+}
+
 void Character::startDriving()
 {
     if (m_vehicle->m_seatNode__f79)
@@ -7263,8 +7427,6 @@ bool Character::isProgressingTowardDestination()
     m_progressPosition = getPosition__f83();
     return gProgressionDistance <= delta.getLengthSQ();
 }
-
-static const char kFireObjectsFile[] = "./p_fire_00.bdae";
 
 void Character::showFireSplash()
 {
@@ -7574,6 +7736,32 @@ void Character::enable()
     physics->ResetPlaneGrounds();
 }
 
+bool Character::isUnderVehicle() const
+{
+    if (!m_lastVehicle)
+        return false;
+
+    vector3df corners[4];
+    static_cast<Vehicle*>(m_lastVehicle)->getCollisionRect(corners, 50.0f);
+    const vector3df position = GetPosition();
+    const vector3df from0 = position - corners[0];
+    const vector3df from1 = position - corners[1];
+    const vector3df from2 = position - corners[2];
+    const vector3df from3 = position - corners[3];
+    const vector3df edge0 = corners[1] - corners[0];
+    const vector3df edge1 = corners[2] - corners[1];
+    const vector3df edge2 = corners[3] - corners[2];
+    const vector3df edge3 = corners[0] - corners[3];
+
+    if (from0.Y * edge0.X - from0.X * edge0.Y < 0.0f)
+        return false;
+    if (from1.Y * edge1.X - from1.X * edge1.Y < 0.0f)
+        return false;
+    if (from2.Y * edge2.X - from2.X * edge2.Y < 0.0f)
+        return false;
+    return !(from3.Y * edge3.X - from3.X * edge3.Y < 0.0f);
+}
+
 void Character::copStop()
 {
     Vehicle* car = getVehicle();
@@ -7625,6 +7813,27 @@ void Character::onEvent(const IEvent* event, const EventManager*)
         setVehicle(0);
     if (object == aiGetDestination())
         aiSetDestination(0);
+}
+
+void Character::resetTurning(bool reorient)
+{
+    if (reorient) {
+        const float x = turnDirection.X;
+        const float y = -turnDirection.Y;
+        const float z = -turnDirection.Z;
+        glitch::core::quaternion rotation;
+        if (vector3df(0.0f, -1.0f, 0.0f).dotProduct(vector3df(x, y, z)) <= -1.0f)
+            rotation.fromAngleAxis(3.14159265f, vector3df(0.0f, 0.0f, 1.0f));
+        else
+            rotation.rotationFromTo(vector3df(0.0f, -1.0f, 0.0f), vector3df(x, y, z));
+        rotation.normalize();
+        sceneNode->setRotation(rotation);
+        sceneNode->updateAbsolutePosition(false);
+    }
+    turning = false;
+    turnDirection.X = 0.0f;
+    turnDirection.Y = 0.0f;
+    turnDirection.Z = 0.0f;
 }
 
 void Character::turnToward(const vector3df& point, bool onlyWhileTurning)
