@@ -708,8 +708,19 @@ typedef glitch::scene::ISceneNode SceneNode;
 namespace std {
 template<class T> class allocator {
 public:
+    T* allocate(unsigned int count, unsigned int& allocated);
     void deallocate(T* pointer, unsigned int count);
 };
+
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+template<class T> inline T* __ucopy_trivial(const T* first, const T* last, T* result)
+{
+    const unsigned int bytes = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    if (__builtin_expect(bytes != 0, 1))
+        return reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, bytes)) + bytes);
+    return result;
+}
 
 template<class T> class vector {
 public:
@@ -729,10 +740,42 @@ public:
             finish = start;
     }
 
+    void push_back(const T& value)
+    {
+        Proxy& end = storage;
+        if (finish == end.data) {
+            insertOverflow(end, finish, value, 1);
+        } else {
+            *finish = value;
+            ++finish;
+        }
+    }
+
 private:
+    // STLport 5.1: the allocator proxy holds the end-of-storage pointer.
     struct Proxy : public allocator<T> {
         T* data;
     };
+
+    // The at-end form of STLport's trivial-copy overflow path.
+    void insertOverflow(Proxy& end, T* position, const T& value, unsigned int fillLength)
+    {
+        const unsigned int oldSize = size();
+        unsigned int length = oldSize + (max)(oldSize, fillLength);
+        T* newStart = end.allocate(length, length);
+        T* newFinish = __ucopy_trivial(start, position, newStart);
+        for (; fillLength > 0; --fillLength, ++newFinish)
+            *newFinish = value;
+        end.deallocate(start, end.data - start);
+        set(newStart, newFinish, newStart + length);
+    }
+
+    void set(T* newStart, T* newFinish, T* newEnd)
+    {
+        start = newStart;
+        finish = newFinish;
+        storage.data = newEnd;
+    }
 
     T* start;
     T* finish;
@@ -1199,6 +1242,14 @@ public:
     Vehicle* lockedVehicle;     // +0x328
 };
 
+class MiniMap {
+public:
+    void setFollowedObject(Character* object) { m_followed = object; }
+
+    char m_pad0[0x64];
+    Character* m_followed;      // +0x64
+};
+
 class CHudManager {
 public:
     static CHudManager* s_hudManager;
@@ -1206,6 +1257,15 @@ public:
     void pokeCarBar(bool flag);
     void hide();
     void show();
+
+    char m_pad0[0x9c];
+    MiniMap* m_minimap;         // +0x9c
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    void enterMode(int mode, LevelObject* target, float blend, int instant);
 };
 
 class AchievementManager {
@@ -1380,7 +1440,7 @@ public:
     virtual void aiSetTarget(LevelObject*);
     virtual LevelObject* aiGetTarget() const;                             // 10
     virtual void aiSetVehicle(LevelObject*);
-    virtual LevelObject* aiGetVehicle() const;
+    virtual Vehicle* aiGetVehicle() const;
     virtual int getProperty(int) const;
     virtual void setProperty(int, int);
     virtual Vector3 getTargetingOffset() const;                           // 15
@@ -1399,7 +1459,7 @@ public:
     virtual void SetRotation(const Vector3&);
     virtual void SetRotation(const glitch::core::quaternion&);
     virtual void moveTo(LevelObject*);                                    // 30
-    virtual const void* getBody() const;
+    virtual b2Body* getBody() const;
     virtual int getMaxHealth() const;                                     // 32 (+0x80)
     virtual int getHealth() const;
     virtual bool isDead() const;                                          // 34 (+0x88)
@@ -1490,18 +1550,36 @@ public:
     virtual void c86();
     virtual void show(bool force = false);          // 87 (+0x15c)
     virtual void hide();                            // 88 (+0x160)
+    virtual void c89();
+    virtual void c90();
+    virtual void c91();
+    virtual void c92();
+    virtual void c93();
+    virtual void c94();
+    virtual void c95();
+    virtual void c96();
+    virtual void c97();
+    virtual void setAnimation(int anim, float speed, bool loop, int blend, int priority, bool force); // 98 (+0x188)
 
     bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }
     bool isCurrentPlayer() const;
     bool isInAVehicle() const;
     void reparentToWorld();
     void onVehicleBumped();
+    void setTaggedVehicle(Vehicle* vehicle);
+    void stopRiding();
     bool isDriving() { return (stateFlags & 0x400) && getVehicle(); }
 
-    unsigned char unobserved2c[0x454 - 0x2c];
+    unsigned char unobserved2c[0x42c - 0x2c];
+    b2Shape* groundShape;                           // +0x42c
+    unsigned char unobserved430[0x454 - 0x430];
     bool canDriveAway;                              // +0x454
-    unsigned char unobserved455[0x560 - 0x455];
-    Vehicle* lastHitVehicle;                        // +0x560
+    unsigned char unobserved455[0x460 - 0x455];
+    unsigned int drivingFlags;                      // +0x460
+    unsigned char unobserved464[0x4bc - 0x464];
+    Vehicle* ridingVehicle;                         // +0x4bc
+    unsigned char unobserved4c0[0x560 - 0x4c0];
+    LevelObject* lastHitVehicle;                    // +0x560
     unsigned char unobserved564[0x578 - 0x564];
     int health;                                     // +0x578
     unsigned char unobserved57c[0x584 - 0x57c];
@@ -1509,7 +1587,10 @@ public:
     unsigned char unobserved588[0x598 - 0x588];
     int faction;                                    // +0x598
     unsigned char unobserved59c[0x64c - 0x59c];
-    Vehicle* chaseVehicle;                          // +0x64c
+    LevelObject* chaseVehicle;                      // +0x64c
+    unsigned char unobserved650[0x6f1 - 0x650];
+    bool riding;                                    // +0x6f1
+    unsigned char unobserved6f2[0x6f4 - 0x6f2];
 };
 
 // Secondary base at +44 holding only getMarkerType (Player has the same base as its
@@ -1538,21 +1619,34 @@ public:
     virtual void hide();
     virtual void applyDamage(int, int, LevelObject*);
     virtual void startDriving();
-    virtual Vehicle* getVehicle() const;
+    virtual Vehicle* getVehicle() const;                // 17 (+0x44)
+    virtual void p18();
+    virtual void p19();
+    virtual void p20();
+    virtual void p21();
+    virtual void p22();
+    virtual void p23();
+    virtual void exitVehicle(bool instant);             // 24 (+0x60)
 
+    void _SetTarget(LevelObject* target, bool force);
     void stopDriving(bool);
     void setLastUsedVehicle(Vehicle*);
     void initMoveTo(const Vehicle*);
 
     Vehicle* getMoveTarget() const { return moveTarget; }
+    Character* asCharacter() { return this; }
 
     static Player* GetPlayer() { return s_player; }
 
     static Player* s_player;
 
-    unsigned char unobserved654[0x704 - 0x654];
-    int drivingState;                   // +0x704
-    unsigned char unobserved708[8];
+    unsigned char unobserved6f8[0x704 - 0x6f8];
+    union {
+        int drivingState;               // +0x704
+        Vehicle* stealVehicle;
+    };
+    LevelObject* lastUsedVehicle;       // +0x708
+    unsigned char unobserved70c[4];
     Vehicle* moveTarget;                // +0x710
 };
 
@@ -1594,7 +1688,7 @@ public:
     virtual void setSpawnType(int);
     virtual int getSpawnType();
     virtual void SetPosition(const Vector3&);
-    virtual const void* getBody() const;
+    virtual b2Body* getBody() const;
     virtual int getMaxHealth() const;
     virtual int getHealth() const;
     virtual bool isDead() const;
@@ -1817,6 +1911,9 @@ public:
     void HandleLights(float dt);
     void _updateNPCEngine(const Vector3& position, int elapsed);
     void explode(bool playSound, bool visible);
+    void addPassenger(Character* passenger);
+    Character* getDriver() const { return driver; }
+    LevelObject* getTaggedBy() const { return field114; }
 
     float _adjustEnginePitch(unsigned int speed);
     void _shiftGears(unsigned int speed);
@@ -1886,7 +1983,7 @@ public:
     float init108;                                  // +0x108
     float init10c;                                  // +0x10c
     int controlType;                                // +0x110
-    int field114;                                   // +0x114
+    LevelObject* field114;                          // +0x114, the character that tagged the vehicle
     int init118;                                    // +0x118
     float init11c;                                  // +0x11c
     int defaultRadioStation;                        // +0x120
@@ -2916,6 +3013,67 @@ void Vehicle::UpdateCarSounds()
 void Vehicle::UnRegisterCarSoundsCallbacks()
 {
     CarSounds::UnregisterCallbacks();
+}
+
+// Leaves the vehicle the character is on and refilters its collision shapes.
+inline void Character::stopRiding()
+{
+    riding = false;
+    ridingVehicle = 0;
+    for (b2Shape* shape = getBody()->shapeList; shape; shape = shape->next)
+        PhysicAttributes::s_world->Refilter(shape);
+}
+
+// Clears every character and player reference to a vehicle that is about to despawn, and refilters the
+// collision shapes of characters that were riding it. The setter and getter names follow this file's
+// slot names: 9 and 17 of Player, 11 of Character.
+void Vehicle::notifyCharactersOfDespawn()
+{
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (!GameObjectManager::isCharacter(object))
+            continue;
+        Character* character = static_cast<Character*>(object);
+        if (this == character->lastHitVehicle)
+            character->lastHitVehicle = 0;
+        if (this == character->chaseVehicle)
+            character->chaseVehicle = 0;
+        if (character->getVehicle() == this)
+            character->setVehicle(0);
+        if (b2Shape* shape = character->groundShape) {
+            if (shape->GetBody() == getBody())
+                character->groundShape = 0;
+        }
+        if (getTaggedBy() == character) {
+            character->setTaggedVehicle(0);
+            character->aiSetVehicle(0);
+        }
+        if (character->ridingVehicle == this)
+            character->stopRiding();
+    }
+
+    Player* player = Player::s_player;
+    if (this == player->lastHitVehicle)
+        player->lastHitVehicle = 0;
+    if (this == player->chaseVehicle) {
+        player->chaseVehicle = 0;
+        player->_SetTarget(0, true);
+    }
+    if (player->getVehicle() == this) {
+        player->setVehicle(0);
+        player->drivingFlags &= ~2u;
+    }
+    if (player->moveTarget == this)
+        player->moveTarget = 0;
+    if (player->stealVehicle == this)
+        player->stealVehicle = 0;
+    if (b2Shape* shape = player->groundShape) {
+        if (shape->GetBody() == getBody())
+            player->groundShape = 0;
+    }
+    if (this == player->lastUsedVehicle)
+        player->setLastUsedVehicle(0);
+    if (player->ridingVehicle == this)
+        player->stopRiding();
 }
 
 void Vehicle::_processBrake(int)
@@ -4898,6 +5056,11 @@ void Vehicle::SetRotation(const glitch::core::quaternion& rotation)
     rotationZ = angles.Z;
 }
 
+void Vehicle::addPassenger(Character* passenger)
+{
+    passengers.push_back(passenger);
+}
+
 static const char s_bodySkinMorpherMesh[] = "car_body-mesh-morpher-skin";
 static const char s_bodyMorpherMesh[] = "car_body-mesh-morpher";
 static const char s_bodyMesh[] = "car_body-mesh";
@@ -5052,6 +5215,65 @@ void Vehicle::OnDespawn()
         dropSceneNode();
     else
         sceneNode->setVisible(false);
+}
+
+// Adapted from gangstar-wch-decomp 69988911, src/game/vehicles/Vehicle.cpp:4337. The shift tests bit 16
+// of the player's state.
+void Vehicle::disable()
+{
+    if (!isEnabled())
+        return;
+    if (flags & 0x02000000u)
+        tagForKill(false);
+
+    Player* player = Player::s_player;
+    Character* character = player->asCharacter();
+    if (this == player->getVehicle())
+    {
+        CHudManager* hud = CHudManager::s_hudManager;
+        if (hud->m_minimap)
+            hud->m_minimap->setFollowedObject(character);
+        if (character->isInAVehicle() || static_cast<int>(player->stateFlags << 15) < 0)
+        {
+            player->exitVehicle(false);
+            character->setAnimation(83, 1.0f, false, 6, 125, false);
+            hud = CHudManager::s_hudManager;
+            if (hud->m_minimap)
+                hud->m_minimap->setFollowedObject(character);
+        }
+        else
+        {
+            CameraManager::getInstance()->enterMode(0, reinterpret_cast<LevelObject*>(character), 0.3f, false);
+        }
+    }
+    if (this == character->aiGetVehicle())
+        character->aiSetVehicle(0);
+
+    notifyCharactersOfDespawn();
+    stopSiren();
+    _cleanupSounds(true);
+    repair(false);
+    Stop();
+    clean();
+
+    Character* driver = getDriver();
+    if (driver)
+    {
+        if (driver != character)
+        {
+            if (driver->attachedBody)
+            {
+                if (driver->isCurrentPlayer())
+                    static_cast<Player*>(driver)->exitVehicle(true);
+            }
+            else
+            {
+                GameObjectManager::s_gom->despawn(reinterpret_cast<LevelObject*>(driver));
+            }
+        }
+    }
+    aiTarget = 0;
+    LevelObject::disable();
 }
 
 void Vehicle::enable()

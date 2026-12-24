@@ -2122,6 +2122,18 @@
         "_ZN7Vehicle18_adjustEnginePitchEj": {
           "kind": "code",
           "address": "0x345b69"
+        },
+        "_ZN7Vehicle25notifyCharactersOfDespawnEv": {
+          "kind": "code",
+          "address": "0x3473c5"
+        },
+        "_ZN7Vehicle12addPassengerEP9Character": {
+          "kind": "code",
+          "address": "0x34e05d"
+        },
+        "_ZN7Vehicle7disableEv": {
+          "kind": "code",
+          "address": "0x34e661"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -2531,11 +2543,6 @@
           "size": 692,
           "sha256": "cf945b512aadd0a3c320755ded41ad52c8000dc591c30dce4cef24fd4a3d7a2d"
         },
-        "_ZN7Vehicle25notifyCharactersOfDespawnEv": {
-          "address": "0x3473c5",
-          "size": 580,
-          "sha256": "6521f49b2cb133bb83f5ce4312dde5bed8e7c9af9a251d3586aea37abef6875a"
-        },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
           "size": 204,
@@ -2895,6 +2902,42 @@
           "address": "0x437e5d",
           "size": 130,
           "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
+        },
+        "_ZN11LevelObject7disableEv": {
+          "address": "0x2a1b51",
+          "size": 188,
+          "sha256": "a5f690a43bcd8b32cdf3b7d1208c459cff1d87500893ab32d7f5e16b72e140ac"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN13CameraManager9enterModeEiP11LevelObjectfi": {
+          "address": "0x3509a9",
+          "size": 524,
+          "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
+        },
+        "_ZN6Player10_SetTargetEP11LevelObjectb": {
+          "address": "0x329a31",
+          "size": 120,
+          "sha256": "717b76ceba06bf4d913fdedb110f4fc7d71796926e1b313bc87c122a262914e6"
+        },
+        "_ZN9Character16setTaggedVehicleEP7Vehicle": {
+          "address": "0x30cc99",
+          "size": 40,
+          "sha256": "e61c226d76197158b2e1d860bcb76baa8a0f66758c0d90cba9d826d13ecdcfe6"
+        },
+        "_ZNSaIP9CharacterE8allocateEjRj": {
+          "address": "0x3488fd",
+          "size": 80,
+          "sha256": "894cba308f633eb226d9b38b181e102132c36c7f67a610e1cf3840f193840c35"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         }
       },
       "external_globals": {
@@ -3335,7 +3378,7 @@
             ]
           ]
         },
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.156": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.165": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3343,7 +3386,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.156"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.165"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
