@@ -423,6 +423,23 @@ public:
     bool isInCinematic() const;
 };
 
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    int isSoundPlaying(int sound);
+    int playEx(int sound, const Vector3* position, bool loop, float volume, int fadeMs, bool fade,
+               float pitch, void (*callback)());
+    void stop(int sound, int handle, float fadeMs);
+    void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
+    void fireAndForget(int sound, const Vector3& position)
+    {
+        fireAndForget(sound, &position, false, 0);
+    }
+
+    unsigned char unknown0[0x27c];
+    bool positionalOverride;        // +0x27c
+};
+
 class MenuManager {
 public:
     static MenuManager* getInstance();
@@ -694,6 +711,34 @@ public:
     Character* getDriver() const { return driver; }
     void loadExplosion(const char* animation);
     void enableBackfaceCulling(bool enabled);
+    bool isAirborne() const;
+    bool hasAWheelDown() const;
+    bool isCompletelyGrounded() const;
+    void _adjustEnginePitch(unsigned int gear);
+    void stopSfx(int sound, bool& stopping)
+    {
+        if (!stopping) {
+            stopping = true;
+            SoundManager::getInstance()->stop(sound, -1, 500.0f);
+        }
+    }
+    void updateLoopSfx(int soundId, bool active, bool& stopping)
+    {
+        const int playing = SoundManager::getInstance()->isSoundPlaying(soundId);
+        if (!playing)
+            stopping = false;
+        if (!active) {
+            if (playing)
+                stopSfx(soundId, stopping);
+        } else if (!playing) {
+            SoundManager* sound = SoundManager::getInstance();
+            sound->positionalOverride = true;
+            sound->playEx(soundId, 0, true, 1.0f, 0, true, 1.0f, 0);
+            sound->positionalOverride = false;
+        } else if (wasAirborne) {
+            stopSfx(soundId, stopping);
+        }
+    }
     void CreateBody();
     void resetPreviousPos();
     void _setYaw(float radians);
@@ -731,7 +776,8 @@ public:
     unsigned char unknown184[0x18c - 0x184];
     float accelerationAmount;                   // +0x18c
     float brakeScale;                           // +0x190
-    unsigned char unknown194[0x1a9 - 0x194];
+    unsigned char unknown194[0x1a8 - 0x194];
+    bool noLandingSound;                        // +0x1a8
     bool engineOn;                              // +0x1a9
     unsigned char unknown1aa[0x1ac - 0x1aa];
     float brakeForce;                           // +0x1ac
@@ -740,7 +786,8 @@ public:
     glitch::core::vector3df previousPosition;   // +0x210
     unsigned char unknown21c;
     bool jumping;                               // +0x21d
-    unsigned char unknown21e[0x225 - 0x21e];
+    unsigned char unknown21e[0x224 - 0x21e];
+    bool wasAirborne;                           // +0x224
     unsigned char keepEngine : 1;               // +0x225 bit 0
     unsigned char unknown225rest : 7;
     unsigned char unknown226[0x238 - 0x226];
@@ -760,7 +807,10 @@ public:
     float accelerationSQ;                       // +0x288
     unsigned char unknown28c[0x2a0 - 0x28c];
     float maxSpeed;                             // +0x2a0
-    unsigned char unknown2a4[0x3d4 - 0x2a4];
+    unsigned char unknown2a4[0x390 - 0x2a4];
+    bool skidSoundStopping;                     // +0x390
+    bool wheelieSoundStopping;                  // +0x391
+    unsigned char unknown392[0x3d4 - 0x392];
     float unknown3d4;                           // +0x3d4
     float spinAngle;                            // +0x3d8
     unsigned char unknown3dc[0x3fc - 0x3dc];
@@ -980,6 +1030,23 @@ void Moto::Stop()
     if (driver && !driver->isDead() && !driver->chaseVehicle)
         driver->playAnimation(159, 1.0f, 0, 6, 125, 0);
     riderAccelerating = false;
+}
+
+void Moto::playDriveSfx(unsigned int gear)
+{
+    const bool enabled = (flags & 0x10) && getDriver() == Player::s_player;
+    if (!enabled)
+        return;
+    updateLoopSfx(299, driftAmount > 0.0f && isCompletelyGrounded(), skidSoundStopping);
+    updateLoopSfx(282, (flags & 2) && (wheels[0].skidding || wheels[1].skidding) && controlMode == 1, wheelieSoundStopping);
+    if (isAirborne() && !noLandingSound)
+        wasAirborne = true;
+    if (wasAirborne && hasAWheelDown()) {
+        wasAirborne = false;
+        SoundManager::getInstance()->fireAndForget(getSmallImpactSound(), GetPosition());
+    }
+    if (gear > 1)
+        _adjustEnginePitch(gear);
 }
 
 void Moto::_processBrake(int)

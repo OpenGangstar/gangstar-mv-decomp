@@ -44,3 +44,8 @@ The saved form was rebuilt unchanged (516 bytes against 520). Findings:
 The function is at its limit of 6 attempts. Because points 3 and 4 are open there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `CarPlayDriveSfx.cpp` in today's `Car.cpp`: 516/520, 343 differing bytes.
+
+## Hint from `Moto::playDriveSfx` (2026-12-25, r29-w8, nothing compiled for this function)
+
+The Moto version is exact now, see `docs/matches/MotoPlayDriveSfx-research.md`. Its form should carry over: an inline helper for a loop sound with the
+active state as a parameter, a second helper for the stop code, a local `bool` for the two early tests, and no `__builtin_expect`.
