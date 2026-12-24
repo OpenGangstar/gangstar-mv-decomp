@@ -1,0 +1,133 @@
+diff --git a/src/game/ui/MenuState.cpp b/src/game/ui/MenuState.cpp
+index 09b924ad..e5d4b545 100644
+--- a/src/game/ui/MenuState.cpp
++++ b/src/game/ui/MenuState.cpp
+@@ -27,6 +27,7 @@ extern "C" {
+ int strcmp(const char* first, const char* second);
+ char* strstr(const char* text, const char* pattern);
+ char* strcat(char* destination, const char* source);
++char* strcpy(char* destination, const char* source);
+ int sprintf(char* destination, const char* format, ...);
+ void appDebugLog(const char* tag, const char* message);
+ int nativeOpenGLive(int mode);
+@@ -164,15 +165,16 @@ public:
+                 pointer->addRef();
+         }
+     }
++    T* operator->() const { return pointer; }
++    void drop()
++    {
++        pointer->dropRef();
++        pointer = 0;
++    }
+ private:
+     T* pointer;
+ };
+ 
+-class character {
+-public:
+-    weak_proxy* get_weak_proxy() const;
+-};
+-
+ template <class T>
+ class weak_ptr {
+ public:
+@@ -185,11 +187,56 @@ public:
+         else
+             proxy = 0;
+     }
++    // Forgets an object that no longer exists.
++    T* get_ptr()
++    {
++        if (pointer) {
++            if (!proxy->alive) {
++                proxy.drop();
++                pointer = 0;
++            }
++        }
++        return pointer;
++    }
+ private:
+     smart_ptr<weak_proxy> proxy;
+     T* pointer;
+ };
+ 
++// A string of up to 14 characters in place, or a heap buffer when the size byte is -1.
++class tu_string {
++public:
++    const char* get_buffer() const
++    {
++        if (static_cast<unsigned char>(m_local.m_size) == 0xFF)
++            return m_heap.m_buffer;
++        return m_local.m_buffer;
++    }
++    const char* c_str() const
++    {
++        if (m_local.m_size == -1)
++            return m_heap.m_buffer;
++        return m_local.m_buffer;
++    }
++
++private:
++    struct Local { char m_size; char m_buffer[15]; };
++    struct Heap { char m_all_ones; int m_size; int m_capacity; char* m_buffer; };
++    union {
++        Local m_local;
++        Heap m_heap;
++    };
++};
++
++class character {
++public:
++    weak_proxy* get_weak_proxy() const;
++
++    unsigned char unknown0[0x3c];
++    weak_ptr<character> m_parent;           // +0x3c (proxy), +0x40 (pointer)
++    tu_string m_name;                       // +0x44
++};
++
+ }  // namespace gameswf
+ 
+ namespace std {
+@@ -234,11 +281,12 @@ public:
+     public:
+         const char* GetCharacterPath();
+ 
+-        int unknown0;
++        gameswf::character* character;  // +0
+         const char* characterName;  // +4
+         int type;                   // +8
+         unsigned char unknown12[36 - 12];
+         bool consumed;  // +36
++        char characterPath[256];  // +37, empty until GetCharacterPath builds it
+     };
+ 
+     static void ClearFonts(gameswf::player_context* context);
+@@ -3389,3 +3437,27 @@ save:
+     preferences.SampleAndSave(Preferences::GetDefaultFilename());
+     return false;
+ }
++
++// Builds and caches the dotted path of the event's character: collects the names of the character and its
++// ancestors, then joins them from the root.
++const char* RenderFX::Event::GetCharacterPath()
++{
++    if (!characterPath[0]) {
++        const char* names[32];
++        int count = 0;
++        for (gameswf::character* node = character; node != 0; node = node->m_parent.get_ptr()) {
++            if (node->m_name.get_buffer()[0] != 0)
++                names[count++] = node->m_name.c_str();
++        }
++
++        char* path = characterPath;
++        strcpy(path, "");
++        while (count != 0) {
++            --count;
++            strcat(path, names[count]);
++            if (count != 0)
++                strcat(path, ".");
++        }
++    }
++    return characterPath;
++}
