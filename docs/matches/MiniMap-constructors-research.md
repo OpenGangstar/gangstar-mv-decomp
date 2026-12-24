@@ -1,4 +1,19 @@
-# MiniMap constructors (Miami C1 0x2bbeb4, C2 0x2bbf7c, 200 B): nonmatching
+# MiniMap constructors (Miami C1 0x2bbeb4, C2 0x2bbf7c, 200 B each)
+
+## Update 2026-12-25: matched (attempt 8, r29-w6)
+
+`src/game/hud/MiniMap.cpp`, unit `tu-mini-map`. Two causes:
+
+- Touch region (attempt 7): copies of both corners and the new upper corner are `vector2d` objects constructed directly in the constructor. Each inlined
+  constructor leaves a label that ends its basic block. The coordinates are then loaded before the sums, and both sums are finished before
+  the first store, as in retail.
+- Member stores (attempt 8): the list constructor value-initializes its node base (`list() : _M_node()`) before it links the node to itself. The
+  two zero stores disappear, but the zero is already in r3 when the list address is formed, so the address goes to r2.
+
+`TargetMarker::getInstance` is marked `noinline`, because retail keeps its weak copy and calls it here. It no longer needs `kept_weak`.
+
+The history below is unchanged.
+
 
 Best attempt: `MiniMapConstructors.cpp` here. It is a GOT unit with the standard
 flags. Everything up to and including `TargetMarker::getInstance()->init(...)`

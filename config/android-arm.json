@@ -77063,6 +77063,14 @@
         "_ZN7MiniMap6updateEd": {
           "kind": "code",
           "address": "0x2bbae5"
+        },
+        "_ZN7MiniMapC1EP7ASpriteiiii": {
+          "kind": "code",
+          "address": "0x2bbeb5"
+        },
+        "_ZN7MiniMapC2EP7ASpriteiiii": {
+          "kind": "code",
+          "address": "0x2bbf7d"
         }
       },
       "external_functions": {
@@ -77185,6 +77193,22 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
+        },
+        "_ZN12TargetMarker4initEP7ASpriteii": {
+          "address": "0x2bf055",
+          "size": 8,
+          "sha256": "6fa9f7c8530124043164b5bc9d18624f9ba7910e14cc8dea62ea7e3ed1740a28"
+        },
+        "_ZN13VirtualButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
+          "address": "0x2bfc69",
+          "size": 208,
+          "sha256": "0ef9537f58ecc9ce8b0507142b0f6f0f9c813248811ee083cb4c1f5a2b6b42a8"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       },
       "external_globals": {
@@ -77219,9 +77243,6 @@
         "name": "MiniMap.cpp",
         "file_symbol_index": 3493
       },
-      "kept_weak": [
-        "_ZN12TargetMarker11getInstanceEv"
-      ],
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5b9af4",

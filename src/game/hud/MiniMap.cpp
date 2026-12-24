@@ -4,11 +4,10 @@
 //
 // Defined here: TargetMarker::getInstance, folded in from the ui-1 pool worker
 // (TargetMarkerGetInstance.cpp). It is a header inline that retail keeps as a WEAK copy
-// in this TU; its callers here are not matched yet, so it is marked used and listed in
-// kept_weak. The tracking-list members and the destructors follow; the STLport list
-// shapes are those of EventManager.cpp.
+// in this TU, called by the constructors. The tracking-list members, the destructors and the
+// constructors follow; the STLport list shapes are those of EventManager.cpp.
 //
-// Not matched yet: the constructors, _calculateXYOffset and draw2d (see
+// Not matched yet: _calculateXYOffset and draw2d (see
 // nonmatching/hud). Class views are partial: offsets are those of the retail accesses.
 
 void* CustomAlloc(unsigned int size);
@@ -108,7 +107,8 @@ public:
     typedef _List_iterator<T, _Nonconst_traits<T> > iterator;
     typedef _List_iterator<T, _Const_traits<T> > const_iterator;
 
-    list() { _M_node._M_prev = _M_node._M_next = &_M_node; }
+    // The node base is value-initialized first, as in STLport's _STLP_alloc_proxy.
+    list() : _M_node() { _M_node._M_prev = _M_node._M_next = &_M_node; }
     ~list() { clear(); }
 
     iterator begin() { return iterator(_M_node._M_next); }
@@ -162,8 +162,32 @@ private:
 // ---------------------------------------------------------------------------
 
 namespace glitch {
+namespace core {
+template <class T>
+class vector2d {
+public:
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector2d& other) : X(other.X), Y(other.Y) {}
+    vector2d& operator=(const vector2d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+
+    T X;
+    T Y;
+};
+typedef vector2d<float> vector2df;
+}
 namespace scene {
 class ISceneNode;
+}
+}
+
+namespace EvVButton {
+namespace ButtonType {
+enum Type { MiniMap = 9 };
 }
 }
 
@@ -241,12 +265,14 @@ public:
     TargetMarker();
     ~TargetMarker();
 
-    // A function-local static, guarded by __cxa_guard_acquire/release.
-    __attribute__((used)) static TargetMarker* getInstance()
+    // A function-local static, guarded by __cxa_guard_acquire/release. noinline: retail keeps the
+    // weak copy and calls it from the constructors; GCC would inline it here.
+    __attribute__((noinline)) static TargetMarker* getInstance()
     {
         static TargetMarker map;
         return &map;
     }
+    void init(ASprite* sprite, int markerFrame, int targetFrame);
 
 private:
     ASprite* sprite;   // +0
@@ -280,11 +306,15 @@ public:
 };
 
 struct HudTouchRegion {
-    float coordinates[4];
+    HudTouchRegion() : UpperLeftCorner(0.0f, 0.0f), LowerRightCorner(0.0f, 0.0f) {}
+
+    glitch::core::vector2df UpperLeftCorner;
+    glitch::core::vector2df LowerRightCorner;
 };
 
 class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
+    HudElement(ASprite* sprite, int frame, bool hand);
     virtual ~HudElement();
     virtual void update(double elapsed);
     virtual void hide();
@@ -313,6 +343,7 @@ protected:
 
 class VirtualButton : public HudElement {
 public:
+    VirtualButton(ASprite* sprite, int frame, EvVButton::ButtonType::Type type, bool hand);
     virtual void update(double elapsed);
     virtual void processTouch(long touch);
     virtual void processTouchRelease();
@@ -334,6 +365,8 @@ struct TrackedObject {
 
 class MiniMap : public VirtualButton {
 public:
+    MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, int mapId);
+
     // The key function: this file emits the vtable.
     virtual void update(double elapsed);
     virtual ~MiniMap();
@@ -349,13 +382,17 @@ private:
 
     TrackedObjectList trackedObjects;  // +92
     LevelObject* followedObject;       // +100
-    unsigned char unknown104[4];
+    int iconSize;                      // +104
     float scale;                       // +108
-    unsigned char unknown112[16];
+    int unknown112;
+    int unknown116;
+    int unknown120;
+    int unknown124;
     float minimumSpeed;                // +128
     float maximumSpeed;                // +132
     float minimumScale;                // +136
     float maximumScale;                // +140
+    int mapId;                         // +144
 };
 
 // Zooms the map with the speed of the followed object and advances the animated icons.
@@ -447,4 +484,20 @@ MiniMap::~MiniMap()
         delete (*it).icon;
         trackedObjects.erase(it);
     }
+}
+
+// Pulls the touch region in by the icon size on every side.
+MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, int mapId)
+    : VirtualButton(sprite, frame, EvVButton::ButtonType::MiniMap, true), followedObject(0), iconSize(4),
+      scale(1.0f), unknown112(0), unknown116(0), unknown120(0), unknown124(0), minimumSpeed(20.0f),
+      maximumSpeed(100.0f), minimumScale(0.9f), maximumScale(1.5f), mapId(mapId)
+{
+    TargetMarker::getInstance()->init(sprite, markerFrame, targetFrame);
+    const float margin = static_cast<float>(iconSize);
+    const glitch::core::vector2df upperLeft(touchRegion.UpperLeftCorner);
+    const glitch::core::vector2df inset(margin + upperLeft.X, margin + upperLeft.Y);
+    const glitch::core::vector2df lowerRight(touchRegion.LowerRightCorner);
+    touchRegion.UpperLeftCorner = inset;
+    touchRegion.LowerRightCorner.X = lowerRight.X - margin;
+    touchRegion.LowerRightCorner.Y = lowerRight.Y - margin;
 }
