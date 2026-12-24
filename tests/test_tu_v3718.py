@@ -1,6 +1,7 @@
 """got-tools-v3.7.18: bindings that only a foreign COMDAT function uses, and a WEAK vtable that only its own
 class's foreign destructors refer to (ASprite.cpp's Rct<int>)."""
 
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -8,7 +9,8 @@ from tools import got_generic as g
 from tools import tu_rules as r
 from tools.elf import ElfFile, Section, Symbol
 from tools.project import Relocation
-from tests.test_tu_v3714 import ATOF, CALL, DIGESTS, FADD, GOT_BREL, SCHECK, SIZE, STAND_IN, WLM, site, spec, unit_object
+from tests.test_tu_v3714 import (ATOF, CALL, DIGESTS, FADD, GOT_BREL, PLACE, SCHECK, SIZE, STAND_IN, WLM, site,
+                                  spec, unit_object)
 from tests.test_tu_v376 import CAR, KEY
 
 VEHICLE = {"name": "Vehicle.cpp", "file_symbol_index": 14083}
@@ -33,6 +35,32 @@ class ForeignBindingTests(unittest.TestCase):
         analysis = self.analyze()
         self.assertEqual(analysis["extra_only_bindings"], ["__aeabi_fadd"])
         self.assertEqual(analysis["sites"], [])
+        self.assertEqual(analysis["foreign_sites"], [{"function": ATOF, "offset": 8, "type": CALL, "implicit": 0,
+                                                      "symbol": "__aeabi_fadd", "kind": "plt"}])
+
+    def test_a_use_counts_only_for_the_declared_kind(self):
+        # A compared use of one kind does not excuse the other kind in an undeclared extra.
+        extras = {"extra_definitions": sorted([ATOF, STAND_IN])}
+        self.refuse(self.BAN + SCHECK, (site(2, 8, CALL, 3), site(3, 0, GOT_BREL, 3)),
+                    unit_object(imports=(SCHECK,), extra=True), external_functions=None,
+                    external_globals={SCHECK: WLM}, **extras)
+        self.refuse(self.BAN + "__aeabi_fadd", (site(2, 8, GOT_BREL, 3), site(3, 0, CALL, 3)),
+                    unit_object(extra=True), **extras)
+
+    def test_the_declared_address_is_compared_with_the_linked_site(self):
+        # In replay too: a false declaration differs from the branch in the linked image.
+        image = SimpleNamespace(read_at=lambda address, size: b"\0" * size)
+        analysis = {"sections": {}, "starts": {ATOF: PLACE},
+                    "sites": [{"function": ATOF, "offset": 8, "type": CALL, "implicit": 0, "symbol": "x", "kind": "thumb"}]}
+        for address, wrong in (("0x56d9b9", False), ("0x56dab9", True)):
+            with self.subTest(address=address), patch.object(g, "_branch", return_value=("bl", 0x56D9B8)), \
+                    patch.object(g, "validate_spec", return_value=({"x": {"address": address}}, {}, {})):
+                unit = {"verification_mode": r.TU_MODE}
+                if wrong:
+                    with self.assertRaisesRegex(ValueError, "call to x resolved to bl 0x56d9b8"):
+                        g.validate_linked_sites(image, analysis, unit, {})
+                else:
+                    self.assertEqual(len(g.validate_linked_sites(image, analysis, unit, {})), 1)
 
     def test_got_literal_is_extra_only(self):
         analysis = self.analyze((site(2, 8, GOT_BREL, 3),), unit_object(imports=(SCHECK,)),
@@ -52,6 +80,18 @@ class ForeignBindingTests(unittest.TestCase):
         for offset in (SIZE - 2, SIZE):
             with self.subTest(offset=offset):
                 self.refuse(self.BAN + "__aeabi_fadd", (site(2, offset, CALL, 3),), unit_object(tail=bytes(4)))
+
+    def test_members_of_a_shared_section(self):
+        # Two foreign functions in one section, 8 bytes of padding apart: offsets are the member's own.
+        members = [{"name": "a", "address": 0x100, "retail_size": 8}, {"name": "b", "address": 0x110, "retail_size": 12}]
+        extra = {"name": "a", "address": 0x100, "retail_size": 28, "members": members}
+        unit = spec(library_comdats=None, foreign_comdats={"a": DIGESTS, "b": DIGESTS})
+        for location, expected in ((0, ("a", 0)), (4, ("a", 4)), (6, None), (12, None), (16, ("b", 0)),
+                                   (24, ("b", 8)), (26, None)):
+            with self.subTest(location=location):
+                row = g.compared_foreign_site(unit_object(), unit, extra, site(2, location, CALL, 3))
+                self.assertEqual(row and (row["function"], row["offset"]), expected)
+        self.assertIsNone(g.compared_foreign_site(unit_object(), unit, extra, site(3, 0, CALL, 3)))  # not code
 
     def test_only_calls_and_got_literals(self):
         for kind in (2, 24):
@@ -107,7 +147,20 @@ class VtableGroupTests(unittest.TestCase):
     def test_closed_group(self):
         reached = self.check(self.CLOSED)
         self.assertEqual(set(reached), {D0, D1, VTABLE})
-        self.assertEqual(reached[VTABLE], [])
+        self.assertEqual(reached[VTABLE], [".text." + D0, ".text." + D1])
+
+    def test_a_selected_call_of_a_destructor_uses_the_ordinary_rule(self):
+        reached = self.check([*self.CLOSED, ref(1, 2)])
+        self.assertIn(".text." + KEY, reached[D1])
+        self.assertEqual(reached[VTABLE], [".text." + D0, ".text." + D1])
+
+    def test_a_foreign_function_that_is_no_destructor_ends_the_exception(self):
+        # Both for a reference beside the destructors' and for a section that a destructor shares.
+        with patch.object(g, "vtable_destructors", return_value={D1}):
+            for sites in (self.CLOSED, [ref(3, 4), ref(4, 2, 2), ref(4, 3, 2)]):
+                with self.subTest(sites=len(sites)), \
+                        self.assertRaisesRegex(ValueError, "a foreign COMDAT is not referenced"):
+                    self.check(sites)
 
     def test_a_destructor_the_vtable_does_not_reach(self):
         with self.assertRaisesRegex(ValueError, f"{D0}: a foreign COMDAT is not referenced"):
