@@ -72612,6 +72612,10 @@
           "address": "0x30e6f5",
           "kind": "code"
         },
+        "_ZN9Character16aiSetDestinationEP11LevelObject": {
+          "address": "0x31c795",
+          "kind": "code"
+        },
         "_Z13InitAllInOnesv": {
           "address": "0x31c8ad",
           "kind": "code"
@@ -74065,8 +74069,7 @@
         }
       },
       "kept_weak": [
-        "_ZNK18AllInOneDefinition10GetMeshIdxEPKc",
-        "_ZNK9Character9isDrivingEv"
+        "_ZNK18AllInOneDefinition10GetMeshIdxEPKc"
       ],
       "local_extras": {
         "_ZL10setAroundZRN6glitch4core10quaternionEf": {

@@ -7856,6 +7856,40 @@ bool Character::canMoveInCover(bool left) const
     return result != -1;
 }
 
+void Character::aiSetDestination(LevelObject* object)
+{
+    aiDestination = object;
+    if (object
+        && ((!GameObjectManager::isVehicle(object) && !GameObjectManager::isCharacter(object)) || object->sceneNode)) {
+        destinationPending = true;
+        if (GameObjectManager::isCharacter(aiDestination)) {
+            const Character* character = static_cast<Character*>(aiDestination);
+            if (character->isDriving()) {
+                if (!unknown1648) {
+                    Vehicle* vehicle = static_cast<Character*>(aiDestination)->getVehicle();
+                    if (GameObjectManager::isMoto(vehicle) || GameObjectManager::isBoat(vehicle))
+                        unknown1648 = vehicle->getClosestEntryPoint(*this);
+                    else
+                        unknown1648 = 1;
+                }
+                aiDestination = static_cast<Character*>(aiDestination)->getVehicle();
+                destinationLimitSquared = 900;
+            } else {
+                destinationLimitSquared = 7225;
+            }
+        } else if (GameObjectManager::isVehicle(aiDestination)) {
+            destinationLimitSquared = 900;
+        } else if (!static_cast<const Character*>(this)->isDriving()) {
+            destinationLimitSquared = 225;
+        } else {
+            destinationLimitSquared = 62500;
+        }
+    } else {
+        destinationPending = false;
+    }
+    destinationReached = false;
+}
+
 void Character::reparentToWorld()
 {
     glitch::scene::ISceneNode* parent = sceneNode->getParent();
