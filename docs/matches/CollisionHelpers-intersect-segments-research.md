@@ -1,4 +1,22 @@
-# CollisionHelpers::intersect research
+# CollisionHelpers::intersect(Segment2D, Segment2D) research
+
+## Update 2026-12-25: matched
+
+The function is exact in `tu-collision-helpers` (704 bytes, attempt 8). Two changes were needed.
+
+- Attempt 7: the unit's current `b2Vec2` operators (empty constructor, member stores), and the
+  cross products written out in the function. This fixed the tail and `t = uNum * inv`. Only the
+  spill slots still differed (12 bytes).
+- Attempt 8: the bounds use STLport's `std::min(a.start.x, a.end.x)` and `std::max(...)`, which take
+  and return `const T&`, instead of Box2D's by-value `b2Min` and `b2Max`. The `phiprop` pass turns
+  the selected addresses into new PHI nodes, whose SSA versions come from the released names. That
+  changes the pseudo numbers, and so the order of spill slots with equal frequency.
+
+A hint that pointed there: retail compares `end < start` for the minimum and `end > start` for the
+maximum. `std::min(start, end)` tests `b < a` and `std::max(start, end)` tests `a < b`, which GCC
+swaps, so the plain argument order gives both. With `b2Min` the arguments had to be reversed.
+
+The rest of this note is the earlier research. The saved source file it names was removed.
 
 Inactive source for `_ZN16CollisionHelpers9intersectERKNS_9Segment2DES2_RfS3_R6b2Vec2`
 (0x29c91d, 704 bytes). No credit and no WCH counterpart. This is a Box2D-style 2D segment intersection.

@@ -58631,6 +58631,10 @@
         "_ZN16CollisionHelpers12canGoToPointERKNS_9Capsule2DES2_RfR6b2Vec2": {
           "kind": "code",
           "address": "0x29d07d"
+        },
+        "_ZN16CollisionHelpers9intersectERKNS_9Segment2DES2_RfS3_R6b2Vec2": {
+          "kind": "code",
+          "address": "0x29c91d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -58639,11 +58643,6 @@
         "file_symbol_index": 2033
       },
       "external_functions": {
-        "_ZN16CollisionHelpers9intersectERKNS_9Segment2DES2_RfS3_R6b2Vec2": {
-          "address": "0x29c91d",
-          "size": 704,
-          "sha256": "16348cb2ce47b935fb82ffbadf4394795e180fae17850ee370e94f11776400df"
-        },
         "_ZN6b2Vec29NormalizeEv": {
           "address": "0x29cf05",
           "size": 90,
