@@ -13,3 +13,11 @@
 
 2026-12-24: this file compiled once more, unchanged, with the present flags of `tu-application`:
 184 bytes for both constructors, same difference.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): cause narrowed
+
+Retail uses r1 for the list offsets and r2 for the list addresses, ours r2 and r3. So r3 is occupied while the lists are initialised.
+The only value that fits is the zero of the later stores: it must be set before the lists, although its first use comes after them. The
+offset 0x1799c is then loaded separately, because r2 no longer holds 0x17998 as its own previous value. Snippets with an unrelated class showed that none of
+these list constructors leaves such a zero: STLport's proxy with a copied empty node, a node constructor that zeroes both links, a value-initialised
+node, a chained assignment. The tree passes remove the dead zeros each time.

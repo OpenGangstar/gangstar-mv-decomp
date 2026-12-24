@@ -13,3 +13,9 @@
 - Forms tried:
   - The clamp as an if/else chain, with `<=` / `>=` / `>`, as glitch `core::clamp` (min_/max_ by reference), or as two ternaries.
   - The pitch tests ordered eq-first, lt-first, or as a default 1.1 with `!=`.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): remaining difference corrected
+
+The saved form does contain both runtime tests that the list above calls missing. What is left is the place of the `volume == 1.0f` test and, probably as a
+consequence, the registers of `excess` and `volume` (r5 and r8 in retail, r6 and r5 here). After threading that block has frequency 0 in the saved form and
+goes to the end. In retail it follows the clamp to 1, so it must have a frequency above 0.

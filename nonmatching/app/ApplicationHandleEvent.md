@@ -23,3 +23,11 @@
 2026-12-24: this file compiled once more, unchanged, with the present flags of `tu-application`
 (`-finline-limit=72` and `-fstack-protector` among them): 320 bytes, further from retail's 476
 than with the calibrated flags.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): cause known, no source form
+
+The place of the `isLocked()` block depends on one probability. The branch after `isMinimapVisible()` goes to that block with 29%, because of
+the call in it. In the simulator every value from 36% to 49.5% gives retail's order exactly, with all other probabilities
+unchanged. 39% is what GCC computes when the other edge is also predicted as an early return. That would be the case in a small
+function `return visible && !locked;` that GCC inlines only after its profile pass. The simulated frequencies after such an inlining did not give
+retail's order, so this is not a proposal.

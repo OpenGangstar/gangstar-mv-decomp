@@ -55,3 +55,11 @@ Attempts (6 of 6):
 
 Next hypothesis: the end address needs a higher pseudo number than position Y and must come
 first in the compare, as if it were computed by PRE or by the loop test itself.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): cause narrowed
+
+In all tree passes the loop test is `it$node_17 != D.2608_125`. GCC puts the operand with the lower SSA version first. The iterator has the low version because
+its name is created when the iterator variable goes into SSA form, and the end address gets its name later, when `end()` is inlined.
+Retail's `cmp end, it` needs the end address to be a variable of the function itself (a named local or a cached `end`), or the
+iterator to be renamed by PRE. A named `const` end iterator in front of the loop is untested as far as the note shows. The three register and slot exchanges
+probably follow from the number of the end address, but that was not derived, so there is no proposal.

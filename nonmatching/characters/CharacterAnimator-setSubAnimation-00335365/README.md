@@ -24,3 +24,11 @@ The compiled output is 324 bytes against 328. All arithmetic, the branchless `bl
 ## Next hypothesis
 
 The equal-case block placement probably comes from a different CFG shape, for example a separate inline helper or a `switch`. Both remaining differences are probably caused by the same thing.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): cause of the layout known
+
+The saved source gives 328 bytes with the present unit flags. In the simulator one changed probability gives retail's block order: the
+branch to the block that copies into `mainClip` must be 28% instead of 13.7%. 28% is the prediction for `== -1` alone; the rest comes from the
+`isSubAnimation` call in the same block. So in the original that call was not in the first block of the branch. No natural
+form that separates them was found. The scratch registers r1 and r2 of the two copy blocks are also exchanged, which suggests that the default block comes
+before this one in the source.

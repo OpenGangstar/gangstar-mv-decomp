@@ -16,3 +16,8 @@ which reads `behaviors[i]->name` directly with no locals, both with and without
 If it is matched later, the unit's strings can become plain literals: retail
 0x5ba800-0x5ba8db is one pool in source order, except "Player", which retail
 pooled at 0x5b7d1c.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): measured only
+
+In the allocator dump the GOT base (r156) has cost 13924 inside the first loop, more than the behaviour name (r147, 8324) and the
+`behaviors` pointer (r148, 8412), so it gets the low register. Retail needs the opposite. No source cause was found.

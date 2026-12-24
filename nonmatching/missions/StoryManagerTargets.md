@@ -110,3 +110,8 @@ against 94 at 0x2ce408, and the verifier accepts a local extra only when it is n
 old empty stand-in does not help: without the clone the shared `__copy_trivial` loses two uses, and `addHitTarget` depends on them.
 So `addHitTarget` now waits only for a growth clone of at most 94 bytes. The clone differs in one respect: ours keeps the
 byte count in sl and saves two high registers (see StoryManagerAddTargets.md for its earlier forms).
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): updateHitList (0x2ce338)
+
+The two bytes are the operand order of one compare, which follows the SSA versions of the two names. An untested idea, low confidence: build the function on the vector
+view with STLport's `erase(iterator)`, which returns the position, so that the position gets a version above the renamed `finish`.

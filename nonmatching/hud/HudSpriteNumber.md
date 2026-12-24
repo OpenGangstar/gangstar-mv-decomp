@@ -34,6 +34,19 @@ How the source is built:
 - The right-aligned y path computes the height into a local first.
 - Both loops are index loops.
 
+Only block placement is left. Retail places the cold blocks in this order: posX=4, posY=4, the centred-y block, the centred-x block. GCC emits the centred blocks before the `=4` blocks, with matching r0/r1 swaps in the frames[0] loads.
+
+Seven arrangements of the y/x if-chains were tried (nested `>=`, `>0`-first, `!=0`). None improved on the source as written.
+
+2026-12-24: compiled once more, unchanged, inside `tu-application` with its flags and the file's
+data layout (`nonmatching/app/ApplicationFrame.patch`), instantiated by `_Draw`. Bytes that
+differ outside relocations: int 68 of 480, unsigned 64 of 480, float 214 (508 bytes, retail 504).
+Not selectable.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): explained
+
+With `> 0` as the second test of both chains GCC predicts the right-aligned case at 73%, so the centred blocks become rarer than the "= 4" blocks. The
+simulator gives retail's order for all three types. Value range propagation still turns the test into `!= 0`. The complete text is in the round's proposal file `rollout/r21/proposals/0x2891f4.md`. No changed form was compiled; the attempt count is unchanged.
 Block placement: both if-chains test below zero, above zero and zero, in that order. GCC predicts `> 0` as
 likely, so the centred blocks become rarer than the `= 4` blocks and move behind them. Earlier forms tested
 `== 0` or `!= 0`, which gives no prediction, and their centred blocks came first.
