@@ -315,6 +315,11 @@ static const char kPhoneLanguageFormat[] STRING_SECTION(_ZL20kPhoneLanguageForma
 static const char kAchievementsPath[] STRING_SECTION(_ZL17kAchievementsPath) = "./Achievements.gmap";
 static const char kColorTargetName[] STRING_SECTION(_ZL16kColorTargetName) = "MRTColorTarget";
 static const char kIntegerFormat[] STRING_SECTION(_ZL14kIntegerFormat) = "%i";
+static const char kFormatHundredths[] STRING_SECTION(_ZL17kFormatHundredths) = "%.02f";
+static const char kFormatTwoDigits[] STRING_SECTION(_ZL16kFormatTwoDigits) = "%02d";
+static const char kFormatFiveDigits[] STRING_SECTION(_ZL17kFormatFiveDigits) = "%05d";
+static const char kFormatThreeDigits[] STRING_SECTION(_ZL18kFormatThreeDigits) = "%03d";
+static const char kFormatFourDigits[] STRING_SECTION(_ZL17kFormatFourDigits) = "%04d";
 static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
 
 namespace std {
@@ -750,7 +755,7 @@ struct ScreenSize {
     int Height;
 };
 
-class CMaterialVertexAttributeMap;
+class CVertexAttributeMap;
 
 struct SColor {
     SColor(unsigned char a, unsigned char r, unsigned char g, unsigned char b) : A(a), R(r), G(g), B(b) {}
@@ -825,7 +830,7 @@ public:
     virtual void setClearColor(SColor color);          // +0xbc
 
     void setMaterial(const boost::intrusive_ptr<CMaterial>& material, unsigned char technique,
-                     const boost::intrusive_ptr<const CMaterialVertexAttributeMap>* map);
+                     const boost::intrusive_ptr<CVertexAttributeMap>* map);
     void setViewport(const core::rect<int>& viewport) { targetsEnd[-1]->setViewport(viewport); }
     bool getTextureCreationFlag(unsigned int flag) const { return (features & flag) != 0; }
     void setOrientation(E_ORIENTATION orientation);
@@ -3424,6 +3429,40 @@ static inline bool canUseRenderTarget(const glitch::video::IVideoDriver* driver)
     return g_enableRenderTarget && (driver->flags & 1);
 }
 
+// The render target sizes selected by g_viewportConfigIdx, as width and height pairs.
+static const int g_viewportConfig[] = {640, 480, 768, 512, 800, 600, 1024, 768, 800, 480};
+
+// A deque iterator; a node holds 32 pointers.
+template <class T>
+struct DequeIterator {
+    DequeIterator(const DequeIterator& other)
+        : current(other.current), first(other.first), last(other.last), node(other.node) {}
+    int operator-(const DequeIterator& other) const
+    {
+        return 32 * (node - other.node - 1) + (current - first) + (other.last - other.current);
+    }
+
+    T* current;  // +0
+    T* first;    // +4
+    T* last;     // +8
+    T** node;    // +12
+};
+
+template <class T>
+struct Deque {
+    unsigned int size() const
+    {
+        const DequeIterator<T> begin = start;
+        return finish - begin;
+    }
+
+    DequeIterator<T> start;   // +0
+    DequeIterator<T> finish;  // +16
+    T** map;
+    unsigned int mapSize;
+};
+extern Deque<void*> gCollisionSegmentHandles;
+
 // Prints a non-negative value with the digit frames of the HUD sprite. A negative x or y places the
 // text 4 pixels from the left or top edge, zero centres it, and a positive one places it 4 pixels
 // from the right or bottom edge.
@@ -3474,10 +3513,250 @@ void displayNumberWithHUDSprite(T value, int x, int y, const char* format)
     }
 }
 
-// The retail caller, _Draw, is not matched yet.
-template void displayNumberWithHUDSprite<int>(int value, int x, int y, const char* format);
-template void displayNumberWithHUDSprite<unsigned int>(unsigned int value, int x, int y, const char* format);
-template void displayNumberWithHUDSprite<float>(float value, int x, int y, const char* format);
+// Draws one frame. While an interrupt is being loaded, the HUD, the menus and the copy of
+// the render target to the screen are skipped.
+void Application::_Draw()
+{
+    if (GSInterruptLoading::IsLoading) {
+        unsigned int start = glitch::os::Timer::getMicroSeconds();
+        if (!stateMachine->isDrawable())
+            return;
+        if (gSkipRender > 0) {
+            --gSkipRender;
+            return;
+        }
+
+        glitch::video::IVideoDriver* driver = device->videoDriver;
+        glitch::scene::CSceneManager* sceneManager = device->sceneManager;
+        driver->unknown104 = 0x60;
+        driver->setClearColor(glitch::video::SColor(0, 0, 0, 255));
+        if (g_enableViewportConfig && g_enableRenderTarget) {
+            driver->pushRenderTarget(g_target);
+            g_renderTargetWidth = g_viewportConfig[g_viewportConfigIdx * 2];
+            g_renderTargetHeight = g_viewportConfig[g_viewportConfigIdx * 2 + 1];
+            driver->setViewport(
+                glitch::core::rect<int>(0, 0, g_renderTargetWidth, g_renderTargetHeight));
+            g_sourceRect.UpperLeftCorner.X = 0;
+            g_sourceRect.UpperLeftCorner.Y = 0;
+            g_sourceRect.LowerRightCorner.X = g_renderTargetWidth - 1;
+            g_sourceRect.LowerRightCorner.Y = g_renderTargetHeight - 1;
+        }
+        driver->beginScene();
+        driver->clearBuffers(3);
+        sceneManager->drawAll(-123456.0f, 0);
+        if (drawAll) {
+            sceneManager->slot15(0);
+            if (g_sleepLittle)
+                glf::Thread::Sleep(5);
+        }
+        ListIterator<IDrawable*> it = sceneDrawables.begin();
+        while (sceneDrawables.end() != it) {
+            (*it)->draw();
+            ++it;
+        }
+        DebugConsole::getInstance()->draw();
+        GS3DStuff::flushBufferedLines();
+        driver->endScene();
+        driver->flush(0);
+        Present();
+        int elapsed = glitch::os::Timer::getMicroSeconds() - start;
+        gDrawTime += elapsed;
+    } else {
+        unsigned int start = glitch::os::Timer::getMicroSeconds();
+        if (!stateMachine->isDrawable())
+            return;
+        if (gSkipRender > 0) {
+            --gSkipRender;
+            return;
+        }
+
+        glitch::video::IVideoDriver* driver = device->videoDriver;
+        glitch::scene::CSceneManager* sceneManager = device->sceneManager;
+        driver->unknown104 = 0x60;
+        driver->setClearColor(glitch::video::SColor(0, 0, 0, 255));
+        if (g_enableViewportConfig && g_enableRenderTarget) {
+            driver->pushRenderTarget(g_target);
+            g_renderTargetWidth = g_viewportConfig[g_viewportConfigIdx * 2];
+            g_renderTargetHeight = g_viewportConfig[g_viewportConfigIdx * 2 + 1];
+            driver->setViewport(
+                glitch::core::rect<int>(0, 0, g_renderTargetWidth, g_renderTargetHeight));
+            g_sourceRect.UpperLeftCorner.X = 0;
+            g_sourceRect.UpperLeftCorner.Y = 0;
+            g_sourceRect.LowerRightCorner.X = g_renderTargetWidth - 1;
+            g_sourceRect.LowerRightCorner.Y = g_renderTargetHeight - 1;
+        }
+        driver->beginScene();
+        driver->clearBuffers(3);
+        sceneManager->drawAll(-123456.0f, 0);
+        if (drawAll) {
+            sceneManager->slot15(0);
+            if (g_sleepLittle)
+                glf::Thread::Sleep(5);
+        }
+        ListIterator<IDrawable*> it = sceneDrawables.begin();
+        while (sceneDrawables.end() != it) {
+            (*it)->draw();
+            ++it;
+        }
+        DebugConsole::getInstance()->draw();
+        GS3DStuff::flushBufferedLines();
+
+        if (g_enableViewportConfig && g_enableRenderTarget) {
+            driver->popRenderTarget();
+            driver->setMaterial(g_material, g_material ? g_material->getTechnique() : 0xff, 0);
+            static const glitch::video::SColor colors[4] = {
+                glitch::video::SColor(255, 255, 255, 255), glitch::video::SColor(255, 255, 255, 255),
+                glitch::video::SColor(255, 255, 255, 255), glitch::video::SColor(255, 255, 255, 255)};
+            driver->clearBuffers(-1);
+            driver->begin2D();
+            bool enabled = driver->getTextureCreationFlag(0x100);
+            driver->setTextureCreationFlag(0x100, false);
+            driver->draw2DImage(g_colorDestRect, g_sourceRect, colors, 0);
+            driver->setTextureCreationFlag(0x100, enabled);
+            driver->end2D();
+        }
+
+        if (g_enableDraw2D) {
+            ASprite::s_renderer->Begin();
+            driver->begin2D();
+            DebugConsole::getInstance()->draw2D();
+            ListIterator<IDrawable*> hud = hudDrawables.begin();
+            while (hud != hudDrawables.end()) {
+                (*hud)->draw2D();
+                ++hud;
+            }
+            stateMachine->draw();
+            ScriptManager::getInstance()->draw();
+            StoryManager::getInstance()->draw();
+            if (gDebugSpriteFps) {
+                int height = 0;
+                Player* player = Player::s_player;
+                if (player) {
+                    LevelObject* vehicle = player->getVehicle();
+                    LevelObject* object = player;
+                    if (vehicle)
+                        object = vehicle;
+                    height = static_cast<int>(object->getPosition().Z);
+                }
+                displayNumberWithHUDSprite(gAvgUpdate, -1, -1, kFormatHundredths);
+                displayNumberWithHUDSprite(gAvgUpdate + gAvgDraw, 0, -1, kFormatHundredths);
+                displayNumberWithHUDSprite(gAvgDraw, 1, -1, kFormatHundredths);
+                displayNumberWithHUDSprite(driver->getFPS(), -1, 1, kFormatTwoDigits);
+                displayNumberWithHUDSprite(driver->getPrimitiveCountDrawn(0), 0, 1, kFormatFiveDigits);
+                displayNumberWithHUDSprite(driver->getDrawCallCount(), 1, 1, kFormatTwoDigits);
+                displayNumberWithHUDSprite<int>(gCollisionSegmentHandles.size(), -1, 0, kFormatThreeDigits);
+                displayNumberWithHUDSprite(height, 1, 0, kFormatFourDigits);
+            }
+            ASprite::s_renderer->End();
+            driver->end2D();
+            MenuManager* menuManager = MenuManager::getInstance();
+            menuManager->draw(StateMachine::getInstance());
+            if (flag17a02) {
+                driver->begin2D();
+                MenuManager::getInstance()->drawLowMemory();
+                driver->end2D();
+            }
+        }
+
+        driver->endScene();
+        driver->flush(0);
+        Present();
+        int elapsed = glitch::os::Timer::getMicroSeconds() - start;
+        gDrawTime += elapsed;
+    }
+}
+
+static unsigned int s_frameUpdateStart;
+static float s_frameTotalUpdateTime;
+static unsigned int s_frameUpdateCount;
+static float s_frameUpdateTime;
+
+// One frame after the intro movie: finishes a visit to the in-game portal, then updates
+// input, the game and the frame statistics, and draws unless the state has changed.
+void Application::UpdateAfterMovie()
+{
+    SoundManager* soundManager = SoundManager::getInstance();
+    if (s_isInIGP) {
+        if (paintIGP()) {
+            s_isInIGP = false;
+            s_isIGPFinishedRelease = releaseIGP();
+            soundManager->resumeAllSounds();
+            soundManager->playLowFpsMusic(13, true);
+        }
+        return;
+    }
+
+    if (!s_isIGPFinishedRelease)
+        s_isIGPFinishedRelease = releaseIGP();
+    if (gIsSuspended)
+        return;
+    if (isinGLLive()) {
+        flag179e8 = true;
+        return;
+    }
+    if (flag179e8) {
+        soundManager->resumeAllSounds();
+        soundManager->playLowFpsMusic(13, true);
+        flag179e8 = false;
+    }
+
+    UpdateMemValues();
+    if (gMainThreadSleepEveryFrame > 0)
+        glf::Thread::Sleep(gMainThreadSleepEveryFrame);
+    glf::App::Update();
+    device->run();
+    UpdateKeys();
+    if (g_perfConfig != GS3DStuff::s_perfConfig) {
+        GS3DStuff::s_perfConfig = g_perfConfig;
+        GS3DStuff::loadPerformanceProfile(performanceProfilePath);
+    }
+
+    glitch::DeviceTimer* timer = device->timer;
+    unsigned int now = timer->getTime();
+    if (s_frameUpdateStart == 0)
+        s_frameUpdateStart = now;
+    GameState* state = stateMachine->getCurrentState();
+    int dt = now - resumeTime;
+    if (dt > 100)
+        dt = 100;
+    ++gTimerNumFrames;
+    gTimer += dt;
+    if (gTimer > 1000) {
+        float frames = gTimerNumFrames;
+        float time = gTimer;
+        gAvgUpdate = gUpdateTime / frames / time;
+        gAvgDraw = gDrawTime / frames / time;
+        gUpdateTime = 0;
+        gDrawTime = 0;
+        gTimer = 0;
+        gTimerNumFrames = 0;
+    }
+    _Update(dt);
+
+    if (g_sleepTimer != 0) {
+        g_sleepTimer += dt;
+        if (g_sleepTimer > 4000)
+            g_sleepTimer = 0;
+    }
+    if (state == stateMachine->getCurrentState()) {
+        if (g_sleepTimer == 0)
+            _Draw();
+        if (gAddSleepTime)
+            glf::Thread::Sleep(66);
+    }
+
+    resumeTime = now;
+    s_frameTotalUpdateTime += timer->getTime() - now;
+    ++s_frameUpdateCount;
+    if (s_frameTotalUpdateTime >= 1500.0f) {
+        s_frameUpdateTime = s_frameTotalUpdateTime / s_frameUpdateCount;
+        s_frameUpdateCount = 0;
+        s_frameUpdateStart = 0;
+        s_frameTotalUpdateTime = 0.0f;
+    }
+    if (!s_isInIGP && !isinGLLive())
+        setPromptOrientation(GS3DStuff::s_orientation == 3);
+}
 
 // Loads the language pack, the HUD, the scripts, the achievements, the story, the menus and
 // the preferences, and creates the off-screen render target when it is enabled.
@@ -3577,17 +3856,6 @@ void Application::Update()
 // ---------------------------------------------------------------------------
 // Zero-initialised data of this file, in retail .bss order. Its initialised data (.data) stays
 // declared only. Types of variables that no function here uses are taken from their size.
-
-// Reserve the retail place of _Draw's function-local static colors and its guard; that function
-// is not reconstructed here.
-static int colorsGuardReserved __attribute__((used));
-static char colorsReserved[16] __attribute__((used));
-
-// The frame statistics of UpdateAfterMovie, which is not part of this file yet.
-static unsigned int s_frameUpdateStart __attribute__((used));
-static float s_frameTotalUpdateTime __attribute__((used));
-static unsigned int s_frameUpdateCount __attribute__((used));
-static float s_frameUpdateTime __attribute__((used));
 
 bool g_useProfilerScope;
 bool g_isInterruptPause;
