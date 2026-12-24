@@ -622,6 +622,7 @@ public:
     const SpriteBounds& GetFrameBoundingRect(int frame) const;
     const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
     int GetAFrameTime(int animation, int frame) const;
+    bool GetPixelInfoInFrame(int frame, int x, int y, int& moduleIndex, int& color);
     int GetAnimDuration(int animation);
     int GetAFrame(int animation, int time);
     int GetAnimIdx(const char* name);
@@ -803,6 +804,84 @@ int ASprite::GetAFrameTime(int animation, int frame) const
 int ASprite::GetModuleIdx(const char*) { return -1; }
 
 void ASprite::MakeImage(int, unsigned int) {}
+
+namespace {
+inline const int& minimum(const int& first, const int& second)
+{
+    return second < first ? second : first;
+}
+inline const int& maximum(const int& first, const int& second)
+{
+    return first < second ? second : first;
+}
+
+} // namespace
+
+// As in WCH core/Rct.h, with _validate and isIntersecting inlined. The retail copies of
+// Rct<int>'s vtable and destructors are those of Mission.cpp.
+template<class T>
+struct Rct {
+    Rct(T left, T top, T right, T bottom)
+        : left(left), top(top), right(right), bottom(bottom)
+    {
+        _validate();
+    }
+    virtual ~Rct() {}
+    void _validate()
+    {
+        const T orderedLeft = minimum(left, right);
+        const T orderedRight = maximum(left, right);
+        const T orderedTop = minimum(top, bottom);
+        const T orderedBottom = maximum(top, bottom);
+        left = orderedLeft;
+        top = orderedTop;
+        right = orderedRight;
+        bottom = orderedBottom;
+    }
+    bool isIntersecting(T x, T y) const
+    {
+        return left <= x && x <= right && top <= y && y <= bottom;
+    }
+    T left, top, right, bottom;
+};
+
+bool ASprite::GetPixelInfoInFrame(int frame, int x, int y, int& moduleIndex, int& color)
+{
+    const ASpriteData* blob = data;
+    const char* frames = reinterpret_cast<const char*>(blob);
+    frames += blob->frames;
+    const ASpriteData::Frame* entry = reinterpret_cast<const ASpriteData::Frame*>(frames) + frame;
+    for (int i = 0; i < entry->moduleCount; ++i) {
+        const ASpriteData* recordBlob = data;
+        const char* records = reinterpret_cast<const char*>(recordBlob);
+        records += recordBlob->frameModules;
+        const int index = entry->firstModule + i;
+        const ASpriteData::FModule* record = reinterpret_cast<const ASpriteData::FModule*>(records) + index;
+        const char* modules = reinterpret_cast<const char*>(recordBlob);
+        modules += recordBlob->modules;
+        const ASpriteData::Module* module = reinterpret_cast<const ASpriteData::Module*>(modules) + record->module;
+        if (module->kind == 0) {
+            Rct<int> rect(record->x, record->y, record->x + module->width, record->y + module->height);
+            if (rect.isIntersecting(x, y)) {
+                const ASpriteData* imageBlob = data;
+                const char* images = reinterpret_cast<const char*>(imageBlob);
+                images += imageBlob->images;
+                const ASpriteData::Image* image = reinterpret_cast<const ASpriteData::Image*>(images) + module->image;
+                const unsigned char* line = reinterpret_cast<const unsigned char*>(imageBlob) + x
+                    + image->pixels + image->stride * (module->y - record->y + y);
+                const unsigned char pixel = line[module->x - record->x];
+                moduleIndex = index;
+                const char* bytes = reinterpret_cast<const char*>(data);
+                unsigned int paletteOffset =
+                    reinterpret_cast<const ASpriteData::Image*>(bytes + image->palette)->unknown4;
+                const char* entry = bytes + pixel * 4u;
+                color = *reinterpret_cast<const unsigned int*>(entry + paletteOffset) & 0x00ffffffu;
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
 typedef ASpriteData SpriteData;
 

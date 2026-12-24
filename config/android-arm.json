@@ -10056,6 +10056,10 @@
           "kind": "code",
           "address": "0x363685"
         },
+        "_ZN7ASprite19GetPixelInfoInFrameEiiiRiS0_": {
+          "kind": "code",
+          "address": "0x3636b9"
+        },
         "_ZN7ASprite12GetModuleIdxEPKc": {
           "kind": "code",
           "address": "0x363885"
@@ -10372,7 +10376,10 @@
         }
       },
       "extra_definitions": [
+        "_ZN3RctIiED0Ev",
+        "_ZN3RctIiED1Ev",
         "_ZN7ASprite18s_global_transformE",
+        "_ZTV3RctIiE",
         "_ZTV7ASprite",
         "_ZTVN7ASprite8RendererE"
       ],
@@ -10430,6 +10437,20 @@
             "sha256": "8cfd5360b761dc52c5ac32eda614d0ad8d0a550914e1c755cd5bd802e6b5688a",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
+        }
+      },
+      "foreign_comdats": {
+        "_ZN3RctIiED0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "df002c1d4845a4f21d6ef35b465fec3e57f829096b7d6910079e3bef4e527671"
+        },
+        "_ZN3RctIiED1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "05d9ed8274428e8c23863fd0dedcc9575d639a5b04697a6d939ff64cda646982"
+        },
+        "_ZTV3RctIiE": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "b21200e296357c9cba9235ddea4d338e6fb91e6d1749776c4ea8070e5072e974"
         }
       }
     },
