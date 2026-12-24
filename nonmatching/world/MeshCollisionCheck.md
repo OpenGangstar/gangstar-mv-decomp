@@ -22,3 +22,11 @@ The harness also reports "unsupported external Thumb call relocation" for this u
 ## Next hypothesis
 
 Keep variant 6, but compute the `line.end` difference (`intersection - line.end`, or a copied `const vector3df end = line.end`) before the `fromStart` compare inside the result assignment. Also remove the weak attribute.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+The saved form was rebuilt unchanged (506 of 506 bytes) and its dumps were compared with retail. The remaining
+difference is explained by two locals, `fromStart` and `toEnd`, computed inside
+`if (getIntersectionWithLine(...))`, followed by `result = fromStart < lengthSquared && toEnd < lengthSquared`.
+The full text is proposed in `rollout/r21/proposals/0x2a27c0.md` of the pool. It has not been compiled, because the
+function is at its limit of 6 attempts.

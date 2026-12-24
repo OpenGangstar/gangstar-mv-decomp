@@ -22,3 +22,23 @@ Tried:
 - Expect hints on rolling/playing: 516 B, 343 diffs. This is the kept source.
 - A bool array for the controls: no change.
 - Expect on `pressed[196]`: 524 B.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+The saved form was rebuilt unchanged (516 bytes against 520). Findings:
+
+1. Offsets 196 and 268 from the pointer at +0x88 are not entries of a control table. `Car.cpp` has `WheelInfo` with a size of
+   0x48 and `skidding` at +0x34, so they are `wheels[2].skidding` and `wheels[3].skidding`, the rear wheels. The exact
+   `Helicopter::respondToCollision` stores to the same members with the `adds rX, #196` form that this function has in retail
+   for its loads. This probably also explains the `movs` and `ldrb [r3, r2]` difference.
+2. Retail loads `driver` before `s_player`. The exact `Boat::playDriveSfx` does this with
+   `Character* current = driver; if (Player::s_player != current) return;`.
+3. Block order. A search with the block reordering simulator reproduces the first 32 of 39 blocks when the code after the two early
+   tests has a frequency from 2000 to 2600 out of 10000. Here it has 1319 (0.61 * 0.216). The first wheel test must also go
+   to its true side with about 21% to 29%, and the second wheel test with 50% or more. The last seven blocks differ only in the
+   position of the block that starts sound 299. A frequency of 2500 would be two even tests; 2163 would be a first test
+   without loss. Which source form gives these numbers is open. Both `__builtin_expect` calls are also a guess.
+4. `gear` in r6 and the playing result in r5: not explained; the frequencies above may decide this too.
+
+`Moto::playDriveSfx` has the same second-wheel and landing-block differences, so points 3 and 4 apply there as well.
+The function is at its limit of 6 attempts. Because points 3 and 4 are open there is no proposal.

@@ -45,3 +45,10 @@ All remaining differences are scheduling or register choice. Control flow, calls
 ## Next hypothesis
 
 Copy WCH's local-alloc priority hints to the mass block. WCH repeats a no-op `restitution = 0.0f` store so a float-zero pseudo outranks another. Try the same trick, or a no-op extra use of D or L, to steer D into r7. For the rear-cap and sensor swaps, try small statement-order changes around `rearCap.density`/`filter` and `sensor.isSensor`.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+The saved form reproduces 1216 of 1216 bytes only with `-fno-short-enums` added to the unit flags. Three independent spots differ:
+the roles of r3 and r7 and the store order at the rear cap; the store of the sensor's virtual table; and the mass block, whose
+registers are shifted by one (r5 to r7, r7 to sl, sl to r9). The last one fits a reload that takes r5 as spill register for
+the 0x260 offset of the `bodyMass.I` store. No source form was found, so there is no proposal.

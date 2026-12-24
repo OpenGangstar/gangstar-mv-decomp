@@ -41,3 +41,9 @@ changed lines to an exact match in this way: `const bool fading = a && !b; if (f
 shadow test, and nested `if`s for the water test.
 Scratch registers of bit tests are taken in turn during reload, so an exchanged r1 and r2 in two such tests shows that two
 arms of an `if` are in the other order in the source.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+Form 5 no longer compiles in the current `Vehicle.cpp`: the member `PhonePerf::farHighRes` is now called `npcEngineSounds`.
+The body was not changed or compiled, and the function was not analysed further. The Character cast on top of form 5
+is still untested.
