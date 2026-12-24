@@ -1,4 +1,16 @@
-# RenderFX::SearchIndex::Init (nonmatching)
+# RenderFX::SearchIndex::Init
+
+Update 2026-12-25 (round 29, r29-w3): matched, 472 of 472 bytes, in `src/game/rendering/menufx.cpp` (unit `tu-menufx`).
+Eight attempts in total, two in this round.
+
+- Attempt 7 (448 bytes, 272 differing): West Coast Hustle's join loop, `while (count > 0) { --count; strcat; if (count != 0)
+  strcat dot; }`, with the unit's present string class, `-fsigned-char` and no hint in the proxy release. Everything
+  before the join is then retail's code. In the join, the `count != 0` test in front of the second `strcat` has only the
+  29 percent estimate of a guarded call. So the dot is moved out of line and the first `strcat` is not repeated.
+- Attempt 8 (exact): the inner test is `if (count > 0)`. It repeats the loop's own test.
+
+The loop is entered through a test of `count` against zero, and the loop body is the dot followed by the next `strcat`.
+The index entry has no constructor: the source clears it with `memset`.
 
 - Symbol: `_ZN8RenderFX11SearchIndex4InitERS_`, retail 0x3b4ddc, 472 bytes, area rendering.
 - Source: [RenderFXSearchIndexInit.cpp](RenderFXSearchIndexInit.cpp), a fragment for `src/game/rendering/menufx.cpp`

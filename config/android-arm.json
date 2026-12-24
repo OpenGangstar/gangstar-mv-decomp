@@ -34444,6 +34444,10 @@
           "kind": "code",
           "address": "0x3b4dbd"
         },
+        "_ZN8RenderFX11SearchIndex4InitERS_": {
+          "kind": "code",
+          "address": "0x3b4ddd"
+        },
         "_ZN8RenderFX14GetSearchIndexEv": {
           "address": "0x3b4fb5",
           "kind": "code"
@@ -34786,11 +34790,6 @@
           "size": 204,
           "sha256": "0b674b7f8c463ccce2f47d6f2e30b15c37df259fca1d30c9fa8f657040e1f4ac"
         },
-        "_ZN8RenderFX11SearchIndex4InitERS_": {
-          "address": "0x3b4ddd",
-          "size": 472,
-          "sha256": "306a637e738380454dba8ecd3104a29448c8065fe018931ea6eafcb3da4f287b"
-        },
         "_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPKN7gameswf6filterE": {
           "address": "0x3b2cc1",
           "size": 480,
@@ -35047,6 +35046,27 @@
           "size": 12,
           "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
           "plt_got": "0x673fd4"
+        },
+        "_ZN7gameswf4hashINS_9tu_stringEPNS_5arrayIN8RenderFX11SearchIndex5EntryEEENS_19string_hash_functorIS1_EEE3addERKS1_RKS7_": {
+          "address": "0x3b2a21",
+          "size": 340,
+          "sha256": "edd1b1f6f9dcc24a52865549df6b69420755a61f0c49a1b6f82ff200cb292dd8"
+        },
+        "_ZN7gameswf5arrayIN8RenderFX11SearchIndex5EntryEE7reserveEi": {
+          "address": "0x3b0d6d",
+          "size": 84,
+          "sha256": "74ede66b90ebc0226755ad44170ea5ed51ac1ed002c017a15d0b48d7efe252c6"
+        },
+        "_ZNK7gameswf4hashINS_9tu_stringEPNS_5arrayIN8RenderFX11SearchIndex5EntryEEENS_19string_hash_functorIS1_EEE10find_indexERKS1_": {
+          "address": "0x3b0e05",
+          "size": 220,
+          "sha256": "7a6a1d17660d7bc2184f3dfdad2e940e3994135cc87e70923741109e2155a97e"
+        },
+        "strcat": {
+          "address": "0x27f198",
+          "size": 12,
+          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
+          "plt_got": "0x674028"
         }
       },
       "external_globals": {

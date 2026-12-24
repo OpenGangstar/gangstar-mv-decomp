@@ -31,6 +31,8 @@ int sprintf(char* buffer, const char* format, ...);
 int printf(const char* format, ...);
 int puts(const char* text);
 char* strstr(const char* haystack, const char* needle);
+char* strcat(char* text, const char* addition);
+void* memset(void* destination, int value, unsigned int size);
 char* strchr(const char* text, int character);
 int strncmp(const char* left, const char* right, unsigned int count);
 int strcmp(const char* first, const char* second);
@@ -282,6 +284,8 @@ public:
     hash() : m_table(0) {}
     ~hash() { clear(); }
     void clear();
+    int find_index(const K& key) const;
+    void add(const K& key, const V& value);
 
 private:
     void* m_table;
@@ -2363,6 +2367,51 @@ void MenuFX::OnEvent(Event& event)
 {
     if (stateStack.m_size > 0)
         GetStateHandler(event.character)->OnEvent(event);
+}
+
+// One indexed character with its dotted path from the root.
+class RenderFX::SearchIndex::Entry {
+public:
+    gameswf::character* character;
+    char path[256];
+};
+
+// Files every named character under its name, with the dotted path from the root.
+void RenderFX::SearchIndex::Init(RenderFX& owner)
+{
+    Clear();
+    const gameswf::array<gameswf::character*>& characters = owner.FindCharacters(owner.context, 0, 4);
+    for (int i = 0; i < characters.size(); ++i) {
+        gameswf::character* character = characters[i];
+        if (character->m_name.size() > 0) {
+            gameswf::array<Entry>* list = 0;
+            const int index = entries.find_index(character->m_name);
+            if (index >= 0) {
+                list = reinterpret_cast<SearchHash&>(entries).entry(index).second;
+            } else {
+                list = new (swf::MemHintDefault) gameswf::array<Entry>();
+                entries.add(character->m_name, list);
+            }
+            Entry entry;
+            memset(&entry, 0, sizeof(entry));
+            entry.character = character;
+            const char* parts[32];
+            int count = 0;
+            while (character) {
+                if (*character->m_name.c_str())
+                    parts[count++] = character->m_name.c_str();
+                character = character->m_parent.get_ptr_inline();
+            }
+            entry.path[0] = 0;
+            while (count > 0) {
+                --count;
+                strcat(entry.path, parts[count]);
+                if (count > 0)
+                    strcat(entry.path, ".");
+            }
+            list->push_back_construct(entry);
+        }
+    }
 }
 
 RenderFX::SearchIndex* RenderFX::GetSearchIndex()
