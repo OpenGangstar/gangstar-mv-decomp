@@ -12,11 +12,28 @@ counter is incremented), otherwise it is the distance itself. When there is no
 stop the counter is reset. The result is multiplied by 0.01, written to the
 car body's linear velocity (+0x40) and angular velocity (+0x48) is cleared.
 
-Status: nonmatching after 6 attempts (limit reached). Candidate: `MetroVelocitySoundPos.patch`,
-which adds this function and `Metro::updateSoundPos` to `src/game/world/Metro.cpp` and to
-`tu-metro` in the configuration.
+Status: nonmatching. Attempts so far: 9 (6 before round 21, 2 test snippets in round 21, and 1 the
+user allowed on 2026-12-24). Candidate: `MetroPathUpdateVelocity.patch`, which adds the function to
+the current `src/game/world/Metro.cpp`. To compile it, also select the symbol in `tu-metro`, drop it
+from the unit's external functions and add `b2Vec2::Normalize` (0x29cf05) there.
 
-Best form (attempt 6): 436 bytes against 424. Every instruction equals retail, but the block that
+## Best form (attempt 9)
+
+424 bytes, the retail size. The clamp to 1.0 and the test for 0.1 are two separate `if` statements,
+which removes the duplicated block of attempt 6. Outside relocation fields two bytes differ, both
+operand orders of compares in the rotated part of the stop loop:
+
+| Offset | Retail | Ours |
+| --- | --- | --- |
+| +0x88 | `cmp r2, r6` (stop, `to`) | `cmp r6, r2` |
+| +0x8c | `cmp r7, r2` (`from`, stop) | `cmp r2, r7` |
+
+The peeled first iteration (+0x76 and +0x7e) has retail's order.
+
+## Attempt 6
+
+The older candidate `MetroVelocitySoundPos.patch` adds this function and `Metro::updateSoundPos`.
+Result: 436 bytes against 424. Every instruction equals retail, but the block that
 multiplies the speed by the factor (`mov r0,r9; adds r1,r6,#0; __aeabi_fmul; mov r9,r0; b`) is
 emitted twice. Retail emits it once, after the `factor = 1.0f` block at 0x3238e0, and the
 `stopCounter` path branches to it. The extra copy and one alignment halfword are the 12 bytes.

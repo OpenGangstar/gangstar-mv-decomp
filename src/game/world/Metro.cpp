@@ -63,6 +63,7 @@ public:
     }
     vector3d<T> operator-(const vector3d<T>& other) const { return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z); }
     bool operator==(const vector3d<T>& other) const { return X == other.X && Y == other.Y && Z == other.Z; }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     vector3d<T> crossProduct(const vector3d<T>& other) const
     {
         return vector3d<T>(-other.Y * Z + other.Z * Y,
@@ -382,6 +383,12 @@ struct b2Vec2 {
     b2Vec2(float x, float y) : x(x), y(y) {}
     void SetZero() { x = 0.0f; y = 0.0f; }
     void Set(float x_, float y_) { x = x_; y = y_; }
+    void operator*=(float a)
+    {
+        x *= a;
+        y *= a;
+    }
+    float Normalize();
     float x, y;
 };
 
@@ -500,7 +507,10 @@ public:
     b2Vec2 position;          // +4
     unsigned char unknown12[44];
     float angle;              // +56
-    unsigned char unknown60[84];
+    int unknown60;
+    b2Vec2 linearVelocity;    // +64
+    float angularVelocity;    // +72
+    unsigned char unknown76[68];
     Box2DUserInfo* userData;  // +144
 };
 
@@ -616,7 +626,7 @@ public:
         std::basic_string<char, std::char_traits<char>, GameAllocator<char> > name; // +16
         std::vector<int, GameAllocator<int> > nodes; // +40
         int waitTime;     // +52
-        int unknown56;
+        int stopCounter;  // +56
         unsigned int waypoint; // +60
     };
 
@@ -748,6 +758,49 @@ MetroManager::MetroManager() : active(false)
     m_instance = this;
 }
 
+// Handles the train reaching the end of its segment: at an end of the path it turns round, at
+// any other waypoint it moves on to the next segment.
+void MetroManager::MetroPath::callibrate()
+{
+    glitch::core::vector3df closest;
+    glitch::core::vector3df start;
+    glitch::core::vector3df end;
+    glitch::core::vector3df last;
+    glitch::core::vector3df first;
+    path->getWaypoint(waypoint, start);
+    path->getWaypoint(waypoint + direction, end);
+    glitch::core::line3d<float> segment(start, end);
+    closest = CollisionHelpers::getClosestPoint(segment, metro->GetPosition());
+    path->getWaypoint(0, first);
+    path->getWaypoint(path->getSize() - 1, last);
+
+    if (closest == end) {
+        unsigned int next = waypoint + direction;
+        const unsigned int lastIndex = path->getSize() - 1;
+        if ((next == lastIndex && closest == last) || (next == 0 && closest == first)) {
+            waypoint = next;
+            direction = -direction;
+            metro->SetPosition(end);
+            path->getWaypoint(waypoint + direction, end);
+            metro->turnToward(end);
+            if (metro->getBody())
+                updateVelocity(waypoint, waypoint + direction);
+            return;
+        }
+    }
+    if (closest == end) {
+        unsigned int from = waypoint + direction;
+        waypoint = from;
+        unsigned int to = direction + from;
+        path->getWaypoint(from, start);
+        path->getWaypoint(to, end);
+        metro->SetPosition(start);
+        metro->turnToward(end);
+        if (metro->getBody())
+            updateVelocity(from, to);
+    }
+}
+
 // Projects the train back onto its segment after the physics step.
 void MetroManager::MetroPath::updatePostPhysics()
 {
@@ -790,6 +843,24 @@ void MetroManager::updatePostPhysics()
         paths[i].updatePostPhysics();
 }
 
+// Keeps the train on its segment before the physics step.
+void MetroManager::MetroPath::updatePrePhysics()
+{
+    if (metro && metro->getBody()) {
+        glitch::core::vector3df from;
+        glitch::core::vector3df to;
+        glitch::core::vector3df closest;
+        unsigned int current = waypoint;
+        unsigned int next = waypoint + direction;
+        path->getWaypoint(current, from);
+        path->getWaypoint(next, to);
+        const glitch::core::line3d<float> segment(from, to);
+        closest = CollisionHelpers::getClosestPoint(segment, metro->GetPosition());
+        if (closest == to)
+            callibrate();
+        updateVelocity(current, next);
+    }
+}
 
 // Places the train on the first waypoint, projects it onto the first segment, starts it
 // moving and turns it towards the next waypoint.
@@ -886,7 +957,7 @@ inline void Data::MetroPath::read(IStreamBase* stream)
 inline MetroManager::MetroPath::MetroPath(const MetroPath& other)
     : metro(other.metro), path(other.path), direction(other.direction),
       speed(other.speed), name(other.name), nodes(other.nodes),
-      waitTime(other.waitTime), unknown56(other.unknown56), waypoint(other.waypoint)
+      waitTime(other.waitTime), stopCounter(other.stopCounter), waypoint(other.waypoint)
 {
 }
 
@@ -1037,7 +1108,7 @@ bool MetroManager::init()
             GameObjectManager::s_gom->GetGameObjectByName(path.name.c_str(), false));
         path.speed = data.speed * (100000.0f / 3600.0f);
         path.waitTime = 300;
-        path.unknown56 = 0;
+        path.stopCounter = 0;
         for (int j = 0; j < data.pointCount; ++j)
             path.nodes.push_back(data.points[j]);
         path.metro = static_cast<Metro*>(GameObjectManager::s_gom->CreateGameObjectFromMetatype(156));

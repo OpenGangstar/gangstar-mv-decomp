@@ -33766,9 +33766,17 @@
           "address": "0x323701",
           "kind": "code"
         },
+        "_ZN12MetroManager9MetroPath10callibrateEv": {
+          "kind": "code",
+          "address": "0x3238fd"
+        },
         "_ZN12MetroManager17updatePostPhysicsEv": {
           "address": "0x323c41",
           "kind": "code"
+        },
+        "_ZN12MetroManager9MetroPath16updatePrePhysicsEv": {
+          "kind": "code",
+          "address": "0x323c6d"
         },
         "_ZN12MetroManager9MetroPathD1Ev": {
           "address": "0x323f89",
@@ -33913,20 +33921,10 @@
           "size": 136,
           "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
         },
-        "_ZN12MetroManager9MetroPath10callibrateEv": {
-          "address": "0x3238fd",
-          "size": 588,
-          "sha256": "4dfa0a33872fc58fc9a95dca4c78edede547963e0fec1dcdeca61bab5f25f264"
-        },
         "_ZN12MetroManager9MetroPath14updateVelocityERKjS2_": {
           "address": "0x323755",
           "size": 424,
           "sha256": "68aafe22815a60c97225c1885d2f4036d3c8c249d93d0bfd9de988cc9d6c2134"
-        },
-        "_ZN12MetroManager9MetroPath16updatePrePhysicsEv": {
-          "address": "0x323c6d",
-          "size": 190,
-          "sha256": "7132b121210ef89308934a0e720bdb27478b06465126f07a6a0206712d1c06b1"
         },
         "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
           "address": "0x281889",
