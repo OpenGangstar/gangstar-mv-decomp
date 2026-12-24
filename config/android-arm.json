@@ -32578,6 +32578,10 @@
           "kind": "code",
           "address": "0x3b3435"
         },
+        "_ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE": {
+          "kind": "code",
+          "address": "0x3b34d9"
+        },
         "_ZN8RenderFX8PlayAnimEPN7gameswf9characterEPKci": {
           "address": "0x3b36b1",
           "kind": "code"
@@ -33257,6 +33261,31 @@
           "address": "0x394b91",
           "size": 110,
           "sha256": "a4195df77d013607f30ac2ef2e8658cbb8b4dd8801b810153c5c7ee38e40e1b8"
+        },
+        "_ZN7gameswf6player11set_workdirEPKc": {
+          "address": "0x3876cd",
+          "size": 10,
+          "sha256": "2aff3ea499a6cf9824b5e4b4d28f52acba482e3eff893c98f3fadfdbfa8aaab6"
+        },
+        "_ZN7gameswf6player9load_fileEPKc": {
+          "address": "0x38c609",
+          "size": 136,
+          "sha256": "f2c5d20fb6a9cfdb5ddecea23ebd6cd594e4ee8690c2ca9aa5947c847d5abdc6"
+        },
+        "_ZN7gameswf6playerC1EPNS_14player_contextE": {
+          "address": "0x3898c1",
+          "size": 384,
+          "sha256": "756d27957af0fc144f34800b8268c977b20d111e745446f7d4025945d1002133"
+        },
+        "_ZN7gameswf9tu_stringC1EPKci": {
+          "address": "0x376ff1",
+          "size": 92,
+          "sha256": "8dfcc8dfbb85710fa73d885ba12f56358c25cf33b8c0c53c40ee6ff5266cdbde"
+        },
+        "_ZN7gameswf9tu_stringaSEPKc": {
+          "address": "0x387695",
+          "size": 56,
+          "sha256": "a939278b9107a6825eaa2d0fd0c313c475e792508b50fb032c440b5acd70d143"
         }
       },
       "external_globals": {

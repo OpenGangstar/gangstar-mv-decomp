@@ -241,23 +241,23 @@ public:
     }
     tu_string(const char* text);
     tu_string(const tu_string& other);
+    tu_string(const char* text, int length);
+    void operator=(const char* text);
     ~tu_string()
     {
-        if (m_local.m_size == -1)
+        if (m_heap.m_all_ones == -1)
             free_internal(m_heap.m_buffer, m_heap.m_capacity);
     }
     const char* c_str() const
     {
-        if (m_local.m_size != -1)
-            return m_local.m_buffer;
-        return m_heap.m_buffer;
+        return m_heap.m_all_ones == -1 ? m_heap.m_buffer : m_local.m_buffer;
     }
     void resize(int new_size);
     void invalidate_hash() { m_hash = 0xffffff; }
 
 private:
     struct Local { signed char m_size; char m_buffer[15]; };
-    struct Heap { char m_all_ones; int m_size; int m_capacity; char* m_buffer; };
+    struct Heap { signed char m_all_ones; int m_size; int m_capacity; char* m_buffer; };
     union {
         Local m_local;
         Heap m_heap;
@@ -476,12 +476,18 @@ public:
     void flush_buffered_text();
 };
 
+class player_context;
+
 class player {
 public:
+    player(player_context* context);
     root* get_root();
+    void set_workdir(const char* directory);
+    smart_ptr<root> load_file(const char* name);
 
     unsigned char unknown0[148];
     RenderFX* m_renderFX;  // +0x94
+    unsigned char unknown152[72];
 };
 
 class character_def {
@@ -768,7 +774,7 @@ public:
 
     RenderFX();
     virtual ~RenderFX();
-    virtual bool Load(const char* file, gameswf::player_context* context);
+    virtual void Load(const char* file, gameswf::player_context* context);
     virtual void Unload();
     virtual void Update(int elapsed, bool render);
     virtual void UpdateCursor(Cursor& cursor, int elapsed);
@@ -2022,6 +2028,33 @@ void RenderFX::ReplaceTexture(const char* name, glitch::video::ITexture* texture
         if (child && characterMethods(child).is(child, 33))
             static_cast<BitmapInfoView*>(characterMethods(child).getBitmapInfo(child))->setTexture(texture);
     }
+}
+
+// Creates the player, points it at the file's directory and loads the movie.
+void RenderFX::Load(const char* name, gameswf::player_context* context)
+{
+    if (!context)
+        context = s_default_context;
+
+    fileName = name;
+    player.set_ref(new (swf::MemHintDefault) gameswf::player(context));
+    player->m_renderFX = this;
+
+    {
+        gameswf::tu_string workdir;
+        const char* end = name + strlen(name);
+        while (end >= name && *reinterpret_cast<const signed char*>(end) != '/'
+               && *reinterpret_cast<const signed char*>(end) != '\\')
+            --end;
+        int length = end - name + 1;
+        if (length > 0) {
+            gameswf::tu_string directory(name, length);
+            player->set_workdir(directory.c_str());
+        }
+    }
+
+    root.set_ref(player->load_file(name).get());
+    SetContext(reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot);
 }
 
 bool RenderFX::PlayAnim(gameswf::character* character, const char* label, int)
