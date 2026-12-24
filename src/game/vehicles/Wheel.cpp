@@ -2,8 +2,7 @@
 // Reconstructed from Miami retail assembly. update is Wheel's key function,
 // so its vtable is emitted here. processTouch differs from retail in one register
 // pair (see nonmatching/vehicles/WheelProcessTouch.md). It is an uncredited open
-// extra, because its thunk and EvWheelTurn's destructors match. Not matched yet:
-// the constructors and draw2d.
+// extra, because its thunk and EvWheelTurn's destructors match. Not matched yet: draw2d.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -18,7 +17,66 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
-class ASprite;
+// Sprite tables are unaligned, so their halfwords are read bytewise.
+struct SpriteFrame {
+    unsigned char unknown0[20];
+    short firstFModule;  // +20
+} __attribute__((packed));
+
+struct SpriteFModule {
+    unsigned short module;  // +0
+    short x;                // +2
+    short y;                // +4
+} __attribute__((packed));
+
+struct SpriteModule {
+    unsigned char unknown0[6];
+    short width;   // +6
+    short height;  // +8
+} __attribute__((packed));
+
+class ASprite {
+public:
+    void PaintFrame(int frame, int x, int y, int flags) const;
+    int GetFrameFromAFrame(int animation, int aframe) const;
+    const SpriteFrame* GetFrame(int frame) const;
+    const SpriteFModule* GetFModule(int fmodule) const;
+    const SpriteModule* GetModule(int module) const;
+};
+
+// irr::core::vector2d<f32> / dimension2d<f32> / rect<f32> shapes for the touch region.
+struct vector2df {
+    vector2df() {}
+    vector2df(float x, float y) : X(x), Y(y) {}
+    vector2df(const vector2df& other) : X(other.X), Y(other.Y) {}
+    vector2df& operator=(const vector2df& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    float X;
+    float Y;
+};
+
+struct dimension2df {
+    dimension2df(float width, float height) : Width(width), Height(height) {}
+    float Width;
+    float Height;
+};
+
+struct HudTouchRegion {
+    float left() const { return UpperLeftCorner.X; }
+    float top() const { return UpperLeftCorner.Y; }
+    float right() const { return LowerRightCorner.X; }
+    float bottom() const { return LowerRightCorner.Y; }
+
+    HudTouchRegion() {}
+    HudTouchRegion(const vector2df& position, const dimension2df& size)
+        : UpperLeftCorner(position), LowerRightCorner(position.X + size.Width, position.Y + size.Height) {}
+    vector2df UpperLeftCorner;
+    vector2df LowerRightCorner;
+};
 
 // getEventID is declared out of line, so IEvent's key function lies outside
 // this file: GCC 4.4 would otherwise emit IEvent's weak vtable, destructors
@@ -58,11 +116,6 @@ class EventManager
 public:
     static EventManager* s_eventManager;
     void raise(const IEvent& event);
-};
-
-struct HudTouchRegion
-{
-    float x, y, w, h;
 };
 
 struct TouchPoint
@@ -128,6 +181,7 @@ public:
 class HudElement : public IUpdatable, public IDrawable, public ITouchable
 {
 public:
+    HudElement(ASprite* sprite, int frame, bool hand);
     virtual ~HudElement();
     virtual void update(double);
     virtual void hide();
@@ -154,8 +208,13 @@ protected:
     }
 
     unsigned int m_flags;   // 0x0c
-    HudTouchRegion m_rect;       // 0x10
-    char m_pad20[0x40 - 0x20];
+    HudTouchRegion touchRegion;  // 0x10
+    float positionX;        // 0x20
+    float positionY;        // 0x24
+    char m_pad28[0x2c - 0x28];
+    ASprite* sprite;        // 0x2c
+    int frame;              // 0x30
+    char m_pad34[0x40 - 0x34];
     int m_touchId;          // 0x40
     char m_pad44[0x54 - 0x44];
     int m_alpha;            // 0x54
@@ -164,6 +223,7 @@ protected:
 class Wheel : public HudElement
 {
 public:
+    Wheel(ASprite* sprite, int frame);
     virtual void update(double dt);
     virtual void setHand(bool);
     virtual void processTouch(long id);
@@ -172,8 +232,11 @@ public:
 
     bool m_direction;       // 0x58
     float m_amount;         // 0x5c
-    char m_pad60[0x68 - 0x60];
+    float m_centerX;        // 0x60
+    float m_centerY;        // 0x64
     unsigned int m_range;   // 0x68
+    float m_previousTouchX; // 0x6c
+    float m_previousTouchY; // 0x70
 };
 
 void Wheel::update(double dt)
@@ -187,12 +250,12 @@ void Wheel::update(double dt)
         TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
         const float& sx = scaleX;
         const float& sy = scaleY;
-        HudTouchRegion rect;
-        rect.x = sx * m_rect.x;
-        rect.y = sy * m_rect.y;
-        rect.w = sx * m_rect.w;
-        rect.h = sy * m_rect.h;
-        int id = touchScreen->getTouchInRect(&rect);
+        HudTouchRegion region;
+        region.UpperLeftCorner.X = sx * touchRegion.UpperLeftCorner.X;
+        region.UpperLeftCorner.Y = sy * touchRegion.UpperLeftCorner.Y;
+        region.LowerRightCorner.X = sx * touchRegion.LowerRightCorner.X;
+        region.LowerRightCorner.Y = sy * touchRegion.LowerRightCorner.Y;
+        int id = touchScreen->getTouchInRect(&region);
         if (id == -1)
             processTouchRelease();
         else
@@ -245,3 +308,25 @@ void Wheel::processTouch(long id)
 }
 
 void Wheel::setHand(bool) {}
+
+// The touch region is the wheel's sprite with a margin of 50 pixels.
+Wheel::Wheel(ASprite* sprite, int frame)
+    : HudElement(sprite, frame, true), m_direction(false), m_amount(0.0f), m_centerX(0.0f),
+      m_centerY(0.0f), m_previousTouchX(0.0f), m_previousTouchY(0.0f)
+{
+    const SpriteFrame* spriteFrame = this->sprite->GetFrame(this->frame);
+    const SpriteFModule* part = this->sprite->GetFModule(spriteFrame->firstFModule);
+    const float anchorY = part->y;
+    const float anchorX = part->x;
+    positionX = anchorX;
+    positionY = anchorY;
+    const SpriteModule* module = this->sprite->GetModule(part->module);
+    touchRegion = HudTouchRegion(vector2df(part->x - 50, part->y - 50),
+                                 dimension2df(part->x + module->width + 50,
+                                              part->y + module->height + 50));
+    m_range = 70;
+    const float centerY = (module->height >> 1) + part->y;
+    const float centerX = part->x + m_range;
+    m_centerX = centerX;
+    m_centerY = centerY;
+}
