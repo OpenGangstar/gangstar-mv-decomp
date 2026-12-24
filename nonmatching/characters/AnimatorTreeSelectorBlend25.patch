@@ -1,0 +1,40 @@
+diff --git a/src/game/characters/AnimatorTree.cpp b/src/game/characters/AnimatorTree.cpp
+index d3766d98..9d5144c1 100644
+--- a/src/game/characters/AnimatorTree.cpp
++++ b/src/game/characters/AnimatorTree.cpp
+@@ -439,6 +439,7 @@ public:
+     void enableInterpolation(bool enable);
+     void setBlend9Weights(int base, float x, float y);
+     void setBlend2Weights(int clip, float x, float y);
++    void setBlend2_5Weights(int clip, float amount, float direction);
+     void selectTree(bool sub, bool keepState);
+     bool update(int elapsed, int animation, int other);
+ 
+@@ -582,6 +583,27 @@ void AnimatorTreeSelector::enableInterpolation(bool enable)
+     }
+ }
+ 
++void AnimatorTreeSelector::setBlend2_5Weights(int clip, float amount, float direction)
++{
++    if (direction > 0.0f) {
++        setAnimatorClip(2, clip + 1);
++        setAnimatorClip(3, clip + 1);
++    } else if (direction < 0.0f) {
++        setAnimatorClip(2, clip + 2);
++        setAnimatorClip(3, clip + 2);
++    } else {
++        setAnimatorClip(2, clip);
++        setAnimatorClip(3, clip);
++    }
++    float weight = amount / 160.0f;
++    if (weight > 1.0f)
++        weight = 1.0f;
++    setBlenderWeight(1, 0, weight);
++    setBlenderWeight(1, 1, 1.0f - weight);
++    setBlenderWeight(2, 0, 0.5f);
++    setBlenderWeight(2, 1, 0.5f);
++}
++
+ // The eight 2D sectors pick two directional clips around the base clip and
+ // weight them by the barycentric coordinates of (x, y) in the triangle spanned
+ // by their unit directions.

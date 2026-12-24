@@ -45,3 +45,21 @@ kept form has a separate block (the `position` constructor) before the `memset` 
 
 Open: a first block without a call that leaves no floating-point constant behind. A complete proposal is
 in `rollout/r21/proposals/0x32ed18.md` of the pool. Attempts used: 6 of 6.
+
+## Round 22: approved form compiled in the unit (one compile that the user approved)
+
+Attempts so far: 7. No attempt is left.
+
+`SpawnZonePostLoad.patch` (against `src/game/world/SpawnPoint.cpp`) holds the compiled form: the approved body and
+constructors, with the views the saved form asks for. The unit's `SpawnPoint` members are renamed to the names in the
+body (`kind`, `physicsType`, `physicsFlags`).
+
+Result: 704/712 bytes with the literal pool, 445 differing bytes outside relocations in the common length, the
+first at +0xc (a literal pool offset). The frame is 0x5c, where retail has 0x64. The GOT base is in sl, as in
+retail and as predicted. Attempt 6 had 708 bytes and retail's frame, but the GOT base in r7.
+
+One thing differs from the basis of the prediction: attempt 6 was built on an older copy of the unit, where `quaternion`
+had no assignment operator of its own. `SpawnPoint::Load` has since added one. Its effect on this function was not measured.
+
+With the patch, every other selected function of the unit has retail's bytes at object level. The
+declarations alone, without the function, passed `tryunit` for the whole unit.

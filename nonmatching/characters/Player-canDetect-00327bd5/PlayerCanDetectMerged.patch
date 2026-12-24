@@ -1,0 +1,170 @@
+diff --git a/src/game/characters/Player.cpp b/src/game/characters/Player.cpp
+index d1721a11..fc6d1a9b 100644
+--- a/src/game/characters/Player.cpp
++++ b/src/game/characters/Player.cpp
+@@ -478,6 +478,8 @@ public:
+     void hide();
+     void show();
+     int getWeaponType() const;
++    int getRangeSQ() const;
++    bool isMelee() const;
+     Character* getTargetPointedByWeapon(Character* owner);
+ 
+     unsigned char unobserved0[0x8c];
+@@ -523,6 +525,12 @@ struct HudSpeedometer {
+     };
+ };
+ 
++class HudScreen {
++public:
++    bool isInsideScreenInnerZone(LevelObject* object) const;
++    bool isInsideScreenOuterZone(LevelObject* object) const;
++};
++
+ class CHudManager {
+ public:
+     void pokeArmorBar(bool);
+@@ -547,7 +555,9 @@ public:
+     unsigned char unobserved0[0x74];
+     HudWidget* radio;                               // +0x74
+     HudButton* radioButton;                         // +0x78
+-    unsigned char unobserved7c[0x9c - 0x7c];
++    unsigned char unobserved7c[0x90 - 0x7c];
++    HudScreen* screen;                              // +0x90
++    unsigned char unobserved94[0x9c - 0x94];
+     HudSpeedometer* speedometer;                    // +0x9c
+ };
+ 
+@@ -766,6 +776,7 @@ public:
+     virtual void playSFX(int);                                            // 51 (+0xcc)
+ 
+     bool isEnabled() const;
++    bool isVisibleOnScreen();
+     bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
+                  Vector3* hitPosition, Vector3* hitNormal, b2Shape** hitShape, Vector3*);
+ 
+@@ -928,6 +939,9 @@ public:
+     bool isFree() const { return !stopFlag455 && !stopFlag456; }
+     bool isBeyondReach() { return hasFlag(0x4000) && !hasFlag(0x2000) && !isInSnipingHUD(); }
+     Character* getTarget() const { return reinterpret_cast<Character*>(target); }
++    Character* getMeleePartner() const { return meleePartner; }
++    // The weapon through Character's own slot, as Player::canDetect names it.
++    __attribute__((always_inline)) Weapon* getCurrentWeapon() const { return getWeapon(); }
+     void bindAnimation(CharacterAnimator::AnimationInfo& info, glitch::scene::ISceneNode* node, bool reset);
+     bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
+     void updateSubAnimation();
+@@ -955,7 +969,7 @@ public:
+     unsigned char unobserved488[0x4e8 - 0x488];
+     AIController* aiController;                     // +0x4e8
+     int loaded4ec;                                  // +0x4ec
+-    unsigned char unobserved4f0[0x4f4 - 0x4f0];
++    LevelObject* aiTarget;                          // +0x4f0
+     b2FilterData collisionFilter;                   // +0x4f4
+     unsigned char unobserved4fa[0x514 - 0x4fa];
+     Vector3 destination;                            // +0x514
+@@ -982,7 +996,23 @@ public:
+     bool coverPending;                              // +0x648
+     bool drivingInput;                              // +0x649
+     unsigned char unobserved64a[0x64c - 0x64a];
+-    LevelObject* target;                            // +0x64c
++    union {
++        LevelObject* target;                        // +0x64c
++        Character* meleePartner;                    // the same field, as Player::canDetect names it
++    };
++    unsigned char unobserved650[0x665 - 0x650];
++    bool unknown669;                                // +0x665 (Player +0x669)
++    unsigned char unobserved666[0x670 - 0x666];
++    int drivingState;                               // +0x670 (Player +0x674)
++    bool canLock;                                   // +0x674
++    bool locking;                                   // +0x675
++    bool locked;                                    // +0x676
++    unsigned char unobserved677[0x684 - 0x677];
++    unsigned int lockTime;                          // +0x684
++    union {
++        int coverRequest;                           // +0x688 (Player +0x68c)
++        int meleeState;                             // the same field, as Player::canDetect names it
++    };
+ };
+ 
+ // Primary base of Player (and secondary base of Vehicle) holding only getMarkerType. Retail's
+@@ -1185,22 +1215,14 @@ public:
+     void lockTarget(LevelObject* target, bool force);
+     void delockTarget();
+     void updateLockTarget();
++    // The weapon through Player's own slot, as Player::canDetect names it.
++    __attribute__((always_inline)) Weapon* getActiveWeapon() const { return getWeapon(); }
+     bool isSprinting() const { return stopFlag71c || (stateFlags & 0x82); }   // name inferred
+ 
+     static int s_collectibleTimer;
+     static Player* s_player;
+     static Player* s_defaultPlayer;
+ 
+-    unsigned char unobserved654[0x669 - 0x654];
+-    bool unknown669;                                // +0x669
+-    unsigned char unobserved66a[0x674 - 0x66a];
+-    int drivingState;                               // +0x674
+-    bool canLock;                                   // +0x678
+-    bool locking;                                   // +0x679
+-    bool locked;                                    // +0x67a
+-    unsigned char unobserved67b[0x688 - 0x67b];
+-    unsigned int lockTime;                          // +0x688
+-    int coverRequest;                               // +0x68c
+     unsigned int coverTime;                         // +0x690
+     unsigned char unobserved694[0x698 - 0x694];
+     unsigned int delockTime;                        // +0x698
+@@ -1493,6 +1515,55 @@ float Player::getThreatFactor(Character* other)
+     return (float)-FactionsManager::getInstance()->getReputationLevel(faction, other->faction) + factor;
+ }
+ 
++// The current player detects a target that is on screen, within weapon range and inside the HUD
++// screen zones, or in melee with it. Any other player accepts the melee partner of its AI target
++// and otherwise falls back to Character::canDetect.
++bool Player::canDetect(Character* target)
++{
++    Character* const self = this;
++    if (self->isCurrentPlayer()) {
++        if ((target->isInAVehicle() && !target->getVehicle()->isVisibleOnScreen())
++            || !target->isVisibleOnScreen())
++            return false;
++        {
++            const Vector3 delta = GetPosition() - target->GetPosition();
++            const float range = (float)getActiveWeapon()->getRangeSQ();
++            if (range < delta.getLengthSQ())
++                return false;
++        }
++        CHudManager* hud;
++        if (target == meleePartner) {
++            hud = CHudManager::s_hudManager;
++            if (hud->screen->isInsideScreenOuterZone(target))
++                return true;
++        } else {
++            hud = CHudManager::s_hudManager;
++        }
++        if (hud->screen->isInsideScreenInnerZone(target))
++            return true;
++        if (getActiveWeapon()->isMelee())
++            return true;
++        if (meleePartner && meleePartner != target)
++            return false;
++        if (!target->meleeState)
++            return false;
++        if (!target->getCurrentWeapon()->isMelee())
++            return false;
++        return target->meleePartner == self;
++    }
++
++    if (aiTarget && GameObjectManager::isCharacter(aiTarget)) {
++        if (static_cast<Character*>(aiTarget)->getMeleePartner() == target
++            || aiTarget == target->meleePartner)
++            return true;
++        const Vector3 delta = GetPosition() - target->GetPosition();
++        const float range = (float)(getActiveWeapon()->getRangeSQ() * 2);
++        if (range < delta.getLengthSQ())
++            return false;
++    }
++    return Character::canDetect(target);
++}
++
+ bool Player::isCovered() const
+ {
+     return Character::isCovered();

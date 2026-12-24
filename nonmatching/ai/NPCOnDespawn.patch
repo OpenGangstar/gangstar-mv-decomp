@@ -1,8 +1,7 @@
 diff --git a/src/game/ai/NPC.cpp b/src/game/ai/NPC.cpp
-index f34e5fcc..caee06be 100644
 --- a/src/game/ai/NPC.cpp
 +++ b/src/game/ai/NPC.cpp
-@@ -635,6 +635,7 @@ class SoundManager {
+@@ -675,6 +675,7 @@
  public:
      static SoundManager* getInstance();
      bool isSoundPlaying(int sound, int handle);
@@ -10,7 +9,15 @@ index f34e5fcc..caee06be 100644
      void setSourcePos(int sound, int handle, const Vector3& position);
  };
  
-@@ -1145,6 +1146,37 @@ void NPC::enable()
+@@ -931,6 +932,7 @@
+     virtual void clean();
+     virtual Vector3 getTargetingOffset() const;
+     virtual void OnSpawn();
++    virtual void OnDespawn();
+     virtual void setSpawnType(int);
+     virtual int getSpawnType();
+     virtual Vector3 GetPosition() const;
+@@ -1194,6 +1196,37 @@
      setWeapon(weaponType);
  }
  

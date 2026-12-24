@@ -27,3 +27,22 @@ The same body, with one more line in class `Character`, after `virtual void OnSp
 ```
 
 `Character` overrides that slot in `src/game/characters/Character.cpp`. Only the relocation of the call should change.
+
+## Round 22: the form with the declaration (one compile that the user approved)
+
+Attempts so far: 10. No attempt is left.
+
+`NPCOnDespawn.patch` now holds the form that was compiled in this round: the round 21 body, unchanged, with
+`virtual void OnDespawn();` in class `Character`. It was compiled in the unit together with
+`NPC::notifyTargeted`, whose declarations are therefore part of the same compile.
+
+- The call at +0x36 now goes to `Character::OnDespawn`, as in retail.
+- 276/276 bytes, and one byte differs outside relocations, at +0xb2: retail has `cmp r6, r2` (4296), ours
+  has `cmp r2, r6` (42b2). It is the comparison in `if (targeting->target == this)` after the loop.
+  `tryunit`: `linked bytes differ from retail at +0xb2: expected 0x96, got 0xb2`.
+
+The round 21 compile of the same body is recorded as equal to retail in every instruction, so the operand
+order probably depends on the declarations around the function. That was not tested.
+
+Next idea, not compiled, needs the user's permission: write that test as `if (this == targeting->target)`.
+The test of `other->owner` in the loop has that order in the source and gives retail's operands.
