@@ -1,4 +1,25 @@
-# PhysicAttributes::SetHeightAttributes (`_ZN16PhysicAttributes19SetHeightAttributesERKN6glitch4core8vector3dIfEER10PhysicInfo`, 0x2ad584, 820 B)
+# PhysicAttributes::SetHeightAttributes research
+
+## Update 2026-12-25: matched
+
+Byte-exact (820 bytes, 0x2ad584) in `src/game/world/PhysicAttributes.cpp` without hints; 4 attempts in this visit (9 to 12), 12 in total.
+
+- Attempt 9: the saved form with the unit's nested `packedVertex` read. The unit now has more than 15 calls of `vector3d::crossProduct`, so they are
+  inlined late, as retail needs for the operand order; the named result of round 21 is not needed. 816 bytes. The position table
+  is loaded before the index table and all operand orders are right. Only the loads of the third vertex differed.
+- Attempt 10: `unpackVertex` takes a `const short*`, filled with `&vertex.x`: 828 bytes. The address of the member is a second SSA name for the
+  same pointer, and nothing is sunk.
+- Attempt 11: the pointer comes from a plain cast of the vertex address: this function is exact. The live range shrinking pass (128t.lrs) of this
+  compiler sinks a load only if its base pointer does not stay alive for it. With fields of a struct X and Y of the third
+  vertex share one base and both move; with a pointer to shorts Y needs its own address `vertex + 2`, so only X moves, as in retail.
+- Attempt 12: attempt 11 broke `GetRandomDestination` (two stores exchanged at +0x1b4). The order of the PHIs of a new loop header there comes from a hash
+  table of 127 slots keyed by the declaration number. The short pointer creates three more temporaries, and the number of its
+  second `i` wrapped around to slot 1, before `bestDistance`. The three edge tests joined with `||` create fewer labels and move the number back.
+  All 78 selected symbols of the unit are exact.
+
+The text below is the earlier history. The inactive source and patch it mentions were removed.
+
+PhysicAttributes::SetHeightAttributes (`_ZN16PhysicAttributes19SetHeightAttributesERKN6glitch4core8vector3dIfEER10PhysicInfo`, 0x2ad584, 820 B)
 
 Status: nonmatching after 6 attempts (round 9, worker audio). GOT generic mode (got-tools-v2).
 Census kinds: PLT and RELATIVE-named (the PhysicAttributes statics).

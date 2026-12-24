@@ -26964,6 +26964,10 @@
         "_ZNK13CollisionMesh20intersectRayTriangleERKN6glitch4core8vector3dIfEES5_jRfRS3_": {
           "kind": "code",
           "address": "0x2a9a59"
+        },
+        "_ZN16PhysicAttributes19SetHeightAttributesERKN6glitch4core8vector3dIfEER10PhysicInfo": {
+          "kind": "code",
+          "address": "0x2ad585"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -27011,11 +27015,6 @@
           "address": "0x2b02bd",
           "size": 1020,
           "sha256": "043bb798905543967e80f3dc55e8fbf5a5962a28f1bb07f652115de33131f525"
-        },
-        "_ZN16PhysicAttributes19SetHeightAttributesERKN6glitch4core8vector3dIfEER10PhysicInfo": {
-          "address": "0x2ad585",
-          "size": 820,
-          "sha256": "cf99ff8d50a1f0ba32b3f7680a218a3199dad26605dd4e9e6ac0bc2f8a39dd9f"
         },
         "_ZN16PhysicAttributes21UpdateEdgesCollisionsEi": {
           "address": "0x2ad245",

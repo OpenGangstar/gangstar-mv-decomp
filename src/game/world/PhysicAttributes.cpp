@@ -2322,16 +2322,52 @@ void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIn
     m_up = other.m_up;
 }
 
-// Unpacks a heightmap vertex; X and Y are stored in quarter units.
-static inline vector3df unpackVertex(const HeightmapVertex& vertex)
+// Unpacks a heightmap vertex of three shorts; X and Y are stored in quarter units.
+static inline vector3df unpackVertex(const short* vertex)
 {
-    return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
+    return vector3df(vertex[0] * 4, vertex[1] * 4, vertex[2]);
 }
 
 static inline vector3df packedVertex(int region, int index)
 {
-    return unpackVertex(
-        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]);
+    return unpackVertex(reinterpret_cast<const short*>(
+        &PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]));
+}
+
+// Finds the walkable heightmap triangle that contains the position in XY and stores its
+// region, first index, corners, normal and the queried position.
+void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo& info)
+{
+    for (int region = 0; region < s_meshBufferCnt; ++region) {
+        for (unsigned int index = 0; index < s_neighborsCnt[region]; index += 3) {
+            const unsigned short flags = s_neighbors[region][3][index / 3];
+            if ((flags & 3) == 1 || (flags & 3) == 2)
+                continue;
+            const vector3df a = packedVertex(region, index);
+            const vector3df b = packedVertex(region, index + 1);
+            const vector3df c = packedVertex(region, index + 2);
+            const vector3df pa = position - a;
+            const vector3df pb = position - b;
+            const vector3df pc = position - c;
+            const vector3df ab = b - a;
+            const vector3df bc = c - b;
+            const vector3df ca = a - c;
+            if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f
+                || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
+                continue;
+            info.region = region;
+            info.surface = index;
+            info.vertex0 = a;
+            info.vertex1 = b;
+            info.vertex2 = c;
+            const vector3df ba = a - b;
+            const vector3df cb = c - b;
+            info.normal = cb.crossProduct(ba).normalize();
+            info.active = true;
+            info.position = position;
+            return;
+        }
+    }
 }
 
 // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
