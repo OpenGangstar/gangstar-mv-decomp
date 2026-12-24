@@ -28030,6 +28030,10 @@
         "_ZNK15TouchScreenBase18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
           "kind": "code",
           "address": "0x3675d5"
+        },
+        "_ZNK15TouchScreenBase12getDimensionEv": {
+          "kind": "code",
+          "address": "0x36714d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -28192,9 +28196,6 @@
           "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
       },
-      "discarded_definitions": [
-        "_ZN3RctIsED2Ev"
-      ],
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0xaa9384",

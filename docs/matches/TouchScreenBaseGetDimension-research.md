@@ -1,4 +1,22 @@
-# TouchScreenBase::getDimension() const (0x36714c, 168 B), near match
+# TouchScreenBase::getDimension() const (0x36714c, 168 B)
+
+## Update 2026-12-25: matched (r29-w5)
+
+The function is in `src/game/input/TouchScreenBase.cpp`. Attempts: 8 (2 in this visit).
+
+- Attempt 7: the saved form with two independent `if`s instead of the nested one. This gives retail's block order: the `right < left` path is threaded past
+  the second test, whose taken edge then has 100 percent. The registers of the ordered values were still wrong.
+- Attempt 8, exact: `_validate` with the `std::min` / `std::max` style helpers (WCH's `Rct.h`), and the four virtual calls written directly as the
+  arguments of `Rct<short>(...)` in the return statement.
+
+Why the named locals matter: GCC only gives two values the same register when leaving SSA form if they have the same base variable. With named
+locals `left`, `top`, `right`, `bottom` the renaming pass refuses to merge two different user variables, so an ordered value could only share a register with
+one of its two sources. Without named locals all values get one base variable, and the ordered left edge shares the register of the right one, as
+in retail.
+
+`Rct<short>` no longer needs its explicit instantiation, so its D2 destructor is not emitted and the `discarded_definitions` row is gone.
+
+The older notes follow.
 
 - Unit shape: GOT (miami_got_generic_v1). `_ZTV3RctIsE` is a named RELATIVE slot.
   Four virtual bound calls (slots 3, 5, 4, 6), then an inline `Rct<short>(l, t, r, b)`

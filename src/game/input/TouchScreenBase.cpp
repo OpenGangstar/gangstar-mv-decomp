@@ -3,7 +3,7 @@
 // per-function units (TouchScreenBaseAccessors.cpp ... TouchScreenTouchIDList.cpp and
 // the TouchScreenBase/TouchScreenGlf parts of TouchScreenStructors.cpp and
 // TouchScreenPlatformForwarders.cpp) on one class view. Functions appear in retail
-// address order. Not defined here yet: getDimension().
+// address order.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/TouchScreenBase.{h,cpp}, src/game/core/Point2D.h and
@@ -71,19 +71,48 @@ public:
 
 inline IUpdatable::~IUpdatable() {}
 
+namespace rct_detail {
+
+template <class T>
+inline const T& minimum(const T& first, const T& second)
+{
+    return second < first ? second : first;
+}
+
+template <class T>
+inline const T& maximum(const T& first, const T& second)
+{
+    return first < second ? second : first;
+}
+
+}  // namespace rct_detail
+
 template <class Coordinate>
 struct Rct {
+    Rct(Coordinate left, Coordinate top, Coordinate right, Coordinate bottom)
+        : left(left), top(top), right(right), bottom(bottom)
+    {
+        _validate();
+    }
     virtual ~Rct() {}
+
+    void _validate()
+    {
+        const Coordinate orderedLeft = rct_detail::minimum(left, right);
+        const Coordinate orderedRight = rct_detail::maximum(left, right);
+        const Coordinate orderedTop = rct_detail::minimum(top, bottom);
+        const Coordinate orderedBottom = rct_detail::maximum(top, bottom);
+        left = orderedLeft;
+        top = orderedTop;
+        right = orderedRight;
+        bottom = orderedBottom;
+    }
 
     Coordinate left;
     Coordinate top;
     Coordinate right;
     Coordinate bottom;
 };
-
-// The destructors are reached only from the open functions, so the template is
-// instantiated explicitly (folded in from the misc-2 pool worker).
-template struct Rct<short>;
 
 // STLport list reduced to the inline push_back and sort entry points.
 void* CustomAlloc(unsigned int size);
@@ -285,6 +314,11 @@ TouchScreenBase::TouchScreenBase()
 
 void TouchScreenBase::_trace(const char*) const
 {
+}
+
+Rct<short> TouchScreenBase::getDimension() const
+{
+    return Rct<short>(getLeftBound(), getTopBound(), getRightBound(), getBottomBound());
 }
 
 void TouchScreenBase::getDimension(Rct<short>& result) const
