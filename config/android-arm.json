@@ -1814,6 +1814,10 @@
           "kind": "code",
           "address": "0x346c19"
         },
+        "_ZN7Vehicle20getClosestEntryPointERK9Character": {
+          "kind": "code",
+          "address": "0x346c51"
+        },
         "_ZN7Vehicle19getNearestDoorDummyEN6glitch4core8vector3dIfEE": {
           "kind": "code",
           "address": "0x346d89"
@@ -3446,7 +3450,7 @@
             ]
           ]
         },
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.165": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.169": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3454,7 +3458,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.165"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.169"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",

@@ -1734,7 +1734,7 @@ public:
     virtual void CreateWheels(Box2DUserInfo*) {}
     virtual void DestroyWheels();
     virtual void ResetBodyPosition() {}
-    virtual bool isDoorClear(bool leftDoor, b2Body* body);  // 75
+    virtual int isDoorClear(bool leftDoor, b2Body* body);   // 75
     virtual void cleanTargets();
     virtual bool hasDoors() const = 0;
     virtual bool hasWheels() const;
@@ -2819,6 +2819,32 @@ Vector3 Vehicle::getDoorPosition(int door) const
     return Vector3(-1.0f, -1.0f, -1.0f);
 }
 
+// Returns the door the character can enter by: 1 left, 2 right, 0 none. The nearer clear one wins.
+int Vehicle::getClosestEntryPoint(const Character& character)
+{
+    int result = 0;
+    Vector3 position = character.GetPosition();
+    if (leftDoorDummy && rightDoorDummy) {
+        Vector3 left = leftDoorDummy->getAbsolutePosition();
+        Vector3 right = rightDoorDummy->getAbsolutePosition();
+        left.Z = 0.0f;
+        position.Z = 0.0f;
+        right.Z = 0.0f;
+        const float leftDistance = position.getDistanceFromSQ(left);
+        const float rightDistance = position.getDistanceFromSQ(right);
+        const int rightClear = isDoorClear(false, character.getBody());
+        result = isDoorClear(true, character.getBody());
+        if (rightClear) {
+            const bool rightCloser = leftDistance > rightDistance;
+            if (rightCloser || !result)
+                result = 2;
+            else
+                result = 1;
+        }
+    }
+    return result;
+}
+
 glitch::scene::ISceneNode* Vehicle::getNearestDoorDummy(glitch::core::vector3d<float> point)
 {
     point.Z = 0.0f;
@@ -3320,7 +3346,7 @@ void Vehicle::enableSkinning(bool)
         skinMesh->setIsSkinningEnabled(true);
 }
 
-bool Vehicle::isDoorClear(bool leftDoor, b2Body* body)
+int Vehicle::isDoorClear(bool leftDoor, b2Body* body)
 {
     b2Shape* hitShape = 0;
     bool result = TestRay(GetPosition() + glitch::core::vector3d<float>(0.0f, 0.0f, 50.0f),
