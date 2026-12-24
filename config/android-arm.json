@@ -56239,6 +56239,10 @@
           "address": "0x294a41",
           "kind": "code"
         },
+        "_ZrsI11SSegmentExtER14ReadFileStreamS2_RT_": {
+          "address": "0x2956f1",
+          "kind": "code"
+        },
         "_ZN19CCustomBatchMeshExt20loadSegmentExtraDataEPvPN6glitch2io9IReadFileEb": {
           "kind": "code",
           "address": "0x295911"
@@ -56953,11 +56957,6 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
-        "_ZrsI11SSegmentExtER14ReadFileStreamS2_RT_": {
-          "address": "0x2956f1",
-          "size": 544,
-          "sha256": "4eece2fef2543924cbf7d2a44d1d7324d3d67ed48a191cc3764c8609a7f11b8b"
-        },
         "__aeabi_atexit": {
           "address": "0x27e844",
           "size": 12,
@@ -57398,6 +57397,9 @@
         },
         "g_numCapping": {
           "got_slot": "0x676250"
+        },
+        "g_numLoadedCapping": {
+          "got_slot": "0x676730"
         },
         "g_numSavedCapping": {
           "got_slot": "0x675f78"

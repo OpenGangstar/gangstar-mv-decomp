@@ -113,11 +113,8 @@ private:
 
 template <class T> class GameAllocator {
 public:
-    void deallocate(T* pointer, unsigned int)
-    {
-        if (pointer)
-            CustomFree(pointer, 0);
-    }
+    T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
 };
 
 namespace glitch {
@@ -1509,6 +1506,7 @@ struct b2BodyDef {
 
 extern int gNumSegments;
 extern int g_numSavedCapping;
+extern int g_numLoadedCapping;
 extern int g_numCapping;
 
 // Box2D user-data record attached to bodies. Field meanings are provisional.
@@ -1560,8 +1558,8 @@ struct BodyVector {
 // A pooled Box2D body definition: the bodies built from it, the body
 // definition, and its shape definition built in place.
 struct CollisionBodyDef {
-    // Retail calls the constructor and the destructor out of line.
-    __attribute__((noinline)) CollisionBodyDef() : shape(0) {}
+    // Retail calls the destructor out of line.
+    CollisionBodyDef() : shape(0) {}
     __attribute__((noinline)) ~CollisionBodyDef()
     {
         if (bodyDef.userData) {
@@ -1636,15 +1634,73 @@ public:
     T* endOfStorage;
 };
 
+struct __false_type {};
+template <class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+template <class T> inline T* copyConstructRange(T* first, T* last, T* result)
+{
+    for (int n = last - first; n > 0; --n) {
+        new (result) T(*first);
+        ++first;
+        ++result;
+    }
+    return result;
+}
+
 template <class T> class GameVector : public GameVectorBase<T> {
 public:
+    void push_back(const T& value)
+    {
+        if (this->finish != this->endOfStorage) {
+            new (this->finish) T(value);
+            ++this->finish;
+        } else {
+            _M_insert_overflow_aux(this->finish, value, __false_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow_aux(T* position, const T& value, const __false_type&, unsigned int fillLength,
+                                bool atEnd);
     ~GameVector()
     {
         destroyRange(ReverseIterator<T*>(this->finish), ReverseIterator<T*>(this->start));
     }
 };
 
+// Growth of a vector of elements with a copy constructor. GCC clones it for its constant arguments and
+// expands the clone in line at its only call.
+template <class T>
+void GameVector<T>::_M_insert_overflow_aux(T* position, const T& value, const __false_type&,
+                                           unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = this->size();
+    const unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = GameAllocator<T>().allocate(length);
+    T* newFinish = copyConstructRange(this->start, position, newStart);
+    if (fillLength == 1) {
+        new (newFinish) T(value);
+        ++newFinish;
+    } else {
+        for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+            new (newFinish) T(value);
+    }
+    if (!atEnd)
+        newFinish = copyConstructRange(position, this->finish, newFinish);
+    destroyRange(ReverseIterator<T*>(this->finish), ReverseIterator<T*>(this->start));
+    GameAllocator<T>().deallocate(this->start, this->endOfStorage - this->start);
+    this->start = newStart;
+    this->finish = newFinish;
+    this->endOfStorage = newStart + length;
+}
+
 struct SCollisionVertexIndex {
+    SCollisionVertexIndex()
+    {
+        indices[0] = 0;
+        indices[1] = 0;
+        indices[2] = 0;
+        indices[3] = 0;
+        flag = false;
+    }
     ~SCollisionVertexIndex() {}
     unsigned short indices[4]; // +0
     bool flag;                 // +8
@@ -3815,6 +3871,42 @@ void CCustomBatchMeshExt::loadSegmentExtraData(void* data, glitch::io::IReadFile
 static inline SSegmentExt*& segmentExtension(glitch::scene::CBatchMesh* mesh, int index)
 {
     return *reinterpret_cast<SSegmentExt**>(mesh->segments + mesh->segmentStride * index + 44);
+}
+
+// The reader for operator<<(WriteFileStream&, const SSegmentExt&).
+template <>
+ReadFileStream& operator>>(ReadFileStream& stream, SSegmentExt& segment)
+{
+    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(reinterpret_cast<glitch::scene::CBatchMesh* const&>(GS3DStuff::s_batchMesh));
+    unsigned short type = 0;
+    stream >> type;
+    if (type == 6 || type == 9 || type == 10)
+        ++g_numLoadedCapping;
+    // The target is stored as a segment index until it is resolved.
+    stream >> reinterpret_cast<unsigned int&>(segment.target);
+    segment.type = type;
+    segment.flags = 0;
+
+    bool hasBody;
+    stream >> hasBody;
+    if (hasBody) {
+        CollisionBodyDef* body = new (CollisionBodyDef::Alloc()) CollisionBodyDef();
+        segment.body = body;
+        stream >> *body;
+    }
+
+    bool hasIndices;
+    stream >> hasIndices;
+    if (hasIndices) {
+        unsigned short count;
+        stream >> count;
+        for (unsigned int i = 0; i < count; ++i) {
+            SCollisionVertexIndex index;
+            stream >> index;
+            segment.indices.push_back(index);
+        }
+    }
+    return stream;
 }
 
 // Links the neon segments of a compiled batch mesh: every entry of g_neonSourceTarget names a source

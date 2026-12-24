@@ -1,4 +1,18 @@
-# operator>>(ReadFileStream&, SSegmentExt&) (0x2956f0, 544 B), nonmatching
+# operator>>(ReadFileStream&, SSegmentExt&) (0x2956f0, 544 B): research record
+
+Update 2026-12-25: matched in `src/game/rendering/GS3DStuff.cpp` (round 29, 2 attempts, at least 9 in total).
+
+What was missing:
+- The growth of the index vector is STLport's `_M_insert_overflow_aux(position, value, __false_type, fill length, at end)`, a member
+  template defined outside the class with all its branches, called with the constants 1 and true. GCC makes a local clone for the
+  constant arguments and expands that clone in line at its only call, after the branch estimates were made. A growth function with the
+  constants written into it is either not expanded at the unit's inline limit or is expanded too early, which rotates the loop.
+- `GameAllocator::deallocate` calls `CustomFree` without a test of the pointer.
+- `SCollisionVertexIndex` has a constructor that clears the four indices and then the flag. `T()` clears the flag through another
+  register.
+- The constructor of `CollisionBodyDef` needs no `noinline`: GCC expands it here and calls it in the compile callback.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Source: `FileStreamSegmentExtRead.cpp`. Externals:
 - the ushort, uint, bool and SCollisionVertexIndex readers;
