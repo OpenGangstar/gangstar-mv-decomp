@@ -50878,6 +50878,10 @@
         "_ZN3NPC9OnDespawnEv": {
           "kind": "code",
           "address": "0x325f8d"
+        },
+        "_ZN3NPC3dieEbb": {
+          "kind": "code",
+          "address": "0x3260a1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -51241,6 +51245,36 @@
           "address": "0x36f651",
           "size": 216,
           "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
+        },
+        "_ZN9Character3dieEbb": {
+          "address": "0x319691",
+          "size": 640,
+          "sha256": "55cbedbdfd32325988a2ae19c1631be4efc80c89b118b83dcb697b55f25d7662"
+        },
+        "_ZN12StoryManager11getInstanceEv": {
+          "address": "0x2cdd59",
+          "size": 20,
+          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
+        },
+        "_ZN12StoryManager11isProtectedEP11LevelObject": {
+          "address": "0x2cdd7d",
+          "size": 30,
+          "sha256": "9dcd61f8e7e72156c4f2a8719964fa53e5dcdf45597afed46cc59ff9edb1beb5"
+        },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        },
+        "_ZN4Item4dropEiN6glitch4core8vector3dIfEEib": {
+          "address": "0x322b39",
+          "size": 456,
+          "sha256": "ebba9df1b771b2b413505bb544fd0961d3d8795f9c2596f4a618c7d19c86948b"
+        },
+        "_ZNK9Character14isUnderVehicleEv": {
+          "address": "0x30dbb5",
+          "size": 432,
+          "sha256": "7db82f6bfe86c56c3b7274908d4014d002d433365993c0e6a7c82e7bdb05ea61"
         }
       },
       "external_globals": {

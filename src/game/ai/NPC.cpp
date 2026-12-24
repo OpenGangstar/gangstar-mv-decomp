@@ -699,6 +699,17 @@ public:
     void taggedKilled();
 };
 
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+    bool isProtected(LevelObject* object);
+};
+
+class Item {
+public:
+    static void drop(int type, Vector3 position, int amount, bool animate);
+};
+
 class BehaviorManager {
 public:
     static BehaviorManager* getInstance();
@@ -864,6 +875,7 @@ public:
 
     bool isEnabled() const;
     void showHighlight(int mode);
+    int GetMetatype();
     bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }
 
     static unsigned char s_nodePoolID[256];
@@ -1009,6 +1021,7 @@ public:
     void initPhysic();
     void reparentToWorld();
     bool isKnockedOut() const;
+    bool isUnderVehicle() const;
     bool isInAVehicle() const;
     Vector3 getGuardZoneCenter() const;
     void loadAnimationSet(int id);
@@ -1136,7 +1149,7 @@ public:
     ISceneNode* leftHand;                               // +0x6f4, secondary weapon hand
     ISceneNode* rightHand;                              // +0x6f8, main weapon hand
     unsigned int state;                                 // +0x6fc, bit 21 = tagged for kill
-    int unknown700;                                     // +0x700
+    int cash;                                           // +0x700
     int unknown704;                                     // +0x704
     bool unknown708;                                    // +0x708
     unsigned char unobserved709[3];
@@ -1269,6 +1282,33 @@ void NPC::equipWeapon()
     attachWeaponToHand(leftHand, secondaryModel);
     attachWeaponToHand(rightHand, mainModel);
     AnimationManager::getInstance()->getCombatAnimList(*this, *weapon);
+}
+
+// The NPC clears a pending kill tag and re-arms unless it is a critter. If drops are allowed and it
+// is not protected, it drops its weapon (when flagged droppable) and its cash.
+void NPC::die(bool instant, bool drop)
+{
+    Character::die(instant, drop);
+    if (state & 0x200000) {
+        tagForKill(false);
+        ScriptManager::getInstance()->taggedKilled();
+    }
+    if (!GameObjectManager::isCritter(this))
+        equipWeapon();
+    if (drop && !StoryManager::getInstance()->isProtected(this)) {
+        const bool dropsWeapon = weapon && (reinterpret_cast<LevelObject*>(weapon)->flags4 & 8);
+        if (dropsWeapon) {
+            Item::drop(reinterpret_cast<LevelObject*>(weapon)->GetMetatype(), GetPosition(), 0, true);
+            GameObjectManager::s_gom->RemoveAndDestroy(reinterpret_cast<LevelObject*>(weapon));
+            weapon = 0;
+        }
+        if (cash > 0) {
+            if (isUnderVehicle())
+                Item::drop(33, GetPosition(), cash, true);
+            else
+                Item::drop(32, GetPosition(), cash, true);
+        }
+    }
 }
 
 // An attack on a friendly NPC within range alerts this one, which adopts the attacker. Its type
@@ -1438,7 +1478,7 @@ void NPC::Load(const Structs::NPC& data)
     unknown6d0 = data.unknown90;
     attackRange = data.attackRange;
     unknown6d8 = 0;
-    unknown700 = data.unknown54;
+    cash = data.unknown54;
     faction = data.unknown64;
     unknown5d8 = data.unknowna0;
     unknown594 = data.unknown5c;

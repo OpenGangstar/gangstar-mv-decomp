@@ -1,4 +1,19 @@
-# NPC::die (0x3260a0, 252 B): nonmatching
+# NPC::die
+
+**Update 2026-12-25 (r29-w8): matched.** `NPC::die` (0x3260a0, 252 bytes) is exact in `tu-npc`, after 2 more attempts (27 in total,
+18 of them reduced snippets).
+
+The weapon test is computed into a local `const bool` before the `if`, and there is no `__builtin_expect`:
+
+- With the hint, the block that drops the weapon was too hot. The address of the position temporary then had a higher allocation priority than the
+  result of `isProtected` and took r7 (1381 against 878 in the allocator dump).
+- Without the hint (attempt 26) the registers are right, but the call heuristic gives the block 29%, and it moves to the end of the function.
+- With a local `bool` (attempt 27) the short-circuit result is a PHI when the branches are predicted. The flag test then has no call behind it and
+  gets 50%. That gives both the order and the registers (621 against 745).
+
+The rest of this file is the earlier research.
+
+## NPC::die (0x3260a0, 252 B): nonmatching
 
 Source: [NPCDie.cpp](NPCDie.cpp), the best form at 23 diff lines, 106 vs
 109 instructions. Use the base GOT flags.
