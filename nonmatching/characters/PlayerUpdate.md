@@ -364,3 +364,25 @@ attempt, with these adjustments:
 - `shadowNode`, `unknown744` and `hasMovementFlag` are now `animationInfo.node`, `speed` and `hasFlag`.
 
 Free recheck 2026-12-25 (not counted): form 6 (the body in Player.cpp) in today's tu-player: 1740/1740, 91 differing bytes.
+
+## Round 29 (2026-12-25): one form, 7 attempts in total, parked
+
+Form 7: the present body in `src/game/characters/Player.cpp` with both manager pointers declared const
+(`static CHudManager* const s_hudManager`, `static AchievementManager* const s_achievementManager`). 1740/1740 bytes.
+`hud` in the shop block is now in sl, with `stealVehicle` in r7 and the `closestShop` offset in r6, as in retail.
+All 133 other functions of the unit stay exact. Both declarations are proven by Mission::end and Mission::start.
+
+What is left is one value in the wrong place of the allocation order. IRA dump (178r), potential spill priorities:
+
+| Value | Priority | Ours | Retail |
+| --- | --- | --- | --- |
+| GOT offset of `s_hudManager` (r555) | 162 (cost 3240) | spilled | sl, so first |
+| `now` (r160) | 187 (cost 3000) | fp | spilled, so last |
+| `step` (r159) | 209 (cost 2728) | sb | fp, third |
+| `application` (r162) | 250 (cost 3000) | sl | sb, second |
+
+`application`, `step` and `now` already have retail's relative order. Only the GOT offset must rise above 250. Its live range
+covers the whole function, so its cost must grow by about 55 percent, or the second half of the function must have a lower block
+frequency than the first half (half the frequency gives exactly retail's order). A local change of `now` or `step` cannot do this.
+Next: look for a source form that lowers the frequency of everything after `Application::GetInstance()`, for example a
+condition around the unused `isCovered()` result that later passes remove.
