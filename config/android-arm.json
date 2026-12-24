@@ -55222,6 +55222,10 @@
         "_ZN9GS3DStuff10drawCircleERKN6glitch4core8vector3dIfEEfjRKNS0_5video6SColorE": {
           "kind": "code",
           "address": "0x293019"
+        },
+        "_ZN9GS3DStuff18IsAllStreamingDoneEv": {
+          "address": "0x290db1",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -55500,6 +55504,16 @@
           "size": 44,
           "sha256": "e845443d71b154f57cff4fa559496f8abbfa2e6029b91b39c3e88cd9b2df9f62"
         },
+        "_ZN3glf5Mutex4LockEv": {
+          "address": "0x510b9d",
+          "size": 10,
+          "sha256": "092d1c3714afc6c4887af824355164900ea9938c77de1cc65923587e211e2134"
+        },
+        "_ZN3glf5Mutex6UnlockEv": {
+          "address": "0x510b81",
+          "size": 10,
+          "sha256": "8edda6caa1f55be44b38b3e2a2f1810856f2ea43f96ab132c3323b0538ca2e5e"
+        },
         "_ZN3glf7StricmpEPKcS1_": {
           "address": "0x511785",
           "size": 60,
@@ -55654,11 +55668,6 @@
           "address": "0x36b339",
           "size": 32,
           "sha256": "8d9dd9c9de5a1aed225670a8e89126b1e4c080e4b5ef7c7e31c06bd5129db41b"
-        },
-        "_ZN9GS3DStuff18IsAllStreamingDoneEv": {
-          "address": "0x290db1",
-          "size": 140,
-          "sha256": "0936b6da421e88ae418e4fe8a0f8766680ddfe223c747ab64bdde506895f046c"
         },
         "_ZN9GS3DStuff9drawShapeEP7b2ShapeN6glitch5video6SColorE": {
           "address": "0x2933c9",
@@ -56175,6 +56184,9 @@
         "b2_tableMask": {
           "got_slot": "0x676064"
         },
+        "gCollisionSegmentHandles": {
+          "got_slot": "0x6764c4"
+        },
         "gDebugBoundingBoxes": {
           "got_slot": "0x677200"
         },
@@ -56195,6 +56207,9 @@
         },
         "gDrawWaterFar": {
           "got_slot": "0x674c44"
+        },
+        "gMutexCreateCollision": {
+          "got_slot": "0x675884"
         },
         "gNumSegments": {
           "got_slot": "0x6770ec"

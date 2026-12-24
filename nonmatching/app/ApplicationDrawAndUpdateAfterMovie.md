@@ -31,7 +31,7 @@ In the fourth form one real difference was found, the inlined
 `gCollisionSegmentHandles.size()`. Retail loads `start.node` before `finish.current` and
 keeps the latter in r5; the build does the opposite. The earlier position of two
 `adds r3, r5, #0` argument moves probably follows from that use of r5.
-`nonmatching/rendering/GS3DStuffIsAllStreamingDone.md` has the same open problem. The sixth
+`GS3DStuff::IsAllStreamingDone` had the same problem; it is now exact in `src/game/rendering/GS3DStuff.cpp`. The sixth
 form (768 differing bytes outside relocations) was not analysed further.
 
 Settled points:

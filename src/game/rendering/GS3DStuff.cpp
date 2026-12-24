@@ -1980,6 +1980,63 @@ T& map<Key, T, Compare, Alloc>::operator[](const KT& key)
 
 extern std::map<std::string, unsigned int> g_neonNameMap;
 extern std::map<std::string, std::string> g_neonSourceTarget;
+
+namespace glf {
+class Mutex {
+public:
+    void Lock();
+    void Unlock();
+};
+}  // namespace glf
+
+namespace std {
+// A deque iterator; a node holds 32 pointers.
+template <class T>
+struct _Deque_iterator {
+    _Deque_iterator(const _Deque_iterator& other)
+        : cur(other.cur), first(other.first), last(other.last), node(other.node) {}
+    int operator-(const _Deque_iterator& other) const
+    {
+        return 32 * (node - other.node - 1) + (cur - first) + (other.last - other.cur);
+    }
+
+    T* cur;    // +0
+    T* first;  // +4
+    T* last;   // +8
+    T** node;  // +12
+};
+
+template <class T, class A = allocator<T> > class deque {
+public:
+    unsigned int size() const
+    {
+        const _Deque_iterator<T> first = start;
+        return finish - first;
+    }
+
+private:
+    _Deque_iterator<T> start;   // +0
+    _Deque_iterator<T> finish;  // +16
+};
+
+template <class T, class C = deque<T> > class queue {
+public:
+    unsigned int size() const { return c.size(); }
+
+private:
+    C c;
+};
+}  // namespace std
+
+class CStreamTexture {
+public:
+    unsigned char unknown0[0x3c];
+    int state;   // +0x3c, 1 when loaded
+};
+
+extern glf::Mutex gMutexCreateCollision;
+extern std::queue<void*> gCollisionSegmentHandles;
+
 // Classes with a key function in this file, defined in reverse retail vtable
 // order (CCustomBatchMeshExt, GS3DStuff, then this one): GCC emits their
 // vtables into .data.rel.ro in reverse order of definition.
@@ -2193,6 +2250,34 @@ glitch::scene::ISceneNode* GS3DStuff::FindAMesh(glitch::scene::ISceneNode* node)
             return mesh;
     }
     return 0;
+}
+
+// The names of the two predicates are inferred.
+static inline __attribute__((always_inline)) bool areStreamTexturesLoaded()
+{
+    StreamTextureList& textures = CStreamTextureManager::Get()->getTexturesToStream();
+    for (unsigned int i = 0; i < textures.size(); ++i) {
+        if (textures[i]->state != 1)
+            return false;
+    }
+    return true;
+}
+
+static inline __attribute__((always_inline)) bool areCollisionsCreated()
+{
+    gMutexCreateCollision.Lock();
+    if (gCollisionSegmentHandles.size() != 0) {
+        gMutexCreateCollision.Unlock();
+        return false;
+    }
+    gMutexCreateCollision.Unlock();
+    return true;
+}
+
+// True when every queued texture is loaded and no collision segment is waiting.
+bool GS3DStuff::IsAllStreamingDone()
+{
+    return areStreamTexturesLoaded() && areCollisionsCreated();
 }
 
 void GS3DStuff::streamingUpdate(int elapsed)
