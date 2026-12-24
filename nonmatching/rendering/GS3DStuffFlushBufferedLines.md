@@ -42,3 +42,7 @@ also moves the color count to sl was not worked out.
   the end. Forms 5 and 6 were not combined.
 
 West Coast Hustle has no counterpart.
+
+## Attempt count (r21-d18)
+
+Six attempts are used: the five earlier forms and the sixth described above. Ledger entries that say 5 are out of date.

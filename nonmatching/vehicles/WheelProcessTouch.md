@@ -21,3 +21,18 @@ The difference is in the register allocation, not in scheduling. In the ira dump
 before the constant 2 (r191) and the result (r192), and it is tied to the result by a constraint copy, so it takes
 r3. Retail has the constant and the result in r3 and the flags in r2: the `orrs` destination is tied to the
 constant. The forms already listed (including `2 | m_flags`) do not give that tie. There is no proposal.
+
+## Diagnosis r21-d18 (no changed form compiled; attempts unchanged: 6)
+
+This replaces the conclusion of r19-diag2 that there is no proposal. The tie of the `orrs` destination is a result of
+the allocation order, not its cause.
+
+The exact sister AnalogStick::processTouch has the same tail with retail's registers. Its body stands inside
+`if (flags & 1) { ... }`, followed by a second `if (flags & 1) flags |= 2;`. The saved Wheel form returns early
+instead. With the enclosing `if`, jump threading takes the false edge of the first test past the second one, but the
+`|= 2` block keeps its old, higher frequency (5177 against 1386 for the test in the AnalogStick dump). The constant and
+the result are then allocated before the flags and get r3. Expected weights for Wheel: 1018 each against 757; in the
+saved form 204 each against 436.
+
+The simulator gives retail's block order with the new frequencies. The registers of the body are reasoned to stay the
+same, not measured. The full text is in the round 21 proposal 0x2c0a34 (confidence high).
