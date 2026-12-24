@@ -36,3 +36,21 @@ operand order does not follow the source. The attempt budget is used up.
 - Both compares follow the SSA versions of names inserted by partial redundancy elimination, which come from the list of released names.
 
 A form is written down as the round 21 proposal (medium-low); it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 two snippets repeated its first loop (test, free, clear, call) with other names, one of them in the proposed `delete` form. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
+
+## Attempt 9 (round 22, r22-x2): `PhysicAttributesUpdateDynamicCollisions.patch`
+
+One extra compile allowed by the user. The first loop frees the user info with
+`delete static_cast<Box2DUserInfo*>(body->GetUserData())` inside the test of the same pointer. Compiled in the
+real unit. Attempts so far: 9.
+
+Result: miss. 416 bytes against 416; 60 bytes differ outside the relocation fields, the first at +0x6a.
+The exchange of r8 (0x90 constant) and sl (GOT base) in the first loop is gone: every byte up to +0x6a agrees.
+What is left:
+
+- +0x6a: ours `cmp r0, r5; bhi`, retail `cmp r5, r0; bcc` (index against size).
+- +0x6e: ours `cmp r3, r2`, retail `cmp r2, r3` (`clear()`).
+- +0xf6 to +0x146: the neighbour value is loaded into r1, retail uses r0. The scratch registers and the order of the
+  following shifts and loads differ as a consequence.
+
+The patch applies to `src/game/world/PhysicAttributes.cpp` with the matched `PhysicInfo::Reset`. No other selection of the unit
+changes with it.

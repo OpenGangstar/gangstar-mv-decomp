@@ -41,3 +41,18 @@ per component until the canonicalised order matches.
 The saved form was compiled unchanged: 776 of 776 bytes. The round 21 proposal 0x2e1ed0 has a full body. It gives
 `crossProduct` a named result, which GCC inlines late, with the operand order of retail's listing. Not compiled,
 because the limit of 6 attempts is reached.
+
+## Attempt 7 (round 22, r22-x2): `TrailBuildPoint.patch`
+
+One extra compile allowed by the user: `normal = points[index].right.crossProduct(direction)` with a named result in
+`crossProduct`, compiled in the real unit `tu-trail`. Attempts so far: 7.
+
+Result: miss, but close. 776 bytes against 776; 28 bytes differ outside the relocation fields (461 before), the first at
++0x216. The cross product, the load order, the frame and all stack slots agree with retail.
+
+The only difference left is in the block that writes the two vertices (+0x216 to +0x247): r2 and r3 take turns differently
+as scratch registers. Retail loads p1.X from sp+24 into r2 before `lsls r3, r3, #3`; ours loads it into r3 after both
+vertex addresses are computed, and the exchange continues to the store of `leftVertex.u`.
+
+The patch also gives the color its own struct (`TrailColor`) in `TrailVertex` and `Trail`. The other selections of the
+unit keep their exact object bytes with it.
