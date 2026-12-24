@@ -334,3 +334,60 @@ borderline snippets) matched and are in `Character.cpp`. Their hunks are gone fr
 
 `Character.cpp` now has the named array `kHeadNodeName` and `bindAnimation`, the last known things that `loadAnimationFiles` waited for.
 It was not compiled in this round.
+
+## loadAnimationFiles: label count before the last attempt (r25-x5)
+
+The function was not compiled, so it still has 5 of 6 attempts. The prediction says that it cannot match in the unit as the tools stand.
+
+**The number needed is confirmed.** The hash was calculated again from the retail listing and GCC's rule for symbol names (`h = h * 129 + c`),
+with the table size and the constant part of the expression unknown. Exactly one pair, size 293 and constant 106, reproduces both
+series given above: 18, 38, 58, 118 for `.LC` and 18, 38, 66, 88 for `.LANCHOR`. "./anim_ingame.bdae" must get number 18, and
+"Bip01_Spine" to "r_h_weapon" 19 to 33. "Bip01-node" does not count, because it is first used later and only once. With a lower number the slots
+from sp+0x8 to sp+0x20 rotate:
+
+| First number | Strings in sp+0x8 to sp+0x20 |
+|---|---|
+| 18 (retail) | R_UpperArm, R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle |
+| 17 | R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle, R_UpperArm |
+| 16 | R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle, R_UpperArm, R_Forearm |
+
+The five slots from sp+0x24 to sp+0x34 are right in all three cases.
+
+**The unit has 16.** The unchanged unit uses `.LANCHOR0` to `.LANCHOR15` and the literal `.LC0` (the Character.cpp path). The first string would be
+`.LANCHOR16` as a named array and `.LC1` as a literal. Two more anchors have a basis in retail:
+
+1. The Character.cpp path as a named array (`kCharacterFile`, 0x5bd400, 64 bytes, in place of `.rodata.str1.4`). This was built without
+   `loadAnimationFiles`: all 266 selected functions stay EXACT. It gives 17, which is not enough, so it was not kept.
+2. The path in the inline `AnimationManager::getInstance`. Retail has this string in the unit's own pool (0x5bd3a4), so the unit
+   did emit the function. With the definition from `GameObjectManager.cpp` in the class, the assembly uses `.LANCHOR0` to `.LANCHOR17` before
+   the last function, so the first string would get 18. The code of the other functions does not change apart from label numbers.
+
+**What is missing.** The verifier refuses the second step. `getInstance` can only be a `foreign_comdats` entry, because retail kept the copy
+of `GameObjectManager.cpp`, and it is the only user of three bindings:
+
+```
+generic GOT: extra-only bindings are allowed only on legacy units, not in miami_tu_v1: _ZN16AnimationManager4initEv, _ZN16AnimationManager9s_animMgrE, _ZN16AnimationManagerC1Ev (a binding used only by a verified local extra, a library COMDAT or a declared open extra is allowed)
+```
+
+`check_extra_only_bindings` accepts such a binding from a library COMDAT, whose bytes are compared with retail. The bytes of a foreign COMDAT are
+compared as well, so the same exception would be needed there. Nothing else in the unit gives an honest eighteenth anchor. No other open function of the file refers
+to a string that the unit lacks. The only other inline singleton with a path string, `FactionsManager::getInstance`, has the same problem.
+
+One difference from retail remains in step 2. The kept copy names "sources/Game/Gangstar/AnimationManager.h" (0x5b92b4), and the string in this unit's
+pool is spelled "sources\\Game\\Gangstar\\/AnimationManager.h". The comparison needs the first spelling, as a `merged_foreign` array.
+
+**Needed for the last attempt, once the tools allow it:**
+
+- Both steps above. Step 2 needs the class size 0x48, `AnimationManager()`, `init()`, `s_animMgr` (GOT slot 0x676e74), a declaration of the
+  four-argument `operator new` before the class, and the string at 0x5b92b4. The entries can be copied from `tu-game-object-manager`.
+- The body of the saved file, placed before `Character::leaveCombat`, which is emitted last today. It must follow the vector class, the
+  `extern template` lines and `InitAllInOnes`.
+- Renames: only the string literals become named arrays. "Bip01-node" becomes the existing `kBipNodeName`. The other 26 strings are at 0x5bd4f0 to 0x5bd6b5 in the
+  unit's own pool, each with its own `local_rodata` entry.
+- New declarations: `static void loadAnimationFiles()` in `Character`, `static getColladaDatabase(int, const char*)` in `SceneAnimationSet`,
+  `ISceneNodeAnimator` in `glitch::collada`, `ISceneNodeAnimator* constructAnimator() const` in `CColladaDatabase`, `BoneNames` and
+  `CustomSceneNodeAnimatorFilter`. The saved file's own `GameAllocator` and `vector` must be left out. The unit's `vector` is the one
+  the saved form was measured with, as far as this function uses it.
+- New external functions: `SceneAnimationSet::getColladaDatabase` (0x335a45), `CColladaDatabase::constructAnimator() const` (0x46d645),
+  `CustomSceneNodeAnimatorFilter::createFilter` (0x2dcd15) and the copy constructor of `BoneNames` (0x31127d).
+- `createFilter` returns a pointer in the saved form and `void` in `CustomSceneNodeAnimator.cpp`. The measured form had the pointer, so keep it.
