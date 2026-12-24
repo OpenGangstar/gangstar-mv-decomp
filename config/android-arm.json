@@ -72623,6 +72623,10 @@
         "_ZN5Menus17ServiceWeaponShop6NotifyEPK10MenuWidgeti": {
           "kind": "code",
           "address": "0x35a085"
+        },
+        "_ZN5Menus18OptionGameSettings6NotifyEPK10MenuWidgeti": {
+          "kind": "code",
+          "address": "0x359999"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -73462,6 +73466,56 @@
           "address": "0x35e149",
           "size": 4,
           "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        },
+        "_ZN11Preferences13SampleAndSaveEPKc": {
+          "address": "0x2caef9",
+          "size": 548,
+          "sha256": "bc9d9827f703170e75522452276b78184a8c49dee239764cb1b3c68c52b75bc6"
+        },
+        "_ZN11Preferences18GetDefaultFilenameEv": {
+          "address": "0x2caa6d",
+          "size": 20,
+          "sha256": "9bc7ed5362a367c5f09e2b1f35211a3b5b64d96ee8f9284b9001a72068e81fa7"
+        },
+        "_ZN11PreferencesC1Ev": {
+          "address": "0x2cb171",
+          "size": 32,
+          "sha256": "43d5005f71e4e6db4a6a9974775200ff5abb431cd889045d0d53b25ff8671cb0"
+        },
+        "_ZN11PreferencesD1Ev": {
+          "address": "0x2cb11d",
+          "size": 32,
+          "sha256": "99df1cddbb3a986e66d5fbcedb8e79a79380cc6876960e90a32d45df93bcf09a"
+        },
+        "_ZN7Widgets11GameSetting10SetTitleIdEi": {
+          "address": "0x35e185",
+          "size": 4,
+          "sha256": "6f2f2ec004fdf60b4208cdd125db4776269a4ebcb16c7215852bf8a5fc771ada"
+        },
+        "_ZN7Widgets11GameSetting10SetValueIdEi": {
+          "address": "0x35e189",
+          "size": 4,
+          "sha256": "f1b6e557411f6fa5f3eb0b11ae498fb7f5d7331f94de486cb28dc296eb5fc124"
+        },
+        "_ZN7Widgets11GameSetting12HideButtonOkEv": {
+          "address": "0x35ecf9",
+          "size": 28,
+          "sha256": "95424c06cb062513fd509d6f7d3dab67c7d52034537847d00d594fb96fab8fcf"
+        },
+        "_ZN7Widgets11GameSetting12ShowButtonOkEv": {
+          "address": "0x35ed15",
+          "size": 76,
+          "sha256": "9af62ba55720640c6395c94f4bd9081d75bdad9cf463736c1502346eafe0495c"
+        },
+        "_ZN7Widgets11GameSetting13ShowSelectionEv": {
+          "address": "0x35edb1",
+          "size": 80,
+          "sha256": "d744fd8a3b0fb8c159fd55ca1015bd7b1ebc0001e184f1d996412e24f70e102e"
+        },
+        "_ZN7Widgets11GameSetting8SetTitleEPKc": {
+          "address": "0x35e411",
+          "size": 32,
+          "sha256": "6039ef159ae2c8dfb2b56a0a6c90cba704444f7146b19abec6fbafc18b9cffe9"
         }
       },
       "external_globals": {
@@ -73623,6 +73677,9 @@
         },
         "_ZTV6Stream": {
           "got_slot": "0x675ed0"
+        },
+        "_ZN5Menus18OptionGameSettings14s_gameSettingsE": {
+          "got_slot": "0x674828"
         }
       },
       "local_rodata": {
