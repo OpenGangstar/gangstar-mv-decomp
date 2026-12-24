@@ -3263,7 +3263,6 @@ public:
             return 8;
         }
     void updateSubAnimation();
-    void playFullAnimation(int animation) { playAnimation(animation, 1.0f, false, 6, 125, false); }
     void slowToStop();
     void updateCoverMovementDirection(float angle);
     void checkDestination();
@@ -6426,14 +6425,14 @@ void Character::lowerWeapon(bool resetCombat)
         if (isInAVehicle() || (static_cast<int>(stateFlags << 15) < 0)) {
             if (GameObjectManager::isMoto(getVehicle__f51()) || GameObjectManager::isBoat(getVehicle__f51())) {
                 if (getVehicle__f51()->isStopped())
-                    playFullAnimation(159);
+                    setAnimation2(159, 1.0f, false, 6, 125, 0);
                 else
-                    playFullAnimation(156);
+                    setAnimation2(156, 1.0f, false, 6, 125, 0);
             }
         } else if (isInDeepWater()) {
-            playFullAnimation(134);
+            setAnimation2(134, 1.0f, false, 6, 125, 0);
         } else {
-            playFullAnimation(83);
+            setAnimation2(83, 1.0f, false, 6, 125, 0);
         }
     } else if (!isCurrentSubAnimation(121)) {
         removeSubAnimation(125);
