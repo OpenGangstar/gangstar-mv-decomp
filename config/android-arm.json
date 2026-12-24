@@ -50440,6 +50440,10 @@
         "_ZN3NPC14notifyTargetedEbP9Character": {
           "kind": "code",
           "address": "0x325f05"
+        },
+        "_ZN3NPC9OnDespawnEv": {
+          "kind": "code",
+          "address": "0x325f8d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -50793,6 +50797,16 @@
           "address": "0x2c78c5",
           "size": 36,
           "sha256": "1e52fca865050cc91d2fc02eb52bc17f0ebf296de80c89c882d249d29ea8f350"
+        },
+        "_ZN9Character9OnDespawnEv": {
+          "address": "0x3105e1",
+          "size": 156,
+          "sha256": "1c975cc200d25a90c9b25ba9624f21ef18d893427cd0170d9b666ff51e8cdc66"
+        },
+        "_ZN12SoundManager4stopEiif": {
+          "address": "0x36f651",
+          "size": 216,
+          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
         }
       },
       "external_globals": {
