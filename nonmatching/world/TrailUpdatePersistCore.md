@@ -36,3 +36,5 @@ Simulation of block reordering (`rollout/bbro-sim`, which gives the real order f
 when the mapped-buffer arm of `activeIndexCount > 0` has a probability between 30 and 45 percent and the block
 frequencies follow from it. The saved form has 85 percent in the final CFG: 73 for `> 0`, 61 for an early return. No
 source form that lowers it is known.
+
+Free recheck 2026-12-25 (not counted): `TrailUpdatePersistCore.cpp` in today's `tu-trail`: 264/264 bytes, 205 differing bytes.

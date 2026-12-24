@@ -34,3 +34,5 @@
 
 Keep `start(start), end(end)` and the named local, and make the struct access of the first loop
 start at the element itself, for example through `Detour& detour = detours[i]`.
+
+Free recheck 2026-12-25 (not counted): `CollisionHelpersCanGoToPointCapsule.cpp` in today's `tu-collision-helpers`: 888/888 bytes, 4 differing bytes.

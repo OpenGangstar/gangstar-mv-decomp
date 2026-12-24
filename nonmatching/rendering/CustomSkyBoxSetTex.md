@@ -65,3 +65,5 @@ tests, for example 2722 or 3505. No natural form with such a value was found, so
 ## Attempt count of setTex corrected to 11 (r21-d10)
 
 One snippet file with five forms repeated the guards, the assignment and the call sequence of `setTex` to measure block frequencies. Each form is counted: 6 + 5 = 11. They exceed the limit of six and had no permission from the user.
+
+Free recheck 2026-12-25 (not counted): `CustomSkyBoxSetTex.cpp` in today's `tu-custom-sky-box-scene-node`: 364/364 bytes, 13 differing bytes.

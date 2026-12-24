@@ -69,3 +69,5 @@ function, 0x5c against 0x34 in the CollisionMesh one), and in the free function 
 temporary, where retail keeps only its components. With the three functions in the unit, two selected functions
 change as well: `GetHeight(int, ...)` (4234 bytes against 4474) and `AddDynamicCollisionShapes` (600 bytes, 42 differ).
 The shared change was therefore reverted.
+
+Free recheck 2026-12-25 (not counted): `IntersectRayTriangle.cpp` in today's `tu-physic-attributes`: 1020/1020 bytes, 40 differing bytes.

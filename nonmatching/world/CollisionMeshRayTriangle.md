@@ -49,3 +49,5 @@ is still open. A form for the unit is written down as the round 21 proposal; it 
 
 Round 21, worker r21-x2; one extra compile allowed by the user.
 Attempts so far: 9. A miss, worse than the saved form. The result is in `IntersectRayTriangle.md`.
+
+Free recheck 2026-12-25 (not counted): `CollisionMeshRayTriangle.cpp` in today's `tu-physic-attributes`: 1056/1056 bytes, 464 differing bytes.

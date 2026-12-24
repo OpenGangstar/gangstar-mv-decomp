@@ -52,3 +52,5 @@ The revised form was compiled again without a change: 536 of 536 bytes. Differen
 The two registers for the pattern look like two values that are merged separately: one for the compare and the table index (r3), one for
 the store (sl). A conversion between int and unsigned that GCC moves into the four incoming edges would give this. This is a hypothesis.
 Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted): `DayTimeUpdateNeonObjectsRevised.cpp` in today's `tu-day-time`: 536/536 bytes, 205 differing bytes.

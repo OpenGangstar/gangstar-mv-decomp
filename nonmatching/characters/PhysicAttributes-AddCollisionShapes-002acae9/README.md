@@ -48,3 +48,5 @@ Forms 1 to 4 were standalone files, measured by a count of bytes; they are in th
   address in fp and `this` in a slot; ours does the opposite.
 - Retail places the first arm of the switch before the second. Ours enters at the end of the
   edge loop, so the blocks up to the body scan are rotated.
+
+Free recheck 2026-12-25 (not counted): `PhysicAttributesAddCollisionShapes.patch` in today's `tu-physic-attributes`: 1884/1884 bytes, 1381 differing bytes.

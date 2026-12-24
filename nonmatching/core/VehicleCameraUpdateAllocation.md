@@ -81,3 +81,5 @@ The shared lead about a late-inlined `crossProduct` was checked by reading only.
 `getFacing` through the vtable (slot 5), and the cross product is in that function. A helper with a branch of its own,
 such as a clamp for the two distance limits or a sign helper for `sideDot`, could change the block frequencies in the
 same way. No form was worked out. Attempts so far: 5.
+
+Free recheck 2026-12-25 (not counted): `VehicleCameraUpdate.cpp` in today's `tu-vehicle-camera`: 1004/1004 bytes, 151 differing bytes.

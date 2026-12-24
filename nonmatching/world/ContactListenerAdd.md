@@ -81,3 +81,5 @@ bytes against 3244.
 - The visiting order of the first null block is still unexplained.
 
 No form is predicted to be exact, so the last attempt stays unused. Attempts: 5 of 6.
+
+Free recheck 2026-12-25 (not counted): `ContactListenerAdd.patch` in today's `tu-physic-attributes`: 3212/3244 bytes, 2320 differing bytes.

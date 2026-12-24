@@ -51,3 +51,5 @@ then does `mov sl, r2`. Ours does `mov sl, r2`, Y, Z, and stores X last, just be
 sched2 table the X store has priority 143, while Y, Z and `mov sl, r2` have 144. Y and Z get theirs from the later
 `r2 = 48`, because they address through r2; X addresses through sp. Retail needs X at 144 as well, and `mov sl, r2`
 behind the stores. No declaration or source form was found that gives both. There is no proposal.
+
+Free recheck 2026-12-25 (not counted): the body already in the unit in today's `tu-custom-sky-box-scene-node`: 324/324 bytes, 19 differing bytes.

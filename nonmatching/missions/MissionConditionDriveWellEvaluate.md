@@ -22,3 +22,5 @@ at the start, and tests `Vehicle::isAirborne()` for the jump penalty.
 The saved form was recompiled unchanged: 636 of 636 bytes. Retail has the vehicle in r6 and the HUD manager in sl, the saved form
 the reverse. The HUD variable has three references and the vehicle two, so the HUD variable is allocated first. Retail needs the
 vehicle first, for example because it shares one variable with the difference computed from it. No source form was found.
+
+Free recheck 2026-12-25 (not counted): `MissionConditionDriveWellEvaluate.cpp` in today's `tu-mission-condition-drive-well`: 636/636 bytes, 393 differing bytes.

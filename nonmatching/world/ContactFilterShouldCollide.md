@@ -76,3 +76,5 @@ Ruled out:
 A natural form of the category test that compares the groups separately for each zero
 category and returns false separately for the group 999 test. It has to explain the register
 order and the frame size as well before the last attempt is worth using.
+
+Free recheck 2026-12-25 (not counted): `ContactFilterShouldCollide.cpp` in today's `tu-physic-attributes`: 2860/2884 bytes, 2360 differing bytes.

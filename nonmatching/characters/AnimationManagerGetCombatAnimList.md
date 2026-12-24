@@ -29,3 +29,4 @@ same file (it stays a call) and Character given 68 placeholder virtuals before t
 Ours keeps the character in r5 and the GOT base in r4, and reloads the GOT slot before each
 call. Retail keeps the slot address in r6 (r4 on the alternate path) and 692 in r5.
 
+Free recheck 2026-12-25 (not counted): `AnimationManagerGetCombatAnimList.cpp` in today's `tu-animation-manager`: 168/164 bytes, 103 differing bytes.

@@ -79,3 +79,5 @@ Predicted: the three cross product sums and the compares of the third vertex and
 slot, the order of the first two edge components (retail computes v1.X, v2.X, e0.X and stores later), and whether the vertex components
 still get versions below those of the minimum, because the function may also be inlined early. For these reasons there is no separate
 proposal file. Attempts: 6 of 6.
+
+Free recheck 2026-12-25 (not counted): `TriBoxOverlap.cpp` in today's `tu-physic-attributes`: 2076/2068 bytes, 580 differing bytes.
