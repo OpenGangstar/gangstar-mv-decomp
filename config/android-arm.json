@@ -41687,6 +41687,10 @@
           "kind": "code",
           "address": "0x32ab59"
         },
+        "_ZN6Player16updateLockTargetEv": {
+          "address": "0x32ab69",
+          "kind": "code"
+        },
         "_ZThn4_N6Player6moveToEP11LevelObject": {
           "kind": "code",
           "address": "0x32b3a4"
@@ -42331,10 +42335,20 @@
           "size": 40,
           "sha256": "c231f16be12c6148f97f37ab62f3e32d4d2ddad69d721c8f956d3b1464f76872"
         },
+        "_ZN9Character19getAttackableTargetEv": {
+          "address": "0x313c79",
+          "size": 804,
+          "sha256": "93ef99532dcddb6147f89dd7c136da00090f23b260eec3c07d6efdc6dd9f9866"
+        },
         "_ZN9Character22teleportShapeToVehicleEv": {
           "address": "0x30deb1",
           "size": 100,
           "sha256": "cb785300415a2109a5fc9038d6c922053c0bf3cea3fef60783f2b4c2d28beda7"
+        },
+        "_ZN9Character3aimEb": {
+          "address": "0x31783d",
+          "size": 1444,
+          "sha256": "e79849cc244562faad366e90a6b149528499222e7a93ce43ff24fd70017429f6"
         },
         "_ZN9Character3dieEbb": {
           "address": "0x319691",
@@ -42762,11 +42776,6 @@
           "size": 10,
           "sha256": "b97b742296dbf6d8797305a30ab1f6a426cdc5fc52c140d1f4857e93d3ad681b"
         },
-        "_ZN6Player16updateLockTargetEv": {
-          "address": "0x32ab69",
-          "size": 348,
-          "sha256": "cc798cf79cb4affe9cdb8a7f082fab9b67760a5dea6df358a2771f8605477981"
-        },
         "_ZN9Character25teleportToNearestTriangleEt": {
           "address": "0x316729",
           "size": 274,
@@ -43105,7 +43114,6 @@
           "_ZN18AchievementManager17recordTimeInCoverEi",
           "_ZN18AchievementManager17recordWantedLevelEi",
           "_ZN18WantedLevelManager16forceWantedLevelEi",
-          "_ZN6Player16updateLockTargetEv",
           "_ZN6Player18s_collectibleTimerE",
           "_ZN9Character25teleportToNearestTriangleEt",
           "_ZN9Character6UpdateEi",

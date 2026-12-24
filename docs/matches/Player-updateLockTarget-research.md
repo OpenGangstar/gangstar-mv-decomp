@@ -1,4 +1,19 @@
-# Player::updateLockTarget (0x32ab68, 348 B): nonmatching
+# Player::updateLockTarget (0x32ab68, 348 B): research record
+
+## Update 2026-12-25: matched (round 29, 2 attempts)
+
+Both causes named in round 19 were right:
+
+- The first section tests `locked` and `locking` through an inline accessor (`hasLock`, name inferred). The accessor's own return makes the test
+  50 %, which puts the `delockTarget()` block at the end.
+- The last test needs 39 % on the edge to `aim(true)`. GCC's early return predictor gives that value when the block with the `aim` call
+  jumps to the return instead of standing directly before it. So the `drawWeapon` branch is the last block of the source:
+  `if (lockTime) { ... aim(...); } else { drawWeapon(); ... }`. An inline helper for the condition is not enough, because GCC
+  inlines it before the profile pass and drops its prediction (attempt 1, one branch different).
+
+`isBusy` in the notes below is `isInSnipingHUD` (slot 5), and the player's `isDead` is `isCovered` (slot 34).
+
+# Earlier notes (the source files and patches they name were removed)
 
 Source: `PlayerLockTarget.cpp` (unit `player-lock-target`, removed from config).
 Flags: the standard Miami GCC 4.4.0 Thumb flags.

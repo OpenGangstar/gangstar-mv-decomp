@@ -931,6 +931,8 @@ public:
 
     bool isCurrentPlayer() const;
     bool isPlayer() const;
+    LevelObject* getAttackableTarget();
+    void aim(bool on);
     bool isInAVehicle() const;
     bool isDown() const;
     bool isKnockedOut() const;
@@ -1017,7 +1019,8 @@ public:
     };
     unsigned char unobserved650[0x665 - 0x650];
     bool unknown669;                                // +0x665 (Player +0x669)
-    unsigned char unobserved666[0x670 - 0x666];
+    bool aimBlocked;                                // +0x666, name inferred
+    unsigned char unobserved667[0x670 - 0x667];
     int drivingState;                               // +0x670 (Player +0x674)
     bool canLock;                                   // +0x674
     bool locking;                                   // +0x675
@@ -1231,6 +1234,7 @@ public:
     void lockTarget(LevelObject* target, bool force);
     void delockTarget();
     void updateLockTarget();
+    bool hasLock() const { return locked || locking; }                       // name inferred
     // The weapon through Player's own slot, as Player::canDetect names it.
     __attribute__((always_inline)) Weapon* getActiveWeapon() const { return getWeapon(); }
     bool isSprinting() const { return stopFlag71c || (stateFlags & 0x82); }   // name inferred
@@ -2533,6 +2537,43 @@ void Player::leaveCombat()
 {
     delockTarget();
     Character::leaveCombat();
+}
+
+// The drawWeapon branch comes last: the block between the aim call and the end gives retail's
+// branch at the last test.
+void Player::updateLockTarget()
+{
+    Application::GetInstance();
+    if (!locked) {
+        LevelObject* attackable = getAttackableTarget();
+        if (!attackable)
+            delockTarget();
+        else if (attackable != target)
+            lockTarget(attackable, false);
+        if (!hasLock()) {
+            if (!isInSnipingHUD() && !isInAVehicle() && lockTime && !getWeapon()->isMelee()
+                && getWeapon()->getWeaponType() != 15)
+                aim(true);
+            else
+                canLock = true;
+            return;
+        }
+    }
+    if (!target || target->isDead() || (locking && !target->isVisibleOnScreen())) {
+        delockTarget();
+        return;
+    }
+    if (isCovered())
+        return;
+    if (aimBlocked)
+        return;
+    if (lockTime) {
+        if (!getWeapon()->isMelee() && getWeapon()->getWeaponType() != 15)
+            aim(!isInAVehicle() && !isInSnipingHUD());
+    } else {
+        drawWeapon();
+        lockTime = Application::GetInstance()->device->timer->getTime();
+    }
 }
 
 void Player::moveTo(LevelObject* destination)
