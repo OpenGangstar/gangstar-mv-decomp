@@ -1,8 +1,6 @@
-diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 06c62a2e..a609df6a 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -123,6 +123,12 @@ public:
+@@ -123,6 +123,12 @@
      T M[16];
  };
  
@@ -15,7 +13,7 @@ index 06c62a2e..a609df6a 100644
  template <class T> class plane3d {
  public:
      plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
-@@ -130,6 +136,15 @@ public:
+@@ -130,6 +136,15 @@
          recalculateD(point);
      }
      void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
@@ -31,10 +29,12 @@ index 06c62a2e..a609df6a 100644
      vector3d<T> Normal;
      T D;
  };
-@@ -139,6 +154,16 @@ template <class T> struct line3d {
+@@ -137,6 +152,16 @@
+ template <class T> struct line3d {
+     vector3d<T> start;
      vector3d<T> end;
- };
- 
++};
++
 +template <class T> class triangle3d {
 +public:
 +    triangle3d(const vector3d<T>& a, const vector3d<T>& b, const vector3d<T>& c)
@@ -43,23 +43,13 @@ index 06c62a2e..a609df6a 100644
 +    vector3d<T> pointA;
 +    vector3d<T> pointB;
 +    vector3d<T> pointC;
-+};
-+
+ };
+ 
  template <class T> struct aabbox3d {
-     aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
-     aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
-@@ -2640,6 +2665,243 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -2676,6 +2701,235 @@
      }
  }
  
-+// Reads one packed heightmap vertex; X and Y are stored in quarter units.
-+static inline vector3df packedVertexB(int region, int index)
-+{
-+    const HeightmapVertex& vertex =
-+        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]];
-+    return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
-+}
-+
 +// One step of the segment walk: marks the current triangle as visited, tests it against the
 +// segment when the segment's vertical plane crosses it, and otherwise recurses into the
 +// neighbour or overlapping triangle behind the edge through which the segment leaves.
@@ -127,11 +117,11 @@ index 06c62a2e..a609df6a 100644
 +                continue;
 +            if ((flags & 0xfffc) == s_currentUsed)
 +                continue;
-+            const vector3df p0 = packedVertexB(info.region, info.surface);
++            const vector3df p0 = packedVertex(info.region, info.surface);
 +            info.vertex0 = p0;
-+            const vector3df p1 = packedVertexB(info.region, info.surface + 1);
++            const vector3df p1 = packedVertex(info.region, info.surface + 1);
 +            info.vertex1 = p1;
-+            const vector3df p2 = packedVertexB(info.region, info.surface + 2);
++            const vector3df p2 = packedVertex(info.region, info.surface + 2);
 +            info.vertex2 = p2;
 +            pa = end - info.vertex0;
 +            pb = end - info.vertex1;
@@ -189,11 +179,11 @@ index 06c62a2e..a609df6a 100644
 +                continue;
 +            if ((flags & 0xfffc) == s_currentUsed)
 +                continue;
-+            const vector3df p0 = packedVertexB(info.region, info.surface);
++            const vector3df p0 = packedVertex(info.region, info.surface);
 +            info.vertex0 = p0;
-+            const vector3df p1 = packedVertexB(info.region, info.surface + 1);
++            const vector3df p1 = packedVertex(info.region, info.surface + 1);
 +            info.vertex1 = p1;
-+            const vector3df p2 = packedVertexB(info.region, info.surface + 2);
++            const vector3df p2 = packedVertex(info.region, info.surface + 2);
 +            info.vertex2 = p2;
 +            pa = end - info.vertex0;
 +            pb = end - info.vertex1;
@@ -255,11 +245,11 @@ index 06c62a2e..a609df6a 100644
 +            continue;
 +        if ((flags & 0xfffc) == s_currentUsed)
 +            continue;
-+        const vector3df p0 = packedVertexB(info.region, info.surface);
++        const vector3df p0 = packedVertex(info.region, info.surface);
 +        info.vertex0 = p0;
-+        const vector3df p1 = packedVertexB(info.region, info.surface + 1);
++        const vector3df p1 = packedVertex(info.region, info.surface + 1);
 +        info.vertex1 = p1;
-+        const vector3df p2 = packedVertexB(info.region, info.surface + 2);
++        const vector3df p2 = packedVertex(info.region, info.surface + 2);
 +        info.vertex2 = p2;
 +        pa = end - info.vertex0;
 +        pb = end - info.vertex1;

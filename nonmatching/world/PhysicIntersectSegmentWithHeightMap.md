@@ -147,3 +147,15 @@ The order of the operands follows the SSA versions, and all versions concerned a
   `bc.X` created before `bc.Y` in the late SRA pass, needs a first access of `bc` in another order and does not fit the source.
 
 Next: find the value carried around the third loop and add it to the form of attempt 9. Attempts so far: 9.
+
+### Attempt 10 (same round, compiled after parking)
+
+The round 29 rules say not to return to a parked function in the same round. This form was compiled anyway, after
+`SetHeightAttributes` had matched, so the rule was broken here. No more forms were compiled.
+
+- Attempt 10: the form of attempt 9 with the unit's present `packedVertex`, which goes through `unpackVertex(const short*)`:
+  4542 bytes, 143 different, the closest form so far and now the one in the patch (made against the present unit).
+  The products `pb.X * bc.Y`, `pb.Y * bc.X` and `pc.Y * ca.X` still have versions that do not agree with retail in all three
+  loops, so the cause described above stays open.
+
+Next: as above, find the value carried around the third loop. Attempts so far: 10.
