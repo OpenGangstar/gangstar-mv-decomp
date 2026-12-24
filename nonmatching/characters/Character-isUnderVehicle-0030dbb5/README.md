@@ -30,3 +30,9 @@ Instruction selection and operation order match. The remaining difference is the
 ## Next hypothesis
 
 Retail allocates `c0.Y` before `c0.X`. Try explicit float locals in retail load order (`px, py, y0, x0, x1, y1, ...`), or an `edgeSide` that takes scalars. Start from the attempt 4 form, which has the same size.
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+Retail computes the vector differences `position - corners[i]` before the edges. GCC's sink pass moves float subtractions into the
+block that uses them, but not loads, so all corner loads stay at the top, in the order p.X, c0.X, p.Y, c0.Y. Form proposed (high for the
+registers, medium overall).

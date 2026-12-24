@@ -58,3 +58,7 @@ In every form considered both branches lead straight to the return, so both keep
 helper copied by the late inliner makes it worse: its call adds the call heuristic against the path that needs the
 weight. A `model && flags` test in an inline `isVisible` member gives about 1520. So there is still no form to test,
 and two attempts remain. West Coast Hustle has only `Weapon::reload(bool)`.
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+The simulator reproduces the saved form's order. Nothing new was found; four attempts are used, three of them with identical bytes.

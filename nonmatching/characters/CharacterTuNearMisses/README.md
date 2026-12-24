@@ -273,6 +273,23 @@ Findings:
   compiler could not tell the two members apart either. Ours loads them again after the join. In a snippet with plain members there is no
   second load at all. The shape that triggers the insertion was not found.
 - `moveOutOfVehicle`: see `../CharacterMoveOutOfVehicle.md`. Form proposed (high).
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+The bb-reorder simulator reproduces the layout of the saved forms, apart from one block in `collisionWithVehicle`. Block numbers are not given, because they change with the source.
+
+- `AllInOneInfo::Construct`: a block with one predecessor and one successor stays inline when twice its frequency is at least the frequency of
+  the edge to the join, that is from one third and not one half. The `memmove` block has 29%. From 34% on the simulated order is retail's. Form proposed (medium to high).
+- `updatePhysic`: retail's order results if the block with the `state == 0` test has a frequency below 100 (ours 125) while the
+  test before it stays at 50%. A falling condition stored in a bool, or an inline helper that returns it, could give that through stale frequencies after jump
+  threading. The load of the state shared by both entries is not explained. No proposal.
+- `collisionWithVehicle`: raising only the frequency of the `speed >= 50` block to 62 or more (ours 25) moves it to retail's place. Giving it
+  71% of its test would do that, but then it would also be placed inline. The swaps of r4/r5 and r6/r7 were not explained. No proposal.
+- `detectIntruder`: retail's order results in the simulator for a small set of probabilities: 39% or 49% for the near radius, 39% or 50% for the
+  far radius and 29% for the vehicle flag test. The `null return` heuristic of the early returns prevents that. A single result converted to
+  `LevelObject*` at the end would remove it. This was not worked out, and r4/r5 are not explained. No proposal.
+- `grabAllInOne`, `getAttackableTarget`, `pollForCover`, `loadAnimationFiles`, `Update`, `getProperty` and `getClosestVehicleFrom`: not reached.
+  `loadAnimationFiles` still waits for `Construct` and `bindAnimation`.
 ## Round 21: approved extra attempts (r21-x1)
 
 The user allowed one extra compile for each of ten functions of this file. `dropAllInOne`, `calculateRotation`,

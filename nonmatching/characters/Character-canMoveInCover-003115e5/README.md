@@ -23,3 +23,8 @@ Attempts:
 
 Data: 0x3d4 bool cover side; 0x42c b2Shape* cover shape; 0x550 b2Body* (position at +4).
 getCoverPoint is static: (b2Shape*, float&, b2Vec2&, b2Segment&, bool, bool), returning -1 on failure.
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+Read again against the listing, without a compile. Two ideas were rejected by reasoning: passing the normal to `getCoverPoint` as its output argument would leave
+the two stores, and assigning `behind` to `segment.p2` first should leave stores as the third form did. No new form.

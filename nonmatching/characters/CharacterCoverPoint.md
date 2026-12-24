@@ -21,3 +21,13 @@ POD operators, constructor-based b2Vec2 operators, and a temp plus
 `p1 + 2*d` vs `2*d + p1`. Further work could test whether the retail TU
 used non-inlined (out-of-line COMDAT) b2Vec2 helpers, or a different
 -fno-tree-* behaviour.
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+- Circle end: retail computes both components of the scaled vector first and stores y before x. The exact function `CollisionHelpers::canGoToPoint` has
+  this shape. Its operators declare `b2Vec2 v;`, assign the components and return it. The inlined empty constructor splits the block, so
+  the products are not merged into the sums.
+- Extension: the same operators explain the order y, x. They do not explain the operand order. Retail adds `2d + p1`, ours `p1 + 2d`, because
+  GCC puts the older SSA name first and the reused load of p1 is older.
+- The test of the circle result is a branch in retail (`cmp; beq` to a shared -1) and arithmetic in ours. The cause is open.
+- No form explains all three, so there is no proposal.

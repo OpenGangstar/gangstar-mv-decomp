@@ -27,3 +27,10 @@ Tried:
 - Inverted friendly polarity: 308 B.
 - Explicit door scalars.
 - An if/else-if first block: same result as attempt 1.
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+- Retail copies the position member by member (load and store alternate, with offsets from `this`), as the assignment operator of
+  `vector3d<float>` does. The saved source uses a plain struct, which gives a block copy and a larger frame. It should be rebuilt with the types of `Character.cpp`.
+- The door side is the constant 1 or 2 on the two early exits, so the two tests must be separate (nested `if`), not one `&&`, which folds to a range test.
+- Retail has the `isFriendly` result and `doorSide = 2` out of line and `chooseDoor` inline. The probabilities behind this were not worked out, so there is no proposal.

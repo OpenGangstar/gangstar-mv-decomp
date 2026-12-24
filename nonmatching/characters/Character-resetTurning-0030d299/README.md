@@ -26,3 +26,10 @@ Correction (later in round 7): the retail PLT callee at 0x27edcc is `__aeabi_fcm
 - The source condition is `dot <= -1.0f`.
 - The kept source still uses `==`, which emits fcmpeq. The measure ignores reloc fields, so the full GOT run would also differ in that relocation.
 - Re-test with `<=`; the block-order heuristics may change with it.
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+- Correction: the quaternion is set up at the same place in both. Retail does not set it up later; ours only needs an extra move for 1.0f.
+- The difference is register choice and `__aeabi_fcmple` against `__aeabi_fcmpeq`. The `__builtin_expect` gives the half turn arm a frequency of
+  2, so 1.0f becomes the cheapest value to spill. Written as `<= -1.0f` without a hint, as in `turnToward`, both arms get 50%, and a simulation of
+  the allocator gives retail's assignment in full. Form proposed (high).
