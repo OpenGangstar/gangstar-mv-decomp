@@ -11,3 +11,25 @@ These had no effect on the layout:
 - Swapping operand order in the conditions.
 - Splitting the `gPhonePerf` / sound-37 check into explicit branches.
 - Writing the reversed condition as `!(a && b)`.
+
+## Attempt 7 (worker r21-x3, 2026-12-24; attempts so far: 7)
+
+The user approved one more form, the text of `rollout/r21/ask-1/0x36cd08.md`: the trigger frame is read from the array in
+every comparison instead of through a local. It was compiled once in unit `tu-character-sfx-manager`:
+`CharacterSFXManagerAnimationMap-attempt7.patch`. This is now the best form.
+
+It misses by a register exchange: 160 bytes against 160, and 7 instructions differ. The block order, the test order and all
+compares now agree with retail. Only the forward loop (`wrapped` false) differs: retail has the index in r5 and the trigger
+frame in r4, ours has the index in r4 and the frame in r5.
+
+| Offset | Retail | Ours |
+| ---: | --- | --- |
+| +0x70 | `movs r5, #0` | `movs r4, #0` |
+| +0x72 | `ldr r4, [r2, #0]` | `ldr r5, [r2, #0]` |
+| +0x74 | `cmp r3, r4` | `cmp r3, r5` |
+| +0x7c | `cmp r4, #0` | `cmp r5, #0` |
+| +0x80 | `cmp r6, r4` | `cmp r6, r5` |
+| +0x84 | `adds r5, #1` | `adds r4, #1` |
+| +0x88 | `cmp r7, r5` | `cmp r7, r4` |
+
+The 15 other functions of the unit were unchanged at object level.

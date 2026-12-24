@@ -1,0 +1,65 @@
+diff --git a/src/game/audio/CharacterSFXManager.cpp b/src/game/audio/CharacterSFXManager.cpp
+--- a/src/game/audio/CharacterSFXManager.cpp
++++ b/src/game/audio/CharacterSFXManager.cpp
+@@ -306,6 +306,15 @@
+ 
+ enum { WEAPON_TYPE_MELEE_BLADE = 2, CRITTER_ATTACK_SFX = 34 };
+ 
++struct PhonePerformance {
++    unsigned char unknown0[3];
++    bool allSounds; // +3
++};
++
++extern PhonePerformance gPhonePerf;
++
++enum { ANIMATION_SOUND_LOW_PERFORMANCE_SKIP = 37 };
++
+ class CharacterSFXManager {
+ public:
+     CharacterSFXManager();
+@@ -317,6 +326,8 @@
+     int randomExclude(int& index, int count) const;
+     void playMeleeWooshSFX(Character* character, int sound) const;
+     bool playSFX(Character* character, int type) const;
++    void triggerAnimationMapSound(Character* character, int animation, int previousFrame,
++                                  int currentFrame, bool wrapped) const;
+     void playMeleeAttackSFX(Character* character, int sound) const;
+ 
+     static CharacterSFXManager* s_instance;
+@@ -592,6 +603,36 @@
+     else
+         SoundManager::getInstance()->fireAndForget(sfx, character->dispatch->getPosition(character), false, 0);
+     return true;
++}
++
++// Plays an animation's sound when the frame window (previous, current] passes one of its trigger
++// frames. A wrapped window covers the frames outside it. Sound 37 is skipped on slow phones.
++void CharacterSFXManager::triggerAnimationMapSound(Character* character, int animation,
++                                                   int previousFrame, int currentFrame,
++                                                   bool wrapped) const
++{
++    if (!gPhonePerf.allSounds
++        && animationSoundSets[animation]->soundSet == ANIMATION_SOUND_LOW_PERFORMANCE_SKIP)
++        return;
++
++    Structs::AnimationSoundMap* triggers = animationSoundSets[animation];
++
++    if (wrapped) {
++        for (int i = triggers->count - 1; i >= 0; --i) {
++            if (previousFrame <= triggers->sounds[i] || currentFrame > triggers->sounds[i]) {
++                playSFX(character, triggers->soundSet);
++                return;
++            }
++        }
++    } else {
++        for (int i = 0; i < triggers->count; ++i) {
++            if ((previousFrame < triggers->sounds[i] || (previousFrame == 0 && triggers->sounds[i] == 0))
++                && currentFrame >= triggers->sounds[i]) {
++                playSFX(character, triggers->soundSet);
++                return;
++            }
++        }
++    }
+ }
+ 
+ void CharacterSFXManager::playMeleeAttackSFX(Character* character, int sound) const
