@@ -57987,6 +57987,10 @@
         "_ZN21CStreamTextureManager6UninitEv": {
           "address": "0x2e1b89",
           "kind": "code"
+        },
+        "_ZN21CStreamTextureManager14GetFreeTextureEv": {
+          "kind": "code",
+          "address": "0x2e1835"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -58067,6 +58071,32 @@
           "size": 12,
           "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
           "plt_got": "0x673f10"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN6glitch5video15CTextureManager10addTextureEPKcRKNS0_12STextureDescEb": {
+          "address": "0x446f7d",
+          "size": 158,
+          "sha256": "f0a2ac61617d19707995732c5d0e2482db86b36b5381c6a7a4ce74a3163d3466"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         }
       },
       "external_globals": {
@@ -58078,6 +58108,9 @@
         },
         "gUseTextureStreaming": {
           "got_slot": "0x676508"
+        },
+        "gUsePvrtc": {
+          "got_slot": "0x675a74"
         }
       },
       "local_data": {
@@ -58122,6 +58155,13 @@
             "sha256": "b3b6ff02f8bb55712613d4f48a345c47a131bc01ab606d21b158e0fc01fa1551",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5bb694",
+          "size": 92,
+          "sha256": "54fda093ed104f581be8944c8857b33f16fcf5a47b13298b777eaa3fb6176ed3"
         }
       }
     },
