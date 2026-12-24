@@ -930,6 +930,7 @@ public:
 struct CollisionVertex {
     ~CollisionVertex() {}
     vector3df& value() { return *reinterpret_cast<vector3df*>(this); }
+    const vector3df& value() const { return *reinterpret_cast<const vector3df*>(this); }
     float X, Y, Z;
 };
 
@@ -2122,6 +2123,48 @@ void PhysicAttributes::Clean()
     }
 }
 
+// Two-sided Moller-Trumbore test with a deferred division. Hits outside 0..1 are rejected;
+// the hit point is optional.
+bool PhysicAttributes::IntersectRayTriangle(const vector3df& origin, const vector3df& direction,
+                                            const vector3df& v0, const vector3df& v1,
+                                            const vector3df& v2, float* t, vector3df* point)
+{
+    const float epsilon = 0.000001f;
+    const vector3df edge1 = v1 - v0;
+    const vector3df edge2 = v2 - v0;
+    const vector3df p = edge2.crossProduct(direction);
+    const float determinant = edge1.dotProduct(p);
+    vector3df q;
+    if (determinant > epsilon) {
+        const vector3df offset = origin - v0;
+        const float u = offset.dotProduct(p);
+        if (u < 0.0f || u > determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        const float v = direction.dotProduct(q);
+        if (v < 0.0f || u + v > determinant)
+            return false;
+    } else if (determinant < -epsilon) {
+        const vector3df offset = origin - v0;
+        const float u = offset.dotProduct(p);
+        if (u > 0.0f || u < determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        const float v = direction.dotProduct(q);
+        if (v > 0.0f || u + v < determinant)
+            return false;
+    } else {
+        return false;
+    }
+    const float distance = edge2.dotProduct(q) * (1.0f / determinant);
+    if (distance < 0.0f || distance > 1.0f)
+        return false;
+    *t = distance;
+    if (point)
+        *point = origin + direction * distance;
+    return true;
+}
+
 // Casts a segment against the three- or four-cornered cap of a static polygon. The normal
 // faces the other way for polygons marked with the 999999 height.
 bool PhysicAttributes::IntersectRayCapping(const vector3df& origin, const vector3df& direction,
@@ -2164,6 +2207,50 @@ bool PhysicAttributes::IntersectRayCapping(const vector3df& origin, const vector
 }
 
 CollisionMesh::~CollisionMesh() {}
+
+// Two-sided Moller-Trumbore test of one triangle with a deferred division.
+bool CollisionMesh::intersectRayTriangle(const vector3df& origin, const vector3df& direction,
+                                         unsigned int triangle, float& t, vector3df& hit) const
+{
+    const float epsilon = 0.000001f;
+    const int a = triangles[triangle].a;
+    const int b = triangles[triangle].b;
+    const int c = triangles[triangle].c;
+    vector3df v0 = transformed[a].value();
+    vector3df v1 = transformed[b].value();
+    vector3df v2 = transformed[c].value();
+    vector3df edge1 = v1 - v0;
+    vector3df edge2 = v2 - v0;
+    vector3df p = edge2.crossProduct(direction);
+    float determinant = edge1.dotProduct(p);
+    vector3df q;
+    float u, v;
+    if (determinant > epsilon) {
+        vector3df offset = origin - v0;
+        u = offset.dotProduct(p);
+        if (u < 0.0f || u > determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        v = direction.dotProduct(q);
+        if (v < 0.0f || u + v > determinant)
+            return false;
+    } else if (determinant < -epsilon) {
+        vector3df offset = origin - v0;
+        u = offset.dotProduct(p);
+        if (u > 0.0f || u < determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        v = direction.dotProduct(q);
+        if (v > 0.0f || u + v < determinant)
+            return false;
+    } else {
+        return false;
+    }
+    float inverse = 1.0f / determinant;
+    t = edge2.dotProduct(q) * inverse;
+    hit = origin + direction * t;
+    return true;
+}
 
 // After a bounding-box rejection test, the segment is cast as a ray against every
 // triangle; the nearest hit in front of the start inside the segment wins.

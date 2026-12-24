@@ -1,5 +1,19 @@
 # PhysicAttributes::IntersectRayTriangle research
 
+## Update 2026-12-25: matched
+
+Byte-exact (1036 bytes) in `src/game/world/PhysicAttributes.cpp`, 1 attempt in this visit, 10 in total. The body is the one of attempt 9
+(no hints, `offset = origin - v0`), but with the unit's unchanged `crossProduct`.
+
+**Shared cause.** `vector3d::crossProduct`, in the form that PhysicAttributes.cpp already has, costs one instruction more inline than
+as a call. GCC 4.4.0 therefore inlines it early only while the growth over all calls that are still open is not above the size of the
+function itself (15 instructions). With more than 15 calls in the unit the calls stay until the late inliner. A call after `u > determinant` then gives `return false` a probability of 61%, which is retail's block order. No
+`__builtin_expect` is needed, and the named result of attempt 9 is refuted. The two functions
+`PhysicAttributes::IntersectRayTriangle` and `CollisionMesh::intersectRayTriangle` bring the unit from 12 to 18 calls; with only one of
+them the unit has exactly 15 and neither is exact. They were therefore added in one commit.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive source for
 `_ZN16PhysicAttributes20IntersectRayTriangleERKN6glitch4core8vector3dIfEES5_S5_S5_S5_PfPS3_`
 (0x2a91c4, 1036 bytes). No credit. Uses the class views of PhysicAttributes.cpp.

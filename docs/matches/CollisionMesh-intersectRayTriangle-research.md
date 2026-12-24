@@ -1,5 +1,26 @@
 # CollisionMesh::intersectRayTriangle research
 
+## Update 2026-12-25: matched
+
+Byte-exact (1056 bytes) in `src/game/world/PhysicAttributes.cpp` without hints, 3 attempts in this visit, 12 in total.
+
+**Shared cause.** `vector3d::crossProduct`, in the form that PhysicAttributes.cpp already has, costs one instruction more inline than
+as a call. GCC 4.4.0 therefore inlines it early only while the growth over all calls that are still open is not above the size of the
+function itself (15 instructions). With more than 15 calls in the unit the calls stay until the late inliner. A call after `u > determinant` then gives `return false` a probability of 61%, which is retail's block order. No
+`__builtin_expect` is needed, and the named result of attempt 9 is refuted. The two functions
+`PhysicAttributes::IntersectRayTriangle` and `CollisionMesh::intersectRayTriangle` bring the unit from 12 to 18 calls; with only one of
+them the unit has exactly 15 and neither is exact. They were therefore added in one commit.
+
+Two more causes were specific to this function:
+
+- Attempt 10 copied the triangle. `Triangle` has a user destructor here, so every return passes a cleanup block and GCC makes no early
+  return prediction. Reading the three indices into integers (attempt 11) left 8 differing bytes.
+- The last 8 bytes were the operand order of `edge2.dotProduct(q)`. The merged components of `q` get recycled SSA versions, taken from
+  the most recently released names. Reading the arrays through `GameVector::operator[]` creates address temporaries that the first
+  forwprop pass releases last. `q` then gets their low versions and becomes the first operand (attempt 12, exact).
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive source for `_ZNK13CollisionMesh20intersectRayTriangleERKN6glitch4core8vector3dIfEES5_jRfRS3_`
 (0x2a9a59, 1056 bytes; the third parameter is an `unsigned int` triangle index). No credit.
 Flags: default Miami set. Externals: PLT `__aeabi_fsub/fmul/fadd/fdiv/fcmpgt/fcmplt`.

@@ -26956,6 +26956,14 @@
         "_Z13triBoxOverlapRKN6glitch4core8vector3dIfEES4_PS3_": {
           "kind": "code",
           "address": "0x2a3b5d"
+        },
+        "_ZN16PhysicAttributes20IntersectRayTriangleERKN6glitch4core8vector3dIfEES5_S5_S5_S5_PfPS3_": {
+          "kind": "code",
+          "address": "0x2a91c5"
+        },
+        "_ZNK13CollisionMesh20intersectRayTriangleERKN6glitch4core8vector3dIfEES5_jRfRS3_": {
+          "kind": "code",
+          "address": "0x2a9a59"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -27008,11 +27016,6 @@
           "address": "0x2ad585",
           "size": 820,
           "sha256": "cf99ff8d50a1f0ba32b3f7680a218a3199dad26605dd4e9e6ac0bc2f8a39dd9f"
-        },
-        "_ZN16PhysicAttributes20IntersectRayTriangleERKN6glitch4core8vector3dIfEES5_S5_S5_S5_PfPS3_": {
-          "address": "0x2a91c5",
-          "size": 1036,
-          "sha256": "4b37f17e557d96fc37e003385dba2acd0ea187ac4ad6287be353a53bb1b85eae"
         },
         "_ZN16PhysicAttributes21UpdateEdgesCollisionsEi": {
           "address": "0x2ad245",
@@ -27103,11 +27106,6 @@
           "address": "0x2a5e55",
           "size": 92,
           "sha256": "1be49f4735e729101df231ca419a370b4ca31cfee8245037bcb7e1948848e246"
-        },
-        "_ZNK13CollisionMesh20intersectRayTriangleERKN6glitch4core8vector3dIfEES5_jRfRS3_": {
-          "address": "0x2a9a59",
-          "size": 1056,
-          "sha256": "c7f378c29f98c28caada0907ad83532de3a3c8baed870876d5deefbe6a47d667"
         },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
