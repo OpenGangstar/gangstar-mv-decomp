@@ -3151,6 +3151,7 @@ public:
     void shoot(bool held);
     void setNextAnimation2(int animation, float speed, bool loop, int blendIn, int blendOut);
     void drawWeapon();
+    Character* getAttackableTarget();
     LevelObject* detectIntruder();
     void parkVehicle(const glitch::core::vector3d<float>& position, bool any);
     void onCombat();
@@ -4344,6 +4345,17 @@ private:
     _STLP_alloc_proxy<T> endOfStorage;
 };
 
+// push_back appends one element through this helper. The Character* vector calls the local clone
+// that retail made of _M_insert_overflow with the last three arguments constant (0x313c20).
+template<class T> void appendOverflow(vector<T, GameAllocator<T> >& v, T* position, const T& value)
+{
+    v._M_insert_overflow(position, value, __true_type(), 1, true);
+}
+static void insertCharacterOverflow(vector<Character*, GameAllocator<Character*> >& v, Character** position, Character* const& value);
+inline void appendOverflow(vector<Character*, GameAllocator<Character*> >& v, Character** position, Character* const& value)
+{
+    insertCharacterOverflow(v, position, value);
+}
 template<class T> class vector<T, GameAllocator<T> > {
 public:
     vector() : start(0), finish(0), endOfStorage(0) {}
@@ -4378,7 +4390,7 @@ public:
             *finish = value;
             ++finish;
         } else {
-            _M_insert_overflow(finish, value, __true_type(), 1, true);
+            appendOverflow(*this, finish, value);
         }
     }
     void _M_fill_insert(T* position, unsigned int count, const T& value);
@@ -4475,6 +4487,13 @@ template<class T> inline void vector<T, GameAllocator<T> >::_M_insert_overflow(T
 // Defined out of line in the retail unit.
 template<> void vector<const char*, GameAllocator<const char*> >::_M_insert_overflow(const char** position,
     const char* const& value, const __true_type& trivial, unsigned int count, bool atEnd);
+}
+
+namespace std {
+static __attribute__((noinline)) void insertCharacterOverflow(vector<Character*, GameAllocator<Character*> >& v, Character** position, Character* const& value)
+{
+    v._M_insert_overflow(position, value, __true_type(), 1, true);
+}
 }
 
 class AllInOneDefinition {
@@ -8036,6 +8055,39 @@ LevelObject* Character::detectIntruder()
         && static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner == intruder)
         return Player::s_player;
     return 0;
+}
+
+Character* Character::getAttackableTarget()
+{
+    std::vector<Character*, GameAllocator<Character*> > candidates;
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (object != this && GameObjectManager::isCharacter(object)) {
+            Character* character = static_cast<Character*>(object);
+            if (static_cast<Character*>(object)->isTargetable()
+                && !FactionsManager::getInstance()->isFriendly(faction, character->faction) && canDetect(character))
+                candidates.push_back(character);
+        }
+    }
+    if (!isPlayer() && canDetect(Player::s_player))
+        candidates.push_back(Player::s_player);
+
+    int i;
+    float bestScore = 0.0f;
+    Character* best = 0;
+    for (i = 0; i < candidates.size(); ++i) {
+        float proximity = getWeapon()->getRangeSQ();
+        const vector3df offset = GetPosition() - candidates[i]->GetPosition();
+        const float facing
+            = GetFront().dotProduct((candidates[i]->GetPosition() - GetPosition()).normalize()) + 1.0f;
+        const float threat = getThreatFactor(candidates[i]);
+        proximity /= offset.getLengthSQ();
+        const float score = threat * ((proximity * 100.0f * 0.01f) * (facing * 100.0f * 0.01f));
+        if (!best || score > bestScore) {
+            best = candidates[i];
+            bestScore = score;
+        }
+    }
+    return best;
 }
 
 void Character::reparentToWorld()

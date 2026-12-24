@@ -72449,6 +72449,10 @@
           "address": "0x313b41",
           "kind": "code"
         },
+        "_ZN9Character19getAttackableTargetEv": {
+          "address": "0x313c79",
+          "kind": "code"
+        },
         "_ZN9Character5debugEPN6glitch5video12IVideoDriverE": {
           "kind": "code",
           "address": "0x314ca5"
@@ -73429,6 +73433,11 @@
           "size": 48,
           "sha256": "d0522d479e1f6e129bd3cfedc0e9aea2de227761d3bf7799a9a84c5afec93362"
         },
+        "_ZNK6Weapon10getRangeSQEv": {
+          "address": "0x2c553d",
+          "size": 8,
+          "sha256": "ca68a54302b785d548f768eacf7327600158282c3dfadfc9c6331070372b17ef"
+        },
         "_ZNK6Weapon11isTwoHandedEv": {
           "address": "0x2c5589",
           "size": 8,
@@ -74153,6 +74162,12 @@
         "_ZNK18AllInOneDefinition10GetMeshIdxEPKc"
       ],
       "local_extras": {
+        "_ZStL23insertCharacterOverflowRSt6vectorIP9Character13GameAllocatorIS1_EEPS1_RKS1_": {
+          "retail_name": "_ZNSt6vectorIP9Character13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.6",
+          "address": "0x313c21",
+          "size": 86,
+          "padding": "c046"
+        },
         "_ZL10setAroundZRN6glitch4core10quaternionEf": {
           "retail_name": "_ZN6glitch4core10quaternion3setEfff.clone.1",
           "address": "0x313269",

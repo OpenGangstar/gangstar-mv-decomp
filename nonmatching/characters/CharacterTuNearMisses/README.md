@@ -18,7 +18,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
 | `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
-| `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
@@ -51,11 +50,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 - `setProperty`: in case 8 retail falls through to `doorIndex = 1` when `isDriving()` is true and
   places the remaining tests directly after the switch dispatch. Ours does the opposite, which moves
   the shared blocks. Marking `isDriving()` likely gives 1404 bytes and another wrong order.
-- `getAttackableTarget`: register choice only. Retail sets r0 to the candidate before it loads the
-  `isTargetable` slot, so the slot offsets are reloaded through r2 and r3 where ours uses r0, r2 and
-  r3; and the zeroed loop index and best pointer have r6 and r7 exchanged. Dividing in a separate
-  statement (`proximity /= ...`) is needed to convert the weapon range before the first call. The
-  vector overflow helper stands in for the retail local clone at 0x313c20 and has its size (86).
+- `getAttackableTarget`: matched in round 29, see `docs/matches/CharacterGetAttackableTarget-research.md`. Leave its declarations out of the patches.
 - `aim(bool)`: block order only. In the test of `stateFlags & 1` retail keeps the `rotate(180, 1)`
   block inline and places the timer block last; ours does the opposite, which also moves the clamp
   blocks. Assigning `turning` from the whole condition gives retail's `tst r3, r6` and its registers.
@@ -324,7 +319,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - Free recheck 2026-12-25 (not counted): `updatePhysic`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 950/950, 143 differing bytes.
 - Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.
 - Free recheck 2026-12-25 (not counted): `setProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1412/1420, 1237 differing bytes.
-- Free recheck 2026-12-25 (not counted): `getAttackableTarget`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 888/804, 597 differing bytes. The saved `insertCharacterOverflow` was replaced by the unit's own vector helper, so this size cannot be compared with the 804 bytes recorded above.
 - Free recheck 2026-12-25 (not counted): `meleeHit`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 840/840, 42 differing bytes.
 - Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 6384/6392, 1139 differing bytes.
