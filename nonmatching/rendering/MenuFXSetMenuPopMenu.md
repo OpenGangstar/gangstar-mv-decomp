@@ -29,7 +29,7 @@ What the attempts showed:
 
 Next step (needs a higher attempt limit): repeat form 6 with the `operator delete` that tests its pointer, now in the
 unit. It keeps the call of `free_internal` in line, as retail does in every expanded release here. See
-`nonmatching/ui/MenuFXUpdateGetStateHandler.md`: in `GetStateHandler` that change alone also moved the dead-proxy
+`nonmatching/ui/MenuFXUpdateFragment.md`: in `GetStateHandler` that change alone also moved the dead-proxy
 block in line, which retail does not do there, so check the hint for the `alive` test as well. After that, the block order around `SetContext` and the first `PlayAnim`.
 
 ## Round 21 (r21-d15): form 6 measured again in the present unit

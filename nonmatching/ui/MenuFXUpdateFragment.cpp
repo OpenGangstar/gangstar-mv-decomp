@@ -1,26 +1,8 @@
-// Nonmatching fragment for src/game/rendering/menufx.cpp (tu-menufx); see MenuFXUpdateGetStateHandler.md.
+// Nonmatching fragment for src/game/rendering/menufx.cpp (tu-menufx); see MenuFXUpdateFragment.md.
 
-// struct gameswf::smart_ptr_proxy:
-    void set_ref(weak_proxy* proxy)
-    {
-        if (proxy != m_ptr) {
-            if (m_ptr)
-                m_ptr->drop_ref();
-            m_ptr = proxy;
-            if (m_ptr)
-                ++m_ptr->refCount;
-        }
-    }
+// smart_ptr_proxy::set_ref is in the unit.
 
 // template struct gameswf::weak_ptr:
-    T* get_ptr_set()
-    {
-        if (m_ptr && !m_proxy.m_ptr->alive) {
-            m_proxy.set_ref(0);
-            m_ptr = 0;
-        }
-        return m_ptr;
-    }
     T* operator->()
     {
         if (m_ptr && !m_proxy.m_ptr->alive) {
@@ -29,9 +11,6 @@
         }
         return m_ptr;
     }
-
-// class gameswf::character, before m_name:
-    weak_ptr<character> m_parent;  // +0x3c
 
 void MenuFX::Update(int elapsed, bool render)
 {
@@ -52,17 +31,4 @@ void MenuFX::Update(int elapsed, bool render)
             continue;
         registeredStates[index]->firstCharacter->m_visible = false;
     }
-}
-
-MenuFX::State* MenuFX::GetStateHandler(gameswf::character* character)
-{
-    for (int index = stateStack.size() - 1; index >= 0; --index) {
-        gameswf::character* current = character;
-        while (current) {
-            if (stateStack[index]->firstCharacter.get_ptr_set() == current)
-                return stateStack[index];
-            current = current->m_parent.get_ptr_set();
-        }
-    }
-    return GetCurrentState();
 }
