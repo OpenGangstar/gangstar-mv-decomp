@@ -44,6 +44,7 @@ The late call after `u > det` turns the probability of `return false` from 39% t
 complete order, and the u product gets retail's operand order. The operand order of the tail (retail `qvec.c * edge2.c`)
 is still open. A form for the unit is written down as the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 one snippet repeated the compare, early return and cross product assignment of its positive arm, compiled in the present and in the proposed spelling. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 is still open. A form for the unit is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
 ## Attempt 9: `RayTriangleNamedCrossProduct.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user.

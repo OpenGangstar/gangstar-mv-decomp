@@ -25,6 +25,7 @@ The attempt count is now at least 10: three snippet files that repeated parts of
 
 - The flag test is `static_cast<int>(flags << 15) < 0`, as in the matched `Character::lowerWeapon`. A mask gives GCC a second zero, which it then passes to `enterMode`.
 - The driver tests are nested, null first. With the field at +0x1c as a pointer, the simulated block order is the retail order for all 21 blocks.
+
 ## Round 21: the approved extra attempt (attempts so far: 11): object match, not integrated
 
 The count is the 7 above, 3 snippet compiles of round 21 that repeated parts of this function, and this one. The user approved

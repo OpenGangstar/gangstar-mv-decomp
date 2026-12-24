@@ -22,6 +22,7 @@ Attempts (6, limit reached):
 The block order follows from the order of the switch's outgoing edges. An explicit empty `case 0: break;` puts the edge of case 7 before that of case 1,
 because GCC removes the redundant edge of case 0 by moving the last edge into its place. The simulator then gives retail's order exactly, and
 an unrelated switch showed the same effect. The complete text is in the round's proposal file `rollout/r21/proposals/0x334c20.md`. No changed form was compiled; the attempt count is unchanged.
+
 ## Round 21: the approved extra attempt (attempts so far: 7)
 
 The user approved one compile of the saved form with one added line, `case 0: break;` before `case 7`.

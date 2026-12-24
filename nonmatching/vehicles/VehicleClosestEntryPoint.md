@@ -33,6 +33,7 @@ The return type may be an enum or another non-int type, so the phi with the bool
 No changed form was compiled. The attempt count stays at 7. Two compiles of a small snippet that resembles the end of the function may count as attempts (total 9).
 
 If the virtual in slot 75 returns `bool`, assigning it to an `int` creates a second pseudo, which takes r0. Retail uses one. The proposal declares `isDoorClear` as `int` and assigns the second call directly to `result`.
+
 ## Round 21: the approved extra attempt (attempts so far: 10)
 
 The count is the 7 above, 2 compiles of a round 21 snippet that resembles the end of this function (a borderline case,

@@ -35,6 +35,7 @@ The saved source pairs index 3 with weapon 8 and index 7 with weapon 5. Retail h
 index 7 with weapon 8 (+32). An opcode comparison does not show this. The register difference is a priority question:
 `infos` (414) beats the constant 1408 (268) because of stale block frequencies after jump threading. Nested `if`s
 should avoid them. Proposal 0x2c7a2c, confidence medium.
+
 ## Extra attempt: `WeaponManagerKeepWeaponsCost.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: at least 7. It was compiled in tu-weapon-manager.

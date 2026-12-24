@@ -53,6 +53,7 @@ so this form may already have been tried. Check that before spending an attempt.
 The first test of the form above gets 29 % / 71 % when the clearing branch is the final `else`, and the pointer test 10.1 %. The simulation with these values gives retail's order of the two cold blocks. The statement that this form was "already tried" can still not be checked.
 
 Attempts: about 14 compared with retail, plus 6 counted for reduced snippets that repeat part of this function (the tests and the store). The limit is reached.
+
 ## Approved extra compile, round 21: object match
 
 Attempts so far: 21 (about 14 compared with retail, 6 snippets in round 21, and this form, the one extra compile that

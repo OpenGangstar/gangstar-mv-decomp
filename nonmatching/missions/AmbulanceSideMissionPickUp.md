@@ -53,6 +53,7 @@ Cause, from the dumps:
 The block order simulator reproduces the order of attempt 6. It gives retail's order if the pick-up branch has a probability between
 about 16.8 and 21.5 %. An inline member that contains the branch and is inlined late would give 20.7 %. The change is written out in
 the round 21 proposal for `0x2e2fac` and was not compiled.
+
 ## Attempt 7 (worker r21-x3, 2026-12-24; attempts so far: 7)
 
 The user approved one more form, the text of `rollout/r21/ask-1/0x2e2fac.md`: the pick-up arm in an inline member

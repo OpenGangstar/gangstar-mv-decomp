@@ -33,6 +33,7 @@ With that change alone all functions now in PhysicAttributes.cpp keep their exac
 
 A form with both changes is written down as the round 21 proposal; it has not been compiled. Attempts: 7 counted (6 earlier, 1 in round 21). In round 21 one snippet repeated its inner loop and nested vertex lookup with fewer fields. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 A form with both changes is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
 ## Attempt 8: `PhysicAttributesSetHeightAttributes.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 8 (six above, one compiler snippet that repeated the inner loop, and this form).

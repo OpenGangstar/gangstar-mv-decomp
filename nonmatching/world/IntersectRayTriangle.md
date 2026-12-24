@@ -51,6 +51,7 @@ This confirms the guess of r20-regs1 that `crossProduct` is inlined in a later p
 `__builtin_expect` unnecessary, because `return false` then has 61% after `u > det`. The tail (mixed operand order, r6/r7) is still
 open. A form is written down as the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 one snippet repeated the compare, early return and cross product assignment of its positive arm, compiled in the present and in the proposed spelling. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 open. A form is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
 ## Attempt 9: `RayTriangleNamedCrossProduct.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. The patch replaces `vector3d::crossProduct` by a form with a named

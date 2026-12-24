@@ -46,6 +46,7 @@ raises the frequency of the child loop, or shortens the live range of
 The two exchanged registers follow the allocation priority. Wrapping the depth loop in `if (depth > 0)` leaves no instruction, but raises the entry probability of the loop to 73 % and rescales the other frequencies. The predicted priorities then give retail's order. Confidence is medium.
 
 Attempts: 6 compared with retail, plus 22 counted for reduced snippets that repeat part of this function (the counted loop and the end of the function). The limit is reached.
+
 ## Round 21: the approved extra attempt (attempts so far: 29)
 
 The count is the 6 above, 22 snippets of round 21 that repeated statements of this function, and this one.

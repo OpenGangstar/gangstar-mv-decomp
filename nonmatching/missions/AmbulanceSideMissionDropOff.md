@@ -35,6 +35,7 @@ Later attempts (worker r4-ui, 6 of 6 used):
 The offset weighs 66 and the `started` flag 64, so the offset is allocated first and gets r3. A test `> 0` on the flag's value gives the
 block another probability, which makes the weights 62 and 65. The change is written out in the round 21 proposal for `0x2e2e70`
 and was not compiled. `AmbulanceSideMissionDropOff.patch` is the saved form as a patch for its unit.
+
 ## Attempt 7 (worker r21-x3, 2026-12-24; attempts so far: 7)
 
 The user approved one more form, the text of `rollout/r21/ask-1/0x2e2e70.md`: the saved form with `started` read through

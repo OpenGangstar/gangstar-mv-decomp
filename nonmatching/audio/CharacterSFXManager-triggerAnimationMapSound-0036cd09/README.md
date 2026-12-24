@@ -17,6 +17,7 @@ These had no effect on the layout:
 The local `frame` lets GCC fold the reversed loop's `||` into one condition with 50% branches. Reading
 `frames[i]` in each comparison keeps two exit branches at 4.5% each. A block-reordering simulation with
 those estimates gives retail's layout. Full text: rollout/r21/proposals/0x36cd08.md of the worker pool.
+
 ## Attempt 7 (worker r21-x3, 2026-12-24; attempts so far: 7)
 
 The user approved one more form, the text of `rollout/r21/ask-1/0x36cd08.md`: the trigger frame is read from the array in

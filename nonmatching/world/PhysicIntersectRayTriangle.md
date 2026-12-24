@@ -46,6 +46,7 @@ With that change alone all functions now in PhysicAttributes.cpp keep their exac
 This is the unhinted form the last section asks for: `u > determinant` in the positive arm gets 61% for `return false`. The registers
 are still to be checked. A form is written down as the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 one snippet repeated the compare, early return and cross product assignment of its positive arm, compiled in the present and in the proposed spelling. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 are still to be checked. A form is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
 ## Attempt 9: `RayTriangleNamedCrossProduct.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user.

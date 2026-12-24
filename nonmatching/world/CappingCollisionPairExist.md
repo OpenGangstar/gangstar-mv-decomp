@@ -26,6 +26,7 @@ GCC puts the operand with the lower SSA version first in a compare. A parameter 
 inlined body, which turns all six compares. A form with a named `ShapePair key(first, second)` and an STLport `find` is written down as
 the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 two snippets repeated its key construction, pair compare and find sequence with other names. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
 ## Attempt 9: `CappingCollisionPairExist.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 9 (six above, two compiler snippets that repeated parts of the function,

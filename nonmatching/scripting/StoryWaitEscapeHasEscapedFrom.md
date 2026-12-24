@@ -35,6 +35,7 @@ Retail has two position temporaries and loads the components in each branch, and
 the length test in both later branches should give retail's order. Six test functions repeated parts of the saved and
 proposed forms and count as attempts: 12 in total, over the limit of 6. The complete body was not compiled; see the
 round 21 proposal for `0x2f9ff8`. The unused word at sp+0 is not explained.
+
 ## Attempt 13: `StoryWaitEscapeHasEscapedFrom.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 13 (six forms, six test functions that repeated parts of it, and this form).

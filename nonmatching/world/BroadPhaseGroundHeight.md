@@ -36,6 +36,7 @@ The heights may be read through an inline accessor or array indexing, so each us
 
 A form is written down as the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 two versions of one snippet repeated its vector differences and denominator with other names. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 A form is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
 ## Attempt 9: `BroadPhaseGroundHeight.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 9 (six above, two compiler snippets that repeated parts of the function,

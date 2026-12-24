@@ -290,6 +290,7 @@ The bb-reorder simulator reproduces the layout of the saved forms, apart from on
   `LevelObject*` at the end would remove it. This was not worked out, and r4/r5 are not explained. No proposal.
 - `grabAllInOne`, `getAttackableTarget`, `pollForCover`, `loadAnimationFiles`, `Update`, `getProperty` and `getClosestVehicleFrom`: not reached.
   `loadAnimationFiles` still waits for `Construct` and `bindAnimation`.
+
 ## Round 21: approved extra attempts (r21-x1)
 
 The user allowed one extra compile for each of ten functions of this file. `dropAllInOne`, `calculateRotation`,

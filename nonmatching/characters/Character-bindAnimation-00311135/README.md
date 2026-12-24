@@ -36,6 +36,7 @@ Find a loop shape where `do_while_loop_p` holds: an empty latch and a header wit
 **Attempts corrected: 6 (8 with 2 borderline).** 6 by earlier workers. In round 21 r21-d1 compiled the iterator loop snippet and one with a bool result passed as int. These are borderline under the snippet rule.
 
 Same cause and same iterator class as `dropAllInOne` (`nonmatching/world/DropAllInOne.md`). Form proposed (high).
+
 ## Round 21 (attempts so far: 7)
 
 With an iterator that has a user-written constructor the loop header is not copied: 328 / 328 under the unit's flags, one

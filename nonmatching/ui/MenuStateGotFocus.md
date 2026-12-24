@@ -37,6 +37,7 @@ three forms had identical bytes; attempts: 4.
 The test snippets `idx.cpp` and `idx2.cpp` repeat the statement sequence of this function with other names and fewer fields. That is not allowed,
 so they are not unrelated snippets, and each compiled file counts as an attempt: 2. Attempts so far: 6 (before round 21: 4).
 Each file held several variants. The snippets were compiled on their own, not against retail, and the text for the function itself was not compiled.
+
 ## Approved extra compile, round 21: miss
 
 Attempts so far: 7 (4 above, 2 snippets in round 21, and this form, the one extra compile that the user approved). No
