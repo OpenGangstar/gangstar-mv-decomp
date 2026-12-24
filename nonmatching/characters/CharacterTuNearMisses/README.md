@@ -13,7 +13,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `rotate(float, float)` | 0x3139d4 | 204 / 204 | 11 | 7, limit exceeded by one |
 | `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `canMoveInCover(bool) const` | 0x3115e4 | 336 / 336 | 38 | 6 |
@@ -31,9 +30,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 ## Remaining differences
 
-- `rotate`: stack slot assignment only. `rotationAroundZ` stands in for the local clone of
-  `quaternion::set(0, 0, z)`. Making `set` noinline and using `quaternion(0, 0, z)` at the callers
-  did not make GCC create the clone and broke four functions that match today.
+- `rotate`: matched in round 29, see `docs/matches/CharacterRotate-research.md`.
 - `detectIntruder`: block placement and the choice of r4 and r5. Retail puts the far-radius path
   first, then the near-radius path, then the common ray test. This source gives the near path first.
   Inverting the condition gives 632 bytes. Replacing the early returns with a null result gives 636

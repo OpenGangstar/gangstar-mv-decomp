@@ -6,8 +6,8 @@
 // Not selected here: Character D0 and its thunk (the deleting-destructor residual unit;
 // the D1/D2 bodies here are stand-ins) and the bespoke-profile units (blood puddles, free
 // blood, OnSpawn, remove collisions). Two file-local helpers stand at the retail addresses
-// of GCC IPA clones as got-tools local extras: the CMatrix4 copy constructor (byte-verified)
-// and rotationAroundZ (an uncredited stand-in for the quaternion::set(0, 0, z) clone).
+// of GCC IPA clones as byte-verified, uncredited got-tools local extras: the CMatrix4 copy
+// constructor and setAroundZ (the quaternion::set(0, 0, z) clone).
 //
 // Reconstructed from Miami retail assembly. Where an operation matches, names and shapes
 // follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -750,7 +750,7 @@ public:
     virtual const void* getTransformedBoundingBox() const;  // slot 13
     virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;  // slot 14
     virtual void setAbsoluteTransformation(core::CMatrix4<float>&);  // slot 15
-    virtual core::CMatrix4<float> getRelativeTransformation() const;  // slot 16
+    virtual const core::CMatrix4<float>& getRelativeTransformation() const;  // slot 16
     virtual void setRelativeTransformation(const core::CMatrix4<float>&);  // slot 17
     virtual void setVisible(bool);  // slot 18
     virtual int getID() const;  // slot 19
@@ -2177,6 +2177,12 @@ public:
     quaternion(float x, float y, float z) { set(x, y, z); }
     quaternion& set(float x, float y, float z);
     quaternion& normalize();
+    enum eRotationZ { ROTATION_Z };
+    quaternion(eRotationZ, float z);
+    quaternion(const CMatrix4<float>& matrix) { *this = matrix; }
+    quaternion& operator=(const CMatrix4<float>& matrix);
+    quaternion& operator=(const quaternion& other) { X = other.X; Y = other.Y; Z = other.Z; W = other.W; return *this; }
+    quaternion& operator*=(const quaternion& other) { return *this = other * *this; }
     quaternion operator*(const quaternion& other) const;
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
@@ -4637,14 +4643,22 @@ inline quaternion& quaternion::set(float x, float y, float z)
 // Stand-in for the IPA-CP clone GCC makes of quaternion::set(0, 0, z) in the
 // retail TU (a LOCAL function at 0x313269, 200 bytes). With only part of the TU
 // present GCC inlines set instead, so this file-local function is linked at the
-// clone's retail address as an uncredited local extra (got-tools item F). Its
-// body is not the clone's: a by-value return cannot reproduce set's reference
-// return, so the stand-in keeps to bindings the selected code already uses.
-static glitch::core::quaternion __attribute__((noinline)) rotationAroundZ(float z)
+// clone's retail address as an uncredited, byte-verified local extra (got-tools
+// item F). It returns a reference, as set does: that decides the argument order
+// before the call in Character::rotate.
+static __attribute__((noinline)) glitch::core::quaternion& setAroundZ(glitch::core::quaternion& rotation, float z)
 {
-    glitch::core::quaternion rotation;
-    rotation.Z = z;
-    return rotation;
+    return rotation.set(0.0f, 0.0f, z);
+}
+
+inline glitch::core::quaternion::quaternion(eRotationZ, float z)
+{
+    setAroundZ(*this, z);
+}
+
+static inline glitch::core::quaternion rotationAroundZ(float z)
+{
+    return glitch::core::quaternion(glitch::core::quaternion::ROTATION_Z, z);
 }
 
 // ---- functions
@@ -7763,6 +7777,23 @@ glitch::core::quaternion Character::calculateRotation(float angle, float)
     if (isLocked())
         turn = turn > 0.1f ? 0.1f : turn < -0.1f ? -0.1f : turn;
     return sceneNode->getRotation() * rotationAroundZ(turn);
+}
+
+// Turns both scene nodes around the Z axis.
+void Character::rotate(float angle, float)
+{
+    {
+        glitch::core::CMatrix4<float> transform(sceneNode->getAbsoluteTransformation());
+        glitch::core::quaternion rotation(transform);
+        rotation *= rotationAroundZ(angle * glitch::core::DEGTORAD);
+        sceneNode->setRotation(rotation);
+    }
+    {
+        glitch::core::CMatrix4<float> transform(attachNode->getRelativeTransformation());
+        glitch::core::quaternion rotation(transform);
+        rotation *= rotationAroundZ(angle * glitch::core::DEGTORAD);
+        attachNode->setRotation(rotation);
+    }
 }
 
 void Character::reparentToWorld()

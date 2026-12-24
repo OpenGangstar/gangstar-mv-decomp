@@ -74,29 +74,6 @@ Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
     return closest;
 }
 
-// 0x3139d4, 204 bytes
-static inline glitch::core::quaternion rotationOf(const glitch::core::CMatrix4<float>& source)
-{
-    glitch::core::CMatrix4<float> matrix(source);
-    return glitch::core::quaternion(matrix);
-}
-static inline void readRotation(glitch::core::quaternion& out, const glitch::core::CMatrix4<float>& source)
-{
-    glitch::core::CMatrix4<float> matrix(source);
-    out = matrix;
-}
-
-void Character::rotate(float angle, float)
-{
-    glitch::core::quaternion rotation = rotationOf(sceneNode->getAbsoluteTransformation());
-    const float radians = angle * 0.017453292f;
-    rotation = rotationAroundZ(radians) * rotation;
-    sceneNode->setRotation(rotation);
-    readRotation(rotation, attachNode->getRelativeTransformation());
-    rotation = rotationAroundZ(radians) * rotation;
-    attachNode->setRotation(rotation);
-}
-
 // 0x315f94, 962 bytes
 void Character::collisionWithVehicle(Vehicle* other, vector3df velocity)
 {
