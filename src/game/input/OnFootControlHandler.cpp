@@ -69,9 +69,9 @@ public:
     virtual ~LevelObject();
 };
 
-struct WeaponState {
+struct SceneNode {
     unsigned char unobserved0[284];
-    unsigned int flags;  // +284; 1 = keeps controls
+    unsigned int flags;  // +284, bit 0 = visible
 };
 
 class Character : public LevelObject {
@@ -172,7 +172,7 @@ public:
     virtual void setStick(float angle, float strength);  // slot 95 (+380)
 
     unsigned char unobserved4[12];
-    WeaponState* weaponState;              // +16
+    SceneNode* sceneNode;                  // +16
     unsigned char unobserved20[0x455 - 20];
     bool weaponLowered;                    // +0x455
     bool weaponHolstered;                  // +0x456
@@ -182,6 +182,7 @@ public:
     bool flag6f0;                          // +0x6f0, role not established
 
     void lowerWeapon(bool instant);
+    bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }
 };
 
 class PlayerPrimary {
@@ -262,11 +263,15 @@ class CameraManager {
 public:
     static CameraManager* getInstance();
     bool hasEntered() const;
+    void enterMode(int mode, LevelObject* target, float duration, int value);
 };
 
 class CControlManager {
 public:
     bool isLocked() const;
+
+    unsigned char unobserved0[26];
+    bool sniping;  // +26
 };
 
 class Application {
@@ -275,6 +280,12 @@ public:
 
     unsigned char unobserved0[0x179e4];
     CControlManager* controlManager;  // +0x179e4
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+    void walking();
 };
 
 class ScriptManager {
@@ -524,4 +535,13 @@ void OnFootControlHandler::activate()
 bool OnFootControlHandler::entering()
 {
     return CameraManager::getInstance()->hasEntered();
+}
+
+void OnFootControlHandler::enter(float blend)
+{
+    if (Application::GetInstance()->controlManager->sniping)
+        CameraManager::getInstance()->enterMode(0, Player::s_player, blend, 0);
+    else if (!character->isVisible())
+        static_cast<Player*>(character)->resetControls(0);
+    CHudManager::s_hudManager->walking();
 }

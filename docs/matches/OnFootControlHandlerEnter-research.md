@@ -1,4 +1,18 @@
-# OnFootControlHandler::enter(float) (nonmatching)
+# OnFootControlHandler::enter
+
+## Update 2026-12-25: matched
+
+`OnFootControlHandler::enter` (0x2c31a0, 120 bytes) is in `tu-on-foot-control-handler`, and the unit is EXACT. One attempt in
+this visit.
+
+The word at Character +16 is not a weapon state. It is the scene node, and bit 0 of its flags (+284) means visible, as in the
+matched functions of `Character.cpp` and `NPC.cpp`. The test is the same inline helper as there:
+`bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }`. Its boolean result gives the last test
+even odds instead of the 61 percent that the open condition gave to the reset block. The tail then stays in line.
+
+The rest of this file is the earlier research.
+
+## OnFootControlHandler::enter(float) (nonmatching)
 
 - Symbol: `_ZN20OnFootControlHandler5enterEf`, 0x2c31a0, 120 B.
 - Source: `OnFootControlHandlerEnter.cpp`, a copy of the input-onfoot-sniper-events source that keeps `enter`.

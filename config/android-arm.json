@@ -20495,6 +20495,10 @@
         "_ZN20OnFootControlHandlerD0Ev": {
           "kind": "code",
           "address": "0x2c3219"
+        },
+        "_ZN20OnFootControlHandler5enterEf": {
+          "kind": "code",
+          "address": "0x2c31a1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -20626,6 +20630,16 @@
           "size": 12,
           "sha256": "8e789c17db4b31a8bd20b5b0c940cb2dc52a79edc45e7486543ce38b3469034e",
           "plt_got": "0x673cb8"
+        },
+        "_ZN11CHudManager7walkingEv": {
+          "address": "0x2b6815",
+          "size": 66,
+          "sha256": "97f3a521725c5db2f1ac89c4ea5adf5f32b0fc31433e1e13e3460def4e9b77e0"
+        },
+        "_ZN13CameraManager9enterModeEiP11LevelObjectfi": {
+          "address": "0x3509a9",
+          "size": 524,
+          "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
         }
       },
       "external_globals": {
@@ -20643,6 +20657,9 @@
         },
         "_ZTV20OnFootControlHandler": {
           "got_slot": "0x674518"
+        },
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
         }
       },
       "extra_definitions": [
