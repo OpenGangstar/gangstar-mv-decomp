@@ -128,6 +128,33 @@ struct HudTouchRegion {
     vector2df LowerRightCorner;
 };
 
+class Application {
+public:
+    static Application* GetInstance();
+    void GetScreenScaleFactors(float& x, float& y) const;
+};
+
+class TouchScreenBase {
+public:
+    static TouchScreenBase* s_touchScreenBase;
+    virtual void unknownTouchScreenSlot0();
+    virtual void unknownTouchScreenSlot1();
+    virtual void unknownTouchScreenSlot2();
+    virtual void unknownTouchScreenSlot3();
+    virtual void unknownTouchScreenSlot4();
+    virtual void unknownTouchScreenSlot5();
+    virtual void unknownTouchScreenSlot6();
+    virtual void unknownTouchScreenSlot7();
+    virtual void unknownTouchScreenSlot8();
+    virtual void unknownTouchScreenSlot9();
+    virtual void unknownTouchScreenSlot10();
+    virtual void unknownTouchScreenSlot11();
+    virtual void unknownTouchScreenSlot12();
+    virtual void unknownTouchScreenSlot13();
+    virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region);  // slot 14 (+56)
+    virtual long getTouchIDInRegion(const HudTouchRegion& region);           // slot 15 (+60)
+};
+
 class HudPrimary {
 public:
     virtual ~HudPrimary();
@@ -187,8 +214,8 @@ protected:
 
 class VirtualButton : public HudElement {
 public:
-    // update is not matched yet; it is the key function, so the vtable stays external and
-    // the inline destructor is emitted through `used`.
+    // update is the key function, so this file emits the vtable. The vtable references the
+    // inline destructor; `used` dates from when update was not matched.
     VirtualButton(ASprite* sprite, int frame, EvVButton::ButtonType::Type type, bool hand);
     virtual void update(double elapsed);
     __attribute__((used)) virtual ~VirtualButton() {}
@@ -203,6 +230,30 @@ private:
 void VirtualButton::setFrame(int value)
 {
     frame = value;
+}
+
+void VirtualButton::update(double)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0.0f;
+    float scaleY = 0.0f;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    if (__builtin_expect(!(flags & 1), 0))
+        return;
+    TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
+    const float& x = scaleX;
+    const float& y = scaleY;
+    HudTouchRegion region;
+    region.UpperLeftCorner.X = x * touchRegion.UpperLeftCorner.X;
+    region.UpperLeftCorner.Y = y * touchRegion.UpperLeftCorner.Y;
+    region.LowerRightCorner.X = x * touchRegion.LowerRightCorner.X;
+    region.LowerRightCorner.Y = y * touchRegion.LowerRightCorner.Y;
+    long id = screen->getTouchIDInitiatedInRegion(region);
+    if (id != -1)
+        processTouch(id);
+    else if (isUsed())
+        processTouchRelease();
+    wasInRegionLastFrame = screen->getTouchIDInRegion(region) != -1;
 }
 
 void VirtualButton::processTouchRelease()

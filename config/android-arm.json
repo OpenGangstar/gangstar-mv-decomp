@@ -24386,6 +24386,10 @@
         "_ZN13VirtualButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
           "kind": "code",
           "address": "0x2bfc69"
+        },
+        "_ZN13VirtualButton6updateEd": {
+          "kind": "code",
+          "address": "0x2bf9c9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -24440,6 +24444,22 @@
           "size": 12,
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
         }
       },
       "external_globals": {
@@ -24454,14 +24474,11 @@
         },
         "_ZTV6IEvent": {
           "got_slot": "0x6744b4"
+        },
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
         }
       },
-      "kept_weak": [
-        "_ZN13VirtualButtonD0Ev",
-        "_ZN13VirtualButtonD1Ev",
-        "_ZThn4_N13VirtualButtonD0Ev",
-        "_ZThn4_N13VirtualButtonD1Ev"
-      ],
       "discarded_definitions": [
         "_ZN13VirtualButtonD2Ev"
       ],
@@ -24485,9 +24502,14 @@
         "sha256": "ab8e9248a4bf2036753e767c04427db510da07f3375de17beb3885cf5931f3b6"
       },
       "extra_definitions": [
+        "_ZTV13VirtualButton",
         "_ZTV15EvVirtualButton"
       ],
       "comdat_referrers": {
+        "_ZTV13VirtualButton": {
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971",
+          "sha256": "8f9bb6c1f14b95d892d756242bd54ee2ef5036f531db5051f7291012c386f424"
+        },
         "_ZTV15EvVirtualButton": {
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "24ac285be49a78fb510998ffa607930f208003e1ad1163b1b0494f43a27cce71"
