@@ -16412,6 +16412,10 @@
           "kind": "code",
           "address": "0x2ccc35"
         },
+        "_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE": {
+          "kind": "code",
+          "address": "0x2ccc51"
+        },
         "_ZN18AchievementManager22IsAchievementCompletedEi": {
           "kind": "code",
           "address": "0x2cccfd"
@@ -16782,11 +16786,6 @@
           "size": 452,
           "sha256": "d82581340006d328d6b7da430e76527a6b1dfbb09e7f332f0143ab10b52b8bf8"
         },
-        "_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE": {
-          "address": "0x2ccc51",
-          "size": 172,
-          "sha256": "e1ad8e5b110bedadcb0fa5e16c6e410994643287d8dd5848fc6b54d84434aaee"
-        },
         "_ZNK4Item5getIdEv": {
           "address": "0x321fdd",
           "size": 4,
@@ -16913,31 +16912,6 @@
           "address": "0x5bad7c",
           "size": 164,
           "sha256": "c7d4a4eb70f388bc3d4ffb4bf355caedcdb6ffa001f3171128245cec1c11e671"
-        },
-        ".rodata": {
-          "address": "0x5bac8c",
-          "size": 240,
-          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
-          "local_objects": [
-            [
-              0,
-              36,
-              "_ZN8gameloft2aiL17civ_vehicle_transE",
-              "named"
-            ],
-            [
-              36,
-              132,
-              "_ZN8gameloft2aiL17cop_vehicle_transE",
-              "named"
-            ],
-            [
-              168,
-              72,
-              "_ZN8gameloft2aiL22scripted_vehicle_transE",
-              "named"
-            ]
-          ]
         }
       },
       "local_extras": {
@@ -17049,6 +17023,38 @@
         "address": "0x2cda69",
         "size": 116,
         "sha256": "7d27062d5b41c2fe43b70a312a1ac87f3a55a561cccb7c4aa1ccfabc0a778145"
+      },
+      "jump_tables": {
+        ".rodata": {
+          "address": "0x5bac68",
+          "size": 276,
+          "sha256": "74244708ce5eb374bf436658fc30835c02081fe92833b12bfa38ec0c252f5588",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 36,
+              "function": "_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE"
+            },
+            {
+              "offset": 36,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 72,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 204,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
+        }
       }
     },
     "tu-toggle-button": {
