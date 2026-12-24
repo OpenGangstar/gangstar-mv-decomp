@@ -1,4 +1,26 @@
-# SpawnZone::hasCloseNeighbors (nonmatching)
+# SpawnZone::hasCloseNeighbors (0x32c670, 264 B)
+
+## Update 2026-12-25: matched
+
+Form 8 (first of this visit) matches: 264 bytes, linked bytes exact, in `src/game/world/SpawnPoint.cpp` (`tu-spawn-point`,
+all selections exact). The only change against form 7 is the choice of the radius, written as an if/else with the smaller
+radius in the first branch:
+
+```cpp
+if (!vehicle || !(vehicle->getSpeed() >= 100.0f))
+    radiusSQ = 250000;
+else
+    radiusSQ = 1000000;
+```
+
+Why it works: after constant propagation both arms are empty blocks. The CFG cleanup visits forwarder blocks from the last to
+the first. Here it removes the 1000000 arm first. The 250000 arm must then stay, because its predecessor already has an edge
+to the join with another PHI value. The constant is therefore set in that block, in front of the loop, instead of in a block
+that out-of-SSA appends at the end of the function. Reload gives r2 and r3 out in turn over the blocks in that order, so the
+loop constants 36 and 1 get retail's registers and load order. With 1000000 in the first arm, or with a default value and
+an `if`, the 250000 edges share a new last block.
+
+## History before the match
 
 - Symbol: `_ZNK9SpawnZone17hasCloseNeighborsERK14SpawnPointInfo`, retail 0x32c670,
   264 bytes, area world.

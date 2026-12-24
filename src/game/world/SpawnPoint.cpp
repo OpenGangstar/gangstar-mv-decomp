@@ -971,6 +971,50 @@ void SpawnPoint::resetSpawnTime(int minimum, int maximum)
     spawnTime = minimum + glitch::os::Randomizer::rand() % range;
 }
 
+static inline bool isWithin(const vector3df& a, const vector3df& b, int radiusSQ)
+{
+    const vector3df delta = a - b;
+    return radiusSQ > delta.getLengthSQ();
+}
+
+// Null-checked access to a listed object. The test is known to succeed in the loop below and
+// leaves no instruction, but it keeps GCC's call heuristic off the flag test.
+static inline LevelObject* checkedObject(LevelObject* object)
+{
+    if (!object)
+        return 0;
+    return object;
+}
+
+// Reports whether an active object other than type 9 is near the point: within 500 units,
+// or 1000 units while the player drives at 100 or faster. The smaller radius has to be the
+// first branch: GCC then gives it a block of its own, which fixes the registers of the
+// loop constants.
+bool SpawnZone::hasCloseNeighbors(const SpawnPointInfo& info) const
+{
+    LevelObject* object = GameObjectManager::s_gom->GetFirst(0);
+    int radiusSQ;
+    LevelObject* vehicle = Player::s_player->getVehicle();
+    if (!vehicle || !(vehicle->getSpeed() >= 100.0f))
+        radiusSQ = 250000;
+    else
+        radiusSQ = 1000000;
+    for (; object; object = object->next) {
+        if (LevelObject::s_type[object->objectType] == 9)
+            continue;
+        if (!(object->flags & 1))
+            continue;
+        LevelObject* neighbor = checkedObject(object);
+        vector3df objectPosition = neighbor->getPosition();
+        vector3df center = info.position;
+        objectPosition.Z = 0.0f;
+        center.Z = 0.0f;
+        if (isWithin(objectPosition, center, radiusSQ))
+            return true;
+    }
+    return false;
+}
+
 // Checks one point of the zone: the global switches, the wanted level for zone type 6, the
 // height and spawn distances, crowding, and for moving cars whether the new car would close in
 // on the player's vehicle.
@@ -1019,12 +1063,6 @@ bool SpawnZone::canSpawn(const SpawnPointInfo& info) const
         }
     }
     return true;
-}
-
-static inline bool isWithin(const vector3df& a, const vector3df& b, int radiusSQ)
-{
-    const vector3df delta = a - b;
-    return radiusSQ > delta.getLengthSQ();
 }
 
 // Reports whether an active object other than type 9, the given object and the ignored

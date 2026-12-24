@@ -4900,6 +4900,10 @@
           "kind": "code",
           "address": "0x32c551"
         },
+        "_ZNK9SpawnZone17hasCloseNeighborsERK14SpawnPointInfo": {
+          "kind": "code",
+          "address": "0x32c671"
+        },
         "_ZNK9SpawnZone8canSpawnERK14SpawnPointInfo": {
           "kind": "code",
           "address": "0x32c779"
@@ -5154,11 +5158,6 @@
           "address": "0x28e545",
           "size": 360,
           "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
-        },
-        "_ZNK9SpawnZone17hasCloseNeighborsERK14SpawnPointInfo": {
-          "address": "0x32c671",
-          "size": 264,
-          "sha256": "321dfd4c1221d17df4c3c0d69ed06d13c8ed0bec36bf07393d99be79a8bf1cba"
         },
         "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb": {
           "address": "0x32e1b5",
