@@ -43665,6 +43665,10 @@
           "kind": "code",
           "address": "0x334d31",
           "binding": "local"
+        },
+        "_ZN17CharacterAnimator12updateMotionEbbi": {
+          "address": "0x334c21",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -43692,11 +43696,6 @@
           "address": "0x330189",
           "size": 96,
           "sha256": "7ee05a30c367ac919ff078328706131838be7d1dcd11b1b58966bca54a4e20e3"
-        },
-        "_ZN17CharacterAnimator12updateMotionEbbi": {
-          "address": "0x334c21",
-          "size": 248,
-          "sha256": "645b801d66836061b24c50d5665c2921b0532550b42e1546e519f7e27d064ee7"
         },
         "_ZN17CharacterAnimator15setSubAnimationERKN16AnimationManager4ClipEi": {
           "address": "0x335365",
@@ -43745,6 +43744,12 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
         }
       },
       "external_globals": {
@@ -43770,6 +43775,13 @@
         "address": "0x334d31",
         "size": 28,
         "sha256": "8bd3aa0d6f1ee936c4caf2651a4e5af93d993963eff6d13114f02d47e25a49bb"
+      },
+      "jump_tables": {
+        ".rodata._ZN17CharacterAnimator12updateMotionEbbi": {
+          "address": "0x5be5a4",
+          "size": 32,
+          "sha256": "a35407262eb466228a5cca4f9163d308a526262143795255109676ff4835fb55"
+        }
       }
     },
     "tu-wanted-meter": {
