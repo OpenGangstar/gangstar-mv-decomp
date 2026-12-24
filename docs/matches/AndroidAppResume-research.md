@@ -1,5 +1,22 @@
 # appResume (0x372c84, 248 B) - nonmatching
 
+Update 2026-12-25 (round 29, r29-w3): matched, 248 of 248 bytes, in `src/game/app/Android_app.cpp` (unit
+`tu-android-app`). Eleven attempts in total, three in this round.
+
+- Attempt 9 (260 bytes): the condition inverted, with an early return at the end of the long side. The estimates of the
+  `count == 1` test do not change (28 percent), so the duplicated block stays.
+- Attempt 10 (252 bytes): `count == 1 && type == 2` as two plain comparisons, without a `bool` for `type == 2`. The front
+  end then joins both into one condition without a branch (`count == 1 & D != 0`, estimate 50 percent). Expansion splits
+  it into two jumps again, but only after the tree estimates. That gives the missing probability of the `count == 1` arm,
+  and the last `else if (type == 2)` gets the lower estimate of a comparison with a constant. The block order is retail's.
+- Attempt 11 (exact): `ResumeCount` is read into a local before `count > 1` is tested. Such a pair of simple operands is
+  also joined into one condition.
+
+The two log tags lie in the string pools of other files. The three other strings lie directly before those of appPause.
+
+Proposal for appPause (0x372d7c): its note asks for another frequency of the type 2 block. Use plain comparisons of the
+parameters there too, without a `bool` for `type == 2`.
+
 Source: `AndroidAppResume.cpp`, C linkage, unit `tu-android-app`. It is the best form of the earlier pool work (worker
 legacy-b), copied unchanged. 8 attempts, limit reached. Recompiled unchanged by r21-d19: 244/248 bytes, 121 differ.
 
