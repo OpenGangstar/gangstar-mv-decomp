@@ -53,3 +53,14 @@ relocated fields, the first at +0x6. The other functions of the unit keep their 
 The bool therefore did not give the predicted order, and the local reference to the base did not give retail's registers.
 
 Free recheck 2026-12-25 (not counted): `CharacterSetAnimation2.cpp` in today's `tu-character`: 252/252, 110 differing bytes.
+
+## Round 29 (r29-w2; attempts so far: at least 8, 1 in this visit)
+
+- Attempt: the round 25 text with an inline accessor `CharacterAnimator* getAnimator() { return this; }` in place of the local reference. The
+  bytes are the same as in round 25 (248 / 252, 158 differing). GCC drops the null test of a conversion from `this` before prediction.
+- Registers: `speed` gets r7 only if the final `setAnimation` block is hot. A bool for the whole condition leaves that block with a stale
+  1459, so `speed` falls behind `this + 0x2c`. The saved standalone form has 6264 there and retail's registers. A bool form is therefore wrong.
+- Order, by simulation from the saved form: retail needs 29% for the tests after `isInCinematic()` (ours 50%), 61 to 71% for entering
+  `isSubAnimationEnded()` (ours 29%), and 29 to 39% for the full animation test (ours 50%). The last tests can have any value tried. The round 21 values
+  above (at least 50% for `isSubAnimationEnded()`) are not enough at exactly 50%. 71% would result if GCC saw a call only on the path that
+  skips the block. No source form is known for that.
