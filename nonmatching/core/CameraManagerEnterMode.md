@@ -34,3 +34,15 @@ are equal. A change in `begin` itself would affect all four expansions, so the c
 `getPosition` calls and the first `begin`. It was not found.
 
 Free recheck 2026-12-25 (not counted), `CameraManager::enterMode` (0x3509a8): `CameraManagerEnterMode.cpp` in today's `tu-camera-manager`: 524/524, 17 differing bytes.
+
+## Diagnosis r28-d3 (2026-12-25): cause found, proposal written
+
+The saved form was rebuilt unchanged in today's unit: 524/524, the same 17 bytes. No new form was compiled.
+
+- Attempts are 7, not 6. The first form had the blend branch first (`hadCamera && transition >= 0.0f`) but no locals in the snap
+  branch (252 instructions, 162 lines). The saved form changed both at once, so "the snap path must be the `if` branch" was never
+  tested alone. The first form already had retail's block layout.
+- Reload hands out r0, r2 and r3 in rotation over the blocks in source order. With the blend branch first, the last pick before the
+  0.0f of the snap branch is r2, so 0.0f gets r3 and the duration r0, as in retail. All other picks stay the same.
+- A model of sched2, checked against the dump of the saved form, then gives retail's order for the whole first `begin`.
+- Next form: blend branch first, with the locals kept. Not compiled; it needs the user's permission (proposal 0x3509a8 of round 28).
