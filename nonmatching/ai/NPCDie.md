@@ -46,6 +46,11 @@ weapon flag is no longer needed for the order; 39% or more is enough there.
 Not explained: which source form removes the early return predictor from this test. In the snippets it applied to
 every test that branches directly to the return. No proposal.
 
+## Diagnosis r21-d5 (saved form recompiled unchanged; the proposed form is not compiled)
+
+One condition, `if (drop && !StoryManager::getInstance()->isProtected(this)) { ... }`, gives the 71 % that the `drop` test needs, because the early-return predictor does not apply to it. The simulation gives retail's order with both copied tests. The body ported onto the class view of NPC.cpp has the same 244 bytes.
+
+Attempts: 6 compared with retail, plus 18 counted for reduced snippets that repeat part of this function (the two tests before the drops). The limit is reached.
 ## Approved extra compile, round 21: miss
 
 Attempts so far: 25 (6 compared with retail, 18 snippets in round 21, and this form, the one extra compile that the

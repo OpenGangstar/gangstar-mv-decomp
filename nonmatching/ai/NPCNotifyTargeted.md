@@ -48,6 +48,11 @@ Prediction: covers the difference, as long as the first test keeps at least 50% 
 fails at 39%). Confidence: about 45%. The note above lists "if/else forms of the targeter store" without the source,
 so this form may already have been tried. Check that before spending an attempt.
 
+## Diagnosis r21-d5 (saved form recompiled unchanged; the proposed form is not compiled)
+
+The first test of the form above gets 29 % / 71 % when the clearing branch is the final `else`, and the pointer test 10.1 %. The simulation with these values gives retail's order of the two cold blocks. The statement that this form was "already tried" can still not be checked.
+
+Attempts: about 14 compared with retail, plus 6 counted for reduced snippets that repeat part of this function (the tests and the store). The limit is reached.
 ## Approved extra compile, round 21: object match
 
 Attempts so far: 21 (about 14 compared with retail, 6 snippets in round 21, and this form, the one extra compile that
