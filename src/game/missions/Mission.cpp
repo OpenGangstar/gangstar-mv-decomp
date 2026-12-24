@@ -93,6 +93,7 @@ public:
     enum eText { MissionText = 9, ObjectiveText = 10, Text11 = 11 };
     static MenuManager* getInstance();
     void setText(eText slot, int id, int* parameters);
+    void showChapterIntro(int chapter, int mission, int title, int text, int image, int mask);
 };
 
 namespace glf {
@@ -117,6 +118,7 @@ public:
         int volume);
     void stop(int sound, int channel, float fade);
     float getSfxVolume() const;
+    float getJustSfxVolume() const;
     void setJustSfxVolume(float volume);
     void playPriorityAudio(int sound, bool loop);
 };
@@ -138,10 +140,15 @@ class CHudManager {
 public:
     unsigned char unknown0[0xc4];
     Message* missionMessage;        // +196
-    unsigned char unknown200[4];
+    Message* titleMessage;          // +200
     Message* objectiveMessage;      // +204
     void hideMinisave();
-    // The declaration is const: end() depends on it (see docs/matches/Mission-end-research.md).
+    void deactivateScreen();
+    void lock();
+    bool isVisible() const;
+    void hide();
+    // The declaration is const: start() and end() depend on it (see
+    // docs/matches/Mission-end-research.md).
     static CHudManager* const s_hudManager;
 };
 
@@ -174,6 +181,24 @@ private:
     Stream* stream;
     int order;
     int unknown12;
+};
+
+class SaveGame {
+public:
+    SaveGame();
+    ~SaveGame();
+    static const char* GetDefaultFilename();
+    void SampleAndSave(const char* filename);
+
+private:
+    // Two words: retail's start() has no stack check, which an array of eight characters would add.
+    int unknown0;
+    int unknown4;
+};
+
+class SideMissionManager {
+public:
+    static void stop(bool failed);
 };
 
 class Player {
@@ -257,6 +282,8 @@ struct Mission {
 class Mission {
 public:
     enum State {
+        STATE_FADE = 1,
+        STATE_INTRO = 2,
         STATE_RUNNING = 4,
         STATE_ENDED = 5,
         STATE_FAILED = 6
@@ -287,6 +314,7 @@ public:
     void load(const char* file);
     void fail();
     bool end();
+    bool start(int index, int duration, bool resume);
     bool startSilent(int missionId);
 
 private:
@@ -306,7 +334,7 @@ private:
     int conditionCount;                  // +120
     int cause;                           // +124
     int failures;                        // +128
-    bool unknown132;
+    bool hudWasVisible;                  // +132
     bool fadeOutSkipped;                 // +133
     float savedSfxVolume;                // +136
     unsigned char unknown140[4];
@@ -588,6 +616,57 @@ void Mission::setMissionInMissionMask(int chapter, int mission, int step)
     m_missionMask[chapter - 1] |= 1 << ((mission - 1) * 5 + (step - 1));
 }
 
+bool Mission::start(int index, int duration, bool resume)
+{
+    if (index < 0 || index >= missionCount)
+        return false;
+    SaveGame save;
+    save.SampleAndSave(SaveGame::GetDefaultFilename());
+    CHudManager* hud = CHudManager::s_hudManager;
+    hud->titleMessage->setMessage(-1, 3000, MenuManager::Text11);
+    hud->missionMessage->setMessage(-1, 3000, MenuManager::MissionText);
+    hud->objectiveMessage->showMessage(-1, 3000, 10);
+    currentMissionId = index;
+    cause = -1;
+    lastObjectiveText = -1;
+    hud->hideMinisave();
+    if (!resume) {
+        state = STATE_FADE;
+        hud->deactivateScreen();
+        textTimer = duration;
+        textDuration = duration;
+        if (duration == -1) {
+            if (!fadeOutSkipped) {
+                textTimer = 500;
+                textDuration = 500;
+                unknown16 = 1;
+            } else {
+                fadeOutSkipped = false;
+                textTimer = 3000;
+                textDuration = 3000;
+                state = STATE_INTRO;
+            }
+        }
+        Structs::Mission* data = missions[currentMissionId];
+        int mask = getMissionMask(data->unknown4, data->unknown28);
+        MenuManager::getInstance()->showChapterIntro(data->unknown4, data->unknown28, data->unknown24,
+            data->unknown32, data->unknown36, mask);
+        SoundManager* sound = SoundManager::getInstance();
+        sound->stop(15, -1, 0.0f);
+        savedSfxVolume = sound->getJustSfxVolume();
+        sound->setJustSfxVolume(0.0f);
+        SoundManager::getInstance()->playPriorityAudio(17, false);
+        CHudManager* hudManager = CHudManager::s_hudManager;
+        hudManager->lock();
+        hudWasVisible = hudManager->isVisible();
+        if (hudWasVisible)
+            hudManager->hide();
+    }
+    SideMissionManager::stop(false);
+    WantedLevelManager::getInstance()->resetWantedLevel();
+    return true;
+}
+
 void Mission::load(const char* file)
 {
     ResStream stream(file, 1);
@@ -612,7 +691,7 @@ Mission::Mission()
     : currentMissionId(-1), textTimer(-1), textDuration(0), unknown16(1),
       currentMessage(-1), lastObjectiveText(-1), state(0), chapterStartup(false),
       missions(0), conditionCount(0), cause(-1), failures(0),
-      unknown132(false), fadeOutSkipped(false)
+      hudWasVisible(false), fadeOutSkipped(false)
 {
     memset(conditions, 0, sizeof(conditions));
     memset(m_missionMask, 0, sizeof(m_missionMask));

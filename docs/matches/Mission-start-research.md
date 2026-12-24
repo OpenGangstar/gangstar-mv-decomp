@@ -1,4 +1,15 @@
-# Mission::start (0x2e544c, 384 bytes)
+# Mission::start (0x2e544c, 384 B): research record
+
+## Update 2026-12-25: matched (round 29, attempt 6)
+
+The statements are those of the earlier body. Two declarations changed:
+
+- `static CHudManager* const s_hudManager`. As in `Mission::end`, the const memory lowers the memory cost of the pseudo that holds the pointer, so
+  it ranks after `resume` and `duration` and takes r9. The body frequency named below was not the cause.
+- The partial `SaveGame` view has two `int` members instead of an array of eight characters. The array made
+  `-fstack-protector` add a stack check, which accounts for the 32 extra bytes in the unit.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Status: nonmatching (register allocation only). Source is in MissionStart.cpp.
 
