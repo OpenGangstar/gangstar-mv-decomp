@@ -29,3 +29,23 @@ zero-initialised speed, and an explicit centre-less `rotateXYBy`.
 ## Attempt count: 4 (limit 6)
 
 The kept form and three variants with identical bytes.
+
+## Round 21 (r21-d23)
+
+The saved form was recompiled unchanged: 688 of 668 bytes, as recorded. No changed form was compiled (three identical
+variants end the attempts). Compared with the exact functions around it, the saved form is out of date:
+
+- **Cross product.** Retail computes `-f.Y + f.Z * 0`, `-f.Z * 0 + f.X` and `-f.X * 0 + f.Y * 0`, only with additions. This is the
+  `crossProduct` of the exact `FollowCamera.cpp` (`-other.Y * Z + other.Z * Y`, and so on). The zeros are
+  constants, while this form reloads the `up` that was passed to `updatePosition`. So the vector is a fresh one:
+  `vector3df(0.0f, 0.0f, 1.0f).crossProduct(currentCamera->getFacing())`.
+- **Vector class.** The unit `CameraManager.cpp` has an empty default constructor and memberwise copy operations. This form has a zeroing
+  constructor and implicit copies. That may explain the store order of `axis` and the 8 extra frame bytes.
+- **Block order, open.** Retail keeps both `freeLook` tests directly after the `controls[90]` tests. In this form the first
+  `controls[90]` test is predicted at 50%, so the `freeLook` block has frequency 4493. The block ordering pass needs 5000 in its first
+  round and otherwise places the block at the end. Retail's `controls[90]` is therefore probably predicted false with more than 55%.
+  The call heuristic would do that if the block after the test contained the `getLookAt` call. Here the constructor
+  of `up` ends that block first.
+
+There is no complete proposal because of the block order. The first two changes belong in any later attempt. Attempts used: 4,
+with the stop rule reached.

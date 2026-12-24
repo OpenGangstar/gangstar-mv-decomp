@@ -15,3 +15,11 @@ same unit before it. Both are unmatched.
 Worker misc-2 recorded the plain form, `__builtin_expect(..., 0)` on both conditions, used
 placeholders for the three objects, and `-fno-toplevel-reorder`. The last one gives the right
 order but switches section anchors off.
+
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+Only the offset of the counter differs (+0 against +20). It depends on CreateCollisions and CreateCollisionsList
+being compiled earlier in the unit, because their static counters come first. This function needs no change of its
+own and follows those two.

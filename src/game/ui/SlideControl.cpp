@@ -8,12 +8,12 @@
 // (HudButtonDestructors.cpp).
 //
 // Not selected here: processTouch and its +8 thunk (the body is unmatched; the
-// verified thunk stays in unit slide-control-process-touch), and the unmatched
-// processTouchRelease with its +8 thunk.
+// verified thunk stays in unit slide-control-process-touch).
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/ui/SlideControl.cpp:143 and :165, without the WCH colour-array setup. See
-// src/game/world/WCH-LICENSE.txt.
+// src/game/ui/SlideControl.cpp:143, :165 and :193 and src/game/input/StickReleaseEvents.h,
+// without the WCH colour-array setup. See src/game/world/WCH-LICENSE.txt. Miami raises
+// through EventManager::s_eventManager and does not destroy the stack events.
 //
 // Class view: HudElement's interface bases are primary at +0, drawable at +4 and
 // touchable at +8. Offsets are those of the retail loads and stores; gaps are
@@ -113,6 +113,42 @@ public:
     virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region);  // slot 14 (+56)
 };
 
+inline void* operator new(unsigned int, void* where)
+{
+    return where;
+}
+
+class IEvent {
+public:
+    explicit IEvent(int id) : eventID(id) {}
+    virtual ~IEvent();
+    int eventID;  // +4
+};
+
+class EventManager {
+public:
+    void raise(const IEvent& event);
+    static EventManager* s_eventManager;
+};
+
+class EvLeftRightStickReleased : public IEvent {
+    bool first;    // +8
+    float second;  // +12
+
+public:
+    EvLeftRightStickReleased(bool active, float value) : IEvent(10), first(active), second(value) {}
+    virtual ~EvLeftRightStickReleased();
+};
+
+class EvUpDownStickReleased : public IEvent {
+    bool first;    // +8
+    float second;  // +12
+
+public:
+    EvUpDownStickReleased(bool active, float value) : IEvent(12), first(active), second(value) {}
+    virtual ~EvUpDownStickReleased();
+};
+
 class HudThunkPrimary {
 public:
     virtual ~HudThunkPrimary();
@@ -168,6 +204,16 @@ protected:
     int touchId;          // +64
     unsigned char unknown68[16];
     int alpha;            // +84
+
+    bool isActive() const { return flags & 1u; }
+    void releaseTouch()
+    {
+        if (isActive()) {
+            flags &= ~2u;
+            touchId = 0;
+            alpha = 255;
+        }
+    }
 };
 
 class SlideControl : public HudElement {
@@ -245,6 +291,27 @@ void SlideControl::update(double)
         processTouch(id);
     else
         processTouchRelease();
+}
+
+void SlideControl::processTouchRelease()
+{
+    if (__builtin_expect(!isActive(), 0))
+        return;
+
+    unsigned int horizontalStorage[sizeof(EvLeftRightStickReleased) / sizeof(unsigned int)];
+    unsigned int verticalStorage[sizeof(EvUpDownStickReleased) / sizeof(unsigned int)];
+    if (flags & 2u) {
+        if (mode == Horizontal) {
+            EventManager* events = EventManager::s_eventManager;
+            events->raise(*new (horizontalStorage) EvLeftRightStickReleased(releasedRight, knobOffset));
+        } else {
+            EventManager* events = EventManager::s_eventManager;
+            events->raise(*new (verticalStorage) EvUpDownStickReleased(releasedUp, knobOffset));
+        }
+    }
+    knobX = 0.0f;
+    knobY = 0.0f;
+    releaseTouch();
 }
 
 // Reads the track and knob placement from the sprite and derives the knob's travel

@@ -37,3 +37,9 @@ edge frequencies than ours. This is an inference from the listing; no dump was r
   order in which the body and `s_world` are loaded.
 - `delete[]` on PhysicInfo leaves no element loop with the empty destructor either.
 - The source follows the retail listing. No decompiler output was used.
+
+## Round 21 (r21-d2, no attempt used)
+
+Retail has a second copy of the test at the head of the loop over the last vector, placed before the `m_infos` block. It addresses `this` through r0, which only happens to a
+block that already existed before the register copies are propagated. It is therefore not a copy made by the block reordering, as assumed above. What makes the
+copy, source or a tree pass, was not found. An early `return` is ruled out, because GCC sends it to the label before the member destructors. No form to propose. Attempts: 6 of 6.

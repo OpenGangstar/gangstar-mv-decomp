@@ -47,3 +47,27 @@ Cause, from the dumps:
 - 19.1% lies in that range. It is what GCC computes from the sign heuristic (27%) and the early return
   heuristic (39%), as for the timer test above. This suggests a sign test whose arm meets the early return
   heuristic and not the call heuristic. No form that does this was compiled, as no attempts are left.
+
+## Block order (round 21, 6 of 6 attempts)
+
+The block order simulator reproduces the order of attempt 6. It gives retail's order if the pick-up branch has a probability between
+about 16.8 and 21.5 %. An inline member that contains the branch and is inlined late would give 20.7 %. The change is written out in
+the round 21 proposal for `0x2e2fac` and was not compiled.
+
+## Attempt 7 (worker r21-x3, 2026-12-24; attempts so far: 7)
+
+The user approved one more form, the text of `rollout/r21/ask-1/0x2e2fac.md`: the pick-up arm in an inline member
+`startPickUp`, called from an arm that returns at once. It was compiled once in unit `tu-ambulance-side-mission`:
+`AmbulanceSideMissionPickUp-attempt7.patch`.
+
+It misses: 340 bytes against 340.
+
+- The exchange of r5 and r6 is gone: `&position` is in r5 and the other values are in r6, as in retail.
+- The block order is wrong again. Retail has the delivered block at +0x74 and the pick-up block at +0x9a. Ours has
+  the pick-up block at +0x74 and the delivered block at +0x122, with the branches at +0x58 and +0x64 to match.
+- The frame is 72 bytes, as in retail, but the vector temporaries are in other slots. The copy for `enableCheckpoints` is
+  at sp+48 in retail and sp+0 here. The pairs for `calculateTime` and `calculateMoney` are at sp+24, sp+36, sp+0 and sp+12
+  in retail, and at sp+12, sp+24, sp+36 and sp+48 here.
+- Inside the blocks the instructions agree otherwise. The 13 other functions of the unit were unchanged at object level.
+
+So the arm weighs enough for the register, and too much for the block order.

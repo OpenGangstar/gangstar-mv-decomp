@@ -25,3 +25,8 @@ In the `bbro` dump the trace of the "smoke off" arm is found later than the one 
 
 Make the block frequencies consistent. The `underWater` flag and the `destroyed` flag are threaded, which leaves
 50% edges behind. See "Block order" in `VehicleUpdateNPCEngine.md`.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+Form 5 was rebuilt unchanged in the current `Vehicle.cpp` and gives 1208 bytes, not the 1176 of the table. Shared code of the unit
+has changed since the form was saved, so the table can no longer be reproduced directly. The function was not analysed further.

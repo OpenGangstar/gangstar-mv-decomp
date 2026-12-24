@@ -10,14 +10,30 @@
 // function-local static constructed on first use and destroyed at exit; the
 // destructor is the inline (weak) one. The unit also carries glitch::ps::vHalf
 // from the particle headers, which leads the unit's .bss block.
+// GetFreeTexture inlines the pool vector's push_back; the two branch hints there keep both
+// parts of the overflow path in line, as in retail. The texture manager returns an
+// intrusive_ptr temporary: the pool entry keeps the raw pointer and the temporary drops its
+// reference. STextureDesc's field names are inferred from use.
 // Partial Miami ABI views; field names are placeholders.
 
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 void* CustomAlloc(unsigned int size);
+void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 void CustomFree(void* pointer, int hint);
 void operator delete(void*) throw();
 
+inline void* operator new(unsigned int size, const char* file, int line, int hint)
+{
+    return CustomAlloc(size, file, line, hint);
+}
+
+// The retail allocation records the original source path.
+#define STREAM_TEXTURE_MANAGER_SOURCE \
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CStreamTextureManager.cpp"
+
 extern bool gUseTextureStreaming;
+extern bool gUsePvrtc;
 
 namespace glitch {
 namespace core {
@@ -34,7 +50,14 @@ public:
 namespace ps {
 static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
-namespace video { class CMaterial; }
+namespace video {
+class CMaterial;
+class ITexture;
+}
+class IReferenceCounted {
+public:
+    bool drop() const;
+};
 }
 
 namespace boost {
@@ -47,6 +70,8 @@ private:
     T* px;
 };
 
+inline void intrusive_ptr_release(const glitch::IReferenceCounted* object) { object->drop(); }
+
 template <typename T, typename U>
 inline bool operator==(const intrusive_ptr<T>& a, const intrusive_ptr<U>& b)
 {
@@ -54,8 +79,64 @@ inline bool operator==(const intrusive_ptr<T>& a, const intrusive_ptr<U>& b)
 }
 }
 
+namespace glitch {
+namespace video {
+class ITexture : public IReferenceCounted {
+};
+
+struct STextureDesc {
+    int type;          // +0
+    int format;        // +4
+    int unknown8;      // +8
+    int depth;         // +12
+    int width;         // +16
+    int height;        // +20
+    int arraySize;     // +24
+    bool compressed;   // +28
+    bool flag29;       // +29
+    bool flag30;       // +30
+};
+
+class CTextureManager {
+public:
+    boost::intrusive_ptr<ITexture> addTexture(const char* name, const STextureDesc& desc, bool keep);
+};
+
+struct SDriverView {
+    unsigned char unknown0[0xe0];
+    CTextureManager* textureManager;   // +0xe0
+};
+}
+}
+
+struct SDeviceView {
+    unsigned char unknown0[0x10];
+    glitch::video::SDriverView* driver;   // +0x10
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    unsigned char unknown0[0x179bc];
+    SDeviceView* device;   // +0x179bc
+};
+
+namespace boost {
+// The texture pointer's destructor is inlined; the material one is called.
+template <>
+inline intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr()
+{
+    if (px)
+        intrusive_ptr_release(px);
+}
+}
+
 template <typename T>
-class GameAllocator {};
+class GameAllocator {
+public:
+    static T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
+    static void deallocate(T* pointer) { CustomFree(pointer, 0); }
+};
 
 namespace std {
 template <typename T, typename A>
@@ -76,6 +157,35 @@ public:
             erase(_M_start + count, _M_finish);
         else
             _M_fill_insert(_M_finish, count - size(), value);
+    }
+
+    void push_back(const T& value)
+    {
+        if (_M_finish != _M_end_of_storage) {
+            *_M_finish = value;
+            ++_M_finish;
+        } else {
+            insertOverflow(_M_finish, value);
+        }
+    }
+
+    static T* copyTrivial(const T* first, const T* last, T* result)
+    {
+        const unsigned int bytes = (const char*)last - (const char*)first;
+        return __builtin_expect(bytes != 0, 1) ? (T*)((char*)memmove(result, first, bytes) + bytes) : result;
+    }
+
+    void insertOverflow(T* position, const T& value)
+    {
+        const unsigned int oldSize = size();
+        const unsigned int length = oldSize + (__builtin_expect(oldSize < 1u, 0) ? 1u : oldSize);
+        T* newStart = GameAllocator<T>::allocate(length);
+        T* newFinish = copyTrivial(_M_start, position, newStart);
+        *newFinish++ = value;
+        GameAllocator<T>::deallocate(_M_start);
+        _M_start = newStart;
+        _M_finish = newFinish;
+        _M_end_of_storage = newStart + length;
     }
 
     void erase(T* first, T* last)
@@ -110,9 +220,12 @@ public:
 };
 
 struct PoolTexture {
-    char pad0[8];
-    bool m_free;   // +8
+    PoolTexture() : texture(0), index(0), free(false) {}
+    glitch::video::ITexture* texture;   // +0
+    unsigned int index;                 // +4
+    bool free;                          // +8
 };
+typedef PoolTexture SPoolTexture;
 
 typedef std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> > StreamTextureVector;
 typedef std::vector<PoolTexture*, GameAllocator<PoolTexture*> > PoolTextureVector;
@@ -156,7 +269,7 @@ public:
     void SetFreeTexture(int index);
     void getPoolableTextures();
     StreamTextureVector* getTexturesToStream();
-    CStreamTexture* GetFreeTexture();
+    SPoolTexture* GetFreeTexture();
     void Update(int elapsed);
     static CStreamTexture* isMatIDInTextureArray(StreamTextureVector& textures, int materialID);
     static CStreamTexture* isMatInTextureArray(
@@ -164,7 +277,7 @@ public:
 
 private:
     StreamTextureVector m_textures;   // +0
-    PoolTextureVector m_pool;         // +12
+    PoolTextureVector pool;           // +12
     StreamTextureVector m_toStream;   // +24
     int m_count;                      // +36
 };
@@ -180,7 +293,7 @@ void CStreamTextureManager::Init()
 
 void CStreamTextureManager::SetFreeTexture(int index)
 {
-    m_pool[index]->m_free = true;
+    pool[index]->free = true;
 }
 
 void CStreamTextureManager::getPoolableTextures()
@@ -216,22 +329,54 @@ CStreamTextureManager::CStreamTextureManager()
     m_textures._M_start = 0;
     m_textures._M_finish = 0;
     m_textures._M_end_of_storage = 0;
-    m_pool._M_start = 0;
-    m_pool._M_finish = 0;
-    m_pool._M_end_of_storage = 0;
+    pool._M_start = 0;
+    pool._M_finish = 0;
+    pool._M_end_of_storage = 0;
     m_toStream._M_start = 0;
     m_toStream._M_finish = 0;
     m_toStream._M_end_of_storage = 0;
     m_count = 0;
     reserveStreamTextures(&m_textures);
     reserveStreamTextures(&m_toStream);
-    reservePoolTextures(&m_pool);
+    reservePoolTextures(&pool);
 }
 
 CStreamTextureManager* CStreamTextureManager::Get()
 {
     static CStreamTextureManager s_Inst;
     return &s_Inst;
+}
+
+// Hands out the first pool entry marked free, or creates a new 1024x1024 one: PVRTC
+// (format 25) when gUsePvrtc is set, format 13 otherwise.
+SPoolTexture* CStreamTextureManager::GetFreeTexture()
+{
+    for (unsigned int i = 0; i < pool.size(); ++i) {
+        if (pool[i]->free) {
+            pool[i]->free = false;
+            return pool[i];
+        }
+    }
+
+    SPoolTexture* entry = new (STREAM_TEXTURE_MANAGER_SOURCE, 191, 1) SPoolTexture;
+    glitch::video::CTextureManager* manager =
+        Application::GetInstance()->device->driver->textureManager;
+    glitch::video::STextureDesc desc;
+    desc.format = gUsePvrtc ? 25 : 13;
+    desc.unknown8 = 0;
+    desc.depth = 1;
+    desc.height = 1024;
+    desc.width = 1024;
+    desc.arraySize = 1;
+    desc.compressed = gUsePvrtc;
+    desc.flag29 = false;
+    desc.flag30 = false;
+    desc.type = 0;
+    entry->texture = manager->addTexture("PoolTex", desc, false).get();
+    entry->free = false;
+    entry->index = pool.size();
+    pool.push_back(entry);
+    return pool[entry->index];
 }
 
 void CStreamTextureManager::Uninit()

@@ -22,3 +22,23 @@
 - Retail keeps the velocity's y in r8 and its x squared in r6. Ours is the reverse. y cannot take
   r6 when the body pointer is still live at y's load, so y was probably loaded before x and the
   scheduler exchanged the two loads.
+
+## Round 21 diagnosis (r21-d9), no proposal
+
+The saved unit form was recompiled unchanged (320 bytes, same difference). Two conditions are needed for retail's registers:
+
+1. The velocity's y is loaded before x in RTL, so that y conflicts with the body pointer (r6) and x squared can take r6. A local or returned copy
+   of a `b2Vec2` with the implicit copy constructor does this: GCC's scalar replacement creates the member copies in reverse order
+   (y, then x), and sched2 puts x first again. `body->GetLinearVelocity()` returning `b2Vec2` by value, as in Box2D, would
+   be the natural source. A reference, a user copy constructor, or two values passed to a helper load x first.
+2. y must be coloured after the pointer to `position` (r7). Both are spill candidates in IRA, and the cheaper one is pushed first.
+   Here `position` costs 10416 and y 11472, so y would take r7 even with condition 1. `position` passes 11472 when the
+   branch into the player distance block has about 41% (now 29%, call heuristic), or 39% with 61% for the distance test.
+   The block layout allows up to 45%.
+
+No source for condition 2 was found. The `__builtin_expect` on the sound handle in the saved form is also a stand-in for an unknown
+form, so the structure of the branches is probably still wrong. Attempts: 6.
+
+The round 21 finding about late inlining (r21-d2: a `crossProduct` with a named result) was checked by reading only. None of the four open
+Metro functions calls `crossProduct`; in this file only the exact orientation function does. A small vector helper that is inlined late after an early return
+could give the 61% of the distance test in condition 2. The 39% of the branch before it would still need a source, so there is still no proposal.

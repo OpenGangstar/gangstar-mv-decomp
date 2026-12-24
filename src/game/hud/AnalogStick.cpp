@@ -9,9 +9,7 @@
 // HudElement's flag accessors and draw() are inline in its header, so this TU emits WEAK
 // copies; _ZTV11AnalogStick is their only referrer here.
 //
-// Not defined here: processTouchRelease (open, with its thunk). Only that function constructs the
-// stick-released events, so `used` emits their inline destructors (see the classes). Point2D<short>
-// is instantiated explicitly (folded in from the misc-2 pool worker).
+// Point2D<short> is instantiated explicitly (folded in from the misc-2 pool worker).
 //
 // Class views are partial: offsets are those of the retail loads and stores; gaps are
 // unobserved padding. HudElement's layout follows the verified HudElement.cpp unit.
@@ -80,8 +78,8 @@ private:
     float displacementX;  // +12
 };
 
-// The released events are raised by processTouchRelease alone, which is not matched yet. Retail
-// keeps this file's weak copies of their destructors and vtables, so `used` emits them.
+// The released events are raised by processTouchRelease alone. `used` on their destructors dates from
+// before that function was matched; retail keeps this file's weak copies of them and of the vtables.
 class EvStickReleased : public IEvent {
 public:
     EvStickReleased(float value, float offset) : IEvent(8), displacement(value), displacementX(offset) {}
@@ -272,7 +270,10 @@ protected:
     bool wasInRegionLastFrame; // +40
     ASprite* sprite;           // +44
     int baseFrame;             // +48
-    unsigned char unobserved52[88 - 52];
+    unsigned char unobserved52[12];
+    int touchTime;             // +64
+    unsigned char unobserved68[16];
+    int alpha;                 // +84
 };
 
 typedef char HudElementExtent[sizeof(HudElement) == 88 ? 1 : -1];
@@ -351,6 +352,29 @@ void AnalogStick::update(double)
         processTouch(id);
     else
         processTouchRelease();
+}
+
+// Raises the release event of the current mode and centres the knob. The final flag test is
+// outside the guarded block, as in processTouch.
+void AnalogStick::processTouchRelease()
+{
+    if (flags & 1) {
+        if (flags & 2) {
+            if (mode == Mode0)
+                EventManager::s_eventManager->raise(EvLeftRightStickReleased(releasedHorizontal, displacementX));
+            else if (mode == Mode1)
+                EventManager::s_eventManager->raise(EvUpDownStickReleased(releasedVertical, displacementX));
+            else
+                EventManager::s_eventManager->raise(EvStickReleased(displacement, displacementX));
+        }
+        knobX = 0.0f;
+        knobY = 0.0f;
+    }
+    if (flags & 1) {
+        flags &= ~2u;
+        touchTime = 0;
+        alpha = 255;
+    }
 }
 
 // Moves the knob to the touch, clamped to the stick's radius, and raises the move event of

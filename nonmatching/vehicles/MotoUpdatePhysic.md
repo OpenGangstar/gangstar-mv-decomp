@@ -52,3 +52,7 @@ order, a `switch` splits evenly, and a helper with one caller is inlined before 
 above. Point 1 needs a probability of 72 percent for `isCurrentPlayer()` (or for its counterpart), which is a call result and
 already has 50 percent, and points 3 and 4 are about pointers and stack slots.
 No form was compiled for this check, so the last attempt is still open.
+
+## Round 21 (r21-d21)
+
+Read again without a compile. The five differences above are not all explained, so the last attempt is still open (5 of 6).

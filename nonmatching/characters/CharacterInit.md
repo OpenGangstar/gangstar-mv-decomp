@@ -32,3 +32,7 @@ Forms tried:
 6. A `receiver` local declared after `events`.
 
 Forms 5 and 6 give the same 10 differences.
+
+Round 21 (attempts so far: 8): the form in `CharacterTuNearMisses/round21-misses.patch` has 760 / 760 bytes and no
+difference outside the relocation fields. It is not selected because of the string pool order; see
+`CharacterTuNearMisses/README.md`.

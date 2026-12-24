@@ -1,0 +1,75 @@
+diff --git a/src/game/combat/WeaponManager.cpp b/src/game/combat/WeaponManager.cpp
+index 3e0e7f30..be3093eb 100644
+--- a/src/game/combat/WeaponManager.cpp
++++ b/src/game/combat/WeaponManager.cpp
+@@ -231,9 +231,23 @@ struct PlayerDispatch {
+ class Player {
+ public:
+     const PlayerDispatch* dispatch;
++    unsigned char unknown4[0x580 - 0x4];
++    int armor;                  // +1408 (provisional name)
+     static Player* s_player;
+ };
+ 
++struct WeaponShopData {
++    int price;                  // +0
++    int id;                     // +4: low half item type, high half weapon index
++    unsigned char unknown8[0x14 - 0x8];
++};
++
++class MenuManager {
++public:
++    static WeaponShopData s_WeaponShopData[];
++    static int s_WeaponShopDataCount;
++};
++
+ class GameObjectManager {
+ public:
+     static GameObjectManager* s_gom;
+@@ -263,6 +277,7 @@ public:
+     bool isBareHanded();
+     int getBestUnlockedMeleeWeapon(WeaponInfos& infos);
+     int getBestUnlockedWeapon(WeaponInfos& infos);
++    int getKeepWeaponsWhenBustedCost(WeaponInfos& infos);
+     bool hasUnlockedGun(WeaponInfos& infos);
+     void releaseWeaponInfos(WeaponInfos* infos) const;
+     bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
+@@ -395,6 +410,38 @@ int WeaponManager::getBestUnlockedWeapon(WeaponInfos& infos)
+     return best;
+ }
+ 
++// Price of keeping the unlocked weapons and the armour after an arrest.
++int WeaponManager::getKeepWeaponsWhenBustedCost(WeaponInfos& infos)
++{
++    int total = 0;
++    Player* player = Player::s_player;
++    int itemCount = MenuManager::s_WeaponShopDataCount;
++    for (int i = 0; i < itemCount; i++) {
++        int id = MenuManager::s_WeaponShopData[i].id;
++        int type = id & 0xffff;
++        int index = id >> 16;
++        if (type == 251) {
++            if (!infos.weapons[index]->isLocked()) {
++                int count;
++                if (index == 3)
++                    count = infos.weapons[5]->isLocked() ? 1 : 2;
++                else if (index == 7)
++                    count = infos.weapons[8]->isLocked() ? 1 : 2;
++                else
++                    count = 1;
++                int cost = MenuManager::s_WeaponShopData[i].price * 10;
++                total += count * cost / 100;
++                continue;
++            }
++        }
++        if (type == 133 && index == 1 && player->armor > 0) {
++            int cost = player->armor * MenuManager::s_WeaponShopData[i].price * 10;
++            total += cost / 20000;
++        }
++    }
++    return total;
++}
++
+ bool WeaponManager::hasUnlockedGun(WeaponInfos& infos)
+ {
+     for (int i = 1; i < 16; ++i) {

@@ -32,3 +32,8 @@ All but one leave ours at 256 bytes (retail 260). The control flow and calls mat
 | 4 | `strings` declared before `manager` | different register assignment, still 256 bytes |
 | 5 | button pointer induction | 272 bytes |
 | 6 | `name` declared first | same as attempt 1 |
+
+## Reading (r21-d10, 2026-12-24); no new attempt, no proposal
+
+The saved form was recompiled unchanged. The exchange affects only `this` and the GOT base, which are both only carried
+through the loop. No source reason for the other order was found.

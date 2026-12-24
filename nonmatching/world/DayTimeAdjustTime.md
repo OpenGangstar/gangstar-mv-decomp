@@ -27,3 +27,9 @@ Retail's use of r7, a callee-saved register, suggests that the pointer load does
 call when registers are assigned and that the second scheduling pass moves it down. In form 4 the
 allocator ranks the loop end (priority 1425) above the pointer (1280), so the pointer gets r8. A
 form that reverses this order should match. Attempts so far: 5.
+
+## Round 21 (worker r21-d11)
+
+No proposal (0x31ff78). Retail loads the `duration` pointer (r7) before a library call when registers are allocated, and keeps
+the loop end in r8. In the saved form the loop end (cost 12832) and the pointer (12800) are almost equal at the spill
+choice. No form that reverses them was found. Attempts so far: 5.

@@ -29,3 +29,16 @@ unknown is something that changes those two frequencies, probably the shape of c
 
 The notes, the ledger and the git history do not give a number. They name the variants above, some of them only as
 "the same bytes". At least five forms were compiled. Treat the function as at the limit of six.
+
+## Diagnosis r21-d5 (saved form recompiled unchanged)
+
+**Case 'J'.** The `vector3d` of this source has no user-defined copy constructor. GCC then drops the unused results of the three
+GetPosition calls, and they share one slot. With a user-defined copy constructor, as other units declare it,
+each result keeps its own slot. That accounts for the 24 bytes of frame (0x84 against 0x6c). Confidence medium.
+
+**Block order.** Not solved. In the simulator one unit more for 'm' and one less for 'J' does not give retail's order with the
+control flow graph of the saved form. No change of one or two case frequencies by one unit does; the best agree in part.
+
+**Attempts.** The ledger list says 2, the section above says at least five and to treat it as the limit. The number is
+unknown, so nothing was compiled for the function itself. Four small functions that build a pair from two
+calls repeat part of case 'J' and are counted as 4 further attempts.

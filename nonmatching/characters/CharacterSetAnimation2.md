@@ -13,3 +13,9 @@ Two issues remain:
 Attempts (5): nested ifs; one `||`/`&&` condition (larger); cinematic early-return with a duplicated
 play call (larger, not cross-jumped); a negated sub-block condition (larger); nested ifs with
 separate returns (current, same size).
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+The registers of the saved form agree with retail; point 1 above is out of date. Only the block order differs. By simulation, retail needs at most 39% for the
+tests after `isInCinematic()`, at least 50% for `isSubAnimationEnded()` and at most 39% for the full-animation test. One condition stored in a bool
+gives these values and retail's order. Form proposed (medium). The form "one condition (larger)" listed above may be close to it; its text was not kept.

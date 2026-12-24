@@ -26,3 +26,25 @@ chain for the count, and a ternary for the count.
 The note names the kept form and three variants with identical bytes. The stages it lists before
 the kept form imply at least two more. The evidence gives no exact number, so this is the number
 it supports.
+
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+The saved source pairs index 3 with weapon 8 and index 7 with weapon 5. Retail has index 3 with weapon 5 (+20) and
+index 7 with weapon 8 (+32). An opcode comparison does not show this. The register difference is a priority question:
+`infos` (414) beats the constant 1408 (268) because of stale block frequencies after jump threading. Nested `if`s
+should avoid them. Proposal 0x2c7a2c, confidence medium.
+
+## Extra attempt: `WeaponManagerKeepWeaponsCost.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: at least 7. It was compiled in tu-weapon-manager.
+
+Nested `if`s for the first test, and the weapon numbers corrected: index 3 goes with weapon 5 and index 7 with
+weapon 8. The saved source has them the other way round. Result: 248 of 248 bytes, 17 differ outside relocations
+(24 before). 1408, `infos` and `player` are now where retail has them. Two register pairs are exchanged:
+
+- `total` is in sl and the item count in r8; retail has r8 and sl.
+- `index` is in r7 and `type` in r6; retail has r6 and r7.
+
+The other selected functions of the unit stay the same.

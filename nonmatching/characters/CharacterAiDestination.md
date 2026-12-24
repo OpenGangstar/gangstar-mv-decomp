@@ -8,3 +8,9 @@ block (flags 0x400, getVehicle, seat). Ours emits the vehicle block first and th
 blocks at the end.
 Attempts (4): base form; inverted isDriving; isCharacter inverted with the non-character chain
 first (larger); inverted 0x400/getVehicle condition. Three forms gave identical bytes.
+
+## Round 21 diagnosis (r21-d1; no new form compiled, attempts unchanged)
+
+Frequencies of the saved form: `isVehicle` block of the non-character path 841, `isDriving` block 328 (39% of it), vehicle block 597. Traces
+are started in order of frequency, so the `isDriving` blocks come last. Retail needs them above the vehicle block. With 841 before it, the
+`isVehicle` test would have to give more than 71% to the `isDriving` side, or the vehicle block would have to be below about 330. No form found.

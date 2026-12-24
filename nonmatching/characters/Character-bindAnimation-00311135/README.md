@@ -30,3 +30,15 @@
 ## Next hypothesis
 
 Find a loop shape where `do_while_loop_p` holds: an empty latch and a header with more than the exit condition. A boost::intrusive-style iterator that carries a second member may do this, and the same shape may fix the `cmp` operand order.
+
+## Round 21 diagnosis (r21-d1; the proposed form was not compiled)
+
+**Attempts corrected: 6 (8 with 2 borderline).** 6 by earlier workers. In round 21 r21-d1 compiled the iterator loop snippet and one with a bool result passed as int. These are borderline under the snippet rule.
+
+Same cause and same iterator class as `dropAllInOne` (`nonmatching/world/DropAllInOne.md`). Form proposed (high).
+
+## Round 21 (attempts so far: 7)
+
+With an iterator that has a user-written constructor the loop header is not copied: 328 / 328 under the unit's flags, one
+differing byte, the operand order of the loop test at +0x62 (retail `cmp r8, r4`, ours `cmp r4, r8`). The form is in
+`../CharacterTuNearMisses/round21-misses.patch`.

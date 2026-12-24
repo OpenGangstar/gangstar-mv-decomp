@@ -33,3 +33,16 @@ What is left:
 
 Form 6 places the `kind == 17` path as retail does, but GCC then tests the inverted free-slot flag
 with three extra instructions, and this and the counter swap registers.
+
+## Round 21 (r21-d23)
+
+The saved form was recompiled unchanged: 216 of 212 bytes, as recorded. No changed form was compiled.
+
+- GCC predicts `kind == 17` at 37.8% (opcode heuristic 28% combined with the early return at 61%).
+  Retail places that block as the fall-through, which needs at least 50%.
+- The allocator serves the loop flag before the GOT base. Retail has the GOT base in r6, the record in r7
+  and the flag in r8, so its loop is colder, or its spawn block after the loop hotter, than ours.
+- Retail places the `spawnTime` decrement directly before the shared return and the spawn call last.
+
+Ideas with low confidence: a one-case `switch (kind)`, or a done flag in place of the `break`, which makes
+the spawn block part of the loop. No complete proposal. Attempts used: 6 of 6.

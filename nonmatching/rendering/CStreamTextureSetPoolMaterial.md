@@ -24,3 +24,10 @@ Six attempts:
   retail, but changes registers (844 B).
 
 Next step: use the safe-bool conversion only for the texture test inside the name lookup.
+
+## Round 21 diagnosis (r21-d9), no proposal
+
+The block reordering simulator reproduces this form's layout. The delete block (frequency 1148) comes out before the null name (1376),
+although it is less frequent, because its predecessor already ends a trace. Retail's order follows if the edge to `operator delete`
+has a probability of 29% instead of 39%. That is the call heuristic (29/71) in place of the early return (39/61). The basic_string destructor is the
+exact one of other functions in the unit, so its shape cannot be changed for this function alone. No source for the 29% was found. Attempts: 6.

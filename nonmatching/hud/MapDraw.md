@@ -26,3 +26,21 @@ Six forms tried:
 4. x/y/right/bottom locals
 5. three translate spellings
 6. the matrix-size and colour fixes
+
+## Analysis without a new form (r21-d19)
+
+The saved form was recompiled unchanged: 432/432 bytes, 248 differ. No complete proposal; the points below come from its dumps.
+
+- In the `optimized` dump every inlined constructor leaves a label behind (`<L6>`, `<L8>` to `<L12>`) that is not merged away. It ends the
+  basic block. Temporaries are only moved to their use (TER) inside one block, so the place of the constructor calls decides
+  what is computed early.
+- Retail loads `m_rotation` together with the centre and keeps it in fp. The load must stand in the block before the end of the centre's
+  constructor. That fits a call with all arguments written in place: `f(m_rotation, vector2d(m_centerX, m_centerY), ..., vector2d(m_zoom, m_zoom))`.
+  In the saved form `center` is a local, and the rotation is read in the next block.
+- Retail computes both absolute differences (width, height) before it loads `m_x` and `m_y`. In the saved form they are moved into the two
+  additions. They stay early if they are in an earlier block, for example a `dimension2d<int>` built by its constructor in an inlined
+  `m_source.getSize()`, followed by `rect<int>(vector2d<int>(m_x, m_y), size)`.
+- Not explained: `(1 - zoom) * centerY` is computed before `centerX * (1 - zoom)`, with the operands the other way round. The product
+  for Y is kept in sl across the second call, so both products exist before the first store.
+
+Confidence of the first three points: medium for each, low for the function because of the last one.

@@ -19,3 +19,21 @@ inverted loop branch; `make_pair` into a named local (fixes the final
 The orientation follows RTL operand canonicalisation (pointer-register
 precedence), not source operand order. A next step would be a real STLport
 `map::find` with the original header type chain.
+
+## Round 21 (r21-d2)
+
+GCC puts the operand with the lower SSA version first in a compare. A parameter bound to a `const T&`, as in the pair constructor, gets its SSA name after the
+inlined body, which turns all six compares. A form with a named `ShapePair key(first, second)` and an STLport `find` is written down as
+the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 two snippets repeated its key construction, pair compare and find sequence with other names. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
+the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
+## Attempt 9: `CappingCollisionPairExist.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 9 (six above, two compiler snippets that repeated parts of the function,
+and this form).
+
+A real STLport view of `map::find` with the key built as a named `ShapePair`. Result: 78 of 78 bytes, 13 differ
+outside relocations. The six key compares still have the argument first (`cmp r1, r4` with `bhi`, retail
+`cmp r4, r1` with `blo`), and the last subtraction is `subs r0, r0, r3` (retail `subs r0, r3, r0`). Binding the
+arguments to `const T&` therefore did not make their SSA names younger than the node loads. The selected functions
+of the unit stay the same with this patch.

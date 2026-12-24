@@ -48,3 +48,11 @@ cause is not known.
 
 SpawnPoint::hasCloseNeighbors, which had the same problem, matches with the flag test written
 twice. That form has not been tried here.
+
+## Round 21 diagnosis
+
+The cause of the load order is known. Reload gives its spill registers r2 and r3 out in turn, in the order of the
+instructions before block reordering. Retail needs the order 1000000, 250000, 36, 1. Ours is 1000000, 36, 1,
+250000, because the two PHI edges that set `radiusSQ` to 250000 share one new block at the end of the
+function. The source must give 250000 its own block between the 1000000 block and the loop. No form was found
+that does this: if/else and `?:` give the same PHI.

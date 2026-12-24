@@ -60,3 +60,10 @@ void SideMissionManager::draw()
 
 Prediction: covers the block order if the three copies are merged completely and before block reordering, which was
 not tested. Confidence: about 35%.
+
+## Round 21, second pass (r21-d21): proposal replaced
+
+The saved form with `-fstack-protector` has 240 of 240 bytes, and only the block placement differs. All 13 selected
+functions of the exact unit also stay EXACT with that flag. A form with a separate `else if (getText(...)) setText(..., 0)`
+in each of the three tests and two early returns gives retail's order in the simulator when the menu test is between 29% and
+50%. An `&&` wrapper at 39% or more does not. Full text: round 21 proposal for 0x2e4324, confidence medium to high. No new form was compiled in this round; the attempt count is unchanged.

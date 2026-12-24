@@ -49,3 +49,11 @@ Comparisons of two unsigned values get no prediction of their own. The West Coas
 (`>= 750 && < 1000`, then `< 1000`, then the reset) should give 50%, 50% and 29%, which is not in the table.
 
 What is missing is a reason for more than 70% on the first test. No proposal.
+
+## Round 21, second pass (r21-d21): cause found, proposal written
+
+The missing reason for more than 70% on the first test is jump threading. The first dominator pass threads the edge from the
+first test past the repeated `now < blinkStart + 1000` test and then rescales the remaining probabilities. With the West
+Coast Hustle chain (`>= 750 && < 1000`, then `< 1000`, then the reset) the values become 50%, 29% and 85.5%, and the
+block reordering simulator gives retail's order. Reload hands out r1 and r2 in rotation, which confirms that the second test
+stands before the third in the source. Full text: round 21 proposal for 0x323234, confidence high. No new form was compiled in this round; the attempt count is unchanged.

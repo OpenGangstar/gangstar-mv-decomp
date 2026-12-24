@@ -21,3 +21,11 @@
 - Leads: keep form 6 and vary the ctor (body assignments instead of an
   init list, or `_validate` as a separate inline non-member), or load the
   four bounds into a `Rct` through a temporary.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+The saved form was rebuilt unchanged (168 of 168 bytes). Retail agrees with `std::min` and `std::max` semantics
+(`b < a ? b : a` and `a < b ? b : a`) and with the evaluation order left, top, right, bottom. Both arms are in line there. In the
+saved form two traces compete with an equal 50% edge, and the longer one wins, which puts the x arm out of line. The 12
+extra bytes of the 180-byte forms are a copy of the y test that block reordering makes. The cause is probably which
+values are merged when GCC leaves SSA form. No source form was found, so there is no proposal.

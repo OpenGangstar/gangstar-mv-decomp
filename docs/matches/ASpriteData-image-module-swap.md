@@ -123,3 +123,7 @@ Ghidra instruction comments without replacing earlier comments, then read
 back exactly. The local annotation capture is
 build/swap-family-mcp-annotations.json. Source-level partial-layout and ABI
 uncertainties remain explicit; no speculative class/type repair was made.
+
+Update 2026-12-24: Module (0x365599, 234 bytes) is now matched and selected in tu-asprite-data. The word at +1
+is swapped as an `int`. In that unit the `int` swap stays a call until after branch prediction, which gives
+retail's order of the two cold blocks. The nonmatching source and the C6 checkpoint named here were removed.

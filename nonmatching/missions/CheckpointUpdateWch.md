@@ -24,3 +24,10 @@ One more form (worker r4-ui): the flag test through an inline
 `hasFlags(mask) { return (flags & mask) == mask; }`. The hide block is then placed after the
 epilogue as in retail, but the show() call goes out of line too: 200 bytes against 196. The
 function is past the attempt limit.
+
+## Round 21 (r21-d20)
+
+The saved form was compiled again without a change: 200 bytes, and only the block with the `show()` call is misplaced. The block-order
+simulator reproduces this order. A complete proposal exists (rollout/r21/proposals/0x31dcac.md): an inline `isVisible()` accessor and two
+separate conditions, `isVisible() && far` before `!isVisible() && near`. In the simulator this gives retail's order only with the hide test
+first. It has not been compiled. Attempts: 9, unchanged.

@@ -47,3 +47,8 @@ From the tree dumps of attempt 2, compiled again unchanged:
 
 No form explains the block order, so the last attempt was not used. A sixth form should combine the
 constructor with a gate that gives retail's order.
+
+## Round 21 (r21-d21)
+
+The analysis above was read again without a compile. The gate order is unexplained, so the last attempt was
+not used (5 of 6). The names in the exact unit are `LoopingSound`, `looping`, `soundsBlocked` and `musicTracks`.

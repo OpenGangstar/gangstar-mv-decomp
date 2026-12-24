@@ -39,3 +39,33 @@ product. The components of `pvec` have versions 79, 87 and 95, those of `tvec` 1
 in which the calls are inlined. Retail needs `pvec` above `tvec`, and `tvec` above `edge1` as here. One possible
 reason is that `crossProduct` is inlined in a later pass than `operator-`. This is a guess, it was not tested, and it
 does not explain the exchanged r6/r7 in the tail. The form also still contains `__builtin_expect`.
+
+## Round 21 (r21-d2)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+This confirms the guess of r20-regs1 that `crossProduct` is inlined in a later pass. It explains the operands of u and makes the
+`__builtin_expect` unnecessary, because `return false` then has 61% after `u > det`. The tail (mixed operand order, r6/r7) is still
+open. A form is written down as the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 one snippet repeated the compare, early return and cross product assignment of its positive arm, compiled in the present and in the proposed spelling. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
+open. A form is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
+## Attempt 9: `RayTriangleNamedCrossProduct.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user. The patch replaces `vector3d::crossProduct` by a form with a named
+result and adds the three ray/triangle functions without `__builtin_expect`. Attempts so far: 9 for each of the three
+functions (six forms, two compiler snippets, this form).
+
+| Function | Size | Bytes that differ outside relocations |
+|---|---|---|
+| `intersectRayTriangle` (0x2a8dc8) | 976, retail 1020 | 555 |
+| `PhysicAttributes::IntersectRayTriangle` (0x2a91c4) | 984, retail 1036 | 597 |
+| `CollisionMesh::intersectRayTriangle` (0x2a9a58) | 920, retail 1056 | 532 |
+
+This is worse than the saved forms. The frames are larger than retail's (0x64 against 0x3c bytes in the free
+function, 0x5c against 0x34 in the CollisionMesh one), and in the free function edge1 is also stored in a memory
+temporary, where retail keeps only its components. With the three functions in the unit, two selected functions
+change as well: `GetHeight(int, ...)` (4234 bytes against 4474) and `AddDynamicCollisionShapes` (600 bytes, 42 differ).
+The shared change was therefore reverted.

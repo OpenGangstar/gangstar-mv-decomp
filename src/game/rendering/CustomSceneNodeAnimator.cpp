@@ -24,8 +24,7 @@
 //
 // Field offsets are those of the retail loads and stores; gaps are unobserved padding.
 // SnapShot::CaptureFrame is folded in from the legacy-c pool worker.
-// Not defined here: SnapShot::computeAnimationValues and
-// Set::applyAnimationValues. The filter storage and its exit-time
+// Not defined here: Set::applyAnimationValues. The filter storage and its exit-time
 // destructor (__tcf_0) are folded in from the rendering pool worker.
 
 void* memcpy(void* destination, const void* source, unsigned int size);
@@ -472,6 +471,21 @@ void CustomSceneNodeAnimatorSnapShot::CaptureFrame()
         if (target) {
             const int size = getTargetSize(i);
             getAnimationTrackEx(i)->captureValue(target, buffer);
+            buffer += size;
+        }
+    }
+}
+
+// Copies the captured values back into the targets that were bound during the capture.
+void CustomSceneNodeAnimatorSnapShot::computeAnimationValues(unsigned int)
+{
+    const int count = getTargetCount();
+    unsigned char* buffer = captureBytes;
+    for (int i = 0; i < count; ++i) {
+        void* target = targets[i];
+        if (capturedTargets[i]) {
+            const int size = getTargetSize(i);
+            memcpy(target, buffer, size);
             buffer += size;
         }
     }

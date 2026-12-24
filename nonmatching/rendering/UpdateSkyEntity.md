@@ -31,3 +31,31 @@ Tried:
 ## Attempt count: 6 (limit 6)
 
 The status above gives six attempts.
+
+## Round 21 (worker r21-d11)
+
+Proposal: rollout/r21/proposals/0x320090.md, not compiled, medium confidence. It uses an explicit memberwise
+`vector3d::operator=` and `position = position + origin`, which should give the retail order Y, Z, X of the sums. The
+operand order of the Width product and the register at +0x76 are not explained by it. Attempts so far: 18. Twelve
+snippet forms that repeat the addition and the following call are counted, so this is far over the limit of 6.
+
+## Approved form (worker r21-x3, 2026-12-24; attempts so far: 19)
+
+The count is the one of the proposal: 6 earlier forms, 12 snippets that repeat statements of this function, and this
+form. The user approved the text of `rollout/r21/ask-1/0x320090.md`: a memberwise `vector3d::operator=` and copy
+constructor, and `position = position + origin`. It was compiled once in unit `tu-day-time`:
+`UpdateSkyEntity-attempt19.patch`. This is now the best form.
+
+It misses: 312 bytes against 312, and 5 instructions differ. The offset copy and the three sums now match retail.
+
+| Offset | Retail | Ours |
+| ---: | --- | --- |
+| +0x76 | `adds r3, r7, #4` | `adds r2, r7, #4` |
+| +0x78 | `adds r0, r3, #0` | `adds r0, r2, #0` |
+| +0x7a | `mov sl, r3` | `mov sl, r2` |
+| +0x116 | `ldr r1, [r5, r3]` | `mov r1, r9` |
+| +0x118 | `mov r0, r9` | `ldr r0, [r5, r3]` |
+
+The last two are the Width product: retail passes (scale, Width), ours (Width, scale). The Height product matches.
+The 22 other functions of the unit were unchanged at object level, and the declarations of the patch alone keep the
+whole unit exact.

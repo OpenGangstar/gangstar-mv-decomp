@@ -31,3 +31,9 @@ Five more forms, 232 B with 12 diff lines at best (only the r6/r7 swap and the p
 
 Mission::idle and the constructors, which had similar residues, matched in the same unit after
 a change of the statement order.
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 8.
+
+Register allocation: the shared zero and `achievements` have the same spill priority (1688: cost 15192, 8 conflicts). GCC breaks the tie by allocno number and takes the zero first. Retail needs `achievements` first, that is one more conflict, a lower cost, or one more use of the zero. No source form is known.

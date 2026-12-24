@@ -29,3 +29,11 @@ Six attempts, and what they settled:
 
 Next step: change the frequency of the pooled convert block, or the number of uses of `s_fileBuffer`, and keep
 the rest.
+
+## Block order (r21-d19, saved form recompiled unchanged, simulator)
+
+The simulator reproduces the order of the saved form. The cold blocks at the end are, in ours: colour and float parameters, PVRTC image,
+pooled `convert`, ATC image. Retail: pooled `convert`, colour and float parameters, PVRTC image, ATC image. The first three have the same frequency in ours
+(565, each 29% of 1949), so only the heap order of equal keys decides. If the pooled `convert` block is a little more frequent than the
+other two (tried: 570 and 610), the simulator gives retail's order for the whole function. Swapping the arms of `if (!gUseVRAMPooling)` does not
+give it in the simulator. No source that raises only this block was found. No complete proposal.

@@ -3,7 +3,7 @@
 Source: `BatchGridUpdateTexturePool.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 24 functions stay equal at measure.
 
-Status: nonmatching, 5 attempts (limit 6).
+Status: nonmatching, 6 attempts (limit reached). The source is attempt 6.
 
 | attempt | size | bytes that differ, relocations excluded | change |
 |---|---|---|---|
@@ -12,8 +12,9 @@ Status: nonmatching, 5 attempts (limit 6).
 | 3 | 1692 | 1319 (shifted) | `int` loop counters over the vectors |
 | 4 | 1708 | 1253 (shifted) | nested tests in the first texture loop |
 | 5 | 1716 | 708 (partly shifted) | STLport's `operator+`, boost's `operator unspecified_bool_type` |
+| 6 | 1728 | 60 instruction rows in an aligned comparison | `cellIndex(cell)` called from `getMaterials`; `int` counters over the visited bits (r21-d13) |
 
-## Remaining differences
+## Remaining differences of attempt 5
 
 Attempt 5 has the blocks of retail in the same order. Three things differ:
 
@@ -37,8 +38,7 @@ Attempt 5 has the blocks of retail in the same order. Three things differ:
   probably had a second instruction in that block at that point, one that a later pass
   removed. No source form for it is known.
 
-The sixth attempt is unused. Change 1 alone cannot make the function exact, so use it only
-together with an explanation of 2.
+The sixth attempt used both ideas; see the next section.
 
 ## Findings
 
@@ -62,3 +62,20 @@ together with an explanation of 2.
 
 Ghidra's decompiler output served as a guide to control flow and call arguments. The
 offsets, operand orders, registers and block order come from the retail listing.
+
+## Attempt 6 (r21-d13, 2026-12-24)
+
+- The prediction for point 1 was right. With the extra inline level `cellIndex(cell)`, both texture loops have
+  retail's registers for `cell.X`, `cell.Y` and the values near them. Keep this change.
+- The `int` counters put a second instruction into the block with `x = 0`, so the first if-conversion leaves the block
+  alone and the test of `size.Width` comes first with the long branch, as in retail. This supports the explanation of
+  point 2. The type itself is wrong, though: GCC now keeps an `int` and an `unsigned int` copy of `x`, and it
+  multiplies `y` by the width in that block. Retail has one register for `x` (r5) and a running
+  sum for `y * size.Width` (fp, set to zero before the outer loop and increased by the width).
+- So retail's counters give the code of `unsigned int`, and the second instruction in the block must be one that leaves no
+  trace later. Its source is still unknown.
+- The slots at sp+20, sp+24 and sp+28 still differ: retail keeps the GOT pointer at 20, the offset of `newSafeCells`
+  at 24, and the shared slot of `x1` and the address of `material` at 28; ours has 24, 20 and 20.
+
+The best form to continue from is attempt 6 with the two counters back to `unsigned int`. It was not compiled. By the
+two results above it should differ from retail only at point 2 and in the stack slots.

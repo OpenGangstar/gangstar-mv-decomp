@@ -951,9 +951,13 @@ public:
 
     float toCellX(float x) const { return (x - gridOrigin.X) * gridSize.Width / gridExtent.X; }
     float toCellY(float y) const { return (y - gridOrigin.Y) * gridSize.Height / gridExtent.Y; }
+    unsigned int cellIndex(const glitch::core::position2d<int>& cell) const
+    {
+        return cell.Y * gridSize.Width + cell.X;
+    }
     MaterialRefVector& getMaterials(const glitch::core::position2d<int>& cell)
     {
-        return materials[cell.Y * gridSize.Width + cell.X];
+        return materials[cellIndex(cell)];
     }
 
     SToProcess toProcess;                                           // +0x188
@@ -1245,8 +1249,8 @@ void CCustomBatchGridSceneNode::updateTexturePool(const glitch::scene::SViewFrus
         const glitch::core::dimension2d<unsigned int> size = gridSize;
         if (newSafeCells.size() != 0)
             newSafeCells.clear();
-        for (unsigned int y = 0; y < size.Height; ++y) {
-            for (unsigned int x = 0; x < size.Width; ++x) {
+        for (int y = 0; y < size.Height; ++y) {
+            for (int x = 0; x < size.Width; ++x) {
                 if (*(visited.begin() + (y * size.Width + x)))
                     newSafeCells.push_back(Cell(x, y));
             }

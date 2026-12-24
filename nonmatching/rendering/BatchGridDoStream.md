@@ -37,3 +37,9 @@ Five attempts are recorded above. The sixth replaced the first `getType() == 2` 
 switch, to change its predicted probability. It gives 256 of 264 bytes with 201 bytes different,
 against 172 for the kept form, because the type 8/7 callback moves up into the chain. The kept
 source is unchanged.
+
+## Diagnosis, round 21 (r21-d13, no new attempt)
+
+The saved form was compiled unchanged: 256 of 264 bytes. The aligned comparison shows one pattern: retail keeps the type
+in r0 and a copy of the segment pointer in r2, ours has the type in r3 and the copy in r0. Our copy takes r0 because the
+return byte is read through it into r0. No source form for the other choice is known. The limit is reached.

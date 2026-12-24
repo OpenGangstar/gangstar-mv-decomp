@@ -37,6 +37,19 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
 
 void operator delete(void*) throw();
 
+namespace boost {
+template<bool B, class T = void>
+struct enable_if_c {
+    typedef T type;
+};
+template<class T>
+struct enable_if_c<false, T> {};
+template<class Cond, class T = void>
+struct enable_if : public enable_if_c<Cond::value, T> {};
+
+template<class T> class intrusive_ptr;
+} // namespace boost
+
 // ---------------------------------------------------------------------------
 // glitch and boost views
 
@@ -54,6 +67,14 @@ private:
 
 inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { object->grab(); }
 inline void intrusive_ptr_release(const IReferenceCounted* object) { object->drop(); }
+
+template<class T>
+class ISharedMemoryBlockHeader {};
+
+namespace scene {
+class CMeshBuffer : public IReferenceCounted {
+};
+} // namespace scene
 
 namespace core {
 template<class T> struct position2d { T X, Y; };
@@ -97,31 +118,36 @@ struct SColor {
 };
 
 enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 4 };
+enum E_MATERIAL_TYPE { EMT_SPRITE = 7 };
+enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2 };
+enum E_INDEX_TYPE { EIT_NONE = 0xff };
+enum E_PRIMITIVE_TYPE { EPT_TRIANGLES = 6 };
 
 class IBuffer : public IReferenceCounted {
 public:
     void* map(E_BUFFER_MAP_ACCESS access);
+    void reset(unsigned int size, void* data, bool own);
 };
 
 class ITexture : public IReferenceCounted {
+public:
+    int getWidth() const { return width; }
+    int getHeight() const { return height; }
+
+private:
+    unsigned char unknown8[0x24 - 8];
+    int width;                              // +0x24
+    int height;                             // +0x28
 };
 
 class CMaterial;
+class CVertexAttributeMap;
+class CDriverBinding;
+class CVertexStreams;
 
-class CVertexStreams {
-public:
-    ~CVertexStreams();
-
-    int referenceCounter;                   // +0
-    unsigned char unknown4[16];
-    IBuffer* buffer;                        // +20
-};
-
-inline void intrusive_ptr_release(CVertexStreams* streams)
-{
-    if (__builtin_expect(--streams->referenceCounter == 0, 0))
-        delete streams;
-}
+void intrusive_ptr_release(CMaterial* material);
+void intrusive_ptr_add_ref(const CVertexStreams* streams);
+void intrusive_ptr_release(const CVertexStreams* streams);
 
 } // namespace video
 } // namespace glitch
@@ -137,13 +163,21 @@ namespace boost {
 
 template<class T>
 class intrusive_ptr {
+    typedef intrusive_ptr this_type;
 public:
+    intrusive_ptr() : px(0) {}
     intrusive_ptr(T* p) : px(p)
     {
         if (px)
             intrusive_ptr_add_ref(px);
     }
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template<class U>
+    intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
     {
         if (px)
             intrusive_ptr_add_ref(px);
@@ -163,8 +197,11 @@ public:
         return *this;
     }
 
-    // Out of line in retail (weak copy at 0x363e24).
-    intrusive_ptr& operator=(const intrusive_ptr& other);
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        this_type(other).swap(*this);
+        return *this;
+    }
     void swap(intrusive_ptr& other)
     {
         T* temporary = px;
@@ -182,6 +219,10 @@ private:
 
 // Out of line in retail (another TU).
 template<> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+
+// Out of line in retail (weak copy at 0x363e24).
+template<> intrusive_ptr<glitch::video::ITexture>&
+intrusive_ptr<glitch::video::ITexture>::operator=(const intrusive_ptr& other);
 
 } // namespace boost
 
@@ -220,10 +261,175 @@ public:
     void removeTexture(boost::intrusive_ptr<ITexture>& texture);
 };
 
+class CMaterialRenderer {
+public:
+    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
+};
+
+namespace detail {
+template<class T>
+struct SIsValidSetMaterialParamaterOverload {
+    static const bool value = true;
+};
+template<class Material, class Header>
+class IMaterialParameters {
+public:
+    template<class T>
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
+    setParameter(unsigned short id, unsigned int index, const T& value);
+};
+} // namespace detail
+
+class CMaterial
+    : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
+public:
+    CMaterialRenderer* getMaterialRenderer() const { return renderer; }
+    unsigned char getTechnique() const;
+
+    int referenceCount;                     // +0
+
+private:
+    CMaterialRenderer* renderer;            // +4
+};
+
+inline void intrusive_ptr_add_ref(CMaterial* material)
+{
+    ++material->referenceCount;
+}
+
+class CMaterialRendererManager {
+public:
+    boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
+};
+
+struct SVertexStream {
+    boost::intrusive_ptr<IBuffer> buffer;   // +0
+    unsigned int offset;                    // +4
+    unsigned short unknown8;
+    unsigned short valueType;               // +10
+    unsigned short componentCount;          // +12
+    unsigned short stride;                  // +14
+};
+
+struct SVertexStreamData {
+    SVertexStreamData(const boost::intrusive_ptr<IBuffer>& buffer, unsigned int offset,
+                      unsigned int valueType, unsigned short componentCount,
+                      unsigned short stride)
+        : buffer(buffer), offset(offset), valueType(valueType),
+          componentCount(componentCount), stride(stride)
+    {
+    }
+
+    boost::intrusive_ptr<IBuffer> buffer;   // +0
+    unsigned int offset;                    // +4
+    unsigned int valueType;                 // +8
+    unsigned short componentCount;          // +12
+    unsigned short stride;                  // +14
+};
+
+// Stands in for the retail clone of CVertexStreams::setStream (its bool folded to false).
+void CVertexStreams_setStream(CVertexStreams* streams, SVertexStream* stream,
+                              const SVertexStreamData& data);
+
+class CVertexStreams {
+public:
+    ~CVertexStreams();
+    void updateHomogeneityInternal(bool force);
+    void setStream(unsigned int index, const SVertexStreamData& data)
+    {
+        CVertexStreams_setStream(this, streams + index, data);
+    }
+    static boost::intrusive_ptr<CVertexStreams> allocate(unsigned char streamCount,
+                                                         unsigned int attributes);
+
+    int referenceCounter;                   // +0
+    unsigned int unknown4;
+    unsigned int vertexCount;               // +8
+    unsigned int unknown12;
+    unsigned int unknown16;
+    SVertexStream streams[3];               // +20
+};
+
+inline void intrusive_ptr_add_ref(const CVertexStreams* streams)
+{
+    ++const_cast<CVertexStreams*>(streams)->referenceCounter;
+}
+
+// Shared by the const and the non-const holders. The storage comes from allocate(), so the
+// last release destroys the object and frees it itself.
+inline void intrusive_ptr_release(const CVertexStreams* streams)
+{
+    if (--const_cast<CVertexStreams*>(streams)->referenceCounter == 0) {
+        streams->~CVertexStreams();
+        ::operator delete(const_cast<CVertexStreams*>(streams));
+    }
+}
+
+struct CPrimitiveStream {
+    CPrimitiveStream(const boost::intrusive_ptr<IBuffer>& indexBuffer, unsigned int indexOffset,
+                     unsigned int indexCount, unsigned int vertexStart, unsigned int vertexEnd,
+                     E_INDEX_TYPE indexType, E_PRIMITIVE_TYPE primitiveType)
+        : IndexBuffer(indexBuffer), IndexOffset(indexOffset), IndexCount(indexCount),
+          VertexStart(vertexStart), VertexEnd(vertexEnd), IndexType(indexType),
+          PrimitiveType(primitiveType) {}
+
+    boost::intrusive_ptr<IBuffer> IndexBuffer;  // +0
+    unsigned int IndexOffset;                   // +4
+    unsigned int IndexCount;                    // +8
+    unsigned int VertexStart;                   // +12
+    unsigned int VertexEnd;                     // +16
+    unsigned short IndexType;                   // +20
+    unsigned short PrimitiveType;               // +22
+};
+
+// Slot names are inferred from use; the unnamed ones are placeholders. The inline
+// three-argument draw is the overload whose out-of-line copies retail keeps in other
+// units (IVideoDriver::draw(...).clone.1, .2 and .5): it adds the null mesh buffer.
 class IVideoDriver {
 public:
-    unsigned char unknown0[224];
-    CTextureManager* textureManager;        // +224
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13();
+    virtual void draw(const boost::intrusive_ptr<const CVertexStreams>& streams,
+                      const CPrimitiveStream& primitives, CDriverBinding** binding,
+                      const boost::intrusive_ptr<const scene::CMeshBuffer>& meshBuffer);   // slot 14
+    virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
+    virtual void slot19(); virtual void slot20(); virtual void slot21();
+    virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size,
+                                                       void* data, bool own);   // slot 22
+    virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
+    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
+    virtual void slot31();
+    virtual void setOption(unsigned int option, bool enabled);                  // slot 32
+    virtual void slot33(); virtual void slot34(); virtual void slot35(); virtual void slot36();
+    virtual void slot37(); virtual void slot38(); virtual void slot39(); virtual void slot40();
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
+    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
+    virtual void slot53(); virtual void slot54();
+    virtual void setStateA(int value);                                          // slot 55
+    virtual void slot56(); virtual void slot57(); virtual void slot58();
+    virtual void setStateB(int value);                                          // slot 59
+
+    bool getOption(unsigned int option) const { return (options & option) != 0; }
+    void setMaterial(const boost::intrusive_ptr<CMaterial>& material, unsigned char technique,
+                     const boost::intrusive_ptr<CVertexAttributeMap>* attributeMap);
+    void setMaterial(const boost::intrusive_ptr<CMaterial>& material)
+    {
+        setMaterial(material, material ? material->getTechnique() : 0xff, 0);
+    }
+    void draw(const boost::intrusive_ptr<const CVertexStreams>& streams,
+              const CPrimitiveStream& primitives, CDriverBinding** binding = 0)
+    {
+        draw(streams, primitives, binding, boost::intrusive_ptr<const scene::CMeshBuffer>());
+    }
+
+    unsigned char unknown4[0x88 - 4];
+    unsigned int options;                                   // +0x88
+    unsigned char unknown8c[0xdc - 0x8c];
+    CMaterialRendererManager* materialRendererManager;      // +0xdc
+    CTextureManager* textureManager;                        // +0xe0
 };
 
 } // namespace video
@@ -254,7 +460,7 @@ public:
 class GlitchDevice {
 public:
     unsigned char unknown0[16];
-    glitch::video::IVideoDriver* videoDriver;   // +16
+    glitch::video::IVideoDriver* driver;        // +16
     unsigned char unknown20[32];
     IFileSystem* fileSystem;                    // +52
 };
@@ -262,6 +468,8 @@ public:
 class Application {
 public:
     static Application* GetInstance();
+    GlitchDevice* GetDevice() const { return device; }
+    glitch::video::IVideoDriver* GetVideoDriver() const { return device->driver; }
 
     unsigned char unknown0[0x179bc];
     GlitchDevice* device;                       // +0x179bc
@@ -296,14 +504,21 @@ public:
     };
     // 10-byte module record; kind at +0.
     struct __attribute__((packed)) Module {
-        unsigned char kind, unknown1;
-        short unknown2, unknown4, width, height;
+        unsigned char kind, image;          // +0, +1
+        short x, y, width, height;          // +2, +4, +6, +8 (source rectangle)
     };
     // 8-byte frame-module record; module index at +0.
     struct __attribute__((packed)) FModule {
         unsigned short module;
         short x, y;
         unsigned char unknown6, flags;
+    };
+    // 20-byte image record: row stride, palette offset and pixel offset.
+    struct __attribute__((packed)) Image {
+        unsigned int stride;                // +0
+        unsigned int unknown4, unknown8;
+        unsigned int palette;               // +12
+        unsigned int pixels;                // +16
     };
     // 9-byte animation-frame record: frame at +0, time at +2, flags at +8.
     struct __attribute__((packed)) AFrame {
@@ -368,6 +583,7 @@ public:
         virtual ~Renderer();
         void Begin();
         void Clear();
+        void End();
         void AppendQuad(const glitch::core::rect<int>& destination,
                         const glitch::core::rect<int>& source,
                         const glitch::video::SColor& color);
@@ -375,8 +591,8 @@ public:
     private:
         boost::intrusive_ptr<glitch::video::ITexture> m_texture;        // +4
         boost::intrusive_ptr<glitch::video::CMaterial> m_material;      // +8
-        float m_scaleU;                                                 // +12
-        float m_scaleV;                                                 // +16
+        float m_inverseWidth;                                                 // +12
+        float m_inverseHeight;                                                 // +16
         boost::intrusive_ptr<glitch::video::CVertexStreams> m_streams;  // +20
         int m_vertexCount;                                              // +24
     };
@@ -406,6 +622,8 @@ public:
     const SpriteBounds& GetFrameBoundingRect(int frame) const;
     const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
     int GetAFrameTime(int animation, int frame) const;
+    int GetAnimDuration(int animation);
+    int GetAFrame(int animation, int time);
     int GetAnimIdx(const char* name);
     int GetFrameIdx(const char* name);
     int GetModuleIdx(const char* name);
@@ -586,6 +804,73 @@ int ASprite::GetModuleIdx(const char*) { return -1; }
 
 void ASprite::MakeImage(int, unsigned int) {}
 
+typedef ASpriteData SpriteData;
+
+// Serialized 9-byte animation frame record.
+struct __attribute__((packed)) SpriteAnimationFrame {
+    unsigned short frame;
+    unsigned short time;
+    unsigned char unknown4[4];
+    unsigned char flags;
+};
+
+// Aligned record views whose halfword fields are read through unaligned overlays.
+struct UnalignedShort { short value; } __attribute__((packed));
+struct UnalignedUShort { unsigned short value; } __attribute__((packed));
+
+struct AnimRecord {
+    short count;
+    short firstFrame;
+    unsigned int unknown4, nameOffset;
+};
+
+static inline short readShort(const short& field)
+{
+    return reinterpret_cast<const UnalignedShort*>(&field)->value;
+}
+
+// The table pointer stays in its own variable and the record is returned by reference: GCC 4.4 does not
+// treat a reference as an induction variable, so it hoists the table and steps the byte offset.
+static inline const SpriteAnimationFrame& animationFrame(const SpriteData* blob, int index)
+{
+    const SpriteAnimationFrame* table = reinterpret_cast<const SpriteAnimationFrame*>(
+        reinterpret_cast<const char*>(blob) + blob->animationFrames);
+    return table[index];
+}
+
+int ASprite::GetAnimDuration(int animation)
+{
+    const SpriteData* blob = data;
+    const AnimRecord* animations = reinterpret_cast<const AnimRecord*>(
+        reinterpret_cast<const char*>(blob) + blob->animations);
+    const AnimRecord* entry = animations + animation;
+    Application::GetInstance();
+    int total = 0;
+    for (int i = 0; i < readShort(entry->count); ++i)
+        total += animationFrame(data, readShort(entry->firstFrame) + i).time;
+    return total;
+}
+
+// Returns the frame shown at the given time, the last one when past the end.
+int ASprite::GetAFrame(int animation, int time)
+{
+    const SpriteData* blob = data;
+    const AnimRecord* animations = reinterpret_cast<const AnimRecord*>(
+        reinterpret_cast<const char*>(blob) + blob->animations);
+    const AnimRecord* entry = animations + animation;
+    Application::GetInstance();
+    short count = readShort(entry->count);
+    if (count > 0) {
+        int total = 0;
+        for (int i = 0; i < count; ++i) {
+            total += animationFrame(data, readShort(entry->firstFrame) + i).time;
+            if (time < total)
+                return i;
+        }
+    }
+    return count - 1;
+}
+
 int ASprite::GetAnimIdx(const char* name)
 {
     for (int i = 0; i < data->animationCount; ++i) {
@@ -663,12 +948,12 @@ void ASprite::Renderer::AppendQuad(const glitch::core::rect<int>& destination,
                                    const glitch::core::rect<int>& source,
                                    const glitch::video::SColor& color)
 {
-    const float u0 = source.UpperLeftCorner.X * m_scaleU;
-    const float v0 = source.UpperLeftCorner.Y * m_scaleV;
-    const float u1 = source.LowerRightCorner.X * m_scaleU;
-    const float v1 = source.LowerRightCorner.Y * m_scaleV;
+    const float u0 = source.UpperLeftCorner.X * m_inverseWidth;
+    const float v0 = source.UpperLeftCorner.Y * m_inverseHeight;
+    const float u1 = source.LowerRightCorner.X * m_inverseWidth;
+    const float v1 = source.LowerRightCorner.Y * m_inverseHeight;
 
-    boost::intrusive_ptr<glitch::video::IBuffer> buffer(m_streams->buffer);
+    boost::intrusive_ptr<glitch::video::IBuffer> buffer(m_streams->streams[0].buffer);
     glitch::video::SMapBuffer<glitch::video::E_BUFFER_MAP_ACCESS,
                               glitch::video::EBMA_WRITE> map(buffer);
     QuadVertex* vertices = static_cast<QuadVertex*>(map.get()) + m_vertexCount;
@@ -693,6 +978,18 @@ void ASprite::Renderer::AppendQuad(const glitch::core::rect<int>& destination,
     vertices[5].Pos.set(destination.UpperLeftCorner.X, destination.UpperLeftCorner.Y, 0);
     vertices[5].TCoords.set(u0, v0);
     memcpy(&vertices[5].Color, &color, sizeof(color));
+}
+
+// Stands in for the retail clone of CVertexStreams::setStream (its bool folded to false).
+void glitch::video::CVertexStreams_setStream(CVertexStreams* streams, SVertexStream* stream,
+                                             const SVertexStreamData& data)
+{
+    stream->buffer = data.buffer;
+    stream->offset = data.offset;
+    stream->valueType = data.valueType;
+    stream->componentCount = data.componentCount;
+    stream->stride = data.stride;
+    streams->updateHomogeneityInternal(false);
 }
 
 ASprite::~ASprite()
@@ -776,7 +1073,7 @@ ASprite::ASprite(const char* name)
         _setPtr(bytes);
 
         if (texture) {
-            app->device->videoDriver->textureManager->removeTexture(texture);
+            app->device->driver->textureManager->removeTexture(texture);
             texture = 0;
         }
 
@@ -790,7 +1087,7 @@ ASprite::ASprite(const char* name)
         textureName[extension + 4] = 0;
         {
             boost::intrusive_ptr<glitch::video::ITexture> loaded =
-                app->device->videoDriver->textureManager->getTexture(textureName);
+                app->device->driver->textureManager->getTexture(textureName);
             boost::intrusive_ptr<glitch::video::ITexture>(loaded).swap(texture);
         }
         if (!texture) {
@@ -798,23 +1095,70 @@ ASprite::ASprite(const char* name)
             textureName[extension + 2] = 'n';
             textureName[extension + 3] = 'g';
             textureName[extension + 4] = 0;
-            texture = app->device->videoDriver->textureManager->getTexture(textureName);
+            texture = app->device->driver->textureManager->getTexture(textureName);
             if (!texture) {
                 textureName[extension + 1] = 't';
                 textureName[extension + 2] = 'g';
                 textureName[extension + 3] = 'a';
                 textureName[extension + 4] = 0;
-                texture = app->device->videoDriver->textureManager->getTexture(textureName);
+                texture = app->device->driver->textureManager->getTexture(textureName);
                 if (!texture) {
                     textureName[extension + 1] = 'p';
                     textureName[extension + 2] = 's';
                     textureName[extension + 3] = 'd';
                     textureName[extension + 4] = 0;
-                    texture = app->device->videoDriver->textureManager->getTexture(textureName);
+                    texture = app->device->driver->textureManager->getTexture(textureName);
                 }
             }
         }
     }
+}
+
+// Binds the batch material (its own technique, or 0xff without a material) and resets two
+// driver states, then draws the batched vertices as one non-indexed triangle list.
+void ASprite::Renderer::End()
+{
+    glitch::video::IVideoDriver* driver = Application::GetInstance()->GetVideoDriver();
+    driver->setMaterial(m_material);
+    driver->setStateA(0);
+    driver->setStateB(0);
+    driver->draw(m_streams, glitch::video::CPrimitiveStream(
+        boost::intrusive_ptr<glitch::video::IBuffer>(), 0, m_vertexCount, 0, m_vertexCount,
+        glitch::video::EIT_NONE, glitch::video::EPT_TRIANGLES));
+}
+
+#define ASPRITE_FILE "..\\..\\..\\project_vs2008/..\\sources\\Data\\ASprite\\ASprite.cpp"
+
+// Registers the instance as s_renderer, binds the texture to a new sprite material and creates
+// one vertex stream set for 1024 vertices of 24 bytes: position, texture coordinates and color.
+// Driver option 16 is cleared while the texture handle is copied.
+ASprite::Renderer::Renderer(boost::intrusive_ptr<glitch::video::ITexture> texture)
+    : m_texture(texture), m_vertexCount(0)
+{
+    using namespace glitch::video;
+    s_renderer = this;
+    IVideoDriver* driver = Application::GetInstance()->GetDevice()->driver;
+    m_material = driver->materialRendererManager->createMaterialInstance(EMT_SPRITE);
+
+    const bool option = driver->getOption(16);
+    driver->setOption(16, false);
+    boost::intrusive_ptr<ITexture> spriteTexture = m_texture;
+    driver->setOption(16, option);
+
+    const unsigned short id = m_material->getMaterialRenderer()->getParameterID(ESPT_TEXTURE, 0);
+    if (spriteTexture) {
+        m_material->setParameter(id, 0, spriteTexture);
+        m_inverseWidth = 1.0f / spriteTexture->getWidth();
+        m_inverseHeight = 1.0f / spriteTexture->getHeight();
+    }
+
+    m_streams = CVertexStreams::allocate(1, 0x40000);
+    boost::intrusive_ptr<IBuffer> buffer = driver->createBuffer(0, 1, 0, 0, true);
+    m_streams->setStream(0, SVertexStreamData(buffer, 0, 6, 3, 24));
+    m_streams->setStream(1, SVertexStreamData(buffer, 12, 6, 2, 24));
+    m_streams->setStream(2, SVertexStreamData(buffer, 20, 1, 4, 24));
+    m_streams->vertexCount = 1024;
+    buffer->reset(0x6000, CustomAlloc(0x6000, ASPRITE_FILE, 101, 2), true);
 }
 
 void ASprite::CreateRenderer(boost::intrusive_ptr<glitch::video::ITexture> texture)

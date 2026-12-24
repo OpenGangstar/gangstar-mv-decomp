@@ -1,4 +1,6 @@
-# Trail vector-reference update: nonmatching research
+# Trail vector-reference update: research history
+
+Matched on 2026-12-24 in `src/game/world/Trail.cpp` (unit `tu-trail`), attempt 7, approved by the user. The branch for the flag at +68 needs its own `AddPoint` call and return, which gives retail's block order. The candidate source was removed with the match; the text below is the earlier nonmatching record.
 
 The game method `_ZN5Trail6UpdateERN6glitch4core8vector3dIfEES4_b`, Thumb `0x2e2355`, is 218 bytes with retail hash `402e698498ed07ae20bfc0a0ce9a4e80bf7ec0f8283f44ed61b617f83f14d7a7`. It is distinct from the separately closed no-argument Trail::Update() research. The pinned WCH matched vector-reference overload is 216 bytes at `0x348ba5` and supplies a substantive algorithm lead; namespace aliases do not establish body identity.
 

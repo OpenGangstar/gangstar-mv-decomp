@@ -23,3 +23,26 @@ retail. Two differences are left:
 
 Untried: `begin()` as an accessor too, or the STLport iterator comparison, which changes the SSA
 names of the first loop test.
+
+## Diagnosis, round 21 (2026-12-24, r21-d16)
+
+Only the saved form was compiled, unchanged: 224 of 224 bytes, same two differences. Both causes are known now, but no
+complete form was derived with enough confidence for a proposal.
+
+**First loop test.** When GCC copies the loop header, the copied load of `finish` gets the SSA name that was released
+last. Here that is the temporary of the `||` chain (`retval.2_3`), which the first value range pass has just removed.
+Variables that need a PHI in the function itself get the lowest versions, so the copy is older than `entry_5` and stands
+first in the compare. Retail therefore has no such temporary in the function itself. An inline helper for the whole test
+fits: its names are made when it is inlined and are higher. `begin()` as an accessor would make it worse, because
+it gives `entry` a high version.
+
+**Constant registers.** The allocator gives the low register r7 to the costliest constant. 0x2000 has two uses in the
+block after the 0x4000 test, 292 has one in the vehicle block. The costs in the dump are 1064 and 1304, so 292 wins. Retail
+needs the opposite: the block of the 0x2000 test must be more than half as frequent as the one of the 292 test. Now the
+0x4000 test is predicted at 28% (compare with a constant). At 50% the numbers would be 1900 against 1304, and
+980 before 372 (sl, r9) stays. A flag helper written `if ((stateFlags & mask) == mask) return true; return false;` should
+give 50%: its result is still a separate variable when GCC estimates the probabilities. That is a deduction; the effect on
+the block order was not derived.
+
+Next form to try with a new allowance: both changes together, a file-local inline predicate that takes the object and
+returns true for a lost target, and the flag helper above.

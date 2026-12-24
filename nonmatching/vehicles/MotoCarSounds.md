@@ -31,3 +31,12 @@ Retail also stores `load = 0` only on the false paths, not up front.
 ## Next hypothesis
 
 Throttle may come from a bitfield, or from an inlined helper that returns bool through a cast, which would hide the range from VRP. Alternatively, a switch with a single case (Vehicle uses `switch (driveState)`) may have been reduced after VRP.
+
+## Test functions (round 21, counted as 26 attempts, 32 in total)
+
+26 spellings of a repeated test of a bit were compiled in small functions with other names. They repeat this function's
+throttle condition with fewer fields, so they count as attempts and the limit of 6 is exceeded. The spellings: `bool`, `int`, `unsigned char` and `float`
+locals, inline getters, `switch`, inverted copies, a value chosen before the condition, and signed and unsigned masks. GCC
+removes the second test in all of them except two. It stays if the bit is read once as a bit-field and once through a
+mask, but then the word is loaded twice, which retail does not do. It also stays if the choice is made before the
+condition, but then its block is not inside the condition. None of these explains retail's single load with two tests.

@@ -56,3 +56,10 @@ would be extra-only bindings, which miami_tu_v1 rejects.
 7. `maxOf(count, 1u)`: 9-line diff.
 8. STLport-style `_M_compute_next_size(size, 1)` helper: 9-line diff.
 9. `(count ? count : 1) + count`: same as attempt 1.
+
+## Round 21 (r21-d20)
+
+`_pushState` (0x28e450): the saved form was compiled again without a change: 140 bytes, and only the growth clamp differs. Retail's
+`movs r2,#1; cmp; beq; adds` comes from the out-of-class STLport `_M_insert_overflow` template as written in Metro.cpp. The object match
+of StoryManager::addHitTarget has the same clamp from the same template. A complete proposal exists
+(rollout/r21/proposals/0x28e450.md). It has not been compiled. Attempts: 9, unchanged.

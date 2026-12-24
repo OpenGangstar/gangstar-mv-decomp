@@ -27,3 +27,11 @@ Forms by r5-menu:
 
 Adding this function and its declarations also moves one instruction in `ServiceMissions::GotFocus`
 (`movs r6, #0` at +0x62). That has to be solved too before the function can be selected.
+
+## Round 21 diagnosis (r21-d9), no proposal
+
+The kept form was rebuilt unchanged in a copy of the unit (252 bytes, the same 41 differ). The block reordering simulator reproduces its layout. The four-byte
+block has the frequency 122 and the block of sound 1734 has 532, so it comes later. The frequencies are inconsistent: the block with the two
+calls has 420, but its successors keep values from before jump threading (2768 to 3898). With consistent values the simulator gives
+retail's order for many combinations in which that block has 500 to 3655. The guard is therefore probably written in a way that is not
+threaded, unlike `widget != ... || event != 1`. No source with a fitting probability was derived. Attempts: 6.

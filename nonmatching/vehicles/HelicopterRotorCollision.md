@@ -31,3 +31,13 @@ Everything else, including the block order and the frame, is equal.
 Form 6 shows that the frequency of the code after the length test decides difference 1. A weaker
 prediction than `__builtin_expect` (for example another shape of the early exit) may give retail's
 colouring without moving the other registers.
+
+## Diagnosis r21-d22 (form 3 recompiled unchanged; still 6 attempts, no proposal)
+
+- Difference 1: 61 percent of the paths leave at the length test (the early return and call rules combined), so 39 percent continue.
+  Form 6 makes it about 99. All uses of `object` are behind this test, but the early uses of `&rotor` are before it, so a
+  value between these two might exchange r5 and r6 without moving r7. This was not checked, and no source form with such a value was found.
+- Difference 2: in the circle branch the address of `crossing` is computed again in that block, and GCSE then turns the load of X into
+  `[sp, #92]`. In the polygon branches the address comes from the call just before, in the same extended block, and the load stays
+  `[ptr]`. In retail the circle block probably continues the block of the call too, and reads `crossing.X` directly in the
+  subtraction and not through a copy.

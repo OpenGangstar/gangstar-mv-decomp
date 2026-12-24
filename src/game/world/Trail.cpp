@@ -5,7 +5,7 @@
 // ~Trail is the key function, so the two-slot vtable is emitted here.
 // AddPoint shifts the ring by one point and moves the vertex pairs along through the
 // mapped vertex buffer. CreateMeshSceneNode builds the buffers and the hidden scene
-// node. Not matched yet: BuildPoint, and both Update overloads.
+// node. Not matched yet: BuildPoint and the Update overload without arguments.
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
@@ -49,6 +49,7 @@ template <class T> struct vector3d {
         Z = other.Z;
         return *this;
     }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T X, Y, Z;
 };
 
@@ -448,6 +449,7 @@ private:
 glitch::video::IVideoDriver* GetVideoDriver();
 
 typedef glitch::core::vector3d<float> Vector3;
+typedef glitch::core::vector3d<float> TrailVector;
 
 struct TrailPoint {
     TrailPoint() : remainingLife(0) {}
@@ -473,6 +475,7 @@ public:
     void SetLastAddedPoint(glitch::core::vector3d<float> point);
     void Render();
     void AddPoint(Vector3& left, Vector3& right, bool buildFlag);
+    bool Update(TrailVector& left, TrailVector& right, bool force);
     void BuildPoint(int index, bool buildFlag);
     void ModifyLife(float scale);
     void CleanUp();
@@ -491,13 +494,13 @@ private:
     TrailPoint* points;    // +36
     int unknown40;         // +40
     int activePointCount;  // +44
-    glitch::core::vector3d<float> lastAdded; // +48
-    float fadeDistanceSq;  // +60
+    glitch::core::vector3d<float> lastAddedPoint; // +48
+    float trailScaleSquared; // +60
     unsigned char colorB;  // +64
     unsigned char colorG;
     unsigned char colorR;
     unsigned char colorA;  // +67
-    bool active;           // +68
+    bool unknown68;        // +68
     boost::intrusive_ptr<glitch::video::CMaterial> material;   // +72
     boost::intrusive_ptr<glitch::video::IBuffer> vertexBuffer; // +76
     boost::intrusive_ptr<glitch::scene::CMeshBuffer> mesh;     // +80
@@ -525,12 +528,12 @@ Trail::Trail()
     points = 0;
     unknown40 = 0;
     activePointCount = 0;
-    active = false;
+    unknown68 = false;
 }
 
 void Trail::SetLastAddedPoint(glitch::core::vector3d<float> point)
 {
-    lastAdded = point;
+    lastAddedPoint = point;
 }
 
 void Trail::Render() {}
@@ -549,7 +552,7 @@ void Trail::AddPoint(Vector3& left, Vector3& right, bool buildFlag)
 {
     glitch::video::SMapBufferWrite mapped(vertexBuffer, glitch::video::EBMA_WRITE);
     TrailVertex* vertices = static_cast<TrailVertex*>(mapped.data);
-    lastAdded = left;
+    lastAddedPoint = left;
 
     for (int i = trailPointCount - 1; i > 0; --i) {
         points[i] = points[i - 1];
@@ -570,6 +573,32 @@ void Trail::AddPoint(Vector3& left, Vector3& right, bool buildFlag)
         BuildPoint(0, buildFlag);
 }
 
+// Adds the pair of edge points once the trail has moved far enough, or moves the newest pair.
+bool Trail::Update(TrailVector& left,TrailVector& right,bool force)
+{
+    if (activePointCount>1) {
+        const TrailVector delta(left.X-lastAddedPoint.X,left.Y-lastAddedPoint.Y,0.0f);
+        if (force || delta.getLengthSQ()>trailScaleSquared) {
+            if (unknown68) {
+                AddPoint(lastAddedPoint,right,true);
+                AddPoint(left,right,true);
+                AddPoint(left,right,false);
+                unknown68=false;
+                return true;
+            }
+            AddPoint(left,right,false);
+            return true;
+        }
+        points[0].remainingLife=trailLifetime;
+        points[0].left=left;
+        points[0].right=right;
+        BuildPoint(0,false);
+        return false;
+    }
+    AddPoint(left,right,false);
+    return true;
+}
+
 // Miami drops the mesh scene node and mesh directly instead of queueing the
 // node for deletion.
 void Trail::CleanUp()
@@ -588,7 +617,7 @@ void Trail::CleanUp()
     activePointCount = 0;
     delete[] reinterpret_cast<char*>(points);
     points = 0;
-    active = false;
+    unknown68 = false;
 }
 
 Trail::~Trail()
@@ -689,7 +718,7 @@ void Trail::CreateMeshSceneNode()
 bool Trail::Init(int pointCount, int unknownB, int unknownC, float width, float fadeDistance)
 {
     trailMode = unknownB;
-    fadeDistanceSq = fadeDistance * fadeDistance;
+    trailScaleSquared = fadeDistance * fadeDistance;
     trailLifetime = unknownC;
     SetSegmentWidth(width);
     vertexCount = pointCount * 2;
@@ -700,7 +729,7 @@ bool Trail::Init(int pointCount, int unknownB, int unknownC, float width, float 
     points = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\Trail\\Trail.cpp", 58, 2)
         TrailPoint[pointCount];
     meshSceneNode = 0;
-    active = false;
+    unknown68 = false;
     CreateMeshSceneNode();
     return true;
 }

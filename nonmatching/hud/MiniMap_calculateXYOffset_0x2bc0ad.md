@@ -223,3 +223,16 @@ or the rotation clone, so the last attempt is unused.
 A dump of the C2 source shows that pass `128t.lrs` skips every region of this function. The largest basic
 block has 34 statements and the pass needs 39. In this form the pass therefore has no part in
 the remaining differences. Five of six attempts remain used.
+
+## Round 21 (r21-d20)
+
+The C2 source was compiled again without a change. The sixth attempt was not used, because no form accounts for all differences.
+
+- `distance < radius` comes out as `radius > distance`, because GCC puts a plain variable last in a comparison. Retail keeps the distance first, so
+  there it is not a plain variable: it is a member (for example `point.Y`) or an expression. Retail does compute the distance before the radius. This replaces the
+  earlier explanation that the two spellings cannot be told apart.
+- Retail loads the pixels per unit, stores the zero result and only then keeps the scale; the spill slots of the two values are exchanged.
+- In retail every equality test after `angle == 0` stands behind the zero case, at +0x4c4 and later. Here the tests for pi/4 and pi/2 follow the
+  zero test directly. The cause is not known.
+
+Attempts: 5 of 6, unchanged.

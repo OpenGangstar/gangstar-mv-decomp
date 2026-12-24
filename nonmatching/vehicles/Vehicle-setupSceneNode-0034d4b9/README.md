@@ -19,3 +19,9 @@ Tried for the tail:
 - `-fno-tree-dominator-opts`: 105 diffs.
 - `-fno-tree-vrp`: 21 diffs.
 - Both flags: 254 diffs.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+The saved form was rebuilt unchanged (660 bytes against 668). The proposal in `rollout/r21/proposals/0x34d4b8.md` of the
+pool keeps the texture in a local of the helper, assigned in the loop before `break`, and lets `intrusive_ptr`
+assign from a raw pointer through a temporary and a swap. It has not been compiled (6 of 6 attempts used).

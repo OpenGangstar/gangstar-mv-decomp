@@ -198,6 +198,7 @@ static const char kApplicationSource[] STRING_SECTION(_ZL18kApplicationSource) =
 static const char kStateMachineHeader[] STRING_SECTION(_ZL19kStateMachineHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
 static const char kInterruptPause1[] STRING_SECTION(_ZL16kInterruptPause1) = "---------------IntterruptPause 1";
+static const char kResumeFromInterrupt1[] STRING_SECTION(_ZL21kResumeFromInterrupt1) = "---------------ResumeFromInterrupt 1";
 static const char kOptionVolumes[] STRING_SECTION(_ZL14kOptionVolumes) = "OptionVolumes";
 static const char kMapMenu[] STRING_SECTION(_ZL8kMapMenu) = "Map";
 static const char kDeviceKeyInput[] STRING_SECTION(_ZL15kDeviceKeyInput) = "DeviceKeyInput:%d ";
@@ -1336,8 +1337,20 @@ public:
     GSInterruptLoading();
     static bool IsLoading;
 
+    void setup(glitch::video::IVideoDriver* videoDriver, int resumeData)
+    {
+        driver = videoDriver;
+        progress = resumeData;
+    }
+
 private:
-    unsigned char storage[24];
+    int unknown00[2];
+    glitch::video::IVideoDriver* driver;    // +8
+    int unknown0c;
+    int progress;                           // +16
+
+public:
+    bool wasInMainMenu;                     // +20
 };
 
 class StateMachine : public IUpdatable, public IDrawable {
@@ -1392,7 +1405,7 @@ private:
     unsigned char unknown14[40 - 20];       // sizeof(StateMachine) == 40
 };
 
-// Its retail caller is not matched yet.
+// ResumeFromInterrupt, its only caller here, would also instantiate it.
 template GSInterruptLoading* StateMachine::pushState<GSInterruptLoading>();
 
 // The menu renderer's current state, seen as the map menu.
@@ -1480,7 +1493,7 @@ public:
     static CHudManager* s_hudManager;
 
     unsigned char unknown000[36];
-    ASprite* sprite;                        // +36
+    ASprite* m_sprite;                      // +36
     unsigned char unknown028[233 - 40];
     bool unknown0e9;                        // +233
 };
@@ -2708,6 +2721,27 @@ Application* NewApp(int argc, char** argv)
     if (!trackMem)
         gTrackMem = false;
     return new (kApplicationSource, 3428, 1) Application;
+}
+
+extern bool HandlingInterrupt;
+
+// Drops the state's graphics after an OS interruption and shows the interrupt loading state.
+void Application::ResumeFromInterrupt()
+{
+    if (gFirstFrame)
+        return;
+
+    HandlingInterrupt = true;
+    appDebugLog(logTag, kResumeFromInterrupt1);
+    resumeGame();
+    StateMachine::getInstance()->getCurrentState()->isA(1);
+    device->slot03();
+    StateMachine::getInstance()->pushState<GSInterruptLoading>();
+
+    GSInterruptLoading* state = reinterpret_cast<GSInterruptLoading*>(StateMachine::getInstance()->getCurrentState());
+    state->setup(device->videoDriver, resumeData);
+    state->wasInMainMenu = StateMachine::s_isInMainMenu;
+    StateMachine::s_isInMainMenu = false;
 }
 
 // Declarations used only by buildBatchMesh. They stay below NewApp: placed above it, they

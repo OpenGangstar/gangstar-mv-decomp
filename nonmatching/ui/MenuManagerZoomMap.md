@@ -50,3 +50,10 @@ height and the new top edge use the same source shape and already agree.
 Lower the spill priority of the width below that of the new left edge. The
 width would need one reference fewer in the main block, for example through a
 second pseudo for `right = left + width`.
+
+## Diagnosis, round 21 (2026-12-24, r21-d8): cause known, no source form
+
+The exchange of r6 and r7 is decided by the allocation order of two values: the width (cost 14776, priority about 1641) and the left edge
+(cost 12448, priority 1383). The width is taken first and gets r6. Retail needs the width below the left edge. That would happen if the
+width were two values, for example one that is local to the block with `width / 2`. The exchanged stores at +0x31e follow from the same
+exchange. No natural source form was found. Nothing changed was compiled.

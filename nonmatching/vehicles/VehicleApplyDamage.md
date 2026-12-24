@@ -11,3 +11,9 @@
   - Lock comparison operand order, and `__builtin_expect` on the lock or health tests. Expecting the lock test true got from 26 to 16 lines.
 
 Attempts: 16, over the limit of 6. No new form may be compiled without a ruling.
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 16.
+
+GCC copies the health test because `__builtin_expect` gives the `animate()` block a frequency of 609. Copying stops below 284, a tenth of the entry frequency. Retail needs three things: the lock block below 284, both sides of the lock test about equal, and the flag test in favour of the health update. No source form with all three is known.

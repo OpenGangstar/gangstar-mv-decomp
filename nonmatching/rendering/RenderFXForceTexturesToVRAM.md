@@ -43,3 +43,11 @@ The differences are choices of the scheduler after register allocation. In retai
 slots stay behind earlier stores through pointers, as if they could overlap. SideMission::update
 (0x2e3924) also differs from retail only in where two spill stores are placed. A cause common to
 both may exist; none is known.
+
+## Diagnosis r21-d4 (nothing new compiled)
+
+The saved patch gives 364 of 364 bytes; only the scheduling of the first block differs. Retail stores the matrix element
+at +16 after all zero stores of the matrix, and the spilled values after the stores of the rectangles and colour bytes.
+GCC keeps this source order when it cannot tell the stores apart, for example when the objects are built by placement
+new in plain word arrays (shown on an unrelated snippet for RenderFX's GetLocalPosition). Which of the objects are
+built this way is not worked out, so there is no proposal.

@@ -34,3 +34,7 @@ component vector have 508 bytes, the two with `operator+` have 516. One of the l
 the saved source. Together that is seven source variants with four different outputs, so the limit
 of 6 is used up. A form of draw2d with 512 bytes would release
 the thunk even if the registers still differ.
+
+## Diagnosis r21-d5 (saved form recompiled unchanged)
+
+In the ira dump the zero of the flag store (r274) is shared with the last argument of PaintFrame and gets sl; Z' then gets r9. In retail Z' has sl and the zero has no register, although r9 is free after the last use of -y. So retail's zero is either not shared with the flag store, or it is live from before that last use, when all high registers are taken. No source form is known that gives this. No proposal; no attempt used.

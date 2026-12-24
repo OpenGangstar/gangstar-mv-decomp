@@ -21,3 +21,16 @@ Two differences remain:
 2. **Shared colour-store tails.** Retail duplicates the colour-0 stores in the blink path and reloads `m_alpha` before colours 1–3. The single-parameter `setColors(alpha)` in the source is merged differently.
 
 Six forms tried.
+
+## Diagnosis r21-d4 (nothing compiled in a changed form, still 6 attempts)
+
+The saved form was recompiled unchanged: 420 of 456 bytes.
+
+- *Fade expression.* Retail converts alpha, converts the duration, divides, converts dt, multiplies and subtracts.
+  Untested: three statements in that order (`float alpha = m_alpha; float speed = 255.0f / m_fadeDuration;
+  m_alpha = (int)(alpha - speed * s_dt);`) should give this. The front end cannot fold the subtraction across statements.
+- *Colour stores.* Retail uses one value of m_alpha for corner 0 and a second read for corners 1 to 3. The source
+  therefore reads m_alpha at least twice, where the saved form passes it once. It is not explained why the blink path
+  reads it again after the stores of corner 0 while the fade path has the value before them.
+
+The second point is open, so there is no proposal.

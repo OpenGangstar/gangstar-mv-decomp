@@ -40,3 +40,36 @@ raises the frequency of the child loop, or shortens the live range of
 3. `ChildLink` derived-hook iteration: 388 bytes.
 4. Guarded do-while depth loop plus `-fno-tree-ch`: 400 bytes, non_reloc_diff 108.
 5. `count` uninitialized: unchanged.
+
+## Diagnosis r21-d5 (saved form recompiled unchanged; the proposed form is not compiled)
+
+The two exchanged registers follow the allocation priority. Wrapping the depth loop in `if (depth > 0)` leaves no instruction, but raises the entry probability of the loop to 73 % and rescales the other frequencies. The predicted priorities then give retail's order. Confidence is medium.
+
+Attempts: 6 compared with retail, plus 22 counted for reduced snippets that repeat part of this function (the counted loop and the end of the function). The limit is reached.
+
+## Round 21: the approved extra attempt (attempts so far: 29)
+
+The count is the 6 above, 22 snippets of round 21 that repeated statements of this function, and this one.
+The user approved one compile of the saved body with `if (depth > 0)` around the depth loop. Patch against the
+unit's source: `GS3DStuffPrintNodeProperties-29.patch`. As the approved text asks, the unit's existing `std::string` view is
+used, with `operator+=` and `_M_append` added; the other selections of the unit keep their bytes.
+
+Compiled inside `tu-gs3dstuff` with the unit's flags: 400 of 400 bytes, 103 bytes differ outside relocated fields. It is
+further from retail than the saved form (6 bytes). The instructions and the block order agree, but the registers moved too far:
+
+| Value | Retail | Saved form | This attempt |
+| --- | --- | --- | --- |
+| `count` | sl | r9 | r7 |
+| indentation text (begin) | r7 | r7 | sl |
+| end of the text (begin + 2) | r9 | sl | r9 |
+| end of the child list | r7 | r7 | sl |
+
+- `count` was expected to pass the text end only. It also passed the text begin, so it takes the low register r7. The
+  high registers for the text cost extra moves (0xb4 to 0xc4), and the low `count` saves the same number.
+- Two pairs around the inlined string constructor are also scheduled differently: `adds r0, r5` comes before
+  `movs r1, #16` (0x9c), and the load of `depth` comes after the `strb` (0xae) instead of before it.
+  The cause was not checked. The string view differs from the one of the saved measurement (the constructor goes
+  through an allocator argument and `_STLP_alloc_proxy`), so that may be the reason.
+
+The guard is therefore too strong or not in the original. The alternative named in the proposal (`if (recursive)` predicted
+at 61 %) has not been tried.

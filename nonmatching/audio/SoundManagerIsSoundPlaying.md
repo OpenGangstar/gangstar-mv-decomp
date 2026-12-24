@@ -27,3 +27,15 @@ branch. That makes the result live beside `this`, and `this` moves to r2. All 56
 from it. In retail the zero block stays, so it was not a separate one-instruction block with a single
 predecessor and a pseudo that is dead on the other side when `ce2` ran. No source form for that is known;
 none is proposed.
+
+## Round 21 (r21-d21)
+
+- The saved form was compiled again unchanged: 88 of 88 bytes, 56 differ, same `ce2` message.
+- Of all functions in the retail library only 32 have a `movs r0, #0; b` block with one predecessor that was not moved in
+  front of its branch, and most of those return a float. The block here must have had two predecessors, or a cost above the
+  limit, when `ce2` ran.
+- The exact unit declares `bool nativeIsMediaPlaying(int)` and `bool isSoundPlaying(int, int)`. All earlier forms, also the
+  bool one, declared an `int` native function. The four extra bytes of the bool form come from the conversion of that int. A
+  form with bool for both is therefore untested, but nothing shows that it removes the hoist. No proposal.
+
+No new form was compiled in this round; the attempt count is unchanged.

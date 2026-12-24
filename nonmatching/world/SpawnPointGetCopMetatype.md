@@ -16,3 +16,9 @@ return after the random block; here the tail is in the level 5 block and the ret
 | kept form with the cases in the order 5, 4, 3, default | 160 | 15 |
 | early returns with an explicit `else return -1` | 176 | 27 |
 | `result` assigned in every branch | 176 | 27 |
+
+## Round 21 diagnosis
+
+Retail keeps the shared `kind == 5` tail after the case 3 block and the return after the random block. Changing
+one or two branch probabilities in the bbro simulator did not give retail's order, so the cause is probably
+the order of the predecessor edges and not the predictions. No form was found.

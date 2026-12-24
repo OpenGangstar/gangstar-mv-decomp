@@ -30,3 +30,10 @@ Remaining differences:
   increments a pointer.
 - The refresh test needs the bitfield form to get the separate bit-3 and
   bit-1 tests (applied).
+
+## Diagnosis r21-d22 (saved form recompiled unchanged; still 6 attempts, no proposal)
+
+Three independent differences remain: the `ScopedBufferMap` destructor is not inlined, the layout is walked with a moving pointer where
+retail computes `layout + i * 16`, and the index of the `switch` has another type. Retail's signed `cmp #1; bgt` needs an int index that is
+not narrowed to the unsigned short of the field. Low-confidence idea: a named `const unsigned int attribute = layout[i].attribute;` and
+`switch (static_cast<int>(attribute))`, with the layout read through an accessor that returns a reference.

@@ -40,3 +40,11 @@ short enough.
 
 **What is missing.** A form in which the test of `ext` has two predecessors, or in which the first test
 is otherwise cut from the path. No form is proposed.
+
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+cse1 and cse2 follow the same path of ten blocks here. Retail fits if cse1 splits as it does now and the path of cse2
+starts one block later, at the `ext` test, so that the extension for `== 9` becomes a copy while the last block keeps
+using the original. No source form known.

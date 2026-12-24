@@ -40,3 +40,25 @@ Forms tried:
 
 2026-12-24: the same source compiled once more in the unit with its present flags and data
 layout: 744 bytes, still not exact, and `list::swap`'s block is still in the wrong place.
+
+## Diagnosis, round 21 (2026-12-24, r21-d16)
+
+Only the saved form was compiled, unchanged, in a copy of the present Application.cpp. It has 744 bytes with its literals.
+
+**The two misplaced blocks**, checked with the block order simulator, which reproduces this function's saved layout:
+
+- The estimate of 10.1% for "this list is empty" in `swap` is the pointer predictor (15%) combined with an early-return
+  predictor (39%). The latter comes from the `return` in the arm before it. `if (!empty()) other.takeAll(*this);`
+  without a `return` leaves 15%.
+- That alone is not enough. Retail has the block of the second swap (+0x1ac) in front of the merge at the end, so its
+  frequency must be higher than that of the return block. At 15% it is 36; the return block has 51. The latter is about twice
+  the function's entry frequency (26), which suggests that the return blocks of the inlined `sort` and `sortList` were added to it. At
+  26 the order would be right.
+- A higher estimate (21% or more) also moves that block to its place, but then the first swap's block comes before its
+  neighbour, which is wrong (+0x186 and +0x19c). With `return` predictors only, no value fits.
+- In the final swap the blocks at +0x28c and +0x2a4 tie at 15% (both round to 2); the simulator puts them in the wrong order.
+
+**The copy loop at +0x70** needs the plain comparison in `insert(position, first, last)` (as in form 5): retail has
+`cmp r4, r5; beq` in front of the loop, the saved form jumps to its test.
+
+No complete form: the reason for the doubled return block has to be found first.

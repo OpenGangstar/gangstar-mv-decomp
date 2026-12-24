@@ -1,0 +1,59 @@
+# WantedLevelManager::update (0x2ca070, 332 bytes) - nonmatching
+
+- Symbol: `_ZN18WantedLevelManager6updateEd`, Thumb 0x2ca071. WCH counterpart:
+  WantedLevelManager.cpp, though Miami's logic is substantially different.
+- Mode: `miami_got_generic_v1`. GOT globals: `g_tweakWantedLevel` (+0x2858),
+  `g_tweakedWantedLevel` (+0x1a84), `CHudManager::s_hudManager` (+0x34a4),
+  `AchievementManager::s_achievementManager` (+0x950). PLT: `__aeabi_dcmpge`,
+  `__aeabi_dadd`.
+- Flags: usual Thumb set plus `-fno-rtti`.
+- Attempts: 6 (legacy-b, Round 10); budget exhausted.
+- Best (this file, attempt 4): 332/332 bytes, non_reloc_diff 158.
+
+## Decoded logic
+
+Fields:
+
+| Offset | Field |
+|---|---|
+| +4 | level |
+| +0xc | cleared together with level |
+| +0x1c | start gate |
+| +0x20 | double escapeTimes[] (indexed by level) |
+| +0x50 | double cooldownTimer |
+| +0x58 | double escapeTimer |
+| +0x61 | escaping |
+| +0x63 | clearRequested |
+
+Wanted meter: `hud +0xbc`, with a byte flag at +0x70.
+
+The control flow in this source is believed exact; only layout and
+allocation differ.
+
+## Remaining difference
+
+- **Register swap:** retail keeps 188 in r8, 112 in r9 and hud in sl; ours
+  swaps r8 and sl.
+- **Block placement:** retail places the cooldown-reset block before the
+  escape-reset block, and puts the escape path straight after the
+  `level>0 && escaping` test.
+
+Tried without success:
+- flat `&&` form
+- `__builtin_expect` on `!escaping` or on `escaping`
+- an inverted outer condition
+
+The `hud` local (no reload of s_hudManager after the byte store) is
+required.
+
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+This directory was copied from the uncommitted work of worker legacy-b so that it is not lost. The saved form was rebuilt unchanged
+(332 bytes).
+
+The remaining difference is block order: retail has 2 3 4 6 7 11 13 17 10 14 16 5 8 9 15 12. A search with the block reordering
+simulator finds no solution while the `level > 0` test keeps its 73% opcode prediction. It finds solutions when that
+edge has 50% to 63%, together with 39% for the clear request and the cooldown reset and 29% or 21% for the escape test. The
+original source must therefore hide or counter that prediction, for example with a call in the block that follows
+(73% and 29% combine to 52.5%). No source form with all these numbers was found, so there is no proposal.

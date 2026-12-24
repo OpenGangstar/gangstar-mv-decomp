@@ -34,3 +34,10 @@ Remaining differences:
   `cmp end, it`.
 - The map header stores need the order parent, color, left, right, count.
 - A map iterator struct keeps retail's separate `find() == end()` test.
+
+## Diagnosis, round 21 (r21-d13, no new attempt)
+
+The saved form was compiled unchanged: 832 of 840 bytes. A full body that accounts for each remaining difference is in the
+round 21 proposal 0x2d4414: `get()` on the material pointer, which raises the block frequency from 8 to 10.9 and
+so past the limit for shift and add, and an allocation through the proxy at `_M_end_of_storage`. Not compiled,
+because the limit of 6 attempts is reached.

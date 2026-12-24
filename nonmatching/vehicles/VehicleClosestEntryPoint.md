@@ -27,3 +27,31 @@ Ours materialises the constants in r0. The instruction stream is otherwise ident
 ## Next hypothesis
 
 The return type may be an enum or another non-int type, so the phi with the bool call result is coalesced. Alternatively, the side-1 result may be stored in an `int`-typed local while the virtual still returns bool.
+
+## Round 21 (r21-d3): cause of the remaining difference
+
+No changed form was compiled. The attempt count stays at 7. Two compiles of a small snippet that resembles the end of the function may count as attempts (total 9).
+
+If the virtual in slot 75 returns `bool`, assigning it to an `int` creates a second pseudo, which takes r0. Retail uses one. The proposal declares `isDoorClear` as `int` and assigns the second call directly to `result`.
+
+## Round 21: the approved extra attempt (attempts so far: 10)
+
+The count is the 7 above, 2 compiles of a round 21 snippet that resembles the end of this function (a borderline case,
+counted here to be safe; without them the total is 8), and this one. The user approved one compile of a form in which
+`isDoorClear` (slot 75, +300) returns `int` and the second call's result is assigned directly to `result`.
+Patch against the unit's source: `VehicleClosestEntryPoint-10.patch`.
+
+Compiled inside `tu-vehicle` with the unit's flags: 314 bytes and 2 of padding, retail has 312. 65 bytes differ outside
+relocated fields. The other 174 compared functions, including `isDoorClear` itself, keep their bytes with the `int` return type.
+
+- As predicted, the second call's result, its test and the constants 0, 1 and 2 now share r4, and the final
+  `adds r0, r4, #0` appears.
+- New difference: the order of the two tests. Retail multiplies and adds first, compares the distances (0x116
+  `cmp r0, #0; bne`) and then tests the second call (0x11a `cmp r4, #0; beq`). Ours tests r4 first (0xd0 `cmp r4, #0; bne`),
+  right after the four subtractions, and only then multiplies, adds and compares the distances.
+- That changes the layout: ours has `movs r4, #2` and the epilogue directly after the test of r4, and the
+  rest of the distance code behind the epilogue. It ends with `movs r4, #1` before `cmp r0, #0`. Retail
+  ends with `movs r4, #1`, the epilogue, and the block of 2 behind it.
+
+What is left is the order of the two operands of `leftDistance > rightDistance || !result`. Slot 31 of Character
+(+124) is `getBody()`; the saved source calls it `getEntryKind`.

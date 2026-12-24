@@ -2,8 +2,7 @@
 // in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former per-function units
 // (PathDebug.cpp, PathDestructors.cpp, PathGetWaypoint.cpp, PathLoad.cpp) and the unintegrated
 // PathGetPointAtLength.cpp, PathGetClosestSegment.cpp and PathConstructor.cpp. Functions
-// appear in retail address order; find_range is not matched yet and is only
-// declared.
+// appear in retail address order.
 //
 // Adapted in part from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/world/Path.cpp:80,97, Path.h and ObjectData.h. MIT notice in
@@ -296,8 +295,38 @@ static __attribute__((noinline)) std::FloatList* constructEmptyFloatList(std::Fl
     return list;
 }
 
-void find_range(const std::vector<float, GameAllocator<float> >& values, const float& value,
-    unsigned int first, unsigned int last, unsigned int& lower, unsigned int& upper);
+// Narrows [lo, hi] by bisection to the pair of table entries around value, or to one index
+// for an exact hit or a value outside the table.
+void find_range(const std::vector<float, GameAllocator<float> >& table, const float& value,
+                unsigned int lo, unsigned int hi, unsigned int& outLo, unsigned int& outHi)
+{
+    outLo = lo;
+    outHi = hi;
+    if (lo >= hi)
+        return;
+    float low = table[lo];
+    float high = table[hi];
+    if (hi - lo == 1 && value > low && high > value)
+        return;
+    if (low >= value) {
+        outHi = outLo;
+        return;
+    }
+    if (high <= value) {
+        outLo = hi;
+        return;
+    }
+    unsigned int mid = (lo + hi) / 2;
+    float middle = table[mid];
+    if (middle > value && low < value)
+        find_range(table, value, lo, mid, outLo, outHi);
+    else if (middle < value && high > value)
+        find_range(table, value, mid, hi, outLo, outHi);
+    else if (value == middle) {
+        outHi = mid;
+        outLo = mid;
+    }
+}
 
 namespace CollisionHelpers {
 vector3df getClosestPoint(const line3df& line, const vector3df& point);

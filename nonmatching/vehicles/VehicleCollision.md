@@ -22,3 +22,17 @@
 | 4 | `Player::s_player == attacker` with a local | 1224 | 227: right operands, wrong load order |
 | 5 | `other->driver == Player::GetPlayer()` | 1224 | 203 |
 | 6 | `Player::GetPlayer() == other->driver` | 1220 | 255 |
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+Form 5 was rebuilt unchanged in the current unit: 1222 of 1222 bytes, with the same instructions apart from registers, slots,
+some scheduling and the operands of the two player tests.
+
+- The player tests in retail load `other->driver` first and compare the converted `s_player` with it. The exact functions
+  `Boat::playDriveSfx` and `Vehicle::startDriving` get operands in this order from a local that holds the driver, declared
+  immediately before the test. Form 4 used a local too and got a wrong load order; its exact text is not saved. An inline
+  helper with a parameter, `return s_player == character;`, evaluated separately for each test, should give both orders.
+- r5 and r7: the register for the offset 384 of `flags` is coloured just before the GOT base and takes r5. In retail the
+  GOT base comes first. The change to the player test does not explain this, nor the spill slots.
+
+This is a low-confidence idea, so there is no proposal.

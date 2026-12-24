@@ -43,3 +43,25 @@ the texture pointer, so it gets r3. Retail needs the opposite order. The cause w
 
 Recompiled unchanged with `-finline-limit=72` (see `docs/matches/MyBillboard-destructors.md`), attempts 4 and 6 give
 the same instruction counts as without it.
+
+## Diagnosis (r21-d10, 2026-12-24)
+
+The register swap is a rounding effect in IRA. The texture pointer and the flags word are both trivially
+colourable, so IRA orders them by their summed register frequency. With F the frequency of the main path and
+f that of a reset block, the pointer has 2F + 6f and the flags word 3F + 4f. GCC computes each term as
+`block frequency / 10`, rounded down. Here F = 3054 and f = 1527, so the sums are 610 + 912 = 1522 and
+915 + 608 = 1523. The flags word is higher by one, is coloured first and gets r3.
+
+When F / 10 is even, the sums are equal, and the higher allocno number is pushed first. The pointer is then
+coloured first and gets r3, as in retail. The same happens if the second reset is more likely than 50%.
+
+F comes only from the two early tests:
+- two early returns, or nested ifs: 78.4% x 39.0% = 3054 (odd, attempt 6);
+- one `&&` or `||` condition: 3898 (odd, attempts 4 and 5).
+
+This explains why all of these forms show the swap. Retail needs another probability for one of the early
+tests, for example 2722 or 3505. No natural form with such a value was found, so there is no proposal.
+
+## Attempt count of setTex corrected to 11 (r21-d10)
+
+One snippet file with five forms repeated the guards, the assignment and the call sequence of `setTex` to measure block frequencies. Each form is counted: 6 + 5 = 11. They exceed the limit of six and had no permission from the user.

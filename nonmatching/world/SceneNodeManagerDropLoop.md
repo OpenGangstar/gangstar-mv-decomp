@@ -26,3 +26,13 @@ but keeps an extra `index < 0` test and walks a pointer, so the plain loop is ke
 
 Two forms are in docs/matches/SceneNodeManager-drop-research.md, one is in
 SceneNodeManagerPools.md, and three are above (plain loop, explicit bound, inline findUsed).
+
+## Round 21 (r21-d20)
+
+The three saved forms were compiled again without a change: 224 bytes each. After loop-header copying our loop is "decrement, test, body" and
+keeps the original counter. Retail's loop is "test, body, decrement", its counter starts at size - 2, and a separate offset goes down by 4.
+The vector start is in ip, the pool in r6 and the node in r5.
+
+Two ideas with low confidence: the loop of the West Coast Hustle Apple version,
+`for (int i = size - 1; pool->activeCount != 0 && i > size - pool->activeCount - 1; --i)`, which GCC may reduce to the present loop; and an inline helper
+that returns a bool and gives the index through a reference. Attempts: 6, unchanged.

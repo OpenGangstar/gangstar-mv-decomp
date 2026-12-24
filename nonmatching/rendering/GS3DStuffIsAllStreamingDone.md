@@ -37,3 +37,21 @@ probabilities for the loop exits and the final test. No natural value gives the 
 that returns 0 has 48.9% of the entry frequency in the saved form, and the retail order needs it at 50%.
 
 No complete form can be proposed. With part 1 alone the hint is still needed.
+
+## Diagnosis r21-d18 (no changed form compiled; attempts unchanged: 6)
+
+**Correction.** `__builtin_expect` does not fix the whole layout. Retail ends with `Unlock; return false`, the loop's
+`return false`, the epilogue, and `Unlock; return true`. The saved form has the epilogue before the loop's
+`return false`.
+
+**Layout.** The simulator gives retail's order without a hint if the Lock block has 39% of the frequency before it
+(343 of 880), the loop's `return false` has 430, and the queue test is even (171 each, under the 20% limit of the
+second placement round). `return texturesLoaded() && collisionsCreated();` gives these numbers when both predicates are
+inlined before branch prediction: the `&&` test gets 61% for leaving and stays that way after jump threading, and the
+queue test has no early return of its own, so its two call predictions cancel out.
+
+By the estimates in the inline dump the queue predicate is too large for the early inliner (about 66 instructions,
+limit 40), so the proposal needs `always_inline`. With late inlining the simulated order is wrong.
+
+Together with the size block of round 20 this makes a complete form: round 21 proposal 0x290db0 (confidence medium).
+Not proven: which arm of the even queue test GCC takes first.

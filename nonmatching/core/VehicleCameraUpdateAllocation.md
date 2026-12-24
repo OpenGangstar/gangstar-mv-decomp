@@ -74,3 +74,10 @@ remain used.
 Next idea: look for a form that changes the block frequencies around the two distance limits.
 That could change the block order, the order of the two pointers and the cost of `sideDot`
 together. No source form that predicts all three was found, so the last attempt was not used.
+
+## Round 21 (worker r21-d11)
+
+The shared lead about a late-inlined `crossProduct` was checked by reading only. It does not apply directly: update calls
+`getFacing` through the vtable (slot 5), and the cross product is in that function. A helper with a branch of its own,
+such as a clamp for the two distance limits or a sign helper for `sideDot`, could change the block frequencies in the
+same way. No form was worked out. Attempts so far: 5.

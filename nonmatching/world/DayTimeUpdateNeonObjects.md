@@ -40,3 +40,15 @@ Remaining differences:
 - GCC folds the two material types into a range test. Two calls of an inline `isType(int)` keep the
   separate compares (attempt 6), but the object then is 544 bytes.
 - The segment loop reuses the first load of the end pointer; retail loads it again after a skip.
+
+## Round 21 (r21-d20)
+
+The revised form was compiled again without a change: 536 of 536 bytes. Differences found, besides those listed above:
+
+- The layout of the fade-out tests: retail puts the block for `now > hideStart + duration` directly after the first comparison with `hideStart`, and the
+  fade-out calculation behind it. Here the order is the other way round.
+- Retail loads the end pointer and the segment stride again in every iteration. Here partial redundancy elimination keeps both in registers.
+
+The two registers for the pattern look like two values that are merged separately: one for the compare and the table index (r3), one for
+the store (sl). A conversion between int and unsigned that GCC moves into the four incoming edges would give this. This is a hypothesis.
+Attempts: 6, unchanged.

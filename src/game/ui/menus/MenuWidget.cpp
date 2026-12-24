@@ -243,6 +243,9 @@ public:
     void setMenuFXText(gameswf::character* character, const char* text, bool html, bool fit);
     void getTutorialIds(int& title, int& body) const;
     void clearFocus();
+    void enableAsianFont(bool enable);
+    void preloadGlyphs(bool all);
+    void consumeCursor();
 
     static bool s_swipeAction;
     static bool s_canRelease;
@@ -279,6 +282,9 @@ public:
     const char* getString(int id) const;
     static bool isURL(const char* text);
     const char* formatAmount(int amount, bool currency, bool separators) const;
+    int loadPack(unsigned int pack);
+    bool switchPack(unsigned int pack);
+    static bool isAsian(int pack);
 
     int unknown0;
     int language;  // +4
@@ -296,7 +302,16 @@ private:
 
 class CHudManager {
 public:
+    enum SteeringMode {
+        SteeringUnknown = 0
+    };
+    enum ThrottleMode {
+        ThrottleUnknown = 0
+    };
+
     static CHudManager* s_hudManager;
+    void setSteeringMode(SteeringMode mode);
+    void setThrottleMode(ThrottleMode mode);
 
 private:
     unsigned char unknown0[28];
@@ -368,6 +383,18 @@ public:
 private:
     // Opaque 8 bytes; not a char array, which -fstack-protector would guard (retail
     // Mission::OnEvent has no stack guard).
+    int storage[2];
+};
+
+class Preferences {
+public:
+    Preferences();
+    ~Preferences();
+    static const char* GetDefaultFilename();
+    void SampleAndSave(const char* filename);
+
+private:
+    // Opaque 8 bytes; not a char array, for the same reason as in SaveGame.
     int storage[2];
 };
 
@@ -1014,6 +1041,8 @@ static const char moneyLabelPath[] = "widgetMoney.group.txtMoney";              
 static const char moneyAmountPath[] = "widgetMoney.group.txtAmount";                      // 0x5c4564
 static const char confirmPaymentFormat[] = "%s <font color=\"#0000FF\">%s</font>";        // 0x5c4580
 static const char confirmPaymentMessagePath[] = "widgetConfirm.txtMessage";               // 0x5c45a4
+static const char controlsSteeringPart[] = "steering";                                    // 0x5c45c0
+static const char controlsThrottlePart[] = "throttle";                                    // 0x5c45cc
 static const char dialogButtonPart[] = ".btn";                                            // 0x5c45d8
 static const char dialogOpenButton[] = "btnOpen";                                         // 0x5c45e0
 static const char dialogSaveButton[] = "btnSave";                                         // 0x5c45e8
@@ -2122,6 +2151,52 @@ void Widgets::GameSetting::OnEvent(RenderFX::Event& event)
     }
 }
 
+void Widgets::Language::OnEvent(RenderFX::Event& event)
+{
+    switch (event.type) {
+    case 6: {
+        int oldSelection = selected;
+        const char* button = event.characterName;
+        if (strcmp(okButtonName, button) == 0) {
+            SoundManager::getInstance()->fireAndForget(96, 0, false, 0);
+            const int current = Application::GetInstance()->GetStringManager()->language;
+            if (selected != current) {
+                MenuManager* manager = MenuManager::getInstance();
+                StringManager* strings = Application::GetInstance()->GetStringManager();
+                strings->loadPack(selected);
+                strings->switchPack(selected);
+                if (StringManager::isAsian(selected)
+                    || StringManager::isAsian(selected) != StringManager::isAsian(current)) {
+                    manager->enableAsianFont(StringManager::isAsian(selected));
+                    manager->preloadGlyphs(true);
+                }
+                Preferences preferences;
+                preferences.SampleAndSave(Preferences::GetDefaultFilename());
+            }
+            MenuManager::getInstance()->updateLocalization();
+            event.consumed = true;
+        } else if (strcmp(leftButtonName, button) == 0) {
+            selected = oldSelection - 1;
+            if (selected == 6)
+                selected = 5;
+            if (selected < 0)
+                selected = 7;
+            event.consumed = true;
+        } else if (strcmp(rightButtonName, button) == 0) {
+            selected = (oldSelection + 1) & 7;
+            if (selected == 6)
+                selected = 7;
+            event.consumed = true;
+        }
+        if (selected != oldSelection) {
+            SoundManager::getInstance()->fireAndForget(95, 0, false, 0);
+            UpdateLocalization();
+        }
+        break;
+    }
+    }
+}
+
 void Widgets::Title::SetIcon(const char* icon)
 {
     if (icon)
@@ -2195,6 +2270,50 @@ void Widgets::ConfirmPayment::UpdateLocalization()
     char text[1024];
     sprintf(text, confirmPaymentFormat, message, strings->formatAmount(price, true, true));
     renderFX->SetText(confirmPaymentMessagePath, text, true);
+}
+
+void Widgets::Controls::OnEvent(RenderFX::Event& event)
+{
+    switch (event.type) {
+    case 6: {
+        Application::GetInstance();
+        const char* button = event.characterName;
+        int direction;
+        if (strcmp(button, rightButtonName) == 0)
+            direction = 1;
+        else if (strcmp(button, leftButtonName) == 0)
+            direction = -1;
+        else
+            direction = 0;
+
+        if (direction)
+            SoundManager::getInstance()->fireAndForget(95, 0, false, 0);
+        const char* path = event.GetCharacterPath();
+        if (strstr(path, controlsSteeringPart)) {
+            selectedSteering += direction;
+            if (selectedSteering < 0)
+                selectedSteering = 2;
+            else
+                selectedSteering %= 3;
+            CHudManager::s_hudManager->setSteeringMode(static_cast<CHudManager::SteeringMode>(s_choiceSteerings[selectedSteering].value));
+        } else if (strstr(path, controlsThrottlePart)) {
+            selectedThrottle += direction;
+            if (selectedThrottle < 0)
+                selectedThrottle = 1;
+            else
+                selectedThrottle %= 2;
+            CHudManager::s_hudManager->setThrottleMode(static_cast<CHudManager::ThrottleMode>(s_choiceThrottles[selectedThrottle].value));
+        }
+        event.consumed = true;
+        break;
+    }
+    }
+
+    if (event.consumed) {
+        Preferences preferences;
+        preferences.SampleAndSave(Preferences::GetDefaultFilename());
+        UpdateLocalization();
+    }
 }
 
 void Widgets::Dialog::OnEvent(RenderFX::Event& event)
@@ -2739,6 +2858,72 @@ void Widgets::BlockingTutorial::Show()
 {
     Tutorial::Show();
     renderFX->SetVisible(tutoBlockCloseButtonPath, false);
+}
+
+static inline const char* tutorialCharacterName(gameswf::character* character)
+{
+    return character->get_name().c_str();
+}
+
+void Widgets::Tutorial::OnEvent(RenderFX::Event& event)
+{
+    switch (event.type) {
+    case 5:
+        if (textHeight > frame && cursorPressed
+            && strcmp(scrollButtonName, event.characterName) == 0) {
+            const gameswf::matrix matrix = event.character->get_world_matrix();
+            const float x = event.position.x;
+            const float y = event.position.y;
+            const gameswf::point input(x, y);
+            gameswf::point point;
+            matrix.transform(&point, input);
+
+            if (step == -1) {
+                step = static_cast<int>(point.y / 20.0f);
+                unknown28 = elapsed;
+            }
+            elapsed = unknown28 + static_cast<int>(step + point.y / -20.0f) / 3;
+            if (elapsed < 0)
+                elapsed = 0;
+            if (elapsed > 24)
+                elapsed = 24;
+
+            char name[64];
+            sprintf(name, partFormat, tutorialCharacterName(character), tutorialScrollPart);
+            renderFX->GotoFrame(name, elapsed, false);
+            sprintf(name, partFormat, tutorialCharacterName(character), tutorialArrowUpPart);
+            renderFX->SetVisible(name, elapsed > 0);
+            sprintf(name, partFormat, tutorialCharacterName(character), tutorialArrowDownPart);
+            renderFX->SetVisible(name, elapsed < 24);
+            MenuManager::getInstance()->consumeCursor();
+        }
+        event.consumed = true;
+        break;
+    case 6:
+        if (strcmp(closeButtonName, event.characterName) != 0) {
+            step = -1;
+            cursorPressed = false;
+            MenuManager::getInstance()->consumeCursor();
+            break;
+        }
+        if (listener)
+            listener->Notify(this, 1);
+        event.consumed = true;
+        break;
+    case 4:
+        cursorPressed = true;
+        MenuManager::getInstance()->consumeCursor();
+        event.consumed = true;
+        break;
+    case 1:
+        if (step != -1 && strstr(event.characterName, buttonPrefix) == event.characterName) {
+            step = -1;
+            cursorPressed = false;
+            MenuManager::getInstance()->consumeCursor();
+        }
+        event.consumed = true;
+        break;
+    }
 }
 
 void Widgets::BlockingTutorial::OnEvent(RenderFX::Event& event)

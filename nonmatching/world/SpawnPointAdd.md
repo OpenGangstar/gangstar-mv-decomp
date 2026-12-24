@@ -17,3 +17,11 @@
   null start (each one alone); STLport-shaped `_M_allocate_and_copy`,
   `__ucopy_trivial`, `_M_clear` and `_M_set` helpers; an explicit capacity
   guard in add (this one gave the best result); both operand orders.
+
+## Round 21 diagnosis
+
+The outer `capacity() < 2000` test gets 39 percent, from the early return (61) and call (29) heuristics, because
+`reserve` is still a call when branches are predicted. Retail has the reserve body inline, so its test needs
+more than 50 percent. The r5/r6 swap follows from the same frequencies. Inside `reserve` the capacity test
+gets 61 percent, so a form without the outer test is the lead. It is not proposed, because the earlier
+forms without that test were not recorded in full.

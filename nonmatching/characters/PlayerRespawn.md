@@ -35,3 +35,11 @@ The attempt limit (6) is used up. Findings of form 6, not compiled further:
 - With the direct exits from the loop, the `active` test moves out of the latch position, but the block for
   metatype 183 becomes part of the main path. Retail keeps it out of line, at the end of the search. In
   form 3 the block was out of line, because the test of both conditions made the loop body less frequent.
+
+## Diagnosis r21-d22 (form 3 recompiled unchanged; still 6 attempts)
+
+Both differences come from one probability. `object && object->active` tests `active` with a branch of its own at 50 percent. Retail's
+block order needs 85 percent for `object` and at least 95 for `active`. The two separate exits of forms 2, 5 and 6 give 91 for both.
+The condition `object ? object->active : 0` should give 85 and about 100, because the loop exit rule then applies to the joined value and
+jump threading takes the null case out of it. The block reordering simulator gives the complete retail order for these values,
+including the cold `unknown750` store. The proposal is for 0x329aa8 (confidence medium: the loop registers were not calculated).

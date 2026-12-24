@@ -3,7 +3,7 @@
 // merges the former per-function units DayTimeLerpByteColor.cpp ... DayTimeSetAmbientLightName.cpp
 // and the pool units DayTimeInit.cpp, DayTimeDestructor.cpp and DayTimeDeinit.cpp on one class
 // view. Functions appear in retail address order. UpdateNeonObjects,
-// ParseSceneNodeList, adjustTime, UpdateSkyEntity and UpdateInfo are not matched yet.
+// adjustTime, UpdateSkyEntity and UpdateInfo are not matched yet.
 //
 // Reconstructed from Miami retail assembly. FromHexa follows gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984; the WCH MIT notice is retained at
@@ -11,6 +11,7 @@
 // object size is claimed.
 
 extern "C" int sprintf(char* buffer, const char* format, ...);
+extern "C" char* strstr(const char* haystack, const char* needle);
 
 namespace glitch {
 namespace core {
@@ -112,10 +113,72 @@ inline void intrusive_ptr_release(CLight* light)
 }  // namespace video
 
 namespace scene {
-class ISceneNode {
+// Links of the intrusive child list; a node's own hook follows its vtable pointer.
+struct SceneNodeListHook {
+    SceneNodeListHook* next;
+    SceneNodeListHook* prev;
+};
+
+// The slots are those of the retail calls; the unused ones are placeholders.
+class ISceneNodeBase {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual const char* getName() const;          // +0x24
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void setVisible(bool visible);        // +0x48
+};
+
+class ISceneNode;
+
+class SceneNodeIterator {
+public:
+    explicit SceneNodeIterator(SceneNodeListHook* hook) : node(hook) {}
+    ISceneNode& operator*() const;
+    SceneNodeIterator& operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    bool operator!=(const SceneNodeIterator& other) const { return node != other.node; }
+
+    SceneNodeListHook* node;
+};
+
+class SceneNodeList {
+public:
+    SceneNodeIterator begin() { return SceneNodeIterator(root.next); }
+    SceneNodeIterator end() { return SceneNodeIterator(&root); }
+
+    SceneNodeListHook root;
+};
+
+class ISceneNode : public ISceneNodeBase, public SceneNodeListHook {
 public:
     ISceneNode* getSceneNodeFromUID(const char* uid);
+
+    unsigned char unknown12[232];
+    SceneNodeList children;                       // +244
 };
+
+inline ISceneNode& SceneNodeIterator::operator*() const
+{
+    return *static_cast<ISceneNode*>(node);
+}
 }  // namespace scene
 }  // namespace glitch
 
@@ -163,7 +226,7 @@ struct Calendar {
 
 class LightSceneNode : public glitch::scene::ISceneNode {
 public:
-    char unknown0[304];
+    char unknown252[52];
     glitch::video::CLight* light;  // +304
 };
 
@@ -491,6 +554,20 @@ void DayTime::stateChange()
     CustomSkyBoxSceneNode* skyBox = GS3DStuff::getSkyBox();
     GetVideoDriver();
     skyBox->setNightState(state == 3);
+}
+
+// Shows or hides every "neon_" child node according to the neon pattern and searches the other
+// children recursively.
+void ParseSceneNodeList(glitch::scene::ISceneNode& node, int& neonState)
+{
+    for (glitch::scene::SceneNodeIterator it = node.children.begin(); it != node.children.end();
+         ++it) {
+        glitch::scene::ISceneNode* child = &*it;
+        if (strstr(child->getName(), "neon_"))
+            child->setVisible(IsNeonVisible(neonState));
+        else
+            ParseSceneNodeList(*child, neonState);
+    }
 }
 
 // Selects the ambient light scene node "<name>-light" (falling back to the default ambient

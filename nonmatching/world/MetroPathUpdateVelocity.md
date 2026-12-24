@@ -12,11 +12,28 @@ counter is incremented), otherwise it is the distance itself. When there is no
 stop the counter is reset. The result is multiplied by 0.01, written to the
 car body's linear velocity (+0x40) and angular velocity (+0x48) is cleared.
 
-Status: nonmatching after 6 attempts (limit reached). Candidate: `MetroVelocitySoundPos.patch`,
-which adds this function and `Metro::updateSoundPos` to `src/game/world/Metro.cpp` and to
-`tu-metro` in the configuration.
+Status: nonmatching. Attempts so far: 9 (6 before round 21, 2 test snippets in round 21, and 1 the
+user allowed on 2026-12-24). Candidate: `MetroPathUpdateVelocity.patch`, which adds the function to
+the current `src/game/world/Metro.cpp`. To compile it, also select the symbol in `tu-metro`, drop it
+from the unit's external functions and add `b2Vec2::Normalize` (0x29cf05) there.
 
-Best form (attempt 6): 436 bytes against 424. Every instruction equals retail, but the block that
+## Best form (attempt 9)
+
+424 bytes, the retail size. The clamp to 1.0 and the test for 0.1 are two separate `if` statements,
+which removes the duplicated block of attempt 6. Outside relocation fields two bytes differ, both
+operand orders of compares in the rotated part of the stop loop:
+
+| Offset | Retail | Ours |
+| --- | --- | --- |
+| +0x88 | `cmp r2, r6` (stop, `to`) | `cmp r6, r2` |
+| +0x8c | `cmp r7, r2` (`from`, stop) | `cmp r2, r7` |
+
+The peeled first iteration (+0x76 and +0x7e) has retail's order.
+
+## Attempt 6
+
+The older candidate `MetroVelocitySoundPos.patch` adds this function and `Metro::updateSoundPos`.
+Result: 436 bytes against 424. Every instruction equals retail, but the block that
 multiplies the speed by the factor (`mov r0,r9; adds r1,r6,#0; __aeabi_fmul; mov r9,r0; b`) is
 emitted twice. Retail emits it once, after the `factor = 1.0f` block at 0x3238e0, and the
 `stopCounter` path branches to it. The extra copy and one alignment halfword are the 12 bytes.
@@ -36,3 +53,17 @@ it has here (39% of the near-stop path, from the early-return heuristic).
 
 Earlier attempts 1 to 4: pointer-walk loop (worse), vector-like `StopList` with `operator[]`,
 `operator-=` delta (no change), selecting a stop pointer and copying it afterwards (worse).
+
+## Round 21 diagnosis (r21-d9)
+
+Form 6 was recompiled unchanged (436 bytes). The retail block order needs a 1.0 block that is at least as frequent as the
+block of the second test, with both below 20% of the entry frequency. Two separate tests give this:
+`if (factor > 1.0f) factor = 1.0f;` and then `if (factor < 0.1f) {...}` instead of `else if`. The clamp is then predicted at
+50% (not 39%), and DOM threads the 1.0 edge past the second test, so no instruction is added. The block reordering
+simulator gives retail's order for the resulting frequencies. Not compiled; attempts: 6.
+
+## Correction: snippets counted as attempts (r21-d9)
+
+The test snippets `th.cpp` and `th2.cpp` repeat the statement sequence of this function with other names and fewer fields. That is not allowed,
+so they are not unrelated snippets, and each compiled file counts as an attempt: 2. Attempts so far: 8 (before round 21: 6).
+Each file held several variants. The snippets were compiled on their own, not against retail, and the text for the function itself was not compiled.

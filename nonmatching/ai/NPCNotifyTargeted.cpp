@@ -67,17 +67,17 @@ private:
 void NPC::notifyTargeted(bool targeted, Character* character)
 {
     Application::GetInstance();
-    if (!targeted) {
+    if (targeted) {
+        if (WeaponManager::isMeleeWeapon(character->getWeapon()->getWeaponType()))
+            return;
+        if (Player::s_player == character) {
+            if (GameObjectManager::isCop(this))
+                WantedLevelManager::getInstance()->incrementMayhemPoints(0);
+        }
+        if (!m_targeter)
+            onTargeted(5);
+        m_targeter = character;
+    } else {
         m_targeter = 0;
-        return;
     }
-    if (WeaponManager::isMeleeWeapon(character->getWeapon()->getWeaponType()))
-        return;
-    if (Player::s_player == character) {
-        if (GameObjectManager::isCop(this))
-            WantedLevelManager::getInstance()->incrementMayhemPoints(0);
-    }
-    if (!m_targeter)
-        onTargeted(5);
-    m_targeter = character;
 }

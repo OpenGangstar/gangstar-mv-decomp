@@ -23,3 +23,13 @@ Because retail places more code before the epilogue, its two early-return branch
 ## Next hypothesis
 
 Both differences look like GCC's guarded-call (PRED_CALL) branch prediction applied to a different CFG. Investigate an inline helper boundary around the AI-reaction block (isCurrentPlayer/aiSetTarget/isCop) and around the two animation paths, which could change when prediction runs relative to inlining. Do not force the layout with `__builtin_expect`.
+
+## Round 21 diagnosis (r21-d1; no new form compiled, attempts unchanged)
+
+Frequencies of the saved form: the block after the two null tests 7041, the police block 1021, the 161 arm 3011 with its inner blocks 1115 and
+1760. Main-path blocks have to reach 2000 (second round of bb-reorder). Both differences disappear in the calculation if
+- the second null test also has only 10% (block after it about 8080; ours has 21.6%, because the call heuristic applies to the first call), and
+- the police block has 50% instead of 29% (about 2020), so it does not get the call heuristic either, and
+- the test `hasInsideDoorExit() && isSeatedInVehicle()` leaves no stale frequencies (inner block about 2190).
+
+No source form that removes the call heuristic from both tests was found, so there is no proposal.

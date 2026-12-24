@@ -60,3 +60,22 @@ the release, had the release block last and used the other `min_` order.
 
 No single form tried gives all three placements. A new form needs an extended attempt
 limit.
+
+## Round 21 (r21-d21): the two functions agree on one release form
+
+Form 6 was compiled again unchanged (the patch applied to its own base revision), and the block reordering simulator was run
+on both functions with other probabilities.
+
+- A release block frequency of 0.85 times the present one (315 becomes 267) removes the copied light-list test in `drawAll`
+  and gives retail's block order there. In `drawAllWater` it puts the two release blocks after the `resize` block and before
+  `registerSceneNodes`, as in retail. The factor 0.85 is the null check of `delete material`. Both functions therefore ask
+  for `delete`, not for the explicit destructor call of form 6. The combination of form 6 (plain `inline`, no expectation,
+  limit 80) with `delete material` is not in the table above. Whether `setOcean` stays exact with it is not known.
+- The simulator puts the two release blocks of `drawAllWater` in the reverse of retail's order. Their frequencies are equal,
+  so this is a tie that may depend on the other blocks.
+- The `waterNodes` overflow block needs a frequency between 559 and 612, which is a probability of 8.8% to 9.6% at the present
+  frequency of its test (6355; ours 6.72%). At 15% it moves into the loop. With 6.72% the test itself would need a frequency
+  of 8,320 to 9,100. No source form for this is known.
+- The exchanged stack slots in `drawAll` (0x9c and 0x94) are not explained.
+
+Two differences are open, so there is no proposal. No new form was compiled (6 of 6 used).

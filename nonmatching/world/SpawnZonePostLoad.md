@@ -25,4 +25,23 @@ and the rotation copy. Its frame is 0x64 against 0x5c, and the spill slots follo
 - `inside &= a && b;` per axis gives retail's `ands` and `tst` in the box test.
 - The zeroed record comes from a constructor that clears the whole object.
 
-Next hypothesis: a constructor or assignment of `quaternion` that touches X and Y separately.
+## Round 21 (r21-d23)
+
+The kept form was rebuilt unchanged and reproduces 684 of 708 code bytes. One changed form was
+compiled (attempt 6 of 6): the record constructor leaves `position` and `rotation` alone and only clears
+the object (`explicit vector3d(NoInit) {}`, `explicit quaternion(NoInit) {}`). It gives 708 of 712
+bytes including the literal pool, and retail's frame of 0x64. It is not exact.
+
+Cause of the missing addresses: loop-invariant motion moves eight values in this loop. The kept
+form spends two of the eight places on the constants 0.0f and 1.0f of the member constructors. Without
+them info+20 and info+24 are moved as well, as in retail. So retail very probably has no
+floating-point constant in the record's construction.
+
+Cause of what is left in attempt 6: the `memset` is now in the first block after the box test. The
+call heuristic predicts that block at 29% instead of 50% (13.7% instead of 28% in the kind 16 loop).
+The block frequencies fall, the record base and the zero lose priority in the allocator, and the
+GOT base takes r7 instead of retail's sl. The other register and slot changes are consistent with that. The
+kept form has a separate block (the `position` constructor) before the `memset` and no call heuristic.
+
+Open: a first block without a call that leaves no floating-point constant behind. A complete proposal is
+in `rollout/r21/proposals/0x32ed18.md` of the pool. Attempts used: 6 of 6.

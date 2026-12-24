@@ -1,7 +1,6 @@
-// Research candidate for CCustomBatchGridSceneNode::updateBillboards (0x2d1084). See
-// BatchGridUpdateBillboards.md. This is the whole source of unit tu-batch-grid with the
-// candidate (attempt 5) added.
-//
+// Research candidate for CCustomBatchGridSceneNode::updateBillboards (0x2d1084), attempt 6. See
+// BatchGridUpdateBillboards.md. This is the whole source of unit tu-batch-grid with attempt 5 of the
+// candidate and the near miss of CreateCollisionsList (0x2d161c), the second user of IBuffer::unmap.
 
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
 // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
@@ -36,6 +35,9 @@ extern "C" float ceilf(float value);
 extern "C" float cosf(float value);
 extern "C" float sinf(float value);
 extern "C" float acosf(float value);
+extern "C" float sqrtf(float value);
+extern "C" double sqrt(double value);
+extern "C" void* memmove(void* target, const void* source, __SIZE_TYPE__ size);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 inline void* operator new(__SIZE_TYPE__ size, const char* file, int line, int category)
@@ -109,7 +111,10 @@ struct vector3d {
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
+    bool operator==(const vector3d<T>& other) const { return X == other.X && Y == other.Y && Z == other.Z; }
     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
     vector3d<T> crossProduct(const vector3d<T>& other) const
     {
         return vector3d<T>(-other.Y * Z + other.Z * Y, -other.Z * X + Z * other.X, Y * -other.X + other.Y * X);
@@ -126,6 +131,19 @@ struct vector3d {
     T X;
     T Y;
     T Z;
+};
+
+typedef vector3d<float> vector3df;
+
+template <class T> class CMatrix4 {
+public:
+    void transformVect(vector3d<T>& out, const vector3d<T>& in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8] + M[12];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9] + M[13];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
+    }
+    T M[16];
 };
 
 template <typename T>
@@ -168,6 +186,7 @@ namespace video {
 class CMaterial;
 
 enum E_BUFFER_MAP_ACCESS { EBMA_READ_WRITE = 5 };
+enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
 
 class IBuffer : public IReferenceCounted {
 public:
@@ -176,6 +195,7 @@ public:
     virtual void commitMapped();               // slot 9
 
     void* map(E_BUFFER_MAP_ACCESS access);
+    void* map(E_BUFFER_READ_MAP_ACCESS access) const;
     void unmap()
     {
         unsigned int count = mapState & 0x1f;
@@ -224,9 +244,17 @@ struct SVertexStream {
 class CVertexStreams {
 public:
     SVertexStream& getPositionStream() { return *reinterpret_cast<SVertexStream*>(this + 1); }
+    const SVertexStream* getPositionStream() const { return reinterpret_cast<const SVertexStream*>(this + 1); }
 
 private:
     unsigned char unknown0[20];
+};
+
+struct CPrimitiveStream {
+    IBuffer* indexBuffer;       // +0
+    unsigned int indexOffset;   // +4
+    unsigned char unknown8[4];
+    unsigned int firstVertex;   // +12
 };
 }
 
@@ -301,6 +329,12 @@ public:
     virtual void m0(); virtual void m1();
 };
 
+// The source geometry of a compiled batch segment.
+struct SCompileInfo {
+    const video::CVertexStreams* vertexStreams;   // +0
+    const video::CPrimitiveStream* primitives;    // +4
+};
+
 class CBatchMesh : public IReferenceCounted {
 public:
     struct SRange {
@@ -318,7 +352,9 @@ public:
         int index;                             // +4
         unsigned char unknown8[4];
         core::aabbox3d<float>* bounds;         // +12
-        unsigned char unknown16[16];
+        unsigned int firstIndex;               // +16
+        unsigned int endIndex;                 // +20
+        unsigned char unknown24[8];
         bool active;                           // +32
         unsigned char unknown33[3];
         unsigned short firstVertex;            // +36
@@ -387,6 +423,7 @@ public:
 }
 }
 
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int flags);
 
 namespace std {
@@ -903,6 +940,72 @@ inline const T& min(const T& a, const T& b)
 }
 }
 
+// The vertices of one collision triangle or quad (0xFFFF for no fourth one), relative to
+// the first vertex of its segment. The declared destructor makes the class non-POD, so
+// copies move its 9 data bytes only.
+struct SCollisionVertexIndex {
+    SCollisionVertexIndex(unsigned short a, unsigned short b, unsigned short c, unsigned short d, bool up)
+        : facesUp(up)
+    {
+        indices[0] = a;
+        indices[1] = b;
+        indices[2] = c;
+        indices[3] = d;
+    }
+    ~SCollisionVertexIndex() {}
+    unsigned short indices[4];                 // +0
+    bool facesUp;                              // +8
+};
+
+typedef std::vector<SCollisionVertexIndex, GameAllocator<SCollisionVertexIndex> > CollisionVertexIndexVector;
+typedef std::vector<int, GameAllocator<int> > TriangleVector;
+
+// Stands in for the retail clone of CollisionVertexIndexVector::_M_insert_overflow_aux,
+// GCC's IPA specialisation with one element at the end folded in.
+void insertVertexIndexOverflow(CollisionVertexIndexVector* list, SCollisionVertexIndex* position,
+                               const SCollisionVertexIndex& value);
+
+namespace std {
+template <>
+inline void vector<SCollisionVertexIndex, GameAllocator<SCollisionVertexIndex> >::push_back(
+    const SCollisionVertexIndex& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        new (_M_finish) SCollisionVertexIndex(value);
+        ++_M_finish;
+    } else {
+        insertVertexIndexOverflow(this, _M_finish, value);
+    }
+}
+
+inline void* copyTrivial(const void* first, const void* last, void* result)
+{
+    const unsigned int bytes = (const char*)last - (const char*)first;
+    return bytes ? (char*)memmove(result, first, bytes) + bytes : result;
+}
+
+// STLport's growth of a vector of trivial elements, by one element at the end.
+template <>
+inline void vector<int, GameAllocator<int> >::push_back(const int& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        *_M_finish = value;
+        ++_M_finish;
+    } else {
+        const unsigned int oldSize = size();
+        const unsigned int length = oldSize + max(oldSize, 1u);
+        int* newStart = static_cast<int*>(CustomAlloc(length * sizeof(int)));
+        int* newFinish = static_cast<int*>(copyTrivial(_M_start, _M_finish, newStart));
+        *newFinish = value;
+        ++newFinish;
+        CustomFree(_M_start, 0);
+        _M_start = newStart;
+        _M_finish = newFinish;
+        _M_end_of_storage = newStart + length;
+    }
+}
+}
+
 // A pooled Box2D body definition and the bodies built from it.
 struct CollisionBodyDef {
     BodyVector bodies;                         // +0
@@ -919,6 +1022,7 @@ struct SSegmentExt {
     short type;                                // +0
     unsigned short flags;                      // +2
     CollisionBodyDef* body;                    // +4
+    CollisionVertexIndexVector vertexIndices;  // +8
 };
 
 typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >
@@ -1033,6 +1137,9 @@ public:
     void setReleased(int x, int y);
     bool doRelease(void* segment) const;
     void CreateCollisions(void* segment);
+    static void CreateCollisionsList(const glitch::scene::SCompileInfo& info,
+                                     glitch::scene::CBatchMesh::SSegment* segment, SSegmentExt* ext,
+                                     const glitch::core::CMatrix4<float>& transform);
     static void CreateCollisions(const glitch::core::vector3d<float>& a, const glitch::core::vector3d<float>& b,
                                  const glitch::core::vector3d<float>& c, bool oneSided, void* data,
                                  BodyVector* bodies, const glitch::core::vector3d<float>& d, int triangle,
@@ -1150,6 +1257,32 @@ void CCustomBatchGridSceneNode::CreateCollisions(const glitch::core::vector3d<fl
     bodies->push_back(body);
 }
 
+void insertVertexIndexOverflow(CollisionVertexIndexVector* list, SCollisionVertexIndex* position,
+                               const SCollisionVertexIndex& value)
+{
+    const unsigned int oldSize = list->_M_finish - list->_M_start;
+    const unsigned int length = oldSize + std::max(oldSize, 1u);
+    SCollisionVertexIndex* newStart =
+        static_cast<SCollisionVertexIndex*>(CustomAlloc(length * sizeof(SCollisionVertexIndex)));
+    SCollisionVertexIndex* newFinish = newStart;
+    const SCollisionVertexIndex* source = list->_M_start;
+    for (int count = position - source; count > 0; --count) {
+        new (newFinish) SCollisionVertexIndex(*source);
+        ++source;
+        ++newFinish;
+    }
+    new (newFinish) SCollisionVertexIndex(value);
+    ++newFinish;
+    for (SCollisionVertexIndex* p = list->_M_finish; p != list->_M_start;) {
+        --p;
+        p->~SCollisionVertexIndex();
+    }
+    CustomFree(list->_M_start, 0);
+    list->_M_start = newStart;
+    list->_M_finish = newFinish;
+    list->_M_end_of_storage = newStart + length;
+}
+
 // Applies the two rows of a flat rotation and translation to a point.
 inline void transformPoint(glitch::core::vector3d<float>& point, float xx, float xy, float moveX, float yx,
                            float yy, float moveY)
@@ -1218,6 +1351,238 @@ void CCustomBatchGridSceneNode::updateBillboards()
             for (; first < last; ++first)
                 transformPoint(vertices[first], c, minusS, moveX, s, c, moveY);
         }
+    }
+}
+
+// Keeps the index buffer of a primitive stream mapped for reading.
+class MappedIndices {
+public:
+    explicit MappedIndices(const glitch::video::CPrimitiveStream& stream)
+        : stream(stream),
+          data(reinterpret_cast<const unsigned short*>(
+              static_cast<const char*>(stream.indexBuffer->map(glitch::video::EBRMA_READ)) + stream.indexOffset))
+    {
+    }
+    ~MappedIndices()
+    {
+        if (data)
+            stream.indexBuffer->unmap();
+    }
+    const unsigned short& operator[](int index) const { return data[index]; }
+
+private:
+    const glitch::video::CPrimitiveStream& stream;
+    const unsigned short* data;
+};
+
+// Keeps the position stream of a mesh mapped for reading.
+class MappedPositions {
+public:
+    explicit MappedPositions(const glitch::video::CVertexStreams* streams)
+        : streams(streams), stream(*streams->getPositionStream()),
+          data(static_cast<const char*>(stream.buffer->map(glitch::video::EBRMA_READ)) + stream.offset)
+    {
+    }
+    ~MappedPositions()
+    {
+        if (data)
+            streams->getPositionStream()->buffer->unmap();
+    }
+    const glitch::core::vector3df& operator[](unsigned int index) const
+    {
+        return *reinterpret_cast<const glitch::core::vector3df*>(data + stream.stride * index);
+    }
+
+private:
+    const glitch::video::CVertexStreams* streams;
+    const glitch::video::SVertexStream& stream;
+    const char* data;
+};
+
+// The angle in degrees between the sides a and b of a triangle, from its squared sides.
+static inline __attribute__((always_inline)) float triangleAngle(float a, float b, float c)
+{
+    return acosf((a + b - c) / (2.0f * sqrtf(a) * sqrtf(b))) * (180.0f / 3.14159265f);
+}
+
+// Lists the collision triangles of a compiled segment. Small, thin and steep triangles are
+// left out, and two coplanar triangles with a common side that form a convex quad become
+// one quad.
+void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompileInfo& info,
+                                                     glitch::scene::CBatchMesh::SSegment* segment,
+                                                     SSegmentExt* ext,
+                                                     const glitch::core::CMatrix4<float>& transform)
+{
+    using glitch::core::vector3df;
+    static int countcol = 0;
+
+    const MappedIndices indices(*info.primitives);
+    const MappedPositions positions(info.vertexStreams);
+    const unsigned int firstVertex = info.primitives->firstVertex;
+    const int count = segment->endIndex / 3 - segment->firstIndex / 3;
+
+    vector3df normal;
+    TriangleVector merged;
+    for (int i = 0; i < count; ++i) {
+        bool isMerged = false;
+        for (unsigned int k = 0; k < merged.size(); ++k) {
+            if (merged[k] == i) {
+                isMerged = true;
+                break;
+            }
+        }
+        if (isMerged)
+            continue;
+
+        unsigned short ia = indices[i * 3];
+        unsigned short ib = indices[i * 3 + 1];
+        unsigned short ic = indices[i * 3 + 2];
+        unsigned short id = 0xffff;
+        vector3df a;
+        vector3df b;
+        vector3df c;
+        vector3df d;
+        transform.transformVect(a, positions[ia]);
+        transform.transformVect(b, positions[ib]);
+        transform.transformVect(c, positions[ic]);
+
+        vector3df ab = b - a;
+        vector3df ac = c - a;
+        vector3df bc = c - b;
+        normal = ab.crossProduct(ac);
+        ab.Z = 0.0f;
+        ac.Z = 0.0f;
+        bc.Z = 0.0f;
+        const float abSquare = ab.getLengthSQ();
+        const float acSquare = ac.getLengthSQ();
+        const float bcSquare = bc.getLengthSQ();
+        if (abSquare < 2500.0f || acSquare < 2500.0f || bcSquare < 2500.0f)
+            continue;
+        if (!(normal.getLengthSQ() * 0.5f > 100000000.0f))
+            continue;
+        normal.normalize();
+
+        if (i < count - 1) {
+            const vector3df center((a.X + b.X + c.X) * (1.0f / 3.0f), (a.Y + b.Y + c.Y) * (1.0f / 3.0f),
+                                   (a.Z + b.Z + c.Z) * (1.0f / 3.0f));
+            for (int j = i + 1; id == 0xffff && j < count; ++j) {
+                vector3df p;
+                vector3df q;
+                vector3df r;
+                transform.transformVect(p, positions[indices[j * 3]]);
+                transform.transformVect(q, positions[indices[j * 3 + 1]]);
+                transform.transformVect(r, positions[indices[j * 3 + 2]]);
+
+                // The corner of the other triangle that is not on the common side, when both
+                // triangles are coplanar.
+                unsigned short other = 0xffff;
+                vector3df point;
+                if ((c == r && a == p) || (c == p && a == r)) {
+                    const float side = (q - center).normalize().dotProduct(normal);
+                    if (side > -0.05f && side < 0.05f) {
+                        other = indices[j * 3 + 1];
+                        point = q;
+                    }
+                } else if ((a == p && b == q) || (a == q && b == p)) {
+                    const float side = (r - center).normalize().dotProduct(normal);
+                    if (side > -0.05f && side < 0.05f) {
+                        other = indices[j * 3 + 2];
+                        point = r;
+                    }
+                } else if ((b == q && c == r) || (b == r && c == q)) {
+                    const float side = (p - center).normalize().dotProduct(normal);
+                    if (side > -0.05f && side < 0.05f) {
+                        other = indices[j * 3];
+                        point = p;
+                    }
+                }
+                if (other == 0xffff)
+                    continue;
+
+                // Barycentric coordinates of the corner: the quad is convex when exactly one
+                // of them is negative.
+                const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
+                const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * scale;
+                const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * scale;
+                const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * scale;
+                if (wa < -0.01f) {
+                    if (wb < 0.01f || wc < 0.01f)
+                        continue;
+                    id = ic;
+                    d = c;
+                    ic = other;
+                    c = point;
+                } else if (wb < -0.01f) {
+                    if (wa < 0.01f || wc < 0.01f)
+                        continue;
+                    id = other;
+                    d = point;
+                } else if (wc < -0.01f) {
+                    if (wb < 0.01f || wa < 0.01f)
+                        continue;
+                    id = ic;
+                    d = c;
+                    ic = ib;
+                    c = b;
+                    ib = other;
+                    b = point;
+                }
+                if (id != 0xffff)
+                    merged.push_back(j);
+            }
+        }
+
+        if (id != 0xffff) {
+            vector3df sides[4];
+            float lengths[4];
+            sides[0] = b - a;
+            sides[1] = c - b;
+            sides[2] = d - c;
+            sides[3] = a - d;
+            lengths[0] = sides[0].getLength();
+            lengths[1] = sides[1].getLength();
+            lengths[2] = sides[2].getLength();
+            lengths[3] = sides[3].getLength();
+            bool isThin = false;
+            for (int k = 0; k < 4; ++k) {
+                const int next = (k + 1) % 4;
+                const float angle =
+                    acosf(sides[k].dotProduct(sides[next]) / (lengths[k] * lengths[next])) * (180.0f / 3.14159265f);
+                if (angle <= 2.0f || angle >= 178.0f) {
+                    isThin = true;
+                    break;
+                }
+            }
+            if (isThin)
+                continue;
+        } else {
+            const float shortest = std::min(abSquare, std::min(acSquare, bcSquare));
+            const float longest = std::max(abSquare, std::max(acSquare, bcSquare));
+            float middle;
+            if (abSquare > shortest && abSquare < longest)
+                middle = abSquare;
+            else if (bcSquare > shortest && bcSquare < longest)
+                middle = bcSquare;
+            else
+                middle = acSquare;
+            if (triangleAngle(middle, longest, shortest) <= 2.0f)
+                continue;
+            if (triangleAngle(shortest, middle, longest) >= 178.0f)
+                continue;
+        }
+
+        ia -= firstVertex;
+        ib -= firstVertex;
+        ic -= firstVertex;
+        if (id != 0xffff)
+            id -= firstVertex;
+        if (normal.Z <= -0.17364822f)
+            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, false));
+        else if (normal.Z >= 0.17364822f)
+            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, true));
+        else
+            continue;
+        ++countcol;
     }
 }
 

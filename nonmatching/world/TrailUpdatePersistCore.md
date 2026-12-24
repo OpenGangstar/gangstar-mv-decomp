@@ -27,3 +27,12 @@ test and on the loop condition (worse), and an early-return form.
 ## Attempt count: at least 10 (limit 6)
 
 Trail-Update-research.md lists six candidates and this note implies at least four more.
+
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+Simulation of block reordering (`rollout/bbro-sim`, which gives the real order for the saved form) gives retail's order
+when the mapped-buffer arm of `activeIndexCount > 0` has a probability between 30 and 45 percent and the block
+frequencies follow from it. The saved form has 85 percent in the final CFG: 73 for `> 0`, 61 for an early return. No
+source form that lowers it is known.

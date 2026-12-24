@@ -24,3 +24,19 @@ Variants tried:
 - `back = -heading` first: 78 or 110;
 - `direction = -heading; direction = direction + side*sign`: 140;
 - `side + -heading`: 70.
+
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+Retail loads heading.Y and heading.X and negates X before it tests `sideFlag`. That fits an unscaled side vector
+built before the sign, then scaled in a second statement:
+
+    const CameraVector side(heading.Y, -heading.X, 0.0f);
+    const float sign = target->sideFlag ? -1.0f : 1.0f;
+    const CameraVector offset = side * sign;
+    direction = -heading + offset;
+
+The order of the Z sum is not explained by this. PRE replaces `sign * 0` by a new PHI, and that PHI takes a recycled
+SSA version (80 in the saved form), which is below the version of `-heading.Z` (142) and therefore comes first. Retail
+needs it above. Which version it gets cannot be read from the saved form, so this is a low-confidence idea only.

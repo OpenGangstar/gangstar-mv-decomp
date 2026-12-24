@@ -4,8 +4,7 @@
 // src/game/missions/MissionConditionProtectCar.cpp and IMissionCondition.h.
 // See src/game/world/WCH-LICENSE.txt. Partial Miami ABI views only.
 // The destructor is the key function, so the vtable is emitted here.
-// Not matched yet: the constructors. They are a near miss, store scheduling only; see
-// nonmatching/missions/MissionConditionProtectCarCtor.md.
+// s_hudManager is declared as a const pointer: the constructors' store scheduling needs it.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -77,7 +76,8 @@ private:
 
 class CHudManager {
 public:
-    static CHudManager* s_hudManager;
+    static CHudManager* const s_hudManager;
+    void useDriveBadBGInSpyGauge();
     void useSpyBGInSpyGauge();
 };
 
@@ -91,6 +91,7 @@ public:
 
 class MissionConditionProtectCar : public IMissionCondition {
 public:
+    MissionConditionProtectCar(Vehicle* target, int failureCause);
     virtual ~MissionConditionProtectCar();
     virtual bool evaluate(int elapsed);
     virtual void draw();
@@ -118,4 +119,10 @@ int MissionConditionProtectCar::cause() const
 MissionConditionProtectCar::~MissionConditionProtectCar()
 {
     CHudManager::s_hudManager->useSpyBGInSpyGauge();
+}
+
+MissionConditionProtectCar::MissionConditionProtectCar(Vehicle* target, int failureCause)
+    : target(target), failureCause(failureCause)
+{
+    CHudManager::s_hudManager->useDriveBadBGInSpyGauge();
 }

@@ -17,6 +17,8 @@ public:
     int type;                                  // +4
     b2Shape* next;                             // +8
     b2Body* body;                              // +12
+
+    b2Body* GetBody() const { return body; }
 };
 
 class b2World {
@@ -117,6 +119,7 @@ public:
     virtual Vehicle* GetVehicle();             // slot 67 (+268)
 
     void setTaggedVehicle(Vehicle* vehicle);
+    void stopRiding();
 
     unsigned char unobserved10[0x42c - 0x10];
     b2Shape* groundShape;                      // 0x42c
@@ -171,14 +174,17 @@ public:
 class Vehicle : public LevelObject {
 public:
     void notifyCharactersOfDespawn();
+    LevelObject* getTaggedBy() const { return taggedBy; }
 
     unsigned char unobserved10[0x114 - 0x10];
     LevelObject* taggedBy;                     // 0x114
 };
 
-static inline void refilterShapes(Character* character)
+inline void Character::stopRiding()
 {
-    for (b2Shape* shape = character->GetBody()->shapeList; shape; shape = shape->next)
+    riding = false;
+    ridingVehicle = 0;
+    for (b2Shape* shape = GetBody()->shapeList; shape; shape = shape->next)
         PhysicAttributes::s_world->Refilter(shape);
 }
 
@@ -195,19 +201,15 @@ void Vehicle::notifyCharactersOfDespawn()
         if (character->GetVehicle() == this)
             character->setVehicle(0);
         if (b2Shape* shape = character->groundShape) {
-            b2Body* body = shape->body;
-            if (GetBody() == body)
+            if (shape->GetBody() == GetBody())
                 character->groundShape = 0;
         }
-        if (taggedBy == character) {
+        if (getTaggedBy() == character) {
             character->setTaggedVehicle(0);
             character->setTarget(0);
         }
-        if (character->ridingVehicle == this) {
-            character->riding = false;
-            character->ridingVehicle = 0;
-            refilterShapes(character);
-        }
+        if (character->ridingVehicle == this)
+            character->stopRiding();
     }
 
     Player* player = Player::s_player;
@@ -226,15 +228,11 @@ void Vehicle::notifyCharactersOfDespawn()
     if (player->stealVehicle == this)
         player->stealVehicle = 0;
     if (b2Shape* shape = player->groundShape) {
-        b2Body* body = shape->body;
-        if (GetBody() == body)
+        if (shape->GetBody() == GetBody())
             player->groundShape = 0;
     }
     if (this == player->lastUsedVehicle)
         player->setLastUsedVehicle(0);
-    if (player->ridingVehicle == this) {
-        player->ridingVehicle = 0;
-        player->riding = false;
-        refilterShapes(player);
-    }
+    if (player->ridingVehicle == this)
+        player->stopRiding();
 }

@@ -45,3 +45,16 @@ number or the place of the declarations in `GameSetting` until both swaps are go
 
 Facts: `s_gameSettings` entries are 20 bytes (id, type, titleId, title, count). `selections[]` starts at +112, and
 `selections[1]` is the orientation: 0 left (0x1037), 1 right (0x1038), 2 automatic (0x1039).
+
+## r21-d19: both differences explained, proposal written (no new form compiled)
+
+This replaces the "Next step" above. Form 7 was recompiled unchanged: 12 bytes differ.
+
+- `movs r5, #1`: `ce2` hoists the arm of `case 3` because the arm ends in a jump. An arm that falls into its successor is not tried. `case 3`
+  must therefore be the last case of the switch. `if (s_swipeAction) goto save;` would not help.
+- The swapped copies: constants for PHI nodes are copied in the reverse order of the nodes. PRE appends the node of `setting` because of the cast after
+  the join. With the cast inside the inlined accessor the node exists earlier and the order becomes retail's (medium confidence).
+- The swap in `ServiceMissions::GotFocus` depends on `DECL_UID` modulo 61 (the size of a hash table), so a different number of declarations usually
+  removes it (seen in the dumps of two compiles). With the declarations of the proposal all other functions of the unit are unchanged.
+
+Proposal of round 21: `0x359998.md`. Attempts stay at 7.

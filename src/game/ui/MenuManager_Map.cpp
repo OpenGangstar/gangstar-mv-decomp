@@ -9,14 +9,68 @@
 // distance by the application screen scale factors. The STLport list with
 // GameAllocator is modelled with only the inline operations used here.
 
-// Shared header static; its dynamic initialisation is the TU's static initializer.
+extern "C" float acosf(float);
+extern "C" double sqrt(double);
+
 namespace glitch {
 namespace core {
-template <class T> struct vector3d {
-    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-    T X, Y, Z;
-};
+inline float squareroot(const float value)
+{
+    return static_cast<float>(sqrt(static_cast<double>(value)));
 }
+
+template<class T>
+class vector2d {
+public:
+    vector2d(T nx, T ny) : X(nx), Y(ny) {}
+
+    T X;
+    T Y;
+};
+
+template<class T>
+class vector3d {
+public:
+    vector3d() {}
+    vector3d(T nx, T ny, T nz) : X(nx), Y(ny), Z(nz) {}
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+
+    T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T getLength() const { return squareroot(X * X + Y * Y + Z * Z); }
+
+    T X;
+    T Y;
+    T Z;
+};
+
+template<class T>
+inline const T& min_(const T& a, const T& b)
+{
+    return a < b ? a : b;
+}
+
+template<class T>
+inline const T& max_(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template<class T>
+inline T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace ps {
 static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
@@ -186,6 +240,7 @@ public:
 class Application {
 public:
     static Application* GetInstance();
+    void GetScreenDimensions(int& width, int& height) const;
     void GetScreenScaleFactors(float& x, float& y) const;
 };
 
@@ -193,7 +248,8 @@ class TargetMarker {
 public:
     static TargetMarker* getInstance();
 
-    unsigned char unobserved0[16];
+    unsigned char unknown0[12];
+    float angle;  // +12
     bool enabled; // +16
 };
 
@@ -210,34 +266,114 @@ public:
     MapTexture* texture; // +0
     float rotation;      // +4
     float scale;         // +8
-    unsigned char unknown12[16];
+    float offsetX;       // +12
+    float offsetY;       // +16
+    int screenX;         // +20
+    int screenY;         // +24
     int left;            // +28
     int top;             // +32
     int right;           // +36
     int bottom;          // +40
+    float minX;          // +44
+    float minY;          // +48
+    float maxX;          // +52
+    float maxY;          // +56
+};
+
+class Positioned {
+public:
+    virtual void unknown0();
+    virtual void unknown1();
+    virtual void unknown2();
+    virtual void unknown3();
+    virtual void unknown4();
+    virtual void unknown5();
+    virtual void unknown6();
+    virtual void unknown7();
+    virtual void unknown8();
+    virtual void unknown9();
+    virtual void unknown10();
+    virtual void unknown11();
+    virtual void unknown12();
+    virtual void unknown13();
+    virtual void unknown14();
+    virtual void unknown15();
+    virtual void unknown16();
+    virtual void unknown17();
+    virtual void unknown18();
+    virtual void unknown19();
+    virtual void unknown20();
+    virtual void unknown21();
+    virtual void unknown22();
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual void unknown24();
+    virtual void unknown25();
+    virtual glitch::core::vector3d<float> GetFront() const;
+};
+
+class Vehicle : public Positioned {
+};
+
+class PlayerBase {
+public:
+    virtual void unknown0();
+    virtual void unknown1();
+    virtual void unknown2();
+    virtual void unknown3();
+    virtual void unknown4();
+    virtual void unknown5();
+    virtual void unknown6();
+    virtual void unknown7();
+    virtual void unknown8();
+    virtual void unknown9();
+    virtual void unknown10();
+    virtual void unknown11();
+    virtual void unknown12();
+    virtual void unknown13();
+    virtual void unknown14();
+    virtual void unknown15();
+    virtual void unknown16();
+    virtual Vehicle* getVehicle();
+};
+
+class Player : public PlayerBase, public Positioned {
+public:
+    static Player* s_player;
 };
 
 class MenuManager {
 public:
     int getMapMode() const;
     void cleanupMap();
+    void initMap();
     void updateMap();
 
 private:
     // updateMap reads the mode through an inline accessor (the operand order of its
     // compare shows it); the exported getMapMode is a separate out-of-line function.
     int currentMapMode() const { return mapMode; }
+    void _positionMapOnPoint(glitch::core::vector2d<float>& point);
     void _scrollMap(const MapPointList& points);
     void _zoomMap(const MapPointList& points);
 
+    // initMap uses its own names for three of the fields.
     int unknown0;
-    int width;            // +4
-    int height;           // +8
+    union {
+        int width;        // +4
+        int mapWidth;
+    };
+    union {
+        int height;       // +8
+        int mapHeight;
+    };
     int left;             // +12
     int top;              // +16
     int right;            // +20
     int bottom;           // +24
-    int offsetX;          // +28
+    union {
+        int offsetX;      // +28
+        int mapPanel;
+    };
     float zoom;           // +32
     float maximumZoom;    // +36
     float minimumZoom;    // +40
@@ -254,7 +390,123 @@ int MenuManager::getMapMode() const
     return mapMode;
 }
 
+// Centres the window on a world position, clamps it to the map plus the margins
+// and copies it to the Map with the zoom reset.
+void MenuManager::_positionMapOnPoint(glitch::core::vector2d<float>& point)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0;
+    float scaleY = 0;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    int marginX = width / 3;
+    float textureHeight;
+    int marginY = height / 8;
+
+    Map* map = Map::getInstance();
+    float minX = map->minX;
+    float minY = map->minY;
+    float rangeX = map->maxX;
+    float rangeY = map->maxY;
+    rangeX -= minX;
+    rangeY -= minY;
+    float positionX = (point.X - minX) / rangeX;
+    float positionY = (-point.Y - minY) / rangeY;
+
+    const MapTexture* texture = Map::getInstance()->texture;
+    float textureWidth = texture->width;
+    int x = static_cast<int>(positionX * textureWidth);
+    textureHeight = texture->height;
+    int y = static_cast<int>(positionY * textureHeight);
+
+    float viewWidth = width;
+    float factorX = scaleX;
+    positionX = x;
+    float halfWidth = viewWidth / (factorX * -2.0f);
+    positionX += halfWidth;
+    x = static_cast<int>(positionX);
+    float viewHeight = height;
+    float factorY = scaleY;
+    positionY = y;
+    float halfHeight = viewHeight / (factorY * -2.0f);
+    positionY += halfHeight;
+    y = static_cast<int>(positionY);
+
+    if (x < -marginX) {
+        x = -marginX;
+    } else {
+        float extra = (factorX - 1.0f) * 480.0f;
+        textureWidth += extra;
+        float slack = marginX / 3;
+        if (x + width > textureWidth + slack) {
+            float limit = textureWidth - viewWidth;
+            x = static_cast<int>(slack + limit);
+        }
+    }
+    if (y >= -marginY) {
+        float extra = (factorY - 1.0f) * 320.0f;
+        textureHeight += extra;
+        float slack = marginY;
+        if (y + height > textureHeight + slack) {
+            float limit = textureHeight - viewHeight;
+            y = static_cast<int>(slack + limit);
+        }
+    } else {
+        y = -marginY;
+    }
+
+    left = x;
+    top = y;
+    right = x + width;
+    bottom = y + height;
+    zoom = 1.0f;
+    Map::getInstance()->scale = zoom;
+    map = Map::getInstance();
+    map->offsetX = 0;
+    map->offsetY = 0;
+    map = Map::getInstance();
+    map->left = left;
+    map->top = top;
+    map->right = right;
+    map->bottom = bottom;
+}
+
 void MenuManager::cleanupMap() { TargetMarker::getInstance()->enabled = true; }
+
+// Fits the map to the screen, centres it on the player or the player's vehicle and turns the
+// target marker to the direction they face.
+void MenuManager::initMap()
+{
+    int height, width;
+    Application::GetInstance()->GetScreenDimensions(width, height);
+    mapWidth = width;
+    mapHeight = height;
+    mapPanel = 0;
+    maximumZoom = static_cast<float>(Map::getInstance()->texture->width) / 480.0f;
+    Map::getInstance()->rotation = 0.0f;
+    int panel = mapPanel;
+    Map* map = Map::getInstance();
+    map->screenX = panel;
+    map->screenY = 0;
+
+    Player* player = Player::s_player;
+    glitch::core::vector3d<float> position = player->GetPosition();
+    Vehicle* vehicle = player->getVehicle();
+    if (vehicle)
+        position = vehicle->GetPosition();
+    glitch::core::vector2d<float> point(position.X, position.Y);
+    _positionMapOnPoint(point);
+
+    glitch::core::vector3d<float> front = player->GetFront();
+    if (vehicle)
+        front = vehicle->GetFront();
+    float dot = front.dotProduct(glitch::core::vector3d<float>(0.0f, 1.0f, 0.0f));
+    dot /= front.getLength();
+    const float cosine = dot;
+    float angle = acosf(glitch::core::clamp(cosine, -1.0f, 1.0f));
+    if (!(front.X > 0.0f))
+        angle = -angle;
+    TargetMarker::getInstance()->angle = angle;
+}
 
 // Moves the window by the drag since the last touch point, clamps it to the
 // scaled map plus the margins and copies it to the Map.

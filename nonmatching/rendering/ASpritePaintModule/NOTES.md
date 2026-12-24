@@ -33,3 +33,7 @@ Findings that hold:
 
 Not tried: attempt 5 with only the named texture reference of attempt 6. That
 should fix the tail and leave the slot and the operand registers.
+
+## Round 21 (r21-d20)
+
+Not examined beyond this note. The untried form named above would be a changed form, and the limit is reached. Attempts: 6, unchanged.

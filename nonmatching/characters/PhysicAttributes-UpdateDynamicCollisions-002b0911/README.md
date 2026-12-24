@@ -28,3 +28,11 @@ STLport's `clear()` through `erase(begin(), end())` with `operator[]` through `b
 
 Both swapped compares (`i` against the size, `finish` against `start`) stay swapped, so the
 operand order does not follow the source. The attempt budget is used up.
+
+## Round 21 (r21-d2)
+
+- r8 and sl: the allocator takes the GOT base (priority 1387) before the 0x90 constant (1182). Freeing the user info with `delete` keeps 85% on that arm instead of about 70% and
+  raises the weight of the constant.
+- Both compares follow the SSA versions of names inserted by partial redundancy elimination, which come from the list of released names.
+
+A form is written down as the round 21 proposal (medium-low); it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 two snippets repeated its first loop (test, free, clear, call) with other names, one of them in the proposed `delete` form. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.

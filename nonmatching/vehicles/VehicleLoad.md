@@ -27,3 +27,13 @@ All field copies, the switch on the engine type and the node setup are equal.
 
 The frequency of the loop body decides difference 1: 9100 with a guard probability of 85% in form 6, 93.3% in
 form 5. See "Block order" in `VehicleUpdateNPCEngine.md`.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+Form 3 was rebuilt unchanged in the current unit, whose vector helper has changed since: 1484 of 1484 bytes, 113 differing lines.
+
+- Difference 1: `bb-reorder.c` rotates a loop only if its back edge has more than 4/5 of the frequency of the loop header. Here it
+  has 91%, because only the loop-exit heuristic applies. Retail's loop is not rotated, so its back edge has at most 80%.
+  Retail also sets `i = 0` before the guard. The original loop therefore needs another exit prediction, or another shape.
+  No form with this effect was found.
+- Differences 2 and 3 are unchanged. There is no proposal.

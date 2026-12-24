@@ -33,3 +33,18 @@ What was needed, and holds in the measured forms:
 Without a hint the release also breaks the matched D1 and D2 destructors, so it needs one there.
 Next idea: a prediction between "even" and `__builtin_expect` for the release (roughly 20 to 30 %), or a
 separate release path for the constructor's assignment.
+
+## Block order analysis (round 21)
+
+The saved form was recompiled unchanged. The block order simulator reproduces its order for C1 and C2. It gives retail's order
+(both delete blocks directly after the epilogue, temporary first) only if each release test has a probability of about 45 to 50 %. The
+hint gives 0.04 %, which puts the blocks last. 37 to 44 % and more than 50 % put them inline.
+
+14 test functions with spellings of the release (`--count == 0`, `!--count`, a getter, `<= 0`, early return, a `bool` result,
+an explicit destructor call) were compiled. They repeat the release of the saved forms, so they count as attempts: 20 in
+total for each constructor, over the limit of 6. In a release function that is inlined late, the test gets 61 % from the
+early return heuristic, or 39 % with an explicit destructor call. This agrees with forms 4 and 6, whose blocks were inline.
+
+Not tested: a comparison of the decremented count with zero has no heuristic of its own. The test would have 50 % if it were
+predicted inside a function that continues after it, that is, if the release and the pointer's destructor were inlined before the
+prediction pass. No source form for this is established, so there is no proposal.

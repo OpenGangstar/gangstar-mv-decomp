@@ -38,3 +38,9 @@ give a full prediction here, for two reasons:
 
 A form is needed that keeps the X test in favour of the Y test and also lowers the main path below 4,400. None
 was found, so the last attempt is unused.
+
+## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+
+The bb-reorder simulator reproduces the block order. The value that retail colours early needs a main path frequency below about 4,440.
+A bool temporary for the first test would give 3900, but then the X test is 50/50 and bb-reorder needs at least 4500 on the main path to keep the
+Y test next. Both conditions cannot hold in that form. No form is proposed, and the sixth attempt is unused.

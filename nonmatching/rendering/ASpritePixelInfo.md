@@ -20,3 +20,26 @@ line pointer, column as index (differs only at +0x19e).
 Next (expected to match): compute the colour as
 `*(const unsigned int*)((bytes + pixel * 4) + paletteOffset)` — the same
 "element first, section offset second" order verified for ASprite records.
+
+## Round 21 (worker r21-d11)
+
+The front end folds `(p + a)[i]` to `p + (a + b)`. The proposal (rollout/r21/proposals/0x3636b8.md, not compiled)
+keeps the first sum in its own variable. Attempts so far: 8. Two snippet bodies that repeat the palette read are
+counted, so this is over the limit of 6.
+
+## Object match (worker r21-x3, 2026-12-24; attempts so far: 9)
+
+The user approved one more form, the text of `rollout/r21/ask-1/0x3636b8.md`. It was compiled once, inside
+`src/game/rendering/ASprite.cpp` with the flags of unit `tu-asprite`: `ASpritePixelInfo-attempt9.patch`.
+
+- The object's function is 460 of 460 bytes and equal to retail. It has no relocation. The palette address is now built
+  as `(data + pixel * 4) + paletteOffset`.
+- It is not selected, because the unit does not link. The rectangle class of this text is `struct Rct` in the anonymous
+  namespace, with a virtual destructor. GCC emits its local vtable (16 bytes), D1 (24) and D0 (32), although nothing
+  refers to them. Retail has no such local symbols, and the verifier stops with
+  `object allocates undeclared section .text._ZN12_GLOBAL__N_13RctD1Ev`.
+- Retail has the class as the template `Rct<int>`: `_ZTV3RctIiE` 0x6473f8, `_ZN3RctIiED1Ev` 0x2e4d7c and
+  `_ZN3RctIiED0Ev` 0x2e572c, all WEAK and kept from Mission.cpp. With the template at global scope, the three copies
+  would fit `foreign_comdats`, which accepts an unreferenced vtable.
+- That is a change of a helper declaration after an object file exists, so it is a new form (attempt 10) and needs the
+  user's permission. The function body would stay the same. It was not compiled.

@@ -34,3 +34,11 @@ in the same place.
 
 Defining this function also makes the file emit `_ZTV8Teleport`, because Update is the key
 function. The placeholder virtual names must be replaced before it can be selected.
+
+## Diagnosis, worker r21-d24 (no attempt used)
+
+The saved patch was rebuilt unchanged (600 of 600 bytes). Only two cold blocks are exchanged: the 8-byte block that sets
+`enabled = true` (frequency 1238) and the block of the gate timer (1130). In the simulator the order depends on which of the
+two is more frequent. The timer block needs a probability of about 39% instead of 29%, or the enabling block must fall to
+1130 or less. No source form that does this was found, so there is no proposal. The gate globals
+`s_teleportGateOpen`, `s_teleportGateTimer` and `s_teleportGateTime` are used only by this function.

@@ -28,3 +28,16 @@ holds the final height in a register separate from the compared one.
 
 Find why the record address is formed again after the `m_dirty` store, for example an
 inline member that takes the slot and sets the flag or the final height.
+
+## Round 21 (r21-d14, no attempt used)
+
+The saved form was compiled again unchanged in the unit's class views (712 bytes with its pool against 732, frame 44 against 52). The
+libcalls agree in kind and order. The differences are:
+
+- Retail keeps the `m_infos` pointer in r8 and the record in r7. It forms the record address again after the `m_dirty` store (0x112)
+  and once more for the final store of Z (0x128), all from the same load of `m_infos`.
+- Retail copies the clamped height into a second register (r4) on every path to the last maximum.
+- Retail has two separate loads of the result, one after the final store and one for the paths without a result. Ours joins them.
+
+The cross product finding of this round does not apply, because the function has no such call. No source form was found that explains the
+repeated address. Attempts: 6 of 6.

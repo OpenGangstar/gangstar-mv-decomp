@@ -69,3 +69,8 @@ Form 3 recompiled unchanged. Weights are uses times REG_FREQ, that is the block 
   has `bge`. A `continue` in the arm does not change the prediction.
 
 No form that predicts retail in every point was found, so the sixth attempt is unused.
+
+## Weights (round 21, still 5 of 6 attempts)
+
+`this` must lose about 320 of its 2,300 weighted references to get retail's register. A helper with an early return that is inlined
+late would give the position branch 20.7 % and remove only about 185. No form was found, so the last attempt was not used.

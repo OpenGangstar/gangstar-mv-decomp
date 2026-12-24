@@ -21,3 +21,17 @@ Later attempts (worker r4-ui, 6 of 6 used):
    swap, and the loop comparison operands are swapped as well (`cmp r3, r0`).
 6. The first form with the TU's own dispatch views, compiled without `-fno-strict-aliasing`: the
    same difference as 5.
+
+## Round 21 (worker r21-d11)
+
+No proposal. The saved file loads the animator twice; retail loads it once.
+
+- The dead counting loop of retail (`cmp r2, r0` at entry, `cmp r0, r3` inside) came out of snippets with a list
+  `size()` that goes through a `distance(first, last)` helper, as in STLport.
+- The r4/r5 swap follows the reference frequency. The animator has five references in a block of 819, the node three in
+  blocks of 900, so the animator is coloured first and gets r4. Retail needs the animator block below about 540. It
+  is 351 while the size test is still separate, and 819 after GCC merges it with the loop exit. No form that
+  keeps the low value was found.
+
+Attempts so far: 25. Nineteen snippet forms (`h`, `i`, `j`, `k`, `m`) repeat the statement order of this function (call,
+size test, calls in the guarded block, return), so they are counted. This is far over the limit of 6.

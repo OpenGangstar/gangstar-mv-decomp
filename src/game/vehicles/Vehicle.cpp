@@ -2206,9 +2206,8 @@ void Vehicle::removePassenger(Character* passenger)
     }
 }
 
-// Near match, not selected: retail size, but different registers in the path of the first gear. The
-// function has to be here because it is the first to use the profiles, which gives them their place
-// at the start of the file's .bss block. See nonmatching/vehicles/Vehicle-adjustEnginePitch-00345b69.
+// Sets the progress within the current gear and the engine pitch from it. The first use of the
+// profiles is here, which gives them their place at the start of the file's .bss block.
 float Vehicle::_adjustEnginePitch(unsigned int speed)
 {
     using namespace gameloft::vehicle::gear_profiles;
@@ -2218,24 +2217,21 @@ float Vehicle::_adjustEnginePitch(unsigned int speed)
     float pitch;
     float weight;
     const float normalised = speedValue / soundMaximumSpeed;
-    if (profile.gearCount > 1) {
-        if (gear == -1 || gear == 1) {
-            const float firstShift = profile.shiftSpeeds[0];
-            weight = init11c = normalised / firstShift;
-            pitch = range * weight + profile.minPitch;
-            if (gear == -1 && firstShift < normalised)
-                pitch = profile.maxPitch;
-        } else {
-            const float lower = profile.shiftSpeeds[gear - 2];
-            init11c = (normalised - lower) / (profile.shiftSpeeds[gear - 1] - lower);
-            pitch = profile.shiftPitch + profile.minPitch + init11c * (range - profile.shiftPitch);
-            weight = 1.0f;
-        }
-    } else {
+    if (profile.gearCount <= 1) {
         init11c = (velocity.X * velocity.X + velocity.Y * velocity.Y + velocity.Z * velocity.Z)
             / (maxSpeed2a0 * maxSpeed2a0);
         pitch = range * init11c + profile.minPitch;
         weight = 0.0f;
+    } else if (gear == 1 || gear == -1) {
+        weight = init11c = normalised / profile.shiftSpeeds[0];
+        pitch = range * weight + profile.minPitch;
+        if (gear == -1 && profile.shiftSpeeds[0] < normalised)
+            pitch = profile.maxPitch;
+    } else {
+        const float lower = profile.shiftSpeeds[gear - 2];
+        init11c = (normalised - lower) / (profile.shiftSpeeds[gear - 1] - lower);
+        pitch = profile.shiftPitch + profile.minPitch + init11c * (range - profile.shiftPitch);
+        weight = 1.0f;
     }
 
     init11c = clamp(init11c, 0.0f, 1.0f);

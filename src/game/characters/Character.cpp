@@ -675,7 +675,38 @@ private:
 
 namespace glitch {
 namespace scene {
-class ISceneNode : public virtual IReferenceCounted {
+class ISceneNode;
+
+struct SceneNodeListHook {
+    SceneNodeListHook* next;
+    SceneNodeListHook* previous;
+};
+
+class SceneNodeIterator {
+public:
+    explicit SceneNodeIterator(SceneNodeListHook* hook) : node(hook) {}
+    ISceneNode& operator*() const;
+    SceneNodeIterator& operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    bool operator!=(const SceneNodeIterator& other) const { return node != other.node; }
+
+private:
+    SceneNodeListHook* node;
+};
+
+class SceneNodeList {
+public:
+    SceneNodeIterator begin() { return SceneNodeIterator(root.next); }
+    SceneNodeIterator end() { return SceneNodeIterator(&root); }
+
+private:
+    SceneNodeListHook root;
+};
+
+class ISceneNode : public virtual IReferenceCounted, public SceneNodeListHook {
 public:
     virtual void serializeAttributes(io::IAttributes*,io::SAttributeReadWriteOptions*) const;  // slot 0
     virtual void deserializeAttributes(io::IAttributes*,io::SAttributeReadWriteOptions*);  // slot 1
@@ -724,6 +755,10 @@ public:
     virtual void unobservedSlot44();  // slot 44
     virtual void unobservedSlot45();  // slot 45
     virtual void updateAbsolutePosition(bool recursive);  // slot 46
+    virtual void unobservedSlot47();  // slot 47
+    virtual void unobservedSlot48();  // slot 48
+    virtual void setUserPointer(void* pointer);  // slot 49
+    virtual void* getUserPointer();  // slot 50
     void slot0__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-collisions-splash-kick
     void slot0__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-particles-fx
     void slot0__f61() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-change-weapon
@@ -877,7 +912,15 @@ public:
             std::vector<ISceneNode*, core::SAllocator<ISceneNode*> >& nodes);
     const ISceneNodeDispatch__f38* dispatch__f38() const { return *reinterpret_cast<const ISceneNodeDispatch__f38* const*>(this); }
     ISceneNode* getParent() const;
+
+    unsigned char unknown12[0xf4 - 0xc];
+    SceneNodeList children;  // +0xf4
 };
+
+inline ISceneNode& SceneNodeIterator::operator*() const
+{
+    return *static_cast<ISceneNode*>(node);
+}
 }
 }
 
@@ -889,11 +932,22 @@ public:
 };
 }
 
+class SceneAnimationSet {
+public:
+    explicit SceneAnimationSet(int database);
+
+    unsigned char unknown0[0x38];
+};
+
 class AnimatorTreeSelector {
 public:
+    AnimatorTreeSelector();
+    void createTrees(glitch::scene::ISceneNode* node, SceneAnimationSet* set, bool shared, bool reset);
     void setBlend2Weights(int blender, float first, float second);
     void setBlend9Weights(int blender, float first, float second);
     void setBlend2_5Weights(int blender, float first, float second);
+
+    unsigned char unknown0[0x58];
 };
 
 struct SceneNode__f47 {
@@ -935,6 +989,16 @@ struct QueuedAnimation__f66 {
 
 class CharacterAnimator {
 public:
+    struct AnimationInfo {
+        glitch::scene::ISceneNode* root;
+        void* mesh;
+        glitch::scene::ISceneNode* shadow;
+        glitch::scene::ISceneNode* head;
+        int unknown16;
+        SceneAnimationSet* animationSet;  // +0x14
+        AnimatorTreeSelector* treeSelector;  // +0x18
+    };
+
     CharacterAnimator();
     ~CharacterAnimator();
     bool isCurrentMainAnimation(int animation) const;
@@ -2822,6 +2886,7 @@ public:
     LevelObject* lastVictim() const { return m_lastVehicle; }
     LevelObject* lastAttacker() const { return target; }
     bool canBurst() const;
+    void filterSpeed(int);
     void copStop();
     bool moveTo(glitch::core::vector3d<float> target);
     static bool b_isFireOn;
@@ -3086,6 +3151,7 @@ public:
     bool isKnockedOut() const;
     bool hasReachedDestination() const;
     bool getAnimationDataBaseID();
+    void bindAnimation(AnimationInfo& info, glitch::scene::ISceneNode* node, bool attachShadow);
     const void* dispatch__f32() const { return *reinterpret_cast<const void* const*>(this); }
     void setGuardZone(glitch::core::vector3d<float> position, glitch::core::quaternion rotation);
     bool lastWaypoint(glitch::core::vector3d<float>& position);
@@ -4143,6 +4209,7 @@ public:
 
 class GS3DStuff {
 public:
+    static void* FindAMesh(glitch::scene::ISceneNode* node);
     static unsigned int s_dt;
     static void draw3DLineBuffered(const Vector3& origin, const Vector3& endpoint, glitch::video::SColor color);
 };
@@ -4323,6 +4390,28 @@ public:
     AllInOneAnimation animation;  // +0x1c
 };
 
+// Drops a node. The first child that carries all-in-one data is detached, hidden and given back for reuse.
+bool dropAllInOne(glitch::scene::ISceneNode* node)
+{
+    if (!node)
+        return false;
+    if (node->getUserPointer()) {
+        for (glitch::scene::SceneNodeIterator it = node->children.begin(); it != node->children.end(); ++it) {
+            glitch::scene::ISceneNode* child = &*it;
+            AllInOneInfo* info = static_cast<AllInOneInfo*>(child->getUserPointer());
+            if (info) {
+                child->setUserPointer(0);
+                child->setVisible(false);
+                node->drop();
+                info->inUse = false;
+                return true;
+            }
+        }
+    }
+    node->drop();
+    return false;
+}
+
 // push_back has several callers in the retail unit. The explicit instantiation declaration keeps
 // GCC from inlining it early, as it does with a function that has a single caller.
 extern template void std::vector<const char*, GameAllocator<const char*> >::push_back(const char* const&);
@@ -4362,6 +4451,7 @@ std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> > gAllInOnes[4];
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" float acosf(float);
+extern "C" float sqrtf(float);
 
 template<class T> void glitch::core::vector3d<T>::rotateXYBy(double degrees, const vector3d<T>& center)
 {
@@ -4679,6 +4769,30 @@ void Character::goToIdle()
         dispatch__f8()->setAnimation(this, 83, 1.0f, false, 6, 125, false);
 }
 
+// Puts the character at the door it uses (2 is the passenger door) and leaves the vehicle.
+void Character::moveOutOfVehicle(bool)
+{
+    switch (doorIndex) {
+    case 2:
+        reparentNodeAndInheritOrientation(getVehicle()->passengerDoor, sceneNode);
+        break;
+    default:
+        reparentNodeAndInheritOrientation(getVehicle()->driverDoor, sceneNode);
+        break;
+    }
+    if ((movementFlags & 0x2000000) && getVehicle())
+        getVehicle()->removePassenger(this);
+    else
+        getVehicle()->setDriver(0);
+    setVehicle(0);
+    show(true);
+    reparentToWorld();
+    goToIdle();
+    intentions = 0;
+    movementFlags &= ~0x10000u;
+    resetCollisions();
+}
+
 namespace {
 inline unsigned int withMovementMode(unsigned int flags, unsigned int mode)
 {
@@ -4808,6 +4922,22 @@ glitch::core::vector3d<float> Character::getLinearVelocity() const
     }
     return glitch::core::vector3d<float>(getBody()->linearVelocity.x,
                                          getBody()->linearVelocity.y, 0.0f);
+}
+
+// Speed of the physics body in kilometres per hour. The name is descriptive; no original name is known.
+inline float getBodySpeed(const LevelObject* object)
+{
+    const b2Body* body = object->getBody();
+    const float x = body->linearVelocity.x;
+    const float y = body->linearVelocity.y;
+    return sqrtf(x * x + y * y) / 1000.0f * 3600.0f;
+}
+
+// Low-pass filter over the speed of the character or of the vehicle it is in.
+void Character::filterSpeed(int)
+{
+    const float speed = isInAVehicle() ? getBodySpeed(getVehicle()) : getBodySpeed(this);
+    filteredSpeed = speed * 0.0100000007f + filteredSpeed * 0.99f;
 }
 
 void Character::setDriveRecklessly(bool reckless)
@@ -5026,6 +5156,123 @@ void Character::shoot(bool held)
     lastCombatTime__f25 = now;
     lastShotTime = now;
     onCombat();
+}
+
+// The cross product of the reversed right vector and the Z axis.
+inline Vector3 getForwardFromRight(const Vector3& right)
+{
+    const float y = -right.Y;
+    const float z = -right.Z;
+    const float forwardY = z * 0.0f + right.X;
+    const float x = -right.X;
+    return Vector3(y + right.Z * 0.0f, forwardY, x * 0.0f + right.Y * 0.0f);
+}
+
+void Character::useWeapon(bool held)
+{
+    if (getWeapon()->getWeaponType() == 10)
+        shootingStopped = false;
+    coverLocked = false;
+    if (isCurrentPlayer() && !isInSnipingHUD() && !hurdling && !m_climbing && !state__f62
+        && (getWeapon()->getWeaponType() == 14 || getWeapon()->getWeaponType() == 15)) {
+        if (!isCurrentAnimation(121, isCovered()) || isAnimationEnded(isCovered())) {
+            if (target) {
+                turnToward(target->GetPosition(), false);
+                aim(0.0f, 0.0f);
+            } else if (isCovered()) {
+                turnToward(GetPosition()
+                        - getForwardFromRight(CameraManager::getInstance()->controller->getRight()),
+                    false);
+            }
+            if (isCovered())
+                coverLocked = true;
+            else
+                Application::GetInstance()->controls->enterSniping(true);
+            lastShotTime = Application::GetInstance()->subsystem->timer->getTime() + 300;
+        }
+    } else if (isInSnipingHUD()) {
+        shoot(false);
+    } else if (isCovered()) {
+        if (!isCurrentAnimation(121, true) || isAnimationEnded(true)) {
+            if (target)
+                turnToward(target->GetPosition(), false);
+            else
+                turnToward(GetPosition()
+                        - getForwardFromRight(CameraManager::getInstance()->controller->getRight()),
+                    false);
+            coverLocked = true;
+        }
+    } else if (isVisible()) {
+        if (!isCurrentSubAnimation(1)) {
+            if (isInAVehicle() && isCurrentMainAnimation(2)) {
+                if (isMainAnimationEnded())
+                    coverLocked = true;
+            } else if (isInAVehicle()
+                && (GameObjectManager::isBoat(vehicle__f39) || GameObjectManager::isMoto(vehicle__f39))
+                && (isCurrentMainAnimation(159) || isCurrentMainAnimation(156))) {
+                if (isMainAnimationEnded())
+                    setAnimation2(2, 1.0f, false, 6, 125, 0);
+            }
+        } else if (isSubAnimationEnded()) {
+            coverLocked = true;
+        }
+    } else {
+        shoot(false);
+    }
+
+    lastCombatTime = Application::GetInstance()->subsystem->timer->getTime();
+    if (getWeapon() && getWeapon()->isGrenade()) {
+        coverLocked = false;
+        if (held) {
+            setAnimation2(127, 1.0f, false, 6, 125, 0);
+            if (!isCovered()) {
+                if (isLocked())
+                    setNextAnimation2(1, 1.0f, true, 1, 125);
+                else
+                    setNextAnimation2(91, 1.0f, true, 1, 125);
+            }
+            if (target || isCurrentPlayer()) {
+                Vector3 delta;
+                glitch::core::position2d<int> center;
+                if (target) {
+                    delta = target->GetPosition() - GetPosition();
+                } else if (isCurrentPlayer()) {
+                    center = glitch::core::position2d<int>(0, 0);
+                    Application::GetInstance()->getScreenCenter(center);
+                    delta = Application::GetInstance()->sceneHolder->scene->collisionManager->getRayFromScreenCoordinates(
+                                center, CameraManager::getInstance()->camera).end - GetPosition();
+                }
+
+                Vector3 direction(delta);
+                direction.Z = 0.0f;
+                direction.normalize();
+                const glitch::core::CMatrix4<float>& transform = mountNode->getAbsoluteTransformation();
+                const Vector3 side(transform.M[0], transform.M[1], transform.M[2]);
+                const Vector3 forward(transform.M[4], transform.M[5], transform.M[6]);
+                const Vector3 backward = -forward;
+                const float sideCosine = glitch::core::clamp(side.dotProduct(direction), -1.0f, 1.0f);
+                const float forwardCosine = glitch::core::clamp(backward.dotProduct(direction), -1.0f, 1.0f);
+                const float sideAngle = acosf(sideCosine) * 57.295776f;
+                const float forwardAngle = acosf(forwardCosine) * 57.295776f;
+                const float horizontal = (90.0f - forwardAngle) / 90.0f;
+                const float front = glitch::core::clamp(GetFront().dotProduct(direction), -1.0f, 1.0f);
+                const float right = glitch::core::clamp(GetRight().dotProduct(direction), -1.0f, 1.0f);
+                const float frontAngle = acosf(front) * 57.295776f;
+                const float rightAngle = acosf(right) * 57.295776f;
+
+                delta.normalize();
+                const glitch::core::CMatrix4<float>& orientation = m_node->getAbsoluteTransformation();
+                const float upAngle = acosf(delta.X * orientation.M[8] + delta.Y * orientation.M[9]
+                        + delta.Z * orientation.M[10])
+                    * 57.295776f;
+                treeSelector->setBlend9Weights(
+                    AnimationManager::getInstance()->getAnimation(animationSetRef(), 127), horizontal,
+                    (90.0f - upAngle) / 45.0f);
+            }
+            unknown1472 = reinterpret_cast<LevelObject*>(getWeapon())->GetPosition() - GetPosition();
+            m_weaponOffsetValid = true;
+        }
+    }
 }
 
 inline bool Character::isDead() const
@@ -7145,6 +7392,20 @@ bool Character::orientTowards(glitch::core::vector3d<float>& direction)
     float angle = dot * 700.0f * 0.1;
     node->setRotation(node->getRotation() * rotationAroundZ(-angle * glitch::core::DEGTORAD));
     return dot < 0.01f && dot > -0.01f;
+}
+
+// Turn toward the walking direction relative to the camera, limited to 0.1 while a target is locked.
+glitch::core::quaternion Character::calculateRotation(float angle, float)
+{
+    vector3df direction = GetPosition() - CameraManager::getInstance()->getPosition();
+    direction = direction.normalize();
+    vector3df side = getForwardFromRight(direction);
+    side = side.normalize();
+    const vector3df front = rotationAroundZ(angle) * GetFront();
+    float turn = -side.dotProduct(front) * (m_rotateDirection ? -1.0f : 1.0f);
+    if (isLocked())
+        turn = turn > 0.1f ? 0.1f : turn < -0.1f ? -0.1f : turn;
+    return sceneNode->getRotation() * rotationAroundZ(turn);
 }
 
 void Character::reparentToWorld()

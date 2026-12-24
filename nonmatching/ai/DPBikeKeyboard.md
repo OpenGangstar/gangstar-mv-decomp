@@ -30,3 +30,15 @@ form itself has not been compiled.
 Every case edge has the same probability (12.5%) and frequency (1250), so the order of the case blocks is decided by
 ties. Lowering the edges of '1' and '2', or giving the inner tests 50%, did not give retail's order in the simulation.
 With changed probabilities it also moved the block of case 104, so it says little here. No proposal.
+
+## Diagnosis r21-d18 (no changed form compiled; attempts unchanged: 6)
+
+The saved form was recompiled unchanged; the simulator gives its real block order. Then all 40320 orders of the eight
+switch edges were simulated. 48 of them give retail's order, for example 66, 104, 98, '1', '2', 101, '3'/'4', with the
+default edge anywhere. In all 48 the last case edge is '3'/'4', 104 or 98, and '1', '2', 101 follow each other. So the
+switch edges are in another order than the case values, and no other change is needed.
+
+One way to reorder them is an explicit empty case that equals the default: GCC removes its edge and moves the last edge
+into the gap. This was modelled with up to two empty cases in each gap and up to six before '1', at most seven in
+total, with every removal order for up to five and a sample above that. None gives retail's order. The solutions found
+in a wider model need a case between '2' and '3', which cannot exist. No proposal.

@@ -86,7 +86,7 @@ class character;
 class root;
 class player;
 class as_value;
-class filter;
+struct filter;
 class bitmap_info;
 class character_def;
 struct render_state;
@@ -184,6 +184,50 @@ public:
     bool m_flag;
 };
 
+struct filter {
+    int type;                     // +0: 0 = drop shadow, 2 = glow
+    unsigned char color[4];       // +4: r, g, b, a
+    int unknown8[9];
+};
+
+// The filter array is never expanded in this file: retail calls resize and reserve.
+template <>
+class array<filter> {
+public:
+    array() : m_buffer(0), m_size(0), m_buffer_size(0), m_flag(false) {}
+    array(const array<filter>& other) : m_buffer(0), m_size(0), m_buffer_size(0), m_flag(false)
+    {
+        operator=(other);
+    }
+    ~array()
+    {
+        resize(0);
+        reserve(0);
+    }
+    void operator=(const array<filter>& other)
+    {
+        resize(other.size());
+        for (int i = 0; i < m_size; i++)
+            *(m_buffer + i) = other[i];
+    }
+    int size() const { return m_size; }
+    filter& operator[](int index) { return m_buffer[index]; }
+    const filter& operator[](int index) const { return m_buffer[index]; }
+    void resize(int newSize);
+    void reserve(int capacity);
+
+private:
+    filter* m_buffer;
+    int m_size;
+    int m_buffer_size;
+    bool m_flag;
+};
+
+struct effect {
+    int blendMode;                // +0
+    array<filter> filters;        // +4
+};
+
 // Tag-first 20-byte tu_string: byte 0 is the local length tag (-1 selects the heap
 // buffer at +12, capacity at +8); the word at +16 holds the 24-bit hash and a flag.
 class tu_string {
@@ -197,23 +241,23 @@ public:
     }
     tu_string(const char* text);
     tu_string(const tu_string& other);
+    tu_string(const char* text, int length);
+    void operator=(const char* text);
     ~tu_string()
     {
-        if (m_local.m_size == -1)
+        if (m_heap.m_all_ones == -1)
             free_internal(m_heap.m_buffer, m_heap.m_capacity);
     }
     const char* c_str() const
     {
-        if (m_local.m_size != -1)
-            return m_local.m_buffer;
-        return m_heap.m_buffer;
+        return m_heap.m_all_ones == -1 ? m_heap.m_buffer : m_local.m_buffer;
     }
     void resize(int new_size);
     void invalidate_hash() { m_hash = 0xffffff; }
 
 private:
     struct Local { signed char m_size; char m_buffer[15]; };
-    struct Heap { char m_all_ones; int m_size; int m_capacity; char* m_buffer; };
+    struct Heap { signed char m_all_ones; int m_size; int m_capacity; char* m_buffer; };
     union {
         Local m_local;
         Heap m_heap;
@@ -328,6 +372,11 @@ inline float infinite_to_fzero(float value)
     return 0.0f;
 }
 
+struct point {
+    point(float x = 0.0f, float y = 0.0f) : x(x), y(y) {}
+    float x, y;
+};
+
 struct matrix {
     matrix() { set_identity(); }
     void set_identity()
@@ -338,6 +387,11 @@ struct matrix {
     }
     void set_inverse(const matrix& other);
     void transform(rect* bound) const;
+    void transform(point* result, const point& p) const
+    {
+        result->x = m_[0][0] * p.x + m_[0][1] * p.y + m_[0][2];
+        result->y = m_[1][0] * p.x + m_[1][1] * p.y + m_[1][2];
+    }
     void concatenate_translation(float tx, float ty)
     {
         m_[0][2] = infinite_to_fzero(m_[0][0] * tx + m_[0][1] * ty + m_[0][2]);
@@ -386,6 +440,15 @@ public:
     enum type { UNDEFINED = 0, NUMBER = 2 };
 
     explicit as_value(const char* value) : m_flags(0), m_type(UNDEFINED) { set_string(value); }
+    explicit as_value(int value) : m_flags(0), m_type(NUMBER)
+    {
+        // The payload is only 4-aligned, so the double is stored as two words.
+        double number = value;
+        int* output = reinterpret_cast<int*>(&m_number);
+        const int* input = reinterpret_cast<const int*>(&number);
+        output[0] = input[0];
+        output[1] = input[1];
+    }
     ~as_value() { drop_refs(); }
 
     void set_string(const char* value);
@@ -413,12 +476,18 @@ public:
     void flush_buffered_text();
 };
 
+class player_context;
+
 class player {
 public:
+    player(player_context* context);
     root* get_root();
+    void set_workdir(const char* directory);
+    smart_ptr<root> load_file(const char* name);
 
     unsigned char unknown0[148];
     RenderFX* m_renderFX;  // +0x94
+    unsigned char unknown152[72];
 };
 
 class character_def {
@@ -470,6 +539,9 @@ public:
     void set_cxform(const cxform& color);
     const cxform& get_world_cxform();
     const matrix& get_matrix() const { return *m_matrix; }
+    const effect& get_effect() const { return *m_effect; }
+    void set_effect(const effect& value);
+    const matrix& get_world_matrix();
     void set_matrix(const matrix& value);
 
     unsigned char unknown4[0x2c - 4];
@@ -478,7 +550,8 @@ public:
     tu_string m_name;              // +0x44
     cxform* m_cxform;              // +0x58
     matrix* m_matrix;              // +0x5c
-    unsigned char unknown60[0xab - 0x60];
+    effect* m_effect;              // +0x60
+    unsigned char unknown64[0xab - 0x64];
     bool m_visible;                // +0xab
     unsigned char unknownAC[0xfa - 0xac];
     bool m_enabled;                // +0xfa
@@ -701,7 +774,7 @@ public:
 
     RenderFX();
     virtual ~RenderFX();
-    virtual bool Load(const char* file, gameswf::player_context* context);
+    virtual void Load(const char* file, gameswf::player_context* context);
     virtual void Unload();
     virtual void Update(int elapsed, bool render);
     virtual void UpdateCursor(Cursor& cursor, int elapsed);
@@ -778,6 +851,7 @@ public:
     int PreloadGlyphs(gameswf::character* character);
     void SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value);
     void SetMember(const char* characterName, const char* member, gameswf::as_value& value);
+    void SetMember(const char* characterName, const char* member, int value);
     void SetMember(const char* characterName, const char* member, const char* value);
     void ReplaceTexture(const char* name, glitch::video::ITexture* texture);
     bool PlayAnim(gameswf::character* character, const char* label, int flags);
@@ -1659,6 +1733,50 @@ void RenderFX::PreRender()
     gameswf::filter_engine::s_instance->run(root.get());
 }
 
+// Turns a stage position in pixels into the character's own coordinates (twips).
+gameswf::point GetLocalPosition(gameswf::character* character, float x, float y)
+{
+    gameswf::point input(x * 20.0f, y * 20.0f);
+    gameswf::point result;
+    gameswf::matrix world = character->get_world_matrix();
+    unsigned int storage[6];
+    gameswf::matrix& inverse = *new (storage) gameswf::matrix;
+    inverse.set_inverse(world);
+    inverse.transform(&result, input);
+    return result;
+}
+
+static inline bool hasFilter(gameswf::character* character, int filter)
+{
+    if (!character || filter < 0)
+        return false;
+    return filter < character->get_effect().filters.size();
+}
+
+void RenderFX::SetColorFilter(gameswf::character* character, int filter, unsigned int color)
+{
+    if (!hasFilter(character, filter))
+        return;
+
+    gameswf::effect value = character->get_effect();
+    gameswf::filter& entry = value.filters[filter];
+    switch (entry.type) {
+    case 0:
+        entry.color[0] = color;
+        entry.color[1] = color >> 8;
+        entry.color[2] = color >> 16;
+        entry.color[3] = color >> 24;
+        break;
+    case 2:
+        entry.color[0] = color;
+        entry.color[1] = color >> 8;
+        entry.color[2] = color >> 16;
+        entry.color[3] = color >> 24;
+        break;
+    }
+    character->set_effect(value);
+}
+
 void RenderFX::SetColorFilter(const char* characterName, int filter, unsigned int color)
 {
     SetColorFilter(Find(characterName), filter, color);
@@ -1887,6 +2005,12 @@ void RenderFX::SetMember(const char* characterName, const char* member, gameswf:
             ->setMember(character, memberName, value);
 }
 
+void RenderFX::SetMember(const char* characterName, const char* member, int value)
+{
+    gameswf::as_value memberValue(value);
+    SetMember(characterName, member, memberValue);
+}
+
 void RenderFX::SetMember(const char* characterName, const char* member, const char* value)
 {
     gameswf::as_value memberValue(value);
@@ -1904,6 +2028,33 @@ void RenderFX::ReplaceTexture(const char* name, glitch::video::ITexture* texture
         if (child && characterMethods(child).is(child, 33))
             static_cast<BitmapInfoView*>(characterMethods(child).getBitmapInfo(child))->setTexture(texture);
     }
+}
+
+// Creates the player, points it at the file's directory and loads the movie.
+void RenderFX::Load(const char* name, gameswf::player_context* context)
+{
+    if (!context)
+        context = s_default_context;
+
+    fileName = name;
+    player.set_ref(new (swf::MemHintDefault) gameswf::player(context));
+    player->m_renderFX = this;
+
+    {
+        gameswf::tu_string workdir;
+        const char* end = name + strlen(name);
+        while (end >= name && *reinterpret_cast<const signed char*>(end) != '/'
+               && *reinterpret_cast<const signed char*>(end) != '\\')
+            --end;
+        int length = end - name + 1;
+        if (length > 0) {
+            gameswf::tu_string directory(name, length);
+            player->set_workdir(directory.c_str());
+        }
+    }
+
+    root.set_ref(player->load_file(name).get());
+    SetContext(reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot);
 }
 
 bool RenderFX::PlayAnim(gameswf::character* character, const char* label, int)

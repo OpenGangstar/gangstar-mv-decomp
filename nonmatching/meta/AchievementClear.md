@@ -28,3 +28,16 @@ what keeps the replacement from happening in `read` is still open. It looks like
 pass; that is where to go on.
 
 No complete form can be proposed. A form with only the first change will still differ.
+
+## Diagnosis, round 21 (2026-12-24, r21-d16): where the base pointer is lost
+
+Only the saved form and the unit of the exact `Data::Behavior::read` were compiled, unchanged.
+
+- The load of the array pointer in the loop test (`D_base`) and the running pointer (`D_cur`) are equal behind the loop.
+  In both functions the first value range pass gives the later copy of `D_base` the range `[D_cur, D_cur]`. In `clear` it then
+  replaces the copy by `D_cur` (`operator delete[](D_cur - 8)`); in `read` it keeps `D_base`. Nothing before that pass differs: the
+  same statements and the same ranges are in both dumps.
+- When the header is copied, the PHI behind the loop therefore gets the end address on the entry edge here and the
+  loaded base pointer in `read`. The second value shares r0 with the first load, which is retail's code.
+- So the difference is whether the pass accepts the substitution, not the shape of the loop. Points-to data do not explain it:
+  neither pointer has a name tag in `read`. Still open.

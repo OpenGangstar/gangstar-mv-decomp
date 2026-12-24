@@ -32,3 +32,20 @@ Only the basic-block order differs:
 ## Next hypothesis
 
 The cause is likely the branch-probability tie-break in bb-reorder. Compare with the rendering worker's free-function result at 0x2a8dc8, which shares the body.
+
+## Round 21 (r21-d2)
+
+GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
+`return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
+it is outside, so the call is still there when the branch probabilities are set, and its values get later SSA versions.
+With that change alone all functions now in PhysicAttributes.cpp keep their exact bytes.
+
+The late call after `u > det` turns the probability of `return false` from 39% to 61%. The block-order simulator then gives retail's
+complete order, and the u product gets retail's operand order. The operand order of the tail (retail `qvec.c * edge2.c`)
+is still open. A form for the unit is written down as the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 one snippet repeated the compare, early return and cross product assignment of its positive arm, compiled in the present and in the proposed spelling. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
+is still open. A form for the unit is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
+
+## Attempt 9: `RayTriangleNamedCrossProduct.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user.
+Attempts so far: 9. A miss, worse than the saved form. The result is in `IntersectRayTriangle.md`.

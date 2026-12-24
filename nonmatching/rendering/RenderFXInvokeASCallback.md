@@ -33,3 +33,24 @@ result address), r8 args, sl name.
 Also make `is()` a real virtual on the same class, so that both calls go
 through OBJ_TYPE_REF. The extra copy of the sprite register came from the
 function-pointer view.
+
+## Diagnosis r21-d4 (nothing new compiled, still 6 attempts)
+
+The only cause is the block layout: retail has the same instructions, plus one more copy of `movs r0, #0` with its
+branch. The block-order simulator reproduces the saved form. It gives retail's order exactly, including that copy, when
+the direct path of a sprite gets at least 71% (now 50%) and the null exit of the first `get_ptr` test at least 71% (now
+22%). With 71% for both, the exit of the parent's type test must be about 61% or more, which it is now.
+
+71% is GCC's estimate for a branch that skips a call when nothing else is known. For the first branch this means that the
+code after the parent block runs in every case, so the null result is tested once after the two arms join
+(`sprite` chosen first, then `if (!sprite) return false`). For the second branch it means that GCC did not see a
+pointer comparison, which would make null unlikely. A comparison operator, a bool method or a conversion operator of
+weak_ptr does not hide it: all are inlined before the estimate (unrelated snippet). No source form is known that
+gives this, so there is no proposal.
+
+## Correction: snippets counted as attempts
+
+Worker r21-d4 compiled test snippets that repeat statements of this function: build/d4/snip/wp.cpp. They contain only the null test of the weak pointer; a borderline case, counted to be safe.
+Under the stricter snippet rule they count as attempts, although nobody had allowed attempts beyond the limit.
+The count is therefore 7 (6 earlier, 1 from the snippets). Where the text above calls these snippets unrelated or
+says that nothing new was compiled, this correction applies. The function's own text was not compiled in a changed form.

@@ -60,3 +60,15 @@ those two values are swapped as a result. Everything before and after is equal.
 - An `int` counter with `static_cast<unsigned int>(i) < count` gives `cmp count, i`.
 - A second view of the segment pool (`SSegmentPool`) stops GCC from reusing the array
   and stride of the first lookup in removeCollisions.
+
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+**createCollisions.** Only the inlined segment lookup differs: retail loads the group entry, the group table (+32),
+index and count, then the stride (+112) and last the array (+8). In buildCollisions `getSourceSegment` gives that
+order when its result is used at once. No form for createCollisions was found.
+
+**buildCollisions.** In the optimized dump the second `type == 10` test has 100 percent towards CreateCollisions and 0
+towards body creation, because jump threading removes the frequency of the type 1 edge from it. Retail needs the
+body arm to stay the likelier one. No source form known.

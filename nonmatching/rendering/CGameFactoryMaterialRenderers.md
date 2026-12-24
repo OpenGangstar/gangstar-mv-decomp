@@ -37,3 +37,17 @@ count, nested tests, a `switch`, and an inverted test with an early return (wors
 
 CGameFactory's function is the key function of its class. The source declares all virtual functions of
 `CColladaFactory` in retail vtable order for that reason.
+
+## Diagnosis, round 21 (r21-d13, no new attempt)
+
+The saved forms were compiled unchanged and give the sizes above (312 of 312 and 332 of 340 bytes). IRA's priorities
+explain the registers in both functions. For these values the dumps fit a spill cost of 8 times the reference frequency,
+plus the part of 8 times the hard-register reference frequency that exceeds 16 times the frequency of the calls crossed.
+
+- CLightFactory: `this` and `database` have 3536, `driver` has 3376. `driver` is pushed first and ends in sl. Retail's
+  order needs `driver` above `this` above `database`. `driver` would win if the calls it crosses in the name tests had a
+  frequency of about 169 instead of 118. The order of `this` and `database` would still be open, because
+  equal costs give `database` first.
+- CGameFactory: `driver` has 1520 and the address of the local environment 1912. Retail has `driver` above it.
+
+No source form with these frequencies is known, so there is no proposal.

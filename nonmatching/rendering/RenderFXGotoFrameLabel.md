@@ -23,3 +23,12 @@ in r6 and the sp copy in r7. Ours uses r9, sl, r7 and r6.
 
 ## Next hypothesis
 Change the pseudo order of `play`, for example by computing `!play` into a local before the type test.
+
+## Diagnosis by r21-d4 (saved form recompiled unchanged, still 6 attempts)
+IRA gives high registers in the order r8, sl, r9. Retail has `play` in sl and the call target in r9, so `play` was
+coloured before the target; and it has the guard offset (r6) coloured before the sp copy (r7). The order comes from
+cost / (conflicts + 1). In the saved form the block with the frame jump runs at 0.698 of the entry (the hint on the
+type test gives 99.96%), which makes target (1015) beat `play` (854) and the sp copy (2980) beat the guard (2666).
+Both orders turn round when that block runs at about 0.60 or less of the entry. So the hint on the type test is wrong:
+retail has a type test with a probability between about 50% and 85% that still falls through. Candidates are a `switch`
+with one case on the test, or gameswf's `cast_to<sprite_instance>(character)` helper followed by `if (sprite)`.
