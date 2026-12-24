@@ -6738,6 +6738,10 @@
           "kind": "code",
           "address": "0x2c01a1",
           "binding": "local"
+        },
+        "_ZNK14WeaponSelector10drawNumberEiRiii": {
+          "kind": "code",
+          "address": "0x2c0535"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -6838,11 +6842,6 @@
           "size": 24,
           "sha256": "0afd70a42e25e137dba77ad1d19acc928b78dd424de0e8521106cd44d6a567e3"
         },
-        "_ZNK14WeaponSelector10drawNumberEiRiii": {
-          "address": "0x2c0535",
-          "size": 168,
-          "sha256": "89d5acf683d8e963a6b2d9e8ef901868358e960eb44941eeb973a3fb5782d485"
-        },
         "_ZNK6Weapon11getAmmoTypeEv": {
           "address": "0x2c5529",
           "size": 4,
@@ -6862,6 +6861,12 @@
           "address": "0x363665",
           "size": 10,
           "sha256": "fdcde693f1dfe878191146cd63b075e91a5b3f56f1e5515748487ccd5eb328b5"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
         }
       },
       "external_globals": {
@@ -6895,6 +6900,12 @@
           "address": "0x5b9d84",
           "size": 72,
           "sha256": "8f13607b7204b40ae135172ea9af8dd000c299d76e4839a88f0b6fb369026479"
+        },
+        ".rodata._ZL12numberFormat": {
+          "address": "0x5b78f4",
+          "size": 4,
+          "sha256": "d1e97763888f249b8c91eea0fbb312fcc716428785195f66aa19dc6cdf431673",
+          "merged_foreign": true
         }
       },
       "jump_tables": {
