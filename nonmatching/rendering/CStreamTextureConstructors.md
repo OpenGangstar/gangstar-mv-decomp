@@ -30,3 +30,17 @@ Six attempts, and what they settled:
 
 Next step: find what makes GCC emit C1 before C2 with `-fno-data-sections`, and the source form of the path join.
 The strings need named sections, because setPoolMaterial's strings lie between them and the source path.
+
+## r21-d19: diagnosis and proposal (no new form compiled)
+
+The saved form was recompiled unchanged with `-fstack-protector`: C1 1524/1524 with 6 bytes different, C2 1524/1524 with 32.
+
+- The 6 bytes (both constructors) are the order of the three arguments of `glf::VJoinPath`. The retail function returns nothing (0x514024 and
+  0x513f2c set no result), and the saved form declares `char*`. With a `void` callee the scheduler sets r0 first, as in retail.
+  Proposal of round 21, high confidence for C1: `0x2e0828.md`.
+- The rest of C2: retail keeps both ATC format tables under one anchor, C1's at +0 and C2's at +8. Ours has them the other way round, because C2
+  is emitted first. GCC emits in the reverse of the call graph postorder, which starts from the newest nodes. In the `cgraph` dump the newest nodes are the
+  inline copies of `std::string::operator=(const char*)`, and the newest of all belongs to C1. For retail's order it must belong to C2. No source
+  form for that was found.
+
+Attempts stay at 6.

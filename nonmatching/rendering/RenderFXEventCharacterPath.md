@@ -30,3 +30,10 @@ Three forms are in the research document (218, 216 and 214 bytes) and three belo
 `MenuManager::topSetVisible` had the same difference and matches with the weak pointer read of
 `menufx.cpp` (`get_ptr_inline`): the test for a dead object is marked unlikely, and the proxy's
 `operator delete` tests for null. The null test disappears early but keeps `free_internal` in line.
+
+## r21-d19: diagnosis and proposal (no new form compiled)
+
+The saved form with the flags of `tu-menu-state` plus `-fsigned-char`: 206/202 bytes, 174 differ. The simulator gives retail's order when the edge to
+the deletion of the weak proxy has 50% instead of 29%, which the null test before `delete` causes. The proposal of round 21 (`0x35bfc0.md`, confidence medium
+to high) adds that, one single return, and a named pointer to the static buffer. `-fsigned-char` leaves all 242 functions of the unit unchanged,
+also together with the new class declarations. Attempts stay at 6.

@@ -50,3 +50,7 @@ Predicted frequency of the type 2 block, from the tree heuristics (opcode 28%, c
 The last two rows would match, but no source for them was found that leaves no other trace in the code. The listing
 compares only with 1 and 2, and the type 2 block has a call and ends at the return. The last attempt should
 not be spent on a guess. Attempts: 5, unchanged.
+
+## r21-d19
+
+Read again under the stop rule; nothing was compiled for this function and nothing was added to the analysis. Attempts: 5, unchanged.

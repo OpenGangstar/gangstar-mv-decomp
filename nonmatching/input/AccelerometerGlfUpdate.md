@@ -37,3 +37,11 @@ Later attempts (worker r4-ui; the total is 7, one over the limit of 6):
 6. An inline `isDown(mask)` getter returning `(flags & mask) != 0`: 212 bytes, same as form 2.
 7. Both tests through `isDown` with `__builtin_expect`: 196 bytes, block order as in retail,
    registers as in form 5.
+
+## r21-d19: diagnosis and proposal (no new form compiled)
+
+The saved form was recompiled unchanged: 212/212 bytes, 94 differ (block order and the scratch registers r1/r2). A proposal with high confidence
+was written for the user's decision (`0x3688d0.md` of round 21): key 34 is a pair of bitfields as in the exact `Application::UpdateKeys`, and the test
+is `if (keys[34].IsReleased()) ... else if (keys[34].IsDown()) ... else ...` with `IsReleased() = !IsDown() && WasDown()`. Jump threading keeps the
+old frequencies there, and the simulator then gives retail's block order. The rotation of the reload registers points to the same source order.
+Attempts stay at 7.
