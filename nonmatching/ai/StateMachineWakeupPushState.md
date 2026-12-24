@@ -108,3 +108,19 @@ The block layout now agrees with retail in full, including the clamp at 0x54 and
 From 0x52 to the end the code equals retail, except for call fields.
 
 Attempts so far: 11.
+
+## Visit of 2026-12-25 (r29-w8): diagnosis, no new form compiled (11 attempts in total)
+
+Dumps of the unchanged attempt 11 form. Its register differences have one cause:
+
+- `position` is read before `fillLength = 1`, so FRE merges it with the `last` of the full test. On the edge where
+  `last == limit`, vrp2 then replaces it by `limit`, and dom2 keeps that because `limit` is the first operand of the
+  test. So `limit` lives across CustomAlloc and gets r5. In retail `last` does (`subs r5, r5, r1` at 0x68).
+- `size()` reads `last` after the store to `fillLength`, which is in memory because `max` takes its address. FRE does
+  not merge that load, and RTL cse turns it into the register of `last`. If `position` were also read after the store,
+  both would share that register, which is retail's code, and the operand order (limit, last) could stay.
+- With `last` as the older name (attempt 10) dom2 keeps `last`, but the test is then `cmp last, limit`. Both
+  properties of retail together need the late read of `position`.
+
+To look for next: a way in which the growth path reads `position` after `fillLength` is stored. Passing `last` or
+`end()` as an argument always reads it before.
