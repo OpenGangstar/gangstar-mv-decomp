@@ -33,3 +33,23 @@ These produced byte-identical output to each other:
   the cheapest of the three loop registers, which puts it in ip as in retail.
 
 Full text: round 21 proposal for 0x36f2cc, confidence medium to high for the layout and medium for the whole function. No new form was compiled in this round; the attempt count is unchanged.
+
+## Round 22: the approved extra attempt (attempts so far: 7): miss, 280 of 276 bytes
+
+The user approved one compile of the round 21 text. `round22.patch` is that text applied to `src/game/audio/SoundManager.cpp`, together
+with `getPlaylistIndexFromString`; both were compiled once in the same build with the flags of `tu-sound-manager`. The other
+73 compared functions of the unit did not change. 209 bytes differ outside relocated fields, from +0x0c on.
+
+Confirmed:
+- The order of the main path is retail's: loop, `Stop`, return, latch, `return -1`, then the creation path. The `continue` is right.
+- The `finished` value is tested, the free list and `new CSound` follow in retail's order, and the calls are the same.
+
+Remaining differences:
+- The reset of `channel` to 0 is out of line (`bgt` to +0x74, after the return). Retail keeps it in line with `ble` over it.
+- Registers of the loop: retail has 592 in r1, the entry offset in r2, `this` in r5, the channel in r4 and the counter in ip. Ours has
+  592 in r3, the offset in r2, `this` in r4, the channel in r7 and the counter in fp.
+- Frame of 92 bytes against 100. Retail keeps the GOT base in a stack slot and the first handle's address in r9; ours keeps the GOT
+  base in r5 and that address in a slot.
+
+The path string is a literal in this form. With it, the constructor also has to use the literal instead of `kSourcePath`, and stays
+exact at object level. The pool was not checked by the linker.

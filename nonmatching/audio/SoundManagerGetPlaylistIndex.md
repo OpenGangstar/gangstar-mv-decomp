@@ -15,3 +15,22 @@ whole `SoundManager.cpp` translation unit with this function and the constructor
 - Forms tried: `size()` in the arguments (340 B), a local start pointer (308), range checks first
   (340, same bytes), finish and start locals (312), finish locals with repeated start tests (336),
   leaving the loop with `break` (328, the form kept here), and the storage pointer read first (340).
+
+## Round 22: the approved extra attempt (attempts so far: 8): miss, 344 of 348 bytes
+
+The count is the seven forms above and this one. The user approved one compile of the round 21 text. It is saved with
+`_getReadySound` in `SoundManager-getReadySound-0036f2cd/round22.patch` and was compiled once in `src/game/audio/SoundManager.cpp` with the
+flags of `tu-sound-manager`. 159 bytes differ outside relocated fields, the first at +0x0c (a literal offset).
+
+Confirmed:
+- `extern template class basic_string<char>` delays the inlining of `compare`: both finish pointers and the second storage end are
+  loaded before the first small-string test, as in retail.
+- The found block is behind the loop, and the frame is 100 bytes as in retail. The start of the function matches up to the literal
+  offsets and the set-up of the loop.
+
+Remaining differences:
+- Loop counter: retail has it in r6, ours in fp. The GOT base and the guard slot are in fp and r9 in retail, in r9 and sl in ours.
+- The second storage end is copied to r8 in retail and stays in r1 in ours. The order of the first loads differs: retail loads the
+  storage end of the playlist, then the finish of the name, then the finish of the playlist.
+- The length test before the found block ends in `bgt` back to the loop in retail and in `ble` to the found block in ours. Retail also
+  saves the index before the destructor call there, ours after it.
