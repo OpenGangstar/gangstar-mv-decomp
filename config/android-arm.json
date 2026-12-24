@@ -9765,6 +9765,14 @@
           "kind": "code",
           "address": "0x36388d"
         },
+        "_ZN7ASprite15GetAnimDurationEi": {
+          "kind": "code",
+          "address": "0x3638d5"
+        },
+        "_ZN7ASprite9GetAFrameEii": {
+          "kind": "code",
+          "address": "0x36392d"
+        },
         "_ZN7ASprite10GetAnimIdxEPKc": {
           "kind": "code",
           "address": "0x3639a1"
@@ -9834,6 +9842,10 @@
           "kind": "code",
           "address": "0x364b29"
         },
+        "_ZN7ASprite8Renderer3EndEv": {
+          "kind": "code",
+          "address": "0x364de1"
+        },
         "_ZN7ASprite8RendererD1Ev": {
           "kind": "code",
           "address": "0x364e99"
@@ -9846,9 +9858,17 @@
           "kind": "code",
           "address": "0x364f05"
         },
+        "_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
+          "kind": "code",
+          "address": "0x364f5d"
+        },
         "_ZN7ASprite14CreateRendererEN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
           "kind": "code",
           "address": "0x3651a1"
+        },
+        "_ZN7ASprite8RendererC2EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
+          "kind": "code",
+          "address": "0x3651ed"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -9883,6 +9903,21 @@
           "size": 36,
           "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
         },
+        "_ZN6glitch5video12IVideoDriver11setMaterialERKN5boost13intrusive_ptrINS0_9CMaterialEEEhPKNS3_INS0_19CVertexAttributeMapEEE": {
+          "address": "0x465db5",
+          "size": 440,
+          "sha256": "de79e2b33a46caf16b4e9c2553641548c92d5747fa775fc402d3b46996bc5a80"
+        },
+        "_ZN6glitch5video14CVertexStreams25updateHomogeneityInternalEb": {
+          "address": "0x42ac29",
+          "size": 60,
+          "sha256": "e8ca20801e96fb2cc46b9baa4d568a90ca7d59a727b0d788913668e500f8a351"
+        },
+        "_ZN6glitch5video14CVertexStreams8allocateEhj": {
+          "address": "0x42b19d",
+          "size": 92,
+          "sha256": "494e8d1d2107b2a14c4c2aa08f47983fd5ca746aef1ca3035f525d09e84e1d78"
+        },
         "_ZN6glitch5video14CVertexStreamsD1Ev": {
           "address": "0x42aaed",
           "size": 34,
@@ -9898,25 +9933,45 @@
           "size": 32,
           "sha256": "52c8ea30f9818f607ff03ad34357fbe080360e2bf7f0350797ef1ccfda3f2e0e"
         },
+        "_ZN6glitch5video24CMaterialRendererManager22createMaterialInstanceENS0_15E_MATERIAL_TYPEE": {
+          "address": "0x4401c9",
+          "size": 140,
+          "sha256": "79558d88b5ec061b4513e4ada79524ff429609781100eeb0540fbe82217bff32"
+        },
         "_ZN6glitch5video6detail14SMapBufferBaseINS0_19E_BUFFER_MAP_ACCESSELS3_4EED2Ev": {
           "address": "0x363891",
           "size": 68,
           "sha256": "3581868e3effd54cefbb29d6e76ebf68814b5e45fd6a8f17da83a79932a656d7"
+        },
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+          "address": "0x437e5d",
+          "size": 130,
+          "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
         },
         "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
           "address": "0x42b531",
           "size": 118,
           "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802"
         },
-        "_ZN7ASprite8RendererC1EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
-          "address": "0x364f5d",
-          "size": 580,
-          "sha256": "38266e7b0e2c0b697b9bf78b094151e07179d194327397cd5ed04454b71f2819"
+        "_ZN6glitch5video7IBuffer5resetEjPvb": {
+          "address": "0x42b6e9",
+          "size": 190,
+          "sha256": "2131821e0340cb269e9c70beb086c04dac73b0d0bd230f85a830c64f4fa3a3ca"
         },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
+          "address": "0x439319",
+          "size": 52,
+          "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
+        },
+        "_ZNK6glitch5video9CMaterial12getTechniqueEv": {
+          "address": "0x4336a1",
+          "size": 52,
+          "sha256": "44ef12a106aea715ef916dcd0e914ef803670992abf0f250e4003923be6ed6f4"
         },
         "_ZNK7ASprite11PaintModuleEiiii": {
           "address": "0x363f35",
@@ -9932,6 +9987,12 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
         },
         "__aeabi_fmul": {
           "address": "0x27f18c",
@@ -10058,6 +10119,18 @@
               "_ZN6glitch2psL5vHalfE"
             ]
           ]
+        }
+      },
+      "local_extras": {
+        "_ZN6glitch5video24CVertexStreams_setStreamEPNS0_14CVertexStreamsEPNS0_13SVertexStreamERKNS0_17SVertexStreamDataE": {
+          "retail_name": "_ZN6glitch5video14CVertexStreams9setStreamEPNS0_13SVertexStreamERKNS0_17SVertexStreamDataEb.clone.5",
+          "address": "0x363de9",
+          "size": 58,
+          "padding": "c046",
+          "verified": {
+            "sha256": "8cfd5360b761dc52c5ac32eda614d0ad8d0a550914e1c755cd5bd802e6b5688a",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       }
     },
