@@ -12698,6 +12698,10 @@
           "kind": "code",
           "address": "0x2e2e59"
         },
+        "_ZN20AmbulanceSideMission7dropOffEN6glitch4core8vector3dIfEEi": {
+          "kind": "code",
+          "address": "0x2e2e71"
+        },
         "_ZN20AmbulanceSideMission6pickUpEN6glitch4core8vector3dIfEERiRfi": {
           "kind": "code",
           "address": "0x2e2fad"
@@ -12825,6 +12829,11 @@
           "size": 12,
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
+        },
+        "_ZN11SideMission20isInCheckpointsRangeEN6glitch4core8vector3dIfEERSt6vectorIP10CheckpointSaIS6_EE": {
+          "address": "0x2e40b5",
+          "size": 80,
+          "sha256": "2e2c19ac6b39c84f9f47ec48394c29d81d27853f1ef5112468a66b887ed7a03e"
         }
       },
       "external_globals": {

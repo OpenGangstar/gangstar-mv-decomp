@@ -15,7 +15,7 @@
 // SideMission's virtual order is read from retail _ZTV11SideMission (all pure) and
 // _ZTV20AmbulanceSideMission. Retail side-mission destructors are not virtual.
 // AmbulanceSideMission's key function is begin, so its vtable is emitted here (an
-// uncredited extra); dropOff is still open. The checkpoint vector follows
+// uncredited extra). The checkpoint vector follows
 // the STLport layout: an allocator proxy holds the end-of-storage pointer, and
 // deallocation goes through the out-of-line std::allocator member.
 
@@ -204,6 +204,8 @@ public:
         if (_M_start)
             _M_end_of_storage.deallocate(_M_start, _M_end_of_storage._M_data - _M_start);
     }
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int index) { return _M_start[index]; }
     void clear()
     {
         if (_M_start != _M_finish)
@@ -251,6 +253,7 @@ public:
         vector3d<float> position);
     static void disableCheckpoints(CheckpointVector& checkpoints);
     static bool isInCheckpointRange(vector3d<float> position, Checkpoint* checkpoint);
+    static bool isInCheckpointsRange(vector3d<float> position, CheckpointVector& checkpoints);
     static void getCheckpoints(int type, CheckpointVector& checkpoints);
     static int calculateTime(vector3d<float> from, vector3d<float> to, int speed, int level);
     static float calculateMoney(vector3d<float> from, vector3d<float> to, int rate, int level);
@@ -284,9 +287,9 @@ public:
 private:
     Checkpoint* checkpoint;             // +0x20
     CheckpointVector hospitals;         // +0x24
-    int pickUpTime;                     // +0x30, counts down while the patient gets in
+    int pickUpTime;                     // +0x30, counts down while the patient gets in or out
     bool pickedUp;                      // +0x34
-    bool delivered;                     // +0x35
+    bool delivered;                     // +0x35, set in the range of a hospital
 };
 
 void AmbulanceSideMission::end()
@@ -328,6 +331,43 @@ void AmbulanceSideMission::clean()
     removeCheckpoint(checkpoint);
     disableCheckpoints(hospitals);
     pickUpTime = 0;
+}
+
+// Stops the vehicle at a hospital, runs the exit script halfway through the timer, and then
+// lets the vehicle go. Returns true when that is done.
+bool AmbulanceSideMission::dropOff(vector3d<float> position, int elapsed)
+{
+    if (!delivered) {
+        for (int i = 0; i < hospitals.size(); ++i) {
+            if (hospitals[i] && isInCheckpointRange(position, hospitals[i]))
+                delivered = true;
+        }
+    }
+    bool done = false;
+    if (delivered) {
+        if (!Player::s_player->getVehicle()->isImmobilized()) {
+            ScriptManager::getInstance()->getScript(79, (Script::eType)0)->run();
+            Player::s_player->getVehicle()->immobilize();
+            pickUpTime = 600;
+            if (isInCheckpointsRange(position, hospitals))
+                disableCheckpoints(hospitals);
+            return false;
+        }
+        pickUpTime -= elapsed;
+        if (pickUpTime <= 300) {
+            if (pickedUp) {
+                pickedUp = false;
+                ScriptManager::getInstance()->getScript(78, (Script::eType)0)->run();
+                return false;
+            }
+            done = pickUpTime <= 0;
+            if (done) {
+                delivered = false;
+                Player::s_player->getVehicle()->mobilize();
+            }
+        }
+    }
+    return done;
 }
 
 // Stops the vehicle at the patient, sends the player to the nearest hospital, and once the

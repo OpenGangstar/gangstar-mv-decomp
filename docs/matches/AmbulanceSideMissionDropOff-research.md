@@ -1,5 +1,36 @@
 # AmbulanceSideMission::dropOff (0x2e2e70, 316 bytes)
 
+## Update 2026-12-25: matched
+
+All 316 bytes match with GCC 4.4.0, and the whole unit `tu-ambulance-side-mission` is exact. It took two attempts in round 29, nine
+in total.
+
+The result is kept in one variable, the two paths that run a script return at once, and the end of the timer is stored before it is
+tested:
+
+```cpp
+bool done = false;
+if (delivered) {
+    ...
+            if (pickedUp) { ...; return false; }
+            done = pickUpTime <= 0;
+            if (done) { ... }
+}
+return done;
+```
+
+Two things follow from this when GCC predicts the branches:
+
+- The comparison has two uses, so it is not folded into the branch and gets no sign heuristic.
+- The false edges of `pickUpTime <= 300` and `done` lead to the block that merges the result, not directly to the return. They get
+  no early return heuristic. The tests have 50% and 29%.
+
+The last block is then warmer than the block of the started script (43 against 38). The flag, which the last block stores as its zero, comes
+before the offset 52 in the allocator and gets r3. The form with `return done` directly after the test (the first attempt of the round)
+had the right registers, but the last block was warm enough to be placed in line.
+
+## History before the match
+
 Status: nonmatching (block layout). Source is in
 AmbulanceSideMissionDropOff.cpp.
 
