@@ -32,7 +32,7 @@ Free recheck 2026-12-25 (not counted), `Weapon::AOEDamage` (0x2c5c40): `WeaponAO
 
 ## Round 28 (r28-d2)
 
-No form of this function was compiled, and no dump of it was made: an earlier worker had that command denied. The numbers
+During the diagnosis no form of this function was compiled, and no dump of it was made: an earlier worker had that command denied. The numbers
 below come from dumps of the exact sister function `Character::AOEDamage` (0x3142d8) and are calculated for this one.
 
 - GCC numbers the slots by summed reference frequency. With E for the entry block, F for the block with the cone test and G for the
@@ -40,7 +40,25 @@ below come from dumps of the exact sister function `Character::AOEDamage` (0x314
 - In the saved form E is 54, F 48 and G 14, so the slot comes third. The two addresses are equal and keep their order.
 - F and G keep the frequency from before jump threading. They depend on where the condition with the friend test starts.
 - A hint on the cone test raises G to 48. The radius then costs more than the addresses (2496 against 1968) and takes a register.
-- Proposed (medium confidence, not compiled): `if (!data) continue;`, then the other pointer tests and the friend test in one
+- Proposed (medium confidence): `if (!data) continue;`, then the other pointer tests and the friend test in one
   condition. Calculated: F 67, G 19, retail's slot order, the same registers and the same block order.
 
-Attempts: 6, unchanged.
+### Result of the extra compile (attempt 7, allowed by the user)
+
+The proposed filter was compiled once in `tu-weapon`: a miss, 760 of 768 bytes, worse than the saved form.
+
+```cpp
+if (!data)
+    continue;
+if (!*data || *data == source
+    || (source && GameObjectManager::isCharacter(source) && GameObjectManager::isCharacter(*data)
+        && FactionsManager::getInstance()->isFriendly(static_cast<Character*>(*data)->faction,
+                                                      static_cast<Character*>(source)->faction)))
+    continue;
+```
+
+The GOT base lost r9 and is spilled to sp+0x1c; r9 holds an address used in the loop instead. The calculation had 2744 for the GOT
+base against 2576 for `radius` and 2032 for the addresses, assuming equal conflict counts. That assumption or the hand-written
+flow graph is wrong. The saved form (`WeaponAOEDamage.cpp`, 14 bytes) stays the best one.
+
+Attempts: 7.
