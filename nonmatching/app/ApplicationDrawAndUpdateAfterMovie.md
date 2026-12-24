@@ -52,3 +52,20 @@ Forms tried:
    (`subs #4`, `lsls #3` as in retail), but GCC puts `colors` first in `.bss`, which breaks
    `_Update`.
 6. As 4 with the shared class views and the real data definitions: 1580 bytes (the patch).
+
+## Diagnosis, round 21 (2026-12-24, r21-d16)
+
+**UpdateAfterMovie.** The present verifier cannot select it alone. Placeholder rows already reserve `colors` and its guard, but
+no code may refer to a placeholder, and unreferenced objects come after all functions in `.bss`. The `open_extras` rule (v3.7.17)
+lets an unmatched function of the unit be compiled in place, which gives the right order, but the compiled size must be
+retail's. `_Draw` therefore has to reach 1584 bytes first; it need not be exact. Nothing was compiled for UpdateAfterMovie (1 attempt).
+
+**_Draw.** The saved sixth form was recompiled unchanged on the present source (without the patch's copy of PostPostInit).
+Its body differs in two places only, and both have an explanation from an exact function:
+
+- The viewport table is read twice with separate shifts in retail. A flat array read at `[index * 2]` and `[index * 2 + 1]` does that
+  in the exact `PhysicAttributes::AddDynamicCollisionShapes`; an array of structures is merged by the first CSE pass.
+- `gCollisionSegmentHandles.size()` has the code of the exact `removeCollisions` (0x2d3a14): an iterator with a user-written copy
+  constructor, and `size()` copying `start` first.
+
+The remaining moved instructions stand next to these two places. The full text is in the round 21 proposal for 0x28d5f8.

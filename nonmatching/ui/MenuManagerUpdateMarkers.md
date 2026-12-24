@@ -38,3 +38,14 @@ Forms tried:
 4. Constructors only (same bytes as form 1).
 5. Constructors, copy constructor and operator=: closest, kept.
 6. Form 5 plus a WCH-style `rect<float>` bounds object: further away.
+
+## Diagnosis, round 21 (2026-12-24, r21-d16)
+
+Only the saved form was compiled, unchanged. All differences have a cause, and
+`rollout/r21/proposals/0x358560.md` in the pool folder holds a complete body (medium confidence):
+
+- `maxX` has one use, so its load moves behind the first subtraction and the Map pointer has to live across the
+  call. The `rangeX = map->maxX; rangeX -= minX;` form of `_positionMapOnPoint` keeps all four loads together.
+- `y - top` must be computed before `TargetMarker::getInstance`. GCC moves the subtraction behind the call, but uses the
+  `top` already loaded for the condition.
+- The marker list is the STLport list of MiniMap.cpp (`begin()` before `end()`), advanced separately in both branches.

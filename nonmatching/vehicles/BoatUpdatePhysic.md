@@ -42,3 +42,10 @@ a local copy of the state, `state == 1 || state == 3`, and a `switch` on the sta
 In Boat the zero arm lies at the end of the function (0x3393b8) and jumps back into the division block, and nothing
 was calculated for that. The same rule (a condition on one local is predicted at 50 percent, without a predictor) may apply to the other
 block groups of point 1.
+
+## Round 21 (2026-12-24, r21-d16)
+
+Form 6 was recompiled unchanged. One detail for point 1: in retail both tests of the drag (`field1a9` and `speed > 0.5f`, at 0x778
+and 0x78c) jump to one zero arm at 0x49a. Our build has two zero arms (0x4b0 and 0x5a6 in our listing), and the first also holds a load that
+belongs to the code after it. No cause was found, and the function was not analysed further. The same drag question is open in Car
+and Moto, so a result there should be tried here first.

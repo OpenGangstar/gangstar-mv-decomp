@@ -32,3 +32,18 @@ Not tried: attempt 6 with `if (vertical) ... else ...` in the inner test.
 
 Slot names in the patch (`v68`, `Handle`, `Timeline`, `ContactSurface`) are
 descriptive guesses. Offsets and call targets come from the listing.
+
+## Diagnosis, round 21 (2026-12-24, r21-d16)
+
+Attempt 5 was recompiled unchanged from its original base (blob 5e376752; the patch no longer applies to the present file). The block
+order simulator reproduces its layout, so the retail layout was searched by changing branch estimates in it.
+
+- `resetMotion` block: retail tests `v68()` first and `mode == 8` second, with 4 placed in line. This is the nested ternary with a handle
+  around `v68()` (50%), as in attempt 6.
+- Inner `updateMotion(..., v68() ? 4 : 2)`: the 2 is in line in retail. This needs an estimate of 29 to 39% for the 4, which the
+  call predictor gives without a handle around this `v68()`. Attempt 5 has the handle and 50%.
+- `updateAbsolutePosition` block: retail has it out of line, behind the sound block. With 29% (no handle on the scene node) and an
+  even estimate for `looped`, the simulator moves it there. Attempt 5 has 50% and 29% for these.
+- The best set of estimates still leaves 3 of 64 block neighbours wrong, all around the `updateMotion(..., 4)` arm for mode 9, which
+  retail has before the sound block. Applying the three source readings above together leaves 8. They are therefore hints,
+  not a complete form, and no proposal was written.
