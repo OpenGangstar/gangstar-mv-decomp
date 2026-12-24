@@ -34471,6 +34471,10 @@
         "_ZN8RenderFX10SetTextureEPKcPN6glitch5video8ITextureEb": {
           "address": "0x3b54fd",
           "kind": "code"
+        },
+        "_ZN6MenuFX7PopMenuEv": {
+          "kind": "code",
+          "address": "0x3b55d9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -35067,6 +35071,11 @@
           "size": 12,
           "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
           "plt_got": "0x674028"
+        },
+        "_ZNK7gameswf8weak_ptrINS_9characterEE7get_ptrEv": {
+          "address": "0x378879",
+          "size": 48,
+          "sha256": "7ecae7477208111ff9c2e73150a22daa73a75a8312f097fec9d5f3bb712d2e9f"
         }
       },
       "external_globals": {
@@ -35250,6 +35259,23 @@
           "address": "0x5c8024",
           "size": 116,
           "sha256": "56eb7c360465649b88d421fb4b1ecdf42ee4863ce1e1de820c4ad956dacf3150"
+        },
+        ".rodata._ZL13hideAnimation": {
+          "address": "0x5c4b3c",
+          "size": 8,
+          "sha256": "fb439ccfa9000de49ef011968911172d76db4748d6ad559af5704e4c4e0c8ae8",
+          "merged_foreign": true
+        },
+        ".rodata._ZL16focusInAnimation": {
+          "address": "0x5c81a4",
+          "size": 12,
+          "sha256": "3d08da985220747de9e6f3e4678346fa7d0c318551160bdae275d63ccf801d16"
+        },
+        ".rodata._ZL13showAnimation": {
+          "address": "0x5c4b44",
+          "size": 8,
+          "sha256": "688496160447b3c6bbd7152398fefa98bef1261106bd834cca86ed9fd27d8cb6",
+          "merged_foreign": true
         }
       },
       "static_initializer": {

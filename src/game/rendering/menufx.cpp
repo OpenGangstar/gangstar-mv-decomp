@@ -158,8 +158,11 @@ public:
         int old_size = m_size;
         for (int i = new_size; i < old_size; i++)
             (m_buffer + i)->~T();
-        if (new_size != 0 && new_size > m_buffer_size)
+        if (new_size == 0) {
+            // Nothing to allocate.
+        } else if (new_size > m_buffer_size) {
             reserve(new_size + (new_size >> 1));
+        }
         for (int i = old_size; i < new_size; i++)
             new (m_buffer + i) T();
         m_size = new_size;
@@ -327,7 +330,10 @@ template <class T>
 struct weak_ptr {
     void operator=(T* object);
 
-    T* get_ptr()
+    T* get_ptr() const;
+    // Expanded queries. One method per release and per group of callers: whether GCC expands a query
+    // before or after its branch estimates depends on the number of callers in this file.
+    T* get_ptr_reset()
     {
         if (m_ptr && !m_proxy.m_ptr->alive) {
             m_proxy = 0;
@@ -343,6 +349,19 @@ struct weak_ptr {
         }
         return m_ptr;
     }
+
+    T* operator->()
+    {
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
+        }
+        return m_ptr;
+    }
+    template <class S>
+    S* get_ptr_reset_as() { return static_cast<S*>(get_ptr_reset()); }
+    template <class S>
+    S* get_ptr_inline_as() { return static_cast<S*>(operator->()); }
 
     smart_ptr_proxy m_proxy;
     T* m_ptr;
@@ -557,6 +576,9 @@ public:
     bool m_visible;                // +0xab
     unsigned char unknownAC[0xfa - 0xac];
     bool m_enabled;                // +0xfa
+};
+
+class sprite_character : public character {
 };
 
 class edit_text_character : public character {
@@ -919,6 +941,7 @@ public:
     virtual void SwitchMenu(const char* name);
     virtual void PopMenu();
 
+    State* topState() const { return stateStack[stateStack.size() - 1]; }
     State* GetCurrentState();
     bool IsStateInStack(State* state);
     State* GetState(const char* name);
@@ -1207,6 +1230,9 @@ static const char emptyText[] = "";
 static const char disabledAnimation[] = "disabled";
 static const char activateAnimation[] = "activated";
 static const char focusOutAnimation[] = "focus_out";
+static const char hideAnimation[] = "hide";
+static const char showAnimation[] = "show";
+static const char focusInAnimation[] = "focus_in";
 static const char sendEventFocusIn[] = "on_focus_in";
 static const char sendEventFocusOut[] = "on_focus_out";
 static const char sendEventClicked[] = "on_clicked";
@@ -2482,11 +2508,43 @@ void RenderFX::SetTexture(const char* name, glitch::video::ITexture* texture, bo
         gameswf::matrix inverse;
         inverse.set_inverse(character->get_matrix());
         inverse.transform(&bound);
-        gameswf::player* owner = character->m_player.get_ptr();
+        gameswf::player* owner = character->m_player.get_ptr_reset();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, &bound);
     } else {
         gameswf::player* owner = character->m_player.get_ptr_inline();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, 0);
     }
     character->replace_me(replacement);
+}
+
+// Closes the menu on top of the stack and returns to the one below it. Bits of the input behavior word:
+// 8 follows the change with the sprites' enabled flags, 0x40 skips the menu animations, 1 sets the focus.
+void MenuFX::PopMenu()
+{
+    topState()->LostFocus();
+    topState()->Hide();
+    if (!(inputBehavior & 0x40))
+        PlayAnim(topState()->firstCharacter.operator->(), hideAnimation, 0);
+    topState()->status = 2;
+    if ((inputBehavior & 8) && topState()->firstCharacter->is(2))
+        topState()->firstCharacter.get_ptr_inline_as<gameswf::sprite_character>()->m_enabled = false;
+
+    SetContext(reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot);
+    stateStack.resize(stateStack.size() - 1);
+    if (stateStack.size() > 0) {
+        topState()->firstCharacter->m_visible = true;
+        if ((inputBehavior & 8) && topState()->firstCharacter.get_ptr_reset()->is(2))
+            topState()->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = true;
+        SetContext(topState()->firstCharacter.operator->());
+        if (!(inputBehavior & 0x40)) {
+            if (!PlayAnim(topState()->firstCharacter.get_ptr_reset(), focusInAnimation, 0))
+                PlayAnim(topState()->firstCharacter.get_ptr(), showAnimation, 0);
+        }
+        if ((inputBehavior & 1) && topState()->secondCharacter.get_ptr_reset()) {
+            ResetFocus(0);
+            SetFocus(topState()->secondCharacter.get_ptr_reset(), 0);
+        }
+        topState()->GotFocus();
+        topState()->status = 3;
+    }
 }
