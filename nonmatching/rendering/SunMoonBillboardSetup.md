@@ -62,3 +62,10 @@ have more than `mov sl, r2`), with the source order as the last tie break. Our d
 temporaries are known declarations (MEM_EXPR), so the alias check separates them. In retail one of them was probably
 written through a pointer that GCC did not turn back into the declaration. This is an inference from the dump, not
 proved. Plain constructors always fold, and no natural source form that prevents it was found.
+
+Proposal, not compiled (the function was already parked when this was found): `RenderFX::ForceTexturesToVRAM` matched the
+same day with the same symptom. There one object is built with placement new in a plain word array. Here the
+`dimension2d` temporary would be the one: `unsigned int storage[2]; new (storage) dimension2d<float>(1024.0f, 1024.0f)`.
+Its `Height` store goes through a register, so it may overlap X (`sp`) and Y and Z (register), and its `Width` store
+(`sp`) may overlap Y and Z but not X. This gives X the priority 144 that retail needs. See
+`docs/matches/RenderFX-ForceTexturesToVRAM-research.md`.
