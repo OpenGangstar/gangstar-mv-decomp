@@ -45,3 +45,24 @@ weapon flag is no longer needed for the order; 39% or more is enough there.
 
 Not explained: which source form removes the early return predictor from this test. In the snippets it applied to
 every test that branches directly to the return. No proposal.
+
+## Approved extra compile, round 21: miss
+
+Attempts so far: 25 (6 compared with retail, 18 snippets in round 21, and this form, the one extra compile that the
+user approved). No attempt is left.
+
+[NPCDie.patch](NPCDie.patch) is the compiled form: one condition,
+`if (drop && !StoryManager::getInstance()->isProtected(this)) { ... }`, in the unit `tu-npc` with its flags unchanged.
+It is closer than `NPCDie.cpp`: 256 bytes against 252, and the block order now equals retail, including the copies of
+the isCritter test and of the `drop` test. This confirms the diagnosis above.
+
+What is left is one register exchange inside the weapon drop:
+
+| Value | Retail | This form |
+| --- | --- | --- |
+| result of `isProtected` (the zero stored in `weapon`) | r7 | r8 |
+| address of the position temporary (`sp + 28`) | r8 | r7 |
+
+With the result in r7, retail uses `subs r7, r0, #0` and `str r7, [r4, r6]`, where ours needs `mov r8, r0; cmp r0, #0`
+and `mov r3, r8; str r3, [r4, r6]`. That accounts for the size. In the same block, retail schedules the address of the
+temporary and `adds r1, r4, #0` earlier. All other instructions are equal.

@@ -1,0 +1,50 @@
+diff --git a/src/game/ai/NPC.cpp b/src/game/ai/NPC.cpp
+index f34e5fcc..caee06be 100644
+--- a/src/game/ai/NPC.cpp
++++ b/src/game/ai/NPC.cpp
+@@ -635,6 +635,7 @@ class SoundManager {
+ public:
+     static SoundManager* getInstance();
+     bool isSoundPlaying(int sound, int handle);
++    void stop(int sound, int handle, float fadeTime);
+     void setSourcePos(int sound, int handle, const Vector3& position);
+ };
+ 
+@@ -1145,6 +1146,37 @@ void NPC::enable()
+     setWeapon(weaponType);
+ }
+ 
++void NPC::OnDespawn()
++{
++    if (weapon)
++        GameObjectManager::s_gom->RemoveAndDestroy(reinterpret_cast<LevelObject*>(weapon));
++    weapon = 0;
++    Character::OnDespawn();
++    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
++        if (LevelObject::s_type[object->objectType] == 8) {
++            TypeEightObject* other = reinterpret_cast<TypeEightObject*>(object);
++            if (this == other->owner)
++                other->owner = 0;
++        }
++        if (LevelObject::s_type[object->objectType] == 11) {
++            Player* player = static_cast<Player*>(object);
++            reinterpret_cast<PlayerTarget*>(player)->target = 0;
++            player->_SetTarget(0, true);
++        }
++    }
++    Player* player = Player::s_player;
++    PlayerTarget* targeting = reinterpret_cast<PlayerTarget*>(player);
++    if (targeting->target == this) {
++        targeting->target = 0;
++        player->_SetTarget(0, true);
++    }
++    if (soundId >= 0) {
++        SoundManager::getInstance()->stop(soundId, soundHandle, 2000.0f);
++        soundId = -1;
++        soundHandle = -1;
++    }
++}
++
+ void NPC::disable()
+ {
+     if (!isEnabled())

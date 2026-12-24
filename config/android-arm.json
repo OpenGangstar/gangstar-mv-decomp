@@ -49705,6 +49705,10 @@
         "_ZN3NPCC2Ev": {
           "kind": "code",
           "address": "0x3269fd"
+        },
+        "_ZN3NPC4initEv": {
+          "kind": "code",
+          "address": "0x326425"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -50018,6 +50022,41 @@
           "address": "0x312b29",
           "size": 1456,
           "sha256": "b40091a4d6e281be4f5048e51f50726b5c8edfb3f2d645c52d0f8035bf735cce"
+        },
+        "_Z10GlitchFreePv": {
+          "address": "0x281455",
+          "size": 10,
+          "sha256": "d00d4124b1e706841e8cbf6b1b651fb7dd2cebf69b3fdc7247088c54d11f0def"
+        },
+        "_ZN12EventManager6attachEiP14IEventReceiver": {
+          "address": "0x370971",
+          "size": 40,
+          "sha256": "e2fe42d627f5d6131d431087320a8c28777b921e98ab6c26597b952e6a089886"
+        },
+        "_ZN6glitch5scene10ISceneNode21getSceneNodesFromTypeENS0_17E_SCENE_NODE_TYPEERSt6vectorIPS1_NS_4core10SAllocatorIS4_LNS_6memory13E_MEMORY_HINTE0EEEE": {
+          "address": "0x3ea991",
+          "size": 168,
+          "sha256": "de0ca960fabe76e0b30055aad4a187134bd087769f5d9e190db92dec725b1f2d"
+        },
+        "_ZN9Character10initPhysicEv": {
+          "address": "0x310f4d",
+          "size": 488,
+          "sha256": "2101a2161ec1f3480a51748aef395fbd4f7423fd5cf95df270e8680d0b9d3cde"
+        },
+        "_ZN9Character15reparentToWorldEv": {
+          "address": "0x315225",
+          "size": 236,
+          "sha256": "2c97cbb0410b4c838fd8a30ba49e9c65a4c34c68de36db4d1ab4c972bca0a4ce"
+        },
+        "_ZN9Character4initEv": {
+          "address": "0x3102e9",
+          "size": 760,
+          "sha256": "b68c7bc4f1943b1d68eae7a8fe1600cb340786b01e4f22331f600607703e6f69"
+        },
+        "_ZNK6glitch5scene10ISceneNode9getParentEv": {
+          "address": "0x3e9671",
+          "size": 6,
+          "sha256": "ccc6a42a13ddebe7707591d9ac480ae781757f9cb3ed8ade6b2a6756ff6cb7b8"
         }
       },
       "external_globals": {

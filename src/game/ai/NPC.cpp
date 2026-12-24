@@ -5,7 +5,7 @@
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
 // closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
-// onEvent, notifyTargeted, OnDespawn, die and init.
+// onEvent, notifyTargeted, OnDespawn and die.
 // NPC::onEvent differs in one branch sense (nonmatching/ai/NPCOnEvent.md); it is an uncredited
 // open extra, because its IEventReceiver thunk matches.
 //
@@ -25,6 +25,37 @@
 
 // ---------------------------------------------------------------------------
 // glitch (Miami's Irrlicht derivative): partial value types and node interfaces.
+
+extern void GlitchFree(void* pointer);
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+namespace core {
+template <class T, memory::E_MEMORY_HINT H> class SAllocator {};
+}
+}
+
+namespace std {
+// The STLport vector on the Glitch allocator, with the members this file uses.
+template <class T, class A> class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
+    {
+        if (start)
+            GlitchFree(start);
+    }
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+}
 
 namespace glitch {
 namespace core {
@@ -67,6 +98,8 @@ public:
 };
 }
 namespace scene {
+enum E_SCENE_NODE_TYPE { ESNT_DAE_SKIN = 0x73656164 };     // 'daes'
+
 class ISceneNode {
 public:
     virtual void slot0();
@@ -121,7 +154,14 @@ public:
     virtual void slot49();
     virtual void* getUnknown50();                                                // +0xc8
 
+    virtual void slot51();
+    virtual void slot52();
+    virtual void setCullingDistance(int distance);                               // +0xd4
+
     ISceneNode* getSceneNodeFromUID(const char* uid);
+    ISceneNode* getParent() const;
+    void getSceneNodesFromType(E_SCENE_NODE_TYPE type,
+        std::vector<ISceneNode*, core::SAllocator<ISceneNode*, memory::EMH_DEFAULT> >& nodes);
 
     unsigned char unobserved4[0x11c - 4];
     unsigned int flags;                                 // +0x11c, bit 0 = animated
@@ -749,8 +789,9 @@ class IEventReceiver;
 
 class EventManager {
 public:
-    static EventManager* s_eventManager;
+    static EventManager* const s_eventManager;
     void raise(const IEvent& event);
+    bool attach(int eventID, IEventReceiver* receiver);
     void detach(int event, IEventReceiver* receiver);
 };
 
@@ -906,6 +947,7 @@ public:
     virtual void Stop();
     virtual void enable();
     virtual void disable();
+    virtual void init();
     virtual int applyDamage(int damage, int type, LevelObject* source);
     virtual void playSFX(int);
     // New Character virtuals, from slot 52.
@@ -955,12 +997,14 @@ public:
     virtual void move(float, float);                                 // 95
     virtual void setNextAnimation(int, int, bool, int);
     virtual void setAnimation(int id, float speed, bool loop, int layer, int blend, AnimationCallback callback); // 97 (+0x184)
-    virtual void setAnimation2(int, float, bool, int, int, AnimationCallback);
+    virtual bool setAnimation2(int, float, bool, int, int, AnimationCallback);  // 98 (+0x188)
     virtual bool isTargetable();
     virtual bool canDetect(Character*);                              // 100
     virtual float getThreatFactor(Character*);
 
     virtual void debug(glitch::video::IVideoDriver*);
+    void initPhysic();
+    void reparentToWorld();
     bool isKnockedOut() const;
     bool isInAVehicle() const;
     Vector3 getGuardZoneCenter() const;
@@ -975,7 +1019,9 @@ public:
     bool unknown45f;                                    // +0x45f
     unsigned char unobserved460[0x464 - 0x460];
     int unknown464;                                     // +0x464
-    unsigned char unobserved468[0x4e8 - 0x468];
+    unsigned char unobserved468[0x4b8 - 0x468];
+    int unknown4b8;                                     // +0x4b8
+    unsigned char unobserved4bc[0x4e8 - 0x4bc];
     AIController* ai;                                   // +0x4e8
     int behavior;                                       // +0x4ec
     unsigned char unobserved4f0[0x560 - 0x4f0];
@@ -983,7 +1029,8 @@ public:
     unsigned char unobserved564[0x574 - 0x564];
     int maxHealth;                                      // +0x574
     int health;                                         // +0x578
-    unsigned char unobserved57c[0x588 - 0x57c];
+    unsigned char unobserved57c[0x584 - 0x57c];
+    int unknown584;                                     // +0x584
     int unknown588;                                     // +0x588
     unsigned char unobserved58c[0x594 - 0x58c];
     int unknown594;                                     // +0x594
@@ -1293,6 +1340,32 @@ void NPC::clean()
             weapon = 0;
         }
     }
+}
+
+void NPC::init()
+{
+    Character::init();
+    if (sceneNode) {
+        std::vector<ISceneNode*, glitch::core::SAllocator<ISceneNode*, glitch::memory::EMH_DEFAULT> > nodes;
+        sceneNode->getSceneNodesFromType(glitch::scene::ESNT_DAE_SKIN, nodes);
+        for (int i = 0; (unsigned int)i < nodes.size(); ++i)
+            nodes[i]->setCullingDistance(150);
+    }
+    setWeapon(weaponType);
+    if ((flags4 & 1u) || (flags4 & 128u))
+        initPhysic();
+    if (sceneNode && getBody()
+        && sceneNode->getParent()
+            != reinterpret_cast<ApplicationScene*>(Application::GetInstance())->sceneOwner->holder->root)
+        reparentToWorld();
+    setAnimation2(83, 1.0f, false, 6, 125, 0);
+    setAnimation2(91, 1.0f, false, 6, 125, 0);
+    unknown4b8 = 0;
+    lastHitVehicle = 0;
+    unknown584 = 0;
+    state = 0;
+    EventManager::s_eventManager->attach(19, this);
+    state &= 0xffe0ffff;
 }
 
 void NPC::Load(const Structs::NPC& data)
