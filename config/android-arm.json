@@ -51839,6 +51839,10 @@
         "_ZN7MessageD0Ev": {
           "kind": "code",
           "address": "0x2bb9a9"
+        },
+        "_ZN16MissionObjective10setMessageEiiN11MenuManager5eTextE": {
+          "kind": "code",
+          "address": "0x2bb4a1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -51946,6 +51950,32 @@
           "size": 12,
           "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
           "plt_got": "0x673da0"
+        },
+        "_ZN10AnimObject11SetPositionEfff": {
+          "address": "0x3630d9",
+          "size": 8,
+          "sha256": "a473d9c951212606a5e9f1c3f785012666faff11b355d1d29ce798823260f1dc"
+        },
+        "_ZN10AnimObject7RestartEv": {
+          "address": "0x3630e5",
+          "size": 6,
+          "sha256": "9f2059381aad8cd4023e418cf6dc10f255adb636d6e00921c6d0fda3e7443f3d"
+        },
+        "_ZNK11MenuManager12getTextWidthENS_5eTextE": {
+          "address": "0x354cf1",
+          "size": 152,
+          "sha256": "6ec684f9853175d52552daa75ea1acef481f3a4e013976184efd14de60ee1c7b"
+        },
+        "_ZNK7ASprite24GetAnimFrameBoundingRectEii": {
+          "address": "0x363671",
+          "size": 18,
+          "sha256": "14d45ba8e1ab218eacd4c90c1b29768d41f78602cf11ae374e71965a0ff435c4"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       },
       "external_globals": {
@@ -51965,12 +51995,6 @@
       },
       "discarded_definitions": [
         "_ZN16MissionObjectiveD2Ev"
-      ],
-      "kept_weak": [
-        "_ZN16MissionObjectiveD0Ev",
-        "_ZN16MissionObjectiveD1Ev",
-        "_ZThn4_N16MissionObjectiveD0Ev",
-        "_ZThn4_N16MissionObjectiveD1Ev"
       ],
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
@@ -51992,8 +52016,15 @@
         "sha256": "f756da6125dab88b2706235e796481427108a8e0bbc51d74c06e752e5bd1a716"
       },
       "extra_definitions": [
+        "_ZTV16MissionObjective",
         "_ZTV7Message"
-      ]
+      ],
+      "comdat_referrers": {
+        "_ZTV16MissionObjective": {
+          "sha256": "9284d77857760e0dce41ca7431168aad1c0819ef5af359a090d015ec9560830b",
+          "relocations_sha256": "d5cfd5c78d2436e5a12cf6a88e2d7d48ac33b7c105a8654efd31e556e954e940"
+        }
+      }
     },
     "tu-radio-station-controller": {
       "source": "src/game/audio/RadioStationController.cpp",

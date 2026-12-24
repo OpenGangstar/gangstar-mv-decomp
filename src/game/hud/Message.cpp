@@ -9,8 +9,8 @@
 // makes GCC emit the retail non-virtual thunks (_ZThn4_). Message::update
 // is the key function, so this file emits _ZTV7Message. MissionObjective's constructors
 // (legacy-a) and inline destructor (char-mission) are folded in from the pool;
-// its setMessage, the key function, is not matched yet, so _ZTV16MissionObjective
-// stays external too and the destructor is emitted through `used`.
+// its setMessage is the key function, so this file emits _ZTV16MissionObjective too. The
+// destructor's `used` attribute dates from the time before setMessage was matched.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -27,7 +27,10 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 
 extern "C" char* strcpy(char* destination, const char* source);
 
-class ASprite;
+class ASprite {
+public:
+    const int* GetAnimFrameBoundingRect(int animation, int frame) const;  // left, right, top, bottom
+};
 
 class AnimObject {
 public:
@@ -37,8 +40,13 @@ public:
     void SetAnim(int animation, int frame);
     bool IsAnimOver(float elapsed);
     void Draw();
+    void SetPosition(float x, float y, float z);
+    void Restart();
+
+    float x;  // +4
+    float y;  // +8
 private:
-    unsigned char unknown4[36];
+    unsigned char unknown12[28];
 public:
     ASprite* sprite;  // +40
 };
@@ -60,11 +68,12 @@ public:
 
 class MenuManager {
 public:
-    enum eText { TextNone = 0, TextLast = 0x7fffffff };
+    enum eText { TextNone = 0, TEXT_OBJECTIVE_PREFIX = 10, TextLast = 0x7fffffff };
 
     static MenuManager* getInstance();
     bool setText(eText slot, int textId, int* arguments);
     bool setText(eText slot, const char* text, int* arguments);
+    int getTextWidth(eText slot) const;
 };
 
 class IUpdatable {
@@ -148,7 +157,7 @@ public:
     void setMessage(int textId, int duration, MenuManager::eText slot);
     void setMessage(const char* text, int duration);
 
-private:
+protected:
     AnimObject* anim;              // +88
     int messageAnimation;          // +92
     int defaultAnimation;          // +96
@@ -216,6 +225,19 @@ void Message::setMessage(int id, int duration, MenuManager::eText slot)
         clearMessage(false);
         pendingMessage = true;
     }
+}
+
+void MissionObjective::setMessage(int id, int duration, MenuManager::eText text)
+{
+    MenuManager::getInstance()->setText(textSlot, id, 0);
+    int width = MenuManager::getInstance()->getTextWidth(MenuManager::TEXT_OBJECTIVE_PREFIX);
+    MenuManager::getInstance()->setText(textSlot, -1, 0);
+    Message::setMessage(id, duration, text);
+    const int* rect = anim->sprite->GetAnimFrameBoundingRect(animationId, 0);
+    const unsigned int labelWidth = rect[1] - rect[0];
+    const int offset = 100 - labelWidth;
+    anim->SetPosition(static_cast<float>(offset + width), anim->y, 0.0f);
+    anim->Restart();
 }
 
 void Message::setMessage(const char* text, int duration)
