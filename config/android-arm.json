@@ -13117,6 +13117,10 @@
           "kind": "code",
           "address": "0x35e285",
           "binding": "local"
+        },
+        "_ZN7Widgets7Mission18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x36181d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -13547,6 +13551,26 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_ZN8SaveGame11GetMiniSaveEv": {
+          "address": "0x2cb28d",
+          "size": 20,
+          "sha256": "4926c8ae2645acfbbb5e3f9c80d84acf7cdcdd3fae3c5a3c3f63ec1038c5f109"
+        },
+        "_ZNK6Script12getMissionIDEv": {
+          "address": "0x2e7cb1",
+          "size": 96,
+          "sha256": "d9502736cf50150a351e6f93eca9e5ffea38fb1481dcfacbfee7f8c864c90ad6"
+        },
+        "_ZNK7Mission7missionEi": {
+          "address": "0x2e4c8d",
+          "size": 22,
+          "sha256": "0a822a0f88822264b3a1ee5f3b92c8cbc018709bc37eda65bd47b5374468f598"
+        },
+        "_ZNK7Mission8getStateEv": {
+          "address": "0x2e4d51",
+          "size": 4,
+          "sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e"
         }
       },
       "external_globals": {
@@ -14616,6 +14640,86 @@
           "address": "0x5c3cac",
           "size": 36,
           "sha256": "3650a4465928700c80850494026f612af604d31bd119a1f42c86254a6780e28d"
+        },
+        ".rodata._ZL16missionStartPath": {
+          "address": "0x5c4894",
+          "size": 32,
+          "sha256": "ada1c07a825f68dd8633e9aa387c947db6a46727a7a565b6d6cd9151d02ba0f1"
+        },
+        ".rodata._ZL16missionAbortPath": {
+          "address": "0x5c48b4",
+          "size": 32,
+          "sha256": "5a0a2b6b02026e363049054dba355d6e711769fcb7bd962047d622e8bd3e8954"
+        },
+        ".rodata._ZL15missionIconPath": {
+          "address": "0x5c48d4",
+          "size": 24,
+          "sha256": "191bbce1a72728cbac805695bc5de2eca0cc00c70cc9aef3a5ed8a4987bef7f8"
+        },
+        ".rodata._ZL20missionObjectivePath": {
+          "address": "0x5c48ec",
+          "size": 28,
+          "sha256": "3d351db2ee2968124ef42969349bd33502c87613f15fd02bee8d56700b86b310"
+        },
+        ".rodata._ZL20missionStartTextPath": {
+          "address": "0x5c4908",
+          "size": 36,
+          "sha256": "4861fd7c51b162bc6062e702de85b22e96687539004d95de55e630ccded024e5"
+        },
+        ".rodata._ZL20missionAbortTextPath": {
+          "address": "0x5c492c",
+          "size": 36,
+          "sha256": "08d34a6588e1d3f43a848e601b7b57f4780818dd4d8bf41e0daf3d3861b2d66b"
+        },
+        ".rodata._ZL24missionLocationValuePath": {
+          "address": "0x5c4950",
+          "size": 32,
+          "sha256": "63042670a9b69509fa8aa3f84d7402118c51be4ff80a1f0cf20acc286d6589cb"
+        },
+        ".rodata._ZL20missionTypeTitlePath": {
+          "address": "0x5c4970",
+          "size": 28,
+          "sha256": "bc2e0718663722f1869caefdbbd9c36ce70043ee4c99771fdbaae3691d066bba"
+        },
+        ".rodata._ZL20missionTypeValuePath": {
+          "address": "0x5c498c",
+          "size": 28,
+          "sha256": "6879f09765382158fdbb3ef15b2915fd84ffda4f3c49588d8ab14848fc79d49b"
+        },
+        ".rodata._ZL20missionCashTitlePath": {
+          "address": "0x5c49a8",
+          "size": 36,
+          "sha256": "d99f2687d028b49b24612dd6acf810fa8c9e3a00c5fab0d3fa7807bbe2b1e9c6"
+        },
+        ".rodata._ZL20missionCashValuePath": {
+          "address": "0x5c49cc",
+          "size": 36,
+          "sha256": "de2df5baea5405a4e3af55d4f5b88b1c61d1efc2bea77611d60075b3da25394b"
+        },
+        ".rodata._ZL17missionNobodyIcon": {
+          "address": "0x5c49f0",
+          "size": 8,
+          "sha256": "fcae79149e5791bde12e5bdc5bed8222c68984b3e2c73333b9b59dda08866aa0"
+        },
+        ".rodata._ZL23missionIconQuestionPath": {
+          "address": "0x5c49f8",
+          "size": 32,
+          "sha256": "ca4820bb0d6f06c41895b7592f08803ce1efb35a7bc976c41d492223dd5196c3"
+        },
+        ".rodata._ZL18missionMessagePath": {
+          "address": "0x5c350c",
+          "size": 28,
+          "sha256": "0b15451f196facd6b4f99646f318e516b102e04f3192352eb430006c21083e63"
+        },
+        ".rodata._ZL24missionLocationTitlePath": {
+          "address": "0x5c3534",
+          "size": 32,
+          "sha256": "127e02c846ffaf52a0afeb244d91964f808a497616c9045b73302c9532317eda"
+        },
+        ".rodata._ZL12questionMark": {
+          "address": "0x5d4918",
+          "size": 4,
+          "sha256": "1b9e0fe7b740b4e583727aa1c9d27ff8c01491f911d2de0747f8c997ef6b3498"
         }
       },
       "tu": {
