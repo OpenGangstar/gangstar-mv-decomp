@@ -24,7 +24,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
-| `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 12 stack slots | 5, last two identical |
+| `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 35, 7 stack slots | 6 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6384 / 6392 | order of 5 tail blocks | 6 |
 | `pollForCover()` | 0x311734 | 2696 / 2616 | register allocation, block order | 5 |
@@ -391,3 +391,30 @@ pool is spelled "sources\\Game\\Gangstar\\/AnimationManager.h". The comparison n
 - New external functions: `SceneAnimationSet::getColladaDatabase` (0x335a45), `CColladaDatabase::constructAnimator() const` (0x46d645),
   `CustomSceneNodeAnimatorFilter::createFilter` (0x2dcd15) and the copy constructor of `BoneNames` (0x31127d).
 - `createFilter` returns a pointer in the saved form and `void` in `CustomSceneNodeAnimator.cpp`. The measured form had the pointer, so keep it.
+
+## Round 26: last attempt of loadAnimationFiles (r26-x1)
+
+`loadAnimationFiles` (0x31ca7c, attempts so far: 6) did not match. The form of the section above was compiled once, in the unit.
+`loadAnimationFiles-r26.patch` holds it, source and config; it applies to `Character.cpp` with the two preparatory steps. Those
+steps are now in the unit: `kCharacterFile`, and `AnimationManager::getInstance` with `kAnimationManagerFile`.
+
+**Difference.** The size is right (2996). 35 bytes in 35 instructions differ, all of them the offset of a `str` or `ldr` on the stack. The first
+is at +0x5e (`str r2, [sp, #24]` in retail, `[sp, #16]` in ours). The slots from sp+0x8 to sp+0x20 hold R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle,
+R_UpperArm, R_Forearm. This is the row for first number 16 in the table above; retail has the row for 18. The slots from sp+0x24 to sp+0x34 are right.
+
+**Cause.** Without the function, the assembly uses `.LANCHOR0` to `.LANCHOR17` and no `.LC` label, so the count of 18 for the whole unit was right.
+The function was not emitted last, though. The object has it after `InitAllInOnes` and before `lowerWeapon`, `changeWeapon`,
+`openVehicleDoor`, `enterVehicle` and `leaveCombat`. `changeWeapon` uses "r_h_weapon-node" and "l_h_weapon-node" for the first time, as
+`.LANCHOR16` and `.LANCHOR17`. The statements above that functions are emitted in reverse source order, and that the place before `leaveCombat` makes
+this one the last, are wrong.
+
+**What decides the order** (read from `-fdump-ipa-inline` of the unit without the function). GCC walks the list of call graph nodes from the newest
+one, takes the callers of each node first, and emits in the reverse order. The newest nodes are the copies made by the late inliner. The
+newest copy is `playFullAnimation` in `lowerWeapon`, so `lowerWeapon` and its callers are emitted last. In retail these five functions lie at 0x317395 to
+0x3176fd, well before `loadAnimationFiles`.
+
+**Idea for a later round (not tested).** If `lowerWeapon` calls `playAnimation(animation, 1.0f, false, 6, 125, false)` without a helper that is
+inlined late, its group should no longer come last, and the two weapon node names should be numbered before this function. This can be checked
+without `loadAnimationFiles`: the unit must stay EXACT, and `changeWeapon` must no longer be in the last group of the assembly. The next
+newest copies are `currentTime` in `meleeAttack` and `setOnFire`; those functions were already emitted before this one. A new compile of
+`loadAnimationFiles` needs the user's approval.
