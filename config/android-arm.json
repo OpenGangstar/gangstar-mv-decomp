@@ -4733,6 +4733,10 @@
         "_Z11GetMetatypei": {
           "kind": "code",
           "address": "0x32beed"
+        },
+        "_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE": {
+          "kind": "code",
+          "address": "0x32e371"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -5024,11 +5028,6 @@
           "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
           "plt_got": "0x673e84"
         },
-        "_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE": {
-          "address": "0x32e371",
-          "size": 480,
-          "sha256": "df6831fed01db32ba883cedbff001cedc0a675d6088190ef9a7552393d8f1682"
-        },
         "_ZNSs9_M_assignEPKcS0_": {
           "address": "0x28aa8d",
           "size": 168,
@@ -5045,6 +5044,16 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_ZN17GameObjectManager19GetMetatypeFromNameEPKc": {
+          "address": "0x29e29d",
+          "size": 268,
+          "sha256": "c9aa35c4f84960982c1d87b172ab590ccc5ad889969b873be7c3a4bdfeca9a6d"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         }
       },
       "external_globals": {
@@ -5149,6 +5158,24 @@
         },
         "gPhonePerf": {
           "got_slot": "0x674edc"
+        },
+        "_ZN10SpawnPoint13s_civSpawnCstE": {
+          "got_slot": "0x675a0c"
+        },
+        "_ZN10SpawnPoint19s_roadBlockSpawnCstE": {
+          "got_slot": "0x676818"
+        },
+        "_ZN10SpawnPoint13s_carSpawnCstE": {
+          "got_slot": "0x674df8"
+        },
+        "_ZN10SpawnPoint14s_boatSpawnCstE": {
+          "got_slot": "0x676fb8"
+        },
+        "_ZN10SpawnPoint19s_parkedCarSpawnCstE": {
+          "got_slot": "0x674180"
+        },
+        "_ZN10SpawnPoint18s_prisonerSpawnCstE": {
+          "got_slot": "0x67587c"
         }
       },
       "extra_definitions": [
@@ -5328,34 +5355,46 @@
       },
       "jump_tables": {
         ".rodata": {
-          "address": "0x5be114",
-          "size": 300,
-          "sha256": "9181b743061eded883cbb0850a89ae6baf34c41fa9ee109a9900ead4c55f0b24",
+          "address": "0x5be0b8",
+          "size": 392,
+          "sha256": "1487ac239ca9ff60fc393de10674ef9dc636579321501766dd00cff9204783ef",
           "parts": [
             {
               "offset": 0,
+              "size": 92,
+              "function": "_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE"
+            },
+            {
+              "offset": 92,
               "size": 60,
               "function": "_ZN9SpawnZone4LoadERKN7Structs9SpawnZoneE"
             },
             {
-              "offset": 60,
+              "offset": 152,
               "size": 36,
               "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
               "kind": "named"
             },
             {
-              "offset": 96,
+              "offset": 188,
               "size": 132,
               "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
               "kind": "named"
             },
             {
-              "offset": 228,
+              "offset": 320,
               "size": 72,
               "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
               "kind": "named"
             }
           ]
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5be280",
+          "size": 64,
+          "sha256": "31b6ab2145cab9d62e0257f8f5bc466325f5cf01cd1473ec90bd4b6b85ed277c"
         }
       }
     },
