@@ -35806,6 +35806,10 @@
         "-fno-inline-small-functions"
       ],
       "symbols": {
+        "_Z10find_rangeRKSt6vectorIf13GameAllocatorIfEERKfjjRjS7_": {
+          "kind": "code",
+          "address": "0x326c95"
+        },
         "_ZNK4Path11getWaypointEiRN6glitch4core8vector3dIfEE": {
           "address": "0x326d99",
           "kind": "code"
@@ -35862,11 +35866,6 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "_Z10find_rangeRKSt6vectorIf13GameAllocatorIfEERKfjjRjS7_": {
-          "address": "0x326c95",
-          "size": 258,
-          "sha256": "40fed06bc0454cf1e7c8f485d33571b48ce50fdd903c8f4dc98d64d0c9456f1a"
         },
         "_Z11CustomAllocj": {
           "address": "0x2816a9",
@@ -35926,11 +35925,35 @@
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
         },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
         "__aeabi_fcmpgt": {
           "address": "0x27e838",
           "size": 12,
           "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
           "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
         },
         "__aeabi_fdiv": {
           "address": "0x27f0b4",
