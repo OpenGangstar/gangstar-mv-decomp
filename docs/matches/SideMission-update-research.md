@@ -1,4 +1,13 @@
-# SideMission::update(int) — near match, not credited
+# SideMission::update(int) (0x2e3924, 804 B)
+
+## Update 2026-12-25: matched
+
+With both positions of the distance test written as temporaries the function matches: 804 bytes, linked bytes exact, in
+`src/game/missions/SideMission.cpp` (`tu-side-mission`, now with `-fstack-protector`; all symbols exact). It was compiled once with
+the user's permission. The sections below are the history from before the match; the saved source they name was removed.
+
+General lesson: if retail stores a spill before it loads from a stack vector and our code loads first, the vector should be a
+temporary and not a named local.
 
 - Symbol: `_ZN11SideMission6updateEi`, Thumb entry 0x2e3925, 804 bytes
   (retail extent [0x2e3924, 0x2e3c48)).
@@ -82,3 +91,16 @@ first. That is an inference from how the alias test works; the dump does not sho
 does this and keeps retail's stack copy of the position. There is no proposal.
 
 Free recheck 2026-12-25 (not counted): SideMissionUpdate.cpp in today's tu-side-mission: 764/804, 572 differing bytes. The unit is built without `-fstack-protector`, which this form needs.
+
+## Diagnosis r28-d1, 2026-12-25 (saved form recompiled unchanged: 8 bytes again; no new form compiled)
+
+The spill store and the next load of `to` are independent in our sched2 table because `to` is a named local. In exact functions a spill store does
+depend on the following load when the loaded vector is a compiler temporary. `Weapon::photo` shows both cases beside one store: store 109
+(priority 682) has a dependence on `D.3849.Y` and none on the named `position.Y` (both 681). `NPC::requestToken`, written
+`a->GetPosition().getDistanceFromSQ(b->GetPosition())`, has it on both loads and has retail's order. The dependence raises the store one above the loads.
+
+This replaces the "Next hypothesis" above: the difference is in the loaded variable, not in the spill slot.
+
+Form that matched: `actor->GetPosition().getDistanceFrom(npc->GetPosition()) < 5000.0f`, with both positions as temporaries.
+In the merged unit it also needs `-fstack-protector`, the switch table in `.rodata` at 0x5bb848 and the format string at 0x5bb954.
+Attempts used: 6.

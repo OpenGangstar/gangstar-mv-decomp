@@ -5,7 +5,7 @@
 // the SideMission parts of MissionTrivial.cpp and MissionForwarders.cpp) and pool
 // work from SideMissionLifecycle.cpp, SideMissionEnableCheckpoints.cpp and
 // StateMachineTransitions.cpp on one class view. Functions appear in retail address
-// order. Not defined here yet: SideMission::update. getCheckpoints inlines STLport's
+// order. getCheckpoints inlines STLport's
 // vector push_back; the vector view follows STLport 5.1's trivial-copy overflow path.
 // No SideMission virtual is defined here, so its vtable stays external, as in retail.
 //
@@ -18,6 +18,7 @@
 // Field names are provisional.
 
 extern "C" double sqrt(double);
+extern "C" int sprintf(char*, const char*, ...);
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
@@ -42,6 +43,11 @@ public:
     T getDistanceFromSQ(const vector3d<T>& other) const
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
+    }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
+    T getDistanceFrom(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLength();
     }
 
     T X, Y, Z;
@@ -267,6 +273,7 @@ public:
         int priority, int flags);                               // +388
 
     void goToIdle();
+    void turnToward(const Vector3& position, bool instant);
 
     CharacterAnimator animator;     // +44
 };
@@ -307,6 +314,7 @@ public:
 class Message {
 public:
     void setMessage(int text, int duration, MenuManager::eText type);
+    void setMessage(const char* text, int duration);
 };
 
 class CHudManager {
@@ -315,12 +323,52 @@ public:
 
     unsigned char unknown0[0xc4];
     Message* missionMessage;        // +196
+    Message* headingMessage;        // +200
     static CHudManager* s_hudManager;
 };
 
 class Script;
 
-namespace Player { enum eContext { AnyContext = -1 }; }
+class Player;
+
+// The parts of Player's two virtual tables that update() calls, as explicit slots.
+struct PlayerSlots {
+    void (*unobserved0[17])();
+    LevelObject* (*getVehicle)(const Player* player);           // +68
+};
+
+struct PlayerCharacter;
+
+struct PlayerCharacterSlots {
+    void (*unobserved0[23])();
+    Vector3 (*GetPosition)(const PlayerCharacter* character);   // +92
+};
+
+struct PlayerCharacter {
+    const PlayerCharacterSlots* slots;
+};
+
+class Player {
+public:
+    enum eContext { AnyContext = -1 };
+
+    const PlayerSlots* slots;
+    PlayerCharacter character;      // +4, the Character base of the player
+    static Player* s_player;
+};
+
+class StringManager {
+public:
+    const char* getString(int id) const;
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+
+    unsigned char unknown0[0x179e0];
+    StringManager* strings;         // +0x179e0
+};
 
 class ScriptManager {
 public:
@@ -334,6 +382,9 @@ public:
     void clearTaxiSideMission();
     void clearDeliverySideMission();
     void clearAmbulanceSideMission();
+    void recordTaxiSideMission();
+    void recordDeliverySideMission();
+    void recordAmbulanceSideMission();
     static AchievementManager* s_achievementManager;
 };
 
@@ -377,11 +428,17 @@ public:
 
 class SideMission {
 public:
-    virtual void unobservedSlot0();
-    virtual void unobservedSlot1();
-    virtual void unobservedSlot2();
+    virtual void begin(Vector3 position, int level, int& timer, float& reward);
+    virtual bool pickUp(Vector3 position, int& timer, float& reward, int elapsed);
+    virtual bool dropOff(Vector3 position, int elapsed);
     virtual void unobservedSlot3();
     virtual void reset();                                       // +16
+    virtual int getMoneyReward();
+    virtual int getGoalMessage();
+    virtual int getStartMessage();
+    virtual int getEndMessage();
+    virtual int getObj1Message();
+    virtual int getObj2Message();                               // +40
 
     static void getRange(float& minimum, float& maximum, int level,
                          int baseMin, int baseMax, int finalMin, int finalMax);
@@ -394,6 +451,7 @@ public:
     void fadeInFadeOut();
     void stop(bool failed);
     void updateTimer(int elapsed);
+    void update(int elapsed);
     void start();
     void addNPC(int type, int model, Vector3 position, unsigned short zone,
         unsigned short node);
@@ -507,6 +565,87 @@ void SideMission::updateTimer(int elapsed)
             stopReason = 2;
             stop(true);
         }
+    }
+}
+
+static const char sideMissionGoalFormat[] __attribute__((section(".rodata._ZL21sideMissionGoalFormat"))) =
+    "%s %i/%i";
+
+void SideMission::update(int elapsed)
+{
+    updateTimer(elapsed);
+    Player* player = Player::s_player;
+    LevelObject* vehicle = player->slots->getVehicle(player);
+
+    if (npc && unknown28) {
+        PlayerCharacter* actor = &player->character;
+        // Both positions are temporaries, as in NPC::requestToken: named copies change the schedule.
+        if (actor->slots->GetPosition(actor).getDistanceFrom(npc->GetPosition()) < 5000.0f) {
+            Character* rider = npc;
+            rider->turnToward(actor->slots->GetPosition(actor), false);
+        }
+    }
+    if (!vehicle)
+        return;
+
+    const Vector3 position = vehicle->GetPosition();
+    switch (activeState) {
+    case 1: {
+        char label[32];
+        StringManager* strings = Application::GetInstance()->strings;
+        const char* goal = strings->getString(getGoalMessage());
+        sprintf(label, sideMissionGoalFormat, goal, difficulty, 10);
+        CHudManager* hud = CHudManager::s_hudManager;
+        hud->headingMessage->setMessage(label, 3000);
+        const int message = getObj1Message();
+        hud->missionMessage->setMessage(message, 3000, (MenuManager::eText)9);
+
+        if (reward > 0.0f)
+            reward = 0.0f;
+        else
+            timer = 0;
+        begin(position, difficulty, timer, reward);
+        activeState = 2;
+        break;
+    }
+    case 2:
+        if (pickUp(position, timer, reward, elapsed))
+            activeState = 3;
+        break;
+    case 3: {
+        CHudManager* hud = CHudManager::s_hudManager;
+        const int message = getObj2Message();
+        hud->missionMessage->setMessage(message, 3000, (MenuManager::eText)9);
+        activeState = 4;
+        break;
+    }
+    case 4:
+        if (dropOff(position, elapsed))
+            activeState = 5;
+        break;
+    case 5:
+        activeState = 6;
+        break;
+    case 6:
+        ++difficulty;
+        if (this == SideMissionManager::s_taxiSideMission)
+            AchievementManager::s_achievementManager->recordTaxiSideMission();
+        else if (this == SideMissionManager::s_deliverySideMission)
+            AchievementManager::s_achievementManager->recordDeliverySideMission();
+        else if (this == SideMissionManager::s_ambulanceSideMission)
+            AchievementManager::s_achievementManager->recordAmbulanceSideMission();
+
+        if (difficulty > 10) {
+            reward += getMoneyReward();
+            CHudManager* hud = CHudManager::s_hudManager;
+            hud->headingMessage->setMessage(0x3053, 3000, (MenuManager::eText)11);
+            const int message = getEndMessage();
+            hud->missionMessage->setMessage(message, 3000, (MenuManager::eText)9);
+            stopReason = 1;
+            ScriptManager::getInstance()->unlockFrozenScripts();
+        }
+        activeState = 0;
+        break;
     }
 }
 
