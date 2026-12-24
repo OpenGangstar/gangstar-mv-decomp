@@ -33,6 +33,12 @@ Ours stays 4 bytes larger (220 vs 216). Ours keeps the return value in r3 (`movs
 | 5 | int return | no change |
 | 6 | Nested body (kept source) | no change |
 
+## Round 21 diagnosis (r21-d9)
+
+The description of the return values above is wrong. Buttons 0 and 2 and an unknown button return true: their branches go to
+0x35a2e4 (`movs r0, #1`). Only the two guards return false. This is why all six forms keep the result in r3. The exact `Options::Notify` and
+`Infos::Notify` in `tu-menu-state` have the same shape and set r0 in each return block. A corrected text for that unit is in
+rollout/r21/proposals/0x35a2cc.md of the worker pool. Open: why retail merges only the pushes of the buttons 0 and 2. Not compiled; attempts: 6.
 ## Approved extra compile, round 21: miss
 
 Attempts so far: 10 (6 above, 3 snippets in round 21, and this form, the one extra compile that the user approved). No
