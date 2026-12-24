@@ -3,7 +3,8 @@
 Source: `BatchGridUpdateBillboards.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 24 functions stay equal at measure.
 
-Status: nonmatching, 8 attempts (the limit of 6 and two the user allowed). The source is attempt 8.
+Status: nonmatching at unit level, 9 attempts. The source is attempt 9: equal to retail at object level outside
+relocations, blocked only by CreateCollisionsList (see the last section).
 
 | attempt | size | bytes that differ, relocations excluded | change |
 |---|---|---|---|
@@ -15,6 +16,7 @@ Status: nonmatching, 8 attempts (the limit of 6 and two the user allowed). The s
 | 6 | 1428 | 82 instruction rows in an aligned comparison | attempt 5 with the near miss of CreateCollisionsList in the unit (r21-d13) |
 | 7 | 1436 | 211 (shifted from 0x4a4) | attempt 6 with `unsigned short` vertex numbers and a separate loop variable (r22-x4) |
 | 8 | 1432 | 2 | attempt 7 with `m_segments` as `boost::intrusive_ptr<CBatchMesh>` (r25-x3) |
+| 9 | 1432 | 0 | attempt 8 with `c` and `s` declared at the top of the function (r29-w5) |
 
 ## Remaining difference
 
@@ -122,3 +124,16 @@ object, not on a linked unit.
 The first compile did not equal retail, so the form was not ported to the merged source, as the permission requires.
 
 Attempts so far: 8.
+
+## Attempt 9 (r29-w5, 2026-12-25): object code equal, integration blocked
+
+Cause of the last two bytes: the moves at the loop entry are written by IRA in ascending order of pseudo number. In attempt 8 the cosine
+had 187 and `j` 193. Retail moves `j` first, so its cosine has the higher number. Locals are numbered in descending order of declaration,
+so the cosine is declared before `j`. With `float c; float s;` beside `normal` at the top of the function all 1432 bytes agree outside
+relocations (compiled with the unit's flags and `-fno-data-sections`; nothing was linked).
+
+The body depends on a second user of `IBuffer::unmap` in the unit. That is CreateCollisionsList (0x2d161c), whose candidate has 4960 bytes
+instead of 4840. An open extra must have retail's size, so updateBillboards cannot enter the unit before CreateCollisionsList has
+4840 bytes. Next visit: no new form is needed here, only that function.
+
+Attempts so far: 9.
