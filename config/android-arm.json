@@ -31849,6 +31849,10 @@
           "kind": "code",
           "address": "0x2bf05d",
           "binding": "local"
+        },
+        "_ZNK12TargetMarker4drawEv": {
+          "kind": "code",
+          "address": "0x2bf211"
         }
       },
       "local_data": {
@@ -31869,6 +31873,73 @@
         "address": "0x2bf05d",
         "size": 28,
         "sha256": "28d6b07f2fc8aa51dccbc007ebc2c61ce6224fe8966c736fdd4759ae7e58326e"
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN6glitch4core8CMatrix4IfE18setRotationRadiansERKNS0_8vector3dIfEE": {
+          "address": "0x2bf079",
+          "size": 408,
+          "sha256": "8c708de8d88553d1ea16c6939cde8f213a568c04caaad7ae3857f1fb80fdb8c6"
+        },
+        "_ZNK7ASprite10GetFModuleEi": {
+          "address": "0x3634a9",
+          "size": 12,
+          "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
+        "_ZNK7ASprite8GetFrameEi": {
+          "address": "0x363499",
+          "size": 16,
+          "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
+        },
+        "_ZNK7ASprite9GetModuleEi": {
+          "address": "0x3634b5",
+          "size": 16,
+          "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        }
+      },
+      "external_globals": {
+        "_ZN7ASprite18s_global_transformE": {
+          "got_slot": "0x674ba8"
+        }
       }
     },
     "tu-menu-manager-map": {
