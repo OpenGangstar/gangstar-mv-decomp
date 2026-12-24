@@ -3095,7 +3095,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e37b0	12	thumb	7	62827		missions		game	matched	src/game/missions/SideMission.cpp
 0x2e37bc	324	thumb	7	60476		missions		game	matched	src/game/missions/SideMission.cpp
 0x2e3900	36	thumb	7	67129		missions		game	matched	src/game/missions/SideMission.cpp
-0x2e3924	804	thumb	7	68807		missions		game	pending	
+0x2e3924	804	thumb	7	68807		missions		game	matched	src/game/missions/SideMission.cpp
 0x2e3c48	28	thumb	7	69473		missions		game	matched	src/game/missions/SideMission.cpp
 0x2e3c64	76	thumb	7	72363		missions		game	matched	src/game/missions/SideMission.cpp
 0x2e3cb0	66	thumb	7	48593		missions		game	matched	src/game/missions/SideMission.cpp
@@ -7381,7 +7381,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x350828	192	thumb	7	70408		core		game	matched	src/game/core/CameraManager.cpp
 0x3508e8	10	thumb	7	55113		core		game	matched	src/game/core/CameraManager.cpp
 0x3508f4	180	thumb	7	54291		core		game	matched	src/game/core/CameraManager.cpp
-0x3509a8	524	thumb	7	54597		core		game	pending	
+0x3509a8	524	thumb	7	54597		core		game	matched	src/game/core/CameraManager.cpp
 0x350bb4	152	thumb	7	65930		core		game	matched	src/game/core/CameraManager.cpp
 0x350c4c	98	thumb	7	52587		core		game	matched	src/game/core/CameraManager.cpp
 0x350cb0	98	thumb	7	57390		core		game	matched	src/game/core/CameraManager.cpp
@@ -7548,7 +7548,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x35612c	10	thumb	7	64410		ui		game	matched	src/game/ui/MenuManager.cpp
 0x356138	12	thumb	7	49577		ui		game	matched	src/game/ui/MenuManager.cpp
 0x356144	24	thumb	7	64590		ui		game	matched	src/game/ui/MenuManager.cpp
-0x35615c	448	thumb	7	61834		ui		game	pending	
+0x35615c	448	thumb	7	61834		ui		game	matched	src/game/ui/MenuManager.cpp
 0x35631c	172	thumb	7	14855	14740	ui		game	matched	src/game/ui/MenuManager.cpp
 0x3563c8	32	thumb	7	14859	14740	libraries	glitch	glitch	excluded	
 0x3563e8	48	thumb	7	72509		ui		game	matched	src/game/ui/MenuManager.cpp
