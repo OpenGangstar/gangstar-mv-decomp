@@ -67,3 +67,42 @@ exact at object level. The pool was not checked by the linker.
 The causes in the source were not found. No proposal.
 
 Free recheck 2026-12-25 (not counted), `SoundManager::_getReadySound` (0x36f2cc): `SoundManagerGetReadySound.cpp` in today's `tu-sound-manager`: 272/276, 193 differing bytes.
+
+## Round 29 (r29-w8): six attempts (attempts so far: 13), 276 of 276 bytes
+
+`round29.patch` holds the best form (it also contains `getPlaylistIndexFromString` of round 22 and the literal path, like
+`round22.patch`). Layout, frame, loop, register assignment and every call are retail's. Only the scratch registers of three
+instructions groups differ, all in the creation path:
+
+| Offset | Retail | Ours |
+|---|---|---|
+| +0x92, address of the first handle | `add r2, sp, #56` and `adds r0, r2, #0` | `add r0, sp, #56` (one instruction less) |
+| +0xb2, address of the handle copy | `add r2, sp, #16` | `add r3, sp, #16` |
+| +0xec, GOT base for the path string | `ldr r0, [sp, #4]` | `ldr r2, [sp, #4]` (with the order of the next three instructions) |
+
+Forms compiled:
+
+| Form | Size | Result |
+|---|---|---|
+| `do`/`while (++attempt < 4)`, ready path inside the loop | 272 | channel carried across iterations as in retail; `Stop` out of line |
+| the same with `continue` for a busy slot, second null test with the creation first | 284 | retail block order; attempt counter in a stack slot |
+| `break`, then `if (attempt == 4) return -1;` | 292 | the count test after the loop stays |
+| `if (sound) { if (!finished) continue; Stop } else { create }` in the loop | 284 | retail block order; counter in a stack slot |
+| `const bool ready = !sound || sound->finished; if (ready) {...}` in the loop | 276 | retail but for r8 and sl exchanged and the scratch registers |
+| the same as `for` loop with `goto found` and the ready path after the loop | 276 | only the scratch registers above |
+
+Confirmed causes:
+
+- The load of the channel moves to the loop entry only if the latch edge has a frequency above 0. With the `for` loop of round 22 the loop header
+  is copied, and the heuristic for the negative return value gives the latch 4%, so the remaining probability of the latch edge is
+  rounded to 0 and partial redundancy elimination does not treat the edge as worth optimizing.
+- The local `const bool` makes the test a PHI. It takes the loop-exit prediction (4.5%), so the loop is frequent and the entry is rare,
+  while the test of `finished` stays at 50%. This gives the order `Stop`, return, latch, creation, and the registers r1, r2 and ip in the loop.
+- `id` gets r8 and `id * 16` gets sl only if the entry has at least 28.4% of the loop frequency. The `do` loop gives 28.38%, the
+  `for` loop 29.5%.
+
+What is left: reload hands out the scratch registers in rotation (r0, r2, r3, r7), in the order of the blocks before block reordering.
+Ours starts the creation path after r7 and gets r0, r2, r3, r0. Retail has r2, r0, r2, r0 in program order. r2 for the first one is what the rotation gives
+if the loop latch comes before the creation path at that point; in ours the latch block follows it. Look for a source order that
+puts the latch first, for example the creation code in a branch that is laid out after the loop. The second value (r0) is not
+explained by this alone.
