@@ -46,3 +46,36 @@ address of the object escapes, so the input object may be part of a larger event
 is a hypothesis. Attempts: 6, unchanged.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/scripting/EventManagerUpdateEvents.cpp` in today's `tu-event-manager`: 776/776, 484 differing bytes.
+
+## Round 29 (r29-w7, 6 attempts, 12 in total): 39 differing bytes, one cause left
+
+Facts read from retail:
+
+- `glf::SmplButton` has bit fields. `SmplButton::UpdateFrame` (0x511df4) writes a half word at +0 and, in the half word at +2, bit 0, bit 1,
+  bit 2 and a 13-bit counter.
+- The keyboard has 96 buttons at +0x58: `InputManager::Impl::Impl` (0x5126ec) clears 384 bytes there and stores 96 as the count, and the
+  mouse follows directly.
+
+| Attempt | Change | Size | Different bytes |
+|---|---|---|---|
+| saved form, rebuilt | | 776 | 484 |
+| 7 | the button state as bit fields | 776 | 386 |
+| 8 | no read of `input.Char` or `input.Control` | 772 | 468 |
+| 9 | the button copied by value, `int` key code | 852 | 607 |
+| 10 | a reference again, `pressed` read before the input is filled | 772 | 482 |
+| 11 | a key array of 128 instead of 1 | 776 | 162 |
+| 12 (kept) | `SmplButton` as in retail, 96 keys | 772 | 39 |
+
+Confirmed causes:
+
+- The induction variable optimizer ignores bit field references. With bit fields it no longer makes the second induction variable, so the
+  address is computed as `(i + 22) * 4` in every iteration, and the frame has the retail size.
+- The two stores were not sunk by the sinking pass. Scalar replacement made variables of `Char` and `Control` because the source read them back
+  (`input.Shift = input.Control = false`, `input.Key = input.Char + 0x30`), and wrote them only before the call.
+- The number of keys matters. GCC does not know the start value of the first loop when it predicts branches and guesses the iteration count
+  from the array bound. With 96 keys the rounded frequencies give x and y the same cost, and the registers agree.
+
+What is left: the path after the bounds message. Retail loads x before it tests the reloaded count, and has a copy of the data pointer in
+both arms. Ours loads x after the test. The first note on this page already found that `InputPrimitiveArray::operator[]` needs an inline
+`min` to have the retail shape, but the saved form still has the comparison written out. Next attempt: `mData[min(mNum, idx)]` with an inline
+`min` in this form. After that the function needs the `foreign_comdats` entry for `operator[]` described above.
