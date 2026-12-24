@@ -72349,6 +72349,10 @@
           "kind": "code",
           "address": "0x310715"
         },
+        "_ZN9Character11parkVehicleERKN6glitch4core8vector3dIfEEb": {
+          "address": "0x310785",
+          "kind": "code"
+        },
         "_ZN9Character25openVehicleDoorFromInsideEb": {
           "address": "0x310a01",
           "kind": "code"
@@ -73325,6 +73329,11 @@
           "address": "0x2933c9",
           "size": 1080,
           "sha256": "076ac6175ae6460586944d33ac92b4f0f9acf522fb1f9aa0a104085a27fa041a"
+        },
+        "_ZN9SpawnZone20GetClosestSpawnPointERKN6glitch4core8vector3dIfEEiPK11LevelObjectbbb": {
+          "address": "0x32ea0d",
+          "size": 600,
+          "sha256": "2a883d894bf6ae98d3d146c5e03b71e3cf34e0fb4813ad35fac1fa3e9b9fc51b"
         },
         "_ZNK11LevelObject11GetPositionEv": {
           "address": "0x29fb11",

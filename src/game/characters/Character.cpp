@@ -2526,6 +2526,8 @@ public:
     WeaponInfos* getWeaponInfos__f90() { return reinterpret_cast<WeaponInfos* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[80])(const_cast<LevelObject*>(this)); }  // slot 80, character-set-weapon
     void slot98__f62(int animation, float speed, bool flag, int layer, int priority, int extra) { return reinterpret_cast<void (*)(LevelObject*, int, float, bool, int, int, int)>((*reinterpret_cast<void* const* const*>(this))[98])(const_cast<LevelObject*>(this), animation, speed, flag, layer, priority, extra); }  // slot 98, character-die
     bool isEnabled() const;
+    bool isVisible() const { return sceneNode__f11 && (sceneNode__f11->flags & 1); }
+    bool isActive() const { return isVisible() && (!m_body || (objectFlags & 0x800)); }
     const CharacterDispatch__f8* dispatch__f8() const { return *reinterpret_cast<const CharacterDispatch__f8* const*>(this); }
     const LevelObjectDispatch__f13* dispatch__f13() const { return *reinterpret_cast<const LevelObjectDispatch__f13* const*>(this); }
     const LevelObjectDispatch__f15* dispatch__f15() const { return *reinterpret_cast<const LevelObjectDispatch__f15* const*>(this); }
@@ -2614,6 +2616,7 @@ public:
     const VehicleDispatch__f9* dispatch__f9() const { return *reinterpret_cast<const VehicleDispatch__f9* const*>(this); }
     const VehicleDispatch__f12* dispatch__f12() const { return *reinterpret_cast<const VehicleDispatch__f12* const*>(this); }
     void clearChase();
+    bool isRented() const { return flags & 0x10000; }
     void driveRecklessly()
         {
             const int speed = recklessSpeed;
@@ -3147,6 +3150,7 @@ public:
     void shoot(bool held);
     void setNextAnimation2(int animation, float speed, bool loop, int blendIn, int blendOut);
     void drawWeapon();
+    void parkVehicle(const glitch::core::vector3d<float>& position, bool any);
     void onCombat();
     void allowCatchup();
     int getCoverIdleAnim() const;
@@ -3983,7 +3987,9 @@ public:
     Character* character() { return (Character*)((unsigned char*)this + 4); }
     void delockTarget();
     void onObjectKilled(LevelObject* object);
-    unsigned char _g4f8[0x4f8 - S_Player];
+    unsigned char _g708[0x10];
+    Vehicle* lastUsedVehicle;  // +0x708
+    unsigned char _g4f8[0x4f8 - 0x14 - S_Player];
     b2FilterData__f47 collisionFilter;  // +0x4f8 character-visibility
     unsigned char _g554[0x56];
     b2Body* body;  // +0x554 character-visibility
@@ -3996,6 +4002,18 @@ public:
     unsigned char _g678[0x24];
     unsigned char _h67a[0x2];
     bool hasTarget;  // +0x67a character-physic-target-car
+};
+
+struct SpawnPoint {
+    int type;
+    glitch::core::vector3d<float> position;  // +4
+    glitch::core::quaternion rotation;       // +0x10
+};
+
+class SpawnZone {
+public:
+    static SpawnPoint* GetClosestSpawnPoint(const glitch::core::vector3d<float>& position, int type,
+        const LevelObject* object, bool any, bool water, bool air);
 };
 
 class SceneNodeManager {
@@ -7967,6 +7985,21 @@ void Character::drawWeapon()
     } else if (WeaponManager::s_weaponManager->isWeaponUsableFromVehicle(*this, getWeapon())) {
         if (GameObjectManager::isBoat(vehicle) || GameObjectManager::isMoto(vehicle))
             setAnimation2(2, 1.0f, false, 6, 125, 0);
+    }
+}
+
+void Character::parkVehicle(const glitch::core::vector3d<float>& position, bool any)
+{
+    Vehicle* car = Player::s_player->lastUsedVehicle;
+    if (car->isRented() || car->isActive()) {
+        SpawnPoint* spawn = SpawnZone::GetClosestSpawnPoint(position, 17, car, any,
+            GameObjectManager::isBoat(car), GameObjectManager::isHelicopter(car));
+        if (spawn) {
+            glitch::core::vector3d<float> destination = spawn->position;
+            destination.Z = car->physics->GetHeight(destination, boundingHeight(), 0, false);
+            car->SetRotation(spawn->rotation);
+            car->SetPosition(destination);
+        }
     }
 }
 
