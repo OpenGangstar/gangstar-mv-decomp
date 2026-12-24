@@ -38,7 +38,7 @@ public:
 
 class CHudManager {
 public:
-    static CHudManager* s_hudManager;
+    static CHudManager* const s_hudManager;
 
     void activateScreen();
     void show();

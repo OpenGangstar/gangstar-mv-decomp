@@ -59,3 +59,14 @@ No changed form was compiled. The attempt count stays at 5.
 A model of the GCC 4.4 block reordering reproduces all 19 traces of the saved form. No complete form was found, so the last attempt was not used.
 
 Free recheck 2026-12-25 (not counted): `MissionUpdate.cpp` in today's `Mission.cpp`: 652/648, 402 differing bytes.
+
+## Round 29 (2026-12-25, no attempt used, total 5): parked
+
+`static CHudManager* const s_hudManager` is now proven for this unit: `Mission::end` and `Mission::start` match only with
+the const declaration. It also explains the load at 0x2e5140. PRE may move a load from const memory over calls, so it
+inserts one on the path that has not loaded the pointer yet. The saved source has the const declaration now; that form was not compiled.
+
+The const pointer does not change the frequency of the dispatch block, which is the open cause, so the last attempt was kept.
+Retail's branch needs an edge to the dispatch below the threshold of `bbro`, which is half of the entry frequency.
+Frequencies that join again after `if (timer > 0)` do not lower it. Next: a source reason for an earlier exit, or for a branch predictor on the range
+check of the switch.
