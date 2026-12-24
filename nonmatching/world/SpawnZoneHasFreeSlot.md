@@ -1,6 +1,6 @@
 # SpawnZone::HasFreeSlot const (0x32cb28, 396 B), nonmatching
 
-Candidate: `SpawnZoneHasFreeSlot.cpp`. It compiles to 404 B against
+The first candidate (removed, see round 29 below) compiled to 404 B against
 retail's 396 B, with `non_reloc_diff=303`. The logic is fully decoded:
 
 1. The metatype constants come from `s_metatypesSpawnCst[+0x2c]`. The
@@ -40,3 +40,36 @@ compiled. The comparison confirms the block order described above; its cause was
 Attempts used: 6 of 6.
 
 Free recheck 2026-12-25 (not counted): `SpawnZoneHasFreeSlot.cpp` in today's `SpawnPoint.cpp`: 404/396, 303 differing bytes.
+
+## Round 29 (r29-w7): size and block order exact, 86 bytes differ
+
+The best form is now `SpawnZoneHasFreeSlot.patch`, a patch for `src/game/world/SpawnPoint.cpp`. It gives 396 of 396 bytes, every block in retail's order,
+and 86 differing bytes that are only register choices. The old standalone draft is removed.
+
+Confirmed causes:
+
+- The three zone kind tests are separate `if` statements, not an `else if` chain. Each gets 28 % before jump threading; afterwards the
+  second has 28/72 = 39 % and the third 28/44 = 64 %. That alone gives retail's placement of the three arms and of the night limit without
+  any `__builtin_expect`.
+- The two kinds of return share their conversion to bool (`lsls; lsrs`) only when the kind 16 arm stands first in the source and the result is one bool
+  variable. With that arm last (forms 8 and 9) the size is 400.
+- With the arm first, the simulator gives retail's order when the kind 16 test has 48 % or more.
+- The registers follow the weight of the counting loop. They are all retail's in forms 8 and 9, where the test has 48.8 % (28 % for the constant,
+  71 % for the call in the other arm). At 61 % (form 11) r5/r7, r5/r6 and r9/sl are exchanged.
+
+So retail has the kind 16 arm first and about 49 %: the constant and call heuristics without the early return heuristic. GCC applies that one
+to an arm whose only successor is the return block.
+
+| Form | Change | Result |
+|---|---|---|
+| 7 | separate zone tests, result variable, kind 16 first | 396, 261 bytes; test 37.8 % |
+| 8 | `if (kind != 16) { ... return ...; } return current < maxCount;` | 400, 238; 48.8 %, registers of retail |
+| 9 | as 7 with the arms exchanged, `maxCount > current` | 400, 238; 48.8 % |
+| 10 | `switch (kind) { case 16: ... default: ... }` | 396, 215; the probability is lost at expansion |
+| 11 | as 7, `maxCount > current`, the kind test in a bool with a second use | 396, **86**; 61 % |
+| 12 | as 7, the kind 16 result through a small class with an inline constructor | 396, 261; the arm is not split |
+
+What to try next: a form in which the kind 16 arm comes first and does not lead straight to the return block (two blocks at the time of the
+prediction, or a statement after both arms are merged). The kind 16 comparison is written `maxCount > current`, the other one `current >= maxCount`.
+
+Attempts: 6 in round 29, 12 in total.
