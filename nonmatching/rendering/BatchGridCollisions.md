@@ -4,7 +4,7 @@ They are free functions of CCustomBatchGridSceneNode.cpp (unit `tu-batch-grid`):
 
 - removeCollisions, 0x2d3a14, 500 B: matched and selected in the unit (2026-12-24)
 - buildCollisions, 0x2d5340, 692 B: nonmatching; compiled in the unit as an uncredited open extra
-- createCollisions, 0x2d55f4, 608 B: nonmatching; source in `BatchGridCollisions.cpp`
+- createCollisions, 0x2d55f4, 608 B: matched (2026-12-25), see docs/matches/CreateCollisions-research.md
 
 6 attempts each (limit reached). All three compile to exactly the retail size.
 
@@ -42,13 +42,6 @@ probability 0. Retail fits when only the CreateCollisions arm has a call in its 
 block (71 percent for the other arm). Swapped arms, an early `continue` and a
 redundant `else if (ext->body)` did not give that result.
 
-## createCollisions
-
-58 non-relocation bytes differ, from 0x128 to 0x18a: the inlined segment lookup.
-Retail loads the segment array and the stride (mesh +8 and +112) after the
-group and range; ours loads the array first. The registers and stack slots of
-those two values are swapped as a result. Everything before and after is equal.
-
 ## Findings
 
 - `deque::size()` copies only the start iterator: `const iterator first = start;
@@ -65,15 +58,9 @@ those two values are swapped as a result. Everything before and after is equal.
 
 The saved form was recompiled unchanged.
 
-**createCollisions.** Only the inlined segment lookup differs: retail loads the group entry, the group table (+32),
-index and count, then the stride (+112) and last the array (+8). In buildCollisions `getSourceSegment` gives that
-order when its result is used at once. No form for createCollisions was found.
-
 **buildCollisions.** In the optimized dump the second `type == 10` test has 100 percent towards CreateCollisions and 0
 towards body creation, because jump threading removes the frequency of the type 1 edge from it. Retail needs the
 body arm to stay the likelier one. No source form known.
-
-Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridCollisions.cpp` (createCollisions) in today's `tu-batch-grid`: 608/608, 58 differing bytes.
 
 ## Round 29 (r29-w5): buildCollisions attempts 7 to 12, 6 bytes left, parked
 

@@ -59399,6 +59399,10 @@
         "_ZN25CCustomBatchGridSceneNode11updateCellsERN6glitch4core8vector3dIfEEff": {
           "address": "0x2d5a05",
           "kind": "code"
+        },
+        "_Z16createCollisionsP25CCustomBatchGridSceneNodeRN6glitch4core8vector3dIfEEfRKNS2_8aabbox3dIfEE": {
+          "kind": "code",
+          "address": "0x2d55f5"
         }
       },
       "external_functions": {
@@ -59712,6 +59716,9 @@
         "gCollisionSegmentHandles": {
           "got_slot": "0x6764c4"
         },
+        "gMutexCreateCollision": {
+          "got_slot": "0x675884"
+        },
         "g_MutexRemovedCollision": {
           "got_slot": "0x674a38"
         },
@@ -59720,6 +59727,9 @@
         },
         "g_createCollisions": {
           "got_slot": "0x675a18"
+        },
+        "g_criticalCollisions": {
+          "got_slot": "0x674920"
         },
         "g_removedCollisionSegmentHandles": {
           "got_slot": "0x6742d8"
@@ -59823,7 +59833,6 @@
       },
       "open_extras": {
         "_Z15buildCollisionsP25CCustomBatchGridSceneNodeRSt5queueIPvSt5dequeIS2_SaIS2_EEERKN6glitch4core8aabbox3dIfEEb": [
-          "_Z18isCollisionSegmentP25CCustomBatchGridSceneNodePv",
           "_ZN11SSegmentExt7RestoreEv",
           "_ZN25CCustomBatchGridSceneNode16CreateCollisionsEPv"
         ]

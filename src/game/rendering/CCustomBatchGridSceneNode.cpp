@@ -12,9 +12,8 @@
 // too: buildTextureMatIdMap<256> and the SToProcess destructors and out
 // as kept_weak; the IViewCallback and SToDelete destructors, in and out through their
 // weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
-// here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md),
-// createCollisions (nonmatching/rendering/BatchGridCollisions.md) and the large unmatched
-// members (billboards, texture pool).
+// here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md) and the
+// large unmatched members (billboards, texture pool).
 //
 // onRegisterSceneNode is the key function, so this file emits the class's vtable, VTT and
 // construction vtables (uncredited; the linked vtable and VTT equal retail). They hold the weak
@@ -23,6 +22,7 @@
 //
 // buildCollisions is here but not matched: it is an uncredited open extra. GCC inlines the
 // queue helpers of removeCollisions as retail does only when a second function uses them.
+// createCollisions calls it.
 //
 // The constructors call a local IPA clone of vector<bool>::push_back (value folded to
 // false); pushBackFalse stands in for it in the same way (verified equal, uncredited).
@@ -290,8 +290,9 @@ public:
     SSegment* getSourceSegment(void* handle) const
     {
         const SRange& range = ranges[reinterpret_cast<int>(handle)];
-        return reinterpret_cast<SSegment*>(
-            segments + (groups[range.group].firstSegment + range.index) * segmentStride);
+        // The named offset makes GCC load the segment array last, as createCollisions does.
+        const int offset = (groups[range.group].firstSegment + range.index) * segmentStride;
+        return reinterpret_cast<SSegment*>(segments + offset);
     }
 
     unsigned char unknown0[8];
@@ -912,6 +913,7 @@ struct SSegmentRange {
 
 extern bool g_createCollisions;
 extern std::queue<void*> gCollisionSegmentHandles;
+extern std::queue<void*> g_criticalCollisions;
 extern std::queue<void*> g_removedCollisionSegmentHandles;
 
 namespace glf {
@@ -924,6 +926,7 @@ public:
 
 extern unsigned int g_collisionIterations;
 extern glf::Mutex g_MutexRemovedCollision;
+extern glf::Mutex gMutexCreateCollision;
 
 // Stands in for the retail clone of vector<bool>::push_back(bool) with the value folded
 // to false.
@@ -1352,6 +1355,34 @@ void buildCollisions(CCustomBatchGridSceneNode* node, std::queue<void*>& segment
                 segments.push(handle);
             }
         }
+    }
+}
+
+// Builds collisions around position: queued segments within half of radius are moved to
+// the critical queue, which is processed without a limit.
+void createCollisions(CCustomBatchGridSceneNode* node, glitch::core::vector3d<float>& position, float radius,
+                      const glitch::core::aabbox3d<float>& box)
+{
+    if (g_createCollisions) {
+        gMutexCreateCollision.Lock();
+        const float half = radius * 0.5f;
+        const glitch::core::vector3d<float> minEdge(position.X - half, position.Y - half, position.Z - half);
+        const glitch::core::vector3d<float> maxEdge(position.X + half, position.Y + half, position.Z + half);
+        const glitch::core::aabbox3d<float> area(minEdge, maxEdge);
+        const unsigned int count = gCollisionSegmentHandles.size();
+        for (int i = 0; static_cast<unsigned int>(i) < count; ++i) {
+            void* handle = gCollisionSegmentHandles.front();
+            gCollisionSegmentHandles.pop();
+            glitch::scene::CBatchMesh::SSegment* segment = node->m_segments->getSourceSegment(handle);
+            if (isCollisionSegment(node, handle) && isSegmentLoaded(node, handle)
+                && segment->bounds->intersectsWithBox(area))
+                g_criticalCollisions.push(handle);
+            else
+                gCollisionSegmentHandles.push(handle);
+        }
+        buildCollisions(node, g_criticalCollisions, area, false);
+        buildCollisions(node, gCollisionSegmentHandles, box, true);
+        gMutexCreateCollision.Unlock();
     }
 }
 
