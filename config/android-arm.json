@@ -44359,6 +44359,11 @@
           "kind": "code",
           "address": "0x29f861"
         },
+        "_GLOBAL__I_.._sources_Game_World_LevelObject.cpp": {
+          "kind": "code",
+          "address": "0x29f865",
+          "binding": "local"
+        },
         "_ZN11LevelObject14freeHighlightsEv": {
           "kind": "code",
           "address": "0x29f8a9"
@@ -44411,6 +44416,10 @@
           "kind": "code",
           "address": "0x2a1e59"
         },
+        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+          "kind": "code",
+          "address": "0x2a1ec9"
+        },
         "_ZN11LevelObject14loadHighlightsEPKc": {
           "kind": "code",
           "address": "0x2a2139"
@@ -44426,11 +44435,6 @@
         "_ZN11LevelObjectD2Ev": {
           "kind": "code",
           "address": "0x2a2325"
-        },
-        "_GLOBAL__I_.._sources_Game_World_LevelObject.cpp": {
-          "kind": "code",
-          "address": "0x29f865",
-          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -44655,6 +44659,53 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_Z11GetMetatypei": {
+          "address": "0x32beed",
+          "size": 72,
+          "sha256": "ffe35916bd4a50af57f2be69625a9f8ca7f5e02f4699590d808b842f194edeac"
+        },
+        "_Z12grabAllInOnePKc": {
+          "address": "0x314b59",
+          "size": 332,
+          "sha256": "a6613fb3d0ef04dfa897f34d77a788fd5e74de7b0b18ceaf5308f219a79d70c0"
+        },
+        "_Z18GetFactoryFromNamePKc": {
+          "address": "0x2da4d1",
+          "size": 84,
+          "sha256": "d0f9b75dc1cb46c25256e42b55950d2f182170734df65673df41a27352fa1cab"
+        },
+        "_ZN13CLightFactory11getInstanceEv": {
+          "address": "0x285821",
+          "size": 88,
+          "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
+        },
+        "_ZN17GameObjectManager13getObjectListEi": {
+          "address": "0x29d919",
+          "size": 28,
+          "sha256": "0632e836dfca8a6b38aeba1008b61948c1e5014ebefbf39199a579da57e668f0"
+        },
+        "_ZN6glitch7collada16CColladaDatabase13constructNodeEPNS_5video12IVideoDriverEPKcS6_PNS0_15CColladaFactoryE": {
+          "address": "0x47620d",
+          "size": 128,
+          "sha256": "aa6ff6c32df520d86c967db3ec7e8af3f7b7dac4167c1bde2845a55702b04a35"
+        },
+        "_ZN6glitch7collada16CColladaDatabase14constructSceneEPNS_5video12IVideoDriverEPKcPNS0_15CColladaFactoryE": {
+          "address": "0x4759c5",
+          "size": 136,
+          "sha256": "c676a5b3ec59e79d19e2293463d23ded6eb4c1e3588ee28926de110d221fc8de"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
         }
       },
       "external_globals": {
@@ -44695,8 +44746,8 @@
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5b93e8",
-          "size": 64,
-          "sha256": "89a45ad32b73d5bd2b616b21388db6ff82415d5121e5b88d4a655605ccee202b"
+          "size": 108,
+          "sha256": "62368f2920cfef92201054b94104a36a89ca3de2bd6df3c93a2857cdc5c8dc5d"
         },
         ".rodata": {
           "address": "0x5b92f8",
@@ -44764,6 +44815,26 @@
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
             ]
+          ]
+        },
+        ".data.rel.ro.local": {
+          "address": "0x63d2e8",
+          "size": 20,
+          "kind": "relro",
+          "objects": [
+            [
+              0,
+              20,
+              "_ZZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryEE4C.27"
+            ]
+          ],
+          "sha256": "cb5ed9e74ce7c6c4a39610534bdcedcbe22541b440b39a1c093581a998d654ce",
+          "relocations": [
+            0,
+            4,
+            8,
+            12,
+            16
           ]
         }
       }

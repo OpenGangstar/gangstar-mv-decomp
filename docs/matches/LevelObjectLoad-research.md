@@ -1,4 +1,20 @@
-# LevelObject::Load (nonmatching)
+# LevelObject::Load
+
+Update 2026-12-25 (round 29, r29-w3): matched, 624 of 624 bytes, in `src/game/world/LevelObject.cpp` (unit
+`tu-level-object`). Eight attempts in total, two in this round.
+
+- Attempt 7 (624 bytes, 18 differing): the loop as a pointer over the table. The back edge keeps 83.3 percent and the
+  block order is retail's, but the end address is computed before the pointer's start value, which shifts registers.
+- Attempt 8 (exact): `for (int i = 0; i < sizeof(prefixes) / sizeof(prefixes[0]); ++i)`, a signed index against the
+  unsigned `sizeof` bound. The saved form had an unsigned index.
+
+Cause, confirmed in the dumps: both index forms are predicted with 83.3 percent (one exit in six tests). With an
+unsigned index the condition `i <= 4` reads the PHI directly, so vrp1 threads the first test past the loop header and
+corrects the back edge to 80 percent. That is not more than the 4/5 that block reordering needs to rotate the loop.
+With a signed index the condition reads a conversion of `i`. VRP's jump threading evaluates only conditions, not the
+conversion, so the first test stays until the loop header is copied, and the back edge keeps 83.3 percent.
+
+The round 21 lead (a count that is not constant at prediction) is not needed.
 
 | Symbol | Address | Size | Source |
 | --- | --- | --- | --- |
