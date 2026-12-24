@@ -1317,12 +1317,11 @@ void SpawnPoint::_initRoadBlock()
     car->name = 0;
 }
 
-// Registers a spawn point, first reserving room for 2000. Two registers and the block order
-// differ from retail (nonmatching/world/SpawnPointAdd.md), so it is an uncredited open extra.
+// Registers a spawn point, first reserving room for 2000. The registers of two values differ from
+// retail (nonmatching/world/SpawnPointAdd.md), so it is an uncredited open extra.
 void SpawnPoint::add(SpawnPoint* point)
 {
-    if (s_spawnPoints.capacity() < 2000)
-        s_spawnPoints.reserve(2000);
+    s_spawnPoints.reserve(2000);
     s_spawnPoints.push_back(point);
 }
 
