@@ -1,4 +1,13 @@
-# SideMission::update(int) — near match, not credited
+# SideMission::update(int) (0x2e3924, 804 B)
+
+## Update 2026-12-25: matched
+
+With both positions of the distance test written as temporaries the function matches: 804 bytes, linked bytes exact, in
+`src/game/missions/SideMission.cpp` (`tu-side-mission`, now with `-fstack-protector`; all symbols exact). It was compiled once with
+the user's permission. The sections below are the history from before the match; the saved source they name was removed.
+
+General lesson: if retail stores a spill before it loads from a stack vector and our code loads first, the vector should be a
+temporary and not a named local.
 
 - Symbol: `_ZN11SideMission6updateEi`, Thumb entry 0x2e3925, 804 bytes
   (retail extent [0x2e3924, 0x2e3c48)).
@@ -92,6 +101,6 @@ depend on the following load when the loaded vector is a compiler temporary. `We
 
 This replaces the "Next hypothesis" above: the difference is in the loaded variable, not in the spill slot.
 
-Proposal, not compiled: `actor->GetPosition().getDistanceFrom(npc->GetPosition()) < 5000.0f`, with both positions as temporaries.
+Form that matched: `actor->GetPosition().getDistanceFrom(npc->GetPosition()) < 5000.0f`, with both positions as temporaries.
 In the merged unit it also needs `-fstack-protector`, the switch table in `.rodata` at 0x5bb848 and the format string at 0x5bb954.
 Attempts used: 6.
