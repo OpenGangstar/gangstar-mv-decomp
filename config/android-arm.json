@@ -54825,6 +54825,10 @@
         "_ZN16CollisionBodyDefC1Ev": {
           "kind": "code",
           "address": "0x2914e1"
+        },
+        "_ZN9GS3DStuff10drawCircleERKN6glitch4core8vector3dIfEEfjRKNS0_5video6SColorE": {
+          "kind": "code",
+          "address": "0x293019"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -55514,6 +55518,30 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "__aeabi_ui2f": {
+          "address": "0x27e820",
+          "size": 12,
+          "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
+          "plt_got": "0x673d00"
+        },
+        "cosf": {
+          "address": "0x27ebf8",
+          "size": 12,
+          "sha256": "b177a72642c0b9f64235e9d98aebab117c8d7c029e9ca18964ab4c2105e4f2ca",
+          "plt_got": "0x673e48"
+        },
+        "sinf": {
+          "address": "0x27ef1c",
+          "size": 12,
+          "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
+          "plt_got": "0x673f54"
         }
       },
       "external_globals": {

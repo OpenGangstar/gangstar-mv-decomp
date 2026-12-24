@@ -49,6 +49,8 @@ void* memset(void*, int, unsigned int);
 void appDebugLog(const char* tag, const char* message);
 int nativeGetDeviceType();
 }
+extern "C" float sinf(float value);
+extern "C" float cosf(float value);
 
 namespace glf { int Stricmp(const char* a, const char* b); }
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
@@ -1755,6 +1757,8 @@ public:
     static void draw3dAABB(const glitch::core::aabbox3d<float>& box, glitch::video::SColor color);
     static void drawAABB(const b2AABB& aabb, glitch::video::SColor color);
     static void drawShape(b2Shape* shape, glitch::video::SColor color);
+    static void drawCircle(const glitch::core::vector3d<float>& center, float radius,
+                           unsigned int segments, const glitch::video::SColor& color);
     static void drawBody(b2Body* body, glitch::video::SColor color);
 
     static GameObjectManager* gom;
@@ -3113,6 +3117,63 @@ inline void vector<unsigned short, GameAllocator<unsigned short> >::push_back(co
     }
 }
 }  // namespace std
+
+// Draws a circle in the XY plane at center.Z. Each step joins the eight symmetric points
+// of one angle, from 0 to PI/4, to those of the previous angle.
+void GS3DStuff::drawCircle(const glitch::core::vector3d<float>& center, float radius,
+                           unsigned int segments, const glitch::video::SColor& color)
+{
+    typedef glitch::core::vector3d<float> vector3df;
+    Application* application = Application::GetInstance();
+    (void)application;
+
+    const float step = 6.28318548f / segments;
+    float angle = 0.0f;
+    float s = sinf(angle);
+    float c = cosf(angle);
+
+    vector3df previous1(center.X + s * radius, center.Y + c * radius, center.Z);
+    vector3df previous2(center.X - s * radius, center.Y - c * radius, center.Z);
+    vector3df previous3(center.X + s * radius, center.Y - c * radius, center.Z);
+    vector3df previous4(center.X - s * radius, center.Y + c * radius, center.Z);
+    vector3df previous5(center.X + c * radius, center.Y + s * radius, center.Z);
+    vector3df previous6(center.X - c * radius, center.Y - s * radius, center.Z);
+    vector3df previous7(center.X + c * radius, center.Y - s * radius, center.Z);
+    vector3df previous8(center.X - c * radius, center.Y + s * radius, center.Z);
+
+    while (angle <= 0.785398185f) {
+        angle += step;
+        s = sinf(angle);
+        c = cosf(angle);
+
+        vector3df current1(center.X + s * radius, center.Y + c * radius, center.Z);
+        vector3df current2(center.X - s * radius, center.Y - c * radius, center.Z);
+        vector3df current3(center.X + s * radius, center.Y - c * radius, center.Z);
+        vector3df current4(center.X - s * radius, center.Y + c * radius, center.Z);
+        vector3df current5(center.X + c * radius, center.Y + s * radius, center.Z);
+        vector3df current6(center.X - c * radius, center.Y - s * radius, center.Z);
+        vector3df current7(center.X + c * radius, center.Y - s * radius, center.Z);
+        vector3df current8(center.X - c * radius, center.Y + s * radius, center.Z);
+
+        draw3DLineBuffered(previous1, current1, color);
+        draw3DLineBuffered(previous2, current2, color);
+        draw3DLineBuffered(previous3, current3, color);
+        draw3DLineBuffered(previous4, current4, color);
+        draw3DLineBuffered(previous5, current5, color);
+        draw3DLineBuffered(previous6, current6, color);
+        draw3DLineBuffered(previous7, current7, color);
+        draw3DLineBuffered(previous8, current8, color);
+
+        previous1 = current1;
+        previous2 = current2;
+        previous3 = current3;
+        previous4 = current4;
+        previous5 = current5;
+        previous6 = current6;
+        previous7 = current7;
+        previous8 = current8;
+    }
+}
 
 // Queues one debug line: two positions, two colors and two indexes.
 void GS3DStuff::draw3DLineBuffered(const glitch::core::vector3d<float>& start,
