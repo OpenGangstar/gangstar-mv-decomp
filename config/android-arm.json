@@ -2118,6 +2118,10 @@
         "_ZN7Vehicle15changeEnvMapTexEb": {
           "kind": "code",
           "address": "0x34ba1d"
+        },
+        "_ZN7Vehicle18_adjustEnginePitchEj": {
+          "kind": "code",
+          "address": "0x345b69"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -2989,7 +2993,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN7Vehicle18_adjustEnginePitchEj",
         "_ZTV18EvVehicleDestroyed",
         "_ZTV20EvVehicleDeactivated",
         "_ZTV7Vehicle"
@@ -3361,12 +3364,6 @@
         "address": "0x3492cd",
         "size": 392,
         "sha256": "b99b063d24a629b8d6511ea232b50186db3e055823b3bc1ee495175595771772"
-      },
-      "open_extras": {
-        "_ZN7Vehicle18_adjustEnginePitchEj": [
-          "__aeabi_dadd",
-          "__aeabi_dmul"
-        ]
       }
     },
     "tu-animation-manager": {
