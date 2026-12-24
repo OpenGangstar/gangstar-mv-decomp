@@ -339,3 +339,15 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
 - Free recheck 2026-12-25 (not counted): `Update`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 3656/3656, 2410 differing bytes.
 - Free recheck 2026-12-25 (not counted): `aim(bool)`: `round21-misses.patch` in today's `tu-character`: 1448/1444, 513 differing bytes.
+
+## Round 29 (r29-w2)
+
+- `setProperty` (0x31d630), attempt 6 of 6, now the saved form: 1416 / 1420, 171 differing bytes (before: 1412, 1237). It compiles in today's
+  `Character.cpp` without any of the patches. In case 8 the conditions are one flat chain: `value == 1 && !isDriving() && ...`, then
+  `value == 1 || isDriving()` for `doorIndex = 1`, then the other tests. The shared `doorIndex = 1` block then no longer gets the early return
+  heuristic (39%), and all blocks before +0x4c4 are where retail has them. Three things are left, all after that offset:
+  - The `resetCollisions()` block of case 0x2d has 29% (call heuristic) and frequency 56. Retail places it with the blocks of frequency 96, that is 50%.
+    `if (value) stoppedDriving = true; else stoppedDriving = false; if (!value) resetCollisions();` would give that after jump threading (not compiled).
+  - `fallDown()` comes before the `rand()` block in retail, ours is the reverse. Both have frequency 56.
+  - Retail does not merge the `doorIndex = 0` block with the end of the `getClosestEntryPoint` block, and has it directly after the last
+    `aiGetVehicle()` test. The older nested form kept that block apart, the new one merges it (4 bytes).

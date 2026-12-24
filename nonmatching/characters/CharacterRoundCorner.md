@@ -46,3 +46,9 @@ A bool temporary for the first test would give 3900, but then the X test is 50/5
 Y test next. Both conditions cannot hold in that form. No form is proposed, and the sixth attempt is unused.
 
 Free recheck 2026-12-25 (not counted): `CharacterRoundCorner.cpp` in today's `tu-character`: 224/224, 120 differing bytes.
+
+## Round 29 (no attempt used, 5 in total)
+
+The simulator reproduces the current file: X test 71%, Y test 50%, main path 8615. In `tu-metro` the dump shows that an
+`operator==` with `&&` is inlined early and gets 50% for X and Y, which explains why attempt 5 did not change anything useful. An
+`operator==` with one `return false` for each member would favour Z after the Y test, and retail has the main path there. No form is proposed.

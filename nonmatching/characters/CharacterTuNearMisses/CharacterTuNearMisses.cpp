@@ -371,6 +371,7 @@ void Character::updatePhysic(int elapsed)
 // 0x31d630, 1412 bytes (retail 1420)
 void Character::setProperty(int property, int value)
 {
+    Character* driver;
     switch (property) {
     case 0xa0:
         unknown1445 = value;
@@ -578,23 +579,18 @@ void Character::setProperty(int property, int value)
         unknown1420 = value;
         break;
     case 8:
-        if (value == 1) {
-            Character* driver;
-            if (!static_cast<const Character*>(this)->isDriving() && target && GameObjectManager::isCharacter(target)
-                && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving())
-                doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
-            else
-                doorIndex = 1;
-        } else if (!static_cast<const Character*>(this)->isDriving()) {
-            if ((hasFlag(0x2000000) && getVehicle()) || value == 2)
-                doorIndex = 2;
-            else if (value == 3 || aiGetVehicle())
-                doorIndex = static_cast<Vehicle*>(aiGetVehicle())->getClosestEntryPoint(*this);
-            else
-                doorIndex = 0;
-        } else {
+        if (value == 1 && !static_cast<const Character*>(this)->isDriving() && target
+            && GameObjectManager::isCharacter(target)
+            && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving())
+            doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
+        else if (value == 1 || static_cast<const Character*>(this)->isDriving())
             doorIndex = 1;
-        }
+        else if ((hasFlag(0x2000000) && getVehicle()) || value == 2)
+            doorIndex = 2;
+        else if (value == 3 || aiGetVehicle())
+            doorIndex = static_cast<Vehicle*>(aiGetVehicle())->getClosestEntryPoint(*this);
+        else
+            doorIndex = 0;
         break;
     case 5:
         unknown1106 = value;
