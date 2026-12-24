@@ -67,3 +67,16 @@ equal" (28%) and "the branch contains a call" (29%). By calculation:
 So retail's condition should carry only the call prediction. GCC leaves out the other one when the test compares with 0. A
 `bool isWeapon = type == 251` that is used once does not help, because `031t.forwprop1` puts the compare back before the prediction
 (`040t.profile`). No natural source form with that effect was found. No proposal.
+
+## Round 29 (r29-w1): one more attempt, no match (at least 8 in total)
+
+The weapon test as a `switch (type)` with the single case 251 (`if (!locked) { ...; continue; } break;`), the rest as in the patch: 248 bytes,
+115 different. A switch with two edges gets no opcode prediction, so the profile dump shows only the call prediction, 29% for the weapon
+branch. **All registers and stack slots are then as in retail**, which confirms the calculation of round 24. The block order is wrong, because the
+expansion of a switch drops the probability (50/50 in RTL). The patch stays the closest form in bytes (17 different).
+
+So retail has an ordinary condition that is not predicted as a comparison. A `bool` with two uses gives that (proved in `Trail::Update`), but the
+second use has to vanish without another branch. `else if (!isWeapon && ...)` is not possible: retail sends a locked weapon
+through the tests `index == 1` and `type == 133`, and jump threading would remove them. WCH's matched source tests the category directly.
+
+Next: a natural second use of the weapon flag inside the weapon branch, where its value is known.
