@@ -1,4 +1,33 @@
-# OnFootControlHandler::handleAttackButton (nonmatching)
+# OnFootControlHandler::handleAttackButton (0x2c2d1c)
+
+Update 2026-12-25 (round 29, r29-w8): matched. `OnFootControlHandler::handleAttackButton` (0x2c2d1c, 728 bytes) is in
+`src/game/input/OnFootControlHandler.cpp`, unit `tu-on-foot-control-handler`, which is exact with 26 functions. Four attempts
+in this visit, 10 in all, without `__builtin_expect`.
+
+Causes of the old differences:
+
+1. The body is a `switch` on the button state: the press as `default` falls through to state 1, and states 2 and 3 come last.
+2. The ammunition test has the form of the matched `DrivingControlHandler::handleAttackButton`:
+   `!isMelee() && getClip() <= 0 && !hasAmmo(...)` with the dry sound first. The form `a || b > 0 || hasAmmo(...)` ends in a call that
+   returns `bool`, so the front end keeps its value in a temporary. Prediction then sees a 50% test of a PHI, and after jump threading the
+   block that sets `triggerPressed` keeps a frequency of 384 where it should have 1496. That low frequency started the trace in
+   the last round of the block reordering, which pulled the `continuousFire = true` store into line.
+3. States 2 and 3 have the release statements each. The first copy gets the early-return hint for its `isGrenade()` test (39%), the
+   copy at the end of the function does not (29%). The compiler merges the copies and the test ends at 34%, which keeps the
+   throw in line as in retail. One shared copy for both states also changes the compares into a range check.
+
+Forms compiled in this visit:
+
+| Form | Size | Result |
+|---|---|---|
+| `switch`, release cases first through an inline helper called twice | 724 | order wrong at two blocks |
+| the same with the release statements written out twice | 724 | same bytes |
+| driving-handler ammunition test, one release copy for states 2 and 3 at the end | 740 | range check, release out of line |
+| the same with two release copies at the end | 728 | exact |
+
+The rest of this file is the earlier research.
+
+## OnFootControlHandler::handleAttackButton (nonmatching)
 
 | Field | Value |
 |---|---|
