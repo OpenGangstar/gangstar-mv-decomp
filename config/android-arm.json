@@ -2223,6 +2223,10 @@
           "kind": "code",
           "address": "0x34e661"
         },
+        "_ZN7Vehicle18_handleDestructionEi": {
+          "kind": "code",
+          "address": "0x34f7b9"
+        },
         "_ZN7Vehicle8_setFireEi": {
           "kind": "code",
           "address": "0x34fc49"
@@ -3079,6 +3083,16 @@
           "size": 12,
           "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
           "plt_got": "0x673f54"
+        },
+        "_ZN4Lock11getInstanceEv": {
+          "address": "0x323605",
+          "size": 68,
+          "sha256": "6eec9c02e16c86ca7ecb729fe523d51105e10bf6efeb7422a4a2ec7a6d3ff630"
+        },
+        "_ZN4Lock9setTargetEP11LevelObject": {
+          "address": "0x32313d",
+          "size": 248,
+          "sha256": "5a2810c5cbe3f7c2c0a38f62b4ae05cb120f521164f1f79943e45501ad83f314"
         }
       },
       "external_globals": {
