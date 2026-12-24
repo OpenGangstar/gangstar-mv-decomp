@@ -54626,6 +54626,10 @@
           "kind": "code",
           "address": "0x2e2ac5"
         },
+        "_ZN8TrailMgr14AllocTrailListEPP5Traili": {
+          "kind": "code",
+          "address": "0x2e2b0d"
+        },
         "_ZN8TrailMgr9FreeTrailEP5Trail": {
           "address": "0x2e2be5",
           "kind": "code"
