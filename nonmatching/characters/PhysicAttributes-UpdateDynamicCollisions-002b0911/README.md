@@ -69,3 +69,11 @@ The last form was rebuilt unchanged: 416 bytes, with the differences at the thre
 
 A change of the second loop also changes the free list and could settle the first two. A candidate is the shape of `CROSS_HEIGHTMAP_EDGE` in
 the matched `GetHeight` (`const unsigned short` locals for the link and its region). This is a guess. Attempts so far: 9.
+
+## Attempt 10 (round 29, r29-w1): miss
+
+The candidate named above: the link and its region in `const unsigned short` locals, the region read after the test of the surface, as in the
+matched `GetHeight`. The bytes are identical to attempt 9 (416, 60 different), so the type and the place of the region do not matter.
+
+The shift is expanded at its use because the value has one use in the same block when the function is expanded. Retail needs a second use
+at that point, or a block boundary between the shift and the load of the row. Neither was found. Attempts so far: 10.
