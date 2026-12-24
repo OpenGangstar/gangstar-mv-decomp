@@ -24,3 +24,21 @@ Segment2D layout: +0 unknown word, +4 start, +12 end.
 ## Next hypothesis
 
 Retail may compute the box with scalar locals rather than b2Vec2 min/max temporaries, which would change the spill-slot order. The t/s/point tail may come from an inlined helper that takes `float&` parameters.
+
+## Round 21 (r21-d23)
+
+The saved form was recompiled unchanged: 696 of 704 bytes, as recorded. No changed form was compiled.
+
+- **Tail (the eight missing bytes), explained.** The saved form's operators call the two-argument constructor. With the
+  operators of the unit `CollisionHelpers.cpp` (empty constructor, member stores) `a.start + t * d1` computes both
+  products before both sums. The exact `canGoToPoint` shows this order, and its y store before the x store is
+  retail's order here as well.
+- **`t = uNum * inv`, likely cause.** GCC puts the operand with the lower SSA version first. `inv` belongs to the function, while
+  `uNum` takes the name of the inlined `b2Cross` result and is numbered later. If the cross products are written out in the function,
+  `uNum` should be numbered before `inv`. Not tested.
+- **Stack slots, open.** The allocator sorts the spilled values by frequency. The x and y bounds of each comparison tie,
+  and the lower pseudo number gets the lower slot. The saved form numbers them bMax, bMin, aMax, aMin. Retail needs aMax before bMin,
+  with bMax still before aMin. How another way of writing the bounds would number them could not be predicted.
+
+There is no complete proposal because of the last point. The first two changes belong in any later attempt.
+Attempts used: 6 of 6.
