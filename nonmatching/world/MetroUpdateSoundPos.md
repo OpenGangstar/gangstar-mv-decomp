@@ -42,3 +42,6 @@ form, so the structure of the branches is probably still wrong. Attempts: 6.
 The round 21 finding about late inlining (r21-d2: a `crossProduct` with a named result) was checked by reading only. None of the four open
 Metro functions calls `crossProduct`; in this file only the exact orientation function does. A small vector helper that is inlined late after an early return
 could give the 61% of the distance test in condition 2. The 39% of the branch before it would still need a source, so there is still no proposal.
+
+Since 2026-12-24 `MetroPath::updateVelocity` is matched in `src/game/world/Metro.cpp`, with a newer body than the one in
+`MetroVelocitySoundPos.patch`. Take only the `updateSoundPos` part of that patch.

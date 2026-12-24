@@ -758,6 +758,52 @@ MetroManager::MetroManager() : active(false)
     m_instance = this;
 }
 
+// Drives the train towards the next waypoint. It slows down near a stop and halts there for a
+// quarter of the waiting time.
+void MetroManager::MetroPath::updateVelocity(const unsigned int& from, const unsigned int& to)
+{
+    glitch::core::vector3df fromPoint;
+    glitch::core::vector3df toPoint;
+    path->getWaypoint(from, fromPoint);
+    path->getWaypoint(to, toPoint);
+    b2Vec2 direction(toPoint.X - fromPoint.X, toPoint.Y - fromPoint.Y);
+    direction.Normalize();
+
+    float velocity = speed;
+    bool nearStop = false;
+    glitch::core::vector3df stopPoint;
+    for (unsigned int i = 0; i < nodes.size(); ++i) {
+        if (nodes[i] == to) {
+            stopPoint = toPoint;
+            nearStop = true;
+            break;
+        }
+        if (nodes[i] == from) {
+            stopPoint = fromPoint;
+            nearStop = true;
+            break;
+        }
+    }
+
+    if (nearStop) {
+        float factor = (stopPoint - metro->GetPosition()).getLengthSQ() / 4000000.0f;
+        if (factor > 1.0f)
+            factor = 1.0f;
+        if (factor < 0.1f) {
+            factor = stopCounter < (waitTime >> 2) ? 0.0f : 0.5f;
+            ++stopCounter;
+        }
+        velocity *= factor;
+    } else {
+        stopCounter = 0;
+    }
+
+    direction.x = velocity * 0.01f * direction.x;
+    direction.y = velocity * 0.01f * direction.y;
+    metro->getBody()->linearVelocity = direction;
+    metro->getBody()->angularVelocity = 0.0f;
+}
+
 // Handles the train reaching the end of its segment: at an end of the path it turns round, at
 // any other waypoint it moves on to the next segment.
 void MetroManager::MetroPath::callibrate()

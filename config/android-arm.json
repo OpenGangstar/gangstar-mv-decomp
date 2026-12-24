@@ -34467,6 +34467,10 @@
           "kind": "code",
           "address": "0x3236bd",
           "binding": "local"
+        },
+        "_ZN12MetroManager9MetroPath14updateVelocityERKjS2_": {
+          "address": "0x323755",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -34513,11 +34517,6 @@
           "address": "0x2a2325",
           "size": 136,
           "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
-        },
-        "_ZN12MetroManager9MetroPath14updateVelocityERKjS2_": {
-          "address": "0x323755",
-          "size": 424,
-          "sha256": "68aafe22815a60c97225c1885d2f4036d3c8c249d93d0bfd9de988cc9d6c2134"
         },
         "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
           "address": "0x281889",
@@ -34782,6 +34781,11 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_ZN6b2Vec29NormalizeEv": {
+          "address": "0x29cf05",
+          "size": 90,
+          "sha256": "b3cdcd3c356c3f378d12f71dfd9fa0cfa4033a9f47367d539d57b73212031f10"
         }
       },
       "external_globals": {
