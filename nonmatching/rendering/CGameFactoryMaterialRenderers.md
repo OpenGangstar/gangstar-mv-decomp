@@ -6,12 +6,8 @@ functions added. Build it as `src/game/rendering/CGameFactory.cpp` with the flag
 (`C.1814` and `C.1814 + 0x1c`). The named strings then need explicit section attributes, which the
 source has. `-fstack-protector` changes nothing in these two functions.
 
-This supersedes `LightFactoryCreateMaterialRenderer.cpp`.
-
-## CLightFactory: 312/312, 13 of 133 instructions differ
-
-All differences are one register choice. Retail keeps `driver` in r7, `database` in sl and the address
-of the local renderer in r8; the object keeps `database` in r7, `driver` in sl and the address in r7.
+`CLightFactory::createMaterialRenderer` has been matched, see
+`docs/matches/CLightFactory-createMaterialRenderer-research.md`. The source still holds its earlier form.
 
 ## CGameFactory: 336/340, 19 of 147 instructions differ
 
@@ -44,14 +40,8 @@ The saved forms were compiled unchanged and give the sizes above (312 of 312 and
 explain the registers in both functions. For these values the dumps fit a spill cost of 8 times the reference frequency,
 plus the part of 8 times the hard-register reference frequency that exceeds 16 times the frequency of the calls crossed.
 
-- CLightFactory: `this` and `database` have 3536, `driver` has 3376. `driver` is pushed first and ends in sl. Retail's
-  order needs `driver` above `this` above `database`. `driver` would win if the calls it crosses in the name tests had a
-  frequency of about 169 instead of 118. The order of `this` and `database` would still be open, because
-  equal costs give `database` first.
 - CGameFactory: `driver` has 1520 and the address of the local environment 1912. Retail has `driver` above it.
 
 No source form with these frequencies is known, so there is no proposal.
-
-Free recheck 2026-12-25 (not counted), `CLightFactory::createMaterialRenderer` (0x2da524): `CGameFactoryMaterialRenderers.cpp` in today's `tu-cgame-factory`: 312/312, 79 differing bytes.
 
 Free recheck 2026-12-25 (not counted), `CGameFactory::createMaterialRenderer` (0x2da65c): `CGameFactoryMaterialRenderers.cpp` in today's `tu-cgame-factory`: 332/340, 242 differing bytes.

@@ -2,14 +2,14 @@
 // Reconstructed from Miami retail assembly (retail path sources/Utils). The
 // class views are partial: only the fields and virtual slots that the matched
 // functions use. Field names are inferred from use.
-// Not matched yet: both createMaterialRenderer overrides,
+// Not matched yet: CGameFactory::createMaterialRenderer,
 // CGameFactory::createMaterial and CLightFactory::createGeometry.
 // setParamIfPresent<SColor> (called by the unmatched
 // CGameFactory::createMaterial) is kept_weak. So are the CGameFactory and
-// CLightFactory D0s, whose vtables are reached only through unmatched key
-// functions: `used` on the inline destructors emits them. The D1s emitted with
-// them are uncredited foreign COMDATs (retail keeps those in Application.cpp),
-// and the D2s, absent from retail, are discarded.
+// CLightFactory D0s: the vtable of CGameFactory is reached only through an
+// unmatched key function, and `used` on the inline destructors emits them. The
+// D1s emitted with them are uncredited foreign COMDATs (retail keeps those in
+// Application.cpp), and the D2s, absent from retail, are discarded.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -45,6 +45,11 @@ struct enable_if : public enable_if_c<Cond::value, T> {
 template <class T>
 class intrusive_ptr {
 public:
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
     intrusive_ptr(T* p) : px(p)
     {
         if (px)
@@ -120,6 +125,7 @@ struct SColor {
 
 class CMaterialRenderer {
 public:
+    int referenceCount; // +0
     unsigned char getTechniqueID(const char* name) const;
     unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
 };
@@ -146,6 +152,11 @@ public:
     unsigned char technique;     // +8
 };
 
+inline void intrusive_ptr_add_ref(CMaterialRenderer* renderer)
+{
+    ++renderer->referenceCount;
+}
+
 void intrusive_ptr_add_ref(CMaterial* material);
 void intrusive_ptr_release(CMaterial* material);
 }
@@ -167,10 +178,27 @@ public:
 };
 }
 
+namespace res {
+struct String;
+template <class T> class vector;
+}
+
 namespace collada {
+class CColladaFactory;
 class CColladaDatabase;
 struct SController;
 class CRootSceneNode;
+struct SLibraryAnimationClips;
+struct SLight;
+class SEffectList;
+struct SInstanceMaterial;
+struct SGeometry;
+struct SNode;
+struct SCamera;
+struct SInstanceModularSkin;
+struct SCoronas;
+struct SEmitter;
+struct SForce;
 enum E_PREPARE_BUFFER_STEP {};
 
 struct STextureSource {
@@ -187,6 +215,45 @@ struct SEffectParameter {
     int type;                        // +0x08
     unsigned char unknownC[0x14 - 0xc];
     SImageRef** image;               // +0x14
+};
+
+struct SRenderPass {
+    unsigned char unknown0[0x58];
+    unsigned int flags;              // +0x58
+
+    bool isBlended() const { return (flags >> 19) & 1; }
+};
+
+struct STechnique {
+    unsigned char unknown0[8];
+    SRenderPass* pass;               // +0x08
+};
+
+struct SEffect {
+    unsigned char unknown0[4];
+    const char* name;                // +0x04
+    unsigned char unknown8[4];
+    STechnique* technique;           // +0x0c
+    int parameterCount;              // +0x10
+    SEffectParameter* parameters;    // +0x14
+
+    int getParameterCount() const { return parameterCount; }
+    const SEffectParameter& getParameter(int index) const { return parameters[index]; }
+};
+
+class CColladaDatabase {
+public:
+    static CColladaFactory DefaultFactory;
+
+    CColladaDatabase(const char* file, CColladaFactory* factory);
+    ~CColladaDatabase();
+    boost::intrusive_ptr<video::CMaterialRenderer> constructEffect(video::IVideoDriver* driver,
+                                                                   const char* name,
+                                                                   CRootSceneNode* root) const;
+
+private:
+    void* unknown0;
+    void* unknown4;
 };
 
 struct SMaterial {
@@ -248,13 +315,71 @@ class CColladaFactory {
 public:
     CColladaFactory() {}
     virtual ~CColladaFactory();
+    virtual void* createAnimator(const CColladaDatabase& database, SLibraryAnimationClips* clips);
+    virtual void* createLight(const CColladaDatabase& database, SLight* light);
+    virtual void getAdditionalEffects(const CColladaDatabase& database, SEffect* effect,
+                                      SEffectList& effects);
+    virtual const char* getEffectName(const CColladaDatabase& database, const char* material,
+                                      const char* name);
+    virtual void createMaterialRenderer(const CColladaDatabase& database, video::IVideoDriver* driver,
+                                        SEffect* effect, CRootSceneNode* root);
+    virtual boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(
+        const CColladaDatabase& database, video::IVideoDriver* driver, SEffect* effect,
+        const char* technique, const char* profile, CRootSceneNode* root);
     virtual boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase& database,
                                                                   video::IVideoDriver* driver,
                                                                   SMaterial* material,
                                                                   CRootSceneNode* root);
+    virtual void* createMaterialVertexAttributeMap(const CColladaDatabase& database,
+                                                   SInstanceMaterial* material,
+                                                   const boost::intrusive_ptr<IMesh>& mesh,
+                                                   const boost::intrusive_ptr<video::CMaterial>& renderer,
+                                                   unsigned int index, bool flag);
+    virtual int getVertexBufferConfig(const CColladaDatabase& database, SGeometry* geometry);
+    virtual int getIndexBufferConfig(const CColladaDatabase& database, SGeometry* geometry);
+    virtual bool isSharingMeshBuffers(const CColladaDatabase& database, SGeometry* geometry);
+    virtual void* createGeometry(const CColladaDatabase& database, video::IVideoDriver* driver,
+                                 SGeometry* geometry);
+    virtual boost::intrusive_ptr<IMesh> createMorph(const CColladaDatabase& database,
+                                                    video::IVideoDriver* driver,
+                                                    SController* controller, CRootSceneNode* root);
+    virtual scene::ISceneNode* createNode(const CColladaDatabase& database, SNode* node);
+    virtual scene::ISceneNode* createBillboard(const CColladaDatabase& database, SNode* node);
+    virtual scene::ISceneNode* createCameraNode(const CColladaDatabase& database, SCamera* camera);
+    virtual scene::ISceneNode* createMeshNode(const CColladaDatabase& database,
+                                              const boost::intrusive_ptr<IMesh>& mesh, void* data);
+    virtual scene::ISceneNode* createSkinNode(const CColladaDatabase& database,
+                                              const boost::intrusive_ptr<IMesh>& mesh, void* data);
+    virtual scene::ISceneNode* createModularSkinNode(const CColladaDatabase& database,
+                                                     const boost::intrusive_ptr<IMesh>& mesh,
+                                                     void* data);
     virtual scene::ISceneNode* createScene(const CColladaDatabase& database);
+    virtual void* createSkin(const CColladaDatabase& database, video::IVideoDriver* driver,
+                             SController* controller, CRootSceneNode* root);
+    virtual void* createModularSkin(const CColladaDatabase& database, SInstanceModularSkin* skin,
+                                    CRootSceneNode* root);
+    virtual void* createCoronas(const CColladaDatabase& database, video::IVideoDriver* driver,
+                                SCoronas* coronas, CRootSceneNode* root);
+    virtual void* createParticleSystem(const CColladaDatabase& database, video::IVideoDriver* driver,
+                                       SEmitter* emitter, res::vector<res::String>* names,
+                                       CRootSceneNode* root);
+    virtual void* createParticleSystemGravityForce(const CColladaDatabase& database, SForce* force);
+    virtual void* createParticleSystemWindForce(const CColladaDatabase& database, SForce* force);
+    virtual void* createParticleSystemDeflectorForce(const CColladaDatabase& database, SForce* force);
+    virtual scene::ISceneNode* getExternalLightSceneNode(
+        const CColladaDatabase& database, const boost::intrusive_ptr<const video::CMaterial>& material,
+        unsigned short id, unsigned int index, const char* name);
+    virtual scene::ISceneNode* getExternalLightSceneNode(
+        const CColladaDatabase& database,
+        const boost::intrusive_ptr<const video::CMaterialRenderer>& renderer, unsigned short id,
+        unsigned int index, const char* name);
 };
 }
+}
+
+namespace boost {
+template <>
+intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
 }
 
 // Setting a morph weight clamps it to 1.0, and only on change stores it and
@@ -293,7 +418,10 @@ extern SPhonePerf gPhonePerf;
 class CGameFactory : public glitch::collada::CColladaFactory {
 public:
     virtual __attribute__((used)) ~CGameFactory() {}
-    virtual void createMaterialRenderer();
+    virtual boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SEffect* effect, const char* technique, const char* profile,
+        glitch::collada::CRootSceneNode* root);
 };
 
 class CLightFactory : public glitch::collada::CColladaFactory {
@@ -301,11 +429,17 @@ public:
     CLightFactory(bool morph);
     virtual __attribute__((used)) ~CLightFactory() {}
     static CLightFactory* getInstance(); // emitted by Application.cpp
-    virtual void createMaterialRenderer();
+    virtual boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SEffect* effect, const char* technique, const char* profile,
+        glitch::collada::CRootSceneNode* root);
     virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
         const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
         glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root);
-    virtual boost::intrusive_ptr<CCarMorphingMesh> createMorph(
+    virtual void* createGeometry(const glitch::collada::CColladaDatabase& database,
+                                 glitch::video::IVideoDriver* driver,
+                                 glitch::collada::SGeometry* geometry);
+    virtual boost::intrusive_ptr<glitch::collada::IMesh> createMorph(
         const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
         glitch::collada::SController* controller, glitch::collada::CRootSceneNode* root);
     virtual glitch::scene::ISceneNode* createScene(const glitch::collada::CColladaDatabase& database);
@@ -394,6 +528,41 @@ glitch::collada::CColladaFactory* GetFactoryFromName(const char* name)
     return 0;
 }
 
+enum { ESPT_SAMPLER = 2 };
+
+// On phones that are not in low-performance mode, effects for car textures and Johnny's character
+// that bind two or three samplers get the "CarEnvMap" effect from ./car_env_mat_iphone3g.bdae
+// instead. glitch's collada factory builds every other effect.
+boost::intrusive_ptr<glitch::video::CMaterialRenderer> CLightFactory::createMaterialRenderer(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SEffect* effect, const char* technique, const char* profile,
+    glitch::collada::CRootSceneNode* root)
+{
+    if (!gPhonePerf.lowPerformance) {
+        const bool isCar = strstr(effect->name, "car_texture") || strstr(technique, "car_texture") ||
+                           strstr(effect->name, "char_johnny") || strstr(technique, "char_johnny");
+        int samplers = 0;
+        for (int i = 0; i < effect->getParameterCount(); ++i) {
+            if (effect->getParameter(i).type == ESPT_SAMPLER)
+                ++samplers;
+        }
+        if ((samplers == 2 || samplers == 3) && isCar) {
+            glitch::collada::CColladaDatabase environment(
+                "./car_env_mat_iphone3g.bdae", &glitch::collada::CColladaDatabase::DefaultFactory);
+            boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+                environment.constructEffect(driver, "CarEnvMap", 0);
+            return renderer;
+        } else {
+            // Written out twice, as in retail; the compiler merges the two calls after placing
+            // the isCar test.
+            return glitch::collada::CColladaFactory::createMaterialRenderer(database, driver, effect,
+                                                                            technique, profile, root);
+        }
+    }
+    return glitch::collada::CColladaFactory::createMaterialRenderer(database, driver, effect,
+                                                                    technique, profile, root);
+}
+
 CCarMorphingMesh::CCarMorphingMesh(const glitch::collada::CColladaDatabase& database,
                                    glitch::video::IVideoDriver* driver,
                                    glitch::collada::SController& controller,
@@ -404,6 +573,10 @@ CCarMorphingMesh::CCarMorphingMesh(const glitch::collada::CColladaDatabase& data
 }
 
 enum { ESAMPLER_TEXTURE = 11 };
+
+// Named because the strings of the unmatched CGameFactory::createMaterialRenderer lie between
+// this one and the string block of CLightFactory::createMaterialRenderer in retail.
+static const char kFogLighting[] = "fog+lighting";
 
 // Builds the material with glitch's collada factory. With dynamic lights
 // enabled, switches it to the "fog+lighting" technique when the renderer has
@@ -433,7 +606,7 @@ boost::intrusive_ptr<glitch::video::CMaterial> CLightFactory::createMaterial(
     boost::intrusive_ptr<glitch::video::CMaterial> result =
         glitch::collada::CColladaFactory::createMaterial(database, driver, material, root);
     if (gUseDynamicLights) {
-        const unsigned char technique = result->renderer->getTechniqueID("fog+lighting");
+        const unsigned char technique = result->renderer->getTechniqueID(kFogLighting);
         if (technique != 0xff)
             result->technique = technique;
 
@@ -461,7 +634,7 @@ boost::intrusive_ptr<glitch::video::CMaterial> CLightFactory::createMaterial(
 }
 
 // Builds a 68-byte CCarMorphingMesh through the tagged allocator.
-boost::intrusive_ptr<CCarMorphingMesh> CLightFactory::createMorph(
+boost::intrusive_ptr<glitch::collada::IMesh> CLightFactory::createMorph(
     const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
     glitch::collada::SController* controller, glitch::collada::CRootSceneNode* root)
 {
