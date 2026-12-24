@@ -238,3 +238,6 @@ The C2 source was compiled again without a change. The sixth attempt was not use
 Attempts: 5 of 6, unchanged.
 
 Free recheck 2026-12-25 (not counted): MiniMap_calculateXYOffset_0x2bc0ad.cpp in today's tu-mini-map: 1856/1856, 564 differing bytes.
+
+Round 29 (r29-w6): nothing compiled. The one attempt left would have to settle the block frequencies, the exchanged registers of self and result and
+the rotation clone together, and no form that does was found. Still 5 of 6.
