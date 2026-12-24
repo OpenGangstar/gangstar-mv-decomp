@@ -71203,11 +71203,6 @@
           "size": 36,
           "sha256": "f1238cbaf9ab9453b5e360c2f7d2bf50bcd476fea1b1fd160705572931049bb8"
         },
-        "_ZN16AnimationManager11getInstanceEv": {
-          "address": "0x29f24d",
-          "size": 64,
-          "sha256": "9d3c8179850586413a5c9df83bbcf8480a239282a9bcb98e44b99986ba6187a7"
-        },
         "_ZN16AnimationManager14isSubAnimationEi": {
           "address": "0x32fda5",
           "size": 30,
@@ -72167,6 +72162,16 @@
           "address": "0x29075d",
           "size": 248,
           "sha256": "f373915f95246521f847e454de75e1f709f001097b28dfff77709f5d6a97978e"
+        },
+        "_ZN16AnimationManager4initEv": {
+          "address": "0x330161",
+          "size": 40,
+          "sha256": "171d46e18d14c684f6316e5a846e9696b2820119217b70a12e56896a997d95e4"
+        },
+        "_ZN16AnimationManagerC1Ev": {
+          "address": "0x32fd1d",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
         }
       },
       "external_globals": {
@@ -72292,6 +72297,9 @@
         },
         "gNumAnim": {
           "got_slot": "0x6758dc"
+        },
+        "_ZN16AnimationManager9s_animMgrE": {
+          "got_slot": "0x676e74"
         }
       },
       "extra_definitions": [
@@ -72301,6 +72309,7 @@
         "_ZN11b2CircleDefD1Ev",
         "_ZN14IEventReceiverD0Ev",
         "_ZN14IEventReceiverD1Ev",
+        "_ZN16AnimationManager11getInstanceEv",
         "_ZN9CharacterD0Ev",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef",
@@ -72332,6 +72341,10 @@
         "_ZN14IEventReceiverD1Ev": {
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "sha256": "97f292280b8d4f4275421e4e47dd32fd9cfe0f4e06eb691be2c0ade1a69f3476"
+        },
+        "_ZN16AnimationManager11getInstanceEv": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "9d3c8179850586413a5c9df83bbcf8480a239282a9bcb98e44b99986ba6187a7"
         },
         "_ZTV10b2ShapeDef": {
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
@@ -72385,11 +72398,6 @@
           "address": "0x5bd3ec",
           "size": 20,
           "sha256": "056736fa8542c8b84d161cf7882ca12a3e41b3c201dc0b2b944fc67f1c68f87b"
-        },
-        ".rodata.str1.4": {
-          "address": "0x5bd400",
-          "size": 64,
-          "sha256": "99b59d836d1bada20b9a22d97a2b9b5ff2d538de4897401b74719cd6e36ed36b"
         },
         ".rodata._ZL20kRightHandWeaponNode": {
           "address": "0x5ba774",
@@ -72473,6 +72481,17 @@
           "address": "0x5bd458",
           "size": 16,
           "sha256": "91fea0ac560d81cebbf7705087f590421256946af06e1649fb8d4cd242770018"
+        },
+        ".rodata._ZL14kCharacterFile": {
+          "address": "0x5bd400",
+          "size": 64,
+          "sha256": "99b59d836d1bada20b9a22d97a2b9b5ff2d538de4897401b74719cd6e36ed36b"
+        },
+        ".rodata._ZL21kAnimationManagerFile": {
+          "address": "0x5b92b4",
+          "size": 68,
+          "sha256": "aabf51b947b03175a74d8918656d6e2454208f6c29bbc86cbac11b8140059c01",
+          "merged_foreign": true
         }
       },
       "tu": {

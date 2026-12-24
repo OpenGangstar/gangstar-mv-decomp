@@ -381,7 +381,8 @@ class IVideoDriver;
 }  // retail vtable parameter
 
 // ---- pp
-#define CHARACTER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Character.cpp"
+static const char kCharacterFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Character.cpp";
+#define CHARACTER_FILE kCharacterFile
 
 // ---- fwd
 namespace glitch {
@@ -461,8 +462,17 @@ class WeaponInfos;
 struct WeaponInfos;
 class Application;
 
+inline void* operator new(unsigned int size, const char* filename, int line, int category);
+
+// The retail unit spells this path "sources\\Game\\Gangstar\\/AnimationManager.h" (0x5bd3a4), but the linker kept the copy
+// of getInstance from GameObjectManager.cpp, which uses this spelling (0x5b92b4).
+static const char kAnimationManagerFile[] = "..\\..\\..\\project_vs2008/..\\sources/Game/Gangstar/AnimationManager.h";
+
 class AnimationManager {
 public:
+    AnimationManager();
+    void init();
+
     const Data::AnimationSet& getAnimationSet(int id) const;
     struct Clip {
         bool loop;
@@ -503,7 +513,17 @@ public:
             onEnd = 0;
         }
     };
-    static AnimationManager* getInstance();
+
+    // Out-of-line WEAK copy of the header's singleton accessor, as in GameObjectManager.cpp.
+    __attribute__((noinline)) static AnimationManager* getInstance()
+    {
+        if (!s_animMgr) {
+            s_animMgr = new (kAnimationManagerFile, 180, 1)
+                AnimationManager();
+            s_animMgr->init();
+        }
+        return s_animMgr;
+    }
     void resetCombatAnimList(Character& character) const;
     void switchAnimation(Data::AnimationSet& destination, int destinationId,
                              const Data::AnimationSet& source, int sourceId) const;
@@ -514,6 +534,11 @@ public:
     static bool canBeInterrupted(int animation);
     const void* getCombatAnimList(Character& character, const Weapon& weapon) const;
     static bool isSubAnimation(int anim);
+
+    static AnimationManager* s_animMgr;
+
+private:
+    unsigned char unobserved[0x48];
 };
 typedef bool (*AnimationCallback)(Character*,AnimationManager::Clip);
 typedef bool (*DoorAnimationCallback)(Character*, AnimationManager::Clip);
