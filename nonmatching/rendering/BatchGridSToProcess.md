@@ -73,3 +73,10 @@ The unit's configuration then has to select it as a weak copy, as it does for `S
 
 **Prediction.** Equal at 152 bytes, both differences covered, no hint. Confidence about 85%. The risk is
 that GCC inlines `_M_advance` early in the merged unit: the branch then has 27% and the block moves out.
+
+## Extra attempt (allowed by the project owner on 2026-12-24)
+
+The proposed form was compiled once and does not match. It is saved as `BatchGridSToProcess.patch`, for
+`src/game/rendering/CCustomBatchGridSceneNode.cpp` at commit f9bc4fc8. The size (152 bytes) and the block order are now
+retail's. The registers of the inlined iterator advance differ: retail has the offset in r2, the word pointer in r3
+and the sign term in r1; ours has them in r1, r2 and r3. The function has used all its attempts.

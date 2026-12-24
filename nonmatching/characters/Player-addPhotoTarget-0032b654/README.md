@@ -51,3 +51,11 @@ the definitions of `std::vector`, `GameAllocator`, `max` and `__ucopy_trivial` i
     }
 
 **Prediction.** Equal at 128 bytes, the one difference covered. Confidence about 88%.
+
+## Extra attempt (allowed by the project owner on 2026-12-24)
+
+The proposed form (the vector of `src/game/world/Metro.cpp` in `Player.cpp`) was compiled once and does not match.
+It is saved as `attempt-7.patch`, for `src/game/characters/Player.cpp`. The size is right (128 bytes) and the registers
+are now retail's. One block is in the wrong place: retail tests the old size with `beq` over `adds r2, r3, #0`, and
+ours has `bne` to that instruction at the end of the function. This is the choice in `max(oldSize, 1)`.
+The function has used all its attempts.

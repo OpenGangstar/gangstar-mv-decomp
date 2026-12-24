@@ -71,3 +71,15 @@ and `hitTargets.push_back(object);` as the body.
 without `__builtin_expect`. Confidence about 60%: the number of uses at which GCC changes its mind lies
 between five and eight, and the exact remove functions have the call out of line, so they may change.
 The same mechanism may replace the hint in `updateHitList`.
+
+## addHitTarget: extra attempt (allowed by the project owner on 2026-12-24), not integrated
+
+The proposed form was compiled once with `-finline-limit=72`. It is saved as `StoryManagerAddHitTarget.patch`, for
+`src/game/missions/StoryManager.cpp`. In the object, `addHitTarget` has retail's 98 bytes apart from the unlinked
+call targets, and `removeHitTarget` and `removeEscapeTarget` stay the same. `addEscapeTarget` and `addProtectTarget`, which match
+today, change: Metro's `push_back` stores with `*finish = value`, and these two need `new (finish) T(value)`.
+The attempt was allowed on the condition that no matched function changes, so the file was restored and nothing is
+counted.
+
+Next step, not compiled: keep the current `new (finish) T(value)` push_back for `TargetEntry` and use Metro's for the
+pointer list. The growth clone at 0x2ce408 comes out as `_M_insert_overflow...clone.1` with 102 bytes, against 94 in retail.
