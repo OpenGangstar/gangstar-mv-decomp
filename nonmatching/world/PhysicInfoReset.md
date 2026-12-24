@@ -17,10 +17,11 @@ C5 matches every byte up to the body loop: all field stores, the literal pool an
 
 Next hypothesis: write the loop as a pointer walk over `bodies` with a separate count, or as a do-while, so the counter pseudo is allocated after the user-info temporary.
 
-## Round 21 (r21-d2, no attempt used)
+## Round 21 (r21-d2)
 
 Cause of the r5/r6 exchange: the allocator goes by weight, and the user info pointer has less weight here (2662) than the loop counter (2845). Writing
 `if (bodies[i]->userData) { delete static_cast<Box2DUserInfo*>(bodies[i]->userData); bodies[i]->userData = 0; }` keeps 85% on that arm instead of about
+70%, which gives about 2900 and retail's order. It is written down as the round 21 proposal and has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 two snippets repeated its body loop (test, free, clear, call) with other names, one of them in the proposed `delete` form. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 70%, which gives about 2900 and retail's order. It is written down as the round 21 proposal and has not been compiled. Attempts: 6 of 6.
 ## Attempt 9: `PhysicInfoReset.patch`, object match
 

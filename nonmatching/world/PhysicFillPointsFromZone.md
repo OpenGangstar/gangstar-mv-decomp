@@ -76,8 +76,8 @@ The unit now declares its static initializer and places its whole .bss (LoadArra
 so the function-local statics would replace the zone*Reserved placeholders in the source. The
 placement of the real statics has not been verified, because form 6 failed before that check.
 
-## Round 21 (r21-d2, no attempt used)
+## Round 21 (r21-d2)
 
 No new form. One more way to number the corner values after the sums: GCC 4.4.0 inlines a helper early only if the estimated unit size does
 not grow. A corner helper that is above that limit is inlined after the early passes and then gets later versions than the sums.
-Whether the helper here is near the limit was not measured. Attempts: 6 of 6.
+Whether the helper here is near the limit was not measured. Attempts: 7 counted (6 earlier, 1 in round 21). In round 21 one snippet repeated its triangle loop and nested vertex lookup with fewer fields. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.

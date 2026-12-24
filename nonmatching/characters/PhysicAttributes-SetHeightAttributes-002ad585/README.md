@@ -19,7 +19,7 @@ Tried:
 - A `positions` local passed to the vertex helper: 102 diffs.
 - Declaring ab/bc/ca before pa/pb/pc: 824 B.
 
-## Round 21 (r21-d2, no attempt used)
+## Round 21 (r21-d2)
 
 GCC 4.4.0 inlines a function early only if the estimated unit size does not grow. `vector3d::crossProduct` as
 `return vector3d<T>(..)` is just inside that limit. Written with a named result (`vector3d<T> result; result.X = ..; return result;`)
@@ -31,6 +31,7 @@ With that change alone all functions now in PhysicAttributes.cpp keep their exac
 - Operands: the saved source has `cb.X` and `cb.Y` in loop-exit names with high versions (415, 416), above the negations. The late
   `crossProduct` moves the negations after them.
 
+A form with both changes is written down as the round 21 proposal; it has not been compiled. Attempts: 7 counted (6 earlier, 1 in round 21). In round 21 one snippet repeated its inner loop and nested vertex lookup with fewer fields. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 A form with both changes is written down as the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
 ## Attempt 8: `PhysicAttributesSetHeightAttributes.patch`
 

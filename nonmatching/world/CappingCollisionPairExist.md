@@ -20,10 +20,11 @@ The orientation follows RTL operand canonicalisation (pointer-register
 precedence), not source operand order. A next step would be a real STLport
 `map::find` with the original header type chain.
 
-## Round 21 (r21-d2, no attempt used)
+## Round 21 (r21-d2)
 
 GCC puts the operand with the lower SSA version first in a compare. A parameter bound to a `const T&`, as in the pair constructor, gets its SSA name after the
 inlined body, which turns all six compares. A form with a named `ShapePair key(first, second)` and an STLport `find` is written down as
+the round 21 proposal; it has not been compiled. Attempts: 8 counted (6 earlier, 2 in round 21). In round 21 two snippets repeated its key construction, pair compare and find sequence with other names. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
 the round 21 proposal; it has not been compiled. Attempts: 6 of 6.
 ## Attempt 9: `CappingCollisionPairExist.patch`
 
