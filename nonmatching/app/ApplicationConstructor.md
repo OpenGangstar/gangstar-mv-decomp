@@ -21,3 +21,6 @@ The only value that fits is the zero of the later stores: it must be set before 
 offset 0x1799c is then loaded separately, because r2 no longer holds 0x17998 as its own previous value. Snippets with an unrelated class showed that none of
 these list constructors leaves such a zero: STLport's proxy with a copied empty node, a node constructor that zeroes both links, a value-initialised
 node, a chained assignment. The tree passes remove the dead zeros each time.
+
+Correction to the count: the snippets of this round are a constructor with list members followed by zero stores, which is this constructor's
+statement sequence with fewer fields. The six forms count as attempts, made after the limit: at least 12 in total.

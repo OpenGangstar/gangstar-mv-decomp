@@ -47,6 +47,9 @@ Not selectable.
 
 With `> 0` as the second test of both chains GCC predicts the right-aligned case at 73%, so the centred blocks become rarer than the "= 4" blocks. The
 simulator gives retail's order for all three types. Value range propagation still turns the test into `!= 0`. The complete text is in the round's proposal file `rollout/r21/proposals/0x2891f4.md`. No changed form was compiled; the attempt count is unchanged.
+
+Correction to the count: a three-line function with one of the two chains was compiled this round. It counts as an attempt, made after
+the limit: 8 in total. The statement above that nothing changed was compiled does not hold for it.
 Block placement: both if-chains test below zero, above zero and zero, in that order. GCC predicts `> 0` as
 likely, so the centred blocks become rarer than the `= 4` blocks and move behind them. Earlier forms tested
 `== 0` or `!= 0`, which gives no prediction, and their centred blocks came first.
