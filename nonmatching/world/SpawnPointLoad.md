@@ -28,3 +28,20 @@
   - Per-group array allocated with CustomAlloc(count, SpawnPoint.cpp, 349, 2).
   - Requires a user-defined vector3d and quaternion operator= (fieldwise
     copy).
+
+## Attempt 8 (round 21, worker r21-x2; one extra compile allowed by the user)
+
+Attempts so far: 8 (six compiled forms, one compiler snippet that repeated the switch shape, and this form).
+`SpawnPointLoad.patch` is the form compiled, on the class views of `src/game/world/SpawnPoint.cpp`.
+It starts `constants` at the civilian record and has an empty `case 8: break;`.
+
+Result: object match. All 480 bytes agree with retail outside the relocation fields, the GOT slots that
+retail's literals name are the ones the source uses, and all 23 jump-table entries lead to retail's offsets.
+The other selections of the unit stayed the same in that object.
+
+It is not selected, so it has no credit. The unit is built with `-fno-data-sections`, so the 92-byte table
+(0x5be0b8) shares `.rodata` with the vehicle transition tables (0x5be150). In retail the 60-byte table of
+`SpawnZone::Load` (0x5be114) lies between them. The section can be placed only when that function is in the unit too.
+
+The patch renames four fields of `SpawnPoint` for the approved text: `physicsType` to `materialId`,
+`physicsFlags` to `triangleId`, `kind` to `type` and `metatype` to `spawnGroup`.

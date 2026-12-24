@@ -747,6 +747,34 @@ private:
     int unknown140;                                             // +140, from the level record
 };
 
+// Low-performance phones swap up to 14 metatypes for cheaper variants.
+struct PhonePerf {
+    char unknown0[40];
+    bool swapMetatypes; // +40
+};
+
+struct MetatypeSwapEntry {
+    int from;
+    int to;
+};
+
+extern PhonePerf gPhonePerf;
+extern MetatypeSwapEntry gMetatypeSwaps[14];
+
+int GetMetatype(int metatype)
+{
+    if (!gPhonePerf.swapMetatypes)
+        return metatype;
+    int result = metatype;
+    for (int i = 0; i < sizeof(gMetatypeSwaps) / sizeof(gMetatypeSwaps[0]); ++i) {
+        if (gMetatypeSwaps[i].from == metatype) {
+            result = gMetatypeSwaps[i].to;
+            break;
+        }
+    }
+    return result;
+}
+
 bool IsForceRespawn()
 {
     return gForceRespawnTime > 0;

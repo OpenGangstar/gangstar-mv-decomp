@@ -4729,6 +4729,10 @@
         "_ZN9SpawnZone4LoadERKN7Structs9SpawnZoneE": {
           "kind": "code",
           "address": "0x32e72d"
+        },
+        "_Z11GetMetatypei": {
+          "kind": "code",
+          "address": "0x32beed"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -5139,6 +5143,12 @@
         },
         "__dso_handle": {
           "got_slot": "0x674da8"
+        },
+        "gMetatypeSwaps": {
+          "got_slot": "0x6753b0"
+        },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
         }
       },
       "extra_definitions": [
