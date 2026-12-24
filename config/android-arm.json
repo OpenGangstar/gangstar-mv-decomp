@@ -64223,6 +64223,10 @@
           "kind": "code",
           "address": "0x287749"
         },
+        "_ZN11Application19ResumeFromInterruptEv": {
+          "kind": "code",
+          "address": "0x287779"
+        },
         "_ZN12StateMachine11switchStateI9GSLoadingEEPT_v": {
           "kind": "code",
           "address": "0x28780d"
@@ -65335,6 +65339,9 @@
       "external_globals": {
         "CResumeManager": {
           "got_slot": "0x674b14"
+        },
+        "HandlingInterrupt": {
+          "got_slot": "0x676894"
         },
         "InGameMenuA": {
           "got_slot": "0x676088"
@@ -66539,6 +66546,11 @@
           "address": "0x5b7898",
           "size": 16,
           "sha256": "d5a1b5ae4e2ee22875ee5d2fded47f4e3f009192ab61edac067a661e54c0b341"
+        },
+        ".rodata._ZL21kResumeFromInterrupt1": {
+          "address": "0x5b7820",
+          "size": 40,
+          "sha256": "acc034ed14a318cfac309c5e426f3b24fdc55efaf65f2ffc7b018254a1c48386"
         }
       },
       "local_data": {
@@ -67032,7 +67044,6 @@
         "_ZN12GlobalTweaksD1Ev",
         "_ZN12PlayerDebugsD0Ev",
         "_ZN12PlayerDebugsD1Ev",
-        "_ZN12StateMachine9pushStateI18GSInterruptLoadingEEPT_v",
         "_ZN9IDrawable4compEPS_S0_",
         "_ZN9NPCDebugsD0Ev",
         "_ZN9NPCDebugsD1Ev"
