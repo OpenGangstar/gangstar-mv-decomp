@@ -34460,6 +34460,10 @@
           "kind": "code",
           "address": "0x3b5049"
         },
+        "_ZN6MenuFX7SetMenuEPKcb": {
+          "kind": "code",
+          "address": "0x3b521d"
+        },
         "_ZN6MenuFX10SwitchMenuEPKc": {
           "kind": "code",
           "address": "0x3b54e5"
@@ -34479,11 +34483,6 @@
       },
       "verification_mode": "miami_tu_v1",
       "external_functions": {
-        "_ZN6MenuFX7SetMenuEPKcb": {
-          "address": "0x3b521d",
-          "size": 712,
-          "sha256": "7c1a5f9a14757217fa85f5162078555efb36dbd92e89ad9ff3d7e2794da1bc22"
-        },
         "_ZN7gameswf10removeHTMLERNS_9tu_stringE": {
           "address": "0x39d56d",
           "size": 200,

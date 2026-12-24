@@ -904,6 +904,8 @@ public:
     void SetFocus(gameswf::character* character, int index);
     void SetFocus(const char* characterName, int index);
     void ResetFocus(int index);
+    // Not the same as a plain bit test for the branch estimates: the comparison with a constant counts too.
+    bool hasInputBehavior(int flag) const { return (inputBehavior & flag) == flag; }
     SearchIndex* GetSearchIndex();
     void SetTexture(const char* name, glitch::video::ITexture* texture, bool useBounds);
 
@@ -2483,6 +2485,47 @@ void MenuFX::RegisterStates(State** states, int count)
         if (buttons.m_buffer[index]->is(2))
             buttons.m_buffer[index]->m_enabled = true;
     }
+}
+
+// Bit 8 of the input behavior word follows the menu change with the sprites' enabled flags,
+// bit 0x40 skips the menu animations. Retail tests the next menu's sprite before it disables
+// the current one.
+void MenuFX::SetMenu(const char* name, bool push)
+{
+    State* next = GetState(name);
+    if (!next)
+        return;
+
+    if (stateStack.size() > 0) {
+        State* current = topState();
+        current->LostFocus();
+        if (!push)
+            current->Hide();
+        if (!(inputBehavior & 0x40)) {
+            if (push && PlayAnim(current->firstCharacter.get_ptr(), focusOutAnimation, 0))
+                current->status = 4;
+            else if (PlayAnim(current->firstCharacter.get_ptr(), hideAnimation, 0))
+                current->status = 2;
+        }
+        current->secondCharacter = controllers[0].first.get();
+        if ((inputBehavior & 8) && next->firstCharacter->is(2))
+            current->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = false;
+    }
+
+    if (!push)
+        stateStack.resize(stateStack.size() - 1);
+    stateStack.push_back(next);
+    next->firstCharacter->m_visible = true;
+    if ((inputBehavior & 8) && next->firstCharacter.get_ptr_reset()->is(2))
+        next->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = true;
+    SetContext(next->firstCharacter.operator->());
+    if (!(inputBehavior & 0x40))
+        PlayAnim(next->firstCharacter.get_ptr_reset(), showAnimation, 0);
+    if (hasInputBehavior(1))
+        SetFocusDefault();
+    next->Show();
+    next->GotFocus();
+    next->status = 1;
 }
 
 void MenuFX::SwitchMenu(const char* name) { SetMenu(name, false); }

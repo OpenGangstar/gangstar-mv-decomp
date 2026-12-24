@@ -1,4 +1,22 @@
-# MenuFX::SetMenu and MenuFX::PopMenu (nonmatching)
+# MenuFX::SetMenu and MenuFX::PopMenu
+
+Update 2026-12-25 (round 29, r29-w3): both matched in `src/game/rendering/menufx.cpp` (unit `tu-menufx`). Ten attempts
+each, four of them in this round. PopMenu's steps are in `MenuFXPopMenu-research.md`.
+
+SetMenu (`_ZN6MenuFX7SetMenuEPKcb`, 712 of 712 bytes):
+
+- Attempt 7 (712 bytes, 212 differing): the three queries with an inlined release are one method (`operator->`), as the
+  round 21 proposal says. With Update and PopMenu in the same file, this method has enough callers, so GCC expands it
+  only after its branch estimates. Every copy then keeps the 39 percent of its own function.
+- Attempt 8 (135 differing): the first bit 8 test as a plain `inputBehavior & 8`; the second query as a separate method
+  with one caller. The latter gave retail's position of the dead-proxy block for a wrong reason.
+- Attempt 9 (135 differing): plain bit test for the second one too, with the shared query. All that was left was the
+  order of the capacity test and the size store in the inlined `resize`.
+- Attempt 10 (exact): `array::resize` tests `new_size == 0` first and allocates in the `else if`. With 50 percent on both
+  sides, connecting traces of equal length takes the first successor edge. The order of the two edges follows from how
+  the condition is written.
+
+The bit 1 test keeps the comparison `(flags & 1) == 1` here, while PopMenu needs the plain test.
 
 Source: [MenuFXSetMenuPopMenu.cpp](MenuFXSetMenuPopMenu.cpp), a fragment for the `tu-menufx` unit. The control
 flow starts from West Coast Hustle's menufx.cpp; the bit 8 enabled-flag handling is Miami's.
