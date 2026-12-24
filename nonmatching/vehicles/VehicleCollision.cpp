@@ -1,6 +1,7 @@
 // NONMATCHING: Vehicle::collision 0x34cba0, see VehicleCollision.md.
 // Function body for src/game/vehicles/Vehicle.cpp (unit tu-vehicle), which holds all types it uses.
-// Player::GetPlayer() is an inline accessor that returns Player::s_player.
+// Player::GetPlayer() is an inline accessor that returns Player::s_player. Add this accessor to Vehicle:
+// Vector3 getVelocity() const { return velocity; }
 
 // Damage, bumps and sounds of one impact. Types 8 and 11 are soft surfaces: no damage.
 void Vehicle::collision(Vector3 impact, int type, Vehicle* other)
@@ -48,14 +49,14 @@ void Vehicle::collision(Vector3 impact, int type, Vehicle* other)
     Character* occupant = driver;
     if (occupant) {
         if (other) {
-            if (other->driver == Player::GetPlayer()
-                && velocity.getLengthSQ() < other->velocity.getLengthSQ()
+            if (other->getDriver() == Player::GetPlayer()
+                && getVelocity().getLengthSQ() < other->getVelocity().getLengthSQ()
                 && GameObjectManager::isCop(this))
                 WantedLevelManager::getInstance()->incrementMayhemPoints(5);
             if (damage <= 15) {
                 occupant->onVehicleBumped();
             } else {
-                if (!occupant->attachedBody || other->driver == Player::GetPlayer()) {
+                if (!occupant->attachedBody || other->getDriver() == Player::GetPlayer()) {
                     if (getSpeed() < other->getSpeed())
                         occupant->applyDamage(0, 8, other->driver);
                 }
