@@ -35711,6 +35711,10 @@
           "address": "0x324585",
           "kind": "code"
         },
+        "_ZN5Metro14updateSoundPosEv": {
+          "kind": "code",
+          "address": "0x3245d5"
+        },
         "_ZN5Metro10turnTowardEN6glitch4core8vector3dIfEE": {
           "kind": "code",
           "address": "0x324719"
@@ -36098,6 +36102,26 @@
           "address": "0x29cf05",
           "size": 90,
           "sha256": "b3cdcd3c356c3f378d12f71dfd9fa0cfa4033a9f47367d539d57b73212031f10"
+        },
+        "_ZN12SoundManager11getInstanceEv": {
+          "address": "0x284f9d",
+          "size": 60,
+          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
+        },
+        "_ZN12SoundManager12setSourcePosEiiRKN6glitch4core8vector3dIfEE": {
+          "address": "0x36e525",
+          "size": 72,
+          "sha256": "6b70b31736dd85a8646845ba3aceb769b5beb5dad48e5e0695e56bc9a401bcd2"
+        },
+        "_ZN12SoundManager4stopEiif": {
+          "address": "0x36f651",
+          "size": 216,
+          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
+        },
+        "_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE": {
+          "address": "0x370559",
+          "size": 680,
+          "sha256": "d893605701dd875846a8564be9d8258cd771ac1ad0d37b984dc1e6482686f588"
         }
       },
       "external_globals": {
@@ -36130,6 +36154,12 @@
         },
         "g_showPath": {
           "got_slot": "0x674898"
+        },
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
         }
       },
       "kept_weak": [

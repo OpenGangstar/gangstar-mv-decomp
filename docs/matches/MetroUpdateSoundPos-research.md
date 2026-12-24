@@ -1,4 +1,25 @@
-# Metro::updateSoundPos (nonmatching)
+# Metro::updateSoundPos (0x3245d4, 324 bytes)
+
+## Update 2026-12-25: matched
+
+Matched with the eighth form, the second one of round 29 (r29-w7). `tu-metro` is exact with 35 functions. The `__builtin_expect` of the old
+draft is gone.
+
+Causes, each confirmed by the exact bytes:
+
+- The hearing test (moving and player within 4500 units) is an inline bool helper with `return true` in the middle. That gives the
+  branch into the distance block 39 % and the distance test 50 % instead of one call heuristic, so `position` weighs more than the velocity's y
+  and gets r7. This was condition 2 of the round 21 diagnosis.
+- `b2Body::GetLinearVelocity()` returns a `b2Vec2` by value, as in Box2D. The copy loads y before x. This was condition 1.
+- The arm that moves a playing sound stands behind the arm that starts it, so the start needs at least 50 %. With the handle test alone it gets
+  28 % (form 7: 324 bytes, only that arm misplaced). In the exact form the test is a bool with two uses, so GCC does not fold the comparison
+  into the branch before prediction and applies no opcode heuristic. The first arm keeps its call and the second arm begins with a test, which
+  gives the start 79 %. The second test is known to be true and leaves no instruction.
+
+The bytes prove the probabilities, not the wording: `if (playing) ... else if (!playing)` stands for any form in which the handle test is held in a
+bool with a second use. The patch `MetroVelocitySoundPos.patch` is removed too, because both of its functions are now matched.
+
+## History before the match
 
 - Symbol: `_ZN5Metro14updateSoundPosEv`, retail 0x3245d4, 324 bytes, area world.
 - Mode: miami_got_generic_v1.
