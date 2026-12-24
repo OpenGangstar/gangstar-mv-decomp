@@ -44054,6 +44054,10 @@
         "_ZN17CharacterAnimator12updateMotionEbbi": {
           "address": "0x334c21",
           "kind": "code"
+        },
+        "_ZN17CharacterAnimator15setSubAnimationERKN16AnimationManager4ClipEi": {
+          "kind": "code",
+          "address": "0x335365"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -44081,11 +44085,6 @@
           "address": "0x330189",
           "size": 96,
           "sha256": "7ee05a30c367ac919ff078328706131838be7d1dcd11b1b58966bca54a4e20e3"
-        },
-        "_ZN17CharacterAnimator15setSubAnimationERKN16AnimationManager4ClipEi": {
-          "address": "0x335365",
-          "size": 328,
-          "sha256": "9a6b27dbbe22818ec50600f4b1063392e1b3945d19dac278f9f9debff74fd34c"
         },
         "_ZN20AnimatorTreeSelector12setMainScaleEf": {
           "address": "0x332c21",
@@ -44135,6 +44134,11 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
+        },
+        "_ZN20AnimatorTreeSelector11setSubScaleEf": {
+          "address": "0x332c3d",
+          "size": 26,
+          "sha256": "db2aa3d70ddf1d4d64cadf42c22cf7e6f6f81a7046f2808e740fa07ee3d58a07"
         }
       },
       "external_globals": {

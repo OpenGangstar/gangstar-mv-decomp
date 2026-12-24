@@ -1,4 +1,25 @@
-# CharacterAnimator::setSubAnimation(const AnimationManager::Clip&, int) — nonmatching
+# CharacterAnimator::setSubAnimation
+
+**Update 2026-12-25 (r29-w8): matched.** `CharacterAnimator::setSubAnimation` (0x335364, 328 bytes) is exact in
+`tu-character-animator`, after 5 more attempts (11 in total).
+
+- The order of the source decides the scratch registers. Reload hands out r0 to r6 in turn, so the block that copies into `subClip` and calls
+  `getFilter` has to be the first one, then the block for an empty main layer, then the block that clears the sub layer.
+- The block order needs 72% for "main animation is not -1" in the first test. That is the opcode heuristic alone. The call heuristic drops out
+  only when both sides of the test begin with a call. Hence the nested form: the outer test takes out the "clear" case, the inner one
+  separates the other two.
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 7 | saved form, main test in a local `bool` | 328 bytes, block order right, scratch registers differ |
+| 8 | order clear, default, main | the same |
+| 9 | order default, main, clear, one condition with two alternatives | registers right, the clear block after the main block |
+| 10 | the same with a local `bool` | the main block before the return |
+| 11 | nested tests | exact |
+
+The rest of this file is the earlier research.
+
+## CharacterAnimator::setSubAnimation(const AnimationManager::Clip&, int) — nonmatching
 
 - Target: `_ZN17CharacterAnimator15setSubAnimationERKN16AnimationManager4ClipEi`, Miami Thumb 0x335365, 328 bytes.
 - Source: `CharacterAnimatorSetSubAnimation.cpp`, reconstructed from Miami retail assembly (no WCH counterpart).
