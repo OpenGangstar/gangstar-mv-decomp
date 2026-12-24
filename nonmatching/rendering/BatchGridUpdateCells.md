@@ -1,10 +1,26 @@
 # CCustomBatchGridSceneNode::updateCells (0x2d5a04, 1336 B)
 
-Source: `BatchGridUpdateCells.cpp`, a copy of the unit `tu-batch-grid` with the candidate
-added. The unit's other 24 functions stay equal at measure.
+Source: `BatchGridUpdateCells.patch`, a patch for the unit's source
+`src/game/rendering/CCustomBatchGridSceneNode.cpp`.
 
-Status: nonmatching, 7 attempts (the limit of 6 plus one attempt the user allowed). A seventh compile, before attempt 1, had
-a wrong signature (const position) and produced no candidate.
+Status: object match, not selected and not credited. Attempts so far: 8 (the limit of 6 plus two the user
+allowed). A further compile, before attempt 1, had a wrong signature (const position) and produced no
+candidate.
+
+Attempt 8 compiles to 1336 bytes and equals retail outside the relocation fields. The other functions
+of `tu-batch-grid` stay equal in the same object. The linked bytes were not compared, because the unit
+rejects the selection: retail has `updateCells` as a WEAK (COMDAT) function, so it was inline in a
+header, and the approved text defines it as an ordinary global function. The missing step is
+`inline __attribute__((used))` on the definition and a `kept_weak` entry. That changes the compiled
+text, so it needs the user's approval.
+
+Configuration for the unit, already tried up to that check:
+
+- select the symbol (0x2d5a05) and take `SViewRectSub` out of `kept_weak`, since updateCells calls it;
+- external functions `doStream` (0x2d58fd), `vector<vector2d<int> >::_M_fill_insert` (0x2d3e45) and
+  `__aeabi_ui2f`;
+- `local_extras` entry for `_Z17resizeCellsToZeroPSt6vectorIN6glitch4core8vector2dIiEESaIS3_EERKS3_`:
+  retail name `_ZNSt6vectorIN6glitch4core8vector2dIiEESaIS3_EE6resizeEjRKS3_.clone.2`, 0x2d3e75, 32 bytes.
 
 | attempt | size | bytes that differ, relocations excluded | form |
 |---|---|---|---|
@@ -15,25 +31,14 @@ a wrong signature (const position) and produced no candidate.
 | 5 | 1336 | 95 | user copy constructor, position in named locals |
 | 6 | 1320 | 794 (shifted) | `view(x, y, radius, node)`, named copies |
 | 7 | 1324 | 757 (shifted) | all rectangles from `(x0, y0, x1, y1, node)`, one more call level in `toCellX/Y` |
+| 8 | 1336 | 0 | as attempt 7, but `last` and `outerLast` come from `getCells`; `view` and `outerView` keep the constructor with the node |
 
-The preserved form is attempt 7.
+## What attempt 8 settled
 
-## Remaining difference
-
-Attempt 7 differs from retail in one thing only: the operand order of the grid size
-multiplication for Y0, X1 and Y1 of `last` and of `outerLast`. Retail multiplies (size,
-difference), ours (difference, size), which is 2 bytes shorter each time, 12 bytes in all.
-Every other instruction is equal, spill slots and additions included.
-
-Cause, from the dumps: the constructor stores `last.X0` through its `this` pointer before it
-loads the grid size for Y0. That store may alias the node, so FRE does not replace the later
-size loads with the older values from `view`. X0 comes before the first store and is right.
-
-Next form, not tested: keep `view` and `outerView` as they are, and return `last` and
-`outerLast` from an inline member that calculates all four cells before it constructs the
-rectangle, `SViewRect getCells(float x0, float y0, float x1, float y1) const { return
-SViewRect(toCellX(x0), toCellY(y0), toCellX(x1), toCellY(y1)); }`. It must be inlined at the
-same (late) stage as the constructor of `view`.
+Attempt 7 had the operand order of the grid size multiplication wrong for Y0, X1 and Y1 of `last`
+and `outerLast`. Its constructor stored `last.X0` before it loaded the grid size again, and that store
+may alias the node. `getCells` calculates all four cells before the first store, so GCC reuses the older
+size values from `view`, and the older value goes first in the multiplication.
 
 ## Findings
 
