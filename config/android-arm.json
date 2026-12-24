@@ -62989,6 +62989,10 @@
         "_ZN11MenuManager13topSetVisibleEb": {
           "kind": "code",
           "address": "0x357995"
+        },
+        "_Z12get_fontfilePKcbbPci": {
+          "kind": "code",
+          "address": "0x3579d9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -63768,6 +63772,29 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
+        },
+        "fopen": {
+          "address": "0x27e9dc",
+          "size": 12,
+          "sha256": "702b5b64f65adffffeb584333ce869096b249cf59f44c77160f3f1f28fd5f775",
+          "plt_got": "0x673d94"
+        },
+        "fclose": {
+          "address": "0x27ef34",
+          "size": 12,
+          "sha256": "f86eb134dec030008e5492f0e77e4c8e5430ee5b1a30090fc7e12c8c6ea0db4a",
+          "plt_got": "0x673f5c"
+        },
+        "_ZNK13StringManager11getFontNameEv": {
+          "address": "0x365dd5",
+          "size": 64,
+          "sha256": "ac6949aba64e5a24fc9c6c65b73f38013dafff1e5505dd64f541a8ffc4180e2b"
         }
       },
       "external_globals": {
@@ -63866,6 +63893,9 @@
         },
         "gTempCursorID": {
           "got_slot": "0x6769b8"
+        },
+        "_ZN14FileSystemBase16s_fileSystemBaseE": {
+          "got_slot": "0x674634"
         }
       },
       "local_rodata": {
@@ -64073,6 +64103,37 @@
           "address": "0x5c32e4",
           "size": 20,
           "sha256": "bd73c384aa721ae46502398b8b96c584b726730c823723b4d8f59816f495d60a"
+        },
+        ".rodata._ZL19requestedFontFormat": {
+          "address": "0x5c3460",
+          "size": 12,
+          "sha256": "b22e6d833690182228f8535f9ac23c800a494229a2fcc885093c03063a9bb814"
+        },
+        ".rodata._ZL11fontAllName": {
+          "address": "0x5c346c",
+          "size": 8,
+          "sha256": "59ac1828fcd5d422f71eca93375a980b6396dbed38556a5e8942f599af9f1a70"
+        },
+        ".rodata._ZL11fontAllPath": {
+          "address": "0x5c3474",
+          "size": 16,
+          "sha256": "70021ab59fe516c87553538ccb9200be67ca5ac2b28591e8f26fa3fd2dfcbeed"
+        },
+        ".rodata._ZL14readBinaryMode": {
+          "address": "0x5b7864",
+          "size": 4,
+          "sha256": "8fb67be66dd281f38ecb8898ddc299ff3f2a1cb4d5c6e1dd48415f92c61f5594",
+          "merged_foreign": true
+        },
+        ".rodata._ZL20documentsFontAllPath": {
+          "address": "0x5c3484",
+          "size": 52,
+          "sha256": "9394f9f087d3672dbf2399aaee942a7a5715ae91a0fcb62c24e29b4fd3851187"
+        },
+        ".rodata._ZL14fontFileFormat": {
+          "address": "0x5c34b8",
+          "size": 8,
+          "sha256": "8bebdd01c4470a20344d577bc2e4926c0843916c589e893ba026b8fd479639d0"
         }
       },
       "local_data": {

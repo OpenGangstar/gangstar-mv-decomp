@@ -21,6 +21,10 @@ typedef __builtin_va_list va_list;
 
 extern "C" int sprintf(char* destination, const char* format, ...);
 extern "C" int strcmp(const char* left, const char* right);
+extern "C" char* strcpy(char* destination, const char* source);
+struct FILE_;
+extern "C" FILE_* fopen(const char* path, const char* mode);
+extern "C" int fclose(FILE_* file);
 extern "C" void* memset(void*, int, __SIZE_TYPE__);
 extern "C" __SIZE_TYPE__ strlen(const char* text);
 extern "C" const char* strstr(const char* text, const char* pattern);
@@ -606,6 +610,7 @@ struct weak_proxy {
         if (pointer)
             free_internal(pointer, 0);
     }
+    void add_ref() { ++refCount; }
     void drop_ref()
     {
         if (--refCount == 0)
@@ -613,21 +618,42 @@ struct weak_proxy {
     }
 };
 
-// As in menufx.cpp: a dead object drops the proxy and reads as null.
+template <class T> class smart_ptr {
+public:
+    void operator=(T* value)
+    {
+        if (value != m_ptr) {
+            if (m_ptr)
+                m_ptr->drop_ref();
+            m_ptr = value;
+            if (m_ptr)
+                m_ptr->add_ref();
+        }
+    }
+    T* operator->() const { return m_ptr; }
+
+private:
+    T* m_ptr;
+};
+
+// A dead object drops the proxy and reads as null.
 template <class T> struct weak_ptr {
+    void check_proxy()
+    {
+        if (m_ptr) {
+            if (!m_proxy->alive) {
+                m_proxy = 0;
+                m_ptr = 0;
+            }
+        }
+    }
     T* get_ptr()
     {
-        T* result = m_ptr;
-        if (result && __builtin_expect(!m_proxy->alive, 0)) {
-            m_proxy->drop_ref();
-            m_proxy = 0;
-            m_ptr = 0;
-            result = 0;
-        }
-        return result;
+        check_proxy();
+        return m_ptr;
     }
 
-    weak_proxy* m_proxy;
+    smart_ptr<weak_proxy> m_proxy;
     T* m_ptr;
 };
 
@@ -773,6 +799,7 @@ struct CarRental {
 class StringManager {
 public:
     const char* getString(int id) const;
+    const char* getFontName() const;
 
     static const char* LANGUAGES[];
 
@@ -2041,6 +2068,83 @@ void MenuManager::topSetVisible(bool visible)
 {
     if (getDepth() > 0)
         menuFX->GetCurrentState()->getCharacter()->set_visible(visible);
+}
+
+class FileSystemBase {
+public:
+    static FileSystemBase* s_fileSystemBase;
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual const char* getResourcesPath();   // slot 3
+};
+
+// The glyph provider's option byte, reached through the movie root's player.
+struct GlyphProviderView {
+    unsigned char unknown0[8];
+    bool option;                              // +8
+};
+
+struct GlyphContextView {
+    unsigned char unknown0[12];
+    GlyphProviderView* provider;              // +12
+};
+
+struct GlyphPlayerView {
+    unsigned char unknown0[172];
+    GlyphContextView* context;                // +172
+};
+
+struct RootPlayerView {
+    unsigned char unknown0[200];
+    gameswf::weak_ptr<GlyphPlayerView> player; // +200
+};
+
+static const char requestedFontFormat[]
+    __attribute__((section(".rodata._ZL19requestedFontFormat"))) = "%s%s.ttf";
+static const char fontAllName[]
+    __attribute__((section(".rodata._ZL11fontAllName"))) = "fontall";
+static const char fontAllPath[]
+    __attribute__((section(".rodata._ZL11fontAllPath"))) = "./fontall.ttf";
+static const char readBinaryMode[]
+    __attribute__((section(".rodata._ZL14readBinaryMode"))) = "rb";
+// Two names joined: the comma between them is missing in retail.
+static const char documentsFontAllPath[]
+    __attribute__((section(".rodata._ZL20documentsFontAllPath"))) = "../Documents/fontall.ttf" "../../Documents/fontall.ttf";
+static const char fontFileFormat[]
+    __attribute__((section(".rodata._ZL14fontFileFormat"))) = "%s%s";
+
+// gameswf font callback. "fontall" is the first fontall.ttf that opens; every other name is
+// the string manager's font in the resources folder.
+bool get_fontfile(const char* name, bool, bool, char* destination, int)
+{
+    char lowerName[256];
+    strcpy(lowerName, name);
+    const char* resourcesPath = FileSystemBase::s_fileSystemBase->getResourcesPath();
+    sprintf(destination, requestedFontFormat, resourcesPath, StrToLower(lowerName));
+    RootPlayerView* root = reinterpret_cast<RootPlayerView*>(
+        MenuManager::getInstance()->getMenuFX()->GetRoot());
+
+    if (strcmp(name, fontAllName) == 0) {
+        if (root)
+            root->player.get_ptr()->context->provider->option = false;
+        const char* fontAllPaths[] = {fontAllPath, documentsFontAllPath};
+        for (int i = 0; i < 2; ++i) {
+            FILE_* file = fopen(fontAllPaths[i], readBinaryMode);
+            if (file) {
+                fclose(file);
+                strcpy(destination, fontAllPaths[i]);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    if (root)
+        root->player.get_ptr()->context->provider->option = true;
+    sprintf(destination, fontFileFormat, resourcesPath,
+            Application::GetInstance()->GetStringManager()->getFontName());
+    return true;
 }
 
 const char* MenuManager::GetCurrentStateName() const
