@@ -64,3 +64,21 @@ Only the saved form was compiled, unchanged, in a copy of the present Applicatio
 No complete form: the reason for the doubled return block has to be found first.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/app/ApplicationRegisterForDrawingOnHUD.patch` in today's `tu-application`: 744/744, 426 differing bytes.
+
+## Round 29 (r29-w6, 2026-12-25): 2 attempts, total 8, parked
+
+The patch was applied to a copy of today's `Application.cpp` (the unit now has both flags): 744/744, 432 differing bytes by the count used here.
+
+| Form | Change | Size | Result |
+|---|---|---:|---|
+| 7 | `else if (empty()) other.swap(*this);` (recursive swap) and the plain comparison in `insert(position, first, last)` | 728 | `tailr1` turns the recursion into a loop, which stays; not retail |
+| 8 | first arm `if (!empty()) other.takeAll(*this);` without `return`, plain comparison in `insert` | 748 | everything up to +0x12c equal; the block of the second swap and the final swap are still placed differently |
+
+- The plain comparison in the range `insert` is confirmed: the copy loop at +0x70 is now equal.
+- Removing `return` does not remove the early-return predictor. It comes from the join after the arms, which is itself the
+  return block of `swap`: every arm that ends there and is not the last one in the source is predicted "not taken" (39%). So the block "this
+  list is empty" stays at 10.1%. It would be 15% only if the arms joined in front of other code, for example if `swap` were inlined into the sort
+  before the profile is made; the early inliner refuses that because there are three calls.
+- The doubled return block (51 with an entry frequency of 26) is the tree return block (25) merged with the exit block that `expand` makes for
+  the stack protector (26).
+- Needed: the second swap's block above the return block (51, or 26 if not doubled) and the first swap's block below 433.
