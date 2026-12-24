@@ -1,4 +1,21 @@
-# GS3DStuff::forceDespawn (_ZN9GS3DStuff12forceDespawnEi, 0x2900bc, 204 B), nonmatching
+# GS3DStuff::forceDespawn(int) (0x2900bc, 204 B): research record
+
+## Update 2026-12-25: matched (round 29, 6 attempts this visit)
+
+Four things were needed; each was read from the dumps of the form before.
+
+1. The loop has a separate `despawned` flag. The test after the merge gives GCC a PHI for `object` that is not trivial, the range
+   pass puts the equal player field into it on the edges of the three player checks, and jump threading then removes the flag.
+   That is retail's `adds r3, r1, #0` and the entry at 0x29011c with the field already in r3.
+2. The three player checks are a condition of their own, so that their edges reach that PHI directly.
+3. The type test and the flag test are one `&&` condition with `object->getType()`. Its joined value gets 50 percent, which
+   gives the player checks the frequency retail needs.
+4. The member at +0x1c is a **pointer**, not an integer. The pointer heuristic (85 percent) makes the 0x800 test more frequent than
+   the 0x890 test, and the allocator then keeps the 0x800 mask in fp and puts the offset of `gom` on the stack.
+
+`GameObjectManager::despawn` returns the next object.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Source: `GS3DStuffForceDespawn.cpp`. This would be a GOT unit: `gom`,
 `Player::s_player` and `LevelObject::s_type` are reached through GOT slots,

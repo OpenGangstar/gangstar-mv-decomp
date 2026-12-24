@@ -889,15 +889,18 @@ public:
     int getType() const { return s_type[m_typeIndex]; }
     static void freeHighlights();
     static signed char s_type[];
-    unsigned char unknown4[8];
+    unsigned short m_flags;         // +4
+    unsigned char unknown6[6];
     LevelObject* m_next;            // +12
-    unsigned char unknown16[20];
+    unsigned char unknown16[12];
+    void* m_owner;                  // +28, name inferred; forceDespawn needs a pointer here
+    unsigned char unknown32[4];
     unsigned char m_typeIndex;      // +36
 };
 
 class GameObjectManager {
 public:
-    void despawn(LevelObject* object);
+    LevelObject* despawn(LevelObject* object);  // returns the object after the removed one
     LevelObject* GetFirst(int list);
     void Clear();
     static bool isVehicle(const LevelObject* object);
@@ -1202,6 +1205,11 @@ public:
     static Player* s_player;
     unsigned char unknown8[0x14 - 8];
     glitch::scene::ISceneNode* sceneNode;   // +0x14
+    unsigned char unknown18[0x704 - 0x18];
+    LevelObject* stealVehicle;              // +0x704
+    LevelObject* lastUsedVehicle;           // +0x708
+    unsigned char unknown70c[4];
+    LevelObject* moveTarget;                // +0x710
 };
 class SpawnPoint { public: static void ClearAllSpawnInstances(); };
 class SceneNodeManager {
@@ -1713,6 +1721,7 @@ public:
     void unload();
     static void tearDown();
     static void forceDespawn(LevelObject* object);
+    static void forceDespawn(int type);
     static void SetDebugDataVisible(glitch::scene::ISceneNode* node, int visible);
     static glitch::scene::ISceneNode* FindNodeByName(glitch::scene::ISceneNode* node, const char* name);
     static void CleanNode(glitch::scene::ISceneNode* node);
@@ -2058,6 +2067,27 @@ GS3DStuff::GS3DStuff()
 void GS3DStuff::forceDespawn(LevelObject* object)
 {
     gom->despawn(object);
+}
+
+// Despawns every object of the type that is not in use by the player. The despawned flag stays
+// separate from the object: retail reloads m_next through a merged copy of it.
+void GS3DStuff::forceDespawn(int type)
+{
+    LevelObject* object = gom->GetFirst(0);
+    Player* player = Player::s_player;
+    while (object) {
+        bool despawned = false;
+        if (type == object->getType()
+            && (object->m_owner ? (object->m_flags & 0x800) : (object->m_flags & 0x890))) {
+            if (object != player->moveTarget && object != player->stealVehicle
+                && object != player->lastUsedVehicle) {
+                object = gom->despawn(object);
+                despawned = true;
+            }
+        }
+        if (!despawned)
+            object = object->m_next;
+    }
 }
 
 void GS3DStuff::draw2d(const StateMachine*)
