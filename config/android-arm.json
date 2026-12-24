@@ -7267,6 +7267,10 @@
           "kind": "code",
           "address": "0x2e1d19",
           "binding": "local"
+        },
+        "_ZN5Trail10BuildPointEib": {
+          "address": "0x2e1ed1",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -7289,11 +7293,6 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN5Trail10BuildPointEib": {
-          "address": "0x2e1ed1",
-          "size": 776,
-          "sha256": "3f34f8d3d20897459268294c98b6fe6f7b90d19fce63ccfaecf2c93254452b11"
         },
         "_ZN5boost13intrusive_ptrIN6glitch5video14CVertexStreamsEED1Ev": {
           "address": "0x2e1da1",
@@ -7426,6 +7425,35 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
         }
       },
       "external_globals": {
@@ -7441,6 +7469,19 @@
           "address": "0x5bb708",
           "size": 80,
           "sha256": "14afcf0061740143d19db688b0f2896c4b3f628bf393679640247c240a26e502"
+        },
+        ".rodata._ZL17g_trailTexOffsetY": {
+          "address": "0x5bb6f0",
+          "size": 24,
+          "sha256": "94e737b47cc9a0f864c0bf72d2a6948d55ecdfc107ccd8dfc4af6291ab033baa",
+          "local_objects": [
+            [
+              0,
+              24,
+              "_ZL17g_trailTexOffsetY",
+              "named"
+            ]
+          ]
         }
       },
       "extra_definitions": [
