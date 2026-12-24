@@ -19,3 +19,10 @@ threading of its temporary moves the code after the test behind the return. `if 
 Round 21 (attempts so far: at least 15, snippets included): a form with the written-out `(movementFlags & 0x400) && getVehicle()`
 fixes the final block, but the block that returns true then follows it. 184 / 184 with 28 differing bytes; see
 `CharacterTuNearMisses/README.md`.
+
+## Round 24 diagnosis (r24-d1; only saved forms were rebuilt, no attempt added)
+
+Attempts so far: at least 15, snippets included. The saved round 21 form was rebuilt: 28 differing bytes, block order only. The block with
+`getVehicle()` has frequency 2299 (29 %) and the `Stop()` block 2071, and the more frequent one is placed first. With `hasFlag(0x400)`,
+a comparison with a constant, the flag test has 13.7 % (read in three exact functions of the unit), the block gets 1086, and the
+simulator gives retail's order. Proposed (high). Not compiled.

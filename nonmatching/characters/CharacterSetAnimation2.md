@@ -27,3 +27,9 @@ It uses the standalone view of `CharacterSetAnimation2.cpp`: `dispatch->playAnim
 polymorphic class of the unit has its vptr), a member object `animator` (a base class in the unit), the type `AnimationDescriptor`, and
 `resetBlendTime`, `defaultBlendTime`, `requestedAnimation`, `mainAnimation` and `queuedAnimation`. `currentAnimation` and
 `subAnimation` exist in the unit at other offsets. A text written for the merged unit needs a new approval.
+
+## Round 24 diagnosis (r24-d1; only saved forms were rebuilt, no attempt added)
+
+Attempts so far: at least 6. The saved form was rebuilt: 110 differing bytes, block order only. The round 21 text is now written for the
+merged `Character.cpp`. In that unit `animationSet` and the base `CharacterAnimator` give two address expressions that GCC does not join,
+which probably explains the 157 bytes measured there; the new text uses one local reference to the base. Proposed (medium). Not compiled.

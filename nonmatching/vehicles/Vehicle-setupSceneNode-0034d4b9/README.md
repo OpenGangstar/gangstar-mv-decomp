@@ -45,3 +45,9 @@ next form (not compiled).
 Even an exact body would not fit `src/game/vehicles/Vehicle.cpp` word for word. There `SceneNodeManager::findOrCreatePool` returns
 `int`, the timeline getter is `getTimelineCtrl`, and `intrusive_ptr` has separate default and pointer constructors. Folding it in
 is a new form as well.
+
+## Round 24 diagnosis (r24-d1; only saved forms were rebuilt, no attempt added)
+
+Attempts so far: 7. The saved form was rebuilt: 668 / 668, the same two differing bytes. When GCC copies the header of the first loop, the
+parameter count takes a released SSA name with a lower number (160) than the loop index (161), and the lower one comes first in
+the compare. A form for the merged `Vehicle.cpp`, with its separate `intrusive_ptr()` constructor, is proposed (medium). Not compiled.

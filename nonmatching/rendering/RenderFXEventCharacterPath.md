@@ -70,3 +70,12 @@ with the flags of `tu-menu-state` plus `-fsigned-char`, and is saved as `RenderF
 `inline` is the only source change from attempt 7, whose object kept D1 and D2. So the keyword changes GCC's inlining decision for
 the base destructor. Which limit or order is responsible was not examined (no dump was made). A next form has to keep the COMDAT and
 still inline `~State` in `~MenuState`; it is attempt 9 and needs the user's permission. The config steps above stay valid.
+
+## Round 24 diagnosis (r24-d1; only saved forms were rebuilt, no attempt added)
+
+Attempts so far: 8. Attempts 7 and 8 were rebuilt unchanged with dumps. No size limit is involved. The inliner takes calls from a heap,
+and `~MenuState -> ~State` and `~State -> dropRef` have the same badness (51). The order of equal entries depends on where the call
+`GetCharacterPath -> dropRef` was put in, and that follows the order of the early passes. Without `inline` the function is analysed
+right after its definition; with `inline` only when `OnEvent` is reached. A replay of the callgraph order and of the heap
+reproduces both forms. Proposed (high): `inline __attribute__((used))`, which keeps the COMDAT and makes the function needed at once.
+Not compiled.

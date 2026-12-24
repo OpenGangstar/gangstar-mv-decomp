@@ -55,3 +55,11 @@ relocated fields. The other 174 compared functions, including `isDoorClear` itse
 
 What is left is the order of the two operands of `leftDistance > rightDistance || !result`. Slot 31 of Character
 (+124) is `getBody()`; the saved source calls it `getEntryKind`.
+
+## Round 24 diagnosis (r24-d1; only saved forms were rebuilt, no attempt added)
+
+Attempts so far: 10. Attempt 10 and the older standalone form were rebuilt unchanged. `VehicleClosestEntryPoint-10.patch` still applies but no longer
+compiles in the current `Vehicle.cpp`, where `getBody()` returns `b2Body*`; it was rebuilt with the file of commit e1b5ce96.
+`!result` with an `int` is a comparison, so GCC turns `||` into `|` without a branch, and `reassoc1` puts the operand with the higher
+rank, `result == 0`, first. Proposed (medium to high): keep `leftDistance > rightDistance` in a bool, so that `||` stays two branches.
+Not compiled.

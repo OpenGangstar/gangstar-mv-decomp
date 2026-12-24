@@ -38,3 +38,10 @@ only the order differs, but it is a new order:
 
 The empty case moves case 6 directly behind the join, as in retail, but it also exchanges cases 7 and 1. The
 prediction (only the edge of case 7 moves to the front) was therefore wrong.
+
+## Round 24 diagnosis (r24-d1; only saved forms were rebuilt, no attempt added)
+
+Attempts so far: 7. Both saved forms were rebuilt unchanged. The round 21 prediction about the edges of the switch was right, but the
+predecessors of the join also matter: they are in source order, and removing the empty `case 0` moves the last body of the source to the
+front, which is then placed before the join. Attempt 7 had case 1 last. With the cases in ascending order case 7 is last, and
+the simulator gives retail's order exactly. Proposed (high). Not compiled.

@@ -42,3 +42,10 @@ Same cause and same iterator class as `dropAllInOne` (`nonmatching/world/DropAll
 With an iterator that has a user-written constructor the loop header is not copied: 328 / 328 under the unit's flags, one
 differing byte, the operand order of the loop test at +0x62 (retail `cmp r8, r4`, ours `cmp r4, r8`). The form is in
 `../CharacterTuNearMisses/round21-misses.patch`.
+
+## Round 24 diagnosis (r24-d1; only saved forms were rebuilt, no attempt added)
+
+Attempts so far: 7. The saved form was rebuilt: one differing byte. GCC compares the lower SSA version first. The loop stands in an inline
+helper, and inlining numbers its names again in statement order, so the iterator gets a lower number than `end()`. In
+`dropAllInOne` the loop stands in the function itself and the order is the other one, retail's. Proposed (high): the same loop
+written directly in `bindAnimation`. Not compiled.
