@@ -23812,6 +23812,10 @@
         "_ZNK17AccelerometerBase6_traceEPKc": {
           "kind": "code",
           "address": "0x368a55"
+        },
+        "_ZN16AccelerometerGlf6updateEd": {
+          "kind": "code",
+          "address": "0x3688d1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -23862,6 +23866,44 @@
           "size": 12,
           "sha256": "ff90fa46c5c146e96569f10ce6ca3bdcf007afbaef6c8ecaf189b959c12422c9",
           "plt_got": "0x673ba8"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN3glf12InputManager11GetKeyboardEj": {
+          "address": "0x51239d",
+          "size": 12,
+          "sha256": "0b424644a08b4654e37fe7cf680b51a1f3580c66685bf3b27eafde706e2ef0ca"
+        },
+        "_ZN3glf12InputManager8GetMouseEj": {
+          "address": "0x5123a9",
+          "size": 16,
+          "sha256": "5c89cfbb5fc8c9040ada81fd780419ab55085a515870171a762e313d427f9647"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       },
       "external_globals": {
@@ -23899,6 +23941,7 @@
       },
       "extra_definitions": [
         "_ZTV14EvAcceleration",
+        "_ZTV16AccelerometerGlf",
         "_ZTV17AccelerometerBase"
       ],
       "comdat_referrers": {

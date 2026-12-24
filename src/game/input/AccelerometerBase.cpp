@@ -7,8 +7,8 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/AccelerometerBase.cpp and AccelerometerBase.h.
 // Reference license retained in ../rendering/WCH-LICENSE.txt.
-// _calcAngles follows the reference. The Glf structors, AccelerometerGlf::moved and _trace are reconstructed from Miami
-// retail assembly. clear itself establishes only 32-bit bit-preserving copies; coordinate
+// _calcAngles follows the reference. The Glf structors, AccelerometerGlf::moved, AccelerometerGlf::update
+// and _trace are reconstructed from Miami retail assembly. clear itself establishes only 32-bit bit-preserving copies; coordinate
 // meanings are provisional.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
@@ -32,10 +32,35 @@ struct Gamepad {
     float accelZ;  // +72
 };
 
+// A key with its current and previous state (see Application::UpdateKeys).
+struct ButtonState {
+    unsigned short unknown0;
+    unsigned char down : 1;                 // +2
+    unsigned char previous : 1;
+    unsigned char unknown3;
+
+    bool IsDown() const { return down; }
+    bool WasDown() const { return previous; }
+    bool IsReleased() const { return !IsDown() && WasDown(); }
+};
+
+struct Keyboard {
+    unsigned char unknown000[0x128];
+    ButtonState keys[35];                   // +0x128
+};
+
+struct Mouse {
+    unsigned char unknown00[130];
+    short x;                                // +130
+    short y;                                // +132
+};
+
 class InputManager {
 public:
     bool IsAccelerometerEnabled() const;
     Gamepad* GetGamepad(unsigned int index);
+    Keyboard* GetKeyboard(unsigned int index);
+    Mouse* GetMouse(unsigned int index);
 };
 }  // namespace glf
 
@@ -49,6 +74,12 @@ extern "C" float fabsf(float);
 class Logs {
 public:
     static void trace(const char* tag, const char* message);
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    void GetScreenScaleFactors(float& x, float& y) const;
 };
 
 // IUpdatable::update is pure in the reference. Declaring it as an out-of-line virtual
@@ -92,8 +123,8 @@ private:
     float curZ;
 };
 
-// update() is declared ahead of the destructor and is not defined here, so the
-// AccelerometerGlf vtable stays external.
+// update() is declared ahead of the destructor: it is the key function, so this file
+// emits the AccelerometerGlf vtable.
 class AccelerometerGlf : public AccelerometerBase {
 public:
     AccelerometerGlf(glf::InputManager& inputManager);
@@ -197,6 +228,28 @@ void AccelerometerGlf::moved(float, float, float)
         glf::Gamepad* pad = inputManager.GetGamepad(0);
         AccelerometerBase::moved(-pad->accelX, -pad->accelY, -pad->accelZ);
     }
+}
+
+// Emulates the accelerometer with the mouse while key 34 is held: the scaled mouse position becomes a tilt in
+// [-1, 1] around the centre of a 480x320 screen. Releasing the key levels the device.
+void AccelerometerGlf::update(double elapsed)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0.0f;
+    float scaleY = 0.0f;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    glf::Keyboard* keyboard = inputManager.GetKeyboard(0);
+    if (keyboard->keys[34].IsReleased()) {
+        AccelerometerBase::moved(0.0f, 0.0f, 0.0f);
+    } else if (keyboard->keys[34].IsDown()) {
+        glf::Mouse* mouse = inputManager.GetMouse(0);
+        float x = static_cast<float>(static_cast<short>(mouse->x / scaleX) - 240) / 240.0f;
+        float y = static_cast<float>(static_cast<short>(mouse->y / scaleY) - 160) / 160.0f;
+        AccelerometerBase::moved(x, y, 0.0f);
+    } else {
+        moved(0.0f, 0.0f, 0.0f);
+    }
+    AccelerometerBase::update(elapsed);
 }
 
 AccelerometerBase::AccelerometerBase()
