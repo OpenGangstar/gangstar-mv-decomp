@@ -132,6 +132,8 @@ class IReferenceCounted : public SReferenceCount {
 public:
     virtual ~IReferenceCounted() {}
     virtual void onDelete();
+    void grab() { ++referenceCount; }
+    bool drop() const;
 };
 
 namespace io {
@@ -153,8 +155,52 @@ extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttribut
 
 namespace video {
 class CMaterial;
-class IBuffer;
 class IVideoDriver;
+
+enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    void* map(E_BUFFER_READ_MAP_ACCESS access) const;
+    void unmap() const
+    {
+        IBuffer* self = const_cast<IBuffer*>(this);
+        const unsigned int count = self->mapState & 0x1F;
+        if (count > 1) {
+            self->mapState = (self->mapState & ~0x1F) | (count - 1);
+        } else {
+            if (self->flags & 0x20)
+                self->unmapImpl();
+            self->mapState = 0;
+        }
+    }
+
+private:
+    virtual void method12();
+    virtual void method16();
+    virtual void method20();
+    virtual void method24();
+    virtual void method28();
+    virtual void method32();
+    virtual void unmapImpl();                  // slot +36
+
+    unsigned char unknown8[14];
+    unsigned char flags;                       // +22
+    unsigned char mapState;                    // +23, the map count in the low five bits
+};
+
+struct SVertexStream {
+    IBuffer* buffer;                           // +0
+    unsigned int offset;                       // +4
+    unsigned char unknown8[6];
+    unsigned short stride;                     // +14
+};
+
+// The stream records follow this header, the position stream first.
+struct SVertexStreams {
+    const SVertexStream* getPositionStream() const { return reinterpret_cast<const SVertexStream*>(this + 1); }
+    unsigned char unknown0[20];
+};
 }
 
 namespace core {
@@ -168,7 +214,39 @@ typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory:
 }
 }
 
-namespace boost { template <class T> class intrusive_ptr { T* px; }; }
+namespace glitch {
+namespace scene {
+class CMeshBuffer : public IReferenceCounted {
+public:
+    video::SVertexStreams* vertexStreams;      // +8
+    video::IBuffer* indexBuffer;               // +12
+    unsigned int indexOffset;                  // +16
+};
+}
+}
+
+namespace boost {
+template <class T> class intrusive_ptr { T* px; };
+
+// Only this one is created and destroyed in this file.
+template <> class intrusive_ptr<glitch::scene::CMeshBuffer> {
+public:
+    intrusive_ptr(glitch::scene::CMeshBuffer* p) : px(p)
+    {
+        if (px)
+            px->grab();
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            px->drop();
+    }
+    glitch::scene::CMeshBuffer* operator->() const { return px; }
+
+private:
+    glitch::scene::CMeshBuffer* px;
+};
+}
 
 struct SSegmentExt;
 
@@ -256,25 +334,32 @@ public:
 
 class CBatchMesh {
 public:
-    // One batch segment (stride bytes apart in the pool).
-    struct SSegment {
-        void* reference;                       // +0
-        int index;                             // +4
-        unsigned char unknown8[4];
-        core::aabbox3d<float>* bounds;         // +12
-        unsigned char unknown16[16];
-        bool active;                           // +32
-        unsigned char unknown33[11];
-        SSegmentExt* ext;                      // +44
-    };
-
     struct SRange {
         int group;
         int index;
     };
 
+    struct SReference {
+        SRange* ranges;
+    };
+
+    // One batch segment (stride bytes apart in the pool).
+    struct SSegment {
+        SReference* reference;                 // +0
+        int index;                             // +4
+        unsigned char unknown8[4];
+        core::aabbox3d<float>* bounds;         // +12
+        unsigned char unknown16[16];
+        bool active;                           // +32
+        unsigned char unknown33[3];
+        unsigned short firstVertex;            // +36
+        unsigned char unknown38[6];
+        SSegmentExt* ext;                      // +44
+    };
+
     struct SGroup {
-        unsigned char unknown0[12];
+        CMeshBuffer* meshBuffer;               // +0
+        unsigned char unknown4[8];
         unsigned short firstSegment;           // +12
         unsigned char unknown14[6];
     };
@@ -301,6 +386,17 @@ public:
     SGroup* groups;                            // +32
     unsigned char unknown36[76];
     int segmentStride;                         // +112
+};
+
+// A second view of the same mesh. CreateCollisions reads the segment array through both views, so
+// GCC keeps two loads until RTL and orders them as retail does. The name is ours.
+class CCompiledBatchMesh : public CBatchMesh {
+public:
+    SSegment* getCompiledSegment(int index)
+    {
+        const int offset = index * segmentStride;
+        return reinterpret_cast<SSegment*>(segments + offset);
+    }
 };
 
 class CBatchSceneNode : public IMeshSceneNode {
@@ -878,6 +974,11 @@ struct CollisionBodyDef {
 
 // The collision types 2, 3 and 5 are restored after their bodies are rebuilt; types
 // 6, 9 and 10 build one body per triangle.
+struct CollisionTriangle {
+    unsigned short indices[4];                 // the last is 0xffff for a triangle
+    bool oneSided;                             // +8
+};
+
 struct SSegmentExt {
     void Restore();
     short getType() const { return type; }
@@ -885,6 +986,7 @@ struct SSegmentExt {
     short type;                                // +0
     unsigned short flags;                      // +2
     CollisionBodyDef* body;                    // +4
+    std::vector<CollisionTriangle> triangles;  // +8
 };
 
 typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >
@@ -1188,6 +1290,51 @@ void CCustomBatchGridSceneNode::CreateCollisions(const glitch::core::vector3d<fl
     b2Body* body = PhysicAttributes::s_world->CreateBody(&bodyDef);
     body->CreateShape(&shape);
     bodies->push_back(body);
+}
+
+// Builds one body per collision triangle, or quad, of a segment from the vertex positions of
+// its mesh buffer.
+void CCustomBatchGridSceneNode::CreateCollisions(void* segment)
+{
+    typedef glitch::core::vector3d<float> vector3df;
+    glitch::scene::CBatchMesh* mesh = m_segments;
+    SSegmentExt* collision = static_cast<glitch::scene::CCompiledBatchMesh*>(mesh)
+                                 ->getCompiledSegment(reinterpret_cast<int>(segment))->ext;
+    glitch::scene::CBatchMesh::SSegment* source = mesh->getSourceSegment(segment);
+    const glitch::scene::CBatchMesh::SRange& range = source->reference->ranges[source->index];
+    boost::intrusive_ptr<glitch::scene::CMeshBuffer> meshBuffer(mesh->groups[range.group].meshBuffer);
+
+    glitch::video::SVertexStreams* streams = meshBuffer->vertexStreams;
+    const glitch::video::SVertexStream* positions = streams->getPositionStream();
+    const unsigned char* indices = static_cast<const unsigned char*>(
+        meshBuffer->indexBuffer->map(glitch::video::EBRMA_READ)) + meshBuffer->indexOffset;
+    const unsigned char* vertices = static_cast<const unsigned char*>(
+        positions->buffer->map(glitch::video::EBRMA_READ)) + positions->offset;
+    const int firstVertex = source->firstVertex;
+
+    // The explicit test halves the frequency of the loop, which decides the registers.
+    if (collision->triangles.size() > 0) {
+        for (int i = 0; static_cast<unsigned int>(i) < collision->triangles.size(); ++i) {
+            const CollisionTriangle& triangle = collision->triangles[i];
+            vector3df a = *reinterpret_cast<const vector3df*>(
+                vertices + (triangle.indices[0] + firstVertex) * positions->stride);
+            vector3df b = *reinterpret_cast<const vector3df*>(
+                vertices + (triangle.indices[1] + firstVertex) * positions->stride);
+            vector3df c = *reinterpret_cast<const vector3df*>(
+                vertices + (triangle.indices[2] + firstVertex) * positions->stride);
+            vector3df d(0.0f, 0.0f, 0.0f);
+            if (triangle.indices[3] != 0xffff)
+                d = *reinterpret_cast<const vector3df*>(
+                    vertices + (triangle.indices[3] + firstVertex) * positions->stride);
+            CreateCollisions(a, b, c, triangle.oneSided, segment, &collision->body->bodies, d, i,
+                             collision->getType() == 9 || collision->getType() == 10);
+        }
+    }
+
+    if (vertices)
+        streams->getPositionStream()->buffer->unmap();
+    if (indices)
+        meshBuffer->indexBuffer->unmap();
 }
 
 // Billboards are refreshed only while collision creation is enabled.
