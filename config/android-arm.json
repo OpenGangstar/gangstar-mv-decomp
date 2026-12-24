@@ -49720,7 +49720,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fno-data-sections"
       ],
       "symbols": {
         "_ZNK21CustomSkyBoxSceneNode7getTypeEv": {
@@ -49839,6 +49840,10 @@
         "_ZN21CustomSkyBoxSceneNode12setCityColorEN6glitch5video6SColorE": {
           "kind": "code",
           "address": "0x2de8f1"
+        },
+        "_ZN21CustomSkyBoxSceneNode11setSkyColorEN6glitch5video6SColorES2_S2_S2_S2_": {
+          "kind": "code",
+          "address": "0x2de2d5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -50198,31 +50203,6 @@
         }
       },
       "local_rodata": {
-        ".rodata": {
-          "address": "0x5bb42c",
-          "size": 240,
-          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
-          "local_objects": [
-            [
-              0,
-              36,
-              "_ZN8gameloft2aiL17civ_vehicle_transE",
-              "named"
-            ],
-            [
-              36,
-              132,
-              "_ZN8gameloft2aiL17cop_vehicle_transE",
-              "named"
-            ],
-            [
-              168,
-              72,
-              "_ZN8gameloft2aiL22scripted_vehicle_transE",
-              "named"
-            ]
-          ]
-        },
         ".rodata.str1.4": {
           "address": "0x5bb51c",
           "size": 128,
@@ -50457,6 +50437,38 @@
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
             ]
+          ]
+        }
+      },
+      "jump_tables": {
+        ".rodata": {
+          "address": "0x5bb410",
+          "size": 268,
+          "sha256": "a47267e27e3cf8029eba273624a61289f270a66c5c87d3cc894cb847f82674e2",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 28,
+              "function": "_ZN21CustomSkyBoxSceneNode11setSkyColorEN6glitch5video6SColorES2_S2_S2_S2_"
+            },
+            {
+              "offset": 28,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 64,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 196,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
           ]
         }
       }

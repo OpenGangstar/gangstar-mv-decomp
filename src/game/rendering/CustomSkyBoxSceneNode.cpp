@@ -992,8 +992,9 @@ public:
                                              glitch::scene::CSceneManager* newManager);
     bool onRegisterSceneNode();
     virtual void render(void* userData);
-    virtual void setSkyColor(glitch::video::SColor, glitch::video::SColor,
-                             glitch::video::SColor, glitch::video::SColor);
+    virtual void setSkyColor(glitch::video::SColor first, glitch::video::SColor second,
+                             glitch::video::SColor third, glitch::video::SColor fourth,
+                             glitch::video::SColor boost);
     virtual void setNightState(bool night);
 
     MyBillboard* getSun() const { return reinterpret_cast<MyBillboard*>(sunNode); }
@@ -1206,6 +1207,50 @@ void insertOverflow(HeightVector* vector, glitch::core::vector2d<float>* positio
     StlAllocator<Height>::release(vector->start, vector->endOfStorage - vector->start);
     vector->set(start, finish, start + length);
 }
+}
+
+static inline void brighten(glitch::video::SColor& color, unsigned char boost)
+{
+    const unsigned int value = color.c2 + boost;
+    if (value > 255)
+        color.c2 = 255;
+    else
+        color.c2 = value;
+}
+
+void CustomSkyBoxSceneNode::setSkyColor(glitch::video::SColor first, glitch::video::SColor second,
+                                        glitch::video::SColor third, glitch::video::SColor fourth,
+                                        glitch::video::SColor boost)
+{
+    using namespace glitch;
+    boost::intrusive_ptr<scene::IMesh> mesh = reinterpret_cast<scene::IMeshSceneNodeView*>(skyNode)->getMesh();
+    boost::intrusive_ptr<scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
+    boost::intrusive_ptr<const video::CVertexStreams> streams = buffer->getConstVertexStreams();
+    video::SVertexStream* stream = streams->findStream(video::EVA_COLOR0);
+    unsigned char* data =
+        static_cast<unsigned char*>(stream->buffer->map(video::EBMA_WRITE_DISCARD)) + stream->offset;
+    for (int row = 0; row < 256; ++row) {
+        video::SColor color;
+        color.c0 = 255;
+        color.c1 = 255;
+        color.c2 = 255;
+        color.alpha = 255;
+        switch (row) {
+        case 3: color = fourth; break;
+        case 4: color = third; break;
+        case 5: color = second; break;
+        case 6: color = first; break;
+        case 2: color = third; brighten(color, boost.c2); break;
+        case 1: color = second; brighten(color, boost.c2); break;
+        case 0: color = first; brighten(color, boost.c2); break;
+        }
+        if (cells[row]) {
+            for (unsigned int i = 0; i < cells[row]->size(); ++i)
+                *reinterpret_cast<video::SColor*>(data + (*cells[row])[i] * stream->stride) = color;
+        }
+    }
+    if (data)
+        stream->buffer->unmap();
 }
 
 // Writes the colour into every vertex of the city mesh's first mesh buffer.
