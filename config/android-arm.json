@@ -70013,7 +70013,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -70078,6 +70078,10 @@
         "_ZN13CLightFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE": {
           "kind": "code",
           "address": "0x2da525"
+        },
+        "_ZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeE": {
+          "kind": "code",
+          "address": "0x2da65d"
         },
         "_Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrINS1_9CMaterialEEENS1_23E_SHADER_PARAMETER_TYPEET_": {
           "kind": "code",
@@ -70267,19 +70271,16 @@
         },
         "mapTexMat": {
           "got_slot": "0x675740"
+        },
+        "g_isLoadingBatch": {
+          "got_slot": "0x674754"
         }
       },
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5bb2c4",
-          "size": 64,
-          "sha256": "e8c46a2ce5382563346b9751ab011468c309e5d9d1afa4e785cafc1485824aeb"
-        },
-        ".rodata._ZL12kFogLighting": {
-          "address": "0x5bb318",
-          "size": 16,
-          "sha256": "5615793df16979bb80ab094ab2786244c0b42d31dbb4c054c90396033c2349bf",
-          "merged_foreign": true
+          "size": 100,
+          "sha256": "7ba4098fc5073b562a1155d4f33aa3da580765b10acfd35043767312af118f91"
         },
         ".rodata._ZL17gameFactorySource": {
           "address": "0x5bb328",
@@ -70328,51 +70329,98 @@
           "size": 8,
           "sha256": "01d1c22b901f50142db47b5d80bd8bad89a21eb60763d4926496df7d7047e47c",
           "merged_foreign": true
+        },
+        ".rodata._ZL6kOcean": {
+          "address": "0x5bb3b0",
+          "size": 8,
+          "sha256": "d8440bb229c17b2ee2b2faea89bf34e453537c069b0b5558f2494faed9720a68",
+          "merged_foreign": true
+        },
+        ".rodata._ZL6kWater": {
+          "address": "0x5bb384",
+          "size": 8,
+          "sha256": "d0f101329e1dce8f84ef433cf713f0b7e602f361189f88e693692ada2018ea7b",
+          "merged_foreign": true
+        },
+        ".rodata._ZL12kGlowEffects": {
+          "address": "0x5bb378",
+          "size": 12,
+          "sha256": "e44a10dd7e3542c8ab8568703ad8d6a5f7fdf5afc53a5173e30d2dbb0e15328e",
+          "merged_foreign": true
+        },
+        ".rodata._ZL14kAlphaTestFile": {
+          "address": "0x5b9b78",
+          "size": 20,
+          "sha256": "4b1fac2dd10ac500fd9e8d2dc8ab8c673a400de22fb306ff330385e87f56fa68",
+          "merged_foreign": true
+        },
+        ".rodata._ZL11kAlphaBlend": {
+          "address": "0x5bb36c",
+          "size": 12,
+          "sha256": "f3065badb8f509c357c58d369d31f25238ad06fb2b7df902630be62ac82b8906",
+          "merged_foreign": true
         }
       },
       "extra_definitions": [
         "_ZN12CGameFactoryD1Ev",
         "_ZN13CLightFactoryD1Ev",
+        "_ZTV12CGameFactory",
         "_ZTV13CLightFactory",
-        "_ZTV16CCarMorphingMesh",
-        "mapTexMat"
+        "_ZTV16CCarMorphingMesh"
       ],
       "comdat_referrers": {
+        "_ZTV12CGameFactory": {
+          "relocations_sha256": "fe3d106db4b837d24113b21d49402a0bcbed4904f424d1af17d33ae9f5c6ff3d",
+          "sha256": "9f3fba802bb9b048b9fa175e0ecfc32539c7da2b440c812acc1f47cfa7fbde28"
+        },
+        "_ZTV13CLightFactory": {
+          "relocations_sha256": "fe3d106db4b837d24113b21d49402a0bcbed4904f424d1af17d33ae9f5c6ff3d",
+          "sha256": "1a2106ad5c7cd774dc2cdabec68a7ddbba5ccf7275e95fe919f3891a89396a2b"
+        },
         "_ZTV16CCarMorphingMesh": {
           "sha256": "baf122f6ffe4c387cb22d5519803f9467547b7a9e03bc4add6aa22127d0248b0",
           "relocations_sha256": "5c1f150afe43251f7466d5b7c6de9c64fe0c2133b8b0be34b600b730129678b2"
         }
       },
       "kept_weak": [
-        "_Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrINS1_9CMaterialEEENS1_23E_SHADER_PARAMETER_TYPEET_",
-        "_ZN12CGameFactoryD0Ev",
-        "_ZN13CLightFactoryD0Ev"
+        "_Z17setParamIfPresentIN6glitch5video6SColorEEvRN5boost13intrusive_ptrINS1_9CMaterialEEENS1_23E_SHADER_PARAMETER_TYPEET_"
       ],
       "local_data": {
-        ".bss._ZN6glitch2psL5vHalfE": {
+        ".bss": {
           "address": "0xaa56d4",
-          "size": 12,
+          "size": 36,
           "kind": "bss",
           "objects": [
             [
               0,
               12,
               "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              24,
+              "mapTexMat",
+              "global"
             ]
           ]
         },
-        ".data.rel.ro.local._ZZ18GetFactoryFromNamePKcE3C.3": {
+        ".data.rel.ro.local": {
           "address": "0x63d2fc",
-          "size": 28,
+          "size": 44,
           "kind": "relro",
           "objects": [
             [
               0,
               28,
-              "_ZZ18GetFactoryFromNamePKcE3C.3"
+              "_ZZ18GetFactoryFromNamePKcE4C.23"
+            ],
+            [
+              28,
+              16,
+              "_ZZN12CGameFactory22createMaterialRendererERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_7SEffectEPKcSB_PNS1_14CRootSceneNodeEE4C.11"
             ]
           ],
-          "sha256": "d4a0a2177ddbe6360cf2fc4430ae4d45a05b91f0728247cabed9a95aef2623c9",
+          "sha256": "9ba937459aedeaf71fc26e62051d2307d3dbc305f3bd7c381b8261694a3a6319",
           "relocations": [
             0,
             4,
@@ -70380,7 +70428,11 @@
             12,
             16,
             20,
-            24
+            24,
+            28,
+            32,
+            36,
+            40
           ]
         }
       },

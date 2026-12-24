@@ -18,8 +18,8 @@ An earlier note says that the plain `||` moves the found block out of line. That
 the base factory call. With this arm the layout is right as well.
 
 The unit now emits the vtable of `CLightFactory`, because this function is its key function. `CColladaFactory` therefore
-declares all its virtual functions. The 31 entries name the same functions as retail's, in the same order. "fog+lighting" is a
-named array, because the strings of the open `CGameFactory::createMaterialRenderer` lie between it and this function's strings.
+declares all its virtual functions. The 31 entries name the same functions as retail's, in the same order. The literal
+"fog+lighting" was a named array until `CGameFactory::createMaterialRenderer` was matched.
 
 ## History before the match
 

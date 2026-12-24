@@ -2,14 +2,16 @@
 // Reconstructed from Miami retail assembly (retail path sources/Utils). The
 // class views are partial: only the fields and virtual slots that the matched
 // functions use. Field names are inferred from use.
-// Not matched yet: CGameFactory::createMaterialRenderer,
-// CGameFactory::createMaterial and CLightFactory::createGeometry.
+// Not matched yet: CGameFactory::createMaterial and CLightFactory::createGeometry.
 // setParamIfPresent<SColor> (called by the unmatched
-// CGameFactory::createMaterial) is kept_weak. So are the CGameFactory and
-// CLightFactory D0s: the vtable of CGameFactory is reached only through an
-// unmatched key function, and `used` on the inline destructors emits them. The
-// D1s emitted with them are uncredited foreign COMDATs (retail keeps those in
-// Application.cpp), and the D2s, absent from retail, are discarded.
+// CGameFactory::createMaterial) is kept_weak. The two factory D1s are
+// uncredited foreign COMDATs (retail keeps those in Application.cpp), and the
+// D2s, absent from retail, are discarded; `used` on the inline destructors
+// keeps the D2s in the form that the harness discards.
+//
+// Built with -fno-data-sections: retail addresses both name arrays from one
+// anchor. Strings that the linker shares with other files are named arrays in
+// sections of their own.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -402,7 +404,7 @@ public:
     bool dirty; // +0x40
 };
 
-static const char gameFactorySource[] =
+static const char gameFactorySource[] __attribute__((section(".rodata._ZL17gameFactorySource"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Utils\\CGameFactory.cpp";
 
 struct SPhonePerf {
@@ -412,9 +414,9 @@ struct SPhonePerf {
 
 extern bool gUseDynamicLights;
 extern SPhonePerf gPhonePerf;
+extern bool g_isLoadingBatch;
 
-// createMaterialRenderer (not matched) is the key function, so the vtable
-// and the header-inline destructors stay with it.
+// createMaterialRenderer is the key function of both factories, so this file emits their vtables.
 class CGameFactory : public glitch::collada::CColladaFactory {
 public:
     virtual __attribute__((used)) ~CGameFactory() {}
@@ -422,6 +424,9 @@ public:
         const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
         glitch::collada::SEffect* effect, const char* technique, const char* profile,
         glitch::collada::CRootSceneNode* root);
+    virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root);
 };
 
 class CLightFactory : public glitch::collada::CColladaFactory {
@@ -506,29 +511,140 @@ glitch::scene::ISceneNode* CLightFactory::createScene(const glitch::collada::CCo
     return glitch::collada::CColladaFactory::createScene(database);
 }
 
-// The object-type prefixes sit in two retail string blocks, so each is a named array.
-static const char kCar[] = "car_";
-static const char kChar[] = "char_";
-static const char kBoat[] = "boat_";
-static const char kBike[] = "bike_";
-static const char kHeli[] = "heli_";
-static const char kGun[] = "gun_";
-static const char kMetro[] = "metro_";
+// GCC emits the functions from here to GetFactoryFromName in the reverse order. This source order
+// gives the string literals and the two name arrays the order that they have in retail.
 
-// The light factory when the scene name has one of the prefixes at its start or
-// after a '/', otherwise null.
-glitch::collada::CColladaFactory* GetFactoryFromName(const char* name)
+enum { ESAMPLER_TEXTURE = 11 };
+
+// Builds the material with glitch's collada factory. With dynamic lights
+// enabled, switches it to the "fog+lighting" technique when the renderer has
+// one and, when the factory asks for it and the phone is not in
+// low-performance mode, sets four colour parameters (shader parameter types
+// 6, 5, 8 and 7). Finally it takes and releases a reference to each texture
+// parameter's texture (sampler type 11), which has no other effect. The loop
+// bound is read through an inline accessor; that gives retail's compare
+// operand order.
+template <class T>
+void setParamIfPresent(boost::intrusive_ptr<glitch::video::CMaterial>& material,
+                       glitch::video::E_SHADER_PARAMETER_TYPE type, T value)
 {
-    const char* prefixes[] = {kCar, kChar, kBoat, kBike, kHeli, kGun, kMetro};
-    for (int i = 0; i < 7; ++i) {
-        const char* match = strstr(name, prefixes[i]);
-        if (match && (match == name || match[-1] == '/'))
-            return CLightFactory::getInstance();
+    unsigned short id = material->renderer->getParameterID(type, 0);
+    if (id != 0xffff)
+        material->setParameter(id, 0, value);
+}
+
+template void setParamIfPresent<glitch::video::SColor>(
+    boost::intrusive_ptr<glitch::video::CMaterial>& material,
+    glitch::video::E_SHADER_PARAMETER_TYPE type, glitch::video::SColor value);
+
+boost::intrusive_ptr<glitch::video::CMaterial> CLightFactory::createMaterial(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root)
+{
+    boost::intrusive_ptr<glitch::video::CMaterial> result =
+        glitch::collada::CColladaFactory::createMaterial(database, driver, material, root);
+    if (gUseDynamicLights) {
+        const unsigned char technique = result->renderer->getTechniqueID("fog+lighting");
+        if (technique != 0xff)
+            result->technique = technique;
+
+        if (useLightColors && !gPhonePerf.lowPerformance) {
+            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_6, 0), 0,
+                                 glitch::video::SColor(150, 150, 150, 150));
+            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_5, 0), 0,
+                                 glitch::video::SColor(150, 150, 150, 150));
+            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_8, 0), 0,
+                                 glitch::video::SColor(50, 50, 50, 50));
+            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_7, 0), 0,
+                                 glitch::video::SColor(255, 255, 255, 255));
+        }
+
+        for (int i = 0; i < material->getParameterCount(); ++i) {
+            glitch::collada::SEffectParameter& parameter = material->parameters[i];
+            if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
+                glitch::video::ITexture* texture = (*parameter.image)->source->texture;
+                if (texture)
+                    boost::intrusive_ptr<glitch::video::ITexture> reference(texture);
+            }
+        }
     }
-    return 0;
+    return result;
 }
 
 enum { ESPT_SAMPLER = 2 };
+
+static const char kAlphaBlend[] __attribute__((section(".rodata._ZL11kAlphaBlend"))) =
+    "alphablend";
+static const char kOcean[] __attribute__((section(".rodata._ZL6kOcean"))) =
+    "ocean";
+static const char kWater[] __attribute__((section(".rodata._ZL6kWater"))) =
+    "water";
+static const char kGlowEffects[] __attribute__((section(".rodata._ZL12kGlowEffects"))) =
+    "gloweffects";
+static const char kAlphaTestFile[] __attribute__((section(".rodata._ZL14kAlphaTestFile"))) =
+    "./AlphaTest.bdae";
+
+inline bool usesName(const glitch::collada::SEffect* effect, const char* technique, const char* name)
+{
+    return strstr(effect->name, name) || strstr(technique, name);
+}
+
+// The test never fails where it is used and leaves no instruction. It keeps the base factory's call
+// out of the first block of its branch, so GCC does not predict the branch by that call.
+inline glitch::collada::SEffect* checkedEffect(glitch::collada::SEffect* effect)
+{
+    if (!effect)
+        return 0;
+    return effect;
+}
+
+inline bool bindsSampler(const glitch::collada::SEffect* effect)
+{
+    for (int i = 0; i < effect->getParameterCount(); ++i) {
+        if (effect->getParameter(i).type == ESPT_SAMPLER)
+            return true;
+    }
+    return false;
+}
+
+// While a batch loads, an effect without the pass flag and without one of the special names (in
+// the effect name or the technique) that binds a sampler gets the "AlphaTest" effect from
+// ./AlphaTest.bdae instead. So does every skybox effect with a sampler. glitch's collada factory
+// builds all other effects.
+boost::intrusive_ptr<glitch::video::CMaterialRenderer> CGameFactory::createMaterialRenderer(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SEffect* effect, const char* technique, const char* profile,
+    glitch::collada::CRootSceneNode* root)
+{
+    const char* names[] = {kAlphaBlend, kOcean, kWater, kGlowEffects};
+    bool keep = false;
+    glitch::collada::SRenderPass* pass = effect->technique->pass;
+    if (g_isLoadingBatch)
+        keep = pass->isBlended();
+    for (int i = 0; i < 4; ++i) {
+        if (usesName(effect, technique, names[i])) {
+            keep = true;
+            break;
+        }
+    }
+    const bool replace = strstr(effect->name, "skybox") || !keep;
+    if (replace) {
+        if (bindsSampler(effect)) {
+            glitch::collada::CColladaDatabase alphaTest(
+                kAlphaTestFile, &glitch::collada::CColladaDatabase::DefaultFactory);
+            boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+                alphaTest.constructEffect(driver, "AlphaTest", 0);
+            return renderer;
+        }
+    }
+    {
+        glitch::collada::SEffect* checked = checkedEffect(effect);
+        boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+            glitch::collada::CColladaFactory::createMaterialRenderer(database, driver, checked,
+                                                                     technique, profile, root);
+        return renderer;
+    }
+}
 
 // On phones that are not in low-performance mode, effects for car textures and Johnny's character
 // that bind two or three samplers get the "CarEnvMap" effect from ./car_env_mat_iphone3g.bdae
@@ -563,6 +679,35 @@ boost::intrusive_ptr<glitch::video::CMaterialRenderer> CLightFactory::createMate
                                                                     technique, profile, root);
 }
 
+// The object-type prefixes sit in two retail string blocks, so each is a named array.
+static const char kCar[] __attribute__((section(".rodata._ZL4kCar"))) =
+    "car_";
+static const char kChar[] __attribute__((section(".rodata._ZL5kChar"))) =
+    "char_";
+static const char kBoat[] __attribute__((section(".rodata._ZL5kBoat"))) =
+    "boat_";
+static const char kBike[] __attribute__((section(".rodata._ZL5kBike"))) =
+    "bike_";
+static const char kHeli[] __attribute__((section(".rodata._ZL5kHeli"))) =
+    "heli_";
+static const char kGun[] __attribute__((section(".rodata._ZL4kGun"))) =
+    "gun_";
+static const char kMetro[] __attribute__((section(".rodata._ZL6kMetro"))) =
+    "metro_";
+
+// The light factory when the scene name has one of the prefixes at its start or
+// after a '/', otherwise null.
+glitch::collada::CColladaFactory* GetFactoryFromName(const char* name)
+{
+    const char* prefixes[] = {kCar, kChar, kBoat, kBike, kHeli, kGun, kMetro};
+    for (int i = 0; i < 7; ++i) {
+        const char* match = strstr(name, prefixes[i]);
+        if (match && (match == name || match[-1] == '/'))
+            return CLightFactory::getInstance();
+    }
+    return 0;
+}
+
 CCarMorphingMesh::CCarMorphingMesh(const glitch::collada::CColladaDatabase& database,
                                    glitch::video::IVideoDriver* driver,
                                    glitch::collada::SController& controller,
@@ -570,67 +715,6 @@ CCarMorphingMesh::CCarMorphingMesh(const glitch::collada::CColladaDatabase& data
     : glitch::collada::CMorphingMesh(database, driver, controller, root)
 {
     dirty = true;
-}
-
-enum { ESAMPLER_TEXTURE = 11 };
-
-// Named because the strings of the unmatched CGameFactory::createMaterialRenderer lie between
-// this one and the string block of CLightFactory::createMaterialRenderer in retail.
-static const char kFogLighting[] = "fog+lighting";
-
-// Builds the material with glitch's collada factory. With dynamic lights
-// enabled, switches it to the "fog+lighting" technique when the renderer has
-// one and, when the factory asks for it and the phone is not in
-// low-performance mode, sets four colour parameters (shader parameter types
-// 6, 5, 8 and 7). Finally it takes and releases a reference to each texture
-// parameter's texture (sampler type 11), which has no other effect. The loop
-// bound is read through an inline accessor; that gives retail's compare
-// operand order.
-template <class T>
-void setParamIfPresent(boost::intrusive_ptr<glitch::video::CMaterial>& material,
-                       glitch::video::E_SHADER_PARAMETER_TYPE type, T value)
-{
-    unsigned short id = material->renderer->getParameterID(type, 0);
-    if (id != 0xffff)
-        material->setParameter(id, 0, value);
-}
-
-template void setParamIfPresent<glitch::video::SColor>(
-    boost::intrusive_ptr<glitch::video::CMaterial>& material,
-    glitch::video::E_SHADER_PARAMETER_TYPE type, glitch::video::SColor value);
-
-boost::intrusive_ptr<glitch::video::CMaterial> CLightFactory::createMaterial(
-    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
-    glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root)
-{
-    boost::intrusive_ptr<glitch::video::CMaterial> result =
-        glitch::collada::CColladaFactory::createMaterial(database, driver, material, root);
-    if (gUseDynamicLights) {
-        const unsigned char technique = result->renderer->getTechniqueID(kFogLighting);
-        if (technique != 0xff)
-            result->technique = technique;
-
-        if (useLightColors && !gPhonePerf.lowPerformance) {
-            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_6, 0), 0,
-                                 glitch::video::SColor(150, 150, 150, 150));
-            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_5, 0), 0,
-                                 glitch::video::SColor(150, 150, 150, 150));
-            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_8, 0), 0,
-                                 glitch::video::SColor(50, 50, 50, 50));
-            result->setParameter(result->renderer->getParameterID(glitch::video::ESPT_COLOR_7, 0), 0,
-                                 glitch::video::SColor(255, 255, 255, 255));
-        }
-
-        for (int i = 0; i < material->getParameterCount(); ++i) {
-            glitch::collada::SEffectParameter& parameter = material->parameters[i];
-            if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
-                glitch::video::ITexture* texture = (*parameter.image)->source->texture;
-                if (texture)
-                    boost::intrusive_ptr<glitch::video::ITexture> reference(texture);
-            }
-        }
-    }
-    return result;
 }
 
 // Builds a 68-byte CCarMorphingMesh through the tagged allocator.

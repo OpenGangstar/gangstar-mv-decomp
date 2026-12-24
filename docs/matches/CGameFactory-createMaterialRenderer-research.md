@@ -1,4 +1,43 @@
-# createMaterialRenderer of CLightFactory (0x2da524, 312 B) and CGameFactory (0x2da65c, 340 B)
+# CGameFactory::createMaterialRenderer (0x2da65c, 340 bytes)
+
+## Update 2026-12-25: matched
+
+`CGameFactory::createMaterialRenderer` (0x2da65c, 340 bytes) is exact in `tu-cgame-factory`, together with every other
+selected function of the unit. The function had six earlier attempts and five in this visit, eleven in all.
+
+Retail keeps `driver` in fp and spills `this`, `database` and one address, `sp + 0x34`. This address is both the end of the
+name array and the local database. IRA spills the value with the lowest cost, and a cost is eight times the summed block
+frequencies of the uses. Reload then gives the spilled values their stack slots in the order of their frequencies.
+
+Forms of this visit:
+
+7. `strstr(...) || strstr(...)` written out in the name loop: 376 bytes, the found block moves out of line. The helper
+   `usesName` is needed here, unlike in `CLightFactory::createMaterialRenderer`.
+8. The sampler search as a helper `bindsSampler` that returns bool: 336 bytes. The helper's result is tested once and that
+   test gets 29 percent, so the replacement block weighs less. The address still costs 1704 against 1656 for `driver`.
+9. The original loop, with the condition `strstr(effect->name, "skybox") || !keep` stored in a bool first: 336 bytes, 2088
+   against 1968. The base factory call then has 29 percent on the edge that leaves the condition.
+10. 8 and 9 together: 340 bytes. `driver` gets fp. Only the three stack slots are permuted, because the address has a
+    higher frequency than `this` and `database`.
+11. As 10, with a null-check helper on `effect` in front of the base factory call. The call is no longer in the first block of
+    its branch, so the condition gets 50 percent and the address the lowest frequency of the three: exact.
+
+The null-check helper leaves no instruction, because `effect` has been dereferenced before. Whether retail had such a helper is
+not known.
+
+Data layout, which the match needs:
+
+- The four names are "alphablend", "ocean", "water" and "gloweffects". Earlier sources had "light_car_light_00.bdae" in place
+  of "alphablend" and another order.
+- The array is addressed as the array of `GetFactoryFromName` plus 28 bytes. Both arrays therefore lie in one section and retail
+  was built without -fdata-sections. `vHalf` and `mapTexMat` are adjacent in retail's .bss, which agrees.
+- GCC emits `GetFactoryFromName`, `CLightFactory::createMaterialRenderer`, `CGameFactory::createMaterialRenderer` and
+  `CLightFactory::createMaterial` in the reverse of their source order. With the source in the reverse of retail's address order,
+  the literals ("car_texture" to "fog+lighting") and the two arrays come out in retail's order.
+- The function is the key function of its class. Both factory vtables are now emitted here and were compared with retail word for
+  word. `CGameFactory` overrides `createMaterial`.
+
+## History before the match
 
 Source: `CGameFactoryMaterialRenderers.cpp`, the whole `CGameFactory.cpp` translation unit with both
 functions added. Build it as `src/game/rendering/CGameFactory.cpp` with the flags of unit
