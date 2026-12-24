@@ -136,3 +136,19 @@ The last two are plain source changes: set the message in each case, and `return
 in each case was already tried. What keeps retail's message test from being threaded is not known, so no form
 explains every difference, and the last attempt is unused. Nested `if` statements do not bear on it, since no
 condition here joins calls. West Coast Hustle has no counterpart.
+
+## Round 21 analysis (saved forms recompiled unchanged)
+
+- `RaceStart::update` (0x2fc79c): apart from the .bss buffer position, only registers differ. Retail has sound r7, menu r8, elapsed
+  sl; the saved form has elapsed r7, menu r8, sound sl. Elapsed costs 12,880 and sound and menu 11,576 each. Retail needs elapsed below
+  them, which needs a timer block frequency below about 4,470 (now a stale 6,100, because `||` with a call goes through a
+  temporary). Two test functions repeated this condition, one in the saved and one in the opposite polarity, and count as 2
+  attempts on top of the earlier ones (at least 5, exact number not established). The opposite polarity moved the start block out of line, unlike retail.
+- `ActorSetWeapon::setWeapon` (0x2f4164): only the order of the last two blocks differs. The block for
+  `getPreviousWeapon() == -1` has a frequency of 1,371 and the ammunition block 2,249. Retail needs the first at about 2,249 to
+  2,900, or the second below 1,371. An inline predicate that hides the comparison would give about 29 %, a tie; this is a
+  low-confidence idea.
+- `UpdateCheckpoint` (0x2fcf58): retail returns true directly when the checkpoint is not complete, sets texts 12314 and 12315
+  in the cases for types 44 and 57, and has one shared display block with a `text != -1` test that GCC did not thread. That
+  needs a block of more than 15 statements or a separate block for the test. No natural form was found.
+- `ActorDriveBad::update` (0x2fd3b8): not analysed in this round.

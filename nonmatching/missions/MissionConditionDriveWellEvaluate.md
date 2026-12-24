@@ -16,3 +16,9 @@ Six attempts, the limit:
 
 Compared with WCH, Miami has no penalty printf calls, sets the spy gauge background and visibility
 at the start, and tests `Vehicle::isAirborne()` for the jump penalty.
+
+## Remaining register exchange (round 21, no new attempt)
+
+The saved form was recompiled unchanged: 636 of 636 bytes. Retail has the vehicle in r6 and the HUD manager in sl, the saved form
+the reverse. The HUD variable has three references and the vehicle two, so the HUD variable is allocated first. Retail needs the
+vehicle first, for example because it shares one variable with the difference computed from it. No source form was found.

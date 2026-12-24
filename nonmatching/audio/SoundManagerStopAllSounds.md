@@ -24,3 +24,7 @@ Round 19 retry: I added `-fno-tree-ch` to the switch and if-chain variants, with
 to `cmp`). Retail instead checks once, then runs a do-while whose back
 edge is `cmp end, begin; bne`. The `mode == 1` compare still gets its own
 block. Still a near match.
+
+Round 21 (saved form recompiled unchanged, no new attempt): retail compares the mode with 0, 1 and 2 in a row. GCC tests the
+middle value of a three-case switch first, so this is an if chain, or a switch that lost its order. The branch for 1 must still have
+been a separate block when the RTL was made. An empty branch is removed before that. No source form was found.

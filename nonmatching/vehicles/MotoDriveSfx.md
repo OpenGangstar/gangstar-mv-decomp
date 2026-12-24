@@ -31,3 +31,8 @@ and the still-playing cases to be false puts the start and stop blocks out of li
 
 Earlier helper forms (nested if/else, combined condition, ternary stop selector, merged `stop`
 bool, early returns) were worse.
+
+## Round 21 (saved form recompiled unchanged, no new attempt)
+
+The allocator serves `gear` directly after `this`, before the playing result, and so gives it r5. Retail serves the playing result
+first. The cause of the order was not established.
