@@ -220,11 +220,15 @@ public:
     bool isCurrentMainAnimation(int animation) const;
     bool isMainAnimationEnded() const;
     bool isSubAnimationEnded() const;
+    bool isCurrentAnimation(int animation, bool sub) const;
+    bool isAnimationEnded(bool sub) const;
 };
 
 class AnimationManager {
 public:
     static AnimationManager* getInstance();
+    static bool isSubAnimation(int animation);
+    int getAnimation(const Data::AnimationSet& set, int animation) const;
     const Data::AnimationSet& getAnimationSet(int set) const;
     void switchAnimations(Data::AnimationSet& target, const Data::AnimationSet& source) const;
 };
@@ -1141,6 +1145,7 @@ public:
     void WaitForStreaming(bool wait);
     void addRandomAnimation(Character* character, int animation, int weight);
     int areBlockingCommandsSkipped() const;
+    bool canSkipDialog() const;
     void freezeRunningScripts(const Script* except, Player::eContext context, int type);
     ScriptCommands::Dialog* getCurrentDialog() const;
     int getDialogSound(int text) const;
@@ -1152,6 +1157,7 @@ public:
     void removeRandomAnimation(Character* character);
     void setAnimBarsDown(ECinematics_hud::EAnim anim);
     void setAnimBarsUp(ECinematics_hud::EAnim anim);
+    void setCanSkipDialog(bool canSkip);
     void setCurrentDialog(class IScriptCommand* dialog);
     void setLockedVehicle(Vehicle* vehicle);
     void setSaveOnScriptEnd(const Script* script);
@@ -1167,7 +1173,8 @@ public:
     int state;                              // +12
     int unknown010;
     Script* missionScript;                  // +20, name provisional
-    unsigned char unknown018[68 - 24];
+    bool screenPressed;                     // +24
+    unsigned char unknown019[68 - 25];
     int missionStarted;                     // +68, name provisional
     unsigned char unknown048[956 - 72];
     int variables[1];                       // +956
@@ -8680,6 +8687,52 @@ void Dialog::skip()
     MenuManager* menu = MenuManager::getInstance();
     menu->setText(MenuManager::TEXT_DIALOG, -1, 0);
     menu->hideDialogArrow();
+}
+
+bool Dialog::update(int elapsed)
+{
+    Character* speaker = static_cast<Character*>(script->target);
+    Application::GetInstance();
+    AnimationManager::getInstance();
+    ScriptManager* manager = ScriptManager::getInstance();
+    MenuManager* menu = MenuManager::getInstance();
+    soundTime -= elapsed;
+    displayTime -= elapsed;
+    textTime -= elapsed;
+    if (manager->screenPressed && manager->canSkipDialog()) {
+        end();
+        manager->setCanSkipDialog(false);
+    }
+    int index = animation >= 0
+        ? AnimationManager::getInstance()->getAnimation(speaker->animator, animation)
+        : -1;
+    int done = animationDelay;
+    if (speaker) {
+        if (index >= 0 && done == 0) {
+            bool sub = !AnimationManager::isSubAnimation(index);
+            bool current = speaker->animator.isCurrentAnimation(animation, sub);
+            bool ended = speaker->animator.isAnimationEnded(sub);
+            animationDelay = current && ended;
+        }
+        if (done == 0 && !listening)
+            setListenAnimation();
+    }
+    bool finished = ((currentScriptSoundCompleted || currentScriptSound == -1) && textTime <= 0
+                     && displayTime <= 0)
+        || manager->screenPressed;
+    if (finished) {
+        manager->setAnimBarsDown(ECinematics_hud::ANIM_DOWN);
+        manager->setAnimBarsUp(ECinematics_hud::ANIM_UP);
+        displayTime = -1;
+        menu->setText(MenuManager::TEXT_DIALOG, -1, 0);
+        menu->hideDialogArrow();
+        MenuManager::getInstance()->setText(MenuManager::TEXT_DIALOG_NAME, -1, 0);
+        MenuManager::getInstance()->setText(MenuManager::TEXT_DIALOG_NAME_HIGH, -1, 0);
+        if (!listening)
+            setListenAnimation();
+        return true;
+    }
+    return false;
 }
 
 void Dialog::soundCompleted(int time)

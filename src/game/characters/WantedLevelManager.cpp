@@ -2,7 +2,7 @@
 // (STT_FILE #4649), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former
 // wanted-level-manager unit (this file) and WantedLevelManagerCtor.cpp. Reconstructed from
 // Miami retail assembly; functions appear in retail address order. Unmatched functions of the
-// TU (CleanInstance, update) are only declared. resetWantedLevel,
+// TU (update) are only declared. resetWantedLevel,
 // restoreWantedLevel, the destructors and pushState<GSBlockingTutorial> are folded in from the
 // legacy-a pool worker, Structs::MayhemAction::Read from misc-2.
 //
@@ -213,6 +213,7 @@ public:
     void incrementMayhemPoints(int action);
 
     static bool s_bTutoWantedLevel;
+    static WantedLevelManager* sWlm;
 
 private:
     int wantedLevel;                 // +4
@@ -230,6 +231,15 @@ private:
     bool value97;                    // +97
     bool locked;                     // +98
 };
+
+// The pointer is cleared only when there was an instance.
+void WantedLevelManager::CleanInstance()
+{
+    if (sWlm) {
+        delete sWlm;
+        sWlm = 0;
+    }
+}
 
 void WantedLevelManager::clean()
 {

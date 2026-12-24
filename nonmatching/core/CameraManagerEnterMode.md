@@ -22,3 +22,13 @@ Variants tried:
 - an int 0 for progress: same;
 - `current = start`: same;
 - reordered assignments in `begin`: 52 and 78 lines.
+
+## Diagnosis r20-regs1: narrowed, no proposal
+
+The saved form was recompiled unchanged with scheduler tables. All differences in the first `begin` of the snap path
+follow from two reload registers. GCC loads the 0.0f progress through r2 and the duration through r3; retail uses r3
+and r0. With 0.0f in r2, the store of the end position's Y must come before it, which raises the
+priority of the Y load and store. That explains the exchanged loads and the moved stores. Reload picks
+its registers in rotation, so retail is one step ahead at this point, while the second `begin` and the other branch
+are equal. A change in `begin` itself would affect all four expansions, so the cause should lie between the two
+`getPosition` calls and the first `begin`. It was not found.

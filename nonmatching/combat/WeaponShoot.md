@@ -33,3 +33,26 @@ Forms tried:
 6. Type 8 moved into the else of `weaponType != 8`.
 
 Forms 3 to 6 give the same layout.
+
+## Round 20 diagnosis (r20-layout; the saved form was recompiled unchanged, no new form compiled)
+
+The only difference is that the type-8 block (block 9 in `193r.bbro`) comes too early. Everything else follows from it.
+The dump shows why. The second trace (round 2, minimum edge frequency 2000) is 3, 29, 8 and stops at the type-8 test, because
+the edge to the next test has frequency 1753. Block 8 is then the end of a trace, and a block reached from a trace end gets priority, so block 9
+(frequency 240) is placed before the blocks for type 15 (372) and types 12/13 (282). In retail block 9 has no priority: the order is
+15, 12/13, 8, 11, which is exactly the order of the frequencies 372, 282, 240, 218.
+
+So in retail the second trace stops one block earlier, at the type-5 test (block 29), and the chain 8, 11, 12/13, 15, default is one trace of
+the third round. The edge from 29 to 8 is now 2623 and must be below 2000. The block-order simulator, which reproduces our real
+order, gives retail's order for all 28 blocks when everything after the `isReady` test is scaled to an entry probability
+between 22% and 29%, and not outside that range. The saved form has 39%: the call heuristic (29%) combined with the early-return heuristic (61%). The call heuristic alone
+gives exactly 29%.
+
+What is missing is a source shape in which the exit after `isReady` does not count as an early return. Snippets with other types
+show that these shapes do not do it: `return false` as a guard, an `else { return false; }`, a result variable, a stored
+call result, a second `return false`, `== false`, an `int` or a `void` function. In GCC 4.4 the heuristic only applies when the edge
+goes straight to the block that holds the return, so the failure exit must share a block that still contains a statement
+when the profile is made. That statement was not identified.
+
+Do not try further orders of the if/else chain or other places for the type-8 test: they do not change this frequency.
+Attempts: 6, unchanged.

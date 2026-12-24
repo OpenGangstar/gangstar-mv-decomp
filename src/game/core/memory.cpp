@@ -82,7 +82,8 @@ struct StaticBlock {
     int size;
     int unknown8;
     int unknownC;
-    int unknown10;
+    bool unknown10;     // +0x10
+    bool ownsMemory;    // +0x11
 };
 
 struct MemStat {
@@ -372,4 +373,24 @@ void* operator new(unsigned int size)
 void* VoxAlloc(unsigned int size, vox::VoxMemHint)
 {
     return CustomAlloc(size);
+}
+
+// Opens the next memory block, on fresh memory or on the caller's buffer, and makes it current.
+MemBlock* StartBlock(unsigned int size, char* buffer)
+{
+    int index = gNumBlocks;
+    StaticBlock* block = &gBlocks[index];
+    gNumBlocks = index + 1;
+    if (!buffer) {
+        block->start = static_cast<char*>(CustomAlloc(size, kMemoryFile, 69, 0));
+        block->ownsMemory = true;
+    } else {
+        block->start = buffer;
+        block->ownsMemory = false;
+    }
+    gBlocks[index].unknown8 = 0;
+    gBlocks[index].unknownC = 0;
+    gBlocks[index].size = size;
+    gCurrentBlock = reinterpret_cast<MemBlock*>(block);
+    return reinterpret_cast<MemBlock*>(block);
 }

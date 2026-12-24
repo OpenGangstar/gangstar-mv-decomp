@@ -1634,6 +1634,32 @@ struct LevelObjectDispatch__f45 {
     vector3df (*getForward)(LevelObject*); 
 };
 
+struct BoundingBox__f96 {
+    unsigned char unknown0[0x8];
+    float minZ;   // +8
+    unsigned char unknown12[0x14 - 0xc];
+    float maxZ;   // +20
+};
+
+struct SceneNodeDispatch__f96 {
+    void* unknown0[14];
+    const float* (*getAbsoluteTransformation)(glitch::scene::ISceneNode*); // +56
+};
+
+struct CharacterDispatch__f96 {
+    void* unknown0[23];
+    vector3df (*getPosition)(Character*);                          // +92
+    const glitch::core::quaternion& (*getRotation)(Character*);    // +96
+    void* unknown100[2];
+    void (*setPosition)(Character*, const vector3df&);             // +108
+    void* unknown112;
+    void (*setRotation)(Character*, const glitch::core::quaternion&); // +116
+    void* unknown120[9];
+    const BoundingBox__f96* (*getBoundingBox)(Character*);         // +156
+    void* unknown160[43];
+    void (*leaveVehicle)(Character*, bool);                        // +332
+};
+
 struct CharacterDispatch__f45 {
     void* unknown0[67];
     LevelObject* (*getVehicle)(Character*); 
@@ -2075,6 +2101,9 @@ class PhysicAttributes {
 public:
     float GetHeight(const glitch::core::vector3d<float>& position, float height, int, bool);
     void Init(unsigned short room, unsigned short triangle, const glitch::core::vector3d<float>& position);
+    static glitch::core::vector3d<float> GetRandomDestination(unsigned short triangle,
+        unsigned short& newTriangle, const glitch::core::vector3d<float>& position, float minRadius,
+        float maxRadius);
     static int MATERIAL_TYPE_WATER;
     static b2World* s_world;
     void SetPhysicInfo(const PhysicAttributes& other, int, int);
@@ -2716,6 +2745,8 @@ public:
     void show();
     bool isMelee() const;
     void reload(WeaponInfos* infos);
+    bool hasAmmo(WeaponInfos* infos) const;
+    void playReloadSound(Character* character);
     unsigned char _g10[0x10 - S_Weapon];
     glitch::scene::ISceneNode* node;  // +0x10 character-change-weapon
     unsigned char _g6c[0x58];
@@ -2864,7 +2895,7 @@ public:
     virtual void fall();  // slot 77
     virtual void land();  // slot 78
     virtual Weapon* getWeapon() const;  // slot 79
-    virtual const void* getWeaponInfos() const;  // slot 80
+    virtual WeaponInfos* getWeaponInfos() const;  // slot 80
     virtual void teleportTo(LevelObject const*);  // slot 81
     virtual bool orientTowards(glitch::core::vector3d<float>&);  // slot 82
     virtual void moveOutOfVehicle(bool);  // slot 83
@@ -2962,6 +2993,7 @@ public:
     const unsigned char* unknown44__f10__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x2c); }
     void setOnFire();
     void showFireSplash();
+    void reloadWeaponImmediately();
     int shout(int id);
     bool isVisible() const
         {
@@ -3112,6 +3144,9 @@ public:
     const CharacterDispatch__f44* dispatch__f44() const { return *reinterpret_cast<const CharacterDispatch__f44* const*>(this); }
     void pitManeuver();
     const CharacterDispatch__f45* dispatch__f45() const { return *reinterpret_cast<const CharacterDispatch__f45* const*>(this); }
+    unsigned short teleportToNearestTriangle(unsigned short triangle);
+    const CharacterDispatch__f96* dispatch__f96() const { return *reinterpret_cast<const CharacterDispatch__f96* const*>(this); }
+    float getHeight__f96() { const BoundingBox__f96* box = dispatch__f96()->getBoundingBox(this); return box->maxZ - box->minZ; }
     void elevate(float height);
     const void* vtable__f46() const { return *reinterpret_cast<const void* const*>(this); }
     const void* vtable__f47() const { return *reinterpret_cast<const void* const*>(this); }
@@ -4720,6 +4755,27 @@ void Character::setOnFire()
     }
 }
 
+unsigned short Character::teleportToNearestTriangle(unsigned short triangle)
+{
+    if (isInAVehicle())
+        dispatch__f96()->leaveVehicle(this, false);
+    unsigned short newTriangle;
+    vector3df destination = PhysicAttributes::GetRandomDestination(triangle, newTriangle,
+        dispatch__f96()->getPosition(this), 0.0f, 0.0f);
+    dispatch__f96()->setPosition(this, destination);
+    glitch::core::quaternion rotation;
+    const vector3df& up = vector3df(0.0f, 0.0f, 1.0f);
+    const float* transform = (*reinterpret_cast<const SceneNodeDispatch__f96* const*>(sceneNode))
+        ->getAbsoluteTransformation(sceneNode);
+    rotation.rotationFromTo(up, vector3df(transform[8], transform[9], transform[10]));
+    dispatch__f96()->setRotation(this, rotation * dispatch__f96()->getRotation(this));
+    physics->Init(triangle, newTriangle, dispatch__f96()->getPosition(this));
+    destination.Z = physics->GetHeight(destination, getHeight__f96(), 0, false);
+    dispatch__f96()->setPosition(this, destination);
+    goToIdle();
+    return newTriangle;
+}
+
 glitch::core::vector3d<float> Character::GetPosition() const
 {
     if (isInAVehicle())
@@ -5384,7 +5440,7 @@ inline bool Character::hasFinishedEnteringVehicle() const
     return true;
 }
 
-inline const void* Character::getWeaponInfos() const
+inline WeaponInfos* Character::getWeaponInfos() const
 {
     return 0;
 }
@@ -6548,6 +6604,39 @@ void Character::setGuardZone(glitch::core::vector3d<float> position, glitch::cor
     orientation.rotationFromTo(-direction, glitch::core::vector3d<float>(0.0f, 1.0f, 0.0f));
     orientation.normalize();
     setGuardZone(position, orientation);
+}
+
+// Reloads at once, and plays the reload animation when the character is on screen.
+void Character::reloadWeaponImmediately()
+{
+    if (!getWeapon()->hasAmmo(getWeaponInfos()))
+        return;
+
+    if (isVisible()) {
+        if (isCurrentMainAnimation(121))
+            return;
+    } else {
+        getWeapon()->reload(getWeaponInfos());
+        getWeapon()->playReloadSound(this);
+        return;
+    }
+
+    if (getWeapon() && getWeapon()->isGrenade()) {
+        getWeapon()->reload(getWeaponInfos());
+        if (getWeapon()->getWeaponType() == 12)
+            getWeapon()->reloadGrenade(getWeaponInfos());
+        else
+            getWeapon()->reloadMolotov(getWeaponInfos());
+        lastCombatTime = Application::GetInstance()->device__f50->timer->getTime();
+    }
+
+    if (AnimationManager::getInstance()->getAnimation(animationSet, 121) > 0) {
+        coverRequested = true;
+        setAnimation2(121, 1.0f, false, 6, 125, 0);
+        getWeapon()->playReloadSound(this);
+        if (isCovered())
+            coverPending = true;
+    }
 }
 
 bool Character::isReadyToShoot() const

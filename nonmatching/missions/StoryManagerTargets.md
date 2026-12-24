@@ -36,3 +36,50 @@ length += oldSize;` and a cached `position = finish`, only differences are: grow
 (retail r2), and the `if (bytes) memmove` copy is placed out of line (retail inline, +2 bytes).
 Tried: ternary (folds to size*2), max(old,1), max(1,old), explicit if, copy as ternary/if.
 Next: the real STLport __copy_trivial / _M_insert_overflow structure with __true_type dispatch.
+
+## addHitTarget: diagnosis, round 20 (2026-12-24, r20-regs2), nothing compiled
+
+The attempt count is unchanged (6, used up). Both differences have a cause.
+
+1. **Growth value in r7 instead of r2.** Same as in `Player::addPhotoTarget`: the full
+   `_M_insert_overflow` of `src/game/world/Metro.cpp`, defined outside the class, gives r2.
+2. **memmove out of line instead of in line.** The copy helper has two predictions. In its own body
+   the early return and the call heuristics combine to 39% for the call. When GCC inlines the helper
+   *early*, only the call heuristic applies and the call gets 29%. Block reordering keeps the call in
+   line from one third upwards. GCC inlines the helper early only while the growth of all its callers
+   stays small.
+
+**Evidence.** A snippet with unrelated classes and one copy helper on `void*`, compiled with
+`-finline-limit=72`. With two or four uses of the helper the call is out of line (29%). With eight uses it
+is in line (39%), and the code is retail's: `cmp; beq; adds r2; blx memmove; adds r0,r0,rN; adds rN,r0,#0;
+stmia`. With the default limit the call stays out of line even with sixteen uses. The unit has the uses:
+two element types, two copies in each growth function, and the erase calls. The retail clone of the growth
+function also needs `-finline-limit=72` (see StoryManagerAddTargets.md).
+
+**Proposed form (not compiled):** `tu-story-manager` with `-finline-limit=72`; the vector of Metro.cpp for
+all three lists, with one shared helper used by both growth functions and by `erase`:
+
+    inline void* __copy_trivial(const void* first, const void* last, void* result)
+    {
+        const size_t count = (const char*)last - (const char*)first;
+        return count ? (void*)((char*)memmove(result, first, count) + count) : result;
+    }
+
+and `hitTargets.push_back(object);` as the body.
+
+**Prediction.** 98 bytes, both differences covered, and the growth clone at 0x2ce408 gets its block layout
+without `__builtin_expect`. Confidence about 60%: the number of uses at which GCC changes its mind lies
+between five and eight, and the exact remove functions have the call out of line, so they may change.
+The same mechanism may replace the hint in `updateHitList`.
+
+## addHitTarget: extra attempt (allowed by the project owner on 2026-12-24), not integrated
+
+The proposed form was compiled once with `-finline-limit=72`. It is saved as `StoryManagerAddHitTarget.patch`, for
+`src/game/missions/StoryManager.cpp`. In the object, `addHitTarget` has retail's 98 bytes apart from the unlinked
+call targets, and `removeHitTarget` and `removeEscapeTarget` stay the same. `addEscapeTarget` and `addProtectTarget`, which match
+today, change: Metro's `push_back` stores with `*finish = value`, and these two need `new (finish) T(value)`.
+The attempt was allowed on the condition that no matched function changes, so the file was restored and nothing is
+counted.
+
+Next step, not compiled: keep the current `new (finish) T(value)` push_back for `TargetEntry` and use Metro's for the
+pointer list. The growth clone at 0x2ce408 comes out as `_M_insert_overflow...clone.1` with 102 bytes, against 94 in retail.

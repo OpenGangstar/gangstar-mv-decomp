@@ -23,6 +23,8 @@
 typedef __builtin_va_list va_list;
 
 extern "C" {
+unsigned int strlen(const char* text);
+void* memcpy(void* destination, const void* source, unsigned int size);
 float sqrtf(float value);
 int vsprintf(char* buffer, const char* format, va_list args);
 int sprintf(char* buffer, const char* format, ...);
@@ -466,6 +468,7 @@ public:
     virtual bool goto_frame(int frame);                   // slot 83, returns a value
 
     void set_cxform(const cxform& color);
+    const cxform& get_world_cxform();
     const matrix& get_matrix() const { return *m_matrix; }
     void set_matrix(const matrix& value);
 
@@ -740,6 +743,7 @@ public:
         gameswf::character* parent, const char* name, int flags);
     static void UnloadTextures(gameswf::player_context* context);
     static void InitializeGlyphTextureCache(int width, int height);
+    void TraceHierarchy(gameswf::character* character, int flags, int depth);
     void DBG_TraceContextInformation(gameswf::character* character);
     void SetVisible(const char* characterName, bool visible);
     void SetCursor(const char* characterName, int index);
@@ -920,6 +924,37 @@ struct FlashCharacterRoot {
     gameswf::character* flashRoot;     // +16
     unsigned char unknown20[113];
     bool textBufferingEnabled;         // +133
+};
+
+// Views used by the hierarchy trace.
+struct TraceCharacterMethods {
+    void (*firstMethods[2])();
+    bool (*is)(const gameswf::character*, int);                 // +8
+    void (*beforePlayState[35])();
+    int (*getPlayState)(gameswf::character*);                   // +152
+    void (*beforeCurrentFrame[39])();
+    int (*getCurrentFrame)(gameswf::character*);                // +312
+};
+
+inline const TraceCharacterMethods& traceMethods(const gameswf::character* character)
+{
+    return **reinterpret_cast<const TraceCharacterMethods* const*>(character);
+}
+
+struct TraceCharacterFields {
+    unsigned char unknown0[68];
+    gameswf::tu_string name;                                    // +68
+    unsigned char unknown88[83];
+    unsigned char visible;                                      // +171
+    unsigned char unknown172;
+    unsigned char traceable;                                    // +173
+    unsigned char unknown174[10];
+    gameswf::array<gameswf::character*> children;               // +184 (sprites)
+};
+
+struct TraceRenderFX {
+    unsigned char unknown0[60];
+    FlashCharacterRoot* root;                                   // +60
 };
 
 struct PlayerCacheState {
@@ -1350,6 +1385,41 @@ void RenderFX::UnloadTextures(gameswf::player_context* context)
 void RenderFX::InitializeGlyphTextureCache(int, int)
 {
     gameswf::log_msg(deprecatedGlyphCache);
+}
+
+// Logs a character tree. Flag 1 skips invisible or fully transparent characters and flag 8
+// skips characters whose +173 byte is clear. Adapted from WCH menufx.cpp.
+void RenderFX::TraceHierarchy(gameswf::character* character, int flags, int depth)
+{
+    if (!character)
+        character = reinterpret_cast<const TraceRenderFX*>(this)->root->flashRoot;
+    if (depth == 0)
+        gameswf::log_msg("Hierarchy:\n");
+    const TraceCharacterFields& fields = *reinterpret_cast<const TraceCharacterFields*>(character);
+    if ((flags & 1) && (!fields.visible || character->get_world_cxform().channels[3][0] == 0.0f))
+        return;
+    if ((flags & 8) && !fields.traceable)
+        return;
+
+    char indent[256] = {};
+    for (int i = 0; i < depth; ++i)
+        memcpy(indent + strlen(indent), "   ", 4);
+
+    if (traceMethods(character).is(character, 32)) {
+        const char* name = fields.name.c_str();
+        const char* text = reinterpret_cast<const EditTextStorage*>(character)->text.c_str();
+        gameswf::log_msg("%s edit: '%s' text='%s' @ 0x%x\n", indent, name, text, character);
+    } else if (traceMethods(character).is(character, 2)) {
+        const char* name = fields.name.c_str();
+        int frame = traceMethods(character).getCurrentFrame(character);
+        int state = traceMethods(character).getPlayState(character);
+        gameswf::log_msg("%s sprite: '%s' f=%d %s @ 0x%x\n", indent, name, frame,
+                         state == 0 ? "PLAY" : "STOP", character);
+        for (int i = 0; i < fields.children.size(); ++i)
+            TraceHierarchy(fields.children.m_buffer[i], flags, depth + 1);
+    } else {
+        gameswf::log_msg("%s ch: '%s' @ 0x%x\n", indent, fields.name.c_str(), character);
+    }
 }
 
 void RenderFX::DBG_TraceContextInformation(gameswf::character* character)

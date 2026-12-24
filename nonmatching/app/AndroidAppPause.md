@@ -26,3 +26,27 @@ around it (71% of 7100 = 5041). With four outgoing edges it would have 2500: 2 *
 which gives retail's order for all blocks. The listing has only the compares with 1 and 2, so
 a fourth case would have to disappear after the profile pass. No natural source for that was found, and the last
 attempt is unused.
+
+## Round 20 diagnosis (r20-layout; the kept form was recompiled unchanged, no new form compiled)
+
+Only the place of the type 2 block differs (and with it the order of the literals and the branch distances). No complete proposal.
+
+Exact condition for retail's order, from the rules of bb-reorder: the type 2 block needs a frequency from 2000 (20% of the
+entry, or it is left for round 3) up to the smaller of the type 1 block's frequency (2800 in the `if` forms, or it comes
+first) and half of the frequency of the edge that skips it (or it is kept inline by the triangle rule).
+
+Predicted frequency of the type 2 block, from the tree heuristics (opcode 28%, call 29%, early return 61%):
+
+| Form | Test reached with | Block | Result |
+| --- | --- | --- | --- |
+| kept form | 7559 | 1504 | last (as measured) |
+| `else if` after a nested `if` | 7200 | 1433 | last (as measured) |
+| two separate `if`s | 10000 | 1990 | last, misses the threshold by 10 |
+| `switch`, three edges | - | 3333 | first (as measured) |
+| the condition stored in a `bool`, then `else if` | 7100 | 1413 | last |
+| a `switch` with four or five edges at profile time | - | 2500 or 2000 | retail's order |
+| the test without the call heuristic and without the early-return heuristic | 7200 | 2016 | retail's order |
+
+The last two rows would match, but no source for them was found that leaves no other trace in the code. The listing
+compares only with 1 and 2, and the type 2 block has a call and ends at the return. The last attempt should
+not be spent on a guess. Attempts: 5, unchanged.

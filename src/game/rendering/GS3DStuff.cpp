@@ -1414,7 +1414,14 @@ public:
 };
 
 // std::vector<b2Body*, GameAllocator<b2Body*> > storage view.
+struct BodyVector;
+
+// Stand-in for the vector's IPA-CP constructor clone (retail LOCAL, 0x2914c4).
+// Declared in local_extras.
+BodyVector* constructEmptyBodyVector(BodyVector* vector);
+
 struct BodyVector {
+    BodyVector() { constructEmptyBodyVector(this); }
     ~BodyVector()
     {
         if (first)
@@ -1430,8 +1437,8 @@ struct BodyVector {
 // A pooled Box2D body definition: the bodies built from it, the body
 // definition, and its shape definition built in place.
 struct CollisionBodyDef {
-    CollisionBodyDef();
-    // Retail calls the destructor out of line.
+    // Retail calls the constructor and the destructor out of line.
+    __attribute__((noinline)) CollisionBodyDef() : shape(0) {}
     __attribute__((noinline)) ~CollisionBodyDef()
     {
         if (bodyDef.userData) {
@@ -3540,6 +3547,19 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
 void insertSceneNodeOverflow(NodeVector*, glitch::scene::ISceneNode**,
                              glitch::scene::ISceneNode* const&)
 {
+}
+
+// Uncredited stand-in (local_extras) for the clone of the body vector's sized constructor.
+BodyVector* constructEmptyBodyVector(BodyVector* vector)
+{
+    vector->first = 0;
+    vector->last = 0;
+    vector->limit = 0;
+    b2Body** storage = static_cast<b2Body**>(CustomAlloc(0));
+    vector->first = storage;
+    vector->last = storage;
+    vector->limit = storage;
+    return vector;
 }
 
 // Uncredited stand-ins (local_extras) for the growth clones of the line buffers. The

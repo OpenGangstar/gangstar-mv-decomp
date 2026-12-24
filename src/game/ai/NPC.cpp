@@ -5,8 +5,7 @@
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
 // closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
-// onEvent, notifyTargeted, OnDespawn, die, init, and the constructors.
-// notifyTargeted, OnDespawn, die, clean, init, and the constructors.
+// onEvent, notifyTargeted, OnDespawn, die and init.
 // NPC::onEvent differs in one branch sense (nonmatching/ai/NPCOnEvent.md); it is an uncredited
 // open extra, because its IEventReceiver thunk matches.
 //
@@ -874,6 +873,7 @@ public:
 
 class Character : public CharacterBase, public IEventReceiver {
 public:
+    Character();
     virtual ~Character();
     // LevelObject overrides.
     virtual void aiSetSource(LevelObject*);
@@ -1048,6 +1048,7 @@ public:
         return (flags4 & 4) != 0;
     }
 
+    NPC();
     void Load(const Structs::NPC& data);
     void attachWeaponToHand(ISceneNode* hand, ISceneNode* model);
     void tagForKill(bool tagged);
@@ -1086,7 +1087,8 @@ public:
     unsigned int state;                                 // +0x6fc, bit 21 = tagged for kill
     int unknown700;                                     // +0x700
     int unknown704;                                     // +0x704
-    unsigned char unobserved708[0x70c - 0x708];
+    bool unknown708;                                    // +0x708
+    unsigned char unobserved709[3];
     int soundId;                                        // +0x70c
     int soundHandle;                                    // +0x710
 };
@@ -1386,6 +1388,14 @@ NPC::~NPC()
         GameObjectManager::s_gom->RemoveAndDestroy(reinterpret_cast<LevelObject*>(weapon));
     weapon = 0;
     NPC::clean();
+}
+
+NPC::NPC()
+{
+    state = 0;
+    unknown708 = false;
+    soundId = -1;
+    soundHandle = -1;
 }
 
 // Grants the melee token to npc unless its current owner is a live, enabled NPC that also

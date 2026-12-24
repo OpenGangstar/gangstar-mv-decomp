@@ -67,7 +67,66 @@ public:
     void raise(const IEvent& event);
 };
 
-struct HudTouchRegion;
+// Sprite tables are unaligned, so their halfwords are read bytewise.
+struct SpriteFrame {
+    unsigned char unknown0[20];
+    short firstFModule;  // +20
+} __attribute__((packed));
+
+struct SpriteFModule {
+    unsigned short module;  // +0
+    short x;                // +2
+    short y;                // +4
+} __attribute__((packed));
+
+struct SpriteModule {
+    unsigned char unknown0[6];
+    short width;   // +6
+    short height;  // +8
+} __attribute__((packed));
+
+class ASprite {
+public:
+    void PaintFrame(int frame, int x, int y, int flags) const;
+    int GetFrameFromAFrame(int animation, int aframe) const;
+    const SpriteFrame* GetFrame(int frame) const;
+    const SpriteFModule* GetFModule(int fmodule) const;
+    const SpriteModule* GetModule(int module) const;
+};
+
+// irr::core::vector2d<f32> / dimension2d<f32> / rect<f32> shapes for the touch region.
+struct vector2df {
+    vector2df() {}
+    vector2df(float x, float y) : X(x), Y(y) {}
+    vector2df(const vector2df& other) : X(other.X), Y(other.Y) {}
+    vector2df& operator=(const vector2df& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    float X;
+    float Y;
+};
+
+struct dimension2df {
+    dimension2df(float width, float height) : Width(width), Height(height) {}
+    float Width;
+    float Height;
+};
+
+struct HudTouchRegion {
+    float left() const { return UpperLeftCorner.X; }
+    float top() const { return UpperLeftCorner.Y; }
+    float right() const { return LowerRightCorner.X; }
+    float bottom() const { return LowerRightCorner.Y; }
+
+    HudTouchRegion() {}
+    HudTouchRegion(const vector2df& position, const dimension2df& size)
+        : UpperLeftCorner(position), LowerRightCorner(position.X + size.Width, position.Y + size.Height) {}
+    vector2df UpperLeftCorner;
+    vector2df LowerRightCorner;
+};
 
 class HudPrimary {
 public:
@@ -94,6 +153,7 @@ public:
 
 class HudElement : public HudPrimary, public HudSecondary, public HudTertiary {
 public:
+    HudElement(ASprite* sprite, int frame, bool hand);
     virtual ~HudElement();
     virtual void update(double elapsed);
     virtual void hide();
@@ -113,9 +173,11 @@ public:
 
 protected:
     unsigned int flags;  // 12
-    unsigned char unknown16[24];
+    HudTouchRegion touchRegion;  // 16
+    unsigned char unknown32[8];
     bool wasInRegionLastFrame;  // 40
-    unsigned char unknown41[7];
+    unsigned char unknown41[3];
+    ASprite* sprite;  // 44
     int frame;  // 48
     unsigned char unknown52[12];
     int touchTime;  // 64
@@ -127,6 +189,7 @@ class VirtualButton : public HudElement {
 public:
     // update is not matched yet; it is the key function, so the vtable stays external and
     // the inline destructor is emitted through `used`.
+    VirtualButton(ASprite* sprite, int frame, EvVButton::ButtonType::Type type, bool hand);
     virtual void update(double elapsed);
     __attribute__((used)) virtual ~VirtualButton() {}
     virtual void processTouch(long touch);
@@ -167,4 +230,13 @@ void VirtualButton::processTouch(long)
         if (flags & 1)
             flags |= 2u;
     }
+}
+
+VirtualButton::VirtualButton(ASprite* sprite, int frame, EvVButton::ButtonType::Type type, bool hand)
+    : HudElement(sprite, frame, hand), buttonType(type)
+{
+    const SpriteFrame* frameData = this->sprite->GetFrame(frame);
+    const SpriteFModule* part = this->sprite->GetFModule(frameData->firstFModule);
+    const SpriteModule* module = this->sprite->GetModule(part->module);
+    touchRegion = HudTouchRegion(vector2df(part->x, part->y), dimension2df(module->width, module->height));
 }

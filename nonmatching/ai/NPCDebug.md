@@ -31,3 +31,17 @@ Forms tried (6):
 4. `side` and `otherSide` each built from the expressions: 784 B.
 5. `__builtin_expect` marking the guard branch cold: 704 B.
 6. The two parts as always-inline member helpers: same register allocation as form 3.
+
+## Diagnosis r20-regs1: unexplained, one more difference
+
+An unmodified copy of `NPC.cpp` with this body was recompiled with allocator dumps. The table above omits one
+difference that is not a renaming: at +0x200 retail stores the spilled product (`str r0, [sp, #12]`) before it loads
+`front.Y` (`ldr r1, [r2, #4]`); GCC here does it the other way round.
+
+`driver` is spread over the whole function with only two uses, so its priority (640) is lower than that of the
+values in the drawing blocks (718 to 933) and it receives the last high register. A simulator of the allocator
+reproduces the saved form's allocation of r4 to fp. In it, a colder guard part (frequency 1000 to 1450
+instead of 3900) moves `driver` to r8 and most values to retail's registers. No combination of block
+frequencies tried gave all of them: at best three values of
+the guard part stay wrong. Together with the +0x200 order this points to a source difference
+inside the guard part, probably where `end` is computed. That form is not known, so there is no proposal.

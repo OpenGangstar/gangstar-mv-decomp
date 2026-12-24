@@ -26,3 +26,20 @@ Variants tried with no gain:
 - a named temporary for the name;
 - moving the bounds declaration;
 - moving the context load.
+
+## Diagnosis r20-regs1: both causes are block frequencies, no complete proposal
+
+The saved form was recompiled unchanged with allocator and block-order dumps.
+
+- *Spill slots.* The GOT base has frequency 270 (three uses at 90). The filter_info address has 451, of which
+  274 come from the two blocks around the `glyph.m_resource == entity` branch (1373 each). Retail needs the
+  address below 270.
+- *Cold blocks.* GCC places the `free_internal` block (frequency 123) after the block that converts blurY (163).
+  Retail needs the blurY block to be the colder one.
+
+The equality branch is estimated at 30%: 15% for a pointer comparison, raised because only the other arm starts
+with a call. Without that call estimate it is 15%. The address then has about 264, below the GOT base, and the
+blurY block falls to about 80. A constructor of `filter_info` that is inlined late would have that effect. However,
+the block-order simulator, which reproduces the saved form, then no longer rotates the loop as retail
+does. Among 6,720 combinations of branch estimates, 74 gave retail's block order, all with the blurY arm at 29%
+or less, and none of these also gave retail's slots. This is a lead and not a proposal.

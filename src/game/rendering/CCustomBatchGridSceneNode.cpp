@@ -14,7 +14,12 @@
 // weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
 // here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md),
 // createCollisions (nonmatching/rendering/BatchGridCollisions.md) and the large unmatched
-// members (billboards, cells, texture pool, destructor).
+// members (billboards, cells, texture pool).
+//
+// onRegisterSceneNode is the key function, so this file emits the class's vtable, VTT and
+// construction vtables (uncredited; the linked vtable and VTT equal retail). They hold the weak
+// destructors and the -12 thunks; nothing refers to the -24 thunks (kept_weak). The unit needs
+// -finline-limit=200, or D0 takes in D1's body instead of calling it.
 //
 // buildCollisions is here but not matched: it is an uncredited open extra. GCC inlines the
 // queue helpers of removeCollisions as retail does only when a second function uses them.
@@ -30,6 +35,7 @@
 // retail loads and stores; gaps are unobserved.
 
 void operator delete(void*) throw();
+void GlitchFree(void* pointer);
 extern "C" float ceilf(float value);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
@@ -38,7 +44,16 @@ inline void* operator new(__SIZE_TYPE__ size, const char* file, int line, int ca
     return CustomAlloc(size, file, line, category);
 }
 
+namespace std {
+template <typename C> struct char_traits;
+template <typename C, typename Traits, typename Allocator> class basic_string;
+}
+
 namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
 namespace core {
 template <typename T>
 struct vector2d {
@@ -109,20 +124,42 @@ struct SReferenceCount {
 
 class IReferenceCounted : public SReferenceCount {
 public:
-    virtual ~IReferenceCounted();
+    virtual ~IReferenceCounted() {}
     virtual void onDelete();
 };
 
 namespace io {
+class IAttributes;
+struct SAttributeReadWriteOptions;
+
 class IAttributeExchangingObject : public virtual IReferenceCounted {
 public:
-    virtual void serializeAttributes();
-    virtual void deserializeAttributes();
-    virtual ~IAttributeExchangingObject() {}
+    virtual void serializeAttributes(IAttributes*, SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(IAttributes*, SAttributeReadWriteOptions*);
+    virtual ~IAttributeExchangingObject();
 };
+
+// Inline in the engine header. This file only inlines it and emits no copy of its own.
+extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttributeExchangingObject()
+{
+}
 }
 
-namespace video { class CMaterial; }
+namespace video {
+class CMaterial;
+class IBuffer;
+class IVideoDriver;
+}
+
+namespace core {
+template <typename T> class CMatrix4 {
+    T M[16];
+    bool definitelyIdentityMatrix;
+};
+class quaternion;
+template <typename T, memory::E_MEMORY_HINT Hint> class SAllocator;
+typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory::EMH_DEFAULT> > stringc;
+}
 }
 
 namespace boost { template <class T> class intrusive_ptr { T* px; }; }
@@ -131,32 +168,84 @@ struct SSegmentExt;
 
 namespace glitch {
 namespace scene {
-// Virtual lists sized to the retail vtables; the slot names are placeholders.
+class ISceneNodeAnimator;
+class ITriangleSelector;
+class IMesh;
+
+// Virtual slots in the order of the retail construction vtables of CCustomBatchGridSceneNode
+// (return types simplified where nothing here depends on them).
 class ISceneNode : public virtual io::IAttributeExchangingObject {
 public:
     ISceneNode();
+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
     virtual ~ISceneNode();
-    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
-    virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
-    virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11();
-    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
-    virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
-    virtual void s20(); virtual void s21(); virtual void s22(); virtual void s23();
-    virtual void s24(); virtual void s25(); virtual void s26(); virtual void s27();
-    virtual void s28(); virtual void s29(); virtual void s30(); virtual void s31();
-    virtual void s32(); virtual void s33(); virtual void s34(); virtual void s35();
-    virtual void s36(); virtual void s37(); virtual void s38(); virtual void s39();
-    virtual void s40(); virtual void s41(); virtual void s42(); virtual void s43();
-    virtual void s44(); virtual void s45(); virtual void s46(); virtual void s47();
-    virtual void s48(); virtual void s49(); virtual void s50(); virtual void s51();
-    virtual void s52(); virtual void s53(); virtual void s54(); virtual void s55();
-    virtual void s56();
+    virtual void onRegisterSceneNode();
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(unsigned int);
+    virtual void render(void*) = 0;
+    virtual int getRenderVertexCount(void*) const;
+    virtual const char* getName() const;
+    virtual void setName(const char*);
+    virtual void setName(const core::stringc&);
+    virtual const core::aabbox3d<float>& getBoundingBox() const = 0;
+    virtual const core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;
+    virtual void setAbsoluteTransformation(core::CMatrix4<float>&);
+    virtual core::CMatrix4<float> getRelativeTransformation() const;
+    virtual void setRelativeTransformation(const core::CMatrix4<float>&);
+    virtual void setVisible(bool);
+    virtual int getID() const;
+    virtual void setID(int);
+    virtual int getUID() const;
+    virtual int getScopeID() const;
+    virtual void addChild(ISceneNode*);
+    virtual bool removeChild(ISceneNode*);
+    virtual void removeAll();
+    virtual void remove();
+    virtual void addAnimator(ISceneNodeAnimator*);
+    virtual void removeAnimator(ISceneNodeAnimator*);
+    virtual void removeAnimators();
+    virtual void addBindedAnimator(ISceneNodeAnimator*);
+    virtual void removeBindedAnimator(ISceneNodeAnimator*);
+    virtual void removeBindedAnimators();
+    virtual void* getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual void notifyMaterialChanged();
+    virtual const core::vector3d<float>& getScale() const;
+    virtual void setScale(const core::vector3d<float>&);
+    virtual const core::quaternion& getRotation() const;
+    virtual void setRotation(const core::quaternion&);
+    virtual const core::vector3d<float>& getPosition() const;
+    virtual void setPosition(const core::vector3d<float>&);
+    virtual void* getUserProperty() const;
+    virtual const char* getUserPropertyStr() const;
+    virtual ITriangleSelector* getTriangleSelector() const;
+    virtual void setTriangleSelector(ITriangleSelector*);
+    virtual void updateAbsolutePosition(bool);
+    virtual int getType() const;
+    virtual ISceneNode* clone();
+    virtual void setGameData(void*);
+    virtual void* getGameData() const;
+    virtual void setCameraOffset(float);
+    virtual float getCameraOffset() const;
+    virtual void setRenderingLayer(int);
+    virtual int getRenderingLayer() const;
+    virtual void onMaterialChanged();
+    virtual void resetTransform(bool);
+    virtual void setNodeHierarchyAsShadowCaster(bool);
+    virtual void onDelete();
+    virtual void notifyVisibilityChanged(bool);
+    virtual void onChangedSceneManager();
 };
 
 class IMeshSceneNode : public ISceneNode {
 public:
     IMeshSceneNode();
-    virtual void m0(); virtual void m1();
+    virtual ~IMeshSceneNode();
+    virtual void setNodeHierarchyAsShadowCaster(bool);
+    virtual void setMesh(const boost::intrusive_ptr<IMesh>&) = 0;
+    virtual void* getMesh() const = 0;
 };
 
 class CBatchMesh {
@@ -211,7 +300,23 @@ class CBatchSceneNode : public IMeshSceneNode {
 public:
     CBatchSceneNode();
     virtual ~CBatchSceneNode();
-    virtual void b0(); virtual void b1(); virtual void b2(); virtual void b3(); virtual void b4();
+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
+    virtual void onRegisterSceneNode();
+    virtual void render(void*);
+    virtual const core::aabbox3d<float>& getBoundingBox() const;
+    virtual const core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual void* getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual int getType() const;
+    virtual void setMesh(const boost::intrusive_ptr<IMesh>&);
+    virtual void* getMesh() const;
+    virtual void setup(bool, video::IVideoDriver*);
+    virtual void postCompile();
+    virtual void preRegisterSceneNode();
+    virtual bool isSegmentVisible(const CBatchMesh::SSegment&);
+    virtual void updateIndices(unsigned int, const boost::intrusive_ptr<video::IBuffer>&,
+                               const boost::intrusive_ptr<const video::IBuffer>&);
 
     unsigned char unknown4[0x12c - 4];
     CBatchMesh* m_segments;                    // +0x12c
@@ -220,17 +325,40 @@ public:
     unsigned char unknown164[0x180 - 0x164];
 };
 
+struct SGridCell {
+    ~SGridCell()
+    {
+        if (data)
+            GlitchFree(data);
+    }
+    void* data;
+    int unknown4;
+    int unknown8;
+};
+
 template <class Node, class Mesh> class CBatchGridSceneNodeTmpl : public Node {
 public:
     CBatchGridSceneNodeTmpl(const core::dimension2d<unsigned int>& size, unsigned int first, int second);
     CBatchGridSceneNodeTmpl(const core::dimension2d<unsigned int>& size, unsigned int first, int second,
                             boost::intrusive_ptr<Mesh>& mesh);
-    virtual ~CBatchGridSceneNodeTmpl();
-    void onRegisterSceneNode();
+    virtual ~CBatchGridSceneNodeTmpl()
+    {
+        delete[] gridCells;
+        delete[] gridVisible;
+    }
+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
+    virtual void onRegisterSceneNode();
+    virtual int getType() const;
+    virtual void postCompile();
 
-    void* gridCells;                           // +0x180
-    void* gridVisible;                         // +0x184
+    SGridCell* gridCells;                      // +0x180
+    unsigned char* gridVisible;                // +0x184
 };
+
+// The engine's instantiation: its destructors are inlined here, but its own copies, vtable and
+// construction vtables are not emitted by this file's model.
+extern template class CBatchGridSceneNodeTmpl<CBatchSceneNode, CBatchMesh>;
 }
 }
 
@@ -362,6 +490,16 @@ struct _Bvector_base {
         return _M_end_of_storage.allocate((count + 31) / 32, 0);
     }
     void _M_deallocate();
+    ~_Bvector_base()
+    {
+        if (_M_start._M_p) {
+            const unsigned int bytes = (_M_end_of_storage._M_data - _M_start._M_p) * sizeof(unsigned int);
+            if (bytes > 128)
+                ::operator delete(_M_start._M_p);
+            else
+                std::__node_alloc::_M_deallocate(_M_start._M_p, bytes);
+        }
+    }
 
     iterator _M_start;
     iterator _M_finish;
@@ -765,8 +903,20 @@ void pushBackFalse(std::vector<bool>* bits);
 
 void DestroyCollisionCallback(int unused, void* handle, void* user);
 
-// s0 stands for the class's key function, so its vtable is not emitted here. The retail
-// virtuals are declared non-virtual until their slots are established.
+// Retail calls the destructors of these vectors out of line (weak copies elsewhere).
+namespace std {
+template <>
+vector<glitch::core::vector2d<int> >::~vector();
+template <>
+vector<glitch::core::position2d<int> >::~vector();
+template <>
+vector<SegmentList, GameAllocator<SegmentList> >::~vector();
+template <>
+vector<vector<pair<int, boost::intrusive_ptr<glitch::video::CMaterial> > > >::~vector();
+}
+
+// onRegisterSceneNode is the key function, so this file emits the vtable, the VTT and the
+// construction vtables.
 class CCustomBatchGridSceneNode
     : public glitch::scene::CBatchGridSceneNodeTmpl<glitch::scene::CBatchSceneNode, glitch::scene::CBatchMesh> {
 public:
@@ -849,11 +999,11 @@ public:
                               int second);
     CCustomBatchGridSceneNode(const glitch::core::dimension2d<unsigned int>& size, unsigned int first,
                               int second, boost::intrusive_ptr<glitch::scene::CBatchMesh>& mesh);
-    virtual void s0();
-    virtual ~CCustomBatchGridSceneNode();
+    // Implicit in retail: weak, with D0 and the four virtual-base thunks.
+    virtual __attribute__((used)) ~CCustomBatchGridSceneNode() {}
 
     bool IsAllDoneLoading();
-    void onRegisterSceneNode();
+    virtual void onRegisterSceneNode();
     void updateBillboards();
     void setLoaded(int x, int y);
     void setReleased(int x, int y);
