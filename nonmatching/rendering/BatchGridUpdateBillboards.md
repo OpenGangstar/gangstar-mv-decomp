@@ -93,3 +93,12 @@ and `for (int vertex = first; vertex < last; ++vertex)`. It was built from this 
 The slot of the value in r6 is sp+72 in retail, shared with an earlier temporary, so the swap of sp+72 and sp+76 may depend on the loop.
 
 Attempts so far: 7.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+Attempt 7 was rebuilt unchanged: 1436 bytes. Both remaining points have one cause. The buffer, `j` and `mesh` are live through the vertex loop
+without a use, IRA gives them equal cost there, and the one with the highest pseudo number gets fp. That is `mesh` in this file and `j` in retail.
+`mesh` has a high number because the raw member `m_segments` is read in the body of the function; temporaries of inlined functions are numbered
+below the locals. Retail's slot for `mesh` (sp+72, not sp+60) also shows a number below that of the cosine. The next form declares
+`m_segments` as `boost::intrusive_ptr<CBatchMesh>`, as the constructor at 0x3f38bd suggests. See
+rollout/r21/proposals-4/0x2d1084.md; it has not been compiled. Attempts so far: 7.

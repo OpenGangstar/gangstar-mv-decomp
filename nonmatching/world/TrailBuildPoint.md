@@ -56,3 +56,10 @@ vertex addresses are computed, and the exchange continues to the store of `leftV
 
 The patch also gives the color its own struct (`TrailColor`) in `TrailVertex` and `Trail`. The other selections of the
 unit keep their exact object bytes with it.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+Attempt 7 was rebuilt unchanged; the differences are only in +0x216 to +0x247. Retail loads p1.X, p1.Y, p1.Z and the first color all into r2, so
+r3 is taken during the whole write of the left vertex. It holds `index * 72`, which is needed again for the right vertex. The address of the
+right vertex is therefore computed after the left one is written. The next form (rollout/r21/proposals-4/0x2e1ed0.md, not compiled) declares
+`rightVertex` after `leftVertex.color = color;`. Attempts so far: 7.

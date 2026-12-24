@@ -37,3 +37,10 @@ outside relocations. The six key compares still have the argument first (`cmp r1
 `cmp r4, r1` with `blo`), and the last subtraction is `subs r0, r0, r3` (retail `subs r0, r3, r0`). Binding the
 arguments to `const T&` therefore did not make their SSA names younger than the node loads. The selected functions
 of the unit stay the same with this patch.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+The form of attempt 9 was rebuilt unchanged: 78 bytes, 13 different, as recorded. Both differences follow from the SSA names that the arguments and
+the merged return value get from GCC's free list. The next form is written down in rollout/r21/proposals-4/0x2a304c.md and has not been
+compiled: the iterator gets only `operator==`, and the function returns `!(pairs.find(key) == pairs.end())`. The negated compare frees
+three names before the arguments are named. Attempts so far: 9.
