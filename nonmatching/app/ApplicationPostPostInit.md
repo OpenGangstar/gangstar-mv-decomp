@@ -3,10 +3,8 @@
 Symbol: `_ZN11Application12PostPostInitEPN6glitch7IDeviceE`, Thumb 0x287b95. Status: matched with form 8. The user
 allowed forms 7 and 8 separately. The source is in `src/game/app/Application.cpp`, unit `tu-application`.
 
-`ApplicationFrame.patch` still holds the sixth form of this function together with `_Draw`, `UpdateAfterMovie` and
-the `displayNumberWithHUDSprite` template, which are open. It applies with `git apply` only to the sources from
-before this match (Git blobs c597729620eb for `src/game/app/Application.cpp` and 4cff221bfa39 for
-`config/android-arm.json`). `tryunit --measure` cannot name the static initializer, so the patch drops its selection.
+The sixth form, `ApplicationFrame.patch`, was removed when `_Draw` and `UpdateAfterMovie`, which it also held, were
+matched. It is in the Git history before that commit.
 
 ## What decided the match (form 8)
 
@@ -70,7 +68,7 @@ about 3650 and leaves R at 6100. Form 6 uses this; form 7 does not.
    are the closest to retail of all forms.
 5. As 4 with `if (!a) return false; return b;`: 952 bytes, 140.
 6. As 4 with `getFlag(1) > 0` for the second condition and `g_sourceRect` assigned member by member:
-   952 bytes, 100 (`ApplicationFrame.patch`). Compiled and compared at object level only.
+   952 bytes, 100. Compiled and compared at object level only.
 7. As 4 with `g_sourceRect` assigned member by member and `desc.format = 5` after the constructor:
    952 bytes, 4.
 8. As 7 with both `setTarget` functions of `IRenderTarget` returning `bool`: exact.

@@ -439,6 +439,7 @@ public:
     void enableInterpolation(bool enable);
     void setBlend9Weights(int base, float x, float y);
     void setBlend2Weights(int clip, float x, float y);
+    void setBlend2_5Weights(int clip, float amount, float direction);
     void selectTree(bool sub, bool keepState);
     bool update(int elapsed, int animation, int other);
 
@@ -674,6 +675,27 @@ void AnimatorTreeSelector::setBlend2Weights(int clip, float x, float y)
     setBlenderWeight(1, 1, fabsf(1.0f - sum));
     setBlenderWeight(2, 0, absX);
     setBlenderWeight(2, 1, absY);
+}
+
+void AnimatorTreeSelector::setBlend2_5Weights(int clip, float amount, float direction)
+{
+    if (direction > 0.0f) {
+        setAnimatorClip(2, clip + 1);
+        setAnimatorClip(3, clip + 1);
+    } else if (direction < 0.0f) {
+        setAnimatorClip(2, clip + 2);
+        setAnimatorClip(3, clip + 2);
+    } else {
+        setAnimatorClip(2, clip);
+        setAnimatorClip(3, clip);
+    }
+    float weight = amount / 160.0f;
+    if (weight > 1.0f)
+        weight = 1.0f;
+    setBlenderWeight(1, 0, weight);
+    setBlenderWeight(1, 1, 1.0f - weight);
+    setBlenderWeight(2, 0, 0.5f);
+    setBlenderWeight(2, 1, 0.5f);
 }
 
 // Switches to tree (base + sub). When keepState is set, each new node copies

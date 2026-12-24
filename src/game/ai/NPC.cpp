@@ -5,13 +5,13 @@
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
 // closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
-// onEvent, OnDespawn and die.
+// onEvent and die.
 // NPC::onEvent differs in one branch sense (nonmatching/ai/NPCOnEvent.md); it is an uncredited
 // open extra, because its IEventReceiver thunk matches.
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
-// equipWeapon and setupSceneNode adapt gangstar-wch-decomp
+// equipWeapon, setupSceneNode and OnDespawn adapt gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 (src/game/ai/NPC.cpp); the WCH MIT notice is
 // retained at src/game/world/WCH-LICENSE.txt. The other bodies have no WCH counterpart
 // and follow the Miami listing alone.
@@ -675,6 +675,7 @@ class SoundManager {
 public:
     static SoundManager* getInstance();
     bool isSoundPlaying(int sound, int handle);
+    void stop(int sound, int handle, float fadeTime);
     void setSourcePos(int sound, int handle, const Vector3& position);
 };
 
@@ -931,6 +932,7 @@ public:
     virtual void clean();
     virtual Vector3 getTargetingOffset() const;
     virtual void OnSpawn();
+    virtual void OnDespawn();
     virtual void setSpawnType(int);
     virtual int getSpawnType();
     virtual Vector3 GetPosition() const;
@@ -1192,6 +1194,37 @@ void NPC::enable()
     state = 0;
     health = maxHealth;
     setWeapon(weaponType);
+}
+
+void NPC::OnDespawn()
+{
+    if (weapon)
+        GameObjectManager::s_gom->RemoveAndDestroy(reinterpret_cast<LevelObject*>(weapon));
+    weapon = 0;
+    Character::OnDespawn();
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (LevelObject::s_type[object->objectType] == 8) {
+            TypeEightObject* other = reinterpret_cast<TypeEightObject*>(object);
+            if (this == other->owner)
+                other->owner = 0;
+        }
+        if (LevelObject::s_type[object->objectType] == 11) {
+            Player* player = static_cast<Player*>(object);
+            reinterpret_cast<PlayerTarget*>(player)->target = 0;
+            player->_SetTarget(0, true);
+        }
+    }
+    Player* player = Player::s_player;
+    PlayerTarget* targeting = reinterpret_cast<PlayerTarget*>(player);
+    if (this == targeting->target) {
+        targeting->target = 0;
+        player->_SetTarget(0, true);
+    }
+    if (soundId >= 0) {
+        SoundManager::getInstance()->stop(soundId, soundHandle, 2000.0f);
+        soundId = -1;
+        soundHandle = -1;
+    }
 }
 
 void NPC::disable()

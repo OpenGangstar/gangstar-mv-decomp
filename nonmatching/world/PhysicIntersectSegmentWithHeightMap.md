@@ -76,3 +76,26 @@ exact text is not clear any more. `GetHeight` was matched after this patch was s
 which reads the vertex through a second helper, `unpackVertex`. The patch defines a one-level `packedVertex` with the
 same signature, so the unchanged patch is a redefinition error. Dropping the patch's helper or renaming it (and its
 nine calls) are two different forms. Attempts so far: 6.
+
+## Attempt 7 (2026-12-24, r23-x1, the form the user allowed): miss
+
+`PhysicIntersectSegmentWithHeightMap-attempt7.patch` is the compiled form. It is form 5 with the unit's own `packedVertex` helper and
+the named result in `vector3d::crossProduct`. It was compiled once in `tu-physic-attributes` and compared at object level. The source
+and the unit were restored afterwards. Attempts so far: 7.
+
+| Function | Object | Retail | Different bytes outside relocations |
+| --- | --- | --- | --- |
+| IntersectSegmentWithHeightMap (0x2b1204) | 4404 | 4542 | 2073 of the first 4404, first at +0x0c |
+| GetHeight (0x2ad8b8), exact before | 4234 | 4474 | 2091 of the first 4234, first at +0x0e |
+| AddDynamicCollisionShapes (0x2b06b8), exact before | 600 | 600 | 42, first at +0x10 |
+
+The other 70 functions selected in the unit kept their bytes. The static initializer was not compared.
+
+`crossProduct` is no longer inlined in this function and in `GetHeight`. GCC emits it once as a weak function, and each of the two
+functions calls it once. Retail has no such call. The likely reason is that the calls added by this function make the late inliner
+reject the larger body; no inliner dump was made. The frame grew from 436 to 484 bytes. The round 21 test with an unchanged unit could
+not show this, because the extra calls were missing there.
+
+The saved form 5 (`PhysicIntersectSegmentWithHeightMap.patch`, 161 bytes different) is still the closest form. It needs the present
+unit's `packedVertex` in place of its own, and that combination has not been compiled with the present `crossProduct`. The named
+result cannot be used as it stands, because it also breaks two exact functions.
