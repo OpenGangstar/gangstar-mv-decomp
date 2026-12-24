@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index b5bef85b..fdd9800f 100644
+index 06c62a2e..a609df6a 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -122,6 +122,12 @@ public:
+@@ -123,6 +123,12 @@ public:
      T M[16];
  };
  
@@ -15,7 +15,7 @@ index b5bef85b..fdd9800f 100644
  template <class T> class plane3d {
  public:
      plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
-@@ -129,6 +135,15 @@ public:
+@@ -130,6 +136,15 @@ public:
          recalculateD(point);
      }
      void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
@@ -31,7 +31,7 @@ index b5bef85b..fdd9800f 100644
      vector3d<T> Normal;
      T D;
  };
-@@ -138,6 +153,16 @@ template <class T> struct line3d {
+@@ -139,6 +154,16 @@ template <class T> struct line3d {
      vector3d<T> end;
  };
  
@@ -48,12 +48,12 @@ index b5bef85b..fdd9800f 100644
  template <class T> struct aabbox3d {
      aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
      aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
-@@ -1869,6 +1894,243 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -2640,6 +2665,243 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  
 +// Reads one packed heightmap vertex; X and Y are stored in quarter units.
-+static inline vector3df packedVertex(int region, int index)
++static inline vector3df packedVertexB(int region, int index)
 +{
 +    const HeightmapVertex& vertex =
 +        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]];
@@ -127,18 +127,18 @@ index b5bef85b..fdd9800f 100644
 +                continue;
 +            if ((flags & 0xfffc) == s_currentUsed)
 +                continue;
-+            const vector3df p0 = packedVertex(info.region, info.surface);
++            const vector3df p0 = packedVertexB(info.region, info.surface);
 +            info.vertex0 = p0;
-+            const vector3df p1 = packedVertex(info.region, info.surface + 1);
++            const vector3df p1 = packedVertexB(info.region, info.surface + 1);
 +            info.vertex1 = p1;
-+            const vector3df p2 = packedVertex(info.region, info.surface + 2);
++            const vector3df p2 = packedVertexB(info.region, info.surface + 2);
 +            info.vertex2 = p2;
-+            pa = end - p0;
-+            pb = end - p1;
-+            pc = end - p2;
-+            ab = p1 - p0;
-+            bc = p2 - p1;
-+            ca = p0 - p2;
++            pa = end - info.vertex0;
++            pb = end - info.vertex1;
++            pc = end - info.vertex2;
++            ab = info.vertex1 - info.vertex0;
++            bc = info.vertex2 - info.vertex1;
++            ca = info.vertex0 - info.vertex2;
 +            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
 +                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
 +                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
@@ -189,18 +189,18 @@ index b5bef85b..fdd9800f 100644
 +                continue;
 +            if ((flags & 0xfffc) == s_currentUsed)
 +                continue;
-+            const vector3df p0 = packedVertex(info.region, info.surface);
++            const vector3df p0 = packedVertexB(info.region, info.surface);
 +            info.vertex0 = p0;
-+            const vector3df p1 = packedVertex(info.region, info.surface + 1);
++            const vector3df p1 = packedVertexB(info.region, info.surface + 1);
 +            info.vertex1 = p1;
-+            const vector3df p2 = packedVertex(info.region, info.surface + 2);
++            const vector3df p2 = packedVertexB(info.region, info.surface + 2);
 +            info.vertex2 = p2;
-+            pa = end - p0;
-+            pb = end - p1;
-+            pc = end - p2;
-+            ab = p1 - p0;
-+            bc = p2 - p1;
-+            ca = p0 - p2;
++            pa = end - info.vertex0;
++            pb = end - info.vertex1;
++            pc = end - info.vertex2;
++            ab = info.vertex1 - info.vertex0;
++            bc = info.vertex2 - info.vertex1;
++            ca = info.vertex0 - info.vertex2;
 +            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
 +                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
 +                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
@@ -255,18 +255,18 @@ index b5bef85b..fdd9800f 100644
 +            continue;
 +        if ((flags & 0xfffc) == s_currentUsed)
 +            continue;
-+        const vector3df p0 = packedVertex(info.region, info.surface);
++        const vector3df p0 = packedVertexB(info.region, info.surface);
 +        info.vertex0 = p0;
-+        const vector3df p1 = packedVertex(info.region, info.surface + 1);
++        const vector3df p1 = packedVertexB(info.region, info.surface + 1);
 +        info.vertex1 = p1;
-+        const vector3df p2 = packedVertex(info.region, info.surface + 2);
++        const vector3df p2 = packedVertexB(info.region, info.surface + 2);
 +        info.vertex2 = p2;
-+        pa = end - p0;
-+        pb = end - p1;
-+        pc = end - p2;
-+        ab = p1 - p0;
-+        bc = p2 - p1;
-+        ca = p0 - p2;
++        pa = end - info.vertex0;
++        pb = end - info.vertex1;
++        pc = end - info.vertex2;
++        ab = info.vertex1 - info.vertex0;
++        bc = info.vertex2 - info.vertex1;
++        ca = info.vertex0 - info.vertex2;
 +        if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
 +            || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
 +            || SegmentsIntersect(start, end, info.vertex2, info.vertex0))

@@ -118,3 +118,32 @@ differences depend on. Form 4 showed that reading `surface` after the link is wo
 stack slots and on the two products could not be derived, so there is no proposal. Attempts so far: 7.
 
 Free recheck 2026-12-25 (not counted): `PhysicIntersectSegmentWithHeightMap.patch` in today's `tu-physic-attributes`: 4542/4542 bytes, 143 differing bytes.
+
+## Round 29 (r29-w1): attempts 8 and 9, no match
+
+Form 5 rebuilt unchanged in the present unit (its helper renamed `packedVertexB`): 4542 bytes, 161 different; the other
+functions of the unit stay exact.
+
+- Attempt 8: the walk written with GetHeight's edge macro (vectors from the stored members, the count in a local, region and
+  surface read after `next`, the unit's `packedVertex`, the centre expression in edge 2): 4582 bytes, 2910 different, frame 428.
+  Retail reads the count again in every pass of the loops, so the local count is wrong here.
+- Attempt 9: form 5 with only one change, the six vectors in the three loops computed from the stored members, as in the matched
+  GetHeight: 4542 bytes, 161 different. The operands of `pc.Y * ca.X` now agree with retail. `pb.X * bc.Y` is still reversed and
+  `pb.Y * bc.X` is new in the wrong order. This is the form in the patch now.
+
+### Cause, traced through the dumps
+
+The order of the operands follows the SSA versions, and all versions concerned are recycled ones (last released, first used).
+
+- `pb`, `pc` and `ca` are split by the early SRA pass. Their PHI results take names released by forwprop1 (`&info->vertexN`,
+  loop comparisons) and ccp1. Attempt 9 changes the number of address temporaries and so gives the retail order for edge 3.
+- `bc` is passed to `crossProduct`, which is inlined late here, so it is split only by the late SRA pass (073t.sra). It makes six
+  PHI results in the order `bc.Y` header, exit, join, then `bc.X` header, exit, join. They take the names released by
+  the loop header copy pass (070t.ch), last released first: in attempt 9 1712 (memory PHI of loop 3), 5 (`i` of loop 3), 1882,
+  1883, 1708 (memory PHI of loop 2), 443.
+- Retail needs `bc.Y` join lower and `bc.X` join higher than the `pb` names. Exactly one more name released in loop 3 gives this:
+  `bc.Y` join becomes 5 and `bc.X` join 1708. So retail probably has one more PHI in the header of loop 3 when the header is
+  copied, that is one more value carried around that loop which later passes remove. It was not identified. The other solution,
+  `bc.X` created before `bc.Y` in the late SRA pass, needs a first access of `bc` in another order and does not fit the source.
+
+Next: find the value carried around the third loop and add it to the form of attempt 9. Attempts so far: 9.
