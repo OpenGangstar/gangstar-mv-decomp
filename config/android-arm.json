@@ -49421,6 +49421,14 @@
         "_ZThn976_N3NPC7onEventEPK6IEventPK12EventManager": {
           "kind": "code",
           "address": "0x325d48"
+        },
+        "_ZN3NPCC1Ev": {
+          "kind": "code",
+          "address": "0x3269ad"
+        },
+        "_ZN3NPCC2Ev": {
+          "kind": "code",
+          "address": "0x3269fd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -49729,6 +49737,11 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "_ZN9CharacterC2Ev": {
+          "address": "0x312b29",
+          "size": 1456,
+          "sha256": "b40091a4d6e281be4f5048e51f50726b5c8edfb3f2d645c52d0f8035bf735cce"
         }
       },
       "external_globals": {
