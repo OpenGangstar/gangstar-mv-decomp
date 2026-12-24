@@ -312,6 +312,7 @@ class WeaponManager {
 public:
     bool areAmmoUnlimited(WeaponInfos& infos) const;
     int getAmmo(int type, WeaponInfos& infos);
+    void setAmmo(int type, int ammo, WeaponInfos& infos);
     static WeaponManager* s_weaponManager;
 };
 
@@ -496,6 +497,8 @@ class Player;
 struct PlayerDispatch {
     void* unknown0[17];
     LevelObject* (*getWeapon)(Player*);        // +68
+    void* unknown72[18];
+    WeaponInfos* (*getWeaponInfos)(Player*);   // +144
 };
 class Player {
 public:
@@ -599,6 +602,7 @@ public:
     bool isReady(float multiplier);
     void unlock();
     void lock();
+    void reload(WeaponInfos* infos);
     void reloadMolotov(WeaponInfos* infos);
     void reloadGrenade(WeaponInfos* infos);
     void reloadRocket(WeaponInfos* infos);
@@ -843,6 +847,33 @@ bool Weapon::hasAmmo(WeaponInfos* infos) const
     if (manager->areAmmoUnlimited(*infos))
         return true;
     return manager->getAmmo(getAmmoType(), *infos) > 0;
+}
+
+template <class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
+
+void Weapon::reload(WeaponInfos* infos)
+{
+    if (!infos) {
+        clip = clipSize;
+        return;
+    }
+    WeaponManager* manager = WeaponManager::s_weaponManager;
+    int ammo = manager->getAmmo(getAmmoType(), *infos);
+    if (static_cast<unsigned int>(weaponType - 11) <= 2u) {
+        if ((ammo > 0 || manager->areAmmoUnlimited(*infos)) && clip == 0) {
+            clip = 1;
+            ammo--;
+        }
+    } else {
+        if (manager->areAmmoUnlimited(*infos)) {
+            clip = clipSize;
+        } else {
+            const int count = min_(ammo, clipSize - clip);
+            clip += count;
+            ammo -= count;
+        }
+    }
+    manager->setAmmo(getAmmoType(), ammo, *Player::s_player->dispatch->getWeaponInfos(Player::s_player));
 }
 
 Vector3 Weapon::getSecondWeaponPosition() const

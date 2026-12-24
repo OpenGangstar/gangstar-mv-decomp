@@ -20878,6 +20878,10 @@
         "_ZN6Weapon24getTargetPointedByWeaponEP9Character": {
           "kind": "code",
           "address": "0x2c5b4d"
+        },
+        "_ZN6Weapon6reloadEP11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c5a89"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -21233,6 +21237,11 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
+          "address": "0x2c792d",
+          "size": 38,
+          "sha256": "1b589f06a906e17a330349241e59d93d38c9a9343f167f0e55f99089f3ffbd2c"
         }
       },
       "external_globals": {
