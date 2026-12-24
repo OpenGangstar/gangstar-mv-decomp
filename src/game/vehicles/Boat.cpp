@@ -1061,6 +1061,7 @@ public:
                  Vector3* hitNormal, b2Shape** hitShape, Vector3* hitOther);
     void showHighlight(int highlight);
     int GetMetatype();
+    int GetMetatype() const;
     bool hasSceneNodePool() const { return s_nodePoolID[objectType] != 255; }
 
     static unsigned char s_nodePoolID[256];
@@ -2327,6 +2328,14 @@ void Boat::_handleDestruction(int dt)
         GS3DStuff::ChangeMaterialTexture(material, damagedTexture);
         repairMaterialPending = true;
     }
+}
+
+int Boat::getProperty(int property) const
+{
+    if (property == 149)
+        return GetMetatype() != 96 && physics->material->type != PhysicAttributes::MATERIAL_TYPE_WATER
+            && getSpeed() <= 1.0f;
+    return Vehicle::getProperty(property);
 }
 
 void Boat::Load(const Structs::Boat& data)

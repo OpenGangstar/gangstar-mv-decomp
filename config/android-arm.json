@@ -3799,6 +3799,10 @@
           "kind": "code",
           "address": "0x335dcd"
         },
+        "_ZNK4Boat11getPropertyEi": {
+          "kind": "code",
+          "address": "0x335e09"
+        },
         "_ZN4Boat18_handleDestructionEi": {
           "kind": "code",
           "address": "0x335e61"
@@ -4308,6 +4312,16 @@
           "size": 12,
           "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
           "plt_got": "0x673cb0"
+        },
+        "_ZNK11LevelObject11GetMetatypeEv": {
+          "address": "0x29f6d1",
+          "size": 6,
+          "sha256": "073d53c8a3fe673f6fad65da591e4875e20225ee6c9a54619640d7b081ada3e3"
+        },
+        "_ZNK7Vehicle11getPropertyEi": {
+          "address": "0x346e8d",
+          "size": 260,
+          "sha256": "a5ec79190925cca6df072b26e0fd2abccda9a5cab919320f02558180275cc387"
         }
       },
       "external_globals": {
