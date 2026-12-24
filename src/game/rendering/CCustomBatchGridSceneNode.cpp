@@ -942,6 +942,18 @@ typedef std::vector<b2Body*, GameAllocator<b2Body*> > BodyVector;
 
 namespace std {
 template <>
+inline void vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >::push_back(
+    glitch::scene::CBatchMesh::SSegment* const& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        *_M_finish = value;
+        ++_M_finish;
+    } else {
+        _M_insert_overflow(_M_finish, value, __true_type(), 1, true);
+    }
+}
+
+template <>
 inline void vector<b2Body*, GameAllocator<b2Body*> >::push_back(b2Body* const& value)
 {
     if (_M_finish != _M_end_of_storage) {
@@ -1563,6 +1575,33 @@ void CreateCollisionCallback(int unused, void* handle, void* user)
 {
     if (__builtin_expect(g_createCollisions, 0))
         gCollisionSegmentHandles.push(handle);
+}
+
+// Queues a segment for collision creation when its collision type needs it. A segment of type
+// 2 also joins the segments of the last loaded cell. The null test is repeated in each condition;
+// that decides the predicted frequencies and with them the registers.
+bool CCustomBatchGridSceneNode::doStream(glitch::scene::CBatchMesh::SSegment* segment)
+{
+    SSegmentExt* collision = m_segments->getSegment(segment->index)->ext;
+    if (collision && collision->getType() == 2) {
+        const int width = gridSize.Width;
+        const int x = lastLoadedX;
+        const int y = lastLoadedY;
+        if (x != 0xffff && y != 0xffff) {
+            CreateCollisionCallback(0, reinterpret_cast<void*>(segment->index), 0);
+            cellSegments[y * width + x].push_back(segment);
+        }
+    }
+    if (collision
+        && (collision->getType() == 8 || collision->getType() == 7 || collision->getType() == 6
+            || collision->getType() == 9 || collision->getType() == 10 || collision->getType() == 3
+            || collision->getType() == 5 || collision->getType() == 4)) {
+        CreateCollisionCallback(0, reinterpret_cast<void*>(segment->index), 0);
+        return true;
+    }
+    if (collision && collision->body && collision->body->bodies.size() == 0 && collision->getType() == 1)
+        CreateCollisionCallback(0, reinterpret_cast<void*>(segment->index), 0);
+    return segment->active;
 }
 
 // Loads the cells that came into view since the last position and releases those that

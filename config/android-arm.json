@@ -59411,6 +59411,10 @@
         "_ZN25CCustomBatchGridSceneNode16CreateCollisionsEPv": {
           "kind": "code",
           "address": "0x2d2905"
+        },
+        "_ZN25CCustomBatchGridSceneNode8doStreamEPN6glitch5scene10CBatchMesh8SSegmentE": {
+          "kind": "code",
+          "address": "0x2d58fd"
         }
       },
       "external_functions": {
@@ -59473,11 +59477,6 @@
           "address": "0x2d1085",
           "size": 1432,
           "sha256": "ae5bccb42c04d4c9f3cb232474994b4b4160896876fb71d99db5e66ae2bd28f2"
-        },
-        "_ZN25CCustomBatchGridSceneNode8doStreamEPN6glitch5scene10CBatchMesh8SSegmentE": {
-          "address": "0x2d58fd",
-          "size": 264,
-          "sha256": "640298d4a81149f7f1aa573d7a095a4b7b47da689befaec05798fa0f9cee803c"
         },
         "_ZN3glf5Mutex4LockEv": {
           "address": "0x510b9d",
@@ -59598,6 +59597,11 @@
           "address": "0x2d0f19",
           "size": 48,
           "sha256": "1a78a81fa6a1846231da71e44196ac17bf6933a9da7fce0da660c85dff163f95"
+        },
+        "_ZNSt6vectorIPN6glitch5scene10CBatchMesh8SSegmentE13GameAllocatorIS4_EE18_M_insert_overflowEPS4_RKS4_RKSt11__true_typejb": {
+          "address": "0x2d0e71",
+          "size": 168,
+          "sha256": "c4c95dea50aa72f123d40ef12535a6b683f4f08766dff92177d9b7d3656a2c3a"
         },
         "_ZNSt6vectorIS_IPN6glitch5scene10CBatchMesh8SSegmentE13GameAllocatorIS4_EES5_IS7_EE6resizeEjRKS7_": {
           "address": "0x2d1049",

@@ -1,6 +1,20 @@
-# CCustomBatchGridSceneNode::doStream (0x2d58fd, 264 B)
+# CCustomBatchGridSceneNode::doStream (0x2d58fc, 264 B)
 
-Source: `BatchGridDoStream.cpp`. Externals:
+## Update 2026-12-25: matched (r29-w5)
+
+The function is in `src/game/rendering/CCustomBatchGridSceneNode.cpp`, unit `tu-batch-grid`. Attempts: 1 in this visit, 7 in all.
+
+The matching form has no outer `if (collision) { ... }`. Each of the three conditions starts with its own `collision &&`.
+
+The clue is the copy of the first type test behind the grid insert (0xd8 to 0xdc). The block reorderer makes such a copy only if the edge
+into it has at least 10 % of the entry frequency, and the insert had 6.4 % in the old form. A condition of the form
+`collision && collision->getType() == 2` with an inline accessor goes through a temporary flag, so the profile pass gives the body 50 %
+instead of 28 % of 85 %. Jump threading later removes the flag and the repeated null tests but keeps the frequencies. The insert then has
+13.5 %, and the tests of the type are more frequent as well, so the type gets r0 and the copy of the segment pointer r2.
+
+The older notes follow.
+
+Former source: `nonmatching/rendering/BatchGridDoStream.cpp` (removed, in the Git history). Externals:
 - CreateCollisionCallback(int, void*, void*)
 - vector<SSegment*, GameAllocator>::_M_insert_overflow (true_type)
 
