@@ -35,3 +35,9 @@ swapped slots (sp+0 vs sp+4).
 Order the component expressions so that d.Y and d.Z are read before `right` is copied,
 or copy `direction` components into locals. Then permute the product operand order
 per component until the canonicalised order matches.
+
+## Diagnosis, round 21 (r21-d13, no new attempt)
+
+The saved form was compiled unchanged: 776 of 776 bytes. The round 21 proposal 0x2e1ed0 has a full body. It gives
+`crossProduct` a named result, which GCC inlines late, with the operand order of retail's listing. Not compiled,
+because the limit of 6 attempts is reached.

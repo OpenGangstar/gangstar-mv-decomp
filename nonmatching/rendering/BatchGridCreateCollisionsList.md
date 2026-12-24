@@ -80,3 +80,12 @@ branches inside the function.
 - Neither the nested `if` nor the late inliner effect applies. The conditions that are joined contain no calls, and
   a thin-quad helper would be inlined before vrp1 and give the same control flow as `isThin`.
 - West Coast Hustle has no counterpart, by symbol or by source search.
+
+## Diagnosis, round 21 (r21-d13, no new attempt)
+
+Still 4 of 6 attempts. No form was found that keeps the `break` and stops DOM from threading the outer test, so
+nothing was compiled for this function.
+
+- As the second user of `IBuffer::unmap` it confirms the cause named in BatchGridUpdateBillboards.md.
+- The static initializer (0x2d41ac) and the matched functions need this function at retail's size (4840 bytes) before
+  `countcol` can stand in the unit's `.bss`. See BatchGridStaticInitializer.md.

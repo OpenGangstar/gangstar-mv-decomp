@@ -33,3 +33,15 @@ What is left in form 4:
 - The empty test compares `begin, finish`; retail compares `finish, begin`. GCC puts the
   operand that is marked as a pointer first.
 - The stack slots and byte offsets that follow from these two.
+
+## Diagnosis, round 21 (r21-d13, no new attempt)
+
+Form 4 was compiled unchanged from the patch at its base commit: 1068 of 1064 bytes. The sixth attempt is unused, because
+no form was found that accounts for all differences.
+
+- The texture test of the second loop has 85 percent in form 4 (block frequency 276 of 325). The loop over the three
+  names then has frequency 618 and the outer loop 1364.
+- One more difference belongs to the list: the test of the search length in the second loop. Retail compares
+  `count, length` and branches with `bhi`; ours compares `length, count` with `bcc`. In our dump `count` is a value
+  that partial redundancy elimination made (`prephitmp`), so its SSA version is higher than that of `length`.
+- The shift of the three stack slots for `driver`, `this` and the guard offset follows from the registers of the second loop.
