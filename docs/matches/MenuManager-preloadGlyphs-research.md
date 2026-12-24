@@ -1,4 +1,17 @@
-# MenuManager::preloadGlyphs (0x35615c, 448 B): analysis of the saved form
+# MenuManager::preloadGlyphs (0x35615c, 448 B)
+
+## Update 2026-12-25: matched
+
+With `s_GlypOptimizerData` declared const the function matches: 448 bytes, linked bytes exact, in `src/game/ui/MenuManager.cpp`
+(`tu-menu-manager`, all symbols exact). At least 10 other forms were compiled before it. The sections below are the history from
+before the match; the saved source they name was removed.
+
+General lesson: when a load from a global table is scheduled differently around stores, check the retail section of the table.
+`.rodata` or `.data.rel.ro` means that the declaration needs `const`.
+
+Forms that did not help: `found` declared inside, outside or first; path and contents swapped; arrays at the top; `found` set
+before sprintf; a direct `s_GlypOptimizerData[index].field`; `'\0'`; pointer arithmetic for the terminator. The openflag and eText
+enums need a large enumerator, and the character loop needs an inline `size()` accessor.
 
 The saved form and its note are `MenuManagerPreloadGlyphs.cpp` and `.md` on the branch of worker legacy-b; they are
 not on this branch. The form was recompiled unchanged and no new form was compiled. 14 bytes differ, all in the
@@ -20,9 +33,9 @@ proposal.
 
 Free recheck 2026-12-25 (not counted), `MenuManager::preloadGlyphs` (0x35615c): `MenuManagerPreloadGlyphs.cpp` of worker legacy-b in today's `tu-menu-manager`: 448/448, 14 differing bytes.
 
-## Round 28 (2026-12-25): cause found, proposal written, not compiled
+## Round 28 (2026-12-25): cause found
 
-The saved source and note are now in this folder. The saved form was rebuilt unchanged in `tu-menu-manager` with dumps:
+The saved form was rebuilt unchanged in `tu-menu-manager` with dumps:
 448/448, the same 14 bytes. No changed form was compiled. Attempts so far: at least 10 (all by legacy-b).
 
 The analysis above missed that `s_GlypOptimizerData` is const: retail keeps it in `.data.rel.ro` (0x63d358). The saved
@@ -30,5 +43,5 @@ form declares it non-const, so GCC makes the field load depend on the terminator
 the field load. A load from a const array has no dependence on stores. Without these two edges the terminator store
 drops from priority 34 to 33, and the scheduler's rules give retail's order for all nine instructions.
 
-Proposed change: `static const GlyphOptimizerEntry s_GlypOptimizerData[14];`, body unchanged. This is a prediction from
-the dumps and still has to be compiled.
+Change: `static const GlyphOptimizerEntry s_GlypOptimizerData[14];`, body unchanged. It was compiled once with the
+user's permission and matched.

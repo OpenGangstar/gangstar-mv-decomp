@@ -130,6 +130,39 @@ public:
 } // namespace io
 } // namespace glitch
 
+namespace glf {
+namespace ios {
+enum openflag { OPENFLAG_MAX = 0x7fffffff };
+}
+}
+
+namespace glitch {
+namespace io {
+// Partial view of the opened glyph file.
+class IGlyphFile {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual int read(void* buffer, unsigned int size); // +12
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual int getSize();       // +48
+};
+
+class CGlfFileSystem {
+public:
+    static IGlyphFile* open(const char* path, glf::ios::openflag flags, bool* found);
+};
+}
+}
+
 // Shared header statics of gameloft::ai: the vehicle state transition tables.
 namespace gameloft {
 namespace ai {
@@ -446,9 +479,14 @@ class player_context;
 
 void free_internal(void* buffer, unsigned int size);
 
+class character;
+
 class root {
 public:
     void flush_buffered_text();
+
+    unsigned char unknown0[16];
+    gameswf::character* movie; // +16
 };
 
 class tu_string {
@@ -511,7 +549,7 @@ class character {
 public:
     virtual void slot0();
     virtual void slot1();
-    virtual void slot2();
+    virtual bool is(int type); // +8
     virtual void slot3();
     virtual void slot4();
     virtual void slot5();
@@ -703,6 +741,11 @@ struct CarRental {
 class StringManager {
 public:
     const char* getString(int id) const;
+
+    static const char* LANGUAGES[];
+
+    unsigned int unknown0;
+    int language;                // +4
 };
 
 class SoundManager {
@@ -785,6 +828,7 @@ public:
     static Application* GetInstance();
     Device* GetDevice() const { return device; }
     StringManager* GetStringManager() const { return stringManager; }
+    friend class MenuManager;
 
 private:
     unsigned char unknown0[0x179bc];
@@ -1185,6 +1229,8 @@ public:
     void SetOrientation(gameswf::orientation_mode mode);
     void SetViewport(int x, int y, int width, int height);
     void Render();
+    void PreloadGlyphs(gameswf::character* root);
+    static void ClearFonts(gameswf::player_context* context);
     void FormatText(gameswf::character* character, const char* format, ...);
     void FormatHTML(gameswf::character* character, const char* format, ...);
     void SetInputBehavior(int behavior);
@@ -1445,6 +1491,12 @@ public:
     void ClearFocus();
 };
 
+struct GlyphOptimizerEntry {
+    const char* name;
+    const char* suffix;
+    const char* field;
+};
+
 class MenuManager {
 public:
     // Underlying range left at int width; Miami uses 23 slots.
@@ -1518,6 +1570,8 @@ public:
     void _drawMap() const;
     void switchTo(const char* name, bool silent);
     void clearFocus();
+    void preloadGlyphs(bool clearFonts);
+    static const GlyphOptimizerEntry s_GlypOptimizerData[14]; // .data.rel.ro in retail
     void swapTexture(bool restore);
     static void freeTexture(const char* name);
     void showChapterIntro(int chapter, int part, int count, int titleId, int subtitleId, int style);
@@ -2157,6 +2211,47 @@ void MenuManager::clearFocus()
     clearingFocus = true;
     menuFX->ClearFocus();
     clearingFocus = false;
+}
+
+static const char emptyText[]
+    __attribute__((section(".rodata._ZL9emptyText"))) = "";
+static const char glyphPathFormat[]
+    __attribute__((section(".rodata._ZL15glyphPathFormat"))) = "./%s.%s.%s.glyph";
+
+void MenuManager::preloadGlyphs(bool clearFonts)
+{
+    const char* language = StringManager::LANGUAGES[Application::GetInstance()->stringManager->language];
+    if (clearFonts)
+        RenderFX::ClearFonts(0);
+    if (asianFont)
+        return;
+
+    RenderFX* fx = menuFX;
+    gameswf::array<gameswf::character*>* characters = &fx->FindCharacters(
+        MenuManager::getInstance()->getMenuFX()->GetRoot()->movie, 0, 0);
+    for (int i = 0; i < characters->size(); ++i) {
+        if ((*characters)[i]->is(32))
+            setMenuFXText((*characters)[i], emptyText, false, false);
+    }
+
+    char path[256];
+    char contents[1028];
+    for (int index = 0; index < 14; ++index) {
+        const GlyphOptimizerEntry* entry = &s_GlypOptimizerData[index];
+        sprintf(path, glyphPathFormat, entry->name, language, entry->suffix);
+        bool found = true;
+        glitch::io::IGlyphFile* file =
+            glitch::io::CGlfFileSystem::open(path, static_cast<glf::ios::openflag>(0x801), &found);
+        if (file) {
+            const int size = file->getSize();
+            file->read(contents, size);
+            contents[size] = 0;
+            setMenuFXText(entry->field, contents, false, false);
+        }
+    }
+    menuFX->PreloadGlyphs(0);
+    for (int i = 0; i < 23; ++i)
+        setText(static_cast<eText>(i), -1, 0);
 }
 
 void MenuManager::freeTexture(const char* name)

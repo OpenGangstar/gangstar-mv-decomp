@@ -61319,6 +61319,10 @@
         "_ZN11MenuManager13topSetVisibleEb": {
           "kind": "code",
           "address": "0x357995"
+        },
+        "_ZN11MenuManager13preloadGlyphsEb": {
+          "kind": "code",
+          "address": "0x35615d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -61602,6 +61606,11 @@
           "size": 60,
           "sha256": "80bd7f0ca047985d60c6096892d3fecb9ca5f8360b1ce1fd1de10afc752d0620"
         },
+        "_ZN6glitch2io14CGlfFileSystem4openEPKcN3glf3ios8openflagEPb": {
+          "address": "0x4004bd",
+          "size": 412,
+          "sha256": "59cd095b9289cd8293b776f3a02671816c60e5cc686bda89919aa686bd94e646"
+        },
         "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
           "address": "0x448bdd",
           "size": 264,
@@ -61822,6 +61831,11 @@
           "size": 76,
           "sha256": "926818225756501b9de6d8b23174b83e3a378b50de9cbb712b0a4b482b062c39"
         },
+        "_ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE": {
+          "address": "0x3b27c1",
+          "size": 296,
+          "sha256": "170936f0ff1cf4aa6635fdf46fcf4971428fba3eaa55f1b68c60d5afaa7efe6f"
+        },
         "_ZN8RenderFX10FormatHTMLEPN7gameswf9characterEPKcz": {
           "address": "0x3b1a75",
           "size": 64,
@@ -61846,6 +61860,11 @@
           "address": "0x3b1ed5",
           "size": 70,
           "sha256": "bbc8c90ab004ee96fabcf482aa8479a5185c9e4dd3544e6eef54a311b04bcf69"
+        },
+        "_ZN8RenderFX13PreloadGlyphsEPN7gameswf9characterE": {
+          "address": "0x3b2f59",
+          "size": 500,
+          "sha256": "b96c62a5df50c4ee3c1e94394642f03c49db2281984423bbbb3fa2ed8050aa9d"
         },
         "_ZN8RenderFX14FindCharactersEPN7gameswf9characterEPKci": {
           "address": "0x3b1495",
@@ -62115,6 +62134,9 @@
         "_ZN11MenuManager16s_swipeDistanceYE": {
           "got_slot": "0x677020"
         },
+        "_ZN11MenuManager19s_GlypOptimizerDataE": {
+          "got_slot": "0x674da4"
+        },
         "_ZN11MenuManager19s_currentSequenceIdE": {
           "got_slot": "0x674054"
         },
@@ -62138,6 +62160,9 @@
         },
         "_ZN12StateMachine14s_isInMainMenuE": {
           "got_slot": "0x676ecc"
+        },
+        "_ZN13StringManager9LANGUAGESE": {
+          "got_slot": "0x674930"
         },
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
@@ -62375,6 +62400,18 @@
           "address": "0x5c336c",
           "size": 16,
           "sha256": "fa91c8675224e9f86c827006a0176c7ec3622f80359cb3c9ba1caf67ceb142bf"
+        },
+        ".rodata._ZL9emptyText": {
+          "address": "0x5fb19c",
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "merged_foreign": true,
+          "suffix": true
+        },
+        ".rodata._ZL15glyphPathFormat": {
+          "address": "0x5c32e4",
+          "size": 20,
+          "sha256": "bd73c384aa721ae46502398b8b96c584b726730c823723b4d8f59816f495d60a"
         }
       },
       "local_data": {
