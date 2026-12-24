@@ -29,3 +29,21 @@ Kept source (attempt 2): 352 bytes, the same size as retail. non_reloc_diff is 6
 | 4 | Early `break` | no change |
 | 5 | Case reorder | no change |
 | 6 | `-fno-crossjumping` | 360 bytes |
+
+## Round 21: the approved extra attempt (attempts so far: 9)
+
+The count is the 6 above, 2 snippets of round 21 that repeated statements of this function, and this one.
+The user approved one compile of the saved body with the cases in the order 1, 2, 3, default. Patch against the
+unit's source, with the class views it needs: `GSCarRepairMenuUpdate-9.patch`. The body is the approved text; the menu
+name is a macro for the pooled literal that `ctor` also uses.
+
+Compiled inside `tu-gs-car-repair-menu` with the unit's flags: 344 bytes, retail has 352. The other 9 selected
+functions keep their bytes.
+
+- The old difference is gone: `movs r3, #3` now stands before the compare in case 2, as in retail.
+- One new difference: at 0x13c retail has its own `StateMachine::getInstance()->popState()` (two `bl`) at the end
+  of the cancel branch. Ours has `b.n` to the same two calls in case 3, because GCC merged the two copies. That
+  removes 8 bytes. All other differences (literal offsets, one branch target) follow from it.
+
+So case 2 has to stand before the default case, but the default case must not come directly after case 3, or
+the two `popState` tails must differ when GCC merges tails. An order such as 1, 2, default, 3 has not been tried.
