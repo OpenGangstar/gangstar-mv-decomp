@@ -22,3 +22,14 @@ These produced byte-identical output to each other:
 - WCH's goto structure.
 - An if/else on the slot.
 - An in-loop `-1` return.
+
+## Round 21 (r21-d21): cause found, proposal written
+
+- With the unit flags the saved form has 328 bytes, because the char array in its own `DataHandle` view triggers the stack
+  guard. The `vox::DataHandle` of the unit has no such array.
+- The `finished` test leaves the loop, so GCC predicts it at 3% (loop exit). Retail's layout needs at least 50%. A
+  `continue` for a slot that is still playing turns that prediction off and gives 50%.
+- With the resulting frequencies the block reordering simulator gives retail's order exactly, and the attempt counter becomes
+  the cheapest of the three loop registers, which puts it in ip as in retail.
+
+Full text: round 21 proposal for 0x36f2cc, confidence medium to high for the layout and medium for the whole function. No new form was compiled in this round; the attempt count is unchanged.

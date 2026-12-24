@@ -50,3 +50,7 @@
 For the setupRenderLayer clone 0x344098: the first form, the COMDAT wrapper, three forms of the
 whole unit and the stand-in. The body is not the problem; GCC numbers the clone .0 where retail
 has .1.
+
+## Round 21 (r21-d21)
+
+Read again without a compile. The clone number depends on the open functions of the unit, so there is no proposal (6 of 6).

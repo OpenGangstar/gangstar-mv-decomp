@@ -152,3 +152,13 @@ condition here joins calls. West Coast Hustle has no counterpart.
   in the cases for types 44 and 57, and has one shared display block with a `text != -1` test that GCC did not thread. That
   needs a block of more than 15 statements or a separate block for the test. No natural form was found.
 - `ActorDriveBad::update` (0x2fd3b8): not analysed in this round.
+
+## ActorDriveBad::update: round 21 (r21-d21)
+
+The saved draft was compiled again unchanged with dumps: 367 instructions against 369, aligned ratio 0.959. Only the three
+known places differ. The first two have one cause. In the `uncprop` dump the loaded `target` (`prephitmp_13`, `_97`) and
+the PHI of its reload (`_442`, `_440`) belong to one variable, so no copy is needed. The other loads of `target` stay in
+`D.39502`. In retail the load before each PHI is a separate variable: `ldr r2; adds r3, r0, #0; cmp r0, r2` takes the PHI
+value from `vehicle` on the equal edge, and `ldr r3; adds r0, r3, #0` copies the load. The third place is solved by the
+`getLevel()` getter described above. No source form that separates the two variables is known. No proposal; no new form was
+compiled (6 of 6 used).
