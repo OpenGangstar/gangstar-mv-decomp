@@ -40570,6 +40570,10 @@
           "kind": "code",
           "address": "0x2bb031"
         },
+        "_ZN3Map4drawEv": {
+          "address": "0x2bb069",
+          "kind": "code"
+        },
         "_ZN3Map6setMapENS_8eMapTypeE": {
           "kind": "code",
           "address": "0x2bb219"
@@ -40596,6 +40600,16 @@
           "size": 36,
           "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
         },
+        "_ZN6glitch4core21buildTextureTransformIfEENS0_8CMatrix4IT_EES3_RKNS0_8vector2dIS3_EES8_S8_": {
+          "address": "0x2bad55",
+          "size": 238,
+          "sha256": "70fda36527e60f1f987e602b25e46afa8c9285332fe8f1373dbe75da9dce55e3"
+        },
+        "_ZN6glitch5video12IVideoDriver11setMaterialERKN5boost13intrusive_ptrINS0_9CMaterialEEEhPKNS3_INS0_19CVertexAttributeMapEEE": {
+          "address": "0x465db5",
+          "size": 440,
+          "sha256": "de79e2b33a46caf16b4e9c2553641548c92d5747fa775fc402d3b46996bc5a80"
+        },
         "_ZN6glitch5video15CTextureManager13removeTextureERN5boost13intrusive_ptrINS0_8ITextureEEE": {
           "address": "0x2baced",
           "size": 32,
@@ -40605,6 +40619,21 @@
           "address": "0x4401c9",
           "size": 140,
           "sha256": "79558d88b5ec061b4513e4ada79524ff429609781100eeb0540fbe82217bff32"
+        },
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterEtjRKNS_4core8CMatrix4IfEE": {
+          "address": "0x43699d",
+          "size": 66,
+          "sha256": "69ebe9ef701f0db4df70a793c1be314e06e7faed4a3007fc946b2c8f88e00a12"
+        },
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+          "address": "0x437e5d",
+          "size": 130,
+          "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
         },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
@@ -40616,6 +40645,11 @@
           "size": 52,
           "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
         },
+        "_ZNK6glitch5video9CMaterial12getTechniqueEv": {
+          "address": "0x4336a1",
+          "size": 52,
+          "sha256": "44ef12a106aea715ef916dcd0e914ef803670992abf0f250e4003923be6ed6f4"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
@@ -40625,6 +40659,18 @@
           "address": "0x448bdd",
           "size": 264,
           "sha256": "92613ee93c3e865eab2f5dd8463d9e431b1c8bf25195f6c3e908196fa357595c"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
         },
         "__aeabi_i2f": {
           "address": "0x27ed90",
@@ -40646,6 +40692,9 @@
         }
       },
       "external_globals": {
+        "_ZN3Map12s_iPadOffSetE": {
+          "got_slot": "0x6751dc"
+        },
         "gMap": {
           "got_slot": "0x6745d4"
         }

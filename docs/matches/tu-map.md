@@ -5,8 +5,7 @@ TU unit for `Map.cpp` (file symbol 3416, Game/HUD/Elements), source `src/game/hu
 8 of 10 selectable functions, 640 bytes, all already verified on main. They come from
 hud-map-clean, hud-map-instance and map-destructors, which were absorbed whole.
 
-Open: `Map::draw` (432 bytes, see `nonmatching/hud/MapDraw.md`) and `Map::setMap`
-(400 bytes). `_GLOBAL__I_` (28 bytes, `vHalf`) is matched.
+Matched later: `Map::setMap` (400 bytes) and `Map::draw` (432 bytes, see `MapDraw-research.md`). `_GLOBAL__I_` (28 bytes, `vHalf`) is matched.
 
 Notes:
 

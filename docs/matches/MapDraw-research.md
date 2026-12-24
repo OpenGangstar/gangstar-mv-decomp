@@ -1,7 +1,25 @@
-# Map::draw (nonmatching)
+# Map::draw research
+
+Update 2026-12-25: matched in `tu-map` (`src/game/hud/Map.cpp`), 432 bytes, round 29, 4 attempts in that visit (10 in total).
+
+What made it match:
+
+- The three vectors for `buildTextureTransform` are written in place in the call. GCC evaluates the arguments of a constructor from the
+  last to the first, so `vector2d<float>(centerX * (1 - zoom), centerY * (1 - zoom))` computes Y before X. This also explains the operand
+  order that r21-d19 could not explain. The first half of the function matched with this change alone.
+- A constructor call leaves a label that ends the basic block, and values are only moved to their use inside one block. `size` is built
+  by a constructor from the plain differences, so both differences come first. Both `abs()` results are named locals, so they come before
+  `x` and `y` are loaded.
+- `destination` is default constructed and filled member by member. A rectangle constructor converts all four values before it stores them.
+- In the constructor of `Map`, the source rectangle is built with four values. The form with position and size changes the store order.
+
+Attempts of round 29: in-place vectors with a rectangle constructor for `destination` (444 / 432); named size with `abs()` inside
+`getSize()` (432 / 432, 26 differing); `abs()` in the argument list (66 differing); the matched form (0 differing).
+
+The older history follows.
 
 - Symbol: `_ZN3Map4drawEv`, 0x2bb068, 432 B.
-- Source: `MapDraw.cpp`, the closest form (64 diff lines). Results are from the standalone probe; no unit was created.
+- The closest form then had 64 diff lines. Results are from the standalone probe; no unit was created.
 
 What the function does:
 - Builds the texture matrix with `buildTextureTransform<float>(rotation, centre, centre*(1-zoom), (zoom,zoom))`.
