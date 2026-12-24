@@ -1,0 +1,139 @@
+diff --git a/src/game/missions/AmbulanceSideMission.cpp b/src/game/missions/AmbulanceSideMission.cpp
+--- a/src/game/missions/AmbulanceSideMission.cpp
++++ b/src/game/missions/AmbulanceSideMission.cpp
+@@ -133,6 +133,43 @@
+ class NPC : public Character {
+ };
+ 
++class Vehicle {
++public:
++    void mobilize();
++    void immobilize();
++
++    unsigned char unknown0[0x3fb];
++    bool passengerAboard;                                       // +1019
++};
++
++class Player : public LevelObject {
++public:
++    static Player* s_player;
++};
++
++struct PlayerDispatch {
++    void* unknown0[17];
++    Vehicle* (*getVehicle)(Player*);                            // +68
++};
++
++inline Vehicle* playerVehicle()
++{
++    Player* player = Player::s_player;
++    return (*reinterpret_cast<const PlayerDispatch* const*>(player))->getVehicle(player);
++}
++
++class Script {
++public:
++    enum eType { TYPE_0 };
++    void run();
++};
++
++class ScriptManager {
++public:
++    static ScriptManager* getInstance();
++    Script* getScript(int id, Script::eType type) const;
++};
++
+ class PhysicAttributes {
+ public:
+     static unsigned short MATERIAL_TYPE_SIDEWALK;
+@@ -161,6 +198,8 @@
+         if (_M_start)
+             _M_end_of_storage.deallocate(_M_start, _M_end_of_storage._M_data - _M_start);
+     }
++    unsigned int size() const { return _M_finish - _M_start; }
++    T& operator[](unsigned int index) { return _M_start[index]; }
+     void clear()
+     {
+         if (_M_start != _M_finish)
+@@ -205,6 +244,8 @@
+         float maxDistance, unsigned short zone, unsigned short& node);
+     static void removeCheckpoint(Checkpoint*& checkpoint);
+     static void disableCheckpoints(CheckpointVector& checkpoints);
++    static bool isInCheckpointRange(vector3d<float> position, Checkpoint* checkpoint);
++    static bool isInCheckpointsRange(vector3d<float> position, CheckpointVector& checkpoints);
+     static void getCheckpoints(int type, CheckpointVector& checkpoints);
+     static int calculateTime(vector3d<float> from, vector3d<float> to, int speed, int level);
+     static float calculateMoney(vector3d<float> from, vector3d<float> to, int rate, int level);
+@@ -235,12 +276,15 @@
+     virtual int getObj1Message();
+     virtual int getObj2Message();
+ 
++    // Compared as a number in dropOff.
++    int startedState() const { return started; }
++
+ private:
+     Checkpoint* checkpoint;             // +0x20
+     CheckpointVector hospitals;         // +0x24
+-    Checkpoint* hospital;               // +0x30
+-    bool pickedUp;                      // +0x34
+-    bool delivered;                     // +0x35
++    int delay;               // +0x30
++    unsigned char started;                      // +0x34
++    bool inHospitalZone;                     // +0x35
+ };
+ 
+ void AmbulanceSideMission::end()
+@@ -281,7 +325,41 @@
+ {
+     removeCheckpoint(checkpoint);
+     disableCheckpoints(hospitals);
+-    hospital = 0;
++    delay = 0;
++}
++
++bool AmbulanceSideMission::dropOff(vector3d<float> position, int elapsed)
++{
++    if (!inHospitalZone) {
++        for (int i = 0; i < hospitals.size(); ++i) {
++            if (hospitals[i] && isInCheckpointRange(position, hospitals[i]))
++                inHospitalZone = true;
++        }
++    }
++    if (inHospitalZone) {
++        if (!playerVehicle()->passengerAboard) {
++            ScriptManager::getInstance()->getScript(79, Script::TYPE_0)->run();
++            playerVehicle()->immobilize();
++            delay = 600;
++            if (isInCheckpointsRange(position, hospitals))
++                disableCheckpoints(hospitals);
++            return false;
++        }
++        delay -= elapsed;
++        if (delay <= 300) {
++            if (startedState() > 0) {
++                started = false;
++                ScriptManager::getInstance()->getScript(78, Script::TYPE_0)->run();
++                return false;
++            }
++            if (delay <= 0) {
++                inHospitalZone = false;
++                playerVehicle()->mobilize();
++                return true;
++            }
++        }
++    }
++    return false;
+ }
+ 
+ void AmbulanceSideMission::begin(vector3d<float> origin, int newLevel, int& time, float& money)
+@@ -314,8 +392,8 @@
+     init();
+     checkpoint = 0;
+     getCheckpoints(45, hospitals);
+-    pickedUp = false;
+-    hospital = 0;
+-    delivered = false;
++    started = false;
++    delay = 0;
++    inHospitalZone = false;
+     active = false;
+ }
