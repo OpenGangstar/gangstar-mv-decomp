@@ -56,6 +56,7 @@ extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" void* memmove(void*, const void*, unsigned int);
 void CustomFree(void* pointer, int hint);
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+void* CustomAlloc(unsigned int size);
 
 inline void* operator new(unsigned int, void* place) { return place; }
 
@@ -258,14 +259,31 @@ struct TargetEntry {
     int value;
 };
 
-template<class T> class GameVector;
+// STLport 5.1 vector excerpts, as in src/game/world/Metro.cpp. One copy helper serves the growth
+// of every element type and erase.
+struct __true_type {};
 
-// Uncredited stand-in (local_extras) for the vector's out-of-line growth, the retail LOCAL
-// IPA clone of _M_insert_overflow at 0x2ce408 (94 bytes): same call shape, no body. See
-// nonmatching/missions/StoryManagerAddTargets.md for the near matches of the clone itself.
-void insertTargetOverflow(GameVector<TargetEntry>*, TargetEntry*, const TargetEntry&)
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+inline void* __copy_trivial(const void* first, const void* last, void* result)
 {
+    const unsigned int count = (const char*)last - (const char*)first;
+    return count ? (void*)((char*)memmove(result, first, count) + count) : result;
 }
+
+template<class T> class GameAllocator {
+public:
+    // Written out in the source: the inlined constructor ends the basic block, so the increment
+    // of newFinish in the growth function stays in front of the CustomFree call.
+    GameAllocator() {}
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
+        allocated = count;
+        return result;
+    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+};
 
 template<class T> class GameVector {
 public:
@@ -288,21 +306,20 @@ public:
     void push_back(const T& value)
     {
         if (finish != endOfStorage) {
-            new (finish) T(value);
+            *finish = value;
             ++finish;
         } else {
-            insertTargetOverflow(this, finish, value);
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
         }
     }
 
+    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
+                            bool atEnd);
+
     void erase(T* position)
     {
-        T* next = position + 1;
-        if (next != finish) {
-            const int bytes = reinterpret_cast<char*>(finish) - reinterpret_cast<char*>(next);
-            if (bytes != 0)
-                memmove(position, next, bytes);
-        }
+        if (position + 1 != finish)
+            __copy_trivial(position + 1, finish, position);
         --finish;
     }
 
@@ -310,6 +327,36 @@ public:
     T* finish;
     T* endOfStorage;
 };
+
+// The entry lists construct the new element in place.
+template<> inline void GameVector<TargetEntry>::push_back(const TargetEntry& value)
+{
+    if (finish != endOfStorage) {
+        new (finish) TargetEntry(value);
+        ++finish;
+    } else {
+        _M_insert_overflow(finish, value, __true_type(), 1, true);
+    }
+}
+
+// Growth of a vector of trivial elements, defined outside the class.
+template<class T>
+void GameVector<T>::_M_insert_overflow(T* position, const T& value, const __true_type&,
+                                       unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = GameAllocator<T>().allocate(length, length);
+    T* newFinish = static_cast<T*>(__copy_trivial(start, position, newStart));
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<T*>(__copy_trivial(position, finish, newFinish));
+    GameAllocator<T>().deallocate(start, endOfStorage - start);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
 
 #define STORY_MANAGER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Story\\StoryManager.cpp"
 
@@ -346,6 +393,7 @@ public:
     void clearEscapeList();
     void removeProtectTarget(LevelObject* object);
     void removeEscapeTarget(const LevelObject* object);
+    void addHitTarget(LevelObject* object);
     void removeHitTarget(LevelObject* object);
 
     static int s_bribeTimer;
@@ -600,4 +648,9 @@ void StoryManager::removeHitTarget(LevelObject* object)
             return;
         }
     }
+}
+
+void StoryManager::addHitTarget(LevelObject* object)
+{
+    hitTargets.push_back(object);
 }

@@ -23192,7 +23192,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN12StoryManager11getInstanceEv": {
@@ -23331,6 +23332,10 @@
         "_ZN12StoryManager15removeHitTargetEP11LevelObject": {
           "address": "0x2ce579",
           "kind": "code"
+        },
+        "_ZN12StoryManager12addHitTargetEP11LevelObject": {
+          "address": "0x2ce5b1",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -23343,6 +23348,11 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
         },
         "_Z11CustomAllocjPKcii": {
           "address": "0x281521",
@@ -23647,10 +23657,15 @@
         }
       },
       "local_extras": {
-        "_Z20insertTargetOverflowP10GameVectorI11TargetEntryEPS0_RKS0_": {
+        "_ZN10GameVectorI11TargetEntryE18_M_insert_overflowEPS0_RKS0_RK11__true_typejb.clone.1": {
           "retail_name": "_ZNSt6vectorISt4pairIP11LevelObjectiE13GameAllocatorIS3_EE18_M_insert_overflowEPS3_RKS3_RKSt11__true_typejb.clone.1",
           "address": "0x2ce409",
-          "size": 94
+          "size": 94,
+          "padding": "c046",
+          "verified": {
+            "sha256": "0cda6449c013a7e11e35f87c5fd8475953568cc06c24ffd1241f6dd51cc8df29",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       }
     },
