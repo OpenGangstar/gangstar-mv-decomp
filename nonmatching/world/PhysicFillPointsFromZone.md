@@ -8,7 +8,7 @@ The block order, the static material tables, the height clamp, the three inside 
 rotation, the park counter and the frame size follow retail. Open: the start value of one
 induction variable, the operand order of two sums and the registers.
 
-## Attempts (6 of 6, none left)
+## Attempts of the first visit (form 6 is no longer the kept source)
 
 1. Vector operators for the centre, unsigned counters, by-value range helper: arms in the
    wrong order, both table pointers walked.
@@ -81,3 +81,43 @@ placement of the real statics has not been verified, because form 6 failed befor
 No new form. One more way to number the corner values after the sums: GCC 4.4.0 inlines a helper early only if the estimated unit size does
 not grow. A corner helper that is above that limit is inlined after the early passes and then gets later versions than the sums.
 Whether the helper here is near the limit was not measured. Attempts: 7 counted (6 earlier, 1 in round 21). In round 21 one snippet repeated its triangle loop and nested vertex lookup with fewer fields. Under the stricter snippet rule these count as attempts, although none was compared with retail and the function itself was not compiled in a changed form.
+
+## Round 29 (attempts 8 to 13; 13 counted in total)
+
+The saved source is now attempt 10: 932 bytes as in retail, 177 differing bytes with relocation
+targets masked. Literal pool words and .bss offsets are not masked, so this count includes them.
+
+- 8: three `packedVertex` values and `const vector3df center(sumX, sumY, sumZ)`: 960 bytes. The
+  induction variable starts at 2 as in retail, but every load is delayed into its sum.
+- 9: `vector3df center;` followed by three component assignments: 928 bytes. Y and Z are
+  converted early and X late, as in retail. Compare operands reversed.
+- 10 (**kept**): the same inside `heightmapCenter`, with corners from `GetHeightmapPosition`
+  and `materialCount` declared before `materials`: the compares and stack slots agree.
+- 11: the index is read before the position table and the clamp takes the high limit first:
+  928 bytes, 629 different. The vertex helper took an `unsigned short`, which lost the
+  induction variable of the third corner. This composition also held a small extra function
+  that used numContacts.
+- 12: vertex helper `(int region, int index)` with the index in a local: 932 bytes, 345 different.
+- 13: a row pointer `s_heightmapIndex[region]` and a helper `(indices, index)`: 932 bytes, 345
+  different, apparently the same code as 12.
+
+Causes seen in the dumps and the disassembly:
+
+- Expansion delays every single-use load inside a block. The label left by a directly called
+  inline constructor (`vector3df center;`) ends the block, so Y and Z stay early. The live range
+  shrinking pass then sinks only X.
+- Reading the index first (11 to 13) gives retail's order of the two GOT loads (r9 index table,
+  fp position table), and the high-first clamp gives retail's order of the zone limits. The
+  saved form has neither. The stack slots of the corner values then change, which costs more
+  bytes than the two corrections gain.
+
+Remaining in form 10: the order of the two GOT loads and of the zone limits, the order in which
+the rotation components are copied (retail Y, Z, X, W; ours W, Z, Y, X), and registers that
+probably follow from these. In our object the function statics also start 4 bytes earlier than
+in retail, because numContacts is placed after them; retail has numContacts first. Its
+users in retail are UpdateManagedBroadPhase and ContactListener::Persist, neither of which is
+in the unit yet, so the offsets may only agree once one of them is matched. Not proved.
+
+Next: find what orders the rotation components after scalar replacement, and which corner value
+order gives retail's slots together with the index-first helper. Form 10 with only the high-first
+clamp has not been compiled.
