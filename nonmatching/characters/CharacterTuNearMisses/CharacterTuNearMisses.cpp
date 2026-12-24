@@ -1908,37 +1908,6 @@ void Character::Update(int elapsed)
         onAttacked();
 }
 
-bool Character::canMoveInCover(bool left) const
-{
-    const b2Vec2& position = body->GetPosition();
-    b2Segment segment;
-    const b2Vec2 normal(coverNormal.X, coverNormal.Y);
-    segment.p1 = position;
-    const b2Vec2 behind = position - normal;
-    const b2Vec2 side(-coverNormal.Y, coverNormal.X);
-    const b2Vec2 offset = 1.001f * side;
-    if (left) {
-        segment.p1 = segment.p1 - side;
-        segment.p2 = behind - offset;
-    } else {
-        segment.p1 = segment.p1 + side;
-        segment.p2 = behind + offset;
-    }
-    float fraction;
-    b2Vec2 point;
-    const int result = getCoverPoint(m_coverShape, fraction, point, segment, m_crouched, false);
-    if (gDebugNPCCover) {
-        glitch::video::SColor color(255, 255, 255, 255);
-        GS3DStuff::drawShape(m_coverShape, color);
-        if (result != -1) {
-            color.g = 0;
-            color.r = 0;
-        }
-        GS3DStuff::drawSegment(segment, 400.0f, color);
-    }
-    return result != -1;
-}
-
 void Character::moveOutOfVehicle(bool)
 {
     if (doorIndex == 2)

@@ -15,7 +15,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 |---|---|---|---|---|
 | `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
-| `canMoveInCover(bool) const` | 0x3115e4 | 336 / 336 | 38 | 6 |
 | `collisionWithVehicle(Vehicle*, vector3df)` | 0x315f94 | 962 / 962 | see below | 6 |
 | `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
@@ -40,7 +39,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   distance on the stack, as in retail. The remaining difference is register allocation: retail keeps
   the closest vehicle in sl and spills the offset of `tagger` (0x114); ours spills the closest vehicle.
   The code after the loop differs as a result. Two inline type queries are needed to avoid a range check.
-- `canMoveInCover`: see `../Character-canMoveInCover-003115e5/README.md`.
+- `canMoveInCover`: matched in round 29, see `docs/matches/Character-canMoveInCover-research.md`. Leave its declarations out of `declarations-6.patch`.
 - `roundCorner`: comparing with `vector3df()` through an inline `operator==` and using the shared vector
   operators gives the same bytes as `../CharacterRoundCorner.cpp`. That is its fifth attempt.
 - `collisionWithVehicle`: same instructions apart from register choice and one block. Retail keeps

@@ -1,4 +1,19 @@
-# Character::canMoveInCover(bool) const (`_ZNK9Character14canMoveInCoverEb`, 0x3115e4, 336 B)
+# Character::canMoveInCover(bool) const (`_ZNK9Character14canMoveInCoverEb`, 0x3115e4, 336 B) - matched
+
+## Update 2026-12-25: matched
+
+In `src/game/characters/Character.cpp` (`tu-character`), attempts used: 7 (one in round 29). The unit is EXACT with 269 selections.
+
+Retail loads the Y component of the cover normal twice with no store between the reads. The missing step was that GCC 4.4 value
+numbering compares access paths, not addresses: two reads of the same address through different types stay separate in the tree
+passes. The RTL pass then merges the X loads (same mode) and leaves Y alone, because the negation reads it as an integer. So
+`segment.p1 = position` comes first, the normal is read as a `b2Vec2` (`CharacterCoverView`) and the side vector is read from the
+`vector3d` member. Which cast the original source used is not known; the view is this project's.
+
+`setMoveAnimation` (0x30ee14) depends on declaration ids: with the two `b2Vec2` operators declared before it, two of its constants
+change. They are declared next to `canMoveInCover` for that reason.
+
+## Earlier notes (nonmatching)
 
 Status: nonmatching after 6 attempts. Source: `canMoveInCover` in
 `../CharacterTuNearMisses/CharacterTuNearMisses.cpp` with `declarations-6.patch`.

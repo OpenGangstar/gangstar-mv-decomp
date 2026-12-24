@@ -568,6 +568,7 @@ const float PI = 3.14159265359f;
 }
 extern bool gDebugPathFinding;
 extern bool gDebugCharacter;
+extern bool gDebugNPCCover;
 static const char kLeftHandWeaponNode[] = "l_h_weapon-node";
 static const char kRightHandWeaponNode[] = "r_h_weapon-node";
 extern "C" char* strstr(const char* text, const char* pattern);
@@ -2808,6 +2809,10 @@ inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
     return a.x * b.x + a.y * b.y;
 }
 
+struct b2Segment {
+    b2Vec2 p1, p2;
+};
+
 class b2Body {
 public:
     void SetXForm(const b2Vec2& position, float angle);
@@ -2817,6 +2822,7 @@ public:
     void* CreateShape(b2ShapeDef* def);
     void SetMassFromShapes();
     float GetAngle() const { return m_angle; }
+    const b2Vec2& GetPosition() const { return m_xf.position; }
     unsigned char _g4[0x4 - S_b2Body];
     b2XForm m_xf;  // +0x4 character-move-covered
     unsigned char _g1c[0x1c];
@@ -3281,6 +3287,8 @@ public:
     void updateCameraOffset(float amount);
     static bool onMeleeHitAnimationEnd(Character* character, AnimationManager::Clip clip);
     void moveCovered(float x, float y);
+    static int getCoverPoint(b2Shape* shape, float& fraction, b2Vec2& point, b2Segment& segment, bool side, bool);
+    bool canMoveInCover(bool left) const;
     void showBloodPuddle(const glitch::core::vector3d<float>& position, bool idleDeath);
     void removeBloodPuddle();
     bool getNextWaypoint(glitch::core::vector3d<float>& out);
@@ -4256,6 +4264,8 @@ public:
     static void* FindAMesh(glitch::scene::ISceneNode* node);
     static unsigned int s_dt;
     static void draw3DLineBuffered(const Vector3& origin, const Vector3& endpoint, glitch::video::SColor color);
+    static void drawShape(b2Shape* shape, glitch::video::SColor color);
+    static void drawSegment(b2Segment segment, float height, glitch::video::SColor color);
 };
 
 class WeaponManager {
@@ -7794,6 +7804,56 @@ void Character::rotate(float angle, float)
         rotation *= rotationAroundZ(angle * glitch::core::DEGTORAD);
         attachNode->setRotation(rotation);
     }
+}
+
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    return b2Vec2(a.x + b.x, a.y + b.y);
+}
+
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    return b2Vec2(a.x - b.x, a.y - b.y);
+}
+
+// The cover normal of Character read as the two-dimensional vector that Box2D uses. Retail loads its Y
+// twice in canMoveInCover, so the two reads went through different types there.
+struct CharacterCoverView {
+    unsigned char _g0[0x3f4];
+    b2Vec2 normal;  // +0x3f4
+};
+
+// Looks for cover one step further to the given side of the body.
+bool Character::canMoveInCover(bool left) const
+{
+    const b2Vec2& position = body->GetPosition();
+    b2Segment segment;
+    segment.p1 = position;
+    const CharacterCoverView* const cover = reinterpret_cast<const CharacterCoverView*>(this);
+    const b2Vec2 normal(cover->normal.x, cover->normal.y);
+    const b2Vec2 behind = position - normal;
+    const b2Vec2 side(-coverNormal.Y, coverNormal.X);
+    const b2Vec2 offset = 1.001f * side;
+    if (left) {
+        segment.p1 = segment.p1 - side;
+        segment.p2 = behind - offset;
+    } else {
+        segment.p1 = segment.p1 + side;
+        segment.p2 = behind + offset;
+    }
+    float fraction;
+    b2Vec2 point;
+    const int result = getCoverPoint(m_coverShape, fraction, point, segment, m_crouched, false);
+    if (gDebugNPCCover) {
+        glitch::video::SColor color(255, 255, 255, 255);
+        GS3DStuff::drawShape(m_coverShape, color);
+        if (result != -1) {
+            color.g = 0;
+            color.r = 0;
+        }
+        GS3DStuff::drawSegment(segment, 400.0f, color);
+    }
+    return result != -1;
 }
 
 void Character::reparentToWorld()
