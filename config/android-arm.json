@@ -7108,6 +7108,10 @@
           "kind": "code",
           "address": "0x2e21d9"
         },
+        "_ZN5Trail6UpdateERN6glitch4core8vector3dIfEES4_b": {
+          "kind": "code",
+          "address": "0x2e2355"
+        },
         "_ZN5Trail19CreateMeshSceneNodeEv": {
           "kind": "code",
           "address": "0x2e2539"
@@ -7261,6 +7265,24 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
         }
       },
       "external_globals": {
