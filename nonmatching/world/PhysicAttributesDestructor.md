@@ -43,3 +43,18 @@ edge frequencies than ours. This is an inference from the listing; no dump was r
 Retail has a second copy of the test at the head of the loop over the last vector, placed before the `m_infos` block. It addresses `this` through r0, which only happens to a
 block that already existed before the register copies are propagated. It is therefore not a copy made by the block reordering, as assumed above. What makes the
 copy, source or a tree pass, was not found. An early `return` is ruled out, because GCC sends it to the label before the member destructors. No form to propose. Attempts: 6 of 6.
+
+## Round 29 (r29-w1, no attempt used)
+
+The saved form was rebuilt unchanged in the present unit: 284 bytes against 296 for both destructors.
+
+- The reversed loads on the main path need no other source order. Retail has the store `m_infos = 0`, both loads and the comparison in one basic
+  block. The zero and `finish` both use r3, so `finish` has to wait for the store and the scheduler puts `start` first. Ours has the
+  loads in a block of their own, because two paths lead to it.
+- So the only cause is that the block `finish`, `start`, comparison exists twice before register allocation, once for each path. The copy for
+  a pool id of 50 or more still has its comparison, so jump threading did not make it: threading copies a block only when the result is known.
+  A `return` in a destructor goes to a label in front of the member cleanups, so it does not copy them either.
+- The four bytes in GetRandomDestination (attempt 6) come from the order of a hash table keyed by declaration numbers (127 slots), see
+  `docs/matches/PhysicAttributes-SetHeightAttributes-research.md`. Any change in the number of temporaries before that function can move them.
+
+No form to propose. Attempts: 6 of 6.
