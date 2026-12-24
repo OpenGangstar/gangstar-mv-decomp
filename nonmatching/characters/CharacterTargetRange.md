@@ -14,3 +14,15 @@ Source: `CharacterTargetRange.cpp`, 336 / 336. Attempts: 6 (limit reached).
 Form proposed (medium).
 
 Free recheck 2026-12-25 (not counted): `round21-misses.patch` in today's `tu-character`: 336/336, 53 differing bytes.
+
+## Round 29 diagnosis (no attempt used, 26 in total)
+
+The simulator reproduces the saved form (`round21-misses.patch`), so the clamp order at +0xf6 is only a matter of frequencies. The body behind the
+length test has 2272 (78.36% for `target`, 29% for the length). That is above 2000, the limit of the second trace round, so the block starts a
+trace of its own and both sides of `dot < -1.0f` (1136 each) are tied afterwards. Retail's order results if
+
+- the body has less than 2000: `target` at 68.5% or less with 29% for the length, or
+- the block that loads -1.0f is at least 1 hotter than the other side. With a body frequency of 2465 (85% * 29%) jump threading could give 1233 and 1232.
+
+Nesting everything in `if (target)` gives 69.8% * 29% = 2024, just above the limit, so it does not help. 85% needs a `target` test without
+the call heuristic and without an early return. No source form is known for either; nothing was compiled. The clamp itself is right.
