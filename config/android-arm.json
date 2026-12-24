@@ -33052,16 +33052,13 @@
         "_ZN11ASpriteData4SwapEv": {
           "address": "0x3659a9",
           "kind": "code"
+        },
+        "_ZN11ASpriteData6Module4SwapEv": {
+          "kind": "code",
+          "address": "0x365599"
         }
       },
       "verification_mode": "miami_tu_v1",
-      "external_functions": {
-        "_ZN11ASpriteData6Module4SwapEv": {
-          "address": "0x365599",
-          "size": 234,
-          "sha256": "1b4f2240b6289e0e487389922fba19e36e489d918d6d62600b4d993efb7c2d42"
-        }
-      },
       "tu": {
         "name": "ASpriteData.cpp",
         "file_symbol_index": 15924

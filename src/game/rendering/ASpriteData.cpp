@@ -2,8 +2,7 @@
 // (STT_FILE #15924), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
 // former per-function units (ASpriteData.cpp constructors, ASpriteDataRecordSwaps.cpp,
 // ASpriteDataImageSwap.cpp, ASpriteDataFrameSwap.cpp, ASpriteDataSwap.cpp and
-// ASpriteData::Debug from ASpriteStubs.cpp). Functions appear in retail address order;
-// ASpriteData::Module::Swap is not matched yet and is only declared.
+// ASpriteData::Debug from ASpriteStubs.cpp). Functions appear in retail address order.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/rendering/ASpriteData.cpp:22-36,190-226 and src/game/core/ASpriteData.h.
@@ -130,6 +129,18 @@ void ASpriteData::AFrame::Swap()
     swapOnBigEndian(unknown2);
     swapOnBigEndian(unknown4);
     swapOnBigEndian(unknown6);
+}
+
+void ASpriteData::Module::Swap()
+{
+    if (kind == 0) {
+        swapOnBigEndian(unknown2);
+        swapOnBigEndian(unknown4);
+    } else {
+        swapOnBigEndian(*reinterpret_cast<int*>(&unknown1));
+    }
+    swapOnBigEndian(width);
+    swapOnBigEndian(height);
 }
 
 void ASpriteData::Image::Swap()
