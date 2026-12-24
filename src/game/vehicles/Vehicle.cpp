@@ -599,10 +599,30 @@ public:
     MorphingRecord* morphing;  // +0x164
 };
 
+struct SMaterialImage {
+    unsigned char unobserved0[16];
+    IReferenceCounted* texture;                // +0x10, an ITexture, held here by its base
+};
+struct SMaterialSampler {
+    SMaterialImage* image;                     // +0x00
+};
+struct SMaterialParameter {
+    unsigned char unobserved0[8];
+    int type;                                  // +0x08
+    unsigned char unobserved0c[8];
+    SMaterialSampler** sampler;                // +0x14
+};
+struct SMaterial {
+    unsigned char unobserved0[16];
+    int parameterCount;                        // +0x10
+    SMaterialParameter* parameters;            // +0x14
+};
+
 class CColladaDatabase {
 public:
     static CAnimator* constructAnimator(const char* name, CColladaFactory* factory);
     static CColladaFactory DefaultFactory;
+    const SMaterial* getMaterial(const char* name) const;
 };
 
 class CSkinnedMeshSceneNode : public scene::ISceneNode {
@@ -1431,7 +1451,7 @@ public:
     LevelObject();
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);       // 0
     virtual void dropSceneNode();
-    virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual void* setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
     virtual ~LevelObject();
     virtual void aiSetSource(LevelObject*);                               // 5
     virtual LevelObject* aiGetSource() const;
@@ -1669,6 +1689,9 @@ struct VehicleWheel {
     Trail* trail;                               // +0x44
 };
 
+extern int gNumPooledSmoke;
+extern int gNumPooledFire;
+
 class Vehicle : public LevelObject, public MarkerInterface {
 public:
     // Declared first: the key function. Its definition below makes this file
@@ -1680,7 +1703,7 @@ public:
     // LevelObject overrides that retail _ZTV7Vehicle holds. Several are retail-WEAK
     // copies kept from other translation units; they are declared out of line here so
     // this file does not emit them.
-    virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual void* setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
     virtual void aiSetDestination(LevelObject*);
     virtual LevelObject* aiGetDestination() const;
     virtual int getProperty(int) const;
@@ -2074,7 +2097,7 @@ public:
     float init268;                                  // +0x268
     float groundOffset;                             // +0x26c
     glitch::scene::ISceneNode* enabledSceneNode;    // +0x270
-    unsigned char unobserved274[0x278 - 0x274];
+    glitch::scene::ISceneNode* shadowNode;          // +0x274
     glitch::scene::ISceneNode* skinNode;            // +0x278
     glitch::scene::ISceneNode* beaconNode;          // +0x27c
     Character* driver;                              // +0x280
@@ -5067,6 +5090,165 @@ Vehicle::~Vehicle()
     passengers.clear();
 }
 
+static const char s_doorFrontLeftNode[] = "dummy_door_front_left-node";
+static const char s_doorFrontRightNode[] = "dummy_door_front_right-node";
+static const char s_sittingPosition0Node[] = "player_sitting_position_00-node";
+static const char s_sittingPosition1Node[] = "player_sitting_position_01-node";
+static const char s_bodySkinMorpherMesh[] = "car_body-mesh-morpher-skin";
+static const char s_shadowNode[] = "shadow-node";
+static const char s_smokeDummyNode[] = "dummy_p_smoke_00-node";
+static const char s_smokeEffect[] = "./p_smoke_00.bdae";
+static const char s_fireEffect[] = "./p_fire_00.bdae";
+static const char s_carTextureDamageMaterial[] = "car_texture_damage";
+
+struct ShadowRenderLink {
+    int unobserved0;
+};
+
+class ShadowRenderable : public ShadowRenderLink {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void setRenderingLayer(int layer); // slot 53 (+212)
+};
+
+inline ShadowRenderable* getRenderable(ShadowRenderLink* link)
+{
+    return link ? static_cast<ShadowRenderable*>(link) : 0;
+}
+
+struct RootSetupRecord {
+    unsigned char unobserved0[8];
+    void* value;                               // +8
+};
+
+struct RootSceneNodeView {
+    unsigned char unobserved0[244];
+    ShadowRenderLink* renderLink;              // +244
+    unsigned char unobserved248[328 - 248];
+    glitch::collada::CColladaDatabase database; // +328
+    unsigned char unobserved329[356 - 329];
+    RootSetupRecord* record;                   // +356
+};
+
+typedef boost::intrusive_ptr<glitch::IReferenceCounted> TextureHandle;
+
+static inline TextureHandle getMaterialTexture(const glitch::collada::CColladaDatabase& database, const char* name)
+{
+    TextureHandle texture;
+    const glitch::collada::SMaterial* material = database.getMaterial(name);
+    if (material) {
+        for (int i = 0; i < material->parameterCount; ++i) {
+            const glitch::collada::SMaterialParameter& parameter = material->parameters[i];
+            if (parameter.type == 11 && *parameter.sampler) {
+                texture = (*parameter.sampler)->image->texture;
+                break;
+            }
+        }
+    }
+    return texture;
+}
+
+void* Vehicle::setupSceneNode(int index, glitch::scene::ISceneNode* node, int flags, void** nodes)
+{
+    using namespace glitch;
+    void* result = LevelObject::setupSceneNode(index, node, flags, nodes);
+    Application::GetInstance();
+    RootSceneNodeView* root = reinterpret_cast<RootSceneNodeView*>(node);
+    nodes[0] = root->record->value;
+
+    scene::ISceneNodeAnimator* animator =
+        collada::CColladaDatabase::constructAnimator((const char*)enterAnim, &collada::CColladaDatabase::DefaultFactory);
+    animator->getTimelineCtrl()->setLoop(false);
+    animator->getTimelineCtrl()->setCurrentTime(animator->getTimelineCtrl()->endTime);
+    node->addAnimator(animator);
+    nodes[1] = animator;
+    animator->drop();
+
+    animator = collada::CColladaDatabase::constructAnimator((const char*)exitAnim, &collada::CColladaDatabase::DefaultFactory);
+    animator->getTimelineCtrl()->setLoop(false);
+    animator->getTimelineCtrl()->setCurrentTime(animator->getTimelineCtrl()->endTime);
+    node->addAnimator(animator);
+    nodes[2] = animator;
+    animator->drop();
+
+    nodes[3] = node->getSceneNodeFromUID(s_doorFrontLeftNode);
+    nodes[4] = node->getSceneNodeFromUID(s_doorFrontRightNode);
+    nodes[5] = node->getSceneNodeFromUID(s_sittingPosition0Node);
+    nodes[6] = node->getSceneNodeFromUID(s_sittingPosition1Node);
+    nodes[9] = node->getSceneNodeFromUID(s_bodySkinMorpherMesh);
+
+    scene::ISceneNode* shadow = node->getSceneNodeFromUID(s_shadowNode);
+    shadowNode = shadow;
+    if (shadow)
+        getRenderable(reinterpret_cast<RootSceneNodeView*>(shadow)->renderLink)->setRenderingLayer(1);
+    nodes[10] = shadow;
+
+    nodes[12] = node->getSceneNodeFromUID(s_smokeDummyNode);
+    if (nodes[12]) {
+        nodes[13] = (void*)SceneNodeManager::getInstance()->findOrCreatePool(s_smokeEffect, gNumPooledSmoke, 0);
+        nodes[14] = (void*)SceneNodeManager::getInstance()->findOrCreatePool(s_fireEffect, gNumPooledFire, 0);
+    }
+    dayEnvMap = true;
+
+    TextureHandle texture = getMaterialTexture(root->database, s_carTextureMaterial);
+    TextureHandle damageTexture = getMaterialTexture(root->database, s_carTextureDamageMaterial);
+    nodes[7] = texture.get();
+    nodes[8] = damageTexture.get();
+    return result;
+}
+
 void Vehicle::playSiren()
 {
     sirenChannel = SoundManager::getInstance()->play3D(115, GetPosition(), true, true, 2000);
@@ -5087,7 +5269,6 @@ void Vehicle::addPassenger(Character* passenger)
     passengers.push_back(passenger);
 }
 
-static const char s_bodySkinMorpherMesh[] = "car_body-mesh-morpher-skin";
 static const char s_bodyMorpherMesh[] = "car_body-mesh-morpher";
 static const char s_bodyMesh[] = "car_body-mesh";
 

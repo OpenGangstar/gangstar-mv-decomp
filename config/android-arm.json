@@ -2127,6 +2127,10 @@
           "kind": "code",
           "address": "0x34d221"
         },
+        "_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
+          "kind": "code",
+          "address": "0x34d4b9"
+        },
         "_ZN7Vehicle9playSirenEv": {
           "kind": "code",
           "address": "0x34d755"
@@ -2210,6 +2214,16 @@
       },
       "verification_mode": "miami_tu_v1",
       "external_functions": {
+        "_ZNK6glitch7collada16CColladaDatabase11getMaterialEPKc": {
+          "address": "0x475051",
+          "size": 60,
+          "sha256": "f5387e1557ad5a188c82aec901e32793fce82026c04398cbec93d386ee2e7958"
+        },
+        "_ZN11LevelObject14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
+          "address": "0x29f72d",
+          "size": 20,
+          "sha256": "be5afcf2e30d2c61f09d1e3aa02d9c085b1f6000ce205d8fc2bda2ab8e269589"
+        },
         "_Z10CustomFreePvi": {
           "address": "0x2813b9",
           "size": 96,
@@ -3013,6 +3027,12 @@
         }
       },
       "external_globals": {
+        "gNumPooledFire": {
+          "got_slot": "0x676130"
+        },
+        "gNumPooledSmoke": {
+          "got_slot": "0x676498"
+        },
         "_Z19aTransitionCallbackPN6glitch5scene19ITimelineControllerEPv": {
           "got_slot": "0x676f70"
         },
@@ -3113,6 +3133,53 @@
         "_ZTV7Vehicle"
       ],
       "local_rodata": {
+        ".rodata._ZL12s_fireEffect": {
+          "address": "0x5bd3ec",
+          "size": 20,
+          "sha256": "056736fa8542c8b84d161cf7882ca12a3e41b3c201dc0b2b944fc67f1c68f87b",
+          "merged_foreign": true
+        },
+        ".rodata._ZL12s_shadowNode": {
+          "address": "0x5bd44c",
+          "size": 12,
+          "sha256": "75f23fb1027083744d21340d97a84830568f12979349a088ed34d6c847c1ecc8",
+          "merged_foreign": true
+        },
+        ".rodata._ZL26s_carTextureDamageMaterial": {
+          "address": "0x5c2a2c",
+          "size": 20,
+          "sha256": "6efb632c7f649b2f260ce47c0b8f2ce04563b060d8542f9c8a511e99a3605280"
+        },
+        ".rodata._ZL13s_smokeEffect": {
+          "address": "0x5c2a18",
+          "size": 20,
+          "sha256": "ad350fc66a77e02ccde6b1af25b1e21b870a6a60821d97c260d0bbbd759f833e"
+        },
+        ".rodata._ZL16s_smokeDummyNode": {
+          "address": "0x5c2a00",
+          "size": 24,
+          "sha256": "7f050fafb5d905f05c9140704ff44fdb926a22b267bfeb284eeb5d450561fbb1"
+        },
+        ".rodata._ZL22s_sittingPosition1Node": {
+          "address": "0x5c29e0",
+          "size": 32,
+          "sha256": "46ea86d11b81ac2f5a6286d13f51e4abdc257c21c160d6ee5da4c8ab401a02ef"
+        },
+        ".rodata._ZL22s_sittingPosition0Node": {
+          "address": "0x5c29c0",
+          "size": 32,
+          "sha256": "81b34ea239d3ac92f6f90e4b5e7ee0fc8c2bed82d802e3d61f113ccfbad555ad"
+        },
+        ".rodata._ZL20s_doorFrontRightNode": {
+          "address": "0x5c29a4",
+          "size": 28,
+          "sha256": "9c9baec8e98f36a6f8e8fe6ebdebef24dcd845e250c64b9c45da923cf684c8e4"
+        },
+        ".rodata._ZL19s_doorFrontLeftNode": {
+          "address": "0x5c2988",
+          "size": 28,
+          "sha256": "faa4a19f190c13a37c85a2871f4560ebddd41cb63afca605987345d1bc3fc23c"
+        },
         ".rodata._ZL14s_carCloseDoor": {
           "address": "0x5c2844",
           "size": 16,
