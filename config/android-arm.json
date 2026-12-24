@@ -20241,6 +20241,10 @@
           "kind": "code",
           "address": "0x2e529d"
         },
+        "_ZN7Mission3endEv": {
+          "address": "0x2e530d",
+          "kind": "code"
+        },
         "_ZNK7Mission14getMissionMaskEii": {
           "kind": "code",
           "address": "0x2e53f5"
@@ -20362,10 +20366,35 @@
           "size": 40,
           "sha256": "9491130e3c24d2113660299ff2ebd907ec72881b73b84d28b5f7a4f39ad0eb40"
         },
+        "_ZN12SoundManager16setJustSfxVolumeEf": {
+          "address": "0x36eab9",
+          "size": 84,
+          "sha256": "ce2ce43cffc3f78c6f7099d9d366a3f6ba07fa5d6353c6855d7d7e7a7c5753d1"
+        },
+        "_ZN12SoundManager17playPriorityAudioEib": {
+          "address": "0x370801",
+          "size": 68,
+          "sha256": "91a9734bfd9cc0a342a324479099fd27adebf5b4d0e7b62fc2f6e0f3c8592a17"
+        },
+        "_ZN12SoundManager4stopEiif": {
+          "address": "0x36f651",
+          "size": 216,
+          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
+        },
         "_ZN13ScriptManager11getInstanceEv": {
           "address": "0x308d89",
           "size": 84,
           "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN18AchievementManager17recordMissionCashEi": {
+          "address": "0x2cd585",
+          "size": 26,
+          "sha256": "df71e8f53d1f45247df0c8c0ec12ec56b9eefab51b293908cbc6581f9f06982e"
+        },
+        "_ZN18AchievementManager18recordMissionEndedEv": {
+          "address": "0x2cd441",
+          "size": 20,
+          "sha256": "419efa961b0444c0fbab6e3de522e8a98dfea931e3ba19228d455c30b6ddf416"
         },
         "_ZN18WantedLevelManager11getInstanceEv": {
           "address": "0x28861d",
@@ -20387,10 +20416,20 @@
           "size": 24,
           "sha256": "714b04a971e126cf855a381a1503501b36b993766fdd1e6f4f667587da7575d2"
         },
+        "_ZN6Player7addCashEii": {
+          "address": "0x328389",
+          "size": 52,
+          "sha256": "303e02b8b50bd5d81d909fe963bcee8223937222c694e62843ada59c575dea90"
+        },
         "_ZN6glitch5video9C2DDriver15draw2DRectangleENS0_6SColorERKNS_4core4rectIiEEPS6_": {
           "address": "0x4682c9",
           "size": 144,
           "sha256": "49cd32d7cd036fbe231e52e36cc9abb7f9f2c5344c058c5dcec2636c90d1631a"
+        },
+        "_ZN7Message10setMessageEiiN11MenuManager5eTextE": {
+          "address": "0x2bb435",
+          "size": 108,
+          "sha256": "8945fb4f0afb094e6ea78ad0e8cbf606c919c2100bef219528ba66e50e2be7fd"
         },
         "_ZN7Message12clearMessageEb": {
           "address": "0x2bb415",
@@ -20411,6 +20450,11 @@
           "address": "0x2836cd",
           "size": 28,
           "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
+        },
+        "_ZNK12SoundManager12getSfxVolumeEv": {
+          "address": "0x36e495",
+          "size": 36,
+          "sha256": "d5a39247ac86e586a92d942eea0ad5e20da5c77d36b1fb805799d3cd7e8616f6"
         },
         "_ZNK13ScriptManager16isChapterStartupEPK6Script": {
           "address": "0x306e85",
@@ -20464,6 +20508,9 @@
       "external_globals": {
         "_ZN11CHudManager12s_hudManagerE": {
           "got_slot": "0x67702c"
+        },
+        "_ZN18AchievementManager20s_achievementManagerE": {
+          "got_slot": "0x6744d8"
         },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"

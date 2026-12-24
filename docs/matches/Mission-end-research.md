@@ -1,4 +1,15 @@
-# Mission::end (0x2e530c, 232 bytes)
+# Mission::end (0x2e530c, 232 B): research record
+
+## Update 2026-12-25: matched (round 29, attempt 9)
+
+The statements are those of the earlier body. The two manager pointers are now declared const:
+`static CHudManager* const s_hudManager` and `static AchievementManager* const s_achievementManager`.
+
+A load from const memory gets a REG_EQUIV note, and GCC then lowers the memory cost of the pseudo that holds the pointer. `achievements` no
+longer ties with the shared zero in the register allocation, so the zero takes r6 and the manager r7. The other functions of the
+unit keep their bytes.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Status: nonmatching (register allocation and scheduling). Source is in
 MissionEnd.cpp.

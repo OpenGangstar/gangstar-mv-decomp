@@ -90,7 +90,7 @@ public:
 
 class MenuManager {
 public:
-    enum eText { ObjectiveText = 10, Text11 = 11 };
+    enum eText { MissionText = 9, ObjectiveText = 10, Text11 = 11 };
     static MenuManager* getInstance();
     void setText(eText slot, int id, int* parameters);
 };
@@ -115,6 +115,10 @@ public:
     static SoundManager* getInstance();
     int fireAndForget(int sound, const glitch::core::vector3d<float>* position, bool loop,
         int volume);
+    void stop(int sound, int channel, float fade);
+    float getSfxVolume() const;
+    void setJustSfxVolume(float volume);
+    void playPriorityAudio(int sound, bool loop);
 };
 
 class Message {
@@ -127,6 +131,7 @@ public:
     virtual void slot15(); virtual void slot16();
     virtual void showMessage(int text, int duration, int priority); // +68
     void clearMessage(bool clearAnimation);
+    void setMessage(int text, int duration, MenuManager::eText type);
 };
 
 class CHudManager {
@@ -136,7 +141,8 @@ public:
     unsigned char unknown200[4];
     Message* objectiveMessage;      // +204
     void hideMinisave();
-    static CHudManager* s_hudManager;
+    // The declaration is const: end() depends on it (see docs/matches/Mission-end-research.md).
+    static CHudManager* const s_hudManager;
 };
 
 class Stream {
@@ -172,9 +178,18 @@ private:
 
 class Player {
 public:
+    void addCash(int amount, int duration);
     void clearPhotoTargets();
 
     static Player* s_player;
+};
+
+class AchievementManager {
+public:
+    void recordMissionCash(int cash);
+    void recordMissionEnded();
+
+    static AchievementManager* const s_achievementManager;
 };
 
 class WantedLevelManager {
@@ -243,6 +258,7 @@ class Mission {
 public:
     enum State {
         STATE_RUNNING = 4,
+        STATE_ENDED = 5,
         STATE_FAILED = 6
     };
 
@@ -270,6 +286,7 @@ public:
     int getMissionMask(int chapter, int mission) const;
     void load(const char* file);
     void fail();
+    bool end();
     bool startSilent(int missionId);
 
 private:
@@ -527,6 +544,35 @@ bool Mission::startSilent(int missionId)
     ScriptManager* scriptManager = ScriptManager::getInstance();
     chapterStartup = scriptManager->isChapterStartup(ScriptManager::getInstance()->currentScript);
     CHudManager::s_hudManager->hideMinisave();
+    return true;
+}
+
+bool Mission::end()
+{
+    if (currentMissionId < 0)
+        return false;
+    clearConditions();
+    textTimer = 3000;
+    textDuration = 3000;
+    setTextToPrint(missions[currentMissionId]->unknown8);
+    CHudManager::s_hudManager->missionMessage->setMessage(currentMessage, textDuration,
+        MenuManager::MissionText);
+    Player::s_player->addCash(missions[currentMissionId]->unknown0, textDuration);
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+    achievements->recordMissionCash(missions[currentMissionId]->unknown0);
+    Player::s_player->clearPhotoTargets();
+    state = STATE_ENDED;
+    chapterStartup = false;
+    SoundManager* sound = SoundManager::getInstance();
+    sound->stop(17, -1, 0.0f);
+    savedSfxVolume = sound->getSfxVolume();
+    sound->setJustSfxVolume(0.0f);
+    sound->playPriorityAudio(15, false);
+    achievements->recordMissionEnded();
+    WantedLevelManager::getInstance()->resetWantedLevel();
+    failures = 0;
+    Structs::Mission* data = missions[currentMissionId];
+    setMissionInMissionMask(data->unknown4, data->unknown28, data->unknown24);
     return true;
 }
 
