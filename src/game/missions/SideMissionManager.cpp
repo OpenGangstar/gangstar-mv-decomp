@@ -71,6 +71,14 @@ public:
 
     static MenuManager* getInstance();
     void setText(eText slot, const char* text, int* arguments);
+    const char* getText(eText slot) const;
+};
+
+extern "C" int sprintf(char* buffer, const char* format, ...);
+
+class ScriptManager {
+public:
+    static bool s_isInMenu;
 };
 
 // Header statics. Retail builds this file with -fno-data-sections, so the transition tables share its
@@ -191,6 +199,7 @@ public:
     void update(int elapsed);
     int getReward();
     bool finished();
+    int getTimer();
 };
 
 class AmbulanceSideMission : public SideMission {
@@ -257,9 +266,42 @@ void SideMissionManager::setNextMissionTimer()
     s_nextMissionTimer = 2000 + lrand48() % 1000;
 }
 
+void SideMissionManager::init()
+{
+    s_ambulanceSideMission = new (SIDE_MISSION_MANAGER_FILE, 27, 1) AmbulanceSideMission();
+    s_deliverySideMission = new (SIDE_MISSION_MANAGER_FILE, 28, 1) DeliverySideMission();
+    s_taxiSideMission = new (SIDE_MISSION_MANAGER_FILE, 29, 1) TaxiSideMission();
+    s_currentMission = 0;
+    s_step = 0;
+}
+
 bool SideMissionManager::isInSideMission()
 {
     return s_currentMission && s_currentMission->inProgress();
+}
+
+void SideMissionManager::draw()
+{
+    if (!s_currentMission)
+        return;
+    if (StoryManager::getInstance()->mission->getState() == 4)
+        return;
+    if (isInSideMission()) {
+        const int timer = s_currentMission->getTimer();
+        if (timer >= 0) {
+            if (!ScriptManager::s_isInMenu) {
+                char text[12];
+                sprintf(text, "%02d:%02d.%02d", timer / 60000, (timer / 1000) % 60, (timer % 1000) / 10);
+                MenuManager::getInstance()->setText(MenuManager::MissionTimerText, text, 0);
+            } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+                MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
+            }
+        } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+            MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
+        }
+    } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+        MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
+    }
 }
 
 bool SideMissionManager::isMissionAvailable()
@@ -372,13 +414,4 @@ void SideMissionManager::clean()
     delete s_taxiSideMission;
     s_taxiSideMission = 0;
     s_currentMission = 0;
-}
-
-void SideMissionManager::init()
-{
-    s_ambulanceSideMission = new (SIDE_MISSION_MANAGER_FILE, 27, 1) AmbulanceSideMission();
-    s_deliverySideMission = new (SIDE_MISSION_MANAGER_FILE, 28, 1) DeliverySideMission();
-    s_taxiSideMission = new (SIDE_MISSION_MANAGER_FILE, 29, 1) TaxiSideMission();
-    s_currentMission = 0;
-    s_step = 0;
 }

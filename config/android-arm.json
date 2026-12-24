@@ -25573,7 +25573,8 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-fno-data-sections"
+        "-fno-data-sections",
+        "-fstack-protector"
       ],
       "symbols": {
         "_ZN18SideMissionManager7confirmEv": {
@@ -25628,6 +25629,10 @@
           "kind": "code",
           "address": "0x2e4295",
           "binding": "local"
+        },
+        "_ZN18SideMissionManager4drawEv": {
+          "address": "0x2e4325",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -25741,11 +25746,6 @@
           "size": 26,
           "sha256": "df71e8f53d1f45247df0c8c0ec12ec56b9eefab51b293908cbc6581f9f06982e"
         },
-        "_ZN18SideMissionManager4drawEv": {
-          "address": "0x2e4325",
-          "size": 240,
-          "sha256": "f7f6af3adeb562ba6fbf5522723813b31df9a9405b2fbad488d9c5ed9d8e49af"
-        },
         "_ZN19DeliverySideMissionC1Ev": {
           "address": "0x2e35c1",
           "size": 72,
@@ -25792,6 +25792,34 @@
           "size": 12,
           "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
           "plt_got": "0x674038"
+        },
+        "_ZNK11MenuManager7getTextENS_5eTextE": {
+          "address": "0x3549b5",
+          "sha256": "7da02e958753bb56cacbecce574d348e373d72c2d086c3c2ca59fa93100e85cd",
+          "size": 18
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "plt_got": "0x673f40",
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "size": 12
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "plt_got": "0x673d10",
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "size": 12
+        },
+        "_ZN11SideMission8getTimerEv": {
+          "address": "0x2e371d",
+          "size": 4,
+          "sha256": "d19fad8501266b846fb3ccebe743c2dbfc819ce1d06e3660d17a537a9eb0439f"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "plt_got": "0x673cf4",
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "size": 12
         }
       },
       "external_globals": {
@@ -25821,6 +25849,12 @@
         },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
+        },
+        "_ZN13ScriptManager10s_isInMenuE": {
+          "got_slot": "0x6746a0"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "local_rodata": {
@@ -25831,9 +25865,9 @@
           "merged_foreign": true
         },
         ".rodata.str1.4": {
-          "address": "0x5bba7c",
-          "size": 76,
-          "sha256": "848ef98af258378fae57df77c8886f533999d5423516858a4a81889c31ee20e2"
+          "address": "0x5bba6c",
+          "size": 92,
+          "sha256": "599bac851e48a190e1b3c7f8dd018541cecf8d7bd848764a67ad2656eb502a46"
         }
       },
       "jump_tables": {
