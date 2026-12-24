@@ -65,6 +65,30 @@ public:
     virtual void unknownSceneNodeSlot24();
     virtual void unknownSceneNodeSlot25();
     virtual void remove();                     // slot 26 (+104)
+    virtual void unknownSceneNodeSlot27();
+    virtual void unknownSceneNodeSlot28();
+    virtual void unknownSceneNodeSlot29();
+    virtual void unknownSceneNodeSlot30();
+    virtual void unknownSceneNodeSlot31();
+    virtual void unknownSceneNodeSlot32();
+    virtual void unknownSceneNodeSlot33();
+    virtual void unknownSceneNodeSlot34();
+    virtual void unknownSceneNodeSlot35();
+    virtual void unknownSceneNodeSlot36();
+    virtual void unknownSceneNodeSlot37();
+    virtual void unknownSceneNodeSlot38();
+    virtual void unknownSceneNodeSlot39();
+    virtual void unknownSceneNodeSlot40();
+    virtual void unknownSceneNodeSlot41();
+    virtual void unknownSceneNodeSlot42();
+    virtual void unknownSceneNodeSlot43();
+    virtual void unknownSceneNodeSlot44();
+    virtual void unknownSceneNodeSlot45();
+    virtual void unknownSceneNodeSlot46();
+    virtual void unknownSceneNodeSlot47();
+    virtual void unknownSceneNodeSlot48();
+    virtual void unknownSceneNodeSlot49();
+    virtual void* getGameData();               // slot 50 (+200)
 };
 
 struct ISceneManager {
@@ -529,6 +553,7 @@ public:
     int getPoolID(const char* path) const;
     unsigned int crc(const char* name) const;
     void report() const;
+    bool drop(int poolID, glitch::scene::ISceneNode* sceneNode);
     void reclaimGarbage(bool force);
     void update(int elapsed);
     bool manage(int poolID, LevelObject* owner, int count);
@@ -579,6 +604,33 @@ int SceneNodeManager::getPoolID(int key) const
 void SceneNodeManager::report() const
 {
     Application::GetInstance()->reportOwner->target->getRealTime();
+}
+
+// Returns a scene node to its pool. The nodes in use are at the end of the vector.
+bool SceneNodeManager::drop(int poolID, glitch::scene::ISceneNode* sceneNode)
+{
+    if (!sceneNode || poolID < 0 || static_cast<unsigned int>(poolID) >= pools.size())
+        return false;
+    Pool* pool = pools[poolID];
+    const int size = pool->nodes.size();
+    for (int i = size - 1; pool->usedCount != 0 && i >= size - pool->usedCount; --i) {
+        if (pool->nodes[i]->sceneNode == sceneNode) {
+            pool->nodes[i]->active = true;
+            pool->lastExtendTime = pool->nodes[i]->creationTime =
+                Application::GetInstance()->reportOwner->target->getRealTime();
+            if (sceneNode->getGameData())
+                pool->lastExtendTime = pool->nodes[i]->creationTime = 0;
+            if (i != size - pool->usedCount) {
+                Node* swap = pool->nodes[i];
+                pool->nodes[i] = pool->nodes[size - pool->usedCount];
+                pool->nodes[size - pool->usedCount] = swap;
+            }
+            --pool->usedCount;
+            sceneNode->setVisible(false);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Deletes the scene nodes that have been unused for a second from every pool that has

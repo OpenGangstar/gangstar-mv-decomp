@@ -53757,6 +53757,10 @@
           "address": "0x2b3439",
           "kind": "code"
         },
+        "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x2b3451"
+        },
         "_ZN4NodeC1EPN6glitch5scene10ISceneNodeE": {
           "address": "0x2b3535",
           "kind": "code"
@@ -53779,6 +53783,10 @@
         },
         "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
           "address": "0x2b3781",
+          "kind": "code"
+        },
+        "_ZNK16SceneNodeManager3crcEPKc": {
+          "address": "0x2b3815",
           "kind": "code"
         },
         "_ZN16SceneNodeManager11getInstanceEv": {
@@ -53812,10 +53820,6 @@
         "_ZN4Pool6extendEi": {
           "kind": "code",
           "address": "0x2b4181"
-        },
-        "_ZNK16SceneNodeManager3crcEPKc": {
-          "address": "0x2b3815",
-          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",

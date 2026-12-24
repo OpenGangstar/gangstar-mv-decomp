@@ -1,6 +1,6 @@
 # SceneNodeManager::drop (0x2b3450, 228 B) and reclaimGarbage (0x2b35bc, 240 B), nonmatching
 
-Candidate: `SceneNodeManagerPools.cpp`. The Pool and Node layouts match
+Candidate: `SceneNodeManagerPools.cpp` (removed, both functions are matched in `src/game/world/SceneNodeManager.cpp`). The Pool and Node layouts match
 the EXACT `Pool::extend` unit
 (`src/game/core/PoolExtend.cpp`). Node fields:
 
