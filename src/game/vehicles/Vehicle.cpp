@@ -1866,6 +1866,7 @@ public:
     void Init4CylTurboSounds();
     void InitNPCEngineSounds(int type);
     void resetPreviousPos();
+    void resetVehicle();
     const glitch::core::aabbox3d<float>& GetMeshBoundingBox(const glitch::scene::ISceneNode* node) const;
     void setHasBeenStolen();
     bool getHasBeenStolen();
@@ -2101,7 +2102,8 @@ public:
     glitch::scene::ISceneNode* skinNode;            // +0x278
     glitch::scene::ISceneNode* beaconNode;          // +0x27c
     Character* driver;                              // +0x280
-    unsigned char unobserved284[0x28c - 0x284];
+    float init284;                                  // +0x284
+    float init288;                                  // +0x288
     glitch::scene::ISceneNodeAnimator* leftDoorAnimator;    // +0x28c
     glitch::scene::ISceneNodeAnimator* rightDoorAnimator;   // +0x290
     unsigned char* enterAnim;                       // +0x294
@@ -2726,6 +2728,23 @@ void Vehicle::resetPreviousPos()
     b2Body* collisionBody = body;
     previousPosition = Vector3(collisionBody->position.x * 100.0f, collisionBody->position.y * 100.0f,
                             height / count - transformedOffset.Z);
+}
+
+void Vehicle::resetVehicle()
+{
+    SetPosition(Vector3(-42205.0f, -27279.0f, 678.0f));
+    basisX = Vector3(1.0f, 0.0f, 0.0f);
+    basisY = Vector3(0.0f, 1.0f, 0.0f);
+    basisZ = Vector3(0.0f, 0.0f, 1.0f);
+    rotationZ = 0.0f;
+    rotationX = 0.0f;
+    rotationY = 0.0f;
+    init284 = 0.0f;
+    init288 = 0.0f;
+    init268 = 0.0f;
+    basis30 = Vector3(0.0f, 1.5f, 0.0f);
+    resetPreviousPos();
+    hasBeenStolen = false;
 }
 
 void Vehicle::setHasBeenStolen() { hasBeenStolen = true; }

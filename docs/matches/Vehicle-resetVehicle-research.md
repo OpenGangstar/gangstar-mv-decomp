@@ -1,5 +1,16 @@
 # Vehicle::resetVehicle research
 
+## Update 2026-12-25: matched (attempt 7, r29-w6)
+
+`src/game/vehicles/Vehicle.cpp`, unit `tu-vehicle`, 116 bytes at 0x3468e0. The source assigns whole vectors: `basisX = Vector3(1, 0, 0)`,
+`basisY = Vector3(0, 1, 0)`, `basisZ = Vector3(0, 0, 1)`, then the single fields, then `basis30 = Vector3(0, 1.5f, 0)`.
+
+Why: the zero must exist before the last store of 1.0, so zero stores have to stand between the stores of 1.0 in the source. The
+second scheduling pass then moves them down, because the stores of 1.0 have to come before r2 is reused for the field offsets and
+so get a higher priority. Retail's store order is therefore not the source order, which misled the six earlier attempts.
+
+The history below is unchanged.
+
 Symbol `_ZN7Vehicle12resetVehicleEv`, Miami retail Thumb `0x3468e1`, 116 bytes,
 GOT-free. It makes a virtual SetPosition call (+108) and a direct call to
 `_ZN7Vehicle16resetPreviousPosEv` (0x3467a5, bind as external).

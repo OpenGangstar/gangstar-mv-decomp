@@ -2199,6 +2199,10 @@
           "kind": "code",
           "address": "0x345b69"
         },
+        "_ZN7Vehicle12resetVehicleEv": {
+          "kind": "code",
+          "address": "0x3468e1"
+        },
         "_ZN7Vehicle25notifyCharactersOfDespawnEv": {
           "kind": "code",
           "address": "0x3473c5"
