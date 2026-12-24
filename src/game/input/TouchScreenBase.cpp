@@ -3,8 +3,7 @@
 // per-function units (TouchScreenBaseAccessors.cpp ... TouchScreenTouchIDList.cpp and
 // the TouchScreenBase/TouchScreenGlf parts of TouchScreenStructors.cpp and
 // TouchScreenPlatformForwarders.cpp) on one class view. Functions appear in retail
-// address order. Not defined here yet: getDimension(), getTouchIDInitiatedInRegion and
-// getTouchIDInRegion.
+// address order. Not defined here yet: getDimension() and getTouchIDInRegion.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/TouchScreenBase.{h,cpp}, src/game/core/Point2D.h and
@@ -395,6 +394,16 @@ bool TouchScreenBase::isRegionPressed(const glitch::core::rect<float>& region) c
             return true;
     }
     return false;
+}
+
+long TouchScreenBase::getTouchIDInitiatedInRegion(const glitch::core::rect<float>& region) const
+{
+    for (int i = 0; i < slotCount; ++i) {
+        const _TouchPointInfo& slot = points[i];
+        if (containsTouchPoint(region, slot.first) && slot.hasPoints && slot.active)
+            return i;
+    }
+    return -1;
 }
 
 Point2D<short>* TouchScreenBase::getTouchPoint(long id)
