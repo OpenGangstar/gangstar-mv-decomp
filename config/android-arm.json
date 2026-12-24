@@ -40471,6 +40471,14 @@
         "_ZN6Player11initDrivingEb": {
           "kind": "code",
           "address": "0x32aa05"
+        },
+        "_ZN6Player4moveEff": {
+          "kind": "code",
+          "address": "0x3297a1"
+        },
+        "_ZThn4_N6Player4moveEff": {
+          "kind": "code",
+          "address": "0x32978c"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -41512,6 +41520,42 @@
           "address": "0x3508f5",
           "size": 180,
           "sha256": "1e2695527e7fc23cbbfd75053cf3ea7056d4e2899c83b93a3a6ef81aec93d7d5"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN9Character4moveEff": {
+          "address": "0x3137fd",
+          "size": 452,
+          "sha256": "434ff9a668263d3d4008b7465d12e2f651c8a86d34f75903912040609a7fbe62"
+        },
+        "_ZNK13CameraManager11getPositionEv": {
+          "address": "0x35080d",
+          "size": 28,
+          "sha256": "608d7febe45df74a2e2989b8ec8a02cb91518f38f7f31d05d943b991e6c5156f"
+        },
+        "_ZNK13CameraManager9getLookAtEv": {
+          "address": "0x3508e9",
+          "size": 10,
+          "sha256": "ca323fd67fe8b4e964e4944be7dad8fad4539da64dfe4277411c5a2f02bff737"
+        },
+        "_ZNK15CControlManager8isLockedEv": {
+          "address": "0x2c1131",
+          "size": 22,
+          "sha256": "17f7b2de3d1569cc410b659edf64c8466942772324c47509fed06802105af051"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
         }
       },
       "external_globals": {
@@ -41577,6 +41621,12 @@
         },
         "g_tweakedPlayerHealth": {
           "got_slot": "0x675f20"
+        },
+        "gAutoDestinationCancelDot": {
+          "got_slot": "0x6767e4"
+        },
+        "gAutoDestinationCancelTimer": {
+          "got_slot": "0x6751d4"
         }
       },
       "kept_weak": [
