@@ -15245,6 +15245,10 @@
           "address": "0x31fcd1",
           "kind": "code"
         },
+        "_Z18ParseSceneNodeListRN6glitch5scene10ISceneNodeERi": {
+          "address": "0x31ff09",
+          "kind": "code"
+        },
         "_ZN7DayTime19setAmbientLightNameEPKc": {
           "kind": "code",
           "address": "0x320231"
@@ -15421,6 +15425,12 @@
           "size": 12,
           "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
           "plt_got": "0x673d0c"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
         }
       },
       "external_globals": {
@@ -15526,6 +15536,11 @@
               "named"
             ]
           ]
+        },
+        ".rodata.str1.4": {
+          "address": "0x5b853c",
+          "size": 8,
+          "sha256": "7308d2c7f9c869c13b05d68b446a44e1f3d4f78d9c5633cb892359e199c90066"
         }
       },
       "tu": {
