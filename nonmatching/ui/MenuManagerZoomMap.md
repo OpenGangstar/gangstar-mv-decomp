@@ -59,3 +59,17 @@ width were two values, for example one that is local to the block with `width / 
 exchange. No natural source form was found. Nothing changed was compiled.
 
 Free recheck 2026-12-25 (not counted): MenuManagerZoomMap.cpp in today's tu-menu-manager-map: 928/928, 23 differing bytes.
+
+## Round 29 (r29-w5): attempt 7, parked
+
+Attempt 7: `const int viewWidth = width;` after the new left edge is stored, used for `right` and in both clamps. Same bytes as attempt 6 (23
+different). The variable is a separate value in the trees, but cse1 makes it a copy of the first load and drops it. CSE would keep the new
+register only if it were still live after the last block of the path (8, 9, 11, 12), and the width is last used in blocks 10 and 12.
+
+Numbers from the IRA dump, for the next try. One reference in the main block costs 3112. The left edge has four (12448); the width has four plus
+2328 for the clamps (14776). Both have nine conflicts left when they are pushed. Retail's order needs one of these:
+
+- the width as two registers, where the first one lives only in the main block. It then also gets a memory equivalence, which lowers its cost further;
+- a fifth reference to the left edge that leaves no instruction behind.
+
+Attempts so far: 7.
