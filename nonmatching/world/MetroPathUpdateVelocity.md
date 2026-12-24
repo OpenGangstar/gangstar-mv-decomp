@@ -67,3 +67,13 @@ simulator gives retail's order for the resulting frequencies. Not compiled; atte
 The test snippets `th.cpp` and `th2.cpp` repeat the statement sequence of this function with other names and fewer fields. That is not allowed,
 so they are not unrelated snippets, and each compiled file counts as an attempt: 2. Attempts so far: 8 (before round 21: 6).
 Each file held several variants. The snippets were compiled on their own, not against retail, and the text for the function itself was not compiled.
+
+## Diagnosis, round 24 (r24-d4, no new attempt; attempts so far: 9)
+
+The saved patch was rebuilt unchanged: 424 bytes, 2 differ (+0x88, +0x8c), as noted above.
+
+The two bytes are the operand order of one compare, which follows the SSA version numbers of the two loaded pointers. GCC gives a new
+name the number of the name released last. The saved form releases one name too few after `copyprop2`, so the two loads get their
+numbers in the wrong order. Writing the scaling of `direction` as two statements, one for each component, releases one more.
+
+Proposal: round 21 folder, `proposals-4/0x323754.md`, confidence medium to high. Not compiled.

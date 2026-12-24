@@ -54,3 +54,14 @@ retail's complete order. Together with a local manager pointer for the two `getC
 rollout/r21/proposals/0x2b98f8.md of the worker pool. Whether the registers (difference 2) follow is not proved. Not compiled; attempts: 7.
 Form 7 split the end into early returns and read the manager twice (246 bytes different). Form 8 is
 the text the user allowed on 2026-12-24.
+
+## Diagnosis, round 24 (r24-d4, no new attempt; attempts so far: 8)
+
+The saved patch was rebuilt unchanged: 436 bytes, 4 differ (+0x93, +0x94, +0x96, +0x16e).
+
+Cause: `hud` and the constant 184 exchange r5 and r7. In the ira dump both have cost 3792 and the same number of conflicts. The tie goes
+to the lower allocno number, which is pushed first and coloured last. That is the constant here (a26, `hud` is a27). Retail needs `hud`
+pushed first: a lower allocno number, a lower cost or one more conflict.
+
+A constant `s_hudManager` pointer would lower the cost of `hud`, but retail loads the pointer again each time, so it is not constant.
+No source form was found that breaks the tie the other way. No proposal.

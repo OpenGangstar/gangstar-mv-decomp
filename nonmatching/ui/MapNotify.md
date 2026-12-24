@@ -66,3 +66,13 @@ merges:
 
 The source already has `break` for buttons 0 and 2 and `return true` for button 1, so that distinction alone does not
 decide the merge.
+
+## Diagnosis, round 24 (r24-d4, no new attempt; attempts so far: 10)
+
+The saved patch was rebuilt unchanged: 216 bytes, 29 differ, the first at +0x54.
+
+Cause: GCC merges the ends of two of the three equal `push` blocks (`187r.csa`). It takes the first match in the predecessor list of the
+return block, which is in descending block order: the two highest blocks. The third is then one common instruction short of the limit and
+stays alone. Block numbers follow the source order of the cases. Retail merges 0 and 2, so `case 1` stands before both in the source.
+
+Proposal: round 21 folder, `proposals-4/0x35a2cc.md`, confidence high. Not compiled.

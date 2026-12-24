@@ -53,3 +53,15 @@ Remaining differences:
 
 The path string is a literal in this form. With it, the constructor also has to use the literal instead of `kSourcePath`, and stays
 exact at object level. The pool was not checked by the linker.
+
+## Round 24 (r24-d4, no new attempt; attempts so far: 7)
+
+`round22.patch` was rebuilt unchanged: 280 bytes, 209 differ.
+
+- Retail reads the channel once before the loop (`ldr r4,[r3,#4]`) and carries it and the entry address from one iteration to the next; the
+  loop starts with `adds r4,#1`. Ours reads both again at the start of each iteration. This was not listed before. It looks like
+  partial redundancy elimination moving the load to the loop entry; why ours does not do it is not known.
+- The round 21 prediction for the `finished` test was wrong. In ours it goes on with the loop in 4% of the cases, not 50%, and the slot test
+  has 97%. The latch then has frequency 310 and the creation path 240, and the register costs follow from that.
+
+The causes in the source were not found. No proposal.

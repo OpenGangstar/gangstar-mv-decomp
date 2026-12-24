@@ -34,3 +34,8 @@ Remaining differences:
   storage end of the playlist, then the finish of the name, then the finish of the playlist.
 - The length test before the found block ends in `bgt` back to the loop in retail and in `ble` to the found block in ours. Retail also
   saves the index before the destructor call there, ours after it.
+
+## Round 24 (r24-d4, no new attempt; attempts so far: 8)
+
+The round 22 patch was rebuilt unchanged: 344 bytes, 159 differ, the first at +0x0c, as noted above. The start is the same up to the set-up
+of the loop at +0x6a. The remaining differences were not traced to their causes. No proposal.

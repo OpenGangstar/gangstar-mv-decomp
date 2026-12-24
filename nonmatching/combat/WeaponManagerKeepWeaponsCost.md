@@ -48,3 +48,22 @@ weapon 8. The saved source has them the other way round. Result: 248 of 248 byte
 - `index` is in r7 and `type` in r6; retail has r6 and r7.
 
 The other selected functions of the unit stay the same.
+
+## Diagnosis, round 24 (r24-d4, no new attempt; attempts so far: at least 7)
+
+The saved patch was rebuilt unchanged: 248 bytes, 17 differ, as noted above.
+
+Both exchanged pairs are decided by cost in the ira dump: `total` 8024 against the item count 8720, and `index` 15968 against `type` 16520.
+Retail needs `total` above the item count and `index` above `type`. The round 21 prediction for `total` (about 800 against 792) compared
+priorities taken at different moments; at the same moment both have the same number of conflicts and only the cost counts.
+
+All costs are block frequencies. The weapon branch (`type == 251`) has 13.7%, because two predictions are combined: "values are rarely
+equal" (28%) and "the branch contains a call" (29%). By calculation:
+
+- 28% gives `total` 8680: `index` wins, `total` just misses.
+- 29% gives `total` about 8730: both pairs are as in retail, and 1408 stays in fp, `player` in sp+0 and `infos` in sp+4.
+- 50% would give `infos` the register of 1408 again.
+
+So retail's condition should carry only the call prediction. GCC leaves out the other one when the test compares with 0. A
+`bool isWeapon = type == 251` that is used once does not help, because `031t.forwprop1` puts the compare back before the prediction
+(`040t.profile`). No natural source form with that effect was found. No proposal.

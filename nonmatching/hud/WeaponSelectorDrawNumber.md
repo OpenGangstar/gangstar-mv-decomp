@@ -34,3 +34,13 @@ So the counter must stay in the search loop's register and the pointer must move
 4. `len < 5 && text[len]`, then `len - 1` (the file)
 5. a for loop with break
 6. `text[len] && len < 5`
+
+## Diagnosis, round 24 (r24-d4, no new attempt; attempts so far: 22)
+
+The attempt 22 patch was rebuilt unchanged: 164 bytes, 57 differ.
+
+Cause: the last valid index of the search loop and the paint counter are two variables (`i` and `last`). GCC 4.4 merges the two sides of
+a PHI only when they belong to the same source variable, so the copy between them stays. In retail both are r7. With `i` as the
+paint counter they merge, and the costs of the dump then give retail's registers for all values that live through the paint loop.
+
+Proposal: round 21 folder, `proposals-4/0x2c0534.md`, confidence medium to high. Not compiled.
