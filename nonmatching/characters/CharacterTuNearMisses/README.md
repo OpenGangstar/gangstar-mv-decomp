@@ -359,3 +359,10 @@ since round 25. Its last difference was the order of seven stack slots, which de
   `this` and the 0x250 offset (r6, retail sl). In the saved form its uses in the loop weigh almost nothing (stale frequencies 12 and 0), in this form too
   much (203, 1122 and 758). Retail lies between the two. The return directly after the loop needs a chance of about 50% or less for the ray test part; both forms
   have 86%.
+
+- `grabAllInOne` (0x314b58), return visit without a new compile, total still 6. The saved form was rebuilt with dumps: 324 / 332, 188 differing bytes. In today's
+  `Character.cpp` it needs `setRenderingLayer` as slot 53 of `ISceneNode`, `AnimatorTreeSelector::reset()`, `treeSelector` for `helperB`, and a `grab()` that
+  increments the word at +4 (the class there has the count at +0, because it has no virtual function; that is 3 of the differing instructions).
+  Allocation: our search loop has frequency 3035 against 307 before and 157 after it (loop exit heuristic, 4.5%). The vector start is used in the loop, so it gets r1, the GOT offset r0, and
+  `index * 2` ip. Retail has `index * 2` in r0, the offset in r8 and the start in ip, so there the loop must weigh less compared with the blocks around it. It
+  also ranks the count above the info pointer. No form that predicts this was found. Not compiled: a search in the function that sets `info` and breaks, followed by `if (!info)`.
