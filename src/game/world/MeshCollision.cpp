@@ -50,6 +50,8 @@ template<class T> class triangle3d {
 public:
     triangle3d(const vector3d<T>& a, const vector3d<T>& b, const vector3d<T>& c)
         : pointA(a), pointB(b), pointC(c) {}
+    bool getIntersectionWithLine(const vector3d<T>& linePoint, const vector3d<T>& lineVect,
+        vector3d<T>& outIntersection) const;
     vector3d<T> pointA;
     vector3d<T> pointB;
     vector3d<T> pointC;
@@ -228,6 +230,27 @@ private:
 MeshCollision::MeshCollision(const glitch::scene::IMesh* mesh, const glitch::scene::ISceneNode* node)
     : node(node), mesh(mesh)
 {
+}
+
+// Rejects a triangle outside the ray's cached bounds, then requires the hit point to lie within the
+// ray's length of both end points.
+bool MeshCollision::checkCollision(const glitch::core::triangle3d<float>& triangle,
+    const glitch::core::line3d<float>& line) const
+{
+    if (lowerX > triangle.pointA.X && lowerX > triangle.pointB.X && lowerX > triangle.pointC.X) return false;
+    if (upperX < triangle.pointA.X && upperX < triangle.pointB.X && upperX < triangle.pointC.X) return false;
+    if (lowerY > triangle.pointA.Y && lowerY > triangle.pointB.Y && lowerY > triangle.pointC.Y) return false;
+    if (upperY < triangle.pointA.Y && upperY < triangle.pointB.Y && upperY < triangle.pointC.Y) return false;
+    if (lowerZ > triangle.pointA.Z && lowerZ > triangle.pointB.Z && lowerZ > triangle.pointC.Z) return false;
+    if (upperZ < triangle.pointA.Z && upperZ < triangle.pointB.Z && upperZ < triangle.pointC.Z) return false;
+    glitch::core::vector3d<float> intersection;
+    bool result = false;
+    if (triangle.getIntersectionWithLine(line.start, rayDirection, intersection)) {
+        const float fromStart = intersection.getDistanceFromSQ(line.start);
+        const float toEnd = intersection.getDistanceFromSQ(line.end);
+        result = fromStart < lengthSquared && toEnd < lengthSquared;
+    }
+    return result;
 }
 
 // The access takes an unsigned index; the triangle loop counts with an int.

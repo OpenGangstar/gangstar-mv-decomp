@@ -20543,6 +20543,10 @@
         "_ZNK13MeshCollision16isRayCollideMeshERKN6glitch4core6line3dIfEE": {
           "kind": "code",
           "address": "0x2a29bd"
+        },
+        "_ZNK13MeshCollision14checkCollisionERKN6glitch4core10triangle3dIfEERKNS1_6line3dIfEE": {
+          "kind": "code",
+          "address": "0x2a27c1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -20574,11 +20578,6 @@
           "address": "0x28fe79",
           "size": 116,
           "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
-        },
-        "_ZNK13MeshCollision14checkCollisionERKN6glitch4core10triangle3dIfEERKNS1_6line3dIfEE": {
-          "address": "0x2a27c1",
-          "size": 506,
-          "sha256": "8faae09fe60e4aea8c71aa1b840ec25a881a2d3beda4012f530fb209ecfd0807"
         },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
@@ -20624,6 +20623,17 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "_ZNK6glitch4core10triangle3dIfE23getIntersectionWithLineERKNS0_8vector3dIfEES6_RS4_": {
+          "address": "0x2a27a5",
+          "size": 28,
+          "sha256": "b17eac17c34744b21ce598b3818602423dabd060903693aac5c5c0cc5614ab55"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
         }
       }
     },
