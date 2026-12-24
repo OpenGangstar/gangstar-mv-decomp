@@ -58,3 +58,13 @@ With one caller the early inliner takes such a helper, which is why the variant 
 inliner declines a helper that has two callers and is large enough (see
 `../rendering/GS3DStuffFlushBufferedLines.md`), but no second user of this loop is known. West Coast Hustle has no
 counterpart.
+
+## Round 29 (r29-w7, no new attempt, still 5 of 6)
+
+The constructor alone was read in the profile dump. The only prediction on `if (g_useDlMalloc)` is the early return, 61%
+towards the loop. A second prediction of 29% for the same edge would give 39%, and with it a loop frequency of about 4237,
+which is what retail's registers need. GCC adds that prediction only when the block directly after the test contains a call with side
+effects. In every form so far that block is the empty preheader of the pool loop, and `malloc` comes after the size has been
+limited. Retail also enters the loop at the size computation, so a loop that calls `malloc` first is ruled out. What remains is a
+helper around the pool loop that the early inliner declines, which needs a second caller that has not been found. The last attempt
+is kept for that.
