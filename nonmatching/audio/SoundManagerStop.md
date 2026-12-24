@@ -25,3 +25,14 @@ memmove block. memmove is already declared as returning `void*`, so a return typ
 No source form was found that gives this block order. There is no proposal.
 
 Free recheck 2026-12-25 (not counted), `SoundManager::stop` (0x36f650): `SoundManagerStop.cpp` in today's `tu-sound-manager`: 216/216, 8 differing bytes.
+
+## Visit of 2026-12-25 (r29-w8): no new attempt, 6 in total
+
+Traced in the dumps of the unchanged form. The copy `finish = old finish` for size 0 gets its block from
+`split_edge` on the critical edge size test -> join. `split_edge_bb_loc` puts such a block directly after the size
+test when the block in front of the join also leads to the join. Here that is the memmove block, so the chain is
+test, copy, memmove, join. Retail's chain is test, copy, join, with the memmove block somewhere else. So in retail
+the memmove block was not in front of the join when the edge was split. All erase forms listed above put it there.
+
+To look for next: a form where the memmove block is made late, for example copied by jump threading (such blocks go
+to the end of the function). Check the block order in the `crited` dump before counting on a form.
