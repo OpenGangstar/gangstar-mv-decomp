@@ -3,7 +3,8 @@
 Source: `BatchGridBuildMaterialList.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 23 functions stay equal at measure with these types.
 
-Status: nonmatching, 6 attempts (limit reached). Ours is 832 bytes. 397 instructions
+Status: nonmatching, 7 attempts (the limit of 6 and one the user allowed). The source is attempt 7 (836 bytes), which
+is further from retail than attempt 6; see the last section. Attempt 6 was 832 bytes. 397 instructions
 against 401, and all but three short places are equal, registers and stack slots included.
 
 Remaining differences:
@@ -41,3 +42,21 @@ The saved form was compiled unchanged: 832 of 840 bytes. A full body that accoun
 round 21 proposal 0x2d4414: `get()` on the material pointer, which raises the block frequency from 8 to 10.9 and
 so past the limit for shift and add, and an allocation through the proxy at `_M_end_of_storage`. Not compiled,
 because the limit of 6 attempts is reached.
+
+## Attempt 7 (r22-x4, 2026-12-24)
+
+The user allowed one further compile, of the text in rollout/r21/ask-2/0x2d4414.md (`get()`, `_M_set`, the allocation through the proxy at
+the storage end, and `material.get()` as the test). 836 bytes, retail has 840; 667 bytes differ outside relocations, most of
+them shifted.
+
+- Settled: difference 1 (`allocate` gets `list + 8`), difference 2 (the end pointer is computed before the three stores) and difference 3
+  (shift and add in place of `muls`) no longer appear in the aligned comparison.
+- New: the register allocation turns, as the proposal named as a risk. Retail keeps `x` in fp and spills the address of the list at sp+112 to sp+16.
+  Ours keeps that address in fp and spills `x` to sp+12. The slots sp+8 to sp+20 rotate with it.
+- New: the block at retail 0x2a4 (`ldr r2, [sp, #24]; ldr r0, [r2, #0]; b.n 0x236`) is missing; ours branches straight to 0x236.
+- New: the material pointer is kept in a stack slot over the parameter test, where retail reads it again.
+
+Edits 1 and 2 of the proposal should be kept. The higher frequency after `material.get()` is the probable cause of the new differences; this was
+not tested. The form of attempt 6 is in the Git history of this file (commit cde794de).
+
+Attempts so far: 7.

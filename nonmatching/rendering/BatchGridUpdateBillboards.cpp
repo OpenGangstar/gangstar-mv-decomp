@@ -1,5 +1,5 @@
-// Research candidate for CCustomBatchGridSceneNode::updateBillboards (0x2d1084), attempt 6. See
-// BatchGridUpdateBillboards.md. This is the whole source of unit tu-batch-grid with attempt 5 of the
+// Research candidate for CCustomBatchGridSceneNode::updateBillboards (0x2d1084), attempt 7. See
+// BatchGridUpdateBillboards.md. This is the whole source of unit tu-batch-grid with attempt 7 of the
 // candidate and the near miss of CreateCollisionsList (0x2d161c), the second user of IBuffer::unmap.
 
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
@@ -1321,8 +1321,8 @@ void CCustomBatchGridSceneNode::updateBillboards()
             boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer =
                 mesh->getMeshBuffer(source->reference->ranges[source->index].group);
             const vector3df center = segment->bounds->getCenter();
-            int first = segment->firstVertex;
-            const int last = segment->lastVertex;
+            const unsigned short first = segment->firstVertex;
+            const unsigned short last = segment->lastVertex;
 
             const glitch::core::vector2d<float> offset(center.X - position.X, center.Y - position.Y);
             if (offset.getLengthSQ() >= maxDistance)
@@ -1348,8 +1348,8 @@ void CCustomBatchGridSceneNode::updateBillboards()
             const float minusS = -s;
             const float moveX = center.X - c * center.X + s * center.Y - 0.0f * center.Z;
             const float moveY = center.Y - s * center.X - c * center.Y - 0.0f * center.Z;
-            for (; first < last; ++first)
-                transformPoint(vertices[first], c, minusS, moveX, s, c, moveY);
+            for (int vertex = first; vertex < last; ++vertex)
+                transformPoint(vertices[vertex], c, minusS, moveX, s, c, moveY);
         }
     }
 }
