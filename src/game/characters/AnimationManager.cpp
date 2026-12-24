@@ -565,6 +565,7 @@ public:
                          const Data::AnimationSet& source, int sourceAnimation) const;
     void switchAnimations(Data::AnimationSet& set, const Data::AnimationSet& source) const;
     void resetCombatAnimList(Character& character) const;
+    void getCombatAnimList(Character& character, const Weapon& weapon) const;
     void getDrivingAnimList(Character& character, const Vehicle& vehicle) const;
     static bool canBeInterrupted(int animation);
     void loadAnimationSets(const char* file);
@@ -670,6 +671,21 @@ void AnimationManager::resetCombatAnimList(Character& character) const
 {
     switchAnimations(character.animationSet, s_animationSet[character.combatAnimationSet]);
     switchAnimations(character.animationSet, s_animationSet[DEFAULT_COMBAT_ANIMATION_SET]);
+}
+
+void AnimationManager::getCombatAnimList(Character& character, const Weapon& weapon) const
+{
+    Data::AnimationSet& target = character.animationSet;
+    if (character.usesAlternateCombatList()) {
+        switchAnimations(target, s_animationSet[ALTERNATE_COMBAT_ANIMATION_SET]);
+        switchAnimations(target, s_animationSet[weapon.alternateAnimationSet]);
+        return;
+    }
+    switchAnimations(target, s_animationSet[character.combatAnimationSet]);
+    if (character.combatStance == COMBAT_STANCE_PRIMARY)
+        switchAnimations(target, s_animationSet[weapon.primaryAnimationSet]);
+    else
+        switchAnimations(target, s_animationSet[weapon.secondaryAnimationSet]);
 }
 
 void AnimationManager::getDrivingAnimList(Character& character, const Vehicle& vehicle) const

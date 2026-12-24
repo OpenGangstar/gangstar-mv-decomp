@@ -1,4 +1,14 @@
-# AnimationManager::getCombatAnimList (nonmatching)
+# AnimationManager::getCombatAnimList
+
+Update 2026-12-25 (round 29, r29-w3): matched, 164 of 164 bytes, in `src/game/characters/AnimationManager.cpp` (unit
+`tu-animation-manager`). Eight attempts in total, two in this round.
+
+- Each stance has its own `switchAnimations` call. The factor 692 and the GOT slot are then shared along both paths, and
+  the two calls are merged only after register allocation.
+- With `if (!alternate) ... else ...` both sides get 50 percent, and the factor 692 has the lowest spill priority (1818)
+  and goes to sl. Retail has the weapon there, so the side with the stances must be more frequent.
+- The alternate case is an early return. That gives 39 against 61 percent, the weapon becomes the first spill candidate
+  (1844), and all registers follow. The more frequent side is also placed first, as in retail.
 
 - Symbol: `_ZNK16AnimationManager17getCombatAnimListER9CharacterRK6Weapon` 0x32fedc, 164 B.
 - Declarations: the round-10 version of src/game/characters/AnimationManagerLoad.cpp,

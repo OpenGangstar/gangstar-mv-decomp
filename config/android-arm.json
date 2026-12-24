@@ -3715,6 +3715,10 @@
           "kind": "code",
           "address": "0x32fe99"
         },
+        "_ZNK16AnimationManager17getCombatAnimListER9CharacterRK6Weapon": {
+          "kind": "code",
+          "address": "0x32fedd"
+        },
         "_ZNK16AnimationManager18getDrivingAnimListER9CharacterRK7Vehicle": {
           "kind": "code",
           "address": "0x32ff81"
