@@ -11,7 +11,7 @@
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
-// equipWeapon and setupSceneNode adapt gangstar-wch-decomp
+// equipWeapon, setupSceneNode and OnDespawn adapt gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 (src/game/ai/NPC.cpp); the WCH MIT notice is
 // retained at src/game/world/WCH-LICENSE.txt. The other bodies have no WCH counterpart
 // and follow the Miami listing alone.
