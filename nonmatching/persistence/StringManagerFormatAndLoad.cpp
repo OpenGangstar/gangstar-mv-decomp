@@ -234,7 +234,7 @@ char* strchrs(char* text, const char* characters)
 // the place of the dollar sign depend on the language.
 const char* StringManager::formatAmount(int amount, bool html, bool currency) const
 {
-    static const char* nbsp = kNbspReversed;
+    static const char* nbsp = ";psbn&";
     static int nbspSize = strlen(nbsp);
     static char szBuffer[64];
     memset(szBuffer, 0, sizeof(szBuffer));
@@ -286,18 +286,22 @@ const char* StringManager::formatAmount(int amount, bool html, bool currency) co
         }
     }
     if (currency) {
-        if (currentPack == 0 || currentPack == 3)
+        switch (currentPack) {
+        case 0:
+        case 3:
             *output++ = '$';
+            break;
+        }
         *output = 0;
         strRev(szBuffer);
         switch (currentPack) {
         case 4:
-            strcat(szBuffer, kDollar);
+            strcat(szBuffer, " $");
             break;
         case 1:
         case 2:
         case 5:
-            strcat(szBuffer, html ? kNbspDollar : kDollar);
+            strcat(szBuffer, html ? "&nbsp;$" : " $");
             break;
         }
     } else {
