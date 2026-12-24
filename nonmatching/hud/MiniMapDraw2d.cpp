@@ -410,11 +410,12 @@ void MiniMap::draw2d() const
         const float worldX = followedObject->GetPosition().X;
         const float worldY = followedObject->GetPosition().Y;
         const glitch::core::rect<float> bounds = Map::getInstance()->bounds;
-        const float mapX = (worldX - bounds.UpperLeftCorner.X) / (bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X);
-        const float mapY = (-worldY - bounds.UpperLeftCorner.Y) / (bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y);
+        const glitch::core::position2d<float> mapPosition(
+            (worldX - bounds.UpperLeftCorner.X) / (bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X),
+            (-worldY - bounds.UpperLeftCorner.Y) / (bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y));
         const MapImage* image = Map::getInstance()->image;
-        const int pixelX = static_cast<int>(mapX * image->width);
-        const int pixelY = static_cast<int>(mapY * image->height);
+        const Point pixel(static_cast<int>(mapPosition.X * image->width),
+                          static_cast<int>(mapPosition.Y * image->height));
 
         Vector3 direction = CameraManager::getInstance()->getLookAt();
         const Vector3 cameraPosition = CameraManager::getInstance()->getPosition();
@@ -427,8 +428,8 @@ void MiniMap::draw2d() const
             rotation = -rotation;
         Map::getInstance()->rotation = rotation;
         Map* positionMap = Map::getInstance();
-        positionMap->positionX = mapX;
-        positionMap->positionY = mapY;
+        positionMap->positionX = mapPosition.X;
+        positionMap->positionY = mapPosition.Y;
         Map::getInstance()->scale = scale;
 
         const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
@@ -439,10 +440,10 @@ void MiniMap::draw2d() const
         const int width = module->width;
         const int height = module->height;
         ClipRect clip;
-        clip.UpperLeftCorner.X = pixelX - (width >> 1) + border;
-        clip.UpperLeftCorner.Y = pixelY - (height >> 1) + border;
-        clip.LowerRightCorner.X = width - border + (pixelX - (width >> 1));
-        clip.LowerRightCorner.Y = height - border + (pixelY - (height >> 1));
+        clip.UpperLeftCorner.X = pixel.X - (width >> 1) + border;
+        clip.UpperLeftCorner.Y = pixel.Y - (height >> 1) + border;
+        clip.LowerRightCorner.X = width - border + (pixel.X - (width >> 1));
+        clip.LowerRightCorner.Y = height - border + (pixel.Y - (height >> 1));
         const Point pixelOffset(x + border, y + border);
         Map* offsetMap = Map::getInstance();
         offsetMap->offset.Y = pixelOffset.Y;

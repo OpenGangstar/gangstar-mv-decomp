@@ -4,8 +4,8 @@ Also covers the thunk `_ZThn4_NK7MiniMap6draw2dEv` at 0x2bc7ec (20 B), which the
 compiler emits with the member and which cannot be credited before it.
 
 `MiniMapDraw2d.cpp` is the whole candidate unit (tu-mini-map flags). It compiles to
-1332 B, with 548 of retail's 575 instructions aligned (attempt 5: 1346 B and 459).
-Attempts: 6 of 6. Forms 4 and 5 compile to the same bytes. Unlinked object comparison.
+1336 B. Attempts so far: 7 (form 7 is the one the user allowed on 2026-12-24; it replaces the sixth form here, which
+had 1332 B and is in the Git history). Forms 4 and 5 compile to the same bytes. Unlinked object comparison.
 
 What settled each region:
 
@@ -27,7 +27,7 @@ Attempt 6 replaced the combined entry test with two early returns, and the type 
 level and unlocked tests with nested single `if` statements. That removed the duplicated `sceneNode`
 block and gave the icon loop retail's registers.
 
-Remaining differences, all before the loop:
+Differences of the sixth form, all before the loop:
 
 1. 0xa8 to 0xc8: the two products `mapX * width` and `mapY * height` pass their operands to
    `__aeabi_fmul` in the opposite order, and `pixelX` and `pixelY` have exchanged places (retail keeps
@@ -41,3 +41,21 @@ The saved form was compiled again without a change: 1332 bytes. The order of the
 product, and `mapX` and `mapY` are plain variables. Members of a position object keep retail's order. A complete proposal
 with `position2d<float> mapPosition` and `Point pixel` exists (rollout/r21/proposals/0x2bc800.md). The exchange of `pixelX` and `pixelY`
 between the stack and sl is not explained with certainty. It has not been compiled. Attempts: 6, unchanged.
+
+## Attempt 7 (2026-12-24, r22-x3): miss
+
+The position and the pixel position are now objects (`mapPosition`, `pixel`). The operand order of the two products is
+retail's now, so item 1 above is explained and fixed. 552 of retail's 578 listing lines (instructions and literal words) align, against
+576 in the build. Relocated fields are ignored. What remains:
+
+- 0xb4 and 0xc8: retail stores `pixel.X` at sp+8 and keeps `pixel.Y` in sl. The build does the opposite. Making the
+  pixel position an object did not change this.
+- 0x180 to 0x232: `border` is in r7 in retail and in r4 here. Retail sets the zero constant in r4 at 0x1c2 and loads
+  `add r7, sp, #184` at 0x230. The build sets that address at 0x180 and the zero at 0x22e. The clip corner sums at 0x1ec to
+  0x204 follow these registers and are one instruction shorter.
+- Everything after 0x232 is the same code, two bytes earlier. Retail has a padding `nop` before the last literals; the
+  build does not need it.
+
+The form was compiled as its own file, exactly as approved. The body reads `(*it).marker`, while the class view in
+`src/game/hud/MiniMap.cpp` calls that member `icon`. A union with both names makes `registerForMapTracking` differ,
+so a later match has to be folded into the unit with a rename. `MiniMap::update` is matched and does not depend on draw2d.
