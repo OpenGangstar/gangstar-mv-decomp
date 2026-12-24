@@ -73882,6 +73882,10 @@
         "_ZN5Menus3Map6NotifyEPK10MenuWidgeti": {
           "kind": "code",
           "address": "0x35a2cd"
+        },
+        "_ZN9MenuState8GotFocusEv": {
+          "kind": "code",
+          "address": "0x35a50d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -74284,11 +74288,6 @@
           "address": "0x29adb5",
           "size": 20,
           "sha256": "0cefb6198ceb85d9db643ff03ffade85487e6b59b262ca88dcc4c337f9393c2c"
-        },
-        "_ZN9MenuState8GotFocusEv": {
-          "address": "0x35a50d",
-          "size": 268,
-          "sha256": "f8d4cf79084f33405d51e3cdd83bfaa8b6abb28d69054b2977344bafa4d748e5"
         },
         "_ZNK10MenuWidget9IsVisibleEv": {
           "address": "0x35e01d",

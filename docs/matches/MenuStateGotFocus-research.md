@@ -1,4 +1,19 @@
-# MenuState::GotFocus research
+# MenuState::GotFocus
+
+**Update 2026-12-25 (r29-w8): matched.** `MenuState::GotFocus` (0x35a50c, 268 bytes) is exact in `tu-menu-state`, after 2 more
+attempts (9 in total).
+
+The first loop has the same `index < 0 ? 0 : manager->getWidgetByIndex(index)` as the second loop and as `UpdateLocalization`. The index
+is never negative there, so value-range propagation removes the test, but only after the block frequencies were set. The heuristic for
+"less than zero" had already lowered the frequency of the widget lookup to 73%, and that is kept. The manager then has a lower
+allocation priority than `this`, so `this` gets r7 and the manager r8. Before, the priorities in the allocator dump were 5184 for the manager and 4864 for `this`.
+
+The other attempt of this round wrote `getWidgetByIndex` with an early return. It gave identical bytes: the hint for an early return
+is lost when a helper is inlined early.
+
+The rest of this file is the earlier research.
+
+## MenuState::GotFocus research
 
 Inactive source for `_ZN9MenuState8GotFocusEv` (0x35a50d, 268 bytes). No credit.
 Flags: `-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing`. Externals: MenuManager::getInstance, areAnimsEnabled, MenuWidget::IsVisible.

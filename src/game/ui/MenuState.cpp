@@ -2185,6 +2185,35 @@ void loadProgress()
 
 }  // namespace Menus
 
+void MenuState::GotFocus()
+{
+    const int count = widgetIds.count();
+    MenuManager* manager = MenuManager::getInstance();
+    const bool animate = manager->areAnimsEnabled();
+    for (int index = 0; index < 35; ++index) {
+        MenuWidget* widget = index < 0 ? 0 : manager->getWidgetByIndex(index);
+        if (widget->IsVisible()) {
+            int entry;
+            for (entry = 0; entry < count; ++entry) {
+                if (index == widgetIds[entry])
+                    break;
+            }
+            if (entry < count)
+                widget->Enable();
+            else if (IsModal())
+                widget->Disable();
+            else if (widget->AutoHide())
+                widget->Hide(animate);
+        }
+    }
+    for (int entry = 0; entry < count; ++entry) {
+        const int index = widgetIds[entry];
+        MenuWidget* widget = index < 0 ? 0 : manager->getWidgetByIndex(index);
+        if (!widget->IsVisible())
+            widget->Show();
+    }
+}
+
 void Menus::InGameMenu::GotFocus()
 {
     MenuState::GotFocus();
