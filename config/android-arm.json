@@ -13279,6 +13279,18 @@
         "_ZN7Widgets7Mission18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x36181d"
+        },
+        "_ZN7Widgets8Language7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x360a89"
+        },
+        "_ZN7Widgets8Controls7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x36109d"
+        },
+        "_ZN7Widgets8Tutorial7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x3625c9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -13377,11 +13389,6 @@
           "address": "0x2e4d71",
           "size": 6,
           "sha256": "312f531833c7d78ac79eaccca52961871dfa0cb1f0d9db20a0c88b6b53f52e3d"
-        },
-        "_ZN7Widgets8Tutorial7OnEventERN8RenderFX5EventE": {
-          "address": "0x3625c9",
-          "size": 596,
-          "sha256": "1f96343e0813280b614a73c0c18f9415862b67fabf457b9f314a75b41ab0e3c8"
         },
         "_ZN7gameswf13free_internalEPvj": {
           "address": "0x377865",
@@ -13729,6 +13736,66 @@
           "address": "0x2e4d51",
           "size": 4,
           "sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e"
+        },
+        "_ZN11MenuManager13preloadGlyphsEb": {
+          "address": "0x35615d",
+          "size": 448,
+          "sha256": "697c8df11d8f4e76d18648a849570aaefbbd8217685cae4a24c6c7c544566754"
+        },
+        "_ZN11MenuManager15enableAsianFontEb": {
+          "address": "0x3549c9",
+          "size": 22,
+          "sha256": "6bfb472c462d60d04ce80afe702902734f37c8171f5308d9779c8c4cee1ec781"
+        },
+        "_ZN11Preferences13SampleAndSaveEPKc": {
+          "address": "0x2caef9",
+          "size": 548,
+          "sha256": "bc9d9827f703170e75522452276b78184a8c49dee239764cb1b3c68c52b75bc6"
+        },
+        "_ZN11Preferences18GetDefaultFilenameEv": {
+          "address": "0x2caa6d",
+          "size": 20,
+          "sha256": "9bc7ed5362a367c5f09e2b1f35211a3b5b64d96ee8f9284b9001a72068e81fa7"
+        },
+        "_ZN11PreferencesC1Ev": {
+          "address": "0x2cb171",
+          "size": 32,
+          "sha256": "43d5005f71e4e6db4a6a9974775200ff5abb431cd889045d0d53b25ff8671cb0"
+        },
+        "_ZN11PreferencesD1Ev": {
+          "address": "0x2cb11d",
+          "size": 32,
+          "sha256": "99df1cddbb3a986e66d5fbcedb8e79a79380cc6876960e90a32d45df93bcf09a"
+        },
+        "_ZN13StringManager10switchPackEj": {
+          "address": "0x365e75",
+          "size": 24,
+          "sha256": "20225a04014b07f980634891179fa599b407d1b04ed2bd9c3909bd551553c18c"
+        },
+        "_ZN13StringManager7isAsianEi": {
+          "address": "0x365e15",
+          "size": 14,
+          "sha256": "6fbf59fd706ad29f0022692dc35bda2dbd52ab580c9af6781e106ae5ba3d5238"
+        },
+        "_ZN13StringManager8loadPackEj": {
+          "address": "0x3669c5",
+          "size": 28,
+          "sha256": "4d5f98b9343c0ec6695f81f4ca47a01420fa0d4803e6b5732dafad1fe8874a0f"
+        },
+        "_ZN11CHudManager15setSteeringModeENS_12SteeringModeE": {
+          "address": "0x2c20b1",
+          "size": 248,
+          "sha256": "ad3440bd5238c8650bd1eaca73267dc368a077e392c47853eca2a29be4530c5d"
+        },
+        "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE": {
+          "address": "0x2c201d",
+          "size": 148,
+          "sha256": "8bc92bbd24cad9a25ccc1f1bbdeff329005b93e52ce7d2761c765bf6dac18d8e"
+        },
+        "_ZN11MenuManager13consumeCursorEv": {
+          "address": "0x354991",
+          "size": 12,
+          "sha256": "8bbb3f0e0cb8da61c423feba5cb6c46125a75a3c87cf1d3ed93d5641ae8429c0"
         }
       },
       "external_globals": {
@@ -14882,6 +14949,16 @@
           "sha256": "1b9e0fe7b740b4e583727aa1c9d27ff8c01491f911d2de0747f8c997ef6b3498",
           "merged_foreign": true,
           "suffix": true
+        },
+        ".rodata._ZL20controlsSteeringPart": {
+          "address": "0x5c45c0",
+          "size": 12,
+          "sha256": "b4a707a0be2ebe25c1f2dc4b857e62c512fb042a639f8ec76411ff19722ca0f9"
+        },
+        ".rodata._ZL20controlsThrottlePart": {
+          "address": "0x5c45cc",
+          "size": 12,
+          "sha256": "97a76f010a90e76dd9e9c9c168040a8b040ff68a3dc918c0d3bd43f44d42dbea"
         }
       },
       "tu": {
