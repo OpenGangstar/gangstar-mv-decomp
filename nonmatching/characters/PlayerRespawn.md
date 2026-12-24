@@ -57,3 +57,28 @@ for form 3, so the conditional expression most likely had no effect. The predict
 The two objects were not compared with each other.
 
 Free recheck 2026-12-25 (not counted): PlayerRespawn.cpp in today's tu-player: 728/728, 175 differing bytes.
+
+## Round 29 (2026-12-25): two forms, 9 attempts in total, parked
+
+`PlayerRespawnMerged.patch` now holds form 8 and applies to today's `Player.cpp`; the standalone file is removed.
+
+8. Form 3 in the unit, with the manager pointers declared const and the loop condition as an inlined helper that returns a value:
+   `static inline int isListed(const LevelObject* object) { return object ? object->mayhemDisabled : 0; }`.
+   724/728 bytes. **The block order is now retail's everywhere**, including the cold `unknown750` store and the metatype block.
+   (The conditional expression written in place, form 7, is folded to `&&` by the front end, so it had no effect.)
+9. Form 8 with `object && object->GetMetatype() == 183` as an inlined helper. The metatype block moves into the main path. Worse.
+
+What is left in form 8 is the allocation inside the loop (IRA dump 178r, region 1):
+
+| Value | Retail | Form 8 |
+| --- | --- | --- |
+| `nearest` | r6 in the loop, r9 outside | r9 in both |
+| Character `this` | r6 outside, stack in the loop | r6 outside, sl in the loop |
+| address of the second position | sl | r6 |
+| x and y difference | r9, fp | fp, stack |
+
+Cause: the frequency of the edges into and out of the loop is too high in relation to the loop body. `nearest` stays in the outer
+register r9 because the move cost, 4 * (entry 76 + exit 136) = 848, is above the gain of a low register, 780. With an exit frequency
+below about 118 `nearest` goes to r6. The Character pointer has priority 288 (cost 992 in the loop plus 2464 for the edges) and must
+fall below the y difference (212), which also needs fewer edge executions. Our probabilities are 85 percent for `object` and 100 for
+`mayhemDisabled`. Next: a loop form that keeps the test of `mayhemDisabled` near 100 and gives `object` about 93 to 95 percent.
