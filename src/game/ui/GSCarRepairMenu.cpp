@@ -12,8 +12,7 @@
 //
 // StateBase's virtual order is read from retail _ZTV9StateBase; only its destructor is
 // inline, so its WEAK vtable stays with its retail owner. GSCarRepairMenu's key function
-// is ctor, so _ZTV15GSCarRepairMenu is emitted here (an uncredited extra); update is
-// still open.
+// is ctor, so _ZTV15GSCarRepairMenu is emitted here (an uncredited extra).
 //
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // Altered excerpts of Irrlicht 1.4.2 color and rectangle interfaces.
@@ -127,7 +126,24 @@ public:
     void GetScreenDimensions(int& width, int& height) const;
 };
 
-class StateMachine;
+class StateMachine {
+public:
+    static StateMachine* getInstance();
+    double getTimeStamp() const;
+    void popState();
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void fireAndForget(int sound, const glitch::core::vector3d<float>* position, bool loop, int flags);
+};
+
+class AchievementManager {
+public:
+    static AchievementManager* s_achievementManager;
+    void recordRepair(int cost);
+};
 
 class ScriptManager {
 public:
@@ -150,6 +166,11 @@ public:
 };
 
 namespace Menus {
+class Confirm {
+public:
+    bool Confirmed() const;
+};
+
 class Dialog {
 public:
     void SetMessage(int id);
@@ -172,6 +193,21 @@ public:
     static CHudManager* s_hudManager;
     void show();
     void hide();
+};
+
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+}
+
+class Character {
+public:
+    void reparentNodeAndInheritOrientation(glitch::scene::ISceneNode* parent, glitch::scene::ISceneNode* node);
+    void reparentToWorld();
+
+    unsigned char unknown0[16];
+    glitch::scene::ISceneNode* node;  // +16
 };
 
 class Vehicle {
@@ -218,6 +254,26 @@ public:
     virtual void unknown39();
     virtual void unknown40();
     virtual void Stop();
+    virtual void unknown42();
+    virtual void unknown43();
+    virtual void unknown44();
+    virtual void unknown45();
+    virtual void unknown46();
+    virtual void unknown47();
+    virtual void unknown48();
+    virtual void unknown49();
+    virtual void unknown50();
+    virtual void unknown51();
+    virtual void refreshDamage();     // slot 52 (+208)
+
+    void repair(bool full);
+
+    unsigned char unknownFields[336 - 4];
+    glitch::scene::ISceneNode* seatNode;    // +336
+    unsigned char unknown154[344 - 340];
+    glitch::scene::ISceneNode* driverNode;  // +344
+    unsigned char unknown15c[640 - 348];
+    Character* driver;                      // +640
 };
 
 class Player {
@@ -242,6 +298,8 @@ public:
     virtual void unknown15();
     virtual void unknown16();
     virtual Vehicle* getVehicle();
+
+    void subCash(int amount);
 };
 
 class StateBase {
@@ -271,15 +329,15 @@ public:
     virtual void draw2d(const StateMachine* machine);
 
 private:
-    int fadeMode;        // +4
+    int state;           // +4
     int fadeDuration;    // +8
-    int fadeRemaining;   // +12
+    int timer;           // +12
     int menuDepth;       // +16
     Vehicle* vehicle;    // +20
 };
 
 GSCarRepairMenu::GSCarRepairMenu()
-    : fadeMode(0), fadeDuration(0), fadeRemaining(0), menuDepth(0), vehicle(0)
+    : state(0), fadeDuration(0), timer(0), menuDepth(0), vehicle(0)
 {
 }
 
@@ -289,19 +347,19 @@ void GSCarRepairMenu::draw(const StateMachine*) {}
 
 void GSCarRepairMenu::draw2d(const StateMachine*)
 {
-    if (fadeMode == 0)
+    if (state == 0)
         return;
 
     int alpha;
-    switch (fadeMode) {
+    switch (state) {
     case 2:
         alpha = 255;
         goto draw;
     case 3:
-        alpha = (255 * fadeRemaining) / fadeDuration;
+        alpha = (255 * timer) / fadeDuration;
         break;
     case 1:
-        alpha = (-255 * fadeRemaining) / fadeDuration + 255;
+        alpha = (-255 * timer) / fadeDuration + 255;
         break;
     default:
         return;
@@ -319,6 +377,65 @@ draw:
     application->GetScreenDimensions(width, height);
     driver->draw2DRectangle(glitch::video::SColor(alpha, 0, 0, 0),
                            glitch::core::rect<int>(0, 0, width, height), 0);
+}
+
+// Runs the repair: waits for the confirmation, takes the payment, repairs the vehicle
+// behind a black screen with the driver detached, then fades back and leaves the state.
+void GSCarRepairMenu::update(StateMachine* machine)
+{
+    vehicle->refreshDamage();
+    if (menuDepth < MenuManager::getInstance()->getDepth())
+        return;
+    timer = static_cast<int>(timer - machine->getTimeStamp());
+    switch (state) {
+    case 1:
+        if (timer < 0) {
+            state = 2;
+            timer = 2000;
+            fadeDuration = 2000;
+            SoundManager::getInstance()->fireAndForget(98, 0, false, 0);
+            Character* driver = vehicle->driver;
+            if (driver) {
+                driver->reparentNodeAndInheritOrientation(vehicle->seatNode, driver->node);
+                driver->reparentToWorld();
+                vehicle->repair(false);
+                driver->reparentNodeAndInheritOrientation(vehicle->driverNode, driver->node);
+            } else {
+                vehicle->repair(false);
+            }
+        }
+        break;
+    case 2:
+        if (timer < 0) {
+            state = 3;
+            timer = 500;
+            fadeDuration = 500;
+        }
+        break;
+    // Retail's merged tails need this case between 2 and 3.
+    default: {
+        bool confirmed
+            = reinterpret_cast<Menus::Confirm*>(MenuManager::getInstance()->getState("CarRepair"))->Confirmed();
+        if (!confirmed || !vehicle) {
+            SoundManager::getInstance()->fireAndForget(93, 0, false, 0);
+            StateMachine::getInstance()->popState();
+            break;
+        }
+        SoundManager::getInstance()->fireAndForget(96, 0, false, 0);
+        Player* player = Player::s_player;
+        player->subCash(MenuManager::getInstance()->getRepairCost());
+        AchievementManager* achievements = AchievementManager::s_achievementManager;
+        achievements->recordRepair(MenuManager::getInstance()->getRepairCost());
+        state = 1;
+        timer = 500;
+        fadeDuration = 500;
+        break;
+    }
+    case 3:
+        if (timer < 0)
+            StateMachine::getInstance()->popState();
+        break;
+    }
 }
 
 void GSCarRepairMenu::dtor(const StateMachine*)

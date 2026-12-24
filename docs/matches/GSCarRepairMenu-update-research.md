@@ -1,4 +1,16 @@
-# GSCarRepairMenu::update research
+# GSCarRepairMenu::update (0x2994a0, 352 B): research record
+
+## Update 2026-12-25: matched (round 29, attempt 10)
+
+The cases stand in the order 1, 2, default, 3. The statements are those of attempt 9.
+
+- Case 2 before the default case: GCC keeps the merged `state/timer/fadeDuration` tail in the later one, so case 2 ends in a
+  jump and `ce2` moves `movs r3, #3` in front of its compare.
+- The default case before case 3: the common tail `getInstance()->popState()` has fewer than five instructions, so
+  GCC merges it only when the block that comes earlier in the source matches completely. Case 3 is such a block, the cancel
+  branch is not. With case 3 last, both copies stay, as in retail.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Inactive source for `_ZN15GSCarRepairMenu6updateEP12StateMachine` (0x2994a1, 352 bytes). No credit.
 
