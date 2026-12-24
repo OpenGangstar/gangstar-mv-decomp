@@ -28,5 +28,5 @@ selection fail the size gate before linking. Painting passes the extent
 and call-relocation checks but fails full linked-byte equality at `+0x8`.
 Their diagnostic similarity scores never count toward game progress.
 
-`GetAnimDuration` and `GetAFrame(int, int)` are matched since 2026-12-24 in `src/game/rendering/ASprite.cpp`
-(unit `tu-asprite`). Their two sources stay here only because the cross-game database records their hashes.
+`GetAnimDuration` and `GetAFrame(int, int)` are matched since 2026-12-24 and `PaintAFrame` since 2026-12-25 in
+`src/game/rendering/ASprite.cpp` (unit `tu-asprite`). Their three sources stay here only because the cross-game database records their hashes.
