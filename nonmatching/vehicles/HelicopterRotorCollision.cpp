@@ -125,8 +125,15 @@ void Helicopter::handleRotorCollision(LevelObject* object, b2Vec2 point, b2Shape
                 Vector3 crossing;
                 switch (shape->m_type) {
                 case e_circleShape:
-                    if (top.getIntersectionWithLimitedLine(blade.start, blade.end, crossing)
-                        || bottom.getIntersectionWithLimitedLine(blade.start, blade.end, crossing)) {
+                    if (top.getIntersectionWithLimitedLine(blade.start, blade.end, crossing)) {
+                        const Vector3 hitPoint(crossing);
+                        const Vector3 centre(rotor);
+                        const float x = hitPoint.X - centre.X;
+                        const float y = hitPoint.Y - centre.Y;
+                        const float radius = static_cast<b2CircleShape*>(shape)->m_radius * 100.0f;
+                        if (radius * radius > x * x + y * y)
+                            hit = true;
+                    } else if (bottom.getIntersectionWithLimitedLine(blade.start, blade.end, crossing)) {
                         const Vector3 hitPoint(crossing);
                         const Vector3 centre(rotor);
                         const float x = hitPoint.X - centre.X;

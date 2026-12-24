@@ -43,3 +43,26 @@ colouring without moving the other registers.
   subtraction and not through a copy.
 
 Free recheck 2026-12-25 (not counted): `HelicopterRotorCollision.cpp` in today's `tu-helicopter`: 1176/1176, 44 differing bytes.
+
+## Round 29 (r29-w6, 2026-12-25): 5 attempts, total 11, parked
+
+The saved source is now form 7 (1176 bytes, 40 differing bytes, all of them difference 1).
+
+| Form | Change | Size | Differing bytes |
+|---|---|---:|---:|
+| 7 | circle test written twice (after `top`, and in `else if (bottom)`), like the polygon branch | 1176 | 40 |
+| 8 | 7 with `Vector3 tip;` before `normalize()` and assigned after it | 1176 | 40, same bytes as 7 |
+| 9 | 7 with `const Vector3 up(0, 0, 1)` before `normalize()`, used by both planes | 1176 | 127: r5/r6 right, r9/r10 and the circle block wrong |
+| 10 | 7 with the same `up` at the start of `if (object)` | 1176 | all registers right; only the final `applyDamage(1, 2, 0)` block (`object == 0`) stands at 0x3ba instead of 0x2a8 |
+| 11 | 7 with `up` at the start of the vehicle branch | 1176 | 318: r5/r6 right, block as in 10, circle and polygon registers wrong |
+
+Difference 2 is solved: the two copies of the circle test are merged after reload, and each copy follows its own call, so the load goes
+through the pointer.
+
+Cause of difference 1, from the IRA dump: the last three registers are given out by rising reference frequency. In form 7 `object`
+has about 1849 and `&rotor` about 1872 (entry = 1000), so `object` misses by about 24. The live constructor of `up` ends the block before
+the next call, which hides the call from the call heuristic and raises the branch: form 10 gives `object` 93% instead of 85%. That is enough
+for the registers, but the `object == 0` block falls from 228 to 100 and is then placed after the plane block (153).
+
+Next visit: a form that adds 24 or more to the uses of `object` and keeps the `object == 0` branch above about 10.6%, for example a
+more likely `applyDamage(0, 9, driver)` after `intersectsWithSegment` (50% instead of 29% is enough).
