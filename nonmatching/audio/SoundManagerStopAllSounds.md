@@ -1,4 +1,45 @@
-# SoundManager::stopAllSounds (0x36fb0c, 124 B): near match
+# SoundManager::stopAllSounds (0x36fb0c, 124 B): form found, not yet selectable
+
+## Round 29 (r29-w8), 2026-12-25: exact code, blocked by the unit rules
+
+[SoundManagerStopAllSounds.patch](SoundManagerStopAllSounds.patch) applies to `src/game/audio/SoundManager.cpp`. Compiled with
+the flags of `tu-sound-manager`, both `stopAllSounds` and `SoundManager::stop` (0x36f650, 216 bytes) have the instructions,
+registers and branches of retail, by an instruction comparison with calls and literals masked. The linked check
+(`tryunit`) was not run, so neither function counts as matched.
+
+Two causes:
+
+1. The mode test is an if chain with an empty arm: `if (mode == 0) {...} else if (mode == 1) {} else if (mode == 2) {...}`. GCC keeps
+   the empty compare. The earlier notes said that it would be removed; that is wrong.
+2. The copy helper of STLport (`bytes ? memmove(...) + bytes : result`) must not be inlined by the *early* inliner. When it is inlined
+   later, it brings the branch probability of its own body, 39% for the memmove, where the call heuristic gives 29%. Its blocks also
+   go to the end of the function. That gives retail's loop here and the separate memmove block in `stop`.
+
+The early inliner of GCC 4.4 inlines a function when `callers * growth - size <= 0`. The helper has size 19 and a call to it costs 15, so growth is
+4. With up to four calls in the file it is inlined early, and with five or more it is not. The dump of `einline2` says
+`Not inlining: code size would grow by 4 insns`. In this file the calls are: one in the vector's `erase`, two in `_M_insert_overflow` of the
+looping-sound vector (used only by `playEx`) and three from `vector<int>::resize` (used by the constructors).
+
+| # | Form | stopAllSounds | stop |
+| --- | --- | --- | --- |
+| a | if chain, size test written inside `erase` | one block out of place | - |
+| b | the same with the copy helper | same as a | - |
+| c | b with `stop` (saved body) in the file | same as a | 8 bytes, as before |
+| d | c with one more call of the helper | same as a | same as c |
+| e | c with the full `vector<int>::resize` (four calls) | same as a | same as c |
+| f | e with the saved `playEx` (six calls), the patch | exact | exact |
+
+What blocks it: the fifth call needs `playEx` in the unit. An unmatched function may stand in a unit as an open extra, but only when it is
+compiled at its retail size, and `playEx` has 672 of 680 bytes. Next steps, either one:
+
+- bring `playEx` to 680 bytes; it does not have to match otherwise. Then list it in `extra_definitions` and `open_extras`;
+- or write the helper so that its size is at least 21, for example with `last - first` written out at each use. Then the four calls without `playEx` should be
+  enough. This follows from the formula and was not compiled.
+
+Attempts: 6 in this visit, at the limit. Several other functions of the unit differ at object level between the patched and the
+current source. Calls to functions that are now defined in the file explain at least part of that; it has to be checked with `tryunit`.
+
+## Earlier research
 
 Source: `SoundManagerStopAllSounds.cpp` (unit `sound-manager-stop-all-sounds`,
 GOT generic, removed from config).

@@ -1,5 +1,9 @@
 # SoundManager::stop (0x36f650, 216 B): near match
 
+**Update 2026-12-25 (r29-w8):** the saved body gives retail's code without a change when the copy helper has five or more calls in the
+file. See `SoundManagerStopAllSounds.md`, which has the cause, the patch and what still blocks the selection. No attempt was made on
+this function itself; it was compiled as a neighbour of `stopAllSounds`.
+
 - Flags: calibrated GCC 4.4.0 flags. No stack protector is needed.
 - Size: 216/216. The harness reports `non_reloc_diff=8`, with the first difference at +0xb2.
 - The only difference is in the STLport-style `vector::erase` tail:

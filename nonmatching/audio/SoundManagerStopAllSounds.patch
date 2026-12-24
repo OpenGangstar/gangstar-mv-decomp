@@ -1,0 +1,417 @@
+--- a/src/game/audio/SoundManager.cpp
++++ b/src/game/audio/SoundManager.cpp
+@@ -93,13 +93,15 @@
+ char* strcpy(char* destination, const char* source);
+ char* strstr(const char* haystack, const char* needle);
+ void* memcpy(void* destination, const void* source, unsigned int size);
++void* memmove(void* destination, const void* source, unsigned int size);
+ void appDebugLog(const char* tag, const char* format, ...);
+ 
+ void nativeLoadSound(int sound, int priority);
++void nativeUnloadSound(int sound, int priority);
+ void nativeStopSound(int sound, int pool);
+-void nativePlaySound(int sound, int loop, float volume, float pitch);
+-void nativeSetPitch(int sound, int channel, float pitch);
+-void nativePlaySoundBig(int sound, float volume, int loop);
++int nativePlaySound(int sound, int loop, float volume, float pitch);
++int nativeSetPitch(int sound, int channel, float pitch);
++int nativePlaySoundBig(int sound, float volume, int loop);
+ void nativeStopSoundBig(int sound);
+ void nativeResumeSoundBig(int sound);
+ void nativePauseSoundBig(int sound);
+@@ -113,6 +115,7 @@
+ }
+ 
+ void* CustomAlloc(unsigned int size, const char* source, int line, int category);
++void* CustomAlloc(unsigned int size);
+ void CustomFree(void* pointer, int flags);
+ 
+ inline void* operator new[](unsigned int size, const char* source, int line, int category)
+@@ -120,11 +123,65 @@
+     return CustomAlloc(size, source, line, category);
+ }
+ 
+-template <class T> class GameAllocator {};
++template <class T> class GameAllocator {
++public:
++    T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
++    void deallocate(T* pointer) { CustomFree(pointer, 0); }
++};
++
++// STLport vector subset for trivially copyable elements.
++struct __true_type {};
++struct __false_type {};
++
++inline void* copyTrivial(const void* first, const void* last, void* result)
++{
++    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
++    return bytes ? static_cast<void*>(static_cast<char*>(memmove(result, first, bytes)) + bytes) : result;
++}
++
++static inline void* uninitializedCopyTrivial(const void* first, const void* last, void* result)
++{
++    if (last == first)
++        return result;
++    const unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
++    return static_cast<char*>(memmove(result, first, bytes)) + bytes;
++}
++
++static inline void copyTrivialBackward(const void* first, const void* last, void* result)
++{
++    const int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
++    if (bytes > 0)
++        memmove(static_cast<char*>(result) - bytes, first, bytes);
++}
++
++template <class T> inline const T& maxOf(const T& a, const T& b)
++{
++    return a < b ? b : a;
++}
++
++template <class T> inline T* fillN(T* first, unsigned int count, const T& value)
++{
++    for (; count > 0; --count, ++first)
++        *first = value;
++    return first;
++}
++
++template <class T> inline T* uninitializedFillN(T* first, unsigned int count, const T& value)
++{
++    T* last = first + count;
++    for (int n = last - first; n > 0; --n, ++first)
++        *first = value;
++    return last;
++}
++
++template <class T> inline void fill(T* first, T* last, const T& value)
++{
++    for (; first != last; ++first)
++        *first = value;
++}
+ 
+-// STLport container, reduced to what this file uses.
+ namespace std {
+-template <class T, class Alloc> class vector {
++template <class T, class A> class vector {
+ public:
+     vector() : start(0), finish(0), endOfStorage(0) {}
+     ~vector()
+@@ -133,17 +190,96 @@
+             CustomFree(start, 0);
+     }
+ 
+-    unsigned int size() const { return finish - start; }
++    T* begin() { return start; }
++    T* end() { return finish; }
+     T& operator[](unsigned int index) { return start[index]; }
+-    void resize(unsigned int size, const T& value = T());
++    unsigned int size() const { return static_cast<unsigned int>(finish - start); }
++    void push_back(const T& value)
++    {
++        if (finish != endOfStorage) {
++            *finish = value;
++            ++finish;
++        } else {
++            _M_insert_overflow(finish, value, __true_type(), 1, true);
++        }
++    }
++    void resize(unsigned int count, const T& value = T());
+ 
+ private:
++    bool _M_is_inside(const T& value) const { return &value >= start && &value < finish; }
++    void erase(T* first, T* last)
++    {
++        if (first == last)
++            return;
++        finish = static_cast<T*>(copyTrivial(last, finish, first));
++    }
++    void _M_fill_insert(T* position, unsigned int count, const T& value)
++    {
++        if (count != 0) {
++            if (static_cast<unsigned int>(endOfStorage - finish) >= count)
++                _M_fill_insert_aux(position, count, value, __false_type());
++            else
++                _M_insert_overflow(position, value, __true_type(), count, false);
++        }
++    }
++    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int count, bool atEnd);
++    void _M_fill_insert_aux(T* position, unsigned int count, const T& value, const __false_type&);
++
+     T* start;
+     T* finish;
+     T* endOfStorage;
+ };
++
++template <class T, class A>
++void vector<T, A>::resize(unsigned int count, const T& value)
++{
++    if (count < size())
++        erase(start + count, finish);
++    else
++        _M_fill_insert(finish, count - size(), value);
+ }
+ 
++template <class T, class A>
++void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int count,
++                                      bool atEnd)
++{
++    const unsigned int oldSize = size();
++    unsigned int length = oldSize + maxOf(oldSize, count);
++    T* newStart = A().allocate(length);
++    T* newFinish = static_cast<T*>(copyTrivial(start, position, newStart));
++    newFinish = fillN(newFinish, count, value);
++    if (!atEnd)
++        newFinish = static_cast<T*>(copyTrivial(position, finish, newFinish));
++    A().deallocate(start);
++    start = newStart;
++    finish = newFinish;
++    endOfStorage = newStart + length;
++}
++
++template <class T, class A>
++void vector<T, A>::_M_fill_insert_aux(T* position, unsigned int count, const T& value, const __false_type&)
++{
++    if (_M_is_inside(value)) {
++        T copy = value;
++        _M_fill_insert_aux(position, count, copy, __false_type());
++        return;
++    }
++    const unsigned int elementsAfter = finish - position;
++    T* oldFinish = finish;
++    if (elementsAfter > count) {
++        uninitializedCopyTrivial(oldFinish - count, oldFinish, oldFinish);
++        finish += count;
++        copyTrivialBackward(position, oldFinish - count, oldFinish);
++        fill(position, position + count, value);
++    } else {
++        finish = uninitializedFillN(finish, count - elementsAfter, value);
++        uninitializedCopyTrivial(position, oldFinish, finish);
++        finish += elementsAfter;
++        fill(position, oldFinish, value);
++    }
++}
++} // namespace std
++
+ extern bool gUseSounds;
+ extern float musicGain;
+ extern float sfxGain;
+@@ -163,6 +299,10 @@
+ static const char kGameloftTag[] = "----Gameloft----";
+ static const char kStopRadioMessage[] = "-----stopRadio------";
+ static const char kStopRadioFormat[] = "stopRadio :%d %d %d ";
++static const char kInsertingFormat[] = "Inserting:%d %d %l";
++static const char kPlayExFormat[] = "PLAYEX:%d";
++static const char kSoundsTag[] = "SOUNDS-VV";
++static const char kErasingFormat[] = "erasing:%d %d %ld";
+ static const char kPlayRadioMessage[] = "-----playRadio------";
+ static const char kMusicPrefix[] = "m_";
+ static const char kSfxPrefix[] = "sfx_";
+@@ -280,6 +420,36 @@
+ 
+     LoopingSound** begin() { return first; }
+     LoopingSound** end() { return last; }
++    void push_back(LoopingSound* const& value)
++    {
++        if (last != capacity) {
++            *last = value;
++            ++last;
++        } else {
++            insertOverflow(last, value, 1, true);
++        }
++    }
++    void insertOverflow(LoopingSound** position, LoopingSound* const& value, unsigned int count, bool atEnd)
++    {
++        const unsigned int oldSize = last - first;
++        unsigned int length = oldSize + maxOf(oldSize, count);
++        LoopingSound** newFirst = static_cast<LoopingSound**>(CustomAlloc(length * sizeof(LoopingSound*)));
++        LoopingSound** newLast = static_cast<LoopingSound**>(copyTrivial(first, position, newFirst));
++        newLast = fillN(newLast, count, value);
++        if (!atEnd)
++            newLast = static_cast<LoopingSound**>(copyTrivial(position, last, newLast));
++        CustomFree(first, 0);
++        first = newFirst;
++        last = newLast;
++        capacity = newFirst + length;
++    }
++    LoopingSound** erase(LoopingSound** position)
++    {
++        if (position + 1 != end())
++            copyTrivial(position + 1, last, position);
++        --last;
++        return position;
++    }
+ 
+     LoopingSound** first;
+     LoopingSound** last;
+@@ -416,7 +586,7 @@
+     bool unknown27c;                        // +636
+     bool unknown27d;                        // +637
+     int musicTrackCount;                    // +640
+-    int musicTracks[24];                    // +644: first and last sound of each track list
++    int musicTracks[12][2];                   // +644: first and last sound of each track list
+ };
+ 
+ void soundEndCallback();
+@@ -1006,6 +1176,30 @@
+         nativeStopAllSounds();
+ }
+ 
++void SoundManager::stop(int sound, int channel, float fade)
++{
++    if (!gUseSounds)
++        return;
++
++    if (SOUND_FILES_PRIORITY[sound] == 0) {
++        SOUND_STARTED_TIME[sound] = -1;
++        nativeStopSoundBig(sound);
++        return;
++    }
++
++    for (LoopingSound** it = looping.begin(); it != looping.end(); ++it) {
++        if ((*it)->sound == sound) {
++            char* text = new char[200];
++            sprintf(text, kErasingFormat, (*it)->sound, (*it)->length, (*it)->startTime);
++            delete text;
++            SOUND_PITCH[sound] = 1.0f;
++            looping.erase(it);
++            nativeStopSound(sound, 0);
++            return;
++        }
++    }
++}
++
+ void SoundManager::resumeAllSounds()
+ {
+     nativeResumeAllSounds();
+@@ -1082,6 +1276,23 @@
+     }
+ }
+ 
++void SoundManager::stopAllSounds(int mode)
++{
++    if (!gUseSounds)
++        return;
++
++    if (mode == 0) {
++        nativeStopAllSounds();
++        while (looping.first != looping.last)
++            stop((*looping.first)->sound, 0, 0.0f);
++    } else if (mode == 1) {
++    } else if (mode == 2) {
++        while (looping.begin() != looping.end())
++            looping.erase(looping.begin());
++    }
++    paused = true;
++}
++
+ void SoundManager::unInit()
+ {
+     if (flags & 2) {
+@@ -1148,30 +1359,30 @@
+     resourceIdBase = ids[0];
+     time = -1;
+ 
+-    musicTracks[0] = 1613;
+-    musicTracks[1] = 1616;
+-    musicTracks[2] = 1617;
+-    musicTracks[3] = 1630;
+-    musicTracks[4] = 1631;
+-    musicTracks[5] = 1634;
+-    musicTracks[6] = 1635;
+-    musicTracks[7] = 1640;
+-    musicTracks[8] = 1641;
+-    musicTracks[9] = 1652;
+-    musicTracks[10] = 1653;
+-    musicTracks[11] = 1664;
+-    musicTracks[12] = 1665;
+-    musicTracks[13] = 1678;
+-    musicTracks[14] = 1679;
+-    musicTracks[15] = 1692;
+-    musicTracks[16] = 1693;
+-    musicTracks[17] = 1705;
+-    musicTracks[18] = 1706;
+-    musicTracks[19] = 1717;
+-    musicTracks[20] = 1718;
+-    musicTracks[21] = 1733;
+-    musicTracks[22] = 1734;
+-    musicTracks[23] = 1736;
++    musicTracks[0][0] = 1613;
++    musicTracks[0][1] = 1616;
++    musicTracks[1][0] = 1617;
++    musicTracks[1][1] = 1630;
++    musicTracks[2][0] = 1631;
++    musicTracks[2][1] = 1634;
++    musicTracks[3][0] = 1635;
++    musicTracks[3][1] = 1640;
++    musicTracks[4][0] = 1641;
++    musicTracks[4][1] = 1652;
++    musicTracks[5][0] = 1653;
++    musicTracks[5][1] = 1664;
++    musicTracks[6][0] = 1665;
++    musicTracks[6][1] = 1678;
++    musicTracks[7][0] = 1679;
++    musicTracks[7][1] = 1692;
++    musicTracks[8][0] = 1693;
++    musicTracks[8][1] = 1705;
++    musicTracks[9][0] = 1706;
++    musicTracks[9][1] = 1717;
++    musicTracks[10][0] = 1718;
++    musicTracks[10][1] = 1733;
++    musicTracks[11][0] = 1734;
++    musicTracks[11][1] = 1736;
+     musicTrackCount = 10;
+ 
+     for (int i = 0; i < 1737; ++i) {
+@@ -1229,3 +1440,52 @@
+         return -1;
+     return getInstance()->playEx(sound, 0, loop, volume * 0.01f * getInstance()->getSfxVolume(), 0, true, pitch, 0);
+ }
++
++int SoundManager::playEx(int id, const glitch::core::vector3d<float>*, bool loop, float, int, bool,
++                         float pitch, void (*)())
++{
++    if (gUseSounds && !soundsBlocked) {
++        if (SOUND_FILES_PRIORITY[id] == 0) {
++            SOUND_STARTED_TIME[id] = time;
++            return nativePlaySoundBig(id, 50.0f, loop);
++        }
++
++        if (id > 1612) {
++            if (id < musicTracks[musicTrackCount][0] || id > musicTracks[musicTrackCount][1]) {
++                for (int sound = musicTracks[musicTrackCount][0]; sound <= musicTracks[musicTrackCount][1]; ++sound)
++                    nativeUnloadSound(sound, 0);
++                for (int bank = 0; bank < 12; ++bank) {
++                    if (id >= musicTracks[bank][0] && id <= musicTracks[bank][1])
++                        musicTrackCount = bank;
++                }
++                for (int sound = musicTracks[musicTrackCount][0]; sound <= musicTracks[musicTrackCount][1]; ++sound)
++                    nativeLoadSound(sound, SOUND_FILES_PRIORITY[sound]);
++            }
++        }
++
++        if (Sound_Lengths[id] > 0 && loop) {
++            for (LoopingSound** it = looping.first; it != looping.last; ++it) {
++                if ((*it)->sound == id) {
++                    SOUND_PITCH[id] = pitch;
++                    return nativeSetPitch(id, 0, pitch);
++                }
++            }
++            LoopingSound* sound = new LoopingSound;
++            sound->sound = id;
++            sound->length = Sound_Lengths[id];
++            sound->startTime = time;
++            looping.push_back(sound);
++            char* message = new char[200];
++            sprintf(message, kInsertingFormat, id, Sound_Lengths[id], time);
++            delete message;
++        }
++
++        SOUND_PITCH[id] = pitch;
++        char* message = new char[200];
++        sprintf(message, kPlayExFormat, id);
++        appDebugLog(kSoundsTag, message);
++        delete message;
++        return nativePlaySound(id, SOUND_FILES_PRIORITY[id], 50.0f, pitch);
++    }
++    return -1;
++}

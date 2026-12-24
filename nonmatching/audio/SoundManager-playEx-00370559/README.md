@@ -62,3 +62,7 @@ unlikely. Here the -1 comes straight from the second test, so the second test it
 own, that block would be marked instead, and then the body would follow the second test directly, which is not retail's
 order either. Retail's order therefore needs a gate for which neither prediction applies and the second test still prefers the -1.
 The forms listed above cover the known ways to write it, so the last attempt stays unused.
+
+Later in the same round the saved body was compiled inside `SoundManager.cpp` with the shared vector helpers, as part of the work on
+`stopAllSounds` (`../SoundManagerStopAllSounds.md`): 672 of 680 bytes again. Counted as attempt 6 of 6. Reaching 680 bytes would
+be useful even without a match, because `stop` and `stopAllSounds` become exact with this function in the unit.
