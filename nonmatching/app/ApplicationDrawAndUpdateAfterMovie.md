@@ -69,3 +69,30 @@ Its body differs in two places only, and both have an explanation from an exact 
   constructor, and `size()` copying `start` first.
 
 The remaining moved instructions stand next to these two places. The full text is in the round 21 proposal for 0x28d5f8.
+
+## Attempt 7 (2026-12-24, r22-x3, the form the user allowed): _Draw is an object match
+
+`ApplicationDraw.patch` applies to `src/game/app/Application.cpp` as it is in this commit. Attempts so far: 7.
+
+- 1584 of 1584 bytes, no difference outside relocations. The 110 functions selected in `tu-application` keep their bytes
+  in the same object (the static initializer was not compared).
+- All 21 GOT slots hold the address of the symbol that the object names. The `.bss` block has retail's order, with the
+  guard of `colors` at +0x34 and `colors` at +0x38. `g_viewportConfig` lies at +0x148 of `.rodata`, retail 0x5b754c.
+- 46 of the 47 calls name retail's function. The call at +0x34a does not. The class view declares
+  `IVideoDriver::setMaterial` with `const boost::intrusive_ptr<const CMaterialVertexAttributeMap>*` as its last parameter.
+  Retail has no such symbol. It calls 0x465db4, whose name needs `const boost::intrusive_ptr<CVertexAttributeMap>*`.
+
+That import is the reason why `_Draw` is not selected. The verifier refuses an import that retail does not have, also in an open
+extra, so UpdateAfterMovie cannot use `_Draw` as an open extra either. Correcting the declaration is a changed
+form and was not compiled. It needs the user's approval.
+
+After the correction the unit still needs:
+- the symbol `_ZN11Application5_DrawEv` at 0x28d5f9;
+- `colors` and its guard in the `.bss` row without the `"foreign"` mark;
+- `g_viewportConfig` (40 bytes) in the `.rodata` row;
+- rows for the format strings: `kFormatHundredths` 0x5b7f7c, `kFormatTwoDigits` 0x5b7f84, `kFormatFiveDigits` 0x5b7f8c,
+  `kFormatThreeDigits` 0x5b7f94, `kFormatFourDigits` 0x5b7f9c;
+- the bindings that `tools.got_generic suggest` lists.
+
+The patch drops the explicit instantiations of `displayNumberWithHUDSprite`, because `_Draw` instantiates all three.
+UpdateAfterMovie can be added at the same time with its saved body.
