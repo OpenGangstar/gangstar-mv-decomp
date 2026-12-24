@@ -34395,6 +34395,10 @@
           "kind": "code",
           "address": "0x3b399d"
         },
+        "_ZN8RenderFX16InvokeASCallbackEPN7gameswf9characterEPKcPKNS0_8as_valueEi": {
+          "kind": "code",
+          "address": "0x3b39b1"
+        },
         "_ZN8RenderFX9SendEventERNS_5EventE": {
           "kind": "code",
           "address": "0x3b3a71"
@@ -34802,11 +34806,6 @@
           "size": 480,
           "sha256": "80f04ad0e46257e1f017c3ef10176d24cb82414ea016f1b1cceacd723783c29e"
         },
-        "_ZN8RenderFX16InvokeASCallbackEPN7gameswf9characterEPKcPKNS0_8as_valueEi": {
-          "address": "0x3b39b1",
-          "size": 192,
-          "sha256": "103e456a09e93e5664a5ce6a5677bebf785e59d524d84a188f6cf0bead7c27f0"
-        },
         "_ZN8RenderFX17CollectCharactersEPN7gameswf9characterEPKci": {
           "address": "0x3b13a9",
           "size": 236,
@@ -35079,6 +35078,11 @@
           "address": "0x378879",
           "size": 48,
           "sha256": "7ecae7477208111ff9c2e73150a22daa73a75a8312f097fec9d5f3bb712d2e9f"
+        },
+        "_ZN7gameswf11call_methodEPNS_14as_environmentEPNS_9as_objectEPKcPKNS_8as_valueEi": {
+          "address": "0x3be319",
+          "size": 332,
+          "sha256": "701d26d76e8aad8fb54d8e34131b5a2a4b0cc32e3e82de4452a1007c307bfa6a"
         }
       },
       "external_globals": {

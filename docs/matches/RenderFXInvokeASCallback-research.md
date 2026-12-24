@@ -1,5 +1,16 @@
 # RenderFX::InvokeASCallback(character*, const char*, const as_value*, int) research
 
+Update 2026-12-25 (round 29, r29-w3): matched, 192 of 192 bytes, in `src/game/rendering/menufx.cpp` (unit `tu-menufx`).
+Ten attempts in total, three in this round. Both estimates that the diagnosis below asks for have a source form.
+
+- Attempt 8 (188 bytes): `sprite = is(2) ? character : 0`, one null test after the parent branch. The direct path of a sprite
+  stays at 50 percent.
+- Attempt 9 (192 bytes, one block misplaced): `sprite = character` first, and only the other case looks at the parent. The
+  branch now skips a call and gets the 71 percent.
+- Attempt 10 (exact): the null test of the parent is stored in a `bool` that is tested and also merged with the result
+  of `is(2)`. A `bool` with two uses is not substituted into its test before the branch estimates (forwprop does this only
+  for a single use). GCC then sees a test of a `bool`, not of a pointer, and the rule "a pointer is rarely null" does not apply.
+
 Inactive source for
 `_ZN8RenderFX16InvokeASCallbackEPN7gameswf9characterEPKcPKNS0_8as_valueEi`
 (0x3b39b1, 192 bytes). GOT mode `miami_got_generic_v1`, using the RECIPE.md

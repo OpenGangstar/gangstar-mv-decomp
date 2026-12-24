@@ -541,7 +541,8 @@ public:
     virtual void slot7();  virtual void slot8();  virtual void slot9();  virtual void slot10();
     virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14();
     virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
-    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual void slot19(); virtual void slot20(); virtual void slot21();
+    virtual as_environment* get_environment();            // slot 22
     virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
     virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
     virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
@@ -585,6 +586,9 @@ public:
     unsigned char unknownAC[0xfa - 0xac];
     bool m_enabled;                // +0xfa
 };
+
+tu_string call_method(as_environment* environment, as_object* object, const char* name, const as_value* arguments,
+                      int argumentCount);
 
 class sprite_character : public character {
 };
@@ -904,7 +908,7 @@ public:
     bool PlayAnim(const char* characterName, const char* label, int flags);
     void SetEnabled(gameswf::character* character, bool enabled);
     void SetEnabled(const char* characterName, bool enabled);
-    void InvokeASCallback(gameswf::character* character, const char* name,
+    bool InvokeASCallback(gameswf::character* character, const char* name,
                           const gameswf::as_value* arguments = 0, int argumentCount = 0);
     void InvokeASCallback(const char* name, const char* function,
                           const gameswf::as_value* arguments, int count);
@@ -2276,6 +2280,28 @@ void MenuFX::Unload()
 
 MenuFX::~MenuFX()
 {
+}
+
+// Calls an ActionScript method in the environment of a sprite. For other characters the parent has to be a sprite.
+bool RenderFX::InvokeASCallback(gameswf::character* character, const char* name,
+                                const gameswf::as_value* arguments, int argumentCount)
+{
+    if (!character)
+        return false;
+    gameswf::character* sprite = character;
+    if (!character->is(2)) {
+        bool valid = character->m_parent.get_ptr() != 0;
+        if (valid)
+            valid = character->m_parent.get_ptr()->is(2);
+        sprite = valid ? character->m_parent.get_ptr() : 0;
+    }
+    if (!sprite)
+        return false;
+    reinterpret_cast<gameswf::ref_counted*>(character)->add_ref();
+    gameswf::call_method(sprite->get_environment(), reinterpret_cast<gameswf::as_object*>(character), name, arguments,
+                         argumentCount);
+    reinterpret_cast<gameswf::ref_counted*>(character)->drop_ref();
+    return true;
 }
 
 // Notifies the listener and, unless the event was consumed, forwards it to ActionScript.
