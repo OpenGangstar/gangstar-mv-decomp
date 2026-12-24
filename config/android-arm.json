@@ -35935,6 +35935,10 @@
           "address": "0x320f85",
           "kind": "code"
         },
+        "_ZN7EnvZone8ActivateEib": {
+          "kind": "code",
+          "address": "0x320fa5"
+        },
         "_ZN10EnvZoneMgr17StartAmbientSoundEv": {
           "address": "0x321089",
           "kind": "code"
@@ -36038,6 +36042,16 @@
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
+        "_ZN11CHudManager11retroEffectERKN6glitch5video6SColorES4_S4_": {
+          "address": "0x2b575d",
+          "size": 68,
+          "sha256": "3e8c1e270c9a86dda2c8455fc626e5842ef4e402861c175b85a3026c8cbbd8c1"
+        },
+        "_ZN11FileManager17_GetIdFromDvdNameEPKc": {
+          "address": "0x281a41",
+          "size": 52,
+          "sha256": "2a2f3c19413608d159523067e0eb1bcce81f12e2164c5b9ddcd26a81f3addc73"
+        },
         "_ZN11LevelObjectC2Ev": {
           "address": "0x29f615",
           "size": 80,
@@ -36057,6 +36071,11 @@
           "address": "0x36f651",
           "size": 216,
           "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
+        },
+        "_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE": {
+          "address": "0x370559",
+          "size": 680,
+          "sha256": "d893605701dd875846a8564be9d8258cd771ac1ad0d37b984dc1e6482686f588"
         },
         "_ZN6glitch8debugger10CTweakable16registerVariableEPKcRNS_5video6SColorE": {
           "address": "0x3219f9",
@@ -36093,15 +36112,20 @@
           "size": 96,
           "sha256": "32739cdb0164870d522e605f468a8f5d7061741b70825b97d7aaeed36f319169"
         },
-        "_ZN7EnvZone8ActivateEib": {
-          "address": "0x320fa5",
-          "size": 228,
-          "sha256": "30d99865e0658063eb386c5e65191d2751931ffd055c6ef60e7bc0496415f475"
+        "_ZN7DayTime19setAmbientLightNameEPKc": {
+          "address": "0x320231",
+          "size": 232,
+          "sha256": "38177a87fd32adba5db785b92beb155fb62dec33937e1618fb705953cd75bba7"
         },
         "_ZN9stlp_priv12_String_baseIcSaIcEE19_M_deallocate_blockEv": {
           "address": "0x283be9",
           "size": 36,
           "sha256": "3a002a3b5f1bb5fc42939008c76957a4acc40a00120f48344a300f97b25a25f3"
+        },
+        "_ZNK7DayTime7getTimeEv": {
+          "address": "0x31fbd1",
+          "size": 44,
+          "sha256": "3f527daa0629ded451f7091ab28c80de37b25be9dcfc1160df0793aa4a249905"
         },
         "_ZNSs9_M_assignEPKcS0_": {
           "address": "0x28aa8d",
@@ -36127,44 +36151,6 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        },
-        "__aeabi_fcmple": {
-          "address": "0x27edcc",
-          "size": 12,
-          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
-          "plt_got": "0x673ee4"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__stack_chk_fail": {
-          "address": "0x27e850",
-          "size": 12,
-          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
-          "plt_got": "0x673d10"
-        },
-        "_ZN11CHudManager11retroEffectERKN6glitch5video6SColorES4_S4_": {
-          "address": "0x2b575d",
-          "size": 68,
-          "sha256": "3e8c1e270c9a86dda2c8455fc626e5842ef4e402861c175b85a3026c8cbbd8c1"
-        },
-        "_ZN11FileManager17_GetIdFromDvdNameEPKc": {
-          "address": "0x281a41",
-          "size": 52,
-          "sha256": "2a2f3c19413608d159523067e0eb1bcce81f12e2164c5b9ddcd26a81f3addc73"
-        },
-        "_ZN7DayTime19setAmbientLightNameEPKc": {
-          "address": "0x320231",
-          "size": 232,
-          "sha256": "38177a87fd32adba5db785b92beb155fb62dec33937e1618fb705953cd75bba7"
-        },
-        "_ZNK7DayTime7getTimeEv": {
-          "address": "0x31fbd1",
-          "size": 44,
-          "sha256": "3f527daa0629ded451f7091ab28c80de37b25be9dcfc1160df0793aa4a249905"
         },
         "__aeabi_d2f": {
           "address": "0x27eba4",
@@ -36196,6 +36182,12 @@
           "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
           "plt_got": "0x673d08"
         },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
         "__aeabi_fcmplt": {
           "address": "0x27ebe0",
           "size": 12,
@@ -36220,6 +36212,18 @@
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
         },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
         "sqrt": {
           "address": "0x27e730",
           "size": 12,
@@ -36228,6 +36232,21 @@
         }
       },
       "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZN11FileManager5s_mgrE": {
+          "got_slot": "0x676488"
+        },
+        "_ZN12StateMachine14s_isInMainMenuE": {
+          "got_slot": "0x676ecc"
+        },
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZN7DayTime9s_dayTimeE": {
+          "got_slot": "0x67414c"
+        },
         "_ZTV12EnvZoneTweak": {
           "got_slot": "0x67625c"
         },
@@ -36261,20 +36280,14 @@
         "gMiddleColor": {
           "got_slot": "0x67598c"
         },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
+        },
         "gTopBottomRatio": {
           "got_slot": "0x6762c4"
         },
         "gTopColor": {
           "got_slot": "0x6770e4"
-        },
-        "_ZN11CHudManager12s_hudManagerE": {
-          "got_slot": "0x67702c"
-        },
-        "_ZN11FileManager5s_mgrE": {
-          "got_slot": "0x676488"
-        },
-        "_ZN7DayTime9s_dayTimeE": {
-          "got_slot": "0x67414c"
         }
       },
       "local_rodata": {

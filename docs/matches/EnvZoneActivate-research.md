@@ -1,4 +1,16 @@
-# EnvZone::Activate (nonmatching)
+# EnvZone::Activate (0x320fa4, 228 B)
+
+## Update 2026-12-25: matched (r29-w5, attempt 11)
+
+`EnvZone::Activate` is in `src/game/world/EnvZone.cpp`, unit `tu-env-zone`, and the whole unit is EXACT.
+
+- The body belongs inside `if (!checkPlayer || !Player::s_player->isDriving()) { ... }`. With `||` its first incoming edge is the one
+  without the player check, so the body stays in line and the player block goes to the end. The earlier forms returned early on
+  `checkPlayer && ...` and needed `__builtin_expect` for that.
+- The reload of the sound in the player block is not in the source. The body reads `ambientSound` before it sets `forceAmbient`, and
+  partial redundancy elimination moves the read to the two edges that come from the player block.
+
+The patch of the earlier near miss is removed. Everything below is history.
 
 `_ZN7EnvZone8ActivateEib`, 0x320fa4, 228 B. `EnvZoneActivate.patch` applies to `src/game/world/EnvZone.cpp`
 (`git apply`), whose class view already has everything it needs. `EnvZoneMgr::Update` and `EnvZone::Load`, which
