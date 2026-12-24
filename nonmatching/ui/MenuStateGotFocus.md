@@ -23,3 +23,24 @@ roles of this/manager are swapped (retail: this r7, manager r8 with
 
 An inline helper or different element type that prevents the ivopts
 pointer walk while keeping the outer exit test as `cmp r4,#35; bne`.
+
+## Approved extra compile, round 21: miss
+
+Attempts so far: 7 (4 above, 2 snippets in round 21, and this form, the one extra compile that the user approved). No
+attempt is left.
+
+[MenuStateGotFocus.patch](MenuStateGotFocus.patch) is the compiled form, inside `src/game/ui/MenuState.cpp` with the
+flags of unit `tu-menu-state`. It replaces `MenuStateGotFocus.cpp` as the best source.
+
+Result: 266 bytes against 268, 129 instructions in both (ours includes one padding `nop`). The loops now match: the
+inner loop indexes with `lsls`/`ldr`, the compares have retail's operand order, and the branches and blocks are equal.
+What is left is one register exchange, and everything else that differs follows from it:
+
+| Value | Retail | This form |
+| --- | --- | --- |
+| `this` | r7 | r8 |
+| manager | r8 | r7 |
+
+With the manager in r8, retail needs `mov; add; ldr [r2, #0]` for the widget count and table, where ours uses
+`mov; ldr [r7, r2]`. With `this` in r8, ours needs an extra `mov` before each load from it. In the second loop the two
+offset constants are also loaded in the other register order (r2, r1 in retail).
