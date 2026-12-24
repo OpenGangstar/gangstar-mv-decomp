@@ -51,15 +51,16 @@ class ReportingTests(unittest.TestCase):
                 self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8016)
-            boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp (retail)")
+            boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp")
+            self.assertFalse(any("(retail)" in unit["name"] for unit in report["units"]))
             selected = {int(symbol["address"], 16) & ~1 for spec in CONFIG["units"].values()
                         for symbol in spec["symbols"].values() if symbol["kind"] == "code"}
             with (ROOT / "config/tu.tsv").open(encoding="utf-8", newline="") as handle:
                 boat_open = {int(row["address"], 16) for row in csv.DictReader(handle, delimiter="\t")
                              if row["tu"] == "Boat.cpp"} - selected
-            self.assertEqual({int(f["metadata"]["virtual_address"]) & ~1 for f in boat["functions"]}, boat_open)
-            self.assertTrue(all(f["fuzzy_match_percent"] == 0 for f in boat["functions"]))
-            self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in boat["functions"]))
+            open_functions = [f for f in boat["functions"] if f["fuzzy_match_percent"] == 0]
+            self.assertEqual({int(f["metadata"]["virtual_address"]) & ~1 for f in open_functions}, boat_open)
+            self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in open_functions))
             pending_owners = {f["name"]: unit["name"] for unit in report["units"]
                               for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
             # Every open function is reported under its retail translation unit (config/tu.tsv). Rows whose
@@ -70,7 +71,7 @@ class ReportingTests(unittest.TestCase):
             misplaced = [(f["name"], unit["name"]) for unit in report["units"] for f in unit["functions"]
                          if f["fuzzy_match_percent"] == 0
                          and int(f["metadata"]["virtual_address"]) & ~1 in retail_tu
-                         and Path(unit["name"].removesuffix(" (retail)")).name
+                         and Path(unit["name"]).name
                          != retail_tu[int(f["metadata"]["virtual_address"]) & ~1]]
             self.assertEqual(misplaced, [])
             self.assertNotIn("rendering/<unresolved-source>", pending_owners.values())
@@ -101,13 +102,12 @@ class ReportingTests(unittest.TestCase):
             world_code = sum(sizes[int(symbol["address"], 16) & ~1] for spec in CONFIG["units"].values()
                              if spec["source"] == "src/game/world/World.cpp"
                              for symbol in spec["symbols"].values() if symbol["kind"] == "code")
-            self.assertEqual(world["measures"]["total_code"], world_code)
             self.assertEqual(world["measures"]["matched_code"], world_code)
-            # Units for open functions never claim a source file or a match.
+            # A unit without a reconstructed source never claims a match.
             for name, unit in units.items():
-                if name.endswith(" (retail)"):
-                    self.assertNotIn("source_path", unit["metadata"], name)
+                if "source_path" not in unit["metadata"]:
                     self.assertEqual(unit["measures"]["matched_code"], 0, name)
+                    self.assertEqual(unit["measures"]["matched_data"], 0, name)
                     self.assertTrue(all(f["fuzzy_match_percent"] == 0 for f in unit["functions"]), name)
             inventory = evidence["inventory"]["game"]["units"]
             self.assertEqual(
@@ -167,11 +167,12 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(units["hud/HitWarning.cpp"]["metadata"]["progress_categories"], ["hud"])
 
             self.assertEqual(units["world/LevelObjectNodePoolIDs.cpp"]["measures"]["total_data"], 256)
-            retail_level_object = units["world/LevelObject.cpp (retail)"]
-            self.assertEqual(retail_level_object["measures"]["total_data"], 732)
-            self.assertEqual(retail_level_object["measures"]["matched_data"], 0)
-            self.assertNotIn("source_path", retail_level_object["metadata"])
-            self.assertTrue(all(f["fuzzy_match_percent"] == 100 for f in units["world/LevelObject.cpp"]["functions"]))
+            # The open data and functions of a file are in the same unit as its matched functions.
+            level_object = units["world/LevelObject.cpp"]
+            self.assertEqual(level_object["measures"]["total_data"], 732)
+            self.assertEqual(level_object["measures"]["matched_data"], 0)
+            self.assertEqual(level_object["metadata"]["source_path"], "src/game/world/LevelObject.cpp")
+            self.assertEqual({f["fuzzy_match_percent"] for f in level_object["functions"]}, {0.0, 100.0})
 
             # GameObjectManager.cpp spans three areas; each share holds exactly its own verified functions.
             manager_path = "src/game/world/GameObjectManager.cpp"
@@ -179,7 +180,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(set(shares), {"world", "core", "characters"})
             for area, count in shares.items():
                 share = units[f"{area}/GameObjectManager.cpp"]
-                self.assertEqual(share["measures"]["total_functions"], count)
+                self.assertEqual(share["measures"]["matched_functions"], count)
                 self.assertEqual(share["metadata"]["source_path"], manager_path)
             # Structs::SVector3::Read is verified in GameObjectManager.cpp's TU unit, core share.
             reader, = [f for f in units["core/GameObjectManager.cpp"]["functions"]
@@ -200,6 +201,18 @@ class ReportingTests(unittest.TestCase):
                          ["audio/<unresolved-source>", "audio/Unknown.cpp",
                           "core/<unresolved-source>", "core/Unknown.cpp"])
         self.assertTrue(all(u["total_code"] == 4 and "source_path" not in u for u in result))
+
+    def test_open_functions_join_the_unit_of_their_reconstructed_source(self):
+        functions = [{"name": "matched", "address": 4, "size": 8}, {"name": "open", "address": 12, "size": 24}]
+        group = {"area": "core", "source_file": "File.cpp", "total_code": 32, "total_data": 16, "total_functions": 2,
+                 "functions": functions, "verification_spans": {"code": [[4, 12]], "data": [[100, 104]]}}
+        unit, = source_units([group], {("code", 4, 8): ("matched", "src/game/core/File.cpp"),
+                                       ("data", 100, 4): ("table", "src/game/core/File.cpp")})
+        self.assertEqual(unit["name"], "core/File.cpp")
+        self.assertEqual(unit["source_path"], "src/game/core/File.cpp")
+        self.assertEqual([(f["name"], matched) for f, matched in unit["functions"]], [("matched", True), ("open", False)])
+        self.assertEqual({key: unit[key] for key in ("total_code", "matched_code", "total_data", "matched_data")},
+                         {"total_code": 32, "matched_code": 8, "total_data": 16, "matched_data": 4})
 
     def test_verified_symbols_require_exact_inventory_extents(self):
         summary = [{"area": "core", "source_file": "Original.cpp", "total_code": 8,
