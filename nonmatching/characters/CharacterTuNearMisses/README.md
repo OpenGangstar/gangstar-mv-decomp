@@ -13,20 +13,17 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `init()` | 0x3102e8 | 760 / 760 | 4 | 6 earlier forms (see `CharacterInit.md`), then this one |
+| `init()` | 0x3102e8 | 760 / 760 | 0, not verifiable in the unit yet (see round 21) | 8 |
 | `rotate(float, float)` | 0x3139d4 | 204 / 204 | 11 | 7, limit exceeded by one |
 | `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `canMoveInCover(bool) const` | 0x3115e4 | 336 / 336 | 38 | 6 |
-| `moveOutOfVehicle(bool)` | 0x316670 | 184 / 184 | 38, block order only | 6 |
-| `calculateRotation(float, float)` | 0x313660 | 396 / 412 | 260 | 6 |
 | `collisionWithVehicle(Vehicle*, vector3df)` | 0x315f94 | 962 / 962 | see below | 6 |
 | `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
 | `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
 | `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
-| `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 6 |
-| `useWeapon(bool)` | 0x317fe0 | 2388 / 2384 | 6 instructions | 6 |
+| `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 12 stack slots | 5, last two identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
@@ -37,8 +34,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 ## Remaining differences
 
-- `init`: at +0x1ae retail stores through `str r1, [r4, r3]` before `lsls r2, r2, #2`. Ours has the
-  two instructions in the opposite order.
 - `rotate`: stack slot assignment only. `rotationAroundZ` stands in for the local clone of
   `quaternion::set(0, 0, z)`. Making `set` noinline and using `quaternion(0, 0, z)` at the callers
   did not make GCC create the clone and broke four functions that match today.
@@ -52,11 +47,8 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   the closest vehicle in sl and spills the offset of `tagger` (0x114); ours spills the closest vehicle.
   The code after the loop differs as a result. Two inline type queries are needed to avoid a range check.
 - `canMoveInCover`: see `../Character-canMoveInCover-003115e5/README.md`.
-- `moveOutOfVehicle`: see `../CharacterMoveOutOfVehicle.md`.
 - `roundCorner`: comparing with `vector3df()` through an inline `operator==` and using the shared vector
   operators gives the same bytes as `../CharacterRoundCorner.cpp`. That is its fifth attempt.
-- `calculateRotation`: written-out cross product components with negated operands. GCC still folds
-  `-Y - (-Z * 0)` into a subtraction, where retail negates by adding 0x80000000 and then calls fadd.
 - `collisionWithVehicle`: same instructions apart from register choice and one block. Retail keeps
   `this` in r4 and the GOT base in r5 (ours the reverse, and r6/r7 are swapped too) and places the
   `speed >= 50` block before the other out-of-line blocks; ours places it after the `speed < 50` block.
@@ -78,11 +70,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 - `aim(bool)`: block order only. In the test of `stateFlags & 1` retail keeps the `rotate(180, 1)`
   block inline and places the timer block last; ours does the opposite, which also moves the clamp
   blocks. Assigning `turning` from the whole condition gives retail's `tst r3, r6` and its registers.
-  Next idea: write the test as `!(stateFlags & 1)` with the two blocks exchanged.
-- `useWeapon`: one operand order, inlined twice from `getForwardFromRight`. Retail adds
-  `(-right.Z * 0) + right.X` with the product as first operand and loads `right.X` before the
-  negation; ours passes `right.X` first. Everything else is equal. Next idea: write the sum as
-  `z * 0.0f - x`, with `x = -right.X`.
+  Writing the test as `!(stateFlags & 1)` with the two blocks exchanged did not change that (round 21).
 - `meleeHit`: two differences. Retail places the `weaponType == 1` block after the `isLocked` test
   and ours before it, and retail holds `meleeHits` in r0 and `meleeCombo + 1` in r2 where ours
   swaps the two. The layout dump suggests that retail gives the weapon test a block frequency near
@@ -194,10 +182,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
     `coverLocked` and distance tests. It does not explain the block order at the end or the reload registers. The saved
     source was not recompiled to check this.
   One attempt is left.
-- `dropAllInOne` and `bindAnimation` (notes in their own files): the loop over the children in
-  `AllInOneInfo::Construct` has the retail shape, without a copied loop test. It uses
-  `SceneNodeIterator` with a `static_cast` from a list hook base class of `ISceneNode`. This was not
-  tried for those two functions, which are at their limit.
+- `bindAnimation`: see its own note and round 21.
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
@@ -228,7 +213,7 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
 ## Other results in the merged unit, without a new source here
 
 - `teleportToNearestTriangle`: 274 / 274, 12 differing; three forms gave identical bytes.
-- `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted).
+- `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted); a later form is in round 21.
 - `aiSetDestination`: 280 / 280, 107 differing (placement of the isDriving block).
 - `parkVehicle`: 200 / 200, 10 differing.
 - `throwOutDriver`: 432 / 436, 330 differing. Retail places the path for `!left` first.
@@ -256,3 +241,36 @@ leaves stale frequencies: the block after the first isDead has 1320, the next on
 compare with the closest vehicle 1122. Nested `if` statements or an inline member for the availability test would
 change these, and probably the allocation. Neither accounts for the operand order and the early return as well, so
 no form explains every difference and the last attempt is unused. West Coast Hustle has no counterpart.
+
+## Round 21: approved extra attempts (r21-x1)
+
+The user allowed one extra compile for each of ten functions of this file. `dropAllInOne`, `calculateRotation`,
+`filterSpeed`, `moveOutOfVehicle` and `useWeapon` matched and are in `Character.cpp`. The other five are in
+`round21-misses.patch`, which applies to that version of `Character.cpp`. All ten were compiled together in one
+object with the flags of `tu-character`; the 254 other selected functions kept their bytes.
+Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and the other declarations of
+`declarations-2.patch` in part, so leave those out of the older patches.
+
+| Function | Address | Size, compiled / retail | Differing | Attempts so far |
+|---|---|---|---|---|
+| `init()` | 0x3102e8 | 760 / 760 | 0 | 8 |
+| `bindAnimation(AnimationInfo&, ISceneNode*, bool)` | 0x311134 | 328 / 328 | 1 | 7 |
+| `isTargetInRange(float, float)` | 0x3145c8 | 336 / 336 | 53 | 26, snippets included |
+| `aim(bool)` | 0x31783c | 1448 / 1444 | 513, block order | 7 (9 with 2 borderline snippets) |
+| `moveTo(vector3d)` | 0x31c45c | 184 / 184 | 28, block order | at least 15, snippets included |
+
+- `init`: the object code equals retail outside the relocation fields. Splitting the anonymous union of
+  `CharacterAnimator` into ordinary members fixed the last swap. It is not selected, because the unit does not verify:
+  `.rodata.str1.4: compiled local read-only section differs from its declaration or alignment`. The approved text has
+  the literal "./p_fire_00.bdae". GCC puts it after the Character.cpp path in the string pool, and retail has it before
+  the path (0x5bd3ec, then 0x5bd400). `showFireSplash` already uses this string through the array `kFireObjectsFile`.
+  Using that array in `init`, declared before it, would probably remove the problem, but it changes the approved text.
+- `bindAnimation`: the loop header is no longer copied. Only the operand order of the loop test at +0x62 differs:
+  retail `cmp r8, r4` (end, iterator), ours `cmp r4, r8`. The same iterator gives the retail order in `dropAllInOne`,
+  where the loop is written in the function itself and not in an inline helper.
+- `isTargetInRange`: the registers now agree (r5, r6). Only the clamp differs, from +0xf6. Retail places the test against
+  1.0 after the return and keeps `= -1.0f` in line. `glitch::core::clamp` still gives the opposite here.
+- `aim`: exchanging the two blocks and negating the test did not put the `rotate(180, 1)` block in line. The timer block
+  is still at +0x31a, and the size is still 1448.
+- `moveTo`: the vehicle test now has retail's `cmp r0, #0; beq; movs r0, #0; b`, and the argument is right. The block that
+  calls `Stop()` and returns true follows the vehicle block at +0xa0, where retail has it first, at +0x8c.

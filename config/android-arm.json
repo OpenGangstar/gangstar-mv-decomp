@@ -69333,6 +69333,26 @@
         "_ZN9Character25teleportToNearestTriangleEt": {
           "kind": "code",
           "address": "0x316729"
+        },
+        "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x30c095"
+        },
+        "_ZN9Character17calculateRotationEff": {
+          "kind": "code",
+          "address": "0x313661"
+        },
+        "_ZN9Character11filterSpeedEi": {
+          "kind": "code",
+          "address": "0x316461"
+        },
+        "_ZN9Character16moveOutOfVehicleEb": {
+          "kind": "code",
+          "address": "0x316671"
+        },
+        "_ZN9Character9useWeaponEb": {
+          "kind": "code",
+          "address": "0x317fe1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -70347,11 +70367,6 @@
           "size": 524,
           "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
         },
-        "_ZN9Character17calculateRotationEff": {
-          "address": "0x313661",
-          "size": 412,
-          "sha256": "b38c6efa21eaf264140fb79a4f36ad1f754fe2d616ab37c707bf9bc43cb81e81"
-        },
         "__aeabi_fcmpeq": {
           "address": "0x27e580",
           "size": 12,
@@ -70398,6 +70413,27 @@
           "address": "0x2af845",
           "size": 736,
           "sha256": "20e23553b0dc6b918559accd3e6445c05bf4550358fa4d4168ccc1d82ce64416"
+        },
+        "_ZN15CControlManager12enterSnipingEb": {
+          "address": "0x2c12d1",
+          "size": 16,
+          "sha256": "fe0b2a2cade9d25fe8d25f570238cba964e01f5cf937a787a27b3deb2fc3b473"
+        },
+        "_ZNK11Application15getScreenCenterERN6glitch4core10position2dIiEE": {
+          "address": "0x283721",
+          "size": 30,
+          "sha256": "0f11d2189ce3c4026c710e1cfaf8e87ab56b40a9c3ed2c323d8f08cd728207fc"
+        },
+        "_ZNK17CharacterAnimator16isAnimationEndedEb": {
+          "address": "0x334be1",
+          "size": 18,
+          "sha256": "a2776e2ee9283a32cd396420af7354703ba2a07bb960e31000ee124ae9a233ec"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
         }
       },
       "external_globals": {
