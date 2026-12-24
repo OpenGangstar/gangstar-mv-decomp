@@ -1635,7 +1635,7 @@ int Moto::setupSceneNode(int type, glitch::scene::ISceneNode* node, int pool, vo
 
 // Stand-in for retail's IPA clone of vector3d<float>::rotateXYBy with the angle folded to -90 degrees.
 // Retail keeps the clone out of line because Moto::step calls it three more times. That function is not
-// matched yet (nonmatching/vehicles/MotoStep.cpp), so noinline takes the place of those calls. When step
+// matched in this older copy (src/game/vehicles/Moto.cpp has it now), so noinline takes the place of those calls. When step
 // is added, call rotateXYBy directly and remove this function.
 static __attribute__((noinline)) void rotateRight90(Vector3* vector, const Vector3& center)
 {

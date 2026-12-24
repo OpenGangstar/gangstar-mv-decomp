@@ -17915,6 +17915,10 @@
         "_ZN4Moto4StopEv": {
           "kind": "code",
           "address": "0x34186d"
+        },
+        "_ZN4Moto4stepEv": {
+          "kind": "code",
+          "address": "0x3448e9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -18265,6 +18269,27 @@
           "size": 12,
           "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
           "plt_got": "0x673c88"
+        },
+        "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
+          "address": "0x2a8979",
+          "size": 584,
+          "sha256": "2fa4a9d5e14960e9a929ad7bd9a1d401b01eb12da6eb40cc1da516ae37f26f40"
+        },
+        "_ZN6glitch4core10quaternionaSERKNS0_8CMatrix4IfEE": {
+          "address": "0x2db7a9",
+          "size": 484,
+          "sha256": "ec7f2a4d1a18cf310d28c906d30b0dbb929126a95c433f9a10be0a97d6020f27"
+        },
+        "_ZN7Vehicle7_setYawEf": {
+          "address": "0x3484d5",
+          "size": 108,
+          "sha256": "cb76086fa8deb9c38645fa2e08cb76cbc9990e61aa44cff696582c90de7aa196"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
         }
       },
       "external_globals": {
@@ -18454,7 +18479,7 @@
           "size": 46,
           "padding": "c046"
         },
-        "_ZL13rotateRight90PN6glitch4core8vector3dIfEERKS2_": {
+        "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_.clone.0": {
           "retail_name": "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_.clone.3",
           "address": "0x3441a9",
           "size": 116,
