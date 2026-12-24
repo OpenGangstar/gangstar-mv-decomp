@@ -19924,6 +19924,10 @@
           "kind": "code",
           "address": "0x2bd7d5"
         },
+        "_ZNK9HudScreen16getClickedTargetEN6glitch4core6line3dIfEEb": {
+          "kind": "code",
+          "address": "0x2bd8fd"
+        },
         "_ZNK9HudScreen12tappedTargetERKN6glitch4core10position2dIiEERKNS1_8vector3dIfEE": {
           "kind": "code",
           "address": "0x2bdbd5"
@@ -20076,11 +20080,6 @@
           "size": 4,
           "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
         },
-        "_ZNK9HudScreen16getClickedTargetEN6glitch4core6line3dIfEEb": {
-          "address": "0x2bd8fd",
-          "size": 728,
-          "sha256": "72451ffed78b1128c4b768d20f4be5c04f03982f559b80fe49ef811a91c486ce"
-        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
@@ -20126,6 +20125,42 @@
           "size": 12,
           "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
           "plt_got": "0x673f40"
+        },
+        "_ZN11LevelObject17isVisibleOnScreenEv": {
+          "address": "0x29fb21",
+          "size": 54,
+          "sha256": "08b009a4c61e883873e8f11e82d75a8bc1850c29c41edf0ecf61e6dee526d9b4"
+        },
+        "_ZN17GameObjectManager8GetFirstEi": {
+          "address": "0x29da61",
+          "size": 48,
+          "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
+        },
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
+        },
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "_ZNK6glitch4core8aabbox3dIfE21intersectsWithSegmentERKNS0_6line3dIfEERfS7_": {
+          "address": "0x2a4615",
+          "size": 98,
+          "sha256": "da80303098c56f39397a6eb612232e3c9e1753bbb8676bd62177e37bfdfe6dfc"
+        },
+        "_ZNK9Character12isInAVehicleEv": {
+          "address": "0x28e751",
+          "size": 64,
+          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
         }
       },
       "external_globals": {
@@ -20143,6 +20178,12 @@
         },
         "_ZTV9HudScreen": {
           "got_slot": "0x6744c8"
+        },
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
+        },
+        "_ZN17GameObjectManager5s_gomE": {
+          "got_slot": "0x675d34"
         }
       },
       "local_rodata": {

@@ -1,4 +1,32 @@
-# HudScreen::getClickedTarget (nonmatching)
+# HudScreen::getClickedTarget (Miami 0x2bd8fc, 728 B)
+
+## Update 2026-12-25: matched (attempt 12, r29-w6)
+
+`src/game/hud/Screen.cpp`, unit `tu-screen`. Forms 7 to 12 were tried in this visit. Each difference had one cause, and the dumps named it:
+
+- **Block frequencies.** The `primary` slot and the place of the `isInAVehicle()` block need the box code at 4,970 to 5,110 of
+  10,000 and a slightly colder entry. The `primary` test, the visibility tests and the vehicle test as separate
+  `continue` tests, together with `return 0`, give 5,068 and 678. Each `continue` test with a call after it passes 78.6%
+  (call and null-return heuristics). Form 7 (one chain, `break`) gives 1,934, because the null-return heuristic is gone.
+- **Operand order of the sums.** The order follows the SSA versions of the six box floats. Scalar replacement takes those versions from
+  the list of released names, last released first. The third one (X of the maximum) has to be high. That needs a copy chain that
+  `forwprop` releases as a whole: an inline accessor that returns `flags & 1` as `bool`, used directly in a condition.
+- **Store order of the padded box.** A compiler temporary keeps a stack address that alias analysis cannot compare with a spill slot, so its
+  stores conflict with the reload of `ray`. A named variable does not have this problem. `const aabbox3d<float> padded(...)` gives the retail order.
+- **Direction of the last branch.** At expansion the block after the branch must be the `continue` arm. An empty
+  arm disappears earlier. `object = object->next; continue;` in a `while` loop, as in WCH, keeps the arm until crossjumping merges the copies.
+
+| Form | Change | Size | Different bytes |
+|---|---|---:|---:|
+| 7 | One chain with the vehicle test, `break`, `return object` | 728 | 568 |
+| 8 | `for` loop with separate `continue` tests, `return 0` | 732 | - |
+| 9 | Form 8, flag accessor, vehicle test as a positive `if` | 728 | 8 |
+| 10 | Form 8, accessor, named padded box, split visibility tests, nested vehicle test | 728 | 90 |
+| 11 | Form 8, accessor, named padded box, vehicle test in an inline helper | 728 | 3 |
+| 12 | Form 8, accessor, named padded box, `while` loop with explicit advances | 728 | 0 |
+
+The accessor name `hasStateFlag0` is ours. The history below is unchanged.
+
 
 | Field | Value |
 |---|---|
