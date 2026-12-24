@@ -46192,6 +46192,10 @@
         "_ZN4CashC2EP7ASpriteiiiii": {
           "kind": "code",
           "address": "0x2b9c11"
+        },
+        "_ZNK4Cash6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b9e05"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -46229,6 +46233,31 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "_ZNK10HudElement10resetAlphaEv": {
+          "address": "0x2ba909",
+          "size": 24,
+          "sha256": "92614d037fd86ff8cb0e34acc3d771bb4fce4ad00588a7bb75f8c7090044e83d"
+        },
+        "_ZNK10HudElement8setAlphaEv": {
+          "address": "0x2ba98d",
+          "size": 456,
+          "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
+        },
+        "_ZNK4Cash8drawCashEiRii": {
+          "address": "0x2b9c79",
+          "size": 376,
+          "sha256": "a2a6970ab17d1263beca49abcdd614baa656b726cfc4c0a30da55f63ce84175f"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
+        "_ZNK7ASprite20GetFrameBoundingRectEi": {
+          "address": "0x363665",
+          "size": 10,
+          "sha256": "fdcde693f1dfe878191146cd63b075e91a5b3f56f1e5515748487ccd5eb328b5"
         }
       },
       "external_globals": {
@@ -46257,7 +46286,11 @@
         "address": "0x2b98dd",
         "size": 28,
         "sha256": "cf3e3e8d696be2f7566ed12858664ec124e217237879c804c8a516cd5f442d77"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV4Cash",
+        "_ZThn4_NK4Cash6draw2dEv"
+      ]
     },
     "tu-hud-element": {
       "source": "src/game/hud/HudElement.cpp",

@@ -1,5 +1,24 @@
 # Cash::draw2d research
 
+Update 2026-12-25 (round 29, r29-w3): matched, 208 of 208 bytes, in `src/game/ui/Cash.cpp` (unit `tu-cash`). Eleven
+attempts in total, five in this round. The draw2d thunk (0x2b9df0) and the vtable are now emitted by this unit as well and are
+listed under `extra_definitions`; the thunk is still counted in the legacy unit `cash-draw2d-thunk`.
+
+- Attempt 7 (two instructions differ in kind, one in its register): the guard is stored in a `bool` before it is tested, so that
+  the flag test has no heuristic and stays at 50 percent. The icon drawing is one member function `drawIcon` for both sides, with the side
+  as a constant argument. With two callers GCC expands it only after its branch estimates, so at that time each arm is a block that
+  starts with a call.
+- Attempt 8 (one register differs): the width is negated in its own statement and then added. GCC 4.4 keeps the
+  negation as `x + 1 + -(right - left)`, and combine turns this into `left - right`, as in retail.
+- Attempt 9 (204 bytes): the arm of the right-aligned amount comes first, and both arms share the final `resetAlpha` call, which block
+  reordering duplicates. With this order reload takes its scratch registers in retail's order. A `!left` on a `bool` is
+  computed with `eors`, though.
+- Attempt 10 (204 bytes): the same with the member tested directly, identical code.
+- Attempt 11 (exact): the alignment member is a one-byte enum, compared with its zero value. The unit has short enums, so
+  the member still takes one byte and the other functions keep their bytes.
+
+The retail vtable shows that `HudElement::getTouchRegion` is not const. The declaration in `Cash.cpp` is corrected.
+
 Inactive source for `_ZNK4Cash6draw2dEv` (0x2b9e05, 208 bytes). No credit.
 
 ## Build
