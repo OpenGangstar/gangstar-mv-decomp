@@ -1,5 +1,18 @@
 # Helicopter::step (`_ZN10Helicopter4stepEv`, 0x33e704, 700 B)
 
+## Update 2026-12-25: matched (attempt 7, r29-w6)
+
+`src/game/vehicles/Helicopter.cpp`, unit `tu-helicopter`, 700 bytes at 0x33e704. One attempt of round 29, written in the form of the exact
+`Boat::step`:
+
+- `if (!isEnabled()) return;` instead of one large `if`.
+- `velocity = Vector3(body->linearVelocity.x, body->linearVelocity.y, velocity.Z)` instead of two single stores. This gives retail's order and registers
+  for the copies of the old velocity.
+- The lifted position is a copy (`Vector3 ground = position; ground.Z = groundOffset + 3.0f;`). X and Y are then stored before the addition.
+- The yaw quaternion is declared before the tilt quaternion, which gives retail's stack slots.
+
+The history below is unchanged.
+
 Status: nonmatching after 6 attempts (round 9, worker audio). GOT generic mode. Census kinds: PLT.
 
 Kept source: 700/700 B, 479 non-reloc diffs. An earlier variant (the same source without the `groundNormal` local copy) had fewer diffs, 439, but was 688 B.

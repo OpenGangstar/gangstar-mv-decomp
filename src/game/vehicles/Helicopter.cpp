@@ -8,7 +8,7 @@
 // VehicleSubclassCollision.cpp, VehicleSubclassLoadExplosion.cpp, VehicleSubclassWarmUp.cpp and
 // VehicleSubclassImpactSound.cpp on one class view. Functions appear in retail address order.
 // loadExtraNodeElements is folded in from the vehicles pool worker. stepPhysic follows the
-// matched Car, Boat and Moto bodies. Not matched yet: step, UpdatePhysic and
+// matched Car, Boat and Moto bodies. Not matched yet: UpdatePhysic and
 // handleRotorCollision.
 //
 // Reconstructed from Miami retail assembly; no WCH counterpart exists for most bodies.
@@ -117,6 +117,10 @@ public:
     {
         return X * other.X + Y * other.Y + Z * other.Z;
     }
+    vector3d crossProduct(const vector3d& other) const
+    {
+        return vector3d(-other.Y * Z + other.Z * Y, -other.Z * X + Z * other.X, Y * -other.X + other.Y * X);
+    }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
     __attribute__((always_inline)) T getDistanceFrom(const vector3d& other) const
@@ -129,6 +133,7 @@ typedef vector3d<float> vector3df;
 
 const float PI = 3.14159265359f;
 const float DEGTORAD = PI / 180.0f;
+const float RADTODEG = 180.0f / PI;
 
 class quaternion {
 public:
@@ -138,6 +143,7 @@ public:
     quaternion& set(float x, float y, float z);
     quaternion operator*(const quaternion& other) const;
     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
     void toEulerDegree(vector3d<float>& euler) const;
 
     float X;
@@ -397,7 +403,9 @@ public:
 
     unsigned char unknown0[0x04];
     b2Vec2 position;                 // +0x04
-    unsigned char unknown0c[0x40 - 0x0c];
+    unsigned char unknown0c[0x38 - 0x0c];
+    float angle;                     // +0x38
+    unsigned char unknown3c[0x40 - 0x3c];
     b2Vec2 linearVelocity;           // +0x40
 };
 
@@ -531,6 +539,16 @@ namespace Structs { struct Vehicle; struct Boat; struct Helicopter; struct Moto;
 class Character;
 class Box2DUserInfo;
 
+struct PhysicMaterial {
+    unsigned char unknown0[0x28];
+    Vector3 normal;                     // +0x28, ground normal
+};
+
+struct PhysicAttributes {
+    unsigned char unknown0[0x30];
+    PhysicMaterial* material;           // +0x30
+};
+
 class LevelObject {
 public:
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
@@ -592,7 +610,9 @@ public:
     unsigned short objectFlags;         // +0x04, bit 0 = has physics body
     unsigned char unknown06[0x10 - 0x06];
     glitch::scene::ISceneNode* sceneNode;   // +0x10
-    unsigned char unknown14[0x24 - 0x14];
+    unsigned char unknown14[0x18 - 0x14];
+    PhysicAttributes* physics;          // +0x18
+    unsigned char unknown1c[0x24 - 0x1c];
     unsigned char objectType;           // +0x24
     unsigned char unknown25[0x2c - 0x25];
 };
@@ -706,6 +726,7 @@ public:
 
     void loadExplosion(const char* animation);
     void _adjustEnginePitch(unsigned int);
+    void _setYaw(float yaw);
     void resetPreviousPos();
     void enableSkinning(bool enabled);
     void enableBackfaceCulling(bool enabled);
@@ -731,9 +752,14 @@ public:
     unsigned char unknown140[0x160 - 0x140];
     glitch::scene::ISceneNode* lodNode;         // +0x160
     glitch::scene::ISceneNode* interiorNode;    // +0x164
-    unsigned char unknown168[0x180 - 0x168];
+    unsigned char unknown168[0x178 - 0x168];
+    float turnAmount;                           // +0x178
+    unsigned char unknown17c[0x180 - 0x17c];
     unsigned int motionFlags;                   // +0x180
-    unsigned char unknown184[0x1a9 - 0x184];
+    unsigned char unknown184[0x18c - 0x184];
+    float accelerationAmount;                   // +0x18c
+    float brakeAmount;                          // +0x190
+    unsigned char unknown194[0x1a9 - 0x194];
     bool m_engineOn;                            // +0x1a9
     unsigned char unknown1aa[0x210 - 0x1aa];
     Vector3 previousPosition;                   // +0x210
@@ -743,7 +769,10 @@ public:
     Vector3 bodyOffset;                         // +0x238
     Vector3 transformedOffset;                  // +0x244
     b2Body* body;                               // +0x250
-    unsigned char unknown254[0x278 - 0x254];
+    unsigned char unknown254[0x26c - 0x254];
+    float groundOffset;                         // +0x26c
+    glitch::scene::ISceneNode* enabledSceneNode; // +0x270
+    unsigned char unknown274[0x278 - 0x274];
     glitch::scene::ISceneNode* bodyNode;        // +0x278
     unsigned char unknown27c[0x280 - 0x27c];
     Character* driver;                          // +0x280
@@ -808,8 +837,8 @@ public:
 
     virtual void stepPhysic();
 
-    // Not matched yet; declared for the vtable.
     virtual void step();
+    // Not matched yet; declared for the vtable.
     virtual void UpdatePhysic(float dt);
 
     void tipRotorBlades(float pitch, float roll);
@@ -1031,6 +1060,48 @@ void Helicopter::loadExtraNodeElements()
     bodyNode = sceneNode->getSceneNodeFromUID(k_car_body_node);
     lodNode = sceneNode->getSceneNodeFromUID(k_car_body_mesh_morpher_skin);
     toggleInterior(false);
+}
+
+// One physics step, after Boat::step: takes the velocity and heading of the body and lays the enabled node (shadow) on
+// the ground normal. The normal of the wheel plane is computed but not used, as in retail.
+void Helicopter::step()
+{
+    if (!isEnabled())
+        return;
+    motionFlags &= ~15u;
+    previousVelocity = velocity;
+    velocity = Vector3(body->linearVelocity.x, body->linearVelocity.y, velocity.Z);
+    rotationZ = body->angle * -glitch::core::RADTODEG;
+    _setYaw(rotationZ * glitch::core::DEGTORAD);
+
+    Vector3 side = wheels[1].position - wheels[3].position;
+    Vector3 front = wheels[1].position - wheels[0].position;
+    side.normalize();
+    front.normalize();
+    Vector3 up = front.crossProduct(side);
+    up.normalize();
+
+    const Vector3 position = GetPosition();
+    Vector3 ground = position;
+    ground.Z = groundOffset + 3.0f;
+    enabledSceneNode->setPosition(ground);
+    const Vector3 normal = physics->material->normal;
+    glitch::core::quaternion yaw;
+    glitch::core::quaternion tilt;
+    if (normal.dotProduct(Vector3(0.0f, 0.0f, 1.0f)) <= -1.0f)
+        tilt.fromAngleAxis(glitch::core::PI, Vector3(0.0f, 0.0f, 1.0f));
+    else
+        tilt.rotationFromTo(physics->material->normal, Vector3(0.0f, 0.0f, 1.0f));
+    yaw.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, Vector3(0.0f, 0.0f, 1.0f));
+    enabledSceneNode->setRotation(tilt * yaw);
+
+    for (int i = 0; i < wheelCount; ++i)
+        wheels[i].f24 = 0.0f;
+    turnAmount = 0.0f;
+    rotorPitch = 0.0f;
+    rotorRoll = 0.0f;
+    accelerationAmount = 0.0f;
+    brakeAmount = 0.0f;
 }
 
 void Helicopter::stepPhysic()

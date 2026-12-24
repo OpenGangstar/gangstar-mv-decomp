@@ -64539,6 +64539,10 @@
           "kind": "code",
           "address": "0x33e6a9"
         },
+        "_ZN10Helicopter4stepEv": {
+          "kind": "code",
+          "address": "0x33e705"
+        },
         "_ZN10Helicopter10stepPhysicEv": {
           "kind": "code",
           "address": "0x33e9c1"
@@ -64953,6 +64957,16 @@
           "size": 12,
           "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
           "plt_got": "0x673cb0"
+        },
+        "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
+          "address": "0x2a8979",
+          "size": 584,
+          "sha256": "2fa4a9d5e14960e9a929ad7bd9a1d401b01eb12da6eb40cc1da516ae37f26f40"
+        },
+        "_ZN7Vehicle7_setYawEf": {
+          "address": "0x3484d5",
+          "size": 108,
+          "sha256": "cb76086fa8deb9c38645fa2e08cb76cbc9990e61aa44cff696582c90de7aa196"
         }
       },
       "external_globals": {
