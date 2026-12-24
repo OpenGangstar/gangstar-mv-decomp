@@ -86,7 +86,7 @@ class character;
 class root;
 class player;
 class as_value;
-class filter;
+struct filter;
 class bitmap_info;
 class character_def;
 struct render_state;
@@ -182,6 +182,50 @@ public:
     int m_size;
     int m_buffer_size;
     bool m_flag;
+};
+
+struct filter {
+    int type;                     // +0: 0 = drop shadow, 2 = glow
+    unsigned char color[4];       // +4: r, g, b, a
+    int unknown8[9];
+};
+
+// The filter array is never expanded in this file: retail calls resize and reserve.
+template <>
+class array<filter> {
+public:
+    array() : m_buffer(0), m_size(0), m_buffer_size(0), m_flag(false) {}
+    array(const array<filter>& other) : m_buffer(0), m_size(0), m_buffer_size(0), m_flag(false)
+    {
+        operator=(other);
+    }
+    ~array()
+    {
+        resize(0);
+        reserve(0);
+    }
+    void operator=(const array<filter>& other)
+    {
+        resize(other.size());
+        for (int i = 0; i < m_size; i++)
+            *(m_buffer + i) = other[i];
+    }
+    int size() const { return m_size; }
+    filter& operator[](int index) { return m_buffer[index]; }
+    const filter& operator[](int index) const { return m_buffer[index]; }
+    void resize(int newSize);
+    void reserve(int capacity);
+
+private:
+    filter* m_buffer;
+    int m_size;
+    int m_buffer_size;
+    bool m_flag;
+};
+
+struct effect {
+    int blendMode;                // +0
+    array<filter> filters;        // +4
 };
 
 // Tag-first 20-byte tu_string: byte 0 is the local length tag (-1 selects the heap
@@ -489,6 +533,8 @@ public:
     void set_cxform(const cxform& color);
     const cxform& get_world_cxform();
     const matrix& get_matrix() const { return *m_matrix; }
+    const effect& get_effect() const { return *m_effect; }
+    void set_effect(const effect& value);
     const matrix& get_world_matrix();
     void set_matrix(const matrix& value);
 
@@ -498,7 +544,8 @@ public:
     tu_string m_name;              // +0x44
     cxform* m_cxform;              // +0x58
     matrix* m_matrix;              // +0x5c
-    unsigned char unknown60[0xab - 0x60];
+    effect* m_effect;              // +0x60
+    unsigned char unknown64[0xab - 0x64];
     bool m_visible;                // +0xab
     unsigned char unknownAC[0xfa - 0xac];
     bool m_enabled;                // +0xfa
@@ -1691,6 +1738,37 @@ gameswf::point GetLocalPosition(gameswf::character* character, float x, float y)
     inverse.set_inverse(world);
     inverse.transform(&result, input);
     return result;
+}
+
+static inline bool hasFilter(gameswf::character* character, int filter)
+{
+    if (!character || filter < 0)
+        return false;
+    return filter < character->get_effect().filters.size();
+}
+
+void RenderFX::SetColorFilter(gameswf::character* character, int filter, unsigned int color)
+{
+    if (!hasFilter(character, filter))
+        return;
+
+    gameswf::effect value = character->get_effect();
+    gameswf::filter& entry = value.filters[filter];
+    switch (entry.type) {
+    case 0:
+        entry.color[0] = color;
+        entry.color[1] = color >> 8;
+        entry.color[2] = color >> 16;
+        entry.color[3] = color >> 24;
+        break;
+    case 2:
+        entry.color[0] = color;
+        entry.color[1] = color >> 8;
+        entry.color[2] = color >> 16;
+        entry.color[3] = color >> 24;
+        break;
+    }
+    character->set_effect(value);
 }
 
 void RenderFX::SetColorFilter(const char* characterName, int filter, unsigned int color)

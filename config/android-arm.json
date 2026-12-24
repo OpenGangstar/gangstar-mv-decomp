@@ -32506,6 +32506,10 @@
           "kind": "code",
           "address": "0x3b1f5d"
         },
+        "_ZN8RenderFX14SetColorFilterEPN7gameswf9characterEij": {
+          "kind": "code",
+          "address": "0x3b200d"
+        },
         "_ZN8RenderFX14SetColorFilterEPKcij": {
           "address": "0x3b20d9",
           "kind": "code"
@@ -33034,11 +33038,6 @@
           "size": 480,
           "sha256": "80f04ad0e46257e1f017c3ef10176d24cb82414ea016f1b1cceacd723783c29e"
         },
-        "_ZN8RenderFX14SetColorFilterEPN7gameswf9characterEij": {
-          "address": "0x3b200d",
-          "size": 204,
-          "sha256": "ac8640b2a7cc53152a294d0332f2042bf5ff1572305e91620c0ec4f13560db6e"
-        },
         "_ZN8RenderFX16InvokeASCallbackEPN7gameswf9characterEPKcPKNS0_8as_valueEi": {
           "address": "0x3b39b1",
           "size": 192,
@@ -33243,6 +33242,21 @@
           "address": "0x3787cd",
           "size": 28,
           "sha256": "2ad92b271fb6839fba8011488b006e293e3364f351782796b29b633f35f75eda"
+        },
+        "_ZN7gameswf5arrayINS_6filterEE6resizeEi": {
+          "address": "0x37b639",
+          "size": 76,
+          "sha256": "fb5c20ad62cd8a509e5ea63fb39aa636950806d6475eca294484d2ac8f1ad36b"
+        },
+        "_ZN7gameswf5arrayINS_6filterEE7reserveEi": {
+          "address": "0x377b51",
+          "size": 74,
+          "sha256": "4124e555b0f2cda82e159829a49ec763f937fb53826d058fef68211179be5723"
+        },
+        "_ZN7gameswf9character10set_effectERKNS_6effectE": {
+          "address": "0x394b91",
+          "size": 110,
+          "sha256": "a4195df77d013607f30ac2ef2e8658cbb8b4dd8801b810153c5c7ee38e40e1b8"
         }
       },
       "external_globals": {
