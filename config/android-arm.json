@@ -41433,6 +41433,10 @@
           "kind": "code",
           "address": "0x329a31"
         },
+        "_ZN6Player19InstantLeaveVehicleEv": {
+          "address": "0x329d81",
+          "kind": "code"
+        },
         "_ZN6PlayerC1Ev": {
           "kind": "code",
           "address": "0x329ef9"
@@ -41806,10 +41810,20 @@
           "size": 116,
           "sha256": "c61ccef8fb3ed041eb184f613bfbfd723d9ea3a54a6a3ca238ca1642c92fd0ef"
         },
+        "_ZN16PhysicAttributes20GetRandomDestinationEtRtRKN6glitch4core8vector3dIfEEff": {
+          "address": "0x2af845",
+          "size": 736,
+          "sha256": "20e23553b0dc6b918559accd3e6445c05bf4550358fa4d4168ccc1d82ce64416"
+        },
         "_ZN16PhysicAttributes4InitEttRKN6glitch4core8vector3dIfEE": {
           "address": "0x2afb25",
           "size": 532,
           "sha256": "b6e508a37646365664308b3558a2640c89aba144959a6e80a848bfef0d718bf9"
+        },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "address": "0x2aea35",
+          "size": 732,
+          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
         },
         "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
           "address": "0x2a85f1",
@@ -41985,6 +41999,11 @@
           "address": "0x567899",
           "size": 304,
           "sha256": "41d32a1d29762c4a5eee3202ab646096dfd0ed068a971ac1a8c583b958aec88e"
+        },
+        "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
+          "address": "0x2a8979",
+          "size": 584,
+          "sha256": "2fa4a9d5e14960e9a929ad7bd9a1d401b01eb12da6eb40cc1da516ae37f26f40"
         },
         "_ZN6glitch4core8vector3dIfE9normalizeEv": {
           "address": "0x28fe79",
@@ -42265,6 +42284,11 @@
           "address": "0x2820ed",
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch4core10quaternionmlERKS1_": {
+          "address": "0x30be21",
+          "size": 282,
+          "sha256": "1d8e033de109a17b3cd0731dca40f6ca2787fd8dd72df26c61818f9f37e203ad"
         },
         "_ZNK7Vehicle10isAirborneEv": {
           "address": "0x346519",
@@ -42890,7 +42914,6 @@
           "_ZN13CameraManager14updateUpVectorEf",
           "_ZN15CControlManager14isInTransitionEv",
           "_ZN15CControlManager6updateEv",
-          "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE",
           "_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE",
           "_ZN17GameObjectManager6isMotoEP11LevelObject",
           "_ZN18AchievementManager17recordTimeInCoverEi",

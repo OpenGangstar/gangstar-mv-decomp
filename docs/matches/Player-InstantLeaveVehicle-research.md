@@ -1,4 +1,17 @@
-# Player::InstantLeaveVehicle (0x329d80, 376 bytes) - nonmatching (one instruction)
+# Player::InstantLeaveVehicle (0x329d80, 376 B): research record
+
+## Update 2026-12-25: matched (round 29, attempt 7)
+
+The up vector is now `const Vector3& up = Vector3(0.0f, 0.0f, 1.0f);` instead of a named local, the form of the exact
+sister `Character::teleportToNearestTriangle`. Nothing else changed. GCC no longer proves that the vector and
+`rotation` do not overlap, so the stores of rotation.Y and rotation.Z get more dependents than `mov r8, r3` in sched2 and
+go first. The side effect on rotation.X that the diagnosis below expected did not appear.
+
+The body was then moved into `src/game/characters/Player.cpp` on the shared class views; the bytes stayed the same.
+`resetDriving`, `leaveVehicle` and `onLeaveVehicle` of the old source are the slots of `stopDrive`,
+`aiSetVehicle` and `finishedStopDriving`.
+
+# Earlier notes (the source file they name was removed)
 
 - Symbol: `_ZN6Player19InstantLeaveVehicleEv`, Thumb 0x329d81.
 - Mode: `miami_got_generic_v1`. Globals (base 0x673b88):

@@ -82,7 +82,17 @@ public:
 
     T X, Y, Z;
 };
-template<class T> class CMatrix4;
+template<class T> class CMatrix4 {
+public:
+    vector3d<T> getUp() const { return vector3d<T>(M[8], M[9], M[10]); }
+
+    T M[16];
+};
+template<class T> class aabbox3d {
+public:
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
 class quaternion {
 public:
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
@@ -95,6 +105,8 @@ public:
         return *this;
     }
     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+    quaternion operator*(const quaternion& other) const;
     vector3d<float> operator*(const vector3d<float>& vector) const;
 
     float X, Y, Z, W;
@@ -320,6 +332,9 @@ public:
     ~PhysicAttributes();
     void Init(unsigned short matID, unsigned short triID, const Vector3& position);
     void ResetPlaneGrounds();
+    static Vector3 GetRandomDestination(unsigned short matID, unsigned short& triID, const Vector3& around,
+                                        float minDistance, float maxDistance);
+    float GetHeight(const Vector3& position, float height, int layer, bool water);
 
     static b2World* s_world;
     static const unsigned short MATERIAL_TYPE_SIDEWALK;
@@ -1208,6 +1223,7 @@ public:
     void switchContext(eContext context, bool save);
     void stopDriving(bool exitImmediately);
     void initDriving(bool value);
+    void InstantLeaveVehicle();
     void onTargetReached();
     void setLastUsedVehicle(Vehicle* vehicle);
     void onObjectKilled(LevelObject* object);
@@ -2308,6 +2324,45 @@ Player::Player()
     aiController->setBehavior(BehaviorManager::PLAYER);
     faction = 0;
     loaded5d8 = CharacterSFXManager::getInstance()->getSoundSet(playerSoundSet);
+}
+
+// Leaves the vehicle without the animation, then puts the current player upright on a random
+// sidewalk destination.
+void Player::InstantLeaveVehicle()
+{
+    Player* player = s_player;
+    stopDrive();
+    aiSetVehicle(vehicle);
+    finishedStopDriving();
+    EnvZoneMgr::Get()->StartAmbientSound();
+    Application* application = Application::GetInstance();
+    if (isCurrentPlayer())
+        application->controlManager->lock();
+    show(false);
+
+    unsigned short triangle;
+    unsigned short material = PhysicAttributes::MATERIAL_TYPE_SIDEWALK;
+    Vector3 position = PhysicAttributes::GetRandomDestination(material, triangle,
+        Vector3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
+    Character* character = &static_cast<Character&>(*player);
+    character->SetPosition(position);
+
+    glitch::core::quaternion rotation;
+    // The reference keeps GCC from proving that the vector and rotation do not overlap, as in
+    // Character::teleportToNearestTriangle. This fixes the order of the first stores.
+    const Vector3& up = Vector3(0.0f, 0.0f, 1.0f);
+    const glitch::core::CMatrix4<float>& transform = player->sceneNode->getAbsoluteTransformation();
+    rotation.rotationFromTo(up, transform.getUp());
+    character->SetRotation(rotation * character->GetRotation());
+
+    player->physics->Init(material, triangle, character->GetPosition());
+    PhysicAttributes* physics = player->physics;
+    const glitch::core::aabbox3d<float>& box
+        = *static_cast<const glitch::core::aabbox3d<float>*>(getBoundingBox());
+    position.Z = physics->GetHeight(position, box.MaxEdge.Z - box.MinEdge.Z, 0, false);
+    character->SetPosition(position);
+    player->_SetTarget(0, true);
+    character->goToIdle();
 }
 
 void Player::setLastUsedVehicle(Vehicle* car)
