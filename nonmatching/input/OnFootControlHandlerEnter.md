@@ -23,3 +23,11 @@ Seven forms were tried with no change:
 5. a bool flag
 6. inverting the sniping test
 7. a goto onto the shared tail
+
+## Round 21 diagnosis
+
+The flag test gives the reset arm 61 percent, from the early return heuristic. The call heuristic does not apply,
+because the reset block has two predecessors. Retail needs the `walking()` arm above about 55 percent. A helper that returns
+false for a null state and otherwise `flags & 1` as one value would give the reset arm 39 percent and put the
+tail inline. By calculation its frequency (2769) would then be below that of the sniping arm (2900), so the two
+out-of-line blocks would come out in the wrong order. This is not a complete solution.

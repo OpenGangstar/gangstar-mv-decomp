@@ -38,3 +38,10 @@ is counted as one. The sixth form uses the member arrays of TrailMgr.cpp and
 `__builtin_expect(!allocated[i], 0)`: 68 of 70 bytes, 53 bytes different, with the step and the
 return block both misplaced. The null-return heuristic gives a free slot 90 percent and the hint
 gives about 0, while retail's layout needs a value in between.
+
+## Round 21 diagnosis
+
+The free-slot test gets 90 percent here, from the null return heuristic. In the bbro simulator, a value from 15 to 39
+percent gives retail's block order with every other probability unchanged, and 50 percent does not. The call
+heuristic alone (29 percent) would fit, for example a dead-trail helper that is still a call at prediction time,
+but the null return heuristic would combine with it to about 79 percent. No form was found that avoids that.

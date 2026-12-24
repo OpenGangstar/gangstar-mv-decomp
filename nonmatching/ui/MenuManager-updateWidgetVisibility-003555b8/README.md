@@ -35,3 +35,10 @@ IRA's tie-break between two call-crossing pseudos follows pseudo creation order.
 Try forms that create the IsVisible result pseudo before `this` is copied. One example:
 a widget-array view struct loaded once before the loop. Another: the MenuWidget
 check through a static inline helper taking `MenuWidget*`.
+
+## Round 21 diagnosis
+
+The only difference is that r6 and r7 are swapped. The register allocator ranks `this` (cost 23544) above the
+IsVisible result (21384), and both have 9 as the divisor. Retail needs the result first. That
+requires the `index < count` arm that loads the widget to have a probability below about 36 percent, and
+at least 33 percent for block reordering to keep it inline. It is 50 percent here. No form was found.

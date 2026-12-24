@@ -24,3 +24,13 @@ moves the body into the loop but keeps the increment at the end (620 bytes too).
 
 The prefix table is the function-local `C.1897` in .data.rel.ro (0x63d2e8, 20 bytes): `car_`,
 `boat_`, `bike_`, `heli_`, `char_main_`.
+
+## Round 21 diagnosis
+
+The cause of the loop order is known. Block reordering rotates a loop only if the edge back to its head is taken
+more than 4/5 of the time. GCC knows that this loop runs five times, so after the header copy the edge gets
+exactly 80 percent and the loop stays as written. In the bbro simulator, 83.3 percent or more gives retail's
+order with every other probability unchanged. Retail's count was therefore not a constant when branches were
+predicted; the plain loop exit heuristic gives 91 percent. A lead is a helper that takes the table and its
+count and is inlined only after prediction. This was not compiled: 6 of 6 attempts are used. The swapped
+`cmp sl, r0` also needs the unsigned `sizeof` bound form listed above.
