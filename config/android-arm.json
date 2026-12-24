@@ -31230,17 +31230,20 @@
         ".rodata._ZL13resumeMessage": {
           "address": "0x5c5b04",
           "size": 12,
-          "sha256": "69eedbae47d978c397effd23bd72a210eb22b9fb945c62af7c5f847ff2113bd8"
+          "sha256": "69eedbae47d978c397effd23bd72a210eb22b9fb945c62af7c5f847ff2113bd8",
+          "merged_foreign": true
         },
         ".rodata._ZL26resumeFromInterruptMessage": {
           "address": "0x5c5b10",
           "size": 20,
-          "sha256": "e88d4b7b6820cbb77e29c29d5bdc977880d542623ee1a13ea141c76ea86f132e"
+          "sha256": "e88d4b7b6820cbb77e29c29d5bdc977880d542623ee1a13ea141c76ea86f132e",
+          "merged_foreign": true
         },
         ".rodata._ZL20internalResumeFormat": {
           "address": "0x5c5b24",
           "size": 36,
-          "sha256": "ee1719c0f1925f99dc6f0c53c48ca775f77e7ad6feb4c5ea3de02e30d3c7e006"
+          "sha256": "ee1719c0f1925f99dc6f0c53c48ca775f77e7ad6feb4c5ea3de02e30d3c7e006",
+          "merged_foreign": true
         }
       }
     },

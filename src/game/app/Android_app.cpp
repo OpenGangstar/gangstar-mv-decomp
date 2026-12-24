@@ -53,7 +53,7 @@ void OnInternalInterrupt(bool internal);
 static const char logTag[] __attribute__((section(".rodata._ZL6logTag"))) = "GameLoft";
 static const char internalLogTag[] __attribute__((section(".rodata._ZL14internalLogTag"))) = "Gameloft";
 
-// The strings of appResume lie before those of appPause, which is not in this file yet.
+// The strings of appResume lie in the pool range of DebugConsole.cpp, before those of appPause.
 static const char resumeMessage[]
     __attribute__((section(".rodata._ZL13resumeMessage"))) = "appResume";
 static const char resumeFromInterruptMessage[]
