@@ -59144,6 +59144,14 @@
         "_ZN11AnalogStickD0Ev": {
           "kind": "code",
           "address": "0x2b8ea9"
+        },
+        "_ZN11AnalogStick19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2b8675"
+        },
+        "_ZThn8_N11AnalogStick19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2b8660"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -59291,6 +59299,15 @@
         },
         "_ZTV7Point2DIsE": {
           "got_slot": "0x6754c8"
+        },
+        "_ZTV15EvStickReleased": {
+          "got_slot": "0x6748ec"
+        },
+        "_ZTV21EvUpDownStickReleased": {
+          "got_slot": "0x6753bc"
+        },
+        "_ZTV24EvLeftRightStickReleased": {
+          "got_slot": "0x675660"
         }
       },
       "extra_definitions": [
