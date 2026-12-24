@@ -16,6 +16,12 @@ static inline Vehicle* refreshNearCar(Player* const& player)
     return car;
 }
 
+static inline bool isWithinRange(const glitch::core::vector3d<float>& offset, float range)
+{
+    return range > __builtin_fabsf(offset.X) && range > __builtin_fabsf(offset.Y)
+        && range > __builtin_fabsf(offset.Z);
+}
+
 bool GS3DStuff::checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicle*> >& vehicles)
 {
     if (Player::s_player->inCoverRange() && !Player::s_player->m_inCover
@@ -31,8 +37,7 @@ bool GS3DStuff::checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicl
         glitch::core::vector3d<float> offset = vehicles[i]->getPosition() - playerPosition;
         Vehicle* vehicle = vehicles[i];
         const float range = vehicle->m_enterDistance;
-        if (range > __builtin_fabsf(offset.X) && range > __builtin_fabsf(offset.Y)
-            && range > __builtin_fabsf(offset.Z)
+        if (isWithinRange(offset, range)
             && (!nearest || offset.getLengthSQ() < nearestOffset.getLengthSQ())
             && (vehicle->isDoorClear(true, Player::s_player->getBody())
                 || vehicles[i]->isDoorClear(false, Player::s_player->getBody()))
