@@ -23,3 +23,15 @@ What the attempts showed:
   the point compared.
 
 Next step: find a form that gives the driver a higher allocation priority than the constant 1.
+
+## Round 21 (r21-d15): which allocation decides it
+
+Only the saved form was compiled again (588/592); attempts stay at 6. The rival of the driver is not the constant 1 but
+the address of `areas`. In the allocator dump the address has priority 1546 (cost 13920, length 9) and takes r7; the
+driver has 1175 (cost 12928, length 11) and gets r8; the constant 1 (711) then shares r7. If the driver came first, it
+would take r7, the constant r8 and the address r8, as in retail. With its address in a high register GCC also has to set
+it through r3 at its place in the code, which explains why retail computes it after the two conversions.
+
+The number of uses of both values is the same in retail. A live range of 12 instead of 9 points for the address would be
+enough (1160 against 1175). So look for a form in which more values start or end between the first and the last store
+into `areas`. No such form is known yet, so there is no proposal.

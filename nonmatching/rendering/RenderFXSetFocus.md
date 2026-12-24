@@ -23,3 +23,29 @@ flags plus `-fstack-protector`. No credit. Adapted from WCH menufx.cpp.
 
 Retail falls through the whole focus-out block; flags!=0, previous==0, !is
 and !enabled all branch forward. GCC here lays the focus-in path first.
+
+## Round 21 (r21-d15): the block order in numbers
+
+Only the saved form was compiled again (356/356); attempts stay at 6.
+The instructions of each block agree; the block order differs and the
+register changes come with it. The block-order simulator reproduces the
+saved order, so the branch estimates that give retail's order can be searched:
+
+- The heap arm of the first `c_str()` test stays in line and that of the
+  second is cold. With equal estimates on both tests this needs a heap arm of
+  about 34 to 44%; 28% (the test alone) gave no hit in 60,000 samples.
+  The unit's own `c_str()` (`if (size != -1) return local; return heap;`) has
+  37.8% when it is the only one in a function, because the early-return
+  estimate then joins the size test; a second copy in the same function keeps
+  only 28%. This was measured on neutral accessor snippets. A helper that fills
+  the event, called for both notifications and inlined after branch prediction,
+  would therefore give 37.8% in both places. That is the best lead here.
+- Both `!(flags & 0x40)` tests need about 61% or more for the notify arm (50%
+  without a hint), and the `enabled` test about 50% (29% now without a hint,
+  because the arm contains calls).
+- With natural estimates everywhere (no `__builtin_expect`) the simulator puts
+  the focus-out body at the end, so removing the hints is not enough.
+
+The 61% on both flag tests looks like the early-return estimate of a helper
+with several callers. No complete source form follows from this yet, so there
+is no proposal.

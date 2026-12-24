@@ -19,3 +19,20 @@ Open:
 - The parent walk: retail keeps the first test of the name before the loop, and the free of the weak proxy in line.
   `get_ptr_inline` has a `__builtin_expect` that moves it out.
 - The value of an existing index entry: retail adds the index to the table first and loads from +36.
+
+## Round 21 (r21-d15): what the listing settles
+
+Nothing was compiled; attempts stay at 6.
+
+- The name length is `size()` with the test on the signed `m_heap.m_all_ones` and the local arm on `m_local.m_size`.
+  That gives one `ldrsb; subs #1; adds #1`. The two `c_str()` calls of the parent walk test the same byte, which
+  gives `ldrb; lsls #24; cmp #255` and later `asrs #24; adds #1`. Both were measured on neutral accessor snippets
+  (see RenderFXDepthSearch.md).
+- With `-fsigned-char`, which all exact functions of the unit accept unchanged, the cast around the first character
+  is not needed.
+- The hint in `get_ptr_inline` is gone from the unit, so the proxy release should be in line now.
+- The join tests `count` against zero before it subtracts 1, and `index == 0` after each `strcat`. The loop continues
+  with the dot in line, so its exit has a loop-exit estimate (a `break`), not the 29% of a guarded call.
+- `find_index` 0x3b0e04 shows the same pattern of the string class. It is still open in this unit.
+
+The join loop has no form that is known to work, so there is no proposal.

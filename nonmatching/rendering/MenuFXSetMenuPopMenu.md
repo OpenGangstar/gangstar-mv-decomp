@@ -31,3 +31,29 @@ Next step (needs a higher attempt limit): repeat form 6 with the `operator delet
 unit. It keeps the call of `free_internal` in line, as retail does in every expanded release here. See
 `nonmatching/ui/MenuFXUpdateGetStateHandler.md`: in `GetStateHandler` that change alone also moved the dead-proxy
 block in line, which retail does not do there, so check the hint for the `alive` test as well. After that, the block order around `SetContext` and the first `PlayAnim`.
+
+## Round 21 (r21-d15): form 6 measured again in the present unit
+
+The bodies are unchanged; only the unit around them has changed (the pointer test in `weak_proxy::operator delete`,
+out-of-line `smart_ptr_proxy::operator=`, the inline `set_ref`). Attempts stay at 6.
+The fragment's `set_ref` is now part of the unit, `get_ptr_reset` is the unit's `get_ptr` and `get_ptr_set`,
+`operator->` and `get_ptr_inline_as` still have to be added.
+
+- SetMenu: 700 of 712 bytes. The instructions inside the blocks agree up to register numbers of the shared parts;
+  what is left is the block order and the branch forms and copied blocks that follow from it.
+- PopMenu: 912 of 936 bytes, not compared in detail.
+
+SetMenu, block order: retail puts the dead-proxy block of the `SetContext` query right after the `push_back` reserve
+call, and that of the `m_visible` store later. Here it is the other way round. The estimates are now 29% for
+`SetContext` and 39% for `m_visible`. In the simulator retail's position needs about 39 to 50% for `SetContext` and 29%
+for `m_visible`. The simulator does not reproduce this function completely, so this is a trend and not a proof.
+
+The cause is how the early-return estimate is inherited. If a query is inlined early several times in one function,
+only the last copy keeps it: 39% there, 29% in the copies before it. If it is inlined late, every copy has 39%. This
+was measured on neutral snippets. So the three expanded queries of SetMenu (`next->firstCharacter->is(2)`, the
+`m_visible` store, `SetContext`) are probably one and the same method, with `SetContext` as the last copy. Form 6 uses
+`operator->` for the first two and `get_ptr_set()` for the third.
+
+Next step if more attempts are allowed: `get_ptr_set()` for all three. Two positions stay unexplained: the
+`current->Hide()` block, which retail puts near the end, and the reserve call of `resize`. For that reason there is no
+proposal.

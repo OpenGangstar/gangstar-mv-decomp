@@ -36,3 +36,20 @@ Remaining differences:
 
 The `ldrsb` hints that the path or separator is not a plain unsigned `char`
 in the original, or that the test is done differently.
+
+## Round 21 (r21-d15): the string class is identified
+
+Only the saved form was compiled again (424/422); attempts stay at 6.
+
+`ldrb; lsls #24; cmp #255`, then `ldrsb; subs #1` in the local arm, then
+`asrs #24; adds #1` for the second test comes from one class. `size()` and
+`c_str()` both test `m_heap.m_all_ones` (signed char), and the local arm reads
+`m_local.m_size`. GCC shares the test byte, but not the other union member's
+field. A neutral snippet with only these two accessors gave the sequence
+instruction for instruction. With `m_local.m_size` in both tests the local arm
+loses its `ldrsb`. MenuWidget.cpp, which is exact, has the same class.
+
+`*separator` read with `ldrsb` means that plain char is signed. All 118 exact
+functions of tu-menufx compile to the same bytes with `-fsigned-char`, and also
+with the class above. The proposal combines both: rollout/r21/proposals/0x3b11d8.md
+in the pool worktree.

@@ -43,3 +43,15 @@ blurY block falls to about 80. A constructor of `filter_info` that is inlined la
 the block-order simulator, which reproduces the saved form, then no longer rotates the loop as retail
 does. Among 6,720 combinations of branch estimates, 74 gave retail's block order, all with the blurY arm at 29%
 or less, and none of these also gave retail's slots. This is a lead and not a proposal.
+
+## Round 21 (r21-d15): the cold-block order is explained, the slots are not
+
+The saved file is a standalone source. In `menufx.cpp` the inline `~tu_string` has many callers, so GCC inlines it after
+branch prediction, and its test keeps the estimate of its own body: 19.9% (opcode, call and early-return heuristics)
+instead of 13.7% here. The `free_internal` block then has frequency 179 and comes before the blurY block (163). With that
+one change the block-order simulator gives retail's order for all blocks, with every other estimate as saved. In the same
+search no combination with retail's order brought the filter_info address below 374, so the slot swap (GOT base 270)
+needs another cause.
+
+Next step if a further attempt is allowed: the unchanged body inside `menufx.cpp`, on the unit's own classes. It should
+leave the 13 slot instructions only. Attempts: 6, unchanged; only the saved form was compiled.
