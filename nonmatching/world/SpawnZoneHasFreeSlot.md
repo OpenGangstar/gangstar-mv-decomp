@@ -32,3 +32,9 @@ Block placement and register allocation do not match:
 
 Variants tried: a switch (it compares 8 first), an if-chain, an expect
 on 3, and an expect on 3 and 17.
+
+## Round 21 (r21-d23)
+
+The saved form was recompiled unchanged with the flags of `tu-spawn-point`: 404 of 396 bytes, as recorded. No changed form was
+compiled. The comparison confirms the block order described above; its cause was not found, and there is no proposal.
+Attempts used: 6 of 6.

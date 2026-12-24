@@ -65,3 +65,24 @@ Measured slots of the saved form are as in the table, plus the compare order at 
 +0x1ba to +0x1c2 and +0x22e to +0x236. The declaration UIDs of the PHI variables (best 2030, bestDistance 2031,
 i 2033, j 2036) do not cross a multiple of 31 or 61, so the UID wrap found in GetMetatypeFromName does not explain
 the slots. The cause was not found. There is no proposal.
+
+## Diagnosis r21-d23 (saved form recompiled unchanged with the flags of tu-spawn-point; no new form compiled)
+
+600 of 600 bytes, 30 instructions differ. The spill slots follow the allocator's reference frequency, highest first:
+
+| Value | Frequency (ours) | Our slot | Retail slot |
+|---|---|---|---|
+| type | 1262 | sp+8 | sp+8 |
+| pointCount | 1090 | sp+12 | sp+20 |
+| best | 1050 | sp+16 | sp+12 |
+| i*4 | 1022 | sp+20 | sp+24 |
+| bestDistance | 937 | sp+24 | sp+16 |
+| position.Y, position.X | 749 each | sp+36, sp+40 | sp+40, sp+36 |
+
+If the other values keep their frequencies, retail needs `best` and `bestDistance` each about 154 to 211 higher. `best` must stay
+below `type`, and `bestDistance` must pass `pointCount`. So the block that updates both is hotter in
+retail. It has 240 of 1000 in this form and would need 394 to 451. The block before it (the `hasCloseNeighbors` call) has only 384, so
+the test `distance < bestDistance`, now predicted at 50%, must be more likely as well. Scaling the whole second half of the loop
+does not fit, because it would lift two other values above `i*4`.
+
+The two position values tie, and the tie is decided by the pseudo number. No source form was found. There is no proposal.
