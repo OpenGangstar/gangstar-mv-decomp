@@ -1,5 +1,19 @@
 # ManagedBroadPhasePair::getGroundHeight research
 
+## Update 2026-12-25: matched
+
+Byte-exact (416 bytes, 0x2a3334) in `src/game/world/PhysicAttributes.cpp` without hints; 2 attempts in this visit, 11 in total.
+
+- Attempt 10: the three corners as `vector3df` with their heights. 436 bytes. All heights are loaded early and the pointer to them dies, so they cannot
+  be read again from memory. It did show the right order of the final sum, because the first height was not a plain local.
+- Attempt 11: the form of attempt 9 with two changes, exact.
+  - `base` is read after the third corner. Retail's stack has the vertex address alone at sp+0 while `edge.y` starts a new slot, so
+    another long-lived value takes sp+0 after the vertex address is dead. That is the height, which is then read again from memory and never stored.
+  - The final sum starts with `heights->first` instead of `base`. The front end moves a plain local variable behind an expression in a commutative
+    operation, but not a member read. Both are the same value after redundancy elimination.
+
+The history before the match follows.
+
 Inactive source for `_ZN21ManagedBroadPhasePair15getGroundHeightERKN6glitch4core8vector3dIfEE`
 (0x2a3335, 416 bytes). No credit and no WCH counterpart.
 Flags: default Miami set. Externals: PLT `__aeabi_fsub/fmul/fadd/fdiv`.

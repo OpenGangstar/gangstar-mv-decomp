@@ -503,8 +503,24 @@ public:
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
+    void Set(float x_, float y_) { x = x_; y = y_; }
     float x, y;
 };
+
+// Box2D's vector operators.
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x + b.x, a.y + b.y);
+    return v;
+}
+
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x - b.x, a.y - b.y);
+    return v;
+}
 
 struct b2AABB {
     b2Vec2 lowerBound, upperBound;
@@ -807,6 +823,7 @@ public:
     ~ManagedBroadPhasePair();
     void updateAABB();
     bool isIntersecting2D();
+    float getGroundHeight(const vector3df& point);
     float PointCollisionDistance(vector3df point);
     vector3df GetStaticCollisionNormal();
 
@@ -1302,6 +1319,26 @@ bool ManagedBroadPhasePair::isIntersecting2D()
     const aabbox3df b = boxB;
     return a.MinEdge.X <= b.MaxEdge.X && a.MinEdge.Y <= b.MaxEdge.Y
         && a.MaxEdge.X >= b.MinEdge.X && a.MaxEdge.Y >= b.MinEdge.Y;
+}
+
+// Height of the static triangle under a point, by barycentric interpolation of its corner heights.
+float ManagedBroadPhasePair::getGroundHeight(const vector3df& point)
+{
+    b2PolygonShape* ground = shapeA;
+    GroundBody* body = reinterpret_cast<GroundBody*>(ground->body);
+    Box2DUserInfo* heights = body->heights;
+    const b2Vec2* vertices = ground->getVertices();
+    b2Vec2 a = body->position + vertices[0];
+    b2Vec2 b = body->position + vertices[1];
+    b2Vec2 c = body->position + vertices[2];
+    const float base = heights->first;
+    b2Vec2 edge = b - a;
+    b2Vec2 side = a - c;
+    float inv = 1.0f / (-side.y * edge.x + edge.y * side.x);
+    float lambda = ((point.X - c.x) * (c.y - a.y) - (c.x - a.x) * (point.Y - c.y)) * inv;
+    float mu = ((point.X - b.x) * (b.y - c.y) - (b.x - c.x) * (point.Y - b.y)) * inv;
+    return heights->first + (heights->second - base) * lambda
+        - (base - heights->third) * (1.0f - lambda - mu);
 }
 
 void DestructibleInfo::Init()
