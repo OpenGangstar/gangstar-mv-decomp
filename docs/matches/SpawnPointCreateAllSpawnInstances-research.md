@@ -1,4 +1,21 @@
-# SpawnPoint::CreateAllSpawnInstances (nonmatching, released)
+# SpawnPoint::CreateAllSpawnInstances (0x32d648, 308 bytes)
+
+## Update 2026-12-25: matched
+
+Matched with the seventh form, the first one of round 29 (r29-w7). `tu-spawn-point` is exact with 49 functions.
+
+The two differences left by form 6 had one cause. In form 7 the old name is released through an inline member
+`LevelObject::setName(const char*)` that is too large for the early inliner. The late inliner copies it, and because the value is a null
+pointer only the release of the old name remains.
+
+- A function in which a call is inlined late is expanded after the static initializer. So GCC emits the three transition tables first and the
+  pairs last in `.rodata`, as in retail.
+- The order of the two PHI nodes for `metatype` and `slot` also became retail's.
+
+The body of `setName` for a value that is not null is a guess; retail shows only the release. The other functions of this file that release a
+name still have the release written out and are exact.
+
+## History before the match
 
 - Symbol: `_ZN10SpawnPoint23CreateAllSpawnInstancesEv`, retail 0x32d648,
   308 bytes, area world.

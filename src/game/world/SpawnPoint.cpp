@@ -495,10 +495,24 @@ public:
     virtual void slot37();
     virtual void slot38();
     virtual const glitch::core::aabbox3d<float>* getBoundingBox(); // +156
+    virtual void slot40(); virtual void slot41(); virtual void slot42(); virtual void slot43();
+    virtual void slot44();
+    virtual void deactivate();                                     // +180
 
     int GetMetatype();
     int getFrameActions() const;
     int getKind() const { return s_type[objectType]; }
+
+    // Only the release of an old name is observed.
+    void setName(const char* value)
+    {
+        delete[] name;
+        name = 0;
+        if (value) {
+            name = new char[strlen(value) + 1];
+            memcpy(name, value, strlen(value) + 1);
+        }
+    }
 
     static const signed char s_type[];
 
@@ -523,6 +537,7 @@ class GameObjectManager {
 public:
     void AddGameObjectOfType(int type);
     LevelObject* SpawnGameObject(int metatype);
+    LevelObject* CreateGameObjectFromMetatype(int metatype);
     int GetMetatypeFromName(const char* name);
     void RemoveGameObjectOfType(int type);
     void Add(LevelObject* object, int list);
@@ -639,7 +654,7 @@ typedef std::vector<SpawnZone*, GameAllocator<SpawnZone*> > SpawnZoneVector;
 extern unsigned char* s_spawnMetatypes[256];
 extern unsigned char s_metatypesCount[256];
 extern bool gUseSpawn;
-extern LevelObject* s_spawnPool[];
+extern LevelObject* s_spawnPool[256];
 extern SpawnInfo gSpawnInfos[7];
 extern Vehicle* gChasedVehicle;
 extern int gForceRespawnTime;
@@ -718,6 +733,7 @@ public:
     static void releaseSpawnObject(LevelObject* object);
     static void UpdateSpawnCenters(unsigned int elapsed);
     static void ClearAllSpawnInstances();
+    static void CreateAllSpawnInstances();
 
     static const SpawnConstants s_carSpawnCst;
     static const SpawnConstants s_boatSpawnCst;
@@ -1191,6 +1207,40 @@ void SpawnPoint::UpdateSpawnCenters(unsigned int elapsed)
     s_outterCenterParkedCar.Z = height;
     s_innerCenterCiv.Z = height;
     s_outterCenterCiv.Z = height;
+}
+
+static inline int SpawnMetatypeCount(int type)
+{
+    return s_metatypesCount[type];
+}
+
+// Counts the pooled instances each metatype needs (one per spawnable metatype, fixed counts
+// for seven special ones), creates them, frees their names and deactivates them.
+// setName is inlined late. That puts this function behind the static initializer.
+void SpawnPoint::CreateAllSpawnInstances()
+{
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    int counts[256];
+    memset(counts, 0, sizeof(counts));
+    int extras[7][2] = {{90, 3}, {60, 3}, {91, 3}, {61, 11}, {190, 3}, {191, 3}, {4, 4}};
+    for (int type = 0; type < 256; type++) {
+        for (int i = 0; i < SpawnMetatypeCount(type); i++)
+            counts[s_spawnMetatypes[type][i]] = 1;
+    }
+    for (int i = 0; i < 7; i++)
+        counts[extras[i][0]] = extras[i][1];
+    int slot = 0;
+    for (int metatype = 0; metatype < 256; ++metatype) {
+        int count = counts[metatype];
+        for (int i = 0; i < count; ++i) {
+            s_spawnPool[slot] = gom->CreateGameObjectFromMetatype(metatype);
+            s_spawnPool[slot]->flags |= 256;
+            s_spawnPool[slot]->GetMetatype();
+            s_spawnPool[slot]->setName(0);
+            s_spawnPool[slot]->deactivate();
+            ++slot;
+        }
+    }
 }
 
 // Spawns one object of the metatype at the player's place.

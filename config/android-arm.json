@@ -4940,6 +4940,10 @@
           "kind": "code",
           "address": "0x32d075"
         },
+        "_ZN10SpawnPoint23CreateAllSpawnInstancesEv": {
+          "kind": "code",
+          "address": "0x32d649"
+        },
         "_ZN10SpawnPoint5spawnEi": {
           "kind": "code",
           "address": "0x32d77d"
@@ -5031,13 +5035,13 @@
           "address": "0x32ecc1",
           "size": 86
         },
-        "_ZNSt6vectorIP9SpawnZone13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.1": {
+        "_ZNSt6vectorIP9SpawnZone13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.2": {
           "retail_name": "_ZNSt6vectorIP9SpawnZone13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.6",
           "address": "0x32e859",
           "size": 86,
           "padding": "c046"
         },
-        "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.4": {
+        "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.5": {
           "retail_name": "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.9",
           "address": "0x32d55d",
           "size": 236
@@ -5324,6 +5328,11 @@
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
+          "address": "0x29edb1",
+          "size": 160,
+          "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
         }
       },
       "external_globals": {
@@ -5619,15 +5628,14 @@
       },
       "open_extras": {
         "_ZN10SpawnPoint3addEPS_": [
-          "_Z11CustomAllocj",
-          "memcpy"
+          "_Z11CustomAllocj"
         ]
       },
       "jump_tables": {
         ".rodata": {
           "address": "0x5be0b8",
-          "size": 392,
-          "sha256": "1487ac239ca9ff60fc393de10674ef9dc636579321501766dd00cff9204783ef",
+          "size": 448,
+          "sha256": "b6c22ad85a0bcbadfe2ef589e4a846b3195ffb8b2d135d3700f6b1f88e9e67e6",
           "parts": [
             {
               "offset": 0,
@@ -5656,6 +5664,12 @@
               "size": 72,
               "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
               "kind": "named"
+            },
+            {
+              "offset": 392,
+              "size": 56,
+              "object": "_ZZN10SpawnPoint23CreateAllSpawnInstancesEvE",
+              "kind": "C.N"
             }
           ]
         }
