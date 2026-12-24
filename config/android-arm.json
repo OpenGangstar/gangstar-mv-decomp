@@ -34737,6 +34737,14 @@
           "address": "0x3210cd",
           "kind": "code"
         },
+        "_ZN10EnvZoneMgr6UpdateEiRKN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x321111"
+        },
+        "_ZN7EnvZone4LoadERKN7Structs7EnvZoneE": {
+          "kind": "code",
+          "address": "0x321361"
+        },
         "_ZN7EnvZoneC1ERKS_": {
           "kind": "code",
           "address": "0x32148d"
@@ -34927,6 +34935,86 @@
           "size": 12,
           "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
           "plt_got": "0x673d10"
+        },
+        "_ZN11CHudManager11retroEffectERKN6glitch5video6SColorES4_S4_": {
+          "address": "0x2b575d",
+          "size": 68,
+          "sha256": "3e8c1e270c9a86dda2c8455fc626e5842ef4e402861c175b85a3026c8cbbd8c1"
+        },
+        "_ZN11FileManager17_GetIdFromDvdNameEPKc": {
+          "address": "0x281a41",
+          "size": 52,
+          "sha256": "2a2f3c19413608d159523067e0eb1bcce81f12e2164c5b9ddcd26a81f3addc73"
+        },
+        "_ZN7DayTime19setAmbientLightNameEPKc": {
+          "address": "0x320231",
+          "size": 232,
+          "sha256": "38177a87fd32adba5db785b92beb155fb62dec33937e1618fb705953cd75bba7"
+        },
+        "_ZNK7DayTime7getTimeEv": {
+          "address": "0x31fbd1",
+          "size": 44,
+          "sha256": "3f527daa0629ded451f7091ab28c80de37b25be9dcfc1160df0793aa4a249905"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
         }
       },
       "external_globals": {
@@ -34968,6 +35056,15 @@
         },
         "gTopColor": {
           "got_slot": "0x6770e4"
+        },
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZN11FileManager5s_mgrE": {
+          "got_slot": "0x676488"
+        },
+        "_ZN7DayTime9s_dayTimeE": {
+          "got_slot": "0x67414c"
         }
       },
       "local_rodata": {
