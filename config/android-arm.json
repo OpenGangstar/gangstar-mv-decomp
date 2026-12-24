@@ -62430,6 +62430,10 @@
         "_ZN20AnimatorTreeSelector19enableInterpolationEb": {
           "address": "0x332c59",
           "kind": "code"
+        },
+        "_ZN20AnimatorTreeSelector18setBlend2_5WeightsEiff": {
+          "kind": "code",
+          "address": "0x333095"
         }
       },
       "verification_mode": "miami_tu_v1",
