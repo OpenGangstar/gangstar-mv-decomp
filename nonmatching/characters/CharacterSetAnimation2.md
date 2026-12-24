@@ -19,3 +19,11 @@ separate returns (current, same size).
 The registers of the saved form agree with retail; point 1 above is out of date. Only the block order differs. By simulation, retail needs at most 39% for the
 tests after `isInCinematic()`, at least 50% for `isSubAnimationEnded()` and at most 39% for the full-animation test. One condition stored in a bool
 gives these values and retail's order. Form proposed (medium). The form "one condition (larger)" listed above may be close to it; its text was not kept.
+
+## Round 22 (r22-x1; not compiled, no attempt added)
+
+One extra compile of the round 21 text was approved, but the text cannot go into `src/game/characters/Character.cpp` word for word.
+It uses the standalone view of `CharacterSetAnimation2.cpp`: `dispatch->playAnimation` (a data member at +0, where the
+polymorphic class of the unit has its vptr), a member object `animator` (a base class in the unit), the type `AnimationDescriptor`, and
+`resetBlendTime`, `defaultBlendTime`, `requestedAnimation`, `mainAnimation` and `queuedAnimation`. `currentAnimation` and
+`subAnimation` exist in the unit at other offsets. A text written for the merged unit needs a new approval.
