@@ -54450,6 +54450,10 @@
         "_ZN4Lock11getInstanceEv": {
           "kind": "code",
           "address": "0x323605"
+        },
+        "_ZN4Lock6updateEv": {
+          "kind": "code",
+          "address": "0x323235"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -54557,6 +54561,16 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e",
+          "size": 84
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed",
+          "size": 34
         }
       },
       "external_globals": {

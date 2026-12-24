@@ -24,6 +24,8 @@
 // marker: white when locked, otherwise fading from red to green with the
 // target's remaining value; it is translucent while the player's lock
 // assist is off.
+// update drops dead targets and any target during a cinematic, blinks the
+// marker on a one-second cycle and hides it while the player is in a vehicle.
 // Partial Miami ABI views; slot and field names are placeholders.
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
@@ -429,7 +431,14 @@ public:
 
 class Player {
 public:
-    unsigned char unknown0[0x67a];
+    virtual void v000();
+    virtual void v004();
+    virtual void v008();
+    virtual void v00c();
+    virtual void v010();
+    virtual bool isInVehicle();            // +0x14
+
+    unsigned char unknown4[0x67a - 4];
     bool lockAssist;            // +0x67a
 
     static Player* s_player;
@@ -441,6 +450,12 @@ public:
     static bool isCharacter(const LevelObject* object);
 };
 
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
+};
+
 // The node name is a whole string that the linker merged into another TU's
 // string pool.
 static const char k_mesh[] = "mesh";
@@ -450,6 +465,7 @@ public:
     Lock(const char* name, glitch::scene::ISceneNode* parent, bool visible);
     static Lock* getInstance();
     static void clean();
+    void update();
     void setColor(bool locked);
     void setTarget(LevelObject* object);
 
@@ -502,6 +518,28 @@ void Lock::setTarget(LevelObject* object)
         billboard->remove();
         billboard->drop();
     }
+}
+
+void Lock::update()
+{
+    if (ScriptManager::getInstance()->isInCinematic())
+        setTarget(0);
+    if (!target)
+        return;
+    if (target->getValue() <= 0) {
+        setTarget(0);
+        billboard->setVisible(false);
+        return;
+    }
+    GameView* game = Application::GetInstance()->game;
+    unsigned int now = game->timer->getRealTime();
+    if (now >= blinkStart + 750 && now < blinkStart + 1000)
+        setColor(true);
+    else if (now < blinkStart + 1000)
+        setColor(false);
+    else
+        blinkStart = game->timer->getRealTime();
+    billboard->setVisible(!Player::s_player->isInVehicle());
 }
 
 void Lock::clean()
