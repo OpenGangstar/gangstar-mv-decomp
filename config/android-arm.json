@@ -17186,6 +17186,10 @@
         "_ZN18AchievementManager4initEv": {
           "kind": "code",
           "address": "0x2cdc0d"
+        },
+        "_ZN18AchievementManager5clearEv": {
+          "kind": "code",
+          "address": "0x2cdadd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -17361,6 +17365,11 @@
           "size": 12,
           "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
           "plt_got": "0x673da0"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
         }
       },
       "external_globals": {
@@ -17419,14 +17428,6 @@
           }
         }
       },
-      "discarded_definitions": [
-        "_ZN18AchievementManager15AchievementRuleD2Ev",
-        "_ZN18AchievementManager4StatD2Ev"
-      ],
-      "kept_weak": [
-        "_ZN18AchievementManager15AchievementRuleD1Ev",
-        "_ZN18AchievementManager4StatD1Ev"
-      ],
       "tu": {
         "name": "Achievements.cpp",
         "file_symbol_index": 4869

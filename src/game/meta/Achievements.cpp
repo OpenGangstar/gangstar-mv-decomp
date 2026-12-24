@@ -330,14 +330,13 @@ struct list {
 };
 }
 
-// The Stat and AchievementRule destructors are retail WEAK and called only by clear, which is not
-// matched yet. They are marked used so this file emits them (kept_weak); GCC then also emits their
-// D2 twins, which retail lacks (discarded_definitions).
+// The Stat and AchievementRule destructors are retail WEAK and called only by clear. The compiler would
+// inline them there; retail has the calls, so they are marked noinline.
 class AchievementManager {
 public:
     struct Stat {
         Stat() : value(0) {}
-        ~Stat() __attribute__((used))
+        ~Stat() __attribute__((noinline))
         {
             rules.clear();
         }
@@ -353,7 +352,7 @@ public:
 
     struct AchievementRule {
         AchievementRule() : flags(0) {}
-        ~AchievementRule() __attribute__((used))
+        ~AchievementRule() __attribute__((noinline))
         {
             achievements.clear();
         }
@@ -367,7 +366,11 @@ public:
 
     struct Achievement {
         Achievement() : unknown0(0), ruleCount(0), rules(0), unknown12(0), unknown16(0), flags(0) {}
-        ~Achievement();
+        ~Achievement()
+        {
+            delete[] rules;
+            rules = 0;
+        }
 
         unsigned int unknown0;
         int ruleCount;           // +0x04
@@ -970,6 +973,21 @@ static void achievementIntVectorInsertOverflow(GameIntVector* vector, int* posit
     vector->start = newStart;
     vector->finish = newFinish;
     vector->endOfStorage = newStart + length;
+}
+
+// The helper has to be a template: its instances are compiled at the end of the file, which places clear
+// behind the static initializer and keeps the array pointer apart from the loop pointer.
+template <class T> inline void SafeDeleteArray(T*& pointer)
+{
+    delete[] pointer;
+    pointer = 0;
+}
+
+void AchievementManager::clear()
+{
+    SafeDeleteArray(s_stats);
+    SafeDeleteArray(s_rules);
+    SafeDeleteArray(s_achievements);
 }
 
 void AchievementManager::init()

@@ -1,4 +1,33 @@
-# AchievementManager::clear (nonmatching)
+# AchievementManager::clear
+
+Update 2026-12-25 (round 29, r29-w8): matched. `AchievementManager::clear` (0x2cdadc, 216 bytes) is in
+`src/game/meta/Achievements.cpp`, unit `tu-achievements`, which is exact with 76 functions. Four attempts in this visit, 10 in all.
+
+Causes of the old differences:
+
+1. The `Stat` and `AchievementRule` destructors are called in retail and the `Achievement` destructor is inlined
+   (`delete[] rules; rules = 0;`). The first two are marked `noinline` in the source, because GCC inlines them otherwise.
+   Whether the original had this attribute is not known.
+2. The base pointer stays in r0 only when the first value range pass does not replace the later copy of the array pointer by the loop
+   pointer. The replacement is missing when `clear` is compiled at the end of the file, behind the static initializer, which is also
+   where retail has it (0x2cda68 initializer, 0x2cdadc clear, 0x2cdc0c init). With `delete[]` written out, `clear` is compiled right
+   after the destructors. With a `SafeDeleteArray` template it is compiled at the end, because the instances are made at the end of
+   the file, and all three loops then have retail's registers.
+
+Why the late position stops the replacement inside the pass is not known; the dumps show the same ranges in both cases.
+
+Forms compiled in this visit:
+
+| Form | Size | Result |
+|---|---|---|
+| `delete[]` written out, destructors as they were | 228 | destructors inlined; the pass replaces nothing, third loop right |
+| the same, two destructors `noinline` | 200 | calls right, all three loops with the pointer in r3 |
+| the same, `clear` written behind `init` | 216 | still compiled early, pointer in r3 |
+| `SafeDeleteArray` template, two destructors `noinline` | 216 | exact |
+
+The rest of this file is the earlier research.
+
+## AchievementManager::clear (nonmatching)
 
 - Symbol: `_ZN18AchievementManager5clearEv`, 0x2cdadc (Thumb 0x2cdadd), 216 bytes.
 - Source: `AchievementClear.cpp`. Flags: the usual Thumb GOT flags, mode `miami_got_generic_v1`.
