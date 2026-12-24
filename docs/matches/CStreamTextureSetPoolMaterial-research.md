@@ -1,6 +1,30 @@
-# CStreamTexture::setPoolMaterial (nonmatching)
+# CStreamTexture::setPoolMaterial (0x2e04ec, 828 B)
 
-Source: [CStreamTextureSetPoolMaterial.cpp](CStreamTextureSetPoolMaterial.cpp), the whole `tu-cstream-texture`
+## Update 2026-12-25: matched (r29-w5, attempts 7 to 9)
+
+`CStreamTexture::setPoolMaterial` (0x2e04ec, 828 bytes) is in `src/game/rendering/CStreamTexture.cpp`, unit `tu-cstream-texture`, and the
+whole unit is EXACT. The unit now has `-fstack-protector`, because the retail function reads `__stack_chk_guard`; the other selected
+functions keep their bytes.
+
+The two swapped blocks came from where the string destructor gets its branch probabilities. The null name block comes first only if the
+`operator delete` block is less frequent than it (1376) while the `_M_deallocate` block stays above the threshold of the second round. That needs a
+destructor that is inlined late and has probabilities of its own (89.9% and 78.3%), with a node deallocation that is also inlined late
+(39%). In STLport the node deallocation (`n > 128`) is a plain function of `__node_alloc`, used by the string and by every vector. The
+unit's second user is the destructor of `std::vector<CStreamTexture*>` (0x2e03e4, 36 bytes, WEAK), which retail keeps in this unit.
+
+- Attempt 7: `name` and `names` as `std::string`, with the deallocation as a template with one user. It is inlined early into the
+  destructor, so the first two probabilities are both 89.9%. Same 8 bytes different.
+- Attempt 8: `std::__node_alloc::deallocate` with the vector's destructor as its second user. setPoolMaterial is equal; the vector's
+  destructor reads the end of storage too early (6 bytes).
+- Attempt 9: the vector's destructor tests `start` before it works out the count. Both are equal.
+
+The vector's destructor is library code. It is declared in `library_comdats` and gets no credit. The three strings are named arrays,
+because GCC writes them in another order than retail; `alpha_atlas` is shared with an earlier unit's string.
+
+The source of the earlier near misses is removed. The patches of the constructors in `nonmatching/rendering/` still use the former
+`StlAllocator` and have to be adapted to `std::allocator` and `std::__node_alloc`. Everything below is history.
+
+Source: `CStreamTextureSetPoolMaterial.cpp`, the whole `tu-cstream-texture`
 source with setPoolMaterial added. The unit needs `-fstack-protector` for it; no size or byte difference was
 reported for the unit's other functions with that flag.
 

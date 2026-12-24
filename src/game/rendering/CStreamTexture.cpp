@@ -2,7 +2,7 @@
 // Reconstructed from the Miami retail assembly; the glitch declarations
 // follow GS3DStuffCreateMaterial.cpp. The class views are partial: only the
 // fields that the matched functions use. Member names are inferred from use.
-// The constructors, loadPVRTexture and setPoolMaterial are not matched yet.
+// The constructors and loadPVRTexture are not matched yet.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -19,6 +19,7 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 void operator delete(void* pointer);
+extern "C" char* strstr(const char* text, const char* pattern);
 
 // The retail allocations record the original source path.
 #define STREAM_TEXTURE_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CStreamTexture.cpp"
@@ -28,24 +29,35 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
     return CustomAlloc(size, file, line, hint);
 }
 
+// STLport's node allocator and the allocator<T>::deallocate step above it. Both the string and
+// the vector destructor of this unit go through the same non-template function.
 namespace std {
 class __node_alloc {
 public:
+    static void deallocate(void* p, unsigned int n)
+    {
+        if (n > 128)
+            ::operator delete(p);
+        else
+            _M_deallocate(p, n);
+    }
+
+private:
     static void _M_deallocate(void* p, unsigned int n);
 };
-}
 
-template <typename T>
-struct StlAllocator {
+template <class C> struct char_traits;
+template <class T> class allocator {
+public:
     static void deallocate(T* pointer, unsigned int count)
     {
-        const unsigned int bytes = count * sizeof(T);
-        if (bytes > 128)
-            ::operator delete(pointer);
-        else
-            std::__node_alloc::_M_deallocate(pointer, bytes);
+        if (pointer)
+            __node_alloc::deallocate(pointer, count * sizeof(T));
     }
 };
+template <class C, class Traits, class Allocator> class basic_string;
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
+}
 
 // STLport short-string layout: a 16-byte static buffer in a union with the
 // heap pointer.
@@ -53,16 +65,26 @@ struct ShortString {
     ~ShortString()
     {
         if (endOfStorage != staticBuffer + 16 && start)
-            StlAllocator<char>::deallocate(start, endOfStorage - start);
+            std::allocator<char>::deallocate(start, endOfStorage - start);
     }
     const char* c_str() const { return endOfStorage == staticBuffer + 16 ? staticBuffer : start; }
     union {
         char* start;
         char staticBuffer[16];
     };
+    bool empty() const { return begin() == finish; }
+    const char* begin() const { return c_str(); }
     char* finish;
     char* endOfStorage;
 };
+
+namespace std {
+template <>
+class basic_string<char, char_traits<char>, allocator<char> > : public ShortString {
+public:
+    basic_string(const char* source, const allocator<char>& alloc = allocator<char>());
+};
+}
 
 namespace boost {
 template <bool B, class T = void>
@@ -93,11 +115,44 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    intrusive_ptr& operator=(T* other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* old = other.px;
+        other.px = px;
+        px = old;
+    }
     T* operator->() const { return px; }
+    T* get() const { return px; }
+    operator bool() const { return px != 0; }
 
 private:
     T* px;
 };
+}
+
+namespace glitch {
+namespace video {
+class CMaterial;
+class CMaterialRenderer;
+}
+}
+
+// Retail calls the out-of-line copies kept by other translation units.
+namespace boost {
+template <>
+intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+template <>
+intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
 }
 
 namespace glitch {
@@ -137,16 +192,47 @@ public:
 };
 }
 
+namespace core {
+namespace detail {
+namespace sidedcollection { struct SValueTraits; }
+
+template <class TValue, class TId, bool B, class TProperties, class TTraits>
+class SIDedCollection {
+public:
+    static const TValue Invalid;
+};
+}
+}
+
 namespace video {
 enum E_PIXEL_FORMAT { EPF_UNKNOWN = 0x7fffffff };
-enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2 };
+enum E_SHADER_PARAMETER_TYPE {
+    ESPT_TEXTURE = 2,
+    ESPT_COLOR_5 = 5,
+    ESPT_COLOR_6 = 6,
+    ESPT_FLOAT_10 = 10
+};
+
+class SColor {
+public:
+    SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
+        : r(red), g(green), b(blue), a(alpha) {}
+    unsigned char r, g, b, a;
+};
 
 namespace pixel_format {
 unsigned int computeMipmapSizeInBytes(E_PIXEL_FORMAT format, unsigned int width,
                                       unsigned int height, unsigned char level, bool cube);
 }
 
-class ITexture : public IReferenceCounted {};
+class ITexture : public IReferenceCounted {
+public:
+    unsigned short getId() const { return id; }
+
+private:
+    unsigned char unknown8[64 - 8];
+    unsigned short id; // +64
+};
 
 inline void intrusive_ptr_add_ref(ITexture* texture)
 {
@@ -158,10 +244,41 @@ inline void intrusive_ptr_release(ITexture* texture)
     texture->drop();
 }
 
+struct SRenderPass {
+    void setFlag(unsigned int flag)
+    {
+        const unsigned int old = flags;
+        flags = old | flag;
+        if (!(old & flag))
+            dirty = true;
+    }
+    unsigned char unknown0[4];
+    unsigned int flags; // +4
+    unsigned char unknown8[48 - 8];
+    bool dirty;         // +48
+};
+
+struct STechnique {
+    unsigned char unknown0[8];
+    SRenderPass* passes; // +8
+};
+
 class CMaterialRenderer {
 public:
     unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
+    STechnique& getTechnique(unsigned char index) const { return techniques[index]; }
+
+private:
+    friend void intrusive_ptr_add_ref(CMaterialRenderer* renderer);
+    int referenceCount;      // +0
+    unsigned char unknown4[24 - 4];
+    STechnique* techniques;  // +24
 };
+
+inline void intrusive_ptr_add_ref(CMaterialRenderer* renderer)
+{
+    ++renderer->referenceCount;
+}
 
 namespace detail {
 template <class T>
@@ -186,11 +303,15 @@ class CMaterial
     friend void intrusive_ptr_add_ref(CMaterial* material);
 
 public:
-    CMaterialRenderer* getMaterialRenderer() const { return renderer; }
+    CMaterialRenderer* getMaterialRenderer() const { return renderer.get(); }
+    const boost::intrusive_ptr<CMaterialRenderer>& getRendererPtr() const { return renderer; }
+    unsigned char getTechnique() const;
+    static boost::intrusive_ptr<CMaterial> allocate(const boost::intrusive_ptr<CMaterialRenderer>& renderer,
+                                                    const char* name, unsigned char flags);
 
 private:
-    int referenceCount;          // +0
-    CMaterialRenderer* renderer; // +4
+    int referenceCount;                              // +0
+    boost::intrusive_ptr<CMaterialRenderer> renderer; // +4
 };
 
 inline void intrusive_ptr_add_ref(CMaterial* material)
@@ -198,23 +319,86 @@ inline void intrusive_ptr_add_ref(CMaterial* material)
     ++material->referenceCount;
 }
 
+namespace detail {
+namespace texturemanager { struct STextureProperties; }
+namespace materialrenderermanager { struct SProperties; }
+}
+
+struct SMaterialRendererEntry {
+    boost::intrusive_ptr<CMaterialRenderer> value;
+    int properties;
+};
+
+class CMaterialRendererManager {
+public:
+    typedef core::detail::SIDedCollection<boost::intrusive_ptr<CMaterialRenderer>, unsigned short, false,
+                                          detail::materialrenderermanager::SProperties,
+                                          core::detail::sidedcollection::SValueTraits>
+        Collection;
+
+    boost::intrusive_ptr<CMaterialRenderer> getMaterialRenderer(unsigned short id) const
+    {
+        return id < static_cast<unsigned int>(entriesEnd - entriesBegin) ? entriesBegin[id].value
+                                                                         : Collection::Invalid;
+    }
+
+private:
+    unsigned char unknown0[0x18];
+    SMaterialRendererEntry* entriesBegin; // +0x18
+    SMaterialRendererEntry* entriesEnd;   // +0x1c
+};
+
+struct STextureRecord {
+    unsigned char unknown0[24];
+    std::string name; // +24
+};
+
+struct STextureEntry {
+    boost::intrusive_ptr<ITexture> value;
+    STextureRecord* record;
+};
+
 class CTextureManager {
 public:
+    typedef core::detail::SIDedCollection<boost::intrusive_ptr<ITexture>, unsigned short, false,
+                                          detail::texturemanager::STextureProperties,
+                                          core::detail::sidedcollection::SValueTraits>
+        Collection;
+
     void removeTexture(ITexture* texture);
+    const boost::intrusive_ptr<ITexture>& getTexture(unsigned short id) const
+    {
+        return id < static_cast<unsigned int>(entriesEnd - entriesBegin) ? entriesBegin[id].value
+                                                                         : Collection::Invalid;
+    }
+    const std::string& getTextureName(unsigned short id) const { return entriesBegin[id].record->name; }
+
+private:
+    unsigned char unknown0[0x18];
+    STextureEntry* entriesBegin; // +0x18
+    STextureEntry* entriesEnd;   // +0x1c
 };
 
 struct IVideoDriverView {
-    unsigned char unknown0[0xe0];
-    CTextureManager* textureManager; // +0xe0
+    unsigned char unknown0[0xdc];
+    CMaterialRendererManager* materialRendererManager; // +0xdc
+    CTextureManager* textureManager;                   // +0xe0
 };
 }
 }
 
-// Retail calls the out-of-line copy kept by another translation unit.
-namespace boost {
-template <>
-intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
-}
+glitch::video::IVideoDriverView* GetVideoDriver();
+
+enum E_CUSTOM_MATERIAL_TYPE {
+    CUSTOM_MATERIAL_UNLIT_ALPHATEST = 20,
+    CUSTOM_MATERIAL_UNLIT = 25,
+    CUSTOM_MATERIAL_FORCE_WORD = 0x7fffffff
+};
+
+class GS3DStuff {
+public:
+    static int CreateMaterialRenderer(const char* name, E_CUSTOM_MATERIAL_TYPE type);
+};
 
 struct DeviceView {
     unsigned char unknown0[0x10];
@@ -248,13 +432,15 @@ struct PhonePerf {
 };
 
 namespace std {
-template <class T> class allocator;
-
-// STLport vector subset. The destructor is library code; the static initializer takes its address.
+// STLport vector subset. The static initializer takes the destructor's address.
 template <class T, class Allocator> class vector {
 public:
     vector() : start(0), finish(0), endOfStorage(0) {}
-    ~vector();
+    ~vector()
+    {
+        if (start)
+            Allocator::deallocate(start, endOfStorage - start);
+    }
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int index) { return start[index]; }
 
@@ -269,6 +455,7 @@ class CStreamTexture;
 
 extern bool gTextureStreamBusy;
 extern bool gLoadMipMaps;
+extern bool gCopyDayMaterial;
 extern PhonePerf gPhonePerf;
 extern int s_ActiveCount;
 extern unsigned char* s_fileBuffer;
@@ -290,6 +477,7 @@ public:
     glitch::video::ITexture* getPoolTexture();
     boost::intrusive_ptr<glitch::video::CMaterial> getPoolMaterial();
     int getPoolMaterialID();
+    void setPoolMaterial(glitch::video::CMaterial* value);
     void setPoolTexture(glitch::video::ITexture* texture);
     void setPoolMaterialID(int id);
     bool isNightActive();
@@ -301,7 +489,7 @@ public:
     void loadAll();
 
     glitch::io::IReadFile* file;                                 // +0
-    ShortString names[2];                                        // +4 (day), +0x1c (night)
+    std::string names[2];                                        // +4 (day), +0x1c (night)
     unsigned char unknown34[0x38 - 0x34];
     unsigned int streamSize;                                     // +0x38
     int state;                                                   // +0x3c; 0 streaming, 1 streamed, -1 reset
@@ -506,6 +694,60 @@ bool CStreamTexture::stream(int& budget)
         return true;
     }
     return false;
+}
+
+// Named arrays rather than literals: retail's order of these strings in the merged string section
+// differs from the order in which GCC writes them for this source, and the last one is shared with
+// an earlier unit.
+static const char kAlphaTestRendererName[] = "UNLIT_TEXTURED_ALPHATEST_BACKFACE_CULLING";
+static const char kUnlitRendererName[] = "UNLIT_TEXTURED_BACKFACE_CULLING";
+static const char kAlphaTextureMark[] = "alpha_atlas";
+
+// Keeps the day material and builds the night one: a copy of the day material when
+// gCopyDayMaterial is set, otherwise an unlit material chosen by the texture's name (alpha
+// atlases use the alpha-tested one).
+void CStreamTexture::setPoolMaterial(glitch::video::CMaterial* value)
+{
+    using namespace glitch::video;
+    material = value;
+    if (gCopyDayMaterial) {
+        Application::GetInstance();
+        nightMaterial = CMaterial::allocate(material->getRendererPtr(), 0, 0);
+        return;
+    }
+
+    boost::intrusive_ptr<ITexture> dayTexture;
+    value->getParameter(value->getMaterialRenderer()->getParameterID(ESPT_TEXTURE, 0), 0, dayTexture);
+    if (dayTexture) {
+        const CTextureManager* textureManager = GetVideoDriver()->textureManager;
+        const unsigned short textureId = dayTexture->getId();
+        std::string name(textureManager->getTexture(textureId) && !textureManager->getTextureName(textureId).empty()
+                             ? textureManager->getTextureName(textureId).c_str()
+                             : 0);
+        if (strstr(name.c_str(), kAlphaTextureMark)) {
+            const int id = GS3DStuff::CreateMaterialRenderer(kAlphaTestRendererName,
+                                                                  CUSTOM_MATERIAL_UNLIT_ALPHATEST);
+            nightMaterial = CMaterial::allocate(
+                Application::GetInstance()->GetDevice()->driver->materialRendererManager->getMaterialRenderer(id),
+                0, 0);
+            nightMaterial->setParameter(nightMaterial->getMaterialRenderer()->getParameterID(ESPT_COLOR_6, 0), 0,
+                                        SColor(255, 255, 255, 255));
+            nightMaterial->setParameter(nightMaterial->getMaterialRenderer()->getParameterID(ESPT_FLOAT_10, 0), 0,
+                                        0.5f);
+        } else {
+            const int id =
+                GS3DStuff::CreateMaterialRenderer(kUnlitRendererName, CUSTOM_MATERIAL_UNLIT);
+            nightMaterial = CMaterial::allocate(
+                Application::GetInstance()->GetDevice()->driver->materialRendererManager->getMaterialRenderer(id),
+                0, 0);
+            nightMaterial->setParameter(nightMaterial->getMaterialRenderer()->getParameterID(ESPT_COLOR_6, 0), 0,
+                                        SColor(255, 255, 255, 255));
+            nightMaterial->setParameter(nightMaterial->getMaterialRenderer()->getParameterID(ESPT_COLOR_5, 0), 0,
+                                        SColor(255, 255, 255, 255));
+        }
+        const unsigned char technique = nightMaterial->getTechnique();
+        nightMaterial->getMaterialRenderer()->getTechnique(technique).passes->setFlag(0x200000);
+    }
 }
 
 void CStreamTexture::loadAll()
