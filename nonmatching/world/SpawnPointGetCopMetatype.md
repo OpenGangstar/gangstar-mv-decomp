@@ -24,3 +24,18 @@ one or two branch probabilities in the bbro simulator did not give retail's orde
 the order of the predecessor edges and not the predictions. No form was found.
 
 Free recheck 2026-12-25 (not counted): `SpawnPointGetCopMetatype.cpp` in today's `SpawnPoint.cpp`: 164/164, 56 differing bytes.
+
+## Round 29 (2026-12-25): no form compiled, attempts so far: 6
+
+The saved form was rebuilt unchanged with dumps and the block reordering simulated with changed branch probabilities (several at once,
+with the switch frequencies kept at 25% each). Retail's order can be reached with the block graph of the saved form, so the earlier
+guess about predecessor order is not needed. It takes these changes together:
+
+- `kind == 3` must be taken far less often than the 90% here: about 44% (opcode with the constant return heuristic) or 50 to 61%.
+  The 90% comes from the negative return heuristic: `-1` has a direct edge from the `kind == 5` test in each case.
+- `kind == 8` in cases 4 and 5: 44%, 50% or 61% fit together with those values; the 16% of the saved form fits only with 61%.
+- `kind == 5`: 28%, 44% or 38%. The default case keeps `kind == 8` at 79%, so its `-1` must still be a direct edge.
+
+So the `-1` of the default case is predicted as a negative return and the `-1` of cases 3, 4 and 5 is not. One shared
+`return kind == 5 ? 0x3b : -1;` after the switch gives the second half of that, but the simulation puts the return behind the
+`-1` block then (probabilities 16% and 28%). No source form is known that gives all of these values.
