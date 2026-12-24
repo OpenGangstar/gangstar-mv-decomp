@@ -1,4 +1,4 @@
-# RenderFX::DepthSearch(int): near match (6/6 attempts used)
+# RenderFX::DepthSearch(int)
 
 Update 2026-12-25 (round 29, r29-w3): matched, 422 of 422 bytes, in `src/game/rendering/menufx.cpp` (unit `tu-menufx`).
 Eleven attempts in total, four in this round.
