@@ -22,3 +22,9 @@ retail does. This source and the three other clamp forms all gave 760 B and the 
 string literal gave 752 B.
 
 Next step: find what makes GCC 4.4 treat the clamped volume as live, such as a use that is removed late.
+
+## Reading (r21-d10, 2026-12-24); no new attempt, no proposal
+
+In the event type 4 case, retail even keeps the final store of the clamped value to sp+36 (0x362d76), and the stores of
+the constants 1.0f and 0.0f. The tree-level dead code pass therefore considered these stores necessary. The source for
+that was not found. Type 5 does not share the variable: its volume is in sl and never in memory.
