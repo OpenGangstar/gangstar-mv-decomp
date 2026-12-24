@@ -76,3 +76,15 @@ return block, which is in descending block order: the two highest blocks. The th
 stays alone. Block numbers follow the source order of the cases. Retail merges 0 and 2, so `case 1` stands before both in the source.
 
 Proposal: round 21 folder, `proposals-4/0x35a2cc.md`, confidence high. Not compiled.
+
+## Round 25 (r25-x2, 2026-12-24): `case 1` first in the switch misses; attempts so far: 11
+
+The user approved one compile of the text in `rollout/r21/ask-4/0x35a2cc.md`: the saved patch with the `case 1` block in front of `case 0`.
+It was compiled once in `src/game/ui/MenuState.cpp` with the flags of `tu-menu-state` and is saved as `MapNotify-attempt11.patch`.
+
+- 216 of 216 bytes, 29 differ outside relocation fields, first at +0x54: the same count and first offset as the saved form.
+  tryunit: `linked bytes differ from retail at +0x54: expected 0x30, got 0x2a`.
+- GCC still merges the pushes for buttons 1 and 2 and leaves button 0 alone at the end with its own `movs r0, #1; b`. Retail merges 0 and 2
+  and leaves button 1 alone at +0x9a. So the source order of the cases did not have the predicted effect. No dump was made, and the reason is open.
+- The 241 other selected functions that the object comparison covers keep their bytes. The static initializer was not compared.
+- The source and the unit configuration were restored.
