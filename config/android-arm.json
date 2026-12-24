@@ -67257,6 +67257,10 @@
           "kind": "code",
           "address": "0x36e6e1"
         },
+        "_ZN12SoundManager11endCutsceneEv": {
+          "kind": "code",
+          "address": "0x36e7a1"
+        },
         "_GLOBAL__I_.._sources_IO_Audio_SoundManager.cpp": {
           "kind": "code",
           "address": "0x36e8d1",
@@ -67426,6 +67430,10 @@
           "kind": "code",
           "address": "0x36fca9"
         },
+        "_ZN12SoundManagerC1Ev": {
+          "kind": "code",
+          "address": "0x36fd29"
+        },
         "_Z16soundEndCallbackv": {
           "kind": "code",
           "address": "0x3700b9"
@@ -67446,6 +67454,10 @@
           "kind": "code",
           "address": "0x3701ad"
         },
+        "_ZN12SoundManagerC2Ev": {
+          "kind": "code",
+          "address": "0x3701c9"
+        },
         "_ZN12SoundManager17playPriorityAudioEib": {
           "kind": "code",
           "address": "0x370801"
@@ -67453,10 +67465,6 @@
         "_ZN12SoundManager17playSoundCallbackEibff": {
           "kind": "code",
           "address": "0x370845"
-        },
-        "_ZN12SoundManager11endCutsceneEv": {
-          "kind": "code",
-          "address": "0x36e7a1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -67470,10 +67478,20 @@
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
         },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
         "_ZN11FileManager11_GetDvdNameEi": {
           "address": "0x281905",
           "size": 10,
           "sha256": "ea50e0249e909a1df6d1f3481b6fa0e38f0a7435a3d3ff902e8b69374c2293ec"
+        },
+        "_ZN11FileManager23_GetResIdsFromDvdFolderEPKcPii": {
+          "address": "0x281a75",
+          "size": 136,
+          "sha256": "ebf0559bd48598e741b327e5d8391d0024ec5658f9d576d8b3a740cb5a9fd615"
         },
         "_ZN12SoundManager11getInstanceEv": {
           "address": "0x284f9d",
@@ -67514,6 +67532,11 @@
           "address": "0x36da91",
           "size": 126,
           "sha256": "82b149246f343a3ff7b23fd659d9e299669ad37838535625d757fc861c85f1a7"
+        },
+        "_ZN22RadioStationControllerC1Ev": {
+          "address": "0x36dc31",
+          "size": 592,
+          "sha256": "2a0056237be4c66d94b49b64ef3013b039c38394a902fff589e7b29484f66f39"
         },
         "_ZN22RadioStationControllerD1Ev": {
           "address": "0x36e185",
@@ -67604,6 +67627,11 @@
           "address": "0x4a2f3d",
           "size": 80,
           "sha256": "5170481149700ac037b76d5b7857b05c1c947650f4933a23a58448ef9e0d4083"
+        },
+        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi": {
+          "address": "0x2dcced",
+          "size": 38,
+          "sha256": "a23ac57f6a92687742b0e2f9486de5817536724b627f42ab3f9c0e75e5009727"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -67701,6 +67729,11 @@
           "address": "0x374319",
           "size": 48,
           "sha256": "ae3976883118511c3a30397ed7bd154ca14a3891e3029c2de5b8899018211cb3"
+        },
+        "nativeLoadSound": {
+          "address": "0x373d01",
+          "size": 56,
+          "sha256": "656291ea840db1963c707b58f24c0ed4493d9b192dedec5157f4647bc64a5226"
         },
         "nativePauseAllSounds": {
           "address": "0x3741bd",
@@ -67829,6 +67862,9 @@
         "_ZTV12SoundManager": {
           "got_slot": "0x677174"
         },
+        "_ZTVN3vox10DataHandleE": {
+          "got_slot": "0x674e54"
+        },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
         },
@@ -67919,6 +67955,18 @@
           "address": "0x5c5444",
           "size": 8,
           "sha256": "bfe18621a6b98e352d7a48cd2f6875a856bbe36b8b53e4763043995f40b905aa"
+        },
+        ".rodata._ZL11kSourcePath": {
+          "address": "0x5c53cc",
+          "size": 64,
+          "sha256": "6941d9dde3979cfc2a26a74d63c5a2216eae6cd7879a93346505ec8499fd75e5"
+        },
+        ".rodata._ZL11kRootFolder": {
+          "address": "0x5fb19c",
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "merged_foreign": true,
+          "suffix": true
         }
       },
       "jump_tables": {

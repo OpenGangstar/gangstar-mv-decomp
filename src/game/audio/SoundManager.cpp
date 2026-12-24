@@ -34,14 +34,23 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 
 namespace vox {
 
-class DataHandle {
+struct HandleState {
+    HandleState() : id(-1), unknown10(0), unknown14(0), unknown18(0), unknown1c(0), unknown20(0) {}
+
+    long long id;                           // +0x08 in the handle
+    int unknown10;
+    int unknown14;
+    int unknown18;
+    int unknown1c;
+    int unknown20;
+};
+
+class DataHandle : private HandleState {
 public:
+    DataHandle() {}
     DataHandle(const DataHandle& other);
     virtual ~DataHandle();
     DataHandle& operator=(const DataHandle& other);
-
-private:
-    int unobserved4[9];
 };
 
 enum PriorityBankBehavior {
@@ -86,6 +95,7 @@ char* strstr(const char* haystack, const char* needle);
 void* memcpy(void* destination, const void* source, unsigned int size);
 void appDebugLog(const char* tag, const char* format, ...);
 
+void nativeLoadSound(int sound, int priority);
 void nativeStopSound(int sound, int pool);
 void nativePlaySound(int sound, int loop, float volume, float pitch);
 void nativeSetPitch(int sound, int channel, float pitch);
@@ -102,7 +112,37 @@ int nativeSetSfxGain(float gain);
 int nativeSetVfxGain(float gain);
 }
 
+void* CustomAlloc(unsigned int size, const char* source, int line, int category);
 void CustomFree(void* pointer, int flags);
+
+inline void* operator new[](unsigned int size, const char* source, int line, int category)
+{
+    return CustomAlloc(size, source, line, category);
+}
+
+template <class T> class GameAllocator {};
+
+// STLport container, reduced to what this file uses.
+namespace std {
+template <class T, class Alloc> class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+    void resize(unsigned int size, const T& value = T());
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+}
 
 extern bool gUseSounds;
 extern float musicGain;
@@ -119,6 +159,7 @@ extern const char* playlists[];
 
 // Strings that retail keeps at separate places of this file's .rodata. The
 // playlist names stay literals: they form the file's one literal pool.
+static const char kSourcePath[] = "..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\SoundManager.cpp";
 static const char kGameloftTag[] = "----Gameloft----";
 static const char kStopRadioMessage[] = "-----stopRadio------";
 static const char kStopRadioFormat[] = "stopRadio :%d %d %d ";
@@ -128,9 +169,10 @@ static const char kSfxPrefix[] = "sfx_";
 static const char kCinematicPrefix[] = "cin_";
 static const char kInterfacePrefix[] = "int_";
 static const char kVfxPrefix[] = "vfx_";
-// Retail shares these two with other files' string pools.
+// Retail shares these three with other files' string pools.
 static const char kLogTag[] = "GameLoft";
 static const char kFloatFormat[] = "%f";
+static const char kRootFolder[] = "";
 
 #define CLAMP_VOLUME(v) ((v) > 1.0f ? 1.0f : ((v) < 0.0f ? 0.0f : (v)))
 
@@ -141,6 +183,7 @@ enum {
 class FileManager {
 public:
     const char* _GetDvdName(int id);
+    int _GetResIdsFromDvdFolder(const char* folder, int* ids, int count);
 
     static FileManager* s_mgr;
 };
@@ -205,6 +248,7 @@ public:
 
 class RadioStationController {
 public:
+    RadioStationController();
     ~RadioStationController();
     int selectRandomAd();
     int selectRandomSong(int station);
@@ -227,6 +271,7 @@ struct LoopingSound {
 };
 
 struct LoopingList {
+    LoopingList() : first(0), last(0), capacity(0) {}
     ~LoopingList()
     {
         if (first)
@@ -251,6 +296,7 @@ template <class T> void SafeDeleteArray(T*& array)
 class SoundManager : public IUpdatable {
 public:
     struct SoundInfo {
+        SoundInfo() : type(0), channel(-1), unknown08(0) { loaded = false; }
         ~SoundInfo() {}
 
         unsigned int type;                  // +0
@@ -266,8 +312,9 @@ public:
     static SoundManager* getInstance();
     static SoundManager* s_soundManager;
     static int s_soundsPlaying;
-    static int s_playFreqs[3];
+    static const int s_playFreqs[3];
 
+    SoundManager();
     void clear();
     void setLowFpsMusicVolume(float volume);
     void BlockSounds(bool blocked);
@@ -347,11 +394,12 @@ private:
     vox::DataHandle* dataHandles;           // +24
     SoundChannels* channels;                // +28
     LowFpsMusic* lowFpsMusic;               // +32
-    unsigned char unknown024[552 - 36];
+    int unknown24;                          // +36
+    unsigned char unknown028[552 - 40];
     int bigSound;                           // +552
     int radioStation;                       // +556
     unsigned int flags;                     // +560: 1 radio, 2 initialised, 16 cutscene, 32 playlist
-    int unknown234;
+    float unknown234;
     int playlist;                           // +568
     bool paused;                            // +572
     bool soundsBlocked;                     // +573
@@ -365,6 +413,10 @@ private:
     int resourceIdBase;                     // +600
     RadioStationController radio;           // +604
     int radioStationCount;                  // +632
+    bool unknown27c;                        // +636
+    bool unknown27d;                        // +637
+    int musicTrackCount;                    // +640
+    int musicTracks[24];                    // +644: first and last sound of each track list
 };
 
 void soundEndCallback();
@@ -1063,6 +1115,73 @@ SoundManager::~SoundManager()
     delete[] frequencies;
     frequencies = 0;
     vox::VoxEngine::GetVoxEngine()->DestroyVoxEngine();
+}
+
+// Allocates the per-sound tables, then loads the sounds of priority 2 and the 15 sounds from
+// 1718 on.
+SoundManager::SoundManager()
+    : lowFpsMusic(0),
+      bigSound(-1),
+      radioStation(0),
+      flags(0),
+      unknown234(0.0f),
+      playlist(-2),
+      frequencyReset(s_playFreqs[0] + s_playFreqs[1] + s_playFreqs[2]),
+      frequenciesRemaining(frequencyReset),
+      frequencies(new (kSourcePath, 7146, 2) int[frequencyReset]),
+      previousJingle(false),
+      soundCount(0),
+      resourceIdBase(-1),
+      unknown27c(false),
+      unknown27d(false)
+{
+    _resetFrequencies();
+    unknown24 = 0;
+    soundCount = FileManager::s_mgr->_GetResIdsFromDvdFolder(kRootFolder, 0, 0);
+    dataHandles = new (kSourcePath, 7163, 2) vox::DataHandle[soundCount];
+    channels = new (kSourcePath, 7164, 2) SoundChannels[soundCount];
+    soundInfos = new (kSourcePath, 7166, 2) SoundInfo[soundCount];
+
+    std::vector<int, GameAllocator<int> > ids;
+    ids.resize(soundCount);
+    FileManager::s_mgr->_GetResIdsFromDvdFolder(kRootFolder, &ids[0], ids.size());
+    resourceIdBase = ids[0];
+    time = -1;
+
+    musicTracks[0] = 1613;
+    musicTracks[1] = 1616;
+    musicTracks[2] = 1617;
+    musicTracks[3] = 1630;
+    musicTracks[4] = 1631;
+    musicTracks[5] = 1634;
+    musicTracks[6] = 1635;
+    musicTracks[7] = 1640;
+    musicTracks[8] = 1641;
+    musicTracks[9] = 1652;
+    musicTracks[10] = 1653;
+    musicTracks[11] = 1664;
+    musicTracks[12] = 1665;
+    musicTracks[13] = 1678;
+    musicTracks[14] = 1679;
+    musicTracks[15] = 1692;
+    musicTracks[16] = 1693;
+    musicTracks[17] = 1705;
+    musicTracks[18] = 1706;
+    musicTracks[19] = 1717;
+    musicTracks[20] = 1718;
+    musicTracks[21] = 1733;
+    musicTracks[22] = 1734;
+    musicTracks[23] = 1736;
+    musicTrackCount = 10;
+
+    for (int i = 0; i < 1737; ++i) {
+        if (SOUND_FILES_PRIORITY[i] == 2)
+            nativeLoadSound(i, 2);
+    }
+    for (int i = 1718; i < 1733; ++i)
+        nativeLoadSound(i, SOUND_FILES_PRIORITY[i]);
+    paused = false;
+    soundsBlocked = false;
 }
 
 void soundEndCallback()
