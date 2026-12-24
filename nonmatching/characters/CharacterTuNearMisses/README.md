@@ -3,7 +3,7 @@
 These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
 `CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
-`loadAnimationFiles`, `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
+`grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
 of the file that has `InitAllInOnes`. `declarations-3.patch` adds the declarations for `getProperty`.
 Place `getProperty` with its inline helper just before `Character::onEvent`. `declarations-4.patch` adds the
 declarations for `pollForCover`, which was compiled just before `Character::leaveCover`. `declarations-5.patch` does the
@@ -24,7 +24,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
-| `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 35, 7 stack slots | 6 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6384 / 6392 | order of 5 tail blocks | 6 |
 | `pollForCover()` | 0x311734 | 2696 / 2616 | register allocation, block order | 5 |
@@ -75,26 +74,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   2900 of 10000 (ours 2378), so an earlier branch probably has another predicted probability. The
   velocity store matches: `const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);` as a
   separate statement, with an implicit `b2Vec2` copy in `SetLinearVelocity`.
-- `loadAnimationFiles`: only the stack slots of 12 spilled string addresses differ (sp+0x8 to
-  sp+0x34). GCC orders them by register number, the register numbers come from the buckets of the
-  expression hash table, and a string is hashed by its label name (`*.LC1`, `*.LC2`, ...). Our first
-  label in this function is `.LC1`. A simulation of the hash with the dumped table size gives the
-  retail order for 18 as the lowest first label (then 38, 58, 118). Retail emits this function last,
-  so 18 other string literals of the unit come before it. The source should therefore be
-  right already, and it can match when the unit has all its string literals. Do not add unused
-  strings to reach the number. The verifier needs named arrays instead of literals, because the
-  linker merged the strings. Such arrays are hashed by their section anchor (`*.LANCHOR3` for our
-  first one). The same simulation, checked against 27 dumped buckets, gives 18 as the lowest
-  matching number there too (then 38, 66, 88). Without selection the function cannot stay in the
-  unit: bindings that only an extra definition uses are refused.
-  Functions are emitted in reverse source order, so the definition belongs at the top of the file.
-  Count for round 18 (no new attempt): the selected unit now uses 12 anchors (`.LANCHOR0` to `.LANCHOR11`) and one
-  string literal (the Character.cpp path), so the first string here would get number 12. The missing six are
-  accounted for: "Bip01-node", "shadow-node" and "root-node" from `AllInOneInfo::Construct`, "Bip01_Head-node" from
-  `bindAnimation`, the AnimationManager.h path (0x5bd3a4) from the inline `AnimationManager::getInstance`, whose
-  copy in this unit the linker dropped, and the Character.cpp path once it is a named array. `Construct` has retail's
-  size and could be an open extra (got-tools v3.7.17), but `bindAnimation` is 332 bytes against 328 and cannot be
-  one. Both are at their attempt limit, so this function waits for `bindAnimation`. One attempt is left.
 - `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
   offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
   and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
@@ -335,120 +314,17 @@ borderline snippets) matched and are in `Character.cpp`. Their hunks are gone fr
 `Character.cpp` now has the named array `kHeadNodeName` and `bindAnimation`, the last known things that `loadAnimationFiles` waited for.
 It was not compiled in this round.
 
-## loadAnimationFiles: label count before the last attempt (r25-x5)
+## Round 26: loadAnimationFiles matched (r26-x1)
 
-The function was not compiled, so it still has 5 of 6 attempts. The prediction says that it cannot match in the unit as the tools stand.
+`loadAnimationFiles` (0x31ca7c, 2996 B, 7 attempts, the last one allowed by the user) is in `Character.cpp`. The body was right
+since round 25. Its last difference was the order of seven stack slots, which depends on the rest of the unit. Findings that apply to other functions:
 
-**The number needed is confirmed.** The hash was calculated again from the retail listing and GCC's rule for symbol names (`h = h * 129 + c`),
-with the table size and the constant part of the expression unknown. Exactly one pair, size 293 and constant 106, reproduces both
-series given above: 18, 38, 58, 118 for `.LC` and 18, 38, 66, 88 for `.LANCHOR`. "./anim_ingame.bdae" must get number 18, and
-"Bip01_Spine" to "r_h_weapon" 19 to 33. "Bip01-node" does not count, because it is first used later and only once. With a lower number the slots
-from sp+0x8 to sp+0x20 rotate:
-
-| First number | Strings in sp+0x8 to sp+0x20 |
-|---|---|
-| 18 (retail) | R_UpperArm, R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle |
-| 17 | R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle, R_UpperArm |
-| 16 | R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle, R_UpperArm, R_Forearm |
-
-The five slots from sp+0x24 to sp+0x34 are right in all three cases.
-
-**The unit has 16.** The unchanged unit uses `.LANCHOR0` to `.LANCHOR15` and the literal `.LC0` (the Character.cpp path). The first string would be
-`.LANCHOR16` as a named array and `.LC1` as a literal. Two more anchors have a basis in retail:
-
-1. The Character.cpp path as a named array (`kCharacterFile`, 0x5bd400, 64 bytes, in place of `.rodata.str1.4`). This was built without
-   `loadAnimationFiles`: all 266 selected functions stay EXACT. It gives 17, which is not enough, so it was not kept.
-2. The path in the inline `AnimationManager::getInstance`. Retail has this string in the unit's own pool (0x5bd3a4), so the unit
-   did emit the function. With the definition from `GameObjectManager.cpp` in the class, the assembly uses `.LANCHOR0` to `.LANCHOR17` before
-   the last function, so the first string would get 18. The code of the other functions does not change apart from label numbers.
-
-**What is missing.** The verifier refuses the second step. `getInstance` can only be a `foreign_comdats` entry, because retail kept the copy
-of `GameObjectManager.cpp`, and it is the only user of three bindings:
-
-```
-generic GOT: extra-only bindings are allowed only on legacy units, not in miami_tu_v1: _ZN16AnimationManager4initEv, _ZN16AnimationManager9s_animMgrE, _ZN16AnimationManagerC1Ev (a binding used only by a verified local extra, a library COMDAT or a declared open extra is allowed)
-```
-
-`check_extra_only_bindings` accepts such a binding from a library COMDAT, whose bytes are compared with retail. The bytes of a foreign COMDAT are
-compared as well, so the same exception would be needed there. Nothing else in the unit gives an honest eighteenth anchor. No other open function of the file refers
-to a string that the unit lacks. The only other inline singleton with a path string, `FactionsManager::getInstance`, has the same problem.
-
-One difference from retail remains in step 2. The kept copy names "sources/Game/Gangstar/AnimationManager.h" (0x5b92b4), and the string in this unit's
-pool is spelled "sources\\Game\\Gangstar\\/AnimationManager.h". The comparison needs the first spelling, as a `merged_foreign` array.
-
-**Needed for the last attempt, once the tools allow it:**
-
-- Both steps above. Step 2 needs the class size 0x48, `AnimationManager()`, `init()`, `s_animMgr` (GOT slot 0x676e74), a declaration of the
-  four-argument `operator new` before the class, and the string at 0x5b92b4. The entries can be copied from `tu-game-object-manager`.
-- The body of the saved file, placed before `Character::leaveCombat`, which is emitted last today. It must follow the vector class, the
-  `extern template` lines and `InitAllInOnes`.
-- Renames: only the string literals become named arrays. "Bip01-node" becomes the existing `kBipNodeName`. The other 26 strings are at 0x5bd4f0 to 0x5bd6b5 in the
-  unit's own pool, each with its own `local_rodata` entry.
-- New declarations: `static void loadAnimationFiles()` in `Character`, `static getColladaDatabase(int, const char*)` in `SceneAnimationSet`,
-  `ISceneNodeAnimator` in `glitch::collada`, `ISceneNodeAnimator* constructAnimator() const` in `CColladaDatabase`, `BoneNames` and
-  `CustomSceneNodeAnimatorFilter`. The saved file's own `GameAllocator` and `vector` must be left out. The unit's `vector` is the one
-  the saved form was measured with, as far as this function uses it.
-- New external functions: `SceneAnimationSet::getColladaDatabase` (0x335a45), `CColladaDatabase::constructAnimator() const` (0x46d645),
-  `CustomSceneNodeAnimatorFilter::createFilter` (0x2dcd15) and the copy constructor of `BoneNames` (0x31127d).
-- `createFilter` returns a pointer in the saved form and `void` in `CustomSceneNodeAnimator.cpp`. The measured form had the pointer, so keep it.
-
-## Round 26: last attempt of loadAnimationFiles (r26-x1)
-
-`loadAnimationFiles` (0x31ca7c, attempts so far: 6) did not match. The form of the section above was compiled once, in the unit.
-`loadAnimationFiles-r26.patch` holds it, source and config; it applies to `Character.cpp` with the two preparatory steps. Those
-steps are now in the unit: `kCharacterFile`, and `AnimationManager::getInstance` with `kAnimationManagerFile`.
-
-**Difference.** The size is right (2996). 35 bytes in 35 instructions differ, all of them the offset of a `str` or `ldr` on the stack. The first
-is at +0x5e (`str r2, [sp, #24]` in retail, `[sp, #16]` in ours). The slots from sp+0x8 to sp+0x20 hold R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle,
-R_UpperArm, R_Forearm. This is the row for first number 16 in the table above; retail has the row for 18. The slots from sp+0x24 to sp+0x34 are right.
-
-**Cause.** Without the function, the assembly uses `.LANCHOR0` to `.LANCHOR17` and no `.LC` label, so the count of 18 for the whole unit was right.
-The function was not emitted last, though. The object has it after `InitAllInOnes` and before `lowerWeapon`, `changeWeapon`,
-`openVehicleDoor`, `enterVehicle` and `leaveCombat`. `changeWeapon` uses "r_h_weapon-node" and "l_h_weapon-node" for the first time, as
-`.LANCHOR16` and `.LANCHOR17`. The statements above that functions are emitted in reverse source order, and that the place before `leaveCombat` makes
-this one the last, are wrong.
-
-**What decides the order** (read from `-fdump-ipa-inline` of the unit without the function). GCC walks the list of call graph nodes from the newest
-one, takes the callers of each node first, and emits in the reverse order. The newest nodes are the copies made by the late inliner. The
-newest copy is `playFullAnimation` in `lowerWeapon`, so `lowerWeapon` and its callers are emitted last. In retail these five functions lie at 0x317395 to
-0x3176fd, well before `loadAnimationFiles`.
-
-## Round 26: lowerWeapon no longer hides the order (r26-x1)
-
-`loadAnimationFiles` was not compiled for this part; it still has 6 attempts. A 7th needs the user's approval.
-
-**Order rule, checked.** A simulation of the postorder walk over the node list in the final `inline` dump gives the last 22 functions of the
-assembly exactly, for the unit before and after the change. The last group came from the four late copies of
-`playFullAnimation` in `lowerWeapon`.
-
-**Two forms of `lowerWeapon`** (0x317395, matched before; two extra forms, both with retail's bytes):
-
-1. `playAnimation(n, 1.0f, false, 6, 125, false)`: not kept. All function bodies stay the same, but GCC makes a constant-propagated copy of `playAnimation` and
-   inlines that late, so `lowerWeapon` and its callers are still emitted last. The extra copy also renumbers two local clones, so the unit check
-   stops at the declared name `rotateXYByEd....clone.2`.
-2. `setAnimation2(n, 1.0f, false, 6, 125, 0)`: kept, and `playFullAnimation` is removed. All 266 functions are EXACT. Other functions of the file call
-   `setAnimation2` directly, and retail has no symbol for the helper.
-
-With form 2, `changeWeapon` is the 260th of 280 emitted functions and `meleeAttack` is the last. The relative order `lowerWeapon`, `leaveCombat`,
-`changeWeapon`, `openVehicleDoor`, `enterVehicle` is now the order of the retail addresses (0x317395, 0x3174c9, 0x3174dd, 0x317645, 0x3176fd). Before,
-`leaveCombat` came last.
-
-**Strings against retail.** The retail functions before 0x31ca7c refer to 15 strings: the SFX manager path, "./p_fire_00.bdae", the Character.cpp path,
-"Bip01-node", "shadow-node", "Bip01_Head-node", the four "./char_..." files, "char_", "root-node", the two weapon node names, and the AnimationManager.h path, which
-is known only from the pool. The two weapon node names are first used at 0x3174dc, so they do come before `loadAnimationFiles`. Our 18 anchors are these
-15 strings and three that are not strings (`vHalf` and two of the `vehicle_trans` arrays). In retail, where the strings are literals, the other three
-numbers are not identified. The order of the first uses also differs: the retail pool starts with the SFX manager path, ours has
-the static initializer's data and the "./char_..." files first. For the slots only the number of the function's own strings counts, not this order.
-
-**Prediction.** With `loadAnimationFiles-r26.patch` on the current unit the function should equal retail in full.
-
-- The compiled object of attempt 6 has it after `InitAllInOnes`, directly before the old `lowerWeapon` group and after all other functions. Without that
-  group it should be last. Both weapon node names are then numbered 16 and 17, and "./anim_ingame.bdae" gets 18.
-- The hash model (table size 293, constant 106) was calculated again. For 16 it gives exactly the slots measured in attempt 6, for 18 exactly
-  retail's R_UpperArm, R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle.
-- These slots were the only difference of attempt 6.
-
-**Risks.** The place of the function was read from an object that still had the old `lowerWeapon`. The late inliner takes calls from a heap, and calls
-of equal cost could come out in another order without the four `playFullAnimation` calls. In the unit without the function, all other functions keep their
-relative order. If the function is not last, but still after `changeWeapon`, the number is 18 all the same. The other
-selected functions stayed exact in attempt 6, but that must be checked again.
+- GCC spills string addresses in the order of their hash buckets, and a string is hashed by its label name (`*.LANCHOR18`). The number of
+  strings and other anchors first used by functions emitted earlier therefore decides the slots. Retail needs number 18 here.
+- The unit gave 16. The Character.cpp path became the named array `kCharacterFile`, and `AnimationManager::getInstance`, whose path string lies in
+  retail's pool of this unit (0x5bd3a4), became an inline function of the class. Its copy is a `foreign_comdats` entry (got-tools v3.7.18).
+- The number is that of the functions emitted before, not that of the whole unit. GCC walks the list of call graph nodes from the newest one, takes the
+  callers of each node first and emits in the reverse order. The newest nodes are the copies made by the late inliner, so their callers are emitted last.
+  A simulation of this walk over the final `-fdump-ipa-inline` list gives the end of the assembly exactly. The place in the source does not decide it.
+- `lowerWeapon` (0x317395) used an inline helper that was inlined late, so it and its callers came after `loadAnimationFiles`. It now calls
+  `setAnimation2` directly (two extra forms; the first, through `playAnimation`, kept the wrong order). Retail has no symbol for the helper.
