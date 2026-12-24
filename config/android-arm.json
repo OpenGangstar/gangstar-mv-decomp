@@ -73845,6 +73845,22 @@
         "_ZN5Menus18OptionGameSettings6NotifyEPK10MenuWidgeti": {
           "kind": "code",
           "address": "0x359999"
+        },
+        "_ZN5Menus16ServiceCarRentalC1EPKc": {
+          "kind": "code",
+          "address": "0x35da25"
+        },
+        "_ZN5Menus16ServiceCarRentalC2EPKc": {
+          "kind": "code",
+          "address": "0x35da75"
+        },
+        "_ZN5Menus17ServiceWeaponShopC1EPKc": {
+          "kind": "code",
+          "address": "0x35db7d"
+        },
+        "_ZN5Menus17ServiceWeaponShopC2EPKc": {
+          "kind": "code",
+          "address": "0x35dbd5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -74023,20 +74039,10 @@
           "size": 252,
           "sha256": "7b4c34456acdedbd929baf4958b64b56baff739b5ec84aa396f1b43daca6a7a3"
         },
-        "_ZN5Menus16ServiceCarRentalC2EPKc": {
-          "address": "0x35da75",
-          "size": 80,
-          "sha256": "eda30e4693f4c482b45137a341953901aa1f56c43a9f3d809027c71378d7c548"
-        },
         "_ZN5Menus17ServiceWeaponShop7RefreshEv": {
           "address": "0x359235",
           "size": 536,
           "sha256": "bb25af6b50b04b89b63d3d708755e3be47773c1a3dc9e23137870693ae8cc1fd"
-        },
-        "_ZN5Menus17ServiceWeaponShopC2EPKc": {
-          "address": "0x35dbd5",
-          "size": 88,
-          "sha256": "e26cf164385ad51171c6aa158250f762e7717aa72cc443d01634e0673eb025ca"
         },
         "_ZN6Player18setLastUsedVehicleEP7Vehicle": {
           "address": "0x32a5f1",
@@ -74899,6 +74905,12 @@
         },
         "_ZN5Menus18OptionGameSettings14s_gameSettingsE": {
           "got_slot": "0x674828"
+        },
+        "_ZTVN5Menus16ServiceCarRentalE": {
+          "got_slot": "0x6744e0"
+        },
+        "_ZTVN5Menus17ServiceWeaponShopE": {
+          "got_slot": "0x67579c"
         }
       },
       "local_rodata": {
@@ -75030,11 +75042,6 @@
           "size": 16,
           "sha256": "9cad14a32ebfdb0335796c0ebaf667a894245e5b88a726eb6db3e5d60be45a69"
         },
-        ".rodata._ZL10splashName": {
-          "address": "0x5c3a78",
-          "size": 8,
-          "sha256": "365db5daa5e92a8c3bffee16a3dc78ce179442c3e33b829b8b5bc5e2ce8d70cc"
-        },
         ".rodata._ZL12minisaveName": {
           "address": "0x5b8e2c",
           "size": 12,
@@ -75078,9 +75085,9 @@
           "merged_foreign": true
         },
         ".rodata.str1.4": {
-          "address": "0x5c3af4",
-          "size": 128,
-          "sha256": "7bd6383de945bffd9ea923218545379311721ce67a5b4a678a805232d3377f48"
+          "address": "0x5c3a6c",
+          "size": 264,
+          "sha256": "ecfc53660b4f761aa4ce23244fefae642caceb15a244128017719f510b2a3839"
         },
         ".rodata._ZL12numberFormat": {
           "address": "0x5d9ed8",
@@ -75095,24 +75102,6 @@
           "size": 8,
           "sha256": "a12940a5c765ef2b12cf0fd0cb2679f2cc8534c3758019c42e40d48a8a2282e1"
         },
-        ".rodata._ZN5MenusL16s_helpCategoriesE": {
-          "address": "0x5c387c",
-          "size": 96,
-          "sha256": "95eeeb913e3908b9f37508c0e35c24be64aa73c994e61849311e6ee37af0312a",
-          "local_objects": [
-            [
-              0,
-              96,
-              "_ZN5MenusL16s_helpCategoriesE",
-              "named"
-            ]
-          ]
-        },
-        ".rodata._ZL9emptyIcon": {
-          "address": "0x5c3a6c",
-          "size": 8,
-          "sha256": "53b3c3c87654a398e086f0e706bdb0764621ade8da8d7c79b7f33957add693c9"
-        },
         ".rodata._ZN5MenusL10weaponIconE": {
           "address": "0x5bd594",
           "size": 8,
@@ -75120,21 +75109,6 @@
           "merged_foreign": true,
           "suffix": true,
           "suffix_alignment": 4
-        },
-        ".rodata._ZL18widgetButtonPrefix": {
-          "address": "0x5c3a74",
-          "size": 4,
-          "sha256": "ab68adc85311edb646c2f51f9501c41f61bbd35dab9992cf5cc4fa8e17efcb3a"
-        },
-        ".rodata._ZL15menuStateSource": {
-          "address": "0x5c3a9c",
-          "size": 60,
-          "sha256": "26000d624034612086c5dda90d3ee0fd48714bab7856741fff2c389ab387d5e2"
-        },
-        ".rodata._ZL18chapterScriptsPath": {
-          "address": "0x5c3a80",
-          "size": 28,
-          "sha256": "ff42c2ebf9ec545267b323e37be212dc5ec69714e9398477f66025b0dca594b0"
         },
         ".rodata._ZL9emptyText": {
           "address": "0x5fb19c",
@@ -75227,8 +75201,8 @@
       "jump_tables": {
         ".rodata": {
           "address": "0x5c3778",
-          "size": 260,
-          "sha256": "018488784d5836a1b5dba4876bf59470e74f46203a51fb500707195a6bdeca08",
+          "size": 392,
+          "sha256": "d0dee3886efbad3a9ec9c2238bc72ae39c098fbe8be355bc97fb347001a2f0ab",
           "parts": [
             {
               "offset": 0,
@@ -75252,11 +75226,30 @@
               "size": 72,
               "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
               "kind": "named"
+            },
+            {
+              "offset": 260,
+              "size": 96,
+              "object": "_ZN5MenusL16s_helpCategoriesE",
+              "kind": "named"
+            },
+            {
+              "offset": 356,
+              "size": 16,
+              "object": "_ZZN5Menus16ServiceCarRentalC1EPKcE",
+              "kind": "C.N"
+            },
+            {
+              "offset": 372,
+              "size": 20,
+              "object": "_ZZN5Menus17ServiceWeaponShopC1EPKcE",
+              "kind": "C.N"
             }
           ]
         }
       },
       "extra_definitions": [
+        "_ZN5Menus18OptionGameSettings14s_gameSettingsE",
         "_ZTV9MenuState",
         "_ZTVN5Menus10InGameMenuE",
         "_ZTVN5Menus11AchievementE",
