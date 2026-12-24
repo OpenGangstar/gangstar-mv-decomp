@@ -27,6 +27,14 @@ The note names the kept form and three variants with identical bytes. The stages
 the kept form imply at least two more. The evidence gives no exact number, so this is the number
 it supports.
 
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+The saved source pairs index 3 with weapon 8 and index 7 with weapon 5. Retail has index 3 with weapon 5 (+20) and
+index 7 with weapon 8 (+32). An opcode comparison does not show this. The register difference is a priority question:
+`infos` (414) beats the constant 1408 (268) because of stale block frequencies after jump threading. Nested `if`s
+should avoid them. Proposal 0x2c7a2c, confidence medium.
 ## Extra attempt: `WeaponManagerKeepWeaponsCost.patch`
 
 Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: at least 7. It was compiled in tu-weapon-manager.

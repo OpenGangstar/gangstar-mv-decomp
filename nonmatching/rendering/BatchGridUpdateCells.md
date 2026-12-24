@@ -57,3 +57,11 @@ size values from `view`, and the older value goes first in the multiplication.
 - The spill slots of the grid origin and extent follow the declaration order of the inlined
   temporaries, and each inline level reverses that order. Retail's order needs three levels
   for the cell calculation (`scaleX` in `toCellX` in the constructor).
+
+## Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+Only six multiplication operand orders differ. They follow from which size value FRE keeps. A four-float view
+rectangle constructor and an inline member that builds `last` and `outerLast` make all sizes load before the first
+store. A full proposal exists in the round 21 proposals (0x2d5a04), confidence medium.
