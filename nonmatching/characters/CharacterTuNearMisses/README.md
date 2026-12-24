@@ -352,3 +352,13 @@ since round 25. Its last difference was the order of seven stack slots, which de
   Allocation: our search loop has frequency 3035 against 307 before and 157 after it (loop exit heuristic, 4.5%). The vector start is used in the loop, so it gets r1, the GOT offset r0, and
   `index * 2` ip. Retail has `index * 2` in r0, the offset in r8 and the start in ip, so there the loop must weigh less compared with the blocks around it. It
   also ranks the count above the info pointer. No form that predicts this was found. Not compiled: a search in the function that sets `info` and breaks, followed by `if (!info)`.
+- `meleeHit` (0x31704c), attempts 1 and 2 of 6 in this visit (8 in total), both 840 / 840 with 42 differing bytes, the same bytes as the saved form:
+  the range test as `if / else` with the woosh first, and with the woosh block last plus an inline member for `isCurrentMainAnimation(103) && !isMainAnimationEnded()`.
+  - Correction: an `if / else` does not give the woosh block 50%. It keeps the early return heuristic (39%) as long as it goes to the return block and is not
+    the last block of the function. With the woosh block last it gets 50% (frequency 753).
+  - Both remaining differences have one cause: the block with the `meleeHits > 0` test is too hot. It has frequency 3333, because after the threading of the
+    animation test it is merged into an empty block with that frequency. The simulator gives retail's complete block order for 500 to 1950 (with the woosh block last).
+    The register exchange needs less than 1493: the combo value (two references at 1736) must be coloured before the address and the value of `meleeHits`
+    (two references in that block and one at 486 each). So retail's block has a low left-over frequency from a value test that was threaded in more than one step,
+    as in `parkVehicle`. Next: a form of the animation test with two nested value tests. It is not known which inline members the original had there.
+    `meleeKick` has the same first part, but its bytes do not depend on this.
