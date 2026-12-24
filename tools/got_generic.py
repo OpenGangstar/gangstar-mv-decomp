@@ -742,6 +742,16 @@ def structor_siblings(name):
     return {name[:position] + v + name[position + 2:] for v in variants} - {name}
 
 
+def vtable_destructors(name):
+    """got-tools-v3.7.18: the D0/D1/D2 names of the class whose vtable is *name* (`_ZTV<class>`), or an
+    empty set for any other name."""
+    if not name.startswith("_ZTV"):
+        return set()
+    owner = name[4:]
+    stem = "_Z" + owner[:-1] if owner.startswith("N") and owner.endswith("E") else "_ZN" + owner
+    return {f"{stem}{variant}Ev" for variant in ("D0", "D1", "D2")}
+
+
 def discarded_sibling(name, kept):
     """The complete-object variant (D1/C1) of a discarded base-object variant (D2/C2)."""
     if DISCARDED_DESTRUCTOR.fullmatch(name):
@@ -2603,6 +2613,7 @@ def analyze_object(compiled, spec, root=ROOT):
     sites, used_functions, used_globals, extra_imports, extra_relocations = [], set(), set(), set(), 0
     extra_called, extra_got, oversize_sites = set(), set(), []
     verified_called = set()  # got-tools-v3.7.7: bindings reached from verified local extras
+    foreign_sites = []  # got-tools-v3.7.18: uses of declared bindings in foreign COMDAT functions
     # Uncredited, unverified bodies removed by /DISCARD/: their imports must already be bound and
     # they never count toward the "all declared externals are used" checks below.
     discarded_imports = (discarded_relocations(compiled, discarded_sections, set(bindings) | set(globals_))
@@ -2624,7 +2635,15 @@ def analyze_object(compiled, spec, root=ROOT):
             if target.is_undefined and target.st_bind:
                 extra_imports.add(target.name)
                 (extra_got if site.type_id == R_ARM_GOT_BREL else extra_called).add(target.name)
-                if verified_call_site(extra_sections[site.target_section], local_extras, site):
+                # got-tools-v3.7.18: a use counts only for the kind of binding that the unit declares.
+                declared = target.name in (globals_ if site.type_id == R_ARM_GOT_BREL else bindings)
+                foreign_row = compared_foreign_site(compiled, spec, extra_sections[site.target_section], site)
+                if declared and foreign_row:
+                    foreign_sites.append({**foreign_row, "symbol": target.name, "kind": (
+                        "got" if site.type_id == R_ARM_GOT_BREL else "plt" if "plt_got" in bindings[target.name]
+                        else "arm" if "mode" in bindings[target.name] else "thumb")})
+                if declared and (foreign_row
+                                 or verified_call_site(extra_sections[site.target_section], local_extras, site)):
                     verified_called.add(target.name)
             check_extra_tail_reference(tail_pools, target, extra_sections[site.target_section]["name"])
             extra_relocations += 1
@@ -2770,6 +2789,7 @@ def analyze_object(compiled, spec, root=ROOT):
             "foreign_placeholders": sorted(placeholders),
             "tail_merged_pools": {compiled.sections[index].name: pool for index, pool in tail_pools.items()},
             "extra_only_bindings": extra_only, "open_sites": open_sites,
+            "foreign_sites": foreign_sites,
             "companions": [{"name": name, "address": starts[name], "size": retail_definition_rows(root)[name][2]}
                            for name in companions],
             "oversize_relocations": oversize_sites,
@@ -3525,6 +3545,10 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     open_starts = {extra["name"]: extra["address"] for extra in extras if extra["name"] in open_extras_of(spec)}
     open_evidence = validate_linked_sites(linked, {**analysis, "sites": analysis["open_sites"],
                                                    "starts": open_starts}, spec, placements) if open_starts else []
+    # got-tools-v3.7.18: the declared bindings that foreign COMDAT functions use.
+    foreign_starts = {extra["name"]: extra["address"] for extra in extras if extra["name"] in foreign_comdats_of(spec)}
+    foreign_evidence = validate_linked_sites(linked, {**analysis, "sites": analysis["foreign_sites"],
+                                                      "starts": foreign_starts}, spec, placements) if foreign_starts else []
     (directory / "provenance.json").write_text(json.dumps({
         "profile": PROFILE, "verification_mode": spec["verification_mode"], "tu": tu_of(spec),
         "comdat_callers": comdat,
@@ -3536,6 +3560,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         "weak_statics": {name: {"function": owner, "credit": 0} for name, owner in static_functions.items()},
         "open_extras": open_extra_provenance(linked, spec, extras),
         "open_extra_relocations": open_evidence,
+        "foreign_comdat_relocations": foreign_evidence,
         "base_context_sha256": BASE_SHA256, "object_sha256": before,
         "linked_sha256": digest(linked.data), "relocation_proofs": evidence,
         "uncredited_extra_definitions": extras,
@@ -3603,26 +3628,43 @@ def verified_call_site(extra, local_extras, site):
     return "verified" in local_extras.get(extra["name"], {}) and site.location < extra["retail_size"]
 
 
+def compared_foreign_site(compiled, spec, extra, site):
+    """got-tools-v3.7.18: a call or a GOT literal inside the body of a declared foreign COMDAT function.
+    check_foreign_comdats requires that the unit reaches the function, and check_foreign_comdats_linked
+    compares its linked bytes with retail. Returns the start of the site's row, whose declared binding
+    validate_linked_sites then compares with the linked site, in replay too; None for any other site."""
+    section = compiled.sections[site.target_section]
+    if site.type_id not in (R_ARM_THM_CALL, R_ARM_GOT_BREL) or not section.is_exec:
+        return None
+    foreign = foreign_comdats_of(spec)
+    for member in extra.get("members", [extra]):
+        offset = site.location - (member["address"] - extra["address"])
+        if member["name"] in foreign and 0 <= offset <= member["retail_size"] - 4:
+            word = struct.unpack_from("<I", compiled.data, section.sh_offset + site.location)[0]
+            return {"function": member["name"], "offset": offset, "type": site.type_id, "implicit": word}
+    return None
+
+
 def check_extra_only_bindings(spec, extra_only, verified_called):
     """got-tools-v3.7.7: in miami_tu_v1 a binding no selected function uses is refused, unless a
     verified local extra (a real clone body compared with retail) calls it, or (v3.7.14) a library
-    COMDAT, which is compared with retail too, or (v3.7.17) a declared open extra lists it
-    (check_open_extras)."""
+    COMDAT or (v3.7.18) a foreign COMDAT function, which are compared with retail too, or (v3.7.17) a
+    declared open extra lists it (check_open_extras)."""
     listed = {use for uses in open_extras_of(spec).values() for use in uses}
     refused = sorted(set(extra_only) - set(verified_called) - listed)
     require(not refused or spec["verification_mode"] != TU_MODE,
             f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(refused)
-            + " (a binding used only by a verified local extra, a library COMDAT or a declared open extra is "
-            "allowed)")
+            + " (a binding used only by a verified local extra, a library or foreign COMDAT function or a declared "
+            "open extra is allowed)")
 
 
 def check_open_extras(compiled, spec, extra_sections, extra_only, verified_called, data_sections, root=ROOT):
     """got-tools-v3.7.17: the extra-only bindings of a miami_tu_v1 unit. An open extra is a game function of
     the unit's TU (tu.tsv), alone in its section and compiled at exactly its retail size, and it lists
     exactly the bindings that it uses and nothing proven does (a selection, the static initializer, a
-    verified local extra or a library COMDAT), and the placed data sections (*data_sections*: {index:
-    (name, address)}) that no other section refers to. So an undeclared extra cannot bring in a binding or
-    a section, and an entry or a name that is not needed is refused. A plain extra function may import
+    verified local extra, a library COMDAT or a foreign COMDAT function), and the placed data sections
+    (*data_sections*: {index: (name, address)}) that no other section refers to. So an undeclared extra
+    cannot bring in a binding or a section, and an entry or a name that is not needed is refused. A plain extra function may import
     nothing undeclared either: the context would resolve the name without any check.
 
     Returns one row per call, GOT literal and data literal of an open extra, for validate_linked_sites:
@@ -4699,14 +4741,26 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT, retail=None):
             reached[name] = [f"structor sibling {siblings[0]}"]
     frontier = (set(selected) | referrer_sections
                 | {compiled.section(chosen[n]["section"]).index for n in reached})
-    while frontier:
-        new = set()
-        for name, callers in referenced.items():
-            if name not in reached and callers & (frontier | {i for i, names_ in sections.items()
-                                                                  if any(n in reached for n in names_)}):
-                reached[name] = sorted(compiled.sections[i].name for i in callers)
-                new.add(compiled.section(chosen[name]["section"]).index)
-        frontier = new
+
+    def spread(frontier):
+        while frontier:
+            new = set()
+            for name, callers in referenced.items():
+                if name not in reached and callers & (frontier | {i for i, names_ in sections.items()
+                                                                      if any(n in reached for n in names_)}):
+                    reached[name] = sorted(compiled.sections[i].name for i in callers)
+                    new.add(compiled.section(chosen[name]["section"]).index)
+            frontier = new
+
+    spread(frontier)
+    # got-tools-v3.7.18: an unreached vtable also counts as unreferenced when only the class's own
+    # destructors refer to it and they are foreign COMDATs of the unit (an inline virtual destructor
+    # stores its own vtable pointer).
+    for name, extra in chosen.items():
+        if (name not in reached and extra_is_object(extra, compiled)
+                and all(set(sections.get(index, [None])) <= vtable_destructors(name) for index in referenced[name])):
+            reached[name] = sorted(compiled.sections[index].name for index in referenced[name])
+            spread({compiled.section(extra["section"]).index})
     for name in chosen:
         require(name in reached, f"{name}: a foreign COMDAT is not referenced by a selected function or "
                                  "COMDAT referrer of the unit")

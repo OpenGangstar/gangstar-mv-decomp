@@ -10056,6 +10056,10 @@
           "kind": "code",
           "address": "0x363685"
         },
+        "_ZN7ASprite19GetPixelInfoInFrameEiiiRiS0_": {
+          "kind": "code",
+          "address": "0x3636b9"
+        },
         "_ZN7ASprite12GetModuleIdxEPKc": {
           "kind": "code",
           "address": "0x363885"
@@ -10372,7 +10376,10 @@
         }
       },
       "extra_definitions": [
+        "_ZN3RctIiED0Ev",
+        "_ZN3RctIiED1Ev",
         "_ZN7ASprite18s_global_transformE",
+        "_ZTV3RctIiE",
         "_ZTV7ASprite",
         "_ZTVN7ASprite8RendererE"
       ],
@@ -10430,6 +10437,20 @@
             "sha256": "8cfd5360b761dc52c5ac32eda614d0ad8d0a550914e1c755cd5bd802e6b5688a",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
+        }
+      },
+      "foreign_comdats": {
+        "_ZN3RctIiED0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "df002c1d4845a4f21d6ef35b465fec3e57f829096b7d6910079e3bef4e527671"
+        },
+        "_ZN3RctIiED1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "05d9ed8274428e8c23863fd0dedcc9575d639a5b04697a6d939ff64cda646982"
+        },
+        "_ZTV3RctIiE": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "b21200e296357c9cba9235ddea4d338e6fb91e6d1749776c4ea8070e5072e974"
         }
       }
     },
@@ -71014,6 +71035,10 @@
         "_ZN9Character13bindAnimationERN17CharacterAnimator13AnimationInfoEPN6glitch5scene10ISceneNodeEb": {
           "address": "0x311135",
           "kind": "code"
+        },
+        "_ZN9Character18loadAnimationFilesEv": {
+          "address": "0x31ca7d",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -71181,11 +71206,6 @@
           "address": "0x321dd5",
           "size": 36,
           "sha256": "f1238cbaf9ab9453b5e360c2f7d2bf50bcd476fea1b1fd160705572931049bb8"
-        },
-        "_ZN16AnimationManager11getInstanceEv": {
-          "address": "0x29f24d",
-          "size": 64,
-          "sha256": "9d3c8179850586413a5c9df83bbcf8480a239282a9bcb98e44b99986ba6187a7"
         },
         "_ZN16AnimationManager14isSubAnimationEi": {
           "address": "0x32fda5",
@@ -72146,6 +72166,36 @@
           "address": "0x29075d",
           "size": 248,
           "sha256": "f373915f95246521f847e454de75e1f709f001097b28dfff77709f5d6a97978e"
+        },
+        "_ZN16AnimationManager4initEv": {
+          "address": "0x330161",
+          "size": 40,
+          "sha256": "171d46e18d14c684f6316e5a846e9696b2820119217b70a12e56896a997d95e4"
+        },
+        "_ZN16AnimationManagerC1Ev": {
+          "address": "0x32fd1d",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN17SceneAnimationSet18getColladaDatabaseEiPKc": {
+          "address": "0x335a45",
+          "size": 80,
+          "sha256": "1f546c68900ad4f99b3c370756a8b3678068100ff7c0eb30add2daefa724d6b9"
+        },
+        "_ZNK6glitch7collada16CColladaDatabase17constructAnimatorEv": {
+          "address": "0x46d645",
+          "size": 150,
+          "sha256": "387f184c8914ce335e93b04b19ad173950d9574af7bdcf0da8bca9037706fcec"
+        },
+        "_ZN29CustomSceneNodeAnimatorFilter12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiSt6vectorIPKc13GameAllocatorIS6_EEi": {
+          "address": "0x2dcd15",
+          "size": 244,
+          "sha256": "452761da3ef063bfcb73aeccb16a1ec234035642b846fce1dde9b751e84bfd6e"
+        },
+        "_ZNSt6vectorIPKc13GameAllocatorIS1_EEC1ERKS4_": {
+          "address": "0x31127d",
+          "size": 64,
+          "sha256": "1fec807eeba2ec539142c581f0cc9f7b83a9ab3031577f09eb8a48d2049cc569"
         }
       },
       "external_globals": {
@@ -72271,6 +72321,9 @@
         },
         "gNumAnim": {
           "got_slot": "0x6758dc"
+        },
+        "_ZN16AnimationManager9s_animMgrE": {
+          "got_slot": "0x676e74"
         }
       },
       "extra_definitions": [
@@ -72280,6 +72333,7 @@
         "_ZN11b2CircleDefD1Ev",
         "_ZN14IEventReceiverD0Ev",
         "_ZN14IEventReceiverD1Ev",
+        "_ZN16AnimationManager11getInstanceEv",
         "_ZN9CharacterD0Ev",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef",
@@ -72311,6 +72365,10 @@
         "_ZN14IEventReceiverD1Ev": {
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "sha256": "97f292280b8d4f4275421e4e47dd32fd9cfe0f4e06eb691be2c0ade1a69f3476"
+        },
+        "_ZN16AnimationManager11getInstanceEv": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "9d3c8179850586413a5c9df83bbcf8480a239282a9bcb98e44b99986ba6187a7"
         },
         "_ZTV10b2ShapeDef": {
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
@@ -72364,11 +72422,6 @@
           "address": "0x5bd3ec",
           "size": 20,
           "sha256": "056736fa8542c8b84d161cf7882ca12a3e41b3c201dc0b2b944fc67f1c68f87b"
-        },
-        ".rodata.str1.4": {
-          "address": "0x5bd400",
-          "size": 64,
-          "sha256": "99b59d836d1bada20b9a22d97a2b9b5ff2d538de4897401b74719cd6e36ed36b"
         },
         ".rodata._ZL20kRightHandWeaponNode": {
           "address": "0x5ba774",
@@ -72452,6 +72505,147 @@
           "address": "0x5bd458",
           "size": 16,
           "sha256": "91fea0ac560d81cebbf7705087f590421256946af06e1649fb8d4cd242770018"
+        },
+        ".rodata._ZL14kCharacterFile": {
+          "address": "0x5bd400",
+          "size": 64,
+          "sha256": "99b59d836d1bada20b9a22d97a2b9b5ff2d538de4897401b74719cd6e36ed36b"
+        },
+        ".rodata._ZL21kAnimationManagerFile": {
+          "address": "0x5b92b4",
+          "size": 68,
+          "sha256": "aabf51b947b03175a74d8918656d6e2454208f6c29bbc86cbac11b8140059c01",
+          "merged_foreign": true
+        },
+        ".rodata._ZL21kIngameAnimationsFile": {
+          "address": "0x5bd4f0",
+          "size": 20,
+          "sha256": "e46fee1d14c36fd4a2f68c8d34a3f19ee08cb8e039ac6a05a568dc5530f43011"
+        },
+        ".rodata._ZL10kSpineBone": {
+          "address": "0x5bd504",
+          "size": 12,
+          "sha256": "ba3656a4056d38bd5ee9049992b3549dfb59acc70c1b6a7e5e4721c996ef7875"
+        },
+        ".rodata._ZL11kSpine1Bone": {
+          "address": "0x5bd510",
+          "size": 16,
+          "sha256": "4dbbfa64f3077d7c711d56178c1f85cd0736bcdb7cc82bccfb04e0c2a6a49250"
+        },
+        ".rodata._ZL9kNeckBone": {
+          "address": "0x5bd520",
+          "size": 12,
+          "sha256": "1dbcb3f32003973e0ac5e577dfdd1f3acd45e353b2630f33dcf0b7cfe410d142"
+        },
+        ".rodata._ZL9kHeadBone": {
+          "address": "0x5bd52c",
+          "size": 12,
+          "sha256": "20ca36fca5a6f8372ae1d6219b200e34f334c46170c439d986d2fdfbb03f7839"
+        },
+        ".rodata._ZL12kHeadNubBone": {
+          "address": "0x5bd538",
+          "size": 16,
+          "sha256": "4c0b4745b461357ca090f7d4e0cc5bb18cbf9164ab43ad88064edd5813bd60f2"
+        },
+        ".rodata._ZL14kLClavicleBone": {
+          "address": "0x5bd548",
+          "size": 20,
+          "sha256": "cebe255c8e350a01c90ed6031ef930db1661fd972240e1172badd49a5eb91588"
+        },
+        ".rodata._ZL14kLUpperArmBone": {
+          "address": "0x5bd55c",
+          "size": 20,
+          "sha256": "63394bf4da8d377a72f755b067e613713ced789a4f8544ba4003d35a9d7e1590"
+        },
+        ".rodata._ZL13kLForearmBone": {
+          "address": "0x5bd570",
+          "size": 16,
+          "sha256": "98065d47a65f3c766b046cd829f202aecc5edd6608078b2e862737a173c26ed0"
+        },
+        ".rodata._ZL10kLHandBone": {
+          "address": "0x5bd580",
+          "size": 16,
+          "sha256": "d98e1295a0e31f2d5b6ce9866c932272d7c9a679b974751fcdce69cfe03faa88"
+        },
+        ".rodata._ZL19kLeftHandWeaponBone": {
+          "address": "0x5bd590",
+          "size": 12,
+          "sha256": "ebdefdcf50536869aa7edcb50b5f278ca04800d27104f54d2b3af5ca2bc26b67"
+        },
+        ".rodata._ZL14kRClavicleBone": {
+          "address": "0x5bd59c",
+          "size": 20,
+          "sha256": "47cac7e0124f208a5d6c704646986786c978c9017ab3d8b99da5797244150ce5"
+        },
+        ".rodata._ZL14kRUpperArmBone": {
+          "address": "0x5bd5b0",
+          "size": 20,
+          "sha256": "da3cd331195944de0e593b38fa80fe29a825cd913f5982868534693e706ff880"
+        },
+        ".rodata._ZL13kRForearmBone": {
+          "address": "0x5bd5c4",
+          "size": 16,
+          "sha256": "c45f4d75552c965f2c3177585bd10cef220d4d672cdfecb0b34f93e3c07745e6"
+        },
+        ".rodata._ZL10kRHandBone": {
+          "address": "0x5bd5d4",
+          "size": 16,
+          "sha256": "d38ded4b50a9e0eed29f1d5bd44b9c3d796185ac097c42fa6b9439d5f9556985"
+        },
+        ".rodata._ZL20kRightHandWeaponBone": {
+          "address": "0x5bd5e4",
+          "size": 12,
+          "sha256": "43b998457bc45491fce6b45a4f95ff5c44045b5b8a1f8d05ec0effa1b35d2979"
+        },
+        ".rodata._ZL11kPelvisBone": {
+          "address": "0x5bd5f0",
+          "size": 16,
+          "sha256": "1c5cf6d58fee1801d0597c7eb3b45204498521f600b2a29ce1a9fd8fb0706827"
+        },
+        ".rodata._ZL15kLThighNodeName": {
+          "address": "0x5bd600",
+          "size": 20,
+          "sha256": "5c37de5e1cbe819ca5b29e900cf643b019d53a91e8f7d241cce731256a98019d"
+        },
+        ".rodata._ZL14kLCalfNodeName": {
+          "address": "0x5bd614",
+          "size": 20,
+          "sha256": "6e7a08bd33b8fe88581324377b30ce4b0f083c9e85b559e6ee70300134ed6cff"
+        },
+        ".rodata._ZL14kLFootNodeName": {
+          "address": "0x5bd628",
+          "size": 20,
+          "sha256": "fc241e2f82fcc36b2b42833ea812fc679a5cc48417bf7f47abd1e45585ae5d8a"
+        },
+        ".rodata._ZL14kLToe0NodeName": {
+          "address": "0x5bd63c",
+          "size": 20,
+          "sha256": "3548a01ca50ff62ded68b56a602dc695bfecc5b5a02e122abc30d97b634fa33e"
+        },
+        ".rodata._ZL15kRThighNodeName": {
+          "address": "0x5bd650",
+          "size": 20,
+          "sha256": "e850ba098685de5127782d7a4ab6043ecac3de85da5240dcd0f84a35b31b5abb"
+        },
+        ".rodata._ZL14kRCalfNodeName": {
+          "address": "0x5bd664",
+          "size": 20,
+          "sha256": "97addc8f55af81dbc96cc1fe633f5bf36f18d4deb4ce52249c46aea05c65bc49"
+        },
+        ".rodata._ZL14kRFootNodeName": {
+          "address": "0x5bd678",
+          "size": 20,
+          "sha256": "8287271dd1b5cd540cd07519d340e8195370c1bbdd83085259decdaae08419c9"
+        },
+        ".rodata._ZL14kRToe0NodeName": {
+          "address": "0x5bd68c",
+          "size": 20,
+          "sha256": "2bad9d7cc4b85bade1907c3abafff92808190645707de6048329a1ce4770f995"
+        },
+        ".rodata._ZL24kAlligatorAnimationsFile": {
+          "address": "0x5bd6a0",
+          "size": 24,
+          "sha256": "2424de31fd97287cd6e31646f7fde0cf59d75945f0b5b0ed7b5031ba6376a4a8"
         }
       },
       "tu": {

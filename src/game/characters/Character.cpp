@@ -381,7 +381,8 @@ class IVideoDriver;
 }  // retail vtable parameter
 
 // ---- pp
-#define CHARACTER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Character.cpp"
+static const char kCharacterFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Character.cpp";
+#define CHARACTER_FILE kCharacterFile
 
 // ---- fwd
 namespace glitch {
@@ -425,6 +426,8 @@ class PhysicAttributes;
 namespace glitch {
 namespace collada {
 class CColladaFactory;
+class CColladaDatabase;
+class ISceneNodeAnimator;
 }
 }
 class Behavior;
@@ -461,8 +464,17 @@ class WeaponInfos;
 struct WeaponInfos;
 class Application;
 
+inline void* operator new(unsigned int size, const char* filename, int line, int category);
+
+// The retail unit spells this path "sources\\Game\\Gangstar\\/AnimationManager.h" (0x5bd3a4), but the linker kept the copy
+// of getInstance from GameObjectManager.cpp, which uses this spelling (0x5b92b4).
+static const char kAnimationManagerFile[] = "..\\..\\..\\project_vs2008/..\\sources/Game/Gangstar/AnimationManager.h";
+
 class AnimationManager {
 public:
+    AnimationManager();
+    void init();
+
     const Data::AnimationSet& getAnimationSet(int id) const;
     struct Clip {
         bool loop;
@@ -503,7 +515,17 @@ public:
             onEnd = 0;
         }
     };
-    static AnimationManager* getInstance();
+
+    // Out-of-line WEAK copy of the header's singleton accessor, as in GameObjectManager.cpp.
+    __attribute__((noinline)) static AnimationManager* getInstance()
+    {
+        if (!s_animMgr) {
+            s_animMgr = new (kAnimationManagerFile, 180, 1)
+                AnimationManager();
+            s_animMgr->init();
+        }
+        return s_animMgr;
+    }
     void resetCombatAnimList(Character& character) const;
     void switchAnimation(Data::AnimationSet& destination, int destinationId,
                              const Data::AnimationSet& source, int sourceId) const;
@@ -514,6 +536,11 @@ public:
     static bool canBeInterrupted(int animation);
     const void* getCombatAnimList(Character& character, const Weapon& weapon) const;
     static bool isSubAnimation(int anim);
+
+    static AnimationManager* s_animMgr;
+
+private:
+    unsigned char unobserved[0x48];
 };
 typedef bool (*AnimationCallback)(Character*,AnimationManager::Clip);
 typedef bool (*DoorAnimationCallback)(Character*, AnimationManager::Clip);
@@ -935,6 +962,7 @@ class SceneAnimationSet {
 public:
     explicit SceneAnimationSet(int database);
     virtual ~SceneAnimationSet();
+    static glitch::collada::CColladaDatabase* getColladaDatabase(int index, const char* file);
 
     unsigned char unknown4[0x34];
 };
@@ -3110,6 +3138,7 @@ public:
     void onCombat();
     void allowCatchup();
     int getCoverIdleAnim() const;
+    static void loadAnimationFiles();
     glitch::core::vector3d<float> getCoverDestination() const;
     void lowerWeapon(bool immediate);
     const CharacterDispatch__f27* dispatch__f27() const { return *reinterpret_cast<const CharacterDispatch__f27* const*>(this); }
@@ -3238,7 +3267,6 @@ public:
             return 8;
         }
     void updateSubAnimation();
-    void playFullAnimation(int animation) { playAnimation(animation, 1.0f, false, 6, 125, false); }
     void slowToStop();
     void updateCoverMovementDirection(float angle);
     void checkDestination();
@@ -4345,6 +4373,7 @@ public:
     CColladaDatabase(const char* file, CColladaFactory* factory);
     scene::ISceneNode* constructScene(video::IVideoDriver* driver, bool shared) const;
     const SGeometry* getGeometry(int index) const;
+    ISceneNodeAnimator* constructAnimator() const;
     CColladaDatabase() : resource(0), factory(&DefaultFactory) {}
     CColladaDatabase(const CColladaDatabase& other);
     ~CColladaDatabase();
@@ -5435,6 +5464,118 @@ void Character::playSFX(int id)
     CharacterSFXManager::getInstance()->playSFX(this, id);
 }
 
+typedef std::vector<const char*, GameAllocator<const char*> > BoneNames;
+
+class CustomSceneNodeAnimatorFilter {
+public:
+    static CustomSceneNodeAnimatorFilter* createFilter(glitch::collada::ISceneNodeAnimator* animator, int set,
+        BoneNames bones, int mask);
+};
+
+static const char kIngameAnimationsFile[] = "./anim_ingame.bdae";
+static const char kSpineBone[] = "Bip01_Spine";
+static const char kSpine1Bone[] = "Bip01_Spine1";
+static const char kNeckBone[] = "Bip01_Neck";
+static const char kHeadBone[] = "Bip01_Head";
+static const char kHeadNubBone[] = "Bip01_HeadNub";
+static const char kLClavicleBone[] = "Bip01_L_Clavicle";
+static const char kLUpperArmBone[] = "Bip01_L_UpperArm";
+static const char kLForearmBone[] = "Bip01_L_Forearm";
+static const char kLHandBone[] = "Bip01_L_Hand";
+static const char kLeftHandWeaponBone[] = "l_h_weapon";
+static const char kRClavicleBone[] = "Bip01_R_Clavicle";
+static const char kRUpperArmBone[] = "Bip01_R_UpperArm";
+static const char kRForearmBone[] = "Bip01_R_Forearm";
+static const char kRHandBone[] = "Bip01_R_Hand";
+static const char kRightHandWeaponBone[] = "r_h_weapon";
+static const char kPelvisBone[] = "Bip01_Pelvis";
+static const char kLThighNodeName[] = "Bip01_L_Thigh-node";
+static const char kLCalfNodeName[] = "Bip01_L_Calf-node";
+static const char kLFootNodeName[] = "Bip01_L_Foot-node";
+static const char kLToe0NodeName[] = "Bip01_L_Toe0-node";
+static const char kRThighNodeName[] = "Bip01_R_Thigh-node";
+static const char kRCalfNodeName[] = "Bip01_R_Calf-node";
+static const char kRFootNodeName[] = "Bip01_R_Foot-node";
+static const char kRToe0NodeName[] = "Bip01_R_Toe0-node";
+static const char kAlligatorAnimationsFile[] = "./anim_alligator.bdae";
+
+// Creates the animation filters. The masks select all bones, the upper body, the lower body and
+// the two aiming sets.
+void Character::loadAnimationFiles()
+{
+    glitch::collada::ISceneNodeAnimator* animator
+        = SceneAnimationSet::getColladaDatabase(0, kIngameAnimationsFile)->constructAnimator();
+
+    BoneNames allBones;
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, allBones, 1);
+
+    BoneNames upperBody;
+    upperBody.push_back(kSpineBone);
+    upperBody.push_back(kSpine1Bone);
+    upperBody.push_back(kNeckBone);
+    upperBody.push_back(kHeadBone);
+    upperBody.push_back(kHeadNubBone);
+    upperBody.push_back(kLClavicleBone);
+    upperBody.push_back(kLUpperArmBone);
+    upperBody.push_back(kLForearmBone);
+    upperBody.push_back(kLHandBone);
+    upperBody.push_back(kLeftHandWeaponBone);
+    upperBody.push_back(kRClavicleBone);
+    upperBody.push_back(kRUpperArmBone);
+    upperBody.push_back(kRForearmBone);
+    upperBody.push_back(kRHandBone);
+    upperBody.push_back(kRightHandWeaponBone);
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, upperBody, 2);
+
+    BoneNames lowerBody;
+    lowerBody.push_back(kPelvisBone);
+    lowerBody.push_back(kBipNodeName);
+    lowerBody.push_back(kLThighNodeName);
+    lowerBody.push_back(kLCalfNodeName);
+    lowerBody.push_back(kLFootNodeName);
+    lowerBody.push_back(kLToe0NodeName);
+    lowerBody.push_back(kRThighNodeName);
+    lowerBody.push_back(kRCalfNodeName);
+    lowerBody.push_back(kRFootNodeName);
+    lowerBody.push_back(kRToe0NodeName);
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, lowerBody, 16);
+
+    BoneNames rightArm;
+    rightArm.push_back(kNeckBone);
+    rightArm.push_back(kHeadBone);
+    rightArm.push_back(kHeadNubBone);
+    rightArm.push_back(kRClavicleBone);
+    rightArm.push_back(kRUpperArmBone);
+    rightArm.push_back(kRForearmBone);
+    rightArm.push_back(kRHandBone);
+    rightArm.push_back(kRightHandWeaponBone);
+    rightArm.push_back(kSpineBone);
+    rightArm.push_back(kSpine1Bone);
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, rightArm, 4);
+
+    BoneNames bothArms;
+    bothArms.push_back(kNeckBone);
+    bothArms.push_back(kHeadBone);
+    bothArms.push_back(kHeadNubBone);
+    bothArms.push_back(kRClavicleBone);
+    bothArms.push_back(kRUpperArmBone);
+    bothArms.push_back(kRForearmBone);
+    bothArms.push_back(kRHandBone);
+    bothArms.push_back(kRightHandWeaponBone);
+    bothArms.push_back(kSpineBone);
+    bothArms.push_back(kSpine1Bone);
+    bothArms.push_back(kLClavicleBone);
+    bothArms.push_back(kLUpperArmBone);
+    bothArms.push_back(kLForearmBone);
+    bothArms.push_back(kLHandBone);
+    bothArms.push_back(kLeftHandWeaponBone);
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, bothArms, 8);
+
+    animator = SceneAnimationSet::getColladaDatabase(1, kAlligatorAnimationsFile)->constructAnimator();
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 1, allBones, 1);
+    InitAllInOnes();
+}
+
 void Character::leaveCombat()
 {
     lowerWeapon(true);
@@ -6401,14 +6542,14 @@ void Character::lowerWeapon(bool resetCombat)
         if (isInAVehicle() || (static_cast<int>(stateFlags << 15) < 0)) {
             if (GameObjectManager::isMoto(getVehicle__f51()) || GameObjectManager::isBoat(getVehicle__f51())) {
                 if (getVehicle__f51()->isStopped())
-                    playFullAnimation(159);
+                    setAnimation2(159, 1.0f, false, 6, 125, 0);
                 else
-                    playFullAnimation(156);
+                    setAnimation2(156, 1.0f, false, 6, 125, 0);
             }
         } else if (isInDeepWater()) {
-            playFullAnimation(134);
+            setAnimation2(134, 1.0f, false, 6, 125, 0);
         } else {
-            playFullAnimation(83);
+            setAnimation2(83, 1.0f, false, 6, 125, 0);
         }
     } else if (!isCurrentSubAnimation(121)) {
         removeSubAnimation(125);
