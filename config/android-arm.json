@@ -2211,6 +2211,10 @@
           "kind": "code",
           "address": "0x3473c5"
         },
+        "_ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi": {
+          "kind": "code",
+          "address": "0x34c549"
+        },
         "_ZN7Vehicle12addPassengerEP9Character": {
           "kind": "code",
           "address": "0x34e05d"
@@ -2225,6 +2229,18 @@
         }
       },
       "verification_mode": "miami_tu_v1",
+      "local_extras": {
+        "_ZN12SoundManager6play3DEiRKN6glitch4core8vector3dIfEEbbi.clone.0": {
+          "retail_name": "_ZN12SoundManager6play3DEiRKN6glitch4core8vector3dIfEEbbi.clone.1",
+          "address": "0x349455",
+          "size": 46,
+          "padding": "c046",
+          "verified": {
+            "sha256": "4707ceea4f41e6adc20c330d496acc4574cae00e346719d89853c239a18ad345",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        }
+      },
       "external_functions": {
         "_ZNK6glitch7collada16CColladaDatabase11getMaterialEPKc": {
           "address": "0x475051",
@@ -2631,11 +2647,6 @@
           "size": 1216,
           "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
         },
-        "_ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi": {
-          "address": "0x34c549",
-          "size": 1208,
-          "sha256": "dee2d7920593fbf850f05122316c6d92045d767449d30a82c8c2d601d1c22e76"
-        },
         "_ZN7Vehicle16getCollisionRectEPN6glitch4core8vector3dIfEEf": {
           "address": "0x347f25",
           "size": 692,
@@ -3036,6 +3047,38 @@
           "size": 12,
           "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
           "plt_got": "0x673c08"
+        },
+        "_ZN12SoundManager11setVelocityEiiRKN6glitch4core8vector3dIfEE": {
+          "address": "0x36e4dd",
+          "size": 72,
+          "sha256": "4ce58b1d8d46c1d39ae5aa1b6aa4aafd81fe9dca544311c58af2301aa5bb44cd"
+        },
+        "_ZN12SoundManager8setPitchEiif": {
+          "address": "0x36ea75",
+          "size": 68,
+          "sha256": "fa6cc26a4a68cc632d9d9d5909acf1cf1ab4552b5969563debeb372d1bc46686"
+        },
+        "_ZN12SoundManager9setVolumeEiif": {
+          "address": "0x36e429",
+          "size": 72,
+          "sha256": "503648d21b74e0da0d7f565c6349c4358492e0a344ca2dec3e23212568e188c7"
+        },
+        "_ZNK12SoundManager12getSfxVolumeEv": {
+          "address": "0x36e495",
+          "size": 36,
+          "sha256": "d5a39247ac86e586a92d942eea0ad5e20da5c77d36b1fb805799d3cd7e8616f6"
+        },
+        "__aeabi_dcmpgt": {
+          "address": "0x27e49c",
+          "size": 12,
+          "sha256": "0b2a65da6dc2ef13ebc1c25f696a01439081f73b4641e71aeaf7e8d1ad2de13a",
+          "plt_got": "0x673bd4"
+        },
+        "sinf": {
+          "address": "0x27ef1c",
+          "size": 12,
+          "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
+          "plt_got": "0x673f54"
         }
       },
       "external_globals": {

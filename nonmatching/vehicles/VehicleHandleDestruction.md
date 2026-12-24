@@ -24,7 +24,7 @@ In the `bbro` dump the trace of the "smoke off" arm is found later than the one 
 ## Next idea
 
 Make the block frequencies consistent. The `underWater` flag and the `destroyed` flag are threaded, which leaves
-50% edges behind. See "Block order" in `VehicleUpdateNPCEngine.md`.
+50% edges behind. See "Block order" in `docs/matches/Vehicle-updateNPCEngine-research.md`.
 
 ## Diagnosis, worker r21-d24 (no attempt used)
 

@@ -1,5 +1,30 @@
 # Vehicle::_updateNPCEngine(vector3d const&, int) near miss
 
+## Update 2026-12-25: matched
+
+The function is byte-exact in `src/game/vehicles/Vehicle.cpp` (unit `tu-vehicle`), after 4 more attempts (10 in all).
+The clone of `SoundManager::play3D` that it calls (retail `.clone.1`, 0x349454, 46 bytes) is exact as well. The
+compiler numbers it `.clone.0` in our unit, so it is declared as a verified local extra and gives no credit.
+
+What each attempt settled:
+
+| Form | Change | Size | Differing bytes |
+|---|---|---:|---:|
+| 7 | the inline `Character::isDriving()`, `gPhonePerf.npcEngineSounds`, `amount * swing` | 1208 | 632 |
+| 8 | the engine code in the `if` arm of the positive condition, the stop code in the `else` arm | 1208 | 87 |
+| 9 | `isDriving()` tests its flag through `hasFlag()` | 1208 | 2 (one constant) |
+| 10 | `min_` instead of `max_` for the driving amount, and `turn` as 0.65793872 | 1208 | 0 |
+
+- The stop code has to be the `else` arm. With the early `return` the first PHI argument of the threaded condition
+  came from the `engineSound2` test, which gave the stop block a frequency of 2016. In the `else` arm the frequency
+  is below 2000, and the epilogue follows the first `setVelocity` as in retail.
+- `(flags & flag) == flag` through `hasFlag()` moves the branch probability of the driving test. That was the last tie
+  in the block order.
+- Form 9 looked exact in an object comparison that leaves relocations out. The linked comparison showed that retail
+  calls `__aeabi_fcmplt` where the source had `max_`, so the amount is limited to the range and not raised to it.
+
+The history below is unchanged.
+
 - Symbol: `_ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi`, retail 0x34c548 (Thumb), 1208 bytes,
   unit `tu-vehicle`.
 - Source: `VehicleUpdateNPCEngine.cpp`, form 5: 1200 bytes, 226 changed lines.
