@@ -37415,6 +37415,10 @@
           "address": "0x29ee7d",
           "kind": "code"
         },
+        "_ZN17GameObjectManager4LoadEPc": {
+          "kind": "code",
+          "address": "0x29f109"
+        },
         "_ZN16AnimationManager11getInstanceEv": {
           "kind": "code",
           "address": "0x29f24d"
@@ -37897,6 +37901,9 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "gNumGameObjects": {
+          "got_slot": "0x674f44"
         }
       },
       "local_rodata": {
