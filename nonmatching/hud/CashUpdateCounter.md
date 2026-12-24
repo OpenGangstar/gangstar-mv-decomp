@@ -44,5 +44,13 @@ round.
 
 The six earlier forms: early-return, if/else, if/else with the sum operands swapped,
 `__builtin_expect` on `!counting`, color-2 operands swapped, and nested now-range tests.
+
+## Round 21 diagnosis (r21-d9)
+
+Form 7 was recompiled unchanged in `tu-cash`'s flags (436 bytes, 246 different). The block order (difference 3) is a matter of 725 against 778: the
+block that extends a running count must be more frequent than the `color == 2` test. If the SetCash part is the last `else` and does not return
+early, it is predicted at 29% instead of 20.7%, the `color == 2` test falls to 697, and the block reordering simulator gives
+retail's complete order. Together with a local manager pointer for the two `getColor` calls this is the proposal in
+rollout/r21/proposals/0x2b98f8.md of the worker pool. Whether the registers (difference 2) follow is not proved. Not compiled; attempts: 7.
 Form 7 split the end into early returns and read the manager twice (246 bytes different). Form 8 is
 the text the user allowed on 2026-12-24.

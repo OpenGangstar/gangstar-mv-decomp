@@ -41,3 +41,20 @@ base first) fixes the block order for the sibling
 than the kept attempt: the `pendingTargets` test moves inline. So do the
 else-if form and `!a && !b` with an empty then-branch, which is worse
 still.
+
+## Round 21 diagnosis (r21-d9), no proposal
+
+The kept form was recompiled unchanged (standalone flags and `tu-custom-scene-node-animator`): 3 bytes at +0xe2, both times.
+
+Neither successor of the `pendingTargets` block follows it, so GCC's `fixup_reorder_chain` adds a jump. It keeps the conditional
+branch as RTL expansion wrote it, and inverts it only if its probability is below 50%. Here the test is exactly 50%, and expansion wrote
+"branch to the exit" because the body is the next block. Retail needs one of these:
+
+- an exit probability below 50% for the second test. Nested tests with an early return
+  (`if (!getTargetCount()) { if (!pendingTargets) return; }`) give 39%: no temporary is made for `||`, and the
+  early-return heuristic applies to the `pendingTargets` block itself. But then the base call gets
+  frequency 413 against 436 for the accessor block, and the block reordering simulator swaps these two blocks. It gives
+  retail's order when the test `count > 0` has 55% to 68% (now 73%);
+- or an expansion in which the body does not follow the `pendingTargets` block.
+
+A source that gives one of them without moving a block was not found. Attempts: 6.

@@ -41,3 +41,14 @@ Kept source (attempt 6, explicit `resetAlpha` and `return` in the left branch): 
 | 4 | `!left` first | eors bool materialisation |
 | 5 | `left == false` | identical code |
 | 6 | Duplicated `resetAlpha` | — |
+
+## Round 21 diagnosis (r21-d9), no proposal
+
+The kept form was recompiled unchanged (208 bytes, 114 differ). The block reordering simulator reproduces its layout and shows what retail's needs:
+
+- the exit of the flag test may have at most about 50% (now 61%: call heuristic 71%, early return 39%);
+- the left-aligned arm may have at most about 39% (now 71%, because only the right-aligned arm starts with a call).
+
+Two source shapes would do this. A `bool` that holds the whole guard gives the flag test 50%. If the icon drawing of the
+left arm sits in an inline helper that only the late inliner takes, that arm is one block with a call that returns early, and gets 39%. Neither is supported by
+other evidence, and both are needed at once. Attempts: 6.
