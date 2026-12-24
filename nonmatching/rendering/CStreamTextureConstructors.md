@@ -82,3 +82,28 @@ Attempt 7 was compiled again unchanged with the result above. Attempts stay at 7
   as `~basic_string` is in the destructors) would reverse that. Which one it is in retail is not known.
 
 Full text and configuration: `rollout/r21/proposals-4/0x2e0828.md`: clone medium to high, C2 is not expected to match.
+
+## Round 25 (r25-x4): attempt 8, the clone matches and C1 no longer does
+
+The user allowed one further compile, of the text in `rollout/r21/ask-4/0x2e0828.md`: attempt 7 with `StlAllocator::release` and `vector::_M_set`
+in `_M_insert_overflow`. It was compiled in `tu-cstream-texture` with `-fstack-protector` and then taken out again.
+`CStreamTextureConstructors-attempt8.patch` holds the change; apply it after `CStreamTextureConstructors-attempt7.patch`. The two zero digests in its
+configuration part are placeholders.
+
+| Function | Address | Size | Bytes that differ outside relocation fields |
+| --- | --- | --- | --- |
+| clone `_M_insert_overflow` (`growStreamedTextures`) | 0x2e0458 | 148 of 148 | 0 (attempt 7: two differences) |
+| C1 | 0x2e0828 | 1524 of 1524 | 9, at +0x4bc to +0x4c3 and +0x4c6 (attempt 7: 0) |
+| C2 | 0x2e0e1c | 1524 of 1524 | 26, as before |
+
+- The prediction for the clone was right in both points.
+- C1 changed although its own text did not. The difference is the entry of the PVRTC level loop, where the zeros and the copy of r5 are set up:
+  retail has `movs r7, #0; adds r3, r5, #0; str r0, [r4, #100]; movs r6, #0; mov sl, r7; adds r5, r7, #0`, this form has
+  `adds r3, r5, #0; movs r6, #0; movs r7, #0; str r0, [r4, #100]; mov sl, r7; adds r5, r6, #0`. C2 keeps retail's order there.
+  A likely cause is that the new declarations move the declaration UIDs, by which GCC orders PHI nodes (BRIEF.md, round 19). That was not checked.
+- The other selected functions of the unit keep their object bytes. The static initializer was not compared at object level.
+- The linked verification stops before it reaches C1: "generic GOT: `_ZN14CStreamTextureC2E...`: retail's own function does not refer to
+  .rodata.CSWTCH.63". This is point 2 of round 22: retail's C2 reaches its format table through the anchor at 0x5bb59c, ours through its own section at
+  0x5bb5a4. So C1 cannot be selected in this unit while C2 is an open extra in this form, even when C1 is equal.
+
+Attempts so far: 8 (shared by C1 and C2).
