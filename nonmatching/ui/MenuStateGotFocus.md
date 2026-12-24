@@ -24,6 +24,13 @@ roles of this/manager are swapped (retail: this r7, manager r8 with
 An inline helper or different element type that prevents the ivopts
 pointer walk while keeping the outer exit test as `cmp r4,#35; bne`.
 
+## Round 21 diagnosis (r21-d9)
+
+The kept form was recompiled unchanged. The cause of the pointer walk is the direct read of the array's `elements` member. On an unrelated
+snippet with `tu-menu-state`'s flags, a `const T& operator[]`, which the unit's `gameswf::array` has, keeps the indexed load in the loop and gives retail's
+operand order in both compares. An accessor returning by value does not. The full text, with the second loop written as in the exact
+`UpdateLocalization`, is in rollout/r21/proposals/0x35a50c.md of the worker pool. The exchange of r7 and r8 is not proved to follow. Not compiled, because
+three forms had identical bytes; attempts: 4.
 ## Approved extra compile, round 21: miss
 
 Attempts so far: 7 (4 above, 2 snippets in round 21, and this form, the one extra compile that the user approved). No
