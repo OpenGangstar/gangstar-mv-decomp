@@ -242,6 +242,37 @@ compare with the closest vehicle 1122. Nested `if` statements or an inline membe
 change these, and probably the allocation. Neither accounts for the operand order and the early return as well, so
 no form explains every difference and the last attempt is unused. West Coast Hustle has no counterpart.
 
+## Round 21 diagnosis (r21-d1; the saved forms were recompiled unchanged, no proposed form was compiled)
+
+The attempt counts in the table above do not include these corrections:
+
+- 0x317fe0: **Attempts corrected: 13.** 6 by earlier workers. In round 21 r21-d1 compiled seven snippet bodies that repeat the helper getForwardFromRight with two fields. These count as attempts under the snippet rule.
+- 0x318930: **Attempts corrected: 11.** 5 by earlier workers. In round 21 r21-d1 compiled six snippet bodies with the flag tests, the state store and the flag update of case 0x93. These count as attempts under the snippet rule.
+- 0x31783c: **Attempts corrected: 6 (8 with 2 borderline).** 6 by earlier workers. In round 21 r21-d1 compiled two snippet bodies with an if/else of two calls. These are borderline under the snippet rule.
+- 0x3102e8: **Attempts corrected: 7 (9 with 2 borderline).** 7 by earlier workers. In round 21 r21-d1 compiled two snippet bodies with two stores. These are borderline under the snippet rule.
+
+Findings:
+
+- `init`: the class view puts +0x2c to +0x3a8 into one anonymous union (`CharacterAnimator`). The scheduler cannot tell apart two members in
+  different structs of one union, so the stores to the two `anim` members get a false dependence, which changes the tie at +0x1ae.
+  A snippet confirms the mechanism. With the view flattened, all 270 functions of the unit keep their bytes. Form proposed (high).
+- `rotate`: equal-sized stack slots are assigned in the order of the declaration ids. Retail needs the first `rotationAroundZ` temporary, `rotation`, the second
+  temporary, then the two products. Ours has `rotation` first and the products in between. An inline `quaternion::operator*=` would explain
+  the late products, not the first pair. The first conversion in retail also calls `quaternion::operator=(const CMatrix4&)` (0x2db7a8), not the
+  constructor. No complete form.
+- `useWeapon`: GCC puts the older SSA name first. `x = -right.X` before the sum makes the read of `right.X` older than the product. With the sum computed
+  first, a snippet gives retail's load position and operand order exactly. Form proposed (high).
+- `calculateRotation`: see `../Character-calculateRotation-00313661/README.md`. Form proposed (medium).
+- `aim`: both arms of `stateFlags & 1` have 50%; on a tie the false arm stays in line (snippet). Form with the arms exchanged proposed (medium).
+- `meleeHit`: the order of the cold blocks fits retail if the `!isInMeleeRange()` block has more than 44% (ours 39%: 587 against 666 for the
+  `weaponType == 1` block). Without the `return` in that block (an `if / else`) it gets 50% and all five blocks are in retail's order by calculation.
+  The exchange of r0 and r2 for `meleeHits` and `meleeCombo + 1` is not explained, so this is an idea, not a proposal.
+- `setProperty`, case 8: `isDriving()` gives 39% to `doorIndex = 1` and 61% to the other tests. Retail needs the first at 50% or more. Why the
+  other tests follow the switch dispatch directly in retail is open.
+- `onAnimationEnd`: retail loads the flags again only in the arm that stores the state (partial redundancy elimination), so in the original the
+  compiler could not tell the two members apart either. Ours loads them again after the join. In a snippet with plain members there is no
+  second load at all. The shape that triggers the insertion was not found.
+- `moveOutOfVehicle`: see `../CharacterMoveOutOfVehicle.md`. Form proposed (high).
 ## Round 21: approved extra attempts (r21-x1)
 
 The user allowed one extra compile for each of ten functions of this file. `dropAllInOne`, `calculateRotation`,
