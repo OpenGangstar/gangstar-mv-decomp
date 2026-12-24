@@ -26952,6 +26952,10 @@
         "_ZN23CappingCollisionManager9pairExistEP7b2ShapeS1_": {
           "address": "0x2a304d",
           "kind": "code"
+        },
+        "_Z13triBoxOverlapRKN6glitch4core8vector3dIfEES4_PS3_": {
+          "kind": "code",
+          "address": "0x2a3b5d"
         }
       },
       "verification_mode": "miami_tu_v1",

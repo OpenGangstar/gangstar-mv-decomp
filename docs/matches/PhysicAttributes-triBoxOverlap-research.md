@@ -1,5 +1,18 @@
 # triBoxOverlap research
 
+## Update 2026-12-25: matched
+
+Attempt 7 is byte-exact (2068 bytes) in `src/game/world/PhysicAttributes.cpp`. It is the form that the round 21 note below
+predicted: the unit's own `vector3d`, `normal = e1.crossProduct(e0)`, and the minimum and maximum of a box axis computed by a static
+inline function that returns both through reference parameters.
+
+Because `min` and `max` have their address taken until that function is inlined, they get their SSA versions after all other values.
+That swaps every compare with them, also in the nine edge axis tests, so those tests use the published form
+`min > rad || max < -rad`. The two missing spill slots and the order of the stores to `normal` were consequences of the same changes and
+of the explicit `operator=` of the unit's `vector3d`.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive source for `_Z13triBoxOverlapRKN6glitch4core8vector3dIfEES4_PS3_`
 (0x2a3b5d, 2068 bytes). No credit. Reconstructed from Miami retail assembly;
 it is the public Akenine-Moller tribox3 test on `glitch::core::vector3d<float>`.
