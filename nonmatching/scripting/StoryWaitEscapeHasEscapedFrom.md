@@ -27,3 +27,19 @@ Tried:
 
 Attempts: 6 of 6. The five forms above, and the `Vector3` form with `operator-` and `getLengthSQ` in
 `ScriptCommandsOpen.patch` (280 B, 197 bytes differ).
+
+## Attempt 13: `StoryWaitEscapeHasEscapedFrom.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 13 (six forms, six test functions that repeated parts of it, and this form).
+It was compiled in tu-script-commands.
+
+The position is assigned in each branch and the length test is written in both arms. Result: 272 bytes against 264,
+198 differ outside relocations. The three subtractions now stand before the isVehicle call and there are two position
+temporaries, as in retail. What is left:
+
+- The frame is 40 bytes, retail's 44, and one more register is saved.
+- Retail returns from the first `return true` with an epilogue of its own, and the length test jumps back to it.
+  Here both paths share the epilogue at the end.
+- The three differences and the squared distance are in other registers.
+
+The other selected functions of the unit stay the same.

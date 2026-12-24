@@ -32,3 +32,8 @@ Only the basic-block order differs:
 ## Next hypothesis
 
 The cause is likely the branch-probability tie-break in bb-reorder. Compare with the rendering worker's free-function result at 0x2a8dc8, which shares the body.
+
+## Attempt 9: `RayTriangleNamedCrossProduct.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user.
+Attempts so far: 9. A miss, worse than the saved form. The result is in `IntersectRayTriangle.md`.

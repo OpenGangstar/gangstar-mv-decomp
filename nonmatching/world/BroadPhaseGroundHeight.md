@@ -28,3 +28,19 @@ Flags: default Miami set. Externals: PLT `__aeabi_fsub/fmul/fadd/fdiv`.
 ## Next hypothesis
 
 The heights may be read through an inline accessor or array indexing, so each use is a separate load expression. The negation may come from a negated inline helper, for example `-b2Cross(...)`.
+
+## Attempt 9: `BroadPhaseGroundHeight.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 9 (six above, two compiler snippets that repeated parts of the function,
+and this form).
+
+Box2D's `operator+` and `operator-`, and the first height read into a named `base` at the start. Result: 414 bytes
+against 416, 82 differ outside relocations. The denominator now has retail's operand order, and the height is
+reloaded at each use as in retail. Two differences are left:
+
+- Stack slots: `point`, the vertex address, `edge.y` and `point.X` are at sp+8, sp+4, sp+4 and sp+4; retail has
+  sp+4, sp+0, sp+8 and sp+8.
+- One product or sum takes the reloaded height as its second operand (`ldr r1, [r5, #12]`). Retail moves the other value
+  to r1 and loads the height into r0, which is the missing instruction.
+
+The selected functions of the unit stay the same with this patch.

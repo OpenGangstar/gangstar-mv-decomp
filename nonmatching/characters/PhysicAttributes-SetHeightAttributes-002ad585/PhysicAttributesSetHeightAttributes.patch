@@ -1,0 +1,64 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index 049863bb..ca175543 100644
+--- a/src/game/world/PhysicAttributes.cpp
++++ b/src/game/world/PhysicAttributes.cpp
+@@ -94,9 +94,11 @@ public:
+     // The Miami fork's cross product operand order.
+     vector3d<T> crossProduct(const vector3d<T>& other) const
+     {
+-        return vector3d<T>(-other.Y * Z + other.Z * Y,
+-                           -other.Z * X + Z * other.X,
+-                           Y * -other.X + other.Y * X);
++        vector3d<T> result;
++        result.X = -other.Y * Z + other.Z * Y;
++        result.Y = -other.Z * X + Z * other.X;
++        result.Z = Y * -other.X + other.Y * X;
++        return result;
+     }
+     vector3d<T>& normalize();
+ };
+@@ -2026,6 +2028,44 @@ static inline vector3df packedVertex(int region, int index)
+         PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]);
+ }
+ 
++// Finds the walkable heightmap triangle that contains the position in XY and stores its
++// region, first index, corners, normal and the queried position.
++void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo& info)
++{
++    for (int region = 0; region < s_meshBufferCnt; ++region) {
++        for (unsigned int index = 0; index < s_neighborsCnt[region]; index += 3) {
++            const unsigned short flags = s_neighbors[region][3][index / 3];
++            if ((flags & 3) == 1 || (flags & 3) == 2)
++                continue;
++            const vector3df a = packedVertex(region, index);
++            const vector3df b = packedVertex(region, index + 1);
++            const vector3df c = packedVertex(region, index + 2);
++            const vector3df pa = position - a;
++            const vector3df pb = position - b;
++            const vector3df pc = position - c;
++            const vector3df ab = b - a;
++            const vector3df bc = c - b;
++            const vector3df ca = a - c;
++            if (pa.Y * ab.X - pa.X * ab.Y < 0.0f)
++                continue;
++            if (pb.Y * bc.X - pb.X * bc.Y < 0.0f)
++                continue;
++            if (pc.Y * ca.X - pc.X * ca.Y < 0.0f)
++                continue;
++            info.region = region;
++            info.surface = index;
++            info.vertex0 = a;
++            info.vertex1 = b;
++            info.vertex2 = c;
++            const vector3df back = a - b;
++            info.normal = (c - b).crossProduct(back).normalize();
++            info.active = true;
++            info.position = position;
++            return;
++        }
++    }
++}
++
+ // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
+ // overlapping triangle that contains or is cut by the way from the last position. The centre
+ // of the triangle is computed and not used.

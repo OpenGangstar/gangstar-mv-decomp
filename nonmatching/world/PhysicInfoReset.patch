@@ -1,0 +1,66 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index 049863bb..8ee995db 100644
+--- a/src/game/world/PhysicAttributes.cpp
++++ b/src/game/world/PhysicAttributes.cpp
+@@ -528,6 +528,7 @@ public:
+     void SetDestructionListener(b2DestructionListener* listener);
+     void SetPositionCorrection(bool flag) { m_positionCorrection = flag; }
+     void SetContinuousPhysics(bool flag) { m_continuousPhysics = flag; }
++    void DestroyBody(b2Body* body);
+     b2Body* GetGroundBody() { return m_groundBody; }
+     unsigned char unknown0[0x19254];
+     b2Body* m_groundBody;                    // 0x19254
+@@ -703,6 +704,9 @@ private:
+ // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
+ // a flat ground piece), the four corner heights and the batch segment it came from.
+ struct Box2DUserInfo {
++    ~Box2DUserInfo();
++    static void Free(void* pointer);
++    static void operator delete(void* pointer) { Free(pointer); }
+     LevelObject* owner;
+     unsigned char before8[8 - 4];
+     float height;                   // +8
+@@ -1416,6 +1420,43 @@ vector3df PhysicAttributes::GetPathPos(int index)
+     return vector3df(0.0f, 0.0f, 0.0f);
+ }
+ 
++// Clears the record and destroys the bodies it still owns.
++void PhysicInfo::Reset(b2World* world)
++{
++    region = static_cast<unsigned short>(-1);
++    surface = 0x5ffd;
++    vertex0 = vector3df(0, 0, 0);
++    vertex1 = vector3df(0, 0, 0);
++    vertex2 = vector3df(0, 0, 0);
++    normal = vector3df(0, 0, 0);
++    active = false;
++    lastPosition = vector3df(0, 0, 0);
++    unknown80[0] = static_cast<unsigned short>(-1);
++    unknown80[1] = 0x5ffd;
++    unknown80[2] = static_cast<unsigned short>(-1);
++    unknown80[3] = 1;
++    unknown88 = false;
++    onGround = true;
++    wasOnGround = true;
++    minHeight = -999999.0f;
++    maxHeight = 999999.0f;
++    planeNormal = vector3df(0, 0, 0);
++    unknown200 = false;
++    offset = vector3df(0, 0, 0);
++    if (world) {
++        for (int i = 0; i < 12; ++i) {
++            if (bodies[i]) {
++                if (bodies[i]->userData) {
++                    delete static_cast<Box2DUserInfo*>(bodies[i]->userData);
++                    bodies[i]->userData = 0;
++                }
++                world->DestroyBody(bodies[i]);
++                bodies[i] = 0;
++            }
++        }
++    }
++}
++
+ void PhysicAttributes::ResetPhysicInfo()
+ {
+     for (int i = 0; i < m_infoCount; ++i) {

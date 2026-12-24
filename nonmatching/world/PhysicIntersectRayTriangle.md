@@ -35,3 +35,8 @@ every stack slot agree.
 
 Find the unhinted form whose positive second test prefers the shared `return false` block;
 its natural frequencies should then also fix the registers.
+
+## Attempt 9: `RayTriangleNamedCrossProduct.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user.
+Attempts so far: 9. A miss, worse than the saved form. The result is in `IntersectRayTriangle.md`.

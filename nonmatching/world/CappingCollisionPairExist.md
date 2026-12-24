@@ -19,3 +19,14 @@ inverted loop branch; `make_pair` into a named local (fixes the final
 The orientation follows RTL operand canonicalisation (pointer-register
 precedence), not source operand order. A next step would be a real STLport
 `map::find` with the original header type chain.
+
+## Attempt 9: `CappingCollisionPairExist.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 9 (six above, two compiler snippets that repeated parts of the function,
+and this form).
+
+A real STLport view of `map::find` with the key built as a named `ShapePair`. Result: 78 of 78 bytes, 13 differ
+outside relocations. The six key compares still have the argument first (`cmp r1, r4` with `bhi`, retail
+`cmp r4, r1` with `blo`), and the last subtraction is `subs r0, r0, r3` (retail `subs r0, r3, r0`). Binding the
+arguments to `const T&` therefore did not make their SSA names younger than the node loads. The selected functions
+of the unit stay the same with this patch.

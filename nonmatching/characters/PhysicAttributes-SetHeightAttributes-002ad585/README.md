@@ -18,3 +18,12 @@ Tried:
 - Loading `indices` before the flag test: 816 B.
 - A `positions` local passed to the vertex helper: 102 diffs.
 - Declaring ab/bc/ca before pa/pb/pc: 824 B.
+
+## Attempt 8: `PhysicAttributesSetHeightAttributes.patch`
+
+Round 21, worker r21-x2; one extra compile allowed by the user. Attempts so far: 8 (six above, one compiler snippet that repeated the inner loop, and this form).
+
+The unit's nested `packedVertex` helper, and `crossProduct` with a named result. Result: 816 bytes against 820, 403
+differ outside relocations, so it is worse than the saved form. The position table is now loaded before the index
+table, as in retail, but the vertex loads and the spill slots differ. The selected functions of the unit stay the same
+with this patch.
