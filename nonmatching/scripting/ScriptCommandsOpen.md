@@ -11,10 +11,8 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
-| Dialog::update | 0x2fca38 | 376/376 | 221 | block order |
 | UpdateCheckpoint | 0x2fcf58 | 648/648 | 297 | block order and one register |
 | StoryWaitEscape::hasEscapedFrom | 0x2f9ff8 | 280/264 | 197 | GCC sinks the three subtractions |
-| ActorSetWeapon::setWeapon | 0x2f4164 | 328/324 | 222 | block order |
 | RaceStart::update | 0x2fc79c | 300/304 | 95 | registers, and the .bss position of `buffer` |
 | ActorDriveBad::update | 0x2fd3b8 | 880/884 | 561 | see below |
 
@@ -47,8 +45,8 @@ UpdateCheckpoint forms tried: nested conditions per metatype, an `allowed` flag 
 message variable, the same with a `switch`, a message chosen from the metatype, and a message set
 in each case. The `switch` gives the retail test order for metatypes 44 and 57.
 
-The earlier notes for StoryWaitEscape::hasEscapedFrom, Dialog, the static
-buffers, and ActorSetWeapon::setWeapon are in this folder.
+The earlier notes for StoryWaitEscape::hasEscapedFrom, Dialog and the static
+buffers are in this folder.
 
 ## Flag tests and block order
 
@@ -84,7 +82,6 @@ allows named objects as parts of a shared `.rodata`.
 | StoryWaitEscape::hasEscapedFrom | 6 of 6 | five in StoryWaitEscapeHasEscapedFrom.md, and the `Vector3` form in the patch |
 | ActorDriveBad::update | 6 of 6 | see above |
 | Dialog::update | at least 5 | not established |
-| ActorSetWeapon::setWeapon | at least 5 | not established: the note names variants without saying how they were combined |
 | RaceStart::update | at least 5 | not established, for the same reason |
 
 No new form was compiled for the functions whose count is not established or is at the limit.
@@ -144,10 +141,6 @@ condition here joins calls. West Coast Hustle has no counterpart.
   them, which needs a timer block frequency below about 4,470 (now a stale 6,100, because `||` with a call goes through a
   temporary). Two test functions repeated this condition, one in the saved and one in the opposite polarity, and count as 2
   attempts on top of the earlier ones (at least 5, exact number not established). The opposite polarity moved the start block out of line, unlike retail.
-- `ActorSetWeapon::setWeapon` (0x2f4164): only the order of the last two blocks differs. The block for
-  `getPreviousWeapon() == -1` has a frequency of 1,371 and the ammunition block 2,249. Retail needs the first at about 2,249 to
-  2,900, or the second below 1,371. An inline predicate that hides the comparison would give about 29 %, a tie; this is a
-  low-confidence idea.
 - `UpdateCheckpoint` (0x2fcf58): retail returns true directly when the checkpoint is not complete, sets texts 12314 and 12315
   in the cases for types 44 and 57, and has one shared display block with a `text != -1` test that GCC did not thread. That
   needs a block of more than 15 statements or a separate block for the test. No natural form was found.
@@ -163,10 +156,11 @@ value from `vehicle` on the equal edge, and `ldr r3; adds r0, r3, #0` copies the
 `getLevel()` getter described above. No source form that separates the two variables is known. No proposal; no new form was
 compiled (6 of 6 used).
 
-Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (ActorSetWeapon::setWeapon) in today's `tu-script-commands`: 328/324, 222 differing bytes.
-
 Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (RaceStart::update) in today's `tu-script-commands`: 300/304, 98 differing bytes.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (UpdateCheckpoint) in today's `tu-script-commands`: 648/648, 297 differing bytes.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (ActorDriveBad::update) in today's `tu-script-commands`: 880/884, 561 differing bytes.
+
+Update 2026-12-25: `ActorSetWeapon::setWeapon` and `Dialog::update` have been matched and are no longer in the patch. See
+`docs/matches/ActorSetWeapon-setWeapon-research.md`. The patch applies to the current `ScriptCommands.cpp`.

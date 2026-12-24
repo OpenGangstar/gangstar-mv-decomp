@@ -83766,6 +83766,10 @@
           "kind": "code",
           "address": "0x2f40f1"
         },
+        "_ZN14ScriptCommands14ActorSetWeapon9setWeaponEP9Characterib": {
+          "kind": "code",
+          "address": "0x2f4165"
+        },
         "_ZN14ScriptCommands14ActorSetWeapon21restorePreviousWeaponEP9Characteri": {
           "kind": "code",
           "address": "0x2f42a9"
@@ -88608,11 +88612,6 @@
           "size": 52,
           "sha256": "18ad33a9f470267d5c6dec723990254b1e82fa5f17598adecedd7e31f1946165"
         },
-        "_ZN14ScriptCommands14ActorSetWeapon9setWeaponEP9Characterib": {
-          "address": "0x2f4165",
-          "size": 324,
-          "sha256": "7bab5643b8fa359060c639ea49d22e7a1ac3a1a9419ef4ff4ebfaf6ad6c6c25b"
-        },
         "_ZN14ScriptCommands16UpdateCheckpointEP10Checkpointb": {
           "address": "0x2fcf59",
           "size": 648,
@@ -89717,6 +89716,36 @@
           "address": "0x335649",
           "size": 18,
           "sha256": "1361d26b4d926ddc4abf534ebd9928ef0b8b7c06d29df0714aae49bb47368e72"
+        },
+        "_ZN13WeaponManager12unlockWeaponEiR11WeaponInfosb": {
+          "address": "0x2c7f49",
+          "size": 228,
+          "sha256": "cc1a4b0ae0d9209f38191e051d4ae37c381be1741f009a27d5e13ca15fc41469"
+        },
+        "_ZN13WeaponManager15getWeaponInListEiR11WeaponInfos": {
+          "address": "0x2c7961",
+          "size": 6,
+          "sha256": "3a72eaecddd66ea37af4c5b3bda59e033e8de1fe124b9bdcdae53bfaaccf457b"
+        },
+        "_ZN13WeaponManager7getAmmoEiR11WeaponInfos": {
+          "address": "0x2c7915",
+          "size": 24,
+          "sha256": "0afd70a42e25e137dba77ad1d19acc928b78dd424de0e8521106cd44d6a567e3"
+        },
+        "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
+          "address": "0x2c792d",
+          "size": 38,
+          "sha256": "1b589f06a906e17a330349241e59d93d38c9a9343f167f0e55f99089f3ffbd2c"
+        },
+        "_ZNK6Weapon11getAmmoTypeEv": {
+          "address": "0x2c5529",
+          "size": 4,
+          "sha256": "52d44343277b38f3e42514022978c9a6d5d2878bcad3cf789bd1ca2b57b850a0"
+        },
+        "_ZNK6Weapon11getClipSizeEv": {
+          "address": "0x2c552d",
+          "size": 4,
+          "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
         }
       },
       "external_globals": {

@@ -334,6 +334,8 @@ public:
 
 class Weapon {
 public:
+    int getAmmoType() const;
+    int getClipSize() const;
     int getWeaponType() const;
     int getClip() const;
     void reload(WeaponInfos* infos);
@@ -343,6 +345,10 @@ class WeaponManager {
 public:
     static WeaponManager* s_weaponManager;
     static bool isMeleeWeapon(int weapon);
+    int getAmmo(int type, WeaponInfos& infos);
+    Weapon* getWeaponInList(int weapon, WeaponInfos& infos);
+    void setAmmo(int type, int ammo, WeaponInfos& infos);
+    void unlockWeapon(int weapon, WeaponInfos& infos, bool select);
     void lockWeapon(int slot, WeaponInfos& infos);
     void lockAllWeapons(WeaponInfos& infos);
 };
@@ -7235,6 +7241,46 @@ IScriptCommand* ActorSetMood::create(Script* owner)
 
 ActorSetWeapon::ActorSetWeapon(Script* owner) : ScriptCommand<Data::ActorSetWeapon>(owner)
 {
+}
+
+// The test never fails where it is used and leaves no instruction. It keeps the setAmmo call out
+// of the first block of its branch, so GCC does not predict the branch by that call.
+static inline Player* checkedPlayer(Player* player)
+{
+    if (!player)
+        return 0;
+    return player;
+}
+
+// Gives the actor the weapon. A player with a clip count (`unknown8`) ends up with that many clips
+// of ammunition, or with two clips less than before if that is more.
+void ActorSetWeapon::setWeapon(Character* actor, int slot, bool select)
+{
+    if (actor->getPreviousWeapon() == -1)
+        actor->setPreviousWeapon(actor->getWeapon()->getWeaponType());
+    if (actor->isPlayer()) {
+        Player* player = static_cast<Player*>(actor);
+        WeaponManager* manager = WeaponManager::s_weaponManager;
+        manager->unlockWeapon(slot, *player->getWeaponInfos(), select);
+        player->setWeapon(slot);
+        if (unknown8 > 0) {
+            Weapon* listed = manager->getWeaponInList(slot, *player->getWeaponInfos());
+            int ammo = manager->getAmmo(listed->getAmmoType(), *player->getWeaponInfos());
+            int clipSize = player->getWeapon()->getClipSize();
+            int spareClips = ammo / clipSize - 2;
+            if (spareClips < unknown8) {
+                const int ammoType = listed->getAmmoType();
+                Player* current = Player::s_player;
+                manager->setAmmo(ammoType, unknown8 * clipSize, *current->getWeaponInfos());
+            } else {
+                Player* owner = checkedPlayer(player);
+                manager->setAmmo(listed->getAmmoType(), ammo - 2 * clipSize, *owner->getWeaponInfos());
+            }
+        }
+    } else {
+        actor->setWeapon(slot);
+        actor->changeWeapon(slot);
+    }
 }
 
 void ActorSetWeapon::setup()
