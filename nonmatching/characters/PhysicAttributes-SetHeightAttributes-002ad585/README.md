@@ -42,3 +42,5 @@ The unit's nested `packedVertex` helper, and `crossProduct` with a named result.
 differ outside relocations, so it is worse than the saved form. The position table is now loaded before the index
 table, as in retail, but the vertex loads and the spill slots differ. The selected functions of the unit stay the same
 with this patch.
+
+Free recheck 2026-12-25 (not counted): `PhysicAttributesSetHeightAttributes.cpp` in today's `tu-physic-attributes`: 820/820 bytes, 80 differing bytes.

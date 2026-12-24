@@ -57,3 +57,5 @@ simulator finds no solution while the `level > 0` test keeps its 73% opcode pred
 edge has 50% to 63%, together with 39% for the clear request and the cooldown reset and 29% or 21% for the escape test. The
 original source must therefore hide or counter that prediction, for example with a call in the block that follows
 (73% and 29% combine to 52.5%). No source form with all these numbers was found, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/missions/WantedLevelManager-update-002ca070/WantedLevelManagerUpdate.cpp` in today's `tu-wanted-level-manager`: 332/332, 158 differing bytes.

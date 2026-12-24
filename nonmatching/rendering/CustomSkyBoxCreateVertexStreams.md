@@ -37,3 +37,5 @@ Three independent differences remain: the `ScopedBufferMap` destructor is not in
 retail computes `layout + i * 16`, and the index of the `switch` has another type. Retail's signed `cmp #1; bgt` needs an int index that is
 not narrowed to the unsigned short of the field. Low-confidence idea: a named `const unsigned int attribute = layout[i].attribute;` and
 `switch (static_cast<int>(attribute))`, with the layout read through an accessor that returns a reference.
+
+Free recheck 2026-12-25 (not counted): `CustomSkyBoxCreateVertexStreams.cpp` in today's `tu-custom-sky-box-scene-node`: 560/548 bytes, 464 differing bytes.

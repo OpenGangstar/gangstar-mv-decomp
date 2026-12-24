@@ -1,6 +1,10 @@
 # ASprite::PaintAFrame research candidate
 
-Status: unverified near match after six bounded candidates. No game progress
+Update 2026-12-25: matched. A later saved form is exact in the merged
+src/game/rendering/ASprite.cpp (unit tu-asprite). The rest of this page is the
+record of the earlier attempts.
+
+Earlier status: unverified near match after six bounded candidates. No game progress
 or matched bytes claimed. The complete linked76bytes differ from retail.
 
 ## Reference and source

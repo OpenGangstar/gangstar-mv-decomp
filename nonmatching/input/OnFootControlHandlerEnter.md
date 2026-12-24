@@ -31,3 +31,5 @@ because the reset block has two predecessors. Retail needs the `walking()` arm a
 false for a null state and otherwise `flags & 1` as one value would give the reset arm 39 percent and put the
 tail inline. By calculation its frequency (2769) would then be below that of the sniping arm (2900), so the two
 out-of-line blocks would come out in the wrong order. This is not a complete solution.
+
+Free recheck 2026-12-25 (not counted): OnFootControlHandlerEnter.cpp in today's tu-on-foot-control-handler: 120/120, 50 differing bytes.

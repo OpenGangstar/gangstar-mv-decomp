@@ -55,3 +55,5 @@ overlap, so both stores get more dependents and come first, as wanted. By the sa
 (`str r5,[sp,#32]`) rises to priority 236 with nine dependents and should come before the store of rotation.W (236,
 seven). Retail has it later, after `add r2, sp, #72`. The reference form therefore explains the known
 difference but is expected to create a new one. It is a low-confidence idea, not a proposal.
+
+Free recheck 2026-12-25 (not counted): PlayerInstantLeaveVehicle.cpp in today's tu-player: 376/376, 5 differing bytes.

@@ -20,3 +20,5 @@ Tried:
 - `if (!fireNode)` ordering: identical output.
 - Moving the material swap into an inline helper: identical output.
 - Computing the smoke ratio inside the condition: required, so retail loads health only when the smoke node is non-null.
+
+Free recheck 2026-12-25 (not counted): `VehicleSetFire.cpp` in today's `Vehicle.cpp`: 792/792, 308 differing bytes.

@@ -47,3 +47,5 @@ compiled on their own with the flags of `tu-cgame-factory` plus `-finline-limit=
   give that order either; it interleaves the loads and stores.
 - `getVertexStreams()` is still evaluated after the second grab in form 6; retail evaluates it
   between the two grabs.
+
+Free recheck 2026-12-25 (not counted), `CLightFactory::createGeometry` (0x2db38c): `LightFactoryCreateGeometry.cpp` in today's `tu-cgame-factory`: 528/540, 376 differing bytes.

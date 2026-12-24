@@ -49,3 +49,5 @@ saved order, so the branch estimates that give retail's order can be searched:
 The 61% on both flag tests looks like the early-return estimate of a helper
 with several callers. No complete source form follows from this yet, so there
 is no proposal.
+
+Free recheck 2026-12-25 (not counted): RenderFXSetFocus.cpp in today's tu-menufx: 356/356, 250 differing bytes.

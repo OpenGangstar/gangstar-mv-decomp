@@ -39,3 +39,5 @@ none is proposed.
   form with bool for both is therefore untested, but nothing shows that it removes the hoist. No proposal.
 
 No new form was compiled in this round; the attempt count is unchanged.
+
+Free recheck 2026-12-25 (not counted), `SoundManager::isSoundPlaying` (0x36ee80): `SoundManagerIsSoundPlaying.cpp` in today's `tu-sound-manager`: 88/88, 56 differing bytes.

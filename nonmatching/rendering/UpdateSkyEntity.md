@@ -74,3 +74,5 @@ bc77a580: 7 bytes in 5 instructions differ, as noted above. A new form has to be
   (from about .39 to .61 of the entry), and by estimate that exchanges r8 and sl.
 
 The second point has no solution yet. No proposal.
+
+Free recheck 2026-12-25 (not counted): `UpdateSkyEntity-attempt19.patch` in today's `tu-day-time`: 312/312 bytes, 7 differing bytes.

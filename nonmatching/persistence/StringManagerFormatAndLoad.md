@@ -15,3 +15,5 @@ Source: `StringManagerFormatAndLoad.cpp`, on the class view of
 - `loadPackSheet`: retail keeps `size` in r4 for the whole function, ours uses
   a second register, and the loops are rotated differently. It also needs
   `-fno-data-sections` and `-fstack-protector`, and `vHalf` in `.bss`.
+
+Free recheck 2026-12-25 (not counted): `formatAmount`: `StringManagerFormatAndLoad.cpp` in today's `tu-string-manager`: 472/452, 346 differing bytes.

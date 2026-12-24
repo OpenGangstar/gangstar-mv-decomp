@@ -54,3 +54,5 @@ With one chain it is about 7000 and the box floats get them.
   ends a trace, because its edge to `getSkinMesh()` has frequency 36 and the
   limit is 5% of the entry frequency (740, so 37). A slightly colder entry
   would continue the trace and give the order of retail.
+
+Free recheck 2026-12-25 (not counted): `HudScreenClickedTarget.cpp` in today's `Screen.cpp`: 728/728, 138 differing bytes.

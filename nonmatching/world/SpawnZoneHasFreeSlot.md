@@ -38,3 +38,5 @@ on 3, and an expect on 3 and 17.
 The saved form was recompiled unchanged with the flags of `tu-spawn-point`: 404 of 396 bytes, as recorded. No changed form was
 compiled. The comparison confirms the block order described above; its cause was not found, and there is no proposal.
 Attempts used: 6 of 6.
+
+Free recheck 2026-12-25 (not counted): `SpawnZoneHasFreeSlot.cpp` in today's `SpawnPoint.cpp`: 404/396, 303 differing bytes.

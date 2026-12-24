@@ -48,3 +48,5 @@ its byte differences are r5 and r6 exchanged (the 0x17c and 0x184 offsets).
   the other way round.
 - The compare of the root behavior: retail has the stack entry in r3 as a temporary,
   attempt 6 gives it sl, which `next` occupies in retail.
+
+Free recheck 2026-12-25 (not counted), `AIController::update` (0x2c8240): `AIControllerUpdate.cpp` in today's `tu-ai-controller`: 782/782, 666 differing bytes.

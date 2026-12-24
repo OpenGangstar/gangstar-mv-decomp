@@ -85,3 +85,5 @@ Left, both caused by the surrounding unit and not by the statements:
    by the statements. A simple model of the variable hash table did not reproduce it.
 
 Every other difference follows from these two. Not tested: any other form or place in the unit.
+
+Free recheck 2026-12-25 (not counted): `SpawnPointCreateAllSpawnInstances.cpp` in today's `SpawnPoint.cpp`: 304/308, 205 differing bytes.

@@ -62,3 +62,5 @@ inliner takes keeps its own branch estimates. The code outside would then run at
 which could give retail's colouring. But the block after the name's end (`end = nameEnd`) would then be capped at
 10000 and block reordering would place it in line. Retail has it out of line, which needs less than 4250. So this
 form is ruled out by calculation. Still 5 of 6.
+
+Free recheck 2026-12-25 (not counted): RenderFXSearchIndexFind.cpp in today's tu-menufx: 292/304, 197 differing bytes. The unit is built without `-fsigned-char`, which this form uses.

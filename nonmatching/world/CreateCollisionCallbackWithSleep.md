@@ -23,3 +23,5 @@ The saved form was recompiled unchanged.
 Only the offset of the counter differs (+0 against +20). It depends on CreateCollisions and CreateCollisionsList
 being compiled earlier in the unit, because their static counters come first. This function needs no change of its
 own and follows those two.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/world/CreateCollisionCallbackWithSleep.cpp` in today's `tu-batch-grid`: 112/112, 6 differing bytes.

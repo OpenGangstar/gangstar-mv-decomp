@@ -72,3 +72,5 @@ order when its result is used at once. No form for createCollisions was found.
 **buildCollisions.** In the optimized dump the second `type == 10` test has 100 percent towards CreateCollisions and 0
 towards body creation, because jump threading removes the frequency of the type 1 edge from it. Retail needs the
 body arm to stay the likelier one. No source form known.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridCollisions.cpp` (createCollisions) in today's `tu-batch-grid`: 608/608, 58 differing bytes.

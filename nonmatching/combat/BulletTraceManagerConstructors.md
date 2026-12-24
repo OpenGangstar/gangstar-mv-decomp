@@ -48,3 +48,7 @@ early return heuristic, or 39 % with an explicit destructor call. This agrees wi
 Not tested: a comparison of the decremented count with zero has no heuristic of its own. The test would have 50 % if it were
 predicted inside a function that continues after it, that is, if the release and the pointer's destructor were inlined before the
 prediction pass. No source form for this is established, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `BulletTraceManagerConstructors.cpp` in today's `BulletTraceManager.cpp` (0x30ba00): 992/992, 47 differing bytes.
+
+Free recheck 2026-12-25 (not counted): `BulletTraceManagerConstructors.cpp` in today's `BulletTraceManager.cpp` (0x30b648): 948/950, 61 differing bytes.

@@ -42,3 +42,5 @@ The saved form was rebuilt unchanged (516 bytes against 520). Findings:
 
 `Moto::playDriveSfx` has the same second-wheel and landing-block differences, so points 3 and 4 apply there as well.
 The function is at its limit of 6 attempts. Because points 3 and 4 are open there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `CarPlayDriveSfx.cpp` in today's `Car.cpp`: 516/520, 343 differing bytes.

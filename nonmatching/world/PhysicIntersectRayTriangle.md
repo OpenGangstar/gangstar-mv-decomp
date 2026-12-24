@@ -51,3 +51,5 @@ are still to be checked. A form is written down as the round 21 proposal; it has
 
 Round 21, worker r21-x2; one extra compile allowed by the user.
 Attempts so far: 9. A miss, worse than the saved form. The result is in `IntersectRayTriangle.md`.
+
+Free recheck 2026-12-25 (not counted): `PhysicIntersectRayTriangle.cpp` in today's `tu-physic-attributes`: 1032/1036 bytes, 311 differing bytes.

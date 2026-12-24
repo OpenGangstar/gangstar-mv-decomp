@@ -52,3 +52,5 @@ class views; neither produced an object.
   `_GLOBAL__I_` and `LoadArrays` in the current source order. Retail expanded both of them
   first. Even a form with identical code cannot be selected until the order of the definitions
   in PhysicAttributes.cpp is changed; moving this function alone does not do it.
+
+Free recheck 2026-12-25 (not counted): `PhysicUpdateManagedBroadPhase.cpp` in today's `tu-physic-attributes`: 2828/2788 bytes, 2263 differing bytes.

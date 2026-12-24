@@ -52,3 +52,5 @@ constructor with a gate that gives retail's order.
 
 The analysis above was read again without a compile. The gate order is unexplained, so the last attempt was
 not used (5 of 6). The names in the exact unit are `LoopingSound`, `looping`, `soundsBlocked` and `musicTracks`.
+
+Free recheck 2026-12-25 (not counted), `SoundManager::playEx` (0x370558): `SoundManagerPlayEx.cpp` in today's `tu-sound-manager`: 672/680, 519 differing bytes.

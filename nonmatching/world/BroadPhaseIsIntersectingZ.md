@@ -48,3 +48,5 @@ rules measured in a snippet, which is not enough. No source form was found that 
 
 Verdict: only part of the differences is explained, so an attempt with the inline function alone would leave difference 2.
 Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted): `BroadPhaseIsIntersectingZ.cpp` in today's `tu-physic-attributes`: 472/472 bytes, 301 differing bytes.

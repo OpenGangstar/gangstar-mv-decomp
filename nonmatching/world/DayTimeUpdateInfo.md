@@ -594,3 +594,5 @@ products differ. The dumps show the cause: copy propagation puts the lower SSA n
 The colour numbers come from scalar replacement, which reuses released numbers, so any change in the number of temporaries before that pass moves them.
 The form must create the scalars of `light` and `color` in another order or number. Removing the copies `light` and `color` is
 the first idea to try. Its result cannot be predicted from the dumps. Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted): the diff in this note (form 6) in today's `tu-day-time`: 2320/2332 bytes, 841 differing bytes.

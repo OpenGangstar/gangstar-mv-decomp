@@ -20,3 +20,5 @@ bytes); the inverted position test (688 bytes).
 
 Read only; nothing was compiled. The cause is the order in which reload hands out its scratch registers. That order depends on every earlier
 reload in the function, so the difference must come from a statement before the first position copy. No form was found. Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted), `Weapon::playShootSound` (0x2c6084): `WeaponPlayShootSound.cpp` in today's `tu-weapon`: 672/664, 415 differing bytes.

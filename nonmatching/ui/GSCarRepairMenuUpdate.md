@@ -59,3 +59,5 @@ functions keep their bytes.
 
 So case 2 has to stand before the default case, but the default case must not come directly after case 3, or
 the two `popState` tails must differ when GCC merges tails. An order such as 1, 2, default, 3 has not been tried.
+
+Free recheck 2026-12-25 (not counted), `GSCarRepairMenu::update` (0x2994a0): `GSCarRepairMenuUpdate.cpp` in today's `tu-gs-car-repair-menu`: 352/352, 6 differing bytes.

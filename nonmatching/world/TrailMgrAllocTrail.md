@@ -45,3 +45,5 @@ The free-slot test gets 90 percent here, from the null return heuristic. In the 
 percent gives retail's block order with every other probability unchanged, and 50 percent does not. The call
 heuristic alone (29 percent) would fit, for example a dead-trail helper that is still a call at prediction time,
 but the null return heuristic would combine with it to about 79 percent. No form was found that avoids that.
+
+Free recheck 2026-12-25 (not counted), `TrailMgr::AllocTrail` (0x2e2ac4): `TrailMgrAllocTrail.cpp` in today's `tu-trail-mgr`: 68/70, 53 differing bytes.

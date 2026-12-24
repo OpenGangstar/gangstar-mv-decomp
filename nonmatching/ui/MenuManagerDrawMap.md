@@ -63,3 +63,5 @@ its name is created when the iterator variable goes into SSA form, and the end a
 Retail's `cmp end, it` needs the end address to be a variable of the function itself (a named local or a cached `end`), or the
 iterator to be renamed by PRE. A named `const` end iterator in front of the loop is untested as far as the note shows. The three register and slot exchanges
 probably follow from the number of the end address, but that was not derived, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): MenuManagerDrawMap.cpp in today's tu-menu-manager-map: 588/588, 42 differing bytes.

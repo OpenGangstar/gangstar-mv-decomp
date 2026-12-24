@@ -47,3 +47,5 @@ order simulator reproduces its layout, so the retail layout was searched by chan
 - The best set of estimates still leaves 3 of 64 block neighbours wrong, all around the `updateMotion(..., 4)` arm for mode 9, which
   retail has before the sound block. Applying the three source readings above together leaves 8. They are therefore hints,
   not a complete form, and no proposal was written.
+
+Free recheck 2026-12-25 (not counted), `CharacterAnimator::updateAnimation` (0x334d4c): `CharacterAnimator.cpp.patch` in today's `tu-character-animator`: 1568/1560, 840 differing bytes.

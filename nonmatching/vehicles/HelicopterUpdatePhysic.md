@@ -84,3 +84,5 @@ The first three counts come from another script and cannot be compared with the 
   there the division block holds the products and the zero arm jumps back.
 - The `aboveWater` rule and the written-out factor may apply to the wheel loops and drag factors of the other three.
   Neither was tried there.
+
+Free recheck 2026-12-25 (not counted): `HelicopterUpdatePhysic.cpp` in today's `tu-helicopter`: 4252/4240, 2443 differing bytes.

@@ -297,26 +297,21 @@ struct weak_proxy {
         if (--refCount == 0)
             delete this;
     }
-    // The same without the null test of operator delete; SetTexture needs this branch weight.
-    void drop_ref_unchecked()
-    {
-        if (--refCount == 0)
-            free_internal(this, 0);
-    }
 };
 
 struct smart_ptr_proxy {
     weak_proxy* m_ptr;
     void operator=(weak_proxy* proxy);
-    void drop_inline()
+    // The same assignment for the callers where retail has it inlined.
+    void set_ref(weak_proxy* proxy)
     {
-        m_ptr->drop_ref();
-        m_ptr = 0;
-    }
-    void drop_inline_unchecked()
-    {
-        m_ptr->drop_ref_unchecked();
-        m_ptr = 0;
+        if (proxy != m_ptr) {
+            if (m_ptr)
+                m_ptr->drop_ref();
+            m_ptr = proxy;
+            if (m_ptr)
+                ++m_ptr->refCount;
+        }
     }
 };
 
@@ -334,23 +329,11 @@ struct weak_ptr {
     }
     T* get_ptr_inline()
     {
-        T* result = m_ptr;
-        if (result && __builtin_expect(!m_proxy.m_ptr->alive, 0)) {
-            m_proxy.drop_inline();
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
             m_ptr = 0;
-            result = 0;
         }
-        return result;
-    }
-    T* get_ptr_inline_unchecked()
-    {
-        T* result = m_ptr;
-        if (result && __builtin_expect(!m_proxy.m_ptr->alive, 0)) {
-            m_proxy.drop_inline_unchecked();
-            m_ptr = 0;
-            result = 0;
-        }
-        return result;
+        return m_ptr;
     }
 
     smart_ptr_proxy m_proxy;
@@ -546,7 +529,8 @@ public:
 
     unsigned char unknown4[0x2c - 4];
     weak_ptr<player> m_player;     // +0x2c
-    unsigned char unknown34[0x44 - 0x34];
+    unsigned char unknown34[0x3c - 0x34];
+    weak_ptr<character> m_parent;  // +0x3c
     tu_string m_name;              // +0x44
     cxform* m_cxform;              // +0x58
     matrix* m_matrix;              // +0x5c
@@ -2226,6 +2210,20 @@ static void fscommand_callback_handler(gameswf::character* movie, const char* co
     movie->m_player.get_ptr_inline()->m_renderFX->FSCommand(command, arguments);
 }
 
+// Topmost state on the stack whose character is the given one or one of its parents.
+MenuFX::State* MenuFX::GetStateHandler(gameswf::character* character)
+{
+    for (int index = stateStack.size() - 1; index >= 0; --index) {
+        gameswf::character* current = character;
+        while (current) {
+            if (stateStack[index]->firstCharacter.get_ptr_inline() == current)
+                return stateStack[index];
+            current = current->m_parent.get_ptr_inline();
+        }
+    }
+    return GetCurrentState();
+}
+
 bool MenuFX::CanHandleEvent(Event& event)
 {
     if (stateStack.m_size > 0)
@@ -2292,7 +2290,7 @@ void MenuFX::PushMenu(const char* name) { SetMenu(name, true); }
 // bitmap_character owned by its player. With useBounds the replacement gets the
 // character's bound transformed by the inverse of its matrix. Retail resolves the player
 // weak pointer through the out-of-line proxy reset in the bounded path and through an
-// inlined reference drop (dead-proxy branch out of line) in the plain path.
+// inlined reference drop in the plain path.
 void RenderFX::SetTexture(const char* name, glitch::video::ITexture* texture, bool useBounds)
 {
     gameswf::character* character = Find(name);
@@ -2310,7 +2308,7 @@ void RenderFX::SetTexture(const char* name, glitch::video::ITexture* texture, bo
         gameswf::player* owner = character->m_player.get_ptr();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, &bound);
     } else {
-        gameswf::player* owner = character->m_player.get_ptr_inline_unchecked();
+        gameswf::player* owner = character->m_player.get_ptr_inline();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, 0);
     }
     character->replace_me(replacement);

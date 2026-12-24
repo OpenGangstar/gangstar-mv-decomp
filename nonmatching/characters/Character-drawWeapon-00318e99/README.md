@@ -35,3 +35,5 @@ getCurrentWeapon. Slot 98 (+392) is playAnimation.
   The hints only hide this, and a form with hints is not acceptable as a final source.
 
 Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted): `CharacterDrawWeapon.cpp` in today's `tu-character`: 372/364, 228 differing bytes.

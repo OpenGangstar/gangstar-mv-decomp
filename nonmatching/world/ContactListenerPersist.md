@@ -63,3 +63,5 @@ The blocks before 0x2aab8a and the first blocks of the vehicle part probably hav
 frequencies in retail. Block placement and the choice between the character and the constant for
 `fp` both depend on them. Compare the block dumps of form 4 for other ways of writing the wall
 conditions (an inline helper for "no owner or type 26" is untested).
+
+Free recheck 2026-12-25 (not counted): `ContactListenerPersist.patch` in today's `tu-physic-attributes`: 6100/6116 bytes, 4184 differing bytes.

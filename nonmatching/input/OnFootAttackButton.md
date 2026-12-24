@@ -46,3 +46,5 @@ No unit was created.
 | Character +1776 | `attackHeld` |
 | Weapon +112 | `cookTime` |
 | Weapon +163 | `triggerPressed` |
+
+Free recheck 2026-12-25 (not counted): OnFootAttackButton.cpp in today's tu-on-foot-control-handler: 724/728, 518 differing bytes.

@@ -55,3 +55,5 @@ needs another cause.
 
 Next step if a further attempt is allowed: the unchanged body inside `menufx.cpp`, on the unit's own classes. It should
 leave the 13 slot instructions only. Attempts: 6, unchanged; only the saved form was compiled.
+
+Free recheck 2026-12-25 (not counted): RenderFXPreloadGlyphs.cpp in today's tu-menufx: 480/480, 24 differing bytes.

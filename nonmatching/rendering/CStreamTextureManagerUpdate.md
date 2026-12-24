@@ -51,3 +51,5 @@ tests of the loop over `m_textures`:
   and freed them again, and `dom1` took them. For lower names, about eight
   more names must be free when `ch` runs. No source form with that effect is
   known.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/CStreamTextureManagerUpdate.cpp` in today's `tu-c-stream-texture-manager`: 488/488, 4 differing bytes.

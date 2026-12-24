@@ -23,3 +23,5 @@ block stood directly before the join and the memmove block jumped to it; ours ha
 memmove block. memmove is already declared as returning `void*`, so a return type is not the reason.
 
 No source form was found that gives this block order. There is no proposal.
+
+Free recheck 2026-12-25 (not counted), `SoundManager::stop` (0x36f650): `SoundManagerStop.cpp` in today's `tu-sound-manager`: 216/216, 8 differing bytes.

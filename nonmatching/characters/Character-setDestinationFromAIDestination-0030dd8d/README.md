@@ -34,3 +34,5 @@ Tried:
   `vector3d<float>` does. The saved source uses a plain struct, which gives a block copy and a larger frame. It should be rebuilt with the types of `Character.cpp`.
 - The door side is the constant 1 or 2 on the two early exits, so the two tests must be separate (nested `if`), not one `&&`, which folds to a range test.
 - Retail has the `isFriendly` result and `doorSide = 2` out of line and `chooseDoor` inline. The probabilities behind this were not worked out, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `CharacterSetDestinationFromAIDestination.cpp` in today's `tu-character`: 292/292, 195 differing bytes.

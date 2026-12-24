@@ -30,3 +30,5 @@ registers of the metatype loop agree.
 
 Give memcpy its own clamped length and give the loop the separately computed one, so that the loop
 bound gets a later SSA version than `i`.
+
+Free recheck 2026-12-25 (not counted): `SpawnZoneSpawn.cpp` in today's `SpawnPoint.cpp`: 910/908, 643 differing bytes.

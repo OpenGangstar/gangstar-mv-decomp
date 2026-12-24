@@ -28,3 +28,5 @@ getCoverPoint is static: (b2Shape*, float&, b2Vec2&, b2Segment&, bool, bool), re
 
 Read again against the listing, without a compile. Two ideas were rejected by reasoning: passing the normal to `getCoverPoint` as its output argument would leave
 the two stores, and assigning `behind` to `segment.p2` first should leave stores as the third form did. No new form.
+
+Free recheck 2026-12-25 (not counted): `CharacterTuNearMisses.cpp` in today's `tu-character`: 336/336, 38 differing bytes.

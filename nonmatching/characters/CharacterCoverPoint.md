@@ -31,3 +31,5 @@ used non-inlined (out-of-line COMDAT) b2Vec2 helpers, or a different
   GCC puts the older SSA name first and the reused load of p1 is older.
 - The test of the circle result is a branch in retail (`cmp; beq` to a shared -1) and arithmetic in ours. The cause is open.
 - No form explains all three, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `CharacterCoverPoint.cpp` in today's `tu-character`: 364/366, 173 differing bytes.

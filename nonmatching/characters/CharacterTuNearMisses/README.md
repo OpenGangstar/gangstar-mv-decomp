@@ -328,3 +328,18 @@ since round 25. Its last difference was the order of seven stack slots, which de
   A simulation of this walk over the final `-fdump-ipa-inline` list gives the end of the assembly exactly. The place in the source does not decide it.
 - `lowerWeapon` (0x317395) used an inline helper that was inlined late, so it and its callers came after `loadAnimationFiles`. It now calls
   `setAnimation2` directly (two extra forms; the first, through `playAnimation`, kept the wrong order). Retail has no symbol for the helper.
+
+- Free recheck 2026-12-25 (not counted): `rotate`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 204/204, 11 differing bytes.
+- Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
+- Free recheck 2026-12-25 (not counted): `detectIntruder`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 640/640, 232 differing bytes.
+- Free recheck 2026-12-25 (not counted): `collisionWithVehicle`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 962/962, 141 differing bytes.
+- Free recheck 2026-12-25 (not counted): `updatePhysic`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 950/950, 143 differing bytes.
+- Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.
+- Free recheck 2026-12-25 (not counted): `setProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1412/1420, 1237 differing bytes.
+- Free recheck 2026-12-25 (not counted): `getAttackableTarget`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 888/804, 597 differing bytes. The saved `insertCharacterOverflow` was replaced by the unit's own vector helper, so this size cannot be compared with the 804 bytes recorded above.
+- Free recheck 2026-12-25 (not counted): `meleeHit`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 840/840, 42 differing bytes.
+- Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
+- Free recheck 2026-12-25 (not counted): `getProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 6384/6392, 1139 differing bytes.
+- Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
+- Free recheck 2026-12-25 (not counted): `Update`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 3656/3656, 2410 differing bytes.
+- Free recheck 2026-12-25 (not counted): `aim(bool)`: `round21-misses.patch` in today's `tu-character`: 1448/1444, 513 differing bytes.

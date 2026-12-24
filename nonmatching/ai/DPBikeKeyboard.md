@@ -42,3 +42,5 @@ One way to reorder them is an explicit empty case that equals the default: GCC r
 into the gap. This was modelled with up to two empty cases in each gap and up to six before '1', at most seven in
 total, with every removal order for up to five and a sample above that. None gives retail's order. The solutions found
 in a wider model need a case between '2' and '3', which cannot exist. No proposal.
+
+Free recheck 2026-12-25 (not counted): `DPBikeKeyboard.cpp` in today's `tu-debug-console`: 304/304, 74 differing bytes.

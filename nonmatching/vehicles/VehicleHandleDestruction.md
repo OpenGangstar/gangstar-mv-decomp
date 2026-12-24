@@ -30,3 +30,5 @@ Make the block frequencies consistent. The `underWater` flag and the `destroyed`
 
 Form 5 was rebuilt unchanged in the current `Vehicle.cpp` and gives 1208 bytes, not the 1176 of the table. Shared code of the unit
 has changed since the form was saved, so the table can no longer be reproduced directly. The function was not analysed further.
+
+Free recheck 2026-12-25 (not counted): `VehicleHandleDestruction.cpp` in today's `Vehicle.cpp`: 1208/1168, 621 differing bytes.

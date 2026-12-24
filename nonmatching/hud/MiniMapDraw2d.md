@@ -85,3 +85,5 @@ Attempt 7 was compiled again unchanged: 1336 bytes, differences as above. Attemp
    constructors of irrlicht's `position2d` and `rect`. Whether GCC deletes those stores late enough is not known (low confidence).
 
 No proposal: the second cause is not certain. The first change alone would leave the register difference of `border`.
+
+Free recheck 2026-12-25 (not counted): MiniMapDraw2d.cpp in today's tu-mini-map: 1544/1340, 854 differing bytes.

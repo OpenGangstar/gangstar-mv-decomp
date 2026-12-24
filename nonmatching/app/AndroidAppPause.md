@@ -54,3 +54,5 @@ not be spent on a guess. Attempts: 5, unchanged.
 ## r21-d19
 
 Read again under the stop rule; nothing was compiled for this function and nothing was added to the analysis. Attempts: 5, unchanged.
+
+Free recheck 2026-12-25 (not counted): AndroidAppPause.cpp in today's tu-android-app: 148/148, 36 differing bytes.

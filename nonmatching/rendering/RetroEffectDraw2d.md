@@ -35,3 +35,5 @@ it through r3 at its place in the code, which explains why retail computes it af
 The number of uses of both values is the same in retail. A live range of 12 instead of 9 points for the address would be
 enough (1160 against 1175). So look for a form in which more values start or end between the first and the last store
 into `areas`. No such form is known yet, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/RetroEffectDraw2d.cpp` in today's `tu-retro-effect`: 608/592, 388 differing bytes. The unit's flags were used, not the saved form's `-finline-limit=60`.

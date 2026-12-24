@@ -52,3 +52,5 @@ The saved form reproduces 1216 of 1216 bytes only with `-fno-short-enums` added 
 the roles of r3 and r7 and the store order at the rear cap; the store of the sensor's virtual table; and the mass block, whose
 registers are shifted by one (r5 to r7, r7 to sl, sl to r9). The last one fits a reload that takes r5 as spill register for
 the 0x260 offset of the `bodyMass.I` store. No source form was found, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `VehicleCreateBody.cpp` in today's `Vehicle.cpp`: 1216/1216, 43 differing bytes.

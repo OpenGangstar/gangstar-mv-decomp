@@ -162,3 +162,11 @@ the PHI of its reload (`_442`, `_440`) belong to one variable, so no copy is nee
 value from `vehicle` on the equal edge, and `ldr r3; adds r0, r3, #0` copies the load. The third place is solved by the
 `getLevel()` getter described above. No source form that separates the two variables is known. No proposal; no new form was
 compiled (6 of 6 used).
+
+Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (ActorSetWeapon::setWeapon) in today's `tu-script-commands`: 328/324, 222 differing bytes.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (RaceStart::update) in today's `tu-script-commands`: 300/304, 98 differing bytes.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (UpdateCheckpoint) in today's `tu-script-commands`: 648/648, 297 differing bytes.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (ActorDriveBad::update) in today's `tu-script-commands`: 880/884, 561 differing bytes.

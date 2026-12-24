@@ -40,3 +40,5 @@ built before the sign, then scaled in a second statement:
 The order of the Z sum is not explained by this. PRE replaces `sign * 0` by a new PHI, and that PHI takes a recycled
 SSA version (80 in the saved form), which is below the version of `-heading.Z` (142) and therefore comes first. Retail
 needs it above. Which version it gets cannot be read from the saved form, so this is a low-confidence idea only.
+
+Free recheck 2026-12-25 (not counted): `FollowCameraPrivateInit.cpp` in today's `tu-follow-camera`: 680/680, 45 differing bytes.

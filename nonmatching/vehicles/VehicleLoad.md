@@ -37,3 +37,5 @@ Form 3 was rebuilt unchanged in the current unit, whose vector helper has change
   Retail also sets `i = 0` before the guard. The original loop therefore needs another exit prediction, or another shape.
   No form with this effect was found.
 - Differences 2 and 3 are unchanged. There is no proposal.
+
+Free recheck 2026-12-25 (not counted): `VehicleLoad.cpp` in today's `Vehicle.cpp`: 1484/1484, 209 differing bytes.

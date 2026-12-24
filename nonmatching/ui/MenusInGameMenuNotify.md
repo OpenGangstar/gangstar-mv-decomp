@@ -35,3 +35,5 @@ block has the frequency 122 and the block of sound 1734 has 532, so it comes lat
 calls has 420, but its successors keep values from before jump threading (2768 to 3898). With consistent values the simulator gives
 retail's order for many combinations in which that block has 500 to 3655. The guard is therefore probably written in a way that is not
 threaded, unlike `widget != ... || event != 1`. No source with a fitting probability was derived. Attempts: 6.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/ui/MenusInGameMenuNotify.cpp` in today's `tu-menu-state`: 252/252, 41 differing bytes.

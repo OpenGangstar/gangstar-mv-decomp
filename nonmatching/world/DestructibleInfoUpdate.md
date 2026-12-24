@@ -32,3 +32,5 @@ call, load, store and float operation of the second half agrees apart from regis
 
 Find what lowers the frequencies of the first half's unmap paths and of the angle selection.
 The register differences probably follow from those frequencies.
+
+Free recheck 2026-12-25 (not counted): `DestructibleInfoUpdate.cpp` in today's `tu-physic-attributes`: 1428/1436 bytes, 713 differing bytes.

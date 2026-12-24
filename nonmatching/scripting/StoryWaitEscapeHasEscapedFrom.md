@@ -51,3 +51,5 @@ temporaries, as in retail. What is left:
 - The three differences and the squared distance are in other registers.
 
 The other selected functions of the unit stay the same.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` in today's `tu-script-commands`: 280/264, 197 differing bytes.

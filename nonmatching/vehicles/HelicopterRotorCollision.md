@@ -41,3 +41,5 @@ colouring without moving the other registers.
   `[sp, #92]`. In the polygon branches the address comes from the call just before, in the same extended block, and the load stays
   `[ptr]`. In retail the circle block probably continues the block of the call too, and reads `crossing.X` directly in the
   subtraction and not through a copy.
+
+Free recheck 2026-12-25 (not counted): `HelicopterRotorCollision.cpp` in today's `tu-helicopter`: 1176/1176, 44 differing bytes.

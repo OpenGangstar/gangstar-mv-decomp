@@ -45,3 +45,5 @@ could give the 61% of the distance test in condition 2. The 39% of the branch be
 
 Since 2026-12-24 `MetroPath::updateVelocity` is matched in `src/game/world/Metro.cpp`, with a newer body than the one in
 `MetroVelocitySoundPos.patch`. Take only the `updateSoundPos` part of that patch.
+
+Free recheck 2026-12-25 (not counted): `MetroVelocitySoundPos.patch` in today's `Metro.cpp`: 320/324, 176 differing bytes.

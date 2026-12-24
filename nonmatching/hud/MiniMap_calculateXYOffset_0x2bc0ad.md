@@ -236,3 +236,5 @@ The C2 source was compiled again without a change. The sixth attempt was not use
   zero test directly. The cause is not known.
 
 Attempts: 5 of 6, unchanged.
+
+Free recheck 2026-12-25 (not counted): MiniMap_calculateXYOffset_0x2bc0ad.cpp in today's tu-mini-map: 1856/1856, 564 differing bytes.

@@ -57,3 +57,5 @@ wrong retail instruction ("0x2e4f84: not a Thumb BL/BLX").
 No changed form was compiled. The attempt count stays at 5.
 
 A model of the GCC 4.4 block reordering reproduces all 19 traces of the saved form. No complete form was found, so the last attempt was not used.
+
+Free recheck 2026-12-25 (not counted): `MissionUpdate.cpp` in today's `Mission.cpp`: 652/648, 402 differing bytes.

@@ -36,3 +36,5 @@ bool, early returns) were worse.
 
 The allocator serves `gear` directly after `this`, before the playing result, and so gives it r5. Retail serves the playing result
 first. The cause of the order was not established.
+
+Free recheck 2026-12-25 (not counted): `MotoDriveSfx.patch` in today's `Moto.cpp`: 516/516, 163 differing bytes.

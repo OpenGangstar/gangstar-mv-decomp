@@ -128,3 +128,5 @@ Without `gUseBatching` it only adds `city` to the root. Otherwise:
    run `PostBatchCompilationStep`, quantize the mesh and remove `city`.
 4. Call `buildMaterialList`, then for each poolable stream texture find the
    material that uses its pool texture and store the material and its index.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::load` (0x297a44): `GS3DStuffLoad.patch` in today's `tu-gs3dstuff`: 5160/5176, 3502 differing bytes.

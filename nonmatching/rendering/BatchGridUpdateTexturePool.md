@@ -79,3 +79,5 @@ offsets, operand orders, registers and block order come from the retail listing.
 
 The best form to continue from is attempt 6 with the two counters back to `unsigned int`. It was not compiled. By the
 two results above it should differ from retail only at point 2 and in the stack slots.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridUpdateTexturePool.cpp` in today's `tu-batch-grid`: 1716/1720, 682 differing bytes. The unit's own `_Bit_iter::operator+` was kept, because matched functions use it.

@@ -33,3 +33,5 @@ form that reverses this order should match. Attempts so far: 5.
 No proposal (0x31ff78). Retail loads the `duration` pointer (r7) before a library call when registers are allocated, and keeps
 the loop end in r8. In the saved form the loop end (cost 12832) and the pointer (12800) are almost equal at the spill
 choice. No form that reverses them was found. Attempts so far: 5.
+
+Free recheck 2026-12-25 (not counted): `DayTimeAdjustTime.cpp` in today's `tu-day-time`: 276/276 bytes, 25 differing bytes.

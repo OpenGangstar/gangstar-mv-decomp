@@ -36,3 +36,5 @@ Nothing was compiled; attempts stay at 6.
 - `find_index` 0x3b0e04 shows the same pattern of the string class. It is still open in this unit.
 
 The join loop has no form that is known to work, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): RenderFXSearchIndexInit.cpp in today's tu-menufx: 476/472, 319 differing bytes.

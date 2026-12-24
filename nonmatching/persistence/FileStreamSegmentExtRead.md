@@ -42,3 +42,5 @@ over the limit of 6, and no new form was compiled. The saved source, unchanged, 
 (`-finline-limit=80`, `-fstack-protector`): 352 bytes against 544, because the overflow path is no longer
 inlined. The source also names the vector constructor clone through an assembler label, which the
 unit rules do not allow, so it cannot be used as it is.
+
+Free recheck 2026-12-25 (not counted), `operator>>(ReadFileStream&, SSegmentExt&)` (0x2956f0): `FileStreamSegmentExtRead.cpp` in today's `tu-gs3dstuff`: 300/544, 186 differing bytes.

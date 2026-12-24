@@ -55,3 +55,5 @@ approved text is a change to this file and its body does not fit the names of th
 Result: 728/728 bytes with 175 differing bytes outside relocations, the first at +0x92. That is the count recorded
 for form 3, so the conditional expression most likely had no effect. The predicted block order did not appear.
 The two objects were not compared with each other.
+
+Free recheck 2026-12-25 (not counted): PlayerRespawn.cpp in today's tu-player: 728/728, 175 differing bytes.

@@ -86,3 +86,5 @@ registers before the last attempt is worth using.
 
 The matched West Coast Hustle counterpart was compared again. It reaches its layout and registers with hints that create no code, which
 are not ordinary source. No natural form was found that gives the same effect. The last attempt stays unused. Attempts: 5 of 6.
+
+Free recheck 2026-12-25 (not counted): `PhysicComputeShortestPath.patch` in today's `tu-physic-attributes`: 1960/1984 bytes, 1587 differing bytes.

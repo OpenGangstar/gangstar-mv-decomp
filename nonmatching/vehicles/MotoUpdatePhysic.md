@@ -56,3 +56,5 @@ No form was compiled for this check, so the last attempt is still open.
 ## Round 21 (r21-d21)
 
 Read again without a compile. The five differences above are not all explained, so the last attempt is still open (5 of 6).
+
+Free recheck 2026-12-25 (not counted): `MotoUpdatePhysic.cpp` in today's `Moto.cpp`: 8240/8260, 5603 differing bytes.

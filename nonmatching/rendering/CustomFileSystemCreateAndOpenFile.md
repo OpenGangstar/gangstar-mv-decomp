@@ -35,3 +35,5 @@ as an attempt: attempts so far 9 (before round 21: 6). None gave retail's code. 
 the local was set to 0 before the return, the base call's result stayed in r0, as in retail. Zero and the opened file still went through r6.
 Retail copies the file to r0 before it tests `isOpen()`. That fits a copy block with one predecessor that if-conversion moves above
 the branch (inferred, not shown).
+
+Free recheck 2026-12-25 (not counted): `CustomFileSystemCreateAndOpenFile.cpp` in today's `CCustomFileSystem.cpp`: 192/224, 125 differing bytes. The unit has no `-fstack-protector`, and its flags were not changed.

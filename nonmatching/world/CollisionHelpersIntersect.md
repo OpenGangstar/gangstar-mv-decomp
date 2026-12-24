@@ -42,3 +42,5 @@ The saved form was recompiled unchanged: 696 of 704 bytes, as recorded. No chang
 
 There is no complete proposal because of the last point. The first two changes belong in any later attempt.
 Attempts used: 6 of 6.
+
+Free recheck 2026-12-25 (not counted): `CollisionHelpersIntersect.cpp` in today's `tu-collision-helpers`: 704/704 bytes, 169 differing bytes.

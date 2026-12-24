@@ -3225,3 +3225,9 @@ The repository reaches 7,743/8,016 functions and 678,704/915,850 code bytes.
 [tu-batch-23.md](docs/matches/tu-batch-23.md) adds 2 functions (3,456 bytes) and
 `got-tools-v3.7.18`.
 The repository reaches 7,745/8,016 functions and 682,160/915,850 code bytes.
+
+### TU rollout batch 24
+
+[tu-batch-24.md](docs/matches/tu-batch-24.md) adds 2 functions (278 bytes)
+from a recheck of saved near misses.
+The repository reaches 7,747/8,016 functions and 682,438/915,850 code bytes.

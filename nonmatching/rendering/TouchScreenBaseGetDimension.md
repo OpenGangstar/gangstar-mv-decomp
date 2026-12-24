@@ -29,3 +29,5 @@ The saved form was rebuilt unchanged (168 of 168 bytes). Retail agrees with `std
 saved form two traces compete with an equal 50% edge, and the longer one wins, which puts the x arm out of line. The 12
 extra bytes of the 180-byte forms are a copy of the y test that block reordering makes. The cause is probably which
 values are merged when GCC leaves SSA form. No source form was found, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): `TouchScreenBaseGetDimension.cpp` in today's `TouchScreenBase.cpp`: 168/168, 64 differing bytes.

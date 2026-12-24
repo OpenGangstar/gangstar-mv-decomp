@@ -10172,6 +10172,10 @@
         "_ZN7ASprite8RendererC2EN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
           "kind": "code",
           "address": "0x3651ed"
+        },
+        "_ZNK7ASprite11PaintAFrameEiiiii": {
+          "kind": "code",
+          "address": "0x364825"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -33143,15 +33147,14 @@
         "_ZN8RenderFX14TraceHierarchyEPN7gameswf9characterEii": {
           "kind": "code",
           "address": "0x3b15ad"
+        },
+        "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE": {
+          "kind": "code",
+          "address": "0x3b4ca5"
         }
       },
       "verification_mode": "miami_tu_v1",
       "external_functions": {
-        "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE": {
-          "address": "0x3b4ca5",
-          "size": 202,
-          "sha256": "4b7a5ee23a2d4a5ba8ca936ca9a26cc002d6308a2c8e391c9555e7bf0cf4f19c"
-        },
         "_ZN6MenuFX7SetMenuEPKcb": {
           "address": "0x3b521d",
           "size": 712,

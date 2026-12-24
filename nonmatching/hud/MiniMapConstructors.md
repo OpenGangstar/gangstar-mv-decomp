@@ -32,3 +32,5 @@ No proposal. Retail keeps both coordinates of a corner in registers before the f
 survives the call. The scheduler later moves its load down past the library call. Ours delays each load to its sum. The
 source probably reads both coordinates of a corner first and then writes them, but the form that also gives the
 order X, Y for the upper corner was not found. Attempts so far: 6.
+
+Free recheck 2026-12-25 (not counted): MiniMapConstructors.cpp in today's tu-mini-map: C1 0x2bbeb4 and C2 0x2bbf7c, each 280/200, 164 differing bytes.

@@ -51,3 +51,5 @@ relocated fields, the first at +0x6. The other functions of the unit keep their 
 - Retail has a second `movs r0, #0; b` return at the very end (+0xf4). Ours branches to the shared one.
 
 The bool therefore did not give the predicted order, and the local reference to the base did not give retail's registers.
+
+Free recheck 2026-12-25 (not counted): `CharacterSetAnimation2.cpp` in today's `tu-character`: 252/252, 110 differing bytes.

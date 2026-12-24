@@ -49,3 +49,5 @@ variants end the attempts). Compared with the exact functions around it, the sav
 
 There is no complete proposal because of the block order. The first two changes belong in any later attempt. Attempts used: 4,
 with the stop rule reached.
+
+Free recheck 2026-12-25 (not counted), `CameraManager::updateFreeLook` (0x351048): `CameraManagerFreeLook.cpp` in today's `tu-camera-manager`: 692/668, 443 differing bytes.

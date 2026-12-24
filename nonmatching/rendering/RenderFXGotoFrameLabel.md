@@ -32,3 +32,5 @@ type test gives 99.96%), which makes target (1015) beat `play` (854) and the sp 
 Both orders turn round when that block runs at about 0.60 or less of the entry. So the hint on the type test is wrong:
 retail has a type test with a probability between about 50% and 85% that still falls through. Candidates are a `switch`
 with one case on the test, or gameswf's `cast_to<sprite_instance>(character)` helper followed by `if (sprite)`.
+
+Free recheck 2026-12-25 (not counted): RenderFXGotoFrameLabel.cpp in today's tu-menufx: 160/160, 9 differing bytes.

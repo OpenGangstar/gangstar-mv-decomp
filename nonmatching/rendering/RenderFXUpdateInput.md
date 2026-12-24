@@ -43,3 +43,5 @@ the unit. This was seen on a neutral snippet, where 20 extra declarations moved 
 
 Next step if more attempts are allowed: declare the variables in retail's order above. The two weights and the load of
 `originY` stay unexplained, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted): RenderFXUpdateInput.cpp in today's tu-menufx: 840/840, 423 differing bytes.

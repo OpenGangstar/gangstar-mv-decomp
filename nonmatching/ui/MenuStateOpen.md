@@ -49,3 +49,7 @@ order without a section attribute.
 
 Matched in `tu-menu-state` since round 16 (D0, D1 and D2), so `MenuStateOpen.cpp` no longer holds it. The cause of the
 last difference is described at `extern template class array<int>;` in `src/game/ui/MenuState.cpp`. `MenuStateOpen.cpp` was not compiled again after that cut.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/ui/MenuStateOpen.cpp` (ServiceCarRental C1 and C2 each) in today's `tu-menu-state`: 80/80, 1 differing bytes.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/ui/MenuStateOpen.cpp` (ServiceWeaponShop C1 and C2 each) in today's `tu-menu-state`: 88/88, 0 differing bytes. The verifier refuses the unit: `MISMATCH (ValueError): generic GOT: .rodata: retail jump table span holds named symbols`. The adapted source is in `MenuStateServiceWeaponShop.patch`.

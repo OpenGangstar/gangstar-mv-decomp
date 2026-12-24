@@ -28,3 +28,5 @@ the `isSoundPlaying` test stays at or below 47%.
 The positive form of West Coast Hustle's Apple branch, with `stop` in a final `else`, changes the range tests to
 values that work. In a snippet, however, the two-armed test then gets 50%, and the simulation fails with that.
 No proposal.
+
+Free recheck 2026-12-25 (not counted): `CarSoundsUpdateRumbleSound.cpp` in today's `tu-car-sounds`: 252/252, 38 differing bytes.

@@ -116,3 +116,5 @@ SSA names without adding instructions:
 A form with these three points is the most likely next one, because it follows a matched function and changes exactly what the remaining
 differences depend on. Form 4 showed that reading `surface` after the link is worse in edge 2, so that point needs care. The effect on the
 stack slots and on the two products could not be derived, so there is no proposal. Attempts so far: 7.
+
+Free recheck 2026-12-25 (not counted): `PhysicIntersectSegmentWithHeightMap.patch` in today's `tu-physic-attributes`: 4542/4542 bytes, 143 differing bytes.

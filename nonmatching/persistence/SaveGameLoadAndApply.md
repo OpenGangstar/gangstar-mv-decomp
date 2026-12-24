@@ -48,3 +48,5 @@ that knowledge and may merge the two copies.
 The compiler clone of `_M_insert_overflow` is 88 bytes, the same size as retail's local
 clone at 0x2cbf64; its bytes were not compared. A match would need it as a verified local
 extra, as in `tu-achievements`.
+
+Free recheck 2026-12-25 (not counted): `SaveGameLoadAndApply.patch` in today's `SaveGame.cpp`: 2640/2652, 1884 differing bytes.

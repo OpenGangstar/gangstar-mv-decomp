@@ -57,3 +57,5 @@ The exchange of r6 and r7 is decided by the allocation order of two values: the 
 (cost 12448, priority 1383). The width is taken first and gets r6. Retail needs the width below the left edge. That would happen if the
 width were two values, for example one that is local to the block with `width / 2`. The exchanged stores at +0x31e follow from the same
 exchange. No natural source form was found. Nothing changed was compiled.
+
+Free recheck 2026-12-25 (not counted): MenuManagerZoomMap.cpp in today's tu-menu-manager-map: 928/928, 23 differing bytes.

@@ -72,3 +72,5 @@ What is left is one register exchange inside the weapon drop:
 With the result in r7, retail uses `subs r7, r0, #0` and `str r7, [r4, r6]`, where ours needs `mov r8, r0; cmp r0, #0`
 and `mov r3, r8; str r3, [r4, r6]`. That accounts for the size. In the same block, retail schedules the address of the
 temporary and `adds r1, r4, #0` earlier. All other instructions are equal.
+
+Free recheck 2026-12-25 (not counted): `nonmatching/ai/NPCDie.patch` in today's `tu-npc`: 256/252, 104 differing bytes.

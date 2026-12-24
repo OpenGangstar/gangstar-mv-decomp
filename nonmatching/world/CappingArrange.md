@@ -24,3 +24,5 @@ Cause of the block order: the block that joins the null returns has frequency 15
 order. Early `return ShapePair(0, 0)` after the capping test raises the first to about 2125. Two more things are needed and not found: both capping flags are only
 moved up when a null return stands between them and the join, and the last owner test sends the non-null case to the last block with less than
 50%. No complete form. Attempts: 8, over the limit.
+
+Free recheck 2026-12-25 (not counted): `CappingArrange.cpp` in today's `tu-physic-attributes`: 184/188 bytes, 59 differing bytes.

@@ -40,3 +40,5 @@ locals, inline getters, `switch`, inverted copies, a value chosen before the con
 removes the second test in all of them except two. It stays if the bit is read once as a bit-field and once through a
 mask, but then the word is loaded twice, which retail does not do. It also stays if the choice is made before the
 condition, but then its block is not inside the condition. None of these explains retail's single load with two tests.
+
+Free recheck 2026-12-25 (not counted): `MotoCarSounds.cpp` in today's `Moto.cpp`: 438/464, 247 differing bytes.

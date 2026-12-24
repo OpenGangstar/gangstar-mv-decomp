@@ -55,3 +55,9 @@ What raises region above left X in retail is not known. There is no proposal.
 No changed form was compiled. The attempt count stays at 6.
 
 Only the high registers differ. Thumb hands them out in the order r8, sl, r9, fp, so retail ranks `region` before the left bound before the slot count. The saved form has 619, 755 and 674. `region` needs a higher weight on the later compares. An early `return false` in a helper leaves 61 percent for continuing, which would be enough, but a helper this small is inlined early and the probabilities fall back to 50 percent. No complete form is known.
+
+Free recheck 2026-12-25 (not counted): `TouchScreenBaseRegions.cpp` in today's `TouchScreenBase.cpp` (0x3675d4): 150/150, 8 differing bytes.
+
+Free recheck 2026-12-25 (not counted): `TouchScreenBaseRegions.cpp` in today's `TouchScreenBase.cpp` (0x36753c): 150/150, 8 differing bytes.
+
+Free recheck 2026-12-25 (not counted): `TouchScreenBaseRegions.cpp` in today's `TouchScreenBase.cpp` (0x3674a8): 148/148, 8 differing bytes.

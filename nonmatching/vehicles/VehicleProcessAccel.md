@@ -39,3 +39,5 @@ the statics is therefore not the cause of this difference.
 No changed form was compiled. The attempt count stays at 6.
 
 The `t < 1` block has a frequency of 2628 and is placed in round 2, before the block for gear 1 (1472). Retail needs it below 2000. It would then follow the block for gear 1, and GCC would copy the `t < 0` test there, as in retail. No source form is known.
+
+Free recheck 2026-12-25 (not counted): `VehicleProcessAccel.cpp` in today's `Vehicle.cpp`: 432/440, 222 differing bytes.
