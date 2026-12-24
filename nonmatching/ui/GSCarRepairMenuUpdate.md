@@ -30,6 +30,10 @@ Kept source (attempt 2): 352 bytes, the same size as retail. non_reloc_diff is 6
 | 5 | Case reorder | no change |
 | 6 | `-fno-crossjumping` | 360 bytes |
 
+Worker r21-d4 (nothing new compiled, still 6 attempts): cause found. GCC keeps the merged tail of case 0 and case 2 in the
+block that comes later in the source, and the if-conversion after reload only moves the constant of a block that ends
+in a jump. So the default case stands after case 2. The full text is in the round 21 proposal for 0x2994a0 and waits
+for the user's permission.
 ## Round 21: the approved extra attempt (attempts so far: 9)
 
 The count is the 6 above, 2 snippets of round 21 that repeated statements of this function, and this one.
