@@ -31098,6 +31098,10 @@
         "_Z8VoxAllocjN3vox10VoxMemHintE": {
           "address": "0x28172d",
           "kind": "code"
+        },
+        "_Z10StartBlockjPc": {
+          "kind": "code",
+          "address": "0x281735"
         }
       },
       "external_functions": {
