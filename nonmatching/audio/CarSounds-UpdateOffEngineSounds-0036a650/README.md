@@ -5,8 +5,8 @@
 - Mode: `miami_got_generic_v1`. GOT globals: `CarSounds::s_SoundCallbacks`,
   `CarSounds::s_onOffCrossFadeDuration`.
 - Flags: usual Thumb set plus `-fno-rtti`.
-- Attempts: 6 of 6 (1 legacy-b, 5 r8-weapon). At the limit.
-- Best (this file): 608 vs 608 bytes, 185 differing bytes outside relocations,
+- Attempts: 12 (1 legacy-b, 5 r8-weapon, 6 r29-w5).
+- Best (this file, attempt 12): 608 vs 608 bytes, 92 differing bytes outside relocations,
   measured inside `src/game/audio/CarSounds.cpp` (unit `tu-car-sounds`), where all
   54 selected functions stay the same.
 
@@ -49,3 +49,33 @@ retail's registers for those two values (id in r9, channel at sp+12).
    first. In GCC's block reordering the last ladder edge has frequency 316 here and
    needs 444. Retail's source therefore gives the volume ladder a higher estimated
    frequency than the nested tests do.
+
+## Round 29 (attempts 7 to 12, parked)
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 7 | WCH conditions with `rpm` read directly, `channel` before `id` | 608 | 404 |
+| 8 | nested tests, silent range held in a `bool` | 600 | 469 |
+| 9 | nested tests, `offEngineActive` tested with a `switch` | 612 | 484 |
+| 10 | nested tests, silent range on a local copy of `rpm`, lower limit first | 604 | 243 |
+| 11 | nested tests, playing range on a local copy of `rpm`, upper limit first | 596 | 466 |
+| 12 | as 10 with the upper limit first (now this file) | 608 | 92 |
+
+All of them load `channel` before `id`.
+
+What the dumps show:
+
+- Block order. The volume ladder's last test needs an estimated frequency of 444, a fifth of the entry frequency, to
+  stay in line. That requires a body frequency of about 2504 in a loop of 5883; two separate silent tests give 1779. When
+  both operands are plain locals GCC merges the two silent tests into one with 50 percent, and the body reaches 2515. Attempts
+  10 and 12 then have retail's block order in full. Merged tests come out in reverse source order.
+- Multiplying every loop frequency of the earlier form by 1.44 to 1.75 gives the same order in the simulator, so a higher
+  probability of the `offEngineActive` test is the other possible explanation. The `switch` raises it to 61 percent but moves the return block.
+- Registers. Retail has `id` in r9, `playing` in fp and spills `channel` (sp+12) and `upper` (sp+16). In attempt 12 the
+  allocator's priorities are id 1070, channel 861, upper 746, playing 705, so `channel` gets fp and `playing` is spilled. All
+  stack slot differences follow from this.
+- Retail compares the silent limits as `cmp limit, rpm`, as the version that reads the member does. The local copy gives the
+  reverse. The merged test is therefore probably not retail's own source, only something with the same frequencies.
+
+Next: a form with these frequencies that reads the member in the silent test and gives `playing` a higher priority than
+`channel`. Attempts: 12.

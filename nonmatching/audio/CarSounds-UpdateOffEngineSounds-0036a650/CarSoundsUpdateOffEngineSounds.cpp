@@ -80,8 +80,8 @@ void CarSounds::UpdateOffEngineSounds()
 
     previousUpper = 0;
     for (i = 0; i < offEngineCount; ++i) {
-        id = offEngineIds[i];
         channel = offEngineChannels[i];
+        id = offEngineIds[i];
         reference = offEngineReferenceRpm[i];
         lower = offEngineLowerRpm[i];
         upper = offEngineUpperRpm[i];
@@ -100,9 +100,12 @@ void CarSounds::UpdateOffEngineSounds()
                 previousUpper = upper;
                 continue;
             }
-        } else if (rpm < lower || rpm > upper) {
-            previousUpper = upper;
-            continue;
+        } else {
+            const int currentRpm = rpm;
+            if (currentRpm > upper || currentRpm < lower) {
+                previousUpper = upper;
+                continue;
+            }
         }
         pitch = static_cast<float>(rpm) / static_cast<float>(reference);
         if (rpm < lower)
