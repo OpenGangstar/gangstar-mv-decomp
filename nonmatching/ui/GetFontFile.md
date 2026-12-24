@@ -30,3 +30,5 @@ first test probably does not compare a pointer when the predictor runs. No sourc
 two cold blocks is also reversed in retail.
 
 There is no complete proposal. Attempts used: 7 (limit 6).
+
+Free recheck 2026-12-25 (not counted), `get_fontfile` (0x3579d8): `GetFontFile.cpp` in today's `tu-menu-manager`: 368/368, 142 differing bytes.

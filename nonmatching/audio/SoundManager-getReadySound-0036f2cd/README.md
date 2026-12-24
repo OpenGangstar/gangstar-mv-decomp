@@ -65,3 +65,5 @@ exact at object level. The pool was not checked by the linker.
   has 97%. The latch then has frequency 310 and the creation path 240, and the register costs follow from that.
 
 The causes in the source were not found. No proposal.
+
+Free recheck 2026-12-25 (not counted), `SoundManager::_getReadySound` (0x36f2cc): `SoundManagerGetReadySound.cpp` in today's `tu-sound-manager`: 272/276, 193 differing bytes.

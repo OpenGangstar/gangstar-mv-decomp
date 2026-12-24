@@ -40,3 +40,5 @@ or 200 B against 204 B:
 All forms lack the retail copy `adds r3, r1, #0` before `ldr r1, [r3, #12]`. In retail the three
 player checks jump to that load with the player field in r3, so GCC replaced `object` by the
 equal field value on those edges.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::forceDespawn` (0x2900bc): `GS3DStuffForceDespawn.cpp` in today's `tu-gs3dstuff`: 200/204, 151 differing bytes.

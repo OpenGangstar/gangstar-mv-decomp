@@ -55,3 +55,7 @@ the loop:
 - the player position's address is in a stack slot in retail, in sl in attempt 6.
 
 Attempts missing from the tables have no recorded size.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::checkForDespawn` (0x291dec): `GS3DStuffProximityDespawn.cpp` in today's `tu-gs3dstuff`: 956/956, 55 differing bytes.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::checkVehicleProximity` (0x29033c): `GS3DStuffProximityDespawn.cpp` in today's `tu-gs3dstuff`: 884/892, 651 differing bytes.

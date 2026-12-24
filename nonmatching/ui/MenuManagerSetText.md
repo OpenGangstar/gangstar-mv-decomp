@@ -76,3 +76,5 @@ form with the same reloads.
   sites the way retail does.
 - Do not drop `-fno-tree-pre`. It is the only change that removed the
   per-case result copies.
+
+Free recheck 2026-12-25 (not counted), `MenuManager::setText` (0x354e08): `MenuManagerSetText.cpp` in today's `tu-menu-manager`: 1192/1132, 809 differing bytes.

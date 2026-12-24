@@ -42,3 +42,5 @@ The only difference is that r6 and r7 are swapped. The register allocator ranks 
 IsVisible result (21384), and both have 9 as the divisor. Retail needs the result first. That
 requires the `index < count` arm that loads the widget to have a probability below about 36 percent, and
 at least 33 percent for block reordering to keep it inline. It is 50 percent here. No form was found.
+
+Free recheck 2026-12-25 (not counted), `MenuManager::updateWidgetVisibility` (0x3555b8): `MenuManagerWidgetVisibility.cpp` in today's `tu-menu-manager`: 126/126, 5 differing bytes.

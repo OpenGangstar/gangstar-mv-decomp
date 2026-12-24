@@ -27,3 +27,5 @@ the cone test slightly, less than `__builtin_expect` does, is the next thing to 
 
 The saved source was read only; no command was run on this function and nothing was compiled. No new lead beyond the frequency of the block after the cone test.
 Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted), `Weapon::AOEDamage` (0x2c5c40): `WeaponAOEDamage.cpp` in today's `tu-weapon`: 768/768, 14 differing bytes.

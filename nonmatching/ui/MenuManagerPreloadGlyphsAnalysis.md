@@ -17,3 +17,5 @@ A different return type of `setMenuFXText` does not explain this: it only remove
 dependence of the field load on the stack argument was also considered, but it would raise the stack argument above
 the r0 copy, which contradicts retail. No single change was found that covers all five instructions, so there is no
 proposal.
+
+Free recheck 2026-12-25 (not counted), `MenuManager::preloadGlyphs` (0x35615c): `MenuManagerPreloadGlyphs.cpp` of worker legacy-b in today's `tu-menu-manager`: 448/448, 14 differing bytes.

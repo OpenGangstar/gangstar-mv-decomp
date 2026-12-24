@@ -63,3 +63,5 @@ Items 3 and 4 change the number of SSA names, so they may move item 1 too.
 `gPayFine` is the byte that guards `subCash`, `gUseBatching` the one that
 guards `updateStreaming`. `isFirstFrame` is the function's own static at
 0x677284.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::update` (0x293cbc): `GS3DStuffUpdate.cpp` in today's `tu-gs3dstuff`: 2860/2860, 44 differing bytes.

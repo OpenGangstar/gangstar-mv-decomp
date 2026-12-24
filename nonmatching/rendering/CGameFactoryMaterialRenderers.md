@@ -51,3 +51,7 @@ plus the part of 8 times the hard-register reference frequency that exceeds 16 t
 - CGameFactory: `driver` has 1520 and the address of the local environment 1912. Retail has `driver` above it.
 
 No source form with these frequencies is known, so there is no proposal.
+
+Free recheck 2026-12-25 (not counted), `CLightFactory::createMaterialRenderer` (0x2da524): `CGameFactoryMaterialRenderers.cpp` in today's `tu-cgame-factory`: 312/312, 79 differing bytes.
+
+Free recheck 2026-12-25 (not counted), `CGameFactory::createMaterialRenderer` (0x2da65c): `CGameFactoryMaterialRenderers.cpp` in today's `tu-cgame-factory`: 332/340, 242 differing bytes.

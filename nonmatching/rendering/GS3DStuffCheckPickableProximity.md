@@ -43,3 +43,5 @@ equal, so difference 3 is gone. 131 against 131 instructions.
    first, so its load has fewer dependents or its store more. This is not explained.
 
 No complete form can be proposed.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::checkPickableProximity` (0x2901fc): `GS3DStuffCheckPickableProximity.cpp` in today's `tu-gs3dstuff`: 324/320, 122 differing bytes.

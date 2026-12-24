@@ -32,3 +32,5 @@ Tried, without effect:
   `-fno-rerun-cse-after-loop`, `-fno-tree-loop-im`, `-fno-ivopts`,
   `-fno-ira-coalesce`, `-fira-algorithm=priority`, `-finline-limit=50`
   and `-fno-schedule-insns2` (some of these made the diff worse).
+
+Free recheck 2026-12-25 (not counted), `PostBatchCompilationStep` (0x296140): `PostBatchCompilationStep.cpp` in today's `tu-gs3dstuff`: 188/172, 145 differing bytes.

@@ -28,3 +28,5 @@ What is left:
   from 0x354 on.
 
 Attempts missing from the table have no recorded size.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::drawShape` (0x2933c8): `GS3DStuffDrawShape.cpp` in today's `tu-gs3dstuff`: 1084/1080, 718 differing bytes.

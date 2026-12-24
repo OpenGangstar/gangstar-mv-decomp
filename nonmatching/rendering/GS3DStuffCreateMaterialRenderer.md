@@ -24,3 +24,5 @@ Lead: keep `const bool isType25` in the first condition and in one later
 condition (so that it is not folded back), with `type == 25` in the state chain.
 
 Attempts missing from the tables have no recorded size.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::CreateMaterialRenderer` (0x2976ec): `GS3DStuffCreateMaterialRenderer.cpp` in today's `tu-gs3dstuff`: 852/856, 462 differing bytes.

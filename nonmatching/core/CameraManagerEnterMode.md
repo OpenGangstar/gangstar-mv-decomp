@@ -32,3 +32,5 @@ priority of the Y load and store. That explains the exchanged loads and the move
 its registers in rotation, so retail is one step ahead at this point, while the second `begin` and the other branch
 are equal. A change in `begin` itself would affect all four expansions, so the cause should lie between the two
 `getPosition` calls and the first `begin`. It was not found.
+
+Free recheck 2026-12-25 (not counted), `CameraManager::enterMode` (0x3509a8): `CameraManagerEnterMode.cpp` in today's `tu-camera-manager`: 524/524, 17 differing bytes.

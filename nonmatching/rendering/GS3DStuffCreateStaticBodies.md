@@ -36,3 +36,5 @@ Other differences: retail has `body` in r7 and 0.0f in r5; ours swaps them.
 Selecting the function also needs a local clone at 0x2914c4 (28 B, the
 `std::vector<b2Body*>` constructor, written here as `constructEmptyBodyVector`)
 and a string pool that extends past 0x5b8508 ("Circle", "circle").
+
+Free recheck 2026-12-25 (not counted), `SCustomBatchCompileCallback::CreateStaticBodies` (0x295130): `GS3DStuffCreateStaticBodies.cpp` in today's `tu-gs3dstuff`: 1408/1472, 868 differing bytes.

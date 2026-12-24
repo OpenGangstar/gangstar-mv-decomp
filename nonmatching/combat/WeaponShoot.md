@@ -62,3 +62,5 @@ Attempts: 6, unchanged.
 Read only; nothing was compiled. An untested idea for the entry probability of 22% to 29%: a round 21 finding of another worker says that tests in an
 inline bool function get a lower exit estimate than the same tests followed by `return`. The `isReady` test could stand in such a helper.
 Confidence is low. Attempts: 6, unchanged.
+
+Free recheck 2026-12-25 (not counted), `Weapon::shoot` (0x2c707c): `WeaponShoot.cpp` in today's `tu-weapon`: 752/752, 471 differing bytes.

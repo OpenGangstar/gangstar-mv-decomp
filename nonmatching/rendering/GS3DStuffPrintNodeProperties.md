@@ -80,3 +80,5 @@ at 61 %) has not been tried.
 still the priority of `count`, 633 where retail needs a value between those of the text end (720) and `depth` (825). A 61 % prediction of
 `if (recursive)` would give about 757. GCC only makes that prediction if the other branch leads straight to a block that ends in the return, and here
 the destructor of the string stands in between. No source form that removes it was found. The attempt count does not change.
+
+Free recheck 2026-12-25 (not counted), `GS3DStuff::PrintNodeProperties` (0x29697c): `GS3DStuffPrintNodeProperties.cpp` in today's `tu-gs3dstuff`: 400/400, 6 differing bytes.

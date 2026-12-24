@@ -32,3 +32,5 @@ branch to the block that copies into `mainClip` must be 28% instead of 13.7%. 28
 `isSubAnimation` call in the same block. So in the original that call was not in the first block of the branch. No natural
 form that separates them was found. The scratch registers r1 and r2 of the two copy blocks are also exchanged, which suggests that the default block comes
 before this one in the source.
+
+Free recheck 2026-12-25 (not counted), `CharacterAnimator::setSubAnimation` (0x335364): `CharacterAnimatorSetSubAnimation.cpp` in today's `tu-character-animator`: 326/328, 251 differing bytes.

@@ -25,3 +25,5 @@ arm-eabi-gcc -O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-section
 
 C1 and C2 are above. The ledger records four more attempts by worker misc-2, without the forms ("same 198B/reload
 issue"). It is not certain that those four exclude C1 and C2, so the higher count is used.
+
+Free recheck 2026-12-25 (not counted), `TrailMgr::AllocTrailList` (0x2e2b0c): `TrailMgrAllocTrailList.cpp` in today's `tu-trail-mgr`: 198/216, 180 differing bytes.
