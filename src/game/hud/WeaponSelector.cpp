@@ -1,8 +1,5 @@
 // WeaponSelector.cpp: Miami translation unit (retail file symbol index 3880).
-// Reconstructed from Miami retail assembly. drawNumber, drawAmmo and the static
-// initializer are not matched yet.
-// Reconstructed from Miami retail assembly. setWeapon, drawNumber and
-// drawAmmo are not matched yet.
+// Reconstructed from Miami retail assembly. drawNumber is not matched yet.
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h. See src/game/world/WCH-LICENSE.txt.
 // Miami chain: HudElement (88 B) <- VirtualButton (+88) <- AnimatedButton
@@ -22,7 +19,18 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
-class ASprite;
+struct SpriteBounds {
+    int left, right, top, bottom;
+};
+
+class ASprite {
+public:
+    const SpriteBounds& GetFrameBoundingRect(int frame) const;
+    void PaintFrame(int frame, int x, int y, int flags) const;
+    int GetFrameWidth(int frame) const { return GetFrameBoundingRect(frame).right - GetFrameBoundingRect(frame).left; }
+};
+
+class WeaponInfos;
 
 class AnimObject {
 public:
@@ -39,6 +47,14 @@ public:
 class Weapon {
 public:
     int getWeaponType() const;
+    int getAmmoType() const;
+    int getClip() const;
+};
+
+class WeaponManager {
+public:
+    static WeaponManager* s_weaponManager;
+    int getAmmo(int ammoType, WeaponInfos& infos);
 };
 
 class IEvent {
@@ -95,6 +111,43 @@ public:
 
 class Player {
 public:
+    virtual void unknownPlayerSlot0();
+    virtual void unknownPlayerSlot1();
+    virtual void unknownPlayerSlot2();
+    virtual void unknownPlayerSlot3();
+    virtual void unknownPlayerSlot4();
+    virtual void unknownPlayerSlot5();
+    virtual void unknownPlayerSlot6();
+    virtual void unknownPlayerSlot7();
+    virtual void unknownPlayerSlot8();
+    virtual void unknownPlayerSlot9();
+    virtual void unknownPlayerSlot10();
+    virtual void unknownPlayerSlot11();
+    virtual void unknownPlayerSlot12();
+    virtual void unknownPlayerSlot13();
+    virtual void unknownPlayerSlot14();
+    virtual void unknownPlayerSlot15();
+    virtual void unknownPlayerSlot16();
+    virtual void unknownPlayerSlot17();
+    virtual void unknownPlayerSlot18();
+    virtual void unknownPlayerSlot19();
+    virtual void unknownPlayerSlot20();
+    virtual void unknownPlayerSlot21();
+    virtual void unknownPlayerSlot22();
+    virtual void unknownPlayerSlot23();
+    virtual void unknownPlayerSlot24();
+    virtual void unknownPlayerSlot25();
+    virtual void unknownPlayerSlot26();
+    virtual void unknownPlayerSlot27();
+    virtual void unknownPlayerSlot28();
+    virtual void unknownPlayerSlot29();
+    virtual void unknownPlayerSlot30();
+    virtual void unknownPlayerSlot31();
+    virtual void unknownPlayerSlot32();
+    virtual void unknownPlayerSlot33();
+    virtual void unknownPlayerSlot34();
+    virtual void unknownPlayerSlot35();
+    virtual WeaponInfos& getWeaponInfos();  // slot 36 (+144)
     static Player* s_player;
     bool showWeaponSelector();
 };
@@ -232,6 +285,7 @@ public:
     virtual void processTouch(long id);
     virtual void processTouchRelease();
     virtual void draw2d() const;
+    void drawNumber(int number, int& x, int y, int spacing) const;
     void drawAmmo() const;
     void setWeapon(Weapon* weapon);
 private:
@@ -321,6 +375,26 @@ WeaponSelector::WeaponSelector(ASprite* sprite, int frame)
     selectorAnimation->SetAnim(15);
     touchRegion = HudTouchRegion(touchRegion.UpperLeftCorner.X - 25.0f, touchRegion.UpperLeftCorner.Y - 20.0f,
                                  touchRegion.LowerRightCorner.X + 25.0f, touchRegion.LowerRightCorner.Y + 20.0f);
+}
+
+// Reserve ammunition, the separator and the clip. Weapon type 10 shows one round less.
+void WeaponSelector::drawAmmo() const
+{
+    if (!weapon)
+        return;
+    int ammoType = weapon->getAmmoType();
+    if (ammoType >= 0 && ammoType != 9 && weapon->getWeaponType() != 4) {
+        int ammo = WeaponManager::s_weaponManager->getAmmo(ammoType, Player::s_player->getWeaponInfos());
+        int x = 457;
+        int clip = weapon->getClip();
+        drawNumber(ammo, x, 65, -2);
+        x += 2 - sprite->GetFrameWidth(41);
+        sprite->PaintFrame(41, x, 65, 0);
+        if (weapon->getWeaponType() == 10 && clip > 0)
+            drawNumber(clip - 1, x, 65, -2);
+        else
+            drawNumber(clip, x, 65, -2);
+    }
 }
 
 WeaponSelector::~WeaponSelector()

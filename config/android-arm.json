@@ -6516,6 +6516,10 @@
           "kind": "code",
           "address": "0x2c0491"
         },
+        "_ZNK14WeaponSelector8drawAmmoEv": {
+          "kind": "code",
+          "address": "0x2c05dd"
+        },
         "_ZThn4_NK14WeaponSelector6draw2dEv": {
           "kind": "code",
           "address": "0x2c06c8"
@@ -6625,11 +6629,6 @@
           "size": 34,
           "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
         },
-        "_ZNK14WeaponSelector8drawAmmoEv": {
-          "address": "0x2c05dd",
-          "size": 236,
-          "sha256": "4aabfd022752060103faffb9aeb76fe45eaa96a84f7ae1541e2bdb52ca8f4663"
-        },
         "_ZNK6Weapon13getWeaponTypeEv": {
           "address": "0x2c5525",
           "size": 4,
@@ -6651,6 +6650,36 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
+        },
+        "_ZN13WeaponManager7getAmmoEiR11WeaponInfos": {
+          "address": "0x2c7915",
+          "size": 24,
+          "sha256": "0afd70a42e25e137dba77ad1d19acc928b78dd424de0e8521106cd44d6a567e3"
+        },
+        "_ZNK14WeaponSelector10drawNumberEiRiii": {
+          "address": "0x2c0535",
+          "size": 168,
+          "sha256": "89d5acf683d8e963a6b2d9e8ef901868358e960eb44941eeb973a3fb5782d485"
+        },
+        "_ZNK6Weapon11getAmmoTypeEv": {
+          "address": "0x2c5529",
+          "size": 4,
+          "sha256": "52d44343277b38f3e42514022978c9a6d5d2878bcad3cf789bd1ca2b57b850a0"
+        },
+        "_ZNK6Weapon7getClipEv": {
+          "address": "0x2c5535",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
+        "_ZNK7ASprite20GetFrameBoundingRectEi": {
+          "address": "0x363665",
+          "size": 10,
+          "sha256": "fdcde693f1dfe878191146cd63b075e91a5b3f56f1e5515748487ccd5eb328b5"
         }
       },
       "external_globals": {
@@ -6674,6 +6703,9 @@
         },
         "_ZTV15EvVirtualButton": {
           "got_slot": "0x6752ac"
+        },
+        "_ZN13WeaponManager15s_weaponManagerE": {
+          "got_slot": "0x674dac"
         }
       },
       "local_rodata": {

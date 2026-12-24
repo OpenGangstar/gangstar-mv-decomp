@@ -101,22 +101,3 @@ void WeaponSelector::drawNumber(int number, int& x, int y, int spacing) const
         m_sprite->PaintFrame(frame, x, y, 0);
     }
 }
-
-void WeaponSelector::drawAmmo() const
-{
-    if (!m_weapon)
-        return;
-    int ammoType = m_weapon->getAmmoType();
-    if (ammoType != 9 && ammoType >= 0 && m_weapon->getWeaponType() != 4) {
-        int ammo = WeaponManager::s_weaponManager->getAmmo(ammoType, Player::s_player->getWeaponInfos());
-        int x = 457;
-        int clip = m_weapon->getClip();
-        drawNumber(ammo, x, 65, -2);
-        x += 2 - m_sprite->GetFrameWidth(41);
-        m_sprite->PaintFrame(41, x, 65, 0);
-        if (m_weapon->getWeaponType() == 10 && clip > 0)
-            drawNumber(clip - 1, x, 65, -2);
-        else
-            drawNumber(clip, x, 65, -2);
-    }
-}
