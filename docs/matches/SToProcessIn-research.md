@@ -1,6 +1,25 @@
-# CCustomBatchGridSceneNode::SToProcess::in (0x2d3dad, 152 B)
+# CCustomBatchGridSceneNode::SToProcess::in (0x2d3dac, 152 B)
 
-Source: `BatchGridSToProcess.cpp` (same file also holds the EXACT
+## Update 2026-12-25: matched (r29-w5)
+
+The function is in `src/game/rendering/CCustomBatchGridSceneNode.cpp`, unit `tu-batch-grid`. Attempts in this visit: 2.
+
+- First form: `operator+` written as in STLport (`return result += count`). 154 bytes, the negative-offset block moves behind the
+  function end. Not used.
+- Second form, exact: the form of the extra attempt of 2026-12-24 together with `__builtin_expect(offset < 0, 1)` in
+  `_Bit_iterator_base::_M_advance`. Round 13 below had already established that hint for this block.
+
+Each half had only one of the two properties. The iterator's copy constructor puts `visited` in r3. The hint raises the frequency of the
+two-instruction block that corrects a negative offset, and with it the priorities of the word pointer and of the offset, which then take r3
+and r2 before the sign term gets r1. Without the hint the block order is right, but these three values rotate. It is not known
+whether the original source had such a hint. All other functions of the unit stay exact with it.
+
+With `in` defined in the class, `SToProcess` has no key function and its vtable is emitted here. Its linked bytes and relocations equal
+retail, so it is a declared COMDAT referrer like the vtable of `SToDelete`, and the destructors and `out` no longer need `kept_weak`.
+
+The older notes follow.
+
+Former source: `nonmatching/rendering/BatchGridSToProcess.cpp`, removed, in the Git history (same file also holds the EXACT
 SToDelete::in, unit `batch-grid-visit-sets`).
 
 Status: nonmatching. Compiled size 154 vs retail 152.

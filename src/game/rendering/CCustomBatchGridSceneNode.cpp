@@ -9,11 +9,9 @@
 // on one class view. Functions appear in retail address order.
 //
 // The retail-WEAK copies that no matched code of this file references are selected
-// too: buildTextureMatIdMap<256> and the SToProcess destructors and out
-// as kept_weak; the IViewCallback and SToDelete destructors, in and out through their
-// weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
-// here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md) and the
-// large unmatched members (billboards, texture pool).
+// too: buildTextureMatIdMap<256> as kept_weak; the IViewCallback, SToProcess and SToDelete
+// destructors, in and out through their weak vtables (declared COMDAT referrers). Their D2s are
+// discarded. Not selected here: the large unmatched members (billboards, texture pool).
 //
 // onRegisterSceneNode is the key function, so this file emits the class's vtable, VTT and
 // construction vtables (uncredited; the linked vtable and VTT equal retail). They hold the weak
@@ -423,7 +421,9 @@ struct _Bit_iterator_base {
         int offset = count + _M_offset;
         _M_p += offset / 32;
         offset = offset % 32;
-        if (offset < 0) {
+        // The hint gives SToProcess::in its registers; the block order needs none (see
+        // docs/matches/SToProcessIn-research.md).
+        if (__builtin_expect(offset < 0, 1)) {
             offset += 32;
             --_M_p;
         }
@@ -961,11 +961,19 @@ public:
         virtual void out(int x, int y, int width, int height) = 0;
     };
 
-    // Queues each still-unvisited cell inside the grid and marks it visited (in() is
-    // not reconstructed yet).
+    // Queues each still-unvisited cell inside the grid and marks it visited.
     struct SToProcess : public IViewCallback {
         virtual __attribute__((used)) ~SToProcess() {}
-        virtual void in(int x, int y, int width, int height);
+        virtual __attribute__((used)) void in(int x, int y, int width, int height)
+        {
+            if (y < 0 || x < 0 || y >= height || x >= width)
+                return;
+            int index = width * y + x;
+            if ((*visited)[index])
+                return;
+            *(visited->begin() + index) = true;
+            cells->push_back(glitch::core::vector2d<int>(x, y));
+        }
         virtual __attribute__((used)) void out(int, int, int, int) {}
 
         std::vector<bool>* visited;                             // +4

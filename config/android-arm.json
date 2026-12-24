@@ -59403,6 +59403,10 @@
         "_Z16createCollisionsP25CCustomBatchGridSceneNodeRN6glitch4core8vector3dIfEEfRKNS2_8aabbox3dIfEE": {
           "kind": "code",
           "address": "0x2d55f5"
+        },
+        "_ZN25CCustomBatchGridSceneNode10SToProcess2inEiiii": {
+          "kind": "code",
+          "address": "0x2d3dad"
         }
       },
       "external_functions": {
@@ -59773,9 +59777,6 @@
       ],
       "kept_weak": [
         "_Z20buildTextureMatIdMapILj256EEvRSt6vectorIP14CStreamTexture13GameAllocatorIS2_EERAT__S2_",
-        "_ZN25CCustomBatchGridSceneNode10SToProcess3outEiiii",
-        "_ZN25CCustomBatchGridSceneNode10SToProcessD0Ev",
-        "_ZN25CCustomBatchGridSceneNode10SToProcessD1Ev",
         "_ZN25CCustomBatchGridSceneNode11updateCellsERN6glitch4core8vector3dIfEEff",
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD0Ev",
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD1Ev"
@@ -59789,6 +59790,7 @@
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene23CBatchGridSceneNodeTmplINS1_15CBatchSceneNodeENS1_10CBatchMeshEEE",
         "_ZTT25CCustomBatchGridSceneNode",
         "_ZTV25CCustomBatchGridSceneNode",
+        "_ZTVN25CCustomBatchGridSceneNode10SToProcessE",
         "_ZTVN25CCustomBatchGridSceneNode13IViewCallbackE",
         "_ZTVN25CCustomBatchGridSceneNode9SToDeleteE"
       ],
@@ -59800,6 +59802,10 @@
         "_ZTV25CCustomBatchGridSceneNode": {
           "relocations_sha256": "d6a0e8e8362e0c1c57bd3126eb5213dcb865a1f60ebafe3c54fabc876bc48426",
           "sha256": "30d0a409efce2970a0551db1b9262ac5d8e451ae669a7481c1de0058e73cfd38"
+        },
+        "_ZTVN25CCustomBatchGridSceneNode10SToProcessE": {
+          "sha256": "d54ac6c03da2ccfc0f7c84b3b66f329d1262cf0ede91f40f1ba207c2046ec867",
+          "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
         },
         "_ZTVN25CCustomBatchGridSceneNode13IViewCallbackE": {
           "sha256": "3b917681bb73d13a20a24e0176d9cf8101b33877a93c1155a84638fcc9e9e3c3",
