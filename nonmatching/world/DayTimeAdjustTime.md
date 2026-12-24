@@ -35,3 +35,16 @@ the loop end in r8. In the saved form the loop end (cost 12832) and the pointer 
 choice. No form that reverses them was found. Attempts so far: 5.
 
 Free recheck 2026-12-25 (not counted): `DayTimeAdjustTime.cpp` in today's `tu-day-time`: 276/276 bytes, 25 differing bytes.
+
+## Round 29 (r29-w5): diagnosis, nothing new compiled
+
+The saved form was rebuilt unchanged with the IRA dump. Attempts stay at 5; one is left before the limit.
+
+- Why the load stands after the division in retail: if the pointer has a low register, nothing ties the load to the division, and the call has the
+  higher scheduling priority, so sched2 can move the load below it. If the pointer has r8, the load goes through r3. It must then come before
+  the arguments of the division, as in forms 1 to 4. So the pointer has to be live across the division (as in forms 1 to 4) **and** get r7.
+- Why it gets r8: at the choice of the spill candidate in the second loop, both values have two references in the loop (12800) and the same number of
+  conflicts. The loop end has 32 more, the cost of its move at the loop entry (12832), so the pointer is pushed first and is coloured last.
+- Retail therefore needs 33 more on the pointer or 33 less on the loop end. The loop end would lose 64 if it were spilled outside the loop, but then the
+  frame would be larger than retail's 60 bytes. A pointer that is also live at the loop entry would only draw level. No source form was found for
+  either.
