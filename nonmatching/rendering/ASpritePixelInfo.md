@@ -43,3 +43,21 @@ The user approved one more form, the text of `rollout/r21/ask-1/0x3636b8.md`. It
   would fit `foreign_comdats`, which accepts an unreferenced vtable.
 - That is a change of a helper declaration after an object file exists, so it is a new form (attempt 10) and needs the
   user's permission. The function body would stay the same. It was not compiled.
+
+## Object match, refused by the verifier (worker r22-x7, 2026-12-24; attempts so far: 10)
+
+The user approved one more form: the body of attempt 9 with the global template `Rct<int>` instead of the
+anonymous-namespace `Rct`. It was compiled once, in `tu-asprite`: `ASpritePixelInfo-attempt10.patch`.
+
+- The object's function is again 460 of 460 bytes and equal to retail, without relocations.
+- `_ZTV3RctIiE` (16 bytes), D1 (24) and D0 (32) are now WEAK COMDATs. With the three names in `extra_definitions` and
+  `foreign_comdats`, tryunit stops with `_ZN3RctIiED0Ev: a foreign COMDAT is not referenced by a selected function or
+  COMDAT referrer of the unit`.
+- Cause: `check_foreign_comdats` accepts an unreferenced vtable only if nothing at all refers to it. Here D1 and D0 store
+  the vtable pointer, and the vtable points to D1 and D0. The three refer only to each other, so the vtable does not
+  count as unreferenced and nothing reaches the group. The prediction in the section above was wrong on this point.
+- No config entry was found that accepts such a closed group. The rule in `tools/got_generic.py` would have to treat a
+  vtable as unreferenced when only its own accepted destructors refer to it. The bytes of all three would still have to
+  equal the retail copies from Mission.cpp. The tools were not changed.
+
+If the verifier accepts this group, the patch can be applied as it is; the function needs no new form.

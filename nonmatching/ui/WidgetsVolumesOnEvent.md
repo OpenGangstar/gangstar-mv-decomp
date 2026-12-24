@@ -40,3 +40,22 @@ at 425, with exactly `volume` and the two temporaries left out.
 If event type 5 uses the same `maximum(minimum(volume, 1.0f), 0.0f)`, there are three more addressable variables, and by
 calculation the two temporaries of type 4 go into the partition while type 5 still becomes registers. That is what retail shows. The
 proposal is for 0x362c50 (confidence medium). It has not been compiled.
+
+## Attempt 7 (worker r22-x7, 2026-12-24; attempts so far: 7)
+
+The user approved one more form: this source with event type 5 also clamped by `maximum(minimum(volume, 1.0f), 0.0f)`. It was
+compiled once in `src/game/ui/menus/MenuWidget.cpp` with the flags of `tu-menu-widget`:
+`WidgetsVolumesOnEvent-attempt7.patch`. The unit already has a `Preferences` class with `void SampleAndSave(const char*)`,
+so that one was used instead of the class in this fragment.
+
+- 840 of 840 bytes, 87 bytes differ outside relocation fields. The clone `SoundManager::play(int, bool, int, bool)` is again equal,
+  and all other selected functions of the unit keep their bytes (object comparison).
+- The prediction for event type 4 was right: the stores to sp+28, sp+32 and sp+36, the frame and all registers are retail's.
+- What is left is only the order of three out-of-line block groups; the instructions in them are the same:
+  - The block `add r7, sp, #12` that enters the `Preferences` part stands in front of that part (+0x1be); retail has it behind
+    (+0x1de), with a jump back.
+  - The test `volume < 0.0f` of event type 5 stands at +0x220; retail has it at +0x1e8, directly behind the entry of case 5.
+    The type 1 and 6 block (`event.type != 1`) is at +0x1e8 here and at +0x1fa in retail.
+  - The blocks `mov r9, r7` and `add r3, sp, #36` of event type 4 are swapped (+0x232 and +0x236).
+- The next thing to look at is the block frequencies of these arms (`-fdump-rtl-bbro` of this patch, unchanged).
+  Another form needs the user's permission.
