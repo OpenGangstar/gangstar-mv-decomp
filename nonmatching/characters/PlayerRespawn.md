@@ -82,3 +82,6 @@ register r9 because the move cost, 4 * (entry 76 + exit 136) = 848, is above the
 below about 118 `nearest` goes to r6. The Character pointer has priority 288 (cost 992 in the loop plus 2464 for the edges) and must
 fall below the y difference (212), which also needs fewer edge executions. Our probabilities are 85 percent for `object` and 100 for
 `mayhemDisabled`. Next: a loop form that keeps the test of `mayhemDisabled` near 100 and gives `object` about 93 to 95 percent.
+
+Lead from GS3DStuff::forceDespawn(int), matched the same day: the member at +0x1c (`mayhemDisabled` here, the second loop condition) is a
+pointer, not an integer. That changes its branch probability from 50 to 85 percent. No form with a pointer was compiled here.
