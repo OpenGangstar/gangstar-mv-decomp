@@ -66648,6 +66648,14 @@
           "kind": "code",
           "address": "0x2859e1"
         },
+        "_ZN11ApplicationC1Ev": {
+          "kind": "code",
+          "address": "0x2859f5"
+        },
+        "_ZN11ApplicationC2Ev": {
+          "kind": "code",
+          "address": "0x285ab5"
+        },
         "_ZN11Application25RegisterForDrawingInSceneEP9IDrawable": {
           "kind": "code",
           "address": "0x285d59"
@@ -66905,11 +66913,6 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN11ApplicationC1Ev": {
-          "address": "0x2859f5",
-          "size": 192,
-          "sha256": "1c0df42e8733f08c143b96e8622ef4ce92f3c6598d5880914914c09572e04210"
         },
         "_ZN11CHudManager16isMinimapVisibleEv": {
           "address": "0x2b57d9",
@@ -67937,6 +67940,11 @@
           "size": 12,
           "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
           "plt_got": "0x673d74"
+        },
+        "_ZN3glf3AppC2ENS0_12CreationFlagE": {
+          "address": "0x51581d",
+          "size": 244,
+          "sha256": "1a78df4e6f89cee5addfcf4a6c068ddb2a8bbce9fc017a76a1067da1cb40bc5d"
         }
       },
       "external_globals": {
@@ -68500,6 +68508,12 @@
         },
         "gTimerNumFrames": {
           "got_slot": "0x676958"
+        },
+        "bNoScale": {
+          "got_slot": "0x676168"
+        },
+        "gApplication": {
+          "got_slot": "0x67507c"
         }
       },
       "local_rodata": {

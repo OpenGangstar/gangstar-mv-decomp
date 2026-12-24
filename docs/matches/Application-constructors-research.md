@@ -1,5 +1,15 @@
 # Application::Application C1/C2 (0x2859f4 / 0x285ab4, 192 B each): near match
 
+## Update 2026-12-25: matched, both constructors (attempt 13, r29-w6)
+
+`src/game/app/Application.cpp`, unit `tu-application`, 192 bytes each at 0x2859f4 (C1) and 0x285ab4 (C2). One attempt in round 29.
+
+The list constructor value-initializes its node before it links the node to itself: `AppList() : node() { node.prev = node.next = &node; }`. This is the
+form that matched the `MiniMap` constructors. The value-initialization clears the node as a whole, so the tree passes keep it, and only the RTL passes remove
+the two dead stores. The zero stays live in a register before the lists, as the round 21 diagnosis required.
+
+The history below is unchanged.
+
 - Flags: calibrated GCC 4.4.0 flags plus `-fno-rtti`, the same as the EXACT destructor unit `application-lifetime`.
 - Size: the object is 184 B; retail is 192 B. The first difference is at +0x10.
 - Retail loads the first list sentinel offset `0x1799c` into r1 right after the `glf::App` constructor call. It then steps r1 by 4 through the four list sentinels and reloads `0x179cc` for the zero stores.
