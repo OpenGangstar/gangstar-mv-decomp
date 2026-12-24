@@ -424,7 +424,7 @@ public:
     virtual void unknown30();
     virtual void unknown31();
     virtual int getMaxHealth() const;  // 32, used on Character only
-    virtual void unknown33();
+    virtual int getHealth() const;     // 33, used on Character only
     virtual void unknown34();
     virtual void unknown35();
     virtual void unknown36();
@@ -965,8 +965,13 @@ struct CarRentalOffer {
 
 struct WeaponShopEntry {
     int price;  // +0
-    int code;   // +4: type in the low half, value in the high half
-    unsigned char unknown8[12];
+    union {
+        int code;  // +4: type in the low half, value in the high half
+        unsigned short type;
+    };
+    int textId;               // +8
+    const char* frame;        // +12
+    bool restricted;          // +16
 };
 
 class MenuManager {
@@ -1019,7 +1024,7 @@ public:
     static int s_CarRentalDataCount;
     static int s_WeaponShopDataCount;
     static CarRentalOffer** s_CarRentalData;
-    static WeaponShopEntry s_WeaponShopData[];
+    static const WeaponShopEntry s_WeaponShopData[];
 
 private:
     unsigned char unobservedPrefix[488];
@@ -1846,6 +1851,54 @@ void Menus::OptionGameSettings::LostFocus()
     manager->allowCheatsUnlock(false);
     manager->getWidgetByIndex(18)->SetListener(0);
     manager->getWidgetByIndex(28)->SetListener(0);
+}
+
+void Menus::ServiceWeaponShop::Refresh()
+{
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Shop* shop = manager->getWidget<Widgets::Shop>(3);
+    MenuWidget* cash = manager->getWidgetByIndex(16);
+    Widgets::Arrows* arrows = manager->getWidget<Widgets::Arrows>(18);
+    shop->Reset();
+    Player* player = Player::s_player;
+    const int count = MenuManager::s_WeaponShopDataCount;
+    for (int i = 0; i != 4; ++i) {
+        const int index = arrows->GetCurrentPage() * 4 + i;
+        if (i >= count)
+            break;
+        const int price = static_cast<int>(MenuManager::s_WeaponShopData[index].price * scale);
+        int flags;
+        if (inGame || !MenuManager::s_WeaponShopData[index].restricted) {
+            if (player->contextWord == 0 && (player->isRichAsCroesus() || price <= player->cash))
+                flags = 7;
+            else
+                flags = 6;
+        } else {
+            flags = 4;
+        }
+        const int code = MenuManager::s_WeaponShopData[index].code;
+        switch (MenuManager::s_WeaponShopData[index].type) {
+        case 133:
+            switch (code >> 16) {
+            case 2:
+                if (player->getMaxHealth() == player->getHealth())
+                    flags &= ~1;
+                break;
+            case 1:
+                if (player->armorContext == 200)
+                    flags &= ~1;
+                break;
+            }
+            break;
+        }
+        char frame[32];
+        sprintf(frame, partFormat, MenuManager::s_WeaponShopData[index].frame,
+                (flags & 1) ? selectedFrameSuffix : emptyText);
+        shop->SetItem(i, MenuManager::s_WeaponShopData[index].textId, price, frame, flags);
+    }
+    shop->UpdateLocalization();
+    cash->UpdateLocalization();
+    arrows->UpdateLocalization();
 }
 
 void Menus::OptionGameSettings::Refresh()
