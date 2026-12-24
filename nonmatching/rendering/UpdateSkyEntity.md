@@ -59,3 +59,18 @@ It misses: 312 bytes against 312, and 5 instructions differ. The offset copy and
 The last two are the Width product: retail passes (scale, Width), ours (Width, scale). The Height product matches.
 The 22 other functions of the unit were unchanged at object level, and the declarations of the patch alone keep the
 whole unit exact.
+
+## Diagnosis, round 24 (r24-d4, no new attempt; attempts so far: 19)
+
+`UpdateSkyEntity-attempt19.patch` no longer applies to `DayTime.cpp` (changed by a68af2f4). It was rebuilt unchanged on the source of
+bc77a580: 7 bytes in 5 instructions differ, as noted above. A new form has to be based on the current class view.
+
+- +0x116 and +0x118 (operand order of the width product): in ours the product is expanded directly into the stack slot, and GCC then
+  keeps the operand order. Retail computes it into a register first. A second temporary `dimension2d` would do that, for example
+  `baseSize * scale` with an `operator*` that returns a new `dimension2d`.
+- +0x76 to +0x7a (r3, retail r2): reload hands out its scratch registers in turn, in block order. In retail the block with `getScale` and
+  `normalize` comes before the `node` block. In ours the `||` condition goes through a temporary, jump threading resolves it, and the
+  block moves to the end. Separate `return` statements would restore the order, but they raise the frequency of the code behind them
+  (from about .39 to .61 of the entry), and by estimate that exchanges r8 and sl.
+
+The second point has no solution yet. No proposal.

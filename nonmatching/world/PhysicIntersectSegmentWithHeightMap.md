@@ -99,3 +99,20 @@ not show this, because the extra calls were missing there.
 The saved form 5 (`PhysicIntersectSegmentWithHeightMap.patch`, 161 bytes different) is still the closest form. It needs the present
 unit's `packedVertex` in place of its own, and that combination has not been compiled with the present `crossProduct`. The named
 result cannot be used as it stands, because it also breaks two exact functions.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+Form 5 was rebuilt unchanged on the source of commit 8a033a74: 4542 bytes, 161 different outside relocations, the first at +0x12. The differences are
+the ones listed above, and the unit's current source still cannot take the patch as it is (two definitions of `packedVertex`).
+
+The matched `GetHeight` in the same file walks the edges with the same code, but its source differs from form 5 in ways that create and release
+SSA names without adding instructions:
+
+- In the loop over the overlapping triangles the vectors are computed from the stored members (`pa = position - info.vertex0`,
+  `ab = info.vertex1 - info.vertex0`), not from `p0`, `p1` and `p2`.
+- `region` is read after `next`, `surface` is a local in every edge, and the count is a local of the loop.
+- `packedVertex` goes through `unpackVertex`.
+
+A form with these three points is the most likely next one, because it follows a matched function and changes exactly what the remaining
+differences depend on. Form 4 showed that reading `surface` after the link is worse in edge 2, so that point needs care. The effect on the
+stack slots and on the two products could not be derived, so there is no proposal. Attempts so far: 7.

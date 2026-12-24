@@ -73,3 +73,10 @@ further from retail than the saved form (6 bytes). The instructions and the bloc
 
 The guard is therefore too strong or not in the original. The alternative named in the proposal (`if (recursive)` predicted
 at 61 %) has not been tried.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+`GS3DStuffPrintNodeProperties-29.patch` was rebuilt unchanged: 400 bytes. The six-byte form was not rebuilt. No proposal. For the six-byte form the open question is
+still the priority of `count`, 633 where retail needs a value between those of the text end (720) and `depth` (825). A 61 % prediction of
+`if (recursive)` would give about 757. GCC only makes that prediction if the other branch leads straight to a block that ends in the return, and here
+the destructor of the string stands in between. No source form that removes it was found. The attempt count does not change.

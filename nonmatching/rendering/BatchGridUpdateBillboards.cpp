@@ -1,5 +1,5 @@
-// Research candidate for CCustomBatchGridSceneNode::updateBillboards (0x2d1084), attempt 7. See
-// BatchGridUpdateBillboards.md. This is the whole source of unit tu-batch-grid with attempt 7 of the
+// Research candidate for CCustomBatchGridSceneNode::updateBillboards (0x2d1084), attempt 8. See
+// BatchGridUpdateBillboards.md. This is the whole source of unit tu-batch-grid with attempt 8 of the
 // candidate and the near miss of CreateCollisionsList (0x2d161c), the second user of IBuffer::unmap.
 
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
@@ -403,7 +403,7 @@ public:
     virtual void b0(); virtual void b1(); virtual void b2(); virtual void b3(); virtual void b4();
 
     unsigned char unknown4[0x12c - 4];
-    CBatchMesh* m_segments;                    // +0x12c
+    boost::intrusive_ptr<CBatchMesh> m_segments;   // +0x12c
     unsigned char unknown130[0x15c - 0x130];
     core::dimension2d<unsigned int> gridSize;  // +0x15c
     unsigned char unknown164[0x180 - 0x164];

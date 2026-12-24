@@ -68,3 +68,17 @@ own `std::list` for the touch points, so the iterator view of MiniMap.cpp is a s
 - `markerX`: retail computes `(offsetX - left) + x` completely before the call; here the last addition comes after it.
 
 Another form needs the user's permission.
+
+## Round 24 (r24-d3): diagnosis, no proposal
+
+Attempt 7 was compiled again unchanged: 392 bytes, differences as above. Attempts stay at 7.
+
+All remaining differences are one register allocation difference; the source order is right:
+
+- The IRA dump colours `y` (r205) before `x` (r194). `y` takes r5, `x` moves to r8, and no register is left for the texture height. If `x` came first, the
+  registers worked out by hand are retail's throughout: `x` r5, `y` r7, `elapsed` r8, `left` and the X ratio sl, `top`, the height and its product r9, with
+  only `maxY` and `position.Y` spilled (frame 36).
+- The place of `y - top` follows from that. In the RTL the subtraction is behind the call here too. With `top` in r7 the second scheduler moves it up
+  in front of the call; with `top` in r9 it needs a scratch register and stays.
+- `y` is pushed late because the spill selection passes it over: its priority would be 106 to 129 when candidates with 120 to 172 are taken. Why it is
+  passed over is not explained, so I know of no source change that would turn the two round.

@@ -170,7 +170,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
     `coverLocked` and distance tests. It does not explain the block order at the end or the reload registers. The saved
     source was not recompiled to check this.
   One attempt is left.
-- `bindAnimation`: see its own note and round 21.
+- `bindAnimation`: matched in round 25.
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
@@ -201,7 +201,7 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
 ## Other results in the merged unit, without a new source here
 
 - `teleportToNearestTriangle`: 274 / 274, 12 differing; three forms gave identical bytes.
-- `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted); a later form is in round 21.
+- `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted); matched in round 25.
 - `aiSetDestination`: 280 / 280, 107 differing (placement of the isDriving block).
 - `parkVehicle`: 200 / 200, 10 differing.
 - `throwOutDriver`: 432 / 436, 330 differing. Retail places the path for `!left` first.
@@ -209,7 +209,7 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
   attempt limit is used up. The block that raises the wanted level is inline in retail, which needs a
   higher predicted probability than a plain `if` gives. A late-inlined helper that ends with that `if`
   would explain it. This was not compiled.
-- `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110.
+- `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110. See round 25 for the latest form.
 
 ## getClosestVehicleFrom: reading of the whole listing (r19-less)
 
@@ -320,3 +320,74 @@ are in `Character.cpp`, and the 260 functions selected before kept their bytes.
 The names "Bip01-node", "shadow-node" and "root-node" are now named arrays of this unit, so `loadAnimationFiles` waits
 only for `bindAnimation`. The declarations of these functions in the older patches must be left out.
 `setAnimation2` (0x30f828) was not compiled; see `../CharacterSetAnimation2.md`.
+
+## Round 25: approved extra attempts (r25-x1)
+
+The user allowed one extra compile for each listed function. Three functions of this file were compiled together, once.
+`moveTo` (0x31c45c, 184 B, attempts so far: at least 16) and `bindAnimation` (0x311134, 328 B, attempts so far: 8, 10 with 2
+borderline snippets) matched and are in `Character.cpp`. Their hunks are gone from `round21-misses.patch`, which now holds only
+`aim` and `isTargetInRange`. The 264 functions selected before kept their bytes.
+
+- `moveTo`: `hasFlag(0x400)` instead of the written-out flag test puts the `Stop()` block first, as in retail.
+- `bindAnimation`: the child loop written in the function itself, not in an inline helper, gives retail's operand order.
+- `setAnimation2` (0x30f828) did not match: 248 / 252. See `../CharacterSetAnimation2.md`.
+
+`Character.cpp` now has the named array `kHeadNodeName` and `bindAnimation`, the last known things that `loadAnimationFiles` waited for.
+It was not compiled in this round.
+
+## loadAnimationFiles: label count before the last attempt (r25-x5)
+
+The function was not compiled, so it still has 5 of 6 attempts. The prediction says that it cannot match in the unit as the tools stand.
+
+**The number needed is confirmed.** The hash was calculated again from the retail listing and GCC's rule for symbol names (`h = h * 129 + c`),
+with the table size and the constant part of the expression unknown. Exactly one pair, size 293 and constant 106, reproduces both
+series given above: 18, 38, 58, 118 for `.LC` and 18, 38, 66, 88 for `.LANCHOR`. "./anim_ingame.bdae" must get number 18, and
+"Bip01_Spine" to "r_h_weapon" 19 to 33. "Bip01-node" does not count, because it is first used later and only once. With a lower number the slots
+from sp+0x8 to sp+0x20 rotate:
+
+| First number | Strings in sp+0x8 to sp+0x20 |
+|---|---|
+| 18 (retail) | R_UpperArm, R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle |
+| 17 | R_Forearm, R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle, R_UpperArm |
+| 16 | R_Hand, r_h_weapon, Spine, Spine1, R_Clavicle, R_UpperArm, R_Forearm |
+
+The five slots from sp+0x24 to sp+0x34 are right in all three cases.
+
+**The unit has 16.** The unchanged unit uses `.LANCHOR0` to `.LANCHOR15` and the literal `.LC0` (the Character.cpp path). The first string would be
+`.LANCHOR16` as a named array and `.LC1` as a literal. Two more anchors have a basis in retail:
+
+1. The Character.cpp path as a named array (`kCharacterFile`, 0x5bd400, 64 bytes, in place of `.rodata.str1.4`). This was built without
+   `loadAnimationFiles`: all 266 selected functions stay EXACT. It gives 17, which is not enough, so it was not kept.
+2. The path in the inline `AnimationManager::getInstance`. Retail has this string in the unit's own pool (0x5bd3a4), so the unit
+   did emit the function. With the definition from `GameObjectManager.cpp` in the class, the assembly uses `.LANCHOR0` to `.LANCHOR17` before
+   the last function, so the first string would get 18. The code of the other functions does not change apart from label numbers.
+
+**What is missing.** The verifier refuses the second step. `getInstance` can only be a `foreign_comdats` entry, because retail kept the copy
+of `GameObjectManager.cpp`, and it is the only user of three bindings:
+
+```
+generic GOT: extra-only bindings are allowed only on legacy units, not in miami_tu_v1: _ZN16AnimationManager4initEv, _ZN16AnimationManager9s_animMgrE, _ZN16AnimationManagerC1Ev (a binding used only by a verified local extra, a library COMDAT or a declared open extra is allowed)
+```
+
+`check_extra_only_bindings` accepts such a binding from a library COMDAT, whose bytes are compared with retail. The bytes of a foreign COMDAT are
+compared as well, so the same exception would be needed there. Nothing else in the unit gives an honest eighteenth anchor. No other open function of the file refers
+to a string that the unit lacks. The only other inline singleton with a path string, `FactionsManager::getInstance`, has the same problem.
+
+One difference from retail remains in step 2. The kept copy names "sources/Game/Gangstar/AnimationManager.h" (0x5b92b4), and the string in this unit's
+pool is spelled "sources\\Game\\Gangstar\\/AnimationManager.h". The comparison needs the first spelling, as a `merged_foreign` array.
+
+**Needed for the last attempt, once the tools allow it:**
+
+- Both steps above. Step 2 needs the class size 0x48, `AnimationManager()`, `init()`, `s_animMgr` (GOT slot 0x676e74), a declaration of the
+  four-argument `operator new` before the class, and the string at 0x5b92b4. The entries can be copied from `tu-game-object-manager`.
+- The body of the saved file, placed before `Character::leaveCombat`, which is emitted last today. It must follow the vector class, the
+  `extern template` lines and `InitAllInOnes`.
+- Renames: only the string literals become named arrays. "Bip01-node" becomes the existing `kBipNodeName`. The other 26 strings are at 0x5bd4f0 to 0x5bd6b5 in the
+  unit's own pool, each with its own `local_rodata` entry.
+- New declarations: `static void loadAnimationFiles()` in `Character`, `static getColladaDatabase(int, const char*)` in `SceneAnimationSet`,
+  `ISceneNodeAnimator` in `glitch::collada`, `ISceneNodeAnimator* constructAnimator() const` in `CColladaDatabase`, `BoneNames` and
+  `CustomSceneNodeAnimatorFilter`. The saved file's own `GameAllocator` and `vector` must be left out. The unit's `vector` is the one
+  the saved form was measured with, as far as this function uses it.
+- New external functions: `SceneAnimationSet::getColladaDatabase` (0x335a45), `CColladaDatabase::constructAnimator() const` (0x46d645),
+  `CustomSceneNodeAnimatorFilter::createFilter` (0x2dcd15) and the copy constructor of `BoneNames` (0x31127d).
+- `createFilter` returns a pointer in the saved form and `void` in `CustomSceneNodeAnimator.cpp`. The measured form had the pointer, so keep it.

@@ -1,0 +1,36 @@
+diff --git a/src/game/characters/Character.cpp b/src/game/characters/Character.cpp
+--- a/src/game/characters/Character.cpp
++++ b/src/game/characters/Character.cpp
+@@ -7667,6 +7667,32 @@ bool Character::setAnimation(int anim, float speed, bool loop, int blendIn, int
+     return setAnimationClip(m_currentClip, blendOut);
+ }
+ 
++bool Character::setAnimation2(int anim, float speed, bool loop, int blendIn, int blendOut,
++    AnimationEndCallback callback)
++{
++    if (m_resetBlendOut) {
++        m_mainClip.blendOut = 125;
++        m_resetBlendOut = false;
++    }
++    m_currentClip.requestedAnim = anim;
++    if (anim < 0)
++        return setAnimation(anim, speed, loop, blendIn, blendOut, callback);
++
++    AnimationManager* manager = AnimationManager::getInstance();
++    CharacterAnimator& animator = *this;
++    m_currentClip.clipId = manager->getAnimation(animator.animationSet, anim);
++    const AnimationDescriptor__f33* descriptor = AnimationManager::getAnimationDescriptor(m_currentClip.clipId);
++    const bool canPlay = ScriptManager::getInstance()->isInCinematic()
++        || ((!AnimationManager::isSubAnimation(m_currentClip.clipId) || animator.isSubAnimationEnded()
++                || (!AnimationManager::isFullAnimation(m_mainClip.clipId)
++                    && AnimationManager::canBeInterrupted(m_subClip.requestedAnim)))
++            && (AnimationManager::isSubAnimation(m_currentClip.clipId) || animator.isMainAnimationEnded()
++                || AnimationManager::canBeInterrupted(m_mainClip.requestedAnim)));
++    if (!canPlay)
++        return false;
++    return setAnimation(descriptor->anim, speed, descriptor->loop, descriptor->blendIn, blendOut, callback);
++}
++
+ void Character::teleportTo(const LevelObject* object)
+ {
+     if (isInAVehicle()) {

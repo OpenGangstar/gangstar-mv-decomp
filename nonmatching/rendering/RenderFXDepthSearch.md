@@ -70,3 +70,32 @@ was not put into `menufx.cpp`: the class view there has other member names (`dep
   and `lastPath` is reloaded as a constant 0 (`movs r2, #0`) at +0x76.
 - The open question is the allocation priority of the separator in the outer loop.
   Another form needs the user's permission.
+
+## Round 24 (r24-d3): diagnosis, lead with low confidence
+
+Attempt 7 was compiled again unchanged: 426 bytes, differences as above. Attempts stay at 7.
+
+Retail keeps the separator in two variables: one in sp+12 that lives from one entry to the next, and a copy in r4 for the current entry. This shows in
+`ldr r4, [sp, #12]` before the path test, and in the double assignment after both `strchr` and `strlen`. GCC 4.4.0 keeps two such variables apart when both are
+assigned in the same places: identical PHI nodes survive every tree pass (seen in the dumps of StateMachine.cpp). A form that should do this:
+
+```cpp
+    const char* lastSeparator = 0;
+    const char* lastPath = 0;
+    for (; i < end; ++i) {
+        // entry and path as before
+        const char* separator = lastSeparator;
+        if (path != lastPath) {
+            separator = lastSeparator = strchr(path, '.');
+            if (!separator)
+                separator = lastSeparator = path + strlen(path);
+        }
+        lastPath = path;
+```
+
+- With `lastSeparator` declared first, `lastPath = 0` is set first and its register can also serve the store of the other zero, as in retail.
+- `lastPath` then conflicts with one more value than `path`, which would explain r3 for it and r2 for the path (here it is the other way round).
+- Not explained: r4 for the separator and r6 for the entry pointer. By the spill priorities of the dump (842 for the entry, about 280 estimated for the
+  copy) the entry pointer would still get r4.
+
+For the unit, the body must also use the names of the class view in `menufx.cpp` (`depthSearch.depthStarts`), with `-fsigned-char`.

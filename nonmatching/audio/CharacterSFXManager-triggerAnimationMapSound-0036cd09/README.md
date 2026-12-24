@@ -39,3 +39,14 @@ frame in r4, ours has the index in r4 and the frame in r5.
 | +0x88 | `cmp r7, r5` | `cmp r7, r4` |
 
 The 15 other functions of the unit were unchanged at object level.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+Attempt 7 was rebuilt unchanged and has the same seven different instructions. IRA colours the pointer, the index and the trigger frame in the order of
+their weighted uses, and r2, r4 and r5 are given out in that order. In ours the index comes before the trigger frame (spill costs 22816 and
+21952). Retail needs pointer, trigger frame, index.
+
+The index counts three times in the block at the end of the loop. The trigger frame counts twice at the start, once in the `== 0` test and once in the compare
+with `currentFrame`. With GCC's predictions (50 % for each window test, 4.5 % for the hit) the frame is about 4 % short. If only the
+probability of a hit changed, about 10 to 15 % would be needed; above that the pointer would lose r2. No source form with such a prediction was
+found, so there is no proposal. Attempts so far: 7.

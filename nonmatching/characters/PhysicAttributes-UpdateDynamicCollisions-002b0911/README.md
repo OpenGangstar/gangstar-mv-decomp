@@ -54,3 +54,18 @@ What is left:
 
 The patch applies to `src/game/world/PhysicAttributes.cpp` with the matched `PhysicInfo::Reset`. No other selection of the unit
 changes with it.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+The last form was rebuilt unchanged: 416 bytes, with the differences at the three places above. No proposal, because the third one is not explained.
+
+- +0x6a: the compare is `size > i`. Ivopts takes a new name for `(size_t) i` from the free list (158), and the size has 129. GCC puts the lower
+  name first, so retail's name for the index is lower than that of the size.
+- +0x6e: in `clear()` the start pointer has the lower name (81) and the finish pointer 102. Both are named when the loop header is copied.
+  Retail has the opposite order.
+- +0xf6 to +0x146: retail keeps the neighbour in r0, computes `neighbour >> 13` first and holds it in ip until the load of the `other` row,
+  with `s_heightmapIndex` in sl. In ours the shift is expanded at its only use. So in retail the region was expanded as a value of its own: it
+  has a second use, or its use was in another basic block at that point. Which source gives this is open.
+
+A change of the second loop also changes the free list and could settle the first two. A candidate is the shape of `CROSS_HEIGHTMAP_EDGE` in
+the matched `GetHeight` (`const unsigned short` locals for the link and its region). This is a guess. Attempts so far: 9.

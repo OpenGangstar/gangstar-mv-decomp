@@ -3,7 +3,7 @@
 Source: `BatchGridUpdateBillboards.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 24 functions stay equal at measure.
 
-Status: nonmatching, 7 attempts (the limit of 6 and one the user allowed). The source is attempt 7.
+Status: nonmatching, 8 attempts (the limit of 6 and two the user allowed). The source is attempt 8.
 
 | attempt | size | bytes that differ, relocations excluded | change |
 |---|---|---|---|
@@ -14,6 +14,7 @@ Status: nonmatching, 7 attempts (the limit of 6 and one the user allowed). The s
 | 5 | 1428 | 405 (shifted) | sign test written out in place of a temporary vector |
 | 6 | 1428 | 82 instruction rows in an aligned comparison | attempt 5 with the near miss of CreateCollisionsList in the unit (r21-d13) |
 | 7 | 1436 | 211 (shifted from 0x4a4) | attempt 6 with `unsigned short` vertex numbers and a separate loop variable (r22-x4) |
+| 8 | 1432 | 2 | attempt 7 with `m_segments` as `boost::intrusive_ptr<CBatchMesh>` (r25-x3) |
 
 ## Remaining difference
 
@@ -93,3 +94,31 @@ and `for (int vertex = first; vertex < last; ++vertex)`. It was built from this 
 The slot of the value in r6 is sp+72 in retail, shared with an earlier temporary, so the swap of sp+72 and sp+76 may depend on the loop.
 
 Attempts so far: 7.
+
+## Round 24 (r24-d2, diagnosis, no attempt used)
+
+Attempt 7 was rebuilt unchanged: 1436 bytes. Both remaining points have one cause. The buffer, `j` and `mesh` are live through the vertex loop
+without a use, IRA gives them equal cost there, and the one with the highest pseudo number gets fp. That is `mesh` in this file and `j` in retail.
+`mesh` has a high number because the raw member `m_segments` is read in the body of the function; temporaries of inlined functions are numbered
+below the locals. Retail's slot for `mesh` (sp+72, not sp+60) also shows a number below that of the cosine. The next form declares
+`m_segments` as `boost::intrusive_ptr<CBatchMesh>`, as the constructor at 0x3f38bd suggests. See
+rollout/r21/proposals-4/0x2d1084.md; it has not been compiled. Attempts so far: 7.
+
+## Attempt 8 (r25-x3, 2026-12-24): miss by two swapped instructions
+
+The user allowed one further compile, of the text in rollout/r21/ask-4/0x2d1084.md: attempt 7 with `m_segments` declared as
+`boost::intrusive_ptr<CBatchMesh>`. This file was compiled once with the unit's flags and `-fno-data-sections`. 1432 bytes, as in retail.
+Outside relocation fields two bytes differ, at 0x4aa and 0x4ac. In the entry of the vertex loop two independent moves stand in the other order:
+
+| offset | retail | ours |
+|---|---|---|
+| 0x4aa | `mov fp, r8` | `mov r9, r1` |
+| 0x4ac | `mov r9, r1` | `mov fp, r8` |
+
+Everything predicted in round 24 holds: `j` is in fp during the loop, `mesh` goes to sp+72, and the swap of sp+72 and sp+76 is gone. Only the
+order of these two moves was not predicted; its cause has not been examined. Call targets were not checked, because the comparison was made on the
+object, not on a linked unit.
+
+The first compile did not equal retail, so the form was not ported to the merged source, as the permission requires.
+
+Attempts so far: 8.

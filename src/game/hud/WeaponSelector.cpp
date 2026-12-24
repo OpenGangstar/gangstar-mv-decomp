@@ -1,5 +1,5 @@
 // WeaponSelector.cpp: Miami translation unit (retail file symbol index 3880).
-// Reconstructed from Miami retail assembly. drawNumber is not matched yet.
+// Reconstructed from Miami retail assembly.
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h. See src/game/world/WCH-LICENSE.txt.
 // Miami chain: HudElement (88 B) <- VirtualButton (+88) <- AnimatedButton
@@ -18,6 +18,8 @@ namespace ps {
 static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
+
+extern "C" int sprintf(char* buffer, const char* format, ...);
 
 struct SpriteBounds {
     int left, right, top, bottom;
@@ -375,6 +377,24 @@ WeaponSelector::WeaponSelector(ASprite* sprite, int frame)
     selectorAnimation->SetAnim(15);
     touchRegion = HudTouchRegion(touchRegion.UpperLeftCorner.X - 25.0f, touchRegion.UpperLeftCorner.Y - 20.0f,
                                  touchRegion.LowerRightCorner.X + 25.0f, touchRegion.LowerRightCorner.Y + 20.0f);
+}
+
+static const char numberFormat[] = "%i";    // 0x5b78f4
+
+// Paints up to five digits from right to left; x moves to the left edge.
+void WeaponSelector::drawNumber(int number, int& x, int y, int spacing) const
+{
+    signed char text[8];
+    sprintf(reinterpret_cast<char*>(text), numberFormat, number);
+    int last = -1;
+    int i;
+    for (i = 0; text[i] && i < 5; ++i)
+        last = i;
+    for (i = last; i >= 0; --i) {
+        int frame = text[i] - 6;
+        x -= sprite->GetFrameWidth(frame) + spacing;
+        sprite->PaintFrame(frame, x, y, 0);
+    }
 }
 
 // Reserve ammunition, the separator and the clip. Weapon type 10 shows one round less.

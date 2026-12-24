@@ -5,7 +5,8 @@
 // ~Trail is the key function, so the two-slot vtable is emitted here.
 // AddPoint shifts the ring by one point and moves the vertex pairs along through the
 // mapped vertex buffer. CreateMeshSceneNode builds the buffers and the hidden scene
-// node. Not matched yet: BuildPoint and the Update overload without arguments.
+// node. BuildPoint writes the vertex pair of one point. Not matched yet: the Update
+// overload without arguments.
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
@@ -19,6 +20,7 @@ inline void* operator new(unsigned int size, const char* file, int line, int typ
     return CustomAlloc(size, file, line, type);
 }
 
+extern "C" double sqrt(double value);
 extern "C" void* memset(void* target, int value, unsigned int size);
 
 namespace glitch {
@@ -49,6 +51,27 @@ template <class T> struct vector3d {
         Z = other.Z;
         return *this;
     }
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T> operator*(const T value) const
+    {
+        return vector3d<T>(X * value, Y * value, Z * value);
+    }
+    vector3d<T> crossProduct(const vector3d<T>& other) const
+    {
+        vector3d<T> result;
+        result.X = -other.Y * Z + other.Z * Y;
+        result.Y = -other.Z * X + Z * other.X;
+        result.Z = Y * -other.X + other.Y * X;
+        return result;
+    }
+    vector3d<T>& normalize();
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T X, Y, Z;
 };
@@ -459,12 +482,25 @@ struct TrailPoint {
     int remainingLife; // +24
 };
 
+struct TrailColor {
+    unsigned char r;
+    unsigned char g;
+    unsigned char b;
+    unsigned char a;
+};
+
 struct TrailVertex {
     Vector3 position;
     Vector3 normal;
-    unsigned int color;
+    TrailColor color;
     float u;
     float v;
+};
+
+static const float g_trailTexOffsetY[3][2] = {
+    {0.0f, 1.0f},
+    {0.25f, 0.5f},
+    {0.5f, 0.75f},
 };
 
 class Trail {
@@ -496,10 +532,7 @@ private:
     int activePointCount;  // +44
     glitch::core::vector3d<float> lastAddedPoint; // +48
     float trailScaleSquared; // +60
-    unsigned char colorB;  // +64
-    unsigned char colorG;
-    unsigned char colorR;
-    unsigned char colorA;  // +67
+    TrailColor color;      // +64
     bool unknown68;        // +68
     boost::intrusive_ptr<glitch::video::CMaterial> material;   // +72
     boost::intrusive_ptr<glitch::video::IBuffer> vertexBuffer; // +76
@@ -516,10 +549,10 @@ Trail::Trail()
 {
     trailLifetime = 600;
     SetSegmentWidth(25.0f);
-    colorA = 0xff;
-    colorR = 0xff;
-    colorG = 0xff;
-    colorB = 0xff;
+    color.a = 0xff;
+    color.b = 0xff;
+    color.g = 0xff;
+    color.r = 0xff;
     trailPointCount = 0;
     segmentCount = 0;
     triangleCount = 0;
@@ -545,6 +578,61 @@ void Trail::ModifyLife(float scale)
         if (points[i].remainingLife <= 0) break;
         points[i].remainingLife = static_cast<int>(points[i].remainingLife * scale);
         ++activePointCount;
+    }
+}
+
+// Writes the vertex pair of one trail point: the segment's direction and the point's right vector
+// give the offset to both sides of the trail.
+void Trail::BuildPoint(int index, bool transparent)
+{
+    Vector3 direction;
+    if (index == 0)
+        direction = points[0].left - points[1].left;
+    else
+        direction = points[index - 1].left - points[index].left;
+    direction.normalize();
+
+    Vector3 normal;
+    normal = points[index].right.crossProduct(direction);
+    normal.normalize();
+
+    const Vector3& center = points[index].left;
+    const float halfWidth = 0.5f * segmentWidth;
+    Vector3 p1 = center - normal * halfWidth;
+    Vector3 p2 = normal * halfWidth + center;
+    float length = 0.0f;
+    if (index != activePointCount) {
+        Vector3 d = center - points[index + 1].left;
+        length += (float)sqrt(d.X * d.X + d.Y * d.Y + d.Z * d.Z) / 1000.0f;
+    }
+
+    glitch::video::SMapBufferWrite mapped(vertexBuffer, glitch::video::EBMA_WRITE);
+    TrailVertex* vertices = static_cast<TrailVertex*>(mapped.data);
+    float leftU = 0.0f;
+    float rightU = 0.0f;
+    if (index == 0) {
+        leftU = length + vertices[2].u;
+        rightU = length + vertices[3].u;
+    }
+
+    TrailVertex& leftVertex = vertices[2 * index];
+    leftVertex.position = p1;
+    leftVertex.color = color;
+    TrailVertex& rightVertex = vertices[2 * index + 1];
+    rightVertex.position = p2;
+    rightVertex.color = color;
+    if (transparent) {
+        leftVertex.u = 0.0f;
+        leftVertex.v = 0.0f;
+        rightVertex.u = 0.0f;
+        rightVertex.v = 0.0f;
+        rightVertex.color.a = 0;
+        leftVertex.color.a = 0;
+    } else {
+        leftVertex.u = leftU;
+        leftVertex.v = 1.0f - g_trailTexOffsetY[trailMode][1];
+        rightVertex.u = rightU;
+        rightVertex.v = 1.0f - g_trailTexOffsetY[trailMode][0];
     }
 }
 
