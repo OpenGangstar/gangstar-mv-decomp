@@ -56219,6 +56219,10 @@
           "kind": "code",
           "address": "0x290bb5"
         },
+        "_Z24PostBatchCompilationStepN5boost13intrusive_ptrIN6glitch5scene10CBatchMeshEEE": {
+          "address": "0x296141",
+          "kind": "code"
+        },
         "_ZN27SCustomBatchCompileCallbackclEPN6glitch5scene10CBatchMeshEPvRKNS1_12SCompileInfoE": {
           "kind": "code",
           "address": "0x296b0d"
@@ -58137,6 +58141,11 @@
           "retail_name": "_ZNSt6vectorIP6b2Body13GameAllocatorIS1_EEC1Ej.clone.11",
           "address": "0x2914c5",
           "size": 28
+        },
+        "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.2": {
+          "retail_name": "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.13",
+          "address": "0x29608d",
+          "size": 180
         }
       },
       "comdat_referrers": {

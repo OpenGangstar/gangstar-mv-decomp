@@ -97,3 +97,5 @@ further down the list.
 
 Next: a form of the growth function, or of its callers, that frees another number of names in `cunroll`, for example one in
 which `ch` copies the header of the npc fill loop as it does for the vehicle loop. A form can be judged from the `ivopts` dump alone.
+
+`GS3DStuffUpdate.patch` applies to the unit as it was at commit b06785af; the classes changed after that.

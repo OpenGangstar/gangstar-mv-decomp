@@ -1,4 +1,18 @@
-# PostBatchCompilationStep (0x296140, 172 B), nonmatching
+# PostBatchCompilationStep (0x296140, 172 B): research record
+
+Update 2026-12-25: matched in `src/game/rendering/GS3DStuff.cpp` (round 29, 4 attempts, 10 in total).
+
+What was missing:
+- The loop condition is `it != map.end()` with STLport's iterator, whose `operator!=` is written as `!(*this == other)`. With a plain
+  pointer comparison GCC copies the loop header and rematerializes the address of the map for every test; with the negated form the
+  loop header stays shared, the address stays in one register (sl) and the prologue gets shorter.
+- Both lookups come first (`sourceIndex` as a value, `targetIndex` as a reference that is read after the second call), then the two
+  segments.
+- `_Rb_tree::_M_lower_bound` has its STLport body in the unit. Its instance for `std::string` is inlined into
+  `map<string, unsigned int>::operator[]`, which makes the clone at 0x29608c exact too (180 bytes, a local extra in the config). The
+  instances for `const char*` stay outside (`extern template`).
+
+# Earlier notes (the source files and patches they name were removed)
 
 Source: `PostBatchCompilationStep.cpp`, intended as a generic GOT unit
 (`miami_got_generic_v1`).

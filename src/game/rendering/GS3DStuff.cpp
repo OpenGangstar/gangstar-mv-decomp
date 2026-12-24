@@ -2041,6 +2041,22 @@ template <class Value> struct _Rb_tree_node : _Rb_tree_node_base {
 };
 struct _Rb_tree_base_iterator {
     _Rb_tree_base_iterator(_Rb_tree_node_base* node) : _M_node(node) {}
+    void _M_increment()
+    {
+        if (_M_node->_M_right != 0) {
+            _M_node = _M_node->_M_right;
+            while (_M_node->_M_left != 0)
+                _M_node = _M_node->_M_left;
+        } else {
+            _Rb_tree_node_base* parent = _M_node->_M_parent;
+            while (parent->_M_right == _M_node) {
+                _M_node = parent;
+                parent = parent->_M_parent;
+            }
+            if (_M_node->_M_right != parent)
+                _M_node = parent;
+        }
+    }
     _Rb_tree_node_base* _M_node;
 };
 template <class Value, class Traits> struct _Rb_tree_iterator : _Rb_tree_base_iterator {
@@ -2054,6 +2070,13 @@ template <class Value, class Traits> struct _Rb_tree_iterator : _Rb_tree_base_it
         return static_cast<_Rb_tree_node<Value>*>(_M_node)->_M_value_field;
     }
     bool operator==(const_iterator other) const { return _M_node == other._M_node; }
+    // As !(a == b): with a plain comparison GCC copies the loop header of PostBatchCompilationStep.
+    bool operator!=(const_iterator other) const { return !(*this == other); }
+    _Rb_tree_iterator& operator++()
+    {
+        this->_M_increment();
+        return *this;
+    }
 };
 template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
 class _Rb_tree {
@@ -2068,6 +2091,7 @@ public:
     }
     typedef _Rb_tree_iterator<Value, Traits> iterator;
     template <class KT> iterator lower_bound(const KT& key) { return iterator(_M_lower_bound(key)); }
+    iterator begin() { return iterator(_M_header._M_left); }
     iterator end() { return iterator(&_M_header); }
     iterator insert_unique(iterator position, const Value& value);
     Compare key_comp() const { return _M_key_compare; }
@@ -2078,6 +2102,23 @@ private:
     unsigned int _M_node_count;
     Compare _M_key_compare;
 };
+
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+template <class KT>
+_Rb_tree_node_base* _Rb_tree<Key, Compare, Value, KeyOfValue, Traits, Alloc>::_M_lower_bound(const KT& key) const
+{
+    _Rb_tree_node_base* y = const_cast<_Rb_tree_node_base*>(&_M_header);
+    _Rb_tree_node_base* x = _M_header._M_parent;
+    while (x != 0) {
+        if (!_M_key_compare(static_cast<_Rb_tree_node<Value>*>(x)->_M_value_field.first, key)) {
+            y = x;
+            x = x->_M_left;
+        } else {
+            x = x->_M_right;
+        }
+    }
+    return y;
+}
 }  // namespace stlp_priv
 
 namespace std {
@@ -2093,6 +2134,7 @@ public:
     map() {}
     // Library code; the static initializer takes its address.
     ~map();
+    iterator begin() { return _M_t.begin(); }
     iterator end() { return _M_t.end(); }
     Compare key_comp() const { return _M_t.key_comp(); }
     template <class KT> iterator lower_bound(const KT& key) { return _M_t.lower_bound(key); }
@@ -2117,6 +2159,9 @@ T& map<Key, T, Compare, Alloc>::operator[](const KT& key)
 }
 }  // namespace std
 
+// Emitted elsewhere; only the lookup with a string key is inlined here.
+extern template stlp_priv::_Rb_tree_node_base* std::map<std::string, unsigned int>::Tree::_M_lower_bound(const char* const&) const;
+extern template stlp_priv::_Rb_tree_node_base* std::map<std::string, std::string>::Tree::_M_lower_bound(const char* const&) const;
 extern std::map<std::string, unsigned int> g_neonNameMap;
 extern std::map<std::string, std::string> g_neonSourceTarget;
 
@@ -3770,6 +3815,22 @@ void CCustomBatchMeshExt::loadSegmentExtraData(void* data, glitch::io::IReadFile
 static inline SSegmentExt*& segmentExtension(glitch::scene::CBatchMesh* mesh, int index)
 {
     return *reinterpret_cast<SSegmentExt**>(mesh->segments + mesh->segmentStride * index + 44);
+}
+
+// Links the neon segments of a compiled batch mesh: every entry of g_neonSourceTarget names a source
+// segment and the segment that it lights.
+void PostBatchCompilationStep(boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh)
+{
+    glitch::scene::CBatchMesh* batch = mesh.operator->();
+    for (std::map<std::string, std::string>::iterator it = g_neonSourceTarget.begin();
+         it != g_neonSourceTarget.end(); ++it) {
+        const unsigned int sourceIndex = g_neonNameMap[(*it).first];
+        const unsigned int& targetIndex = g_neonNameMap[(*it).second];
+        SSegmentExt* source = segmentExtension(batch, sourceIndex);
+        glitch::scene::CBatchMesh::SSegment* target = batch->getCompiledSegment(targetIndex);
+        if (source && target)
+            source->AddTarget(target);
+    }
 }
 
 // Classifies the segment of the node being compiled by the node's name, and
