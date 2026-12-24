@@ -8108,7 +8108,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x363f34	1868	thumb	7	68196		rendering		game	pending	
 0x364680	322	thumb	7	67498		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x3647c4	94	thumb	7	62320		rendering		game	matched	src/game/rendering/ASprite.cpp
-0x364824	76	thumb	7	59664		rendering		game	pending	
+0x364824	76	thumb	7	59664		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x364870	696	thumb	7	56317		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x364b28	696	thumb	7	71924		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x364de0	184	thumb	7	67151		rendering		game	matched	src/game/rendering/ASprite.cpp
@@ -10616,7 +10616,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b4a94	34	thumb	7	48029		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b4ab8	60	thumb	7	20163	20050	ui		game	matched	src/game/rendering/menufx.cpp
 0x3b4af4	432	thumb	7	65496		ui		game	pending	
-0x3b4ca4	202	thumb	7	53877		ui		game	pending	
+0x3b4ca4	202	thumb	7	53877		ui		game	matched	src/game/rendering/menufx.cpp
 0x3b4d70	20	arm	7	66699		ui		game	matched	src/game/rendering/menufx.cpp
 0x3b4d84	36	thumb	7	68879		ui		game	matched	src/game/rendering/menufx.cpp
 0x3b4da8	20	arm	7	71582		ui		game	matched	src/game/rendering/menufx.cpp

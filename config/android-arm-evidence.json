@@ -30459,6 +30459,10 @@
                 3553422
               ],
               [
+                3557412,
+                3557488
+              ],
+              [
                 3554884,
                 3554960
               ],
@@ -67238,6 +67242,10 @@
                 3871156
               ],
               [
+                3886244,
+                3886446
+              ],
+              [
                 3870948,
                 3871052
               ],
@@ -82221,6 +82229,15 @@
         "section": ".text",
         "size": 580,
         "sha256": "78f0ea9c93943f6692e7e3558a612b945baee0bb38bd7545df80d513d2868ec6",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZNK7ASprite11PaintAFrameEiiiii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 76,
+        "sha256": "83f2e4d6c07bb777db17fc459ded806469624a4b14750bcad768770bf585130b",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -97573,6 +97590,15 @@
         "section": ".text",
         "size": 468,
         "sha256": "e431249907ec45eddd167742c412d35f456483e1e2c7682feba47e073b6120b7",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 202,
+        "sha256": "4b7a5ee23a2d4a5ba8ca936ca9a26cc002d6308a2c8e391c9555e7bf0cf4f19c",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -168025,11 +168051,6 @@
     },
     "tu-menufx": {
       "external_functions": {
-        "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE": {
-          "address": "0x3b4ca5",
-          "size": 202,
-          "sha256": "4b7a5ee23a2d4a5ba8ca936ca9a26cc002d6308a2c8e391c9555e7bf0cf4f19c"
-        },
         "_ZN6MenuFX7SetMenuEPKcb": {
           "address": "0x3b521d",
           "size": 712,
