@@ -1,5 +1,20 @@
 # UpdateSkyEntity (0x320091, 312 B)
 
+## Update 2026-12-25: matched (r29-w5, attempts 20 and 21)
+
+`UpdateSkyEntity` (0x320090, 312 bytes) is in `src/game/world/DayTime.cpp`, unit `tu-day-time`, and the whole unit is EXACT.
+The two open differences had separate causes:
+
+- r2 for r3 at +0x76: the guard `if (!anchor || !anchor->getParent()) return;` goes through a temporary. Jump threading keeps the block
+  after the test for its first incoming edge, the return, and moves the body to the end, so reload reaches the `node` block first.
+  With `if (anchor && anchor->getParent()) { body }` the body is the first incoming edge. It stays in place and keeps the low
+  frequencies that the high registers need. Nested `if`s (attempt 20) give r3 too, but raise the frequency to .61 and exchange r8 and sl.
+- Operands of the Width product: written in the caller, `scale * size.Width` is folded to `Width * scale`, because GCC puts the variable
+  last. Inside an inlined `dimension2d::operator*` the factor is a parameter; after inlining the operands follow the SSA versions, and
+  `scale` is the older one. So the call is `setSize(billboard->baseSize * scale)`.
+
+The source and the patch of the earlier near misses are removed. Everything below is history.
+
 Source: `UpdateSkyEntity.cpp`. Externals:
 - ISceneNode::getParent and ISceneNode::getAbsolutePosition
 - vector3d<float>::normalize
