@@ -428,7 +428,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x28764c	48	thumb	7	65675		ai		game	matched	src/game/app/Application.cpp
 0x28767c	204	thumb	7	71187		app		game	matched	src/game/app/Application.cpp
 0x287748	48	thumb	7	56944		ai		game	matched	src/game/app/Application.cpp
-0x287778	148	thumb	7	70092		app		game	pending	
+0x287778	148	thumb	7	70092		app		game	matched	src/game/app/Application.cpp
 0x28780c	48	thumb	7	54388		ai		game	matched	src/game/app/Application.cpp
 0x28783c	788	thumb	7	61178		rendering		game	matched	src/game/app/Application.cpp
 0x287b50	68	thumb	7	63994		libraries	glitch	glitch	excluded	
@@ -805,7 +805,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x292b84	340	thumb	7	49064		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x292cd8	362	thumb	7	52984		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x292e44	466	thumb	7	56412		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
-0x293018	944	thumb	7	63330		rendering		game	pending	
+0x293018	944	thumb	7	63330		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x2933c8	1080	thumb	7	66583		rendering		game	pending	
 0x293800	32	thumb	7	66136		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x293820	556	thumb	7	52531		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
@@ -1148,7 +1148,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29ee7c	286	thumb	7	67566		world		game	matched	src/game/world/GameObjectManager.cpp
 0x29ef9c	140	thumb	7	69217		world		game	matched	src/game/world/GameObjectManager.cpp
 0x29f028	224	thumb	7	64682		world		game	matched	src/game/world/GameObjectManager.cpp
-0x29f108	324	thumb	7	70688		world		game	pending	
+0x29f108	324	thumb	7	70688		world		game	matched	src/game/world/GameObjectManager.cpp
 0x29f24c	64	thumb	7	59510		characters		game	matched	src/game/world/GameObjectManager.cpp
 0x29f28c	180	thumb	7	71803		world		game	matched	src/game/world/GameObjectManager.cpp
 0x29f340	278	thumb	7	57928		libraries	glitch	glitch	excluded	
@@ -1600,8 +1600,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b8570	20	arm	7	63303		input		game	matched	src/game/hud/AnalogStick.cpp
 0x2b8584	74	thumb	7	49383		input		game	matched	src/game/hud/AnalogStick.cpp
 0x2b85d0	144	thumb	7	67135		input		game	matched	src/game/hud/AnalogStick.cpp
-0x2b8660	20	arm	7	71641		input		game	pending	
-0x2b8674	192	thumb	7	62526		input		game	pending	
+0x2b8660	20	arm	7	71641		input		game	matched	src/game/hud/AnalogStick.cpp
+0x2b8674	192	thumb	7	62526		input		game	matched	src/game/hud/AnalogStick.cpp
 0x2b8734	20	arm	7	56580		input		game	matched	src/game/hud/AnalogStick.cpp
 0x2b8748	932	thumb	7	49517		input		game	matched	src/game/hud/AnalogStick.cpp
 0x2b8aec	468	thumb	7	68976		input		game	matched	src/game/hud/AnalogStick.cpp
@@ -1757,7 +1757,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2bb404	14	thumb	7	72139		ui		game	matched	src/game/hud/Message.cpp
 0x2bb414	30	thumb	7	66418		ui		game	matched	src/game/hud/Message.cpp
 0x2bb434	108	thumb	7	72314		ui		game	matched	src/game/hud/Message.cpp
-0x2bb4a0	120	thumb	7	67084		missions		game	pending	
+0x2bb4a0	120	thumb	7	67084		missions		game	matched	src/game/hud/Message.cpp
 0x2bb518	66	thumb	7	68815		ui		game	matched	src/game/hud/Message.cpp
 0x2bb55c	20	arm	7	49707		ui		game	matched	src/game/hud/Message.cpp
 0x2bb570	22	thumb	7	50231		ui		game	matched	src/game/hud/Message.cpp
@@ -1848,8 +1848,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2be094	20	arm	7	53765		ui		game	matched	src/game/ui/SlideControl.cpp
 0x2be0a8	74	thumb	7	51573		ui		game	matched	src/game/ui/SlideControl.cpp
 0x2be0f4	144	thumb	7	58383		ui		game	matched	src/game/ui/SlideControl.cpp
-0x2be184	20	arm	7	48500		ui		game	pending	
-0x2be198	148	thumb	7	49110		ui		game	pending	
+0x2be184	20	arm	7	48500		ui		game	matched	src/game/ui/SlideControl.cpp
+0x2be198	148	thumb	7	49110		ui		game	matched	src/game/ui/SlideControl.cpp
 0x2be22c	20	arm	7	62391		ui		game	matched	src/game/ui/SlideControlProcessTouch.cpp
 0x2be240	668	thumb	7	46888		ui		game	pending	
 0x2be4dc	740	thumb	7	66139		ui		game	matched	src/game/ui/SlideControl.cpp
@@ -1891,7 +1891,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2bf054	8	thumb	7	63864		hud		game	matched	src/game/hud/TargetMarker.cpp
 0x2bf05c	28	thumb	7	3754	3746	hud		game	matched	src/game/hud/TargetMarker.cpp
 0x2bf078	408	thumb	7	63369		libraries	glitch	glitch	excluded	
-0x2bf210	848	thumb	7	58154		hud		game	pending	
+0x2bf210	848	thumb	7	58154		hud		game	matched	src/game/hud/TargetMarker.cpp
 0x2bf560	2	thumb	7	46312		hud		game	matched	src/game/hud/ThrowBar.cpp
 0x2bf564	28	thumb	7	3766	3762	hud		game	matched	src/game/hud/ThrowBar.cpp
 0x2bf580	20	arm	7	60268		hud		game	matched	src/game/hud/ThrowBar.cpp
@@ -1923,7 +1923,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2bf968	32	thumb	7	62724		input		game	matched	src/game/ui/VirtualButton.cpp
 0x2bf988	20	arm	7	53701		ui		game	matched	src/game/ui/VirtualButton.cpp
 0x2bf99c	44	thumb	7	59136		ui		game	matched	src/game/ui/VirtualButton.cpp
-0x2bf9c8	176	thumb	7	71344		ui		game	pending	
+0x2bf9c8	176	thumb	7	71344		ui		game	matched	src/game/ui/VirtualButton.cpp
 0x2bfa78	20	arm	7	52203		ui		game	matched	src/game/ui/VirtualButton.cpp
 0x2bfa8c	132	thumb	7	64528		ui		game	matched	src/game/ui/VirtualButton.cpp
 0x2bfb10	20	arm	7	69628		ui		game	matched	src/game/ui/VirtualButton.cpp
@@ -1953,7 +1953,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c03ec	164	thumb	7	57211		hud		game	matched	src/game/hud/WeaponSelector.cpp
 0x2c0490	164	thumb	7	46905		hud		game	matched	src/game/hud/WeaponSelector.cpp
 0x2c0534	168	thumb	7	69063		hud		game	pending	
-0x2c05dc	236	thumb	7	46365		hud		game	pending	
+0x2c05dc	236	thumb	7	46365		hud		game	matched	src/game/hud/WeaponSelector.cpp
 0x2c06c8	20	arm	7	57331		hud		game	matched	src/game/hud/WeaponSelector.cpp
 0x2c06dc	88	thumb	7	71834		hud		game	matched	src/game/hud/WeaponSelector.cpp
 0x2c0734	88	thumb	7	46393		ui		game	matched	src/game/hud/WeaponSelector.cpp
@@ -2442,7 +2442,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ccbfc	28	thumb	7	53722		meta		game	matched	src/game/meta/Achievements.cpp
 0x2ccc18	28	thumb	7	66521		meta		game	matched	src/game/meta/Achievements.cpp
 0x2ccc34	28	thumb	7	70872		meta		game	matched	src/game/meta/Achievements.cpp
-0x2ccc50	172	thumb	7	49097		meta		game	pending	
+0x2ccc50	172	thumb	7	49097		meta		game	matched	src/game/meta/Achievements.cpp
 0x2cccfc	36	thumb	7	56876		meta		game	matched	src/game/meta/Achievements.cpp
 0x2ccd20	60	thumb	7	69545		meta		game	matched	src/game/meta/Achievements.cpp
 0x2ccd5c	20	thumb	7	57838		meta		game	matched	src/game/meta/Achievements.cpp
@@ -2867,7 +2867,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2dc4f0	76	thumb	7	48257		rendering		game	matched	src/game/rendering/CustomSceneNodeAnimator.cpp
 0x2dc53c	16	thumb	7	56757		rendering		game	matched	src/game/rendering/CustomSceneNodeAnimator.cpp
 0x2dc54c	8	thumb	7	51275		libraries	glitch	glitch	excluded	
-0x2dc554	80	thumb	7	50605		rendering		game	pending	
+0x2dc554	80	thumb	7	50605		rendering		game	matched	src/game/rendering/CustomSceneNodeAnimator.cpp
 0x2dc5a4	116	thumb	7	53963		rendering		game	matched	src/game/rendering/CustomSceneNodeAnimator.cpp
 0x2dc618	20	arm	7	57129		rendering		game	matched	src/game/rendering/CustomSceneNodeAnimator.cpp
 0x2dc62c	20	arm	7	60368		rendering		game	matched	src/game/rendering/CustomSceneNodeAnimator.cpp
@@ -3012,7 +3012,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e1778	50	thumb	7	61830		rendering		game	matched	src/game/rendering/CStreamTextureManager.cpp
 0x2e17ac	50	thumb	7	70651		rendering		game	matched	src/game/rendering/CStreamTextureManager.cpp
 0x2e17e0	84	thumb	7	52610		rendering		game	matched	src/game/rendering/CStreamTextureManager.cpp
-0x2e1834	316	thumb	7	56347		rendering		game	pending	
+0x2e1834	316	thumb	7	56347		rendering		game	matched	src/game/rendering/CStreamTextureManager.cpp
 0x2e1970	488	thumb	7	56943		rendering		game	pending	
 0x2e1b58	48	thumb	7	46757		libraries	stlport	stlport	excluded	
 0x2e1b88	92	thumb	7	62317		rendering		game	matched	src/game/rendering/CStreamTextureManager.cpp
@@ -3032,7 +3032,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e1e8c	68	thumb	7	68105		libraries	glitch	glitch	excluded	
 0x2e1ed0	776	thumb	7	51548		world		game	pending	
 0x2e21d8	378	thumb	7	60941		world		game	matched	src/game/world/Trail.cpp
-0x2e2354	218	thumb	7	47104		world		game	pending	
+0x2e2354	218	thumb	7	47104		world		game	matched	src/game/world/Trail.cpp
 0x2e2430	264	thumb	7	49460		world		game	pending	
 0x2e2538	1168	thumb	7	56323		world		game	matched	src/game/world/Trail.cpp
 0x2e29c8	136	thumb	7	68861		world		game	matched	src/game/world/Trail.cpp
@@ -3134,7 +3134,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e4820	68	thumb	7	6174	6154	missions		game	matched	src/game/missions/TaxiSideMission.cpp
 0x2e4864	16	thumb	7	64630		missions		game	matched	src/game/missions/TaxiSideMission.cpp
 0x2e4874	224	thumb	7	69735		missions		game	matched	src/game/missions/TaxiSideMission.cpp
-0x2e4954	404	thumb	7	56336		missions		game	pending	
+0x2e4954	404	thumb	7	56336		missions		game	matched	src/game/missions/TaxiSideMission.cpp
 0x2e4ae8	292	thumb	7	57779		missions		game	matched	src/game/missions/TaxiSideMission.cpp
 0x2e4c0c	60	thumb	7	71415		missions		game	matched	src/game/missions/TaxiSideMission.cpp
 0x2e4c48	60	thumb	7	53518		missions		game	matched	src/game/missions/TaxiSideMission.cpp
@@ -3208,8 +3208,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e6318	56	thumb	7	72501		missions		game	matched	src/game/missions/MissionConditionProtectCar.cpp
 0x2e6350	18	thumb	7	57298		missions		game	matched	src/game/missions/MissionConditionProtectCar.cpp
 0x2e6364	56	thumb	7	71347		missions		game	matched	src/game/missions/MissionConditionProtectCar.cpp
-0x2e639c	48	thumb	7	51054		missions		game	pending	
-0x2e63cc	48	thumb	7	66674		missions		game	pending	
+0x2e639c	48	thumb	7	51054		missions		game	matched	src/game/missions/MissionConditionProtectCar.cpp
+0x2e63cc	48	thumb	7	66674		missions		game	matched	src/game/missions/MissionConditionProtectCar.cpp
 0x2e63fc	28	thumb	7	71075		missions		game	matched	src/game/missions/MissionConditionProtectNPC.cpp
 0x2e6418	28	thumb	7	67253		missions		game	matched	src/game/missions/MissionConditionProtectNPC.cpp
 0x2e6434	24	thumb	7	59791		missions		game	matched	src/game/missions/MissionConditionProtectNPC.cpp
@@ -6056,7 +6056,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x30c06c	8	thumb	7	63679		characters		game	matched	src/game/characters/Character.cpp
 0x30c074	24	thumb	7	61985		characters		game	matched	src/game/characters/Character.cpp
 0x30c08c	8	thumb	7	59207		characters		game	matched	src/game/characters/Character.cpp
-0x30c094	142	thumb	7	52577		world		game	pending	
+0x30c094	142	thumb	7	52577		world		game	matched	src/game/characters/Character.cpp
 0x30c124	32	thumb	7	58825		characters		game	matched	src/game/characters/Character.cpp
 0x30c144	32	thumb	7	54281		characters		game	matched	src/game/characters/Character.cpp
 0x30c164	60	thumb	7	53216		characters		game	matched	src/game/characters/Character.cpp
@@ -6259,7 +6259,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x313430	288	thumb	7	67224		characters		game	matched	src/game/characters/Character.cpp
 0x313550	40	thumb	7	55283		characters		game	matched	src/game/characters/Character.cpp
 0x313578	232	thumb	7	61198		characters		game	matched	src/game/characters/Character.cpp
-0x313660	412	thumb	7	50721		characters		game	pending	
+0x313660	412	thumb	7	50721		characters		game	matched	src/game/characters/Character.cpp
 0x3137fc	452	thumb	7	55583		characters		game	matched	src/game/characters/Character.cpp
 0x3139c0	20	thumb	7	12066	11659	libraries	glitch	glitch	excluded	
 0x3139d4	204	thumb	7	71203		characters		game	pending	
@@ -6298,11 +6298,11 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x316358	124	thumb	7	50860		characters		game	matched	src/game/characters/Character.cpp
 0x3163d4	44	thumb	7	69447		characters		game	matched	src/game/characters/Character.cpp
 0x316400	94	thumb	7	65628		characters		game	matched	src/game/characters/Character.cpp
-0x316460	132	thumb	7	68597		characters		game	pending	
+0x316460	132	thumb	7	68597		characters		game	matched	src/game/characters/Character.cpp
 0x3164e4	100	thumb	7	58196		characters		game	matched	src/game/characters/Character.cpp
 0x316548	232	thumb	7	67923		characters		game	matched	src/game/characters/Character.cpp
 0x316630	64	thumb	7	51169		characters		game	matched	src/game/characters/Character.cpp
-0x316670	184	thumb	7	71757		characters		game	pending	
+0x316670	184	thumb	7	71757		characters		game	matched	src/game/characters/Character.cpp
 0x316728	274	thumb	7	65458		characters		game	matched	src/game/characters/Character.cpp
 0x31683c	118	thumb	7	70689		characters		game	matched	src/game/characters/Character.cpp
 0x3168b4	636	thumb	7	68162		characters		game	matched	src/game/characters/Character.cpp
@@ -6318,7 +6318,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3177a0	156	thumb	7	61466		characters		game	matched	src/game/characters/Character.cpp
 0x31783c	1444	thumb	7	65403		characters		game	pending	
 0x317de0	512	thumb	7	67265		characters		game	matched	src/game/characters/Character.cpp
-0x317fe0	2384	thumb	7	71939		characters		game	pending	
+0x317fe0	2384	thumb	7	71939		characters		game	matched	src/game/characters/Character.cpp
 0x318930	1384	thumb	7	56758		characters		game	pending	
 0x318e98	364	thumb	7	61236		characters		game	pending	
 0x319004	116	thumb	7	60561		characters		game	matched	src/game/characters/Character.cpp
@@ -6381,7 +6381,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x31fcbc	18	thumb	7	65202		world		game	matched	src/game/world/DayTime.cpp
 0x31fcd0	30	thumb	7	49643		world		game	matched	src/game/world/DayTime.cpp
 0x31fcf0	536	thumb	7	50702		world		game	pending	
-0x31ff08	112	thumb	7	69135		world		game	pending	
+0x31ff08	112	thumb	7	69135		world		game	matched	src/game/world/DayTime.cpp
 0x31ff78	276	thumb	7	53480		world		game	pending	
 0x320090	312	thumb	7	54770		rendering		game	pending	
 0x3201c8	104	thumb	7	12350	12298	world		game	matched	src/game/world/DayTime.cpp
@@ -6401,8 +6401,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x321088	20	thumb	7	52116		world		game	matched	src/game/world/EnvZone.cpp
 0x32109c	48	thumb	7	68884		world		game	matched	src/game/world/EnvZone.cpp
 0x3210cc	66	thumb	7	54759		world		game	matched	src/game/world/EnvZone.cpp
-0x321110	592	thumb	7	57052		world		game	pending	
-0x321360	300	thumb	7	69522		world		game	pending	
+0x321110	592	thumb	7	57052		world		game	matched	src/game/world/EnvZone.cpp
+0x321360	300	thumb	7	69522		world		game	matched	src/game/world/EnvZone.cpp
 0x32148c	72	thumb	7	56663		world		game	matched	src/game/world/EnvZone.cpp
 0x3214d4	72	thumb	7	60827		world		game	matched	src/game/world/EnvZone.cpp
 0x32151c	18	thumb	7	71454		world		game	matched	src/game/world/EnvZone.cpp
@@ -6495,10 +6495,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3236bc	68	thumb	7	12593	12582	world		game	matched	src/game/world/Metro.cpp
 0x323700	84	thumb	7	59811		world		game	matched	src/game/world/Metro.cpp
 0x323754	424	thumb	7	49463		world		game	pending	
-0x3238fc	588	thumb	7	72178		world		game	pending	
+0x3238fc	588	thumb	7	72178		world		game	matched	src/game/world/Metro.cpp
 0x323b48	246	thumb	7	48619		world		game	matched	src/game/world/Metro.cpp
 0x323c40	42	thumb	7	58529		world		game	matched	src/game/world/Metro.cpp
-0x323c6c	190	thumb	7	53112		world		game	pending	
+0x323c6c	190	thumb	7	53112		world		game	matched	src/game/world/Metro.cpp
 0x323d2c	302	thumb	7	68616		world		game	matched	src/game/world/Metro.cpp
 0x323e5c	300	thumb	7	64101		world		game	matched	src/game/world/Metro.cpp
 0x323f88	42	thumb	7	58195		world		game	matched	src/game/world/Metro.cpp
@@ -6552,7 +6552,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x326278	216	thumb	7	59625		ai		game	matched	src/game/ai/NPC.cpp
 0x326350	66	thumb	7	70251		ai		game	matched	src/game/ai/NPC.cpp
 0x326394	144	thumb	7	52607		ai		game	matched	src/game/ai/NPC.cpp
-0x326424	332	thumb	7	55332		ai		game	pending	
+0x326424	332	thumb	7	55332		ai		game	matched	src/game/ai/NPC.cpp
 0x326570	52	thumb	7	47124		ai		game	matched	src/game/world/WarmUpFamily.cpp
 0x3265a4	424	thumb	7	47760		ai		game	matched	src/game/ai/NPC.cpp
 0x32674c	152	thumb	7	54386		ai		game	matched	src/game/ai/NPC.cpp
@@ -6567,7 +6567,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3269fc	80	thumb	7	62327		ai		game	matched	src/game/ai/NPC.cpp
 0x326a4c	524	thumb	7	59015		ai		game	matched	src/game/ai/NPC.cpp
 0x326c58	60	thumb	7	64105		ai		game	matched	src/game/ai/NPC.cpp
-0x326c94	258	thumb	7	62048		core		game	pending	
+0x326c94	258	thumb	7	62048		core		game	matched	src/game/world/Path.cpp
 0x326d98	48	thumb	7	59056		world		game	matched	src/game/world/Path.cpp
 0x326dc8	286	thumb	7	65724		world		game	matched	src/game/world/Path.cpp
 0x326ee8	28	thumb	7	12756	12749	world		game	matched	src/game/world/Path.cpp
@@ -6683,8 +6683,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3296c4	20	arm	7	51272		characters		game	matched	src/game/characters/Player.cpp
 0x3296d8	148	thumb	7	57580		characters		game	matched	src/game/characters/Player.cpp
 0x32976c	32	thumb	7	67688		characters		game	matched	src/game/characters/Player.cpp
-0x32978c	20	arm	7	47091		characters		game	pending	
-0x3297a0	656	thumb	7	59986		characters		game	pending	
+0x32978c	20	arm	7	47091		characters		game	matched	src/game/characters/Player.cpp
+0x3297a0	656	thumb	7	59986		characters		game	matched	src/game/characters/Player.cpp
 0x329a30	120	thumb	7	63059		characters		game	matched	src/game/characters/Player.cpp
 0x329aa8	728	thumb	7	60876		characters		game	pending	
 0x329d80	376	thumb	7	61162		characters		game	pending	
@@ -6743,7 +6743,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x32be60	60	thumb	7	52580		ui		game	matched	src/game/ui/Shop.cpp
 0x32be9c	40	thumb	7	51498		ui		game	matched	src/game/ui/Shop.cpp
 0x32bec4	40	thumb	7	54428		ui		game	matched	src/game/ui/Shop.cpp
-0x32beec	72	thumb	7	64984		world		game	pending	
+0x32beec	72	thumb	7	64984		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32bf34	28	thumb	7	61357		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32bf50	36	thumb	7	60608		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32bf74	44	thumb	7	66351		world		game	matched	src/game/world/SpawnPoint.cpp
@@ -6795,11 +6795,11 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x32e1b4	168	thumb	7	71821		libraries	stlport	stlport	excluded	
 0x32e25c	96	thumb	7	53586		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32e2bc	180	thumb	7	62408		world		game	pending	
-0x32e370	480	thumb	7	65725		world		game	pending	
+0x32e370	480	thumb	7	65725		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32e550	96	thumb	7	68913		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32e5b0	308	thumb	7	61501		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32e6e4	72	thumb	7	65533		world		game	matched	src/game/world/SpawnPoint.cpp
-0x32e72c	300	thumb	7	52068		world		game	pending	
+0x32e72c	300	thumb	7	52068		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32e858	86	thumb	7	13220	13113	libraries	stlport	stlport	excluded	
 0x32e8b0	52	thumb	7	67912		world		game	matched	src/game/world/SpawnPoint.cpp
 0x32e8e4	108	thumb	7	67715		world		game	matched	src/game/world/SpawnPoint.cpp
@@ -7006,7 +7006,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x335d84	36	thumb	7	59062		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335da8	36	thumb	7	62150		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335dcc	58	thumb	7	64411		vehicles		game	matched	src/game/vehicles/Boat.cpp
-0x335e08	84	thumb	7	51481		vehicles		game	pending	
+0x335e08	84	thumb	7	51481		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x335e60	836	thumb	7	53320		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x3361a8	28	thumb	7	55335		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x3361c4	28	thumb	7	56121		vehicles		game	matched	src/game/vehicles/Boat.cpp
@@ -7145,7 +7145,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3440c8	224	thumb	7	58009		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x3441a8	116	thumb	7	14032	13956	libraries	glitch	glitch	excluded	
 0x34421c	1740	thumb	7	47154		vehicles		game	matched	src/game/vehicles/Moto.cpp
-0x3448e8	2228	thumb	7	51918		vehicles		game	pending	
+0x3448e8	2228	thumb	7	51918		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x34519c	320	thumb	7	55109		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x3452dc	320	thumb	7	47342		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x34541c	1108	thumb	7	52924		vehicles		game	matched	src/game/vehicles/Moto.cpp
@@ -7169,7 +7169,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x345ac0	4	thumb	7	60325		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345ac4	80	thumb	7	70819		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345b14	84	thumb	7	46786		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x345b68	596	thumb	7	67297		vehicles		game	pending	
+0x345b68	596	thumb	7	67297		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345dc0	24	thumb	7	46453		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345dd8	24	thumb	7	52462		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345df0	24	thumb	7	57122		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
@@ -7569,11 +7569,11 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3579d8	368	thumb	7	57416		ui		game	pending	
 0x357b48	4	thumb	7	52038		ui		game	matched	src/game/ui/MenuManager_Map.cpp
 0x357b4c	68	thumb	7	14920	14916	ui		game	matched	src/game/ui/MenuManager_Map.cpp
-0x357b90	584	thumb	7	53484		ui		game	pending	
+0x357b90	584	thumb	7	53484		ui		game	matched	src/game/ui/MenuManager_Map.cpp
 0x357dd8	588	thumb	7	49768		ui		game	pending	
 0x358024	12	thumb	7	51844		ui		game	matched	src/game/ui/MenuManager_Map.cpp
 0x358030	928	thumb	7	57847		ui		game	pending	
-0x3583d0	400	thumb	7	51922		ui		game	pending	
+0x3583d0	400	thumb	7	51922		ui		game	matched	src/game/ui/MenuManager_Map.cpp
 0x358560	392	thumb	7	62960		ui		game	pending	
 0x3586e8	540	thumb	7	50123		ui		game	matched	src/game/ui/MenuManager_Map.cpp
 0x358904	432	thumb	7	66069		ui		game	matched	src/game/ui/MenuManager_Map.cpp
@@ -7977,14 +7977,14 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x360678	268	thumb	7	49178		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x360784	532	thumb	7	63799		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x360998	240	thumb	7	66216		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
-0x360a88	344	thumb	7	60264		ui		game	pending	
+0x360a88	344	thumb	7	60264		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x360be0	48	thumb	7	64044		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x360c10	504	thumb	7	62829		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x360e08	336	thumb	7	56742		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x360f58	112	thumb	7	47775		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x360fc8	168	thumb	7	68053		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x361070	42	thumb	7	63837		libraries	gameswf	gameswf	excluded	
-0x36109c	296	thumb	7	65092		ui		game	pending	
+0x36109c	296	thumb	7	65092		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x3611c4	592	thumb	7	53653		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x361414	52	thumb	7	62006		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x361448	900	thumb	7	67102		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
@@ -8022,7 +8022,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x362568	8	thumb	7	68135		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x362570	52	thumb	7	66821		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x3625a4	36	thumb	7	61826		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
-0x3625c8	596	thumb	7	64002		ui		game	pending	
+0x3625c8	596	thumb	7	64002		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x36281c	96	thumb	7	68612		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x36287c	472	thumb	7	71539		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
 0x362a54	60	thumb	7	64233		ui		game	matched	src/game/ui/menus/MenuWidget.cpp
@@ -8088,8 +8088,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x363884	6	thumb	7	56344		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x36388c	2	thumb	7	59459		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x363890	68	thumb	7	67162		libraries	glitch	glitch	excluded	
-0x3638d4	88	thumb	7	51203		rendering		game	pending	
-0x36392c	114	thumb	7	48182		rendering		game	pending	
+0x3638d4	88	thumb	7	51203		rendering		game	matched	src/game/rendering/ASprite.cpp
+0x36392c	114	thumb	7	48182		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x3639a0	90	thumb	7	70655		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x3639fc	90	thumb	7	65470		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x363a58	16	thumb	7	66041		rendering		game	matched	src/game/rendering/ASprite.cpp
@@ -8111,19 +8111,19 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x364824	76	thumb	7	59664		rendering		game	pending	
 0x364870	696	thumb	7	56317		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x364b28	696	thumb	7	71924		rendering		game	matched	src/game/rendering/ASprite.cpp
-0x364de0	184	thumb	7	67151		rendering		game	pending	
+0x364de0	184	thumb	7	67151		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x364e98	88	thumb	7	57317		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x364ef0	18	thumb	7	63989		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x364f04	88	thumb	7	51015		rendering		game	matched	src/game/rendering/ASprite.cpp
-0x364f5c	580	thumb	7	52142		rendering		game	pending	
+0x364f5c	580	thumb	7	52142		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x3651a0	76	thumb	7	65217		rendering		game	matched	src/game/rendering/ASprite.cpp
-0x3651ec	580	thumb	7	69019		rendering		game	pending	
+0x3651ec	580	thumb	7	69019		rendering		game	matched	src/game/rendering/ASprite.cpp
 0x365430	18	thumb	7	47409		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x365444	18	thumb	7	46310		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x365458	2	thumb	7	56611		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x36545c	136	thumb	7	47087		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x3654e4	178	thumb	7	71399		rendering		game	matched	src/game/rendering/ASpriteData.cpp
-0x365598	234	thumb	7	63623		rendering		game	pending	
+0x365598	234	thumb	7	63623		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x365684	28	thumb	7	15933	15924	rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x3656a0	184	thumb	7	59654		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x365758	180	thumb	7	58135		rendering		game	matched	src/game/rendering/ASpriteData.cpp
@@ -8597,13 +8597,13 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36fc14	128	thumb	7	56168		audio		game	matched	src/game/audio/SoundManager.cpp
 0x36fc94	18	thumb	7	52027		audio		game	matched	src/game/audio/SoundManager.cpp
 0x36fca8	128	thumb	7	50848		audio		game	matched	src/game/audio/SoundManager.cpp
-0x36fd28	912	thumb	7	65337		audio		game	pending	
+0x36fd28	912	thumb	7	65337		audio		game	matched	src/game/audio/SoundManager.cpp
 0x3700b8	36	thumb	7	61850		audio		game	matched	src/game/audio/SoundManager.cpp
 0x3700dc	52	thumb	7	56782		audio		game	matched	src/game/audio/SoundManager.cpp
 0x370110	92	thumb	7	50371		audio		game	matched	src/game/audio/SoundManager.cpp
 0x37016c	64	thumb	7	60925		audio		game	matched	src/game/audio/SoundManager.cpp
 0x3701ac	26	thumb	7	52019		audio		game	matched	src/game/audio/SoundManager.cpp
-0x3701c8	912	thumb	7	69353		audio		game	pending	
+0x3701c8	912	thumb	7	69353		audio		game	matched	src/game/audio/SoundManager.cpp
 0x370558	680	thumb	7	60527		audio		game	pending	
 0x370800	68	thumb	7	47405		audio		game	matched	src/game/audio/SoundManager.cpp
 0x370844	120	thumb	7	47657		audio		game	matched	src/game/audio/SoundManager.cpp
@@ -10563,8 +10563,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b1e84	78	thumb	7	53302		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b1ed4	70	thumb	7	58110		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b1f1c	64	thumb	7	56410		rendering		game	matched	src/game/rendering/menufx.cpp
-0x3b1f5c	176	thumb	7	71640		input		game	pending	
-0x3b200c	204	thumb	7	50298		rendering		game	pending	
+0x3b1f5c	176	thumb	7	71640		input		game	matched	src/game/rendering/menufx.cpp
+0x3b200c	204	thumb	7	50298		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b20d8	26	thumb	7	60782		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b20f4	384	thumb	7	60254		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b2274	26	thumb	7	50941		rendering		game	matched	src/game/rendering/menufx.cpp
@@ -10589,10 +10589,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b314c	304	thumb	7	59450		rendering		game	pending	
 0x3b327c	164	thumb	7	69563		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b3320	168	thumb	7	52017		rendering		game	matched	src/game/rendering/menufx.cpp
-0x3b33c8	60	thumb	7	63445		rendering		game	pending	
+0x3b33c8	60	thumb	7	63445		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b3404	48	thumb	7	59314		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b3434	164	thumb	7	72365		rendering		game	matched	src/game/rendering/menufx.cpp
-0x3b34d8	312	thumb	7	55023		rendering		game	pending	
+0x3b34d8	312	thumb	7	55023		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b3610	160	thumb	7	65837		rendering		game	pending	
 0x3b36b0	10	thumb	7	70497		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b36bc	108	thumb	7	68202		rendering		game	matched	src/game/rendering/menufx.cpp
