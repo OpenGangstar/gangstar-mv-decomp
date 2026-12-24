@@ -83954,6 +83954,10 @@
           "kind": "code",
           "address": "0x2eb521",
           "binding": "local"
+        },
+        "_ZN14ScriptCommands6Dialog6updateEi": {
+          "kind": "code",
+          "address": "0x2fca39"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -85371,6 +85375,36 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_ZN13ScriptManager16setCanSkipDialogEb": {
+          "address": "0x306dc9",
+          "size": 8,
+          "sha256": "3472ca552592a5aee6701a792e90cb53b5b8563a7de5438af0b21762f20b903e"
+        },
+        "_ZN16AnimationManager14isSubAnimationEi": {
+          "address": "0x32fda5",
+          "size": 30,
+          "sha256": "58551e8fbf8bde873eb102b677bfd8bf4c280cc2b8e369e5f3199cae287f7f75"
+        },
+        "_ZNK13ScriptManager13canSkipDialogEv": {
+          "address": "0x306dc1",
+          "size": 8,
+          "sha256": "4ffecf919579072df36745e37b31ab143e8c98056af37e845f8533d2c8a80862"
+        },
+        "_ZNK16AnimationManager12getAnimationERKN4Data12AnimationSetEi": {
+          "address": "0x32fe01",
+          "size": 8,
+          "sha256": "00f24e2434ca7cc379938b1d9e61cbd43d5a40d843fa4b0ab432237bb0ad3428"
+        },
+        "_ZNK17CharacterAnimator16isAnimationEndedEb": {
+          "address": "0x334be1",
+          "size": 18,
+          "sha256": "a2776e2ee9283a32cd396420af7354703ba2a07bb960e31000ee124ae9a233ec"
+        },
+        "_ZNK17CharacterAnimator18isCurrentAnimationEib": {
+          "address": "0x335649",
+          "size": 18,
+          "sha256": "1361d26b4d926ddc4abf534ebd9928ef0b8b7c06d29df0714aae49bb47368e72"
         }
       },
       "external_globals": {
