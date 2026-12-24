@@ -5891,3 +5891,73 @@ void Vehicle::explode(bool playSound, bool visible)
     AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
     driver = 0;
 }
+
+static inline void startNodeAnim(glitch::scene::ISceneNode* node)
+{
+    glitch::scene::ITimelineController* timeline = node->getAnimators().front()->getTimelineCtrl();
+    if (timeline) {
+        timeline->setCurrentTime(static_cast<int>(static_cast<float>(timeline->startTime + timeline->endTime) * 0.5f));
+        timeline->setSpeed(1.0f);
+    }
+}
+
+// Starts the fire node, its looping fire sound and the smoke node. Without a fire node the smoke shows only while the
+// health is between 0% and 30%. Below 30% the damaged texture is applied once.
+void Vehicle::_setFire(int)
+{
+    bool inWater = false;
+    for (int i = 0; i <= wheelCount; ++i) {
+        if (physics->material[i].type == PhysicAttributes::MATERIAL_TYPE_WATER) {
+            inWater = true;
+            break;
+        }
+    }
+    (void)inWater;
+
+    if (secondPooledNode) {
+        secondPooledNode->setVisible(true);
+        startNodeAnim(secondPooledNode);
+        if (!skidPlaying && !explosionFlag) {
+            skidHandle = SoundManager::getInstance()->play3D(288, GetPosition(), true, true, 0);
+            if (skidHandle != -1)
+                skidPlaying = true;
+        } else if (skidPlaying) {
+            SoundManager::getInstance()->setSourcePos(288, skidHandle, GetPosition());
+        }
+        firstPooledNode->setVisible(true);
+        startNodeAnim(firstPooledNode);
+    } else {
+        if (firstPooledNode && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3
+            && static_cast<float>(health) / static_cast<float>(maxHealth) > 0.0f) {
+            firstPooledNode->setVisible(true);
+            startNodeAnim(firstPooledNode);
+        } else {
+            glitch::scene::ITimelineController* timeline =
+                firstPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(timeline->startTime);
+                timeline->setSpeed(0.0f);
+            }
+            timeline = secondPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(timeline->startTime);
+                timeline->setSpeed(0.0f);
+            }
+            if (skidPlaying) {
+                SoundManager::getInstance()->stop(288, skidHandle, 0.0f);
+                skidHandle = -1;
+                skidPlaying = false;
+            }
+        }
+    }
+
+    if (!repairMaterialPending && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3) {
+        boost::intrusive_ptr<glitch::video::CMaterial> material;
+        if (repairMaterialNode)
+            material = repairMaterialNode->getMaterial(0).get();
+        else
+            material = skinNode->getMaterial(0);
+        GS3DStuff::ChangeMaterialTexture(material, damageTexture);
+        repairMaterialPending = true;
+    }
+}

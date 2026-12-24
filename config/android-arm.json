@@ -2214,6 +2214,10 @@
         "_ZN7Vehicle7disableEv": {
           "kind": "code",
           "address": "0x34e661"
+        },
+        "_ZN7Vehicle8_setFireEi": {
+          "kind": "code",
+          "address": "0x34fc49"
         }
       },
       "verification_mode": "miami_tu_v1",

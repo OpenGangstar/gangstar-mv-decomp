@@ -1,5 +1,27 @@
 # Vehicle::_setFire (`_ZN7Vehicle8_setFireEi`, 0x34fc48, 792 B)
 
+## Update 2026-12-25: matched (attempt 10, r29-w6)
+
+`src/game/vehicles/Vehicle.cpp`, unit `tu-vehicle`, 792 bytes at 0x34fc48. Four attempts of round 29, each of which removed one cause:
+
+| Attempt | Change | Result |
+|---|---|---|
+| 7 | types of the unit; the sound starts through the inline `play3D(288, GetPosition(), true, true, 0)`; `skidPlaying` test first | 796 bytes; separate stack slots as in retail, but in reverse order |
+| 8 | `if (!skidPlaying)` arm first; the health ratio written twice instead of stored in the condition | 792 bytes, only the block order differs |
+| 9 | `if (!skidPlaying && !explosionFlag) ... else if (skidPlaying)` | 269 bytes, block of `setSourcePos` in place |
+| 10 | the two stop sequences written out as in `Vehicle::Update`, not in an inline helper | exact |
+
+- Stack slots: the result of `GetPosition()` passed straight to a reference parameter is a compiler temporary. Temporaries belong to no
+  lexical block, so they never share a slot. A named local in a nested block does.
+- Loop test: the assignment inside the condition made a bool temporary. Its released SSA name went to the copied loop test and turned the operands around.
+- `setSourcePos` had 178 of 880, just above the 20% limit of the second round of `bb-reorder.c`. The `&&` form lowers it to 152.
+- An inline helper with `if (timeline) {...}` gets its own profile with the early-return heuristic (78.3% taken). Written out, the same
+  test has 69.8%. That moved the body from 180 to 160, below the limit of 176, which decides which block follows the ratio test.
+
+The members keep the unit's names `skidHandle` and `skidPlaying`; here they hold the handle and state of sound 288.
+
+The history below is unchanged.
+
 Status: nonmatching after 6 attempts (round 9, worker audio). GOT generic mode (got-tools-v2).
 Census kinds: PLT and RELATIVE-named (`PhysicAttributes::MATERIAL_TYPE_WATER`).
 
