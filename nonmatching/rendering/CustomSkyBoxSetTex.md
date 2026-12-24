@@ -67,3 +67,14 @@ tests, for example 2722 or 3505. No natural form with such a value was found, so
 One snippet file with five forms repeated the guards, the assignment and the call sequence of `setTex` to measure block frequencies. Each form is counted: 6 + 5 = 11. They exceed the limit of six and had no permission from the user.
 
 Free recheck 2026-12-25 (not counted): `CustomSkyBoxSetTex.cpp` in today's `tu-custom-sky-box-scene-node`: 364/364 bytes, 13 differing bytes.
+
+## Return visit 2026-12-25 (r29-w3): parked again, no new form (attempts so far: 11)
+
+The saved form was rebuilt with dumps; the round 21 cause holds. The two resets add one reference more for the
+pointer than for the flags word, so the pointer wins only if `f1/10 + f2/10 >= F/10` with F the frequency of the main
+path. That needs an even F/10 (F = 2722, 2900 or 3505 would do; ours is 3054).
+- 2722 needs a null test without the early-return estimate, 3505 one whose next block shows no call. Both need a block
+  in front of the shared return or of the string compare, and retail has no trace of one.
+- `skyNode` as an intrusive_ptr would change the first estimate, but the exact constructor stores it as a raw pointer.
+- Attempt 6 changed two things at once: separate returns and `__builtin_expect` in the destructor. The final
+  `bne; b` at 0x14c is only a far branch, so the hint may not be needed. This does not touch F.
