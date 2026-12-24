@@ -5,15 +5,15 @@
 // Partial Miami ABI views only; LevelObject's 52 virtual slots follow its
 // retail vtable. Miami Load passes the CLightFactory instance and copies
 // different record offsets, and its enable() only forwards to LevelObject.
-// The constructors, destructors and show are reconstructed from Miami
+// The constructors, destructors, show and hide are reconstructed from Miami
 // retail assembly.
 //
 // Checkpoint's first declared virtual, grabSceneNode, is not matched yet and
 // is not defined here, so this file does not emit _ZTV10Checkpoint. The
 // retail-WEAK isDead, which only that vtable references, is kept_weak
 // (emitted with the used attribute); it has no WCH counterpart and is
-// reconstructed from the Miami retail assembly at 0x31dbbc. hide and
-// grabSceneNode are kept under nonmatching/missions/.
+// reconstructed from the Miami retail assembly at 0x31dbbc.
+// grabSceneNode is kept under nonmatching/missions/.
 
 namespace glitch {
 namespace core {
@@ -163,7 +163,7 @@ public:
     virtual void unobservedSlot0();
     virtual void unobservedSlot1();
     virtual void unobservedSlot2();
-    virtual void removeObject(LevelObject* object); // +12
+    virtual bool removeObject(LevelObject* object); // +12
 };
 
 class GameObjectManager {
@@ -286,6 +286,15 @@ private:
     int radius;      // +0x54
     bool unknown58;  // +0x58
 };
+
+void Checkpoint::hide()
+{
+    if (s_nodePoolID[typeId] != 255)
+        dropSceneNode();
+    flags &= ~FLAG_VISIBLE;
+    node->removeObject(this);
+    GameObjectManager::s_gom->Add(this, 1);
+}
 
 void Checkpoint::show()
 {

@@ -55075,6 +55075,10 @@
           "address": "0x31dbc1",
           "binding": "local"
         },
+        "_ZN10Checkpoint4hideEv": {
+          "address": "0x31dbdd",
+          "kind": "code"
+        },
         "_ZN10Checkpoint4showEv": {
           "kind": "code",
           "address": "0x31dc29"

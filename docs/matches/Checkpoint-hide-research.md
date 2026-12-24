@@ -1,4 +1,16 @@
-# Checkpoint::hide (0x31dbdc, 76 bytes) - nonmatching
+# Checkpoint::hide (0x31dbdc, 76 B): research record
+
+## Update 2026-12-25: matched (round 29, attempt 7)
+
+`SceneNode::removeObject` (virtual slot +12) is now declared as returning `bool` instead of `void`; nothing else changed.
+`Checkpoint::show`, which calls it too, keeps its bytes.
+
+Cause: `movs r2, #2` and `ldr r0, [r4, #32]` have equal priority in sched2, and the one with more dependents goes first.
+The call that follows clobbers r0 if it returns nothing and sets r0 if it returns a value, which costs the load one
+dependent: 4 against 4 instead of 5 against 4. The tie then goes to source order. In `show` the constant sits in r3 and has
+fewer dependents, so the load still wins there. The real return type is not proven beyond this effect.
+
+# Earlier notes (the source file they name was removed)
 
 Source: `CheckpointHide.cpp`, compiled in unit `tu-checkpoint`. The size is 76 against 76 and every
 instruction is present. One instruction is scheduled differently: retail loads the node pointer
