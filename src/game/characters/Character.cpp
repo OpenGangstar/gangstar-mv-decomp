@@ -3146,6 +3146,7 @@ public:
     void triggerSmallWaterSplash(float height);
     void shoot(bool held);
     void setNextAnimation2(int animation, float speed, bool loop, int blendIn, int blendOut);
+    void drawWeapon();
     void onCombat();
     void allowCatchup();
     int getCoverIdleAnim() const;
@@ -4284,6 +4285,7 @@ public:
     static Weapon* createWeapon(int id);
     void lockWeapon(int weapon, WeaponInfos& infos);
     void unlockWeapon(int weapon, WeaponInfos& infos, bool notify);
+    bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
 };
 
 template<class T> class GameAllocator {};
@@ -7942,6 +7944,30 @@ void Character::aiSetDestination(LevelObject* object)
         destinationPending = false;
     }
     destinationReached = false;
+}
+
+void Character::drawWeapon()
+{
+    if ((isCurrentAnimation(121, isCovered()) && !isAnimationEnded(isCovered()))
+        || (isCurrentMainAnimation(103) && !isMainAnimationEnded()))
+        return;
+    if (isCovered()) {
+        if (isBehindCover()) {
+            int animation = 85;
+            if (!coverCrouched)
+                animation = 87;
+            if (!coverTransition || !getWeapon()->isGrenade()) {
+                setAnimation2(animation, 1.0f, false, 6, 125, 0);
+                setNextAnimation2(1, 1.0f, true, 1, 125);
+            }
+        }
+    } else if (!isInAVehicle()) {
+        if (!hasFlag(0x10000))
+            setAnimation2(1, 1.0f, false, 6, 125, 0);
+    } else if (WeaponManager::s_weaponManager->isWeaponUsableFromVehicle(*this, getWeapon())) {
+        if (GameObjectManager::isBoat(vehicle) || GameObjectManager::isMoto(vehicle))
+            setAnimation2(2, 1.0f, false, 6, 125, 0);
+    }
 }
 
 void Character::reparentToWorld()

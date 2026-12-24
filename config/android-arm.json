@@ -72537,6 +72537,10 @@
           "kind": "code",
           "address": "0x317de1"
         },
+        "_ZN9Character10drawWeaponEv": {
+          "address": "0x318e99",
+          "kind": "code"
+        },
         "_ZN9Character4hideEv": {
           "kind": "code",
           "address": "0x319005"
@@ -72886,6 +72890,11 @@
           "address": "0x2c7f49",
           "size": 228,
           "sha256": "cc1a4b0ae0d9209f38191e051d4ae37c381be1741f009a27d5e13ca15fc41469"
+        },
+        "_ZN13WeaponManager25isWeaponUsableFromVehicleER9CharacterP6Weapon": {
+          "address": "0x2c7b79",
+          "size": 112,
+          "sha256": "b9a14de1faae084a198b51c59e2ec9b248cff248ec2cb4779b1877fa88e55e8c"
         },
         "_ZN14Transformation11SetPositionERKN6glitch4core8vector3dIfEE": {
           "address": "0x32faf5",

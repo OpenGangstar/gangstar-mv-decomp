@@ -1,4 +1,20 @@
-# Character::drawWeapon (`_ZN9Character10drawWeaponEv`, 0x318e98, 364 B)
+# Character::drawWeapon research
+
+Update 2026-12-25: matched in `tu-character`, 364 bytes, round 29, 5 attempts in that visit (11 in total). The source has no hints.
+
+What made it match:
+
+- With the real members and no `__builtin_expect`, both differences of the older form (cover animation and flag test) were gone at once.
+  `int animation = 85; if (!coverCrouched) animation = 87;` is the right form, as round 20 expected.
+- The block order depends on how the two animation tests are joined. They are one condition, `(a && !b) || (c && !d)`. In the first operand
+  the second call then has 50%, because both ways out of the first call lead to a block with a call. In the last operand it keeps 29%. This is why retail has
+  `isAnimationEnded()` inline and `isMainAnimationEnded()` out of line. Two separate conditions do not give this.
+- The frequency of the body also counts: 3900 (39% of 10000) puts the cover part before the vehicle part. Two conditions gave 3138 or less.
+
+Attempts of round 29: two nested conditions (372 / 364); nested first test and an early return (368); two nested early returns (364, 245 differing);
+nested first test and a nested condition (368); the matched form.
+
+The older history follows.
 
 Status: nonmatching after 6 attempts (round 6, worker audio). Unit `character-draw-weapon`, GOT generic mode (got-tools-v2).
 
