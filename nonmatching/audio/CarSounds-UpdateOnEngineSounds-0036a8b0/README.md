@@ -5,10 +5,9 @@
 - Mode: `miami_got_generic_v1`. GOT globals: `CarSounds::s_SoundCallbacks`
   (+0x2e68), `CarSounds::s_onOffCrossFadeDuration` (+0x2c18).
 - Flags: usual Thumb set plus `-fno-rtti`.
-- Attempts: 6 of 6 (5 legacy-b, 1 r8-weapon). At the limit.
-- Best (this file): 572 vs 576 bytes, measured inside
-  `src/game/audio/CarSounds.cpp` (unit `tu-car-sounds`). The WCH body verbatim gave
-  564 bytes. The instruction diff against retail fell from 282 to 196 lines.
+- Attempts: 11 (5 legacy-b, 1 r8-weapon, 5 r29-w5).
+- Best (this file, attempt 11): 580 vs 576 bytes, 98 differing bytes outside relocations, measured inside
+  `src/game/audio/CarSounds.cpp` (unit `tu-car-sounds`).
 
 ## Layout (confirmed by the matching StopAllSounds/UpdateTurboSounds units)
 
@@ -69,3 +68,31 @@ loaded before `id`, and the out-of-range test for a silent sound is held in a
 `bool`. `id` is now in r9 as in retail, but `channel` takes fp instead of sp+12 and
 `playing` is spilled, and GCC places the pitch computation after the loop body. The
 README of the sibling explains the block-frequency difference that both share.
+
+## Round 29 (attempts 7 to 11, parked)
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 7 | the sibling's attempt 12: nested tests, silent range on a local copy of `rpm`, upper limit first | 580 | 98 |
+| 8 | `(engineRpm = rpm) < limit` in both range tests, `engineRpm` used from there on | 580 | 440 |
+| 9 | playing range as `engineRpm < lower - margin`, silent range as in 8 | 572 | 450 |
+| 10 | playing range reads the member, then `engineRpm = rpm`; silent range as in 8 | 572 | 450 |
+| 11 | as 10, silent range `upper < engineRpm || lower > engineRpm`, and a second `if (playing)` instead of `else` (now this file) | 580 | 98 |
+
+What the dumps show:
+
+- Operand order. Retail compares `lower > rpm`, `nextLower > rpm` and `upper > rpm`, but `rpm < previousUpper`. GCC swaps a comparison
+  when it folds it after an operand was replaced, and puts the older SSA version first. If the ladder reads the member, copy propagation replaces the
+  value early and swaps the test of `previousUpper` too. With `engineRpm` assigned in both branches all operand orders are retail's, so
+  retail has a local that is assigned in each branch.
+- The limits of the playing range must be named locals computed before the call. Written inside the condition they come out in the other order.
+- Block order. An assignment inside a condition makes GCC keep the result in a flag. Then the two inner tests have 50 percent each, and the
+  pitch block of the playing path leaves the main trace (8 to 10). Attempts 7 and 11 have retail's block order in full.
+- Registers, the only cause left. Retail keeps `playing` in fp and spills `channel`. The allocator's priority is weighted references
+  divided by conflicts plus one: `channel` 12920/15 = 861, `playing` 10584/14 = 756. `channel` is used by the stop call and by both setter calls. A second
+  `if (playing)` after `if (!playing)` makes the setters more frequent (71 percent) and is worse for this. The reverse order gives them 29 percent,
+  but the estimate for `channel` is then still 806. The stop block would have to be about half as frequent as well, and then the block order
+  changes. The extra four bytes are the literal pool alignment that follows from the registers.
+
+Not tried because the numbers above rule it out: `if (playing)` first, then `if (!playing)`. The same operand-order finding applies to
+UpdateOffEngineSounds.
