@@ -121,3 +121,15 @@ result.
 
 Attempt 16 was rebuilt unchanged: 420 bytes, 80 different. The listing agrees with the diagnosis of round 31: retail has the counter in r1 at the loop entry and
 the vertex in r1 at the call, so the call uses another value than the loop. No source form that keeps this second value was found.
+
+## Round 34 (r34-w6): attempt 18, no change
+
+Attempt 16 was rebuilt with dumps. Attempt 18 gives the search loop the shape of the matched `UpdateEdgesCollisions` in the same file (`const unsigned short vertex` inside the
+loop, `AddDynamicCollisionShapes(vertex); break;` in the body): 420 bytes, 80 different, the same bytes as attempt 16. It also changes one byte of
+`CappingCollisionManager::pairExist`, so the patch stays attempt 16.
+
+The allocator dump gives the cause exactly. In the region of the outer loop the allocnos are taken in the order vertex (r1), address of the second corner (r0), address of the
+third corner (r6), counter (ip). In retail the counter gets r1. That happens if the counter is taken before the vertex. The vertex then gets another register in that region, and
+the two copies of it around the call can be removed after reload, so retail need not have a second value for the call; the reading of rounds 31 and 32 is too narrow.
+The vertex is taken first because it also conflicts with r0. Next: a form in which the counter has as few free registers as the vertex, or the vertex as many as
+the counter. Attempts so far: 18.
