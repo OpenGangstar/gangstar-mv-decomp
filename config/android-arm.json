@@ -9141,6 +9141,10 @@
           "kind": "code",
           "address": "0x308ea9"
         },
+        "_ZN13ScriptManager6updateEi": {
+          "kind": "code",
+          "address": "0x308ef1"
+        },
         "_ZN13ScriptManager11loadScriptsEv": {
           "kind": "code",
           "address": "0x30a4e9"
@@ -9232,6 +9236,11 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
+        "_ZN10AnimObject10IsAnimOverEf": {
+          "address": "0x363141",
+          "size": 128,
+          "sha256": "04728a81866a677c4dfe4f3dfe9108522bac6adad14d65faef3fed59603146a3"
+        },
         "_ZN10AnimObject11SetPositionEfff": {
           "address": "0x3630d9",
           "size": 8,
@@ -9246,6 +9255,11 @@
           "address": "0x3630ed",
           "size": 40,
           "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
+        },
+        "_ZN10AnimObject7SetAnimEii": {
+          "address": "0x363115",
+          "size": 14,
+          "sha256": "877cd139b00e079cca0b2e64b018551ed5a55d0e290e84baea8b9591bd500106"
         },
         "_ZN10AnimObjectC1Ev": {
           "address": "0x363041",
@@ -9287,6 +9301,11 @@
           "size": 84,
           "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
         },
+        "_ZN11CHudManager21isAnyMessageDisplayedEv": {
+          "address": "0x290731",
+          "size": 42,
+          "sha256": "53f9023eee2df64c9b8b8283911174c551ea5e9ec9d9de8073f5215463fd5171"
+        },
         "_ZN11CHudManager4hideEv": {
           "address": "0x2b56f5",
           "size": 66,
@@ -9296,6 +9315,11 @@
           "address": "0x2b56cd",
           "size": 40,
           "sha256": "3da2fb285b506117f5c158fd5293fc3c45d941f766f6897ae48aede8837b42f8"
+        },
+        "_ZN11CHudManager5blinkEi": {
+          "address": "0x2b5c05",
+          "size": 204,
+          "sha256": "1ed63a5384fa7596426733d832ba0114dd63f91bc93ae57fb14be35f7bcb76c8"
         },
         "_ZN11LevelObject13showHighlightEi": {
           "address": "0x2a1cd1",
@@ -9317,10 +9341,20 @@
           "size": 6,
           "sha256": "0b243701671389da71f9fc4f8257c65f38d1595b7f791e65f4e8585bf7e60a0c"
         },
+        "_ZN11MenuManager15hideDialogArrowEv": {
+          "address": "0x354dc9",
+          "size": 32,
+          "sha256": "a8d5902240986d64332ab54a8d49508f01dfae0fa71959725d24d5756b6b6482"
+        },
         "_ZN11MenuManager18forceCloseTutorialEv": {
           "address": "0x355445",
           "size": 32,
           "sha256": "aad5a5d639f52f354345e87c69b3b9336bb96b744999a2bf0571c8cbfed3bffc"
+        },
+        "_ZN11MenuManager21resetWidgetVisibilityEv": {
+          "address": "0x35487d",
+          "size": 8,
+          "sha256": "a4abeda4a8a0d9467fee6b700b64d6f37ced2a45e93f0840a5c493f12f1f426d"
         },
         "_ZN11MenuManager6popAllEb": {
           "address": "0x355501",
@@ -9352,15 +9386,40 @@
           "size": 40,
           "sha256": "9491130e3c24d2113660299ff2ebd907ec72881b73b84d28b5f7a4f39ad0eb40"
         },
+        "_ZN12SoundManager9playRadioEi": {
+          "address": "0x36efed",
+          "size": 184,
+          "sha256": "d6690000208370bf5b28e0b52b3825c6052192bc2a145a12ac795bf091e84fbe"
+        },
+        "_ZN12SoundManager9stopRadioEv": {
+          "address": "0x36e9e5",
+          "size": 144,
+          "sha256": "c013b43303d9df48a427817884fcd03d6b5052808cb758f77a688ec277696d70"
+        },
         "_ZN12StateMachine10_pushStateEP9StateBase": {
           "address": "0x28e451",
           "size": 142,
           "sha256": "e5de8e4d67de174211051cb3563ccff433c9a5180f0a32dfbebb13f477f446c1"
         },
+        "_ZN12StateMachine11getInstanceEv": {
+          "address": "0x284fd9",
+          "size": 84,
+          "sha256": "f96d0c15d0fc21de88237f84ad89a41bf699cf8537d8c75f9adfa5311cdbf2dc"
+        },
         "_ZN12StoryManager11getInstanceEv": {
           "address": "0x2cdd59",
           "size": 20,
           "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
+        },
+        "_ZN12StoryManager13protectFailedEv": {
+          "address": "0x2cde09",
+          "size": 224,
+          "sha256": "49af4fb4335e27e4fed6497ac25f7e4d7c0918e8c673dd7b781440944eba2802"
+        },
+        "_ZN12StoryManager16clearProtectListEv": {
+          "address": "0x2ce4c1",
+          "size": 12,
+          "sha256": "48bb2863c6da52cf03d5f34140ba688c48db9278d40c2208ac3fa3e094c12899"
         },
         "_ZN12StoryManager16missionObjectiveEib": {
           "address": "0x2cdf91",
@@ -9406,6 +9465,16 @@
           "address": "0x2bfb99",
           "size": 208,
           "sha256": "9ff9162f9bef8b23dfae64c8b53c34d633207e7d4126b64eeffe3c13f25b4f78"
+        },
+        "_ZN13WeaponManager18showWeaponSelectorER11WeaponInfos": {
+          "address": "0x2c78fd",
+          "size": 6,
+          "sha256": "eb0cfc36ab5d090ff3e79f12ed9b086a0888856feee8809365b6cc3f6bad43a4"
+        },
+        "_ZN15CControlManager11exitSnipingEbb": {
+          "address": "0x2c1275",
+          "size": 92,
+          "sha256": "ab330386659b91de853f4a8b7268375f92f359f3de8fb68237edabc452a2f468"
         },
         "_ZN15CControlManager4lockEv": {
           "address": "0x2c1121",
@@ -9457,6 +9526,26 @@
           "size": 48,
           "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
         },
+        "_ZN18AchievementManager23popCompletedAchievementEv": {
+          "address": "0x2ccf3d",
+          "size": 48,
+          "sha256": "60b6762657d8c3fefdb1072dc7e0b3f01251512b3ec844ec7732594c7157e149"
+        },
+        "_ZN18AchievementManager24pushCompletedAchievementEPKNS_11AchievementE": {
+          "address": "0x2ccf6d",
+          "size": 44,
+          "sha256": "efac81a7dfbda58761c3ab57e4dce0e9ab9251c160e2e56584a1fdb07521a141"
+        },
+        "_ZN18AchievementManager27hasNewCompletedAchievementsEv": {
+          "address": "0x2ccd71",
+          "size": 44,
+          "sha256": "e5c895f11de0bd20627d360492a5bb0e219daa2d0be8071efdfd0b83b6a7a947"
+        },
+        "_ZN18SideMissionManager4stopEb": {
+          "address": "0x2e45ed",
+          "size": 80,
+          "sha256": "c3f22a987d5db1cea6091a66a7e359373569cc1e6f9714a71b8f80cee5e2461b"
+        },
         "_ZN18WantedLevelManager11getInstanceEv": {
           "address": "0x28861d",
           "size": 56,
@@ -9472,6 +9561,11 @@
           "size": 6,
           "sha256": "ceb924f5abf96ce21cf19f2b55d26b352c467ae3a38e6e25e2f4a46651b6fb9c"
         },
+        "_ZN18WantedLevelManager17setWantedLevelMinEi": {
+          "address": "0x2c9f25",
+          "size": 4,
+          "sha256": "1106ec869f99bde9941255e6af951b5056cd987376fb07ef944404932ffdc3e2"
+        },
         "_ZN18WantedLevelManager18restoreWantedLevelEv": {
           "address": "0x2c9edd",
           "size": 48,
@@ -9486,6 +9580,11 @@
           "address": "0x2c9f1d",
           "size": 8,
           "sha256": "46c5ae5ee6fa12b0f0f0755dee137ec88bafc43bfba663498d8e0ce96cd059bf"
+        },
+        "_ZN5Menus11Achievement14SetAchievementEPKN18AchievementManager11AchievementE": {
+          "address": "0x35a3a5",
+          "size": 180,
+          "sha256": "08776e175a6d6fe203e19615dea0566239d54f821754ba52679e15a2bdf55ec1"
         },
         "_ZN6Player10_SetTargetEP11LevelObjectb": {
           "address": "0x329a31",
@@ -9531,6 +9630,11 @@
           "address": "0x2e7ac1",
           "size": 62,
           "sha256": "fefc84bb05feace3c09a173b7033bea037cdd4d3fe4022527cf2d34bd42cadfd"
+        },
+        "_ZN6Script6updateEi": {
+          "address": "0x2e7da9",
+          "size": 208,
+          "sha256": "cdad34323240a3f6dc1740c688eddd7accea91cfc4805f385c13b60d481322cf"
         },
         "_ZN6Script7suspendEv": {
           "address": "0x2e7b41",
@@ -9617,6 +9721,11 @@
           "size": 48,
           "sha256": "481a23c0ba081c706934de6a43742a32ce462fcb6d780206d6b11ab67132bee2"
         },
+        "_ZN9GS3DStuff18IsAllStreamingDoneEv": {
+          "address": "0x290db1",
+          "size": 140,
+          "sha256": "0936b6da421e88ae418e4fe8a0f8766680ddfe223c747ab64bdde506895f046c"
+        },
         "_ZN9GSFailureC1Ev": {
           "address": "0x2998f1",
           "size": 32,
@@ -9632,10 +9741,20 @@
           "size": 60,
           "sha256": "4c25fbf1448a6d109da1be9841983c82b21ca48b3222e9e2ddef458048e2fd37"
         },
+        "_ZN9SpawnZone12EnableSpawnsEb": {
+          "address": "0x32c07d",
+          "size": 20,
+          "sha256": "ccd64100b68bc15a66eb7900a92d2b481a6b18917a1341889de535e62220aa82"
+        },
         "_ZNK11Application19GetScreenDimensionsERiS0_": {
           "address": "0x2836cd",
           "size": 28,
           "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
         },
         "_ZNK11MenuManager17hasTutorialActiveEv": {
           "address": "0x354aad",
@@ -9646,6 +9765,21 @@
           "address": "0x354979",
           "size": 12,
           "sha256": "7d6a07e6f5f36a6bd3b8444411dd0953c228ebb4a3e0851b57e0d539353cc9f6"
+        },
+        "_ZNK11MenuManager8getStateEPKc": {
+          "address": "0x355325",
+          "size": 12,
+          "sha256": "56299fd9d350c1d7882737cdf5aeacd520899d1cabb46bcd87e42b0e1535997d"
+        },
+        "_ZNK11MenuManager9getTextIdENS_5eTextE": {
+          "address": "0x3549a1",
+          "size": 18,
+          "sha256": "a2797e568b9049233cafae465f4d333e655f9064b41f400ae8e281c7045d7214"
+        },
+        "_ZNK12StoryManager10isDetectedEv": {
+          "address": "0x2cdda5",
+          "size": 6,
+          "sha256": "f7b71324d345787f16e80abd0265403efab78434732ad92c817ea5dc7801afc5"
         },
         "_ZNK16AnimationManager12getAnimationERKN4Data12AnimationSetEi": {
           "address": "0x32fe01",
@@ -9717,6 +9851,12 @@
           "size": 12,
           "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
           "plt_got": "0x673d0c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
         },
         "__aeabi_i2f": {
           "address": "0x27ed90",
@@ -9792,6 +9932,9 @@
         "_ZN13ScriptManager10s_fadeTimeE": {
           "got_slot": "0x674624"
         },
+        "_ZN13ScriptManager10s_isInMenuE": {
+          "got_slot": "0x6746a0"
+        },
         "_ZN13ScriptManager13s_failureTimeE": {
           "got_slot": "0x676cb8"
         },
@@ -9801,6 +9944,9 @@
         "_ZN13ScriptManager18s_bTutoCallContactE": {
           "got_slot": "0x676890"
         },
+        "_ZN13ScriptManager22s_useSnipingTransitionE": {
+          "got_slot": "0x674c50"
+        },
         "_ZN13ScriptManager4s_meE": {
           "got_slot": "0x67455c"
         },
@@ -9809,6 +9955,9 @@
         },
         "_ZN13ScriptManagerD1Ev": {
           "got_slot": "0x67701c"
+        },
+        "_ZN13WeaponManager15s_weaponManagerE": {
+          "got_slot": "0x674dac"
         },
         "_ZN14FileSystemBase16s_fileSystemBaseE": {
           "got_slot": "0x674634"
@@ -10311,11 +10460,23 @@
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
         },
+        "_ZN18AchievementManager20s_achievementManagerE": {
+          "got_slot": "0x6744d8"
+        },
         "_ZN6Player15s_defaultPlayerE": {
           "got_slot": "0x676e54"
         },
+        "_ZN6Player18s_weaponTutoPoppedE": {
+          "got_slot": "0x6764d4"
+        },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
+        },
+        "_ZN7Vehicle9s_radioOnE": {
+          "got_slot": "0x674064"
+        },
+        "_ZN9Explosion18s_cameraShakeTimerE": {
+          "got_slot": "0x6766c4"
         },
         "_ZTV13ScriptManager": {
           "got_slot": "0x675098"
@@ -10401,6 +10562,11 @@
           "size": 32,
           "sha256": "4fc591493c09b0cc62233179c014a3e512028a01141514dcd1bf3d87e249b1ae"
         },
+        ".rodata._ZL20achievementStateName": {
+          "address": "0x5bca28",
+          "size": 12,
+          "sha256": "3800d1a18b0c7e3e006acfd2e16b10fbb641f72e72bc86e89478842d3bc01c4c"
+        },
         ".rodata._ZL9propsFile": {
           "address": "0x5bcaa4",
           "size": 16,
@@ -10426,9 +10592,6 @@
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
         }
       },
-      "kept_weak": [
-        "_ZN12StateMachine9pushStateI9GSFailureEEPT_v"
-      ],
       "static_initializer": {
         "address": "0x306ee9",
         "size": 92,
@@ -10437,7 +10600,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5a68",
-          "size": 1068,
+          "size": 1112,
           "kind": "bss",
           "objects": [
             [
@@ -10469,18 +10632,58 @@
               40,
               1028,
               "_ZZN13ScriptManager11getInstanceEvE6scrmgr"
-            ]
-          ]
-        },
-        ".bss.wll": {
-          "address": "0xaa5ea8",
-          "size": 20,
-          "kind": "bss",
-          "objects": [
+            ],
             [
-              0,
+              1068,
+              4,
+              "_ZL20g_currentAchievement"
+            ],
+            [
+              1072,
+              4,
+              "_ZN13ScriptManager4s_meE",
+              "global"
+            ],
+            [
+              1076,
+              4,
+              "_ZN13ScriptManager9s_failureE",
+              "global"
+            ],
+            [
+              1080,
+              4,
+              "_ZN13ScriptManager13s_failureTimeE",
+              "global"
+            ],
+            [
+              1084,
+              1,
+              "_ZN13ScriptManager10s_isInMenuE",
+              "global"
+            ],
+            [
+              1085,
+              1,
+              "_ZN13ScriptManager18s_bTutoCallContactE",
+              "global"
+            ],
+            [
+              1088,
               20,
               "wll",
+              "global"
+            ],
+            [
+              1108,
+              1,
+              "bIsInCutScene",
+              "global"
+            ],
+            [
+              1109,
+              1,
+              "bIsInOnlyCutScene",
               "global"
             ]
           ]
