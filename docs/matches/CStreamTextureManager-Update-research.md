@@ -1,5 +1,32 @@
 # CStreamTextureManager::Update(int) (0x2e1970, 488 B) - nonmatching
 
+## Update 2026-12-25: matched (r31-w4, 3 more attempts, 17 in all)
+
+The function is byte-exact in `src/game/rendering/CStreamTextureManager.cpp` (unit `tu-c-stream-texture-manager`). The rest of this
+note is history; the nonmatching source it names was removed.
+
+The last change to form 12 keeps the test of the second loop in a named bool:
+`const bool outdated = texture->m_dayNightMode == 1 && texture->m_nightActive != night; if (outdated) {`.
+
+| Form | Result |
+| --- | --- |
+| 15. Form 12 with one `texture` variable for both loops | 488, same 4 bytes, index name 186 |
+| 16. Form 12 with the test in an inline member `needsSwitch(night)` | 488, same 4 bytes, index name 191 |
+| 17. Form 12 with the test in a named bool | exact, index name 79 |
+
+Cause, followed through the dumps (`copyprop2`, `vrp1`, `ch`, `dom1`, all with `-details-vops`):
+
+- The index name that ivopts takes is the 26th name that `ch` pops from the free list: 24 for the first loop header, then the copy of `i`,
+  then the memory PHI. The names at the end of that list are the ASSERT_EXPR names of vrp1, in block order, so the first
+  asserts in the function (the `this` asserts, numbered from the copies in the last `erase`) decide the operand order.
+- A bool that joins an `&&` leaves an extra join block with one PHI per memory tag. `mergephi2` releases those names, and that shifts the
+  list by enough to reach a name below the size.
+- The number of memory tags matters too. GCC groups them into one partition while the estimated virtual operands exceed 500. The
+  inline member of form 16 reads `texture` once less, which gives exactly 500, one tag more, and undoes the shift.
+
+The bool is inferred: it is the form that reproduces retail's order, and its own test leaves no instruction.
+The pool vector's growth function is a specialization of the shared `_M_insert_overflow`, because retail has it inlined in `GetFreeTexture`.
+
 Source: `CStreamTextureManagerUpdate.cpp`, a copy of the TU source with the
 function added. Flags: those of unit `tu-c-stream-texture-manager`.
 
