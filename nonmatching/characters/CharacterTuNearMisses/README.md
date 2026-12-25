@@ -19,7 +19,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
-| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 8 |
+| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 9 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
 | `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 
@@ -78,7 +78,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   - Casting `LevelObject*` directly to `const Character*` selects the non-const `isDriving()`. Case 30
     needs the cast through `Character*`.
   - Calling `currentTime()` here exceeds the inline growth limit of the unit and breaks `meleeKick`.
-  Update 2026-12-25 (2 new attempts, 8 in total): 6392/6392, 627 differing bytes, and all 2742 instructions
+  Update 2026-12-25 (3 new attempts, 9 in total): 6392/6392, 627 differing bytes, and all 2742 instructions
   have a counterpart; only the place of four block groups differs. `declarations-3.patch` still applies to
   today's unit after dropping its `hasAmmo`, `isUnderVehicle` and `canMoveInCover` lines, which the unit now has.
   - Confirmed cause of the 8 missing bytes: case 171 must not be the last case of the source. GCC 4.4 gives
@@ -94,6 +94,11 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
     needs 7 to 10 (ours 13). Last, the third tests of cases 30, 104 and 44 must have a higher frequency than those of
     cases 18 and 123. Examples: 18 for cases 30 and 104 with 13 for the rest, or 13 for cases 30, 44 and
     104 with 9 for cases 18 and 123. In our form all five have 13. No source form for this was found yet.
+  - Attempt 9 (6388/6392, 3995 bytes, not kept): `getWeapon() && isGun()` of case 18, `target && isCharacter(target)` of
+    case 123 and the part of case 22 after `getWeapon()` as inline `bool` helpers. A helper that ends with the call raises
+    the block after it from 13 to 23 (50% instead of 29%), so it joins the trace of the test, which retail does not have.
+    With the helper, the zero block of case 22 rises from 19 to 29, but the results of `canBurst` and `isReady` get a common block that
+    retail does not have.
   Next idea: a form of cases 30 and 104 in which the `isCharacter` test gets 39% instead of 29%, and a form of
   case 22 in which the first `getWeapon()` test gets about 49% instead of 70%.
 - `pollForCover`: all calls, constants, stack slots and field accesses have a counterpart in retail. Ignoring
@@ -150,7 +155,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
     with a call in the main path without `__builtin_expect`. That is within the 29% to 99% range needed for the
     `coverLocked` and distance tests. It does not explain the block order at the end or the reload registers. The saved
     source was not recompiled to check this.
-  One attempt is left.
+  One attempt is left. It was not used on 2026-12-25: no form follows from the dumps for the 29% to 99% range above.
 - `bindAnimation`: matched in round 25.
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
