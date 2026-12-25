@@ -2,7 +2,7 @@
 
 ## Update 2026-12-25 (r30-w8): matched
 
-The form of round 29 is exact in `tu-sound-manager`, now that `playEx` (0x370558) is matched in the same file. This visit used five attempts
+The form of round 29 is exact in `tu-sound-manager`, now that `playEx` (0x370558) is matched in the same file. This visit used six attempts
 on the arrangement of the copy helper `copyTrivial`; all three functions (`stop`, `stopAllSounds`, `playEx`) depend on it.
 
 The helper must stay out of the early inlining, so it needs five or more calls in the file. The patch of round 29 reached that with the bodies of
