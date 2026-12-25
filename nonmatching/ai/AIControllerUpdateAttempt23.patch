@@ -1,6 +1,6 @@
 --- a/src/game/ai/AIController.cpp
 +++ b/src/game/ai/AIController.cpp
-@@ -49,7 +49,27 @@
+@@ -49,7 +49,27 @@ private:
  }
  
  class LevelObject;
@@ -29,7 +29,7 @@
  
  class BehaviorState {
  public:
-@@ -58,6 +78,8 @@
+@@ -58,6 +78,8 @@ public:
      void reset(const Behavior* behavior);
  
  private:
@@ -38,7 +38,7 @@
      const Behavior* behavior;   // +0x00
      int elapsed;                // +0x04
  };
-@@ -143,6 +165,112 @@
+@@ -143,6 +165,111 @@ void AIController::reset()
      subStackIndex = 0;
  }
  
@@ -58,9 +58,9 @@
 +        next = behavior;
 +
 +    while (next && subStackIndex < 2) {
++        const Behavior::Child* child = 0;
 +        int running;
 +        int level = 0;
-+        const Behavior::Child* child = 0;
 +        if (stackIndex > subStackIndex) {
 +            const Behavior* root = stacks[subStackIndex].states[0].behavior;
 +            if (next == root) {
@@ -98,11 +98,7 @@
 +                subStacks[subStackIndex].push(next);
 +            }
 +            child = next->resolveChild(owner, 0);
-+            if (!child) {
-+                ++level;
-+                break;
-+            }
-+            next = child->behavior;
++            next = child ? child->behavior : 0;
 +            ++level;
 +        }
 +
@@ -114,10 +110,13 @@
 +        child = 0;
 +        level = subStacks[subStackIndex].count - 1;
 +        if (level > 0) {
-+            do {
++            for (;;) {
 +                child = subStacks[subStackIndex].states[level].behavior->resolveChild(owner, 1);
 +                --level;
-+            } while (level > 0 && !child);
++                if (level > 0 && !child)
++                    continue;
++                break;
++            }
 +        }
 +        next = child ? child->behavior : 0;
 +        ++subStackIndex;
