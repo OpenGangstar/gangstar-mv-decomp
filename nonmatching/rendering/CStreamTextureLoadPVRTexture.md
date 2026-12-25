@@ -3,7 +3,7 @@
 Source: [CStreamTextureLoadPVRTexture.cpp](CStreamTextureLoadPVRTexture.cpp), the whole `tu-cstream-texture`
 source with loadPVRTexture added.
 
-The table and the first list describe the first saved form; the present one is form 10 of round 33 (last section).
+The table and the first list describe the first saved form; the present one is form 25 of round 38 (last section).
 
 | Symbol | Address | Size | Result |
 | --- | --- | --- | --- |
@@ -220,3 +220,34 @@ So the target is a pooled `convert` behind a test with 39%, which means a helper
   with the whole arm without pooling would be large enough (not compiled).
 
 Next step: a second caller of the helper that does not change the TGA branch. No other function of this file calls `convert` in retail.
+
+## Round 38 (2026-12-26, r38-w5): forms 21 to 26, 26 attempts in total, parked
+
+Form 10 was rebuilt with dumps (1380/1376, 809 differing bytes outside relocations). Form 21 confirms the target of round 37: the size, the block order, r7 and r8 and nearly all other registers are now retail's.
+**13 bytes outside relocations are left** (form 25, now the saved source; the call targets agree).
+
+| Attempt | Form | Size | Differing bytes | Result |
+|---|---|---|---|---|
+| 21 | no impossible test; the pooled `convert` with an early return in `StreamTextureOptions<int>::convertBuffer()`, an `extern template` member called through a function pointer; the empty member `started()` called in the same way at the start of the other arm | 1376 | 24 | the pooled `convert` block has 760 |
+| 22 | as 21; `texture` is stored before `poolSlot`; the ATC width and height are put together from single bytes, high byte first; signed product in `setAllLevelsDirty` | 1376 | 13 | the first two changes fix 0x39c and 0x4f4; the product stays |
+| 23 | as 22; `bits = mipLevelCount;`, face count, `getDirtyBits()`, `bits *= faces;` | 1376 | 13 | the bytes of 22 |
+| 24 | as 23, `bits += 31;` as its own statement | 1376 | 13 | the bytes of 22 |
+| 25 | as 22, `setDataDirty(bool force) const` in the shape of retail's own copy (below) | 1376 | 13 | the bytes of 22 |
+| 26 | as 25, `setDataDirty` stays a call until the branches are estimated | 1376 | 13 | the bytes of 22 |
+
+`convertBuffer()` through a function pointer and the empty `started()` are inferred from the branch estimates. Nothing in retail shows them.
+The empty call is needed because the pooled arm now starts with a call; without a call in the other arm the test of `gUseVRAMPooling` would leave 50%.
+
+**What is left (0x3f2 to 0x40b).** In the arm that marks all levels, retail has the level count in r1 and the face count in r2, ours the other way round. The order of `muls` and `adds #1` follows from that.
+The allocator takes the level count first, because it has the higher weight (three references of 82, together 246, against 82 + 59 + 82 = 223 for the face count), and gives it r2. r1 then goes to the face count.
+For retail's registers the face count must be taken first, or the level count must prefer r1. Equal weights would be enough by the sort rule of the allocator (calculated, not tested); they need about 100% instead of 72% for a face
+count of 1. The preference for r1 starts at the end pointer and is used up before it reaches the level count.
+
+**Retail has its own copy of this helper:** `_ZNK6glitch5video8ITexture12setDataDirtyEb` at 0x453ef0 (engine code, weak). It shows the parameter and the test `data || force` in both arms. In that copy the level count is in r2 and
+the face count in r1, as in ours. So the form of the helper is probably right, and the difference comes from the way it is embedded here.
+
+Do not try again: the spelling of the product (forms 17, 18, 22, 23 and 24; the reassociation pass sorts the operands, also for `int`) and the time of inlining (form 26).
+
+The saved source is a file of its own from before the rest of the unit was matched. For a match the function, the late helpers and the `ITexture` members have to go into today's `CStreamTexture.cpp`.
+
+Next step: a source difference around the call that makes the face count heavier or the level count lighter, without a change of the helper itself.

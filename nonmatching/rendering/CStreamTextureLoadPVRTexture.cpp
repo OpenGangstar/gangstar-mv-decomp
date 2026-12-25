@@ -190,12 +190,31 @@ public:
     }
 
     // Marks level 0 of every face, or every level when the driver does not build the mip levels.
-    void setDataDirty()
+    // Retail keeps an out-of-line copy at 0x453ef0, which shows the parameter and both tests.
+    void setDataDirty(bool force) const
     {
-        if (stateFlags & 2)
-            setLevelDirty();
-        else
-            setAllLevelsDirty();
+        if (stateFlags & 2) {
+            if (data || force) {
+                dirtyFlags |= 1;
+                const int faces = getFaceCount();
+                unsigned int bit = 0;
+                int face = 0;
+                do {
+                    unsigned int* bits = getDirtyBits();
+                    bits[bit >> 5] |= 1u << (bit & 31);
+                    bit += mipLevelCount;
+                } while (faces > ++face);
+            }
+        } else {
+            if (data || force) {
+                dirtyFlags |= 1;
+                const unsigned int bits = mipLevelCount * getFaceCount();
+                unsigned int* first = getDirtyBits();
+                unsigned int* last = first + ((bits + 31) >> 5);
+                for (; first != last; ++first)
+                    *first = 0xffffffffu;
+            }
+        }
     }
 
     unsigned char unknown8[0x30 - 0x8];
@@ -206,40 +225,14 @@ public:
     unsigned short id;           // +0x40
     unsigned char mipLevelCount; // +0x42
     unsigned char stateFlags;    // +0x43
-    unsigned short dirtyFlags;   // +0x44
+    mutable unsigned short dirtyFlags; // +0x44
     unsigned char unknown46[0x4c - 0x46];
     float lodBias;               // +0x4c
 
 private:
-    unsigned int* getDirtyBits() { return offsets + (mipLevelCount + 1); }
+    unsigned int* getDirtyBits() const { return offsets + (mipLevelCount + 1); }
     unsigned int getFaceCount() const { return (desc & 3) == 2 ? 6 : 1; }
 
-    void setLevelDirty()
-    {
-        if (data) {
-            dirtyFlags |= 1;
-            const int faces = getFaceCount();
-            unsigned int bit = 0;
-            int face = 0;
-            do {
-                unsigned int* bits = getDirtyBits();
-                bits[bit >> 5] |= 1u << (bit & 31);
-                bit += mipLevelCount;
-            } while (faces > ++face);
-        }
-    }
-
-    void setAllLevelsDirty()
-    {
-        if (data) {
-            dirtyFlags |= 1;
-            const unsigned int bits = mipLevelCount * getFaceCount();
-            unsigned int* first = getDirtyBits();
-            unsigned int* last = first + ((bits + 31) >> 5);
-            for (; first != last; ++first)
-                *first = 0xffffffffu;
-        }
-    }
 };
 
 inline void intrusive_ptr_add_ref(ITexture* texture)
@@ -627,6 +620,26 @@ CStreamTexture::~CStreamTexture()
     s_fileBuffer = 0;
 }
 
+// Inferred from the branch estimates that retail's block order and registers need. GCC inlines
+// both functions after it has estimated the branches.
+template <typename T>
+struct StreamTextureOptions {
+    static void started() {}
+    static void convertBuffer()
+    {
+        if (gUsePvrtc)
+            return;
+        glitch::video::pixel_format::convert(glitch::video::EPF_13, s_fileBuffer + 18, 0,
+                                             glitch::video::EPF_13, s_fileBuffer + 18, 0, 1024, 1024, true);
+    }
+};
+extern template struct StreamTextureOptions<int>;
+
+static inline void startImage(void (*start)())
+{
+    start();
+}
+
 // Turns the file that Start read into a texture, once the asynchronous read has finished and a few more
 // calls have passed. Without pooling it builds an image and adds a texture to the texture manager; with
 // pooling it writes the data into a free pool texture. Then it puts the texture in the day or the night
@@ -641,12 +654,7 @@ int CStreamTexture::loadPVRTexture(int& budget)
     file = 0;
 
     if (!gUseVRAMPooling) {
-        // Inferred and not proved: this test can never be true and leaves no code. Its branch estimate (4%)
-        // lowers the blocks of this arm a little, which gives retail's block order.
-        if (gUseVRAMPooling) {
-            budget = 0;
-            return -1;
-        }
+        startImage(StreamTextureOptions<int>::started);
         glitch::video::CImage* image;
         if (gUsePvrtc) {
             const PvrHeader* header = reinterpret_cast<const PvrHeader*>(s_fileBuffer);
@@ -655,9 +663,9 @@ int CStreamTexture::loadPVRTexture(int& budget)
             image = new (STREAM_TEXTURE_SOURCE, 252, 1) glitch::video::CImage(
                 format, size, s_fileBuffer + 52, streamSize - 52, mipLevels, true, false);
         } else if (gUseAtc) {
-            const AtcHeader* header = reinterpret_cast<const AtcHeader*>(s_fileBuffer);
-            const int width = header->width;
-            const int height = header->height;
+            const unsigned char* header = s_fileBuffer;
+            const int width = (header[1] << 8) | header[0];
+            const int height = (header[3] << 8) | header[2];
             const unsigned int mipLevels = UseMipMaps() ? 10 : 0;
             const glitch::core::dimension2d<int>& size = glitch::core::dimension2d<int>(width, height);
             image = new (STREAM_TEXTURE_SOURCE, 272, 1) glitch::video::CImage(
@@ -686,9 +694,7 @@ int CStreamTexture::loadPVRTexture(int& budget)
             name.c_str(), image, true).get();
         texture->setLODBias(g_texLODBias);
     } else {
-        if (!gUsePvrtc)
-            glitch::video::pixel_format::convert(glitch::video::EPF_13, s_fileBuffer + 18, 0,
-                                                 glitch::video::EPF_13, s_fileBuffer + 18, 0, 1024, 1024, true);
+        startImage(StreamTextureOptions<int>::convertBuffer);
         if (inUse && previousTexture) {
             boost::intrusive_ptr<glitch::video::ITexture> pool = poolTexture;
             nightMaterial->setParameter(
@@ -699,10 +705,10 @@ int CStreamTexture::loadPVRTexture(int& budget)
         }
         SPoolSlot* slot = CStreamTextureManager::Get()->GetFreeTexture();
         slot->texture->setData(s_fileBuffer + (gUsePvrtc ? 52 : 18), false, gUsePvrtc);
-        slot->texture->setDataDirty();
+        slot->texture->setDataDirty(false);
         slot->texture->bind(false);
-        poolSlot = slot;
         texture = slot->texture;
+        poolSlot = slot;
         getPoolMaterialID();
     }
 
