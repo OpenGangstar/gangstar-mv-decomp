@@ -3,7 +3,7 @@
 Source: [CStreamTextureLoadPVRTexture.cpp](CStreamTextureLoadPVRTexture.cpp), the whole `tu-cstream-texture`
 source with loadPVRTexture added.
 
-The table and the first list describe the first saved form; the present one is form 25 of round 38 (last section).
+The table and the first list describe the first saved form; the present one is form 30 of round 39 (last section).
 
 | Symbol | Address | Size | Result |
 | --- | --- | --- | --- |
@@ -251,3 +251,50 @@ Do not try again: the spelling of the product (forms 17, 18, 22, 23 and 24; the 
 The saved source is a file of its own from before the rest of the unit was matched. For a match the function, the late helpers and the `ITexture` members have to go into today's `CStreamTexture.cpp`.
 
 Next step: a source difference around the call that makes the face count heavier or the level count lighter, without a change of the helper itself.
+
+## Round 39 (2026-12-26, r39-w1): forms 27 to 32, 32 attempts in total, parked
+
+The function now stands in today's `CStreamTexture.cpp`. **2 bytes are left** (form 30, now the saved source, 1376/1376): one comparison at 0x390 has its operands
+exchanged (`cmp r2, ip; blt` where retail has `cmp ip, r2; bgt`). The registers of `setDataDirty` are solved.
+
+| Attempt | Form | Size | Differing bytes | Result |
+|---|---|---|---|---|
+| 27 | form 25 in today's unit, with `convert`, `CBatchMesh`, the pool slot's texture and the late helpers added. The TGA header needs a packed view of its own (`PackedTgaHeader`), because the constructor reads the unpacked one. The first compile without that view was a declaration error (1352 bytes) | 1376 | 15 | the 13 bytes of form 25 and the comparison at 0x390 |
+| 28 | as 27, `if (faces != 3)` around the fill in the "mark all levels" arm | 1376 | 287 | face count in r2 as in retail, but the level count in r7 |
+| 29 | as 27, `if (faces)` around the fill, the two word pointers in a struct with an empty constructor | 1376 | 273 | level count in r1 as in retail; the struct member and the loop pointer become two registers |
+| 30 | as 29, but with plain pointers and an empty object `DirtyBitScope` in front of them | 1376 | 2 | only the comparison is left |
+| 31 | as 30, `getFaceCount()`, `levels` and `faces` as `int` | 1376 | 2 | the bytes of 30 |
+| 32 | as 30, `s_fileBuffer[3]` in place of `header[3]` in the ATC block | 1376 | 2 | the bytes of 30 |
+
+**Why the registers of the level count and the face count were exchanged.** The weights are sums over the references. The level count has F + 2g and the face count
+F + 0.72F + g, where F is the frequency of the block with the type test and g that of the block behind the face count. With g = F the level count is heavier and is coloured first. Retail's
+registers need the face count first, so g must be at most 0.72F. The level count must also not be lighter than the type word (2F), so g must be at least about 0.5F.
+A test of the face count behind `getFaceCount()` gives 50%. Value range propagation removes it, because the count is 6 or 1. The label of the empty constructor keeps the block behind it
+separate, so it keeps its lower frequency; without the label it is merged and takes F again (reasoned). In form 28 the test was threaded and the merged block had 0.28F, which is too low.
+
+`if (faces)` and `DirtyBitScope` are inferred. They leave no code, and nothing in retail shows them directly.
+
+**Other copies of the helper in retail.** `ITexture::setDataDirty(bool) const` 0x453ef0 and the copy inside `CTexture::unbindImpl` (0x4ebeec) have the level count in r2 and the face count in r1. The local clone
+`setDataDirty.clone.0` (0x45b710) has them as in loadPVRTexture. The first tests `data || force`, the second has no test of `data` (as if `force` were true), and the clone and
+loadPVRTexture test only `data` (as if `force` were false). So the real header seems to contain something that depends on `force` being false. What it is was not found. A header
+that gives all four copies would replace the two inferred statements.
+
+**What is left: the comparison at 0x390.** GCC puts the lower SSA version first. In form 30 the face count of the loop is a name that PRE takes from the list of released names. The names are
+
+| Form | Names that PRE takes last, in this order | Face count | Next face |
+|---|---|---|---|
+| 25 (standalone, right order) | ..., 320, 267, 342, 275 | 267 | 309 |
+| 27 | ..., 331, 393, 428, 313 | 393 | 301 |
+| 30 | ..., 169, 331, 393, 428 | 331 | 301 |
+
+The order in the table is inferred from the names, not printed by GCC. One more shift gives the face count the name 169, which is below 301. From 27 to 30 the list moved by one, and the test `if (faces)` is the
+likely reason: value range propagation makes a name for it and releases it afterwards. Form 32 released one more copy earlier, in the copy propagation, and nothing moved: the pass needed one new name less. So what
+counts is probably the number of names that value range propagation makes, not the number released before it.
+In form 31 the face count is the PHI result itself and gets version 300, one above the next face (299), because PHI results are numbered at their first use when the helper is inlined.
+
+**The constructor.** With form 30 `CStreamTexture::CStreamTexture` C2 has 9 differing bytes at 0x2f2 (C1 is exact; in form 27 both differed). The order of the PHIs of `skipped` and `size` in the ATC loop is reversed, because it
+follows the hash of the declaration numbers, and the new declarations shift them. One or more declarations between loadPVRTexture and the constructor should repair this. It was not tried, because every change of
+loadPVRTexture shifts the numbers again. All other functions of the unit keep retail's bytes; the static initializer was not compared.
+
+Next step: one more tested name in loadPVRTexture that value range propagation has to track and that leaves no code and no other frequency, for example a test whose value is used again behind it. Then
+repair the constructor. Do not compile forms 21 to 32 again.
