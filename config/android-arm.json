@@ -23423,6 +23423,10 @@
           "address": "0x2cddf9",
           "kind": "code"
         },
+        "_ZN12StoryManager13protectFailedEv": {
+          "address": "0x2cde09",
+          "kind": "code"
+        },
         "_ZN12StoryManagerD1Ev": {
           "address": "0x2cdee9",
           "kind": "code"
@@ -23575,10 +23579,25 @@
           "size": 52,
           "sha256": "18ad33a9f470267d5c6dec723990254b1e82fa5f17598adecedd7e31f1946165"
         },
+        "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
+          "address": "0x29d841",
+          "size": 52,
+          "sha256": "dc41db45f968f1991365fafadbc1b39479a7aed503bcdf967001d6a1ee40ab21"
+        },
+        "_ZN17GameObjectManager6isBoatEP11LevelObject": {
+          "address": "0x29e51d",
+          "size": 22,
+          "sha256": "7e2260f18725605d575dd3365538d0ae8f589033026fece997e38f5a67978ce7"
+        },
         "_ZN17GameObjectManager8GetFirstEi": {
           "address": "0x29da61",
           "size": 48,
           "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
+        },
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
         },
         "_ZN18AchievementManager19resetNumMissionStatEv": {
           "address": "0x2cce31",
@@ -23705,10 +23724,21 @@
           "size": 32,
           "sha256": "48def1dc3b557e78e5ff9ab21e8633b4091c6054530d1c6176cfc865f0b20984"
         },
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
         },
         "memmove": {
           "address": "0x27e538",

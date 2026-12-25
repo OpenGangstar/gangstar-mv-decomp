@@ -1,4 +1,19 @@
-# StoryManager::protectFailed (0x2cde08, 224 bytes) - nonmatching
+# StoryManager::protectFailed (0x2cde08, 224 B): research record
+
+Update 2026-12-25: matched in `src/game/missions/StoryManager.cpp` (round 29, 2 attempts, 8 in total).
+
+The matching form is form 6 with the vehicle part of the condition in an inline helper, `isWrecked(object, vehicle)`. That settles
+both open points:
+- In the helper the test of `vehicle` leads to the helper's own joined value on both sides, so it gets 50 percent. Written in the
+  condition itself, its false side starts with the call of `isBoat` and the call heuristic makes it 71 percent. The block of the 292 test
+  falls from 3269 to 2302, below the two uses of 0x2000 (2 x 1337), so 0x2000 gets r7.
+- The first loop test has its operands in retail's order, because the copied load of `finish` gets another released SSA name.
+
+The proposal below was compiled first and is wrong: a helper for the whole condition is too large for the early inliner. Its exits are
+estimated at 4.5 percent and the failure block moves to the end. The flag helper with two returns is folded before the estimates and keeps
+28 percent.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Source: `StoryManagerProtectFailed.patch`, applies to `src/game/missions/StoryManager.cpp`
 (`git apply`), unit `tu-story-manager`. Object level: 224 of 224 bytes, 95 bytes differ.
