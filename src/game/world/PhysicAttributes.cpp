@@ -2576,6 +2576,69 @@ void DestructibleInfo::Hit()
         ->Hit();
 }
 
+// Inferred only from the branch estimates that retail's block order needs; retail holds no code for
+// it. The empty event is a call until late inlining removes it.
+template <typename T>
+struct PhysicTrace {
+    static void event() {}
+};
+extern template struct PhysicTrace<int>;
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+// Inferred helper. Its separate false returns keep the result a flag until GCC threads the jumps,
+// which leaves the block that reads the second index with the frequency of the null test alone.
+// Retail's block order in arrange needs that. The name and the null test are ours.
+static inline bool hasBatchSegment(const PhysicsBodyData* data)
+{
+    if (!data)
+        return false;
+    if (data->segmentIndex == -1)
+        return false;
+    return true;
+}
+
+// Orders a shape pair as (moving shape, capping shape). The capping shape is the first one with
+// a batch segment, if that segment has type 6; without one, or without a moving owner, both are
+// null. The two trace calls are inferred: they leave no code, but retail's block order needs the
+// estimate of the first one and its registers that of the second one.
+std::pair<b2Shape*, b2Shape*> CappingCollisionManager::arrange(b2Shape* first, b2Shape* second)
+{
+    const PhysicsBodyData* data1 = static_cast<const PhysicsBodyData*>(first->GetBody()->GetUserData());
+    const PhysicsBodyData* data2 = static_cast<const PhysicsBodyData*>(second->GetBody()->GetUserData());
+    if (!data1 || !data2) {
+        trace(PhysicTrace<int>::event);
+        return ShapePair(0, 0);
+    }
+    intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+    b2Shape* capping;
+    const SSegmentExt* segment;
+    if (hasBatchSegment(data1)) {
+        capping = first;
+        segment = mesh->getExt(data1->segmentIndex);
+    } else {
+        trace(PhysicTrace<int>::event);
+        if (!hasBatchSegment(data2))
+            return ShapePair(0, 0);
+        capping = second;
+        segment = mesh->getExt(data2->segmentIndex);
+    }
+    if (segment->type != 6)
+        return ShapePair(0, 0);
+    LevelObject* owner = data1->owner;
+    if (!owner) {
+        if (!data2->owner || !GameObjectManager::isCharacter(data2->owner))
+            return ShapePair(0, 0);
+        owner = data2->owner;
+        first = second;
+    }
+    if (!owner)
+        return ShapePair(0, 0);
+    return ShapePair(first, capping);
+}
+
 bool CappingCollisionManager::isGoodPair(b2Shape* first, b2Shape* second)
 {
     std::pair<b2Shape*, b2Shape*> arranged = arrange(first, second);
@@ -2693,6 +2756,53 @@ float ManagedBroadPhasePair::PointCollisionDistance(vector3df point)
     }
     const vector3df normal = ab.crossProduct(ac).normalize();
     return normal.dotProduct(point - center);
+}
+
+// Inferred helper. Its two false returns and the test of its result stay separate until GCC threads
+// the jumps, which leaves the block behind the test with the frequency of the first one; retail's
+// registers in isIntersectingZ need that. The name is ours.
+static inline bool isWaterSegment(const SSegmentExt* segment)
+{
+    if (!segment)
+        return false;
+    if (segment->type == 10)
+        return true;
+    return false;
+}
+
+// Height test of a pair. A pair with flagB, or whose first shape belongs to a batch segment
+// of type 10, compares the two boxes; the others also test the owner's position, moved by
+// the margin, against the first shape's surface.
+bool ManagedBroadPhasePair::isIntersectingZ()
+{
+    const PhysicsBodyData* data1 = static_cast<const PhysicsBodyData*>(shapeA->GetBody()->GetUserData());
+    const PhysicsBodyData* data2 = static_cast<const PhysicsBodyData*>(shapeB->GetBody()->GetUserData());
+    float margin = GameObjectManager::isVehicle(data2->owner) ? 30.0f : 40.0f;
+    SSegmentExt* segment = 0;
+    if (data1->segmentIndex != -1)
+        segment = GS3DStuff::s_batchSceneNode->mesh->getExt(data1->segmentIndex);
+    if (!flagB && !isWaterSegment(segment)) {
+        const vector3df position = data2->owner->getPosition();
+        const float minHeight = data2->owner->physics->m_minHeight;
+        const float maxHeight = data2->owner->physics->m_maxHeight;
+        if (!flagC) {
+            if (boxA.MinEdge.Z < minHeight + 30.0f || boxA.MinEdge.Z + margin > boxB.MaxEdge.Z)
+                return false;
+            trace(PhysicTrace<int>::event);
+            const float height = boxB.MaxEdge.Z - boxB.MinEdge.Z - margin;
+            return !(PointCollisionDistance(position + vector3df(0.0f, 0.0f, height)) <= 0.0f);
+        }
+        if (boxA.MaxEdge.Z > maxHeight || boxA.MaxEdge.Z - margin < boxB.MinEdge.Z)
+            return false;
+        trace(PhysicTrace<int>::event);
+        return !(PointCollisionDistance(position + vector3df(0.0f, 0.0f, margin)) >= 0.0f);
+    }
+    if (!(boxA.MinEdge.Z <= boxB.MaxEdge.Z))
+        return false;
+    const float top = boxA.MaxEdge.Z;
+    if (GameObjectManager::isVehicle(data2->owner))
+        margin = boxB.MinEdge.Z < 1500.0f ? 0.0f : margin + 20.0f;
+    return boxB.MinEdge.Z <= top - margin;
 }
 
 // A pooled instance returns its pool id, destroys the twelve bodies of every info with their
@@ -4389,20 +4499,10 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
 template <class T> static inline const T& max_(const T& a, const T& b) { return a > b ? a : b; }
 
 // Inferred only from the branch estimates that retail's block order needs; retail holds no code for
-// either. The end label of the empty constructor keeps a call out of the block in front of it, and
-// the empty event is a call until late inlining removes it.
+// it. The end label of the empty constructor keeps a call out of the block in front of it.
 struct PhysicScope {
     PhysicScope() {}
 };
-template <typename T>
-struct PhysicTrace {
-    static void event() {}
-};
-extern template struct PhysicTrace<int>;
-static inline void trace(void (*event)())
-{
-    event();
-}
 
 // Inferred helper: the comparison of an int with zero makes the flat case the likely one.
 static inline int isFlat(const PhysicInfo& info)
@@ -4669,6 +4769,65 @@ glitch::core::quaternion GetRotationFromTri(int region, int triangle)
     direction.Z = -direction.Z;
     glitch::core::quaternion result(direction * 0.017453292f);
     return result;
+}
+
+// Batch grid scene node; only the member used here.
+class CCustomBatchGridSceneNode {
+public:
+    static void CreateCollisions(const vector3df& a, const vector3df& b, const vector3df& c, bool facesUp,
+                                 void* segment, std::vector<b2Body*, GameAllocator<b2Body*> >* bodies,
+                                 const vector3df& offset, int index, bool flag);
+};
+
+// Whether a neighbouring triangle exists and is not part of a cliff itself.
+static inline bool isWallCandidate(unsigned short region, unsigned short surface)
+{
+    if (surface == kNoSurface)
+        return false;
+    return region != PhysicAttributes::MATERIAL_TYPE_CLIFF;
+}
+
+// Creates the wall collision of a triangle that shares an edge with the cliff triangle
+// (a, b, c), unless its third vertex lies on the side the cliff normal points to, it is
+// too small or it is too flat.
+void PhysicAttributes::AddCollisionForTri(unsigned short region, unsigned short surface,
+                                          vector3df normal, unsigned short a, unsigned short b,
+                                          unsigned short c)
+{
+    if (!isWallCandidate(region, surface))
+        return;
+    const unsigned short i0 = s_heightmapIndex[region][surface];
+    const unsigned short i1 = s_heightmapIndex[region][surface + 1];
+    const unsigned short i2 = s_heightmapIndex[region][surface + 2];
+    const vector3df p0 = GetHeightmapPosition(region, surface);
+    const vector3df p1 = GetHeightmapPosition(region, surface + 1);
+    const vector3df p2 = GetHeightmapPosition(region, surface + 2);
+    if ((i0 == a || i0 == b || i0 == c)
+        && (i1 == a || i1 == b || i1 == c)) {
+        if ((p2 - p0).dotProduct(normal) >= 0.0f)
+            return;
+        if (i2 == a || i2 == b || i2 == c) {
+            if ((p1 - p2).dotProduct(normal) >= 0.0f)
+                return;
+            if ((i1 == a || i1 == b || i1 == c)
+                && (i2 == a || i2 == b || i2 == c)) {
+                if ((p0 - p1).dotProduct(normal) >= 0.0f)
+                    return;
+            }
+        }
+    }
+    const vector3df edge1 = p1 - p0;
+    const vector3df edge2 = p2 - p0;
+    const vector3df offset(0.0f, 0.0f, 0.0f);
+    vector3df wall = edge1.crossProduct(edge2);
+    if (!(wall.getLengthSQ() * 0.5f > 100000000.0f))
+        return;
+    wall.normalize();
+    if (wall.Z <= -0.173648223f || !(wall.Z >= 0.173648223f))
+        return;
+    CCustomBatchGridSceneNode::CreateCollisions(
+        p0, p1, p2, true, reinterpret_cast<void*>(-1),
+        reinterpret_cast<std::vector<b2Body*, GameAllocator<b2Body*> >*>(&m_dynamicBodies), offset, -1, false);
 }
 
 // Adds the collision triangles next to the cliff triangles registered under a vertex key.

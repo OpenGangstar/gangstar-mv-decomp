@@ -10775,6 +10775,10 @@
                 2827792
               ],
               [
+                2818748,
+                2819768
+              ],
+              [
                 2806976,
                 2807172
               ],
@@ -68534,6 +68538,10 @@
                 3367392
               ],
               [
+                3369412,
+                3369876
+              ],
+              [
                 3366200,
                 3366240
               ],
@@ -75062,8 +75070,16 @@
                 2772172
               ],
               [
+                2779028,
+                2779216
+              ],
+              [
                 2792024,
                 2793080
+              ],
+              [
+                2781124,
+                2781596
               ],
               [
                 2779588,
@@ -79949,6 +79965,15 @@
         "section": ".text",
         "size": 52,
         "sha256": "9e80839347382aea55f0233e8fbae8229031b529f003ec79a25767f40ad1ede7",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN4Boat17_updateWaterSoundEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 464,
+        "sha256": "8de47a7c21a496d5b92f7ac03da75f4e06b4c1001c037ffd5ac4f5db2aa6c8bc",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -94391,6 +94416,15 @@
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
       },
+      "_ZN23CappingCollisionManager7arrangeEP7b2ShapeS1_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 188,
+        "sha256": "4335ad43fb03d576a627ba1985be0371b8f7f096b39e231073937013416f50c8",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
       "_ZN23CappingCollisionManager10isGoodPairEP7b2ShapeS1_": {
         "origin": "game",
         "section": ".text",
@@ -94414,6 +94448,15 @@
         "section": ".text",
         "size": 428,
         "sha256": "b630018c37962fb0d26ce81705caf0434edecefee4a5e508f44f21c79c9913f9",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN21ManagedBroadPhasePair15isIntersectingZEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 472,
+        "sha256": "8534cf599b7244831eae64d85f5ffeea9fbcfa2752d08bf76cc9578e713a09ea",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -94819,6 +94862,15 @@
         "section": ".text",
         "size": 6116,
         "sha256": "c2db2a8cd9ddecb2903b87d12cdfa8f31a5c99c925b377ba0edbc25b0ac60294",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN16PhysicAttributes18AddCollisionForTriEttN6glitch4core8vector3dIfEEttt": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1020,
+        "sha256": "043bb798905543967e80f3dc55e8fbf5a5962a28f1bb07f652115de33131f525",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -152703,11 +152755,6 @@
           "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
           "plt_got": "0x674038"
         },
-        "_ZN4Boat17_updateWaterSoundEv": {
-          "address": "0x3369c5",
-          "size": 464,
-          "sha256": "8de47a7c21a496d5b92f7ac03da75f4e06b4c1001c037ffd5ac4f5db2aa6c8bc"
-        },
         "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
           "address": "0x2a8979",
           "size": 584,
@@ -152862,6 +152909,21 @@
           "address": "0x34f1e9",
           "size": 564,
           "sha256": "9bfb0358b7eb3b09b7645b6134f04cffc5465756eee2a184198c1c85a5d213f2"
+        },
+        "_ZN12SoundManager8setPitchEiif": {
+          "address": "0x36ea75",
+          "size": 68,
+          "sha256": "fa6cc26a4a68cc632d9d9d5909acf1cf1ab4552b5969563debeb372d1bc46686"
+        },
+        "_ZN12SoundManager9setVolumeEiif": {
+          "address": "0x36e429",
+          "size": 72,
+          "sha256": "503648d21b74e0da0d7f565c6349c4358492e0a344ca2dec3e23212568e188c7"
+        },
+        "_ZNK12SoundManager12getSfxVolumeEv": {
+          "address": "0x36e495",
+          "size": 36,
+          "sha256": "d5a39247ac86e586a92d942eea0ad5e20da5c77d36b1fb805799d3cd7e8616f6"
         }
       },
       "external_globals": {
@@ -169456,11 +169518,6 @@
           "size": 84,
           "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
         },
-        "_ZN16PhysicAttributes18AddCollisionForTriEttN6glitch4core8vector3dIfEEttt": {
-          "address": "0x2b02bd",
-          "size": 1020,
-          "sha256": "043bb798905543967e80f3dc55e8fbf5a5962a28f1bb07f652115de33131f525"
-        },
         "_ZN16PhysicAttributes18AddCollisionShapesEit": {
           "address": "0x2acae9",
           "size": 1884,
@@ -169491,15 +169548,10 @@
           "size": 52,
           "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
         },
-        "_ZN21ManagedBroadPhasePair15isIntersectingZEv": {
-          "address": "0x2a6fc5",
-          "size": 472,
-          "sha256": "8534cf599b7244831eae64d85f5ffeea9fbcfa2752d08bf76cc9578e713a09ea"
-        },
-        "_ZN23CappingCollisionManager7arrangeEP7b2ShapeS1_": {
-          "address": "0x2a6795",
-          "size": 188,
-          "sha256": "4335ad43fb03d576a627ba1985be0371b8f7f096b39e231073937013416f50c8"
+        "_ZN25CCustomBatchGridSceneNode16CreateCollisionsERKN6glitch4core8vector3dIfEES5_S5_bPvPSt6vectorIP6b2Body13GameAllocatorIS9_EES5_ib": {
+          "address": "0x2d094d",
+          "size": 1100,
+          "sha256": "411fc3d5e2de1f613f073d61e7b715f25b1c345583e9870b2e95b50162afaa90"
         },
         "_ZN5boost13intrusive_ptrIKN6glitch5video14CVertexStreamsEED1Ev": {
           "address": "0x28fbed",
@@ -170158,7 +170210,7 @@
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         },
-        "_ZN9AStarList18_M_fill_insert_auxEP9AStarNodejRKS0_RKSt12__false_type.clone.3": {
+        "_ZN9AStarList18_M_fill_insert_auxEP9AStarNodejRKS0_RKSt12__false_type.clone.4": {
           "retail_name": "_ZNSt6vectorI9AStarNode13GameAllocatorIS0_EE18_M_fill_insert_auxEPS0_jRKS0_RKSt12__false_type.clone.10",
           "address": "0x2a6621",
           "size": 316,
@@ -170167,7 +170219,7 @@
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         },
-        "_ZN9AStarList22_M_insert_overflow_auxEP9AStarNodeRKS0_RKSt12__false_typejb.clone.2": {
+        "_ZN9AStarList22_M_insert_overflow_auxEP9AStarNodeRKS0_RKSt12__false_typejb.clone.3": {
           "retail_name": "_ZNSt6vectorI9AStarNode13GameAllocatorIS0_EE22_M_insert_overflow_auxEPS0_RKS0_RKSt12__false_typejb.clone.8",
           "address": "0x2a6049",
           "size": 296,
@@ -170415,16 +170467,13 @@
       },
       "open_extras": {
         "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_": [
-          "_ZN21ManagedBroadPhasePair15isIntersectingZEv",
           "_ZNK7Vehicle9isOnWaterEv",
           "_ZNSt4listI21ManagedBroadPhasePair13GameAllocatorIS0_EE6insertEN9stlp_priv14_List_iteratorIS0_St16_Nonconst_traitsIS0_EEERKS0_"
         ],
         "_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv": [
           "_ZN17GameObjectManager12isProjectileEPK11LevelObject",
-          "_ZN21ManagedBroadPhasePair15isIntersectingZEv",
           "_ZN7Vehicle8getWheelEi",
           "_ZN9GS3DStuff10s_vehiclesE",
-          "_ZN9GS3DStuff16s_batchSceneNodeE",
           "_ZNK6glitch4core6detail12CMatrix4BaseIfE6mult34ERKS3_RS3_",
           "_ZNK6glitch5scene10CBatchMesh16getSegmentCenterEPv",
           "_ZNK6glitch5scene10ISceneNode9getParentEv",

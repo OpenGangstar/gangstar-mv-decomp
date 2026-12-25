@@ -4,7 +4,9 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 43 attempts. Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
+Status: nonmatching, 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
+corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
 
 | attempt | size | frame | instruction ratio | change |
@@ -453,3 +455,116 @@ None is better than attempt 34 (4796, 1555, 0.848 / 0.957, 385 / 154). That stay
 
 Next step: rebuild attempts 34 and 41 and compare the passes from 064t to 117t at the join behind the j loop and at the test of `d.index`, to find which copy of the join becomes the head of the triangle branch and where its frequency
 comes from. A form is worth compiling only when the block order simulator puts the triangle branch at the end with the versions above unchanged.
+
+## Round 41 (2026-12-26, r41-w5): attempts 44 to 49, forty-nine in total, parked
+
+Attempts 34 and 41 were rebuilt unchanged first and gave the figures of the tables above. The unit in `src` is unchanged and no linked run was made. The columns are those of round 38.
+
+| attempt | change | limit | size | differ | ratio | lines |
+|---|---|---|---|---|---|---|
+| 44 | attempt 41 with the j loop as `for (j = i + 1;; ++j) { if (j >= count) break; ...` | 186 | 4820 | 2295 | 0.604 / 0.895 | 1070 / 352 |
+| 45 (patch) | attempt 34 with that loop, no else arm, the four corners in one struct `SCollisionQuad`, no helper | 186 | 4800 | 1576 | 0.838 / 0.936 | 423 / 234 |
+| 46 | attempt 45 with four separate `SCollisionCorner` variables | 186 | 4796 | 1454 | 0.834 / 0.957 | 428 / 151 |
+| 47 (patch) | attempt 44 with the choice of the free corner in the caller (`SCollisionCorner other`) and only the barycentric test in a helper `addCorner`, which tests `corner.index` first and returns `d.index != 0xffff` | 180 | 4808 | 1539 | 0.847 / 0.955 | 403 / 161 |
+| 48 | attempt 47 with the test of `other.index` in the caller (`&&`), and the helper ending in `if (d.index == 0xffff) return false; return true;` | 178 | 4816 | 1837 | 0.711 / 0.831 | 903 / 652 |
+| 49 | attempt 48 with the result ignored and `if (d.index != 0xffff) break;` in the caller | 178 | 4824 | 2515 | 0.515 / 0.687 | 1650 / 1207 |
+
+**Why the triangle branch moves (confirmed).** It is the order of the edges into the join behind the j loop. vrp2 (116t) threads all edges into that join. The target of the join's first edge keeps the original block and the frequency of that
+edge alone; the other target becomes a copy with the proper sum.
+
+- In attempt 34 the exit of the loop condition comes first. The head of the triangle branch keeps the original block with frequency 4, and the block goes to the end of the function as in retail.
+- In attempt 41 the `break` edge comes first. The triangle branch is the copy with frequency 12 and is laid out inline at 0x55a. With 0 and 4 put into the dump of attempt 41, the block order simulator gave retail's order.
+- The order in attempt 41 comes from an empty forwarder block at the join, which is removed at 028t; that swaps the first two edges. Writing the loop condition as a `break` in the body turns the order round. Attempts 44, 45 and 47 have
+  retail's place for the triangle branch for this reason.
+- In attempt 49 the leftover test at the end of the helper makes a second copy of the `break` edge, which comes first again.
+
+**Helper and registers of the j loop.** In attempts 38 to 44 `point` is a local of the inlined helper, and copyrename merges it with `c`. Retail keeps the two apart, so the free corner is a variable of the caller. Attempt 47 has it there, and the
+operands of all corner comparisons are in retail's order.
+
+**Spill slots.** The slots of the j loop agree with retail in attempts 34 and 45 except for two exchanges, 32/36 and 196/204, both between values of equal frequency. This supports the block frequencies of attempt 34: 50 percent for every
+barycentric test and 62 for the block that computes the coordinates. In attempts 44 and 47 that block has 69, in attempts 48 and 49 it has 44.
+
+**Versions in 073.** In attempt 45 only `c.Y` (807) and `c.Z` (769) are too low. These are the names of the vrp1 assertions `i < count` and `ext != 0`. The assertions take their names from those that copyprop2 (062) frees, starting with the
+code at the end of the function. In attempt 46 `c.X` and `b.Z` are too low and `b.X` is too high. In attempt 47 all six are right.
+
+**What is left in attempt 47:** the slot exchanges; the copies and registers around 0xa40, 0xb76 and 0xd62; the thin-quad `continue`, which has its own block at 0x1290 in retail and in attempt 45; and the second `push_back`, which retail keeps
+apart (two calls of `memcpy`) while attempts 46 and 47 share its end with the first.
+
+The helper is inferred; no retail symbol shows it. Its size is 88 to 91 insns, so it is inlined after the profile only with a limit of about 180 or less. That is inside the range of 157 to 189 found in round 35. No linked run was made with 180 or 178.
+Sizes and profiles of helper variants were read from scratch copies of the unit, with `CreateCollisionsList` itself as in attempt 44 or 45 and the helpers as extra functions. These builds are not in the attempt count.
+
+Next step: keep the edge order and the versions of attempt 47, and bring the frequency of the block behind `other.index != 0xffff` from 69 to 62. Then look for what gives the thin-quad `continue` its own block: compare the versions of
+`merged$_M_start` on the two thin edges in attempts 45 and 47 (see round 38). A form that only moves the test of `other.index` between helper and caller has been tried (47, 48, 49).
+
+## Round 42 (2026-12-26, r42-w8): attempts 50 to 53, fifty-three in total, parked
+
+Attempt 47 was rebuilt unchanged first and gave the figures above. The unit in `src` is unchanged and no linked run was made. The block order simulator was run before every compile. It reproduces the order of attempts 45, 46, 50, 51 and 52 from their
+own frequencies. The columns are those of round 38.
+
+| attempt | change | limit | size | differ | ratio | lines |
+|---|---|---|---|---|---|---|
+| 50 | attempt 47 with the body of `addCorner` inside `if (corner.index != 0xffff)`, its end as `if (d.index == 0xffff) return false; return true;`, and `center = (a.position + b.position + c.position) * (1.0f / 3.0f)` | 180 | 4804 | 1618 | 0.796 / 0.939 | 547 / 219 |
+| 51 | attempt 50 without the helper: the test and the barycentric code are in the j loop, `SCollisionCorner other` stays | 186 | 4800 | 1424 | 0.833 / 0.949 | 435 / 177 |
+| 52 (patch) | attempt 51 with `const unsigned int next = (k + 1u) % 4;` in the angle loop | 186 | 4804 | 1322 | 0.854 / 0.961 | 381 / 139 |
+| 53 | attempt 52 with the angle loop as `for (int k = 0;; ++k) { if (k >= 4) break; ...` | 186 | 4804 | 1348 | 0.851 / 0.957 | 396 / 152 |
+
+**Solved: the frequency 62.** All four forms have it. It needs a test of `other.index` that is neither an early return nor in the same condition as the call.
+
+**Solved: the slots 196 and 204.** The parts of `center` have the same frequency, so the lowest pseudo gets the first slot. Written out, they are temporaries of the function itself and Z is the lowest. With the operators of `vector3d` they come from inlined
+functions, and X is the lowest, as in retail.
+
+**The barycentric test is probably not in a helper (from the dumps, not proved).** Retail has the product in the first operand and `scale` in the second at 0x982, 0x9c8 and 0xa0e. Attempts 34, 45, 46 and 51 to 53, without a helper, have that. Attempts
+47, 48 and 50, with a helper, have the two exchanged at all three places, because inlining numbers `scale` before the products.
+
+**The thin-quad block: a rule for the versions.** The copy of `merged$_M_start` on the thin edges is absent exactly when the version of the PHI at the join of the quad and triangle branches is lower than the version of the PHI at the join of all
+`continue`s. This holds for all fifteen dumps that were compared (34 to 37, 41, 44 to 53, of which only 35 and 45 have no copy). It is an observation; the reason inside the pass was not found. Both names come from the list of released
+versions, places 10 and 11. With 1 or 2 put in for the thin block the simulator moves it to the end of the function, behind the triangle branch; with 15 it stays inline.
+On the list of attempt 47, two more released names in front would give the right order; on the list of attempt 52, one more or one less. These are calculations. No natural form that does this was found.
+
+**The angle loop.** Attempt 53 tested whether the order of the edges into the join of `isThin` sets the frequency of the thin block. It does not: the block keeps 15.
+Retail keeps the index at sp+0 over `k + 1` in the latch, reads `lengths[k]` through that copy, and compares the index with 4 before it is incremented. The costs of ivopts, read from a dump of attempt 47, explain this if ivopts takes an unsigned
+candidate that starts at 1 and is incremented at the end of the loop. The original counter wins there by one point (24 against 25). With the unsigned index in attempt 52 the original counter loses, but the candidate that is incremented in
+front of the exit test wins, together with a pointer into `lengths`. So the head of the loop agrees with retail, but the compare is with 5 and `lengths[k]` is read with `ldmia`. The `1u` is inferred.
+
+**What is left in attempt 52:** the slots 32 and 36; the latch of the angle loop and the address of `lengths` at sp+52; the thin-quad block; the two `push_back` tails, which still share one `memcpy`; the memmove arm in the growth of `merged` (retail inline
+at 0x12ac); the operands at 0x11c0 to 0x11c4; and the registers around 0xa54, 0xb92 and 0xd62.
+
+Next step: start from attempt 52. Find a form of the angle loop in which the candidate incremented at the end wins, and check it against the cost table in the 111t dump with details. That changes the registers of the whole quad branch, so
+look at the tails and at 0xd62 only after it. Two of the six attempts of this visit were left unused, because no remaining form was supported by the dumps.
+
+## Round 43 (2026-12-26, r43-w4): attempts 54 to 57, fifty-seven in total, parked
+
+Attempt 52 was rebuilt unchanged first, with an identical object. Attempt 51 was also rebuilt unchanged to read its dumps. It is not the saved form, so the rules of the round count this as an attempt; it is number 57 in the total and no new form. The unit
+in `src` is unchanged and no linked run was made. The columns are those of round 38.
+
+| attempt | change | limit | size | differ | ratio | lines |
+|---|---|---|---|---|---|---|
+| 54 (patch) | attempt 52 with `int next = (k + 1) % 4;` in the angle loop | 186 | 4804 | 1448 | 0.833 / 0.950 | 434 / 175 |
+| 55 (patch) | attempt 54 with the four corners in one local `SCollisionQuad`, as in attempt 45 | 186 | 4804 | 1576 | 0.842 / 0.937 | 415 / 232 |
+| 56 | attempt 55 with the two angle formulas of the triangle branch written out, and the end of the loop body (relative indices and the two `push_back`) in a static helper that returns whether the triangle was added | 186 | 4800 | 1095 | 0.812 / 0.915 | 510 / 316 |
+| 57 | attempt 51 unchanged, only for its dumps | 186 | 4800 | 1424 | 0.833 / 0.949 | 435 / 177 |
+
+The lower byte count of attempt 56 does not show progress; by instructions it is the worst of the four. The block order simulator was run before attempts 54 and 56. It was **not** run before attempt 55. The orders of attempts
+51, 52, 55 and 56 are reproduced from their own frequencies. The call targets of attempts 54 to 56 agree with retail except for the known clone of the overflow helper and one `memcpy`, which is the shared tail.
+
+**Solved: the form of the index code in the angle loop.** The lead of round 42 was wrong. A model of the candidate selection in ivopts, which reproduces this loop in attempts 47, 51 and 52, shows that the candidate that starts at 1 and is incremented at the end
+never wins. ivopts keeps the original signed counter and a pointer into `sides`. The register that starts at 1 comes later, from partial redundancy elimination in gcse, which finds `k + 1` in the latch. The copy at sp+0 stays only if `k + 1` is
+computed there before `lengths[k]` is read. That happens when the tree pass out of SSA does not put `k + 1` into `(k + 1) & 3`. It leaves the two apart when both have the same temporary, and PRE uses one temporary only for expressions of the same type. With
+`const int next` the types differ. With a plain `int next` they agree, and attempts 54 to 56 then have retail's copy to the stack, the increment behind the compare with 4, and `lengths[k]` read through the copy. The registers still differ: the address of
+`lengths` stays in a register where retail has it at sp+52.
+
+**The thin-quad block** is separate in attempts 55 and 56, as in attempt 45. Attempt 54 does not have it. With one local struct for the four corners the released versions fall right. The block still copies four registers in attempt 55 where retail copies two.
+
+**What the struct form costs.** Retail's operand order in the corner comparisons needs a low version for the first PHI of `b.X` and high ones for `b.Y`, `b.Z`, `c.X`, `c.Y` and `c.Z`. In attempts 45, 55 and 56 `c.Y` and `c.Z` get low versions (818 and 780 in
+attempt 55, 739 and 775 in different joins of attempt 56). These are names that copy propagation releases in the triangle branch and at the end of the function: the copies of `std::min`, `std::max` and the `push_back` calls. A shift of the whole list does not help
+both; single names would have to leave it. Attempt 56 tried this by changing how much of that code is inlined late. It moved the names but did not remove the low ones.
+
+**What is left in attempt 54:** the compare of `i` with `count - 1` at 0x548, exchanged; the slots 20 and 32 of the product of lengths, exchanged; the address of `lengths`; the thin-quad block; the shared end of the two `push_back`; the corner comparisons between
+0xc22 and 0xd18; the registers around 0xa54, 0xb92 and 0xd62.
+
+**The two `push_back` tails** did not follow from the form of the loop. All forms of this visit share one `memcpy`. In the dumps of attempt 51 both calls are there up to 186r.dse2 and one is gone in 187r.csa, so the tails are joined by the jump cleanup in that
+pass, before block reordering. The listing shows why retail's stay apart: its first arm loads `ext` into r4 in front of the compare and uses r4 again after the call, while its second arm loads it into r3 and loads r4 again after the call. The equal end is then only three
+instructions. In our forms both arms load r3 first and r4 after the call, so the whole end is equal. The cause is therefore the reload register of `ext` in the first arm. Why reload takes r4 there was not found.
+
+Next step: start from attempt 55. Find why `c.Y` and `c.Z` take released names of the triangle branch, and look for a spelling of the smallest, longest and middle side that releases fewer names there. Then compare
+the reloads of `ext` in the two `push_back` arms in the 178r.ira dump. Two of the six attempts of this visit were left unused, because no further form was supported by the dumps.

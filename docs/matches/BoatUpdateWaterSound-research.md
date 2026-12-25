@@ -1,4 +1,30 @@
-# Boat::_updateWaterSound near miss
+# Boat::_updateWaterSound
+
+## Update 2026-12-26 (round 44, r44-w4): matched
+
+`Boat::_updateWaterSound` (0x3369c4, 464 bytes) is exact in `tu-boat`; the source is in `src/game/vehicles/Boat.cpp`. 5 attempts in this visit (forms 13 to 17), 17 forms in total.
+
+| Form | Change | Size | Result |
+|---|---|---:|---|
+| 13 | form 12 with the gate as one condition, as calculated in round 42 | 460 | volume in r8, handle in r6, as calculated; reload registers one step off, operands of the last product exchanged |
+| 14 | form 13 with the glitch clamp (`min_(max_(value, low), high)`) instead of the flag `full` | 460 | only the operand order of `volume * getSfxVolume()` differs |
+| 15 | the clamp as two ternaries on `volume` | 464 | 0 bytes differ outside relocations (scratch file) |
+| 16 | form 15 in the unit, `getDriver() == Player::s_player` written in the gate | 464 | first difference at +0x64: `cmp r3, r1`, retail `cmp r1, r3` |
+| 17 | the same comparison in the one-line helper `isDrivenByPlayer()` | 464 | exact, whole unit |
+
+What solved it:
+
+- **The gate.** With the helper call inside one `&&` condition, GCC keeps the result in a flag. The body keeps the frequency 5000 while its first block falls to 350.
+  With these frequencies a plain clamp in sequence no longer leaves 0 for the `== 1.0f` block. All calculations of rounds 29 to 41 that excluded the sequence assumed a nested gate.
+- **The reload registers.** Form 13 emitted the block that sets 1.0 and 1.1 too early in the insn chain. Retail's registers need it behind the other block that sets 1.1; form 14 gives retail's registers.
+- **The operand order.** The front end puts a plain variable last in a product with a call. Retail has the volume first. With the ternaries the PHI of the volume has a lower SSA version (4)
+  than the call result (49), and the product is turned round when the copy is propagated. With the clamp helper the PHI has version 60 and the call result 41.
+
+The flag `full`, the negated tests, the two-return helper and the local `sinking` of form 12 are not needed and are not in the source. Only the helper `isDrivenByPlayer` is inferred; it is marked in the source.
+
+The older notes follow. `BoatWaterSound.cpp` was removed with the match; its last version is in commit e181e5c0.
+
+## First note
 
 - Symbol: `_ZN4Boat17_updateWaterSoundEv`, retail 0x3369c4, 464 bytes.
 - Best form: `BoatWaterSound.cpp`, about 78 normalized lines of difference.
@@ -174,3 +200,58 @@ Checked by reading and arithmetic only, with the tools that matched `Moto::Updat
 
 Next step: a source in which the plain value has its own statement up to `dom2`, or in which PRE moves the `== 1.0f` comparison to that path. For the second one the comparison would have to stay a
 separate `bool`, but `forwprop` folds an equality test of floats into the condition at once. No form was justified. Attempts in total: unchanged (6 forms).
+
+## Round 41 (2026-12-26, r41-w4): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 26 differing lines, the same places as in Rounds 36 to 38. The idea to test was the one from `Moto::UpdatePhysic`: a clamp and a pitch function that are both inlined late and use early returns, so that the upper pitch arm becomes
+colder than the `== 1.0f` block.
+
+The block order simulator was run on the graph of form 5 without the copy block that retail does not have. All frequencies are for 105 in front of the clamp. Retail's order needs all of these:
+
+- the `== 1.0f` block at 23 or more, and the upper pitch arm at 22 or more but below that block. Equal frequencies give the wrong order, so the two times 26 of a nested clamp with plain pitch tests are not enough;
+- the lower limit of 22 comes from the block that starts the sound (21), which has to stay behind the upper arm;
+- the block that sets 1.0 and 1.1 above the `== 1.0f` block.
+
+The known estimates miss this window:
+
+| Clamp | `== 1.0f` block | Upper arm needed | Upper arm available |
+|---|---:|---|---|
+| sequence with early returns (39, then 61 percent) | 23 | 22 | 20 (50 and 39 percent), 25 (61 and 39 percent), 26 (50 and 50 percent) |
+| nested with early returns | 25 | 22 to 24 | the same values |
+| nested, plain | 26 | 22 to 25 | 25 with a late pitch function, but `dom1` threads the constant 0 too early (Round 29) |
+
+So the late helper does not solve the function by itself, and no form was justified. Next: the last row has the right frequencies. It needs the extra join for the constant 0 without a second clamp. Attempts in total: unchanged (6 forms).
+
+## Round 42 (2026-12-26, r42-w7): 6 attempts (forms 7 to 12), 12 forms in total, parked
+
+`BoatWaterSound.cpp` now holds form 12. The extra join for the constant 0 is found, and forms 11 and 12 have retail's block order. Only registers are left. "Lines" counts the differing lines of an aligned listing;
+three of them are only literal pool words. Form 5 has 26 with the same tool, but with a wrong block order.
+
+| Form | Change | Code ends | Lines | `== 1.0f` block / upper pitch arm |
+|---|---|---:|---:|---|
+| 7 | nested clamp that only sets a flag `full` for the upper limit, then `if (full) volume = 1.0f;`; the pitch in a static function | 0x1d2 | 29 | 0 / 26 |
+| 8 | the test for 0 negated with the arms exchanged; driver and material test in one inline helper; pitch written in place again | 0x1d2 | 31 | 625 / 1250 |
+| 9 | as form 8, but `if (level < 1.0f) volume = level; else full = true;`, and the driver and material tests in the condition itself | 0x1d2 | 43 | 26 / 26 |
+| 10 | form 9 with nested tests, and the driver test in an inline helper that returns `true` or `false` | 0x1d2 | 43 | 87 / 87 |
+| 11 | form 10 with `float volume = level;` as the default, so that only the arm for `full` sets something | 0x1d2 | 26 | 88 / 87, retail's block order |
+| 12 | form 11 without the separate `level`, and `material == water && verticalSpeed < 0.0f` in a local `bool` (saved) | 0x1ce | 34 | 763 / 312, retail's block order |
+
+What the dumps confirm:
+
+- **The join.** `vrp1` threads the flag, so 0 and the plain value meet in one join and 1 goes past it to the second one. `dom1` then threads only the 1 and `dom2` the 0. Both runtime tests stay, as in retail. The flag leaves no code.
+- **The frequency of that join.** When all edges into a block are threaded, GCC keeps the block itself for the group of its first predecessor and gives it the frequency of one edge only. The other groups get a copy with the sum. So the arm for `full` has to be the first
+  predecessor (forms 9 to 12). Otherwise the `== 1.0f` block ends at 0 or too low (forms 7 and 8).
+- **The tie.** The `== 1.0f` block must be warmer than the upper pitch arm. With consistent frequencies both are a quarter of the body, and only rounding separates them (form 11: 88 and 87).
+- **Late helpers.** The static pitch function of form 7 is inlined before the profile pass, so its early returns have no effect.
+- **Registers.** The volume must be one variable. With a separate `level` the two are not merged and copies remain (form 11). In form 12 `excess` is in r5 as in retail, but `volume` has r6 and the handle r8, the reverse of retail.
+  The volume has a spill cost of 3544 and the handle 3384; the volume has to be below. The cause is the `== 1.0f` block with 763 in place of 313: the path of the constant 0 is added with 625 before the gate is threaded and subtracted with 175 after it.
+
+The flag `full`, the negated tests, the helper `isDrivenByPlayer` and the local `sinking` are inferred, not decoded.
+
+Next (calculated, **not compiled**): form 12 with the whole gate in one condition that contains the helper call,
+
+    if (speed > 2.0f && isDrivenByPlayer() && material == water && verticalSpeed < 0.0f)
+
+followed by `else if (m_waterSound != -1)`. A call in the condition makes GCC store the result in one flag (seen in form 8), so the body keeps the frequency 5000 while its first block falls to 105. With these numbers the `== 1.0f` block has about 3700 and the upper arm 1250.
+Both simulators reproduce form 12 exactly. For this form they give the same block order, and they push the volume (1215) before the handle (1509), which gives the handle r6 and the volume r8. `isDrivenByPlayer` should be a plain `return m_driver == ...;` or the form with two returns;
+the simulation assumes a driver test at 15 percent.

@@ -1,4 +1,37 @@
-# ManagedBroadPhasePair::isIntersectingZ research
+# ManagedBroadPhasePair::isIntersectingZ (`_ZN21ManagedBroadPhasePair15isIntersectingZEv`, 0x2a6fc4, 472 B)
+
+## Update 2026-12-26: matched (r42-w3, attempt 23)
+
+The function is exact in the linked `tu-physic-attributes` unit; every other function of the unit stays exact. Five attempts were used in this visit, 23 in total. All
+are changes of attempt 17.
+
+| Attempt | Form | Bytes | Different |
+|---|---|---|---|
+| 19 | `!flagB && !isWater(segment)` with the unit's one-line helper | 472 | 82 |
+| 20 | the condition of attempt 17 with the type read through an inline function; also changes `CollisionMesh::intersectLine` | 468 | 217 |
+| 21 | as 19, helper `if (!segment) return false; return segment->type == 10;`; also changes the size of `UpdateManagedBroadPhase` | 472 | 196 |
+| 22 | a helper of its own with three returns: null, type 10, end | 472 | 127, all registers right |
+| **23, landed** | as 22, `top` is the float again instead of a copy of the vector | 472 | 0 |
+
+**Registers.** The earlier rounds looked for one register for the box edge of both arms. That is not needed. The pointer to `position` has a low priority in retail because the block that calls
+`getPosition` has a very low frequency there, while the two arms behind it keep theirs:
+
+- a condition with an inline call is stored in a flag and tested once more. The arms get their frequencies from that second test (29% because of the call);
+- `vrp1` threads all edges into the test. The block that is kept carries only the frequency of its first incoming edge and is merged with the block of the call;
+- with one `return false` for the null segment in front and another one at the end, the first edge is the null test, and the frequency of the call block drops to 0 in the `bbro` dump.
+
+The pointer then costs 1648 against 3024 for a box value (7968 against 3840 in attempt 17), is coloured after the box values and gets r7. Attempts 19 to 21 kept a different
+first edge (3810, 3060 and about 1750), which is too much.
+
+**Block order.** With 29% for the arms, the block order simulator gives retail's order if the way behind the first comparison of the boxes has about 16 to 39%. With the float, the call of
+`isVehicle` stands in the block behind that comparison and lowers it to 39%. The copied vector of attempt 7 had hidden the call.
+
+**What is inferred.** The helper `isWaterSegment`, its name and its three returns, and the two empty `trace` calls (retail holds no code for them; the simulator finds no order
+like retail's without a lower estimate behind the second test of each arm).
+
+The rest of this file is the history of the earlier attempts. Its conclusion that one pseudo register for both arms is needed is out of date.
+
+## Earlier notes
 
 Inactive source for `_ZN21ManagedBroadPhasePair15isIntersectingZEv` (0x2a6fc4, 472 bytes).
 No credit. Uses the PhysicAttributes.cpp class views plus:
@@ -7,7 +40,7 @@ No credit. Uses the PhysicAttributes.cpp class views plus:
   `ManagedBroadPhasePair`
 - `static CCustomBatchGridSceneNode* GS3DStuff::s_batchSceneNode`, whose batch mesh is an
   `intrusive_ptr<BatchMesh>` at +0x12c, read through `getBatchMesh()`
-- `BatchMesh::getSegmentExt` as in CappingArrange.md
+- `BatchMesh::getSegmentExt` as in CappingCollisionManager-arrange-research.md
 
 Measured diff: 468 code bytes against 468, 167 normalized lines, block layout and one
 register. After the second box comparison retail falls through to the shared

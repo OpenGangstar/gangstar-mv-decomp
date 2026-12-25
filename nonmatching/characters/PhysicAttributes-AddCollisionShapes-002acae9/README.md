@@ -1,6 +1,9 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
+**Current state (round 43, 2026-12-26, 32 attempts in total):** the patch holds form 32, 1,884 bytes as in retail with 1,135 different,
+frame 308 and 835 instructions as in retail. It is form 27 with the operand order of the first vertex corrected. See "Round 43" at the end.
+
+**Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
 different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
 allocation. See "Round 32" at the end.
 
@@ -179,3 +182,137 @@ found no change of frequencies that gives retail's allocation, so it was not com
 The patch applies to the present unit by itself and gives 1,872 bytes, 1,327 different, 559 marked lines, 87 of 87 calls; no other function of the unit changes. The 1,880 bytes of round 37 were not seen again.
 The new finding of this round (the allocator breaks a cycle of moves at a loop entry at the highest pseudo register number, see `UpdateDynamicCollisions`) can explain single moves, but not the
 choice of `fp` and `r9` for a whole region, which follows from costs. The open point of round 35 stands: `this` and the address of `first` need fewer uses.
+
+## Round 41, 2026-12-26 (r41-w3): six attempts, 17 to 22 (22 in total); parked
+
+`PhysicAttributesAddCollisionShapes.patch` is now form 20 and applies to the present unit with `git apply`. Form 14, rebuilt
+in this round for comparison, has 1,872 bytes with 1,327 different.
+
+| Form | Change | Bytes | Different |
+| --- | --- | --- | --- |
+| 17 | form 14; direction, points and neighbour test in an inline helper that takes the edge by `const int&`, with edge 1 first and a returned comparison | 1,896 | 1,237 |
+| 18 | form 17; both arms with `if (...) return false;` | 1,888 | 1,146 |
+| 19 | form 18; nested position comparisons in `HasBodyAt`, `delta` declared before `m_infos` is read and set by member | 1,904 | 1,253 |
+| 20 (**kept**) | form 18; the body scan written in the loop, left with `goto nextEdge` | 1,888 | 945 |
+| 21 | form 20; nested position comparisons | 1,884 | 1,250 |
+| 22 | form 20 without the helper: the switch in the loop, `edge = 2;` in place of the last `break` | 1,872 | 1,285 |
+
+The helper and its name are inferred. The first version of form 20 was refused by the compiler (the jump crossed initializations);
+it produced no code and is not counted. `goto nextEdge` is also how the West Coast Hustle source leaves this scan.
+
+### Findings
+
+- This corrects rounds 34 to 37: frequencies do explain the allocation. GCC recognised the edge loop of the earlier forms as a
+  loop of two rounds. The order of retail's spill slots (`first` at 32, GOT at 40, `this` at 48, `third` at 52, `second` at 56)
+  asks for an edge loop several times hotter against the triangle loop. A counter whose address is taken (forms 17 to 21),
+  or whose latch value comes through a PHI (form 22), prevents the recognition.
+- In forms 20 and 21 the address of `direction` gets a register. In form 21 `this`, the address of `first` and the GOT are all spilled as in
+  retail. The address of `direction` then gets r9 and `m_infoCount` fp; retail has them the other way round, because there
+  `m_infoCount` is coloured first. The priorities in form 21 are 100 for `m_infoCount` (cost 1,312) and 118 for the address (cost 1,416).
+- Form 21 has the wrong block order: the match of the second comparison has 3 percent, so the scan goes on in line. Retail falls through to
+  the edge latch, as form 20 does, where `&&` leaves that comparison at 50 percent after jump threading.
+- In form 20 `this` (cost 2,352) and the address of `direction` (2,192) are above `m_infoCount` (1,680), because the edge loop header (661) is
+  twice as frequent as the entry to the scan (331). The entry is fixed by the scan itself.
+
+### Next step
+
+Keep the scan of form 20. From the costs of forms 18 to 22, retail needs an edge loop header of about 1.2 times the entry to the
+scan: a neighbour test that lets about 80 to 87 percent through, against 50 percent for the tested helper result and 72 percent for the
+test in the loop (form 22). It also needs a triangle loop of at most about a tenth of the edge loop header, against about a quarter in form 20, so the two facing
+tests must skip less often than 50 percent each. These figures are estimates, not measured forms. An early return combined with the comparison gives 80 percent,
+which suggests that the neighbour test returns from an inlined function. The corner code also adds `triangle + corner` in retail
+and the reverse in all these forms.
+
+## Round 42, 2026-12-26 (r42-w4): five attempts, 23 to 27 (27 in total); parked
+
+`PhysicAttributesAddCollisionShapes.patch` is now form 27 and applies to the present unit with `git apply`. Form 20, rebuilt first, gave 1,888 bytes
+with 945 different, as recorded.
+
+"Same shape" counts the instructions that agree with retail in the aligned listing when register numbers and stack offsets are masked; retail has 835.
+
+| Form | Change | Bytes | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 23 | form 22 (switch in the loop, `edge = 2;` for the last `break`), the scan left through a `found` flag | 1,876 | 1,176 | 744 |
+| 24 | neighbour tests in the loop, helper for the geometry only, a real `break` after the body is created, `found` flag | 1,876 | 1,370 | 718 |
+| 25 | form 24, helper `static` without `inline` | 1,876 | 1,370 | 718 |
+| 26 | helper that returns an int compared with 1, `found` flag, real `break` | 1,872 | 1,091 | 692 |
+| 27 (**kept**) | form 20 with the `found` flag in place of `goto nextEdge` | 1,884 | 1,135 | 767 |
+
+Form 27 has more differing bytes than form 20 (945) but is kept: it has retail's size, instruction count, frame and block order, and 767
+instructions of the same shape against 693. The helper, its name and the flag are inferred. `HasBodyAt` was no longer used and is gone from the patch.
+In the present unit the other functions keep their code, and 87 of 87 call targets agree.
+
+### Findings
+
+- The `found` flag gives retail's registers in the edge loop: `m_infoCount` in r9 and the address of `direction` in fp, with `this`, the addresses of
+  `first`, `second` and `third`, and the GOT on the stack. With the `goto` the entry to the scan is too frequent, so `m_infoCount` cannot win r9. This
+  answers the open point of rounds 34 to 41.
+- Forms 24 and 25: the small helper is inlined early, GCC sees the edge loop as a loop of two rounds again and estimates it at 66.7 percent.
+- Form 23: with `edge = 2;` the address of the record moves into the block that creates the body. Retail leaves the loop with a real `break`.
+- Form 26: the entry to the edge loop has frequency 9. Below 10 PRE does not insert the reloads at the edge latch, and the block order changes.
+
+### What is left
+
+Registers and spill slots of the triangle loop, and the instruction order that follows from them. Retail has the triangle in r7, the corner in r5 and the CLIFF
+position base in r8; form 27 has r8, r7 and r6. Three pairs of slots are close to a tie: the edge counter and the address of `first` (97 each), `this` (51)
+against `second` and `third` (52), and the normal (12) against the corner indices (13). Retail also adds `triangle + corner` for the first
+vertex; form 27 adds them the other way round.
+
+A cost model of the slot order (estimates, not compiled forms) accepts a tested bool helper only when the block after the scan has a frequency near 109, 129 or
+higher; form 27 has 121. The spellings of the scan that were modelled (flag in the inner loop condition, in the outer one, or in both) give 74 to 127 and none fits with
+the bool helper. The sixth attempt was therefore not used.
+
+Tools checked: aligned listing, call targets, frequencies, allocator dump, a simulation of the allocator's order for the function level (117 of 117 for form 20), a block
+order simulation (agrees for forms 23 and 26).
+
+### Next step
+
+Keep form 27. Look for a spelling of the scan or of the two facing tests that changes the edge loop header (242) by one or two percent, and check it with the slot
+order before compiling. A simulation of the triangle loop's colouring does not exist yet and would show whether the same change also gives r7, r5 and r8.
+
+## Round 43, 2026-12-26 (r43-w2): five attempts, 28 to 32 (32 in total); parked
+
+`PhysicAttributesAddCollisionShapes.patch` is now form 32 and applies to the present unit with `git apply`. Form 27, rebuilt first, gave the recorded
+result. All forms were measured on the object file of the whole unit, not linked.
+
+| Form | Change | Bytes | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 28 | form 27, search loop with an int index, first vertex with an unsigned sum `triangle + corner` | 1,884 | 1,135 | 767 (same code as 27) |
+| 29 | form 28, first vertex through `cornerPosition`, facing test written per component, `delta` and `position` written out again where used | 1,896 | 1,303 | 727 |
+| 30 (diagnostic) | form 28 with `cornerPosition`, the velocity read twice, and 12 invented arithmetic steps, evaluated twice and subtracted | 1,884 | 1,118 | 768 |
+| 31 (diagnostic) | form 30 with 13 invented steps | 1,884 | 409 | 800 |
+| 32 (**kept**) | form 28 with `cornerPosition` only | 1,884 | 1,135 | 767 |
+
+**Forms 30 and 31 are not candidate source.** They add `probe(vertex) - probe(vertex)` to `count`, where `probe` is a chain of multiplications and
+additions made up for the experiment. It is always zero and leaves no instruction. Its only purpose was to release a chosen number of SSA names, to test
+the explanation below. Nothing in retail suggests such code, so form 31 is not saved as a patch although it has the fewest differing bytes.
+The number of steps was chosen by calculation and then corrected once (12, then 13).
+
+### Findings
+
+- Operand order (solved in form 32). The reassociation passes put `corner` first in every integer sum. A later fold puts the operand with the lower SSA version
+  first, and only when it replaces an operand. The conversion of `corner` gets a higher version than that of `triangle` when it is made inside
+  a function that is inlined late. The helper `cornerPosition` does this; the helper and its name are inferred. The second and third vertex must stay
+  int sums with the remainder first.
+- Registers of the triangle loop (cause supported by forms 30 and 31). In retail `pointA.x` shares a pseudo with `first.X`, and `pointA.y` with `second.Y`.
+  In forms 27, 28 and 32 `pointA.x` shares one with `second.X`, so `first.X` takes r5 and pushes the corner and the triangle one register up. Both
+  copies have the same frequency (97), and the order of the SSA versions decides. The versions depend on how many released names
+  PRE can use again. With form 31 the PHI of `first.X` gets a low version again and `first.Y` a new one: the triangle is then in r7 and
+  the base in r8 as in retail, and `pointA.x` is coalesced as in retail. Form 30, one step shorter, does not reach it.
+- The number of names is therefore a real constraint on the source: retail's source must release about 28 more names than form 32 before the late SRA
+  pass (measured with the statements of form 31, which also reads the velocity twice). Which statements release them is not known.
+- Form 29: a facing test with an explicit vector per component is wrong. It computes the differences before the products, retail computes each
+  product directly after its difference, as `dotProduct(lastPosition - first)` does.
+
+### What is left in form 31, with the names corrected
+
+- The corner is in r6 and the Z of the vertices in r5; retail has them the other way round. One edge component is spilled where retail keeps it in sl.
+- Near-tied slots: `first.X` at 28 and the edge counter at 24 (retail 24 and 28), `this` at 56 (retail 48), and the three
+  components of the normal at 100 (retail 92).
+- The instruction order in the edge loop and in the wall polygon that follows from these.
+
+### Next step
+
+Look for ordinary source that is evaluated again and removed by the compiler (repeated member reads, further inlined helpers, vector copies), worth about 28 names, without
+changing the code of form 32. Count the names per pass in the `-vops` dumps before compiling. Invented arithmetic as in form 31 would be a last resort, and marked as inferred. The slot order has to be
+looked at separately; form 31 did not correct it. One attempt of the visit was not used because no form with evidence was at hand.

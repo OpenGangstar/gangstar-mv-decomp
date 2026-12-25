@@ -1324,12 +1324,12 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2a65f8	38	thumb	7	62153		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a6620	316	thumb	7	2507	2366	libraries	stlport	stlport	excluded	
 0x2a675c	56	thumb	7	68684		world		game	matched	src/game/world/PhysicAttributes.cpp
-0x2a6794	188	thumb	7	53167		world		game	pending	
+0x2a6794	188	thumb	7	53167		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a6850	38	thumb	7	65176		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a6878	332	thumb	7	56135		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a69c4	428	thumb	7	54103		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a6b70	1108	thumb	7	61922		world		game	matched	src/game/world/PhysicAttributes.cpp
-0x2a6fc4	472	thumb	7	53845		world		game	pending	
+0x2a6fc4	472	thumb	7	53845		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a719c	382	thumb	7	53104		libraries	glitch	glitch	excluded	
 0x2a731c	2884	thumb	7	48853		world		game	pending	
 0x2a7e60	216	thumb	7	72516		characters		game	matched	src/game/world/PhysicAttributes.cpp
@@ -1365,7 +1365,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2afb24	532	thumb	7	50213		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2afd38	480	thumb	7	65488		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2aff18	932	thumb	7	58185		characters		game	matched	src/game/world/PhysicAttributes.cpp
-0x2b02bc	1020	thumb	7	71887		characters		game	pending	
+0x2b02bc	1020	thumb	7	71887		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b06b8	600	thumb	7	67479		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b0910	416	thumb	7	48822		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b0ab0	1874	thumb	7	57825		characters		game	matched	src/game/world/PhysicAttributes.cpp
@@ -7019,7 +7019,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x336720	152	thumb	7	48540		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x3367b8	472	thumb	7	66055		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x336990	52	thumb	7	64831		vehicles		game	matched	src/game/vehicles/Boat.cpp
-0x3369c4	464	thumb	7	56746		vehicles		game	pending	
+0x3369c4	464	thumb	7	56746		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x336b94	40	thumb	7	50496		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x336bbc	18	thumb	7	52517		vehicles		game	matched	src/game/vehicles/Boat.cpp
 0x336bd0	40	thumb	7	69060		vehicles		game	matched	src/game/vehicles/Boat.cpp

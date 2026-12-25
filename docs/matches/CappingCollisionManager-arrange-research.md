@@ -1,4 +1,38 @@
-# CappingCollisionManager::arrange research
+# CappingCollisionManager::arrange (`_ZN23CappingCollisionManager7arrangeEP7b2ShapeS1_`, 0x2a6794, 188 B)
+
+## Update 2026-12-26: matched (r43-w5, attempt 22)
+
+The function is exact in the linked `tu-physic-attributes` unit; every other function of the unit stays exact. Three attempts were used in this visit, 22 in total. All are
+changes of attempt 14.
+
+| Attempt | Form | Bytes | Different |
+|---|---|---|---|
+| 20 | one `index` and one `capping`, both overwritten with the second shape's values when the first index is -1, one test of `index` behind | 168 | 59 |
+| 21 | both index tests through `hasBatchSegment` with three returns (null, -1, end), and an empty trace call in the null branch at the start | 188 | 3, block order right |
+| **22, landed** | as 21, a second empty trace call in front of the test of the second shape | 188 | 0 |
+
+**Block order.** Retail copies the shared type test behind the second arm. The compiler does that late enough only if the type test is a trace of its own. The first
+arm must therefore be reached by an edge of at least half of the entry frequency, while its own block has less than half and so does not continue into the type test:
+
+- a condition with the helper is a flag that is tested once more. `vrp1` threads all three edges into that test. The first arm gets the frequency of the `return true` block
+  (4853), but the block of the first index test takes over the frequency of the whole region (7929) when the null test disappears, so its edge still carries 72% of that (5709);
+- the kept block goes to the target of the first incoming edge, the null return. It is merged with the block that reads the second index, which then has only 1189. It is
+  started after the join block for that reason. The null test has to be the first return of the helper;
+- the edge needs 0.72 times the frequency of the region, so passing the null test at the start must have at least 69.5%. With the early return alone it has 61%. A call in the null
+  branch adds the call estimate and gives 79%.
+
+The conclusions of rounds 34 to 41, that estimates cannot separate the type test, assumed that a block and the edges into it have matching frequencies. Threading breaks that.
+
+**Registers.** Attempt 21 had r1 and r3 exchanged in the second arm. The allocator orders the second index and the segment stride by their weighted uses: 478 against 484. With a call in front of the
+second test the second arm gets 29% instead of 50%, the block behind its test drops from 2426 to 1407, and the index comes first.
+
+**What is inferred.** The helper `hasBatchSegment`, its name, its null test and its three returns, and the two empty `trace` calls. Retail holds no code for them. The trace device itself was already
+in the file for `isIntersectingZ`; it moved in front of `arrange`. The landed source makes the compiler number its two `AStarList` clones 3 and 4 instead of 2 and 3, so the keys of these two uncredited
+local extras changed in the config; their bytes and retail addresses did not.
+
+The rest of this file is the history of the earlier attempts. The source of attempt 14 that it mentions was removed; it is in the Git history as `nonmatching/world/CappingArrange.cpp`.
+
+## Earlier notes
 
 Inactive source for `_ZN23CappingCollisionManager7arrangeEP7b2ShapeS1_`
 (0x2a6794, 188 bytes). No credit. Uses the PhysicAttributes.cpp class views plus:
@@ -161,3 +195,28 @@ the list (estimates, labels, late calls, order of tests) do not add one. An inst
 already moved in front of their tests by then, and no later pass moves instructions between blocks.
 
 Next: only a form whose first arm ends with a test that both the block reordering and the final jump clean-up can see and only the second one removes. Attempts so far: 15.
+
+## Round 42, 2026-12-26 (r42-w3): attempts 16 to 19, 19 in total, parked
+
+Attempt 14 was rebuilt in the unit with the matched `isIntersectingZ`: 184 bytes, 67 different, as before. It stays the saved source. All new attempts are changes of it.
+
+| Attempt | Form | Bytes (retail 188) | Different |
+|---|---|---|---|
+| 16 | both index tests through an inline helper with `return false` and `return true` | 184 | 67 |
+| 17 | the first arm sets `capping`, its other way sets it to null, the second index is read under `if (!capping)`; also changes `FillPointsFromZone` | 180 | 60 |
+| 18 | as 17 with a `bool found` | 184 | 67 |
+| 19 | two separate null tests at the start (second shape first), and the segment of the first arm passed through a helper that returns null for null | 188 | 109 |
+
+**What the simulator allows.** In `bbro_fixed.py` retail's order appears when the shared type test is a trace of its own and is therefore copied. That needs two things
+together: about 70% (0.67 to 0.73 in the scan) for passing the null test at the start, and an edge from the first arm to the shared test that carries less than about 90%
+although it is the only edge of its block. This is a result of the simulator; no compiled form has shown it. The present form has 61% and 100%.
+
+**Why the forms do not reach it.**
+
+- In attempt 18 `vrp1` threads both edges into the test of `found`, and the tree dump then shows the single edge of the first arm without a probability. In the `bbro` dump the
+  edge has 100% again, so a value left by threading on trees does not reach the block order. The two frequencies of the arms change, which is not enough.
+- Attempt 19 aimed at an edge left behind by if-conversion on RTL: a null test whose converted form needs no instruction. The test does survive to the last tree dump and leaves no code. But the
+  copy `capping = first` stands in a block between the test and the shared type test, and the edge of that block has 100%. Retail has this copy in the first arm too.
+- The separate null tests of attempt 19 give 81%, which is too much, and they change the registers from the start of the function.
+
+Next: a form in which `capping = first` is not a copy on the way into the shared test, together with about 70% for the null test. Attempts so far: 19.

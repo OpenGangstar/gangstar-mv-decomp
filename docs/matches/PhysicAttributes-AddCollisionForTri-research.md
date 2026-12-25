@@ -1,5 +1,30 @@
 # PhysicAttributes::AddCollisionForTri research
 
+## Update 2026-12-26: matched
+
+Matched in round 41 (r41-w3) in `src/game/world/PhysicAttributes.cpp`, unit `tu-physic-attributes`, 1020 of 1020 bytes, exact after linking, after 16
+attempts (1 in this round).
+
+- 16: form 13 with the tail written directly in the function: `wall` is not const, `wall.normalize()` stands directly behind the area test, and the
+  slope test returns early. The helper `isFlat`, which took the normal by value, is gone.
+
+Why it works:
+
+- With `isFlat` the inlined copy constructor left a label, so the block behind the area test held only the copy and the call of `normalize` stood in the
+  next block. The area test got the early-return estimate alone and returned at 39 percent. With the call directly behind the test the call estimate is
+  added, and the test returns at 61 percent.
+- The register choice inside p0 follows from this. All three components have the same cost (12368) and the same number of conflicts, so the lowest allocno
+  number (Z) was spilled. At 61 percent the Z of the normalized wall costs 4640 instead of 7240 and is pushed before p0. That frees the three
+  components of the cross product and then the Y of the second edge. p0.Z loses this conflict, and Y is spilled, as in retail.
+- The search was a scan: the push order of the allocator (`col.py`), with spill costs recalculated from changed branch estimates, together with the block order
+  simulator. The return chance of the area test was the only single estimate that gave both retail results, for all values tried from 54 to 64 percent.
+- The rounds before looked for a lower frequency of the area test itself. Attempt 9 already had this tail, but with the older validity helper and
+  the accessor that read the table before the index.
+
+The conditions are retail's. The name `isWallCandidate` and its early return are inferred from the block frequencies.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive source for
 `_ZN16PhysicAttributes18AddCollisionForTriEttN6glitch4core8vector3dIfEEttt`
 (0x2b02bc, 1020 bytes). No credit. Uses the PhysicAttributes.cpp class views plus:

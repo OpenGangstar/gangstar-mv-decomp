@@ -276,3 +276,75 @@ The profile dump of attempt 22 lists the estimates: 28 percent (comparison), 61 
 - The other known estimates (10, 85, 80 percent) do not combine to 60 to 62 percent with these.
 
 Next: something in the circle test that carries the early return estimate for the polygon arm while `count == 4` keeps its own. No such form is known.
+
+## Round 41 (2026-12-26, r41-w4): attempts 23 to 28, 28 in total, parked
+
+Attempt 22 was rebuilt unchanged with dumps first. Attempt 27 is saved as `GS3DStuffCreateStaticBodies-attempt27.patch` and is the best base so far. "Lines" counts the differing lines of an aligned listing, with the same tool for all rows. Sizes are the
+end of the last listed instruction and "Listing" is the number of listed lines; retail has 1472 bytes and 653 lines.
+
+| Attempt | Form | Size | Listing | Lines |
+|---|---|---:|---:|---:|
+| 22 | rebuilt unchanged | 1448 | | 271 |
+| 23 | both shapes in a helper that is inlined late, circle arm with its own return | 1462 | 648 | 237 |
+| 24 | attempt 23, but the circle test is made by the caller and handed over as a flag | 1470 | 652 | 151 |
+| 25 | attempt 22 (no shape helper), swapped loop at 75 percent, normal loop at 12.5 percent, corner choice in a small inline template | 1454 | 644 | 111 |
+| 26 | attempt 25, the two corner tests handed over as flags | 1454 | 644 | 111 |
+| 27 | attempt 26, with the corner choice in a `static` function that is long enough to be inlined late (saved) | 1462 | 648 | 92 |
+| 28 | attempt 27, with `new CollisionBodyDef()` in an inline function | 1462 | 648 | 92, same listing as 27 |
+
+What was settled:
+
+- **The estimate of 60 to 62 percent for the polygon arm (rounds 38 and 39) was a wrong lead.** The simulation had not required `buffer` to come before the index of the first loop. Attempts 23 and 24 reach 61 percent exactly, and then the index takes r9 and
+  `buffer` takes fp, the reverse of retail. With that condition added, 61 percent has no solution at all, and the 50 percent of attempt 22 is right.
+- The weight belongs to the two later loops. The swapped loop needs about 1.5 times the frequency of attempt 22 and the normal loop about 0.05 to 0.25 times. Attempts 25 to 28 have this and get all of retail's registers of the outer region: 0.0f r5, GOT pointer r6, `body` r7,
+  the `corners` pointer r8, `corner` sl, `buffer` r9, the index and `data` fp, the address of `turn` spilled.
+- The block order is a second, independent proof. Retail repeats the test for corner 2 at the end of the swapped loop. The block order simulator gives that only if the swapped loop is this warm and the test for corner 2 has 34 to 47 percent. A plain comparison
+  has 28 percent. An early return in a function that is inlined late gives 39. In attempts 25 and 26 GCC inlined the function too early and the estimates were 20 and 28 percent. Attempt 27 has 39 percent and retail's block order.
+
+The sources of these two weights in the patch are inferred, not decoded: the repeated tests of `swapped` (`plain`) and the function `selectSwappedCorner` with `3 % count` and `2 % count`, which only make it long enough. A natural source with the same estimates is not known.
+
+What is left in attempt 27:
+
+- In both later loops retail keeps `body` in r9 and spills `buffer`; ours does the opposite. Neither is used there and both cost the same (608), so the order of their pseudo numbers probably decides. Temporaries get these numbers from the newest declaration
+  to the oldest, and named variables come after them. In ours `body` is represented by the `this` temporary of the late inlined constructor (reg 147) and `buffer` by an older temporary (reg 154). Attempt 28 changed only the SSA version and not the
+  declaration, so it changed nothing.
+- In the swapped loop retail has the polygon pointer in r4, `corner` in r5 and the index in r6; ours has r6, r4 and r5.
+- Some stack slots (sp + 40, 60, 64, 68), the scratch register at 0xee, and the place of one store at 0x214 in the circle arm.
+
+Next: attempt 27 with a source in which the pseudo of `body` belongs to the named variable `body` or to a declaration older than the mesh buffer temporary, for example with a constructor that is inlined early. The dump `134r.expand` shows the number and the name.
+
+## Round 42 (2026-12-26, r42-w7): attempts 29 to 34, 34 in total, parked
+
+Attempt 27 was rebuilt unchanged with dumps first. Attempt 34 is saved as `GS3DStuffCreateStaticBodies-attempt34.patch` and is the best base now. The columns are those of Round 41; four of the
+differing lines in every row are only words of the literal pool that wait for relocation.
+
+| Attempt | Form | Lines |
+|---|---|---:|
+| 27 | rebuilt unchanged | 92 |
+| 29 | attempt 27, with the allocation of the body definition first and a placement construction after it | 56 |
+| 30 | attempt 29, both later loops as `do ... while (++i < count)` | 265 |
+| 31 | attempt 29, only the swapped loop as `do ... while`, with `last = count - 1` in front | 246 |
+| 32 | attempt 29, the corners handed over as an array reference, and explicit stores of 0.0f to the circle position, y before x | 244 |
+| 33 | attempt 29 with the array reference; the test for the fourth corner is made inside `selectSwappedCorner` | 54 |
+| 34 | attempt 33, the swapped loop as `do ... while` over a pointer of a second polygon type (saved) | 42 |
+
+From attempt 29 on the code has the size of retail (it ends at 0x5be) and 652 listed lines against 653.
+
+What was settled:
+
+- **`body` in r9 in both later loops.** With the allocation and the construction in two statements the pseudo belongs to the named variable, gets a higher number than the one of `buffer`, and `buffer` is spilled as in retail. This confirms the next step of Round 41.
+- **0x530.** Retail loads with `ldr r2, [r3, r7]`. The parameter has to be a reference to the array; a pointer gives an addition and a load with offset 0.
+- **Stack slots 60, 64 and 68.** The slots are sorted by the summed frequency of their pseudos. The address of the corners had 469 and needs more than 479. In attempt 34 the entry block of the swapped loop is warmer (746 in place of 597), the sum is 484, and all three slots agree.
+  A plain `do ... while` loses the block in front of the loop, and the entry falls to 125 (attempts 30 and 31). The pointer conversion in attempt 34 keeps the block.
+
+Inferred, not decoded: the second polygon type `SwappedPolygonDef` in attempt 34 exists only for that conversion. The items named at the end of the Round 41 list (`plain`, `3 % count`, `2 % count`) are still in the patch too.
+
+What is left in attempt 34:
+
+- Swapped loop: retail has the polygon pointer in r4, `corner` in r5 and the index in r6; ours has r6, r4 and r5. The index and the pointer have the same spill cost, so the order of their allocno numbers decides. Retail needs the index to be pushed first.
+  The three instructions in front of the loop (0x500 to 0x51c) follow from this.
+- 0xee to 0x114: the scratch registers are one step off (retail r1, r2, r3; ours r0, r1, r2). Retail has one more reload somewhere before 0xee.
+- 0x214: retail stores y (`[r4, #36]`) before x (`[r4, #32]`) in the circle definition. Both stores have the same priority in the second scheduling pass, so the order of the instructions before it decides. Explicit stores after the construction (attempt 32) do not give the order.
+  They also change the allocation of the whole function.
+
+Next: attempt 34 with an index of the swapped loop that costs slightly less than the pointer, or that has a lower pseudo number.
