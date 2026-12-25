@@ -87,3 +87,18 @@ Form 13 was rebuilt in the present unit: 184 bytes, 67 different, as before. The
   retail's order. The missing block must therefore contain instructions while the blocks are ordered and lose them in the clean-up behind it, where equal tails are merged.
 
 Next: a form in which the first shape's arm has a tail of its own that is equal to another block, so that it is merged after the reordering.
+
+## Round 35 (r35-w6): rebuilt with dumps, no attempt used (13 in total)
+
+The saved source was rebuilt in the present unit: 184 bytes, 67 different, as before. `callees.py`: 2 of 2 calls. The only difference is the place of the join
+block (retail 0x6a, ours 0x84) and the branches that follow from it.
+
+- New: the inline member `SSegmentExt::isCapping` changes 109 bytes of the matched `CollisionMesh::intersectLine`. A match has to write the test
+  without a new class member. `PhysicAttributes::GetNextRandomPos` had the same problem, and free functions solved it.
+
+Tools of the round 35 list that were checked:
+
+- Tests or flags that change probabilities (redundant tests, `||` against `&&`, early returns, `const int`): the connect step takes the trace that ends with an
+  edge to the join, whatever its probability is, so no probability gives retail's order.
+- Constructor labels and by-value arguments: the labelled block is empty and the clean-up in front of the reordering deletes it (round 34).
+- Late inlined helpers and freed names: they do not add a block with instructions in front of the join.
