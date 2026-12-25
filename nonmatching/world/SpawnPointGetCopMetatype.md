@@ -105,3 +105,5 @@ and the call estimate disappears: the default gets 90.3 percent, which fits (the
 Tools of ROUND33.md: a late helper that returns the kind would remove the opcode estimate, but it needs more than 13 counted instructions and form 9 was inlined early. Separate blocks
 for 0x5b and 0x5c would give 44 percent for cases 4 and 5 and also fit, but GCC removes empty blocks before the profile pass. Redundant tests, equal cases and `||` against `&&`
 do not change the direct return edges. Next step: a source form that shares the random block between case 3 and the default without a constant return for 0x3d.
+
+Call targets of the saved form checked against retail on 2026-12-25: 1 of 1 agree.

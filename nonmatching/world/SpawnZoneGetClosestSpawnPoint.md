@@ -142,3 +142,5 @@ Tools of ROUND33.md: redundant tests, two statements for `else if`, a joined int
 and cannot reach 53. A `bool` helper for the second half moves `hasCloseNeighbors` to 61 percent (limit 50). Cases, constructors with a guard and
 operand-order tools do not apply. Next step: a late helper for the kind tests that keeps `point` and `distance` in the caller, together with a source form in which
 at least 53 percent pass the object distance.
+
+Call targets of the saved form checked against retail on 2026-12-25: 31 of 31 agree.

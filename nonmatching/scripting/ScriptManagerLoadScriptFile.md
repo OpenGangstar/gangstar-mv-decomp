@@ -119,3 +119,5 @@ With E = entry of the outer loop, A = stream test, C = allocation block, D = aft
   swap loop and gives 61, 50 or 39 percent, which all fail. Cases, constructors and operand-order tools do not touch the loop.
 
 Next step: a source form that makes the inner command loop or its swap colder (about 42 percent swap, or 0.868 instead of 0.912 to continue the loop). A guard alone is not enough.
+
+Call targets of the saved form checked against retail on 2026-12-25: 9 of 9 agree.

@@ -82,3 +82,5 @@ edges into the zero block at `ce2`, so they do not apply. The second edge is sti
   have no influence, because `ce2` does not look at them for a fall-through zero block. Constructor labels need a class object, and the function has none.
 
 What is still needed: an inner join that holds a real statement until `ce2` and that costs no instruction afterwards, or a second conditional edge that returns 0.
+
+Call targets of the saved form checked against retail on 2026-12-25: 1 of 1 agree.
