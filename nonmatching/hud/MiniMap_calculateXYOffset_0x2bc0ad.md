@@ -264,3 +264,10 @@ displacement block has 1949 and comes in round 3. If the false edge had less tha
 then come first, because its edge weighs 1949 against 1786 (at 29 percent), and that is retail's order. The call heuristic gives 29 percent, if the block with the pi/4 test
 began with a call that is inlined only after the profile. No such call is known, for example in the comparison or the constant. Other values for `north` and
 `length == 0` were calculated and do not give the order.
+
+## Round 31 (2026-12-25, r31-w3): form 8, 8 attempts in total, parked
+
+Form 8 is form 7 with everything after `angle == 0` in an inline member `placeOnBorder(result, angle, width, height)`, to get a call at the start
+of the false edge (29 percent). The bytes are the same as for form 7 (1,856, 621 differing): the member is called once, so inlining it does not
+make the program larger, and GCC inlines it before the estimates. The chain still starts at 6160 and the pi/4 test at 3080. Only a
+helper with a second caller would stay a call until then, and retail has no second copy of this code. The saved form stays form 7.

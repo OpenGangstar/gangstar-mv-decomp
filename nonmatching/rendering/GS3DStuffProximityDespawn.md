@@ -135,3 +135,20 @@ rotated and the inner part moves out of line. The kept form stays attempt 7 (872
 
 The tests need a prediction above 60 percent for the true edge. Every natural form tried gives 50 percent (joined value) or
 less (the call estimate).
+
+## checkForDespawn, round 31 (2026-12-25, r31-w3): two forms, 16 attempts in total, parked
+
+Both in a small file (attempt 5 gives the known 956 bytes with 55 different there) and with `isDriverNeeded` from round 30.
+
+| Attempt | First flag test | Size | Differing bytes | Result |
+| --- | --- | --- | --- | --- |
+| 15 | `const bool temporary = (m_flags & 0x810) != 0; const bool marked = hasFlag(0x80);`, then `temporary \|\| marked` | 950 | 613 | the 0x810 test comes first; GCC keeps two branches (29.0 and 37.8 percent) |
+| 16 | the same with `temporary \| marked` | 956 | 444 | one branch in the trees (39 percent), split at expand; same result as attempt 10 |
+
+Attempt 15 shows how the estimates combine: the first test gets the call estimate, because the body starts with the call of `isCop`; the last test gets
+the early return estimate (61), because its false edge goes to the return. For the first test only 28 and 61 percent together (37.8) or
+39 percent alone lie in the window of 33.3 to 47.6 percent (block reordering needs a difference of a tenth). Both would need
+the first test's own edge to go to a return block, although retail runs the second test there. The second test also has to stay above 50 percent.
+That makes at least 67 percent for both together, and the joined forms give 39. Not worth another flag spelling without a new idea for this.
+
+The registers of the GOT offsets are right in both forms, which confirms `isDriverNeeded`.
