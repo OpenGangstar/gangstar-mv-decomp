@@ -77,6 +77,7 @@ public:
     }
 
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
 
     T X, Y, Z;
 };
@@ -262,6 +263,7 @@ public:
     enum Type {
         TYPE_CHARACTER = 8,
         TYPE_PLAYER = 11,
+        TYPE_SHOP = 21,
         TYPE_CHECKPOINT = 22                // name provisional
     };
 
@@ -319,6 +321,7 @@ public:
     virtual void debug(glitch::video::IVideoDriver* driver);
     virtual void playSFX(int sound);
 
+    int GetMetatype();
     bool isEnabled() const;
     void showHighlight(int mode);
 
@@ -512,7 +515,8 @@ public:
     unsigned char climbLow;                 // +0x458, name provisional
     bool climbHigh;                         // +0x459, name provisional
     bool exitingClimb;                      // +0x45a, name provisional
-    unsigned char unknown45b[0x460 - 0x45b];
+    bool climbing;                          // +0x45b, name provisional
+    unsigned char unknown45c[4];
     int vehicleEntryState;                  // +0x460, name provisional
     unsigned char unknown464[0x4c0 - 0x464];
     bool guarding;                          // +0x4c0, name provisional
@@ -624,7 +628,9 @@ public:
     void stopDriving(bool instant);
     void storePosition();
 
-    unsigned char unknown70c[0x724 - 0x70c];
+    unsigned char unknown70c[4];
+    int unknown710;
+    unsigned char unknown714[0x724 - 0x714];
     int previousWeapon;                     // +0x724, name provisional
     unsigned char unknown728[0x749 - 0x728];
     bool targetLocked;                      // +0x749
@@ -1142,6 +1148,22 @@ namespace ECinematics_hud {
 enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
 }
 
+// Name provisional; only the fields that the scripts read are declared.
+class Checkpoint : public LevelObject {
+public:
+    unsigned char unknown025[76 - 37];
+    int radius;                             // +76, name provisional
+    int minimumWantedLevel;                 // +80, name provisional
+    int maximumWantedLevel;                 // +84, name provisional
+    bool stopsPlayer;                       // +88, name provisional
+};
+
+class Shop : public Checkpoint {
+public:
+    bool triggered() const;
+    void unlock();
+};
+
 class ScriptManager {
 public:
     enum State {
@@ -1158,6 +1180,7 @@ public:
     static bool s_useSnipingTransition;
 
     void WaitForStreaming(bool wait);
+    void message(int text);
     void addRandomAnimation(Character* character, int animation, int weight);
     int areBlockingCommandsSkipped() const;
     bool canSkipDialog() const;
@@ -9990,6 +10013,132 @@ void StoryWaitCheckpoint::skip()
     Player::s_player->teleportTo(object);
     ScriptManager::getInstance()->objectiveText = -1;
     CHudManager::displayOnMinimap(object, false, true);
+}
+
+inline bool isType(const LevelObject* object, LevelObject::Type type)
+{
+    return LevelObject::s_type[object->typeIndex] == type;
+}
+
+// Inferred from the block order: the constructors below start behind the label of an inlined base constructor, so
+// their calls do not count for the branch estimates.
+struct CheckpointNotice {
+    CheckpointNotice() {}
+};
+
+// Shows the checkpoint on the minimap. The constructor ends the block, so the message test after it stays one test.
+struct CheckpointMarker : CheckpointNotice {
+    CheckpointMarker(LevelObject* object, bool visible, bool blink)
+    {
+        CHudManager::displayOnMinimap(object, visible, blink);
+    }
+};
+
+// Inferred: as int comparisons the two flags are joined in one condition, which expand splits into two jumps again.
+static inline bool isSet(int first, int second)
+{
+    return first != 0 && second != 0;
+}
+
+enum { CHECKPOINT_MISSED, CHECKPOINT_REACHED, CHECKPOINT_REFUSED };
+
+// Whether the player may use the checkpoint now; `text` gets the message for a refusal. Inferred: a separate
+// function that is inlined after the branches are estimated, which retail's block order shows. `levelChecked` tells
+// whether the wanted-level check was reached.
+static int canReachCheckpoint(Checkpoint* checkpoint, int metatype, bool inside, const bool& completes, int& text,
+                              bool& levelChecked)
+{
+    bool complete = completes;
+    bool allowed = true;
+    switch (metatype) {
+    case 44:
+        allowed = Player::s_player->isInAVehicle();
+        if (!allowed && inside) {
+            text = 12314;
+            return CHECKPOINT_REFUSED;
+        }
+        break;
+    case 57:
+        allowed = !Player::s_player->isInAVehicle();
+        if (!allowed && inside) {
+            text = 12315;
+            return CHECKPOINT_REFUSED;
+        }
+        break;
+    }
+    if (!inside || !allowed) {
+        text = -1;
+        return CHECKPOINT_MISSED;
+    }
+    if (Player::s_player->hurdling || Player::s_player->climbing)
+        return CHECKPOINT_MISSED;
+    if (!complete)
+        return CHECKPOINT_REACHED;
+    levelChecked = true;
+    int minimum = checkpoint->minimumWantedLevel;
+    int maximum = checkpoint->maximumWantedLevel;
+    int level = WantedLevelManager::getInstance()->level;
+    const bool inRange = (maximum == -1 || maximum >= level) && (minimum == -1 || minimum <= level);
+    if (!inRange)
+        text = minimum > level ? 12313 : maximum < level ? 12312 : -1;
+    return inRange;
+}
+
+// Returns whether the player reached the checkpoint. With `complete` set, reaching it also
+// completes the objective; otherwise the caller decides what happens.
+bool UpdateCheckpoint(Checkpoint* checkpoint, bool complete)
+{
+    LevelObject* object = Player::s_player;
+    if (Player::s_player->isInAVehicle())
+        object = Player::s_player->getVehicle();
+    float distance = (object->GetPosition() - checkpoint->GetPosition()).getLength();
+    bool result = false;
+    if (!isType(checkpoint, LevelObject::TYPE_SHOP)) {
+        int text = -1;
+        int metatype = checkpoint->GetMetatype();
+        bool inside = checkpoint->radius > distance;
+        bool levelChecked = false;
+        if (canReachCheckpoint(checkpoint, metatype, inside, complete, text, levelChecked) == CHECKPOINT_REACHED) {
+            if (!complete) {
+                CHudManager::displayOnMinimap(checkpoint, true, true);
+                return true;
+            }
+            CHudManager::displayOnMinimap(checkpoint, false, true);
+            const int stopsPlayer = checkpoint->stopsPlayer;
+            if (stopsPlayer > 0)
+                Player::s_player->Stop();
+            if (!isType(checkpoint, LevelObject::TYPE_SHOP) && !isType(checkpoint, LevelObject::TYPE_CHECKPOINT))
+                checkpoint->disable();
+            ScriptManager::getInstance()->message(-1);
+            result = true;
+        } else {
+            // Inferred from the code, not from any name or string: retail has the minimap call and the message test
+            // twice, once for a failed wanted-level check and once for the other refusals. The optimizer joins the
+            // two copies only after register allocation.
+            if (levelChecked) {
+                CheckpointMarker marker(checkpoint, true, true);
+                if (text == -1)
+                    goto done;
+            } else {
+                CheckpointMarker marker(checkpoint, true, true);
+                if (text == -1)
+                    goto done;
+            }
+            CheckpointNotice notice;
+            ScriptManager::getInstance()->message(text);
+        }
+    done:;
+    } else {
+        Shop* shop = static_cast<Shop*>(checkpoint);
+        shop->unlock();
+        result = shop->triggered();
+    }
+    if (isSet(result, complete)) {
+        ScriptManager::getInstance()->objectiveText = -1;
+        Player::s_player->unknown710 = 0;
+        Player::s_player->unknown700 = 0;
+    }
+    return result;
 }
 
 bool StoryWaitCheckpoint::update(int elapsed)

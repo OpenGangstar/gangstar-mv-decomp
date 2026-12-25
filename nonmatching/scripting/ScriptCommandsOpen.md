@@ -1,5 +1,8 @@
 # ScriptCommands.cpp: open functions after the TU merge
 
+Update 2026-12-26: `UpdateCheckpoint` has been matched with attempt 29. See
+`docs/matches/ScriptCommands-UpdateCheckpoint-research.md`. Its patches were removed. The sections below are history.
+
 `ScriptCommandsOpen.patch` applies to `src/game/scripting/ScriptCommands.cpp` as of the commit
 that adds it. It adds the best draft of each open function, plus the declarations they need. The
 first version of the patch compiled with the unit's flags, and the functions selected at that time
