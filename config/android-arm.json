@@ -38899,6 +38899,10 @@
           "kind": "code",
           "address": "0x3709e9",
           "binding": "local"
+        },
+        "_ZN12EventManager12updateEventsERN3glf12InputManagerE": {
+          "kind": "code",
+          "address": "0x371265"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -38912,6 +38916,31 @@
           "address": "0x2816a9",
           "size": 32,
           "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
+        "_ZN12DebugConsole11getInstanceEv": {
+          "address": "0x372b6d",
+          "size": 44,
+          "sha256": "696f0bfed6295098c99cfdcee23e28d8e82c9d879b844a64afaf087fb6f9667a"
+        },
+        "_ZN12DebugConsole15onKeyboardEventEN6glitch6SEvent9SKeyInputE": {
+          "address": "0x3715c9",
+          "size": 180,
+          "sha256": "9f83daaf5d3ab13456e01072b3e2101522f4e23bbe6c22dd70670d1e67c0c8ff"
+        },
+        "_ZN3glf12InputManager11GetKeyboardEj": {
+          "address": "0x51239d",
+          "size": 12,
+          "sha256": "0b424644a08b4654e37fe7cf680b51a1f3580c66685bf3b27eafde706e2ef0ca"
+        },
+        "_ZN3glf12InputManager8GetMouseEj": {
+          "address": "0x5123a9",
+          "size": 16,
+          "sha256": "5c89cfbb5fc8c9040ada81fd780419ab55085a515870171a762e313d427f9647"
+        },
+        "_ZN3glf7Console7PrintlnEPKcz": {
+          "address": "0x511d55",
+          "size": 24,
+          "sha256": "05b98c7df7237ac8bd2a6d7b5efca129aabed6c4269bbe76c66aab5410c26592"
         },
         "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiSt4listIP14IEventReceiver13GameAllocatorIS7_EEENS_10_Select1stISB_EENS_11_MapTraitsTISB_EESaISB_EE5eraseENS_17_Rb_tree_iteratorISB_SF_EE": {
           "address": "0x370ead",
@@ -38950,6 +38979,12 @@
           "size": 12,
           "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
           "plt_got": "0x673f10"
+        },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
         }
       },
       "external_globals": {
@@ -38965,8 +39000,20 @@
         "_ZTV12EventManager": {
           "got_slot": "0x677090"
         },
+        "_ZTV6IEvent": {
+          "got_slot": "0x6744b4"
+        },
         "__dso_handle": {
           "got_slot": "0x674da8"
+        },
+        "_ZTV12EvMouseWheel": {
+          "got_slot": "0x674b40"
+        },
+        "_ZTV13EvMouseButton": {
+          "got_slot": "0x674450"
+        },
+        "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck": {
+          "got_slot": "0x676b70"
         }
       },
       "tu": {
@@ -39004,7 +39051,13 @@
         }
       },
       "extra_definitions": [
-        "_ZTV12EventManager"
+        "_ZN12EvMouseWheelD0Ev",
+        "_ZN12EvMouseWheelD1Ev",
+        "_ZN13EvMouseButtonD0Ev",
+        "_ZN13EvMouseButtonD1Ev",
+        "_ZTV12EvMouseWheel",
+        "_ZTV12EventManager",
+        "_ZTV13EvMouseButton"
       ],
       "comdat_referrers": {
         "_ZTV12EventManager": {
@@ -39016,6 +39069,71 @@
         "address": "0x3709e9",
         "size": 44,
         "sha256": "e70167973314ceb7f7a25f0d3b60c19fa1a3e70c58efe063c69f2cef19d18316"
+      },
+      "local_rodata": {
+        ".rodata": {
+          "address": "0x5c5548",
+          "size": 76,
+          "sha256": "bbec2666b0ba3a3348ec807cd5f4d59786e8f29587d5c5d0fbb50a1f92158c74",
+          "local_objects": [
+            [
+              0,
+              11,
+              "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE12__FUNCTION__",
+              "exact"
+            ],
+            [
+              12,
+              64,
+              "_ZZN12EventManager12updateEventsERN3glf12InputManagerEE",
+              "C.N"
+            ]
+          ]
+        },
+        ".rodata._ZL19kInputDeviceMessage": {
+          "address": "0x5b7634",
+          "size": 16,
+          "sha256": "8f36ef2f05bcc28934601011e9ae84abe622b15cda29f84594f498865053de0c",
+          "merged_foreign": true
+        },
+        ".rodata._ZL18kInputDeviceHeader": {
+          "address": "0x5b7644",
+          "size": 68,
+          "sha256": "5839423af6534ace5ed981aed36b229ddbeb39711562d0332bceed56613483b7",
+          "merged_foreign": true
+        },
+        ".rodata._ZL17kInputDeviceCheck": {
+          "address": "0x5b7688",
+          "size": 12,
+          "sha256": "4889c62eeff3314cfc5039b6d1826dd3af158cbb3f44bc19f34fb40f516f5b13",
+          "merged_foreign": true
+        }
+      },
+      "foreign_comdats": {
+        "_ZN12EvMouseWheelD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "ade1c09829ef528e83c4eafcd12775d34a3b7b880f2b85e0e3233f8828412bc0"
+        },
+        "_ZN12EvMouseWheelD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "32963bacb02ac9045236013566948a84835ea675883579a60344c4fc1402f5ab"
+        },
+        "_ZN13EvMouseButtonD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "2393793bbccadf9a9b4387920136ddaaf87b169b6103e3293856572654cbb29e"
+        },
+        "_ZN13EvMouseButtonD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "3ef2c07fb3e6d368d42199f8f692f26c941dfd902e5a6278eeda2a369ae78962"
+        },
+        "_ZTV12EvMouseWheel": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "dd7cabd4a2eda9414b60a4dadba28e83258cc20762716a61c28790d0ec55a148"
+        },
+        "_ZTV13EvMouseButton": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "c7af2462b06379b395ddaae6a1408c7501b493d0880583ed722346888d9285ac"
+        }
       }
     },
     "tu-background": {

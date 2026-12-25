@@ -1,3 +1,19 @@
+# EventManager::updateEvents research
+
+## Update 2026-12-25: matched (r30-w7, attempts 13 and 14, 14 in total)
+
+`src/game/scripting/EventManager.cpp`, unit `tu-event-manager`, 776 of 776 bytes, linked and exact.
+
+- Attempt 13, `mData[min(mNum, idx)]` with an inline `min` that returns a reference: 832 bytes. The earlier hint on this page was wrong.
+- Attempt 14, `if (idx > mNum) idx = mNum; return mData[idx];`: exact. This is the form that Application.cpp already uses. With the
+  constant index 0 the comparison folds away, so x is loaded before the reloaded count is tested by the second `operator[]`.
+
+The linker kept the copy of `operator[]` from Application.cpp, which refers to that file's own `__FUNCTION__`. Our copy could never compare
+equal, so the unit declares it with `extern template`. The calls are still inlined.
+Its static local `sCheck` also belongs to Application.cpp and is declared under its mangled name, because the verifier has no rule for a
+foreign copy of a `.bss` object. The three message strings are shared with
+Application.cpp and are `merged_foreign` rows. The source file that the older notes name was removed after the match.
+
 # EventManager::updateEvents (0x371264, 776 B): nonmatching
 
 Source: `EventManagerUpdateEvents.cpp`, an excerpt for `src/game/scripting/EventManager.cpp`
