@@ -16985,6 +16985,10 @@
         "_Z15UpdateSkyEntityPN6glitch5scene13CSceneManagerEP11MyBillboardPNS0_10ISceneNodeEPNS0_19CBillboardSceneNodeE": {
           "kind": "code",
           "address": "0x320091"
+        },
+        "_ZN7DayTime10UpdateInfoEv": {
+          "address": "0x320319",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -16994,15 +16998,40 @@
           "size": 20,
           "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
         },
+        "_Z17GetLowResFarPlanev": {
+          "address": "0x2d6be1",
+          "size": 184,
+          "sha256": "9790cf3cbc65ecc575456999888adc3617a80fbce48d28f0f1c757be91e6580f"
+        },
         "_ZN11Application11GetInstanceEv": {
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
+        "_ZN11CHudManager11retroEffectEf": {
+          "address": "0x2b57c1",
+          "size": 22,
+          "sha256": "866aeac9b9ed691a5f75ff00ddfdea4fbf26d9ad071609b108452855c6a6c150"
+        },
+        "_ZN21CustomSkyBoxSceneNode11setSkyColorEN6glitch5video6SColorES2_S2_S2_S2_": {
+          "address": "0x2de2d5",
+          "size": 592,
+          "sha256": "1ede04882c494fa1748cf5a5e3fc1f3654684a85c37abe396421fa4c9322c7a1"
+        },
+        "_ZN21CustomSkyBoxSceneNode12setCityColorEN6glitch5video6SColorE": {
+          "address": "0x2de8f1",
+          "size": 328,
+          "sha256": "540b954d6722522e14983279450c7d7b9d8b2a0f8613f719035ff5b704bc45b0"
+        },
         "_ZN21CustomSkyBoxSceneNode13setNightStateEb": {
           "address": "0x2df745",
           "size": 392,
           "sha256": "52ec81c7a4d35b2cabb154b0b630f665514ce60c3374c87460545742f7ea1782"
+        },
+        "_ZN6glitch2os5Timer7getTimeEv": {
+          "address": "0x4a2fd5",
+          "size": 84,
+          "sha256": "938c8621975db53c2293dab2527e92ce38d6f529432ef6710c5588b015ee7cfc"
         },
         "_ZN6glitch4core8vector3dIfE9normalizeEv": {
           "address": "0x28fe79",
@@ -17014,10 +17043,15 @@
           "size": 72,
           "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
         },
-        "_ZN7DayTime10UpdateInfoEv": {
-          "address": "0x320319",
-          "size": 2332,
-          "sha256": "77cf350a7f045f4f83feac8f3a4923f1b984b1d22bab122063ffa81ed51da5f2"
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_": {
+          "address": "0x42fc41",
+          "size": 92,
+          "sha256": "7345437ad4af46e5da3148edce41e3110135714955ffe445f98dfabba6a339ea"
+        },
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterINS_4core8vector2dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+          "address": "0x42fdf9",
+          "size": 92,
+          "sha256": "692a0c5c82dab2069422784b219ea5a2221f310fba6d6788ea1b06a24ed13f70"
         },
         "_ZN7DayTime10adjustTimeEv": {
           "address": "0x31ff79",
@@ -17033,6 +17067,11 @@
           "address": "0x2820ed",
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+          "address": "0x3e94f5",
+          "size": 4,
+          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
         },
         "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
           "address": "0x3e95a1",
@@ -17115,6 +17154,18 @@
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
         },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
         "__aeabi_fdiv": {
           "address": "0x27f0b4",
           "size": 12,
@@ -17175,6 +17226,18 @@
           "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
           "plt_got": "0x673d10"
         },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        },
         "sprintf": {
           "address": "0x27eee0",
           "size": 12,
@@ -17189,8 +17252,35 @@
         }
       },
       "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
         "_ZN6glitch6memory11Matrix4PoolE": {
           "got_slot": "0x676798"
+        },
+        "_ZN7DayTime10NightStartE": {
+          "got_slot": "0x677194"
+        },
+        "_ZN7DayTime11DayDurationE": {
+          "got_slot": "0x675df0"
+        },
+        "_ZN7DayTime12DawnDurationE": {
+          "got_slot": "0x676408"
+        },
+        "_ZN7DayTime12DuskDurationE": {
+          "got_slot": "0x67472c"
+        },
+        "_ZN7DayTime13NightDurationE": {
+          "got_slot": "0x67599c"
+        },
+        "_ZN7DayTime8DayStartE": {
+          "got_slot": "0x674e78"
+        },
+        "_ZN7DayTime9DawnStartE": {
+          "got_slot": "0x67438c"
+        },
+        "_ZN7DayTime9DuskStartE": {
+          "got_slot": "0x675e0c"
         },
         "_ZN7DayTime9StartTimeE": {
           "got_slot": "0x674164"
@@ -17203,6 +17293,24 @@
         },
         "_ZN9GS3DStuff11s_batchMeshE": {
           "got_slot": "0x6746ac"
+        },
+        "_ZN9GS3DStuff13usedLightNodeE": {
+          "got_slot": "0x674214"
+        },
+        "_ZN9GS3DStuff6skyBoxE": {
+          "got_slot": "0x67405c"
+        },
+        "_ZN9GS3DStuff7sunGlowE": {
+          "got_slot": "0x675c7c"
+        },
+        "_ZN9GS3DStuff7sunNodeE": {
+          "got_slot": "0x674770"
+        },
+        "_ZN9GS3DStuff8moonGlowE": {
+          "got_slot": "0x674ae0"
+        },
+        "_ZN9GS3DStuff8moonNodeE": {
+          "got_slot": "0x674ad4"
         },
         "_ZN9GS3DStuff9lightNodeE": {
           "got_slot": "0x674784"
@@ -17225,6 +17333,9 @@
         "gDefaultAmbientLightName": {
           "got_slot": "0x6758d8"
         },
+        "gDisableRetroEffect": {
+          "got_slot": "0x6757cc"
+        },
         "gNeonTransition": {
           "got_slot": "0x67474c"
         },
@@ -17237,17 +17348,35 @@
         "gPatternLength": {
           "got_slot": "0x676e14"
         },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
+        },
         "gStartHidingNeonTime": {
           "got_slot": "0x674758"
         },
         "gStartShowingNeonTime": {
           "got_slot": "0x675198"
         },
+        "gUseCustomLights": {
+          "got_slot": "0x6759b4"
+        },
+        "gUseDynamicLights": {
+          "got_slot": "0x6746b4"
+        },
+        "g_ambMult": {
+          "got_slot": "0x674454"
+        },
         "g_dayTweak": {
           "got_slot": "0x676268"
         },
         "g_dayTweak2": {
           "got_slot": "0x675278"
+        },
+        "g_diffMult": {
+          "got_slot": "0x676568"
+        },
+        "g_globalMult": {
+          "got_slot": "0x6751a0"
         },
         "g_tweaks": {
           "got_slot": "0x676f3c"
@@ -17274,10 +17403,16 @@
         }
       },
       "local_rodata": {
-        ".rodata._ZL21ambientLightUidFormat": {
+        ".rodata._ZL10neonPrefix": {
+          "address": "0x5b853c",
+          "size": 8,
+          "sha256": "7308d2c7f9c869c13b05d68b446a44e1f3d4f78d9c5633cb892359e199c90066",
+          "merged_foreign": true
+        },
+        ".rodata.str1.4": {
           "address": "0x5bd80c",
-          "size": 12,
-          "sha256": "6e75ffe346654527624a3d855c8b9f1781ba4b86320183e5128bc2627bf16689"
+          "size": 72,
+          "sha256": "79988751e695e9c2a0a3d14704ded48e71b1ecf8affae535ec897538c8b732bc"
         },
         ".rodata": {
           "address": "0x5bd6fc",
@@ -17303,11 +17438,6 @@
               "named"
             ]
           ]
-        },
-        ".rodata.str1.4": {
-          "address": "0x5b853c",
-          "size": 8,
-          "sha256": "7308d2c7f9c869c13b05d68b446a44e1f3d4f78d9c5633cb892359e199c90066"
         }
       },
       "tu": {

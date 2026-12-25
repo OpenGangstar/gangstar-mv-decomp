@@ -1,4 +1,28 @@
-# DayTime::UpdateInfo() (0x320318, 2332 B) - nonmatching (operand order of four float products)
+# DayTime::UpdateInfo() (0x320318, 2332 B): matched
+
+## Update 2026-12-25: matched (r32-w3, attempt 16)
+
+The function is now in `src/game/world/DayTime.cpp` and selected in `tu-day-time`. The linked bytes and the string pool at 0x5bd80c agree with retail.
+
+| Attempt | Change against form 14 | Differing bytes outside relocations | String order |
+| --- | --- | --- | --- |
+| 15 | `!isNight() ? "Direct01-light" : "Direct02-light"` | 8 | retail's |
+| 16 | `isSunLit() ? "Direct01-light" : "Direct02-light"`, with `isSunLit()` returning `state != 3` | 0 | retail's |
+
+Cause of the string order: strings are written out in the order in which their blocks are expanded. For `c ? A : B` with two constants GCC keeps the empty
+block of the first arm and removes the second. The copy of B is then placed on the edge that leaves the test, in a new block in front of the block of A. So B is expanded, and
+written to the pool, first. The final block order follows the probabilities and does not change. Exchanging the arms therefore exchanges only the strings.
+The `!` in attempt 15 made one more temporary, which moved the released SSA numbers by one place and swapped two products again. A predicate that returns the opposite
+test has the same number of temporaries as `isNight()`.
+
+The pool of this file in retail is "%s-light", "ambient-environment-light", "Direct02-light", "Direct01-light". They are plain literals now. "neon_", which retail merged into the
+pool of another file (0x5b853c), is the named array instead.
+
+Inferred source: the predicates `isNight()`, `isSunLit()` and `isAmbientBlending()`, the helper `getDiffuseScale()` and the local `night`. Only their effect on the code is known.
+
+The sections below are the earlier research. The patch they mention was removed after the match.
+
+## Earlier research
 
 ## Update 2026-12-25 (r31-w6, attempts 9 to 14): code bytes equal, two string constants in the wrong order
 
