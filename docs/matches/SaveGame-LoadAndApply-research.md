@@ -1,4 +1,31 @@
-# SaveGame::LoadAndApply (0x2cc198, 2652 bytes): near miss
+# SaveGame::LoadAndApply research
+
+## Update 2026-12-25: matched
+
+Byte-exact (0x2cc198, 2652 bytes) in `src/game/persistence/SaveGame.cpp`, unit `tu-save-game`, attempt 25 (3 in round 36). The local clone
+of `vector<int, GameAllocator<int> >::_M_insert_overflow` (0x2cbf64, 88 bytes) is bound as a verified local extra without credit.
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 23 | 19 with `Player::setArmor` and an `always_inline` `clear()` around `std::copy` | 2652/2652 | 17 |
+| 24 | 23 with `std::copy` calling an inline `__copy_aux`, both without `always_inline` | 2652/2652 | 16 |
+| 25 | 19 with `Player::setArmor` and `std::copy` calling `__copy_aux`, both `always_inline`, and the assignment written in the two cases | 2652/2652 | 0 |
+
+**Case ARMR.** An inline `setArmor(int amount) { armor = 0; addArmor(amount); }` reads `Player::s_player` once and the amount before the store.
+
+**Cases CCOL and BCOL.** Only the stack slots of the bit iterators were left. Slots of equal size follow the numbers of the temporaries:
+
+- An odd number of inline levels around `__copy` gives the first argument the lowest slot, an even number the highest, as in retail. STLport's own
+  `copy` and `__copy_aux` are two levels.
+- The result of the copy has its slot above all arguments of both cases. So its temporary belongs to `LoadAndApply` itself, or to a function that is
+  inlined before `copy` is. Inside `clear()` GCC inlines `copy` first, and the result shares a group with its arguments (attempts 23 and 24).
+
+The original source probably calls `clear()` and has it inlined late. That form was not found; the assignment in the two cases is inferred.
+The `int` results of `PeekBlock`, `ReadBlock` and `LoadAndApply` are inferred as well; the mangled names do not show them.
+
+The text below is the earlier history. The patch it mentions was removed.
+
+## Earlier history
 
 `SaveGameLoadAndApply.patch` applies to `src/game/persistence/SaveGame.cpp` and
 `config/android-arm.json` at 5b26397 (`git apply`). It adds the function to

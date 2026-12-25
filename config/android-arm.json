@@ -32088,6 +32088,10 @@
           "kind": "code",
           "address": "0x2cbe89",
           "binding": "local"
+        },
+        "_ZN8SaveGame12LoadAndApplyEPKc": {
+          "kind": "code",
+          "address": "0x2cc199"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32297,6 +32301,138 @@
           "size": 12,
           "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
           "plt_got": "0x673d0c"
+        },
+        "_ZN10FileStream4SizeEv": {
+          "address": "0x3699fd",
+          "size": 30,
+          "sha256": "7f01051ee5fe7d3fb5b5696fc00becc4634506e01179822a61d055116ae30d37"
+        },
+        "_ZN11Persistence11BlockStringC1Ev": {
+          "address": "0x2ca699",
+          "size": 28,
+          "sha256": "62edb2e2b226ffb8970c92d7e3d94301ccbc046266c9a45d614e1d8686e69bf2"
+        },
+        "_ZN11Persistence11BlockStringD1Ev": {
+          "address": "0x2ca8d5",
+          "size": 48,
+          "sha256": "72e6c08a671e547d1ce5c4ae57b4ec49a8257201c10c44d2a9185b697a6728d6"
+        },
+        "_ZN11Persistence9PeekBlockERNS_5BlockE": {
+          "address": "0x2ca70d",
+          "size": 80,
+          "sha256": "c9773031a56d46a7869ea99717a1323d36151c40d1ed4debf0790b6eac3a3eb3"
+        },
+        "_ZN11Persistence9ReadBlockERNS_5BlockE": {
+          "address": "0x2ca75d",
+          "size": 68,
+          "sha256": "b839f310b272e72cb19f28c820c9791cf320be328b5d5a2e9e01e06d03c84889"
+        },
+        "_ZN12StoryManager5setupEv": {
+          "address": "0x2ce29d",
+          "size": 56,
+          "sha256": "6cbd3937d392e392144c5fa07748c706a00f3ab86cb32f8ce5be35c46f5406c5"
+        },
+        "_ZN12StoryManager9gameResetEbi": {
+          "address": "0x2ce029",
+          "size": 424,
+          "sha256": "096901be00eeef54e4048bc0c1a503f23676a87d77072f524ebd563f0d54c45f"
+        },
+        "_ZN13WeaponManager12unlockWeaponEiR11WeaponInfosb": {
+          "address": "0x2c7f49",
+          "size": 228,
+          "sha256": "cc1a4b0ae0d9209f38191e051d4ae37c381be1741f009a27d5e13ca15fc41469"
+        },
+        "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
+          "address": "0x2c792d",
+          "size": 38,
+          "sha256": "1b589f06a906e17a330349241e59d93d38c9a9343f167f0e55f99089f3ffbd2c"
+        },
+        "_ZN18AchievementManager10updateStatEi": {
+          "address": "0x2cd1a1",
+          "size": 88,
+          "sha256": "4c8e6f88441d0e784328a7ec4c8687677514ee59080d33f3ba73cdbbfc8239ce"
+        },
+        "_ZN18AchievementManager19completeAchievementEi": {
+          "address": "0x2ccfed",
+          "size": 52,
+          "sha256": "66cf3f82be2b9952f1389a33afc2a9e8bf2c04a0e3c8a3d7cce537d4879ebc60"
+        },
+        "_ZN18AchievementManager23popCompletedAchievementEv": {
+          "address": "0x2ccf3d",
+          "size": 48,
+          "sha256": "60b6762657d8c3fefdb1072dc7e0b3f01251512b3ec844ec7732594c7157e149"
+        },
+        "_ZN18AchievementManager27hasNewCompletedAchievementsEv": {
+          "address": "0x2ccd71",
+          "size": 44,
+          "sha256": "e5c895f11de0bd20627d360492a5bb0e219daa2d0be8071efdfd0b83b6a7a947"
+        },
+        "_ZN6Player13switchContextENS_8eContextEb": {
+          "address": "0x3289c1",
+          "size": 580,
+          "sha256": "ecd85c99d4ca7c102fba9b93ea36ff805e9658f1d48736e2c2daa5c22657fc12"
+        },
+        "_ZN6Player7RespawnEv": {
+          "address": "0x329aa9",
+          "size": 728,
+          "sha256": "018c773d2a4b5bdffa1dd95af56de80b8657f6d020a353d1c22f096b0177aeff"
+        },
+        "_ZN6Player7setCashEi": {
+          "address": "0x327681",
+          "size": 28,
+          "sha256": "75a6248814597378199005087eb76e84f698117cf6d374b2dd5c21ab3c19de8d"
+        },
+        "_ZN6Player8addArmorEi": {
+          "address": "0x32828d",
+          "size": 52,
+          "sha256": "a9efc409fbbb62ca7cfb425b6b0596c6b3d5c65d3659ee3513d980f9eb934e07"
+        },
+        "_ZN6Script8setStateENS_6eStateEN6Player8eContextE": {
+          "address": "0x2e7b01",
+          "size": 64,
+          "sha256": "9cb35c60f7dada721626cd21a91e2e5051255959efd7f119ebf69bd86ee5d2ff"
+        },
+        "_ZN6Weapon11setClipSizeEi": {
+          "address": "0x2c555d",
+          "size": 4,
+          "sha256": "c9dd07655b48363420a746a6abadd3033933cfd55ede85a449b6b4c11a80664e"
+        },
+        "_ZN6Weapon7setClipEi": {
+          "address": "0x2c5561",
+          "size": 4,
+          "sha256": "3deba2d432525d5ec6ef19404104611bfe7ea98ef3779a8cc7d1f5a1cac14cd5"
+        },
+        "_ZN9stlp_priv6__copyINS_9_Bit_iterINS_14_Bit_referenceEPS2_EES4_iEET0_T_S6_S5_RKSt26random_access_iterator_tagPT1_": {
+          "address": "0x2cb401",
+          "size": 168,
+          "sha256": "b1f735ab0f92d96fdc08592c4b52507f018f49f494f381d540bc4cf3138ce6d6"
+        },
+        "_ZNSt6vectorIb13GameAllocatorIbEE9push_backEb": {
+          "address": "0x2cc141",
+          "size": 88,
+          "sha256": "16c6d1a5f011a21a0208ca4bb1fe264f3068d66d68d2708e89c043a38ee42f60"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         }
       },
       "external_globals": {
@@ -32541,6 +32677,17 @@
         "address": "0x2cbe89",
         "size": 220,
         "sha256": "661f280d298d828074054f4f23f13044327fbdf6dfcc6df5f29891ffd6e03b1a"
+      },
+      "local_extras": {
+        "_ZL27saveIntVectorInsertOverflowPSt6vectorIi13GameAllocatorIiEEPiRKijb.clone.1": {
+          "retail_name": "_ZNSt6vectorIi13GameAllocatorIiEE18_M_insert_overflowEPiRKiRKSt11__true_typejb.clone.1",
+          "address": "0x2cbf65",
+          "size": 88,
+          "verified": {
+            "sha256": "e1cc05b501f6ed6d5f4ed1552b5d8a1657b9ca837db44e9c7bbc1c350daefc2e",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        }
       }
     },
     "tu-android-app": {

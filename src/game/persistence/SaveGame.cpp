@@ -5,7 +5,7 @@
 // SaveGameResetCollectibles.cpp, SaveGameGetDefaultFilename.cpp and
 // SaveGameExists.cpp) and pool work (the mini-save accessors and the SaveGame
 // constructors and destructors) on one class view. Functions appear in retail address
-// order. Not defined here yet: LoadAndApply. ~SaveGame and the
+// order, except LoadAndApply, which retail places last. ~SaveGame and the
 // block Read functions are key functions, so the four SaveGame vtables are emitted
 // here, as in retail; the block destructors are inline (retail WEAK). The static
 // members and the mini-save record are defined at the end of the file; their
@@ -153,6 +153,7 @@ public:
     virtual int Tell() const;
     bool IsValid() const;
     bool IsOpen() const { return isOpen; }
+    int Size();
 
 private:
     NativeFileStorage file;
@@ -245,6 +246,16 @@ public:
     virtual void playerSlot35();
     virtual WeaponInfos* getWeaponInfos() const;   // slot 36 (+0x90)
 
+    void Respawn();
+    void setCash(int cash);
+    void addArmor(int amount);
+    void setArmor(int amount)
+    {
+        armor = 0;
+        addArmor(amount);
+    }
+    void switchContext(eContext context, bool force);
+
     static Player* s_player;
     static bool s_weaponTutoPopped;
     static bool s_minisaveTutoPopped;
@@ -260,10 +271,12 @@ public:
 class Script {
 public:
     enum eType { Type0 = 0 };
+    enum eState { State2 = 2, StateLast = 0x7fffffff };
 
     Script* getParent() const;
     int getState() const;
     void run();
+    void setState(eState state, Player::eContext context);
 
     unsigned char unknown0[8];
     int state;     // +8
@@ -299,11 +312,38 @@ struct MiniSave {
 
 extern MiniSave minisave;
 
-// STLport vector<bool>, iterated bit by bit.
-struct BitIterator {
-    BitIterator() : p(0), offset(0) {}
+// STLport 5.1 bit iterator of vector<bool>. It has a user copy constructor, so calls take
+// it by address. __copy is library code and only declared.
+namespace std {
+struct random_access_iterator_tag {};
+}
 
-    bool operator!=(const BitIterator& other) const { return p != other.p || offset != other.offset; }
+namespace stlp_priv {
+struct _Bit_reference;
+
+struct _Bit_iterator_base {
+    _Bit_iterator_base(unsigned int* p, unsigned int offset) : p(p), offset(offset) {}
+    int subtract(const _Bit_iterator_base& other) const
+    {
+        return 32 * (p - other.p) + offset - other.offset;
+    }
+    unsigned int* p;
+    unsigned int offset;
+};
+
+template <class Reference, class Pointer>
+struct _Bit_iter : public _Bit_iterator_base {
+    typedef _Bit_iter<_Bit_reference, _Bit_reference*> iterator;
+    _Bit_iter() : _Bit_iterator_base(0, 0) {}
+    _Bit_iter(const iterator& other) : _Bit_iterator_base(other) {}
+    _Bit_iter& operator=(const iterator& other)
+    {
+        p = other.p;
+        offset = other.offset;
+        return *this;
+    }
+    int operator-(const _Bit_iter& other) const { return subtract(other); }
+    bool operator!=(const _Bit_iter& other) const { return p != other.p || offset != other.offset; }
     void operator++()
     {
         if (offset++ == 31) {
@@ -311,9 +351,14 @@ struct BitIterator {
             ++p;
         }
     }
-    unsigned int* p;
-    unsigned int offset;
 };
+
+template <class InputIterator, class OutputIterator, class Distance>
+OutputIterator __copy(InputIterator first, InputIterator last, OutputIterator result,
+                      const std::random_access_iterator_tag&, Distance*);
+}
+
+typedef stlp_priv::_Bit_iter<stlp_priv::_Bit_reference, stlp_priv::_Bit_reference*> BitIterator;
 
 template <class T> class GameAllocator {
 public:
@@ -322,8 +367,31 @@ public:
     ~GameAllocator() {}
 };
 
+void* CustomAlloc(unsigned int size);
+void CustomFree(void* pointer, int category);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+
 // STLport 5.1 vectors.
 namespace std {
+// Both helpers are always_inline because GCC otherwise keeps them as calls; the two levels
+// give the iterator arguments retail's stack slots.
+template <class InputIterator, class OutputIterator>
+inline __attribute__((always_inline)) OutputIterator __copy_aux(InputIterator first, InputIterator last,
+                                                                OutputIterator result)
+{
+    return stlp_priv::__copy(first, last, result, random_access_iterator_tag(),
+                             static_cast<int*>(0));
+}
+
+template <class InputIterator, class OutputIterator>
+inline __attribute__((always_inline)) OutputIterator copy(InputIterator first, InputIterator last,
+                                                          OutputIterator result)
+{
+    return __copy_aux(first, last, result);
+}
+
+template <class T, class Allocator> class vector;
+
 namespace priv {
 template <class Value, class Allocator> class _STLP_alloc_proxy : public Allocator {
 public:
@@ -336,7 +404,6 @@ public:
     _Vector_base(const Allocator& allocator)
         : _M_start(0), _M_finish(0), _M_end_of_storage(allocator, static_cast<T*>(0)) {}
 
-protected:
     T* _M_start;
     T* _M_finish;
     _STLP_alloc_proxy<T*, Allocator> _M_end_of_storage;
@@ -347,7 +414,6 @@ public:
     _Bvector_base(const Allocator& allocator)
         : _M_start(), _M_finish(), _M_end_of_storage(allocator, static_cast<unsigned int*>(0)) {}
 
-protected:
     BitIterator _M_start;
     BitIterator _M_finish;
     _STLP_alloc_proxy<unsigned int*, Allocator> _M_end_of_storage;
@@ -363,6 +429,7 @@ public:
 
     unsigned int size() const { return this->_M_finish - this->_M_start; }
     T& operator[](unsigned int index) { return this->_M_start[index]; }
+    void push_back(const T& value);
 };
 
 template <class Allocator> class vector<bool, Allocator> : public priv::_Bvector_base<Allocator> {
@@ -372,11 +439,29 @@ public:
     ~vector();
     BitIterator begin() const { return this->_M_start; }
     BitIterator end() const { return this->_M_finish; }
+    unsigned int size() const { return static_cast<unsigned int>(end() - begin()); }
+    void push_back(bool value);
 };
 }
 
 typedef std::vector<bool, GameAllocator<bool> > BitVector;
 typedef std::vector<int, GameAllocator<int> > IntVector;
+
+// STLport vector<int, GameAllocator<int> >::_M_insert_overflow; see its definition.
+static void saveIntVectorInsertOverflow(IntVector* vector, int* position, const int& value,
+                                        unsigned int fillLength, bool atEnd);
+
+namespace std {
+template <> inline void vector<int, GameAllocator<int> >::push_back(const int& value)
+{
+    if (_M_finish != _M_end_of_storage._M_data) {
+        *_M_finish = value;
+        ++_M_finish;
+    } else {
+        saveIntVectorInsertOverflow(this, _M_finish, value, 1, true);
+    }
+}
+}
 
 class Persistence {
 public:
@@ -407,10 +492,24 @@ public:
         int second;   // +16
     };
 
+    struct BlockString : public Block {
+        BlockString();
+        virtual ~BlockString();
+        virtual void Read(DataStream* stream);
+        virtual void Write(DataStream* stream) const;
+        virtual int Size() const;
+        int length;   // +12
+        char* text;   // +16
+    };
+
     Persistence();
     virtual ~Persistence();
     void SetDataStream(DataStream* stream);
     bool WriteBlock(const Block& block);
+    // Return 0 or 1. LoadAndApply keeps their result as an int; the mangled names do not
+    // show the return type.
+    int PeekBlock(Block& block);
+    int ReadBlock(Block& block);
 
 private:
     int stream; // +4
@@ -462,6 +561,8 @@ public:
 class StoryManager {
 public:
     static StoryManager* getInstance();
+    void gameReset(bool all, int slot);
+    void setup();
 
     unsigned int flags;
     Mission* mission;   // +4
@@ -479,6 +580,8 @@ public:
     int scriptCount;   // +0x2f8
     unsigned char unknown2fc[0x3b0 - 0x2fc];
     int maskCount;     // +0x3b0
+    unsigned char unknown3b4[0x3bc - 0x3b4];
+    int savedMasks[1];   // +0x3bc, indexed by the saved script id
 };
 
 class AchievementManager {
@@ -487,8 +590,9 @@ public:
     public:
         int getValue() const;
 
-    private:
-        unsigned int unknown0[7];
+        unsigned int unknown0[3];
+        int value;   // +12
+        unsigned int unknown16[3];
     };
 
     struct Achievement {
@@ -499,6 +603,10 @@ public:
     static int getStatCount() { return s_statCount; }
     static int getAchievementCount() { return s_achievementCount; }
     Achievement* getAchievementFromID(int id) const;
+    void updateStat(int id);
+    void completeAchievement(int id);
+    bool hasNewCompletedAchievements();
+    void popCompletedAchievement();
 
     static AchievementManager* s_achievementManager;
     static int s_achievementCount;
@@ -522,12 +630,16 @@ public:
     bool isLocked() const;
     int getClip() const;
     int getClipSize() const;
+    void setClip(int clip);
+    void setClipSize(int clipSize);
 };
 
 class WeaponManager {
 public:
     int getAmmo(int type, WeaponInfos& infos);
     Weapon* getWeaponInList(int id, WeaponInfos& infos);
+    void setAmmo(int type, int count, WeaponInfos& infos);
+    void unlockWeapon(int id, WeaponInfos& infos, bool notify);
 
     static WeaponManager* s_weaponManager;
 };
@@ -577,6 +689,7 @@ public:
     bool MiniSaveLoad();
     static bool Exists();
     bool SampleAndSave(const char* name);
+    int LoadAndApply(const char* name);
 
     static BitVector s_carCollectibleSwitch;
     static BitVector s_boatCollectibleSwitch;
@@ -915,6 +1028,334 @@ bool SaveGame::SampleAndSave(const char* name)
     SetDataStream(0);
     file.Close();
     return true;
+}
+
+static inline void* copyTrivial(const void* first, const void* last, void* result)
+{
+    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    if (__builtin_expect(bytes != 0, 0))
+        return static_cast<char*>(memmove(result, first, bytes)) + bytes;
+    return result;
+}
+
+template <class T> inline const T& maxOf(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <class T> inline const T& minOf(const T& a, const T& b)
+{
+    return a < b ? a : b;
+}
+
+template <class T> inline T clamp(const T& value, const T& low, const T& high)
+{
+    return minOf(maxOf(value, low), high);
+}
+
+// STLport vector<int, GameAllocator<int> >::_M_insert_overflow for trivially copyable elements.
+// Both callers append one element at the end, so GCC specialises it into a local IPA clone, as
+// retail does (0x2cbf65).
+static void saveIntVectorInsertOverflow(IntVector* vector, int* position, const int& value,
+                                        unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = vector->size();
+    const unsigned int length = oldSize + maxOf(oldSize, fillLength);
+    int* newStart = static_cast<int*>(CustomAlloc(length * sizeof(int)));
+    int* newFinish = static_cast<int*>(copyTrivial(vector->_M_start, position, newStart));
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<int*>(copyTrivial(position, vector->_M_finish, newFinish));
+    CustomFree(vector->_M_start, 0);
+    vector->_M_start = newStart;
+    vector->_M_finish = newFinish;
+    vector->_M_end_of_storage._M_data = newStart + length;
+}
+
+// Reads the blocks of the named save file and applies each one; most take effect only once
+// the game is loaded. Block ids are four-character codes. Returns false when the file is
+// missing or empty, when a block does not read, or for an unknown block id.
+int SaveGame::LoadAndApply(const char* name)
+{
+    FileStream file(name, 129);
+    if (!file.IsValid())
+        return false;
+    DataStream data(file, DataStream::LittleEndian);
+    SetDataStream(&data);
+    WeaponManager* weapons = 0;
+    if (GSLoading::isGameLoaded())
+        weapons = WeaponManager::s_weaponManager;
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+    int loaded = false;
+    if (file.Size() > 0) {
+        if (GSLoading::isGameLoaded())
+            StoryManager::getInstance()->gameReset(true, -1);
+        Block next;
+        bool finished = false;
+        loaded = true;
+        while (!finished && loaded && PeekBlock(next)) {
+            switch (next.id) {
+            case -1: {
+                BlockInt version;
+                loaded = ReadBlock(version);
+                break;
+            }
+            case 'RNSC': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    // Obsolete block.
+                }
+                break;
+            }
+            case 'CASH': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Player::s_player->setCash(block.value);
+                }
+                break;
+            }
+            case 'WEPN': {
+                BlockWeapon block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Weapon* weapon = weapons->getWeaponInList(block.weaponId, *Player::s_player->getWeaponInfos());
+                    weapon->setClip(block.clip);
+                    weapon->setClipSize(block.clipSize);
+                    if (!block.locked)
+                        weapons->unlockWeapon(block.weaponId, *Player::s_player->getWeaponInfos(), false);
+                }
+                break;
+            }
+            case 'AMMO': {
+                BlockAmmo block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    weapons->setAmmo(block.type, block.count, *Player::s_player->getWeaponInfos());
+                }
+                break;
+            }
+            case 'PPOS': {
+                BlockV3D block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    float x = block.x;
+                    float y = block.y;
+                    float z = block.z;
+                    glitch::core::vector3d<float> position;
+                    position.X = clamp(x, -200000.0f, 200000.0f);
+                    position.Y = clamp(y, -200000.0f, 200000.0f);
+                    position.Z = clamp(z, -200000.0f, 200000.0f);
+                    Player::s_player->setPosition(position);
+                    Player::s_player->Respawn();
+                }
+                break;
+            }
+            case 'USHP': {
+                BlockString block;
+                loaded = ReadBlock(block);
+                break;
+            }
+            case 'TCON': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    ScriptManager::s_bTutoCallContact = block.value > 0;
+                }
+                break;
+            }
+            case 'TWAN': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    WantedLevelManager::s_bTutoWantedLevel = block.value > 0;
+                }
+                break;
+            }
+            case 'STAT': {
+                BlockIntPair block;
+                loaded = ReadBlock(block);
+                if (loaded && block.first < AchievementManager::s_statCount) {
+                    AchievementManager::s_stats[block.first].value = block.second;
+                    AchievementManager::s_achievementManager->updateStat(block.first);
+                }
+                break;
+            }
+            case 'CDIE': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    GSFailure::s_bCutsceneDie = block.value > 0;
+                }
+                break;
+            }
+            case 'CBUS': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    GSFailure::s_bCutsceneBusted = block.value > 0;
+                }
+                break;
+            }
+            case 'CFAL': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    GSFailure::s_bCutsceneMissionFailed = block.value > 0;
+                }
+                break;
+            }
+            case 'PCON': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Player::s_player->switchContext(static_cast<Player::eContext>(block.value), false);
+                }
+                break;
+            }
+            case 'WLIM': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    // The weapon limit is no longer applied.
+                }
+                break;
+            }
+            case 'TWEP': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Player::s_weaponTutoPopped = true;
+                }
+                break;
+            }
+            case 'TSAV': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Player::s_minisaveTutoPopped = true;
+                }
+                break;
+            }
+            case 'RUSC': {
+                BlockIntPair block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Script* script = ScriptManager::getInstance()->getScript(block.first, Script::Type0);
+                    if (script)
+                        script->setState(Script::State2, static_cast<Player::eContext>(block.second));
+                }
+                break;
+            }
+            case 'MINT': {
+                BlockIntPair block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    ScriptManager::getInstance()->savedMasks[block.first] = block.second;
+                    s_missionInterLockID.push_back(block.first);
+                    s_missionInterLockValue.push_back(block.second);
+                }
+                break;
+            }
+            case 'ACHI': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    achievements->completeAchievement(block.value);
+                }
+                break;
+            }
+            case 'CCOL': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    if (s_carCollectibleSwitch.size() >= 10)
+                        // clear(), written out: GCC then keeps the result apart from the arguments.
+                        s_carCollectibleSwitch._M_finish = std::copy(s_carCollectibleSwitch.end(), s_carCollectibleSwitch.end(),
+                                                               s_carCollectibleSwitch.begin());
+                    s_carCollectibleSwitch.push_back(block.value & 1);
+                }
+                break;
+            }
+            case 'BCOL': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    if (s_boatCollectibleSwitch.size() >= 10)
+                        s_boatCollectibleSwitch._M_finish = std::copy(s_boatCollectibleSwitch.end(), s_boatCollectibleSwitch.end(),
+                                                               s_boatCollectibleSwitch.begin());
+                    s_boatCollectibleSwitch.push_back(block.value & 1);
+                }
+                break;
+            }
+            case 'ARMR': {
+                BlockIntPair block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Player::s_player->setArmor(block.second);
+                }
+                break;
+            }
+            case 'TCAM': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    CControlManager::s_cameraTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 'TSNI': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    CControlManager::s_sniperTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 'TMOT': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Moto::s_motoTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 'THEL': {
+                BlockInt block;
+                loaded = ReadBlock(block);
+                if (loaded && GSLoading::isGameLoaded()) {
+                    Helicopter::s_helicopterTutorial = block.value > 0;
+                }
+                break;
+            }
+            case 'MMSK': {
+                BlockIntPair block;
+                loaded = ReadBlock(block);
+                StoryManager* story = StoryManager::getInstance();
+                if (!story->mission)
+                    story->setup();
+                int* masks = StoryManager::getInstance()->mission->getMissionMasks();
+                if (block.first < 8)
+                    masks[block.first] = block.second;
+                break;
+            }
+            case 'ENDX':
+                finished = true;
+                break;
+            default:
+                loaded = false;
+                break;
+            }
+        }
+        AchievementManager* completed = AchievementManager::s_achievementManager;
+        while (completed->hasNewCompletedAchievements())
+            completed->popCompletedAchievement();
+    }
+    SetDataStream(0);
+    file.Close();
+    return loaded;
 }
 
 SaveGame::~SaveGame()
