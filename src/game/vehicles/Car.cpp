@@ -6,8 +6,7 @@
 // VehicleImpactSounds.cpp, VehicleSimpleQueries.cpp, VehicleSubclassLoadExplosion.cpp,
 // VehicleSubclassWarmUp.cpp and VehicleExtraNodes.cpp) on one class view. Functions
 // appear in retail address order. setupRenderLayer (retail 0x339a80) stays in its own
-// unit: it matches only with -fno-tree-ch, which the other loops here reject. Not
-// selected here yet: Car::UpdatePhysic.
+// unit: it matches only with -fno-tree-ch, which the other loops here reject.
 //
 // Reconstructed from Miami retail assembly. Car::WarmUp, ResetBodyPosition and
 // CreateWheels adapt gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -58,6 +57,9 @@ inline void* operator new[](unsigned int, void* where) { return where; }
 extern "C" float sqrtf(float value);
 extern "C" double sqrt(double value);
 extern "C" float acosf(float value);
+extern "C" float cosf(float value);
+extern "C" float sinf(float value);
+extern "C" float powf(float base, float exponent);
 
 namespace glitch {
 class IReferenceCounted {
@@ -89,6 +91,12 @@ public:
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    void set(const T x, const T y, const T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
     vector3d<T>& operator=(const vector3d<T>& other)
     {
         X = other.X;
@@ -139,6 +147,12 @@ public:
 };
 typedef vector3d<float> vector3df;
 
+template<class T> struct aabbox3d {
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+    vector3d<T> getExtent() const { return MaxEdge - MinEdge; }
+};
+
 class matrix4 {
 public:
     const float& operator[](unsigned int index) const { return M[index]; }
@@ -147,6 +161,12 @@ public:
         out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8];
         out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9];
         out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10];
+    }
+    void transformVect(vector3df& out, const vector3df& in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8] + M[12];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9] + M[13];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
     }
 
 private:
@@ -191,7 +211,7 @@ public:
     virtual void slot0();
     virtual void slot1();
     virtual void slot2();
-    virtual void slot3();
+    virtual void setCurrentTime(int time);                                    // +0x0c
     virtual void slot4();
     virtual void slot5();
     virtual void slot6();
@@ -205,6 +225,12 @@ public:
     virtual void slot14();
     virtual void slot15();
     virtual void setLoop(int loop);                                          // +0x40
+    virtual void slot17();
+    virtual void setSpeed(float speed);                                      // +0x48
+
+    unsigned char unobserved4[0x10 - 0x04];
+    int startTime;                                                           // +0x10
+    int endTime;                                                             // +0x14
 };
 
 class ISceneNodeAnimator {
@@ -417,6 +443,27 @@ struct b2Vec2 {
         x = x_;
         y = y_;
     }
+    void SetZero()
+    {
+        x = 0.0f;
+        y = 0.0f;
+    }
+    b2Vec2 operator-() const
+    {
+        b2Vec2 v;
+        v.Set(-x, -y);
+        return v;
+    }
+    void operator+=(const b2Vec2& v)
+    {
+        x += v.x;
+        y += v.y;
+    }
+    void operator*=(float a)
+    {
+        x *= a;
+        y *= a;
+    }
     float Length() const { return sqrtf(x * x + y * y); }
     float x;
     float y;
@@ -435,6 +482,20 @@ inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
     v.Set(a.x - b.x, a.y - b.y);
     return v;
 }
+inline b2Vec2 operator*(float s, const b2Vec2& a)
+{
+    b2Vec2 v;
+    v.Set(s * a.x, s * a.y);
+    return v;
+}
+template<class T>
+inline T b2Min(T a, T b) { return a < b ? a : b; }
+template<class T>
+inline T b2Max(T a, T b) { return a > b ? a : b; }
+template<class T>
+inline T b2Clamp(T a, T low, T high) { return b2Max(low, b2Min(a, high)); }
+inline float b2Dot(const b2Vec2& a, const b2Vec2& b) { return a.x * b.x + a.y * b.y; }
+inline float b2Cross(const b2Vec2& a, const b2Vec2& b) { return a.x * b.y - a.y * b.x; }
 inline b2Vec2 b2Cross(float s, const b2Vec2& a)
 {
     b2Vec2 v;
@@ -442,23 +503,70 @@ inline b2Vec2 b2Cross(float s, const b2Vec2& a)
     return v;
 }
 
+struct b2Mat22 {
+    b2Vec2 col1;
+    b2Vec2 col2;
+};
+inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
+{
+    b2Vec2 u;
+    u.Set(A.col1.x * v.x + A.col2.x * v.y, A.col1.y * v.x + A.col2.y * v.y);
+    return u;
+}
+
 class b2Body {
 public:
+    enum { e_sleepFlag = 0x0008 };
     void SetXForm(const b2Vec2& position, float angle);
+    void WakeUp()
+    {
+        m_flags &= ~e_sleepFlag;
+        m_sleepTime = 0.0f;
+    }
+    bool IsSleeping() const { return (m_flags & e_sleepFlag) != 0; }
+    b2Vec2 GetLinearVelocity() const { return m_linearVelocity; }
+    void SetLinearVelocity(const b2Vec2& v) { m_linearVelocity = v; }
+    float GetAngularVelocity() const { return m_angularVelocity; }
+    void SetAngularVelocity(float w) { m_angularVelocity = w; }
     b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2& worldPoint) const
     {
         return m_linearVelocity + b2Cross(m_angularVelocity, worldPoint - m_center);
     }
 
-    unsigned char unobserved0[4];
+    void ApplyForce(const b2Vec2& force, const b2Vec2& point)
+    {
+        if (IsSleeping())
+            WakeUp();
+        m_force += force;
+        m_torque += b2Cross(point - m_center, force);
+    }
+    void ApplyImpulse(const b2Vec2& impulse, const b2Vec2& point)
+    {
+        if (IsSleeping())
+            WakeUp();
+        m_linearVelocity += m_invMass * impulse;
+        m_angularVelocity += m_invI * b2Cross(point - m_center, impulse);
+    }
+
+    unsigned short m_flags;      // +0
+    unsigned char unobserved2[2];
     b2Vec2 m_position;           // +4, m_xf.position
-    unsigned char unobserved12[44 - 12];
+    b2Mat22 R;                   // +12, m_xf.R
+    unsigned char unobserved28[44 - 28];
     b2Vec2 m_center;             // +44, m_sweep.c
     unsigned char unobserved52[56 - 52];
     float m_angle;               // +56, m_sweep.a
     unsigned char unobserved60[64 - 60];
     b2Vec2 m_linearVelocity;     // +64
     float m_angularVelocity;     // +72
+    b2Vec2 m_force;              // +76
+    float m_torque;              // +84
+    unsigned char unobserved88[120 - 88];
+    float m_invMass;             // +120
+    float m_I;                   // +124
+    float m_invI;                // +128
+    unsigned char unobserved132[140 - 132];
+    float m_sleepTime;           // +140
 };
 
 // ---------------------------------------------------------------------------
@@ -477,9 +585,28 @@ public:
     bool isCurrentPlayer() const;
 };
 
+class Vehicle;
+
 class PlayerBase {
 public:
-    virtual void playerBaseVirtual();
+    virtual void playerSlot0();
+    virtual void playerSlot1();
+    virtual void playerSlot2();
+    virtual void playerSlot3();
+    virtual void playerSlot4();
+    virtual void playerSlot5();
+    virtual void playerSlot6();
+    virtual void playerSlot7();
+    virtual void playerSlot8();
+    virtual void playerSlot9();
+    virtual void playerSlot10();
+    virtual void playerSlot11();
+    virtual void playerSlot12();
+    virtual void playerSlot13();
+    virtual void playerSlot14();
+    virtual void playerSlot15();
+    virtual void playerSlot16();
+    virtual Vehicle* getVehicle() const;                    // +0x44
 };
 
 class SoundManager {
@@ -506,6 +633,8 @@ public:
     void addDistanceTravelled(float distance, int kind);
     void addCurrentDriftDistance(float distance);
     void addCurrentJumpDistance(float distance);
+    void driftFinished();
+    void jumpFinished();
 };
 
 class Application {
@@ -603,12 +732,36 @@ public:
 // LevelObject (partial): retail virtual order.
 
 struct PhysicMaterial {
-    unsigned char unobserved0[0x28];
+    unsigned short type;
+    unsigned short triangle;                        // +0x02
+    unsigned char unobserved4[0x28 - 4];
     Vector3 normal;                                 // +0x28, ground normal
+    unsigned char unobserved34[0x98 - 0x34];
+    Vector3 wallNormal;                             // +0x98
+    unsigned char unobservedA4[0xd0 - 0xa4];
 };
 
-struct PhysicAttributes {
-    unsigned char unobserved0[0x30];
+class Trail {
+public:
+    unsigned char unobserved0[0x44];
+    bool restart;                                   // +0x44
+};
+
+class PhysicAttributes {
+public:
+    float GetWaterHeight(const Vector3& position);
+    float GetHeight(const Vector3& position, float height, int slot, bool flag);
+    float GetHeightFrom(int from, float height, const Vector3& position, int slot);
+    const PhysicMaterial& getMaterial(int slot) const { return material[slot]; }
+    bool isBlocked() const { return blocked; }
+    // Inferred: an inline test, like isOnWater() in Helicopter.cpp. It leaves no trace but the order of GCC's names.
+    bool isCliff(const PhysicMaterial& surface) const { return surface.type == MATERIAL_TYPE_CLIFF; }
+
+    static int MATERIAL_TYPE_WATER;
+    static int MATERIAL_TYPE_CLIFF;
+
+    unsigned char unobserved0[0x2c];
+    bool blocked;                                   // +0x2c
     PhysicMaterial* material;                       // +0x30
 };
 
@@ -652,7 +805,7 @@ public:
     virtual Vector3 getLinearVelocity() const;
     virtual float getHeight() const;
     virtual void* getSkinMesh();
-    virtual void* getBoundingBox();
+    virtual const glitch::core::aabbox3d<float>& getBoundingBox();
     virtual void Update(int);                                             // 40
     virtual void Stop();
     virtual void enable();
@@ -689,18 +842,19 @@ public:
 struct VehicleWheel {
     glitch::scene::ISceneNode* node;            // +0x00, wheel dummy node
     glitch::scene::ISceneNode* tireNode;        // +0x04, pooled wheel / skid node
-    unsigned char unobserved08[0x0c - 0x08];
+    bool touching;                              // +0x08
     Vector3 position;                           // +0x0c, world position
     Vector3 offset;                             // +0x18, body-space position
     float groundHeight;                         // +0x24
     float height;                               // +0x28
-    unsigned char unobserved2c[0x30 - 0x2c];
+    float previousHeight;                       // +0x2c
     float spin;                                 // +0x30
     bool onGround;                              // +0x34
     unsigned char unobserved35[0x38 - 0x35];
     float load;                                 // +0x38
     float suspension;                           // +0x3c
-    unsigned char unobserved40[0x48 - 0x40];
+    float springVelocity;                       // +0x40
+    Trail* trail;                               // +0x44
 };
 
 // The same record as Car::Car initializes it.
@@ -765,7 +919,7 @@ public:
     virtual float getHeight() const;
     // Header-inline: retail keeps the WEAK copy emitted with this file's vtable.
     virtual void* getSkinMesh() { return skinMesh; }
-    virtual void* getBoundingBox();
+    virtual const glitch::core::aabbox3d<float>& getBoundingBox();
     virtual void Update(int);
     virtual void disable();
     virtual void applyDamage(int, int, LevelObject*);
@@ -829,6 +983,8 @@ public:
     virtual float getMaxSpeed() const;                      // 100
 
     Character* getDriver() const { return driver; }
+    // Inferred: an inline test of the bit at +0x225 (see docs/matches/CarUpdatePhysic-research.md).
+    bool isEngineKept() const { return state225 & 1; }
     void loadExplosion(const char* animation);
     void enableSkinning(bool enabled);
     void enableBackfaceCulling(bool enabled);
@@ -865,6 +1021,8 @@ public:
             stopSfx(soundId, stopping);
         }
     }
+    void HandleLights(float dt);
+    float _accelerateVelocity(float current, float target, float rate, float dt) const;
 
     static const int s_smallImpactSounds[3];
     static const int s_mediumImpactSounds[3];
@@ -885,32 +1043,57 @@ public:
     VehicleWheel* wheels;                           // +0x88
     unsigned char unobserved8c[0x98 - 0x8c];
     unsigned int mass;                              // +0x98
-    unsigned char unobserved9c[0xf0 - 0x9c];
+    float skidThreshold;                            // +0x9c
+    float steeringLimit;                            // +0xa0, degrees
+    unsigned char unobservedA4[0xa8 - 0xa4];
+    float driftRearGrip;                            // +0xa8
+    float dragFactor;                               // +0xac
+    unsigned char unobservedB0[0xb4 - 0xb0];
+    float skidSpeed;                                // +0xb4
+    float floatHeight;                              // +0xb8
+    unsigned char unobservedBc[0xe8 - 0xbc];
+    float springStiffness;                          // +0xe8
+    float springDamping;                            // +0xec
     float suspensionUp;                             // +0xf0
     float suspensionDown;                           // +0xf4
     unsigned char unobservedf8[0xfc - 0xf8];
     unsigned int wheelSpacing;                      // +0xfc
-    unsigned char unobserved100[0x128 - 0x100];
+    unsigned char unobserved100[0x108 - 0x100];
+    float steeringSpeedFactor;                      // +0x108
+    float steeringScale;                            // +0x10c
+    unsigned char unobserved110[0x124 - 0x110];
+    bool floating;                                  // +0x124
     Vector3 previousVelocity;                       // +0x128
     Vector3 velocity;                               // +0x134
     unsigned char unobserved140[0x160 - 0x140];
     glitch::scene::ISceneNode* skinMesh;            // +0x160, body morpher skin
     glitch::scene::ISceneNode* interior;            // +0x164
-    unsigned char unobserved168[0x174 - 0x168];
+    b2Vec2 driveForce;                              // +0x168
+    unsigned char unobserved170[0x174 - 0x170];
     bool turnLeft;                                  // +0x174
     unsigned char unobserved175[0x178 - 0x175];
     float turnAmount;                               // +0x178
-    unsigned char unobserved17c[0x180 - 0x17c];
+    float pitch;                                    // +0x17c
     unsigned int flags;                             // +0x180
-    unsigned char unobserved184[0x1a8 - 0x184];
+    unsigned char unobserved184[0x18c - 0x184];
+    float accelerationAmount;                       // +0x18c
+    float brakeAmount;                              // +0x190
+    unsigned char unobserved194[0x1a8 - 0x194];
     bool noLandingSound;                            // +0x1a8
-    unsigned char unobserved1a9[0x210 - 0x1a9];
+    bool field1a9;                                  // +0x1a9
+    unsigned char unobserved1aa[0x1ac - 0x1aa];
+    float targetSpeed;                              // +0x1ac
+    unsigned char unobserved1b0[0x210 - 0x1b0];
     Vector3 previousPosition;                       // +0x210
     unsigned char unobserved21c;
     bool jumping;                                   // +0x21d
     unsigned char unobserved21e[0x224 - 0x21e];
     bool wasAirborne;                               // +0x224
-    unsigned char unobserved225[0x238 - 0x225];
+    union {
+        bool field225;                              // +0x225
+        unsigned char state225;
+    };
+    unsigned char unobserved226[0x238 - 0x226];
     Vector3 bodyOffset;                             // +0x238
     Vector3 transformedOffset;                      // +0x244
     b2Body* body;                                   // +0x250
@@ -925,13 +1108,20 @@ public:
     Character* driver;                              // +0x280
     float distanceSQ;                               // +0x284
     float accelerationSQ;                           // +0x288
-    unsigned char unobserved28c[0x344 - 0x28c];
+    unsigned char unobserved28c[0x29c - 0x28c];
+    float targetSpeed29c;                           // +0x29c
+    float maxSpeed2a0;                              // +0x2a0
+    unsigned char unobserved2a4[0x344 - 0x2a4];
     CollisionMeshSource* collisionSource;           // +0x344
     CollisionMesh collisionMesh;                    // +0x348
     unsigned char unobserved34c[0x390 - 0x34c];
     bool skidSoundStopping;                         // +0x390
     bool burnoutSoundStopping;                      // +0x391
-    unsigned char unobserved392[0x3d8 - 0x392];
+    unsigned char unobserved392[0x398 - 0x392];
+    int maxHealth;                                  // +0x398
+    int health;                                     // +0x39c
+    unsigned char unobserved3a0[0x3d4 - 0x3a0];
+    float speed;                                    // +0x3d4
     float spinAngle;                                // +0x3d8
     unsigned char unobserved3dc[0x3fc - 0x3dc];
     float resetDistance;                            // +0x3fc
@@ -1331,6 +1521,350 @@ void Car::stepPhysic()
             Player::s_player->addCurrentJumpDistance(distance);
     }
     previousPosition = position;
+}
+
+static inline float degToRad(float degrees) { return degrees * glitch::core::DEGTORAD; }
+
+// Response curve of the player's steering input.
+static inline float steeringCurve(float amount)
+{
+    if (amount == 0.0f)
+        return 0.0f;
+    if (amount == 1.0f)
+        return 1.0f;
+    return powf(amount, 1.618034f);
+}
+
+// Inferred and not visible in retail: a mode that is never written. The test of it leaves no code, but its
+// estimate gives the drag arm the frequency that retail's layout and stack slots need.
+static int s_dragMode = 0;
+
+// Moves the car for one physics step. Adapted from West Coast Hustle's Vehicle::UpdatePhysic: wheel
+// positions, side friction of both axles with the player's drift, the driving force, steering, and the
+// ground contact and spring of every wheel.
+void Car::UpdatePhysic(float dt)
+{
+    if (!((wheels[0].previousHeight < 0.0f && wheels[3].previousHeight < 0.0f && wheels[1].previousHeight > 0.0f && wheels[2].previousHeight > 0.0f)
+            || (wheels[1].previousHeight < 0.0f && wheels[2].previousHeight < 0.0f && wheels[0].previousHeight > 0.0f && wheels[3].previousHeight > 0.0f)
+            || (wheels[0].previousHeight < 0.0f && wheels[2].previousHeight < 0.0f && wheels[3].previousHeight > 0.0f && wheels[1].previousHeight > 0.0f)
+            || (wheels[1].previousHeight < 0.0f && wheels[3].previousHeight < 0.0f && wheels[2].previousHeight > 0.0f && wheels[0].previousHeight > 0.0f)
+            || !(speed > 0.01f))
+        || resetDistance > 0.0f) {
+        resetDistance += dt * -1000.0f;
+        if (resetDistance < 0.0f)
+            resetDistance = 0.0f;
+        for (int i = 0; i < wheelCount; ++i)
+            sceneNode->getAbsoluteTransformation().transformVect(wheels[i].position, wheels[i].offset);
+    }
+    if (!driver) {
+        accelerationAmount = 0.0f;
+        turnAmount = 0.0f;
+        brakeAmount = 0.0f;
+        pitch = 0.0f;
+    }
+
+    b2Vec2 drag;
+    b2Vec2 frontImpulse(cosf(steeringAngle), sinf(steeringAngle));
+    frontImpulse = b2Mul(body->R, frontImpulse);
+    b2Vec2 rearImpulse = body->R.col1;
+    const b2Vec2 frontVelocity = body->GetLinearVelocityFromWorldPoint(
+        b2Vec2((wheels[0].position.X + wheels[1].position.X) * 0.5f / 100.0f,
+               (wheels[0].position.Y + wheels[1].position.Y) * 0.5f / 100.0f));
+    const b2Vec2 rearVelocity = body->GetLinearVelocityFromWorldPoint(
+        b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
+               (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
+    if (driver && !driver->isCurrentPlayer()) {
+        frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 1.5f * mass * 0.15f;
+        rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
+    } else {
+        frontImpulse *= -b2Dot(frontImpulse, frontVelocity) * 0.375f * mass * 0.15f;
+        rearImpulse *= -b2Dot(rearImpulse, rearVelocity) * 1.5f * mass * 0.15f;
+    }
+
+    if (driver) {
+        if (driver->isCurrentPlayer()) {
+            // The player's car drifts when the side force of the rear axle exceeds the threshold.
+            const float weight = mass;
+            const float rearGrip = driftRearGrip;
+            const float threshold = skidThreshold;
+            const float inverse = 1000.0f / weight;
+            const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
+            const float measure = inverse * energy;
+            const float previousDrift = driftAmount;
+            if (driftAmount > 0.0f) {
+                driftAmount += dt;
+                if (driftAmount > 1.0f)
+                    driftAmount = 1.0f;
+                const float friction = weight * 0.3f / 1000.0f;
+                frontImpulse *= 1.0f - driftAmount + friction * driftAmount;
+                rearImpulse *= 1.0f - driftAmount + rearGrip * friction * driftAmount;
+                const float stopLimit = threshold * 15000.0f;
+                if (measure < stopLimit) {
+                    driftAmount = 0.0f;
+                    if (getDriver() == Player::s_player)
+                        Player::s_player->driftFinished();
+                }
+            } else {
+                const float skidLimit = threshold * 20000.0f;
+                const float slideLimit = threshold * 5000.0f;
+                if (measure > skidLimit || (measure > slideLimit && (flags & 2)))
+                    driftAmount = flags & 2 ? 1.0f : 0.5f;
+            }
+            // Each tire node plays its skid animation while its wheel drifts on the ground.
+            for (int i = 0; i < wheelCount; ++i) {
+                glitch::scene::ITimelineController* controller
+                    = wheels[i].tireNode->getAnimators().first->element->getTimelineCtrl();
+                if (controller) {
+                    if (!wheels[i].touching && wheels[i].onGround && speed >= skidSpeed
+                        && ((driftAmount != 0.0f && previousDrift == 0.0f) || ((flags & 2) && controlMode == 1))) {
+                        wheels[i].tireNode->setVisible(true);
+                        controller->setCurrentTime((int)((controller->startTime + controller->endTime) * 0.5f));
+                        controller->setSpeed(1.0f);
+                        wheels[i].touching = true;
+                    } else if ((driftAmount == 0.0f && !((flags & 2) && controlMode == 1))
+                        || !wheels[i].onGround || speed < skidSpeed) {
+                        controller->setCurrentTime(controller->startTime);
+                        controller->setSpeed(0.0f);
+                        wheels[i].touching = false;
+                    }
+                }
+            }
+        }
+    }
+
+    const bool resting = !field1a9 || !(speed > 0.5f);
+    if (s_dragMode == 1 || resting) {
+        drag = b2Vec2(0.0f, 0.0f);
+    } else {
+        // Inferred: the label of the empty constructor keeps the threaded block apart.
+        b2Vec2 rearAxle;
+        b2Body* const chassis = body;
+        rearAxle.Set((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
+            (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f);
+        drag = chassis->GetLinearVelocityFromWorldPoint(rearAxle);
+        const float length = drag.Length();
+        if (length != 0.0f)
+            drag *= dragFactor / length;
+    }
+    driveForce = -body->R.col2;
+    driveForce *= 2.0f * targetSpeed;
+
+    Vector3 normal = (physics->material[1].normal + physics->material[2].normal
+        + physics->material[3].normal + physics->material[4].normal) / 4.0f;
+    normal.normalize();
+    const float weight = normal.dotProduct(Vector3(0.0f, 0.0f, mass * 9.8f));
+    normal = normal * weight;
+
+    if (!isEngineKept()) {
+        if (!(flags & 0x20)) {
+            const Vector3 center = GetPosition();
+            const float waterHeight = physics->GetWaterHeight(center);
+            const bool inWater = waterHeight > center.Z;
+            if (hasAWheelDown() || inWater) {
+                const float healthRatio = (float)health / (float)maxHealth;
+                float maximum;
+                if (healthRatio > 0.3f)
+                    maximum = maxSpeed2a0;
+                else if (healthRatio < 0.15f)
+                    maximum = maxSpeed2a0 * 0.15f * 2.0f;
+                else
+                    maximum = healthRatio * maxSpeed2a0 * 2.0f;
+                if ((flags & 0x10000000) && Player::s_player->getVehicle()) {
+                    maximum = (float)((double)maximum * ((double)turnAmount * -0.7 + 1.0));
+                    const Vector3 difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
+                    maximum += maximum * glitch::core::clamp(difference.dotProduct(GetFront()) / 1500.0f, -1.0f, 1.0f) * 0.8f;
+                }
+                const b2Vec2 rearPoint((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
+                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f);
+                const b2Vec2 frontPoint((wheels[0].position.X + wheels[1].position.X) * 0.5f / 100.0f,
+                    (wheels[0].position.Y + wheels[1].position.Y) * 0.5f / 100.0f);
+                floating = false;
+                if (physics->material->type == PhysicAttributes::MATERIAL_TYPE_WATER) {
+                    const float height = GetPosition().Z;
+                    if (inWater) {
+                        // The deeper the car sinks, the stronger the drag and the weaker the engine.
+                        const float depth = height - waterHeight;
+                        const bool airborne = isAirborne();
+                        float ratio;
+                        if (depth < -150.0f || airborne) {
+                            floating = true;
+                            ratio = 1.0f;
+                        } else {
+                            ratio = depth / -150.0f;
+                        }
+                        drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
+                        const float length = drag.Length();
+                        if (length > 0.0f)
+                            drag *= ratio * dragFactor * 5.0f / length;
+                        maximum *= 1.0f - ratio;
+                    }
+                }
+                if (physics && !physics->isBlocked()) {
+                    const float speedSQ = b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity());
+                    const float limitSQ = targetSpeed29c * targetSpeed29c;
+                    if (speedSQ > limitSQ)
+                        body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());
+                    else if (speedSQ != limitSQ) {
+                        b2Vec2 force;
+                        if (speed < maximum)
+                            force = driveForce;
+                        else
+                            force.SetZero();
+                        body->ApplyForce(force - drag, rearPoint);
+                    }
+                    body->ApplyImpulse(rearImpulse, rearPoint);
+                    body->ApplyImpulse(frontImpulse, frontPoint);
+                } else {
+                    // Against a wall: only a force that leads away from it is applied.
+                    Vector3 wall = -physics->material->wallNormal;
+                    if (physics->material->normal.Z < -wall.Z)
+                        wall = physics->material->normal;
+                    const Vector3 force(driveForce.x, driveForce.y, 0.0f);
+                    const Vector3 motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                    wall.Z = 0.0f;
+                    wall.normalize();
+                    if (!(force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f)) {
+                        body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
+                    } else {
+                        body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
+                        body->SetAngularVelocity(0.0f);
+                        for (int i = 0; i < wheelCount; ++i)
+                            wheels[i].spin = 0.0f;
+                        velocity.set(0.0f, 0.0f, 0.0f);
+                        previousVelocity.set(0.0f, 0.0f, 0.0f);
+                    }
+                    physics->blocked = false;
+                }
+            }
+        }
+    }
+
+    if (isEngineKept()) {
+        int contacts = 0;
+        for (int i = 0; i < wheelCount; ++i) {
+            if (wheels[i].onGround || wheels[i].groundHeight < 0.0f)
+                ++contacts;
+        }
+        const float grip = contacts * 0.25f;
+        const float linearFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
+        const float angularFactor = b2Clamp(1.0f - dt * grip * 1.5f, 0.0f, 1.0f);
+        const b2Vec2 current = body->GetLinearVelocity();
+        body->SetLinearVelocity(linearFactor * current);
+        body->SetAngularVelocity(body->GetAngularVelocity() * angularFactor);
+        if (b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity()) + body->GetAngularVelocity() < 0.001f) {
+            Stop();
+            field225 = false;
+        }
+    }
+
+    for (int i = 0; i < wheelCount; ++i) {
+        PhysicAttributes* const attributes = physics;
+        // Inferred: declared before the test, so the constructor's label splits the loop body.
+        b2Vec2 push;
+        const PhysicMaterial& surface = attributes->getMaterial(i + 1);
+        if (attributes->isCliff(surface)) {
+            if (wheels[i].onGround) {
+                push.Set(surface.normal.X, surface.normal.Y);
+                const b2Vec2 motion = body->GetLinearVelocity();
+                body->SetLinearVelocity(motion + push);
+            }
+        }
+    }
+
+    if (!isEngineKept()) {
+        // The player's input follows a curve and loses effect with the speed.
+        const float steer = turnAmount;
+        float angle;
+        if (driver && driver->isCurrentPlayer()) {
+            angle = steeringCurve(turnAmount) * degToRad(steeringLimit) * (turnLeft ? 1.0f : -1.0f)
+                * (1.0f - speed / maxSpeed2a0 * steeringSpeedFactor) * steeringScale;
+        } else {
+            const float limit = steeringLimit * glitch::core::DEGTORAD;
+            angle = limit * steer * (turnLeft ? 1.0f : -1.0f) * steeringScale;
+        }
+        steeringAngle = -angle;
+    }
+
+    const Vector3 delta = velocity - previousVelocity;
+    float slope = 0.0f;
+    for (int i = 0; i < wheelCount; ++i) {
+        if (physics)
+            slope = delta.dotProduct(-physics->getMaterial(i + 1).normal) * 100.0f * dt;
+        const float acceleration = dt * -1961.33f + slope;
+        const float height = wheels[i].position.Z;
+        const float water = physics->GetWaterHeight(wheels[i].position);
+        float lift;
+        if (height < water) {
+            lift = -acceleration * (height - water) / floatHeight;
+            if (__builtin_fabsf(wheels[i].spin) > 0.0f) {
+                const float damping = dt * 600.0f;
+                if (wheels[i].spin > 0.0f)
+                    wheels[i].spin -= damping;
+                else
+                    wheels[i].spin += damping;
+            }
+        } else {
+            lift = 0.0f;
+        }
+        wheels[i].spin += acceleration + lift;
+    }
+    if ((wheels[0].height < 0.0f && wheels[3].height < 0.0f && wheels[1].height > 0.0f && wheels[2].height > 0.0f)
+        || (wheels[1].height < 0.0f && wheels[2].height < 0.0f && wheels[0].height > 0.0f && wheels[3].height > 0.0f)) {
+        for (int i = 0; i < wheelCount; ++i)
+            wheels[i].spin = 0.0f;
+    }
+    if (wheels[0].height < 0.0f && wheels[2].height < 0.0f && wheels[3].height > 0.0f && wheels[1].height > 0.0f) {
+        wheels[3].spin = wheels[1].spin = 0.0f;
+    }
+    if (wheels[1].height < 0.0f && wheels[3].height < 0.0f && wheels[2].height > 0.0f && wheels[0].height > 0.0f) {
+        wheels[2].spin = wheels[0].spin = 0.0f;
+    }
+
+    groundHeight = physics->GetHeight(GetPosition(), getBoundingBox().getExtent().Z, 0, false);
+    for (int i = 0; i < wheelCount; ++i) {
+        VehicleWheel& wheel = wheels[i];
+        wheel.groundHeight = wheel.onGround && physics->getMaterial(i + 1).triangle != 0x5ffd
+            ? physics->GetHeight(wheel.position, getBoundingBox().getExtent().Z, i + 1, false)
+            : physics->GetHeightFrom(0, getBoundingBox().getExtent().Z, wheel.position, i + 1);
+        wheel.height = (wheel.groundHeight - wheel.position.Z) * physics->getMaterial(i + 1).normal.Z;
+        wheel.height = glitch::core::clamp(wheel.height, -suspensionDown, suspensionUp);
+        wheel.position.Z += dt * wheel.spin;
+        if (wheel.onGround && wheel.spin < 0.0f)
+            wheel.spin = (-physics->getMaterial(i + 1).normal).dotProduct(velocity) * 100.0f;
+        if (wheel.position.Z <= wheel.groundHeight + 1.0f) {
+            wheel.position.Z = wheel.groundHeight;
+            wheel.onGround = true;
+        } else {
+            wheel.onGround = false;
+        }
+        const float stiffness = springStiffness * 1000.0f;
+        const float acceleration = -stiffness * wheel.suspension / wheel.load
+            - wheel.springVelocity * springDamping - 9.8f;
+        wheel.springVelocity += dt * acceleration;
+        wheel.suspension += dt * wheel.springVelocity;
+        wheel.suspension -= wheel.height - wheel.previousHeight;
+        wheel.suspension = glitch::core::clamp(wheel.suspension, -suspensionDown, suspensionUp);
+        wheel.previousHeight = wheel.height;
+    }
+
+    if (isAirborne()) {
+        jumping = true;
+    } else if (jumping) {
+        jumping = false;
+        if (getDriver() == Player::s_player)
+            Player::s_player->jumpFinished();
+    }
+    HandleLights(dt);
+    // The trails restart when the car does not skid or a rear wheel is off the ground.
+    if ((!(flags & 2) && driftAmount <= 0.0f) || !wheels[2].onGround || !wheels[3].onGround) {
+        for (int i = 0; i < wheelCount; ++i) {
+            if (wheels[i].trail)
+                wheels[i].trail->restart = true;
+        }
+    }
+    if (accelerationAmount == 0.0f && brakeAmount == 0.0f && turnAmount == 0.0f)
+        body->m_angularVelocity = _accelerateVelocity(body->m_angularVelocity, 0.0f, 0.2f, dt);
+    noLandingSound = false;
 }
 
 void Car::CreateWheels(Box2DUserInfo*)

@@ -9,7 +9,7 @@
   Neither is a real improvement, so form 3 is kept.
 - With the added types every selected function of `tu-moto` still matched at object level. No linked check was made.
 
-The general rules are in `CarUpdatePhysic.md`. The function has no WCH counterpart for the burnout, wheelie and
+The general rules are in `CarUpdatePhysic-research.md`. The function has no WCH counterpart for the burnout, wheelie and
 stoppie parts; these were written from the retail listing. Field names are provisional.
 
 ## Remaining differences (retail offset from the function start)
@@ -129,7 +129,7 @@ inline b2Vec2 Moto::getRearDrag(const float& factor) const
 ```
 
   `!engineOn ||` compiles to an exclusive or in such a helper, and a by-value factor is loaded before the test.
-  The frequency 335 also lies in the range of 304 to 449 that `CarUpdatePhysic.md` asks for.
+  The frequency 335 also lies in the range of 304 to 449 that `CarUpdatePhysic-research.md` asks for.
 
 ### Open
 
