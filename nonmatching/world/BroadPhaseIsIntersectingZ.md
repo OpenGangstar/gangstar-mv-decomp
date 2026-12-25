@@ -160,7 +160,7 @@ make the body large enough. The helper must do real work besides the sum and the
 Attempt 8 was rebuilt in the present unit: 464 bytes against 472, 177 different, as before. `callees.py`: 26 of 26 calls, the last comparison `__aeabi_fcmpge` here and
 `__aeabi_fcmple` in retail. The getter of the batch mesh has to return a reference; by value it adds a reference count and gives 488 bytes.
 
-The matched `ContactListener::ShouldCollide` in the same file writes the same tests. It was compared with this function and has no helper for the moved point either: it
+The matched `ContactFilter::ShouldCollide` in the same file writes the same tests. It was compared with this function and has no helper for the moved point either: it
 calls `PointCollisionDistance` with the position and adds the margin to the result.
 
 Tools of the round 35 list that were checked:
