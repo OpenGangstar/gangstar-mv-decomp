@@ -425,3 +425,37 @@ Frequencies that retail needs (of 10000, from the slot table of the allocator an
 Left over besides these: the two slots of the hit position (28 and 44) are exchanged, and some reload registers, which probably follow from r4 and r5.
 
 Next form: form 18 with `bestPoint` declared after `bestNormal`, together with a form of the tests of the body and the info that gives one of the products above.
+
+## Round 35 (r35-w8)
+
+### `getClosestVehicleFrom` (2 attempts, total 26, parked: every register but one pair, one block frequency left)
+
+The saved form (attempt 24, 588 / 588, 23 differing) was rebuilt unchanged first. `getClosestVehicleFrom-26.patch` holds attempt 26. It has more differing bytes (596 / 588, 178) because the
+loop end is laid out twice, but only one cause is left in it, so the next visit should start from it. All helpers in it (`isAvailable`, `isOccupied`, `mayTakePoliceVehicle`, `isLastVehicle`, `getType`) are inferred.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 25 | 24 with the first four tests in one inline helper `isAvailable`, a separate `return false` for each | 604 | 440 |
+| 26 | 25 with the body test as two nested `if`s, `if (!isAvailable(car)) continue;`, and the driver test in a helper with separate returns | 596 | 178 |
+
+Attempt 26 has all of retail's stack slots and reload registers. The type test block (128) stands at the end of the instruction chain, as retail's rotation of the reload registers demands.
+Left over: `closest` and the offset 136 exchange r8 and sl, and GCC copies the loop end behind `closest = car`. Both have one cause: the block of `closest = car` has frequency 533 and must have less than 90
+(simulator: 89 gives retail's order, 95 does not; the register needs about 270 or less).
+
+Where that frequency comes from, checked against the dumps of forms 24 to 26:
+
+- When GCC leaves SSA form, the block of `closest = car` is split off the loop end. It gets 9100 minus the frequencies of all other edges into the loop end. So the rejected vehicles must arrive there with their full weight (about 2512, and at least about 1770).
+- The joined test J of the four conditions is threaded completely in vrp1. The old block goes to the target of the first incoming edge and gets only the frequency of that edge. The other target gets a copy at the end of the chain with the sum.
+  Retail has the type test in the copy, so the first incoming edge of J is a rejection, and that one edge must carry at least about 1770. In form 26 it is the first `isDead` alone (1320).
+- The kept block sends 100% to its target only if the last accepting edge uses up the rest of J's frequency (2639) and the rejection is the first successor of J, as with `if (!isAvailable(car)) continue;`.
+  With the other polarity (form 25) or with too much weight before the last edge the probability becomes 0, and the whole weight is missing.
+- J must have 2639 and be tested at 50%, because the type and driver tests need 950 and 684. So the first `isDead` belongs to J.
+
+Two shapes satisfy all of this. No source form is known for either:
+
+1. The first three tests (`isDead`, the field at 592, `isDead`) form a joined test of their own inside the helper, and its rejection leads to J. Its copy then carries 2179 into the first slot of J.
+   The body test behind it must be entered at 17.4 to 24.1% (460 to 637 of 2639). Estimates in that range: early return with call (20.7%), pointer with early return (21.6%). With 50 or 29% the rest does not add up.
+2. One forwarding block collects all four rejections and stays the first edge of J. GCC removes the forwarding block that comes first in the source unless one of its predecessors already has an edge to J with the other value,
+   so the block must hold a statement that disappears only after the accepting block has been removed.
+
+Not possible: the first two tests as a joined test of their own (1718, and the loop end is still about 135 short).
