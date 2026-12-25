@@ -90,3 +90,6 @@ edge keeps the 15 percent of the null pointer test, so a helper cannot give this
 
 Next: find what makes `second == 0` more likely than 15 percent, for example a condition that is
 not a pointer test in the front end. Then look at the tail separately.
+
+Round 30, 2026-12-25: no attempt used (7 in total) and nothing rebuilt. The function stays blocked by the place of
+`numContacts` in .bss, and the patch conflicts with three class views of today's source.

@@ -81,3 +81,7 @@ Free recheck 2026-12-25 (not counted): `ContactFilterShouldCollide.cpp` in today
 
 Round 29, 2026-12-25: not compiled. No form is predicted to explain all differences, so the sixth attempt
 stays unused (5 of 6). Parked.
+
+Round 30, 2026-12-25: no attempt used (5 in total). The beginning of the retail listing was compared with the saved
+source: retail repeats the group comparison after each zero category and sets the zero result on
+each edge. No new form was justified by this, and no dumps were made.

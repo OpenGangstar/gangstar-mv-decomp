@@ -86,3 +86,12 @@ Free recheck 2026-12-25 (not counted): `ContactListenerAdd.patch` in today's `tu
 
 Round 29, 2026-12-25: not compiled. No form is predicted to explain all differences, so the sixth attempt
 stays unused (5 of 6). Parked.
+
+Round 30, 2026-12-25: no attempt used (5 in total). The patch was merged into today's source in a scratch
+copy, which gives the same 3212 bytes with 2320 differing bytes. The merge needs three things: the contact flags of `LevelObject`
+move into a view class of their own, and the fields at +0 and +4 of `DestructibleInfo` are the two shapes,
+so `SayGoodbye` uses the second one. In the profile dump the blocks with the energy have frequencies 24 and 18,
+the energy test halves them to 12 and 9, and the slot body gets 6 and 5. Reasoned from the dump, not compiled:
+writing the slot body inside the search loop removes the threaded test, but each round then leaves the loop
+with only 4.5 %, so the body gets about 2. A helper called for both shapes does not help either, because an inlined
+body never gets more than the frequency of its call. No form is predicted to reach the required 10.
