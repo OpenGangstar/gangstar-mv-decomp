@@ -77,3 +77,29 @@ matched `GetHeight`. The bytes are identical to attempt 9 (416, 60 different), s
 
 The shift is expanded at its use because the value has one use in the same block when the function is expanded. Retail needs a second use
 at that point, or a block boundary between the shift and the load of the row. Neither was found. Attempts so far: 10.
+
+## Round 30 (r30-w1): attempts 11 to 16, all but the loop entry of the search
+
+Every form reads the tables inside the search loop (`s_heightmapIndex[region][surface + 1]` and so on) instead of through two pointers set
+up before it. This alone fixed both swapped compares (+0x6a and +0x6e), because the partial redundancy pass then names other values.
+
+| Attempt | Change | Size | Bytes different |
+|---|---|---|---|
+| 11 | tables read in the loop and once more after it, `neighborRegion` in a local before the loop | 416 | 57 |
+| 12 | as 11, link as `unsigned short`, `(unsigned int)link >> 13` in the loop | 404 | 176 |
+| 13 | as 11, `neighbor >> 13` in the loop | 416 | 57, same bytes as 11 |
+| 14 | as 13 with the link and its surface as `unsigned short` | 404 (`asrs`) | 177 |
+| 15 | as 13 with `(unsigned short)(neighbor >> 13)` | 404 | 176 |
+| **16** | as 13, but the vertex in a variable that the call after the loop uses again: **now the saved patch** | 420 | 80, of which only +0x13a to +0x14a are real |
+
+**Cause of the separate shift (solved).** The pass that inserts partially redundant expressions uses one temporary variable for
+consecutive insertions of the same type. When leaving SSA form GCC does not merge an expression into a statement that sets the same variable.
+`neighbor >> 13` and its multiplication by 4 are both `unsigned int`; when they are inserted next to each other the shift stays a value of its own, as in
+retail. They are next to each other only if the table is not read a second time after the loop (attempt 16).
+
+**What is left.** The copies at the loop entry. Retail sets the counter in r1 and copies r6 to ip; attempt 16 sets the counter in ip,
+which costs one more copy (+2 bytes) and an alignment halfword. In the allocator dump the counter (r143) cannot take r1 in the outer region because the vertex
+(r144) is coloured first and takes it. The vertex is coloured first because it also conflicts with r0: the call loads r0 before it copies the vertex to r1.
+
+**Next visit.** Give the vertex the type `int` (`int vertex;`, passed to the `unsigned short` parameter). The argument is then converted into
+a temporary before r0 is loaded, and the vertex no longer conflicts with r0. Not compiled. Attempts so far: 16.

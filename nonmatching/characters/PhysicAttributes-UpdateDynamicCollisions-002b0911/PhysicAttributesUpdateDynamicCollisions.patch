@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 08974c48..4bf9dd5b 100644
+index 18c39fd4..53a3890a 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -465,6 +465,7 @@ struct PhysicsBodyData {
+@@ -546,6 +546,7 @@ struct PhysicsBodyData {
  class b2Body {
  public:
      void* GetUserData() const { return userData; }
@@ -10,7 +10,7 @@ index 08974c48..4bf9dd5b 100644
      const b2XForm& GetXForm() const { return xf; }
      void* vtable;
      b2XForm xf;                     // +0x04
-@@ -945,6 +946,17 @@ public:
+@@ -1028,6 +1029,17 @@ public:
  // STLport vector storage of trivially copied elements.
  template <class T> struct PodVector {
      PodVector() : start(0), finish(0), endOfStorage(0) {}
@@ -28,7 +28,7 @@ index 08974c48..4bf9dd5b 100644
      T* start;
      T* finish;
      T* endOfStorage;
-@@ -1015,6 +1027,7 @@ public:
+@@ -1098,6 +1110,7 @@ public:
      float GetHeight(const vector3df& position, float range, int slot, bool exact);
      float GetHeightFrom(int source, float range, const vector3df& position, int slot);
      void AddDynamicCollisionShapes(unsigned short key);
@@ -36,7 +36,7 @@ index 08974c48..4bf9dd5b 100644
      void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
                              unsigned short a, unsigned short b, unsigned short c);
      float IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
-@@ -2374,6 +2387,45 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -2755,6 +2768,44 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  
@@ -63,19 +63,18 @@ index 08974c48..4bf9dd5b 100644
 +        const unsigned short surface = info->surface;
 +        const unsigned int neighbor = s_neighbors[region][side][(unsigned short)(surface / 3)];
 +        const int neighborSurface = (neighbor & 0x1fff) * 3;
-+        const unsigned int neighborRegion = neighbor >> 13;
 +        if (neighborSurface == 0x1fff * 3)
 +            continue;
-+        const unsigned short* mine = s_heightmapIndex[region];
-+        const unsigned short* other = &s_heightmapIndex[neighborRegion][neighborSurface];
++        unsigned short vertex;
 +        int k;
 +        for (k = 0; k < 3; ++k) {
-+            const unsigned short vertex = other[k];
-+            if (vertex != mine[surface] && vertex != mine[surface + 1] && vertex != mine[surface + 2])
++            vertex = s_heightmapIndex[neighbor >> 13][neighborSurface + k];
++            if (vertex != s_heightmapIndex[region][surface] && vertex != s_heightmapIndex[region][surface + 1]
++                && vertex != s_heightmapIndex[region][surface + 2])
 +                break;
 +        }
 +        if (k != 3)
-+            AddDynamicCollisionShapes(other[k]);
++            AddDynamicCollisionShapes(vertex);
 +    }
 +}
 +
