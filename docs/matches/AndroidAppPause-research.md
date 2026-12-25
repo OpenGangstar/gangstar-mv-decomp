@@ -1,4 +1,13 @@
-# appPause (0x372d7c, 148 B) - nonmatching
+# appPause
+
+Update 2026-12-25: matched in `tu-android-app`, 0x372d7c, 148 bytes, round 33, 1 attempt in that visit (7 in total).
+
+- The source is a `switch` on `type` with the cases 1, 2 and 0. Case 0 only holds a log call behind a test of a static level that is never written. GCC removes that test after the
+  branches were estimated, so the case is still a separate block then and each of the four edges of the `switch` gets 25%. The type 2 block has 2500, which puts it straight after the
+  main path, as the analysis below predicted. The empty case then joins the default one, so the listing compares only with 1 and 2.
+- Case 0 and `s_pauseTraceLevel` are inferred. Retail only shows that the `switch` had four edges when it was estimated, not what the fourth case did.
+
+## Earlier notes
 
 Source: `AndroidAppPause.cpp`, on the declarations of
 `src/game/app/Android_app.cpp` (unit `tu-android-app`, C linkage). Size

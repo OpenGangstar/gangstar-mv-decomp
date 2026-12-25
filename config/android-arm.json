@@ -32335,6 +32335,10 @@
           "kind": "code",
           "address": "0x372c85"
         },
+        "appPause": {
+          "kind": "code",
+          "address": "0x372d7d"
+        },
         "appOnTouch": {
           "kind": "code",
           "address": "0x372e11"
@@ -32512,6 +32516,16 @@
           "size": 12,
           "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
           "plt_got": "0x673f40"
+        },
+        "_Z11PauseDueIntv": {
+          "address": "0x51525d",
+          "size": 64,
+          "sha256": "f6a6157202df4aa68bbe026fd0f442c993a00d6707ca83902c72519ac7591ee5"
+        },
+        "_Z7IGP_Endv": {
+          "address": "0x29a40d",
+          "size": 68,
+          "sha256": "7f94bf752b6a371384512b89e1463aad8c51073f6541b5d2f0ec861df07d1fb9"
         }
       },
       "external_globals": {
@@ -32587,6 +32601,21 @@
           "size": 36,
           "sha256": "ee1719c0f1925f99dc6f0c53c48ca775f77e7ad6feb4c5ea3de02e30d3c7e006",
           "merged_foreign": true
+        },
+        ".rodata._ZL12pauseMessage": {
+          "address": "0x5c5b48",
+          "size": 20,
+          "sha256": "05cd0e4bb576901b650e22f530082cafe59cc073f1a5faacf1db039eb08aaa61"
+        },
+        ".rodata._ZL13dangerMessage": {
+          "address": "0x5c5b70",
+          "size": 40,
+          "sha256": "8a7d7a8b7420863a1251b1ae16f33364fbff76db99c5d837f71603545fed6cd6"
+        },
+        ".rodata._ZL15leaveIgpMessage": {
+          "address": "0x5c5b5c",
+          "size": 20,
+          "sha256": "4e901a957132c4cda0e794bc43ad172b0385c5332d9b145af7433cefcab16af2"
         }
       }
     },
