@@ -20775,6 +20775,10 @@
           "kind": "code",
           "address": "0x36cc99"
         },
+        "_ZNK19CharacterSFXManager24triggerAnimationMapSoundEP9Characteriiib": {
+          "kind": "code",
+          "address": "0x36cd09"
+        },
         "_ZNK19CharacterSFXManager18playMeleeAttackSFXEP9Characteri": {
           "kind": "code",
           "address": "0x36cda9"
@@ -20953,6 +20957,9 @@
         },
         "_ZTV6Stream": {
           "got_slot": "0x675ed0"
+        },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
