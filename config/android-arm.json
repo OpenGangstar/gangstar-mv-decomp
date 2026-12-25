@@ -19707,6 +19707,11 @@
           "kind": "code",
           "address": "0x343f11"
         },
+        "_ZL16setupRenderLayerPN6glitch5scene10ISceneNodeEi.clone.1": {
+          "kind": "code",
+          "address": "0x344099",
+          "binding": "local"
+        },
         "_ZN4Moto10stepPhysicEv": {
           "kind": "code",
           "address": "0x34421d"
@@ -20365,12 +20370,6 @@
         }
       },
       "local_extras": {
-        "_ZL19setupRenderLayer151PN6glitch5scene10ISceneNodeE": {
-          "retail_name": "_ZL16setupRenderLayerPN6glitch5scene10ISceneNodeEi.clone.1",
-          "address": "0x344099",
-          "size": 46,
-          "padding": "c046"
-        },
         "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_.clone.0": {
           "retail_name": "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_.clone.3",
           "address": "0x3441a9",

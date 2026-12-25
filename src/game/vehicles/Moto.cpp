@@ -200,7 +200,9 @@ struct ChildIterator {
     SceneNodeListHook* hook;
 
     ChildIterator(SceneNodeListHook* h) : hook(h) {}
-    bool operator!=(const ChildIterator& other) const { return hook != other.hook; }
+    // As !(a == b), like boost::intrusive: with a plain comparison GCC copies the loop header.
+    bool operator==(const ChildIterator& other) const { return hook == other.hook; }
+    bool operator!=(const ChildIterator& other) const { return !(*this == other); }
     ChildIterator& operator++()
     {
         hook = hook->next;
@@ -928,15 +930,12 @@ public:
 
 void operator delete(void*) throw();
 
-// Stand-in for retail's IPA clone of the file-local recursive
-// setupRenderLayer(node, layer) with the layer folded to 151 (every retail call
-// passes 151). Mapped to the retail clone in local_extras; its bytes are not
-// compared with retail (retail rotates the loop entry differently).
-static void setupRenderLayer151(glitch::scene::ISceneNode* node)
+// Every call passes layer 151, so GCC folds it into a clone (0x344098).
+static void setupRenderLayer(glitch::scene::ISceneNode* node, int layer)
 {
-    node->setRenderingLayer(151);
+    node->setRenderingLayer(layer);
     for (glitch::scene::ChildIterator it = node->childrenBegin(); it != node->childrenEnd(); ++it)
-        setupRenderLayer151(*it);
+        setupRenderLayer(*it, layer);
 }
 
 void Moto::CreateWheels(Box2DUserInfo*)
@@ -1194,12 +1193,12 @@ int Moto::setupSceneNode(int type, glitch::scene::ISceneNode* node, int pool, vo
     data[17] = node->getSceneNodeFromUID(k_wheel_front_node);
     data[18] = node->getSceneNodeFromUID(k_wheel_back_node);
     data[11] = node->getSceneNodeFromUID(k_car_body_mesh_morpher);
-    setupRenderLayer151(node->getSceneNodeFromUID(k_wheel_front_node));
-    setupRenderLayer151(node->getSceneNodeFromUID(k_wheel_back_node));
+    setupRenderLayer(node->getSceneNodeFromUID(k_wheel_front_node), 151);
+    setupRenderLayer(node->getSceneNodeFromUID(k_wheel_back_node), 151);
     if (node->getSceneNodeFromUID(k_car_body_mesh_morpher_skin))
         node->getSceneNodeFromUID(k_car_body_mesh_morpher_skin)->setRenderingLayer(151);
     data[19] = node->getSceneNodeFromUID(k_car_body_node);
-    setupRenderLayer151(node->getSceneNodeFromUID(k_car_body_node));
+    setupRenderLayer(node->getSceneNodeFromUID(k_car_body_node), 151);
     data[20] = (void*)SceneNodeManager::getInstance()->findOrCreatePool(k_p_smoke_01, gNumPooledSmoke, 0);
     return result;
 }
