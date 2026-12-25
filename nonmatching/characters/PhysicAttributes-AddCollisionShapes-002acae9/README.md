@@ -1,7 +1,7 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 45, 2026-12-26, 40 attempts in total):** the patch holds form 32 (saved in round 43), 1,884 bytes as in retail with 1,135 different,
-frame 308 and 835 instructions as in retail. It is form 27 with the operand order of the first vertex corrected. See "Round 43" at the end.
+**Current state (round 47, 2026-12-26, 46 attempts in total):** the patch holds form 32 (saved in round 43), 1,884 bytes as in retail with 1,135 different,
+frame 308 and 835 instructions as in retail. It is form 27 with the operand order of the first vertex corrected. See "Round 43" and, for the present state of the analysis, "Round 47" at the end.
 
 **Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
 different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
@@ -420,3 +420,54 @@ most of the gain was lost (compare form 35). The count alone is not enough. When
 
 Start from form 32 or 39. Look first for a scan with 200 to 270 at its entry, together with a neighbour test that is not tested again behind the helper; that would settle the slots and change the released names at the same time.
 Only then count names. The sixth attempt was not used, because no form with calculated support was left.
+
+## Round 47, 2026-12-26 (r47-w2): six attempts, 41 to 46 (46 in total); parked
+
+The saved patch stays form 32. Rebuilt first, it gave the recorded result. All forms were measured on the object file of the whole unit, not linked. No match, no credit.
+
+| Form | Change | Bytes | Different | Same shape | Fresh names up to `first.X` |
+| --- | --- | --- | --- | --- | --- |
+| 32 | saved patch, for comparison | 1,884 | 1,135 | 767 of 835 | 29 |
+| 41 | form 32; the scan of the 12 bodies in a helper `hasBodyAt(infos, index, point)` of 37 insns, inlined late, with separate returns | 1,892 | 1,392 | 544 | 13 |
+| 42 | form 32; `int found` tested as `found == 1`; map entry read twice; scan with `infos[i].bodies[b]` written three times; body position and vertices written out | 1,892 | 1,364 | 560 | 20 |
+| 43 | form 39; `do { } while (++b < 12)` in the scan; `int found`, `found == 1`; map entry read twice; body position and vertices 2 and 3 written out | 1,884 | 1,118 | 721 | 13 |
+| 44 | form 32; `do/while` scan with the two divisions written in it; `start` as `int`; count read again from the table; map entry read twice; `m_body` through a local; body position and vertices written out by component | 1,896 | 1,396 | 712 | 1 |
+| 45 | form 32; only the `do/while` scan and `int found`, `found == 1` | 1,884 | 1,117 | 724 | 29 |
+| 46 | form 45; `start` as `int`; map entry read twice; `m_body` through a local; body position written out; no `delta`, `pointB - pointA` written out everywhere | 1,884 | 1,128 | 717 | 8 |
+
+Forms 43 and 45 have slightly fewer differing bytes than form 32, but clearly fewer instructions of the same shape. That is why the patch was not replaced. Form 45 is a small edit of
+form 32 and can be made again from the table. All of these spellings are inferred; none is proven by retail.
+
+### Late inlining of the scan does not work (form 41)
+
+A helper of 36 insns or more is inlined late and keeps estimates of its own, as expected. After late inlining, however, GCC builds the block frequencies of the whole function again from the edge
+probabilities, scaled so that the hottest block is 10,000. Late inlining can therefore not raise or lower the scan as a whole; only edge probabilities count. The bool helper also keeps the known defect: `vrp1`
+threads its constant return value, and the block that compares `i` with `m_infoCount` keeps 277 instead of 1,255.
+
+### Spill slots are nearly solved (forms 43 and 45)
+
+- `int found` with `found == 1` gives the neighbouring test behind the scan 72 percent instead of 50.
+- `do { } while (++b < 12)` lowers the exit probability of the inner loop's own test and scales every block outside the scan by about 1.05.
+- Calculated beforehand, both together satisfy all slot inequalities of round 45. Compiled, form 45 has the slots of retail from 68 to 108 as well as 40, 44, 48, 52 and 56, including `this`, `third` and the normal, which were wrong in form 32.
+  Still wrong: 60 and 64 are exchanged (correct in form 43), 112 and 116 are exchanged, and the slots 24 to 36 are mixed because other values are spilled there.
+- The block order stays that of retail in forms 43, 45 and 46. The order simulator reproduces the real order of forms 32, 42, 43, 45 and 46.
+- Form 42 lost the order. In the simulator, giving form 42 the block sizes of form 32 changes the result, while putting back its frequencies one group at a time does not. The indexed scan also needs more registers. Keep `const PhysicInfo* const info = &m_infos[i]` and the local `body`.
+
+### Released names
+
+- The last column counts the names that PRE creates after the free list is empty, up to and including the PHI for `first.X`. That PHI must get a released name, so a form needs more released names than form 32 by at least this number.
+- Form 44 misses this by a single name, with 483 virtual operands and `second` still in its own partition. It was reached with ordinary repeated reads.
+- In form 44 the PHI of `pointB.X` has a high version (560, above the load of `third.X`, 455). Then any released version below the load of `second.X` (487) should do for `first.X`.
+- What form 44 cannot keep are the divisions inside the loop: GCC does not move them out, and retail has them in front of the loop. Reading the count again also adds a test at the entry that retail does not have.
+- Form 46 leaves these two out and drops `delta` in the length test. It misses 8 names, at 477 virtual operands, and the PHI of `pointB.X` is low again (7).
+- Form 43 went over the limit: `second` joined the common partition (19 partitioned symbols), so its 13 is not comparable.
+
+### New difference in forms 43, 45 and 46
+
+From 0x94 to 0x254 these forms choose other registers than retail for the base of the triangle table and the corner coordinates; form 32 was right there. It appears in form 45, so it comes from the scan spelling or the 72 percent test, not from the name sources.
+The cause was not determined.
+
+### Next step
+
+Start from form 45, whose slots are nearly right. First find in the register allocation dump why the triangle table base is no longer in r8 between 0x94 and 0x254, by comparing form 32 with form 45; the frequencies of these blocks rose by about 5 to 12 percent.
+Then look for about 8 more released names on top of form 46 within 500 virtual operands, without divisions in the scan. Do not compile the forms 41 to 46 again.
