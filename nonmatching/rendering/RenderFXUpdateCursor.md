@@ -232,3 +232,39 @@ changes still break the matched `UpdateInput`.
 Tools checked: a late helper with an early return (used), the empty late call (used in the flag arms), a joined `bool` (22 against 23), and a redundant test (it lowers in steps of one half or more, which leaves the window).
 
 Next: a guard with a frequency of 1400 to 1430 behind it, with the helper of form 22 for `enabled`. Do not compile the forms in the tables again.
+
+## Round 38 (2026-12-26, r38-w5): form 21 rebuilt with dumps, no new attempt, 23 in total
+
+Form 21 was rebuilt unchanged from the patch: 2436 of 2392 bytes, 1849 differing bytes outside relocations, 644 lines with this round's script. The block order simulator reproduces every function of the unit that it can read (84),
+this one included.
+
+**The frequencies of forms 22 and 23 can be calculated.** The first test (`index`) leaves 6100. The test of the helper's result with an early return leaves 61% of that, 3721. Then:
+
+- form 23: one joined test in front of the body, a call and an early return together: 39%, 1451 (measured 1451);
+- form 22: null test of `context` with an early return 89.9%, then 39%: 1304 (measured 1303).
+
+This reading is inferred from the two measured values, because the dumps of 22 and 23 were not kept. The window of 1400 to 1430 needs 37.6 to 38.4% behind the 3721. Calculated for the other ways to write the two tests (not compiled):
+
+| `context` | bit 0x20 and `fourth` | Frequency |
+| --- | --- | ---: |
+| 89.9%, early return | two separate tests: 29% for the bit (the body starts with a call), 21.6% for `fourth` with an early return | 1483 |
+| 85%, no early return | the same | 1403 |
+| 89.9%, early return | the same, `fourth` without an early return (15%) | 1326 |
+| 85%, no early return | joined, 71% instead of 39%, and a helper result with 39% | 1436 |
+
+Only 1403 is inside, at its lower end. The register sums of round 37 (7063 against 7012 at 1451, 6888 against 7011 at 1303) give about 7006 against 7012 at 1403, so `this` and the GOT base would probably still be exchanged. The form also needs a null test
+of `context` whose way out does not lead straight to the return block, and no natural source for that is known. Other factors for the first test (50, 71%) and for the helper's result (29, 39, 50, 71%) gave no value inside the window with a
+consistent set of estimates.
+
+**Block order.** The simulator was run on form 21 with all blocks behind the guard scaled to 1451, 1430, 1415, 1403, 1303, 1163 and 1000. None of these gives retail's order, and none creates the second `inputBehavior & 4` test. The first trace always
+runs on from the `context` choice into its `add_ref` (blocks 25, 26, 29). In retail the two `add_ref` blocks are already one, so the trace ends at +0x1ce. The frequency alone is therefore not enough: the
+two `add_ref` calls must merge before the blocks are reordered, which needs the same register or slot for `target` in both arms.
+
+Tools checked: late helper with an early return and the empty late call (used), joined and nested tests (table), pointer, call, opcode and early return estimates (table), and a redundant test (steps of one half or more, round 37).
+
+Why they do not merge in form 21 (block dump): the arm for the root loads the pointer into r3, stores it at sp+16 and has `mov r0, r3` in front of the call. The arm for `context` loads it into r0, so its call block has no move and is a
+different block. Retail uses r3 in both arms (+0x1c6, +0x232) and has the move once at +0x23c. This is the choice of a reload register for the spilled `target`.
+
+Next step: get r3 for the reload in the `context` arm. Reload hands out its registers in source order, so a further reload in front of this arm, or the other order of the two arms, would shift it (not compiled). A call or test
+that is written twice and joined after reload shifts it too (findings of round 37). The second `inputBehavior & 4` test probably depends on the same merge. The class changes still have to be
+reconciled with the matched `UpdateInput`.
