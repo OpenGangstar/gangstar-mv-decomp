@@ -1,8 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 37, 2026-12-26, 20 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 18: 2844 bytes against 2884, 2360 different,
-1161 marked lines. From the start to +0x94 it has retail's instructions and block order, apart from registers, stack offsets and the zero result described in
-"Round 37". The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 40, 2026-12-26, 24 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 23: 2848 bytes against 2884. Its first 49 blocks stand in retail's order,
+and the separate zero results and the GOT base in r7 are retail's. See "Round 40" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -251,3 +250,42 @@ Only the open form in the unit was measured, inside objects built for `ContactLi
 
 Two methods from that function may help here. Retail's spill slots can be turned into block frequencies with a simulator, which could explain the frame of 428 bytes, and an object with
 an empty constructor in front of a block keeps the block's frequency from the prediction. See round 38 in `ContactListenerPersist.md`.
+
+## Round 40, 2026-12-26 (r40-w3): four attempts, 24 in total, parked
+
+Attempt 18 was rebuilt unchanged with dumps (2844 bytes). The marked lines come from a script of this visit (exact text, and text without register numbers and stack offsets), and the different bytes are counted
+before relocation. Neither can be compared with older rounds.
+
+| Total | Form | Bytes | Different, before relocation | Marked, exact | Marked, masked |
+|---|---|---|---|---|---|
+| 18 | rebuilt for comparison | 2844 | 2778 | 1205 | 1196 |
+| 21 | as 18, `if (!collide) { __builtin_prefetch(first + 1); return false; }` | 2852 | 2735 | 1206 | 1181 |
+| 22 | as 21, the tests of `ignoresOwner` in the function itself, with a prefetch behind the second null test | 2856 | 2735 | 1236 | 1262 |
+| 23 (**patch**) | as 21, an object with an empty constructor and a prefetch directly behind the filter test | 2848 | 2470 | 1202 | 1168 |
+| 24 | as 23, `if (sensor \|\| (info1->owner && info2->owner)) return overlap && !ignored;` in front of the static geometry part | 2864 | 2580 | 1140 | 902 |
+
+**The separate zero results are solved.** This was point 1 of round 37.
+
+- With a prefetch in the block of this `return false`, the block gets its own zero result, which is then set before the compare of the second 999 test (+0x66), as in retail. The probable reason is that GCC
+  joins equal results of several edges when it leaves SSA form, but not those of blocks that hold more statements. That was not checked in the source of GCC; the effect is in the object code.
+- The other zero block is then a block of its own for the block order pass, and the pass copies it behind the two carrier tests (retail 0x4a2 and 0x65c). The simulator predicted this before the compile.
+- The GOT base moves to r7 and the result to r6, as in retail.
+
+**The order up to the end of the function's common exit is solved.** Retail needs the block behind the filter test to be more frequent than the shared zero block and to stay below 50 percent of the
+entry. In attempts 18, 21 and 22 that block has only 933 of 10000 left, because GCC merges it with the copy that jump threading made. The label of an empty constructor prevents the merge, and the block keeps 4968.
+Attempt 23 has the predicted order: the first 49 blocks agree with retail, against 11 in attempt 18.
+
+Remaining differences of attempt 23:
+
+1. The static geometry part (the eight bounds) has frequency 193, against 1861 for the overlap test. Two independent facts ask for more. The simulator gives far fewer inversions with a factor of about 3
+   (and 20 to 30 percent for the arm where the first object has no owner). And retail keeps the address of the bounds in r9 and the overlap in fp, and spills the upper height of the second object; the allocation
+   priorities of attempt 23 (62 for the address, 266 for the overlap) need a factor above 4 for that. So the test "one of the two has no owner" has about 40 to 50 percent in retail, not 15.
+   The frame of 428 bytes was not simulated.
+2. Attempt 24 tried an early return for this and does not raise the frequency: the return of an expression gets no early return estimate. It has the lowest count of masked lines, but it makes a second copy of the final test
+   that retail does not have, so it is not kept.
+3. The second type test of the first shape (block 68 of the dump, frequency 479) has to pass the limit of 500, so all frequencies behind the filter test are about 5 percent higher in retail.
+
+The prefetches and the empty object are artificial. They stand for calls that vanish after the prediction, and what they were in the original source is not known.
+
+Tools checked: call targets (88 of 88), aligned listing, profile dump, block order simulator, allocation dump (priorities and spill slots). Two attempts of the visit stay unused, because no form was predicted to give
+40 to 50 percent for the owner test of point 1. Next step: find that form. It should also fix the registers of the bounds.

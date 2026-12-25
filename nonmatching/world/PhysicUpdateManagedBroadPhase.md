@@ -1,9 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 38, 2026-12-26, 30 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+**Current state (round 40, 2026-12-26, 34 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
 2788 bytes as in retail, 2086 differing, 285 marked lines. **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its verification.**
-`PhysicUpdateManagedBroadPhase.patch` is attempt 27, on top of the present unit: 2756 bytes, 223 marked lines. The code from the start to +0x3ea is retail's apart from
-the form of two branches (register numbers and stack offsets ignored). See "Round 38" at the end; the sections before it describe the older forms.
+`PhysicUpdateManagedBroadPhase.patch` is attempt 33, on top of the present unit: 2796 bytes, all 94 calls of retail, among them the third `isProjectile` call.
+See "Round 40" at the end; the sections before it describe the older forms.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -306,3 +306,41 @@ Remaining differences of attempt 27: the `isCharacter` block of the ground branc
 Next step: early returns for the three height and type tests of the ground branch inside a function that keeps the height in r9, for example by returning the height or by including the store.
 
 Tools checked: aligned listing, call targets by listing, profile and block order dumps, block order simulator. Two attempts stay unused, because no form was predicted to give the three estimates.
+
+## Round 40, 2026-12-26 (r40-w3): four attempts, 34 in total, parked
+
+Attempt 27 was rebuilt unchanged with dumps (2756 bytes). The block order simulator gives exactly the order of its object code, so it was used to test each form before the compile.
+The two columns of marked lines come from a script of this visit (exact text, and text without register numbers and stack offsets). They cannot be compared with the counts of older rounds.
+
+| Total | Form | Bytes | Marked, exact | Marked, masked |
+|---|---|---|---|---|
+| 27 | rebuilt for comparison | 2756 | 397 | 232 |
+| 31 | `followsGround(owner)`, a static function template with one instance for each of its two calls, holds the owner test with early returns; the ground branch and the ceiling branch are nested `if`s; the first vehicle loop has a signed index; the last `else` of the refilter part has a trace | 2788 | 416 | 252 |
+| 32 | as 31, the function takes the `PhysicsBodyData` and reads the owner again for each test; no `const` cast | 2780 | 464 | 250 |
+| 33 (**patch**) | as 32, the `isCharacter` test and the four flag tests as two nested `if`s | 2796 | 355 | 217 |
+| 34 | as 33, the upper limit of the ground branch in an inline function with an early return instead of the trace | 2798 | 386 | 249 |
+
+**The third `isProjectile` call is solved.** Attempt 33 has the copy of the block that the simulator predicted in round 38, and 94 of 94 calls agree by target. The conditions are:
+
+- `height < limit` keeps 50 percent, because the owner test is a nested `if` behind it.
+- "Not a vehicle" has 39 percent. This is a call with an early return, and it needs a function that is still a call when the branches are predicted. A template with one instance for each call is inlined
+  late, because each instance has one caller. The height stays in r9.
+- "Is a character" has 71 percent. That needs `if (isCharacter) { if (flags) return true; }`. In one condition with `&&` the estimate is 50, and the copy is lost (attempts 31 and 32).
+
+Other results:
+
+- The signed index of the first vehicle loop gives retail's separate copy of the index (0x464 to 0x47a).
+- The trace in the last `else` raises the frequency of the car roof loop, and GCC moves the load of `s_world` out of the loop, as in retail. The registers of that part are still different.
+- An early return in a function that is inlined early gives no estimate (attempt 34: 50 percent instead of 39), because the function's own prediction pass has already removed it.
+- A `const` cast in front of the flag tests changes the code of the tests (attempt 31).
+
+Remaining differences of attempt 33, from the simulator (block numbers of the dump of attempt 33):
+
+1. The block with the middle of the box (44, frequency 49) must come before the ceiling owner test (56, frequency 56). Retail needs isCharacter (47) >= 44 >= 56. With 39 percent for the middle of the box, or
+   about 21 percent for `height < maxHeight`, the simulator gives it. 21 percent is a call together with an early return at the end of that branch.
+2. The first part of the pair loop (blocks 12 to 21) is about 0.4 times as frequent in retail.
+3. The loop end is copied behind the ground store; retail copies it behind the water part (0x3fe).
+4. Stack slots 0x10, 0x14, 0x18 and 0xc and the pair 0x24 and 0x28 are exchanged; the margin is in r9 in retail and in r10 here; the registers of the refilter loop (0x55c to 0x6be).
+
+Tools checked: aligned listing, call targets (94 of 94), profile and block order dumps, block order simulator, allocation dump. Two attempts of the visit stay unused, because no source form was
+found that gives the estimates of points 1 to 3. The function name `followsGround`, the split and the traces are inferred.
