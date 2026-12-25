@@ -1,0 +1,85 @@
+--- a/src/game/world/PhysicAttributes.cpp
++++ b/src/game/world/PhysicAttributes.cpp
+@@ -2475,24 +2475,17 @@
+ // Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
+ // of the unit, because it is the key function whose vtable retail keeps between those of
+ // DestructionListener and ContactListener.
+-bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+-{
+-    if (!hasFilter(first->filter) || !hasFilter(second->filter))
+-        return false;
+-    if (!((first->filter.categoryBits == 0 || second->filter.categoryBits == 0)
+-          && first->filter.groupIndex == second->filter.groupIndex)
+-        && ((first->filter.maskBits & second->filter.categoryBits) == 0
+-            || (first->filter.categoryBits & second->filter.maskBits) == 0)
+-        && first->filter.groupIndex != 999 && second->filter.groupIndex != 999)
+-        return false;
+-
+-    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
+-    if (!info1)
++static bool filtersMatch(const b2FilterData& first, const b2FilterData& second)
++{
++    if ((first.categoryBits == 0 || second.categoryBits == 0) && first.groupIndex == second.groupIndex)
+         return true;
+-    PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
+-    if (!info2)
+-        return true;
+-
++    if ((first.maskBits & second.categoryBits) != 0)
++        return (first.categoryBits & second.maskBits) != 0;
++    return false;
++}
++
++static bool ignoresOwner(PhysicsBodyData* info1, PhysicsBodyData* info2)
++{
+     if (info1->owner && info2->owner) {
+         Character* character = 0;
+         Vehicle* vehicle = 0;
+@@ -2505,19 +2498,42 @@
+         }
+         if (character && vehicle) {
+             if (reinterpret_cast<Vehicle*>(character->getVehicle()) == vehicle && (character->movementFlags & 0x20))
+-                return false;
++                return true;
+             if (vehicle->m_collision && !vehicle->driver && character->usesEnterFlags
+                 && (!character->enterFlags[0] || !character->enterFlags[1]
+                     || !character->enterFlags[2] || !character->enterFlags[3]))
+-                return false;
++                return true;
+         }
+         LevelObject* owner1 = info1->owner;
+         LevelObject* owner2 = info2->owner;
+         if (LevelObject::s_type[owner1->objectType] == 19 && owner1->carrier && owner1->carrier == owner2)
+-            return false;
++            return true;
+         if (LevelObject::s_type[owner2->objectType] == 19 && owner2->carrier && owner2->carrier == owner1)
+-            return false;
+-    }
++            return true;
++    }
++    return false;
++}
++
++bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
++{
++    const b2FilterData& filter1 = first->filter;
++    const b2FilterData& filter2 = second->filter;
++    if (filter1.categoryBits == 0 && filter1.groupIndex == 0 && filter1.maskBits == 0)
++        return false;
++    if (filter2.categoryBits == 0 && filter2.groupIndex == 0 && filter2.maskBits == 0)
++        return false;
++    if (!filtersMatch(filter1, filter2) && filter1.groupIndex != 999 && filter2.groupIndex != 999)
++        return false;
++
++    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
++    if (!info1)
++        return true;
++    PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
++    if (!info2)
++        return true;
++
++    if (ignoresOwner(info1, info2))
++        return false;
+ 
+     bool ignored = false;
+     float low1, high1, low2, high2;

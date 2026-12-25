@@ -14,12 +14,12 @@
          return *this;
      }
      quaternion& set(float x, float y, float z);
--    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
--    void toEulerDegree(vector3d<float>& euler) const;
-     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
-     vector3d<float> operator*(const vector3d<float>& v) const;
-+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
-+    void toEulerDegree(vector3d<float>& euler) const;
++    quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
++    vector3d<float> operator*(const vector3d<float>& v) const;
+     quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+     void toEulerDegree(vector3d<float>& euler) const;
+-    quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+-    vector3d<float> operator*(const vector3d<float>& v) const;
      float X, Y, Z, W;
  };
  
@@ -35,9 +35,9 @@
  
  struct b2Vec2 {
      b2Vec2() {}
--    b2Vec2(float x, float y) : x(x), y(y) {}
-     void Set(float x_, float y_) { x = x_; y = y_; }
-+    b2Vec2(float x, float y) : x(x), y(y) {}
++    void Set(float x_, float y_) { x = x_; y = y_; }
+     b2Vec2(float x, float y) : x(x), y(y) {}
+-    void Set(float x_, float y_) { x = x_; y = y_; }
      float LengthSquared() const { return x * x + y * y; }
      float Length() const { return sqrtf(x * x + y * y); }
      float x, y;
@@ -196,16 +196,16 @@
      b2Vec2 vertices[12];
      int vertexCount;
  };
-@@ -1578,7 +1644,7 @@
+@@ -1582,7 +1648,7 @@
  // Data of this file, in retail .bss order. The material indices other than the road's are
  // initialised data; they stay declared only.
  
 -static int numContacts __attribute__((used));
 +static int numContacts;
  
- // Reserve the retail place of FillPointsFromZone's function-local statics (guards and
- // material tables); that function is not reconstructed here.
-@@ -3488,6 +3554,268 @@
+ int PhysicAttributes::s_meshBufferCnt;
+ unsigned short*** PhysicAttributes::s_neighbors;
+@@ -3504,6 +3570,268 @@
      numContacts = 0;
  }
  

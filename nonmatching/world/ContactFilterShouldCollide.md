@@ -1,5 +1,9 @@
 # ContactFilter::ShouldCollide research
 
+**Current state (round 36, 2026-12-25, 15 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 15: 2852 bytes against 2884, 2315 different,
+1187 marked lines (form 7: 1232). It follows retail's blocks from the start to +0x15a, apart from the places listed in "Round 36". The unit keeps form 7,
+because a form in the unit must have 2884 bytes.
+
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
 Form 5 compiles to 2860 bytes, 1312 listing lines against 1331; 1545 lines of the
@@ -168,3 +172,39 @@ The form in the unit was rebuilt unchanged: 2884 bytes, 2372 different, 1232 mar
 Tools checked: aligned listing (the first difference after the frame size is still the category test at +0x24), call targets (88 of 88). The simulator was
 not run again, because round 34 showed that changed estimates alone do not give the order of the first blocks. `UpdateManagedBroadPhase` needs a call
 that vanishes after the prediction pass, as this function does; the call has not been identified in either.
+
+## Round 36, 2026-12-25 (r36-w2): six attempts, 15 in total, parked at the limit of the visit
+
+Form 7 was rebuilt unchanged: 2884 bytes, 2372 different, 1232 marked lines.
+
+| Total | Change | Bytes | Different | Marked |
+|---|---|---|---|---|
+| 10 | category test in a static function `filtersCollide`; `isEmptyFilter` tests | 2880 | 2376 | 1183 |
+| 11 | as 10, `(first == 0 \|\| second == 0) && same group` as one condition | 2868 | 2365 | 1181 |
+| 12 | as 11, empty filters in two `if`s; second mask test in a `return` behind the first | 2856 | 2339 | 981 |
+| 13 | as 12, mask tests in a small inline predicate, empty filters compared directly | 2812 | 2338 | 1079 |
+| 14 | category and mask tests in a static function `filtersMatch`, the 999 tests in the caller; filters through references | 2840 | 2339 | 1231 |
+| 15 (**patch**) | as 14, the character, vehicle and carrier tests in a static function `ignoresOwner` | 2852 | 2315 | 1187 |
+
+Attempt 12 has the lowest count of marked lines, but its block order at the start is wrong. Attempt 15 is kept because its estimates and the order of the first
+blocks are retail's; the count rises through later blocks that moved.
+
+**What the calls that vanish are.** A static function that is not declared `inline` and has one caller is inlined only after the branches are predicted. Until then it is a
+call. With `ignoresOwner` behind the second null test, that test gets 22 percent. This is the value of 21.65 that round 32 derived from the retail order.
+
+Causes confirmed by the dumps and the listing:
+
+- The first mask test needs 39 percent for the second one. `if (mask test) return (second mask test) != 0;` gives it, but only when the function that holds it is inlined
+  late. An early inlined predicate loses the estimate (attempt 13), and a `return` with `||` puts it behind the second test (attempt 12).
+- `if (category && group && mask all zero) return false;` in the function itself gives 39 percent for the last test. With the predicate `isEmptyFilter` it stays 50.
+  The filters must be read through references; otherwise GCC reads group and mask as one word (attempt 13).
+- The group comparison appears twice in retail because the block order pass copies it. One comparison in the source is enough. This corrects round 34.
+
+Remaining differences of attempt 15 in the first part:
+
+1. The second mask test and the second copy of the group comparison (retail 0x7c to 0x92) stand further back.
+2. Retail sets the result to 0 before the compare of the second 999 test (0x66) and has separate zero results for the carrier tests. Ours shares one.
+3. The frame is 420 bytes against 428, and retail spills the upper height of the second object (0x15c).
+
+Next step: start from the patch. Find what separates the zero results. Then look at the live ranges of the heights and bounds, which decide the frame.
+The function names and the split into functions are inferred.

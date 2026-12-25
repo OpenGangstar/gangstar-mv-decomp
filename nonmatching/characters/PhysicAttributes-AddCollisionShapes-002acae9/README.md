@@ -1,7 +1,7 @@
 # PhysicAttributes::AddCollisionShapes research
 
 **Current state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
-different, and applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` (commit 3397a89a). It has retail's call targets and retail's blocks in retail's order; what differs is register
+different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
 allocation. See "Round 32" at the end.
 
 Parked on 2026-12-25 after 12 attempts; see the return visit below. Inactive patch against `src/game/world/PhysicAttributes.cpp` for
