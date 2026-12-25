@@ -295,3 +295,9 @@ index a4ea909e..94a90dfd 100644
 ```
 
 Free recheck 2026-12-25 (not counted): `LevelObjectTestRay.cpp` in today's `LevelObject.cpp`: 7972/7908, 5746 differing bytes.
+
+## Round 32 (2026-12-25, r32-w4): note read only, nothing rebuilt or compiled, 15 attempts in total
+
+Two effects proved by matches in this round may help the next visit. A repeated test that GCC removes after the profile pass lowers the blocks
+behind it without an instruction, which could bring the second TestPoint block (119) below the back-hit block (66 to 109). An int that holds a bool
+call and is tested with `> 0` adds the 73 percent estimate, which would raise `frontHit || backHit`. Neither was tried here.
