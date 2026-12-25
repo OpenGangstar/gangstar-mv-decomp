@@ -41,3 +41,11 @@ Causes confirmed in the dumps:
 - Retail therefore needs both: a frequency of 26 to 52 for the block, and the extra join for the constant 0.
 - The register difference (retail: `excess` r5, handle r6, `volume` r8; here r6, r8, r5) does not follow from the block order. It is the same in
   all three forms.
+
+## Round 30 (r30-w3): nothing new compiled, parked
+
+The saved form was rebuilt unchanged (464 bytes, 144 differing outside relocations). The arithmetic of the threaded frequencies excludes the
+simple sources. With a clamp in sequence both tests are predicted at 50 percent, and because threading also corrects the branch
+probabilities, everything that is not the constant 0 goes to the constant 1. The share of the plain value is `105 * p - 52`, where p is the
+probability of `volume < 1`. So p must be above 0.5. An early return in a `min` helper that is inlined late gives 0.39 for the retail
+comparison `a < b ? a : b`, which is the wrong direction. The registers also stay unexplained. Attempts in total: unchanged.
