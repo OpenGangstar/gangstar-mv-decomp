@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 18c39fd4..e16476ad 100644
+index 462a9866..c4b8b229 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -2379,6 +2379,93 @@ float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehic
+@@ -2676,6 +2676,93 @@ float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehic
      return -999999.0f;
  }
  
@@ -37,11 +37,11 @@ index 18c39fd4..e16476ad 100644
 +        const unsigned short ownSurface = current.surface;
 +        const unsigned short ownRegion = current.region;
 +        const unsigned short index = ownSurface / 3;
-+        const unsigned short link = s_neighbors[ownRegion][edge][index];
++        const unsigned int link = s_neighbors[ownRegion][edge][index];
 +        int surface = (link & 0x1fff) * 3;
 +        if (surface == kNoSurface)
 +            continue;
-+        unsigned short region = link >> 13;
++        int region = link >> 13;
 +        for (int k = 0; k < 3; ++k) {
 +            const unsigned short candidate = s_heightmapIndex[region][surface + k];
 +            if (candidate != s_heightmapIndex[ownRegion][ownSurface]
@@ -53,28 +53,26 @@ index 18c39fd4..e16476ad 100644
 +        }
 +
 +        int previousSurface = ownSurface;
-+        unsigned short previousRegion = ownRegion;
++        int previousRegion = ownRegion;
 +        unsigned short** neighbors = s_neighbors[region];
 +        bool finished = false;
 +        while (!finished) {
 +            for (int j = 0; j < 3; ++j) {
-+                const unsigned short next = neighbors[j][surface / 3];
++                const unsigned int next = neighbors[j][surface / 3];
 +                const int nextSurface = (next & 0x1fff) * 3;
 +                if (nextSurface == kNoSurface) {
 +                    finished = true;
 +                    break;
 +                }
-+                const unsigned short nextRegion = next >> 13;
++                const int nextRegion = next >> 13;
 +                if (previousRegion == nextRegion && previousSurface == nextSurface)
 +                    continue;
 +                const unsigned short* const nextIndices = s_heightmapIndex[nextRegion];
 +                for (int k = 0; k < 3; ++k) {
 +                    if (nextIndices[nextSurface + k] == vertices[edge]) {
 +                        const unsigned short candidate = nextIndices[nextSurface + (k + 2) % 3];
-+                        if (candidate == vertices[0] || candidate == vertices[1]
-+                            || candidate == vertices[2]) {
-+                            finished = true;
-+                        } else {
++                        if (candidate != vertices[0] && candidate != vertices[1]
++                            && candidate != vertices[2]) {
 +                            AddCollisionShapes(slot, candidate);
 +                            previousRegion = region;
 +                            region = nextRegion;
@@ -82,6 +80,8 @@ index 18c39fd4..e16476ad 100644
 +                            previousSurface = surface;
 +                            surface = nextSurface;
 +                            j = 0;
++                        } else {
++                            finished = true;
 +                        }
 +                        break;
 +                    }
