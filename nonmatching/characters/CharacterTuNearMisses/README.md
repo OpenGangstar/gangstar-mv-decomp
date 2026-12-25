@@ -346,3 +346,14 @@ since round 25. Its last difference was the order of seven stack slots, which de
   (call and early return without the pointer estimate), but retail compares the vehicle itself with 0, so a separate flag does not fit. No form follows.
 - `Update` (total still 5): only the saved source and the notes were read. At least six separate block or register differences are left. The `coverLocked` arm keeps 29% as `&&` and as nested tests.
 - `pollForCover` (total still 6): not opened beyond the notes.
+
+## Round 31 (r31-w2)
+
+- `getClosestVehicleFrom`: 2 attempts, total 8. The saved form (600 / 588, 441 differing) stays.
+  - A local `found` set to true under `if (closest)` and tested after it, to hide the pointer estimate: 600 / 588, 441 differing, the same code as the saved form.
+    The test gets 39% as wanted, but `vrp1` threads both paths through it, and the ray block is merged into the threaded copy, which has the sum of its edges (765).
+  - `found` true at the start and cleared under `if (!closest)`, with the filter in the inline member of attempt 6: 612 / 588, 462 differing. The reused join also has 765.
+  - So a flag cannot lower the frequency of the ray block: a join with a PHI gives its own frequency to the block behind it. Only a test that GCC folds (an empty block, removed as a forwarder)
+    leaves the lower frequency. The block must come below 450 (half of the 900 of the entry). Two folded pointer tests give about 454 to 570, so this needs an unlikely number of them.
+- `grabAllInOne`: no attempt, total 7. The IRA dump of the best form was read. Ours colours `info` first (r5), then the count (r6), with the start of the vector in r1, the GOT offset in r0 and the doubled
+  index in ip. Retail has the count in r5, `info` in r6, the doubled index in r0, the GOT offset in r8 and the start in ip, and uses r1 for nothing across the loop. No source form that predicts this order was found.
