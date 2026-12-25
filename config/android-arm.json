@@ -35289,6 +35289,10 @@
           "kind": "code",
           "address": "0x358025"
         },
+        "_ZN11MenuManager8_zoomMapERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
+          "kind": "code",
+          "address": "0x358031"
+        },
         "_ZN11MenuManager7initMapEv": {
           "kind": "code",
           "address": "0x3583d1"
@@ -35326,11 +35330,6 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN11MenuManager8_zoomMapERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
-          "address": "0x358031",
-          "size": 928,
-          "sha256": "a145d55f4eb1815b2fe92f55e6b5b25cebd574129be08abdb66c9b7a9f473798"
         },
         "_ZN12TargetMarker11getInstanceEv": {
           "address": "0x2bba91",
@@ -35481,6 +35480,18 @@
           "address": "0x32b8fd",
           "size": 8,
           "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
         }
       },
       "external_globals": {

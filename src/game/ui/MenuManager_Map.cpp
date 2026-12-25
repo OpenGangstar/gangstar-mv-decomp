@@ -667,6 +667,85 @@ void MenuManager::_positionMapOnPoint(glitch::core::vector2d<float>& point)
     map->bottom = bottom;
 }
 
+// Turns the change in pinch distance into a clamped zoom step. When the zoom
+// changes, the window keeps its centre while the map is rescaled, is clamped to
+// the scaled map plus the margins, and is copied to the Map.
+void MenuManager::_zoomMap(const MapPointList& points)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0;
+    float scaleY = 0;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    int marginX = width / 3;
+    int marginY = height / 8;
+    const Point2D<short>* first = points.front();
+    const Point2D<short>* last = points.back();
+    float x = static_cast<float>(first->x - last->x);
+    float y = static_cast<float>(first->y - last->y);
+    y /= scaleY;
+    x /= scaleX;
+    int distance = static_cast<int>(sqrtf(x * x + y * y));
+    int delta = distance - previousDistance;
+    if (delta < 0)
+        delta = -delta;
+    float oldZoom = zoom;
+    if (distance < previousDistance) {
+        zoom += delta * zoomStep;
+        if (zoom >= maximumZoom)
+            zoom = maximumZoom;
+    } else if (distance > previousDistance) {
+        zoom -= delta * zoomStep;
+        if (zoom <= minimumZoom)
+            zoom = minimumZoom;
+    }
+    previousDistance = distance;
+    if (zoom != oldZoom) {
+        const MapTexture* texture = Map::getInstance()->texture;
+        float extraX = (scaleX - 1.0f) * 480.0f;
+        float extraY = (scaleY - 1.0f) * 320.0f;
+        int viewY = static_cast<int>(top + height / 2 + extraY * -0.5f);
+        int viewX = static_cast<int>(left + width / 2 + extraX * -0.5f);
+        float sourceWidth = static_cast<float>(texture->width);
+        float textureWidth = extraX + sourceWidth;
+        float oldInverse = 1.0f / oldZoom;
+        float sourceHeight = static_cast<float>(texture->height);
+        float textureHeight = extraY + sourceHeight;
+        float inverse = 1.0f / zoom;
+        int scaledWidth = static_cast<int>(textureWidth * inverse);
+        int scaledHeight = static_cast<int>(textureHeight * inverse);
+        float mapWidth = static_cast<float>(scaledWidth);
+        float mapHeight = static_cast<float>(scaledHeight);
+        float ratioY = viewY / (oldInverse * textureHeight);
+        float ratioX = viewX / (textureWidth * oldInverse);
+        int centerY = static_cast<int>(mapHeight * ratioY);
+        int centerX = static_cast<int>(mapWidth * ratioX);
+        left = static_cast<int>(centerX - width / 2 + extraX * 0.5f);
+        top = static_cast<int>(centerY - height / 2 + extraY * 0.5f);
+        right = left + width;
+        bottom = top + height;
+        if (left <= -marginX) {
+            left = -marginX;
+            right = width - marginX;
+        } else if (right >= static_cast<int>(textureWidth * (1.0f / zoom)) + (scaleX - 1.0f) * 480.0f + marginX / 3) {
+            left = static_cast<int>(scaledWidth - width + (scaleX - 1.0f) * 480.0f + marginX / 3);
+            right = static_cast<int>(scaledWidth + (scaleX - 1.0f) * 480.0f + marginX / 3);
+        }
+        if (top <= -marginY) {
+            top = -marginY;
+            bottom = height - marginY;
+        } else if (bottom >= scaledHeight + (scaleY - 1.0f) * 320.0f + marginY) {
+            top = static_cast<int>(scaledHeight - height + (scaleY - 1.0f) * 320.0f + marginY);
+            bottom = static_cast<int>(scaledHeight + (scaleY - 1.0f) * 320.0f + marginY);
+        }
+        Map* map = Map::getInstance();
+        map->left = left;
+        map->top = top;
+        map->right = right;
+        map->bottom = bottom;
+    }
+    Map::getInstance()->scale = zoom;
+}
+
 // Draws the icon of every shown object inside the window, then the target marker. The icons move
 // left by the scaled iPad offset.
 void MenuManager::_drawMap() const
