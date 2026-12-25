@@ -1,5 +1,15 @@
 # MenuManager::setText(eText, const char*, int*) research
 
+## Update 2026-12-25: matched
+
+`src/game/ui/MenuManager.cpp`, unit `tu-menu-manager`: 0x354e08 (1,132 bytes), linked and exact, 13 attempts in all. The verifier rule
+that was missing exists since got-tools-v3.7.19 (`"kind": "global"` parts, see `docs/BUILDING.md`). It differs from the proposal below in
+two points: the constants follow the `unit_global` rules and are not listed in `extra_definitions`, and `MenuManager::update` may use
+`s_cheatActivationSequence` through its GOT slot. The three constants earn no credit.
+
+The patch below spelled the binding of `gameswf::as_value::set_double` as `_ZN8gameswf...`; the retail name is `_ZN7gameswf8as_value10set_doubleEd`.
+The patches and the older source file that the notes name were removed after the match.
+
 ## Update 2026-12-25 (r31-w5): retail `.rodata` reproduced, one verifier rule is missing
 
 `MenuManagerSetText-attempt13-ready.patch` replaces the attempt 13 patch. It holds the source and the config rows of `tu-menu-manager`.

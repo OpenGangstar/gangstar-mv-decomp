@@ -539,6 +539,7 @@ public:
 
     as_value& operator=(const as_value& other);
     void set_string(const char* text);
+    void set_double(double value);
     double to_number() const;
     void drop_refs();
 
@@ -558,7 +559,7 @@ public:
     virtual void slot4();
     virtual void slot5();
     virtual void slot6();
-    virtual void slot7();
+    virtual bool set_member(const tu_string& name, const as_value& value); // +28
     virtual bool get_member(const tu_string& name, as_value* value); // +32
     virtual void slot9();
     virtual void slot10();
@@ -1561,8 +1562,33 @@ struct GlyphOptimizerEntry {
 class MenuManager {
 public:
     // Underlying range left at int width; Miami uses 23 slots.
-    enum eText { TextFirst = 0, TextForceInt = 0x7fffffff };
-    enum { TextCount = 23 };
+    enum eText {
+        CarName,
+        Copyright,
+        CutsceneDialog,
+        CutsceneSkipButton,
+        FailureEvent,
+        FailureCause,
+        FailureTouchScreen,
+        LoadingTitle,
+        LoadingPerc,
+        MissionObjective,
+        NewMissionObjective,
+        MissionCompleted,
+        MissionTitle,
+        RaceTimer,
+        SplashTouchScreen,
+        SplashMoreGames,
+        Timer,
+        Warning,
+        Disclaimer,
+        RacePosition,
+        ChrName1,
+        ChrName2,
+        LoadingCinema,
+        TextCount,
+        TextForceInt = 0x7fffffff
+    };
 
     MenuManager();
     virtual ~MenuManager();
@@ -1662,6 +1688,8 @@ public:
     static const int s_cheatActivationSequence[8];
     static Structs::CarRental** s_CarRentalData;
     static int s_CarRentalDataCount;
+    static const int s_GlypOptimizerDataCount;
+    static const int s_WeaponShopDataCount;
 
 private:
     struct OwnedBuffer {
@@ -1713,7 +1741,7 @@ private:
     bool cheatsUnlockAllowed; // +475
     bool tutorialActive; // +476
     unsigned int consumedCursorCount; // +480
-    int unknown484;
+    int dialogY;
     gameswf::array<MenuWidget*> widgets; // +488
     bool unknown500;
     unsigned char unknown501[3];
@@ -1746,14 +1774,22 @@ static const char hideChapterIntroMethod[]
     __attribute__((section(".rodata._ZL22hideChapterIntroMethod"))) = "hideChapterIntro";
 static const char menuFXSmallFontOpen[]
     __attribute__((section(".rodata._ZL19menuFXSmallFontOpen"))) = "<font size=\"90%%\">";
+static const char warningTextName[]
+    __attribute__((section(".rodata._ZL15warningTextName"))) = "Texts.txtWarning";
+static const char disclaimerTextName[]
+    __attribute__((section(".rodata._ZL18disclaimerTextName"))) = "Texts.txtDisclaimer";
+static const char racePositionTextName[]
+    __attribute__((section(".rodata._ZL20racePositionTextName"))) = "Texts.txtRacePosition";
+static const char chrName1TextName[]
+    __attribute__((section(".rodata._ZL16chrName1TextName"))) = "Texts.txtChrName1";
+static const char chrName2TextName[]
+    __attribute__((section(".rodata._ZL16chrName2TextName"))) = "Texts.txtChrName2";
+static const char loadingCinemaTextName[]
+    __attribute__((section(".rodata._ZL21loadingCinemaTextName"))) = "Texts.txtLoadingCinema";
+static const char textHeightMember[]
+    __attribute__((section(".rodata._ZL16textHeightMember"))) = "textHeight";
 static const char optionGameSettingsStateName[]
     __attribute__((section(".rodata._ZL27optionGameSettingsStateName"))) = "OptionGameSettings";
-static const char dialogArrowName[]
-    __attribute__((section(".rodata._ZL15dialogArrowName"))) = "dialogArrow";
-static const char textsName[]
-    __attribute__((section(".rodata._ZL9textsName"))) = "Texts";
-static const char textWidthMember[]
-    __attribute__((section(".rodata._ZL15textWidthMember"))) = "textWidth";
 static const char menuManagerSourcePath[]
     __attribute__((section(".rodata._ZL21menuManagerSourcePath"))) = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuManager.cpp";
 static const char emptyTexturePath[]
@@ -1820,6 +1856,9 @@ TouchRegion MenuManager::s_cheatActivationZones[2];
 Structs::CarRental** MenuManager::s_CarRentalData;
 int MenuManager::s_CarRentalDataCount;
 int MenuManager::s_currentSequenceId;
+const int MenuManager::s_GlypOptimizerDataCount = 14;
+const int MenuManager::s_WeaponShopDataCount = 12;
+const int MenuManager::s_cheatActivationSequence[8] = { 0, 0, 1, 1, 0, 1, 1, 0 };
 
 void MenuManager::resetSwipe()
 {
@@ -2014,36 +2053,128 @@ void MenuManager::setMenuFXText(const char* name, const char* text, bool html, b
     setMenuFXText(menuFX->Find(name), text, html, resize);
 }
 
-// Reads the "textWidth" member of the chosen text clip and returns it as an
-// int, or -1 when there is no clip. Retail builds it with -fstack-protector.
-int MenuManager::getTextWidth(eText text) const
+// Shows a text in its clip, or hides the clip when there is no text. height receives the height
+// of the shown text. The cutscene dialog is moved up when it would leave the screen.
+bool MenuManager::setText(eText slot, const char* text, int* height)
 {
-    gameswf::character* clip = textClips[text];
-    if (!clip)
-        return -1;
+    if (static_cast<unsigned int>(slot) >= TextCount)
+        return false;
+    gameswf::character* clip = textClips[slot];
+    if (!clip) {
+        switch (slot) {
+        case CarName:
+            textClips[CarName] = menuFX->Find("Texts.txtCarName");
+            break;
+        case Copyright:
+            textClips[Copyright] = menuFX->Find("Texts.txtCopyright");
+            break;
+        case CutsceneDialog:
+            textClips[CutsceneDialog] = menuFX->Find("Texts.txtCutsceneDialog");
+            if (dialogY == -1) {
+                gameswf::as_value y;
+                textClips[CutsceneDialog]->get_member(gameswf::tu_string("_y"), &y);
+                dialogY = static_cast<int>(y.to_number());
+            }
+            break;
+        case CutsceneSkipButton:
+            textClips[CutsceneSkipButton] = menuFX->Find("Texts.txtCutsceneSkipButton");
+            break;
+        case FailureEvent:
+            textClips[FailureEvent] = menuFX->Find("Texts.txtFailureEvent");
+            break;
+        case FailureCause:
+            textClips[FailureCause] = menuFX->Find("Texts.txtFailureCause");
+            break;
+        case FailureTouchScreen:
+            textClips[FailureTouchScreen] = menuFX->Find("Texts.txtFailureTouchScreen");
+            break;
+        case LoadingTitle:
+            textClips[LoadingTitle] = menuFX->Find("Texts.txtLoadingTitle");
+            break;
+        case LoadingPerc:
+            textClips[LoadingPerc] = menuFX->Find("Texts.txtLoadingPerc");
+            break;
+        case MissionObjective:
+            textClips[MissionObjective] = menuFX->Find("Texts.txtMissionObjective");
+            break;
+        case NewMissionObjective:
+            textClips[NewMissionObjective] = menuFX->Find("Texts.txtNewMissionObjective");
+            break;
+        case MissionCompleted:
+            textClips[MissionCompleted] = menuFX->Find("Texts.txtMissionCompleted");
+            break;
+        case MissionTitle:
+            textClips[MissionTitle] = menuFX->Find("Texts.txtMissionTitle");
+            break;
+        case RaceTimer:
+            textClips[RaceTimer] = menuFX->Find("Texts.txtRaceTimer");
+            break;
+        case SplashTouchScreen:
+            textClips[SplashTouchScreen] = menuFX->Find("Texts.txtSplashTouchScreen");
+            break;
+        case SplashMoreGames:
+            textClips[SplashMoreGames] = menuFX->Find("Texts.txtSplashMoreGames");
+            break;
+        case Timer:
+            textClips[Timer] = menuFX->Find("Texts.txtTimer");
+            break;
+        case Warning:
+            textClips[Warning] = menuFX->Find(warningTextName);
+            break;
+        case Disclaimer:
+            textClips[Disclaimer] = menuFX->Find(disclaimerTextName);
+            break;
+        case RacePosition:
+            textClips[RacePosition] = menuFX->Find(racePositionTextName);
+            break;
+        case ChrName1:
+            textClips[ChrName1] = menuFX->Find(chrName1TextName);
+            break;
+        case ChrName2:
+            textClips[ChrName2] = menuFX->Find(chrName2TextName);
+            break;
+        case LoadingCinema:
+            textClips[LoadingCinema] = menuFX->Find(loadingCinemaTextName);
+            break;
+        default:
+            return false;
+        }
+        clip = textClips[slot];
+        if (!clip)
+            return false;
+    }
+
+    if (!clip->get_visible() && text)
+        ++transitionStep;
+    else if (clip->get_visible() && !text)
+        --transitionStep;
+    textClips[slot]->set_visible(text != 0);
+    texts[slot] = text;
+    if (!text)
+        return true;
+
+    setMenuFXText(textClips[slot], text, true, false);
     gameswf::as_value value;
-    clip->get_member(gameswf::tu_string(textWidthMember), &value);
-    return static_cast<int>(value.to_number());
-}
-
-void MenuManager::showTexts()
-{
-    menuFX->SetVisible(textsName, true);
-}
-
-void MenuManager::hideTexts()
-{
-    menuFX->SetVisible(textsName, false);
-}
-
-void MenuManager::hideDialogArrow()
-{
-    menuFX->SetVisible(dialogArrowName, false);
-}
-
-void MenuManager::showDialogArrow()
-{
-    menuFX->SetVisible(dialogArrowName, true);
+    const bool wantsHeight = height != 0;
+    // An int, not a bool: only then does the compiler join both tests into one, as retail does.
+    const int isDialog = slot == CutsceneDialog;
+    if (height != 0 || isDialog) {
+        textClips[slot]->get_member(gameswf::tu_string(textHeightMember), &value);
+        int textHeight = static_cast<int>(value.to_number());
+        if (wantsHeight)
+            *height = textHeight;
+        if (isDialog) {
+            textHeight += 4;
+            if (wantsHeight)
+                *height = textHeight;
+            int y = dialogY;
+            if (textHeight > 320 - y)
+                y = 314 - textHeight;
+            value.set_double(y);
+            textClips[slot]->set_member(gameswf::tu_string("_y"), value);
+        }
+    }
+    return true;
 }
 
 bool MenuManager::setText(eText slot, int textId, int* arguments)
@@ -2062,6 +2193,38 @@ bool MenuManager::setText(eText slot, int textId, int* arguments)
         return true;
     }
     return false;
+}
+
+void MenuManager::showDialogArrow()
+{
+    menuFX->SetVisible("dialogArrow", true);
+}
+
+void MenuManager::hideDialogArrow()
+{
+    menuFX->SetVisible("dialogArrow", false);
+}
+
+void MenuManager::hideTexts()
+{
+    menuFX->SetVisible("Texts", false);
+}
+
+void MenuManager::showTexts()
+{
+    menuFX->SetVisible("Texts", true);
+}
+
+// Reads the "textWidth" member of the chosen text clip and returns it as an
+// int, or -1 when there is no clip. Retail builds it with -fstack-protector.
+int MenuManager::getTextWidth(eText text) const
+{
+    gameswf::character* clip = textClips[text];
+    if (!clip)
+        return -1;
+    gameswf::as_value value;
+    clip->get_member(gameswf::tu_string("textWidth"), &value);
+    return static_cast<int>(value.to_number());
 }
 
 // Shows or hides the clip of the state on top of the menu stack.
@@ -2324,7 +2487,7 @@ MenuManager::MenuManager()
       repairCost(0), touchCount(0), menuFX(0), transitionTimer(0), transitionPending(false),
       clearingFocus(false), transitionStep(23), asianFont(false), animsEnabled(true),
       cheatsUnlocked(true), cheatsUnlockAllowed(true), tutorialActive(false),
-      consumedCursorCount(0), unknown484(-1), unknown500(false), unknown504(false),
+      consumedCursorCount(0), dialogY(-1), unknown500(false), unknown504(false),
       chapter(0)
 {
     memset(textClips, 0, sizeof(textClips));
