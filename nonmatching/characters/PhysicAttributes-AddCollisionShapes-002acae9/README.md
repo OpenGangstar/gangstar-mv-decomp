@@ -128,3 +128,23 @@ What is left: retail gives `fp` to the address of `direction` and keeps `this` a
 stack. In form 14 the priorities are 203 for `this` (cost 4,272), 189 for the address of `first` (4,160) and 165 for the
 address of `direction` (3,808). The code that sets the corners must become 10 to 20 percent less frequent against the
 edge loop. The estimates to look at are the two facing tests (50 percent each) and the 66.7 percent of the edge loop.
+
+## Round 34, 2026-12-25: no attempt used (15 in total); parked
+
+Attempt 14 was merged into the present unit and rebuilt unchanged with dumps: 1,872 bytes, as before.
+`GetLinearVelocity` returns by value in the unit now; this changes nothing here. The patch no longer
+applies by itself, because the unit has its own `b2FilterData` and wider views of `b2Body`; keep the
+versions of the unit and add `CreateShape`.
+
+The allocator dump corrects the last paragraph of round 32. The pseudo with priority 165 (cost 3,808)
+is the GOT base, not the address of `direction`. The address of `direction` has a memory cost of 1,296 in the
+edge loop and little outside it, against 4,224 for the address of `first` and 4,424 for `this` in the
+triangle loop. It is therefore far behind, not 10 to 20 percent. A lower frequency of the corner code
+does not change this order: `this` is used in the edge loop as well and would gain in the same way.
+In retail `r9` holds corner values in the triangle loop and `m_infoCount` in the body scan, and `fp` holds the
+address of `direction` in the whole function. No change of frequencies was found that gives this, so the
+two facing tests and the 66.7 percent edge are no longer the thing to look for.
+
+Tools checked: aligned listing, call targets, frequencies of the final dump, allocator dump. The block order
+already agrees, so the block order simulator has nothing to say. Next step: find a source form in which `this`
+and the address of `first` have fewer uses, or in which the address of `direction` is used by the corner code.
