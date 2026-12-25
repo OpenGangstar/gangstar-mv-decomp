@@ -150,3 +150,12 @@ value and that the RTL pass `cse1` turns into a copy.
 
 Tools of the round 35 list that were checked: they change block frequencies, inlining or SSA names. The difference left does not depend on any of these: the
 first criterion of the sort is the register count. By-value arguments and helpers for the call are removed by copy propagation before expansion.
+
+## Round 36, 2026-12-25 (r36-w3): rebuilt with dumps, no attempt used (19 in total), parked
+
+The patch (attempt 16) still applies and gives 420 bytes, 80 different, 8 of 8 calls. The allocator dump is the same as in rounds 34 and 35: in the region of the outer loop the vertex is
+coloured first and takes r1, and the counter takes ip.
+
+A conversion of the vertex that survives until the call would give the argument a register of its own. The redundancy pass removes `(unsigned short)(int)value`
+whenever the call is directly behind the break, and the test of the counter after the loop is threaded before that pass, so the variants with an `int` vertex, a returned value or a
+sentinel all lead back to attempt 17. No form was compiled.

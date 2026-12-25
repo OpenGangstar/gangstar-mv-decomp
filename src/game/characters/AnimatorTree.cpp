@@ -149,6 +149,19 @@ void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
 
 class AnimationManager {
 public:
+    struct Clip {
+        bool loop;                              // +0
+        bool playing;                           // +1
+        unsigned char unknown02[8 - 2];
+        int clip;                               // +8
+        unsigned char unknown0c[16 - 12];
+        float scale;                            // +16
+        int syncGroup;                          // +20
+        int animation;                          // +24
+    };
+
+    static bool isBlend2Animation(int animation);
+    static bool isBlend9Animation(int animation);
     static bool isSynchronizable(int animation, int other);
 };
 
@@ -170,6 +183,7 @@ class CustomSceneNodeAnimatorSet : public glitch::collada::CSceneNodeAnimatorSet
 class CustomSceneNodeAnimatorSnapShot : public CustomSceneNodeAnimatorSet {
 public:
     void GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other);
+    void CaptureFrame();
     void PrepareForCapture(glitch::scene::ISceneNode* node);
 };
 
@@ -302,6 +316,8 @@ public:
     virtual float getScale();                   // +76
 
     int frame;                                  // +4
+    unsigned char unknown08[16 - 8];
+    int firstFrame;                             // +16
 };
 
 class Animator {
@@ -441,6 +457,8 @@ public:
     void setBlend2_5Weights(int clip, float amount, float direction);
     void createTrees(glitch::scene::ISceneNode* node, SceneAnimationSet* set, bool blend, bool snapShot);
     void selectTree(bool sub, bool keepState);
+    void switchAnimation(int filterStart, AnimationManager::Clip* main, int transition,
+                         AnimationManager::Clip* sub, int filterEnd);
     bool update(int elapsed, int animation, int other);
 
 private:
@@ -818,6 +836,152 @@ bool AnimatorTreeSelector::update(int elapsed, int animation, int other)
     node->weights[0] = 1.0f - weight;
     mixer->weights[1] = weight;
     return true;
+}
+
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but makes its branch less likely.
+template <typename T>
+struct AnimatorTreeTrace {
+    static void event() {}
+};
+extern template struct AnimatorTreeTrace<int>;
+
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+void AnimatorTreeSelector::switchAnimation(int filterStart, AnimationManager::Clip* main,
+                                           int transition, AnimationManager::Clip* sub,
+                                           int filterEnd)
+{
+    baseTree = 0;
+    bool blend2 = false;
+    if (AnimationManager::isBlend2Animation(main->animation)) {
+        blend2 = true;
+        sub = main;
+        filterEnd = 0;
+    }
+
+    int clip2;
+    int clip3;
+    if (sub) {
+        if (AnimationManager::isBlend9Animation(sub->animation) ||
+            AnimationManager::isBlend2Animation(sub->animation)) {
+            baseTree = 4;
+            clip2 = sub->clip;
+            clip3 = sub->clip;
+        } else if (sub->clip >= 0) {
+            baseTree = 2;
+        }
+    }
+
+    int mainFrame = 0;
+    if (animators[0] && main->loop &&
+        main->clip == animators[0]->getControl()->getClip())
+        mainFrame = animators[0]->getControl()->frame;
+
+    bool hasSub = sub != 0;
+    float weight0 = 0.5f;
+    float weight1 = 0.5f;
+    float weight2 = 0.5f;
+    float weight3 = 0.5f;
+    int subFrame = 0;
+    if (hasSub) {
+        const bool playing = animators[1] != 0;
+        bool synchronizable = false;
+        if (playing)
+            synchronizable = AnimationManager::isSynchronizable(main->syncGroup, sub->syncGroup);
+        else
+            trace(AnimatorTreeTrace<int>::event);
+        if (synchronizable) {
+            int start = animators[0]->getControl()->getFrame();
+            int frame = animators[0]->getControl()->frame;
+            subFrame = frame + animators[1]->getControl()->getFrame() - start;
+            if (baseTree == 4) {
+                weight0 = blenders[1]->weights[0];
+                weight1 = blenders[1]->weights[1];
+                weight2 = blenders[2]->weights[0];
+                weight3 = blenders[2]->weights[1];
+            }
+        } else if (playing && sub->clip == animators[1]->getControl()->getClip()) {
+            subFrame = animators[1]->getControl()->frame;
+            if (baseTree == 4) {
+                weight0 = blenders[1]->weights[0];
+                weight1 = blenders[1]->weights[1];
+                weight2 = blenders[2]->weights[0];
+                weight3 = blenders[2]->weights[1];
+            }
+        }
+    }
+
+    selectTree(transition > 0, false);
+
+    if (blenders[0]) {
+        if (blend2) {
+            blenders[0]->weights[0] = 0.0f;
+            blenders[0]->weights[1] = 1.0f;
+        } else {
+            blenders[0]->weights[0] = 0.5f;
+            blenders[0]->weights[1] = 0.5f;
+        }
+    }
+
+    main->playing = true;
+    animators[0]->getControl()->setClip(main->clip);
+    animators[0]->getControl()->setLoop(main->loop);
+    animators[0]->getControl()->setScale(main->scale);
+    if (mainFrame)
+        animators[0]->getControl()->setFrame(mainFrame);
+    else
+        animators[0]->getControl()->setFrame(animators[0]->getControl()->firstFrame);
+    animators[0]->filter.setFilter(filterStart, filterEnd, false);
+
+    // The null test is inferred as well; GCC removes it after it has estimated the branches.
+    if (hasSub) {
+        if (this) {
+            if (sub->clip >= 0) {
+                sub->playing = true;
+                animators[1]->getControl()->setClip(sub->clip);
+                animators[1]->getControl()->setLoop(sub->loop);
+                animators[1]->getControl()->setScale(sub->scale);
+                if (baseTree == 4) {
+                    animators[2]->getControl()->setClip(clip2);
+                    animators[3]->getControl()->setClip(clip3);
+                }
+                if (subFrame == 0) {
+                    animators[1]->getControl()->setFrame(animators[1]->getControl()->firstFrame);
+                } else {
+                    animators[1]->getControl()->setFrame(subFrame);
+                    if (baseTree == 4) {
+                        animators[2]->getControl()->setFrame(subFrame);
+                        animators[3]->getControl()->setFrame(subFrame);
+                        blenders[1]->weights[0] = weight0;
+                        blenders[1]->weights[1] = weight1;
+                        blenders[2]->weights[0] = weight2;
+                        blenders[2]->weights[1] = weight3;
+                    }
+                }
+                animators[1]->filter.setFilter(filterStart, filterEnd, true);
+                if (blenders[1])
+                    blenders[1]->filter.setFilter(filterStart, filterEnd, true);
+                if (baseTree == 4) {
+                    animators[2]->filter.setFilter(filterStart, filterEnd, true);
+                    animators[3]->filter.setFilter(filterStart, filterEnd, true);
+                    blenders[2]->filter.setFilter(filterStart, filterEnd, true);
+                }
+            } else {
+                trace(AnimatorTreeTrace<int>::event);
+            }
+        }
+    }
+
+    if (transition > 0) {
+        snapshot->CaptureFrame();
+        blendRemaining = transition;
+        blendDuration = transition;
+    }
 }
 
 #define ANIMATOR_TREE_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\AnimatorTree.cpp"

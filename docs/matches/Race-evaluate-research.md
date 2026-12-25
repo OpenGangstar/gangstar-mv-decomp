@@ -1,4 +1,29 @@
-# Race::evaluate() (nonmatching)
+# Race::evaluate
+
+## Update 2026-12-25: matched (r36-w7, attempts 11 to 14, 14 in total)
+
+`_ZN4Race8evaluateEv` (0x2e73e0, 1384 bytes) is exact in `src/game/meta/Race.cpp`, unit `tu-race`. The unit now has `-fstack-protector`, because retail's function has the
+`__stack_chk_guard` check; the other 15 functions of the unit stay exact with it.
+
+One statement was missing: a redundant null test with an early return behind the text, `if (!this) return false;`. GCC removes it after it has estimated the branches.
+Pointer (85%) and early return (61%) give 89.9%, so every block behind the test gets that share of its frequency.
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 11 | null test around the position arm, early return behind the text at 80.8% | 1384 bytes, 362 differing; without a call in front the first test falls to 50%, block order wrong |
+| 12 | as 11, the null test through a helper that is inlined late | 1388 bytes; r5 and r6 right, but the arm is too cold (constant 0x59c gets fp) and r4/r7 are exchanged |
+| 13 | arm at 85%, nothing behind the text | 1388 bytes; r5 and r6 right, arm still too cold |
+| 14 | arm unchanged, `if (!this) return false;` behind the text | exact |
+
+**Correction of the notes below.** The weight of the GOT pointer is 2230, not 1980: the use in the last block (stack check, 250) was not counted. So `this` had to lose only 69
+weighted references, not 318. Attempt 13 showed this, because `this` already falls behind the GOT pointer at 2201. The windows are: position arm at 1880 or more,
+blocks behind the text at more than 86% (otherwise r4 and r7 are exchanged), and at least 69 references less in total.
+
+**Inferred source.** Nothing in retail shows the test itself. Another redundant pointer test with an early return at this place would give the same code.
+
+Everything below is the research before the match.
+
+## Research before the match
 
 - Symbol: `_ZN4Race8evaluateEv`, retail 0x2e73e0, 1384 bytes, unit tu-race.
 - Source: `RaceEvaluate.cpp`, the whole translation unit. It needs `-fstack-protector` in the unit's

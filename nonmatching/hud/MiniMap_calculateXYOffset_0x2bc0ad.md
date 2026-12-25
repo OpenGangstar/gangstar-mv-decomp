@@ -337,3 +337,41 @@ Tools checked: the comparison is one of floats, so GCC has no operator estimate 
 a redundant or joined test does not lower this edge without a second test in the listing; a switch or a loop does not occur.
 
 Next: something that GCC still sees as a call at the start of the test for pi/4, and that leaves no code.
+
+## Round 36 (r36-w6, 2026-12-25): forms 13 to 16, 16 attempts in total, parked at 86 bytes
+
+`MiniMap_calculateXYOffset-merge.patch` now holds form 16. It has retail's block order, and every instruction agrees except for the names of two registers and three stack slots.
+It needs `-finline-limit=100` for the unit. With that limit every other function of the unit compiles to the same code as without it, but nothing else in the unit asks for it.
+
+| Form | Change against form 12 | Size | Differing outside relocations | Lines |
+| --- | --- | ---: | ---: | ---: |
+| 13 | the tests after `angle == 0` in a static function `placeOnBorder(result, angle, width, height, inset)`, called once | 1,856 | 618 | same object as form 12 |
+| 14 | form 13 with `-finline-limit=100` | 1,868 | 502 | 379 |
+| 15 | form 14 with `const FunctionScope scope = FunctionScope();` in the helper | 1,868 | 502 | same object as form 14 |
+| 16 | the helper returns `bool` (true for the seven exact directions) and holds `FunctionScope scope;` | 1,856 | 86 | 86 |
+
+- **The 29 percent edge is solved.** The helper has more than 50 instructions (`max-inline-insns-auto` is half of the inline limit), so the early inliner leaves it alone ("limit reached" in the
+  `einline2` dump). It is still a call when the branches are estimated, and `angle == 0` gets 71 percent.
+- **The tests inside the helper must stay at 50 percent.** In forms 14 and 15 each arm runs straight into the return, which gives the early return estimate (39 percent) and a wrong order. The scope object alone does not
+  help when all arms return the same value. With different constants and the scope object the estimate disappears. The `bool` result is inferred: its caller does not use it. It shows what the estimates must be,
+  not that the original had such a result.
+
+What is left: result is in r5 and self in r6 (retail the other way round), and the slots of `width`, `originY`, `originX` are sp+28, 32, 36 (retail 36, 28, 32). Both follow from weighted reference counts, which were
+reproduced from the dumps (the allocator colours the more frequent of the two pointers first, and gives the more frequent value the lower slot):
+
+| Value | Form 16 | Retail needs |
+| --- | ---: | --- |
+| result / self | 8030 / 7821 | self above result |
+| width / originX and originY | 2306 / 1925 | width below the origins |
+
+The instructions agree, so only the block frequencies can change these numbers. The simulator was run over the estimates of `!north`, `length == 0`, `special` and `angle == 0`, with block order and both conditions required:
+
+- `!north` must be about 71 percent. That is what form 6 had (`Vector3 offset;` and then its members: the inlined constructor hides the calls behind it).
+- `length == 0` must then be at least 72 percent (61 now). Without its early return estimate it would get 71.02, which leaves the displacement block at 2058. It has to be at most 2000.
+- `angle == 0` can be 71 (74 to 85 percent for `length == 0`, with `special` at 39), 61 (72 to 79) or even 50 (72 to 76, only with `special` at 50 or more). In the last case the helper is not needed.
+- With `!north` at 50 percent no combination works.
+
+West Coast Hustle's matched function repeats the zero-length test later in the function to make the zero-length arm more frequent, which points the same way.
+
+Next: a natural form that gives `length == 0` between 72 and 85 percent, together with `Vector3 offset;`. A repeated test directly behind it does not do it, because the removed block merges with the displacement block
+and keeps the higher frequency. Two attempts of this round were not used.

@@ -1,8 +1,27 @@
-# DayTime::adjustTime (nonmatching)
+# DayTime::adjustTime
+
+## Update 2026-12-25: matched (r36-w7, attempts 12 and 13, 13 in total)
+
+`_ZN7DayTime10adjustTimeEv` (0x31ff78, 276 bytes) is exact in `src/game/world/DayTime.cpp`, unit `tu-day-time`.
+
+The allocator needs the entry of the second loop to weigh a little less than a quarter of its body. That happens when the first loop and the calculation
+of `start` stand in the arm of a test that GCC removes after it has estimated the branches: the second loop keeps the full weight, its entry only that of the arm.
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 12 | first loop and `start` inside `if (animator)`, with `start = 0` in front | 276 bytes, 137 differing; the second loop has retail's r8 for the loop end, but the first loop is too cold at 85% |
+| 13 | as 12, with a call in the `else` arm | exact; pointer (85%) and call (71%) give 93.3% |
+
+From the allocator costs the arm has to weigh between about 92.6 and 99.5%. The animator was already used, so the test and the arm with the message leave no
+code. Both are inferred, and so is the wording of the message; nothing in retail shows them.
+
+The rest of this note is the history. The sources it names were removed with the match.
+
+## History
 
 | Symbol | Address | Size | Source |
 | --- | --- | --- | --- |
-| `_ZN7DayTime10adjustTimeEv` | 0x31ff78 | 276 | [DayTimeAdjustTime.cpp](DayTimeAdjustTime.cpp) |
+| `_ZN7DayTime10adjustTimeEv` | 0x31ff78 | 276 | `DayTimeAdjustTime.cpp` |
 
 Compiled inside `src/game/world/DayTime.cpp` with the flags of unit `tu-day-time`. The object has the
 retail size and frame; the first loop agrees. Zero match credit.
@@ -80,7 +99,7 @@ All forms are 276 bytes unless a size is given. They were compiled standalone wi
 | 8 | both loops bounded by a static `dayStateCount` that is never written | 51; still predicted at 80%, because `lengths[4]` bounds the loop |
 | 9 | second loop in a static helper with a `count` parameter | 51; inlined before the profile pass, no effect |
 | 10 | the same helper as an `extern template` | 133; the second loop has retail's order, but the first loop is now too cold |
-| 11 | both loops in the `extern template` helper ([DayTimeAdjustTimeLateHelper.cpp](DayTimeAdjustTimeLateHelper.cpp)) | 28; the whole second loop and its set-up agree with retail |
+| 11 | both loops in the `extern template` helper (`DayTimeAdjustTimeLateHelper.cpp`) | 28; the whole second loop and its set-up agree with retail |
 
 What the allocator dumps show (this corrects rounds 29 to 32):
 

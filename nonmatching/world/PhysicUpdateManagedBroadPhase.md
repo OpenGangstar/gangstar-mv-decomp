@@ -1,9 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 35, 2026-12-25, 17 attempts in total):** the best form is now
-`PhysicUpdateManagedBroadPhase.patch` (attempt 17): 2808 bytes against 2788, 2004 differing at equal
-offsets, 318 marked lines of the aligned listing against 487 for attempt 11. The patch applies to commit 3397a89a and also contains
-`FillPointsFromZone`. See "Round 35" at the end; the sections before it describe the older forms.
+**Current state (round 36, 2026-12-25, 23 attempts in total):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+2788 bytes as in retail, 2086 differing, 285 marked lines (attempt 17: 318). **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its
+verification.** `PhysicUpdateManagedBroadPhase.patch` is now a small change on top of the unit (attempt 23): 2772 bytes, but the code from the start to +0x3f0
+is retail's apart from the polarity of two branches (register numbers and stack offsets ignored). See "Round 36" at the end; the sections before it describe the older forms.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -187,3 +187,47 @@ Other differences: the car roof part (2788 against 2808 bytes comes from there a
 vehicle loops. Call targets: 94 in retail, 93 here; `isProjectile` is called 3 times in retail and twice here, which is a duplicated block.
 
 Next step: find a function that is called first in the loop body, before any inlined accessor, and expands to nothing.
+
+## Round 36 (r36-w2): attempts 18 to 23, 23 in total, parked at the limit of the visit
+
+Attempt 17 was rebuilt unchanged with dumps in the present source: 2808 bytes, 2004 different, 318 marked lines.
+
+| Attempt | Change | Bytes | Different | Marked |
+|---|---|---|---|---|
+| 18 | the whole body of the pair loop in a static function with one caller, `updatePairHeights(pair)` | 2820 | 2230 | 420 |
+| 19 | as 18, the function takes the list iterator | 2812 | 2118 | 316 |
+| 20 | as 19, water part as `else` of the ground part; refilter arms as `if (!flagA) ... else if (!intersecting)` | 2812 | 2127 | 373 |
+| 21 | as 17, water test stored in `const bool water`; refilter loop with `if (!flagA)` first and `continue` in the other arm; `segmentOf` with a null test of the body and `getExt` called twice | 2792 | 2123 | 291 |
+| 22 (**in the unit**) | as 21 without the null test of the body; `segmentOf` tests the index and calls `findExt`; `extern template` for `b2PolygonShape` | 2788 | 2086 | 285 |
+| 23 (**patch**) | as 22, one more `getExt` test in `segmentOf` | 2772 | 2115 | 361 |
+
+**The cause named in round 35 is confirmed.** In attempt 23 `segmentOf` is still a call when the branches are predicted, the edge into the loop body gets 29 percent,
+and the range from 0 to 0x3f0 has retail's instructions and block order (register numbers and stack offsets ignored), with the second half of the ceiling test inline at 0x12e.
+The marked lines rise only because later blocks stand at other places.
+
+Why the earlier probes failed:
+
+- Attempts 13 and 14 declared the `extern template` for `b2Shape*`, but `shapeA` is a `b2PolygonShape*`. The call used another instance, which was not extern.
+- An `extern template` helper stays a call only if its body is estimated larger than the call. The dump `-fdump-tree-einline2-details` then says "code size would grow".
+  In small test files loads cost nothing there, an arithmetic operation or a store 1 and a test 2; the plain `segmentOf` was 9 units too small. In attempt 22 it is still too small.
+
+Other confirmed causes:
+
+- `const bool water` for the test of the water segment removes the second test after the ground part and keeps the lower flow into it.
+- In the refilter loop retail tests `!flagA` first. The other arm needs `if (intersecting) continue;`; an `else if (!intersecting)` gives an `eors`.
+- A null test of the body leaves two instructions in the refilter loop, where nothing has read the body before. Retail has none.
+- The whole body as a function with one caller also gives the 29 percent, but the stack slots of the position temporaries (0xb0, 0xf2, 0x14e) change. With the body
+  written in the loop they are retail's. The call that vanishes is therefore a small helper without such temporaries.
+
+Remaining differences of attempt 23:
+
+1. The water arms (0x3f2 to 0x44e): retail puts the vehicle arm in front of the shared `getSegmentCenter` call and the ground height call last.
+2. The block at 0x6cc (`isCharacter` of the ground branch) stands behind the car roof part, and the test of `flagC` at 0x956 in front of it.
+3. In the refilter loop the GOT base has r8 and the constant 144 r7; retail has the GOT base in r7 and 144 in r8. In attempt 20, with the `else if`, the GOT base had r7.
+4. The first vehicle loop keeps its index only on the stack, retail also in r1 (0x548).
+5. The car roof part: registers and the box edges.
+
+Next step: start from the patch. The size must go up by 16 bytes before it can replace the form in the unit. Look at points 1 and 2 in the block order simulator first; the
+estimates inside `segmentOf` (its early returns) also changed with attempt 23.
+
+See also round 36 in `ContactFilterShouldCollide.md`: a static function that is not declared `inline` and has one caller also stays a call until after the prediction.

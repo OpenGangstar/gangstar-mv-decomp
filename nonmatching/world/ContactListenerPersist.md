@@ -1,7 +1,7 @@
 # ContactListener::Persist research
 
-**Current state (round 35, 2026-12-25, 14 attempts in total):** the patch still holds attempt 13 and now applies on top of
-`PhysicUpdateManagedBroadPhase.patch` (commit 3397a89a). Attempt 13: 6108 bytes against
+**Current state (round 35, 2026-12-25, 14 attempts in total):** the patch still holds attempt 13 and applies to the
+source of the unit since the match of `FillPointsFromZone` (round 36, no new attempt). Attempt 13: 6108 bytes against
 6116, 4392 differing at equal offsets, 559 lines of the aligned diff against 1277 for the former best form
 (form 4). See "Round 32" at the end; the text up to there describes the older forms.
 
@@ -186,3 +186,23 @@ null test with 15 percent and a type test with 50 percent, without a merge of th
 28 percent, unless its value comes out of a call that is inlined after the prediction pass. `UpdateManagedBroadPhase` needs such a call too.
 
 Tools checked: aligned listing, call targets (305 of 305), profile and block order dumps. No further form follows from them.
+
+## Round 36 (r36-w2): no attempt used, 14 in total, parked
+
+Attempt 13 was merged into the present source and rebuilt unchanged with dumps: 6108 bytes, 4392 different, 170 marked lines. `numContacts` no longer
+waits for this function, because `UpdateManagedBroadPhase` stands in the unit with retail's size.
+
+The block order simulator was run on this dump with other estimates for the two wall conditions. Retail's order at 0x6c to 0x8c and 0x4c4 to 0x4ea appears when
+all of these hold (the test of `first` for null is the one at 0x7a):
+
+- the type test of `second` goes to 0x4c4 with 48 percent or less, or with 50 percent if the null test of `second` has 15 percent;
+- the null test at 0x7a goes to the test of `second` with about 48 percent or more (28 in attempt 13).
+
+The second condition is new; round 32 looked only at the first. A null test in front of a call that is still there gets about 30 percent instead of 15, and the
+removed paths raise it further. So `isClimbable` was probably a call when the branches were predicted, for both conditions. A plain predicate is too small for that
+(see round 32), and no natural larger body is known. That is why no attempt was made.
+
+Next step: a larger static function without `inline` stays a call until after the prediction. This gave good results in `ShouldCollide` (its round 36). Look for a
+larger part of the wall condition that can stand in such a function.
+
+Tools checked: aligned listing, profile and block order dumps, simulator.

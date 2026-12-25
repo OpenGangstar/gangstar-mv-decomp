@@ -184,3 +184,46 @@ frequency in front of it. The simulator accepts a cold first part together with 
 
 Next: find a spelling of the first condition with these two values. Checked on paper and rejected: accessor in `||` with 50% for both tests behind the camera test (ratio 2.44), and the whole
 condition including the camera test joined with 50% for both tests (ratio 2.87). Estimates of 29% on both tests in front of the join would fit (0.71 * 0.29 = 0.206).
+
+## Round 36 (2026-12-25, r36-w7): attempts 14 to 19, 19 in total, parked
+
+`CameraManagerFreeLook.patch` now holds form 17: 676 of 668 bytes, 421 differing bytes, 62 differing lines in the aligned listing (form 12: 103 with the same script, 353 bytes).
+Block order, stack slots and most registers are those of retail. What is left is one exchange: `hud` has r7 and `&axis` has r8, retail has them the other way round.
+Form 12 was rebuilt unchanged with dumps first.
+
+| Form | Change against form 12 | Size | Bytes | Lines | Result |
+| --- | --- | --- | --- | --- | --- |
+| 14 | first part of the body (`up` and the look axis) inside `if (!isCamera3Active())` | 676 | 437 | 115 | the test is threaded, the first block keeps 4174 |
+| 15 | as 14, with `const bool camera3Active = currentCamera == camera3` used for both tests | 668 | 308 | 108 | threaded as well; the block keeps the first incoming edge (3050); key test 50%, order wrong |
+| 16 | form 12 with the first part inside a test of a constant helper that is inlined late | 676 | 419 | 90 | first part 1279, rest 4411; `hud` at 8500 |
+| 17 | as 16, with the camera test in such a helper too | 676 | 421 | 62 | `hud` at 6100, block order right |
+| 18 | as 17, with the first part in a plain static function that returns early | 676 | 421 | 62 | bytes of form 17: the function is taken by the early inliner |
+| 19 | as 18, with that function a member of the `extern template` struct, called through a function pointer | 672 | 349 | 97 | the first part has 4411 again |
+
+**A test that costs nothing.** `static bool useLookAxis() { return true; }` in a struct with an `extern template` declaration, called through a function pointer parameter of an inline
+helper, stays a call until the branches are estimated. The later inliner takes it, the test becomes constant and disappears, and no symbol is left in the object.
+The code inside keeps the estimate: 29% when it contains a call. It is not threaded, unlike a repeated test (forms 14 and 15). The code behind the join keeps its full frequency.
+Condition: nothing may be left of the block in front of the test, because a merged block has the frequency of its first part.
+The helpers are inferred only from frequencies. Nothing in retail shows them, and they are probably not the original spelling.
+
+**What is still needed.** The allocation of form 17 was replayed with other frequencies. With the test at 6100 and the rest at 4411 all ten registers are right when the first part has
+1370 to 1870. Form 17 has 1279 (29%). An early return together with a call gives 39%, which is 1720 and inside the window; the block order stays right in the simulator.
+
+**Why form 19 failed.** `getLookAxis(Camera* const& camera, ...)` needs the statement `&this->currentCamera` in front of the inlined body. The block is then not empty and passes on 4411.
+An unrelated snippet confirms this: a member's address keeps the full frequency (7231), an object pointer gives 39% (2819).
+
+Next, calculated and not compiled: form 19 with the object pointer as parameter, so that nothing is left in front of the test:
+
+```cpp
+static void getLookAxis(const CameraManager* manager, vector3df& up, vector3df& axis)
+{
+    if (!isOptionSet(useLookAxis))
+        return;
+    up.set(0.0f, 0.0f, 1.0f);
+    axis = manager->currentCamera->getLookAt() - manager->currentCamera->getPosition();
+    // text, normalize, rotateXYBy and normalize as in the patch
+}
+```
+
+It is called as `findLookAxis(FreeLookOptions<int>::getLookAxis, this, up, axis)`, where `findLookAxis` is a `static inline` function that calls its first parameter with the others;
+`currentCamera` is private, so the struct has to be a friend.

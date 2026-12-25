@@ -177,3 +177,31 @@ Checked without a compile: reading the texture pointer of the temporary only onc
 gives two more. No natural statement that gives exactly one is known.
 
 Next step: find that one definition, on top of attempt 23.
+
+## Round 36 (2026-12-25, r36-w1): attempt 24, 24 in total, parked at 22 bytes
+
+`ASpriteForm23.patch` was rebuilt unchanged with all tree dumps and the inliner's dumps (1868/1868, 22 differing, as noted). It stays the best form.
+
+| Attempt | Change to 23 | Size | Differing bytes | Result |
+|---:|---|---:|---:|---|
+| 24 | the engine's copy constructor `CMatrix4(const CMatrix4& other) : definitelyIdentityMatrix(false) { *this = other; }` (0x4f86a4) | 1992 | 1190 | worse: the copy is not scalarised |
+
+**Why attempt 24 was tried and why it fails.** If the identity flag of `temp` is accessed before the elements, it takes its number last, and all 16 elements move up by one place, which is what retail
+needs. But an implicit `operator=` of a class with tail padding becomes `__builtin_memcpy(&temp, &transform, 65)`. The size is not that of the type (68), so GCC cannot turn it into an
+assignment, and `temp` stays in memory. Retail scalarises `temp`, so it uses the implicit copy constructor (`temp = transform`). The 65 bytes in retail's own `multEq` do not contradict this: GCC
+expands an aggregate copy of such a class with 65 bytes as well.
+
+Read from the dumps:
+
+- The texture temporary cannot be scalarised early. `~intrusive_ptr<ITexture>` is always refused by the early inliner ("code size would grow by 2 insns", the same for all callers), so its object
+  is still in memory at the late SRA and takes one released number.
+- The four names that `phiopt1` uses are the addresses `&bounds.left` and so on (29, 32, 37, 42), and its MIN and MAX results give 44, 34, 39 and 31 back.
+- `dce1` releases the statements from the last block to the first. So the missing definition may also stand before the bounds, for example in the block that reads the module record. `phiopt1` then uses its
+  number, and 42 is left over, which fits element 7. The remark "anywhere behind the bounds" above is too narrow.
+- Copies that FRE makes from repeated loads do not count: `copyprop2` removes them before, and their numbers lie deep in the stack. The four addresses and four reference PHIs of the bounds survive because
+  only `phiprop` makes them useless.
+- The order in which the texture temporary and the matrix copy are renamed is the order of the sons of the `gUseDraw2dOptim` block in the dominator tree. Reading GCC's source from memory (not checked in a dump): that order is reversed when the block is
+  merged into its predecessor between `vrp1` and the SRA. A test in front of it that `dce1` or `phiopt1` removes would do that.
+
+Next step: one definition that only `phiprop` or `vrp1` makes useless (a single reference PHI, for example), in any block up to the texture comparison; or a removable test directly
+in front of the `gUseDraw2dOptim` test. No natural statement for either is known.

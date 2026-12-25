@@ -102,3 +102,28 @@ Tools of the round 35 list that were checked:
   edge to the join, whatever its probability is, so no probability gives retail's order.
 - Constructor labels and by-value arguments: the labelled block is empty and the clean-up in front of the reordering deletes it (round 34).
 - Late inlined helpers and freed names: they do not add a block with instructions in front of the join.
+
+## Round 36, 2026-12-25 (r36-w3): attempts 14 and 15, simpler source, 15 in total, parked
+
+| Attempt | Form | Bytes (retail 188) | Different |
+|---|---|---|---|
+| **14, now the saved source** | both arms only choose `capping` and `segment`; one type test behind them | 184 | 67 |
+| 15 | as 14, `mesh` default-constructed in front of the null test and assigned afterwards | 180 | 64 |
+
+Attempt 14 needs no flags and no new class member, so `CollisionMesh::intersectLine` and `pairExist` keep their bytes. Both copies of the
+capping shape stand in retail's place. The only difference is again the position of the join block (retail 0x6a, ours 0x84) and the branches that follow from it.
+Call targets: 2 of 2.
+
+The `bbro` dump of attempt 14 shows a second way to retail's two type tests: the shared test (block 12) is copied behind the second arm when the traces are connected
+(`Duplicated bb 12`). The join comes too late because the block that reads the second index has frequency 1708 and the join 1574.
+
+Attempt 15 gives the null returns the early-return prediction, because all paths now leave through one return block. The join gets 37.8 percent instead of 28 and comes first, as in
+retail. But the compiler copies the test only if one of its successors is still an unconnected trace, or if the test is a trace of its own, and
+neither holds once the join stands in front. So the second arm jumps to the shared test and four instructions are missing. The null test at the
+start also changes from 39 to 61 percent. The attempt changes one byte of `pairExist`.
+
+A search with the block order simulator over the estimates of the null test, the two index tests, the type test and the owner test (about 29,000 combinations) found
+no case with retail's order and a copied test. In the separate form the last block of the second arm is always connected in front of the join. Crossjumping does not run after the block
+reordering in this compiler (no such message in the later dumps of the whole unit), so the idea of round 34, a tail merged after the reordering, is ruled out.
+
+Next: a reason for the type test of the second arm to exist as a block of its own that does not end the trace of that arm. Attempts so far: 15.

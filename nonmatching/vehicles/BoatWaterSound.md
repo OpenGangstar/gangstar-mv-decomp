@@ -133,3 +133,13 @@ Attempts of this visit: none.
 Form 5 was rebuilt unchanged: 468/464 bytes, 138 different, and all 23 call targets agree with retail. The two causes of rounds 32 to 34 stand: the frequency of the
 `== 1.0f` block (0 here, about 26 needed) and the registers that follow from it. Checked against the tools of this round: an inline constructor can only hide a call from the estimates, and no
 estimate here depends on a call; the function has no loop and no `bool` result to change. No form was justified. Attempts in total: unchanged (6 forms).
+
+## Round 36 (r36-w4, 2026-12-25): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 468 of 464 bytes, 26 differing lines in an aligned listing, and all 23 call
+targets agree with retail. The differences are the ones described above: the block that sets 1.0 and 1.1 (retail 0x12e, ours at the end), and the registers of
+`excess` and the unclamped value. The condition of rounds 32 to 34 stands (the three values must become known between `dom1` and `dom2`, with about 26 for the plain value).
+
+Tools checked, by calculation only: a test through an `int` helper (`> 0` or `!= 0`, about 72 percent, new in Moto this round) would give the plain value 105 * 0.72 - 53 = 23, still
+below the needed 26, and it is not natural for a clamp; early returns give 39 percent; a static or a constructor label has no place in the clamp.
+No form was justified. Attempts in total: unchanged (6 forms).

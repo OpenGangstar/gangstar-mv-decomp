@@ -145,3 +145,14 @@ Why no form is justified, worked out from the profile dump and the ranges of rou
 - An early return in the other arm would give 37.8, just outside the range, and the other arm is a test and not a return.
 
 The findings about SSA names and stack slots do not apply: the function has no spilled value. Next step as in round 33.
+
+## Round 36 (r36-w5): saved form rebuilt with dumps, no new form, 9 in total
+
+164 of 164 bytes, 56 differ. The member that was called `metatype` in the saved source is `spawnGroup` (+44) in today's class.
+
+- A conversion that keeps an otherwise empty block alive (found in `Character::getClosestVehicleFrom`) does not help here. The blocks of `0x5b`, `0x5c`, `0xbe` and `0xbf` only hold constants,
+  and GCC folds a converted constant before the profile pass.
+- A result that stays in memory would keep these blocks, but then the return has no constants to predict from. Case default needs at least 86 percent for `kind == 8`, which only the negative return estimate gives.
+- A `switch` on the kind in a helper (33 percent for each case, found in `SpawnZone::spawn`) does not fit. Retail compares with 8, 3 and 5 in this order, and GCC compares switch cases in the order of a search tree.
+
+No form was justified. Next step as in round 33.

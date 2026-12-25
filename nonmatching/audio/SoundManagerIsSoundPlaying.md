@@ -107,3 +107,22 @@ The saved form was rebuilt unchanged with dumps: 88 of 88 bytes, 56 differ, and 
   return in `SpawnZone::HasFreeSlot`. Result: the zero block is still found and hoisted by `ce2`, 31 lines differ against 27, and the blocks that return true and false change places.
 - The scope object therefore does not keep a join until RTL. Its label and the empty join are gone before `ce2`.
 - The findings about stack slots and SSA names do not apply, because the function has no spilled value and the hoist does not depend on names.
+
+## Round 36 (r36-w7, 2026-12-25): saved form rebuilt with all RTL dumps, no new form, 16 in total, parked
+
+88 of 88 bytes, 56 differ, and the call target agrees. New from the dumps:
+
+- `ce1` runs while the blocks have no jump instructions of their own (cfglayout mode) and leaves the zero block alone. The block gets a real jump to the return in `outof_cfglayout`, and `ce2`, which runs
+  after that, hoists it. So the block must be unsuitable at that time, not earlier.
+- As far as is known of `ifcvt.c` (not checked in the source of this compiler), the first case of the hoist also refuses a block that falls through to the block behind it, and an edge that leaves a loop. The second fits
+  `EventManager::_attach`. Neither fits here: the zero block is followed by the other arm, and there is no loop.
+
+Tools checked (FINDINGS35.md and this round):
+
+- Late inlined helpers with a constant result, empty late calls, redundant null tests: all are resolved on trees. They change frequencies, and a zero block that is the fall-through is hoisted at
+  any frequency.
+- A named `bool`: threaded on trees, the zero block keeps one predecessor.
+- A conversion of the result in an inner join: partial redundancy elimination moves it to the incoming edges (form 14), because the constants are available there. A late inlined helper does not
+  change that, since the helper is inlined before that pass.
+
+What is still needed is unchanged: a second conditional edge that returns 0 and exists only until `ce2`, or an inner join with a real statement.

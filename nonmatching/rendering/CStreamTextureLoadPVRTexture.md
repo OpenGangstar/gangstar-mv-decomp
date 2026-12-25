@@ -181,3 +181,17 @@ a change of these estimates cannot give both the order and the registers. The an
 
 Tools checked: estimates of both tests (above), the entry condition (round 34), late helpers (rounds 29 and 33), constructor labels (round 34), redundant tests (rounds 33 and 34), operand order (forms 17 and 18).
 The function has no case labels, search loops or `> 0` accessor tests.
+
+## Round 36 (2026-12-25, r36-w6): form 19, 19 attempts in total, parked
+
+Form 10 was rebuilt with dumps (1380/1376, 809 differing bytes outside relocations with this round's count, 119 lines of 625). It stays the saved form.
+
+| Attempt | Form | Size | Differing bytes | Lines | Result |
+|---|---|---|---|---|---|
+| 19 | form 10, `setData(gUsePvrtc ? s_fileBuffer + 52 : s_fileBuffer + 18, ...)` in the pooled arm | 1388 | 978 | 129 | the buffer is loaded in both arms and both loads stay in the code; retail loads it once |
+
+The form confirms the diagnosis of rounds 33 and 35: with exactly one more use of `s_fileBuffer` in the pooled arm its GOT offset is in r7 there and the offset of `gUsePvrtc` comes from r8, as in retail (0x30a).
+The use must not leave code. Retail loads the buffer once and adds a selected 52 or 18 (0x310 to 0x320), so the expression of form 10 is right at this place, and the use must be somewhere else.
+A repeated `s_fileBuffer + 18` in the `convert` call does not count, because GCC joins it before the allocation.
+
+Next step: a use of `s_fileBuffer` in the pooled arm that GCC keeps until the register allocation and joins afterwards, for example at the end of two arms that the last jump pass merges.

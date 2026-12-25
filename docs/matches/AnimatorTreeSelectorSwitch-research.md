@@ -1,4 +1,27 @@
-# AnimatorTreeSelector::switchAnimation (0x333588, 876 B): nonmatching
+# AnimatorTreeSelector::switchAnimation
+
+## Update 2026-12-25: matched (r36-w7, attempts 12 and 13, 13 in total)
+
+`_ZN20AnimatorTreeSelector15switchAnimationEiPN16AnimationManager4ClipEiS2_i` (0x333588, 876 bytes) is exact in `src/game/characters/AnimatorTree.cpp`, unit `tu-animator-tree`.
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 12 | form 11 with an empty late call in the else arm of the first clip test, and the last `hasSub` block behind an inferred null test, with an empty late call for `clip < 0` | 874 bytes, 487 differing; fp and [sp] right, block order wrong |
+| 13 | as 12, the result of `isSynchronizable` in a `bool` that is set in `if (playing) ... else trace(...)` | exact |
+
+What was missing:
+
+- **Block of `isSynchronizable`.** Its test needs 50% and the block 2500 of 10000. `playing` is a `bool` with two uses, so it has no pointer estimate. An empty call in the else arm cancels
+  the call estimate (71% and 29% give 50%). In attempt 12 this failed, because GCC wraps a condition with a call in a temporary (`retval`). The false edge of `playing` then goes to an empty block and
+  not to the block with the call. A separate `if (playing)` without a call in its condition avoids that.
+- **fp and [sp].** The block behind `hasSub && sub->clip >= 0` needs 3060 to 3400 of 10000. With a null test (85%) and `clip >= 0` at 73% (the call estimate is cancelled) it gets 3103.
+
+**Inferred source.** `AnimatorTreeTrace`, `trace` and the test `if (this)` are inferred from the block order and the registers only. They leave no code, and retail holds no trace of them. The
+original probably had other statements there that were empty in the release build. Other forms with the same estimates would give the same code.
+
+Everything below is the research before the match.
+
+## Research before the match
 
 Source: `AnimatorTreeSelectorSwitch.cpp` (unit `animator-tree-selector-switch`, removed from config).
 The best build is 864 B. Semantics, calls, and the sync-frame arithmetic

@@ -39,12 +39,15 @@ extern "C" double sqrt(double x);
 typedef unsigned int size_t;
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int hint);
 
 inline void* operator new(unsigned int size, const char* filename, int line, int category)
 {
     return CustomAlloc(size, filename, line, category);
 }
+
+inline void* operator new(unsigned int, void* place) { return place; }
 
 inline void* operator new[](unsigned int size, const char* filename, int line, int category)
 {
@@ -59,9 +62,12 @@ inline void* operator new[](unsigned int size, const char* filename, int line, i
 namespace glitch {
 namespace core {
 
+enum NoInit { noInit };
+
 template <class T> class vector3d {
 public:
     T X, Y, Z;
+    explicit vector3d(NoInit) {}
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     // The user copy constructor makes by-value boxes travel by reference.
@@ -110,6 +116,16 @@ public:
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
     quaternion(float x, float y, float z) { set(x, y, z); }
     quaternion(const vector3d<float>& v) { set(v.X, v.Y, v.Z); }
+    explicit quaternion(NoInit) {}
+    quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
+    quaternion& operator=(const quaternion& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        W = other.W;
+        return *this;
+    }
     quaternion& set(float x, float y, float z);
     quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
     void toEulerDegree(vector3d<float>& euler) const;
@@ -199,6 +215,7 @@ namespace scene {
 class CBatchMesh {
 public:
     struct SSegment;
+    core::vector3d<float> getSegmentCenter(void* segment) const;
 };
 
 struct ListHook {
@@ -247,6 +264,7 @@ struct ChildIterator {
 // Scene nodes carry their sibling hook at +4 and the child list sentinel at +244.
 class ISceneNode : public ISceneNodeBase, public ListHook {
 public:
+    ISceneNode* getParent() const;
     ChildIterator childrenBegin() { return ChildIterator(children.next); }
     ChildIterator childrenEnd() { return ChildIterator(&children); }
     unsigned char unknown12[0xf4 - 0xc];
@@ -330,7 +348,17 @@ template <class T> struct less {
     bool operator()(const T& x, const T& y) const { return x < y; }
 };
 template <class T> class allocator {};
+struct random_access_iterator_tag {};
 } // namespace std
+
+namespace stlp_priv {
+template <class RandomIt, class OutputIt, class Distance>
+OutputIt __copy(RandomIt first, RandomIt last, OutputIt result,
+                const std::random_access_iterator_tag&, Distance*);
+template <class RandomIt, class BidirectionalIt, class Distance>
+BidirectionalIt __copy_backward(RandomIt first, RandomIt last, BidirectionalIt result,
+                                const std::random_access_iterator_tag&, Distance*);
+} // namespace stlp_priv
 
 namespace stlp_priv {
 struct _Rb_tree_node_base {
@@ -416,11 +444,7 @@ public:
 
 template <class T> class GameAllocator {
 public:
-    void deallocate(T* pointer, unsigned int)
-    {
-        if (pointer)
-            CustomFree(pointer, 0);
-    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
 };
 
 namespace std {
@@ -432,6 +456,7 @@ public:
     ~vector();
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int index) { return start[index]; }
+    void push_back(const T& value);
     // Out-of-line members that setMesh calls.
     void _M_fill_insert(T* position, size_t count, const T& value);
     void _M_insert_overflow_aux(T* position, const T& value, const __false_type&, size_t count,
@@ -446,6 +471,8 @@ public:
 template <class It> class ReverseIterator {
 public:
     explicit ReverseIterator(It it) : current(it) {}
+    // STLport declares the copy constructor, so iterators are passed by reference to a temporary.
+    ReverseIterator(const ReverseIterator& other) : current(other.current) {}
     It base() const { return current; }
     ReverseIterator& operator++()
     {
@@ -463,8 +490,63 @@ template <class T> inline void destroyRange(ReverseIterator<T*> first, ReverseIt
     }
 }
 
+// STLport's construction helpers, with the call levels of the library.
+namespace stlp_std {
+template <class T> inline T* valueType(T*) { return 0; }
+template <class T> inline T* valueType(const ReverseIterator<T*>&) { return 0; }
+template <class T> inline bool notEqual(T* a, T* b) { return a != b; }
+template <class It> inline bool notEqual(const ReverseIterator<It>& a, const ReverseIterator<It>& b)
+{
+    return a.base() != b.base();
+}
+template <class T> inline T* address(T* it) { return it; }
+template <class T> inline T* address(const ReverseIterator<T*>& it)
+{
+    T* element = it.base();
+    return --element;
+}
+template <class T> inline void _Copy_Construct(T* place, const T& value) { new (place) T(value); }
+template <class T> inline void _Destroy(T* pointer) { pointer->~T(); }
+template <class T> inline T* __ucopy(T* first, T* last, T* result)
+{
+    T* cur = result;
+    for (int n = last - first; n > 0; --n) {
+        _Copy_Construct(cur, *first);
+        ++first;
+        ++cur;
+    }
+    return cur;
+}
+template <class T> inline T* __uninitialized_fill_n(T* first, size_t count, const T& value)
+{
+    T* const last = first + count;
+    for (int n = last - first; n > 0; --n, ++first)
+        _Copy_Construct(first, value);
+    return last;
+}
+template <class T> inline void fill(T* first, T* last, const T& value)
+{
+    for (; first != last; ++first)
+        *first = value;
+}
+template <class T> inline const T& max(const T& a, const T& b) { return a < b ? b : a; }
+template <class It, class T> inline void __destroy_range_aux(It first, It last, T*)
+{
+    for (; notEqual(first, last); ++first)
+        _Destroy(address(first));
+}
+template <class It, class T> inline void __destroy_range(It first, It last, T* type)
+{
+    __destroy_range_aux(first, last, type);
+}
+template <class It> inline void _Destroy_Range(It first, It last)
+{
+    __destroy_range(first, last, valueType(first));
+}
+} // namespace stlp_std
+
 // STLport vector<T, GameAllocator<T> > with the members this file uses.
-template <class T> class GameVectorBase : private GameAllocator<T> {
+template <class T> class GameVectorBase : public GameAllocator<T> {
 public:
     GameVectorBase() : start(0), finish(0), endOfStorage(0) {}
     ~GameVectorBase()
@@ -590,7 +672,7 @@ struct b2FilterData {
 
 class b2Shape {
 public:
-    virtual void v0();
+    virtual bool TestPoint(const b2XForm& xf, const b2Vec2& p) const;
     virtual void v1();
     virtual void ComputeAABB(b2AABB* aabb, const b2XForm& xf) const;  // +0x08
     int GetType() const { return type; }
@@ -671,6 +753,29 @@ public:
 // ---------------------------------------------------------------------------
 // Game classes
 
+struct Wheel {
+    unsigned char unknown0[12];
+    vector3df position;             // +12
+};
+
+class VehicleNode {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
+    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
+    virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
+    virtual void v40();
+    virtual void setPosition(const vector3df& position);       // +0xa4
+    virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45();
+    virtual void updateAbsolutePosition(bool recursive);        // +0xb8
+};
+
 class LevelObject {
 public:
     enum {
@@ -695,7 +800,9 @@ public:
     virtual void v35();
     virtual void v36(); virtual void v37(); virtual void v38();
     virtual const aabbox3df& getBoundingBox();      // +0x9c
-    unsigned char unknown4[0x18 - 4];
+    unsigned char unknown4[0x10 - 4];
+    VehicleNode* m_node;            // +0x10 (vehicles)
+    unsigned char unknown14[4];
     PhysicAttributes* physics;      // +0x18
     unsigned char unknown1c[0x24 - 0x1c];
     unsigned char objectType;       // +0x24
@@ -726,11 +833,17 @@ public:
     virtual void v96();
     virtual void collision(vector3df impulse, int type, Vehicle* other); // +0x184
     void playHorn();
+    Wheel* getWheel(int index);
+    int getWheelCount() const { return m_wheelCount; }
     bool isOnWater() const;
     CollisionMesh* getCollisionMesh() { return reinterpret_cast<CollisionMesh*>(collisionMesh); }
-    unsigned char unknown38[0x1c9 - 0x38];
+    unsigned char unknown38[0x84 - 0x38];
+    int m_wheelCount;               // +0x84
+    unsigned char unknown88[0x1c9 - 0x88];
     bool explosionFlag;             // +0x1c9
-    unsigned char unknown1ca[0x280 - 0x1ca];
+    unsigned char unknown1ca[0x24c - 0x1ca];
+    float m_wheelOffset;            // +0x24c
+    unsigned char unknown250[0x280 - 0x250];
     Character* driver;              // +0x280
     unsigned char unknown284[0x2a4 - 0x284];
     int sensorContactCount;         // +0x2a4
@@ -740,6 +853,8 @@ public:
     void* m_collision;              // +0x344
     unsigned char collisionMesh[0x3a4 - 0x348]; // +0x348
     int explosionTimer;             // +0x3a4
+    unsigned char unknown3a8[0x458 - 0x3a8];
+    float m_roofHeight;             // +0x458
 };
 
 // Contact state of characters. The physics code reaches it through the base pointer.
@@ -778,13 +893,18 @@ public:
     void collisionWithVehicle(Vehicle* vehicle, vector3df velocity);
     void followWall(const vector3df& direction);
     void onBumped();
+    bool isInWater() const;
+    bool isInAVehicle() const;
     unsigned char unknown38[0x452 - 0x38];
     bool followsWalls;              // +0x452
-    unsigned char unknown453[3];
-    bool enterFlags[4];             // +0x456
-    unsigned char unknown45a[2];
+    unsigned char unknown453[2];
+    bool unknown455;                // +0x455
+    bool enterFlags[5];             // +0x456
+    unsigned char unknown45b;
     bool ignoresContacts;           // +0x45c
-    unsigned char unknown45d[0x584 - 0x45d];
+    unsigned char unknown45d[0x4bc - 0x45d];
+    Vehicle* m_roofVehicle;         // +0x4bc
+    unsigned char unknown4c0[0x584 - 0x4c0];
     unsigned int movementFlags;     // +0x584
     unsigned char unknown588[0x6f1 - 0x588];
     bool usesEnterFlags;            // +0x6f1
@@ -830,6 +950,7 @@ public:
 
 class GameObjectManager {
 public:
+    static bool isProjectile(const LevelObject* object);
     static bool isVehicle(const LevelObject* object);
     static bool isCharacter(const LevelObject* object);
     static bool isHelicopter(LevelObject* object);
@@ -1023,8 +1144,17 @@ private:
     T* p;
 };
 
+class BatchSceneNode {
+public:
+    const glitch::scene::CBatchMesh* batchMesh() const { return reinterpret_cast<const glitch::scene::CBatchMesh*>(mesh); }
+    unsigned char unknown0[300];
+    BatchMesh* mesh;                // +0x12c
+};
+
 class GS3DStuff {
 public:
+    static BatchSceneNode* s_batchSceneNode;
+    static std::vector<Vehicle*, GameAllocator<Vehicle*> > s_vehicles;
     static intrusive_ptr<BatchMesh> s_batchMesh;
     static void draw3DLineBuffered(const vector3df& start, const vector3df& end,
                                    glitch::video::SColor color);
@@ -1320,29 +1450,181 @@ public:
     float lowSentinel;         // +204
 };
 
-// Path search node.
+// Path search node. Nodes are compared by triangle and region only.
 struct AStarNode {
     AStarNode()
         : surface(0xffff), region(0xffff), parentSurface(0xffff), parentRegion(0xffff), cost(0.0f),
           pathCost(0.0f), unknown16(0), unknown18(0), unknown20(0xffff)
     {
     }
+    AStarNode(unsigned short surface, unsigned short region)
+        : surface(surface), region(region) {}
+    AStarNode(unsigned short surface, unsigned short region, unsigned short parentSurface,
+              unsigned short parentRegion, float pathCost, float heuristic)
+        : surface(surface), region(region), parentSurface(parentSurface),
+          parentRegion(parentRegion), cost(pathCost + heuristic), pathCost(pathCost),
+          unknown16(0), unknown18(0), unknown20(0xffff) {}
+    ~AStarNode() {}
+    bool operator==(const AStarNode& other) const
+    {
+        return surface == other.surface && region == other.region;
+    }
     unsigned short surface;       // +0
     unsigned short region;        // +2
     unsigned short parentSurface; // +4
     unsigned short parentRegion;  // +6
-    float cost;                   // +8: path cost plus the estimate
+    float cost;                   // +8, path cost plus squared distance to the target
     float pathCost;               // +12
     unsigned short unknown16;
     unsigned short unknown18;
     unsigned short unknown20;     // +20
 };
 
-// A path entry. Its empty destructor keeps the element loop of the path vector's destructor
-// (inferred: the library has no name for it).
-struct PathNode : AStarNode {
-    ~PathNode() {}
+// STLport vector<AStarNode, GameAllocator<AStarNode> > operations used by the path search.
+class AStarList : public GameVectorBase<AStarNode> {
+public:
+    typedef ReverseIterator<AStarNode*> reverse_iterator;
+    ~AStarList() { stlp_std::_Destroy_Range(rbegin(), rend()); }
+    reverse_iterator rbegin() { return reverse_iterator(end()); }
+    reverse_iterator rend() { return reverse_iterator(begin()); }
+    AStarNode* begin() { return start; }
+    const AStarNode* begin() const { return start; }
+    AStarNode* end() { return finish; }
+    const AStarNode* end() const { return finish; }
+    size_t size() const { return static_cast<size_t>(end() - begin()); }
+    AStarNode& operator[](size_t index) { return *(begin() + index); }
+    const AStarNode& operator[](size_t index) const { return *(begin() + index); }
+    void push_back(const AStarNode& value)
+    {
+        if (finish != endOfStorage) {
+            stlp_std::_Copy_Construct(finish, value);
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, std::__false_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(AStarNode* position, const AStarNode& value, const std::__false_type&,
+                            size_t fillLength, bool atEnd = false)
+    {
+        _M_insert_overflow_aux(position, value, std::__false_type(), fillLength, atEnd);
+    }
+    void _M_clear_after_move()
+    {
+        stlp_std::_Destroy_Range(rbegin(), rend());
+        this->deallocate(start, endOfStorage - start);
+    }
+    // GCC specialises the next two for a count of 1, as retail's build did.
+    void _M_insert_overflow_aux(AStarNode* position, const AStarNode& value,
+                                const std::__false_type&, size_t fillLength, bool atEnd);
+    void _M_fill_insert_aux(AStarNode* position, size_t count, const AStarNode& value,
+                            const std::__false_type&);
+    bool _M_is_inside(const AStarNode& value) const { return &value >= start && &value < finish; }
+    void fillInsert(AStarNode* position, size_t count, const AStarNode& value)
+    {
+        if (count != 0) {
+            if (static_cast<size_t>(endOfStorage - finish) >= count)
+                _M_fill_insert_aux(position, count, value, std::__false_type());
+            else
+                _M_insert_overflow(position, value, std::__false_type(), count);
+        }
+    }
+    AStarNode* insert(AStarNode* position, const AStarNode& value)
+    {
+        const size_t index = position - begin();
+        fillInsert(position, 1, value);
+        return begin() + index;
+    }
+    void erase(AStarNode* position)
+    {
+        if (position + 1 != end())
+            stlp_priv::__copy(position + 1, finish, position, std::random_access_iterator_tag(),
+                              static_cast<int*>(0));
+        --finish;
+        stlp_std::_Destroy(finish);
+    }
+    AStarNode* erase(AStarNode* first, AStarNode* last)
+    {
+        if (first == last)
+            return first;
+        AStarNode* const newFinish = stlp_priv::__copy(
+            last, finish, first, std::random_access_iterator_tag(), static_cast<int*>(0));
+        stlp_std::_Destroy_Range(newFinish, finish);
+        finish = newFinish;
+        return first;
+    }
+    void clear() { erase(begin(), end()); }
+    int find(const AStarNode& key) const
+    {
+        for (int i = 0; static_cast<size_t>(i) < size(); ++i) {
+            if ((*this)[i] == key)
+                return i;
+        }
+        return -1;
+    }
 };
+
+// One spawn position taken from a triangle of the navigation heightmap.
+struct SpawnPointInfo {
+    SpawnPointInfo()
+        : surface(0), triangle(0), position(glitch::core::noInit), rotation(glitch::core::noInit)
+    {
+        __builtin_memset(this, 0, sizeof(*this));
+    }
+    unsigned char surface;             // +0
+    unsigned char laneCount;           // +1
+    unsigned short triangle;           // +2
+    short linkedId;                    // +4
+    vector3df position;                // +8
+    glitch::core::quaternion rotation; // +20
+    void* owner;                       // +36
+    void* link;                        // +40
+};
+
+inline void AStarList::_M_insert_overflow_aux(AStarNode* position, const AStarNode& value,
+                                              const std::__false_type&, size_t fillLength,
+                                              bool atEnd)
+{
+    const size_t oldSize = size();
+    const size_t length = oldSize + stlp_std::max(oldSize, fillLength);
+    AStarNode* const newStart = static_cast<AStarNode*>(CustomAlloc(length * sizeof(AStarNode)));
+    AStarNode* newFinish = stlp_std::__ucopy(start, position, newStart);
+    if (fillLength == 1) {
+        stlp_std::_Copy_Construct(newFinish, value);
+        ++newFinish;
+    } else {
+        newFinish = stlp_std::__uninitialized_fill_n(newFinish, fillLength, value);
+    }
+    if (!atEnd)
+        newFinish = stlp_std::__ucopy(position, finish, newFinish);
+    _M_clear_after_move();
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
+
+inline void AStarList::_M_fill_insert_aux(AStarNode* position, size_t count, const AStarNode& value,
+                                          const std::__false_type&)
+{
+    if (_M_is_inside(value)) {
+        AStarNode copy = value;
+        _M_fill_insert_aux(position, count, copy, std::__false_type());
+        return;
+    }
+    AStarNode* const oldFinish = finish;
+    const size_t elementsAfter = oldFinish - position;
+    if (elementsAfter > count) {
+        stlp_std::__ucopy(finish - count, finish, finish);
+        finish += count;
+        stlp_priv::__copy_backward(position, oldFinish - count, oldFinish,
+                                   std::random_access_iterator_tag(), static_cast<int*>(0));
+        stlp_std::fill(position, position + count, value);
+    } else {
+        finish = stlp_std::__uninitialized_fill_n(finish, count - elementsAfter, value);
+        stlp_std::__ucopy(position, oldFinish, finish);
+        finish += elementsAfter;
+        stlp_std::fill(position, oldFinish, value);
+    }
+}
 
 class PhysicAttributes {
 public:
@@ -1352,8 +1634,8 @@ public:
     // `used` keeps GCC from inlining those calls.
     __attribute__((used)) static vector3df GetHeightmapPosition(int row, int column)
     {
-        const short* position =
-            &reinterpret_cast<const short*>(s_heightmapPosition)[s_heightmapIndex[row][column] * 3];
+        const unsigned short index = s_heightmapIndex[row][column];
+        const short* position = &reinterpret_cast<const short*>(s_heightmapPosition)[index * 3];
         return vector3df(position[0] * 4, position[1] * 4, position[2]);
     }
     void ResetPlaneGrounds();
@@ -1375,12 +1657,15 @@ public:
     static void InitWorld();
     float GetWaterHeight(const vector3df& position);
     static void Clean();
+    static void UpdateManagedBroadPhase();
     static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
     void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
     void AddCollisionShapes(int index, unsigned short neighbor);
     AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                 int* index);
     static void CleanWorld();
+    static void FillPointsFromZone(int type, const aabbox3df& zone,
+                                   std::vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> >& points);
     void UpdateEdgesCollisions(int index);
     static vector3df GetTriCenter(unsigned short material, unsigned short triangle);
     static vector3df GetRandomDestination(unsigned short material, unsigned short& surface,
@@ -1400,6 +1685,8 @@ public:
     bool IntersectSegmentWithHeightMap(PhysicInfo& info, const plane3df& plane,
                                        const vector3df& start, const vector3df& end,
                                        vector3df* point, vector3df* normal);
+
+    void ComputeShortestPath(int slot, int mode, vector3df source, vector3df target, float unused);
 
     static void LoadArrays(const char* path);
 
@@ -1446,7 +1733,7 @@ public:
     PhysicInfo* m_infos;        // +0x30
     int m_infoCount;            // +0x34
     int m_timer;                // +0x38: also the plane ground index
-    GameVector<PathNode> m_path; // +0x3c
+    AStarList m_path;            // +0x3c
     vector3df m_pathTarget;     // +0x48
     int m_pathLength;           // +0x54
 };
@@ -1499,15 +1786,6 @@ void EndBlock(MemBlock* block);
 // initialised data; they stay declared only.
 
 static int numContacts __attribute__((used));
-
-// Reserve the retail place of FillPointsFromZone's function-local statics (guards and
-// material tables); that function is not reconstructed here.
-static int zoneGuardAReserved __attribute__((used));
-static int zoneTableAReserved[2] __attribute__((used));
-static int zoneGuardBReserved __attribute__((used));
-static int zoneTableBReserved __attribute__((used));
-static int zoneGuardCReserved __attribute__((used));
-static int zoneTableCReserved __attribute__((used));
 
 int PhysicAttributes::s_meshBufferCnt;
 unsigned short*** PhysicAttributes::s_neighbors;
@@ -2365,6 +2643,17 @@ public:
     iterator begin() { return iterator(head.next); }
     iterator end() { return iterator(&head); }
     iterator insert(iterator position, const T& value);
+    iterator erase(iterator position)
+    {
+        stlp_priv::_List_node_base* next = position.node->next;
+        stlp_priv::_List_node_base* prev = position.node->prev;
+        stlp_priv::_List_node<T>* node = static_cast<stlp_priv::_List_node<T>*>(position.node);
+        prev->next = next;
+        next->prev = prev;
+        node->data.~T();
+        CustomFree(node, 0);
+        return iterator(next);
+    }
     void push_back(const T& value) { insert(end(), value); }
 private:
     stlp_priv::_List_node_base head;
@@ -3147,6 +3436,277 @@ void PhysicAttributes::UpdateEdgesCollisions(int slot)
     }
 }
 
+namespace glitch {
+namespace core {
+namespace detail {
+template <class T> class CMatrix4Base {
+public:
+    void mult34(const CMatrix4Base<T>& other, CMatrix4Base<T>& out) const;
+    T M[16];
+};
+}
+// The full matrix with its identity flag.
+class Matrix4 : public detail::CMatrix4Base<float> {
+public:
+    Matrix4()
+    {
+        __builtin_memset(M, 0, sizeof(M));
+        M[0] = 1.0f;
+        M[5] = 1.0f;
+        M[10] = 1.0f;
+        M[15] = 1.0f;
+        identity = true;
+    }
+    bool identity;
+};
+}
+}
+
+namespace glitch { namespace scene {
+class CollisionNodeBase;
+} }
+class CollisionNode {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13();
+    virtual const glitch::core::Matrix4& getAbsoluteTransformation();   // +0x38
+    virtual void v15();
+    virtual const glitch::core::Matrix4& getRelativeTransformation();   // +0x40
+};
+
+// Extended data of a segment, or null without a segment.
+static inline SSegmentExt* findExt(const BatchMesh* mesh, int index)
+{
+    return index != -1 && mesh->getExt(index) ? mesh->getExt(index) : 0;
+}
+
+// Batch segment behind a static shape, or null. The helper and its repeated tests are inferred; GCC
+// removes the repetition. Retail's branch layout points to a helper that is inlined only after the
+// branches are predicted, which this one is not (see nonmatching/world/PhysicUpdateManagedBroadPhase.md).
+template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
+{
+    const int index = static_cast<PhysicsBodyData*>(shape->GetBody()->GetUserData())->segmentIndex;
+    if (index == -1)
+        return 0;
+    return findExt(GS3DStuff::s_batchSceneNode->mesh, index);
+}
+extern template SSegmentExt* segmentOf(b2PolygonShape* shape);
+
+// Inferred helper: retail evaluates the test into one flag before the branch, as GCC does for a
+// condition that contains a call. The name is ours.
+static inline bool isWater(const SSegmentExt* segment)
+{
+    return segment && segment->type == 10;
+}
+
+// True if two boxes overlap in X and Y.
+static inline bool overlapsInPlane(const aabbox3df& a, const aabbox3df& b)
+{
+    return a.MinEdge.X <= b.MaxEdge.X && a.MaxEdge.X >= b.MinEdge.X
+        && a.MinEdge.Y <= b.MaxEdge.Y && a.MaxEdge.Y >= b.MinEdge.Y;
+}
+
+// NOT MATCHED, no credit: retail has the same size (2788 bytes) but other code. The function stands here
+// because it fixes the place of numContacts, and with it the statics of FillPointsFromZone.
+// Walks the managed pairs of a moving object and a static polygon: drops the pairs that no
+// longer overlap, updates the height limits of the object and of each wheel, puts vehicles on
+// their wheels, refilters pairs whose height overlap changed, moves the collision meshes and
+// finds the car roof below the player.
+void PhysicAttributes::UpdateManagedBroadPhase()
+{
+    for (BroadPhasePairs::iterator it = managedPairs()->begin(); it != managedPairs()->end();) {
+        ManagedBroadPhasePair& pair = *it;
+        pair.updateAABB();
+        if (!pair.isIntersecting2D()) {
+            BroadPhasePairs::iterator next = it;
+            ++next;
+            managedPairs()->erase(it);
+            it = next;
+            continue;
+        }
+        Box2DUserInfo* heights = static_cast<Box2DUserInfo*>(pair.shapeA->GetBody()->GetUserData());
+        PhysicsBodyData* info = static_cast<PhysicsBodyData*>(pair.shapeB->GetBody()->GetUserData());
+        SSegmentExt* segment = segmentOf(pair.shapeA);
+        if (!pair.flagB) {
+            if (!isWater(segment)) {
+                const float distance = pair.PointCollisionDistance(info->owner->getPosition());
+                const float margin = GameObjectManager::isVehicle(info->owner) ? 30.0f : 40.0f;
+                if (pair.flagC && pair.boxA.MaxEdge.Z > info->owner->physics->m_minHeight
+                    && info->owner->getPosition().Z - distance > info->owner->physics->m_minHeight
+                    && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || distance >= 0.0f)) {
+                    info->owner->physics->m_minHeight = info->owner->getPosition().Z;
+                    info->owner->physics->m_up = pair.GetStaticCollisionNormal();
+                } else if (!pair.flagC && pair.boxA.MinEdge.Z < info->owner->physics->m_maxHeight
+                    && info->owner->getPosition().Z - distance < info->owner->physics->m_maxHeight
+                    && (margin + pair.boxA.MinEdge.Z > pair.boxB.MaxEdge.Z
+                        || distance + (pair.boxB.MaxEdge.Z - pair.boxB.MinEdge.Z) - margin <= 0.0f)) {
+                    info->owner->physics->m_maxHeight = info->owner->getPosition().Z - distance;
+                }
+            }
+        }
+        const int count = info->owner->physics->GetPhysicInfoCount();
+        vector3df point(0.0f, 0.0f, 0.0f);
+        for (int i = 0; i < count; ++i) {
+            if (i == 0)
+                point = info->owner->getPosition() * 0.01f;
+            else
+                point = reinterpret_cast<Vehicle*>(info->owner)->getWheel(i - 1)->position * 0.01f;
+            PhysicInfo* infos = info->owner->physics->m_infos;
+            if (!pair.shapeA->TestPoint(pair.shapeA->GetBody()->GetXForm(), b2Vec2(point.X, point.Y)))
+                continue;
+            const bool water = isWater(segment);
+            if (!water) {
+                const float height = pair.flagB ? pair.boxA.MaxEdge.Z : pair.getGroundHeight(point);
+                PhysicInfo& slot = infos[i];
+                GameObjectManager::isVehicle(info->owner);
+                if (pair.flagC || pair.flagB) {
+                    if (height > slot.minHeight
+                        && height < (GameObjectManager::isVehicle(info->owner)
+                                         ? point.Z * 100.0f + 100.0f
+                                         : (pair.boxB.MinEdge.Z + pair.boxB.MaxEdge.Z) * 0.5f)
+                        && (GameObjectManager::isVehicle(info->owner)
+                                || (GameObjectManager::isCharacter(info->owner)
+                                    && !static_cast<Character*>(info->owner)->unknown455
+                                    && !static_cast<Character*>(info->owner)->enterFlags[1]
+                                    && !static_cast<Character*>(info->owner)->enterFlags[2]
+                                    && !static_cast<Character*>(info->owner)->enterFlags[3])
+                                || GameObjectManager::isProjectile(info->owner))) {
+                        const b2PolygonShape* ground = reinterpret_cast<const b2PolygonShape*>(pair.shapeA);
+                        const b2Vec2& origin = ground->body->xf.position;
+                        const b2Vec2 corner0(origin.x + ground->getVertices()[0].x, origin.y + ground->getVertices()[0].y);
+                        const b2Vec2 corner1(origin.x + ground->getVertices()[1].x, origin.y + ground->getVertices()[1].y);
+                        const b2Vec2 corner2(origin.x + ground->getVertices()[2].x, origin.y + ground->getVertices()[2].y);
+                        slot.planeNormal = vector3df(corner0.x, corner0.y, heights->first);
+                        slot.vector176 = vector3df(corner1.x, corner1.y, heights->second);
+                        slot.vector188 = vector3df(corner2.x, corner2.y, heights->third);
+                        slot.unknown200 = pair.flagB;
+                        slot.minHeight = height;
+                        slot.normal = pair.GetStaticCollisionNormal();
+                        info->owner->physics->m_minHeight = slot.minHeight;
+                        info->owner->physics->m_up = slot.normal;
+                    }
+                } else {
+                    if (height < slot.maxHeight && (GameObjectManager::isVehicle(info->owner)
+                            || (GameObjectManager::isCharacter(info->owner)
+                                && !static_cast<Character*>(info->owner)->unknown455
+                                && !static_cast<Character*>(info->owner)->enterFlags[1]
+                                && !static_cast<Character*>(info->owner)->enterFlags[2]
+                                && !static_cast<Character*>(info->owner)->enterFlags[3])
+                            || GameObjectManager::isProjectile(info->owner)) && height > point.Z * 100.0f) {
+                        const signed char type = LevelObject::s_type[info->owner->objectType];
+                        if (type == 5)
+                            slot.maxHeight = height - reinterpret_cast<Vehicle*>(info->owner)->m_roofHeight;
+                        else
+                            slot.maxHeight = height - (-point.Z * 100.0f + pair.boxB.MaxEdge.Z + (type == 6 ? 0.0f : 15.0f));
+                        slot.offset = pair.GetStaticCollisionNormal();
+                        info->owner->physics->m_maxHeight = height;
+                    }
+                }
+            }
+            if (water) {
+                if (!GameObjectManager::isCharacter(info->owner)) {
+                    if (GameObjectManager::isVehicle(info->owner)
+                        && reinterpret_cast<Vehicle*>(info->owner)->isOnWater())
+                        info->owner->physics->m_waterLevel = GS3DStuff::s_batchSceneNode->batchMesh()
+                            ->getSegmentCenter(reinterpret_cast<void*>(heights->segmentIndex)).Z;
+                } else if (static_cast<Character*>(info->owner)->isInWater()) {
+                    info->owner->physics->m_waterLevel = GS3DStuff::s_batchSceneNode->batchMesh()
+                        ->getSegmentCenter(reinterpret_cast<void*>(heights->segmentIndex)).Z;
+                }
+            }
+        }
+        ++it;
+    }
+
+    for (unsigned int i = 0; i < GS3DStuff::s_vehicles.size(); ++i) {
+        Vehicle* vehicle = GS3DStuff::s_vehicles[i];
+        LevelObject* object = reinterpret_cast<LevelObject*>(vehicle);
+        if (!object->physics)
+            continue;
+        for (int j = 0; j < vehicle->m_wheelCount; ++j) {
+            const int index = j + 1;
+            PhysicInfo& slot = object->physics->m_infos[index];
+            if (slot.minHeight > vehicle->getWheel(j)->position.Z)
+                vehicle->getWheel(j)->position.Z = slot.minHeight;
+        }
+        vector3df position = object->getPosition();
+        float total = 0.0f;
+        for (int j = 0; j < vehicle->getWheelCount(); ++j)
+            total += vehicle->getWheel(j)->position.Z;
+        position.Z = total / (float)vehicle->m_wheelCount - vehicle->m_wheelOffset;
+        vehicle->m_node->setPosition(position);
+        vehicle->m_node->updateAbsolutePosition(false);
+    }
+
+    for (BroadPhasePairs::iterator it = managedPairs()->begin(); it != managedPairs()->end(); ++it) {
+        SSegmentExt* segment = segmentOf(it->shapeA);
+        const bool intersecting = isWater(segment) || it->isIntersectingZ();
+        if (!it->flagA) {
+            if (intersecting) {
+                s_world->Refilter(it->shapeA);
+                it->flagA = true;
+            }
+        } else {
+            if (intersecting)
+                continue;
+            s_world->Refilter(it->shapeA);
+            it->flagA = false;
+        }
+    }
+
+    for (unsigned int i = 0; i < GS3DStuff::s_vehicles.size(); ++i) {
+        Vehicle* vehicle = GS3DStuff::s_vehicles[i];
+        if (vehicle && vehicle->m_collision) {
+            glitch::core::Matrix4 matrix;
+            CollisionNode* node = static_cast<CollisionNode*>(vehicle->m_collision);
+            reinterpret_cast<CollisionNode*>(reinterpret_cast<glitch::scene::ISceneNode*>(node)->getParent())->getAbsoluteTransformation()
+                .mult34(node->getRelativeTransformation(), matrix);
+            vehicle->getCollisionMesh()->transform(reinterpret_cast<const glitch::core::CMatrix4<float>&>(matrix));
+        }
+    }
+
+    if (!Player::s_player->isInAVehicle() && Player::s_player->getBody()) {
+        Player* player = Player::s_player;
+        const int count = player->physics->GetPhysicInfoCount();
+        for (int i = 0; i < count; ++i)
+            player->physics->m_infos[i].lowSentinel = -999999.0f;
+        for (unsigned int i = 0; i < GS3DStuff::s_vehicles.size(); ++i) {
+            Vehicle* vehicle = GS3DStuff::s_vehicles[i];
+            LevelObject* object = reinterpret_cast<LevelObject*>(vehicle);
+            if (!vehicle || !vehicle->m_collision || !object->getBody() || vehicle->driver)
+                continue;
+            PhysicsBodyData* info = static_cast<PhysicsBodyData*>(player->getBody()->GetUserData());
+            object->getBody();
+            const aabbox3df box = info->owner->getBoundingBox();
+            const aabbox3df carBox = vehicle->getCollisionMesh()->getAABB();
+            if (!overlapsInPlane(box, carBox))
+                continue;
+            const int slots = player->physics->GetPhysicInfoCount();
+            for (int j = 0; j < slots; ++j) {
+                PhysicInfo* infos = player->physics->m_infos;
+                if (!player->usesEnterFlags || player->enterFlags[0]
+                    || player->m_roofVehicle != vehicle)
+                    continue;
+                const float height = getCarHeight(player->getPosition(), box.MaxEdge.Z, vehicle,
+                                                  carBox.MinEdge.Z);
+                if (height == -999999.0f) {
+                    if (!player->enterFlags[0]) {
+                        player->usesEnterFlags = false;
+                        player->m_roofVehicle = 0;
+                        for (b2Shape* shape = player->getBody()->GetShapeList(); shape; shape = shape->next)
+                            s_world->Refilter(shape);
+                    }
+                } else if (!player->enterFlags[0]) {
+                    infos[j].lowSentinel = height;
+                }
+            }
+        }
+    }
+    numContacts = 0;
+}
+
 // Copies one 208-byte record between attribute sets, refreshes its edge collisions, and
 // copies the shared header fields at +0xc..+0x1c.
 void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex)
@@ -3386,6 +3946,101 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
     return vector3df(x, y, z);
 }
 
+// A* search over the triangle neighbour tables from the triangle of `slot` to that of a default
+// PhysicInfo. The retail code reads neighbour tables 3 to 6, which LoadArrays never fills, looks
+// the target up in the open list, and follows the parent of closed[-1].
+void PhysicAttributes::ComputeShortestPath(int slot, int mode, vector3df source, vector3df target,
+                                           float)
+{
+    AStarList closed;
+    AStarList open;
+    PhysicInfo goal;
+    m_AStarStatusIncrement += 3;
+    if (m_infos[slot].surface == 0xffff)
+        return;
+    m_pathTarget = target;
+    AStarNode first(m_infos[slot].surface, m_infos[slot].region, 0xffff, 0xffff, 0.0f,
+                    source.getDistanceFromSQ(target));
+    open.push_back(first);
+    int found = -1;
+    while (found == -1 && open.size() != 0) {
+        int index;
+        AStarNode current = FindLowerCostNode(
+            reinterpret_cast<std::vector<AStarNode, GameAllocator<AStarNode> >*>(&open), &index);
+        s_neighbors[current.region][6][static_cast<unsigned short>(current.surface / 3)] =
+            m_AStarStatusIncrement + 2;
+        closed.push_back(current);
+        open.erase(open.begin() + index);
+        for (int edge = 0; edge < 3; ++edge) {
+            const unsigned short next =
+                s_neighbors[current.region][edge][static_cast<unsigned short>(current.surface / 3)];
+            const unsigned short region =
+                s_neighbors[current.region][edge + 3][static_cast<unsigned short>(current.surface / 3)];
+            if (next == 0xffff || s_nodeCost[mode][region] == 999.0f)
+                continue;
+            if (mode == 1) {
+                const int wrongWay =
+                    s_neighborsWrongWay[current.region][static_cast<unsigned short>(current.surface / 3)];
+                if ((wrongWay & 3) == edge + 1 || ((wrongWay >> 2) & 3) == edge + 1)
+                    continue;
+            }
+            const unsigned short state =
+                s_neighbors[region][6][static_cast<unsigned short>(next / 3)];
+            if (state == m_AStarStatusIncrement + 2)
+                continue;
+            const vector3df a = GetTriCenter(current.region, current.surface);
+            const vector3df b = GetTriCenter(region, next);
+            if (state != m_AStarStatusIncrement + 1) {
+                AStarNode node(next, region, current.surface, current.region,
+                               current.pathCost + a.getDistanceFromSQ(b) * s_nodeCost[mode][region],
+                               b.getDistanceFromSQ(target));
+                s_neighbors[region][6][static_cast<unsigned short>(next / 3)] =
+                    m_AStarStatusIncrement + 1;
+                open.push_back(node);
+            } else {
+                const AStarNode key(next, region);
+                const int i = open.find(key);
+                const float cost = current.pathCost
+                    + a.getDistanceFromSQ(b) * s_nodeCost[mode][region];
+                if (open[i].pathCost > cost) {
+                    open[i].parentSurface = current.surface;
+                    open[i].parentRegion = current.region;
+                    open[i].cost = cost + b.getDistanceFromSQ(target);
+                    open[i].pathCost = cost;
+                }
+            }
+        }
+        found = -1;
+        const AStarNode key(goal.surface, goal.region);
+        for (int i = 0; static_cast<size_t>(i) < open.size(); ++i) {
+            if (open[i] == key) {
+                found = i;
+                break;
+            }
+        }
+    }
+    m_pathLength = 0;
+    m_path.clear();
+    if (found != -1) {
+        int step = found;
+        while (step != -1) {
+            ++m_pathLength;
+            m_path.insert(m_path.begin(), closed[step]);
+            step = -1;
+            const AStarNode parent(closed[step].parentSurface, closed[step].parentRegion);
+            const size_t count = open.size();
+            for (int i = 0; static_cast<size_t>(i) < count; ++i) {
+                if (open[i] == parent) {
+                    step = i;
+                    break;
+                }
+            }
+            if (step == found)
+                break;
+        }
+    }
+}
+
 // Walks the triangles of one navigation material from a random start and returns the first
 // triangle centre whose squared distance from the origin lies in [minimum^2, maximum^2],
 // otherwise the centre closest to the middle of that band.
@@ -3506,9 +4161,9 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
         const unsigned short triangle = s_cliffTriMap[first + i];
         if (triangle == 0xffff)
             continue;
-        const vector3df p0 = GetHeightmapPosition(MATERIAL_TYPE_CLIFF, triangle);
-        const vector3df p1 = GetHeightmapPosition(MATERIAL_TYPE_CLIFF, triangle + 1);
-        const vector3df p2 = GetHeightmapPosition(MATERIAL_TYPE_CLIFF, triangle + 2);
+        const vector3df p0 = packedVertex(MATERIAL_TYPE_CLIFF, triangle);
+        const vector3df p1 = packedVertex(MATERIAL_TYPE_CLIFF, triangle + 1);
+        const vector3df p2 = packedVertex(MATERIAL_TYPE_CLIFF, triangle + 2);
         const vector3df edge1 = p1 - p0;
         const vector3df edge2 = p2 - p0;
         const vector3df normal = edge1.crossProduct(edge2);
@@ -3717,6 +4372,74 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
         return fraction;
     }
     return 1.0f;
+}
+
+// Centre of a heightmap triangle.
+static inline vector3df heightmapCenter(int region, int first)
+{
+    const vector3df a = PhysicAttributes::GetHeightmapPosition(region, first);
+    const vector3df b = PhysicAttributes::GetHeightmapPosition(region, first + 1);
+    const vector3df c = PhysicAttributes::GetHeightmapPosition(region, first + 2);
+    vector3df center;
+    center.X = (a.X + b.X + c.X) * (1.0f / 3.0f);
+    center.Y = (a.Y + b.Y + c.Y) * (1.0f / 3.0f);
+    center.Z = (a.Z + b.Z + c.Z) * (1.0f / 3.0f);
+    return center;
+}
+
+static inline float clampToRange(float value, float low, float high)
+{
+    return high < value ? high : (low > value ? low : value);
+}
+
+// Appends one spawn point per triangle centre inside the zone: pavements and parks for
+// pedestrians (8), roads for cars (3) and water for boats (5). Only every fourth park
+// triangle is used, and only road points carry a rotation.
+void PhysicAttributes::FillPointsFromZone(int type, const aabbox3df& zone,
+                                          std::vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> >& points)
+{
+    unsigned int materialCount = 0;
+    const int* materials = 0;
+    if (type == 8) {
+        static int civMatIds[] = { MATERIAL_TYPE_SIDEWALK, MATERIAL_TYPE_PARK };
+        materials = civMatIds;
+        materialCount = 2;
+    } else if (type == 3) {
+        static int carMatIds[] = { MATERIAL_TYPE_ROAD };
+        materials = carMatIds;
+        materialCount = 1;
+    } else if (type == 5) {
+        static int boatMatIds[] = { MATERIAL_TYPE_WATER };
+        materials = boatMatIds;
+        materialCount = 1;
+    }
+    for (int m = 0; m < materialCount; ++m) {
+        const int material = materials[m];
+        const unsigned int indexCount = s_neighborsCnt[material];
+        int found = 0;
+        for (int i = 0; i < indexCount; i += 3) {
+            const vector3df center = heightmapCenter(material, i);
+            const float height = clampToRange(center.Z, zone.MinEdge.Z, zone.MaxEdge.Z);
+            bool inside = zone.MinEdge.X <= center.X && zone.MaxEdge.X >= center.X;
+            inside &= zone.MinEdge.Y <= center.Y && zone.MaxEdge.Y >= center.Y;
+            inside &= zone.MinEdge.Z <= height && zone.MaxEdge.Z >= height;
+            if (inside) {
+                glitch::core::quaternion rotation(0.0f, 0.0f, 0.0f, 0.0f);
+                if (material == MATERIAL_TYPE_ROAD)
+                    rotation = GetRotationFromTri(material, i);
+                ++found;
+                if (material == MATERIAL_TYPE_PARK && found % 4 != 0)
+                    continue;
+                SpawnPointInfo info;
+                info.surface = material;
+                info.laneCount = 1;
+                info.triangle = i;
+                info.position = center;
+                __builtin_memcpy(&info.rotation, &rotation, sizeof(info.rotation));
+                points.push_back(info);
+            }
+        }
+    }
 }
 
 // Dispatches a new contact: rotor hits, projectiles, horn sensors, characters hit by vehicles,

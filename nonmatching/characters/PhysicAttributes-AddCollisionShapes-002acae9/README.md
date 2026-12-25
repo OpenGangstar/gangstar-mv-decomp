@@ -1,7 +1,7 @@
 # PhysicAttributes::AddCollisionShapes research
 
 **Current state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
-different, and applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` (commit 3397a89a). It has retail's call targets and retail's blocks in retail's order; what differs is register
+different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
 allocation. See "Round 32" at the end.
 
 Parked on 2026-12-25 after 12 attempts; see the return visit below. Inactive patch against `src/game/world/PhysicAttributes.cpp` for
@@ -161,3 +161,9 @@ second part of the next step of round 34 (uses of the address in the corner code
 the address of `first` need fewer uses.
 
 Tools checked: aligned listing, call targets (87 of 87), allocator dump. No form follows from them.
+
+## Round 36, 2026-12-25 (r36-w3): rebuilt, no attempt used (16 in total), parked
+
+The patch still applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` on the present unit (line offsets only, use `patch -p1`; `git apply` refuses it
+alone). It gives 1,872 bytes, 1,327 different, 87 of 87 calls, and no other matched function changes. The allocator dump shows no new cause; the open point of round 35 stands: `this` and
+the address of `first` need fewer uses.

@@ -45,10 +45,12 @@
      void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
      b2Shape* GetShapeList() const { return shapeList; }
      float GetMass() const { return mass; }
-@@ -604,6 +635,41 @@
+@@ -602,6 +633,41 @@
+     unsigned short categoryBits;
+     unsigned short maskBits;
      short groupIndex;
- };
- 
++};
++
 +struct b2ShapeDef {
 +    b2ShapeDef()
 +    {
@@ -82,11 +84,9 @@
 +    virtual void keyFunction();     // placeholder, defined elsewhere
 +    b2Vec2 vertices[4];             // +32
 +    int vertexCount;                // +64
-+};
-+
+ };
+ 
  class b2Shape {
- public:
-     virtual bool TestPoint(const b2XForm& xf, const b2Vec2& p) const;
 @@ -668,6 +734,7 @@
  public:
      b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
@@ -104,7 +104,7 @@
      ~Box2DUserInfo();
      static void Free(void* pointer);
      static void operator delete(void* pointer) { Free(pointer); }
-@@ -1456,7 +1525,8 @@
+@@ -1459,7 +1528,8 @@
      static void UpdateManagedBroadPhase();
      static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
      void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
@@ -114,11 +114,10 @@
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -3557,6 +3627,129 @@
-         }
+@@ -3574,6 +3644,129 @@
      }
  }
-+
+ 
 +static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
 +static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
 +
@@ -241,6 +240,7 @@
 +        }
 +    }
 +}
- 
++
  // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
  // overlapping triangle that contains or is cut by the way from the last position. The centre
+ // of the triangle is computed and not used.
