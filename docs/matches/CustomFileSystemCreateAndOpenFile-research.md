@@ -1,4 +1,23 @@
-# CCustomFileSystem::createAndOpenFile (0x2d66b8, 224 B), nonmatching
+# CCustomFileSystem::createAndOpenFile (0x2d66b8, 224 B)
+
+## Update 2026-12-25: matched (r29-w5, attempts 10 and 11)
+
+`CCustomFileSystem::createAndOpenFile` (0x2d66b8, 224 bytes) is in `src/game/rendering/CCustomFileSystem.cpp`, unit `tu-custom-file-system`. The whole unit is EXACT.
+It now has `-fstack-protector`, because retail reads `__stack_chk_guard` here. The other functions of the unit keep their bytes.
+
+- Attempt 10: the function in its real unit, with `CGlfReadFile` derived from `IReadFile`, a result of type `IReadFile*`, and early returns. Same 45 bytes
+  different: file and result still share r6.
+- Attempt 11: two variables of the program, `IReadFile* result` and `IReadFile* file`. Equal, including the order of the 101 and the 1 in the allocation.
+
+The cause: the copyrename pass joins the names of two values that are copied into each other, unless both belong to a named variable of the source. A returned
+expression has only a compiler temporary, so it is joined with `file`, and leaving SSA form then gives both one register. It lives across `isOpen()` and so it cannot
+be r0. With two named variables the result has a register of its own, r0, on all three paths. If-conversion then moves the copy `result = file` above the test, as in retail.
+
+This function is the class's key function, so the unit now also emits the vtable `_ZTV17CCustomFileSystem` (0x644fe0, 116 bytes). It is declared as an extra
+definition and gets no credit. The names and the order of the `CGlfFileSystem` members come from retail's vtable; their return types are assumptions where unused.
+
+The source of the earlier form is removed. Everything below is history.
+
 
 Source: `CustomFileSystemCreateAndOpenFile.cpp`, intended as a generic GOT
 unit with `-fstack-protector` added. The function has a 256-byte stack

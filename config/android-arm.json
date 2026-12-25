@@ -32182,7 +32182,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fstack-protector"
       ],
       "symbols": {
         "_GLOBAL__I_.._sources_Game_GLitchExtensions_CCustomFileSystem.cpp": {
@@ -32194,13 +32195,17 @@
           "kind": "code",
           "address": "0x2d6699"
         },
-        "_ZN17CCustomFileSystemD0Ev": {
+        "_ZN17CCustomFileSystem17createAndOpenFileEPKc": {
           "kind": "code",
-          "address": "0x2d67bd"
+          "address": "0x2d66b9"
         },
         "_ZNK17CCustomFileSystem15getAbsolutePathERKSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEE": {
           "address": "0x2d6799",
           "kind": "code"
+        },
+        "_ZN17CCustomFileSystemD0Ev": {
+          "kind": "code",
+          "address": "0x2d67bd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32208,10 +32213,35 @@
         "_ZN17CCustomFileSystemD2Ev"
       ],
       "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN3glf2fs13DoesFileExistEPKc": {
+          "address": "0x514725",
+          "size": 24,
+          "sha256": "cc411e86f427498e3ecb843cb010d3ae1410002a396a805d270e4194e24cc5e1"
+        },
+        "_ZN6glitch2io12CGlfReadFileC1EPKc": {
+          "address": "0x400d11",
+          "size": 60,
+          "sha256": "80bd7f0ca047985d60c6096892d3fecb9ca5f8360b1ce1fd1de10afc752d0620"
+        },
+        "_ZN6glitch2io14CGlfFileSystem17createAndOpenFileEPKc": {
+          "address": "0x3ffdf9",
+          "size": 158,
+          "sha256": "7321e1e3ff21c9c2dc82619e6a33b3898318d2a85536e9c70dfacb44a1d087e7"
+        },
         "_ZN6glitch2io14CGlfFileSystemD2Ev": {
           "address": "0x400159",
           "size": 76,
           "sha256": "425268e2cd1d4ed860bff6fa1c0d0023d9107dc4c199d578312203b4b0784133"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
         },
         "_ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEEC1EPKcRKS6_": {
           "address": "0x288ab9",
@@ -32222,11 +32252,41 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
+        "strcat": {
+          "address": "0x27f198",
+          "size": 12,
+          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
+          "plt_got": "0x674028"
+        },
+        "strncpy": {
+          "address": "0x27e46c",
+          "size": 12,
+          "sha256": "9239e5c91932e428b289e7d07217b083195a1238ab1a4a03764652a3bf0bb150",
+          "plt_got": "0x673bc4"
+        },
+        "strrchr": {
+          "address": "0x27e904",
+          "size": 12,
+          "sha256": "799184bb903b1d495c5ea0a81e87df9d6cfdc61f9b52fb329f101f8bd8506525",
+          "plt_got": "0x673d4c"
         }
       },
       "external_globals": {
         "_ZTV17CCustomFileSystem": {
           "got_slot": "0x676224"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
+        },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
         }
       },
       "tu": {
@@ -32255,6 +32315,16 @@
         "address": "0x2d667d",
         "size": 28,
         "sha256": "d587a84c5f7889c00c51be71fcc98543870d7430846cb0a668bd816f1066df0c"
+      },
+      "extra_definitions": [
+        "_ZTV17CCustomFileSystem"
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5bb054",
+          "size": 88,
+          "sha256": "24c4a85df4b55bfcb26814c4313d34aafd909aaa8ca69fc7182696413bd55f6c"
+        }
       }
     },
     "tu-game-object-list": {
