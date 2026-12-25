@@ -287,7 +287,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
         float fraction = 1.0f;
         float backFraction = 1.0f;
         b2Vec2 frontNormal;
-        b2Vec2 backNormal;
         b2Segment segment;
         segment.p1.x = position.X / 100.0f;
         segment.p1.y = position.Y / 100.0f;
@@ -439,8 +438,8 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             }
 
             const float nearest = closest;
-            if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p1)
-                && shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p2)) {
+            if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p1)) {
+                if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p2)) {
                 float low, high;
                 if (info->owner) {
                     const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
@@ -485,8 +484,13 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     closest = fraction;
                     }
                 }
-            } else {
-                const bool frontHit = shapes[i]->TestSegment(shapes[i]->GetBody()->xf, &fraction,
+                goto tested;
+                }
+            }
+            {
+                const b2XForm& xf = shapes[i]->GetBody()->xf;
+                b2Vec2 backNormal;
+                const bool frontHit = shapes[i]->TestSegment(xf, &fraction,
                                                              &frontNormal, segment, 1.0f);
                 const bool backHit = shapes[i]->TestSegment(shapes[i]->GetBody()->xf,
                                                             &backFraction, &backNormal, reversed, 1.0f);
@@ -649,6 +653,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     }
                 }
             }
+        tested:
             if (nearest > closest) {
                 closestNormal = normal;
                 if (hitShape)
