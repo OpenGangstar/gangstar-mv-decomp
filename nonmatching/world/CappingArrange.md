@@ -144,3 +144,20 @@ Both devices only change estimates or leave empty blocks, and empty blocks are d
 Attempt 14 was rebuilt in the present unit: 184 bytes, 67 different, 2 of 2 calls, no other function changed. The new finding of this round (the number of a pseudo register decides where the allocator
 breaks a cycle of moves at a loop entry, see `UpdateDynamicCollisions`) does not apply: the function has no loop, and only the place of the join block is wrong. A condition that the front
 end stores in a temporary because it contains calls changes estimates and threading, not the connect step described in rounds 34 and 37. No form is justified. The next step of round 36 stands.
+
+## Round 41, 2026-12-26 (r41-w1): rebuilt with dumps, no attempt used (15 in total), parked
+
+Attempt 14 was rebuilt in the unit with the matched `UpdateDynamicCollisions`: 184 bytes, 67 different, 2 of 2 calls, no other function changed. The `bbro` dump gives the traces
+`2 3 5 6 7`, `8 12 17 21 22 25`, `4`, `9 11`, `14 20`, `15 16 23 18`, `19`. Block 12 is the shared type test, 14 the join and 9 the block that reads the second index.
+
+Round 36 left one way open: the shared type test as a trace of its own (length 1), which the compiler copies even when both of its successors are connected. It cannot be reached with the present graph:
+
+- a block becomes the start of a trace only through a visited predecessor that does not continue into it. Both predecessors of the test (8 and 11) have it as their only successor, so the edge has the
+  frequency of the predecessor;
+- the limit for an edge in a round is the same as the limit for a block. A predecessor that is visited in a round therefore always takes the test into its own trace, in every round.
+
+So estimates cannot separate the test, for any frequencies. It needs a predecessor with two successors at the time of the block reordering, and retail's code shows no second branch there. The tools of
+the list (estimates, labels, late calls, order of tests) do not add one. An instruction that is still there in the pass and leaves no code later was looked for in front of the join: both copies of `capping` are
+already moved in front of their tests by then, and no later pass moves instructions between blocks.
+
+Next: only a form whose first arm ends with a test that both the block reordering and the final jump clean-up can see and only the second one removes. Attempts so far: 15.
