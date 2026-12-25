@@ -945,6 +945,7 @@ void CarSounds::Clean()
 // Builds the sine fade-in curve shared by all fades.
 void SoundFade::InitFadeGains(int frames)
 {
+    // Inferred: the local leaves no code, but it keeps two instructions in retail's order.
     const char* const source =
         "..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\CarSounds.cpp";
 
