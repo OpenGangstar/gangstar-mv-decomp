@@ -174,3 +174,24 @@ Checked by reading and arithmetic only, with the tools that matched `Moto::Updat
 
 Next step: a source in which the plain value has its own statement up to `dom2`, or in which PRE moves the `== 1.0f` comparison to that path. For the second one the comparison would have to stay a
 separate `bool`, but `forwprop` folds an equality test of floats into the condition at once. No form was justified. Attempts in total: unchanged (6 forms).
+
+## Round 41 (2026-12-26, r41-w4): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 26 differing lines, the same places as in Rounds 36 to 38. The idea to test was the one from `Moto::UpdatePhysic`: a clamp and a pitch function that are both inlined late and use early returns, so that the upper pitch arm becomes
+colder than the `== 1.0f` block.
+
+The block order simulator was run on the graph of form 5 without the copy block that retail does not have. All frequencies are for 105 in front of the clamp. Retail's order needs all of these:
+
+- the `== 1.0f` block at 23 or more, and the upper pitch arm at 22 or more but below that block. Equal frequencies give the wrong order, so the two times 26 of a nested clamp with plain pitch tests are not enough;
+- the lower limit of 22 comes from the block that starts the sound (21), which has to stay behind the upper arm;
+- the block that sets 1.0 and 1.1 above the `== 1.0f` block.
+
+The known estimates miss this window:
+
+| Clamp | `== 1.0f` block | Upper arm needed | Upper arm available |
+|---|---:|---|---|
+| sequence with early returns (39, then 61 percent) | 23 | 22 | 20 (50 and 39 percent), 25 (61 and 39 percent), 26 (50 and 50 percent) |
+| nested with early returns | 25 | 22 to 24 | the same values |
+| nested, plain | 26 | 22 to 25 | 25 with a late pitch function, but `dom1` threads the constant 0 too early (Round 29) |
+
+So the late helper does not solve the function by itself, and no form was justified. Next: the last row has the right frequencies. It needs the extra join for the constant 0 without a second clamp. Attempts in total: unchanged (6 forms).
