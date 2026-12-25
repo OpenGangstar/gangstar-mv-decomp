@@ -1,4 +1,34 @@
-# GS3DStuff::load (0x297a44, 5176 B), near miss
+# GS3DStuff::load (0x297a44, 5176 bytes): research history
+
+## Update 2026-12-25: matched (round 33, r33-w7; 6 attempts in this visit, 17 in total)
+
+The exact source is in `src/game/rendering/GS3DStuff.cpp`. It is attempt 11 with the changes below; the patch that held attempt 11 is removed.
+
+| Attempt | Change | Bytes | Different |
+|---|---|---|---|
+| 12 | boost's member pointer conversion in `intrusive_ptr` for every test, `getName` as `if (get(id)) { ... } return 0;` | 5176 | 724 |
+| 13 | As 12, but `getName` as in attempt 11 (`if (!get(id)) return 0;`) | 5176 | 868 |
+| 14 | `operator bool` everywhere, the member pointer conversion only in `getName` | 5176 | 475 |
+| 15 | As 14, with the segment position read before the stride | 5176 | 0 |
+| 16 | As 15, with STLport's `basic_iostream(basic_streambuf*)`: called once, it is inlined into `load` | 5256 | 1322 |
+| 17 | As 15, with an out of line `basic_iostream()` that passes a null buffer | 5176 | 0 |
+
+"Different" is the object comparison, which masks call targets. All other selected functions of the unit kept their bytes in every attempt.
+
+### Causes
+
+- **Null result of `getName` (item 1 below).** Converting to a member pointer and testing that gives a comparison with -1. GCC 4.4 predicts the null
+  side of it at 28 percent, where a plain pointer test gives 15. The null block goes from a frequency of 50 to 69 and lands at 0x1164, inside
+  the window of 58 to 85 that round 32 had found by simulation. Used for `if (texture)` as well (attempts 12 and 13), the conversion changes the
+  frequencies of the whole texture block, so `operator bool` stays there. That only `getName` needs it is inferred from the bytes.
+- **Preheader of the segment loop (item 2).** Retail reloads the stride through r0 and ours used r6. Reload takes the next free register in turn, so r6
+  had to be in use already: the position is loaded before the stride. Declaring `it` before `stride` settles all registers of the preheader.
+- **Constructor at 0xea2 (item 3).** Retail calls GCC's clone of `basic_iostream(basic_streambuf*)` for a null buffer (0x29756c, 100 bytes). The
+  constructor written for that argument has the same 100 bytes. It is listed in `local_extras` with `verified` digests and earns no credit.
+- **Strings and jump table.** Each string of `load` has its own named section. `sun.bdae`, `sun_dummy-node` and `_` lie in other files' pools
+  (`merged_foreign`). The jump table (0x5b81dc) shares `.rodata` with the three vehicle tables.
+
+## History before the match
 
 11 attempts in total. The preserved source is attempt 11, in
 `GS3DStuffLoad.patch`, which applies to the present `GS3DStuff.cpp`. It gives
