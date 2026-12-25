@@ -1,4 +1,30 @@
-# WantedLevelManager::update (0x2ca070, 332 bytes) - nonmatching
+# WantedLevelManager::update
+
+## Update 2026-12-25: matched (r36-w7, attempts 10 to 13, 13 in total)
+
+`_ZN18WantedLevelManager6updateEd` (0x2ca070, 332 bytes) is exact in `src/game/characters/WantedLevelManager.cpp`, unit `tu-wanted-level-manager`. `update` is the key function of the class,
+so the unit now also emits the vtable; it is declared as an extra definition and its bytes and relocations are compared with retail.
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 10 | singletons declared as constant pointers, no local `hud` | 332 bytes, 155 differing; r8 and sl right, block order wrong |
+| 11 | empty late calls in the clear request block and in the block behind `level > 0 && !escaping` | 332 bytes, 4 differing; block order right |
+| 12 | `decayTimer` is reset before `clearRequested` | `update` exact, but the constructor is not (class with `levelDurations[6]`) |
+| 13 | class layout as before (`value32`, `levelDurations[5]`), index `wantedLevel - 1` | `update`, constructor and all other functions exact |
+
+What was missing:
+
+- **Registers.** With `static CHudManager* const s_hudManager` GCC may keep the loaded pointer over the byte store, so no local variable is needed. The pointer then gets a later pseudo register
+  than the constant 188, which gives retail's r8 and sl.
+- **Block order.** The clear request needs 20.7% and `level > 0 && !escaping` needs 73% and 29%. Both blocks need a call that GCC sees when it estimates the branches and removes later.
+  An empty function that is declared `extern template` and called through an inlined function pointer parameter does that. It leaves no code.
+
+**Inferred source.** `WantedLevelTrace` and `trace` are inferred from the block order only; retail holds no trace of them. The original probably had something else there that was empty in the
+release build, for example a log or an assertion. The names `clearRequested` and `value32` are descriptive, not the original ones.
+
+Everything below is the research before the match.
+
+## Research before the match
 
 - Symbol: `_ZN18WantedLevelManager6updateEd`, Thumb 0x2ca071. WCH counterpart:
   WantedLevelManager.cpp, though Miami's logic is substantially different.

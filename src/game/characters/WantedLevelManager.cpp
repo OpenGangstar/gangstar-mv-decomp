@@ -1,8 +1,7 @@
 // WantedLevelManager.cpp: one source for the retail translation unit WantedLevelManager.cpp
 // (STT_FILE #4649), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former
 // wanted-level-manager unit (this file) and WantedLevelManagerCtor.cpp. Reconstructed from
-// Miami retail assembly; functions appear in retail address order. Unmatched functions of the
-// TU (update) are only declared. resetWantedLevel,
+// Miami retail assembly; functions appear in retail address order. resetWantedLevel,
 // restoreWantedLevel, the destructors and pushState<GSBlockingTutorial> are folded in from the
 // legacy-a pool worker, Structs::MayhemAction::Read from misc-2.
 //
@@ -140,8 +139,17 @@ public:
     unsigned char unobserved00[0xbc];
     WantedMeter* wantedMeter; // +0xbc
 
-    static CHudManager* s_hudManager;
+    static CHudManager* const s_hudManager;
 };
+
+class AchievementManager {
+public:
+    static AchievementManager* const s_achievementManager;
+    void recordBadgesEscaped(int count);
+};
+
+extern bool g_tweakWantedLevel;
+extern int g_tweakedWantedLevel;
 
 // Retail shares the header's path string with other units (0x5b76dc), so it is a
 // named array here.
@@ -224,12 +232,13 @@ private:
     int storedPoints;                // +24
     int minimumLevel;                // +28
     double value32;                  // +32
-    double levelDurations[5];        // +40
+    double levelDurations[5];        // +40, for the wanted levels 1 to 5
     double decayTimer;               // +80
     double value88;                  // +88
     bool value96;                    // +96
     bool value97;                    // +97
     bool locked;                     // +98
+    bool clearRequested;             // +99
 };
 
 // The pointer is cleared only when there was an instance.
@@ -339,6 +348,61 @@ void WantedLevelManager::incrementMayhemPoints(int action)
         wantedPoints = 0;
     }
     decayTimer = 0.0;
+}
+
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but makes its branch less likely.
+template <typename T>
+struct WantedLevelTrace {
+    static void event() {}
+};
+extern template struct WantedLevelTrace<int>;
+
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+void WantedLevelManager::update(double elapsed)
+{
+    if (g_tweakWantedLevel)
+        wantedLevel = g_tweakedWantedLevel;
+    if (clearRequested) {
+        trace(WantedLevelTrace<int>::event);
+        CHudManager::s_hudManager->wantedMeter->flashing = false;
+        value97 = false;
+        decayTimer = 0.0;
+        clearRequested = false;
+        return;
+    }
+    if (wantedLevel > 0 && !value97) {
+        trace(WantedLevelTrace<int>::event);
+        if (minimumLevel == 0) {
+            value97 = true;
+            value88 = 0.0;
+            return;
+        }
+    } else if (value97) {
+        CHudManager::s_hudManager->wantedMeter->flashing = true;
+        if (value88 >= levelDurations[wantedLevel - 1]) {
+            CHudManager::s_hudManager->wantedMeter->flashing = false;
+            wantedPoints = 0;
+            wantedLevel = 0;
+            AchievementManager::s_achievementManager->recordBadgesEscaped(1);
+            value97 = false;
+        } else {
+            value88 = value88 + elapsed;
+        }
+        return;
+    }
+    if (decayTimer >= value32) {
+        wantedPoints = 0;
+        wantedLevel = 0;
+        decayTimer = 0.0;
+    } else {
+        decayTimer = elapsed + decayTimer;
+    }
 }
 
 WantedLevelManager::~WantedLevelManager()
