@@ -1,7 +1,8 @@
 # PhysicAttributes::ComputeShortestPath research
 
-**Current state (round 32, 2026-12-25, 19 attempts in total):** the patch holds attempt 19, 1,984 of 1,984 bytes with **one**
-byte different (0x2af55a, `cmp r6, r1` against retail `cmp r1, r6`). Read "Round 32" at the end first.
+**Current state (round 34, 2026-12-25, 24 attempts in total):** the patch holds attempt 24, 1,984 of 1,984 bytes with **one**
+byte different (0x2af55a, `cmp r6, r1` against retail `cmp r1, r6`). The two library clones it calls are now byte-exact and
+produced by GCC itself. Read "Round 34" at the end first.
 
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes19ComputeShortestPathEiiN6glitch4core8vector3dIfEES3_f`
@@ -207,3 +208,43 @@ STLport's `_Copy_Construct` in `push_back`, or `rbegin()` and `rend()` in the de
 Call targets (`callees.py`): only the modelled helpers differ. `aStarFillInsert` (1) stands for the retail clone
 `_M_fill_insert_aux(...).clone.10` and `aStarInsertOverflow` (4) for `_M_insert_overflow_aux(...).clone.8`. A match must first decide how to
 name these two calls; the object comparison does not check them.
+
+## Round 34 (r34-w6): attempts 20 to 24, parked, 24 in total
+
+| Form | Change (all 1,984 bytes, the same single byte different) |
+| --- | --- |
+| 20 | Form 19, `insert` and `erase(first, last)` with STLport's full text: index and returned iterator, destruction loop over the old end |
+| 21 | Form 20, list class directly on `GameVectorBase` with its own destructor instead of a derived class |
+| 22 | Form 21 with STLport's call levels: `rbegin()`, `rend()`, `_Destroy_Range`, `__destroy_range`, `__destroy_range_aux`, `_Copy_Construct`, `_Destroy` |
+| 23 | Form 22 with the open-list search of the edge loop written directly, like the other two. Changes one byte of `CappingCollisionManager::pairExist`, so it is dropped |
+| 24 (**kept**) | Form 22 with the real `_M_insert_overflow_aux` and `_M_fill_insert_aux` in place of the two stand-in declarations |
+
+**The clones are settled.** With the full library text of the two growth functions, GCC specialises both for a count of 1. The
+results are LOCAL clones equal to retail outside relocations: `_M_insert_overflow_aux(...).clone.2` (296 of 296 bytes, retail `.clone.8` at 0x2a6048)
+and `_M_fill_insert_aux(...).clone.3` (316 of 316, retail `.clone.10` at 0x2a6620). A match binds them as `local_extras` with
+`retail_name`, `address`, `size` and `verified`, as `tu-spawn-point` does for its clones; the source never spells a clone name. They earn no
+credit. `__copy` (0x2a5508), `__copy_backward` (0x2a5560) and `CustomAlloc(unsigned)` (0x2816a8) then need external rows. This was
+compared at object level only; tryunit was not run, because the function itself does not match.
+Three details mattered: `__uninitialized_fill_n` returns `first + count`, the count stays a parameter, and the
+destruction in `_M_insert_overflow_aux` uses the call levels of form 22 (without them one compare had swapped operands).
+
+`GetRandomDestination` changes 4 bytes when the number of declarations in front of it moves its locals across a multiple of 13
+(`DECL_UID` order of PHIs). `_M_clear_after_move`, which STLport has, restores it. Check it after every declaration change.
+
+**Where the last byte comes from.** All of this was read from the `copyprop2`, `vrp1` and `ch` dumps of forms 19 to 24:
+
+1. `copyprop2` releases its dead names block by block, each block backwards. The next pass takes them from the end of that list.
+2. The first eight go to PHIs. `vrp1` then takes one name for every `ASSERT_EXPR`, ordered by the version of the asserted variable.
+3. `vrp1` releases the assertion names again, and loop header copying (`ch`) takes them for its copies. In form 24 the copy of the parent
+   key gets the name of the assertion `start == finish` of the first destructor. It is the 33rd or 34th assertion name, 147.
+4. Retail needs a name above that of the loaded value (406). The only such names nearby are 477 to 480 and 483, which come from the dead
+   temporaries of the inlined `push_back(node)`. They stand 6 to 10 places earlier in the list.
+
+So the source must leave **6 to 10 more redundant names** in `copyprop2` in the blocks behind `open.push_back(node)`: the cost update, the goal
+search, the path walk or the destructors. They must be repeated expressions that FRE merges. Values that are never used do not count, because
+`ccp1` or `ccp2` removes them earlier. One more `open[i]` leaves about 4 names, one repeated `open.size()` 7, one repeated `s_nodeCost[mode][region]` about 10.
+The library part is now known to be right (its clones are exact), so the difference is in the game's own statements.
+The advice of round 32 ("two or three names more or fewer") is withdrawn.
+
+`copyprop2` lists the released names with `-fdump-tree-copyprop2-all`, `vrp1` the assertions with `-fdump-tree-vrp1-all`. A new form can be
+checked against this count before it is compiled. No statement with that property was found that leaves retail's code unchanged.

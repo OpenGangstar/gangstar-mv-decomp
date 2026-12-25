@@ -1,8 +1,16 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..c5ec7940 100644
+index 462a9866..683a4788 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -44,6 +44,8 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
+@@ -37,6 +37,7 @@ extern "C" double sqrt(double x);
+ typedef unsigned int size_t;
+ 
+ void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
++void* CustomAlloc(unsigned int size);
+ void CustomFree(void* pointer, int hint);
+ 
+ inline void* operator new(unsigned int size, const char* filename, int line, int category)
+@@ -44,6 +45,8 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
      return CustomAlloc(size, filename, line, category);
  }
  
@@ -11,7 +19,7 @@ index 462a9866..c5ec7940 100644
  inline void* operator new[](unsigned int size, const char* filename, int line, int category)
  {
      return CustomAlloc(size, filename, line, category);
-@@ -328,8 +330,15 @@ template <class T> struct less {
+@@ -328,8 +331,18 @@ template <class T> struct less {
      bool operator()(const T& x, const T& y) const { return x < y; }
  };
  template <class T> class allocator {};
@@ -22,12 +30,15 @@ index 462a9866..c5ec7940 100644
 +template <class RandomIt, class OutputIt, class Distance>
 +OutputIt __copy(RandomIt first, RandomIt last, OutputIt result,
 +                const std::random_access_iterator_tag&, Distance*);
++template <class RandomIt, class BidirectionalIt, class Distance>
++BidirectionalIt __copy_backward(RandomIt first, RandomIt last, BidirectionalIt result,
++                                const std::random_access_iterator_tag&, Distance*);
 +} // namespace stlp_priv
 +
  namespace stlp_priv {
  struct _Rb_tree_node_base {
      int _M_color;
-@@ -414,11 +423,7 @@ public:
+@@ -414,11 +427,7 @@ public:
  
  template <class T> class GameAllocator {
  public:
@@ -40,7 +51,7 @@ index 462a9866..c5ec7940 100644
  };
  
  namespace std {
-@@ -444,6 +449,8 @@ public:
+@@ -444,6 +453,8 @@ public:
  template <class It> class ReverseIterator {
  public:
      explicit ReverseIterator(It it) : current(it) {}
@@ -49,7 +60,72 @@ index 462a9866..c5ec7940 100644
      It base() const { return current; }
      ReverseIterator& operator++()
      {
-@@ -1171,28 +1178,94 @@ public:
+@@ -461,8 +472,63 @@ template <class T> inline void destroyRange(ReverseIterator<T*> first, ReverseIt
+     }
+ }
+ 
++// STLport's construction helpers, with the call levels of the library.
++namespace stlp_std {
++template <class T> inline T* valueType(T*) { return 0; }
++template <class T> inline T* valueType(const ReverseIterator<T*>&) { return 0; }
++template <class T> inline bool notEqual(T* a, T* b) { return a != b; }
++template <class It> inline bool notEqual(const ReverseIterator<It>& a, const ReverseIterator<It>& b)
++{
++    return a.base() != b.base();
++}
++template <class T> inline T* address(T* it) { return it; }
++template <class T> inline T* address(const ReverseIterator<T*>& it)
++{
++    T* element = it.base();
++    return --element;
++}
++template <class T> inline void _Copy_Construct(T* place, const T& value) { new (place) T(value); }
++template <class T> inline void _Destroy(T* pointer) { pointer->~T(); }
++template <class T> inline T* __ucopy(T* first, T* last, T* result)
++{
++    T* cur = result;
++    for (int n = last - first; n > 0; --n) {
++        _Copy_Construct(cur, *first);
++        ++first;
++        ++cur;
++    }
++    return cur;
++}
++template <class T> inline T* __uninitialized_fill_n(T* first, size_t count, const T& value)
++{
++    T* const last = first + count;
++    for (int n = last - first; n > 0; --n, ++first)
++        _Copy_Construct(first, value);
++    return last;
++}
++template <class T> inline void fill(T* first, T* last, const T& value)
++{
++    for (; first != last; ++first)
++        *first = value;
++}
++template <class T> inline const T& max(const T& a, const T& b) { return a < b ? b : a; }
++template <class It, class T> inline void __destroy_range_aux(It first, It last, T*)
++{
++    for (; notEqual(first, last); ++first)
++        _Destroy(address(first));
++}
++template <class It, class T> inline void __destroy_range(It first, It last, T* type)
++{
++    __destroy_range_aux(first, last, type);
++}
++template <class It> inline void _Destroy_Range(It first, It last)
++{
++    __destroy_range(first, last, valueType(first));
++}
++} // namespace stlp_std
++
+ // STLport vector<T, GameAllocator<T> > with the members this file uses.
+-template <class T> class GameVectorBase : private GameAllocator<T> {
++template <class T> class GameVectorBase : public GameAllocator<T> {
+ public:
+     GameVectorBase() : start(0), finish(0), endOfStorage(0) {}
+     ~GameVectorBase()
+@@ -1171,30 +1237,165 @@ public:
      float lowSentinel;         // +204
  };
  
@@ -89,15 +165,13 @@ index 462a9866..c5ec7940 100644
 -// (inferred: the library has no name for it).
 -struct PathNode : AStarNode {
 -    ~PathNode() {}
-+class AStarList;
-+// Stand-ins for the retail clones of vector<AStarNode>::_M_insert_overflow_aux (.clone.8,
-+// fill count 1) and _M_fill_insert_aux (.clone.10, count 1).
-+void aStarInsertOverflow(AStarList* list, AStarNode* position, const AStarNode& value, bool atEnd);
-+void aStarFillInsert(AStarList* list, AStarNode* position, const AStarNode& value);
-+
 +// STLport vector<AStarNode, GameAllocator<AStarNode> > operations used by the path search.
-+class AStarList : public GameVector<AStarNode> {
++class AStarList : public GameVectorBase<AStarNode> {
 +public:
++    typedef ReverseIterator<AStarNode*> reverse_iterator;
++    ~AStarList() { stlp_std::_Destroy_Range(rbegin(), rend()); }
++    reverse_iterator rbegin() { return reverse_iterator(end()); }
++    reverse_iterator rend() { return reverse_iterator(begin()); }
 +    AStarNode* begin() { return start; }
 +    const AStarNode* begin() const { return start; }
 +    AStarNode* end() { return finish; }
@@ -108,35 +182,60 @@ index 462a9866..c5ec7940 100644
 +    void push_back(const AStarNode& value)
 +    {
 +        if (finish != endOfStorage) {
-+            new (finish) AStarNode(value);
++            stlp_std::_Copy_Construct(finish, value);
 +            ++finish;
 +        } else {
-+            aStarInsertOverflow(this, finish, value, true);
++            _M_insert_overflow(finish, value, std::__false_type(), 1, true);
 +        }
 +    }
++    void _M_insert_overflow(AStarNode* position, const AStarNode& value, const std::__false_type&,
++                            size_t fillLength, bool atEnd = false)
++    {
++        _M_insert_overflow_aux(position, value, std::__false_type(), fillLength, atEnd);
++    }
++    void _M_clear_after_move()
++    {
++        stlp_std::_Destroy_Range(rbegin(), rend());
++        this->deallocate(start, endOfStorage - start);
++    }
++    // GCC specialises the next two for a count of 1, as retail's build did.
++    void _M_insert_overflow_aux(AStarNode* position, const AStarNode& value,
++                                const std::__false_type&, size_t fillLength, bool atEnd);
++    void _M_fill_insert_aux(AStarNode* position, size_t count, const AStarNode& value,
++                            const std::__false_type&);
++    bool _M_is_inside(const AStarNode& value) const { return &value >= start && &value < finish; }
 +    void fillInsert(AStarNode* position, size_t count, const AStarNode& value)
 +    {
 +        if (count != 0) {
 +            if (static_cast<size_t>(endOfStorage - finish) >= count)
-+                aStarFillInsert(this, position, value);
++                _M_fill_insert_aux(position, count, value, std::__false_type());
 +            else
-+                aStarInsertOverflow(this, position, value, false);
++                _M_insert_overflow(position, value, std::__false_type(), count);
 +        }
 +    }
-+    void insert(AStarNode* position, const AStarNode& value) { fillInsert(position, 1, value); }
++    AStarNode* insert(AStarNode* position, const AStarNode& value)
++    {
++        const size_t index = position - begin();
++        fillInsert(position, 1, value);
++        return begin() + index;
++    }
 +    void erase(AStarNode* position)
 +    {
 +        if (position + 1 != end())
 +            stlp_priv::__copy(position + 1, finish, position, std::random_access_iterator_tag(),
 +                              static_cast<int*>(0));
 +        --finish;
++        stlp_std::_Destroy(finish);
 +    }
-+    void erase(AStarNode* first, AStarNode* last)
++    AStarNode* erase(AStarNode* first, AStarNode* last)
 +    {
 +        if (first == last)
-+            return;
-+        finish = stlp_priv::__copy(last, finish, first, std::random_access_iterator_tag(),
-+                                   static_cast<int*>(0));
++            return first;
++        AStarNode* const newFinish = stlp_priv::__copy(
++            last, finish, first, std::random_access_iterator_tag(), static_cast<int*>(0));
++        stlp_std::_Destroy_Range(newFinish, finish);
++        finish = newFinish;
++        return first;
 +    }
 +    void clear() { erase(begin(), end()); }
 +    int find(const AStarNode& key) const
@@ -149,8 +248,56 @@ index 462a9866..c5ec7940 100644
 +    }
  };
  
++inline void AStarList::_M_insert_overflow_aux(AStarNode* position, const AStarNode& value,
++                                              const std::__false_type&, size_t fillLength,
++                                              bool atEnd)
++{
++    const size_t oldSize = size();
++    const size_t length = oldSize + stlp_std::max(oldSize, fillLength);
++    AStarNode* const newStart = static_cast<AStarNode*>(CustomAlloc(length * sizeof(AStarNode)));
++    AStarNode* newFinish = stlp_std::__ucopy(start, position, newStart);
++    if (fillLength == 1) {
++        stlp_std::_Copy_Construct(newFinish, value);
++        ++newFinish;
++    } else {
++        newFinish = stlp_std::__uninitialized_fill_n(newFinish, fillLength, value);
++    }
++    if (!atEnd)
++        newFinish = stlp_std::__ucopy(position, finish, newFinish);
++    _M_clear_after_move();
++    start = newStart;
++    finish = newFinish;
++    endOfStorage = newStart + length;
++}
++
++inline void AStarList::_M_fill_insert_aux(AStarNode* position, size_t count, const AStarNode& value,
++                                          const std::__false_type&)
++{
++    if (_M_is_inside(value)) {
++        AStarNode copy = value;
++        _M_fill_insert_aux(position, count, copy, std::__false_type());
++        return;
++    }
++    AStarNode* const oldFinish = finish;
++    const size_t elementsAfter = oldFinish - position;
++    if (elementsAfter > count) {
++        stlp_std::__ucopy(finish - count, finish, finish);
++        finish += count;
++        stlp_priv::__copy_backward(position, oldFinish - count, oldFinish,
++                                   std::random_access_iterator_tag(), static_cast<int*>(0));
++        stlp_std::fill(position, position + count, value);
++    } else {
++        finish = stlp_std::__uninitialized_fill_n(finish, count - elementsAfter, value);
++        stlp_std::__ucopy(position, oldFinish, finish);
++        finish += elementsAfter;
++        stlp_std::fill(position, oldFinish, value);
++    }
++}
++
  class PhysicAttributes {
-@@ -1251,6 +1324,8 @@ public:
+ public:
+     ~PhysicAttributes();
+@@ -1251,6 +1452,8 @@ public:
                                         const vector3df& start, const vector3df& end,
                                         vector3df* point, vector3df* normal);
  
@@ -159,7 +306,7 @@ index 462a9866..c5ec7940 100644
      static void LoadArrays(const char* path);
  
      static int MATERIAL_TYPE_ROAD;
-@@ -1296,7 +1371,7 @@ public:
+@@ -1296,7 +1499,7 @@ public:
      PhysicInfo* m_infos;        // +0x30
      int m_infoCount;            // +0x34
      int m_timer;                // +0x38: also the plane ground index
@@ -168,7 +315,7 @@ index 462a9866..c5ec7940 100644
      vector3df m_pathTarget;     // +0x48
      int m_pathLength;           // +0x54
  };
-@@ -2915,6 +2990,100 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
+@@ -2915,6 +3118,100 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
      return vector3df(x, y, z);
  }
  
