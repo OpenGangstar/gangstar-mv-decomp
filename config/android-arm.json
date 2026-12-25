@@ -2149,6 +2149,10 @@
           "kind": "code",
           "address": "0x34d7ad"
         },
+        "_ZN7Vehicle4LoadERKN7Structs7VehicleE": {
+          "kind": "code",
+          "address": "0x34d7e1"
+        },
         "_ZN7VehicleD1Ev": {
           "kind": "code",
           "address": "0x34ddb1"
@@ -2252,6 +2256,42 @@
       },
       "verification_mode": "miami_tu_v1",
       "external_functions": {
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        },
+        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2a1ec9",
+          "size": 624,
+          "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
+        },
+        "_ZN18CarSoundParametersC1Ev": {
+          "address": "0x36a1ad",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN9CarSoundsC1Ev": {
+          "address": "0x36a379",
+          "size": 26,
+          "sha256": "ab2993b15d8d72d6eadf0ccea646c0c2d11b8d2765f0ea2005932d4cdba1d749"
+        },
+        "_ZN9GS3DStuff8SetColorEPN6glitch5scene10ISceneNodeENS0_5video6SColorENS_10eColorTypeE": {
+          "address": "0x28e881",
+          "size": 6,
+          "sha256": "553e6e050e723980aecb69d0dbbe4413991c1cd57a2518135cb64c7676b309f1"
+        },
+        "__aeabi_ui2d": {
+          "address": "0x27e4f0",
+          "size": 12,
+          "sha256": "625d904792e3e9f1adc9ab7a8d7ecee28d302d82812cea68a96b5c5a86beaec1",
+          "plt_got": "0x673bf0"
+        },
         "_ZN12b2PolygonDef8SetAsBoxEffRK6b2Vec2f": {
           "address": "0x56a761",
           "size": 172,
@@ -3583,6 +3623,11 @@
           "address": "0x5c24cc",
           "size": 324,
           "sha256": "0b3985d6c2cb7f0d12044574588009f0f141d30249923e876a1d4cd24bcae1fb"
+        },
+        ".rodata._ZN7Vehicle4LoadERKN7Structs7VehicleE": {
+          "address": "0x5c2610",
+          "size": 52,
+          "sha256": "6fc98066d13b8f3e54fba91c092d9bf4da2ffc348fe892568da9f085161bf398"
         }
       },
       "local_data": {
@@ -4374,11 +4419,6 @@
           "address": "0x346485",
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZN7Vehicle4LoadERKN7Structs7VehicleE": {
-          "address": "0x34d7e1",
-          "size": 1484,
-          "sha256": "43993817d51fced54e380983c31d6c15a0b0a26c2bf2d7a370b002a1039fa453"
         },
         "_ZN7Vehicle4initEv": {
           "address": "0x34e825",
