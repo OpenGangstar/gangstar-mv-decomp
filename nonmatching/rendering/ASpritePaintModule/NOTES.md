@@ -144,3 +144,32 @@ Attempt 16 gives 40, 32, 275, 437, 5, 135, 132, 129, 126, 230, 219, 222, 211, 21
 
 Next step: on top of attempt 16, look for a form of the part before the matrix (clip size, texture comparison, absolute values of the destination size) that has
 two more dead reference PHIs with unchanged code. One attempt of this visit is unused, because no single form explains both differences.
+
+## Round 35 (2026-12-25, r35-w3): attempt 19, 19 in total, parked
+
+Attempt 16 was rebuilt unchanged with all tree dumps (1864 bytes, 368 differing); its 117 calls go to the same functions as retail's. `ASpriteForm16.patch` stays the best form.
+
+| Attempt | Change to attempt 16 | Size | Differing bytes | Result |
+|---:|---|---:|---:|---|
+| 19 | the texture test in an inline member that returns `false` for a null pointer and `true` otherwise | 1804 | 1187 | the number list gets most of what it needs, but the test reaches the body with 39% and the block layout changes |
+
+**Where every number of the list comes from.** The released SSA numbers form a stack; the last one released is used first. Its content before the scalar
+replacement, from the top (attempt 16):
+
+1. 45, 35, 40, 32: the four results that `phiopt1` replaces by `MIN_EXPR` and `MAX_EXPR`. The scalar copy of the texture temporary and the identity flag of the
+   copied matrix take the first two, elements 15 and 11 the others. The four dead addresses `&bounds.left` and so on are released just before and are used up by `phiopt1` itself.
+2. 275 and 437: copies of the PHIs of the texture temporary and of the clean-up flag, made when `vrp1` threads the texture comparison. They take the numbers of removed `ASSERT_EXPR`s.
+3. 5, 135, 132, 129, 126: the clean-up PHI and the four reference PHIs of the bounds, released by `dce1` in block order.
+4. 230, 219, 222, 211, 215, 443, 274: `ASSERT_EXPR`s of `flags`, `clipHeight`, `clipWidth`, `this` and the bounds, released in block order.
+
+The numbers of the global transform are 189, 192, 196, 200, 249, 252, 256, 260, 309, 312, 316, 320 for elements 0 to 11. With them retail needs, from the top after the first two:
+three low numbers (15, 11, 7), one from 249 to 308 (3), one from 260 to 319 (14), any (10), four low (6, 2, 13, 9), any (5), one low (1), three from 192 to 260 (12, 8, 4), any (0).
+
+- Attempt 19 gives 39, 31, 277, 236, 240, 5, 134, 131, 128, 125, 122, 218, 221, 210, 214, 442. The bool PHI of the texture test is threaded by `vrp1` and then dead, and so it adds one low
+  number behind the bounds and a copy. If one more low number stood on top, every element except 14 would be right; 14 needs the clean-up copy
+  to take the next released number (278), that is one more number taken before it.
+- Boost's member pointer conversion cannot do this, because `vrp1` threads only tests of integral types.
+- The block layout of retail allows 50 to 66% for the body behind the texture test (simulated on attempt 16, all blocks scaled). Boost's conversion gives 62%, a bool test 39%.
+
+Next step: a form in which a threaded test of an integral type stands before the bounds and has 50 to 66%, and one more low number (a dead statement that lives until `dce1`, or one more
+PHI replaced in `phiopt1`) is released. The slot of the application pointer also needs `multEq` to be inlined late (attempt 10).
