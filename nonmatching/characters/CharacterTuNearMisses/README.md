@@ -5,23 +5,18 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 `CharacterTuNearMisses.cpp`. `declarations-4.patch` adds the
 declarations for `pollForCover`, which was compiled just before `Character::leaveCover`; it
 applies to the selected file, not on top of the other patches. `declarations-6.patch` adds the declarations for
-`getClosestVehicleFrom`, `canMoveInCover` and `moveOutOfVehicle`, also on the selected file. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
+`getClosestVehicleFrom` (now matched), `canMoveInCover` and `moveOutOfVehicle`, also on the selected file. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
 declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave those out of the patches. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 588 / 588 | 23, see rounds 34 and 35 | 26 |
 | `pollForCover()` | 0x311734 | 2616 / 2616 | 507 (form 18: 442), see round 35 | 23 |
 
 ## Remaining differences
 
 - `rotate`: matched in round 29, see `docs/matches/CharacterRotate-research.md`.
 - `detectIntruder`: matched in round 29, see `docs/matches/CharacterDetectIntruder-research.md`. Leave its declarations out of `declarations.patch`.
-- `getClosestVehicleFrom`: writing the loop filter as nested conditions instead of `continue`
-  statements gives the retail loop layout, keeps `this` in r6 and puts the distance and the closest
-  distance on the stack, as in retail. The remaining difference is register allocation: retail keeps
-  the closest vehicle in sl and spills the offset of `tagger` (0x114); ours spills the closest vehicle.
-  The code after the loop differs as a result. Two inline type queries are needed to avoid a range check.
+- `getClosestVehicleFrom`: matched in round 36, see `docs/matches/Character-getClosestVehicleFrom-research.md`. Leave its declarations out of the patches.
 - `canMoveInCover`: matched in round 29, see `docs/matches/Character-canMoveInCover-research.md`. Leave its declarations out of `declarations-6.patch`.
 - `roundCorner`: matched in round 34, see `docs/matches/Character-roundCorner-research.md`.
 - `collisionWithVehicle`: matched in round 29, see `docs/matches/CharacterCollisionWithVehicle-research.md`. Leave its declarations out of the patches.

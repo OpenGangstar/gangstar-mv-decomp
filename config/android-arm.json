@@ -77600,6 +77600,10 @@
           "kind": "code",
           "address": "0x30cd75"
         },
+        "_ZNK9Character21getClosestVehicleFromEb": {
+          "kind": "code",
+          "address": "0x30cdbd"
+        },
         "_ZN9Character8shutDownEb": {
           "kind": "code",
           "address": "0x30d009"
@@ -79275,11 +79279,6 @@
           "address": "0x28e751",
           "size": 64,
           "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
-        },
-        "_ZNK9Character21getClosestVehicleFromEb": {
-          "address": "0x30cdbd",
-          "size": 588,
-          "sha256": "a695eaa2c5b909176d7509b9f0f785a349b5f746ce082edf7f3a0e80f4263f03"
         },
         "_ZdlPv": {
           "address": "0x281425",
