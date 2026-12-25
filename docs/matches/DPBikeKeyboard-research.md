@@ -1,4 +1,18 @@
-# DP_Bike::onKeyboardInput (0x37221c, 0x130 bytes, WEAK)
+# DP_Bike::onKeyboardInput (0x37221c, 304 B)
+
+## Update 2026-12-25: matched (r31-w8, attempt 7)
+
+`tu-debug-console` selects the function, and the linked bytes equal retail. Attempt 7 was the first form of this visit.
+
+- `'3'` and `'4'` are two cases with the same statements. GCC merges them, and the merged block then has about twice the frequency of the others.
+  Two cases alone had been tried before without success.
+- In addition an empty case follows them. GCC drops its edge because it equals the default, and the last edge (`'h'`) moves into the gap.
+  In the simulator retail's order also needs a slightly lower frequency for case `'e'` (1249 instead of 1250); rounding gives that by itself.
+
+Inferred: the empty case. Its key value (`'5'` in the source) is a guess; retail shows only its effect on the block order.
+The earlier diagnoses below looked at changes of single frequencies and at empty cases, but not at both together with the merged block.
+
+The older notes follow.
 
 Source: `DPBikeKeyboard.cpp` (inline + `used`, so the function-local
 statics `v`/`h` are WEAK objects reached through the GOT, as in retail).

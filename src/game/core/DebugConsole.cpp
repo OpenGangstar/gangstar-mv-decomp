@@ -18,19 +18,14 @@
 // sends the kept NPC to the player's position.
 //
 // The profile classes are inline in the header, so retail emits their members and vtables
-// WEAK here. DP_Bike declares its unmatched onKeyboardInput out of line: it is its key
-// function, so its vtable is not emitted here (the constructor reaches it through the GOT)
-// and its other inline member is kept with `used` (kept_weak). The other profiles are
-// complete, so their WEAK vtables are emitted and declared as the COMDAT referrers of their
-// members. The order of the switch cases follows from the retail block merging and register
-// rotation.
+// WEAK here and the vtables are declared as the COMDAT referrers of their members. The order
+// of the switch cases follows from the retail block merging and register rotation.
 //
 // The profile vector's _M_insert_overflow is a local GCC clone in retail (0x372751, 116
 // bytes); a miami_tu_v1 source may not name it, so the constructor calls a same-size
 // local stand-in mapped to it (local_extras, uncredited).
 //
-// Not reconstructed here yet: the DP_Bike onKeyboardInput body, the clone body and the static
-// initializer.
+// Not reconstructed here yet: the clone body and the static initializer.
 
 // Unnamed vtable slots that keep later ones at their retail offsets.
 #define VSLOT(n) virtual void slot##n();
@@ -870,8 +865,61 @@ public:
 class DP_Bike : public DebugProfile {
 public:
     DP_Bike() : DebugProfile("Bike"), index(-1) {}
-    virtual void showHelp() __attribute__((used)) { DebugProfile::showHelp(); }
-    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input);
+    virtual void showHelp() { DebugProfile::showHelp(); }
+    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input)
+    {
+        static float v;
+        static float h;
+
+        DebugProfile::onKeyboardInput(input);
+        bool released = !input.PressedDown;
+        switch (input.Key) {
+        case 'h':
+            v += 0.05f;
+            if (v > 1.0f)
+                v = 1.0f;
+            Player::s_player->unknown44c = v;
+            break;
+        // Cases '3' and '4' do the same, and GCC merges them. They are two cases because the merged block is
+        // about twice as frequent as the others in retail's block order.
+        case '3':
+            if (released)
+                SpawnPoint::spawn(75);
+            break;
+        case '4':
+            if (released)
+                SpawnPoint::spawn(75);
+            break;
+        // Inferred: retail has no code for an empty case. GCC gives retail's block order only if a case here
+        // equals the default. Its key value is a guess.
+        case '5':
+            break;
+        case 'B':
+            if (input.PressedDown)
+                Player::s_player->getVehicle()->unknown450 = !Player::s_player->getVehicle()->unknown450;
+            break;
+        case 'b':
+            v -= 0.05f;
+            if (v < -1.0f)
+                v = -1.0f;
+            Player::s_player->unknown44c = v;
+            break;
+        case '1':
+            if (released)
+                SpawnPoint::spawn(66);
+            break;
+        case '2':
+            if (released)
+                SpawnPoint::spawn(137);
+            break;
+        case 'e':
+            Player::s_player->playAnimation(156, 1.0f, 0, 6, 125, 0);
+            v = 0;
+            h = 0;
+            Player::s_player->lean(156, v, h);
+            break;
+        }
+    }
 
     int index;                  // +0x0c
 };

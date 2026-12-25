@@ -48754,6 +48754,10 @@
         "_ZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputE": {
           "address": "0x371771",
           "kind": "code"
+        },
+        "_ZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputE": {
+          "address": "0x37221d",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -48761,9 +48765,6 @@
         "name": "DebugConsole.cpp",
         "file_symbol_index": 16947
       },
-      "kept_weak": [
-        "_ZN7DP_Bike8showHelpEv"
-      ],
       "comdat_referrers": {
         "_ZTV10DP_Default": {
           "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7",
@@ -48776,6 +48777,10 @@
         "_ZTV12DP_Targeting": {
           "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7",
           "sha256": "1034d42044b5f3e5d16ca3ce50b6e4444cfa9e6d1b9866d49ef975748c36be6b"
+        },
+        "_ZTV7DP_Bike": {
+          "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7",
+          "sha256": "1fed5de50d6882ee08b54cd36b681d81ebb0ad9e632c8d93b7d569de4a15e3d1"
         },
         "_ZTV8DP_Melee": {
           "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7",
@@ -49061,6 +49066,11 @@
           "address": "0x2b56f5",
           "size": 66,
           "sha256": "40a6982486a91682c1b84308ee27848d201b8417c3d0c1d32876a27eab0a3bd1"
+        },
+        "_ZN9Character4leanEiff": {
+          "address": "0x30f29d",
+          "size": 56,
+          "sha256": "9691e5780a27545c168ce4c26d574911018d3a78437ef74d2fd8962ef4ba5eec"
         }
       },
       "external_globals": {
@@ -49126,6 +49136,12 @@
         },
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingRightard": {
           "got_slot": "0x675af4"
+        },
+        "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1v": {
+          "got_slot": "0x674600"
+        },
+        "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1h": {
+          "got_slot": "0x675374"
         }
       },
       "local_rodata": {
@@ -49139,13 +49155,16 @@
         "_ZTV10DP_Default",
         "_ZTV10DP_Driving",
         "_ZTV12DP_Targeting",
+        "_ZTV7DP_Bike",
         "_ZTV8DP_Melee",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingBackward",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingForeward",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingLeftward",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingRightard",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE4zoom",
-        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE9moveSpeed"
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE9moveSpeed",
+        "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1h",
+        "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1v"
       ],
       "jump_tables": {
         ".rodata._ZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputE": {
@@ -49162,6 +49181,11 @@
           "address": "0x5c5694",
           "size": 272,
           "sha256": "796091ff98cd11bee2198d8fe82e7b6bb575189454ad3a3d8bd2239cd044fee3"
+        },
+        ".rodata._ZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputE": {
+          "address": "0x5c57a4",
+          "size": 224,
+          "sha256": "d58eddb26d7c81fcaae039737314534a705b32734f1135707f06ffe063e7d39f"
         }
       },
       "local_data": {
