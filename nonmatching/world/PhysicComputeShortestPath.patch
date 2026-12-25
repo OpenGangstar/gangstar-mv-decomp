@@ -1,4 +1,3 @@
-diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -44,6 +44,8 @@
@@ -10,9 +9,9 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
  inline void* operator new[](unsigned int size, const char* filename, int line, int category)
  {
      return CustomAlloc(size, filename, line, category);
-@@ -312,7 +314,14 @@
+@@ -318,7 +320,14 @@
+     bool operator()(const T& x, const T& y) const { return x < y; }
  };
- template <class T> struct less {};
  template <class T> class allocator {};
 +struct random_access_iterator_tag {};
  } // namespace std
@@ -24,8 +23,8 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
 +} // namespace stlp_priv
  
  namespace stlp_priv {
- template <class P> struct _Select1st {};
-@@ -911,22 +920,86 @@
+ struct _Rb_tree_node_base {
+@@ -1033,22 +1042,88 @@
      T* endOfStorage;
  };
  
@@ -70,6 +69,8 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
 +// STLport vector<AStarNode, GameAllocator<AStarNode> > operations used by the path search.
 +class AStarList : public GameVector<AStarNode> {
 +public:
++    AStarNode& operator[](size_t index) { return *(start + index); }
++    const AStarNode& operator[](size_t index) const { return *(start + index); }
 +    void push_back(const AStarNode& value)
 +    {
 +        if (finish != endOfStorage) {
@@ -106,7 +107,7 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
 +    int find(const AStarNode& key) const
 +    {
 +        for (int i = 0; static_cast<size_t>(i) < size(); ++i) {
-+            if (start[i] == key)
++            if ((*this)[i] == key)
 +                return i;
 +        }
 +        return -1;
@@ -114,7 +115,7 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
  };
  
  class PhysicAttributes {
-@@ -984,6 +1057,8 @@
+@@ -1106,6 +1181,8 @@
                                         const vector3df& start, const vector3df& end,
                                         vector3df* point, vector3df* normal);
  
@@ -123,7 +124,7 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
      static void LoadArrays(const char* path);
  
      static int MATERIAL_TYPE_ROAD;
-@@ -1029,7 +1104,7 @@
+@@ -1151,7 +1228,7 @@
      PhysicInfo* m_infos;        // +0x30
      int m_infoCount;            // +0x34
      int m_timer;                // +0x38: also the plane ground index
@@ -132,7 +133,7 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
      vector3df m_pathTarget;     // +0x48
      int m_pathLength;           // +0x54
  };
-@@ -2114,6 +2189,86 @@
+@@ -2576,6 +2653,86 @@
      return vector3df(x, y, z);
  }
  
@@ -183,11 +184,11 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
 +                const int i = open.find(key);
 +                const float cost = current.pathCost
 +                    + a.getDistanceFromSQ(b) * s_nodeCost[mode][region];
-+                if (open.start[i].pathCost > cost) {
-+                    open.start[i].parentSurface = current.surface;
-+                    open.start[i].parentRegion = current.region;
-+                    open.start[i].cost = cost + b.getDistanceFromSQ(target);
-+                    open.start[i].pathCost = cost;
++                if (open[i].pathCost > cost) {
++                    open[i].parentSurface = current.surface;
++                    open[i].parentRegion = current.region;
++                    open[i].cost = cost + b.getDistanceFromSQ(target);
++                    open[i].pathCost = cost;
 +                }
 +            } else {
 +                AStarNode node(next, region, current.surface, current.region,
@@ -207,9 +208,9 @@ diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttribut
 +    int step = found;
 +    while (step != -1) {
 +        ++m_pathLength;
-+        m_path.insert(m_path.start, closed.start[step]);
-+        const AStarNode parent(closed.start[previous].parentSurface,
-+                               closed.start[previous].parentRegion);
++        m_path.insert(m_path.start, closed[step]);
++        const AStarNode parent(closed[previous].parentSurface,
++                               closed[previous].parentRegion);
 +        step = open.find(parent);
 +        if (step == found)
 +            break;

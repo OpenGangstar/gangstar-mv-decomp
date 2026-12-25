@@ -83,3 +83,6 @@ bytes against 3244.
 No form is predicted to be exact, so the last attempt stays unused. Attempts: 5 of 6.
 
 Free recheck 2026-12-25 (not counted): `ContactListenerAdd.patch` in today's `tu-physic-attributes`: 3212/3244 bytes, 2320 differing bytes.
+
+Round 29, 2026-12-25: not compiled. No form is predicted to explain all differences, so the sixth attempt
+stays unused (5 of 6). Parked.
