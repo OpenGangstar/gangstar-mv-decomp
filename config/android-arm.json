@@ -34774,7 +34774,8 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-fno-data-sections"
+        "-fno-data-sections",
+        "-fstack-protector"
       ],
       "verification_mode": "miami_tu_v1",
       "tu": {
@@ -34822,6 +34823,10 @@
           "kind": "code",
           "address": "0x2e7311"
         },
+        "_ZN4Race8evaluateEv": {
+          "kind": "code",
+          "address": "0x2e73e1"
+        },
         "_ZN4Race13setPlayerPathEPK4Path": {
           "kind": "code",
           "address": "0x2e7949"
@@ -34860,10 +34865,25 @@
           "size": 84,
           "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
         },
+        "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+          "address": "0x354e09",
+          "size": 1132,
+          "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+        },
         "_ZN11MenuManager7setTextENS_5eTextEiPi": {
           "address": "0x355275",
           "size": 96,
           "sha256": "b167d074af83352d3fae7b5bdd25cf88bed191c0326675bbd67665abb145ecc7"
+        },
+        "_ZN12SoundManager11getInstanceEv": {
+          "address": "0x284f9d",
+          "size": 60,
+          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
+        },
+        "_ZN12SoundManager13fireAndForgetEiPKN6glitch4core8vector3dIfEEbi": {
+          "address": "0x36e92d",
+          "size": 40,
+          "sha256": "9491130e3c24d2113660299ff2ebd907ec72881b73b84d28b5f7a4f39ad0eb40"
         },
         "_ZN13ScriptManager10findObjectEPKc": {
           "address": "0x307fa1",
@@ -34895,6 +34915,11 @@
           "size": 96,
           "sha256": "e585343e9c2d444463543952e7cd0ee2cd06d4b824d0a4e71534902a13fb7fff"
         },
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
         "_ZNK4Path11getWaypointEiRN6glitch4core8vector3dIfEE": {
           "address": "0x326d99",
           "size": 48,
@@ -34923,6 +34948,12 @@
           "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
           "plt_got": "0x673d74"
         },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
         "__aeabi_fdiv": {
           "address": "0x27f0b4",
           "size": 12,
@@ -34947,11 +34978,23 @@
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
         },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
         "atanf": {
           "address": "0x27ec28",
           "size": 12,
           "sha256": "df5ce1a5fd16ee2e589463d56215c379e7b817ca8136d272d55ad38d1ef42251",
           "plt_got": "0x673e58"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
         }
       },
       "external_globals": {
@@ -34960,6 +35003,9 @@
         },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "extra_definitions": [
@@ -35000,6 +35046,11 @@
               "named"
             ]
           ]
+        },
+        ".rodata.str1.4": {
+          "address": "0x5bc4b8",
+          "size": 8,
+          "sha256": "264373761cbac9d3a4add4cc140db9143dda0d94b7107089c781aad4620045a2"
         }
       },
       "static_initializer": {
