@@ -1,5 +1,5 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/vehicles/Vehicle.cpp:5262.
-// See WCH-LICENSE.txt. Also lines 5207-5341 and VehicleBodyShapes.h. Nonmatching checkpoint C5.
+// See WCH-LICENSE.txt. Also lines 5207-5341 and VehicleBodyShapes.h. Nonmatching checkpoint C7.
 // Partial views below describe only this call path in the 32-bit game.
 
 /*
@@ -280,9 +280,9 @@ void Vehicle::CreateBody()
     b2CircleDef rearCap;
     rearCap.density = 1.0f;
     rearCap.filter = hull.filter;
-    rearCap.localPosition.y = front;
-    rearCap.localPosition.x = 0.0f;
     rearCap.radius = halfWidth;
+    rearCap.localPosition.x = 0.0f;
+    rearCap.localPosition.y = front;
 
     b2PolygonDef sensor;
     b2Vec2 center;
@@ -305,12 +305,10 @@ void Vehicle::CreateBody()
 
     const float diameter = halfWidth * 2.0f;
     const float span = halfWidth * 2.0f + (rear - front);
-    const float inertia = static_cast<float>(mass) *
-        (diameter * halfWidth * 2.0f + span * span) / 12.0f;
+    bodyMass.I = static_cast<float>(mass) * (diameter * halfWidth * 2.0f + span * span) / 12.0f;
     bodyMass.center.x = 0.0f;
     bodyMass.center.y = 0.0f;
     bodyMass.mass = static_cast<float>(mass);
-    bodyMass.I = inertia;
     collisionBody->SetMass(&bodyMass);
 
     // Only the allocation line changes. The field and sentinel meanings are open.

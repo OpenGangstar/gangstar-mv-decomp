@@ -54,3 +54,25 @@ registers are shifted by one (r5 to r7, r7 to sl, sl to r9). The last one fits a
 the 0x260 offset of the `bodyMass.I` store. No source form was found, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `VehicleCreateBody.cpp` in today's `Vehicle.cpp`: 1216/1216, 43 differing bytes.
+
+## Attempt 7, visit r29-w6 (2026-12-25): 6 differing bytes
+
+One attempt this visit, 7 in all. `VehicleCreateBody.cpp` is now this form (1216/1216, 6 differing bytes, measured with
+the unit's flags plus `-fno-short-enums`). Two changes against C5:
+
+1. `bodyMass.I = mass * (...) / 12.0f` is written directly and before the other three stores. GCC expands the address of the
+   store first, so the offset 0x260 is live through the whole calculation. It takes r5 and moves the other values to r7,
+   sl and r9, as in retail. The later stores overtake this one in the second scheduler. The mass block is exact now.
+2. The rear cap sets `radius`, `x`, `y` in the same order as the front cap. The roles of r3 and r7 are right now.
+
+What remains are two pairs of independent instructions in the wrong order, both decided in the second scheduler:
+
+- 0x1fa: retail stores `localPosition.x` before `localPosition.y`. Both have priority 465 and are ready in the same cycle. The
+  build takes `y` because more instructions depend on it (it also blocks the next use of r7).
+- 0x22e: retail loads `length` before it stores the sensor's virtual table. Both have priority 459 and three dependents, so
+  the build takes the one that comes first in the code, which is the store.
+
+The scheduler starts a new dependence list after about 33 memory accesses. In the build that happens at the last
+halfword of `rearCap.filter`. If it happened two accesses later, at the store of `x`, the first pair would come out as in retail.
+No source order was found that moves it, because the number of accesses before it is fixed. The second pair is not explained.
+No further form was compiled.
