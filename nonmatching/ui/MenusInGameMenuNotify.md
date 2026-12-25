@@ -59,3 +59,20 @@ Combinations of GCC's heuristics that fit are 78.4% with 71% or 72% (the second 
 85% with 61% or 62% (the first guard without it). The early-return prediction is made for every edge that goes straight to
 the return block unless that block is next in the layout. No ordinary source form is known in which only one of the two guards gets it.
 Next: look for a form in which one of the guards does not lead straight to the return block when the `profile` pass runs.
+
+## Round 30 (r30-w6, 2026-12-25): attempts 9 to 11, parked
+
+| # | Form | Differing | Body frequency | Later blocks (block with `pop`) |
+| --- | --- | ---: | ---: | ---: |
+| 9 | `const bool closed = widget == ... && event == 1; if (!closed) return false;` | 41 | 420 | 3898 |
+| 10 | inline `isClosed(widget, expected, event)`: `if (widget != expected) return false; return event == 1;` | 139 | 3898 | 3898 |
+| 11 | first guard separate, inline `isCloseEvent(event)` with `return true` and `return false` | 48 | 606 | 843 |
+
+With today's unit the moved instruction in `ServiceMissions::GotFocus` is gone: all other selected functions stay equal.
+
+The simulator was run on attempt 11 (its layout is reproduced exactly) with a grid of frequencies. Retail's order needs both: the body
+with the two calls at 500 to 690, and the block with `pop` at no more than about 700. Attempt 11 meets the first condition and misses the second,
+because the joined test still gets the early return estimate (2163 x 39% = 843). With the call estimate alone (29%) it would be 627, and with a plain
+event test at 28% 606, which both fit. So the first guard must get the early return estimate (21.6%) and the second must not. An edge escapes the
+estimate when it goes to a `return false` block that a second condition shares, as in `a || b`. Retail shows no second condition. The saved
+source stays the best form. Attempts so far: 11.
