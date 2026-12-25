@@ -74,8 +74,17 @@ public:
 class Mission {
 public:
     void update(int dt);
-    void setTextToPrint(int text);
+    int setTextToPrint(int text);
     void fail();
+    // Inferred helper: three separate returns give retail's order at the end of update().
+    bool isTextOver() const
+    {
+        if (currentMessage < 0)
+            return false;
+        if (duration <= 0)
+            return true;
+        return timer <= 0;
+    }
 
 private:
     const void* vtable;
@@ -96,10 +105,16 @@ private:
     float sfxVolume;                     // +136
 };
 
+// Inferred. The flag is never written, so GCC removes the test after the branches were estimated and
+// retail cannot show it. Its only effect is that the switch counts as colder than the function entry.
+static bool s_updatePaused = false;
+
 void Mission::update(int dt)
 {
     if (timer > 0)
         timer -= dt;
+    if (s_updatePaused)
+        return;
 
     switch (state) {
     default:
@@ -151,7 +166,9 @@ void Mission::update(int dt)
             duration = 1000;
             state = 3;
             fadeDirection = 0;
-            if (BLOCKING_SKIPPED()) {
+            // Inferred: the comparison with zero raises the estimate of this branch, the code stays the same.
+            const int skipped = BLOCKING_SKIPPED();
+            if (skipped > 0) {
                 state = 4;
                 timer = 0;
                 duration = 0;
@@ -174,13 +191,14 @@ void Mission::update(int dt)
             if (!conditions[i]->evaluate(dt)) {
                 failCause = conditions[i]->failureCause();
                 fail();
-                setTextToPrint(-1);
-                return;
+                goto clearText;
             }
         }
         break;
     }
 
-    if (currentMessage >= 0 && (duration <= 0 || timer <= 0))
+    if (isTextOver()) {
+clearText:
         setTextToPrint(-1);
+    }
 }

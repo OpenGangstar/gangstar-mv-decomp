@@ -96,3 +96,27 @@ All three were compiled as a separate file with the flags of `tu-mission` and to
 - A condition between the timer update and the switch that only disappears after the profile (for example in VRP) would give this loss. No source for one is known.
 - **The call at the end.** Retail prefers `setTextToPrint(-1)` over the return at 0x2a. With `goto clearText` the call has 36.65 percent, from the opcode heuristic (27) and
   the early return heuristic (61). Without the opcode heuristic it would be 61.
+
+## Round 32 (2026-12-25, r32-w5): attempts 9 to 13, 13 in total, parked
+
+All were compiled as a separate file with the flags of `tu-mission`. The saved source is now form 13.
+
+| Form | Change | Size | Differing bytes | Result |
+|---|---|---:|---:|---|
+| 9 | saved form with `static bool s_updatePaused = false; if (s_updatePaused) return;` before the switch, and `goto clearText` in case 4 | 644 | 377 | `bls dispatch` with the tail in line, as in retail |
+| 10 | form 9 with the last two tests in a helper with two returns | 644 | 377 | same as form 9; the call at the end has 31.5 percent |
+| 11 | all three last tests in the helper `isTextOver()` with three returns | 644 | 317 | the first 0x38 bytes and case 5 are retail's; the call has 77.5 percent |
+| 12 | form 11 with inline `blockingSkipped()` and `skipRequested()` | 624 | 353 | `blockingSkipped()` stays a real function, so retail has no such helper |
+| 13 | form 11 with `const int skipped = ...; if (skipped > 0)` in case 2 (kept) | 648 | 254 | every instruction of retail, only the order of the case bodies differs |
+
+- **A static flag that is never written.** GCC 4.4 estimates the branch in the profile pass, later finds that the variable is constant and removes the test. The object
+  code has no trace of it, but the blocks behind it keep the lower frequency. This was confirmed in a small unrelated program. The flag, the helper `isTextOver()`
+  and the integer `skipped` are inferred; retail does not prove any of them.
+- **What is left.** Form 13 has the cases in the order 5, 4, 3, 2, 1, retail has 5, 1, 3, 2, 4. All case bodies have the same frequency, so the state of the heap in the block
+  reordering pass decides.
+- **The condition for retail's order.** The simulator reproduces form 13 exactly. It gives retail's order for the whole function, without one difference, when the block with the
+  range check is as frequent as the entry (no loss before the switch) and the block at 0x1a is colder than about 45 percent of the entry (from about 38 percent up).
+  With equal branch probabilities `bb-reorder.c` prefers the successor with the lower frequency, so the tail then follows the range check by itself. The earlier
+  statement that the range check has to be colder than the entry is therefore only one of two ways, and not retail's.
+- Next: a source reason why the tail loses about 55 percent of its frequency. A plain `if (flag) return;` after the switch leaves about 56 percent of the entry, which is too much. A
+  test that takes away between 51 and 59 percent is needed there. One attempt of this round was not used.
