@@ -10,7 +10,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 584 / 588 | 257, see round 33 (r33-w2) | 18 |
+| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 588 / 588 | 23, see round 34 (r34-w2) | 24 |
 | `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see rounds 32 and 33 | 12 |
 
 ## Remaining differences
@@ -359,3 +359,36 @@ The saved form was rebuilt with dumps: 2620 / 2616, 1068 differing, and all 102 
 - The nested character test, which is needed for the debug blocks, raises the later blocks a little and so does not lower the sum.
 
 No single known form reaches the range, so nothing was compiled.
+
+## Round 34 (r34-w2)
+
+### `getClosestVehicleFrom` (6 attempts, total 24, parked: retail's size and block order, 23 bytes left)
+
+`getClosestVehicleFrom.patch` now holds attempt 24 and applies to `Character.cpp` directly: 588 / 588, 23 bytes differ. Its call targets agree with retail. Form 18 was
+rebuilt unchanged first (584, 257). The helpers `mayTakePoliceVehicle` and `isUnusedOrOwn` are inferred, like `getType()`, `isLastVehicle()` and the local `driver`.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 19 | 18 with the police test as `if (!isCop(this) || isCop(car)) {distance block}` | 596 | 451 |
+| 20 | 18 with that test in a helper: `if (!isCop(this)) return true; return isCop(car);` | 596 | 450 |
+| 21 | 18 with `vector3df offset; offset = ...;` in front of the distance, to hide the call from the call estimate | 584 | 257 (identical bytes) |
+| 22 | 18 with the helper as `if (isCop(this)) { if (isCop(car)) {} else return false; } return true;` | 588 | 32 |
+| 23 | 22 with the first conditions as `if (dead or ...) continue;` and separate tests of `isCop(this)` and `ignoreOwn` | 604 | 440 |
+| 24 | 22 with `(!m_body or last)` as a helper with `return false` first, and separate tests of `isCop(this)` and `ignoreOwn` | 588 | 23 |
+
+What the dumps show:
+
+- **The `isCop` branch is solved.** A joined test that is threaded keeps its old block for the target of the first incoming edge, with that edge's frequency only. The other target gets a copy
+  with the sum. With `return false` first, the distance block gets the sum (402, or 342 with separate tests). Forms 19 and 20 give it 68 and 136, too low for retail's registers. Form 21 fails because the
+  constructor's label is the first thing in its block after dead code removal, so the call is still visible.
+- **Slot of `ignoreOwn`** (sp+40): the spilled values lie in order of falling frequency from sp+40 on. The two temporaries of the distance (3 references each) must stay below `ignoreOwn`, so the
+  distance block needs about 360 or less. Separate tests of `isCop(this)` and `ignoreOwn` give 342.
+- **Left over: the block of the first type test** (0x30ce5e). Its frequency decides the slot of the `s_type` offset. Retail has it at sp+52, between the temporaries and the `s_player` offset, so the
+  block needs about 80 to 200. It has 59 in form 22 (slot too high), 230 in form 24 (slot too low) and 128 in form 23.
+- **Reload registers** at 0x30ce88 to 0x30cf32 and 0x30cfde: retail's rotation is one step ahead there. The type test block uses three reload registers, so it probably stands at the end of the
+  instruction chain in retail, as a copy made by jump threading. Form 23 has that.
+- **Why form 23 fails:** the leftover block for the rejected vehicles keeps an outgoing probability of 0. The block that GCC splits off for `closest = car` then gets the missing 2116,
+  and `closest` takes r5 instead of sl. The other registers follow from that.
+
+Next form (not compiled): form 24 with all four first tests in one inline helper that has a separate `return false` for each and `return true` at the end. The type test block should become the copy with the sum (128).
+Check first in the optimized dump that the block with `closest = car` stays near 0. If it has about 2100 again, the rejected path needs one single edge into the joined test.
