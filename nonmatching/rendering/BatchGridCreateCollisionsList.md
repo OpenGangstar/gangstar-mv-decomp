@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -602,3 +602,44 @@ The accessor `getPositionBuffer` is inferred: no retail symbol shows it. The ang
 
 Next step: start from attempt 59. Find why retail spills the address of `lengths`. Compare the pseudo of the end pointer of the clearing loop in 144r to 157r with a form in which `sides` is constructed differently, and look at the reload of `ext` and the slots only after that. Four of the six attempts of this visit were
 left unused, because no further form was supported by the dumps.
+
+## Round 45 (2026-12-26, r45-w3): attempts 60 to 64, no match, parked
+
+All forms start from attempt 59 and were compiled in the scratch copy with the limit 186. "Differ" counts bytes outside relocations, "lines" counts marked lines of the aligned listing with and without registers and slots.
+
+| attempt | change to attempt 59 | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 59 | rebuilt unchanged, no new attempt | 4796 | 1563 | 0.846 / 0.939 | 404 / 222 |
+| 60 | `sideCD` and `sideDA` computed after `push_back` | 4836 | 1160 | 0.841 / 0.961 | 408 / 146 |
+| 61 | two tests of `quad.d.index`, the first one only around `push_back` | 4808 | 2252 | 0.772 / 0.942 | 619 / 222 |
+| 62 (patch) | the arrays `sides` and `lengths` and the angle loop in a helper `isThinQuad` that takes the four sides by reference and is inlined late | 4800 | 1568 | 0.912 / 0.980 | 206 / 72 |
+| 63 | the array `sides` as the only member of a struct `SQuadSides` | 4800 | 1540 | 0.849 / 0.938 | 398 / 225 |
+| 64 (patch) | an empty call, inlined late, between `push_back` and `sides` | 4800 | 1563 | 0.909 / 0.982 | 209 / 65 |
+
+The block order simulator was run before every compile. It reproduced the order of attempt 59, and that order did not change when the clearing loop got the frequencies 33, 44 and 55. It also reproduces the order of attempts 60 to 64.
+The call targets of attempts 62 and 64 agree with retail except for the known clone of the overflow helper and one `memcpy`.
+
+**Solved: why retail spills the address of `lengths`.** The cost of 160 has three parts: 44 outside the loops, 32 in the angle loop and 88 in the loop that clears `sides`. A replay of the allocator's region says that the address is spilled at a cost of about 128 or less.
+In attempt 59 the clearing loop has the frequency 116, because GCC does not know its trip count when it estimates the profile (pass 040). The start values of the loop pass through PHIs with equal arguments (`PHI <3, 3>`) at the join behind the inlined `push_back`, since that join holds no statement.
+With any statement at the join the trip count is known and the frequency is 46. The address then goes to sp+52, it is copied to r2 in front of the clearing loop as in retail, and the first side gets r7, r9 and fp. A separate pseudo for the end pointer is not needed.
+A snippet with only the vector and the array shows the same effect: the loop is unknown without a statement, unknown with an empty constructor at the join, and known with an empty call that is inlined late.
+
+**Attempt 60** is wrong because the sink pass does not move the two sides behind the clearing loop. **Attempt 61** gives retail's quad section, but vrp1 threads the second test, and that spoils the PHI of the start pointer of `merged` and the versions of `b.X` and `c.X`.
+**Attempt 63** changes nothing in the profile: the early inliner takes the generated constructor of `SQuadSides`.
+
+**The corner comparisons.** Retail needs a low version for the first PHI of `b.X` and high versions for `b.Y`, `b.Z`, `c.X`, `c.Y` and `c.Z`. In attempt 62 `b.X` has 1164 and `c.Y` 758, so six comparisons have the wrong operand order.
+The cause is the reference parameters: the four sides stay in memory until late inlining, and their 12 stores and 8 PHIs put 20 more names on the list of released versions that pass 073 takes its names from. Attempt 64 keeps the sides out of memory. Its first PHIs are `b.X` 9, `b.Y` 1271, `b.Z` 1272, `c.X` 1139, `c.Y` 1138 and `c.Z` 1156, and all operands are in retail's order.
+
+The empty call of attempt 64 (`trace(BatchGridTrace<int>::event)`) is inferred and artificial. It shows what the join needs, not what the source said. The helper `isThinQuad` of attempt 62 is inferred too. No retail symbol shows either. A natural statement at the join has to disappear later and must not put the sides into memory.
+Moving `quad.d.index -= firstVertex` there is ruled out by the listing, because retail has separate copies of the index subtractions in the two arms, which needs the later test of `quad.d.index`.
+
+What is left in attempt 64:
+
+- The stack slots of the corner values and their copies at the exits of the search loop (0xa52 to 0xa78, 0xb76 to 0xba4, 0xd62 to 0xd82, 0xff8 to 0x100e). Retail has the index of `d` after the loop in its own slot sp+16. Ours shares the slot sp+84 with the index of `c`.
+  The out-of-SSA pass does not join the two, since they belong to different variables. The slots are shared later, when the allocator joins spilled pseudos that are connected by copies. The exchanges 112/116 and 32/36 and of sl and r8 at 0x5e6 also remain.
+- The two `push_back` calls for `vertexIndices` share one end with one `memcpy`. Retail has two ends (0x1238 to 0x1256). The store order of the shorts at 0x1064 differs as well.
+- The `memmove` arm in the growth of `merged` stands at 0x12b0 in retail and at the end in ours.
+- The branch forms at 0x114e and 0x115c, which depend on distance only.
+
+Next step: start from attempt 64. Compare the order of the copies in the 178r dump ("Coalescing spilled allocnos" and the list of slots) with the sharing that retail shows for sp+16, sp+20, sp+44 and sp+84, and find which copy frequency or pseudo order separates the index of `d` from that of `c`. Look for a natural statement for the join at the same time.
+One of the six attempts of this visit was left unused, because no further form was supported by the dumps.
