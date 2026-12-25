@@ -72543,6 +72543,10 @@
           "kind": "code",
           "address": "0x36f169"
         },
+        "_ZN12SoundManager14_getReadySoundEi": {
+          "kind": "code",
+          "address": "0x36f2cd"
+        },
         "_ZN12SoundManager24getNumberOfPlayingSoundsEv": {
           "kind": "code",
           "address": "0x36f3e1"
@@ -72813,10 +72817,20 @@
           "size": 36,
           "sha256": "fee37060f6938f86e15f04b4f1706638cadefadfdf3aa64687dcb3295b40866f"
         },
+        "_ZN6CSound4InitEN3vox10DataHandleEPKc": {
+          "address": "0x36d975",
+          "size": 168,
+          "sha256": "921159f320f07c6e8c68ba4bfed95ee722d475d389f3139c2e1e8c96c82f6268"
+        },
         "_ZN6CSound9GetStatusEv": {
           "address": "0x36d5dd",
           "size": 38,
           "sha256": "f7ae13bfa0d2d5a563c5ad89c40ed9545a4dd3458fcd206885278fd84e8bf53e"
+        },
+        "_ZN6CSoundC1Ev": {
+          "address": "0x36d519",
+          "size": 88,
+          "sha256": "9ccbc08e8370720f7cd4045b3d489f6f6a6290e6d54e55918df6edb58a6beab4"
         },
         "_ZN6glitch2os10Randomizer4randEv": {
           "address": "0x4a2f3d",
@@ -73180,19 +73194,14 @@
           "sha256": "49c90dc060208cbfaf69ea74ad35ccff1030e111ac40951a3d452877bed2a830"
         },
         ".rodata.str1.4": {
-          "address": "0x5c540c",
-          "size": 36,
-          "sha256": "9aaf1e935598d92e552bf2362796594033ed4308cb50f6a99fc1e897527cc1e5"
+          "address": "0x5c53cc",
+          "size": 100,
+          "sha256": "78df196ac755c5afe1412e5cebf438ba3b8acf0c466cfe7b500ee4f7b044a733"
         },
         ".rodata._ZL10kVfxPrefix": {
           "address": "0x5c5444",
           "size": 8,
           "sha256": "bfe18621a6b98e352d7a48cd2f6875a856bbe36b8b53e4763043995f40b905aa"
-        },
-        ".rodata._ZL11kSourcePath": {
-          "address": "0x5c53cc",
-          "size": 64,
-          "sha256": "6941d9dde3979cfc2a26a74d63c5a2216eae6cd7879a93346505ec8499fd75e5"
         },
         ".rodata._ZL11kRootFolder": {
           "address": "0x5fb19c",

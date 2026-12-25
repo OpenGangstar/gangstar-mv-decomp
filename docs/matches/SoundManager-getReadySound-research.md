@@ -1,4 +1,20 @@
-# SoundManager::_getReadySound (0x36f2cc, 276 B)
+# SoundManager::_getReadySound (0x36f2cc, 276 bytes): research history
+
+## Update 2026-12-25: matched (attempt 17, 1 attempt in this visit, r31-w3)
+
+`round29.patch` with one change: `ready` is set by an if/else chain with one assignment per case, not by
+`!sound || sound->finished`. The exact source is in `src/game/audio/SoundManager.cpp`, unit `tu-sound-manager`.
+
+Why it works. The scratch registers fit a rotation over r0, r2, r3 and r7 if the *first* block of the creation path (the call of `GetVoxEngine` and the first
+handle) is the last block at reload and the rest of the creation path stays before the loop latch. So this first block had to be the copy that
+jump threading makes at the end of the function. When all incoming edges of a tested block are threaded, the target of its first incoming edge
+keeps the original block and every other target gets a copy at the end. With `||` the block after the loop had the "no sound" edge first; the
+if/else chain changes the order of the predecessors and puts the "finished" edge first, so the creation path is copied. Nothing else changes.
+
+`getPlaylistName` moved in front of `_getDataHandle`: the path of the file must be compiled into the literal pool before the playlist
+names. The path is a literal now, and the pool is one block of 100 bytes at 0x5c53cc.
+
+The older text below is kept as it was. The files it names were removed; they are in Git history.
 
 Symbol: `_ZN12SoundManager14_getReadySoundEi`. Status: nonmatching after 6 attempts (got-tools-v3.1, GCC 4.4.0, standard Miami GOT flags).
 
