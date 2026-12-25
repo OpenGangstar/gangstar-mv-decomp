@@ -1,4 +1,30 @@
-# DebugConsole.cpp static initializer (0x3727c8, 196 bytes)
+# DebugConsole.cpp static initializer (0x3727c8) research
+
+## Update 2026-12-25: matched
+
+Unit `tu-debug-console`, 196 bytes, exact (round 33, r33-w4, attempt 3, 1 attempt in this visit).
+
+Both points of the notes below are gone:
+
+- `DP_Default::onKeyboardInput` is in the unit now and is the first user of `screenshotMode`, so `.bss` starts with that byte
+  and `vHalf` follows at +4, as in retail.
+- The verifier accepts a call from an initializer to a `verified` local extra since got-tools v3.7.15. `tu-behavior` already uses
+  that for its own copy of the clone. No tool was changed. The empty clone at 0x3727c4 (2 bytes) is a verified local extra and
+  gets no credit. GCC numbers it 2 here and 3 in retail.
+
+The source uses STLport's string base with a natural `_M_allocate_block` template, as `Behavior.cpp` does. `DebugString`, the
+provisional struct of the earlier source, is now that string.
+
+Changed flags of the unit, with the evidence:
+
+- `-fno-data-sections` in place of `-fdata-sections`: the statics and the globals of the file are one `.bss` block from 0xaab024,
+  reached through one section anchor.
+- `-finline-limit=72`: retail's initializer calls the specialised copy of `_M_allocate_block`. With the default limit GCC inlines
+  the template and the call disappears. `tu-behavior` and `tu-memory` have the same flag. The other 23 functions of the unit stay exact.
+
+`DebugConsoleInitializer.cpp`, which the notes below mention, has been removed. It is in the Git history.
+
+## Earlier notes
 
 Unit `tu-debug-console`. Near match, not selected. `DebugConsoleInitializer.cpp` is the whole
 `src/game/core/DebugConsole.cpp` with the header statics and the globals of the file defined. Build it

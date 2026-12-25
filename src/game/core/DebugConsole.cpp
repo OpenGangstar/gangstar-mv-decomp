@@ -25,7 +25,7 @@
 // bytes); a miami_tu_v1 source may not name it, so the constructor calls a same-size
 // local stand-in mapped to it (local_extras, uncredited).
 //
-// Not reconstructed here yet: the clone body and the static initializer.
+// Not reconstructed here yet: the clone body.
 
 // Unnamed vtable slots that keep later ones at their retail offsets.
 #define VSLOT(n) virtual void slot##n();
@@ -33,6 +33,106 @@
     VSLOT(n##5) VSLOT(n##6) VSLOT(n##7) VSLOT(n##8) VSLOT(n##9)
 
 extern "C" void* memset(void* dst, int value, unsigned int size);
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+}
+void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
+
+namespace glitch {
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {
+public:
+    SAllocator() {}
+    SAllocator(const SAllocator&) {}
+    ~SAllocator() {}
+    unsigned int max_size() const { return 0xffffffffu / sizeof(T); }
+    T* allocate(unsigned int count, const void* = 0)
+    {
+        return static_cast<T*>(GlitchAlloc(count * sizeof(T), Hint));
+    }
+};
+}
+}
+
+namespace std {
+void __stl_throw_length_error(const char* message) __attribute__((noreturn));
+}
+
+namespace stlp_priv {
+// STLport's allocator proxy: an allocator with the pointer stored behind it.
+template <class Value, class T, class Allocator> class _STLP_alloc_proxy : public Allocator {
+public:
+    _STLP_alloc_proxy(const Allocator& allocator, Value value) : Allocator(allocator), _M_data(value) {}
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        allocated = count;
+        return Allocator::allocate(count);
+    }
+
+    Value _M_data;
+};
+
+// STLport's string storage with its 16-byte short buffer.
+template <class C, class Allocator> class _String_base {
+protected:
+    enum { _DEFAULT_SIZE = 16 };
+
+    _String_base(const Allocator& allocator, unsigned int count)
+        : _M_finish(_M_buffers._M_static_buf),
+          _M_end_of_storage(allocator, _M_buffers._M_static_buf + _DEFAULT_SIZE)
+    {
+        _M_allocate_block(count);
+    }
+    unsigned int max_size() const { return _M_end_of_storage.max_size() - 1; }
+    void _M_allocate_block(unsigned int count);
+    void _M_throw_length_error() const { std::__stl_throw_length_error("basic_string"); }
+
+    union {
+        C* _M_dynamic_buf;
+        C _M_static_buf[_DEFAULT_SIZE];
+    } _M_buffers;
+    C* _M_finish;                                                 // +0x10
+    _STLP_alloc_proxy<C*, C, Allocator> _M_end_of_storage;        // +0x14
+};
+
+template <class C, class Allocator>
+void _String_base<C, Allocator>::_M_allocate_block(unsigned int count)
+{
+    if (count <= max_size() + 1 && count > 0) {
+        if (count > _DEFAULT_SIZE) {
+            _M_buffers._M_dynamic_buf = _M_end_of_storage.allocate(count, count);
+            _M_finish = _M_buffers._M_dynamic_buf;
+            _M_end_of_storage._M_data = _M_finish + count;
+        }
+    } else {
+        _M_throw_length_error();
+    }
+}
+}
+
+namespace std {
+template <class T> class char_traits;
+
+// STLport's string, as far as this file uses it.
+template <class C, class Traits, class Allocator>
+class basic_string : protected stlp_priv::_String_base<C, Allocator> {
+    typedef stlp_priv::_String_base<C, Allocator> Base;
+
+public:
+    basic_string() : Base(Allocator(), Base::_DEFAULT_SIZE) { *this->_M_finish = 0; }
+    ~basic_string();
+
+    // The first word is the heap pointer unless the text fits in the buffer that overlays it.
+    const C* c_str() const
+    {
+        return this->_M_end_of_storage._M_data == this->_M_buffers._M_static_buf + Base::_DEFAULT_SIZE
+            ? this->_M_buffers._M_static_buf : this->_M_buffers._M_dynamic_buf;
+    }
+};
+}
 
 namespace glitch {
 namespace core {
@@ -478,18 +578,46 @@ public:
     const char* name;           // +0x08
 };
 
-// STLport's 24-byte string: the first word is the heap pointer unless the text fits in the
-// 16-byte buffer that overlays it.
-struct DebugString {
-    const char* c_str() const { return endOfStorage == buffer + 16 ? buffer : start; }
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
-    union {
-        char* start;
-        char buffer[16];
-    };
-    char* finish;                               // +0x10
-    char* endOfStorage;                         // +0x14
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
 };
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
+typedef std::basic_string<char, std::char_traits<char>,
+                          glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > DebugString;
 
 extern DebugString gDebugActorWithName;
 extern int gDebugMetatype;
@@ -1125,15 +1253,22 @@ public:
 // (0x372751, 116 bytes): same call shape, its bytes are not compared.
 static void __attribute__((noinline)) insertProfileOverflow(DebugProfile** position, DebugProfile* const& value);
 
-struct ProfileList {
-    DebugProfile** begin;
-    DebugProfile** end;
-    DebugProfile** capacity;
+template <class T> class GameAllocator;
+
+namespace std {
+template <class T, class Allocator> struct vector {
+    vector() : begin(0), end(0), capacity(0) {}
+    // Library code; the static initializer takes its address.
+    ~vector();
+
+    T* begin;
+    T* end;
+    T* capacity;
 
     unsigned int size() const { return end - begin; }
-    DebugProfile* operator[](unsigned int index) const { return begin[index]; }
+    T operator[](unsigned int index) const { return begin[index]; }
 
-    void push_back(DebugProfile* const& value)
+    void push_back(const T& value)
     {
         if (end != capacity) {
             *end = value;
@@ -1143,6 +1278,9 @@ struct ProfileList {
         }
     }
 };
+}
+
+typedef std::vector<DebugProfile*, GameAllocator<DebugProfile*> > ProfileList;
 
 class DebugConsole {
 public:
@@ -1261,3 +1399,11 @@ DebugConsole* DebugConsole::getInstance()
         s_instance = new DebugConsole();
     return s_instance;
 }
+
+// Debug settings: a metatype to spawn and names compared elsewhere.
+int gDebugMetatype;
+DebugString gDebugActorWithName;
+DebugString gDebugAnimation;
+DebugConsole* DebugConsole::s_instance;
+ProfileList DebugConsole::s_profiles;
+int DebugConsole::s_currentActiveProfile;
