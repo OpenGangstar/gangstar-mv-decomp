@@ -1,6 +1,6 @@
 // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
 // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
-// candidate (attempt 22) added.
+// candidate (attempt 28) added.
 //
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
 // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
@@ -859,7 +859,28 @@ inline void* copyTrivial(const void* first, const void* last, void* result)
     return bytes ? (char*)memmove(result, first, bytes) + bytes : result;
 }
 
-// STLport's growth of a vector of trivial elements, by one element at the end.
+// STLport's growth of a vector of trivial elements. It is an ordinary member template. With an inline limit
+// below 190 GCC inlines its only use after the early passes, as retail's register use needs.
+template <class T, class A>
+void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int count,
+                                      bool atEnd)
+{
+    const unsigned int oldSize = size();
+    const unsigned int length = oldSize + max(oldSize, count);
+    T* newStart = static_cast<T*>(CustomAlloc(length * sizeof(T)));
+    T* newFinish = static_cast<T*>(copyTrivial(_M_start, position, newStart));
+    for (; count > 0; --count)
+        *newFinish++ = value;
+    if (!atEnd)
+        newFinish = static_cast<T*>(copyTrivial(position, _M_finish, newFinish));
+    CustomFree(_M_start, 0);
+    _M_start = newStart;
+    _M_finish = newFinish;
+    _M_end_of_storage = newStart + length;
+}
+extern template void vector<b2Body*, GameAllocator<b2Body*> >::_M_insert_overflow(
+    b2Body** position, b2Body* const& value, const __true_type&, unsigned int count, bool atEnd);
+
 template <>
 inline void vector<int, GameAllocator<int> >::push_back(const int& value)
 {
@@ -867,16 +888,7 @@ inline void vector<int, GameAllocator<int> >::push_back(const int& value)
         *_M_finish = value;
         ++_M_finish;
     } else {
-        const unsigned int oldSize = size();
-        const unsigned int length = oldSize + max(oldSize, 1u);
-        int* newStart = static_cast<int*>(CustomAlloc(length * sizeof(int)));
-        int* newFinish = static_cast<int*>(copyTrivial(_M_start, _M_finish, newStart));
-        *newFinish = value;
-        ++newFinish;
-        CustomFree(_M_start, 0);
-        _M_start = newStart;
-        _M_finish = newFinish;
-        _M_end_of_storage = newStart + length;
+        _M_insert_overflow(_M_finish, value, __true_type(), 1, true);
     }
 }
 }
@@ -1266,11 +1278,11 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
             continue;
         normal.normalize();
 
-        int j = i + 1;
+        int j;
         if (i < count - 1) {
             const vector3df center((a.X + b.X + c.X) * (1.0f / 3.0f), (a.Y + b.Y + c.Y) * (1.0f / 3.0f),
                                    (a.Z + b.Z + c.Z) * (1.0f / 3.0f));
-            for (; j < count; ++j) {
+            for (j = i + 1; j < count; ++j) {
                 vector3df p;
                 vector3df q;
                 vector3df r;
@@ -1334,6 +1346,10 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
                 if (id != 0xffff)
                     break;
             }
+        } else {
+            // Inferred: GCC folds this away early, but it puts the exit of the loop first at the join behind it,
+            // which retail's block order needs.
+            id = 0xffff;
         }
 
         // The four sides stand before the test of id. This is inferred from the retail listing:

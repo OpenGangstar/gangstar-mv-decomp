@@ -459,7 +459,7 @@ public:
         m_sleepTime = 0.0f;
     }
     bool IsSleeping() const { return (m_flags & e_sleepFlag) != 0; }
-    const b2Vec2& GetLinearVelocity() const { return m_linearVelocity; }
+    b2Vec2 GetLinearVelocity() const { return m_linearVelocity; }
     void SetLinearVelocity(const b2Vec2& v) { m_linearVelocity = v; }
     float GetAngularVelocity() const { return m_angularVelocity; }
     void SetAngularVelocity(float w) { m_angularVelocity = w; }
@@ -948,6 +948,7 @@ public:
     virtual float getMaxSpeed() const;
 
     Character* getDriver() const { return driver; }
+    bool isEngineKept() const { return state225 & 1; }
     void loadExplosion(const char* animation);
     void enableBackfaceCulling(bool enabled);
     bool isAirborne() const;
@@ -1534,11 +1535,15 @@ void Moto::UpdatePhysic(float dt)
     }
 
     b2Vec2 drag;
-    if (!engineOn || !(speed > 0.5f)) {
+    const bool resting = !engineOn || !(speed > 0.5f);
+    if (resting) {
         drag.SetZero();
     } else {
-        drag = body->GetLinearVelocityFromWorldPoint(
-            b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
+        // Inferred: the label of the empty constructor keeps the threaded block apart.
+        b2Vec2 rearWheel;
+        b2Body* const chassis = body;
+        rearWheel.Set(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f);
+        drag = chassis->GetLinearVelocityFromWorldPoint(rearWheel);
         const float length = drag.Length();
         if (length != 0.0f)
             drag *= dragFactor / length;
@@ -1551,105 +1556,107 @@ void Moto::UpdatePhysic(float dt)
     const float weight = normal.dotProduct(Vector3(0.0f, 0.0f, mass * 9.8f));
     normal = normal * weight;
 
-    if (!(state225 & 1) && !(flags & 0x20)) {
-        if (hasAWheelDown()) {
-            const float healthRatio = (float)health / (float)maxHealth;
-            float maximum;
-            if (velocity.dotProduct(GetFront()) < 0.0f && !riderAccelerating) {
-                maximum = (unsigned int)unknown45c;
-            } else {
-                if (healthRatio > 0.3f)
-                    maximum = maxSpeed;
-                else if (healthRatio < 0.15f)
-                    maximum = maxSpeed * 0.15f * 2.0f;
-                else
-                    maximum = healthRatio * maxSpeed * 2.0f;
-                if ((flags & 0x10000000) && Player::s_player->getVehicle()) {
-                    maximum = (float)((double)maximum * ((double)turnAmount * -0.7 + 1.0));
-                    const Vector3 difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
-                    maximum += maximum * glitch::core::clamp(difference.dotProduct(GetFront()) / 4500.0f, -1.0f, 1.0f) * 0.67f;
-                }
-            }
-            const b2Vec2 rearPoint(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f);
-            const b2Vec2 frontPoint(wheels[0].wheelPosition.X / 100.0f, wheels[0].wheelPosition.Y / 100.0f);
-            floating = false;
-            if (physics->material->type == PhysicAttributes::MATERIAL_TYPE_WATER) {
-                const float depth = GetPosition().Z;
-                if (depth < 0.0f) {
-                    // The deeper the bike sinks, the stronger the drag and the weaker the engine.
-                    float ratio;
-                    if (depth < -150.0f) {
-                        floating = true;
-                        ratio = 1.0f;
-                    } else {
-                        ratio = depth / -150.0f;
-                    }
-                    drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
-                    const float length = drag.Length();
-                    if (length > 0.0f)
-                        drag *= ratio * dragFactor * 5.0f / length;
-                    maximum *= 1.0f - ratio;
-                }
-            }
-            if (unknown450) {
-                // The burnout pushes the rear wheel sideways around the pinned front wheel.
-                glitch::core::vector2d<float> direction(body->R.col2.x, body->R.col2.y);
-                direction.rotateBy((turnLeft ? -90.0f : 90.0f) * turnAmount, glitch::core::vector2d<float>());
-                const b2Vec2 side(direction.X, direction.Y);
-                b2Vec2 resistance;
-                if (!engineOn || !(speed > 0.5f)) {
-                    resistance.SetZero();
+    if (!isEngineKept()) {
+        if (!(flags & 0x20)) {
+            if (hasAWheelDown()) {
+                const float healthRatio = (float)health / (float)maxHealth;
+                float maximum;
+                if (velocity.dotProduct(GetFront()) < 0.0f && !riderAccelerating) {
+                    maximum = (unsigned int)unknown45c;
                 } else {
-                    resistance = body->GetLinearVelocityFromWorldPoint(
-                        b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
-                    const float length = resistance.Length();
-                    if (length != 0.0f)
-                        resistance *= 1000.0f / length;
-                }
-                const b2Vec2 thrust = dt * 5000.0f * side;
-                body->ApplyForce(thrust - resistance, rearPoint);
-                driftAmount = 1.0f;
-            } else if (physics && !physics->isBlocked()) {
-                const b2Vec2 current = body->GetLinearVelocity();
-                const float speedSQ = b2Dot(current, current);
-                const float limitSQ = targetSpeed29c * targetSpeed29c;
-                if (speedSQ > limitSQ)
-                    body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());
-                else if (speedSQ != limitSQ) {
-                    b2Vec2 force;
-                    if (speed < maximum)
-                        force = driveForce;
+                    if (healthRatio > 0.3f)
+                        maximum = maxSpeed;
+                    else if (healthRatio < 0.15f)
+                        maximum = maxSpeed * 0.15f * 2.0f;
                     else
-                        force.SetZero();
-                    body->ApplyForce(force - drag, rearPoint);
+                        maximum = healthRatio * maxSpeed * 2.0f;
+                    if ((flags & 0x10000000) && Player::s_player->getVehicle()) {
+                        maximum = (float)((double)maximum * ((double)turnAmount * -0.7 + 1.0));
+                        const Vector3 difference = Player::s_player->getVehicle()->GetPosition() - GetPosition();
+                        maximum += maximum * glitch::core::clamp(difference.dotProduct(GetFront()) / 4500.0f, -1.0f, 1.0f) * 0.67f;
+                    }
                 }
-                body->ApplyImpulse(rearImpulse, rearPoint);
-                body->ApplyImpulse(frontImpulse, frontPoint);
-            } else {
-                // Against a wall: only a force that leads away from it is applied.
-                Vector3 wall = -physics->material->wallNormal;
-                if (physics->material->normal.Z < -wall.Z)
-                    wall = physics->material->normal;
-                const Vector3 force(driveForce.x, driveForce.y, 0.0f);
-                const Vector3 motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
-                wall.Z = 0.0f;
-                wall.normalize();
-                if (!(force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f)) {
-                    body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
+                const b2Vec2 rearPoint(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f);
+                const b2Vec2 frontPoint(wheels[0].wheelPosition.X / 100.0f, wheels[0].wheelPosition.Y / 100.0f);
+                floating = false;
+                if (physics->material->type == PhysicAttributes::MATERIAL_TYPE_WATER) {
+                    const float depth = GetPosition().Z;
+                    if (depth < 0.0f) {
+                        // The deeper the bike sinks, the stronger the drag and the weaker the engine.
+                        float ratio;
+                        if (depth < -150.0f) {
+                            floating = true;
+                            ratio = 1.0f;
+                        } else {
+                            ratio = depth / -150.0f;
+                        }
+                        drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
+                        const float length = drag.Length();
+                        if (length > 0.0f)
+                            drag *= ratio * dragFactor * 5.0f / length;
+                        maximum *= 1.0f - ratio;
+                    }
+                }
+                if (unknown450) {
+                    // The burnout pushes the rear wheel sideways around the pinned front wheel.
+                    glitch::core::vector2d<float> direction(body->R.col2.x, body->R.col2.y);
+                    direction.rotateBy((turnLeft ? -90.0f : 90.0f) * turnAmount, glitch::core::vector2d<float>());
+                    const b2Vec2 side(direction.X, direction.Y);
+                    b2Vec2 resistance;
+                    if (!engineOn || !(speed > 0.5f)) {
+                        resistance.SetZero();
+                    } else {
+                        resistance = body->GetLinearVelocityFromWorldPoint(
+                            b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
+                        const float length = resistance.Length();
+                        if (length != 0.0f)
+                            resistance *= 1000.0f / length;
+                    }
+                    const b2Vec2 thrust = dt * 5000.0f * side;
+                    body->ApplyForce(thrust - resistance, rearPoint);
+                    driftAmount = 1.0f;
+                } else if (physics && !physics->isBlocked()) {
+                    const b2Vec2 current = body->GetLinearVelocity();
+                    const float speedSQ = b2Dot(current, current);
+                    const float limitSQ = targetSpeed29c * targetSpeed29c;
+                    if (speedSQ > limitSQ)
+                        body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());
+                    else if (speedSQ != limitSQ) {
+                        b2Vec2 force;
+                        if (speed < maximum)
+                            force = driveForce;
+                        else
+                            force.SetZero();
+                        body->ApplyForce(force - drag, rearPoint);
+                    }
+                    body->ApplyImpulse(rearImpulse, rearPoint);
+                    body->ApplyImpulse(frontImpulse, frontPoint);
                 } else {
-                    body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
-                    body->SetAngularVelocity(0.0f);
-                    for (int i = 0; i < wheelCount; ++i)
-                        wheels[i].spin = 0.0f;
-                    velocity.set(0.0f, 0.0f, 0.0f);
-                    previousVelocity.set(0.0f, 0.0f, 0.0f);
+                    // Against a wall: only a force that leads away from it is applied.
+                    Vector3 wall = -physics->material->wallNormal;
+                    if (physics->material->normal.Z < -wall.Z)
+                        wall = physics->material->normal;
+                    const Vector3 force(driveForce.x, driveForce.y, 0.0f);
+                    const Vector3 motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y, 0.0f);
+                    wall.Z = 0.0f;
+                    wall.normalize();
+                    if (!(force.dotProduct(wall) < 0.0f || motion.dotProduct(wall) < 0.0f)) {
+                        body->ApplyForce(b2Vec2(force.X, force.Y), rearPoint);
+                    } else {
+                        body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
+                        body->SetAngularVelocity(0.0f);
+                        for (int i = 0; i < wheelCount; ++i)
+                            wheels[i].spin = 0.0f;
+                        velocity.set(0.0f, 0.0f, 0.0f);
+                        previousVelocity.set(0.0f, 0.0f, 0.0f);
+                    }
+                    physics->blocked = false;
                 }
-                physics->blocked = false;
             }
         }
     }
 
-    if (state225 & 1) {
+    if (isEngineKept()) {
         int contacts = 0;
         for (int i = 0; i < wheelCount; ++i) {
             if (wheels[i].skidding || wheels[i].groundHeight < 0.0f)
@@ -1678,7 +1685,7 @@ void Moto::UpdatePhysic(float dt)
         body->SetLinearVelocity(push + motion);
     }
 
-    if (!(state225 & 1)) {
+    if (!isEngineKept()) {
         // A wheelie weakens the steering. The player's lean follows a curve.
         if (driver && m_x42c > 0.0f)
             turnAmount *= glitch::core::clamp(m_x448 + 1.0f - m_x42c, 0.0f, 1.0f);
@@ -1693,24 +1700,27 @@ void Moto::UpdatePhysic(float dt)
 
     groundHeight = physics->GetHeight(GetPosition(), getBoundingBox().getExtent().Z, 0, false);
 
-    if (driver == Player::s_player && !unknown450) {
+    const bool leaning = driver == Player::s_player && !unknown450;
+    if (leaning) {
         // The rider's lean and the acceleration lift one of the wheels.
         const Vector3 axis = wheels[0].wheelPosition - wheels[1].wheelPosition;
         m_x42c = 1.0f - (axis.X * axis.X + axis.Y * axis.Y) / axis.getLengthSQ();
         m_x428 = 0.0f;
         const float lean = driver->leanSpeed;
         if (velocity.getLengthSQ() > 0.1f) {
-            m_x428 += (lean - m_x444) * 50000.0f;
+            const float change = lean - m_x444;
             m_x444 = lean;
+            m_x428 += change * 50000.0f;
         }
         Vector3 front = GetFront();
         front.Z = 0.0f;
         front.normalize();
         const float acceleration
             = ((velocity - previousVelocity) * 1000.0f / (float)GS3DStuff::s_dt).dotProduct(front);
-        m_x428 += acceleration * 0.1f * 120.0f;
+        const float inertia = m_x428 + acceleration * 0.1f * 120.0f;
+        m_x428 = inertia;
         const float& effort = acceleration < 0.0f ? limit(-lean, 0.0f, 1.0f) : limit(lean, 0.0f, 1.0f);
-        m_x428 += acceleration * effort * 180.0f;
+        m_x428 = inertia + acceleration * effort * 180.0f;
         m_x428 += velocity.dotProduct(front) * lean * 55.0f;
     }
 

@@ -159,3 +159,25 @@ level counts in `setDataDirty` (0x3f2), one store order (0x39c), and the argumen
 
 Next step: find a source that raises the PVRTC block and the pooled `convert` block together by at least 14%, that is, an estimate of 33% or more in place of 29% for both
 `gUsePvrtc` tests, or a form that keeps two more values alive together with the value of `gUseVRAMPooling`.
+
+## Round 35 (2026-12-25, r35-w4): forms 17 and 18, 18 attempts in total, parked
+
+Form 10 was rebuilt with dumps (1380/1376, 115 of 625 aligned lines, 813 differing bytes outside relocations with this round's count). It stays the saved form. All call targets agree. The simulator and a replay of the
+register allocator's push order both reproduce it.
+
+| Attempt | Form | Size | Differing bytes | Lines | Result |
+|---|---|---|---|---|---|
+| 17 | form 10, `getFaceCount() * mipLevelCount` in `setAllLevelsDirty` | 1380 | 819 | 116 | the level count is loaded later; worse |
+| 18 | form 10, `unsigned int bits = mipLevelCount; bits *= getFaceCount();` | 1380 | 813 | 115 | the bytes of form 10: GCC orders the two operands itself |
+
+So the spelling of this product is not the cause of the exchanged registers in `setAllLevelsDirty`. Retail's loads come in the order of form 10.
+
+**The two conditions of round 34 are really one.** In retail the GOT offset of `s_fileBuffer` is given a register before both the value of `gUseVRAMPooling` and the offset of `gUsePvrtc`. It takes r7, and the
+other two, which overlap with it, get r8. It has to be the last of the three to be pushed.
+
+The replay was run with other estimates for the two `gUsePvrtc` tests (29% to 50% each). Any estimate of 33% or more on either one puts the offset of `s_fileBuffer` behind that of `gUsePvrtc`. It passes the value of
+`gUseVRAMPooling` only with 50% for the pooled `convert` block and 29% for the PVRTC block. The convert block then has a frequency of 975, and the block order does not allow that (the limit is 760, round 29). So
+a change of these estimates cannot give both the order and the registers. The answer has to be a different number of references or conflicts, for example one more use of `s_fileBuffer` in the pooled arm (round 33).
+
+Tools checked: estimates of both tests (above), the entry condition (round 34), late helpers (rounds 29 and 33), constructor labels (round 34), redundant tests (rounds 33 and 34), operand order (forms 17 and 18).
+The function has no case labels, search loops or `> 0` accessor tests.

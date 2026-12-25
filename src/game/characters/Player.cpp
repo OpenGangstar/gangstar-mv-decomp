@@ -1316,8 +1316,8 @@ public:
     // The weapon through Player's own slot, as Player::canDetect names it.
     __attribute__((always_inline)) Weapon* getActiveWeapon() const { return getWeapon(); }
     bool isSprinting() const { return stopFlag71c || (stateFlags & 0x82); }   // name inferred
-    // Inferred: not const, because retail compares unknown669 and unknown6f4 directly (see Character::isFree).
-    bool canMove() { return !unknown669 && isFree() && !unknown6f4; }
+    // Inferred: not const, because retail compares unknown6f4 directly (see Character::isFree).
+    bool canSprint() { return isFree() && !unknown6f4 && !isCovered(); }
 
     static int s_collectibleTimer;
     static Player* s_player;
@@ -2768,12 +2768,11 @@ void Player::moveOutOfVehicle(bool animated)
 
 // Per-frame update: HUD hints, distance and cover statistics, forced exits and deaths, then the
 // animation, physics, controls and the nearest-shop prompt.
-// Not matched: the size equals retail, the high registers differ (nonmatching/characters/PlayerUpdate.md).
 void Player::Update(int elapsed)
 {
     Character::Update(elapsed);
     if (isCurrentPlayer()) {
-        if (canMove() && !isCovered() && isSprinting())
+        if (!unknown669 && canSprint() && isSprinting())
             CHudManager::s_hudManager->showSprint();
         else
             CHudManager::s_hudManager->hideSprint(false);

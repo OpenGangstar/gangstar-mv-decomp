@@ -85,9 +85,9 @@ void Character::pollForCover()
         b2Shape* shapes[100];
         const int count = body->m_world->Query(aabb, shapes, 100);
         b2Shape* bestShape = 0;
-        glitch::core::vector3d<float> bestPoint(0.0f, 0.0f, 0.0f);
-        b2Vec2 bestNormal;
         b2Vec2 bestEdge;
+        b2Vec2 bestNormal;
+        glitch::core::vector3d<float> bestPoint(0.0f, 0.0f, 0.0f);
         int bestIndex;
         float bestDistance = -1.0f;
         int state = 0;

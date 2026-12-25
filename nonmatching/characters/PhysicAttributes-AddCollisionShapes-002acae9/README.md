@@ -1,7 +1,7 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 32, 2026-12-25, 15 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,330
-different. It has retail's call targets and retail's blocks in retail's order; what differs is register
+**Current state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
+different, and applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` (commit 3397a89a). It has retail's call targets and retail's blocks in retail's order; what differs is register
 allocation. See "Round 32" at the end.
 
 Parked on 2026-12-25 after 12 attempts; see the return visit below. Inactive patch against `src/game/world/PhysicAttributes.cpp` for
@@ -148,3 +148,16 @@ two facing tests and the 66.7 percent edge are no longer the thing to look for.
 Tools checked: aligned listing, call targets, frequencies of the final dump, allocator dump. The block order
 already agrees, so the block order simulator has nothing to say. Next step: find a source form in which `this`
 and the address of `first` have fewer uses, or in which the address of `direction` is used by the corner code.
+
+## Round 35 (r35-w7): one attempt, 16 in total; parked
+
+Attempt 14 was merged into the present unit and rebuilt unchanged with dumps: 1,872 bytes, 1,330 different.
+On top of attempt 17 of `UpdateManagedBroadPhase` the same source gives 1,327 different; no source change of this function is behind that.
+
+- 16: the three vertices through `GetHeightmapPosition` with the accessor corrected in this round (index read first) instead of `packedVertex`: the same bytes.
+
+Retail sets `fp` to the address of `direction` at 0x66 and uses it only from 0x344 on, in the edge loop and the wall part. The corner code does not use it, so the
+second part of the next step of round 34 (uses of the address in the corner code) is refuted by the listing. The first part stays open: `this` and
+the address of `first` need fewer uses.
+
+Tools checked: aligned listing, call targets (87 of 87), allocator dump. No form follows from them.

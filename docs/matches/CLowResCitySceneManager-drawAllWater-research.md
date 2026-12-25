@@ -4,7 +4,7 @@
 
 The exact source is in `src/game/rendering/CCustomSceneManager.cpp`. All 27 selections of `tu-ccustom-scene-manager` are exact after
 linking. The function itself has been exact as an object since form 21; what was missing were the library functions around it.
-Forms 1 to 31 are described in `nonmatching/rendering/CustomSceneManagerDrawAll.md`, together with `drawAll`, which is still open.
+Forms 1 to 31 are described in `CCustomSceneManager-drawAll-research.md`, together with `drawAll`, which was matched later (form 36).
 
 | Form | Change | `drawAllWater` | `drawAll` size (retail 2,364) | Library functions |
 | --- | --- | --- | ---: | --- |

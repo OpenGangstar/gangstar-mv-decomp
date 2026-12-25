@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 22 attempts. The saved source is attempt 22; see the section of round 34 at the end.
+Status: nonmatching, 28 attempts. The saved source is attempt 28, to be compiled with `-finline-limit=186`; see the section of round 35 at the end.
 
 | attempt | size | frame | instruction ratio | change |
 |---|---|---|---|---|
@@ -284,3 +284,46 @@ the listing. Do not take them as evidence for the retail source.
 
 Of the bindings that it uses, only `__aeabi_uidiv`, `__aeabi_f2d`,
 `__aeabi_d2f`, `__aeabi_fcmpgt`, `memmove`, `sqrt` and `sqrtf` have no proven user in the unit; they are listed in `open_extras`.
+
+## Round 35 (2026-12-25, r35-w5): attempts 23 to 28, twenty-eight in total, parked
+
+The saved source is now attempt 28. Attempt 22 was rebuilt unchanged first. The differing bytes are counted by position without the relocated ones. The ratios are new: a sequence
+comparison of opcodes with call targets, and of instructions with stack offsets, pool offsets and branch targets masked. They are comparable only inside this table.
+
+| Attempt | Form | Size | Differing bytes | Ratios |
+|---|---|---|---|---|
+| 22 (rebuilt) | saved form of round 34 | 4866 | 2961 | 0.856 / 0.710 |
+| 23 | `int j;` before the test `i < count - 1`, `for (j = i + 1; ...)` behind `center` | 4866 | 2952 | 0.858 / 0.707 |
+| 24 | attempt 23 with `else { j = count; }` at the test `i < count - 1` | 4844 | 2413 | 0.926 / 0.779 |
+| 25 | attempt 24 with STLport's `_M_insert_overflow` as an ordinary member template in place of the growth code written into `push_back` | 4840 | 2112 | 0.927 / 0.776 |
+| 26 | attempt 25 with `-finline-limit=190` | 4840 | 2112 | the same bytes as attempt 25 |
+| 27 | attempt 25 with `-finline-limit=186` | 4804 | 2785 | 0.951 / 0.857 |
+| 28 (saved) | attempt 27 with `else { id = 0xffff; }` | 4800 | 2302 | 0.950 / 0.856 |
+
+Attempt 26 was a mistake: the limit was not low enough (see below), so it measured nothing.
+
+Confirmed causes:
+
+- The join of `id != 0xffff` (the open point of round 34) is solved. A non-empty else arm that is folded early puts the exit of the loop before the edge from `i < count - 1`. The kept block then has
+  frequency 4 instead of 8, and the triangle branch stands at the end of the function as in retail. The arm itself is inferred.
+- Which value the else arm sets matters. With `j = count` a freed low SSA version is used again for `i`, and dom1 turns the test around (`i < count - 1` in place of retail's `count - 1 > i`,
+  0x2d1b62). With `id = 0xffff` the test is retail's.
+- Retail splits the vector `merged` into scalars in the late pass (073 sra), not in the early one (033 esra). With the early split the loop header copy (070 ch) gives the three members new names in reversed order.
+  That shows in the zero stores (retail: r5 for the start, then the finish, then the end of storage, 0x2d169a to 0x2d16a6), and it made the start pointer change between r5 and r7 on every round.
+  Attempts 27 and 28 have retail's stores and keep the pointer in one register.
+- The late split needs the address of `merged` to be passed to a call while the early inliner runs. STLport's `_M_insert_overflow` does that when it is too large for the early inliner. It is estimated at 95
+  instructions, and the limit for one function is half of `-finline-limit`. So the unit's limit has to be below 190. The full STLport 5.1 spelling (allocator proxy, `__fill_n`, `_M_set`) is estimated
+  slightly lower, so a more faithful spelling does not lift it over the 100 instructions of `-finline-limit=200`. This was measured on a snippet that holds only the vector.
+- The limit of 200 is not required by the unit. A copy of the unit without this function gives the same object comparison at 200, 186 and 170. At 156 the D1 destructor is no longer retail's.
+  So the unit allows about 157 to 189. The unit in `src` still uses 200, because nothing that is matched needs the change.
+
+What still differs in attempt 28:
+
+- The block that follows the first area test (0x2d1a46). Retail has a `continue` block of its own there, the outer loop's test and the end of the function follow it, and the other two tests come later. In ours the blocks of the first and the last
+  test use the same scratch register, are merged before the block reordering, and therefore stand elsewhere. This is a result of the register allocation, not of the branch estimates.
+- The address of `sides` (0x2d23ac) is kept at sp + 52 in retail and in r5 in ours. The operand order of about ten corner comparisons (0x2d2242 to 0x2d2282) differs, which follows the SSA versions.
+- The two `push_back` calls at the end are merged in ours up to the `memcpy`, because their registers agree. In retail they do not.
+
+Next step: keep attempt 28 with a limit of about 170 and look at the SSA versions of `b`, `c` and `point` in dom1, since they decide the order of the corner comparisons and, through the register
+numbers, probably the rest. The versions change with every temporary of the inlined helpers, so check `transformVect`, `crossProduct`, `getLength` and `operator==` against views that are proven in other
+units before the function's own statements are varied again.

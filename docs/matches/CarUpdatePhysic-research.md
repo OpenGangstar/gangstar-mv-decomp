@@ -1,4 +1,48 @@
-# Car::UpdatePhysic(float) near miss
+# Car::UpdatePhysic(float) research
+
+## Update 2026-12-25 (r35-w1): matched, 7012 bytes
+
+`_ZN3Car12UpdatePhysicEf` (0x33b540) is byte-exact in `tu-car`. Attempts: 5 in this visit (forms 25 to 29), 29 in total.
+The counts are differing instructions, without literals and padding.
+
+| Form | Change | Differing instructions |
+| --- | --- | ---: |
+| 23 | saved form, rebuilt with dumps | 10 |
+| 25 | `b2Body::GetLinearVelocity()` returns by value; in the cliff loop `physics` is read before `push` is declared, `push.Set(normal.X, normal.Y)` and `motion = body->GetLinearVelocity()` | 8 |
+| 26 | 25 with the bit at +0x225 as a bit-field, `isOnWater()`, `isCliff()` and `force = b2Vec2(0, 0)` | many (7030 bytes with padding) |
+| 27 | 25 with `isEngineKept()`, `force = b2Vec2(0, 0)` and one named velocity for the speed limit | 6 |
+| 28 | 25 with `isEngineKept()` and `isOnWater()` | 2 |
+| 29 | 25 with `isEngineKept()` and `isCliff()` | 0 |
+
+What each change does:
+
+- **By-value velocity.** `PhysicAttributes.cpp` and `Metro.cpp`, both with exact functions, already declare `GetLinearVelocity()` this way. Each call
+  leaves a temporary that `esra` splits, so `motion.X` and `motion.Y` of the wall block get released names. That is what retail's order at 0x1770 needs.
+- **Cliff loop.** The label of `b2Vec2 push` must stand behind the first statement of the loop body and in front of the product with 208. Then the first
+  block is split (frequency of the `Stop()` block) and the optimizer still sees the offset 208 before 72. `push.x` read in the body itself
+  gives slot 0x10.
+- **`isEngineKept()` and `isCliff()`.** An inline test that returns `bool` releases more names in `forwprop1` than the same test written out. They leave no
+  other trace. The bit-field of form 26 is refuted: retail keeps the value of `& 1` in a register and tests it again at 0x59c.
+
+Inferred, because retail cannot show them: `s_dragMode`, the empty constructor of `rearAxle`, the place of `push`, and the two inline tests. Other
+spellings that release the same number of names at the same places would give the same bytes.
+
+### How the names were calculated
+
+The names that `esra` takes can be listed from the dumps: the names missing between `029t.copyrename1`, `030t.ccp1` and `031t.forwprop1`, read
+backwards, and the order of the lines "Updating SSA information for statement" in `033t.esra`. With that list every operand order can be calculated before a compile.
+
+- A `bool` helper on another object releases four names if it is tested directly: its comparison, one copy, and two names of the caller. In the list the comparison comes first.
+- The same helper on `this` releases one more name, for the conversion to the base class. A negated helper without a comparison releases only the negation.
+- `!(flags & 0x20)` on an `int` releases nothing, `x & 1` on an `unsigned char` releases one name, a bit-field none.
+- An accessor that returns a reference releases three names (address and two copies). One that returns by value releases none.
+- A constructor or member call on a local vector releases one name in `ccp1`.
+- An inline test can also change the order in which the dominator tree is walked. `isEngineKept()` moves the contact block to the end of the walk, and
+  `isOnWater()` moves the drag in the water in front of the wall block. The calculation did not foresee this; it was seen in the dumps of forms 27 and 28.
+
+The older notes follow. The file `CarUpdatePhysic.cpp` they mention was removed after the match.
+
+## Near miss notes
 
 - Symbol: `_ZN3Car12UpdatePhysicEf`, retail 0x33b540 (Thumb), 7012 bytes.
 - Source: `CarUpdatePhysic.cpp`, the complete `tu-car` unit with form 23 (see round 34 at the end). It is not selected in the unit.

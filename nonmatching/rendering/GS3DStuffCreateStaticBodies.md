@@ -165,3 +165,24 @@ colder. They are measurements, not proposed source.
 
 Next: a natural form in which the early return estimate goes against `count == 4`, or in which the body is reached through one more test with about 50 percent
 that is folded later. Without one, more spellings of the circle test are not worth an attempt.
+
+## Round 35 (2026-12-25, r35-w5): attempt 16, 16 in total, parked
+
+`GS3DStuffCreateStaticBodies.patch` (attempt 4) still applies to today's source. Rebuilt unchanged it has the known 1456 bytes with 673 differing.
+
+| Attempt | Form | Size | Differing bytes | `count == 4` | Polygon arm |
+|---|---|---|---|---|---|
+| 16 | `if (count >= 4)` around the test `if (count == 4)` | 1424 | 996 | 199 | 99 |
+
+This was a measurement, not proposed source. The range test was expected to have no estimate of its own (50 percent) and to be folded into the equality test, which would have given a frequency of 995. Neither happened:
+both tests stay in the code, and the outer one is estimated at 10 percent.
+
+The 10 percent fit GCC's estimate for a path that leads to a block from which the function returns a null pointer. The inner test is such a block, because its false edge goes to the return with `body` still 0. The same
+estimate, combined with the known 28, 29 and 61 percent, gives about 270 and so explains the 262 of attempt 15. The predictor was inferred from the numbers; its name was not read from a dump.
+
+Consequences:
+
+- Any second test in front of or inside the body whose false edge returns 0 makes the body far too cold. This closes the idea of round 34 of one more test that is folded later, as long as that test leaves to the return.
+- Of the known estimates (10, 28, 29, 39, 61 percent) only two combinations lie in the range of 800 to 1200: 10 percent alone (1000), and 28, 29 and 39 together (920).
+
+Next step: none with a natural form. Before another attempt, look for a source of the order 0.0f in r5, GOT pointer in r6 and `body` in r7, which no form has had and which does not depend on the frequency.

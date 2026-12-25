@@ -125,3 +125,23 @@ test of the third vertex; the block order needs about 64. One of the tests at 29
 
 Tools checked: aligned listing, call targets, profile dump, allocator dump. Next step: a form with one more value that lives from the
 index loads to the area test without a stack slot of its own.
+
+## Round 35 (r35-w7): three attempts, 15 in total, parked
+
+`FillPointsFromZone` showed that `GetHeightmapPosition` reads the index into a local before the position table. That changes this function as well.
+
+| Attempt | Change | Bytes | Different | Marked lines |
+|---|---|---|---|---|
+| 13 (**kept**) | form 11 with the corrected accessor | 1020 | 381 | 105 |
+| 14 | form 11 with `packedVertex` instead of the accessor | 1020 | 408 | 112 |
+| 15 | as 13, the two edges written directly in the cross product | 1020 | 381 | 105 |
+
+The source file is unchanged; the corrected accessor is in `PhysicUpdateManagedBroadPhase.patch`. 14 gives the bytes of form 11, and 15 those of 13.
+
+The register choice that rounds 29 to 34 describe is solved by 13: the offset of the second index is now spilled, as in retail. What is left is a choice
+inside p0. Retail spills p0.Y and keeps X in fp and Z in sl; ours spills Z and keeps X in r9 and Y in fp. The three have the same cost
+(12368) and are pushed with the priorities 650 (Z), 687 (Y) and 727 (X). Z has one conflict more, because the Y component of the second edge is born between the
+last uses of Y and Z. That component (cost 7128, 9 conflicts, priority 792) is pushed after p0. If it were pushed before p0, Y and Z would be equal.
+The instructions and their order agree, apart from the order of a few register moves.
+
+Call targets: 62 of 62. Tools checked: aligned listing, allocator dump. Next step: a form in which the Y component of the second edge has two conflicts more.

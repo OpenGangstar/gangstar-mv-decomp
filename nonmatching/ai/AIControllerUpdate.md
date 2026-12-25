@@ -175,3 +175,26 @@ Causes that the dumps show (no match proves them yet):
 
 Next step: a last loop whose level test is estimated at 90% or more while the child test is still joined and threaded (block order), then the frequency
 balance of 0x17c. Form 20's `break` for the missing child brings the balance to one unit but lowers the `++level` block to about 48.
+
+## Round 35 (r35-w8; no new attempt, 23 in total), parked
+
+Form 23 was rebuilt unchanged with dumps (782 / 782, 40 differing). The block order simulator reproduces it. Three causes are left, as noted in round 34. New: what the first two need, in numbers.
+
+**Block order at 0x262 to 0x27e.** With H the frequency of the last search loop's body, E the exit for a level of zero, B the back edge block and X = 159 the `++level` block, the simulator gives retail's order for
+H = 773, a level test passed at 90.9% and a missing child at 15% (B = 105, E = 70). At a missing child of 50% the back edge block goes in line, so 15 to about 30% is needed. This is the plain pointer estimate:
+the child test must not get the loop exit estimate. How GCC 4.4 decides that:
+
+- One exit test (`level > 0 && !child` is folded into one condition) gets 90.9% from the bound of `states`. This is why `continue` changed nothing in form 23.
+- Two separate exits lose the bound and get the loop exit estimate, 4.5% each. A block that is estimated as `continue` is skipped there, so `if (!child) continue; break;` behind a separate
+  `if (level <= 0) break;` leaves the pointer estimate of 15%. But then the loop runs only 81 times, B is 11, and the block 0x276 (26) comes before it.
+- So the estimate of 15% has to sit inside a joined 0/1 value whose test keeps the loop exit estimate, with the level test outside of it.
+
+**r5 and r6.** The difference of the two reference counts (0x17c minus 0x184) in form 23 is -7. It consists of -16 (the load at 0x6e against the one at 0xf6 in the second loop, 1059 and 900), -7 (0x224 against the back edge
+block, 773 and 703) and +16 (the two references at 0x24c and 0x252). It has to be 0 or more. The block order above lowers the back edge block to about 105, which makes the difference about -67. Lower counts for the whole
+last loop would keep it at -7, but then the block order is wrong. So the two points contradict each other in the present shape of the function, and one more use of 0x17c or one less of 0x184 with a weight of 60 or more must exist in retail's
+trees. The listing has no such instruction, so it would have to be a reference that disappears after the register allocation.
+
+Tools checked: a redundant or split test and a joined bool for the level (changes E, not the balance), `continue` and separate exits (above), a named bool with two uses for the child (50%, wrong side), an `int` compared with 0 (73%, E too large),
+an early return or a late inlined search helper (both exits get the loop exit estimate again). None of them satisfies both points, so nothing was compiled.
+
+Next step: find the missing weight of 60 first, for example with the reload dump of 0x224 to 0x26a. Without it no estimate for the last loop can be right.

@@ -338,3 +338,50 @@ Rebuilt unchanged with dumps: 880 of 884 bytes, 560 differing; all 65 call targe
 Checked against the tools: late helpers, inline getters and constructor labels give variables from inline functions, which are joined; redundant tests, `case`
 labels, `> 0` tests and early returns change only blocks and frequencies; class arguments by value do not occur; an accessor's
 result is a temporary, which is joined as well. A plain user local disappears before `copyrename4` (attempt 7).
+
+## UpdateCheckpoint: round 35 (r35-w3), attempts 17 to 22, parked, 22 in total
+
+Form 16 was rebuilt unchanged with dumps first (652 bytes, 194 lines). `UpdateCheckpointForm20.patch` applies to the unit without any other patch and
+holds attempt 20, whose **block order is retail's in full** (the first form for which that is true). All call targets agree. "Lines" is the count of `ndiff` lines.
+
+| Attempt | Change | Size | Bytes | Lines | Result |
+|---:|---|---:|---:|---:|---|
+| 17 | on 16: `inside` computed in the caller, `return false` in the metatype cases, `text = -1` in the block of `!inside`, the level range in a bool that is returned, the shop arm first | 648 | 291 | 144 | `__aeabi_fcmpgt`, the result before `complete`, and the shared `text = -1` block at 5397 |
+| 18 | 17 with `text = -1` in each case and `return true` for the level range | 656 | 338 | 138 | GCC turns the two texts of a case into a store-flag sequence |
+| 19 | 18 with a `goto` from the cases to one shared `text = -1` block | 648 | 279 | 130 | cases as in retail, but the shared block is taken apart and has frequency 0 |
+| 20 | 17 with `int inside`, `inside > 0` in the cases, and inline constructors with a base constructor around the display and the message | 632 | 342 | **50** | retail's block order; the rest is listed below |
+| 21 | 20 with `bool inside` and an int copy for the two `> 0` tests | 656 | 340 | 72 | GCC does not connect the copy with `inside`, so the second test of `inside` stays |
+| 22 | 20 with `bool inside`, a constructor that stores the text, the shop arm last, `const bool& complete` | 672 | 353 | 282 | the constructor does not hide the early return; the reference makes GCC compute `!complete` as a value |
+
+What this settles (dumps and simulator; no match yet):
+
+- The shared `text = -1` block. An assignment `text = -1; return false;` in the helper is a block of its own, and all failing tests add their frequency to it.
+  It survives only if the edge from the cases reaches it through the test of `inside`, which `vrp1` threads. A direct `goto` lets the second
+  `mergephi` pass dissolve it (form 19).
+- The display block must stay at its place in the source, in front of the message. That is what makes GCC set the result to 0 twice, as retail does. It happens when the
+  first return of the helper is not threaded in `vrp1`; the returned bool of form 17 has that effect.
+- The return block moves behind the message call only if the display block's frequency times the probability of `text != -1` is at least 2000. A call in the
+  display arm gives 2088 * 51%. With an inlined base constructor in front of both calls it is 3600 * 72%, and the order is right.
+- In the cases, `inside` must lead to the text with about 45 to 71%. A plain bool gives 39% because of the early return.
+- Retail needs the arm that is not a shop first. With the shop first, reload's rotation of r2 and r3 is one step off from `movs r3, #0` (0xb6) on.
+- The order of the last two tests follows the SSA numbers of the result and of `complete`. With the shop arm last `complete` has the lower number. Passing it by reference to the helper
+  gives it a new, higher number (172 against 79), and the condition is then `result & complete`, as in retail (form 22, seen in the dumps).
+
+Left in form 20: `int inside` loses the two zero extensions and is compared with 1 instead of 0; the rotation of r2 and r3 (shop arm first); `result = 0` is
+missing after the message call because the constructor ends the block.
+
+Next step: form 20 with the shop arm last, `complete` by reference but copied to a local bool at the start of the helper (so that `!complete` stays a plain test), the message
+call without its constructor if the display arm can reach 4000 otherwise, and a bool `inside` whose test in the cases is not lowered by the early return. No form for the last point is known.
+
+## ActorDriveBad::update: round 35 (r35-w3), no form compiled, 7 in total
+
+The saved form was rebuilt unchanged with dumps: 880 of 884 bytes, 560 differing, 65 of 65 call targets agree. The cause is the one of rounds 33 and 34 (the load and the PHI of
+its reload are one variable after `copyrename4`). Two details were added by reading:
+
+- In retail both copies stand in the block in front of the branch (0x22 before the compare, 0x148 before the test), although they are needed only on the edge to the join. This fits a copy on that
+  edge that a later RTL pass moves up. It is inferred, and it agrees with one common cause for both places.
+- The reads of the vtable pointer and the base conversion of `target` are member accesses (`target->D.3319`) and not conversions, so splitting the class views (for example `getSpeed` in a base class) gives
+  no second variable. The PRE dump already has `getSpeed` in `LevelObject`.
+
+Checked against the tools of this round: an inline constructor that ends a block, the order of loop conditions, `int` in place of `bool` results, and the inline level of temporaries. None of
+them separates the two variables. Next step: as in round 34.

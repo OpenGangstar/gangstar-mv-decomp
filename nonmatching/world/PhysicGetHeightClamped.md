@@ -160,3 +160,19 @@ Attempts 20 and 21 reach all of them except the third.
 `if (!flag)` on a `bool` member in such a function leaves an extra exclusive-or (`eors`); a comparison of an `unsigned char` with 0 does not.
 
 Next: a form with the arithmetic in place that meets the four conditions. No natural one is known. Attempts so far: 21 (3 in this visit).
+
+## Round 35 (r35-w6): rebuilt with dumps, no attempt used (21 in total)
+
+Attempt 14 was rebuilt in the present unit: 728 bytes, 115 different, as before. `callees.py`: 45 of 45 calls. The one block at 0x2c4 is still the only real difference.
+
+Tools of the round 35 list, checked against the four conditions of round 32:
+
+- Constructor labels and by-value arguments give only the first condition (attempts 20 and 21).
+- Late inlined helpers exchange operands of the float operations (round 32).
+- `||` against `&&`, a flag and a negated test were compiled (attempts 12, 15, 16 and 19).
+- A redundant test is the only tool left that can lower the frequency of the `unknown200` block, the third condition. `GetNextRandomPos` proved how it acts: the
+  block of the removed test is merged with the next one and keeps the higher frequency, and only the blocks behind the next real test
+  become colder. A test between the store of the position and the comparison of X, taken with 72 percent, would by hand calculation give 36 percent for the `unknown200`
+  block. This alone does not make `unknown200` true with 61 percent, the fourth condition. Two or three inferred devices at once were not compiled.
+
+Next: put these frequencies into the block order simulator before a compile.

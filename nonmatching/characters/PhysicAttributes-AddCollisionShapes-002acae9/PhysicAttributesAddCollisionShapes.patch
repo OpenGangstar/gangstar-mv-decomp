@@ -1,8 +1,6 @@
-diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..933fabb6 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -541,6 +541,76 @@ struct b2XForm {
+@@ -561,6 +561,36 @@
      float R[4];
  };
  
@@ -35,12 +33,22 @@ index 462a9866..933fabb6 100644
 +    bool allowSleep, isSleeping, fixedRotation, isBullet;
 +};
 +
-+struct b2FilterData {
-+    unsigned short categoryBits;
-+    unsigned short maskBits;
-+    short groupIndex;
-+};
-+
++struct b2ShapeDef;
+ struct b2Joint;
+ struct b2ContactResult;
+ 
+@@ -583,6 +613,7 @@
+     const b2XForm& GetXForm() const { return xf; }
+     const b2Vec2& GetPosition() const { return xf.position; }
+     b2Vec2 GetLinearVelocity() const { return linearVelocity; }
++    b2Shape* CreateShape(b2ShapeDef* def);
+     void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
+     b2Shape* GetShapeList() const { return shapeList; }
+     float GetMass() const { return mass; }
+@@ -604,6 +635,41 @@
+     short groupIndex;
+ };
+ 
 +struct b2ShapeDef {
 +    b2ShapeDef()
 +    {
@@ -76,30 +84,10 @@ index 462a9866..933fabb6 100644
 +    int vertexCount;                // +64
 +};
 +
- struct b2Joint;
- struct b2ContactResult;
- 
-@@ -553,14 +623,18 @@ struct PhysicsBodyData {
-     int segmentIndex;               // +24, -1 without a batch segment
- };
- 
-+class b2Shape;
-+
- class b2Body {
+ class b2Shape {
  public:
-     void* GetUserData() const { return userData; }
-     const b2XForm& GetXForm() const { return xf; }
-+    b2Shape* CreateShape(b2ShapeDef* def);
-+    const b2Vec2& GetLinearVelocity() const { return linearVelocity; }
-     void* vtable;
-     b2XForm xf;                     // +0x04
-     unsigned char unknown28[64 - 28];
--    float linearVelocityX, linearVelocityY; // +0x40
-+    b2Vec2 linearVelocity;          // +0x40
-     unsigned char unknown72[144 - 72];
-     void* userData;                 // +0x90
- };
-@@ -625,6 +699,7 @@ class b2World {
+     virtual bool TestPoint(const b2XForm& xf, const b2Vec2& p) const;
+@@ -668,6 +734,7 @@
  public:
      b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
      ~b2World();
@@ -107,17 +95,17 @@ index 462a9866..933fabb6 100644
      void SetContactListener(b2ContactListener* listener);
      void SetContactFilter(b2ContactFilter* filter);
      void SetDestructionListener(b2DestructionListener* listener);
-@@ -935,6 +1010,8 @@ struct Box2DUserInfo {
-     static void Free(void* pointer);
-     static void operator delete(void* pointer) { Free(pointer); }
-     LevelObject* owner;
+@@ -1147,6 +1214,8 @@
+ // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
+ // a flat ground piece), the four corner heights and the batch segment it came from.
+ struct Box2DUserInfo {
 +    Box2DUserInfo(LevelObject* owner, float minimum, float maximum, float unknown12,
 +                  float unknown16, bool unknown20, void* segmentIndex, float third, float fourth);
-     unsigned char before8[8 - 4];
-     float height;                   // +8
-     float first;                    // +12
-@@ -1228,7 +1305,8 @@ public:
-     static void Clean();
+     ~Box2DUserInfo();
+     static void Free(void* pointer);
+     static void operator delete(void* pointer) { Free(pointer); }
+@@ -1456,7 +1525,8 @@
+     static void UpdateManagedBroadPhase();
      static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
      void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
 -    void AddCollisionShapes(int index, unsigned short neighbor);
@@ -126,21 +114,11 @@ index 462a9866..933fabb6 100644
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -2340,8 +2418,8 @@ void DestructibleInfo::update(unsigned int elapsed)
-         staticShape->SetFilter(0, 0, 0);
-         PhysicAttributes::s_world->Refilter(staticShape);
-         b2Body* body = shape->GetBody();
--        body->linearVelocityX = velocityX;
--        body->linearVelocityY = velocityY;
-+        body->linearVelocity.x = velocityX;
-+        body->linearVelocity.y = velocityY;
-         shape = 0;
-         Application::GetInstance();
-         intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
-@@ -2746,6 +2824,129 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -3557,6 +3627,129 @@
+         }
      }
  }
- 
++
 +static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
 +static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
 +
@@ -263,7 +241,6 @@ index 462a9866..933fabb6 100644
 +        }
 +    }
 +}
-+
+ 
  // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
  // overlapping triangle that contains or is cut by the way from the last position. The centre
- // of the triangle is computed and not used.

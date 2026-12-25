@@ -98,7 +98,7 @@ Other open points: the operand order in the contact block (0x868, 0x874), in the
   6308 / 0.895, 6296 / 0.913.
 - With the added types every selected function of `tu-boat` still matched at object level. No linked check was made.
 
-Form 6 uses the rules listed in `CarUpdatePhysic.md` (drag, contacts, steering, `isBlocked()`, `getForceBelow()`).
+Form 6 uses the rules listed in `CarUpdatePhysic-research.md` (drag, contacts, steering, `isBlocked()`, `getForceBelow()`).
 
 ## Remaining differences (retail offset from the function start)
 
@@ -117,7 +117,7 @@ Form 5 of Car suggests the following for a next form of Boat. None of it was com
   sums may then differ.
 - Replace `getForceBelow(maximum)` by `if (speed < maximum) force = driveForce; else force = b2Vec2(0.0f, 0.0f);`. This
   corrected the reversed comparison in Car.
-- Point 2 depends on the SSA versions of the vector members, as described in `CarUpdatePhysic.md`.
+- Point 2 depends on the SSA versions of the vector members, as described in `CarUpdatePhysic-research.md`.
 
 Differences after 0x1048 are in the diff of the preserved source and were not analysed one by one.
 Tried without success: a `getPropellerRatio(float&)` helper for the propeller block, `__builtin_expect` on `field1a9`,

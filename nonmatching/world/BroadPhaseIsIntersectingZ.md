@@ -154,3 +154,20 @@ The function was not rebuilt in this round. A snippet with an unrelated class te
 accepted: the plain sum as the argument, the sum in a named point, a copy that is raised with `+=`, the position by value (two forms), a named offset, a
 default-constructed point that is assigned afterwards, and an offset whose Z is set separately. Copies that fold away are therefore not enough to
 make the body large enough. The helper must do real work besides the sum and the call, or have further callers.
+
+## Round 35 (r35-w6): rebuilt with dumps, no attempt used (15 in total)
+
+Attempt 8 was rebuilt in the present unit: 464 bytes against 472, 177 different, as before. `callees.py`: 26 of 26 calls, the last comparison `__aeabi_fcmpge` here and
+`__aeabi_fcmple` in retail. The getter of the batch mesh has to return a reference; by value it adds a reference count and gives 488 bytes.
+
+The matched `ContactFilter::ShouldCollide` in the same file writes the same tests. It was compared with this function and has no helper for the moved point either: it
+calls `PointCollisionDistance` with the position and adds the margin to the result.
+
+Tools of the round 35 list that were checked:
+
+- Redundant tests and joined conditions change the probability of the second box test, but the height would still be computed between the sums, because it
+  stays a value with one use in the same block.
+- A value stays separate if the statement that uses it sets the same variable (the rule found in `UpdateDynamicCollisions`). The height would have to be added to itself (`z += position.Z`).
+  The two sums with `0.0f` show that a whole vector is built, and the constructor's parameter is a variable of its own, so this does not apply.
+- Constructor labels separate the height but hide the call from the prediction (attempts 7, 10 and 12).
+- Late inlining is the confirmed cause (attempt 15); no helper with a larger body is known.

@@ -154,3 +154,18 @@ Use the aligned lines to compare forms with each other, and the bytes only as th
 
 The open causes are those of round 33. The findings of this round do not change them: a null check inside a helper that returns its argument
 removes the call estimate from a test, but the test of `enabled` needs a call estimate added, and its operand is a byte. No form was justified.
+
+## Round 35 (r35-w2): form 14 rebuilt from the patch with dumps, no new attempt, 16 in total
+
+2424 of 2392 bytes, 1807 differing bytes without relocations, the same as in rounds 33 and 34. The call targets are as in round 33: 76 calls against 74, with one `SendEvent`
+and one `add_ref` too many, and no wrong callee.
+
+The profile dump shows why no form is justified for the two estimates that are still open:
+
+- The test of `enabled` is block 12: 50 percent, "no prediction heuristics". One successor only loads and tests `context`, the other only sets the joined bool. So there is no call, return,
+  loop exit, pointer or constant comparison that an estimate could use. The way on must be at 45 percent or less. An early return gives 61.
+  Only a call in the block that tests `context` would lower it, and retail has a plain load there (+0x178).
+- The test of `cursor.buttons` is block 18, also 50 percent without a heuristic. Retail has the same operations in both arms as form 14, and neither arm starts with a call.
+- The two results of `SpawnZone::spawn` in this round were checked. A `while` that runs once only removes the early-return estimate, which the nested guard has removed already.
+  A label or a statement in front of a call only removes a call estimate, and here one would have to be added.
+- The SSA name and stack slot findings do not apply yet. The slots of x, y and the last cursor follow the use frequencies, which depend on the two estimates above.

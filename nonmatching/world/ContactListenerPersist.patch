@@ -1,9 +1,7 @@
-diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..c855f78e 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -34,6 +34,9 @@ extern "C" float fmodf(float x, float y);
- extern "C" float sinf(float x);
+@@ -36,6 +36,9 @@
+ extern "C" float powf(float x, float y);
  extern "C" double sqrt(double x);
  
 +extern float g_collisionUpperDistance;
@@ -12,9 +10,9 @@ index 462a9866..c855f78e 100644
  typedef unsigned int size_t;
  
  void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
-@@ -109,10 +112,10 @@ public:
-     quaternion(float x, float y, float z) { set(x, y, z); }
-     quaternion(const vector3d<float>& v) { set(v.X, v.Y, v.Z); }
+@@ -124,10 +127,10 @@
+         return *this;
+     }
      quaternion& set(float x, float y, float z);
 -    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
 -    void toEulerDegree(vector3d<float>& euler) const;
@@ -25,7 +23,7 @@ index 462a9866..c855f78e 100644
      float X, Y, Z, W;
  };
  
-@@ -152,6 +155,7 @@ template <class T> struct aabbox3d {
+@@ -167,6 +170,7 @@
          MaxEdge += offset;
      }
      vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
@@ -33,17 +31,17 @@ index 462a9866..c855f78e 100644
      void addInternalPoint(const vector3d<T>& p) { addInternalPoint(p.X, p.Y, p.Z); }
      void addInternalPoint(T x, T y, T z)
      {
-@@ -512,8 +516,8 @@ public:
+@@ -530,8 +534,8 @@
  
  struct b2Vec2 {
      b2Vec2() {}
 -    b2Vec2(float x, float y) : x(x), y(y) {}
      void Set(float x_, float y_) { x = x_; y = y_; }
 +    b2Vec2(float x, float y) : x(x), y(y) {}
+     float LengthSquared() const { return x * x + y * y; }
+     float Length() const { return sqrtf(x * x + y * y); }
      float x, y;
- };
- 
-@@ -532,13 +536,35 @@ inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+@@ -552,13 +556,35 @@
      return v;
  }
  
@@ -80,40 +78,17 @@ index 462a9866..c855f78e 100644
  };
  
  struct b2Joint;
-@@ -549,7 +575,9 @@ class PhysicAttributes;
- 
- struct PhysicsBodyData {
-     LevelObject* owner;
--    unsigned char unknown4[24 - 4];
-+    unsigned char unknown4[4];
-+    float top;                      // +8
-+    unsigned char unknown12[24 - 12];
-     int segmentIndex;               // +24, -1 without a batch segment
- };
- 
-@@ -592,6 +620,9 @@ public:
- struct b2ContactPoint {
-     b2Shape* shape1;
-     b2Shape* shape2;
-+    b2Vec2 position;                // +0x08
-+    b2Vec2 velocity;                // +0x10
-+    b2Vec2 normal;                  // +0x18
- };
- 
- struct b2ContactResult;
-@@ -646,6 +677,11 @@ public:
- 
- class LevelObject {
- public:
-+    enum {
-+        TYPE_CHARACTER = 8,
+@@ -716,7 +742,8 @@
+         TYPE_CHARACTER = 8,
+         TYPE_ROCKET = 18,
+         TYPE_GRENADE = 19,
+-        TYPE_MOLOTOV = 20
++        TYPE_MOLOTOV = 20,
 +        TYPE_CLIMBABLE = 26
-+    };
-+    int getType() const { return s_type[objectType]; }
+     };
+     int getType() const { return s_type[objectType]; }
      virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-     virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-@@ -653,17 +689,28 @@ public:
+@@ -726,7 +753,9 @@
      virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
      virtual void v20(); virtual void v21(); virtual void v22();
      virtual vector3df getPosition();                // +0x5c
@@ -121,107 +96,78 @@ index 462a9866..c855f78e 100644
 +    virtual void v24(); virtual void v25();
 +    virtual vector3df getFront();                   // +0x68
 +    virtual void v27();
-     virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
-     virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
-     virtual void v36(); virtual void v37(); virtual void v38();
-     virtual const aabbox3df& getBoundingBox();      // +0x9c
-     unsigned char unknown4[0x18 - 4];
-     PhysicAttributes* physics;      // +0x18
--    unsigned char unknown1c[0x2a4 - 0x1c];
--    int sensorContactCount;         // +0x2a4 (vehicles)
--    // Contact state of characters. The physics code reaches it through the base pointer.
--    unsigned char unknown2a8[0x3d4 - 0x2a8];
+     virtual void v28(); virtual void v29(); virtual void v30();
+     virtual b2Body* getBody() const;                // +0x7c
+     virtual void v32(); virtual void v33();
+@@ -742,11 +771,14 @@
+     unsigned char objectType;       // +0x24
+     unsigned char unknown25[0x34 - 0x25];
+     LevelObject* carrier;           // +0x34
 +    bool TestRay(const vector3df& start, const vector3df& direction, bool a, bool b, bool c,
 +                 vector3df* hit, vector3df* normal, b2Shape** shape, vector3df* lastFree);
-+    unsigned char unknown1c[0x24 - 0x1c];
-+    unsigned char objectType;       // +0x24
-+    unsigned char unknown25[0x34 - 0x25];
-+    static const signed char s_type[];
-+};
-+
-+class CollisionMesh;
-+
-+class ContactStateView : public LevelObject {
-+public:
-+    unsigned char unknown34[0x3d4 - 0x34];
-     bool contactFlag3d4;            // +0x3d4
-     unsigned char unknown3d5[2];
-     bool contactFlag3d7;            // +0x3d7
-@@ -677,8 +724,96 @@ public:
-     int contactTarget;              // +0x42c
+     static const signed char s_type[];
  };
  
--class Helicopter : public LevelObject {
-+
-+class Vehicle : public LevelObject {
-+public:
+ class CollisionMesh;
+ class Character;
++struct Box2DUserInfo;
+ 
+ class Vehicle : public LevelObject {
+ public:
+@@ -770,6 +802,8 @@
+     Wheel* getWheel(int index);
+     int getWheelCount() const { return m_wheelCount; }
+     bool isOnWater() const;
 +    bool isInWater() const;
 +    void persistCollision(int type);
-+    CollisionMesh* getCollisionMesh() { return reinterpret_cast<CollisionMesh*>(collisionMesh); }
-+    unsigned char unknown34[0x280 - 0x34];
-+    LevelObject* driver;            // +0x280
-+    unsigned char unknown284[0x2a4 - 0x284];
-+    int sensorContactCount;         // +0x2a4
-+    unsigned char unknown2a8[0x344 - 0x2a8];
-+    void* m_collision;              // +0x344
-+    unsigned char collisionMesh[0x3a4 - 0x348]; // +0x348
-+};
-+
-+struct Box2DUserInfo;
-+
-+class Character : public LevelObject {
+     CollisionMesh* getCollisionMesh() { return reinterpret_cast<CollisionMesh*>(collisionMesh); }
+     unsigned char unknown38[0x84 - 0x38];
+     int m_wheelCount;               // +0x84
+@@ -816,6 +850,8 @@
+ 
+ class Character : public LevelObject {
  public:
 +    // Inferred override: the receiver of the climbing ray keeps its own temporary with it.
 +    virtual const aabbox3df& getBoundingBox();
-+    virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
-+    virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
-+    virtual void v48(); virtual void v49(); virtual void v50(); virtual void v51();
-+    virtual void v52(); virtual void v53(); virtual void v54(); virtual void v55();
-+    virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59();
-+    virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63();
-+    virtual void v64(); virtual void v65(); virtual void v66(); virtual void v67();
+     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
+     virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
+     virtual void v48(); virtual void v49(); virtual void v50(); virtual void v51();
+@@ -824,6 +860,13 @@
+     virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63();
+     virtual void v64(); virtual void v65(); virtual void v66();
+     virtual Vehicle* getVehicle() const;            // +0x10c
 +    virtual bool isCovered() const;                 // +0x110
 +    bool isCurrentPlayer() const;
-+    bool isInWater() const;
 +    bool canClimb();
 +    void climb(Box2DUserInfo* data, vector3df normal);
 +    void hurdle(vector3df normal);
 +    void turnToward(const vector3df& position, bool immediately);
 +    void roundCorner(const vector3df& normal);
-+    unsigned char unknown34[0x452 - 0x34];
-+    bool followsWalls;              // +0x452
-+    unsigned char unknown453[2];
-+    bool hurdling;                  // +0x455
-+    bool climbing;                  // +0x456
-+    bool highClimb;                 // +0x457
-+    unsigned char unknown458[5];
+     void collisionWithVehicle(Vehicle* vehicle, vector3df velocity);
+     void followWall(const vector3df& direction);
+     void onBumped();
+@@ -836,7 +879,8 @@
+     bool enterFlags[5];             // +0x456
+     unsigned char unknown45b;
+     bool ignoresContacts;           // +0x45c
+-    unsigned char unknown45d[0x4bc - 0x45d];
 +    bool unknown45d;                // +0x45d
 +    unsigned char unknown45e[0x4bc - 0x45e];
-+    Vehicle* climbedVehicle;        // +0x4bc
-+    unsigned char unknown4c0[0x584 - 0x4c0];
-+    unsigned int movementFlags;     // +0x584
-+    unsigned char unknown588[0x6f1 - 0x588];
-+    bool unknown6f1;                // +0x6f1
-+};
-+
-+class IMapTrackable {
-+public:
-+    virtual void p0(); virtual void p1(); virtual void p2(); virtual void p3();
-+    virtual void p4(); virtual void p5(); virtual void p6(); virtual void p7();
-+    virtual void p8(); virtual void p9(); virtual void p10(); virtual void p11();
-+    virtual void p12(); virtual void p13(); virtual void p14(); virtual void p15();
-+    virtual void p16();
-+};
-+
-+class Player : public IMapTrackable, public Character {
-+public:
-+    virtual void p17(); virtual void p18(); virtual void p19(); virtual void p20();
+     Vehicle* m_roofVehicle;         // +0x4bc
+     unsigned char unknown4c0[0x584 - 0x4c0];
+     unsigned int movementFlags;     // +0x584
+@@ -856,8 +900,29 @@
+ 
+ class Player : public IMapTrackable, public Character {
+ public:
++    virtual void p18(); virtual void p19(); virtual void p20();
 +    virtual void p21(); virtual void p22(); virtual void p23(); virtual void p24();
 +    virtual void p25(); virtual void p26(); virtual void p27(); virtual void p28();
 +    virtual void p29(); virtual void p30(); virtual void p31(); virtual void p32();
 +    virtual void p33();
 +    virtual bool isCovered() const;                 // +0x88
-+    static Player* s_player;
+     using IMapTrackable::getVehicle;
+     static Player* s_player;
 +    unsigned char unknown6f8[0x718 - 0x6f8];
 +    float heading;                  // +0x718
 +};
@@ -237,15 +183,10 @@ index 462a9866..c855f78e 100644
 +public:
 +    static ScriptManager* getInstance();
 +    bool isInCinematic() const;
-+};
-+
-+class Helicopter : public Vehicle {
-+public:
-+    void handleRotorCollision(LevelObject* other, b2Vec2 point, b2Shape* shape);
-     void cleanupRotorCollision();
  };
  
-@@ -956,7 +1091,8 @@ struct GroundBody {
+ class Rocket : public LevelObject {
+@@ -1172,7 +1237,8 @@
  class b2PolygonShape : public b2Shape {
  public:
      const b2Vec2* getVertices() const { return vertices; }
@@ -255,21 +196,7 @@ index 462a9866..c855f78e 100644
      b2Vec2 vertices[12];
      int vertexCount;
  };
-@@ -1120,13 +1256,6 @@ private:
-     aabbox3df box;                       // +0x24
- };
- 
--class Vehicle {
--public:
--    unsigned char pad[0x344];
--    void* m_collision;              // +0x344
--    CollisionMesh m_collisionMesh;  // +0x348
--};
--
- struct HeightmapVertex {
-     short x, y, z;
- };
-@@ -1347,7 +1476,7 @@ void EndBlock(MemBlock* block);
+@@ -1578,7 +1644,7 @@
  // Data of this file, in retail .bss order. The material indices other than the road's are
  // initialised data; they stay declared only.
  
@@ -278,56 +205,8 @@ index 462a9866..c855f78e 100644
  
  // Reserve the retail place of FillPointsFromZone's function-local statics (guards and
  // material tables); that function is not reconstructed here.
-@@ -1934,13 +2063,13 @@ void ContactListener::Remove(const b2ContactPoint* point)
-     if (point->shape1->IsSensor() && first && GameObjectManager::isVehicle(first) && second) {
-         if (!point->shape2->IsSensor()
-             && (GameObjectManager::isVehicle(second) || GameObjectManager::isCharacter(second)))
--            --first->sensorContactCount;
-+            --static_cast<Vehicle*>(first)->sensorContactCount;
-         return;
-     }
-     if (point->shape2->IsSensor() && second && GameObjectManager::isVehicle(second) && first) {
-         if (!point->shape1->IsSensor()
-             && (GameObjectManager::isVehicle(first) || GameObjectManager::isCharacter(first)))
--            --second->sensorContactCount;
-+            --static_cast<Vehicle*>(second)->sensorContactCount;
-     }
- }
- 
-@@ -2058,14 +2187,14 @@ void DestructionListener::SayGoodbye(b2Shape* shape)
-                 LevelObject* object = *owner;
-                 if (object) {
-                     if (GameObjectManager::isCharacter(object)) {
--                        object->contactFlag3d4 = false;
--                        object->contactFlag3d7 = true;
--                        object->contactFlag3d8 = false;
--                        object->contactFlag3d9 = false;
--                        object->contactState = 4;
--                        object->contactIndex = -1;
--                        object->contactAmount = 0.0f;
--                        object->contactTarget = 0;
-+                        static_cast<ContactStateView*>(object)->contactFlag3d4 = false;
-+                        static_cast<ContactStateView*>(object)->contactFlag3d7 = true;
-+                        static_cast<ContactStateView*>(object)->contactFlag3d8 = false;
-+                        static_cast<ContactStateView*>(object)->contactFlag3d9 = false;
-+                        static_cast<ContactStateView*>(object)->contactState = 4;
-+                        static_cast<ContactStateView*>(object)->contactIndex = -1;
-+                        static_cast<ContactStateView*>(object)->contactAmount = 0.0f;
-+                        static_cast<ContactStateView*>(object)->contactTarget = 0;
-                     }
-                     if (object->physics)
-                         object->physics->ClearBroadPhasePairs();
-@@ -2655,7 +2784,7 @@ bool CollisionMesh::intersectLine(const line3df& line, float& outT, vector3df& o
- float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom)
- {
-     if (vehicle->m_collision) {
--        CollisionMesh* mesh = &vehicle->m_collisionMesh;
-+        CollisionMesh* mesh = vehicle->getCollisionMesh();
-         const aabbox3df& box = mesh->getAABB();
-         const float minY = box.MinEdge.Y;
-         const float maxY = box.MaxEdge.Y;
-@@ -2676,6 +2805,268 @@ float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehic
-     return -999999.0f;
+@@ -3488,6 +3554,268 @@
+     numContacts = 0;
  }
  
 +// Inferred helper: returning the comparison as a value explains the branch estimates of the wall conditions.
@@ -373,8 +252,8 @@ index 462a9866..c855f78e 100644
 +    if ((!second || isClimbable(second)) && first
 +        && GameObjectManager::isCharacter(first) && static_cast<Character*>(first)->isCurrentPlayer()
 +        && !point->shape2->IsSensor()
-+        && (first->physics->m_waterLevel != 0.0f || !Player::s_player->isInWater()) && !Player::s_player->hurdling
-+        && !Player::s_player->climbing && !Player::s_player->isCovered() && !Player::s_player->unknown45d && (Player::s_player->movementFlags & 1)) {
++        && (first->physics->m_waterLevel != 0.0f || !Player::s_player->isInWater()) && !Player::s_player->unknown455
++        && !Player::s_player->enterFlags[0] && !Player::s_player->isCovered() && !Player::s_player->unknown45d && (Player::s_player->movementFlags & 1)) {
 +        float limit = 110.0f;
 +        float lift = 0.0f;
 +        if (Player::s_player->isInWater()) {
@@ -440,8 +319,8 @@ index 462a9866..c855f78e 100644
 +    if ((!first || isClimbable(first)) && second
 +        && GameObjectManager::isCharacter(second) && static_cast<Character*>(second)->isCurrentPlayer()
 +        && !point->shape1->IsSensor()
-+        && (second->physics->m_waterLevel != 0.0f || !Player::s_player->isInWater()) && !Player::s_player->hurdling
-+        && !Player::s_player->climbing && !Player::s_player->isCovered() && !Player::s_player->unknown45d && (Player::s_player->movementFlags & 1)) {
++        && (second->physics->m_waterLevel != 0.0f || !Player::s_player->isInWater()) && !Player::s_player->unknown455
++        && !Player::s_player->enterFlags[0] && !Player::s_player->isCovered() && !Player::s_player->unknown45d && (Player::s_player->movementFlags & 1)) {
 +        float limit = 110.0f;
 +        float lift = 0.0f;
 +        if (Player::s_player->isInWater()) {
@@ -529,7 +408,7 @@ index 462a9866..c855f78e 100644
 +        }
 +        if (shape && shape->GetType() == 0 && vehicle->m_collision && !vehicle->driver
 +            && !vehicle->isInWater()) {
-+        if (!character->hurdling && !character->climbing
++        if (!character->unknown455 && !character->enterFlags[0]
 +            && !character->isCovered() && !character->unknown45d && (character->movementFlags & 1)) {
 +            vector3df front = character->getFront();
 +            front.normalize();
@@ -550,12 +429,12 @@ index 462a9866..c855f78e 100644
 +                if (character->canClimb()) {
 +                    if (!blocked) {
 +                        if (reached) {
-+                            character->climbing = true;
-+                            character->highClimb = true;
-+                            character->unknown6f1 = true;
++                            character->enterFlags[0] = true;
++                            character->enterFlags[1] = true;
++                            character->usesEnterFlags = true;
 +                            character->turnToward(Player::s_player->getPosition()
 +                                                      - vector3df(normal.x, normal.y, 0.0f), false);
-+                            character->climbedVehicle = vehicle;
++                            character->m_roofVehicle = vehicle;
 +                        }
 +                    }
 +                }

@@ -1,4 +1,5 @@
 diff --git a/src/game/core/CameraManager.cpp b/src/game/core/CameraManager.cpp
+index 123d625c..f380a89a 100644
 --- a/src/game/core/CameraManager.cpp
 +++ b/src/game/core/CameraManager.cpp
 @@ -32,6 +32,11 @@
@@ -138,7 +139,21 @@ diff --git a/src/game/core/CameraManager.cpp b/src/game/core/CameraManager.cpp
  };
  
  class CHudManager {
-@@ -414,7 +521,7 @@ private:
+@@ -400,6 +507,13 @@ public:
+     void goBehind(LevelObject* object);
+     void updateUpVector(float angle);
+     void updateFreeLook(int milliseconds);
++    // Inferred: two returns, so that GCC tests the result separately and estimates the caller's early return.
++    bool isCamera3Active() const
++    {
++        if (currentCamera == camera3)
++            return true;
++        return false;
++    }
+     void update(int milliseconds);
+ 
+     static CameraManager* s_instance;
+@@ -414,7 +528,7 @@ private:
      FPSCamera* fpsCamera;               // +0x18
      DebugCamera* debugCamera;           // +0x1c
      Camera* camera3;                    // +0x20
@@ -147,7 +162,7 @@ diff --git a/src/game/core/CameraManager.cpp b/src/game/core/CameraManager.cpp
      bool behind;                        // +0x25: set by goBehind, cleared by goToSide
      bool unknown26;                     // +0x26
      AnimatableType<vector3df> positionTransition;   // +0x28
-@@ -429,6 +536,11 @@ static const float PI = 3.14159265359f;
+@@ -429,6 +543,11 @@ static const float PI = 3.14159265359f;
  static const float DEGTORAD = PI / 180.0f;
  static const float RADTODEG = 180.0f / PI;
  
@@ -159,7 +174,7 @@ diff --git a/src/game/core/CameraManager.cpp b/src/game/core/CameraManager.cpp
  static inline bool IsLongPlayerTransition(LevelObject* player, const vector3df& from,
                                            const vector3df& to)
  {
-@@ -580,7 +692,7 @@ void CameraManager::goBehind(LevelObject* object)
+@@ -580,7 +699,7 @@ void CameraManager::goBehind(LevelObject* object)
  void CameraManager::enterMode(int newMode, LevelObject* target, float transition, int flags)
  {
      CHudManager::s_hudManager->screen->resetTouch();
@@ -168,7 +183,7 @@ diff --git a/src/game/core/CameraManager.cpp b/src/game/core/CameraManager.cpp
      unknown4 = newMode;
  
      vector3df position(0.0f, 0.0f, 0.0f);
-@@ -647,7 +759,7 @@ CameraManager::CameraManager(float nearValue, float farValue, float fov, LevelOb
+@@ -647,7 +766,7 @@ CameraManager::CameraManager(float nearValue, float farValue, float fov, LevelOb
      flyingCamera = new (cameraManagerFile, 49) FlyingCamera(target);
      fpsCamera = new (cameraManagerFile, 50) FPSCamera();
      debugCamera = new (cameraManagerFile, 51) DebugCamera();
@@ -177,7 +192,7 @@ diff --git a/src/game/core/CameraManager.cpp b/src/game/core/CameraManager.cpp
      behind = false;
      unknown26 = false;
      positionTransition.interpolate = true;
-@@ -702,11 +814,46 @@ void CameraManager::clean()
+@@ -702,11 +821,46 @@ void CameraManager::clean()
      }
  }
  
@@ -185,7 +200,7 @@ diff --git a/src/game/core/CameraManager.cpp b/src/game/core/CameraManager.cpp
 +// camera. With the follow camera, the target also turns to face sideways.
 +void CameraManager::updateFreeLook(int milliseconds)
 +{
-+    if (currentCamera == camera3)
++    if (isCamera3Active())
 +        return;
 +    CHudManager* hud = CHudManager::s_hudManager;
 +    if (hud->screen->freeLookPressed || freeLook) {

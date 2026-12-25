@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 1cdb0dbe..3c1c47cb 100644
+index cf292e81..dac8937b 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -127,6 +127,12 @@ public:
+@@ -129,6 +129,12 @@ public:
      T M[16];
  };
  
@@ -15,7 +15,7 @@ index 1cdb0dbe..3c1c47cb 100644
  template <class T> class plane3d {
  public:
      plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
-@@ -134,6 +140,15 @@ public:
+@@ -136,6 +142,15 @@ public:
          recalculateD(point);
      }
      void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
@@ -31,7 +31,7 @@ index 1cdb0dbe..3c1c47cb 100644
      vector3d<T> Normal;
      T D;
  };
-@@ -143,6 +158,18 @@ template <class T> struct line3d {
+@@ -145,6 +160,18 @@ template <class T> struct line3d {
      vector3d<T> end;
  };
  
@@ -50,8 +50,8 @@ index 1cdb0dbe..3c1c47cb 100644
  template <class T> struct aabbox3d {
      aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
      aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
-@@ -3144,6 +3171,235 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
-     }
+@@ -3690,6 +3717,235 @@ vector3df PhysicAttributes::GetNextRandomPos(int slot, int mode, vector3df posit
+         + direction * (info.lane * 2.0f - 1.0f) / (lanes * 2.0f);
  }
  
 +// One step of the segment walk: marks the current triangle as visited, tests it against the

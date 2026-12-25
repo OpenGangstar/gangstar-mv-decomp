@@ -1,6 +1,8 @@
+diff --git a/src/game/hud/MiniMap.cpp b/src/game/hud/MiniMap.cpp
+index 5e93eae2..297b5c7a 100644
 --- a/src/game/hud/MiniMap.cpp
 +++ b/src/game/hud/MiniMap.cpp
-@@ -17,6 +17,7 @@
+@@ -17,6 +17,7 @@ extern "C" double sqrt(double);
  extern "C" double sin(double);
  extern "C" double cos(double);
  extern "C" float acosf(float);
@@ -8,7 +10,7 @@
  
  void* CustomAlloc(unsigned int size);
  void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
-@@ -231,6 +232,7 @@
+@@ -231,6 +232,7 @@ class vector2d {
  public:
      vector2d(T x, T y) : X(x), Y(y) {}
      vector2d(const vector2d& other) : X(other.X), Y(other.Y) {}
@@ -16,16 +18,18 @@
      vector2d& operator=(const vector2d& other)
      {
          X = other.X;
-@@ -396,6 +398,8 @@
+@@ -396,6 +398,10 @@ public:
      Point offset;       // +20
      ClipRect clip;      // +28
      glitch::core::rect<float> bounds;  // +44, in world units
 +    unsigned char unknown60[8];
 +    float pixelsPerUnit;  // +68
++
++    float getPixelsPerUnit() const { return pixelsPerUnit; }
  };
  
  class TargetMarker {
-@@ -642,20 +646,134 @@
+@@ -642,20 +648,135 @@ MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, i
      touchRegion.LowerRightCorner.Y = lowerRight.Y - margin;
  }
  
@@ -46,7 +50,7 @@
 +Point MiniMap::_calculateXYOffset(const Vector3& position, const ClipRect& clip,
 +                                  bool north, bool special) const
 +{
-+    const float ratio = Map::getInstance()->pixelsPerUnit / scale;
++    const float ratio = Map::getInstance()->getPixelsPerUnit() / scale;
 +    Point result;
 +    const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
 +    const SpriteFModule* frameModule = sprite->GetFModule(spriteFrame->firstFModule);
@@ -92,11 +96,12 @@
 +        half *= half;
 +        radiusSquared += half;
 +        const float radius = static_cast<float>(static_cast<int>(sqrtf(radiusSquared)));
++        const Point center(width / 2, height / 2);
 +        if (distance < radius) {
 +            glitch::core::vector2df point(0, distance);
 +            point.rotateBy((angle + pi) * (180.0f / pi), glitch::core::vector2df(0, 0));
-+            result.X = width / 2 + static_cast<int>(point.X);
-+            result.Y = height / 2 + static_cast<int>(point.Y);
++            result.X = center.X + static_cast<int>(point.X);
++            result.Y = center.Y + static_cast<int>(point.Y);
 +            if (result.X > iconSize && result.X < width - iconSize &&
 +                result.Y > iconSize && result.Y < height - iconSize) {
 +                result.X += originX;
@@ -168,7 +173,7 @@
  // Draws the map around the followed object, the north marker, the icons of the tracked
  // objects and the marker that shows where the followed object faces.
  void MiniMap::draw2d() const
-@@ -749,7 +867,7 @@
+@@ -749,7 +870,7 @@ void MiniMap::draw2d() const
          heading.normalize();
          float angle = acosf(clampCosine(direction.dotProduct(heading) / (direction.getLength() * heading.getLength())));
          Vector3 rotated = direction;

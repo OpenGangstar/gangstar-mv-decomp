@@ -114,3 +114,17 @@ saved form (r7 and r8 in the second loop) and two in form 11, as listed above. T
 - Late inlining keeps the ratio when the count is known in the helper, and gives 91% when it is not.
 
 A next form needs a reason for 5 guessed iterations, or a pointer cost that does not depend on the ratio (one conflict less than the loop end).
+
+## Round 35 (r35-w8): no form compiled, 11 attempts in total
+
+The saved form was rebuilt unchanged with dumps: 276 bytes, 25 differing, first at 0x9a.
+
+The finding from `BehaviorManager::load` was checked (loops behind `if (count) p = alloc();` keep about 2.5 times more weight, because GCC threads the empty case past them). It does not apply here:
+
+- It needs a test that has the same outcome as the entry test of the loop, and an edge that goes past the loop. Both loops here run four times. The entry test is constant, so there is no empty case to thread.
+- With a count that GCC cannot see the entry test would exist, but then the loop gets the 91% estimate (L / e = 10, form 10), and threading only raises that ratio. The window is 4.05 to 5.2.
+- The listing has no other condition between the two loops, and a joined test that disappears would need a source that nothing in the function suggests.
+
+A static helper with one caller was considered as well. It is inlined before the estimates when it is this small (see `LevelObjectTestRay.md`, form 18), like the helper of form 9.
+
+Next step: unchanged, a reason for 5 guessed iterations, or a pointer with one conflict less than the loop end.

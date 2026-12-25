@@ -315,3 +315,25 @@ Tools checked for the tests of pi/4 and pi/2: call target check, tree dumps, and
 the estimates and changes nothing, as in forms 8 to 11.
 
 Next step: a form in which the block ends between the radius and the comparison. Such a boundary could also change the estimates.
+
+## Round 35 (r35-w4, 2026-12-25): form 12, 12 attempts in total, parked
+
+Form 7 was rebuilt with dumps (1,856 bytes, 621 differing, 159 lines in the aligned listing). `MiniMap_calculateXYOffset-merge.patch` now holds form 12.
+
+| Form | Change against form 7 | Size | Differing outside relocations | Lines |
+| --- | --- | ---: | ---: | ---: |
+| 12 | `Map::getInstance()->getPixelsPerUnit()` through an inline accessor; `const Point center(width / 2, height / 2);` between the radius and the comparison | 1,856 | 618 | 150 |
+
+- **The accessor is confirmed.** The start of the function and the stack slots of pixels per unit, length and scale are now as in retail (sp+56, 60, 64). The three values have the same frequency, so their slots go by the order in
+  which GCC created the variables, and the variable of an inlined accessor comes last.
+- **The comparison `distance < radius` was never different.** Form 7 and form 12 both call `__aeabi_fcmplt(distance, radius)` there, with the same registers as retail. The check of the call targets counts one
+  `__aeabi_fcmpgt` too few in retail, because objdump reads the call at 0x2bc684, just behind the literal pool, as `blxmi`. Rounds 21, 33 and 34 looked for a cause that does not exist. The constructor of `center` does
+  end the block as round 34 wanted, and changes nothing. It is not needed and can be removed.
+- **One cause is left.** The edge from `angle == 0` to the test for pi/4 is too frequent. The simulator gives retail's order with the join at 6160 when `angle == 0` gets 71% (chain at 1786), and for a join between 3500 and 4700 with 61%.
+  With 50% it gives it for no frequency of the join. The slot of `width` says the same: retail puts it behind `originX`, so its frequency is below 1926, and it is 1970 with the 50% estimate.
+  The registers of self and result probably follow.
+
+Tools checked: the comparison is one of floats, so GCC has no operator estimate for it; an early return in the zero case would give 39%, the wrong way; the inline helpers were tried in forms 8 to 11 (taken early);
+a redundant or joined test does not lower this edge without a second test in the listing; a switch or a loop does not occur.
+
+Next: something that GCC still sees as a call at the start of the test for pi/4, and that leaves no code.

@@ -1,16 +1,19 @@
-// Inactive research source (attempt 17); no credit. See PhysicFillPointsFromZone.md.
-// Uses the class views of src/game/world/PhysicAttributes.cpp. The unit also needs a
-// quaternion constructor `explicit quaternion(float value) { X = Y = Z = W = value; }` (inferred,
-// only the order of the stores is supported by the listing), a declared std::vector<T, A>::push_back and
-// the member declaration; the zone*Reserved placeholders are replaced by the real statics.
+// Inactive research source (attempt 25); no credit yet, although every byte agrees with retail.
+// See PhysicFillPointsFromZone.md. The complete change against src/game/world/PhysicAttributes.cpp, with the
+// quaternion members, the changed GetHeightmapPosition and AddDynamicCollisionShapes, is in
+// PhysicUpdateManagedBroadPhase.patch.
 
 // One spawn position taken from a triangle of the navigation heightmap.
 struct SpawnPointInfo {
-    SpawnPointInfo() : unknown4(0), owner(0), link(0) {}
+    SpawnPointInfo()
+        : surface(0), triangle(0), position(glitch::core::noInit), rotation(glitch::core::noInit)
+    {
+        __builtin_memset(this, 0, sizeof(*this));
+    }
     unsigned char surface;             // +0
     unsigned char laneCount;           // +1
     unsigned short triangle;           // +2
-    int unknown4;                      // +4
+    short linkedId;                    // +4
     vector3df position;                // +8
     glitch::core::quaternion rotation; // +20
     void* owner;                       // +36
@@ -67,7 +70,7 @@ void PhysicAttributes::FillPointsFromZone(int type, const aabbox3df& zone,
             inside &= zone.MinEdge.Y <= center.Y && zone.MaxEdge.Y >= center.Y;
             inside &= zone.MinEdge.Z <= height && zone.MaxEdge.Z >= height;
             if (inside) {
-                glitch::core::quaternion rotation(0.0f);
+                glitch::core::quaternion rotation(0.0f, 0.0f, 0.0f, 0.0f);
                 if (material == MATERIAL_TYPE_ROAD)
                     rotation = GetRotationFromTri(material, i);
                 ++found;
@@ -78,7 +81,7 @@ void PhysicAttributes::FillPointsFromZone(int type, const aabbox3df& zone,
                 info.laneCount = 1;
                 info.triangle = i;
                 info.position = center;
-                info.rotation = rotation;
+                __builtin_memcpy(&info.rotation, &rotation, sizeof(info.rotation));
                 points.push_back(info);
             }
         }

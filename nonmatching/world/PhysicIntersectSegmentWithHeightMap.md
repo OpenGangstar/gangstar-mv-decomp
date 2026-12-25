@@ -206,3 +206,20 @@ Form 13 stays in the patch (4542 bytes, 9 different; only a comment about the by
   FRE has forwarded every read. Three more names taken before `bc.Y` would work too.
 
 Next: a source reason for one local vector in the overlapping loops to be read as a whole (a structure copy) instead of by member.
+
+## Round 35 (r35-w6): attempt 16, parked, 16 in total
+
+Form 13 was rebuilt with dumps: 4542 bytes, the same 9 different. The patch is unchanged.
+
+- Attempt 16: the overlapping loops assign the function's own `a`, `b` and `c` instead of block-scoped `p0`, `p1` and `p2`: the same 9 bytes. The stores
+  are dead in `dce1` too, because every read of the three vectors has been forwarded. No memory symbol is added to the loop headers.
+  In this form the late SRA pass takes 1802, 5, 1996 for `bc.Y` and 1997, 1798, 443 for `bc.X` (`pb`: 586 for Y, 682 for X), so again exactly one name
+  in front is missing.
+- The memory partition cannot give the missing value. The limit of 500 virtual operands is exceeded even when every global is in the partition
+  (709 are left), so a small change of the number of loads does not take a symbol out of it.
+- `bc.Z` would be the other natural source of three names, since the pass would create its PHIs before those of `bc.Y`. It has no
+  reader after the triangle test, so it gets none.
+
+Tools of the round 35 list that were checked: the Derived* to Base* conversion (the function converts no pointer), a local in front of the loop
+(it has one definition, so it gets no PHI in the header), plain `bool` locals and joined tests (attempts 11 and 12), by-value class arguments (already in the form),
+late inlining of `crossProduct` (attempt 7). The other tools change block frequencies, and those agree already.
