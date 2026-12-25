@@ -32605,17 +32605,20 @@
         ".rodata._ZL12pauseMessage": {
           "address": "0x5c5b48",
           "size": 20,
-          "sha256": "05cd0e4bb576901b650e22f530082cafe59cc073f1a5faacf1db039eb08aaa61"
+          "sha256": "05cd0e4bb576901b650e22f530082cafe59cc073f1a5faacf1db039eb08aaa61",
+          "merged_foreign": true
         },
         ".rodata._ZL13dangerMessage": {
           "address": "0x5c5b70",
           "size": 40,
-          "sha256": "8a7d7a8b7420863a1251b1ae16f33364fbff76db99c5d837f71603545fed6cd6"
+          "sha256": "8a7d7a8b7420863a1251b1ae16f33364fbff76db99c5d837f71603545fed6cd6",
+          "merged_foreign": true
         },
         ".rodata._ZL15leaveIgpMessage": {
           "address": "0x5c5b5c",
           "size": 20,
-          "sha256": "4e901a957132c4cda0e794bc43ad172b0385c5332d9b145af7433cefcab16af2"
+          "sha256": "4e901a957132c4cda0e794bc43ad172b0385c5332d9b145af7433cefcab16af2",
+          "merged_foreign": true
         }
       }
     },
