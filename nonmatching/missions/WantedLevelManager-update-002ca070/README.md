@@ -142,3 +142,16 @@ Tools checked for the block order. The estimates needed are those of rounds 29 a
 
 For the registers: GCC numbers all variables of the source before the constants that appear at the expansion, so any local `hud` comes before 188. Reading `s_hudManager` again does not help,
 because the byte store in between forces a reload. This last point is reasoning from the pass order; it was not tested.
+
+## Round 35 (r35-w3, 2026-12-25): no new attempt, 9 in total
+
+The saved form was placed in today's `WantedLevelManager.cpp` (with `levelDurations[6]` from +32 and the flag at +99) and rebuilt with dumps: 332 of 332 bytes, 158 differing, and all five
+calls go to the right functions. The two causes of round 34 stand. New is how the exchange of r8 and sl comes about:
+
+- The constant 188 and `hud` have the same cost (5080) and the same 13 conflicts. The register allocator then puts the one with the lower allocno number on its stack first and colours it later. Allocno
+  numbers follow the last instruction that uses the value; in `mem[hud + 188]` the second operand (188) is numbered first. So ours gives `hud` r8 and 188 sl.
+- Retail needs the reverse. For that `hud` must have at least one conflict more than 188, a lower cost, or a use behind the last use of 188. A temporary that lives only between the load of `hud` and the
+  use of 188 would do it, but the listing shows no such instruction. A constant that is made before `hud` works in the wrong direction.
+
+Tools checked for the block order: the rules found for `ScriptCommands::UpdateCheckpoint` in this round (an inlined constructor in front of a call hides the call from the estimates) can only
+remove a call from an estimate. This function needs additional ones (21% for the clear request, 29% for `!escaping`), and retail shows no call there. No form was justified.
