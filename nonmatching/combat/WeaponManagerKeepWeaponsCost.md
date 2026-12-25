@@ -101,3 +101,22 @@ is always inlined early, so a second caller in the same file would be needed; no
 
 Next: start from form 2 and look for a natural reason for 28% or 29% on the combined test.
 Form 2 is saved as `WeaponManagerKeepWeaponsCost-combined.patch` (against 55164ed0).
+
+## Round 31 (r31-w4): one more attempt, no match (at least 11 in total)
+
+Form 1 of round 30 (`isWeaponItem(type)`), with the armour test in a second helper, `if (index != 1) return false; return type == 133;`: 248 bytes,
+115 different. **All registers and stack slots are as in retail.** The two armour compares are now separate branches (28% for `index == 1`),
+so the type test goes out of line. Retail needs the joined test `type == 133 && index == 1` (one condition with 50%, which expand splits into
+two jumps of 70.7% each).
+
+The conditions in numbers, for a later visit (loop frequency 9100, W = body of the weapon branch, A = armour body):
+
+- `total` before the item count: W + A at least 4155. With the joined armour test A is 0.365 * (9100 - W), so W is at least 1312.
+- `infos` below the constant 1408: W below about 3800.
+- Rotation at the `index == 1` test: the edge from `type == 251` must stay below 0.293 times the frequency of that test, so it can only
+  have 13.7% (value and call prediction together). 28% or 29% is always too much.
+- W is therefore larger than its own predecessor, which only a joined condition gives (`type == 251 && !locked` through a temporary). Its test needs 15%
+  to 42%. Of GCC's predictors only the call prediction (29%) and the null pointer prediction (15%) fit. The first statement of the
+  body has to be a call when the branches are estimated, and it has to be inlined afterwards.
+
+`unlockWeapon` handles the same weapon pairs (3 with 5, 7 with 8) with `getWeaponInList` and a `switch`. Not tried here: it does not change W.
