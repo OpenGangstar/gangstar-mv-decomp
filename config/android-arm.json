@@ -11129,6 +11129,10 @@
           "address": "0x363ef1",
           "binding": "local"
         },
+        "_ZNK7ASprite11PaintModuleEiiii": {
+          "kind": "code",
+          "address": "0x363f35"
+        },
         "_ZNK7ASprite12PaintFModuleEiiiii": {
           "kind": "code",
           "address": "0x364681"
@@ -11280,11 +11284,6 @@
           "size": 52,
           "sha256": "44ef12a106aea715ef916dcd0e914ef803670992abf0f250e4003923be6ed6f4"
         },
-        "_ZNK7ASprite11PaintModuleEiiii": {
-          "address": "0x363f35",
-          "size": 1868,
-          "sha256": "43522ad3719837aff100ed638d7202c2d12428746bbaf8e2e38ca4876877a25e"
-        },
         "_ZdaPv": {
           "address": "0x281419",
           "size": 10,
@@ -11360,6 +11359,22 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
+        },
+        "_ZN6glitch5video9C2DDriver11draw2DImageERKN5boost13intrusive_ptrINS0_8ITextureEEERKNS_4core4rectIiEESC_PSB_PKNS0_6SColorEb": {
+          "address": "0x468371",
+          "size": 130,
+          "sha256": "b3ef54eee85b42e774a7d305bb04cb9fb1e35b0e5fb2303be11878b64d93b7bb"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
         }
       },
       "external_globals": {
@@ -11377,6 +11392,18 @@
         },
         "_ZN7ASprite18s_global_transformE": {
           "got_slot": "0x674ba8"
+        },
+        "_ZN7ASprite14s_global_colorE": {
+          "got_slot": "0x675354"
+        },
+        "_ZN7ASprite14s_global_scaleE": {
+          "got_slot": "0x6752d4"
+        },
+        "bNoScale": {
+          "got_slot": "0x676168"
+        },
+        "gUseDraw2dOptim": {
+          "got_slot": "0x6742d0"
         }
       },
       "extra_definitions": [
