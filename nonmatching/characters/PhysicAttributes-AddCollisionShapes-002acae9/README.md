@@ -1,6 +1,6 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 43, 2026-12-26, 32 attempts in total):** the patch holds form 32, 1,884 bytes as in retail with 1,135 different,
+**Current state (round 45, 2026-12-26, 40 attempts in total):** the patch holds form 32 (saved in round 43), 1,884 bytes as in retail with 1,135 different,
 frame 308 and 835 instructions as in retail. It is form 27 with the operand order of the first vertex corrected. See "Round 43" at the end.
 
 **Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
@@ -369,3 +369,54 @@ below 500 (estimate: 496). A calculation of the remaining ordinary repeated read
 no form was compiled for it. Look for a cause that gives names without memory reads: another vector that stays in memory until the late SRA pass,
 or a different source of the late inlined edge code. The other way, a higher version for the load of `second.X`, needs that load to be created by the late SRA pass or by PRE,
 and no source for it is known. Slots were not looked at in this round.
+
+## Round 45, 2026-12-26 (r45-w1): five attempts, 36 to 40 (40 in total); parked
+
+The saved patch stays form 32. Rebuilt first, it gave the recorded result (1,884 bytes, 1,135 different, 767 of the same shape). All forms were measured
+on the object file of the whole unit, not linked. No match, no credit. This visit questioned the structure instead of refining it.
+
+| Form | Change | Bytes | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 36 | form 32; the scan of the 12 bodies in an inline helper `hasBodyAt(info, position)` with separate returns, `found` set by the caller | 1,880 | 1,188 | 687 |
+| 37 | form 36; the helper takes `pointA` and divides by 100 itself, meant to make it large enough for late inlining | 1,880 | 1,188 | 687 |
+| 38 | form 32; `for (i = 0; !found && i < m_infoCount; ++i)` in place of the `break` behind the inner loop | 1,884 | 1,282 | 530 |
+| 39 | form 32; `pointA` and `pointB` as `vector3df`, set by plain copies (`pointA = second; pointB = first;`) | 1,884 | 1,135 | 764 |
+| 40 | form 39; both triangle edges declared with the other vectors, `start` as `int`, `const vector3df delta = pointB - pointA` | 1,884 | 1,136 | 760 |
+
+### The inferred parts of form 32 and whether their reasons still hold
+
+- **`found` flag with a `break` behind the inner loop: holds.** It gives `m_infoCount` r9 and the address of `direction` fp. With a bool helper (36, 37) `vrp1`
+  threads the return value, the block that compares `i` with `m_infoCount` keeps 277 instead of 1,255, `m_infoCount` becomes too cheap and `this` takes r9. With the flag in the outer
+  condition (38) that block has 722, and `m_infoCount` goes to the stack.
+- **The bool helper from `arrange` and `isIntersectingZ` does not carry over by itself.** Both sizes of it were inlined before the profile pass, so it has no estimates
+  of its own. The unit has `-finline-limit=72`. The inliner dump of form 32 shows the late inlining of `getCliffEdge` as a function called once, with 53 insns; the limit for a single inline function should be 36
+  (calculated from the flag, not read from a dump). Two divisions do not reach it.
+- **`getCliffEdge` with the edge by reference: holds in effect.** The edge loop has to be much more frequent than the triangle loop (see the inequalities below), so GCC did not recognise a loop of two
+  rounds. The reference is one way to get that, not evidence for the helper itself.
+- **`pointA` and `pointB` as `b2Vec2`: the reason is gone.** Plain `vector3df` copies give the same size and the same number of differing bytes. They are simpler, and the unused Z leaves no code. Nothing in retail decides between the two.
+- **`cornerPosition`** was not questioned again; the operand order of the first vertex still needs it or something equal.
+
+### Spill slots as a check of the frequencies
+
+Slots are handed out by the sum of the block frequencies of all references (each divided by 10, at least 1), highest first, equal sums by the lower pseudo number. With C for the triangle block, E for the entry of the edge loop,
+H for its header, S for the entry of the scan and D for the block behind it, retail asks for:
+
+- edge counter at or above the address of `first`: `E + 4H` against `6C + E + 2.9H`;
+- `this` at or above the address of `third`: `1.5C + D + 2S` against `3C + 1.5H`;
+- the normal at or above the corner indices: `2.4C + D/2` against `E + H/2`.
+
+Form 32 (C 44, E 13, H 242, S 194, D 56) has 97:97, 51:52 and 12:13. Its proportions are therefore almost right; two of the three fail by one unit of rounding. A script over all values of H with these proportions
+finds only narrow windows, the first near 570. Two other proportions have wider ones: a neighbour test that is not tested a second time and passes 80 percent (H from 250 to 259, from 300 to 339, and nearly everything above 400), or 72 percent (278 to 279, 334 to 339, 375 to 379). These are estimates, not compiled forms. In addition E has to
+be at least 10 (PRE), and the outer scan loop has to be at least 4 to 4.6 times H, so that `m_infoCount` is coloured before the address of `direction`. The present scan gives 121 at its entry in the profile pass, which would put H at 151 or 168
+and E below 10. A scan with 200 to 270 at its entry and the same loop frequency would satisfy everything; no spelling of it is known.
+
+### Released names
+
+The PHI for `first.X` is the 29th new name in form 32, the 20th in form 39 and the 18th in form 40. In form 40 the total of virtual operands went over 500 again, `second` joined the common partition, and
+most of the gain was lost (compare form 35). The count alone is not enough. When the PHI of `pointB.X` has a low version, as in forms 32, 39 and 40, the pair (`pointB.X`, `first.X`) is looked at first, so the version of
+`first.X` must lie between the loads of `third.X` and `second.X` (428 and 462 in form 39, 441 and 475 in form 40). The names at the end of the free list of form 40 are 7, 292, 487 and 495; none of them fits.
+
+### Next step
+
+Start from form 32 or 39. Look first for a scan with 200 to 270 at its entry, together with a neighbour test that is not tested again behind the helper; that would settle the slots and change the released names at the same time.
+Only then count names. The sixth attempt was not used, because no form with calculated support was left.
