@@ -39,3 +39,19 @@ guess about predecessor order is not needed. It takes these changes together:
 So the `-1` of the default case is predicted as a negative return and the `-1` of cases 3, 4 and 5 is not. One shared
 `return kind == 5 ? 0x3b : -1;` after the switch gives the second half of that, but the simulation puts the return behind the
 `-1` block then (probabilities 16% and 28%). No source form is known that gives all of these values.
+
+## Round 30 (r30-w5): attempts 7 and 8, still nonmatching
+
+| Form | Change | Result |
+| --- | --- | --- |
+| 7 | kept form with an object of the whole function that has an empty destructor (this matched `SpawnZone::HasFreeSlot`) | 164, 37 code lines differ; only `rand() & 1` changes, from 39% to 50% |
+| 8 | `else result = kind == 5 ? 0x3b : -1;` in cases 3, 4 and 5 | 168; the negative return prediction of these three `-1` is gone |
+
+Form 8 explains one of the needed changes. The PHI of a conditional expression that is assigned to `result` is not merged into the return PHI before
+the profile, because the copy is still there. The return PHI then has a variable for it, and `-1` is not predicted. `kind == 3` falls from
+90% to 19.9% (opcode with early return), and the `kind == 5` tail goes behind case 3 as in retail. The return still goes behind the `-1`,
+and case default gets a `-1` of its own.
+
+What is left: `kind == 3` and `kind == 8` need about 44%, which is opcode with the constant return prediction. GCC gives that only when the constant
+has a block of its own at that time, as `0x3c` has in the default case. In the other cases the empty block is removed, because the other
+arm does not go to the same PHI. No natural form that keeps these blocks is known. Attempts: 8 in total.
