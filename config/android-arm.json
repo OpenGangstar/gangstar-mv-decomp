@@ -15822,7 +15822,8 @@
         ".rodata._ZL15igMenuTitleText": {
           "address": "0x5c357c",
           "size": 28,
-          "sha256": "39e63c7117ebdff5219a785862393e0c1b2c1034e025ab1e01d446776cd9743e"
+          "sha256": "39e63c7117ebdff5219a785862393e0c1b2c1034e025ab1e01d446776cd9743e",
+          "merged_foreign": true
         },
         ".rodata._ZL22igMenuButtonTextFormat": {
           "address": "0x5c3fa0",
