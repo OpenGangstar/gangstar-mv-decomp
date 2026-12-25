@@ -4,7 +4,8 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 53 attempts. The best form is now attempt 52 (`BatchGridCreateCollisionsList-form52.patch`), see the section of round 42 at the end. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
+Status: nonmatching, 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
 
@@ -530,3 +531,40 @@ at 0x12ac); the operands at 0x11c0 to 0x11c4; and the registers around 0xa54, 0x
 
 Next step: start from attempt 52. Find a form of the angle loop in which the candidate incremented at the end wins, and check it against the cost table in the 111t dump with details. That changes the registers of the whole quad branch, so
 look at the tails and at 0xd62 only after it. Two of the six attempts of this visit were left unused, because no remaining form was supported by the dumps.
+
+## Round 43 (2026-12-26, r43-w4): attempts 54 to 57, fifty-seven in total, parked
+
+Attempt 52 was rebuilt unchanged first, with an identical object. Attempt 51 was also rebuilt unchanged to read its dumps. It is not the saved form, so the rules of the round count this as an attempt; it is number 57 in the total and no new form. The unit
+in `src` is unchanged and no linked run was made. The columns are those of round 38.
+
+| attempt | change | limit | size | differ | ratio | lines |
+|---|---|---|---|---|---|---|
+| 54 (patch) | attempt 52 with `int next = (k + 1) % 4;` in the angle loop | 186 | 4804 | 1448 | 0.833 / 0.950 | 434 / 175 |
+| 55 (patch) | attempt 54 with the four corners in one local `SCollisionQuad`, as in attempt 45 | 186 | 4804 | 1576 | 0.842 / 0.937 | 415 / 232 |
+| 56 | attempt 55 with the two angle formulas of the triangle branch written out, and the end of the loop body (relative indices and the two `push_back`) in a static helper that returns whether the triangle was added | 186 | 4800 | 1095 | 0.812 / 0.915 | 510 / 316 |
+| 57 | attempt 51 unchanged, only for its dumps | 186 | 4800 | 1424 | 0.833 / 0.949 | 435 / 177 |
+
+The lower byte count of attempt 56 does not show progress; by instructions it is the worst of the four. The block order simulator was run before attempts 54 and 56. It was **not** run before attempt 55. The orders of attempts
+51, 52, 55 and 56 are reproduced from their own frequencies. The call targets of attempts 54 to 56 agree with retail except for the known clone of the overflow helper and one `memcpy`, which is the shared tail.
+
+**Solved: the form of the index code in the angle loop.** The lead of round 42 was wrong. A model of the candidate selection in ivopts, which reproduces this loop in attempts 47, 51 and 52, shows that the candidate that starts at 1 and is incremented at the end
+never wins. ivopts keeps the original signed counter and a pointer into `sides`. The register that starts at 1 comes later, from partial redundancy elimination in gcse, which finds `k + 1` in the latch. The copy at sp+0 stays only if `k + 1` is
+computed there before `lengths[k]` is read. That happens when the tree pass out of SSA does not put `k + 1` into `(k + 1) & 3`. It leaves the two apart when both have the same temporary, and PRE uses one temporary only for expressions of the same type. With
+`const int next` the types differ. With a plain `int next` they agree, and attempts 54 to 56 then have retail's copy to the stack, the increment behind the compare with 4, and `lengths[k]` read through the copy. The registers still differ: the address of
+`lengths` stays in a register where retail has it at sp+52.
+
+**The thin-quad block** is separate in attempts 55 and 56, as in attempt 45. Attempt 54 does not have it. With one local struct for the four corners the released versions fall right. The block still copies four registers in attempt 55 where retail copies two.
+
+**What the struct form costs.** Retail's operand order in the corner comparisons needs a low version for the first PHI of `b.X` and high ones for `b.Y`, `b.Z`, `c.X`, `c.Y` and `c.Z`. In attempts 45, 55 and 56 `c.Y` and `c.Z` get low versions (818 and 780 in
+attempt 55, 739 and 775 in different joins of attempt 56). These are names that copy propagation releases in the triangle branch and at the end of the function: the copies of `std::min`, `std::max` and the `push_back` calls. A shift of the whole list does not help
+both; single names would have to leave it. Attempt 56 tried this by changing how much of that code is inlined late. It moved the names but did not remove the low ones.
+
+**What is left in attempt 54:** the compare of `i` with `count - 1` at 0x548, exchanged; the slots 20 and 32 of the product of lengths, exchanged; the address of `lengths`; the thin-quad block; the shared end of the two `push_back`; the corner comparisons between
+0xc22 and 0xd18; the registers around 0xa54, 0xb92 and 0xd62.
+
+**The two `push_back` tails** did not follow from the form of the loop. All forms of this visit share one `memcpy`. In the dumps of attempt 51 both calls are there up to 186r.dse2 and one is gone in 187r.csa, so the tails are joined by the jump cleanup in that
+pass, before block reordering. The listing shows why retail's stay apart: its first arm loads `ext` into r4 in front of the compare and uses r4 again after the call, while its second arm loads it into r3 and loads r4 again after the call. The equal end is then only three
+instructions. In our forms both arms load r3 first and r4 after the call, so the whole end is equal. The cause is therefore the reload register of `ext` in the first arm. Why reload takes r4 there was not found.
+
+Next step: start from attempt 55. Find why `c.Y` and `c.Z` take released names of the triangle branch, and look for a spelling of the smallest, longest and middle side that releases fewer names there. Then compare
+the reloads of `ext` in the two `push_back` arms in the 178r.ira dump. Two of the six attempts of this visit were left unused, because no further form was supported by the dumps.
