@@ -95,9 +95,11 @@ char* strstr(const char* haystack, const char* needle);
 int strcmp(const char* left, const char* right);
 int memcmp(const void* left, const void* right, unsigned int size);
 void* memcpy(void* destination, const void* source, unsigned int size);
+void* memmove(void* destination, const void* source, unsigned int size);
 void appDebugLog(const char* tag, const char* format, ...);
 
 void nativeLoadSound(int sound, int priority);
+void nativeUnloadSound(int sound, int priority);
 void nativeStopSound(int sound, int pool);
 void nativePlaySound(int sound, int loop, float volume, float pitch);
 void nativeSetPitch(int sound, int channel, float pitch);
@@ -115,11 +117,34 @@ int nativeSetVfxGain(float gain);
 }
 
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int flags);
 
 inline void* operator new[](unsigned int size, const char* source, int line, int category)
 {
     return CustomAlloc(size, source, line, category);
+}
+
+template <class T> class GameAllocator {};
+
+// STLport's helpers for trivially copyable elements. GCC keeps copyTrivial out of the early inlining only while
+// it has five or more calls in this file; the probabilities in stop, stopAllSounds and playEx depend on that.
+inline void* copyTrivial(const void* first, const void* last, void* result)
+{
+    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    return bytes ? static_cast<void*>(static_cast<char*>(memmove(result, first, bytes)) + bytes) : result;
+}
+
+template <class T> inline const T& maxOf(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <class T> inline T* fillN(T* first, unsigned int count, const T& value)
+{
+    for (; count > 0; --count, ++first)
+        *first = value;
+    return first;
 }
 
 // STLport string, reduced to what this file uses.
@@ -194,11 +219,8 @@ typedef basic_string<char> string;
 extern template class basic_string<char>;
 }
 
-template <class T> class GameAllocator {};
-
-// STLport container, reduced to what this file uses.
 namespace std {
-template <class T, class Alloc> class vector {
+template <class T, class A> class vector {
 public:
     vector() : start(0), finish(0), endOfStorage(0) {}
     ~vector()
@@ -207,23 +229,44 @@ public:
             CustomFree(start, 0);
     }
 
-    unsigned int size() const { return finish - start; }
+    T* begin() { return start; }
+    T* end() { return finish; }
     T& operator[](unsigned int index) { return start[index]; }
-    void resize(unsigned int size, const T& value = T());
+    unsigned int size() const { return static_cast<unsigned int>(finish - start); }
+    void resize(unsigned int count, const T& value = T());
 
 private:
+    void erase(T* first, T* last)
+    {
+        if (first == last)
+            return;
+        finish = static_cast<T*>(copyTrivial(last, finish, first));
+    }
+    // Not defined here: retail links it from CustomSceneNodeAnimator.cpp.
+    void _M_fill_insert(T* position, unsigned int count, const T& value);
+
     T* start;
     T* finish;
     T* endOfStorage;
 };
+
+template <class T, class A>
+void vector<T, A>::resize(unsigned int count, const T& value)
+{
+    if (count < size())
+        erase(start + count, finish);
+    else
+        _M_fill_insert(finish, count - size(), value);
 }
+
+} // namespace std
 
 extern bool gUseSounds;
 extern float musicGain;
 extern float sfxGain;
 extern float vfxGain;
 extern bool volumeChanged;
-extern short SOUND_FILES_PRIORITY[];
+extern short SOUND_FILES_PRIORITY[1736];
 extern float SOUND_PITCH[];
 extern int currentScriptSound;
 extern bool currentScriptSoundCompleted;
@@ -237,6 +280,10 @@ static const char kSourcePath[] = "..\\..\\..\\project_vs2008/..\\sources\\IO\\A
 static const char kGameloftTag[] = "----Gameloft----";
 static const char kStopRadioMessage[] = "-----stopRadio------";
 static const char kStopRadioFormat[] = "stopRadio :%d %d %d ";
+static const char kInsertingFormat[] = "Inserting:%d %d %l";
+static const char kPlayExFormat[] = "PLAYEX:%d";
+static const char kSoundsTag[] = "SOUNDS-VV";
+static const char kErasingFormat[] = "erasing:%d %d %ld";
 static const char kPlayRadioMessage[] = "-----playRadio------";
 static const char kMusicPrefix[] = "m_";
 static const char kSfxPrefix[] = "sfx_";
@@ -339,6 +386,8 @@ public:
 };
 
 struct LoopingSound {
+    LoopingSound(int sound, int length, int startTime) : sound(sound), length(length), startTime(startTime) {}
+
     int sound;                              // +0
     int length;                             // +4
     int startTime;                          // +8
@@ -354,6 +403,42 @@ struct LoopingList {
 
     LoopingSound** begin() { return first; }
     LoopingSound** end() { return last; }
+    void push_back(LoopingSound* const& value)
+    {
+        if (last != capacity) {
+            *last = value;
+            ++last;
+        } else {
+            insertOverflow(last, value, 1, true);
+        }
+    }
+    void insertOverflow(LoopingSound** position, LoopingSound* const& value, unsigned int count, bool atEnd)
+    {
+        const unsigned int oldSize = last - first;
+        unsigned int length = oldSize + maxOf(oldSize, count);
+        LoopingSound** newFirst = static_cast<LoopingSound**>(CustomAlloc(length * sizeof(LoopingSound*)));
+        LoopingSound** newLast = static_cast<LoopingSound**>(copyTrivial(first, position, newFirst));
+        newLast = fillN(newLast, count, value);
+        if (!atEnd)
+            newLast = static_cast<LoopingSound**>(copyTrivial(position, last, newLast));
+        CustomFree(first, 0);
+        first = newFirst;
+        last = newLast;
+        capacity = newFirst + length;
+    }
+    void eraseFirst()
+    {
+        if (first + 1 != last)
+            copyTrivial(first + 1, last, first);
+        --last;
+    }
+    LoopingSound** erase(LoopingSound** position)
+    {
+        if (position + 1 != end())
+            copyTrivial(position + 1, last, position);
+        --last;
+        return position;
+    }
 
     LoopingSound** first;
     LoopingSound** last;
@@ -491,7 +576,7 @@ private:
     bool unknown27c;                        // +636
     bool unknown27d;                        // +637
     int musicTrackCount;                    // +640
-    int musicTracks[24];                    // +644: first and last sound of each track list
+    int musicTracks[12][2];                 // +644: first and last sound of each track list
 };
 
 void soundEndCallback();
@@ -1081,6 +1166,30 @@ void SoundManager::stopAllMusic()
         nativeStopAllSounds();
 }
 
+void SoundManager::stop(int sound, int channel, float fade)
+{
+    if (!gUseSounds)
+        return;
+
+    if (SOUND_FILES_PRIORITY[sound] == 0) {
+        SOUND_STARTED_TIME[sound] = -1;
+        nativeStopSoundBig(sound);
+        return;
+    }
+
+    for (LoopingSound** it = looping.begin(); it != looping.end(); ++it) {
+        if ((*it)->sound == sound) {
+            char* text = new char[200];
+            sprintf(text, kErasingFormat, (*it)->sound, (*it)->length, (*it)->startTime);
+            delete text;
+            SOUND_PITCH[sound] = 1.0f;
+            looping.erase(it);
+            nativeStopSound(sound, 0);
+            return;
+        }
+    }
+}
+
 void SoundManager::resumeAllSounds()
 {
     nativeResumeAllSounds();
@@ -1176,6 +1285,23 @@ int SoundManager::getPlaylistIndexFromString(const char* name) const
     return index;
 }
 
+void SoundManager::stopAllSounds(int mode)
+{
+    if (!gUseSounds)
+        return;
+
+    if (mode == 0) {
+        nativeStopAllSounds();
+        while (looping.first != looping.last)
+            stop((*looping.first)->sound, 0, 0.0f);
+    } else if (mode == 1) {
+    } else if (mode == 2) {
+        while (looping.begin() != looping.end())
+            looping.eraseFirst();
+    }
+    paused = true;
+}
+
 void SoundManager::unInit()
 {
     if (flags & 2) {
@@ -1242,30 +1368,30 @@ SoundManager::SoundManager()
     resourceIdBase = ids[0];
     time = -1;
 
-    musicTracks[0] = 1613;
-    musicTracks[1] = 1616;
-    musicTracks[2] = 1617;
-    musicTracks[3] = 1630;
-    musicTracks[4] = 1631;
-    musicTracks[5] = 1634;
-    musicTracks[6] = 1635;
-    musicTracks[7] = 1640;
-    musicTracks[8] = 1641;
-    musicTracks[9] = 1652;
-    musicTracks[10] = 1653;
-    musicTracks[11] = 1664;
-    musicTracks[12] = 1665;
-    musicTracks[13] = 1678;
-    musicTracks[14] = 1679;
-    musicTracks[15] = 1692;
-    musicTracks[16] = 1693;
-    musicTracks[17] = 1705;
-    musicTracks[18] = 1706;
-    musicTracks[19] = 1717;
-    musicTracks[20] = 1718;
-    musicTracks[21] = 1733;
-    musicTracks[22] = 1734;
-    musicTracks[23] = 1736;
+    musicTracks[0][0] = 1613;
+    musicTracks[0][1] = 1616;
+    musicTracks[1][0] = 1617;
+    musicTracks[1][1] = 1630;
+    musicTracks[2][0] = 1631;
+    musicTracks[2][1] = 1634;
+    musicTracks[3][0] = 1635;
+    musicTracks[3][1] = 1640;
+    musicTracks[4][0] = 1641;
+    musicTracks[4][1] = 1652;
+    musicTracks[5][0] = 1653;
+    musicTracks[5][1] = 1664;
+    musicTracks[6][0] = 1665;
+    musicTracks[6][1] = 1678;
+    musicTracks[7][0] = 1679;
+    musicTracks[7][1] = 1692;
+    musicTracks[8][0] = 1693;
+    musicTracks[8][1] = 1705;
+    musicTracks[9][0] = 1706;
+    musicTracks[9][1] = 1717;
+    musicTracks[10][0] = 1718;
+    musicTracks[10][1] = 1733;
+    musicTracks[11][0] = 1734;
+    musicTracks[11][1] = 1736;
     musicTrackCount = 10;
 
     for (int i = 0; i < 1737; ++i) {
@@ -1309,6 +1435,62 @@ bool SoundManager::isSoundPlayingCallback(int resourceId, int channel)
     if (channel >= 0)
         return getInstance()->isSoundPlaying(resourceId, channel);
     return false;
+}
+
+// Plays a sound file. Files of priority 0 are streamed. The others come from the sound pool: sounds from 1613 on
+// are music, of which one track list is loaded at a time, and a looping sound with a known length is
+// tracked so that a second request only changes its pitch. Like retail, the function returns a value only when it plays
+// nothing; the native calls return none.
+int SoundManager::playEx(int id, const glitch::core::vector3d<float>*, bool loop, float, int, bool,
+                         float pitch, void (*)())
+{
+    if (!gUseSounds || soundsBlocked)
+        return -1;
+
+    if (SOUND_FILES_PRIORITY[id] == 0) {
+        SOUND_STARTED_TIME[id] = time;
+        nativePlaySoundBig(id, 50.0f, loop);
+    } else {
+        if (id > 1612) {
+            if (id < musicTracks[musicTrackCount][0] || id > musicTracks[musicTrackCount][1]) {
+                for (int sound = musicTracks[musicTrackCount][0]; sound <= musicTracks[musicTrackCount][1]; ++sound)
+                    nativeUnloadSound(sound, 0);
+                for (int bank = 0; bank < 12; ++bank) {
+                    if (id >= musicTracks[bank][0] && id <= musicTracks[bank][1])
+                        musicTrackCount = bank;
+                }
+                for (int sound = musicTracks[musicTrackCount][0]; sound <= musicTracks[musicTrackCount][1]; ++sound)
+                    nativeLoadSound(sound, SOUND_FILES_PRIORITY[sound]);
+            }
+        }
+
+        bool found = false;
+        if (Sound_Lengths[id] > 0 && loop) {
+            for (LoopingSound** it = looping.begin(); it != looping.end(); ++it) {
+                if ((*it)->sound == id) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                looping.push_back(new LoopingSound(id, Sound_Lengths[id], time));
+                char* message = new char[200];
+                sprintf(message, kInsertingFormat, id, Sound_Lengths[id], time);
+                delete message;
+            }
+        }
+
+        SOUND_PITCH[id] = pitch;
+        if (found) {
+            nativeSetPitch(id, 0, pitch);
+        } else {
+            char* message = new char[200];
+            sprintf(message, kPlayExFormat, id);
+            appDebugLog(kSoundsTag, message);
+            delete message;
+            nativePlaySound(id, SOUND_FILES_PRIORITY[id], 50.0f, pitch);
+        }
+    }
 }
 
 int SoundManager::playPriorityAudio(int id, bool loop)

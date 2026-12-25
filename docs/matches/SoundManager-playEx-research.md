@@ -1,4 +1,27 @@
-# SoundManager::playEx (0x370558, 680 B)
+# SoundManager::playEx (0x370558, 680 bytes)
+
+## Update 2026-12-25 (r30-w8): matched
+
+All 680 bytes are exact in `tu-sound-manager`. This visit used four attempts (7 to 10), ten in total. What was missing:
+
+1. The gate. The native functions return nothing (as in West Coast Hustle, and `CallStaticVoidMethod` in Miami's own JNI file), so
+   `playEx` returns a value only for `return -1;` and the other paths run off the end of the function. Without a merged return value GCC's
+   negative-return prediction does not apply, and `if (!gUseSounds || soundsBlocked) return -1;` gives retail's block order. This explains the
+   gate that rounds 14 to 29 could not explain.
+2. A constructor `LoopingSound(int, int, int)`, so that the values are read before the first store.
+3. A `found` flag. The search loop sets it and breaks, the insertion follows under `if (!found)`, and after the store to `SOUND_PITCH` the same flag
+   chooses between `nativeSetPitch` and the log with `nativePlaySound`. GCC threads the jumps, which gives retail's two copies of the store.
+4. The declaration `extern short SOUND_FILES_PRIORITY[1736];` with its bound (retail's object has 3472 bytes). With `[]` the code had 660 bytes and
+   another register assignment; the bound alone brought it to 680 exact bytes.
+
+| Attempt | Form | Size | Differing bytes |
+| --- | --- | --- | --- |
+| 7 | inline gate predicate, constructor | 660 | 529 |
+| 8 | void natives, early `return -1`, constructor, `goto` | 644 | 515 |
+| 9 | 8 with the `found` flag | 660 | 515 |
+| 10 | 9 with the array bound | 680 | 0 |
+
+The history below is from before the match. The candidate files it names were removed (see Git history).
 
 Symbol: `_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE`. Status: nonmatching after 3 attempts (round 14, got-tools-v3.2, standard Miami GOT flags).
 

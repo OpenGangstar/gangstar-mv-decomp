@@ -1,4 +1,26 @@
-# SoundManager::stopAllSounds (0x36fb0c, 124 B): form found, not yet selectable
+# SoundManager::stopAllSounds (0x36fb0c, 124 bytes)
+
+## Update 2026-12-25 (r30-w8): matched
+
+The form of round 29 is exact in `tu-sound-manager`, now that `playEx` (0x370558) is matched in the same file. This visit used five attempts
+on the arrangement of the copy helper `copyTrivial`; all three functions (`stop`, `stopAllSounds`, `playEx`) depend on it.
+
+The helper must stay out of the early inlining, so it needs five or more calls in the file. The patch of round 29 reached that with the bodies of
+`_M_fill_insert`, `_M_insert_overflow` and `_M_fill_insert_aux` of `std::vector<int, GameAllocator<int> >`. The unit rules refuse them: the retail copies
+come from CustomSceneNodeAnimator.cpp and ours had other code. The committed form has five calls: `erase`, `eraseFirst` and two in `insertOverflow` of the
+sound list, and one in the range `erase` of the integer vector's `resize`. `resize` equals the retail copy (0x2dccec, 38 bytes); it is STLport code, listed in
+`foreign_comdats` and not credited. `_M_fill_insert` stays an external function. That `stopAllSounds` had its own `eraseFirst` in the
+original source is an assumption; `erase(begin())` gives the same code once the count is reached in another way.
+
+| Form | Result |
+| --- | --- |
+| no `playEx`, helper with `last - first` written out | `stopAllSounds` 120 of 124 bytes, `stop` 208 of 216 |
+| `extern template` for the integer vector, inline members | the three functions exact, but both constructors inline `resize` (1000 of 912 bytes) |
+| the same with a noinline `resize` | GCC drops the bodies before inlining; the three functions differ |
+| no integer vector bodies, helper with the size written out twice or three times (two forms) | inlined early; the three functions differ |
+| `eraseFirst` and the exact `resize` | the whole unit exact |
+
+The history below is from before the match. The candidate files it names were removed (see Git history).
 
 ## Round 29 (r29-w8), 2026-12-25: exact code, blocked by the unit rules
 

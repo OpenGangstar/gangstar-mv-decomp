@@ -48964,7 +48964,7 @@
         "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi": {
           "address": "0x2dcced",
           "size": 38,
-          "sha256": "a23ac57f6a92687742b0e2f9486de5817536724b627f42ab3f9c0e75e5009727"
+          "sha256": "d64714db5c9f815f731e0a9006b2bdcb58556c064cd8a9ac02c786f1526afabd"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -71602,6 +71602,18 @@
         "_ZNK12SoundManager26getPlaylistIndexFromStringEPKc": {
           "kind": "code",
           "address": "0x36f9b1"
+        },
+        "_ZN12SoundManager4stopEiif": {
+          "address": "0x36f651",
+          "kind": "code"
+        },
+        "_ZN12SoundManager13stopAllSoundsEi": {
+          "address": "0x36fb0d",
+          "kind": "code"
+        },
+        "_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE": {
+          "address": "0x370559",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -71614,6 +71626,11 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
         },
         "_Z11CustomAllocjPKcii": {
           "address": "0x281521",
@@ -71635,25 +71652,10 @@
           "size": 60,
           "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
         },
-        "_ZN12SoundManager13stopAllSoundsEi": {
-          "address": "0x36fb0d",
-          "size": 124,
-          "sha256": "279369badfb4042edf3ebf6e828696a0d43fa087def9bd47b85abb7a00361199"
-        },
         "_ZN12SoundManager14isSoundPlayingEii": {
           "address": "0x36ee81",
           "size": 88,
           "sha256": "228d2efd921686da93f61fd23eeb9cb6d010b3be4f656cf2fa1b822d431d83d4"
-        },
-        "_ZN12SoundManager4stopEiif": {
-          "address": "0x36f651",
-          "size": 216,
-          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
-        },
-        "_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE": {
-          "address": "0x370559",
-          "size": 680,
-          "sha256": "d893605701dd875846a8564be9d8258cd771ac1ad0d37b984dc1e6482686f588"
         },
         "_ZN22RadioStationController14selectRandomAdEv": {
           "address": "0x36da39",
@@ -71765,10 +71767,20 @@
           "size": 80,
           "sha256": "5170481149700ac037b76d5b7857b05c1c947650f4933a23a58448ef9e0d4083"
         },
-        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi": {
-          "address": "0x2dcced",
-          "size": 38,
-          "sha256": "a23ac57f6a92687742b0e2f9486de5817536724b627f42ab3f9c0e75e5009727"
+        "_ZN9stlp_priv12_String_baseIcSaIcEE19_M_deallocate_blockEv": {
+          "address": "0x283be9",
+          "size": 36,
+          "sha256": "3a002a3b5f1bb5fc42939008c76957a4acc40a00120f48344a300f97b25a25f3"
+        },
+        "_ZNSsC1EPKcRKSaIcE": {
+          "address": "0x28a0c1",
+          "size": 34,
+          "sha256": "404cae5d60d018c68c7e18f15cfaaddface460ecbaae63a3956d4808df1e5c64"
+        },
+        "_ZNSt6vectorIi13GameAllocatorIiEE14_M_fill_insertEPijRKi": {
+          "address": "0x2dcc45",
+          "size": 168,
+          "sha256": "618bc65b80ed17ffc057b0bac22144770278443a4ebb860ed26c7407c4d1645d"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -71784,6 +71796,11 @@
           "address": "0x2816c9",
           "size": 8,
           "sha256": "ee6d43856618000e9916b1bea3361cad28e5de9385d6c88717121bd21a18f095"
+        },
+        "_Znwj": {
+          "address": "0x281725",
+          "size": 8,
+          "sha256": "cbfac4641de27060aabc35cca10f3c00f2a3f576339601ec556a602e9f37a6d4"
         },
         "__aeabi_d2f": {
           "address": "0x27eba4",
@@ -71850,11 +71867,23 @@
           "sha256": "ae1c308bbd16145289d8ec7b2db9e1d053b39b160c12058da82d8abaedfca1d2",
           "plt_got": "0x673e44"
         },
+        "memcmp": {
+          "address": "0x27ead8",
+          "size": 12,
+          "sha256": "7f08b57544af825a22e4bfeb3b1324d941d1a55094fab19d7e243213add4302b",
+          "plt_got": "0x673de8"
+        },
         "memcpy": {
           "address": "0x27ecac",
           "size": 12,
           "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
           "plt_got": "0x673e84"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         },
         "memset": {
           "address": "0x27e958",
@@ -71937,11 +71966,22 @@
           "size": 48,
           "sha256": "3b0fdb0a15828bd75e521bca903cfb167cbd581d4429ef42b7fc63a741c17f75"
         },
+        "nativeUnloadSound": {
+          "address": "0x373f95",
+          "size": 56,
+          "sha256": "b7f9631cc4bcaf9f169ec54259ee0c8d07f025bb03a995cca1294de0c382f51f"
+        },
         "sprintf": {
           "address": "0x27eee0",
           "size": 12,
           "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
           "plt_got": "0x673f40"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
         },
         "strcpy": {
           "address": "0x27ea00",
@@ -71960,28 +72000,6 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
-        },
-        "strcmp": {
-          "address": "0x27e85c",
-          "size": 12,
-          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
-          "plt_got": "0x673d14"
-        },
-        "_ZNSsC1EPKcRKSaIcE": {
-          "address": "0x28a0c1",
-          "size": 34,
-          "sha256": "404cae5d60d018c68c7e18f15cfaaddface460ecbaae63a3956d4808df1e5c64"
-        },
-        "memcmp": {
-          "address": "0x27ead8",
-          "size": 12,
-          "sha256": "7f08b57544af825a22e4bfeb3b1324d941d1a55094fab19d7e243213add4302b",
-          "plt_got": "0x673de8"
-        },
-        "_ZN9stlp_priv12_String_baseIcSaIcEE19_M_deallocate_blockEv": {
-          "address": "0x283be9",
-          "size": 36,
-          "sha256": "3a002a3b5f1bb5fc42939008c76957a4acc40a00120f48344a300f97b25a25f3"
         }
       },
       "external_globals": {
@@ -72126,6 +72144,26 @@
           "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
           "merged_foreign": true,
           "suffix": true
+        },
+        ".rodata._ZL16kInsertingFormat": {
+          "address": "0x5c5488",
+          "size": 20,
+          "sha256": "d330ead325eb1007bd6b5d69569fd9dc18f60b0db60876a84e8b4e1ed0623bd5"
+        },
+        ".rodata._ZL13kPlayExFormat": {
+          "address": "0x5c549c",
+          "size": 12,
+          "sha256": "8f94500ab926c8664ecba9b0e717738e9db83ed5fda5aec1dad002bc5903855b"
+        },
+        ".rodata._ZL10kSoundsTag": {
+          "address": "0x5c54a8",
+          "size": 12,
+          "sha256": "f0662d96ee814f344d14d2d89a57fbbbfb0dc25614d4211966747f80d0e710c2"
+        },
+        ".rodata._ZL14kErasingFormat": {
+          "address": "0x5c5430",
+          "size": 20,
+          "sha256": "081c0262b427acaacfdf1a1f48b5dee59115e28304a0b58039f31e584590d9b5"
         }
       },
       "jump_tables": {
@@ -72153,6 +72191,15 @@
         "address": "0x36e8d1",
         "size": 28,
         "sha256": "8935c1aca1a16d739bd0092f33d90d2ae9cd0c9b7de93f262ee11dc874452830"
+      },
+      "extra_definitions": [
+        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi"
+      ],
+      "foreign_comdats": {
+        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi": {
+          "sha256": "d64714db5c9f815f731e0a9006b2bdcb58556c064cd8a9ac02c786f1526afabd",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
       }
     },
     "tu-ccustom-scene-manager": {
