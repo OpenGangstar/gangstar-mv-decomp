@@ -1,4 +1,26 @@
-# Boat::UpdatePhysic(float) near miss
+# Boat::UpdatePhysic(float) research
+
+## Update 2026-12-25 (r32-w5): matched, 6280 bytes
+
+`_ZN4Boat12UpdatePhysicEf` (0x337f40) is byte-exact in `tu-boat`. Attempts: 2 in this visit, 15 in total.
+
+| Form | Change against form 13 | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 14 | `SetZero()` for the zero drag and force, `set(0, 0, 0)` for both velocities, `normal *= weight` | 6272 | the four sums and products are right, `normal` is read again from memory |
+| 15 | as 14, but `normal = normal * weight` again, and the limited velocity reads `body->GetLinearVelocity()` instead of `current` | 6280 | 0 |
+
+The cause named for form 13 was right, and the distance of 11 names was exact. `esra` takes a released name for every scalar it creates. It names the
+PHI results first, then the definitions in dominator order. The arms of the first drag come last in that order, so `SetZero()` there does not count.
+The 11 names come from:
+
+- `force.SetZero()`: no temporary vector, 2 names fewer.
+- `velocity.set(...)` and `previousVelocity.set(...)`: no temporary vectors, 6 names fewer.
+- One more call of `GetLinearVelocity()`: its inlined reference leaves three copies that `forwprop1` releases, 3 names more on the stack.
+
+`current` in the contact block then gets names below the one of `linearFactor`, and `motion` in the cliff loop names below those of `push`.
+Other sources with the same count would give the same bytes, so these spellings and the pointer `hull` are inferred.
+
+The older notes follow. The file `BoatUpdatePhysic.cpp` they mention was removed after the match.
 
 ## Update 2026-12-25 (r31-w8): form 13, 6280 of 6280 bytes, 12 differing
 

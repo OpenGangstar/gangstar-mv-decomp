@@ -1,4 +1,31 @@
-# CarSounds::UpdateOnEngineSounds (0x36a8b0, 576 bytes) - nonmatching
+# CarSounds::UpdateOnEngineSounds (0x36a8b0, 576 bytes)
+
+## Update 2026-12-25 (round 32): matched
+
+EXACT and selected in `tu-car-sounds`. Attempts: 6 in this visit, 17 in total.
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 12 | the WCH condition shape (`if (playing && ...) stop; else if (playing or ...)`) | 572 | 450 |
+| 13 | the saved form, with the silent range in its own `if (!playing)` instead of `else` | 576 | 20 |
+| 14 | as 13, and `else` for the two setters at the end | 576 | 16 |
+| 15 | as 14, and `id` loaded before `channel` | 576 | 2 |
+| 16 | as 15, and `i` declared before `previousUpper` (found on UpdateOffEngineSounds), both functions in the unit | 576 | 0, but `SoundFade::InitFadeGains` changed |
+| 17 | as 16, and `InitFadeGains` with a named `source` path | 576 | 0, whole unit EXACT |
+
+What decided it:
+
+- The separate `if (!playing)` is a further test of `playing`. Jump threading removes it, but the block frequencies before that differ, and
+  `playing` then has a higher allocator priority (899) than `channel` (831). This is the reason for the extra reference that round 30 looked for.
+- The last difference, `cmp r2, sl` against `cmp sl, r2`, came from SSA version numbers. dom1 puts the lower version first in
+  `engineRpm < previousUpper`. The loop header copy hands out free names in the order of the old versions, and those follow the PHI order.
+- `InitFadeGains` changed when a function was added before it: `angle = -pi/2` and `i = 0` swapped. GCC inserts PHI nodes in the order of its
+  table of referenced variables, which is consistent with DECL_UID modulo the table size 31. `angle` had UID 3412 and landed on the slot of
+  `s_fadeGains` (2141). One more local in front moves it by one slot. `Init` and `AddTurboSounds` already hold the path in a local
+  `source`, so `InitFadeGains` now does the same. That local is inferred, and adding UpdateRumbleSound to the unit can bring the
+  swap back.
+
+The sections below are older.
 
 - Symbol: `_ZN9CarSounds20UpdateOnEngineSoundsEv`, Thumb 0x36a8b1. WCH
   counterpart: CarSounds.cpp.

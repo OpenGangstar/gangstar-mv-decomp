@@ -587,16 +587,21 @@ class CColladaFactory;
 
 class CAnimator : public scene::ISceneNodeAnimator {};
 
-// The morphing mesh of the body is held by a record of the root node.
-struct MorphingRecord {
-    unsigned char unobserved0[8];
-    CCarMorphingMesh* mesh;    // +0x08
+// Iterator of the root node's list of morphing meshes. The constructor is written out: inlined, it
+// ends the basic block, and the node pointer is loaded before the address of the result.
+struct MorphingMeshIterator {
+    explicit MorphingMeshIterator(const core::list_node<CCarMorphingMesh*>* node) : node(node) {}
+    CCarMorphingMesh* operator*() const { return node->value; }
+
+    const core::list_node<CCarMorphingMesh*>* node;
 };
 
 class CRootSceneNode : public scene::ISceneNode {
 public:
     unsigned char unobserved120[0x164 - 0x120];
-    MorphingRecord* morphing;  // +0x164
+    CCarMorphingMesh* getMorphingMesh() const { return *MorphingMeshIterator(morphingMeshes.begin()); }
+
+    core::list<CCarMorphingMesh*> morphingMeshes;  // +0x164, the body's mesh is the first
 };
 
 struct SMaterialImage {
@@ -803,26 +808,20 @@ private:
 };
 } // namespace std
 
-// Growth of a vector of trivial elements, after STLport's _M_insert_overflow.
-template<class T> static T* copyTrivial(const T* first, const T* last, T* result)
-{
-    const int bytes = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
-    return bytes ? reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, bytes)) + bytes) : result;
-}
+struct TrueType {};
 
-template<class T> static void insertOverflow(T*& start, T*& finish, T*& endOfStorage, T* position, const T& value)
-{
-    const unsigned int oldSize = finish - start;
-    const unsigned int size = oldSize + max_(oldSize, 1u);
-    T* newStart = static_cast<T*>(CustomAlloc(size * sizeof(T)));
-    T* newFinish = copyTrivial(start, position, newStart);
-    *newFinish = value;
-    ++newFinish;
-    CustomFree(start, 0);
-    start = newStart;
-    finish = newFinish;
-    endOfStorage = newStart + size;
-}
+template<class T> class GameAllocator {
+public:
+    // Written out in the source: the inlined constructor ends the basic block.
+    GameAllocator() {}
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
+        allocated = count;
+        return result;
+    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+};
 
 template<class T> class CustomVector {
 public:
@@ -833,7 +832,7 @@ public:
             *finish = value;
             ++finish;
         } else {
-            insertOverflow(start, finish, endOfStorage, finish, value);
+            insertOverflow(finish, value, TrueType(), 1, true);
         }
     }
     ~CustomVector()
@@ -849,10 +848,40 @@ public:
     }
 
 private:
+    void insertOverflow(T* position, const T& value, const TrueType&, unsigned int fillLength, bool atEnd);
+
     T* start;
     T* finish;
     T* endOfStorage;
 };
+
+template<class T> inline T* copyTrivial(const T* first, const T* last, T* result)
+{
+    const unsigned int bytes = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return bytes == 0 ? result : reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, bytes)) + bytes);
+}
+
+// Keeps the copy a call until the branches are estimated; it is inlined afterwards.
+extern template int* copyTrivial(const int* first, const int* last, int* result);
+
+// STLport's _M_insert_overflow for trivially copyable elements. It is not inline, so GCC still sees a call when it
+// estimates the branch probabilities of push_back and moves the growth path out of line.
+template<class T>
+void CustomVector<T>::insertOverflow(T* position, const T& value, const TrueType&, unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = finish - start;
+    unsigned int length = oldSize + max_(oldSize, fillLength);
+    T* newStart = GameAllocator<T>().allocate(length, length);
+    T* newFinish = copyTrivial(start, position, newStart);
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = copyTrivial(position, finish, newFinish);
+    GameAllocator<T>().deallocate(start, endOfStorage - start);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
 
 // ---------------------------------------------------------------------------
 // Box2D (partial).
@@ -5510,6 +5539,136 @@ void Vehicle::_shiftGears(unsigned int speed)
         gear = currentGear - 1;
 }
 
+static const char s_doorFrontLeftNode[] = "dummy_door_front_left-node";
+static const char s_doorFrontRightNode[] = "dummy_door_front_right-node";
+static const char s_sittingPosition0Node[] = "player_sitting_position_00-node";
+static const char s_sittingPosition1Node[] = "player_sitting_position_01-node";
+static const char s_bodySkinMorpherMesh[] = "car_body-mesh-morpher-skin";
+static const char s_shadowNode[] = "shadow-node";
+
+// Fields of the definition record, the scene nodes of a vehicle that has no node pool, and the
+// engine sounds.
+void Vehicle::Load(const Structs::Vehicle& data)
+{
+    LevelObject::Load(data, 0);
+    switch (GetMetatype()) {
+    case 58:
+    case 59:
+    case 96:
+    case 184:
+        engineLoadFlag = false;
+        break;
+    }
+    vehicleIndex = data.vehicleIndex;
+    enterAnim = reinterpret_cast<unsigned char*>(data.enterAnim);
+    exitAnim = reinterpret_cast<unsigned char*>(data.exitAnim);
+    init3a8 = data.value16;
+    controlType = data.controlType;
+    init118 = data.value132;
+    init8c = data.value112;
+    forwardForce = data.forwardForce;
+    reverseForce = data.reverseForce * data.reverseScale;
+    init98 = data.mass;
+    inita4 = init98 * (double)9.80665f;
+    inita8 = data.value128;
+    initac = data.value88;
+    inita0 = data.value224;
+    skidThreshold = data.skidThreshold;
+    maxSpeed2a0 = static_cast<float>(data.maxSpeed) * 1000.0f / 3600.0f;
+    defaultRadioStation = data.radioStation;
+    inite8 = data.value204;
+    initec = data.value192;
+    initf0 = data.value196;
+    initf4 = data.value200;
+    trailWidth = data.trailWidth;
+    initfc = data.value228;
+    initb8 = data.value124;
+    initb0 = data.value92;
+    init108 = data.value208;
+    init10c = data.value212;
+    lowVehicle = data.lowVehicle;
+    init144 = data.value68;
+    damageFactor = data.damageFactor;
+    maxHealth = data.maxHealth;
+    health = data.health;
+    achievementId = data.achievementId;
+    init3b0 = data.value172;
+    init3b4 = data.value160;
+    init3b8 = data.value108;
+    init3bc = data.value148;
+    init3c0 = data.value144;
+    init148 = data.value116;
+    doorAnimSpeed = data.doorAnimSpeed;
+    if (!hasSceneNodePool()) {
+        GS3DStuff::SetColor(sceneNode, glitch::video::SColor(255, 102, 102, 102), GS3DStuff::Color3);
+        GS3DStuff::SetColor(sceneNode, glitch::video::SColor(255, 229, 229, 229), GS3DStuff::Color2);
+        Device* device = Application::GetInstance()->GetDevice();
+        Vector3 angles;
+        GetRotation().toEulerDegree(angles);
+        rotationX = angles.X;
+        rotationY = angles.Y;
+        rotationZ = angles.Z;
+        morphingMesh = static_cast<glitch::collada::CRootSceneNode*>(sceneNode)->getMorphingMesh();
+        leftDoorAnimator = glitch::collada::CColladaDatabase::constructAnimator(
+            reinterpret_cast<const char*>(enterAnim), &glitch::collada::CColladaDatabase::DefaultFactory);
+        rightDoorAnimator = glitch::collada::CColladaDatabase::constructAnimator(
+            reinterpret_cast<const char*>(exitAnim), &glitch::collada::CColladaDatabase::DefaultFactory);
+        leftDoorAnimator->getTimelineCtrl()->setLoop(false);
+        leftDoorAnimator->getTimelineCtrl()->setCurrentTime(leftDoorAnimator->getTimelineCtrl()->endTime);
+        sceneNode->addAnimator(leftDoorAnimator);
+        leftDoorAnimator->drop();
+        rightDoorAnimator->getTimelineCtrl()->setLoop(false);
+        rightDoorAnimator->getTimelineCtrl()->setCurrentTime(rightDoorAnimator->getTimelineCtrl()->endTime);
+        sceneNode->addAnimator(rightDoorAnimator);
+        rightDoorAnimator->drop();
+        leftDoorDummy = sceneNode->getSceneNodeFromUID(s_doorFrontLeftNode);
+        rightDoorDummy = sceneNode->getSceneNodeFromUID(s_doorFrontRightNode);
+        node158 = sceneNode->getSceneNodeFromUID(s_sittingPosition0Node);
+        node15c = sceneNode->getSceneNodeFromUID(s_sittingPosition1Node);
+        repairMaterialNode = sceneNode->getSceneNodeFromUID(s_bodySkinMorpherMesh);
+        enabledSceneNode = sceneNode->getSceneNodeFromUID(s_shadowNode);
+        if (enabledSceneNode)
+            enabledSceneNode->getFirstChild()->setRenderingLayer(1);
+        loadExtraNodeElements();
+        if (flags4 & 1)
+            CreateBody();
+        enableSkinning(false);
+        enableBackfaceCulling(true);
+        if (enabledSceneNode)
+            device->sceneManager->root->addChild(enabledSceneNode);
+    }
+    loadExplosion();
+    carSounds = new (CustomAlloc(572,
+        "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Vehicle\\Vehicle.cpp", 1068, 1)) CarSounds();
+    if (carSounds) {
+        carSoundParameters = new (CustomAlloc(sizeof(CarSoundParameters),
+            "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Vehicle\\Vehicle.cpp", 1072, 1)) CarSoundParameters();
+        carSoundMode = 0;
+        carSoundParameters->load = 0;
+        soundMaximumSpeed = data.maxSpeed;
+        loadCountdown = 0;
+        InitNPCEngineSounds(data.npcEngineType);
+        switch (data.engineType) {
+        case 0: Init4CylNaSounds(); break;
+        case 1: InitV6naSounds(); break;
+        case 2: InitV6TurboSounds(); break;
+        case 3: InitV8Z06Sounds(); break;
+        case 4: InitSuperbikeSounds(); break;
+        case 5: InitMotocrossSounds(); break;
+        case 6: InitBoatSounds(); break;
+        case 7: InitSpeedBoatSounds(); break;
+        case 8: InitSwampBoatSounds(); break;
+        case 9: break;  // no sounds; the written-out case fixes the order of the calls
+        case 10: InitV12LamborghiniSounds(); break;
+        case 11: InitF450Sounds(); break;
+        case 12: InitRUFSounds(); break;
+        }
+    }
+    for (int i = 0; i < data.valueCount; ++i)
+        customVector.push_back(data.values[i]);
+    delete[] data.values;
+}
+
 Vehicle::~Vehicle()
 {
     _cleanupSounds(true);
@@ -5569,12 +5728,6 @@ Vehicle::~Vehicle()
     passengers.clear();
 }
 
-static const char s_doorFrontLeftNode[] = "dummy_door_front_left-node";
-static const char s_doorFrontRightNode[] = "dummy_door_front_right-node";
-static const char s_sittingPosition0Node[] = "player_sitting_position_00-node";
-static const char s_sittingPosition1Node[] = "player_sitting_position_01-node";
-static const char s_bodySkinMorpherMesh[] = "car_body-mesh-morpher-skin";
-static const char s_shadowNode[] = "shadow-node";
 static const char s_smokeDummyNode[] = "dummy_p_smoke_00-node";
 static const char s_smokeEffect[] = "./p_smoke_00.bdae";
 static const char s_fireEffect[] = "./p_fire_00.bdae";

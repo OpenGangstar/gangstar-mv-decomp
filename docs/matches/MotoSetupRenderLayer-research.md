@@ -1,5 +1,20 @@
 # Moto::setupSceneNode and setupRenderLayer clone
 
+## Update 2026-12-25 (round 32): the clone is matched
+
+`setupRenderLayer(ISceneNode*, int).clone.1` 0x344098 (46 bytes) is EXACT and selected in `tu-moto`. The uncredited stand-in is gone.
+Attempts: 2 in this visit, 8 in total.
+
+1. `ChildIterator::operator!=` written as `!(*this == other)`, as in boost::intrusive. GCC then does not copy the loop header, which gives retail's jump to the
+   loop test. In the stand-in one compare still had its operands the other way round (`cmp r5, r4`).
+2. The real recursive `setupRenderLayer(node, layer)` in place of the stand-in. GCC's constant propagation makes the clone, and the copied body has
+   retail's `cmp r4, r5`. The plain function 0x339a80 of Car.cpp has `cmp r5, r4`.
+
+The clone number is .1 today without further work: `vector3d::rotateXYBy` takes .0, because its callers `stepPhysic` and others are now in the unit. In retail
+`rotateXYBy` is .3, so retail's order was different. It stays a verified local extra.
+
+The sections below are older.
+
 - Symbols:
   - `_ZN4Moto14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv`, 0x3440c8, 224 bytes.
   - `_ZL16setupRenderLayerPN6glitch5scene10ISceneNodeEi.clone.1`, 0x344098, 46 bytes.

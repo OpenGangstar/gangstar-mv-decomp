@@ -1,4 +1,33 @@
-# SpawnZone::Update (0x32f200, 212 B), nonmatching
+# SpawnZone::Update (0x32f200, 212 B) research
+
+## Update 2026-12-25: matched (r32-w4, attempts 8 to 11)
+
+`src/game/world/SpawnPoint.cpp`, unit `tu-spawn-point`: `_ZN9SpawnZone6UpdateEi`, linked and exact with the unit's flags unchanged. The other
+52 selections of the unit stay exact. 11 attempts in all, 4 in this visit.
+
+| Form | Change | Size | Bytes different |
+| --- | --- | ---: | ---: |
+| 8 | the condition in a bool that is set in two steps (`canUpdate = hasFreeSlot; if (!canUpdate) canUpdate = kind == 17;`) | 216 | 180 |
+| 9 | `if (!hasFreeSlot) switch (kind) { case 17: break; default: return; }` | 224 | 201 |
+| 10 | form 9 with a non-const `hasFreeSlot` | 216 | 183 |
+| 11 | two separate statements at the top, and a plain `if (!hasFreeSlot && kind != 17) return;` | 212 | exact |
+
+The cause was in the first statements and not at the `kind == 17` test. All earlier forms had `if (IsForceRespawn()) ... else if (spawnTime > 0)`.
+The source has two separate tests:
+
+    if (IsForceRespawn())
+        spawnTime = 0;
+    if (spawnTime > 0) { ...; return; }
+
+GCC estimates the block frequencies while every path still runs through the second test, so only 36.6% of the calls reach `HasFreeSlot`. Later
+it sees that the time is 0 after a forced respawn and threads that path past the test, but it does not correct the frequencies behind it. The
+entry block is then about as frequent as the loop (6674 against 9550 of 10000; 1442 in form 10). This gives the GOT base a higher
+priority than the point (r6 and r7) and puts the `kind` test in line, although it still has 37.8%.
+
+Other results: a one-case `switch` has 61% in the profile pass, but the RTL expansion gives it 29% again. A `const bool` that is tested with
+`!` leaves an `eors` with 1.
+
+The rest of this file is the older history. It refers to a source file that has been removed.
 
 Source: [SpawnZoneUpdate.cpp](SpawnZoneUpdate.cpp), a fragment for `src/game/world/SpawnPoint.cpp`.
 Measured in a copy of that file with the flags of `tu-spawn-point`, on the object only.

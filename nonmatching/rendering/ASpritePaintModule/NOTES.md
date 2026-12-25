@@ -62,3 +62,9 @@ the matrix product is like retail except the slot of the application pointer. 14
 
 What is left: the slot of the application pointer (sp+28, retail sp+36, which moves two temporaries of the matrix product by 4) and the operand order in the matrix product.
 Both are explained above, and no form is known for either.
+
+## Round 32 (2026-12-25, r32-w6): notes read only, no attempt, 7 in total
+
+Nothing was compiled. A possible lead from `docs/matches/CarSounds-UpdateOnEngineSounds-research.md`: there the operand order of a comparison followed the
+declaration order of two locals, because that order decides the SSA numbers after the loop header copy. The operand order of the matrix product
+also follows SSA numbers. Whether the declaration order of locals reaches it here is not checked.

@@ -98,12 +98,13 @@
  };
  
  class CControlManager {
-@@ -4056,9 +4085,57 @@
+@@ -4056,9 +4085,60 @@
  }
  }
  
 +// A segment of the level mesh. Types 4 and 5 can be used as cover.
 +struct SSegmentExt {
++    int getType() const { return type; }
 +    short type;
 +};
 +
@@ -113,6 +114,8 @@
 +    void drop() const { reinterpret_cast<const glitch::IReferenceCounted*>(this)->drop(); }
 +    const SSegmentExt* getSegment(int index) const
 +    {
++        if (index == -1)
++            return 0;
 +        return *reinterpret_cast<SSegmentExt**>(segments + segmentStride * index + 44);
 +    }
 +

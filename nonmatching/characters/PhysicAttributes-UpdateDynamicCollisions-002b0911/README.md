@@ -116,3 +116,8 @@ A flag or a key variable set before `break` does not give that: jump threading l
 form is justified by the dumps. Attempts so far: 17 (1 in this visit).
 The patch is still attempt 16. It was adapted to the unit after the destructor match (`GameVectorBase` in place of `PodVector`) and gives the same
 result.
+
+## Round 32 (r32-w1): no attempt used (17 in total)
+
+Attempt 16 was rebuilt unchanged: 420 bytes, 80 different. The listing agrees with the diagnosis of round 31: retail has the counter in r1 at the loop entry and
+the vertex in r1 at the call, so the call uses another value than the loop. No source form that keeps this second value was found.

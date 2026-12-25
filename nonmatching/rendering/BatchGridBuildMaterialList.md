@@ -124,3 +124,33 @@ Next step: find in the allocator dump why the address of the list and `x` change
 probability forms are not worth compiling.
 
 Attempts so far: 19.
+
+## Round 32 (r32-w3, attempts 20 to 22, parked)
+
+The source stays attempt 8. It was rebuilt unchanged for its dumps: 836 bytes, 354 differing.
+
+| Attempt | Change against attempt 8 | Size | Differing | Name block, body |
+| --- | --- | ---: | ---: | --- |
+| 20 | `if (parameter == 0xffff) continue;`, the rest nested | 864 | 497 | 27, 14 |
+| 21 | extern `intrusive_ptr<ITexture>`; everything behind `if (material)` in a helper with `__attribute__((always_inline))`, used as an experiment only: nested `if`s, but `if (!texture) return;` | 840 | 278 | 19, 10 |
+| 22 | extern `intrusive_ptr<ITexture>`; parameter test in the caller, the rest in an inline template declared `extern`, both tests with `return` | 432 | - | not inlined |
+
+The estimates of attempt 8, from the profile dump: found 6.7% (pointer 15% and call 29%), material 51.2% (72% and call 29%), parameter 72%, texture 72%, name 50%. From
+900 for the lookup this gives 60, 31, 22, 16 and 8.
+
+- Attempt 20: the parameter test rises to 86.3% as predicted. But every early exit gives the scope of `material` a second copy of its destructor call. The block for a null
+  material then contains a call too, does not end every path any more, and the call predictions of both arms cancel. The material test falls back to 72%. So an
+  early exit from that scope is no way to raise the numbers a little.
+- Attempt 21 gives 72% * 86.3% for parameter and texture and so the body frequency 10 that the shift and add need. The edge for equal names also counts as 10, because GCC rounds
+  19 * 0.5 up. PRE then keeps the texture pointer, which is also what the note on attempts 12 to 14 describes. The size and the count of 278 are the same as there; the objects were not compared with each other. In the
+  listing of attempt 21 the differences are the kept pointer, the exchanged stack slots and the branch offsets that follow from them.
+- This closes the window that round 30 left open: with a name test of 50% the body and the edge for equal names round to the same number. No chain of tests in
+  front can separate them. **The name test itself must be above 50%** (body 10 to 13, equal names 9 or less; above 13 the append loop becomes hot).
+- A name test that is compared through an `int` (see WeaponManager::getKeepWeaponsWhenBustedCost) does not help by calculation: jump threading merges the copied block,
+  which has the frequency of the edge from `strcmp`, with the block of the multiplication.
+- In attempt 22 the parameter test falls to 51.2% because its block then starts with a call. The helper stays a call. Why GCC did not inline it was not looked up (size limit or the `extern template` declaration).
+
+What to look for next: a reason for more than 50% on the `strcmp` test, with 72% for the texture test as in attempt 8. 71% would give 16, 11 and 5. That is the call prediction
+on the path of the equal name, which needs a destructor call or `drop()` directly in that block while the path of the null texture still starts with a test.
+
+Attempts so far: 22.

@@ -79,3 +79,24 @@ The last two columns are block frequencies of 10000 in the `optimized` dump. Att
   The arm of attempt 7 is then in range, but the other priorities shift as well: `data` gets r9 and the address of `corner` is spilled.
 - Retail keeps the result of the second `strstr` in r8 and uses it as the zero of the polygon's constructor.
 - Next: a natural form that gives the polygon arm 17 to 28 percent without a second return.
+
+## Round 32 (2026-12-25, r32-w5): attempt 10, 10 in total, parked
+
+Attempt 10 is attempt 4 with `const int isCircle = strstr(...) || strstr(...); if (isCircle > 0)`: 1464 bytes, 749 differing (attempt 4,
+rebuilt unchanged in today's unit: 1456 and 673). The comparison with zero gives the circle arm 73 percent, so `count == 4` is at 1990 and the
+polygon arm at 537. That is inside the range that round 30 asked for, but `data` is still spilled, so that range is wrong:
+
+| Object | Attempt 4 (arm 995) | Attempt 10 (arm 537) |
+|---|---|---|
+| address of `corner` | 1722 | 1024 |
+| address of `turn` | 1141 | 930 |
+| zero of the body definition | 682 | 734 |
+| `data` | 599 | 639 |
+
+The local `rim` of the circle arm shares its stack slot, and so its address, with `turn`. When the polygon arm becomes colder the circle arm becomes
+warmer, and the address loses only about 9 units of cost for each unit of frequency. At this slope it falls below `data` only when the polygon arm is under about 100,
+and the address of `corner` is spilled long before that (below about 300). The arm frequency alone therefore cannot give retail's allocation in the form of attempt 4.
+Next: find a form in which the circle arm uses that address less or in which `corner` weighs more, then set the frequency.
+
+`GS3DStuffCreateStaticBodies.patch` still applies to the unit except for the hunk that removes `noinline` from `CollisionBodyDef()`,
+where the constructor is already changed in the unit.

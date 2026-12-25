@@ -2,8 +2,8 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 12 (6 in the first visit, 6 on 2026-12-25). Parked. The best form is attempt 10, saved as
-  [RenderFXUpdateCursor-attempt10.patch](RenderFXUpdateCursor-attempt10.patch) against today's `menufx.cpp`.
+- Attempts: 16 (6 in the first visit, 6 and 4 on 2026-12-25). Parked. The best form is attempt 14, saved as
+  [RenderFXUpdateCursor-attempt14.patch](RenderFXUpdateCursor-attempt14.patch) against `menufx.cpp` with the matched `UpdateInput`.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 
@@ -82,3 +82,34 @@ gives that order. The simulation is only a guide.
 Next: find source that creates the second `inputBehavior & 4` test before block reordering (for example the
 `target` choice written in both arms, or a threaded flag), then check the estimates of the three tests. Do not
 compile the forms in the tables again.
+
+## Update 2026-12-25 (r32-w10): attempts 13 to 16, parked
+
+The function was placed after `UpdateInput`. Attempt 10 rebuilt there has 2416 bytes, 866 differing and 603 equal lines, so
+the counts below compare with 866 and not with the 837 of the table above.
+
+| # | Change | Size | Differing | Equal |
+| --- | --- | ---: | ---: | ---: |
+| 13 | One nested guard around the whole body, no early returns; flags with branches; the hit test uses `x * 20.0f, y * 20.0f` and `input` is declared in the focus block | 2412 | 622 | 740 |
+| 14 | As 13; `changed` set in the buttons-down arm, then `bool moved = false; if (changed) moved = true;` | 2424 | 617 | 751 |
+| 15 | As 14 with early returns for `context` and bit 0x20, the zero-buttons arm first, an inferred `isAt()` helper | 2416 | 1080 | 462 |
+| 16 | As 14 with only the zero-buttons arm first and `isAt()` | 2400 | 634 | 739 |
+
+Causes, read from the dumps:
+
+- **Registers.** The nested guard gives the retail registers at the start (r9 for the GOT offset, fp for the index offset). Early returns lose them again (15).
+- **Flags.** The retail flag blocks appear when a bool is tested after the arms have joined, because the first VRP pass threads that jump. Attempt 14 has
+  the same flag blocks as retail, and the second test of `inputBehavior & 4` now comes from block duplication, as in retail.
+  Attempts 15 and 16 lose this: with `isAt()` the bool is no longer threaded into separate moved and not-moved blocks.
+- **Edge of the y comparison.** `ce1` moves `released = 0` in front of the comparison when the edge for an equal y has 50 percent or more. Retail has a
+  separate cold block at +0x660, so that edge is below 50 percent. Early returns in an inline helper do not change the estimate here: both
+  comparisons of `isAt()` stay at 50 percent.
+- **Return block at +0x156.** It follows the test of `enabled` directly, so the way to the return must be more probable than the way on. Ours has
+  50/50 with the nested guard and 39/61 with early returns. A `return` at the end of the nested block does not help, because it is merged with the exit.
+- **Frequency after the guard.** The simulation needs about 1000 to 1430. Attempt 15 has 1303 through `hasInputBehavior(0x20)`, attempt 14 has 2378.
+- The stack slots of x, y and the last cursor are sorted by use frequency and should follow from the points above.
+
+The class changes of the patch also change the matched `RenderFX::UpdateInput` (same size, other registers and one reversed comparison). All other
+functions of the unit keep their bytes. A match therefore needs class declarations that serve both functions.
+
+Next: find source for a test of `enabled` that leans to the return, and for a nonzero-buttons arm below 50 percent. Neither has a known natural form.

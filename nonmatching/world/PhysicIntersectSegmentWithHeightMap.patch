@@ -1,6 +1,8 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index 462a9866..05b2cfa5 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -123,6 +123,12 @@
+@@ -127,6 +127,12 @@ public:
      T M[16];
  };
  
@@ -13,7 +15,7 @@
  template <class T> class plane3d {
  public:
      plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
-@@ -130,6 +136,15 @@
+@@ -134,6 +140,15 @@ public:
          recalculateD(point);
      }
      void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
@@ -29,24 +31,24 @@
      vector3d<T> Normal;
      T D;
  };
-@@ -137,6 +152,16 @@
- template <class T> struct line3d {
-     vector3d<T> start;
+@@ -143,6 +158,16 @@ template <class T> struct line3d {
      vector3d<T> end;
-+};
-+
+ };
+ 
 +template <class T> class triangle3d {
 +public:
-+    triangle3d(const vector3d<T>& a, const vector3d<T>& b, const vector3d<T>& c)
++    triangle3d(vector3d<T> a, vector3d<T> b, vector3d<T> c)
 +        : pointA(a), pointB(b), pointC(c) {}
 +    bool getIntersectionWithLimitedLine(const line3d<T>& line, vector3d<T>& out) const;
 +    vector3d<T> pointA;
 +    vector3d<T> pointB;
 +    vector3d<T> pointC;
- };
- 
++};
++
  template <class T> struct aabbox3d {
-@@ -2676,6 +2701,235 @@
+     aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
+     aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
+@@ -3052,6 +3077,235 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  

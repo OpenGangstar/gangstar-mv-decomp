@@ -1623,7 +1623,8 @@ void Car::UpdatePhysic(float dt)
     }
 
     b2Vec2 drag;
-    if (!field1a9 || !(speed > 0.5f)) {
+    const bool dragging = field1a9 && speed > 0.5f;
+    if (!dragging) {
         drag = b2Vec2(0.0f, 0.0f);
     } else {
         drag = body->GetLinearVelocityFromWorldPoint(

@@ -69,3 +69,15 @@ block 9188 * 19.9% = 1828, still under the 2000 it needs.
   that the type 2 block neither calls directly nor goes straight to the return when the estimates are made.
 
 Attempts: 0 in this visit, 5 in total.
+
+## Round 32 (r32-w2): 1 attempt, 6 in total, parked
+
+- Attempt 6: the tag of all three log calls goes through a small object (`struct LogTag { LogTag(const char* text) : name(text) {} const char* name; };`,
+  `appDebugLog(LogTag(logTag).name, message)`), with named message arrays. 156 / 148, 77 differing bytes outside relocations. The inlined constructor leaves a label, so the call heuristic does
+  not see the call, as intended. The `type == 2` test then gets 37.8% and not 28%.
+- Why: the early return estimate does not come from the log block. It comes from the false edge of the `type == 2` test, which goes straight to the return and therefore gets 39%.
+  The estimate applies to an edge whose target is the return block, unless that block is the next one in the chain. So the log block has 28% x 61% (and x 29% while the call is visible).
+- For the 27.8% to 33.3% that retail needs, both must go away: the call must be hidden (a constructor does that), and the false edge of the test must not lead straight to the return
+  block when the estimates are made. A label or an empty object at the end of the function does not help, because empty blocks are removed first. The statement at the join, or a further
+  test that is folded later, is not known.
+- In the main block the hidden call gives 73% for both `count > 1` and `ResumeCount > 0`, so do not hide the calls of the type 1 branch.

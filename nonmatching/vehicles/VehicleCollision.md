@@ -2,7 +2,7 @@
 
 - Symbol: `_ZN7Vehicle9collisionEN6glitch4core8vector3dIfEEiPS_`, retail 0x34cba0 (Thumb), 1222 bytes, unit
   `tu-vehicle`.
-- Source: `VehicleCollision.cpp`, form 8: 1222 bytes, 128 different. Attempts: 10. No credit is claimed.
+- Source: `VehicleCollision.cpp`, form 11: 1222 bytes, 65 different without relocations (form 8: 118 by the same count). Attempts: 11. No credit is claimed.
 
 ## Remaining differences
 
@@ -83,3 +83,20 @@ Form 8 stays the saved form. Form 10 shows that the early return is right. Read 
   therefore needs both: `impactFlags |= 1` at 500 or more, and about 2,460 more frequency units on GOT references.
 - For the speed test, the edge `driver == player` must be below 227. A `damage <= 15` test without the call prediction (50% instead of
   29%) would give 180 and leaves the GOT cost nearly unchanged; no source form for that is known.
+
+## Round 32 (r32-w4): 1 attempt, 11 in total, parked
+
+Form 8 was rebuilt unchanged with dumps first (not an attempt): 1222 bytes, 118 different without relocations.
+
+| Form | Change (from form 8) | Size | Different bytes, no relocations |
+|---|---|---:|---:|
+| 11 (saved) | `!occupant->attachedBody \|\| (other && other->getDriver() == Player::GetPlayer())` | 1222 | 65 |
+
+Cause 2 of round 29 is solved. GCC estimates the block frequencies before it removes the second null check of `other`, so the edge
+`driver == player` falls from 255 to 217 of 10000. That is below the 227 of `addFrontWeight(amount * 0.5f)`, and the block order agrees with retail.
+The same effect matched `SpawnPoint::spawn()`. The second check is inferred from this effect only.
+
+Cause 1 is open: r5 and r7 are exchanged, with a few scheduling differences near 0x34cc56. The GOT base now costs 49,328 and the offset 384 costs 51,528.
+Retail needs either about 2,750 more frequency units on blocks with a GOT reference, or the `type == -1` branch at about half its frequency. The
+second would follow from 13.7% instead of 28%, the value of an equality test whose branch begins with a call. Retail shows no call there, and no
+form that gives it is known.

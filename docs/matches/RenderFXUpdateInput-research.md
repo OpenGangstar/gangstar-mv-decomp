@@ -1,6 +1,37 @@
-# RenderFX::UpdateInput (nonmatching)
+# RenderFX::UpdateInput
 
-Source: [RenderFXUpdateInput.cpp](RenderFXUpdateInput.cpp), a fragment for the `tu-menufx` unit. The logic starts
+## Update 2026-12-25 (r32-w7): matched
+
+The function (0x3b3cf4, 840 bytes) is selected in `tu-menufx` and exact, with attempt 19. The rest of this file is the
+history of the earlier attempts; the saved source has been removed.
+
+Three things were open: the slots of the two weights, the order of the loop variables, and the operand order of two compares.
+
+- **Weight slots.** They tie only when the block that sets the weights has another frequency than 185. The pointer is now tested and
+  the function left *before* the `smart_ptr` is made (`if (!focused) return; smart_ptr current(focused);`). That return needs no
+  clean-up, so GCC adds the early return estimate to the pointer estimate (90% instead of 85%), the block gets 195, and the slots tie.
+- **Order of the loop variables.** The SSA names of the split fields come from a stack of released names (see round 30). A
+  small script went through the declaration orders, both field orders and the number of released names. Retail's order
+  needs eleven names from `forwprop1`: three before the origin matrix, three between it and the distance, five after the
+  loop. It also needs the order `up`, `down`, `right`, `left` with the fields `{distance, character}`. The early names stay at three
+  when pointers are read into locals and tested there. The others come from a named bool for each button test. Each such
+  bool costs one name and no code.
+- **`const bool` is not `bool` here.** `forwprop1` does not remove `const bool x = (buttons & 1) != 0`, because the conversion to
+  the const type counts as a real one. A plain `bool` is removed.
+- **Slot of `up.distance`.** With a struct for the current candidate, copyrename gives its distance the variable of `up.distance`,
+  which then gets a new, lower pseudo. Plain locals for the candidate and its distance avoid that.
+
+| Attempt | Change | Size | Result |
+| ---: | --- | ---: | --- |
+| 17 | locals and early returns, fields `{character, distance}`, five `const bool` button tests after the loop | 856 | `buttons & 2` is saved too early; only four late names |
+| 18 | 17 with plain `bool`, each set just before its test | 840 | weights and compares right; `left.character` has the last name, so the zeros are stored first |
+| 19 | fields `{distance, character}`, `right` declared before `left`, plain locals for the candidate | 840 | exact |
+
+The named bools are inferred from this effect only. `"clicked"` is a named array, as the other strings of the unit are.
+
+## Earlier attempts
+
+Source (removed after the match): `RenderFXUpdateInput.cpp`, a fragment for the `tu-menufx` unit. The logic starts
 from West Coast Hustle's menufx.cpp; Miami also skips the click animation while input behavior bit 0x40 is set.
 
 | Symbol | Address | Size | Result |

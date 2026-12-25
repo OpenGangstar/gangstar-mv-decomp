@@ -159,3 +159,29 @@ The round 29 rules say not to return to a parked function in the same round. Thi
   loops, so the cause described above stays open.
 
 Next: as above, find the value carried around the third loop. Attempts so far: 10.
+
+## Round 32 (r32-w1): attempts 11 to 13, nine bytes left
+
+The patch now holds attempt 13: 4542 bytes against 4542, **9 different** (attempt 10: 143).
+
+- Attempt 11: as 10, the three `classifyPointRelation` tests stored in a `bool` first: the same bytes as attempt 10. The front end already makes
+  this variable.
+- Attempt 12: as 11 with an `int` variable tested with `> 0`: 4538 bytes, 2868 different. The triangle test becomes too frequent.
+- **Attempt 13 (kept):** as 10, the `triangle3d` constructor takes its three points by value. This is also how the public
+  Irrlicht source declares it. It is not proved by a symbol.
+
+**Cause of the 134 bytes.** All of them were stack slots. The allocator sorts the slots by the total frequency of the values in them, and two
+values are used in the block that builds the triangle: `start`, and the Z of the first vertex. That block had the frequency 432, because jump threading merged
+it with a copy of the test. The by-value points are copied by inlined copy constructors before the first store. The labels of these
+constructors survive, so the block is not merged and keeps its own frequency of 1200. A simulator of the slot assignment reproduces attempts 10 and 12 exactly. It gave
+a window of about 800 to 1200 for the block.
+
+**What is left** (0x724 to 0x732, and the registers at 0x796 to 0x7a0, which probably follow from it): the operands of `pb.Y * bc.X` and `pb.X * bc.Y`
+in the test of edge 2 are exchanged. The products in the loops agree now. The cause is the one described in round 29. The versions of `bc` at that place are 1942 (Y) and 443 (X), those of `pb` are
+586 (Y) and 682 (X). Retail needs `bc.Y` below 682 and `bc.X` above 586. The late SRA pass takes the names 1748, 5, 1942 for Y and
+1943, 1744, 443 for X. One additional name released at the front, by the header copy of loop 3 or later, gives 5 for Y and 1744 for X. Two additional
+names do not. The header of loop 3 has two PHIs now (`i` and the memory).
+
+A PHI for `bc` itself in loop 3 would be the one name. It is missing because the stores to `bc` in loop 3 are already dead in `dce1`.
+
+Next: a source reason for `bc`, or one other value, to stay alive around loop 3 until the `ch` pass. Attempts so far: 13 (3 in this visit).

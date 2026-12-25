@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 97e5b817..1bca1a0b 100644
+index 462a9866..a053bff2 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -1156,8 +1156,17 @@ public:
@@ -22,7 +22,7 @@ index 97e5b817..1bca1a0b 100644
      b2Body* bodies[12];        // +92
      bool onGround;             // +140
      bool wasOnGround;          // +141
-@@ -1243,6 +1252,7 @@ public:
+@@ -1242,6 +1251,7 @@ public:
      void SetHeightAttributes(const vector3df& position, PhysicInfo& info);
      float GetHeight(const vector3df& position, float range, int slot, bool exact);
      float GetHeightFrom(int source, float range, const vector3df& position, int slot);
@@ -30,7 +30,7 @@ index 97e5b817..1bca1a0b 100644
      void AddDynamicCollisionShapes(unsigned short key);
      void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
                              unsigned short a, unsigned short b, unsigned short c);
-@@ -1806,11 +1816,11 @@ inline void PhysicInfo::Reset(b2World* world)
+@@ -1805,11 +1815,11 @@ inline void PhysicInfo::Reset(b2World* world)
      normal = vector3df(0, 0, 0);
      active = false;
      lastPosition = vector3df(0, 0, 0);
@@ -47,7 +47,7 @@ index 97e5b817..1bca1a0b 100644
      onGround = true;
      wasOnGround = true;
      minHeight = -999999.0f;
-@@ -2849,9 +2859,9 @@ float PhysicAttributes::GetHeightFrom(int source, float range, const vector3df&
+@@ -2872,9 +2882,9 @@ float PhysicAttributes::GetHeightFrom(int source, float range, const vector3df&
          m_infos[slot].vertex0 = m_infos[source].vertex0;
          m_infos[slot].vertex1 = m_infos[source].vertex1;
          m_infos[slot].vertex2 = m_infos[source].vertex2;
@@ -60,7 +60,7 @@ index 97e5b817..1bca1a0b 100644
          m_infos[slot].position = m_infos[source].position;
          m_infos[slot].minHeight = m_infos[source].minHeight;
          m_infos[slot].maxHeight = m_infos[source].maxHeight;
-@@ -3029,6 +3039,166 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -3052,6 +3062,168 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  
@@ -198,9 +198,11 @@ index 97e5b817..1bca1a0b 100644
 +            const unsigned short link = s_neighbors[info.pathRegion][j][nextTriangle];
 +            const unsigned short next = (link & 0x1fff) * 3;
 +            const unsigned short neighbor = link >> 13;
-+            if (next == oldSurface && oldRegion == neighbor) {
-+                info.pathEdge = (j + 1) % 3;
-+                break;
++            if (next == oldSurface) {
++                if (oldRegion == neighbor) {
++                    info.pathEdge = (j + 1) % 3;
++                    break;
++                }
 +            }
 +        }
 +    } else {
@@ -227,7 +229,7 @@ index 97e5b817..1bca1a0b 100644
  // Walks the heightmap from the current triangle along the vertical plane through the
  // segment. Returns the hit distance as a fraction of the segment length, or 1.
  float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
-@@ -3046,9 +3216,9 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
+@@ -3069,9 +3241,9 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
      info.vertex0 = m_infos->vertex0;
      info.vertex1 = m_infos->vertex1;
      info.vertex2 = m_infos->vertex2;

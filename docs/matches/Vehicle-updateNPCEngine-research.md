@@ -9,7 +9,7 @@ local function instead of a verified local extra. Evidence for the flag:
   function first, which takes number 0 and is inlined later. Retail has only `.clone.1`.
 - The unchanged source was compiled with limits 72, 80, 90, 100, 120, 130, 140, 160, 200, 300 and 450. Only 160 keeps all other selected
   functions exact and gives `.clone.1`. Below that `_setFire` changes, from 200 on the clone is `.clone.0` again.
-- `Vehicle::Load` needs the late inlining too: its growth path then goes out of line, as in retail (see `nonmatching/vehicles/VehicleLoad.md`).
+- `Vehicle::Load` needs the late inlining too: its growth path then goes out of line, as in retail (see `docs/matches/Vehicle-Load-research.md`).
 
 Sibling units use 72, so the original value may be lower and the source of `_setFire`, `grabSceneNode` and `setupSceneNode` may differ
 from ours in what is inline.

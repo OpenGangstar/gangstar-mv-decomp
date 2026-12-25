@@ -70,3 +70,8 @@ to the join and is empty by the time of the final code. No source form for X was
 Round 31, 2026-12-25 (r31-w1): form 13 was rebuilt in the present unit, 184 bytes and 67 different as before. No attempt used (13 in
 total). `PhysicAttributes::~PhysicAttributes` showed that a cleanup region with two ways out is copied for each way. That does not
 give the missing block here, because every path behind the mesh pointer leaves through a `return`, which counts as one way out.
+
+Round 32, 2026-12-25 (r32-w1): form 13 was rebuilt again with dumps, 184 bytes and 67 different as before. No attempt used (13 in total). The block order
+simulator puts the blocks 19 and 14, 15 the other way round than the compiler here, so its results for this function are only a guide. An empty block that is
+kept by a constructor label was considered for the missing block. It was rejected without a compile, on the assumption that such a block is gone before
+the blocks are reordered; this was not checked in a dump.

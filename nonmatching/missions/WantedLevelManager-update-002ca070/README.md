@@ -96,3 +96,10 @@ alone. Attempts: 7 in total.
 ## Round 31 (r31-w5): read again, no form compiled, 7 in total
 
 The sets of calls found in round 30 need small functions that are inlined after the profile pass. No evidence for them was found.
+
+## Round 32 (r32-w8, 2026-12-25): no form compiled, 7 in total
+
+The other members of the class were read in retail for code that `update` could share. `resetWantedLevel` clears the level, `+0xc` and the
+flag of the wanted meter, but it also sets the meter's level, `+8` and `+0x1c`, which `update` does not do. `setWantedLevel`,
+`forceWantedLevel`, `storeWantedLevel`, `restoreWantedLevel`, `lock` and `unlock` share nothing with the open blocks. There is still no
+evidence for the late inlined helpers that the simulator asks for.

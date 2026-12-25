@@ -100,3 +100,8 @@ largest term.
 Round 31, 2026-12-25 (r31-w1): the saved form was rebuilt with the profile dump, 1020 bytes and 408 different as before. No attempt
 used (11 in total). The findings of this round (order of the successor edges, explicit `return true` and `return false`) do not
 change the frequency of the area test, which needs about 3015 instead of 2971.
+
+Round 32, 2026-12-25 (r32-w1): the saved form was rebuilt with the profile dump, 1020 bytes and 408 different as before. No attempt used (11 in
+total). In units of the first body block (3898) the condition for retail's register choice is `dot1 + dot3 + 2 * area > 2`. Ours is about
+1.97. All terms are fixed ratios of that block, so changing its frequency does not help. Only a lower chance of returning at the
+three dot product tests does: about 37 percent instead of 39, by a rough estimate. The known estimates give 39 (early return) or 29 (call). No form is known.

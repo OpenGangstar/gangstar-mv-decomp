@@ -271,3 +271,9 @@ Form 8 is form 7 with everything after `angle == 0` in an inline member `placeOn
 of the false edge (29 percent). The bytes are the same as for form 7 (1,856, 621 differing): the member is called once, so inlining it does not
 make the program larger, and GCC inlines it before the estimates. The chain still starts at 6160 and the pi/4 test at 3080. Only a
 helper with a second caller would stay a call until then, and retail has no second copy of this code. The saved form stays form 7.
+
+## Round 32 (2026-12-25, r32-w4): nothing compiled, 8 attempts in total
+
+A test that GCC removes after the profile pass lowers the blocks behind it (this matched `SpawnPoint::spawn()`), so it could lower the pi/4 test. It
+would have to remove more than a third of the 3080. The natural candidate, `if (!north && special)` behind the two arms, was calculated only: it
+leaves about 2,770. No other redundant test is suggested by the listing. The exchanged registers of self and result are also still open.

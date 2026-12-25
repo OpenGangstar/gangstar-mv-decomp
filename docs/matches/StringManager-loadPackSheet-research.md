@@ -1,5 +1,9 @@
 # StringManager loadPackSheet context assessment
 
+## Update 2026-12-25: matched
+
+Exact in `tu-string-manager`; see `StringManager-formatAmount-research.md`. The assessment below is older.
+
 The selected target _ZN13StringManager13loadPackSheetEjj is GLOBAL/default
 Thumb0x366595,986 bytes, complete SHA-256
 c0437eac636626d336d3b40c28d9100aff8310147f0c758e6a10994da6abf396.

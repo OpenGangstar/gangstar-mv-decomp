@@ -397,3 +397,35 @@ unused `isCovered()` result, as proposed in round 29, stands behind that call an
 
 Every condition in the listing before that call joins again and keeps the frequency. It would have to be a test that leaves the function and that a later
 pass removes. No such test is known. The West Coast Hustle version of the function has none either.
+
+## Round 32 (2026-12-25, r32-w7): one form, 8 attempts in total, parked
+
+Form 7 was rebuilt unchanged first: 1740 bytes and the same register differences as before.
+
+The round 31 finding about conditions that contain a call does apply to the sprint hint. Its condition is first evaluated into a
+temporary, and the first VRP pass merges the `hideSprint` block with the copy made for the threaded paths. The block goes from
+625 to 1385, more than the 1250 of its surroundings. That is part of today's cost of the GOT offset and is not enough. With `application`
+at three references of 1250, the `hideSprint` and `showSprint` blocks together need about 2480. The most this condition can give
+is about 1385 + 625.
+
+A test that a later pass removes, as round 31 asked for, does exist: a named bool for the player test that is tested twice.
+
+| Form | Change | Size | Listing lines that differ |
+| --- | --- | ---: | ---: |
+| 7 (saved) | one `if (isCurrentPlayer())` | 1740 | 44 |
+| 8 | `const bool current = isCurrentPlayer(); if (current) { first half } else { other characters } if (current) { from Application::GetInstance() on }` | 1716 | 383 |
+
+In form 8 the second test disappears, the first half gets 2277 and the later blocks keep 1250, so the ratio is 1.8. Two things are wrong:
+
+- The first block of the second half is merged with the copied test and gets 2277 too. It holds the definition of `application`, which therefore
+  still comes before the GOT offset (offset in sb, `application` in sl). A split one call earlier, at `isCovered()`, would avoid that.
+- The entry block is now 3207, and blocks of 625 (the `vehicle->boatFlag` test, the `getSpeed` arm) are 19.5% of it. That is below the 20%
+  limit of the second round of block reordering, so they move to the end. Retail has them in line.
+
+The second point also rules out the split at `isCovered()`, `GetPosition()` or any other block that starts with a call, because all give the second
+test the same 39%. Retail needs a second half of at least 40% of the entry block and, at the same time, a `hideSprint` block of at least 80%
+of it. No form with both is known. The restriction to 40% comes from the reordering thresholds and is an inference, not proved by a match.
+
+The later round 32 finding (`const int x = boolCall(); if (x > 0)` gives 86.9% instead of 71%) was checked as well, on paper only. With one
+`if (current > 0)` both halves change together, so the order of the GOT offset and `application` stays. With the split of form 8 and `> 0` in both tests,
+the second half gets about 63% and `application` stays in front. With `> 0` in the first test only, the second half stays at 39%, below the 40% limit.

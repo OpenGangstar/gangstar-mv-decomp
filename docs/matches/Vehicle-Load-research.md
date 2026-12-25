@@ -1,4 +1,17 @@
-# Vehicle::Load(Structs::Vehicle const&) near miss
+# Vehicle::Load(Structs::Vehicle const&) research
+
+## Update 2026-12-25: matched (r32-w4, attempt 19)
+
+`src/game/vehicles/Vehicle.cpp`, unit `tu-vehicle`: `_ZN7Vehicle4LoadERKN7Structs7VehicleE` 0x34d7e0 (1,484 bytes), linked and exact with
+the unit's flags unchanged. The other selections of the unit stay exact. 19 attempts in all, 1 in this visit.
+
+Form 19 is form 18 with `init98 * (double)9.80665f` for the gravity constant. The retail literal 0x40239d0140000000 is the float
+9.80665f widened to double, and a double literal with rounded digits missed its low word.
+
+Inferred, not observed: the list of morphing meshes at +0x164 with its iterator, and the written-out constructors of `GameAllocator` and of
+that iterator. The written-out `case 9: break;` is inferred from retail's jump table and block order.
+
+The rest of this file is the older history. It refers to source files that have been removed.
 
 ## Update 2026-12-25 (r31-w7): form 18, one constant left
 

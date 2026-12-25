@@ -184,3 +184,35 @@ profile, so it cannot show there. Two other sets also fit: 69.8% for the `usedLi
 Form 23 tried the second set. The null pointer's constructor leaves a label in front of the call, so that test stays at 85%, and the `do` loop is compiled differently.
 
 Next visit: give the clones and the four library functions their retail sizes first. Then `drawAll` is the last obstacle for both functions.
+
+## Round 32 (r32-w8, 2026-12-25): forms 24 and 25, 25 attempts in total
+
+Forms 11 and 21 were rebuilt without a change and give their recorded results. Form 11 is still the best for drawAll (2364/2364, 10
+bytes). The saved patches are unchanged.
+
+| Attempt | Form | drawAll | drawAllWater |
+|---|---|---|---|
+| 24 | form 21 with an inferred scope object (empty destructor) for the whole function, and `if (needsRegistration) { if (defaultNodes.size() > 1) ... }` nested | 2380/2364, 64 bytes | exact at object level |
+| 25 | as 24, with the body inside `if (driver) { ... }` in place of the early return | 2380/2364, 64 bytes | exact at object level |
+
+- The nested test changes the estimate of the default sort to 52.48%, but not the bytes.
+- The scope object does not remove the early return estimate of the driver test in this void function (it stays 78.35%).
+
+The block order simulator reproduces drawAll for both forms. These single changes give retail's order.
+
+| Form | Changed estimate | Values that work |
+|---|---|---|
+| 11 | default sort (55 to 56) | 33.8% to 45% |
+| 11 | transparent sort (72 to 73) | 33.8% to 50% |
+| 11 | light sort (39 to 40) | 33.8% to 39% |
+| 11 | guard of the light list loop (46 to 47) | 52.5% to 55% |
+| 11 | third overflow test (61 to 62) | 80% to 91% |
+| 11 | first overflow test (25 to 26) | 96% |
+| 21 | light sort | 33.5% to 40% |
+| 21 | driver test at 30.17% (no early return estimate), with the light sort | 59% to 67% |
+
+A light sort of 39% would come from a call and an early return in a helper that is inlined late and whose test is not a comparison with the
+constant 1. No evidence for such a helper was found, so the four remaining attempts of this visit were not used.
+
+A match of drawAll is not enough to link it. The two `renderListAutoBatching` clones (770 and 768 bytes, retail 762 and 764) and four library
+functions (362, 572, 164 and 200 bytes, retail 354, 556, 166 and 196) still have other sizes than in retail.

@@ -56,7 +56,8 @@ void Vehicle::collision(Vector3 impact, int type, Vehicle* other)
             if (damage <= 15) {
                 occupant->onVehicleBumped();
             } else {
-                if (!occupant->attachedBody || other->getDriver() == Player::GetPlayer()) {
+                // The second null check of other is inferred: it leaves no instruction but gives retail's block order.
+                if (!occupant->attachedBody || (other && other->getDriver() == Player::GetPlayer())) {
                     if (getSpeed() < other->getSpeed())
                         occupant->applyDamage(0, 8, other->driver);
                 }

@@ -37,14 +37,17 @@ bool GS3DStuff::checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicl
         glitch::core::vector3d<float> offset = vehicles[i]->getPosition() - playerPosition;
         Vehicle* vehicle = vehicles[i];
         const float range = vehicle->m_enterDistance;
-        if (isWithinRange(offset, range)
-            && (!nearest || offset.getLengthSQ() < nearestOffset.getLengthSQ())
-            && (vehicle->isDoorClear(true, Player::s_player->getBody())
-                || vehicles[i]->isDoorClear(false, Player::s_player->getBody()))
-            && vehicles[i]->getSpeed() < 30.0f) {
-            nearest = vehicles[i];
-            nearestOffset = offset;
-        }
+        if (!isWithinRange(offset, range))
+            continue;
+        if (nearest && !(offset.getLengthSQ() < nearestOffset.getLengthSQ()))
+            continue;
+        if (!vehicle->isDoorClear(true, Player::s_player->getBody())
+            && !vehicles[i]->isDoorClear(false, Player::s_player->getBody()))
+            continue;
+        if (!(vehicles[i]->getSpeed() < 30.0f))
+            continue;
+        nearest = vehicles[i];
+        nearestOffset = offset;
     }
 
     if (nearest && nearest->canBeEntered(Player::s_player) && Player::s_player->isFree()) {

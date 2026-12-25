@@ -1,4 +1,18 @@
-# CarSounds::UpdateOffEngineSounds (0x36a650, 608 bytes) - nonmatching
+# CarSounds::UpdateOffEngineSounds (0x36a650, 608 bytes)
+
+## Update 2026-12-25 (round 32): matched
+
+EXACT and selected in `tu-car-sounds`. Attempts: 2 in this visit, 14 in total. The form was first developed on UpdateOnEngineSounds; see
+[its note](CarSounds-UpdateOnEngineSounds-research.md) for the steps. What the match needs:
+
+- The silent range is a separate `if (!playing)` after `if (playing)`, not an `else`. GCC threads the jump, so the code looks the same, but the
+  additional test lets `playing` keep fp and `channel` goes to the stack, as in retail.
+- `engineRpm` is a local assigned from `rpm` in both branches.
+- `id` is loaded before `channel`.
+- `i` is declared before `previousUpper`. The declaration order decides the SSA version numbers, and dom1 puts the lower version first in
+  `engineRpm < previousUpper`. With the other order the only difference was `cmp r2, sl` instead of `cmp sl, r2` (2 bytes).
+
+The sections below are older.
 
 - Symbol: `_ZN9CarSounds21UpdateOffEngineSoundsEv`, Thumb 0x36a651. WCH
   counterpart: CarSounds.cpp.

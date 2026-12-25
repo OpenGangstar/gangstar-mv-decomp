@@ -94,3 +94,7 @@ MenuManager::_drawMap. None is better here, so the patch is unchanged.
 - Attempt 13 has the size and the number of differing bytes of form 11.
 - Attempts 14 and 15 move more blocks than form 6. In a comparison by blocks form 6 differs in 78 rows, attempt 15 in 193 and attempt 14 in 302.
 - To compile the patch, apply its source part to `SaveGame.cpp` as of commit 5b26397.
+
+## Round 32 (r32-w8, 2026-12-25): no form compiled, 15 attempts in total
+
+The notes were read again. No form is known that has both the block order of form 6 and the priorities of form 8.

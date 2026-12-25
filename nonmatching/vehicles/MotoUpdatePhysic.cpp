@@ -233,7 +233,9 @@ struct ChildIterator {
     SceneNodeListHook* hook;
 
     ChildIterator(SceneNodeListHook* h) : hook(h) {}
-    bool operator!=(const ChildIterator& other) const { return hook != other.hook; }
+    // As !(a == b), like boost::intrusive: with a plain comparison GCC copies the loop header.
+    bool operator==(const ChildIterator& other) const { return hook == other.hook; }
+    bool operator!=(const ChildIterator& other) const { return !(*this == other); }
     ChildIterator& operator++()
     {
         hook = hook->next;
@@ -278,6 +280,91 @@ inline ISceneNode* ChildIterator::operator*() const
 }
 }  // namespace scene
 }  // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
+// Shared header statics: the gearbox profiles (engine pitch range, shift speeds and gear powers).
+namespace gameloft {
+namespace vehicle {
+namespace gear_profiles {
+
+struct GearProfile {
+    GearProfile(unsigned int gearCount, float minPitch, float maxPitch,
+                const float* shiftSpeeds, const float* gearRatios)
+        : gearCount(gearCount), minPitch(minPitch), maxPitch(maxPitch),
+          shiftPitch(minPitch + (maxPitch - minPitch) * 0.2f),
+          shiftSpeeds(shiftSpeeds), gearRatios(gearRatios) {}
+
+    unsigned int gearCount;    // +0
+    float minPitch;            // +4
+    float maxPitch;            // +8
+    float shiftPitch;          // +12
+    const float* shiftSpeeds;  // +16
+    const float* gearRatios;   // +20
+};
+
+static const float car0_gearChangeSpeeds[] = { 0.35f, 0.55f, 0.8f, 0.91f, 1.0f };
+static const float car0_gearPowers[] = { 2.2f, 1.35f, 0.9f, 0.3f, 0.15f };
+static const float car1_gearChangeSpeeds[] = { 0.4f, 0.6f, 0.8f, 0.92f, 1.0f };
+static const float car1_gearPowers[] = { 1.5f, 1.2f, 0.8f, 0.6f, 0.1f };
+static const float car2_gearChangeSpeeds[] = { 0.5f, 0.6f, 0.74f, 0.84f, 0.95f, 1.0f };
+static const float car2_gearPowers[] = { 1.5f, 1.2f, 0.7f, 0.5f, 0.2f, 0.01f };
+static const float truck1_gearChangeSpeeds[] = { 0.34f, 0.47f, 0.65f, 0.85f, 1.0f };
+static const float truck1_gearPowers[] = { 1.5f, 1.3f, 0.9f, 0.5f, 0.15f };
+static const float boat1_gearPowers[] = { 1.0f };
+static const float boat2_gearChangeSpeeds[] = { 0.34f, 0.65f, 1.0f };
+static const float boat2_gearPowers[] = { 1.5f, 1.3f, 0.9f };
+static const float bike2_gearChangeSpeeds[] = { 0.5f, 0.75f, 0.88f, 1.0f };
+static const float bike2_gearPowers[] = { 1.3f, 0.8f, 0.5f, 0.2f };
+
+static const GearProfile car0(5, 0.28f, 1.2f, car0_gearChangeSpeeds, car0_gearPowers);
+static const GearProfile car1(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers);
+static const GearProfile car2(6, 0.28f, 1.0f, car2_gearChangeSpeeds, car2_gearPowers);
+static const GearProfile truck1(5, 0.28f, 1.0f, truck1_gearChangeSpeeds, truck1_gearPowers);
+static const GearProfile boat1(1, 0.28f, 2.0f, 0, boat1_gearPowers);
+static const GearProfile boat2(3, 0.28f, 2.0f, boat2_gearChangeSpeeds, boat2_gearPowers);
+static const GearProfile bike2(4, 0.28f, 1.0f, bike2_gearChangeSpeeds, bike2_gearPowers);
+static const GearProfile profiles[] = { car0, car1, car2, truck1, boat1, boat2, bike2 };
+
+}
+}
+}
 
 typedef glitch::core::vector3df Vector3;
 
@@ -499,6 +586,23 @@ public:
     bool isInCinematic() const;
 };
 
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    int isSoundPlaying(int sound);
+    int playEx(int sound, const Vector3* position, bool loop, float volume, int fadeMs, bool fade,
+               float pitch, void (*callback)());
+    void stop(int sound, int handle, float fadeMs);
+    void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
+    void fireAndForget(int sound, const Vector3& position)
+    {
+        fireAndForget(sound, &position, false, 0);
+    }
+
+    unsigned char unknown0[0x27c];
+    bool positionalOverride;        // +0x27c
+};
+
 class MenuManager {
 public:
     static MenuManager* getInstance();
@@ -510,6 +614,7 @@ public:
 
 extern int gNumPooledSmoke;
 
+class Vehicle;
 class CharacterAnimator {
 public:
     bool isCurrentMainAnimation(int animation) const;
@@ -519,8 +624,11 @@ public:
 
 class Character {
 public:
-    VSLOT10(0) VSLOT10(1) VSLOT10(2) VSLOT10(3) VSLOT10(4)
-    VSLOT10(5) VSLOT10(6) VSLOT10(7) VSLOT10(8)
+    VSLOT10(0) VSLOT10(1) VSLOT10(2)
+    VSLOT(30) VSLOT(31) VSLOT(32) VSLOT(33)
+    virtual bool isDead() const;                                                   // +0x88
+    VSLOT(35) VSLOT(36) VSLOT(37) VSLOT(38) VSLOT(39)
+    VSLOT10(4) VSLOT10(5) VSLOT10(6) VSLOT10(7) VSLOT10(8)
     VSLOT(90) VSLOT(91) VSLOT(92) VSLOT(93) VSLOT(94) VSLOT(95) VSLOT(96) VSLOT(97)
     virtual void playAnimation(int anim, float speed, int a, int b, int c, int d); // +0x188
 
@@ -532,7 +640,7 @@ public:
     unsigned char unknown30[0x478 - 0x30];
     float leanSpeed;                // +0x478
     unsigned char unknown47c[0x64c - 0x47c];
-    int currentAnimation;           // +0x64c, nonzero suppresses rider animations
+    Vehicle* chaseVehicle;          // +0x64c, set suppresses rider animations
 };
 
 class Vehicle;
@@ -728,6 +836,22 @@ struct WheelInfo {
     Trail* surface;                            // 0x44
 };
 
+struct CarSoundParameters {
+    int mode;           // +0x00
+    bool trigger;       // +0x04
+    int rpm;            // +0x08
+    int load;           // +0x0c
+    unsigned int gear;  // +0x10
+    float scale;        // +0x14
+    int rpmCopyA;       // +0x18
+    int rpmCopyB;       // +0x1c
+};
+
+class CarSounds {
+public:
+    void Update(CarSoundParameters* parameters);
+};
+
 class Vehicle : public LevelObject, public MarkerInterface {
 public:
     Vehicle();
@@ -756,6 +880,7 @@ public:
     virtual float getHeight() const;
     virtual const glitch::core::aabbox3d<float>& getBoundingBox();
     virtual void Update(int);
+    virtual void Stop();
     virtual void enable();
     virtual void disable();
     virtual void init();
@@ -818,11 +943,37 @@ public:
     Character* getDriver() const { return driver; }
     void loadExplosion(const char* animation);
     void enableBackfaceCulling(bool enabled);
+    bool isAirborne() const;
+    bool hasAWheelDown() const;
+    bool isCompletelyGrounded() const;
+    void _adjustEnginePitch(unsigned int gear);
+    void stopSfx(int sound, bool& stopping)
+    {
+        if (!stopping) {
+            stopping = true;
+            SoundManager::getInstance()->stop(sound, -1, 500.0f);
+        }
+    }
+    void updateLoopSfx(int soundId, bool active, bool& stopping)
+    {
+        const int playing = SoundManager::getInstance()->isSoundPlaying(soundId);
+        if (!playing)
+            stopping = false;
+        if (!active) {
+            if (playing)
+                stopSfx(soundId, stopping);
+        } else if (!playing) {
+            SoundManager* sound = SoundManager::getInstance();
+            sound->positionalOverride = true;
+            sound->playEx(soundId, 0, true, 1.0f, 0, true, 1.0f, 0);
+            sound->positionalOverride = false;
+        } else if (wasAirborne) {
+            stopSfx(soundId, stopping);
+        }
+    }
     void CreateBody();
     void resetPreviousPos();
     void _setYaw(float radians);
-    bool hasAWheelDown() const;
-    bool isAirborne() const;
     void HandleLights(float dt);
     float _accelerateVelocity(float current, float target, float rate, float dt) const;
 
@@ -871,17 +1022,35 @@ public:
     unsigned char unknown184[0x18c - 0x184];
     float accelerationAmount;                   // +0x18c
     float brakeScale;                           // +0x190
-    unsigned char unknown194[0x1a8 - 0x194];
-    bool field1a8;                              // +0x1a8
+    int gear;                                   // +0x194, -1 = held rpm
+    unsigned char unknown198[0x1a8 - 0x198];
+    bool noLandingSound;                        // +0x1a8
     bool engineOn;                              // +0x1a9
     unsigned char unknown1aa[0x1ac - 0x1aa];
     float brakeForce;                           // +0x1ac
     float minBrakeSpeed;                        // +0x1b0
-    unsigned char unknown1b4[0x210 - 0x1b4];
+    unsigned char unknown1b4[0x1d0 - 0x1b4];
+    CarSounds* carSounds;                       // +0x1d0
+    CarSoundParameters* carSoundParameters;     // +0x1d4
+    int idleSoundRpm;                           // +0x1d8
+    unsigned char unknown1dc[0x1e0 - 0x1dc];
+    int previousSoundRpm;                       // +0x1e0
+    int carSoundMode;                           // +0x1e4
+    bool carSoundTrigger;                       // +0x1e8
+    int soundMinimumRpm;                        // +0x1ec
+    int soundRpmRange;                          // +0x1f0
+    unsigned char unknown1f4[0x1f8 - 0x1f4];
+    float enginePitchSpeed;                     // +0x1f8
+    float soundMaximumSpeed;                    // +0x1fc
+    int previousSoundLoad;                      // +0x200
+    int soundLoadDuration;                      // +0x204
+    int soundLoadCountdown;                     // +0x208
+    float previousSoundGear;                    // +0x20c
     glitch::core::vector3df previousPosition;   // +0x210
     unsigned char unknown21c;
     bool jumping;                               // +0x21d
-    unsigned char unknown21e[0x225 - 0x21e];
+    unsigned char unknown21e[0x224 - 0x21e];
+    bool wasAirborne;                           // +0x224
     union {
         struct {
             unsigned char keepEngine : 1;       // +0x225 bit 0
@@ -908,11 +1077,14 @@ public:
     unsigned char unknown28c[0x29c - 0x28c];
     float targetSpeed29c;                       // +0x29c
     float maxSpeed;                             // +0x2a0
-    unsigned char unknown2a4[0x398 - 0x2a4];
+    unsigned char unknown2a4[0x390 - 0x2a4];
+    bool skidSoundStopping;                     // +0x390
+    bool wheelieSoundStopping;                  // +0x391
+    unsigned char unknown392[0x398 - 0x392];
     int maxHealth;                              // +0x398
     int health;                                 // +0x39c
     unsigned char unknown3a0[0x3d4 - 0x3a0];
-    float speed;                           // +0x3d4
+    float speed;                                // +0x3d4
     float spinAngle;                            // +0x3d8
     unsigned char unknown3dc[0x3fc - 0x3dc];
     float resetDistance;                        // +0x3fc
@@ -920,13 +1092,13 @@ public:
 };
 
 // Retail UID strings that the linker merged into other TUs' string pools.
-static const char k_wheel_front_node[] = "wheel_front-node";
-static const char k_wheel_back_node[] = "wheel_back-node";
-static const char k_car_body_mesh_morpher[] = "car_body-mesh-morpher";
-static const char k_car_body_mesh_morpher_skin[] = "car_body-mesh-morpher-skin";
-static const char k_p_smoke_01[] = "./p_smoke_01.bdae";
-static const char k_car_body_node[] = "car_body-node";
-static const char motoExplosionAnimation[] = "./anim_bike_explode.bdae";
+static const char k_wheel_front_node[] __attribute__((section(".rodata._ZL18k_wheel_front_node"))) = "wheel_front-node";
+static const char k_wheel_back_node[] __attribute__((section(".rodata._ZL17k_wheel_back_node"))) = "wheel_back-node";
+static const char k_car_body_mesh_morpher[] __attribute__((section(".rodata._ZL23k_car_body_mesh_morpher"))) = "car_body-mesh-morpher";
+static const char k_car_body_mesh_morpher_skin[] __attribute__((section(".rodata._ZL28k_car_body_mesh_morpher_skin"))) = "car_body-mesh-morpher-skin";
+static const char k_p_smoke_01[] __attribute__((section(".rodata._ZL12k_p_smoke_01"))) = "./p_smoke_01.bdae";
+static const char k_car_body_node[] __attribute__((section(".rodata._ZL15k_car_body_node"))) = "car_body-node";
+static const char motoExplosionAnimation[] __attribute__((section(".rodata._ZL22motoExplosionAnimation"))) = "./anim_bike_explode.bdae";
 
 class Moto : public Vehicle {
 public:
@@ -997,15 +1169,12 @@ public:
 
 void operator delete(void*) throw();
 
-// Stand-in for retail's IPA clone of the file-local recursive
-// setupRenderLayer(node, layer) with the layer folded to 151 (every retail call
-// passes 151). Mapped to the retail clone in local_extras; its bytes are not
-// compared with retail (retail rotates the loop entry differently).
-static void setupRenderLayer151(glitch::scene::ISceneNode* node)
+// Every call passes layer 151, so GCC folds it into a clone (0x344098).
+static void setupRenderLayer(glitch::scene::ISceneNode* node, int layer)
 {
-    node->setRenderingLayer(151);
+    node->setRenderingLayer(layer);
     for (glitch::scene::ChildIterator it = node->childrenBegin(); it != node->childrenEnd(); ++it)
-        setupRenderLayer151(*it);
+        setupRenderLayer(*it, layer);
 }
 
 void Moto::CreateWheels(Box2DUserInfo*)
@@ -1069,6 +1238,13 @@ int Moto::getRightExitAnimation() const
     return 152;
 }
 
+void Moto::_processReverse(int)
+{
+    if (driver && !driver->chaseVehicle)
+        driver->playAnimation(158, 1.0f, 0, 6, 125, 0);
+    brakeForce = -brakeForwardForce;
+}
+
 void Moto::_applyStopCondition()
 {
     if (!keepEngine && speed <= 0.5f && engineOn && !unknown450) {
@@ -1119,6 +1295,31 @@ void Moto::startDriving()
     }
 }
 
+void Moto::Stop()
+{
+    Vehicle::Stop();
+    if (driver && !driver->isDead() && !driver->chaseVehicle)
+        driver->playAnimation(159, 1.0f, 0, 6, 125, 0);
+    riderAccelerating = false;
+}
+
+void Moto::playDriveSfx(unsigned int gear)
+{
+    const bool enabled = (flags & 0x10) && getDriver() == Player::s_player;
+    if (!enabled)
+        return;
+    updateLoopSfx(299, driftAmount > 0.0f && isCompletelyGrounded(), skidSoundStopping);
+    updateLoopSfx(282, (flags & 2) && (wheels[0].skidding || wheels[1].skidding) && controlMode == 1, wheelieSoundStopping);
+    if (isAirborne() && !noLandingSound)
+        wasAirborne = true;
+    if (wasAirborne && hasAWheelDown()) {
+        wasAirborne = false;
+        SoundManager::getInstance()->fireAndForget(getSmallImpactSound(), GetPosition());
+    }
+    if (gear > 1)
+        _adjustEnginePitch(gear);
+}
+
 void Moto::_processBrake(int)
 {
     if (minBrakeSpeed < 80.0f)
@@ -1129,7 +1330,7 @@ void Moto::_processBrake(int)
     }
     if (driver && driver->isCurrentPlayer()) {
         if (!(flags & 0x40) && !riderAccelerating) {
-            if (driver && __builtin_expect(driver->currentAnimation == 0, 0))
+            if (driver && !driver->chaseVehicle)
                 driver->playAnimation(158, 1.0f, 0, 6, 125, 0);
             brakeForce = -brakeForwardForce;
             body->WakeUp();
@@ -1149,7 +1350,7 @@ void Moto::_processAccel(int value)
 {
     Vehicle::_processAccel(value);
     if (!riderAccelerating && driver && !unknown450) {
-        if (!driver->currentAnimation)
+        if (!driver->chaseVehicle)
             driver->playAnimation(156, 1.0f, 0, 6, 125, 0);
         riderAccelerating = true;
     }
@@ -1178,10 +1379,10 @@ inline void Moto::updateRiderAnimation()
             driver->playAnimation(getBurnoutAnimation(), 1.0f, 0, 6, 125, 0);
     } else if (driver->animator.isCurrentMainAnimation(23)) {
         if (controlMode == 0) {
-            if (!driver->currentAnimation)
+            if (!driver->chaseVehicle)
                 driver->playAnimation(159, 1.0f, 0, 6, 125, 0);
         } else {
-            if (!driver->currentAnimation)
+            if (!driver->chaseVehicle)
                 driver->playAnimation(156, 1.0f, 0, 6, 125, 0);
         }
     }
@@ -1549,7 +1750,7 @@ void Moto::UpdatePhysic(float dt)
     }
     if (accelerationAmount == 0.0f && brakeScale == 0.0f && turnAmount == 0.0f)
         body->m_angularVelocity = _accelerateVelocity(body->m_angularVelocity, 0.0f, 0.2f, dt);
-    field1a8 = false;
+    noLandingSound = false;
 }
 
 void Moto::dropSceneNode()
@@ -1623,23 +1824,14 @@ int Moto::setupSceneNode(int type, glitch::scene::ISceneNode* node, int pool, vo
     data[17] = node->getSceneNodeFromUID(k_wheel_front_node);
     data[18] = node->getSceneNodeFromUID(k_wheel_back_node);
     data[11] = node->getSceneNodeFromUID(k_car_body_mesh_morpher);
-    setupRenderLayer151(node->getSceneNodeFromUID(k_wheel_front_node));
-    setupRenderLayer151(node->getSceneNodeFromUID(k_wheel_back_node));
+    setupRenderLayer(node->getSceneNodeFromUID(k_wheel_front_node), 151);
+    setupRenderLayer(node->getSceneNodeFromUID(k_wheel_back_node), 151);
     if (node->getSceneNodeFromUID(k_car_body_mesh_morpher_skin))
         node->getSceneNodeFromUID(k_car_body_mesh_morpher_skin)->setRenderingLayer(151);
     data[19] = node->getSceneNodeFromUID(k_car_body_node);
-    setupRenderLayer151(node->getSceneNodeFromUID(k_car_body_node));
+    setupRenderLayer(node->getSceneNodeFromUID(k_car_body_node), 151);
     data[20] = (void*)SceneNodeManager::getInstance()->findOrCreatePool(k_p_smoke_01, gNumPooledSmoke, 0);
     return result;
-}
-
-// Stand-in for retail's IPA clone of vector3d<float>::rotateXYBy with the angle folded to -90 degrees.
-// Retail keeps the clone out of line because Moto::step calls it three more times. That function is not
-// matched in this older copy (src/game/vehicles/Moto.cpp has it now), so noinline takes the place of those calls. When step
-// is added, call rotateXYBy directly and remove this function.
-static __attribute__((noinline)) void rotateRight90(Vector3* vector, const Vector3& center)
-{
-    vector->rotateXYBy(-90.0, center);
 }
 
 // Places the scene node after a physics step, as Car::stepPhysic does for four wheels. The bike leans
@@ -1651,7 +1843,7 @@ void Moto::stepPhysic()
         (wheels[0].wheelPosition.Z + wheels[1].wheelPosition.Z) / (float)wheelCount - transformedCentre.Z);
     Vector3 forward = wheels[0].wheelPosition - wheels[1].wheelPosition;
     Vector3 right = forward;
-    rotateRight90(&right, Vector3(0.0f, 0.0f, 0.0f));
+    right.rotateXYBy(-90.0, Vector3(0.0f, 0.0f, 0.0f));
     forward.normalize();
     right.normalize();
     Vector3 normal(
@@ -1717,6 +1909,112 @@ void Moto::stepPhysic()
     previousPosition = position;
 }
 
+static inline Vector3 upVector(const glitch::core::matrix4& matrix)
+{
+    return Vector3(matrix[8], matrix[9], matrix[10]);
+}
+
+static inline Vector3 crossProduct(const Vector3& forward, const Vector3& right)
+{
+    return Vector3(-forward.Y * right.Z + forward.Z * right.Y,
+        -forward.Z * right.X + right.Z * forward.X,
+        right.Y * -forward.X + forward.Y * right.X);
+}
+
+// One frame of the bike: load transfer moves the two suspension offsets, their difference pitches the
+// body, and the shadow is laid on the ground heights under the wheels. Adapted from West Coast Hustle's
+// Vehicle::step for two wheels.
+void Moto::step()
+{
+    if (!isEnabled())
+        return;
+    turnAmount = 0.0f;
+    if (driver && driver->isCurrentPlayer())
+        UpdateCarTireTrails(1, 192);
+    flags &= ~15u;
+    previousVelocity = velocity;
+    velocity = Vector3(body->m_linearVelocity.x, body->m_linearVelocity.y, velocity.Z);
+    rotationZ = body->m_angle * -glitch::core::RADTODEG;
+    _setYaw(rotationZ * glitch::core::DEGTORAD);
+
+    const float m = mass;
+    const float weight = m * 140.0f * 9.8f;
+    const float damping = m * (velocity - previousVelocity).dotProduct(basisY) * 50.0f;
+    const float stiffness = suspensionDown + suspensionUp;
+    const float rearLoad = (weight + damping) * 0.5f * (1.0f / 280.0f) / -9.8f + wheels[1].load;
+    const float rear = stiffness * rearLoad / m / 3.0f;
+    const float frontLoad = (weight - damping) * 0.5f * (1.0f / 280.0f) / -9.8f + wheels[0].load;
+    wheels[0].suspension += frontLoad * stiffness / m / 3.0f * 50.0f;
+    wheels[1].suspension += rear * 50.0f;
+    wheels[0].suspension = glitch::core::clamp(wheels[0].suspension, -suspensionDown, suspensionUp);
+    wheels[1].suspension = glitch::core::clamp(wheels[1].suspension, -suspensionDown, suspensionUp);
+
+    Vector3 forward = (wheels[0].wheelPosition + upVector(sceneNode->getAbsoluteTransformation()) * wheels[0].suspension)
+        - (wheels[1].wheelPosition + upVector(sceneNode->getAbsoluteTransformation()) * wheels[1].suspension);
+    Vector3 side = forward;
+    side.rotateXYBy(-90.0, Vector3(0.0f, 0.0f, 0.0f));
+    forward.normalize();
+    side.normalize();
+    Vector3 flatForward = wheels[0].wheelPosition - wheels[1].wheelPosition;
+    Vector3 flatSide = flatForward;
+    flatSide.rotateXYBy(-90.0, Vector3(0.0f, 0.0f, 0.0f));
+    flatForward.normalize();
+    flatSide.normalize();
+    Vector3 normal = crossProduct(flatForward, flatSide);
+    normal.normalize();
+    pitchAngle = glitch::core::clamp(
+        -acosf(glitch::core::clamp(forward.dotProduct(flatForward), -1.0f, 1.0f)), -0.9f, 0.9f);
+    if (forward.dotProduct(normal) < 0.0f)
+        pitchAngle = -pitchAngle;
+
+    if (!isDead()) {
+        bodyNode->setPosition(Vector3(0.0f, 0.0f, (wheels[0].suspension + wheels[1].suspension) * 0.5f));
+        bodyNode->setRotation(glitch::core::quaternion(Vector3(-pitchAngle, 0.0f, 0.0f)));
+    } else {
+        bodyNode->setPosition(Vector3(0.0f, 0.0f, 0.0f));
+        bodyNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f));
+    }
+    wheels[0].node->setPosition(wheels[0].position + Vector3(0.0f, 0.0f, wheelSpacing + wheels[0].height));
+    wheels[1].node->setPosition(wheels[1].position + Vector3(0.0f, 0.0f, wheelSpacing + wheels[1].height));
+
+    Vector3 ground = GetPosition();
+    ground.Z = groundHeight + 3.0f;
+    enabledSceneNode->setPosition(ground);
+    const Vector3 surface = physics->material->normal;
+    glitch::core::quaternion yaw;
+    glitch::core::quaternion tilt;
+    if (surface.dotProduct(Vector3(0.0f, 0.0f, 1.0f)) <= -1.0f)
+        tilt.fromAngleAxis(glitch::core::PI, Vector3(0.0f, 0.0f, 1.0f));
+    else
+        tilt.rotationFromTo(physics->material->normal, Vector3(0.0f, 0.0f, 1.0f));
+    yaw.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, Vector3(0.0f, 0.0f, 1.0f));
+
+    const Vector3 frontGround(-wheels[0].wheelPosition.X, -wheels[0].wheelPosition.Y, -wheels[0].groundHeight);
+    Vector3 rearGround = wheels[1].wheelPosition;
+    rearGround.Z = wheels[1].groundHeight;
+    flatForward = frontGround + rearGround;
+    flatSide = flatForward;
+    flatSide.rotateXYBy(-90.0, Vector3(0.0f, 0.0f, 0.0f));
+    flatForward.normalize();
+    flatSide.normalize();
+    normal = crossProduct(flatForward, flatSide);
+    normal.normalize();
+    glitch::core::matrix4 orientation;
+    orientation[0] = flatSide.X;
+    orientation[1] = flatSide.Y;
+    orientation[2] = flatSide.Z;
+    orientation[4] = flatForward.X;
+    orientation[5] = flatForward.Y;
+    orientation[6] = flatForward.Z;
+    orientation[8] = normal.X;
+    orientation[9] = normal.Y;
+    orientation[10] = normal.Z;
+    enabledSceneNode->setRotation(glitch::core::quaternion(orientation));
+    for (int i = 0; i < wheelCount; ++i)
+        wheels[i].groundHeight = 0.0f;
+    accelerationAmount = 0.0f;
+}
+
 Moto::Moto()
 {
     m_x41c = 0.0f;
@@ -1773,6 +2071,60 @@ void Moto::spinWheels(float dt)
         wheels[0].node->setRotation(steering * spin);
     else
         wheels[0].node->setRotation(spin);
+}
+
+void Moto::UpdateCarSounds()
+{
+    carSoundParameters->mode = carSoundMode;
+    const int mode = carSoundMode;
+
+    if (mode == 1) {
+        if (unknown450) {
+            carSoundParameters->rpm = idleSoundRpm;
+            previousSoundLoad = 1;
+        } else {
+            carSoundParameters->rpm =
+                static_cast<int>((enginePitchSpeed / soundMaximumSpeed) * soundRpmRange) + soundMinimumRpm;
+        }
+        carSoundParameters->trigger = carSoundTrigger;
+        if (gear != -1) {
+            carSoundParameters->gear = gear;
+        } else {
+            carSoundParameters->gear = 1;
+            carSoundParameters->rpm = previousSoundRpm;
+        }
+
+        if (soundLoadCountdown || unknown450) {
+            carSoundParameters->load = previousSoundLoad;
+        } else {
+            if (previousSoundGear != static_cast<float>(gear) || !(flags & 1u) ||
+                carSoundParameters->rpm == 0 || carSoundTrigger)
+                carSoundParameters->load = 0;
+            else if (flags & 1u)
+                carSoundParameters->load = mode;
+            else
+                carSoundParameters->load = previousSoundLoad;
+            if (previousSoundLoad != carSoundParameters->load)
+                soundLoadCountdown = soundLoadDuration;
+        }
+        if (gear == -1)
+            carSoundParameters->load = 0;
+        if (--soundLoadCountdown < 0)
+            soundLoadCountdown = 0;
+
+        carSoundParameters->scale = 1.0f;
+        carSoundParameters->rpmCopyB = carSoundParameters->rpm;
+        carSoundParameters->rpmCopyA = carSoundParameters->rpm;
+        carSounds->Update(carSoundParameters);
+        previousSoundGear = static_cast<float>(gear);
+        previousSoundRpm = carSoundParameters->rpm;
+        previousSoundLoad = carSoundParameters->load;
+        if (carSoundTrigger)
+            carSoundTrigger = false;
+    } else if (mode == 2) {
+        carSounds->Update(carSoundParameters);
+        carSoundMode = 0;
+    }
 }
 
 void Moto::ResetBodyPosition()

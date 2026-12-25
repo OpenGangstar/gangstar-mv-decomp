@@ -1,4 +1,26 @@
-# StringManager::formatAmount and loadPackSheet - nonmatching
+# StringManager::formatAmount and loadPackSheet - research history
+
+## Update 2026-12-25 (round 32): matched
+
+Both functions are EXACT in `tu-string-manager` (`src/game/persistence/StringManager.cpp`): `formatAmount` 0x365f78 (452 bytes, attempt 21) and
+`loadPackSheet` 0x366594 (986 bytes, the form of attempt 11). The scratch source of the older sections is in the Git history.
+
+| Form of `formatAmount` in this visit | Size | Differing |
+| --- | ---: | ---: |
+| `case 1:` and `case 3:` as two equal blocks | 444 | 242 |
+| `case 5:` alone, and pack 0 left to the default (matched) | 452 | 0 |
+
+- Two equal blocks for packs 1 and 3 fail as feared: the second `amount > 9999` lifts `amount` above the base of the switch table in the allocation (priority 318 against 289).
+  Splitting packs 0 and 5 into two blocks could not work either: one more `','` block shifts reload's rotation of r2 and r3 for good.
+- The cause was the edge order of the switch, not the threshold. The edges stand in the order default, then by lowest case value, and the first edge is removed by moving the last one into its
+  place. With `case 0: case 5:` this gave A, D, C, B and block reordering took the equally frequent blocks as B, C, A. With pack 0 in the default the list has pack 5 at the
+  end, the blocks enter the queue as C, B, A and come out as A, B, C, which is retail's order. The number of blocks, the frequencies and the registers stay the same.
+  The result is measured; the edge order is inferred from the dumps of the earlier form.
+- Unit flags: `-fdata-sections` became `-fno-data-sections`, because retail addresses all statics from one `.bss` base (0xaa8adc), and `-fstack-protector` was added, because
+  `loadPackSheet` checks `__stack_chk_guard`. All 23 older selections stay exact. The literals are named arrays with their own sections, since retail keeps some of them
+  in the strings of other files.
+
+The sections below are the notes from before the match.
 
 Source: `StringManagerFormatAndLoad.cpp`, on the class view of
 `src/game/persistence/StringManager.cpp` (unit `tu-string-manager`, flags with

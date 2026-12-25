@@ -1,4 +1,17 @@
-# Weapon::shoot(Character*, bool) (0x2c707c, 752 B) - nonmatching (4 bytes left, register pair)
+# Weapon::shoot(Character*, bool) (0x2c707c) research
+
+## Update 2026-12-25: matched
+
+Unit `tu-weapon`, 752 bytes, exact (round 32, r32-w2, attempt 16, 1 attempt in this visit).
+
+The saved form had 4 different bytes, one pair of registers. Its notes gave the condition: the block of the player's shot of types 12 and 13 needs a frequency of at least 50 and had 43
+(210 x 29% x 71%). They tried to raise the first estimate. The matching form raises the second one: `const int currentPlayer = shooter->isCurrentPlayer(); if (currentPlayer > 0)`.
+GCC's estimate for `> 0` on an `int` (73%) combines with the call estimate (71%) to 86.9%, as the profile dump shows, so the block gets about 53. The value comes from a `bool`, so the
+compiled test is still a comparison with zero. The form with `> 0` is inferred; the code itself does not show it.
+
+The patch `WeaponShoot.patch` that the notes below mention has been removed; it is in the Git history before this commit.
+
+## Earlier notes
 
 ## Update 2026-12-25 (r31-w6, attempts 13 to 15)
 

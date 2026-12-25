@@ -57,3 +57,14 @@ pointer of forms 1 to 3. The 32 is the cost of the one move at the loop entry (a
 
 Two things would give the pointer the higher priority and are left to try: one conflict less than the loop end, or a third reference that disappears after register allocation. A local
 `int* duration` that is also read by `start += *duration` gives the third reference, but retail loads the pointer again for that read, so this form is ruled out.
+
+## Round 32 (r32-w3): no form compiled, 5 attempts in total
+
+A second explanation of retail's r7, from the listing only and not tested: the `duration` pointer may have had no register at all. The two library calls are constant calls for GCC,
+so a pointer loaded before the multiplication may be marked as equal to its memory at `[r4, #4]`. If the allocator then leaves it without a register, reload
+loads it from there directly in front of the store, into a scratch register of its rotation, and r7 is one (retail also uses it as scratch for the loop end at 0x32002a).
+That gives `ldr r7, [r4, #4]; str r0, [r7]` after the division without any move by sched2, and it leaves r8 for the loop end.
+
+To check on the next visit: put a form with the pointer load before the multiplication (forms 1 to 3) through the IRA dump, look for a `REG_EQUIV` note on that load, and
+compare the memory cost of the pointer with its register cost. The question is then what makes memory cheaper, not which of the two values has the higher priority. The saved form
+cannot show this, because it loads the pointer after the division.

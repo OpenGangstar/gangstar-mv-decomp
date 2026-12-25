@@ -12,7 +12,7 @@ The function is now in `src/game/rendering/CustomSkyBoxSceneNode.cpp` and select
 - `-finline-limit=72` allows 35 statements in a function that is inlined before the estimate. Attempt 15 (three plain updates) counts 30 and is inlined
   early: 364 bytes, 41 different. Attempt 16 updates the word in two steps and masks the value, which makes 36. The interprocedural
   constant pass then makes a clone with the value 0 folded in, which is local and has a single caller, so it is inlined after the estimate and leaves no symbol.
-  (Without a constant argument a large COMDAT function stays a call, see `nonmatching/combat/WeaponShoot.md`.) All 364 bytes agree.
+  (Without a constant argument a large COMDAT function stays a call, see `WeaponShoot-research.md`.) All 364 bytes agree.
 - The two steps and the mask are inferred. Any body of 36 or more counted statements with the same result would do.
 - `__builtin_expect` in the texture pointer's destructor is not needed.
 

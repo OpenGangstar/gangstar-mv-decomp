@@ -152,3 +152,43 @@ the first test's own edge to go to a return block, although retail runs the seco
 That makes at least 67 percent for both together, and the joined forms give 39. Not worth another flag spelling without a new idea for this.
 
 The registers of the GOT offsets are right in both forms, which confirms `isDriverNeeded`.
+
+## checkVehicleProximity, round 32 (2026-12-25, r32-w5): six forms, 14 attempts in total, parked
+
+All forms were compiled in a small file with the unit's `vector3d` and the flags of `tu-gs3dstuff`. Attempt 7 gives its known 872 bytes there (597 different).
+
+| Attempt | Loop condition | Size | Differing bytes | Marked lines |
+| --- | --- | ---: | ---: | ---: |
+| 9 | range and distance tests in a `static` helper with five returns | 876 | 659 | 287 |
+| 10 | attempt 9 with a second, invented caller (scratch only) | 876 | 659 | - |
+| 11 | one condition, every float test through an inline function that returns int, compared `> 0` | 880 | 540 | 229 |
+| 12 (kept) | four `continue` tests: range, distance, doors, speed | 892 | 518 | 210 |
+| 13 | `continue` for range and distance, doors and speed in one `if`, `size() > i` | 876 | 549 | 210 |
+| 14 | attempt 13 with `const int nearer = ...; if (!(nearer > 0)) continue;`, `nearest` declared first | 896 | 672 | 228 |
+
+- **The two restoring blocks (0x20c and 0x288) are explained.** With one joined condition all failing tests meet in one block, which has its own PHI for memory because only some
+  paths go through a call. The later passes keep that block, so the previous offset is restored once. With `continue` for the range and distance tests these paths go straight to the end of the loop, and the
+  failed door and speed tests keep a block of their own that also reads the vector again. Attempt 13 has exactly these two blocks in the optimized tree.
+- The earlier theory of a prediction above 60 percent is wrong. The float comparisons are library calls, and their branch probabilities are 50 percent in RTL, whatever the
+  tree says (attempt 11 has 73 percent in the tree and 50 in the block reordering dump).
+- In attempts 12 and 13 the two blocks are merged again after register allocation, because their copies use the same scratch registers. In retail they use different ones.
+  Retail keeps the Z offset in fp, the vector offset `i * 4` in r9 and the vehicle on the stack. Attempt 12 has Z in fp, the vehicle in r9 and `i * 4` on the stack. Attempt 13 has `i * 4` in fp, the vehicle in r9 and Z on the stack.
+- In attempt 12 the second `isDoorClear` call is out of line. In attempt 14 the loop is rotated.
+- All forms have `cmp i, size` where retail has `cmp size, i`; writing the source the other way round does not change it.
+- A static helper with one or two callers is inlined before the profile pass (attempts 9 and 10).
+
+Next: the block structure of attempt 13 with a lower weight for `vehicle` (its use in the first `isDoorClear` call has frequency 2616, the blocks after it 660 to 990). The vehicle then goes to the stack as in retail.
+
+## checkForDespawn, round 32 (2026-12-25, r32-w5): one form, 17 attempts in total, parked
+
+Attempt 17, in a small file (attempt 5 gives its known 956 bytes with 55 different there), with `isDriverNeeded` from round 30:
+`hasFlag(0x80) || (!s_keepTemporary && isTemporary(object) > 0)`. `s_keepTemporary` is a static flag that is never written, so GCC removes the test, but only
+after the branch estimates. `isTemporary` returns int. 912 bytes, 662 differing; not kept.
+
+- The flag does what it should: the first test keeps 28 percent and the block of the second one falls from 7200 to 3600.
+- The comparison with zero is folded before the estimates here, so the second test has 50 percent instead of the 63 that the comparison would give together with the call and return estimates.
+- The body of the function falls to 1800, `player` takes r6, and the offset of `s_type` goes to r8. So a lower frequency for the second test alone is not
+  the answer: the body must stay as warm as in attempt 10.
+
+After jump threading the second test of a joined value has (joined - first) / (1 - first). With 28 percent for the first test and 39 for the joined value
+that is the 15 percent of attempt 10. A second test above 50 percent needs a joined value above 64.

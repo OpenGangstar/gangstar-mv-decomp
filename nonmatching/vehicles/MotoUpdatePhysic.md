@@ -71,3 +71,14 @@ Two ideas from other vehicles were checked against the listing and do not apply:
 
 `MotoUpdatePhysic.cpp` does not compile when it is merged into today's `Moto.cpp`: some declarations are doubled, and `WheelInfo` fields at 0x24, 0x28, 0x38 and 0x3c and
 `Character::currentAnimation` are missing. That merge comes first in a next visit.
+
+## Round 32 (2026-12-25, r32-w6): source merged, no attempt used, still 5
+
+`MotoUpdatePhysic.cpp` is now form 3 merged by hand into today's `Moto.cpp` (commit 19a35b03). It compiles, `UpdatePhysic` has the same size and difference as before
+(8240 of 8260 bytes, 5603 bytes differ by position), and the 40 other code selections of `tu-moto` are unchanged at object level. The wheel fields now have names
+(`groundHeight`, `height`, `previousHeight`, `load`, `suspension`, `springVelocity`), `unknown3d4` is `speed` and the temporary `rotateRight90` stand-in is gone.
+
+Point 1 was worked out again on the new build. The reload of `driver` in front of the player's friction arm has frequency 314 and needs 450 of 900. The `driver`
+test gives 69.8% (pointer 85% with the call estimate 29%). A call in the other drivers' arm would give 71% for the player and so a frequency of about 446, just too low.
+Only a comparison with a constant other than zero (72%) would be enough (452), and GCC folds that for a `bool`. A second test of the same condition
+(which solved `CarSounds::UpdateOnEngineSounds`) does not raise this branch either. No form was compiled.

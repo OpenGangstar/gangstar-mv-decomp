@@ -16,7 +16,7 @@
 // StopAllSounds, UpdateTurboSounds and AddTurboSounds are folded in from the legacy-b
 // pool worker. CarSounds::UnregisterCallbacks and SoundFade::Clean were retired into this unit
 // from their closed profiles (car-sounds-unregister, soundfade-clean). Not defined
-// here: the open CarSounds update methods.
+// here: CarSounds::UpdateRumbleSound, which is still open.
 //
 // Offsets are those of the retail loads and stores; gaps are unobserved padding.
 // Only consumed members are declared; no complete object size is claimed.
@@ -554,6 +554,184 @@ void CarSounds::UpdateClutchSound()
         clutchChannel = s_SoundCallbacks.play(clutchSoundId, false, masterVolume * clutchVolume, 1.0f);
 }
 
+void CarSounds::UpdateOffEngineSounds()
+{
+    int i;
+    int previousUpper;
+    int id;
+    int channel;
+    int reference;
+    int lower;
+    int upper;
+    int nextLower;
+    int minimum;
+    int maximum;
+    int margin;
+    bool playing;
+    float pitch;
+    float volume;
+    float gain;
+    int engineRpm;
+    const int state = offFade->GetState();
+    const int remaining = offFade->GetNbRemainingFades();
+    if (state == 2 && remaining == 0) {
+        for (i = 0; i < offEngineCount; ++i) {
+            s_SoundCallbacks.stop(offEngineIds[i], offEngineChannels[i]);
+            offEngineChannels[i] = -1;
+            offEngineActive = 0;
+        }
+    } else if (state == 1 && remaining == s_onOffCrossFadeDuration) {
+        offEngineActive = 1;
+    }
+    if (offEngineActive != 1)
+        return;
+
+    if (state == 0)
+        gain = offEngineGain * masterVolume;
+    else
+        gain = offEngineGain * masterVolume * offFade->GetVolume();
+
+    previousUpper = 0;
+    for (i = 0; i < offEngineCount; ++i) {
+        id = offEngineIds[i];
+        channel = offEngineChannels[i];
+        reference = offEngineReferenceRpm[i];
+        lower = offEngineLowerRpm[i];
+        upper = offEngineUpperRpm[i];
+        if (i < offEngineCount - 1)
+            nextLower = offEngineLowerRpm[i + 1];
+        else
+            nextLower = maximumRpm;
+        margin = rpmMargin;
+        minimum = lower - margin;
+        maximum = upper + margin;
+        playing = s_SoundCallbacks.isSoundPlaying(id, channel);
+        if (playing) {
+            if (rpm < minimum || rpm > maximum) {
+                s_SoundCallbacks.stop(id, channel);
+                offEngineChannels[i] = -1;
+                previousUpper = upper;
+                continue;
+            }
+            engineRpm = rpm;
+        }
+        if (!playing) {
+            engineRpm = rpm;
+            if (upper < engineRpm || lower > engineRpm) {
+                previousUpper = upper;
+                continue;
+            }
+        }
+        pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
+        if (engineRpm < lower)
+            volume = 0.0f;
+        else if (engineRpm < previousUpper)
+            volume = InterpolateLinear(lower, previousUpper, engineRpm, 0.0f, gain);
+        else if (engineRpm < nextLower)
+            volume = gain;
+        else if (engineRpm < upper)
+            volume = InterpolateLinear(nextLower, upper, engineRpm, gain, 0.0f);
+        else
+            volume = 0.0f;
+        if (!playing) {
+            offEngineChannels[i] = s_SoundCallbacks.play(id, true, volume, pitch);
+        } else {
+            s_SoundCallbacks.setVolume(id, channel, volume);
+            s_SoundCallbacks.setPitch(id, channel, pitch);
+        }
+        previousUpper = upper;
+    }
+}
+
+void CarSounds::UpdateOnEngineSounds()
+{
+    int i;
+    int previousUpper;
+    int id;
+    int channel;
+    int reference;
+    int lower;
+    int upper;
+    int nextLower;
+    int minimum;
+    int maximum;
+    int margin;
+    bool playing;
+    float pitch;
+    float volume;
+    float gain;
+    int engineRpm;
+    const int state = onFade->GetState();
+    const int remaining = onFade->GetNbRemainingFades();
+    if (state == 2 && remaining == 0) {
+        for (i = 0; i < onEngineCount; ++i) {
+            s_SoundCallbacks.stop(onEngineIds[i], onEngineChannels[i]);
+            onEngineChannels[i] = -1;
+            onEngineActive = 0;
+        }
+    } else if (state == 1 && remaining == s_onOffCrossFadeDuration) {
+        onEngineActive = 1;
+    }
+    if (onEngineActive != 1)
+        return;
+
+    if (state == 0)
+        gain = onEngineGain * masterVolume;
+    else
+        gain = onEngineGain * masterVolume * onFade->GetVolume();
+
+    previousUpper = 0;
+    for (i = 0; i < onEngineCount; ++i) {
+        id = onEngineIds[i];
+        channel = onEngineChannels[i];
+        reference = onEngineReferenceRpm[i];
+        lower = onEngineLowerRpm[i];
+        upper = onEngineUpperRpm[i];
+        if (i < onEngineCount - 1)
+            nextLower = onEngineLowerRpm[i + 1];
+        else
+            nextLower = maximumRpm;
+        margin = rpmMargin;
+        minimum = lower - margin;
+        maximum = upper + margin;
+        playing = s_SoundCallbacks.isSoundPlaying(id, channel);
+        if (playing) {
+            if (rpm < minimum || rpm > maximum) {
+                s_SoundCallbacks.stop(id, channel);
+                onEngineChannels[i] = -1;
+                previousUpper = upper;
+                continue;
+            }
+            engineRpm = rpm;
+        }
+        if (!playing) {
+            engineRpm = rpm;
+            if (upper < engineRpm || lower > engineRpm) {
+                previousUpper = upper;
+                continue;
+            }
+        }
+        pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
+        if (engineRpm < lower)
+            volume = 0.0f;
+        else if (engineRpm < previousUpper)
+            volume = InterpolateLinear(lower, previousUpper, engineRpm, 0.0f, gain);
+        else if (engineRpm < nextLower)
+            volume = gain;
+        else if (engineRpm < upper)
+            volume = InterpolateLinear(nextLower, upper, engineRpm, gain, 0.0f);
+        else
+            volume = 0.0f;
+        if (!playing) {
+            onEngineChannels[i] = s_SoundCallbacks.play(id, true, volume, pitch);
+        } else {
+            s_SoundCallbacks.setVolume(id, channel, volume);
+            s_SoundCallbacks.setPitch(id, channel, pitch);
+        }
+        previousUpper = upper;
+    }
+}
+
 void CarSounds::UpdateStartupSound()
 {
     float gain = masterVolume * startupGain;
@@ -767,10 +945,14 @@ void CarSounds::Clean()
 // Builds the sine fade-in curve shared by all fades.
 void SoundFade::InitFadeGains(int frames)
 {
+    // Inferred: the local leaves no code, but it keeps two instructions in retail's order.
+    const char* const source =
+        "..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\CarSounds.cpp";
+
     s_nbFadeFrames = frames;
     int count = frames + 2;
     float step = 3.14159274f / (float)(frames + 1);
-    s_fadeGains = new ("..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\CarSounds.cpp", 263, 2) float[count];
+    s_fadeGains = new (source, 263, 2) float[count];
 
     float angle = -1.57079637f;
     for (int i = 0; i < count; ++i) {

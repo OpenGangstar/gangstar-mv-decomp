@@ -76,3 +76,24 @@ the handle 272/10 and `excess` 192/9, so `volume` is served first and gets r5. I
 the offset (r5), the pitch (sl) and the clamped volume (r8) are all as in retail. Only the unclamped value (r5, retail r8) and `excess` (r6, retail r5)
 are wrong. So the priority of `volume` in retail is below that of the handle. A separate local does not explain why the unclamped value is in r8
 too, since r6 is free at that point.
+
+## Round 32 (r32-w5, 2026-12-25): 1 attempt, parked
+
+| Form | Change | Size | Differing bytes |
+|---|---|---:|---:|
+| 6 | in the unit itself, with the unit's own `glitch::core::clamp(excess / 16.0f, 0.0f, 1.0f)` | 460 | 170 |
+
+Form 6 is the natural source and its final flow graph is retail's, with both runtime tests. Only the frequency (0) of the `== 1.0f` block is wrong, and the
+registers follow from it. To rebuild it: `physics->material->type`, `GetPosition().Z < 0` (slot 0x5c is `GetPosition`, not a velocity),
+`driver == Player::s_player`, the handle at +0x450 (`field450` in `Boat.cpp`), and `SoundManager::play` as in `Helicopter.cpp` with the flag `positionalOverride`.
+
+What the dumps and the block order simulator (`P/rollout/bbro-sim`) add:
+
+- The value pass skips `if (x == 1.0f)`, because its operand is a float. It does thread `<` tests, which go through a bool. So the test for 1.0 is only threaded in
+  `dom1` and `dom2`, while a `<` test is threaded in all four passes. Retail keeps `0 < 0.5f`, so the constant 0 must go through the test for 1.0 in `dom2`.
+- With f0, fv and f1 for the paths of 0, the plain value and 1 (sum 105), the `== 1.0f` block ends with fv. It needs at least the frequency of the
+  upper pitch arm (26 when both pitch tests have 50 percent). In a clamp in sequence fv is `105 * p - f0`. So p must be 0.75 with f0 = 53, 0.64 with
+  f0 = 41, or 0.53 with f0 = 30.
+- A nested clamp gives fv = 26 and the right place, but `dom1` already threads the 0. It would fit if the three values became known only in the PRE pass
+  between `dom1` and `dom2`, for example a load through a reference that `phiprop` cannot move. No source for that was found.
+- The clamped and the unclamped value get one register in retail. A copy between them with a frequency above 0 would explain it, so this is the same cause.
