@@ -118,3 +118,27 @@ The inequalities of round 29 were solved for the probabilities behind the point'
 percent through (now 53), `hasCloseNeighbors` needs about 42 to 50 percent, and the two object-distance tests together have to let 50 to 70 percent through
 (now 25). `continue` has a hit rate of 50 in GCC 4.4 and changes nothing. A redundant test only lowers frequencies, and a bool or int that collects
 the result puts a call estimate on the test. No form gives these values.
+
+## Round 33 (r33-w3): 1 new attempt, 10 in total
+
+The saved form was rebuilt with dumps inside today's `SpawnPoint.cpp` (body placed before `GetVisibleSpawnZones`, `GameVectorBase<SpawnZone*>` as the
+local vector). It gives 604/600 with 337 non-relocation bytes; the 4 extra bytes are the address `&zone->roadBlocks` that is kept in a register.
+Reading a record through `roadBlocks.start[index]` instead of a reference to the list removes them.
+
+New form 10: the whole loop body is a static helper `considerPoint(...)` that is called once and inlined late. It takes `best` and `bestDistance` by
+reference, leaves with `return`, and tests the object distance through `isBetween(value, low, high)`. Result 600/600, but 430 bytes differ.
+
+- Confirmed: in a helper that is inlined late, every reject with `return` gets the early-return estimate, so 61 percent pass. The first condition
+  `best && !(distance < bestDistance)` then lets 63.6 percent through, and both kind tests 61 percent. All three are inside retail's range. A plain
+  `continue` in the loop is 50 percent (saved form).
+- Confirmed: `point` and `distance` must not be variables of the helper. GCC joins a variable of an inlined function with `best` and `bestDistance`
+  (rename of SSA copies allows it only for inlined variables). That gives two sets of registers and copies, and causes nearly all of the 430 bytes.
+- With those estimates, F = 750 and N = 477. The object-distance tests then have to let 53 to 76 percent through together. `isBetween` lets 25 percent
+  through. By calculation: two direct `return`s give 30 (the block that updates `best` ends in the return and cancels the second estimate); a helper of the form
+  `if (!(value < high)) return false; return value > low;` gives 50, because the second branch gets 100 percent when the first is threaded. That misses
+  `bestDistance` above `pointCount` by about 7 of 1090.
+
+Tools of ROUND33.md: redundant tests, two statements for `else if`, a joined int and helpers inlined early only change blocks that are already at 50 percent
+and cannot reach 53. A `bool` helper for the second half moves `hasCloseNeighbors` to 61 percent (limit 50). Cases, constructors with a guard and
+operand-order tools do not apply. Next step: a late helper for the kind tests that keeps `point` and `distance` in the caller, together with a source form in which
+at least 53 percent pass the object distance.

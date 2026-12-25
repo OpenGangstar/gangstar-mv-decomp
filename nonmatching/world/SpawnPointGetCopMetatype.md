@@ -88,3 +88,20 @@ frequency of the blocks behind it; it does not change the 48.8% that `kind == 8`
 call in the profile pass would give 28% for `kind == 8` in case 3, 48.8% in cases 4 and 5 and for `kind == 3`, and 28% for `kind == 5`, which all
 fit. It would also give 28% for `kind == 8` in the default case, where at least 72% is needed. The early inliner only leaves such a call if the
 accessor makes the caller larger, and no accessor of that size is known here.
+
+## Round 33 (r33-w3): saved form rebuilt with dumps, no new form, 9 in total
+
+164 of 164 bytes, 56 differ. The block-layout simulator reproduces the real order from the dump's frequencies, so it was used to search for all estimates that give retail's order
+(switch edges at 25 percent each). The family is wider than the notes above say:
+
+- case 3, `kind == 8`: 28 to 49 percent (7.3 now)
+- cases 4 and 5, `kind == 8`: 38 to 50 percent with any `kind == 3` from 14 to 79 and `kind == 5` from 14 to 44; or 16 to 20 percent if `kind == 3` is 38 to 79 (16.1 now)
+- default, `kind == 8`: at least about 86 to 90 percent (79.2 now); `kind == 3` there is free
+
+Return estimates belong to the block at the source end of the edge into the return. If case 3 and the default share the block with the random choice, that block has two predecessors
+and the call estimate disappears: the default gets 90.3 percent, which fits (the 28 percent named in round 32 is wrong, because -1 is still a direct negative return). Case 3 then gets
+28 percent, or 16 if 0x3d still counts as a constant return.
+
+Tools of ROUND33.md: a late helper that returns the kind would remove the opcode estimate, but it needs more than 13 counted instructions and form 9 was inlined early. Separate blocks
+for 0x5b and 0x5c would give 44 percent for cases 4 and 5 and also fit, but GCC removes empty blocks before the profile pass. Redundant tests, equal cases and `||` against `&&`
+do not change the direct return edges. Next step: a source form that shares the random block between case 3 and the default without a constant return for 0x3d.

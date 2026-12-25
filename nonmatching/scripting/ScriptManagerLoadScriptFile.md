@@ -96,3 +96,26 @@ form that lowers the loop entry to about 30% while the stream test keeps its est
 
 The later round 32 finding (`const int x = boolCall(); if (x > 0)` gives 86.9% instead of 71%) was checked as well and does not
 apply: `open` returns a pointer, and the capacity test compares a loaded int without a call.
+
+## Round 33 (r33-w3): saved form rebuilt with dumps, no new form, 11 in total
+
+528 of 528 bytes; the 9 differing bytes are only the slots sp+0x18 to sp+0x24. The block-layout simulator reproduces the real order, which equals retail's.
+
+With E = entry of the outer loop, A = stream test, C = allocation block, D = after the loop, L = inner command loop, Z = the ends of the function
+(all as REG_FREQ, which is the frequency divided by 10 and at least 1), the slot weights are:
+
+| Value | Weight | Now |
+|---|---|---|
+| `type` | E + A + C + 2L + Z | first |
+| `type + 188` | 2A + B + L + Z | |
+| GOT base | 5E + C + Z | |
+| GOT offset | 2E + Z | |
+
+- Retail's order needs E 70 to 79, A 60 to 69, C 10 to 19 and L 190 to 199. The allocation block must run in 27 to 32 percent of the A cases, but the edge into it
+  must be 52.5 to 85 percent for the layout; with a real 29 percent edge the block moves out of line. A joined second test behind `capacity > 0` could do that.
+- The scale has to change too. The innermost swap loop fixes it: swap probability times inner iterations must be about 50.2 to 52.6 and is 75.2 now
+  (61 percent swap, 11.1 iterations). No combination with L = 133, 162 or 207 (swap at 61, 50 and 39 percent) has a solution.
+- Tools of ROUND33.md: a redundant test or a joined int can only correct C. An early return, `extern template` or a late helper was calculated for the
+  swap loop and gives 61, 50 or 39 percent, which all fail. Cases, constructors and operand-order tools do not touch the loop.
+
+Next step: a source form that makes the inner command loop or its swap colder (about 42 percent swap, or 0.868 instead of 0.912 to continue the loop). A guard alone is not enough.

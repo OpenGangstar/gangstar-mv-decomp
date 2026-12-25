@@ -70,3 +70,15 @@ A second edge into the zero block that exists only until `ce2` therefore cannot 
 
 The findings of this round (frequencies kept from removed tests, `> 0` on a call result) change block frequencies only. The hoist depends on the number of
 edges into the zero block at `ce2`, so they do not apply. The second edge is still unexplained.
+
+## Round 33 (r33-w3): one attempt, 14 in total, parked
+
+- New reading of `ce2`: a zero block that is the branch target (not the fall-through) is only hoisted when the block behind it lies on every path to the
+  exit, or when the edge is taken at least half of the time. A second join between the zero block and the return would therefore stop the hoist.
+- Form 14 tried that: `bool playing` for all paths behind `gUseSounds`, an `int` function, and a direct `return nativeIsMediaPlaying(sound);`, so that the
+  conversion of `playing` keeps a join of its own. 88 of 88 bytes, 56 differ, the same code as the saved form. The dump shows why: partial redundancy elimination
+  converts the constants on the incoming edges, the join is empty after that and disappears before RTL.
+- Tools of ROUND33.md: redundant tests, joined ints, separate `if` statements and helpers are all resolved on trees, before the constant blocks exist. Frequencies
+  have no influence, because `ce2` does not look at them for a fall-through zero block. Constructor labels need a class object, and the function has none.
+
+What is still needed: an inner join that holds a real statement until `ce2` and that costs no instruction afterwards, or a second conditional edge that returns 0.
