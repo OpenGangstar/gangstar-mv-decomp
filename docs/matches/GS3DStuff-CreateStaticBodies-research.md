@@ -1,4 +1,44 @@
-# SCustomBatchCompileCallback::CreateStaticBodies (0x295130, 1472 B), nonmatching
+# SCustomBatchCompileCallback::CreateStaticBodies (0x295130, 1472 bytes): research history
+
+## Update 2026-12-26: matched (round 45, r45-w6; attempts 41 to 46, 46 in total)
+
+The exact source is in `src/game/rendering/GS3DStuff.cpp`. `tu-gs3dstuff` is exact in a linked run with 149 selections. The files that the earlier notes name
+(`GS3DStuffCreateStaticBodies*.patch` and `.cpp`) are removed; they are in the Git history up to commit 9daf2e6d.
+
+| Attempt | Change | Result for this function | Rest of the unit |
+|---|---|---|---|
+| 41 | attempt 40 with `b2Vec2 vertex(0.0f, 0.0f);` at the start of the swapped arm | 0x5b6, 24 lines | the stream operator of `CollisionBodyDef` differs (since attempt 35) |
+| 42 | attempt 41 with the corner choice in `selectSwappedCorner` (from attempt 35) | all bytes equal | the same stream operator |
+| 43 | `b2CircleDef(float x, float y)` for this function, `SetZero` in the plain constructor | loop registers exchanged | `checkVehicleProximity` differs |
+| 44 | plain constructor as in 42, a second constructor with a body for the stream operator | loop registers exchanged | `checkVehicleProximity` differs |
+| 45 | 42, the stream operator repeats `SetZero()` and the radius | all bytes equal | the stream operator still differs, the repeated stores are dropped |
+| 46 | 44, the second constructor only declared in the class and defined behind this function, two helpers less in front | all bytes equal | exact |
+
+### Causes
+
+- **Block in front of the swapped loop.** The return label of the inlined `b2Vec2` constructor keeps it apart from the block that jump threading creates. Its frequency is 846 as calculated in round 44, and
+  all slots and registers follow.
+- **Test for corner 2.** Retail repeats it at the end of the swapped loop and schedules the first copy together with the block in front of the loop. The block reordering pass copies it only if the
+  edge into the corner 2 block has a frequency of at least 1000 (a tenth of the entry). The loop runs at 3383, so the edge needs 29.6 to 47 percent. A plain comparison has 28 (947). The statement of round 44
+  that 28 percent is right was wrong. The early return estimate of a function that is inlined late gives 39.
+- **Declaration numbers.** GCC inserts PHI nodes in the order of a hash table over DECL_UID (127 slots for `checkVehicleProximity`, 251 for this function). A constructor with a body costs 26 numbers, a declaration in the class 9,
+  an unused inline member with two parameters 5, a small derived class 19. Here `checkVehicleProximity` keeps its order for a shift of 0 or 1, and this function for a shift of up to 12. The table order can be simulated from `-fdump-tree-ssa-uid`: insert the numbers
+  in the order of the dump (operands as printed), let the table grow like libiberty's and read it by slot.
+
+### What is inferred
+
+Nothing in the binary shows these; they are marked in the source:
+
+- `polygonCorners`, the pointer that carries the result of the name test;
+- `selectSwappedCorner`, its parameter `third` and the `% count` of the constants 3 and 2, which only make it long enough for late inlining;
+- the unused `b2Vec2 vertex(0.0f, 0.0f)`;
+- `SwappedPolygonDef` with its conversion, and the `do ... while` form of the swapped loop;
+- the return type `StaticBodyDef`;
+- the second constructor `b2CircleDef(float)`, used by the stream operator of `CollisionBodyDef`, and its place behind this function.
+
+`b2Vec2::Set` and `ReverseIterator::base` are removed from the unit's views. `Set` had one caller, which uses `SetZero` now, and `base` had none.
+
+# Earlier notes
 
 Source and class view: `GS3DStuffCreateStaticBodies.cpp`. Measured inside
 `tu-gs3dstuff`, never linked. 6 attempts,

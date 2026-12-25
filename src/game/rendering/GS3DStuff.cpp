@@ -46,6 +46,8 @@ void* memcpy(void*, const void*, unsigned int);
 void* memset(void*, int, unsigned int);
 void* memmove(void*, const void*, unsigned int);
 void appDebugLog(const char* tag, const char* message);
+double sin(double);
+double cos(double);
 int nativeGetDeviceType();
 }
 extern "C" float sinf(float value);
@@ -129,6 +131,11 @@ public:
 private:
     T* px;
 };
+template <class T, class U>
+inline intrusive_ptr<T> static_pointer_cast(const intrusive_ptr<U>& pointer)
+{
+    return intrusive_ptr<T>(static_cast<T*>(pointer.get()));
+}
 }  // namespace boost
 
 template <class T> class GameAllocator {
@@ -228,6 +235,7 @@ public:
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
 };
+const float DEGTORAD = 0.017453292519943295f;
 template <class T> class CMatrix4 {
 public:
     CMatrix4()
@@ -239,8 +247,51 @@ public:
         M[15] = static_cast<T>(1);
         definitelyIdentity = true;
     }
+    vector3d<T> getRotationDegrees() const;
+    void rotateVect(vector3d<T>& out, const vector3d<T>& in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10];
+    }
     T M[16];
     bool definitelyIdentity;          // +0x40
+};
+class quaternion {
+public:
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    // Irrlicht's Euler conversion.
+    void set(float x, float y, float z)
+    {
+        double angle;
+
+        angle = x * 0.5;
+        const double sr = sin(angle);
+        const double cr = cos(angle);
+
+        angle = y * 0.5;
+        const double sp = sin(angle);
+        const double cp = cos(angle);
+
+        angle = z * 0.5;
+        const double sy = sin(angle);
+        const double cy = cos(angle);
+
+        const double cpcy = cp * cy;
+        const double spcy = sp * cy;
+        const double cpsy = cp * sy;
+        const double spsy = sp * sy;
+
+        X = static_cast<float>(sr * cpcy - cr * spsy);
+        Y = static_cast<float>(cr * spcy + sr * cpsy);
+        Z = static_cast<float>(cr * cpsy - sr * spcy);
+        W = static_cast<float>(cr * cpcy + sr * spsy);
+
+        normalize();
+    }
+    quaternion& normalize();
+    vector3d<float> operator*(const vector3d<float>& v) const;
+    float X, Y, Z, W;
 };
 template <class T> class dimension2d {
 public:
@@ -375,7 +426,7 @@ public:
     virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
     virtual void slot35(); virtual void slot36(); virtual void slot37(); virtual void slot38();
     virtual void slot39();
-    virtual const core::vector3d<float>& getAbsolutePosition() const;  // slot 40 (+160)
+    virtual const core::vector3d<float>& getPosition() const;  // slot 40 (+160)
     virtual void slot41(); virtual void slot42();
     virtual void slot43(); virtual void slot44(); virtual void slot45();
     virtual void updateAbsolutePosition(bool recursive);  // slot 46 (+184)
@@ -383,6 +434,7 @@ public:
     virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
     virtual void slot52();
     virtual void setAutomaticCulling(int state);          // slot 53 (+212)
+    core::vector3d<float> getAbsolutePosition() const;
     ISceneNode* getParent() const;
     const SChildList& getChildren() const;
     ISceneNode* getSceneNodeFromUID(const char* uid);
@@ -438,12 +490,59 @@ public:
     void* factory;                    // +0x24
 };
 }  // namespace collada
+namespace video {
+class IBuffer : public IReferenceCounted {
+public:
+    unsigned char unknown8[4];
+    unsigned char* data;              // +0x0c
+};
+struct SVertexStream {
+    IBuffer* buffer;                  // +0
+    unsigned int offset;              // +4
+    unsigned char unknown8[6];
+    unsigned short stride;            // +0x0e
+};
+class CVertexStreams {
+public:
+    unsigned int getVertexCount() const { return vertexCount; }
+    mutable int ReferenceCounter;     // +0
+    unsigned int unknown4;
+    unsigned int vertexCount;         // +8
+    unsigned int unknownC;
+    SVertexStream* streamsEnd;        // +0x10; the streams follow, the position stream first
+    const SVertexStream* getPositionStream() const
+    {
+        return reinterpret_cast<const SVertexStream*>(this + 1);
+    }
+};
+inline void intrusive_ptr_add_ref(const CVertexStreams* streams) { ++streams->ReferenceCounter; }
+void intrusive_ptr_release(const CVertexStreams* streams);
+}  // namespace video
+}  // namespace glitch
+
+// Out of line in retail: called, never inlined.
+namespace boost {
+template <> intrusive_ptr<const glitch::video::CVertexStreams>::~intrusive_ptr();
+}  // namespace boost
+
+namespace glitch {
+namespace scene {
+class IMeshBuffer : public IReferenceCounted {
+public:
+    boost::intrusive_ptr<const video::CVertexStreams> getVertexStreams() const { return vertexStreams; }
+    unsigned int getVertexCount() const { return getVertexStreams()->getVertexCount(); }
+    boost::intrusive_ptr<const video::CVertexStreams> vertexStreams;   // +8
+    video::IBuffer* indexBuffer;      // +0x0c
+    unsigned int indexOffset;         // +0x10
+};
+
+}  // namespace scene
 namespace scene {
 class IMesh : public IReferenceCounted {
 public:
     virtual IMesh* clone() const = 0;                                               // slot 3
     virtual unsigned int getMeshBufferCount() const = 0;
-    virtual void* getMeshBuffer(unsigned int index) const = 0;
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const = 0;
     virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const = 0;
     virtual void* getMaterialVertexAttributeMap(unsigned int index) const = 0;
     virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
@@ -467,7 +566,7 @@ public:
     unsigned int getMaterialCount() const { return batchesEnd - batches; }
     virtual IMesh* clone() const;
     virtual unsigned int getMeshBufferCount() const;
-    virtual void* getMeshBuffer(unsigned int index) const;
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const;
     virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const;
     virtual void* getMaterialVertexAttributeMap(unsigned int index) const;
     virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
@@ -1310,8 +1409,12 @@ static const char gs3dStuffSource[] __attribute__((section(".rodata._ZL15gs3dStu
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\States\\GS3DStuff.cpp";
 
 // Node-name fragments that SCustomBatchCompileCallback::operator() tests. In retail they
-// follow "Circle" and "circle" of the unmatched CreateStaticBodies, so they are named arrays
+// follow "Circle" and "circle" of CreateStaticBodies, so they are named arrays
 // as well. The last four are merged with strings of other files.
+static const char circleNodeName[]
+    __attribute__((section(".rodata._ZL14circleNodeName"))) = "Circle";
+static const char lowerCircleNodeName[]
+    __attribute__((section(".rodata._ZL19lowerCircleNodeName"))) = "circle";
 static const char lamppostName[]
     __attribute__((section(".rodata._ZL12lamppostName"))) = "lamppost_";
 static const char lampostName[] __attribute__((section(".rodata._ZL11lampostName"))) = "lampost_";
@@ -1923,11 +2026,6 @@ struct b2Vec2 {
         x = 0.0f;
         y = 0.0f;
     }
-    void Set(float newX, float newY)
-    {
-        x = newX;
-        y = newY;
-    }
     float x, y;
 };
 
@@ -2034,9 +2132,14 @@ struct b2CircleDef : public b2ShapeDef {
     b2CircleDef()
     {
         type = e_circleShape;
-        localPosition.SetZero();
+        localPosition = b2Vec2(0.0f, 0.0f);
         radius = 1.0f;
     }
+    // Inferred: a second constructor for the stream operator of CollisionBodyDef. That function stores x of the
+    // position first, as SetZero does; CreateStaticBodies stores y first, as the assignment of a vector does.
+    // Defined behind CreateStaticBodies: declaration numbers decide the order of PHI nodes, and a body here
+    // would change checkVehicleProximity and CreateStaticBodies.
+    explicit b2CircleDef(float circleRadius);
     virtual void keyFunction();   // placeholder, defined elsewhere
     b2Vec2 localPosition;   // +32
     float radius;           // +40
@@ -2066,7 +2169,7 @@ struct b2BodyDef {
         massData.mass = 0.0f;
         massData.I = 0.0f;
         userData = 0;
-        position.Set(0.0f, 0.0f);
+        position.SetZero();
         angle = 0.0f;
         linearDamping = 0.0f;
         angularDamping = 0.0f;
@@ -2183,7 +2286,6 @@ struct CollisionBodyDef {
 template <class It> class ReverseIterator {
 public:
     explicit ReverseIterator(It it) : current(it) {}
-    It base() const { return current; }
     ReverseIterator& operator++()
     {
         --current;
@@ -2864,12 +2966,15 @@ extern std::queue<void*> gCollisionSegmentHandles;
 // order (CCustomBatchMeshExt, GS3DStuff, then this one): GCC emits their
 // vtables into .data.rel.ro in reverse order of definition.
 // operator() is the key function of _ZTV27SCustomBatchCompileCallback.
+// Inferred: the return type of CreateStaticBodies is a class other than CollisionBodyDef, because retail keeps the
+// returned pointer in a register of its own. Its real name is not known.
+struct StaticBodyDef;
 struct SCustomBatchCompileCallback : public glitch::scene::ISegmentCompileCallback {
     SCustomBatchCompileCallback(glitch::scene::CSceneManager* manager);
     virtual ~SCustomBatchCompileCallback() {}
     virtual void operator()(glitch::scene::CBatchMesh* mesh, void* segment,
                             const glitch::scene::SCompileInfo& info);
-    CollisionBodyDef* CreateStaticBodies(glitch::scene::ISceneNode* node, void* data);
+    StaticBodyDef* CreateStaticBodies(glitch::scene::ISceneNode* node, void* data);
 
     glitch::scene::CSceneManager* m_manager; // +4
 };
@@ -4051,7 +4156,7 @@ ReadFileStream& operator>>(ReadFileStream& stream, CollisionBodyDef& def)
         unsigned char type = 0;
         stream >> type;
         if (type == 1) {
-            b2CircleDef* circle = new (def.circleStorage) b2CircleDef();
+            b2CircleDef* circle = new (def.circleStorage) b2CircleDef(1.0f);
             stream >> circle->radius >> circle->localPosition.x >> circle->localPosition.y;
             def.shape = circle;
         } else if (type == 2) {
@@ -4223,7 +4328,7 @@ glitch::scene::CBillboardSceneNode* SunMoonSetup(glitch::scene::CSceneManager* s
                                                  const char* texture)
 {
     using namespace glitch;
-    core::vector3d<float> position = skyNode->getAbsolutePosition();
+    core::vector3d<float> position = skyNode->getPosition();
     position.normalize();
     position *= 1000.0f;
     video::IVideoDriver* driver = GetVideoDriver();
@@ -4757,6 +4862,136 @@ ReadFileStream& operator>>(ReadFileStream& stream, SSegmentExt& segment)
     return stream;
 }
 
+// Inlined into the swapped loop of CreateStaticBodies. The tests and copies are retail's. Inferred: the function
+// itself, its parameter `third` and the `% count` of the two constants. Retail's block order needs a corner 2 test
+// that is taken in 30 to 47 percent; the early return estimate gives 39. The two remainders only make the function
+// long enough that GCC inlines it after it has estimated the branches.
+static void selectSwappedCorner(glitch::core::vector3d<float>& corner,
+                                const glitch::core::vector3d<float> (&corners)[4], unsigned int i,
+                                unsigned int count, bool third)
+{
+    if (third) {
+        corner = corners[3 % count];
+        return;
+    }
+    if (i % count == 3) {
+        corner = corners[2 % count];
+        return;
+    }
+    corner = corners[i % count];
+}
+
+// Inferred: a second type for the polygon in CreateStaticBodies, whose conversion keeps the block in front of
+// the swapped loop.
+struct SwappedPolygonDef : public b2ShapeDef {
+    b2Vec2 vertices[4];   // +32
+};
+
+// Builds the body definition of a collision helper node: a four-vertex plane whose name
+// marks it as a circle, or whose corners become a box polygon. Returns 0 for any other mesh.
+StaticBodyDef* SCustomBatchCompileCallback::CreateStaticBodies(glitch::scene::ISceneNode* node,
+                                                                  void* data)
+{
+    using namespace glitch;
+    node->updateAbsolutePosition(false);
+    node->setVisible(false);
+    // A signed count: the loops below compare it with an unsigned index.
+    const int count = reinterpret_cast<collada::CMeshSceneNode*>(node)
+                          ->getMesh()->getMeshBuffer(0)->getVertexCount();
+    if (count == 4) {
+        core::vector3d<float> position = node->getAbsolutePosition();
+        core::vector3d<float> rotation = node->getAbsoluteTransformation().getRotationDegrees();
+        const float x = position.X / 100.0f;
+        const float y = position.Y / 100.0f;
+        const float angle = rotation.Z * core::DEGTORAD;
+
+        node->updateAbsolutePosition(false);
+        boost::intrusive_ptr<scene::IMesh> mesh =
+            reinterpret_cast<collada::CMeshSceneNode*>(node)->getMesh();
+        boost::intrusive_ptr<scene::IMeshBuffer> buffer =
+            boost::static_pointer_cast<scene::IMeshBuffer>(mesh->getMeshBuffer(0));
+        const unsigned short* indices = reinterpret_cast<const unsigned short*>(
+            buffer->indexBuffer->data + buffer->indexOffset);
+        const video::SVertexStream* stream = buffer->vertexStreams->getPositionStream();
+        const unsigned char* positions = stream->buffer->data + stream->offset;
+
+        core::vector3d<float> corner;
+        core::vector3d<float> corners[4];
+
+        const core::aabbox3d<float>& box = node->getTransformedBoundingBox();
+        const float bottom = box.MinEdge.Z;
+        const float top = box.MaxEdge.Z;
+        Box2DUserInfo* info = new (Box2DUserInfo::Alloc())
+            Box2DUserInfo(0, bottom, top, 0.0f, 0.0f, false, data, 0.0f, 0.0f);
+        CollisionBodyDef* body = static_cast<CollisionBodyDef*>(
+            operator new(sizeof(CollisionBodyDef), gs3dStuffSource, 4431, 0));
+        new (body) CollisionBodyDef();
+        body->bodyDef.angle = angle;
+        body->bodyDef.position.y = y;
+        body->bodyDef.position.x = x;
+        body->bodyDef.userData = info;
+
+        // Inferred: the result of the name test carried in a pointer. The pointer test gives the polygon arm the
+        // 85 percent that retail's registers need, and jump threading then removes it.
+        const core::vector3d<float>* polygonCorners;
+        if (strstr(node->getName(), circleNodeName) || strstr(node->getName(), lowerCircleNodeName))
+            polygonCorners = 0;
+        else
+            polygonCorners = corners;
+        if (!polygonCorners) {
+            b2CircleDef* circle = new (gs3dStuffSource, 4439, 1) b2CircleDef();
+            core::vector3d<float> rim(*reinterpret_cast<const core::vector3d<float>*>(positions));
+            rim.Z = 0.0f;
+            circle->radius = rim.getLength() / 100.0f;
+            body->shape = circle;
+        } else {
+            b2PolygonDef* polygon = new (gs3dStuffSource, 4443, 1) b2PolygonDef();
+            for (unsigned int i = 0; i < static_cast<unsigned int>(count); ++i)
+                node->getAbsoluteTransformation().rotateVect(
+                    corners[i], *reinterpret_cast<const core::vector3d<float>*>(
+                                    positions + (i % count) * stream->stride));
+            core::quaternion turn(0.0f, 0.0f, rotation.Z * core::DEGTORAD);
+            const bool swapped = indices[3] != 0 && indices[4] != 0 && indices[5] != 0;
+            unsigned int i;
+            if (!swapped) {
+                for (i = 0; i < static_cast<unsigned int>(count); ++i) {
+                    corner = corners[i % count];
+                    polygon->vertices[i].x = (turn * corner).X / 100.0f;
+                    polygon->vertices[i].y = (turn * corner).Y / 100.0f;
+                }
+            } else {
+                // The last two corners come in the opposite order.
+                // Inferred: `vertex` is unused. The label at the end of its constructor keeps this block apart from
+                // the block that jump threading creates in front of it.
+                b2Vec2 vertex(0.0f, 0.0f);
+                SwappedPolygonDef* target = reinterpret_cast<SwappedPolygonDef*>(polygon);
+                // Inferred: a do loop in place of the for loop above; it decides which loop keeps `i`.
+                i = 0;
+                do {
+                    selectSwappedCorner(corner, corners, i, count, i % count == 2);
+                    target->vertices[i].x = (turn * corner).X / 100.0f;
+                    target->vertices[i].y = (turn * corner).Y / 100.0f;
+                } while (++i < static_cast<unsigned int>(count));
+            }
+            polygon->vertexCount = count;
+            polygon->density = 1.0f;
+            polygon->restitution = 0.0f;
+            polygon->filter.categoryBits = 0x0001;
+            polygon->filter.maskBits = 0xFFFF;
+            body->shape = polygon;
+        }
+        return reinterpret_cast<StaticBodyDef*>(body);
+    }
+    return 0;
+}
+
+inline b2CircleDef::b2CircleDef(float circleRadius)
+{
+    type = e_circleShape;
+    localPosition.SetZero();
+    radius = circleRadius;
+}
+
 // Links the neon segments of a compiled batch mesh: every entry of g_neonSourceTarget names a source
 // segment and the segment that it lights.
 void PostBatchCompilationStep(boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh)
@@ -4809,7 +5044,7 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
                         GS3DStuff::FindNodeByName(node->getParent(), lowerPlaneNodeName), meshName);
             }
             if (body)
-                extension->body = CreateStaticBodies(body, segment);
+                extension->body = reinterpret_cast<CollisionBodyDef*>(CreateStaticBodies(body, segment));
         }
     } else if (strstr(node->getName(), coverName) || strstr(node->getName(), lowerCoverName)) {
         SSegmentExt* extension = new SSegmentExt;
@@ -4833,7 +5068,7 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
                         GS3DStuff::FindNodeByName(node->getParent(), lowerPlaneNodeName), meshName);
             }
             if (body)
-                extension->body = CreateStaticBodies(body, segment);
+                extension->body = reinterpret_cast<CollisionBodyDef*>(CreateStaticBodies(body, segment));
         }
     } else if (strstr(node->getName(), planeNodeName) || strstr(node->getName(), jumpNodeName)
                || strstr(node->getName(), lowerPlaneNodeName) || strstr(node->getName(), lowerJumpNodeName)) {
@@ -4852,7 +5087,7 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
             SSegmentExt* extension = new SSegmentExt;
             segmentExtension(mesh, index) = extension;
             extension->type = 1;
-            extension->body = CreateStaticBodies(node, reinterpret_cast<void*>(-1));
+            extension->body = reinterpret_cast<CollisionBodyDef*>(CreateStaticBodies(node, reinterpret_cast<void*>(-1)));
         }
         mesh->getCompiledSegment(index)->active = false;
     } else if (strstr(node->getName(), billboardName) || strstr(node->getName(), lowerBillboardName)) {
@@ -4874,7 +5109,7 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
                     GS3DStuff::FindNodeByName(node->getParent(), lowerPlaneNodeName), meshName);
         }
         if (body)
-            extension->body = CreateStaticBodies(body, segment);
+            extension->body = reinterpret_cast<CollisionBodyDef*>(CreateStaticBodies(body, segment));
     } else if (strstr(node->getName(), cappingName) || strstr(node->getName(), lowerCappingName)) {
         ++g_numCapping;
         SSegmentExt* extension = ::new (gs3dStuffSource, 4642, 0) SSegmentExt;
