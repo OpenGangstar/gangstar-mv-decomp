@@ -818,7 +818,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2947e8	396	thumb	7	67157		libraries	stlport	stlport	excluded	
 0x294974	204	thumb	7	48288		libraries	stlport	stlport	excluded	
 0x294a40	1776	thumb	7	69964		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
-0x295130	1472	thumb	7	55935		rendering		game	pending	
+0x295130	1472	thumb	7	55935		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x2956f0	544	thumb	7	68227		persistence		game	matched	src/game/rendering/GS3DStuff.cpp
 0x295910	66	thumb	7	54660		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x295954	42	thumb	7	55895		libraries	stlport	stlport	excluded	
@@ -10611,7 +10611,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b3ca0	60	thumb	7	61484		ui		game	matched	src/game/rendering/menufx.cpp
 0x3b3cdc	22	thumb	7	59070		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b3cf4	840	thumb	7	49359		rendering		game	matched	src/game/rendering/menufx.cpp
-0x3b403c	2392	thumb	7	51146		rendering		game	pending	
+0x3b403c	2392	thumb	7	51146		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b4994	256	thumb	7	51327		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b4a94	34	thumb	7	48029		rendering		game	matched	src/game/rendering/menufx.cpp
 0x3b4ab8	60	thumb	7	20163	20050	ui		game	matched	src/game/rendering/menufx.cpp
