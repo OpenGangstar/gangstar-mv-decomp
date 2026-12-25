@@ -2,12 +2,12 @@
 
 `ASprite.cpp.patch` applies to `src/game/rendering/ASprite.cpp` (unit
 `tu-asprite`, standard flags) as of commit 2915c62, before the constructors from
-a name were added. It is attempt 5: 1868/1868 bytes,
-non_reloc_diff 171, and every other function of the unit stays clean.
+a name were added. It is attempt 7, described at the end. Attempt 5 had
+1868/1868 bytes and non_reloc_diff 171, and every other function of the unit stayed clean.
 
 The instructions agree. What differs is one spill slot (the application pointer
 is at sp+28, retail sp+36), which registers hold some operands of the matrix
-product, and when `&texture` is computed for draw2DImage.
+product, and (in attempt 5 only) when `&texture` is computed for draw2DImage.
 
 Attempts (6, limit reached):
 
@@ -51,3 +51,14 @@ in order. In retail the elements 3, 4, 8, 12 and 14 of the copy have higher numb
 The two scale products also have lower numbers than elements 4 and 5 of the global transform, and in the build higher ones.
 So retail gave out numbers that earlier passes had released, in an order that depends on what stood before the product. A form can only be chosen when the
 statements that release these numbers are known. That is not the case, so nothing was compiled.
+
+## Round 30 (r30-w5, 1 attempt, 7 in total)
+
+Attempt 7 is attempt 5 with only the named texture reference of attempt 6
+(`const boost::intrusive_ptr<glitch::video::ITexture>& image = texture;` before the destination rectangle, passed to `draw2DImage`). It was compiled
+in the unit as of commit 2915c62: 1868 of 1868 bytes. As expected the address of the texture is now computed where retail does it, and everything after
+the matrix product is like retail except the slot of the application pointer. 146 instruction lines differ, against 159 for attempt 5.
+`ASprite.cpp.patch` now holds attempt 7 and still applies to commit 2915c62 only.
+
+What is left: the slot of the application pointer (sp+28, retail sp+36, which moves two temporaries of the matrix product by 4) and the operand order in the matrix product.
+Both are explained above, and no form is known for either.

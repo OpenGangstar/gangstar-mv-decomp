@@ -79,3 +79,11 @@ Read again without a compile, so the last attempt is still open (5 of 6). Helico
 an inline `isOnWater()` test, `SetZero()` in place of a temporary zero vector, and another order of two declarations. All three
 move the SSA names, which is the cause of point 2 here. Which of them applies to Car cannot be read from the dumps, and point 1
 is not explained by any of them.
+
+## Round 30 (2026-12-25, r30-w5, last attempt, 6 of 6)
+
+Form 6 takes over what made Helicopter::UpdatePhysic exact: `SetZero()` for the zero drag and the zero force, and an inline `isOnWater()` for the
+water test. It was compiled in the older unit of `CarUpdatePhysic.cpp`. Both form 5 and form 6 have 7004 of 7012 bytes with today's flags and 119 differing
+instruction lines. The only change is in the contact block: form 6 has the
+addition at 0x632 to 0x636 right, which form 5 has wrong, but the operands of the product at 0x626 to 0x62a wrong instead. The three points above are open as before, and form 5 stays the saved form.
+The SSA names do move with such edits, which confirms the cause of point 2, but not by the distance that is needed.
