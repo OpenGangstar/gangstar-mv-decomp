@@ -1,5 +1,14 @@
 # Car::playDriveSfx (`_ZN3Car12playDriveSfxEj`, 0x33a06c, 520 B)
 
+## Update 2026-12-25: matched (r30-w5, attempt 8, one in round 30)
+
+EXACT in `tu-car` (520 bytes). The form is the one of the matched `Moto::playDriveSfx` (see `MotoPlayDriveSfx-research.md`): both early
+tests in a local `bool`, one inline helper for a loop sound with the active state as a parameter, a second helper for the stop code, and no
+`__builtin_expect`. The differences are the rear wheels (`wheels[2]` and `wheels[3]`) and the member names. The names of the two
+helpers and of the stop flags are not from the game.
+
+The text below is the history before the match. The saved source it names was removed.
+
 Status: nonmatching after 6 attempts (round 8, worker audio). GOT generic mode (got-tools-v2).
 Census kinds: PLT and RELATIVE-named (`Player::s_player`).
 
