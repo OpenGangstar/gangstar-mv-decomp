@@ -97,3 +97,31 @@ and operand order there, forms 9 and 10 do not have the operand order.
 
 Next: a lane helper that the early inliner refuses, together with a source form that makes the
 update likelier.
+
+## Round 30 (r30-w1, attempts 11 to 14; 14 in total, two of this visit unused)
+
+The patch now holds form 12: 1870 bytes against 1874, **739 different** (form 10: 858).
+
+11. A `blocked` flag initialised with `mode == 1 && isWrongWay(...)` in the first loop, the lane count as an inline member
+    `PhysicInfo::getLaneCount`, `lanes < info.lane`: 1870 bytes, 743 different. The distance test keeps its frequency of 420.
+12. **Kept:** `bool blocked = false; if (mode == 1) blocked = isWrongWay(...); if (blocked) continue;`, and `oldRegion == neighbor`:
+    1870 bytes, 739 different. The distance test now has 244, and the update of the best edge stays inside the loop, as in
+    retail. The last branch of the wrong-way test is `bne` where retail has `beq`.
+13. Form 12 with a `getLaneCount` that reads the table twice, to make it larger: the same bytes as form 12.
+14. Form 12 with a default-constructed `destination` that is assigned from the call: 1870 bytes, 780 different. The constructor
+    leaves no statement, so its block is merged and the call heuristic still applies.
+
+Confirmed causes:
+
+- The first of the two values in the round 29 list is solved: it was the frequency of the distance test, not the probability of
+  the update.
+- The profile dump of `getLaneCount` gives the 39 percent that retail's `lanes = 1` block needs, but only in its own copy. The early
+  inliner accepts a helper of any size when it has a single caller, because the separate copy disappears. A helper is left to the
+  late inliner only if it has more than one call site and is larger than a call. No second user of the lane bits exists in this
+  translation unit, and no such symbol is in the library, so a larger helper is not a way forward.
+
+What is left is one block (`lanes = 1`, freq 641, needs about 410 to 602) and the registers r8, r9 and sl, which rotate with it.
+The block would also fit at 50 percent if the tail after the fallback had a frequency of 820 to 1204 (it has 1281). That needs
+the sidewalk fallback to be entered with about 26 to 49 percent instead of 20.7, for example with only the early-return heuristic (39
+percent). Form 14 tried that and failed for the reason given above; a statement that survives between the test and the call of
+`GetRandomDestination` would be needed, and the listing shows none.
