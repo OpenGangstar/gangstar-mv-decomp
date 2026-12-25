@@ -1,5 +1,107 @@
+diff --git a/config/android-arm.json b/config/android-arm.json
+index 7e6a1775..315dd98e 100644
+--- a/config/android-arm.json
++++ b/config/android-arm.json
+@@ -28337,6 +28337,10 @@
+         "_ZN16PhysicAttributesD2Ev": {
+           "kind": "code",
+           "address": "0x2ac425"
++        },
++        "_ZN15ContactListener3AddEPK14b2ContactPoint": {
++          "kind": "code",
++          "address": "0x2b2611"
+         }
+       },
+       "verification_mode": "miami_tu_v1",
+@@ -28713,6 +28717,58 @@
+           "address": "0x42b5c5",
+           "size": 180,
+           "sha256": "4190ec613e77229d9b13e8a484239fd6cbc1ef408d51d05bc1d20fc75620bcfe"
++        },
++        "_ZN10Helicopter20handleRotorCollisionEP11LevelObject6b2Vec2P7b2Shape": {
++          "address": "0x33ff45",
++          "size": 1176,
++          "sha256": "1673cf770a8d54278eafed523b5b34bbe9b6ff62a95de39d9a60b81e19d1572b"
++        },
++        "_ZN17GameObjectManager5isCopEP11LevelObject": {
++          "address": "0x29e581",
++          "size": 22,
++          "sha256": "e59794b4926f65457264f5b693c8c3c9723a22a58f0c153e80f141057fdca0c3"
++        },
++        "_ZN6Rocket7explodeEb": {
++          "address": "0x2c4e75",
++          "size": 156,
++          "sha256": "98e94fbf1a34bee3481f8bedc0e05863c19ffe812c4726c69ab2d86537db6997"
++        },
++        "_ZN7Molotov7explodeEb": {
++          "address": "0x2c44ed",
++          "size": 162,
++          "sha256": "2557aa9073533173b756515c23c709ef846f80d91159d5ce53e8ab41fb24f7c4"
++        },
++        "_ZN7Vehicle8playHornEv": {
++          "address": "0x346969",
++          "size": 30,
++          "sha256": "3b97f6d39f4624803ea8974ffa04fb86c4d2234dbb38055da1dc04bf423c0581"
++        },
++        "_ZN9Character10followWallERKN6glitch4core8vector3dIfEE": {
++          "address": "0x30c6ad",
++          "size": 196,
++          "sha256": "bcccaf02cef251a09b0e5d12df637818b41f78577142a06ce96fb8aa9db50ffd"
++        },
++        "_ZN9Character20collisionWithVehicleEP7VehicleN6glitch4core8vector3dIfEE": {
++          "address": "0x315f95",
++          "size": 962,
++          "sha256": "d57172ac60811fbeea2a4843127694bf7e3f701c4d7aea466ece003ea6c3c290"
++        },
++        "_ZN9Character8onBumpedEv": {
++          "address": "0x30d5f1",
++          "size": 10,
++          "sha256": "d6078516fa75cef4771b137871c6530eab24476c22e671f7b8a000b6da011a02"
++        },
++        "powf": {
++          "address": "0x27ef94",
++          "size": 12,
++          "sha256": "e2a208aeeaab9133753ea324619e0e495181460a9e51f736ec96c7de114d1874",
++          "plt_got": "0x673f7c"
++        },
++        "sqrtf": {
++          "address": "0x27e6b8",
++          "size": 12,
++          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
++          "plt_got": "0x673c88"
+         }
+       },
+       "external_globals": {
+@@ -28835,6 +28891,12 @@
+         },
+         "gDebugCollision": {
+           "got_slot": "0x675bc0"
++        },
++        "_ZN11LevelObject6s_typeE": {
++          "got_slot": "0x67412c"
++        },
++        "_ZN6Player8s_playerE": {
++          "got_slot": "0x6763cc"
+         }
+       },
+       "local_rodata": {
+@@ -29116,9 +29178,14 @@
+         }
+       },
+       "extra_definitions": [
++        "_ZTV15ContactListener",
+         "_ZTV19DestructionListener"
+       ],
+       "comdat_referrers": {
++        "_ZTV15ContactListener": {
++          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
++          "relocations_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
++        },
+         "_ZTV19DestructionListener": {
+           "sha256": "0b9f801eaf2102939cf1901200d35a21fbed9361b82d9611657ae606868f75c3",
+           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..6bd4e905 100644
+index 462a9866..beccd3a7 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -32,6 +32,8 @@
@@ -236,7 +338,26 @@ index 462a9866..6bd4e905 100644
  // Box2D callback adapters. The first declared virtual of the contact listener and filter is not
  // defined here, so this file emits only the vtable of DestructionListener; `used` emits the inline
  // destructors, which retail keeps as WEAK copies here (kept_weak). Each inlines its Box2D base destructor, so only the
-@@ -893,8 +1022,7 @@ public:
+@@ -715,10 +844,17 @@ public:
+     virtual void SayGoodbye(b2Joint* joint);
+ };
+ 
++struct CollisionBodyDef;
++
++// The leading members of the segment data that GS3DStuff.cpp defines.
+ class SSegmentExt {
+ public:
++    short getType() const { return type; }
+     void Hit();
+-    short type; // +0
++    void Restore();
++    short type;             // +0
++    unsigned short flags;   // +2
++    CollisionBodyDef* body; // +4
+ };
+ 
+ namespace glitch {
+@@ -893,8 +1029,7 @@ public:
  
      b2Shape* staticShape;         // +0
      b2Shape* shape;               // +4
@@ -246,7 +367,7 @@ index 462a9866..6bd4e905 100644
      vector3df push;               // +16
      vector3df movement;           // +28
      int segmentIndex;             // +40
-@@ -1120,13 +1248,6 @@ private:
+@@ -1120,13 +1255,6 @@ private:
      aabbox3df box;                       // +0x24
  };
  
@@ -260,7 +381,7 @@ index 462a9866..6bd4e905 100644
  struct HeightmapVertex {
      short x, y, z;
  };
-@@ -1335,6 +1456,7 @@ struct Device {
+@@ -1335,6 +1463,7 @@ struct Device {
  class Application {
  public:
      static Application* GetInstance();
@@ -268,7 +389,7 @@ index 462a9866..6bd4e905 100644
      unsigned char unknown0[0x179bc];
      Device* device; // +0x179bc
  };
-@@ -1934,13 +2056,13 @@ void ContactListener::Remove(const b2ContactPoint* point)
+@@ -1934,13 +2063,13 @@ void ContactListener::Remove(const b2ContactPoint* point)
      if (point->shape1->IsSensor() && first && GameObjectManager::isVehicle(first) && second) {
          if (!point->shape2->IsSensor()
              && (GameObjectManager::isVehicle(second) || GameObjectManager::isCharacter(second)))
@@ -284,7 +405,7 @@ index 462a9866..6bd4e905 100644
      }
  }
  
-@@ -2058,14 +2180,14 @@ void DestructionListener::SayGoodbye(b2Shape* shape)
+@@ -2058,14 +2187,14 @@ void DestructionListener::SayGoodbye(b2Shape* shape)
                  LevelObject* object = *owner;
                  if (object) {
                      if (GameObjectManager::isCharacter(object)) {
@@ -307,7 +428,7 @@ index 462a9866..6bd4e905 100644
                      }
                      if (object->physics)
                          object->physics->ClearBroadPhasePairs();
-@@ -2340,8 +2462,8 @@ void DestructibleInfo::update(unsigned int elapsed)
+@@ -2340,8 +2469,8 @@ void DestructibleInfo::update(unsigned int elapsed)
          staticShape->SetFilter(0, 0, 0);
          PhysicAttributes::s_world->Refilter(staticShape);
          b2Body* body = shape->GetBody();
@@ -318,7 +439,7 @@ index 462a9866..6bd4e905 100644
          shape = 0;
          Application::GetInstance();
          intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
-@@ -2393,11 +2515,11 @@ void DestructibleInfo::update(unsigned int elapsed)
+@@ -2393,11 +2522,11 @@ void DestructibleInfo::update(unsigned int elapsed)
              y = push.Y;
          }
          const float time = (float)elapsed;
@@ -332,7 +453,7 @@ index 462a9866..6bd4e905 100644
          axis.normalize();
          glitch::core::quaternion rotation;
          rotation.fromAngleAxis((ext->type == 2 ? 0.0043633231f : 0.0087266462f) * time, axis);
-@@ -2655,7 +2777,7 @@ bool CollisionMesh::intersectLine(const line3df& line, float& outT, vector3df& o
+@@ -2655,7 +2784,7 @@ bool CollisionMesh::intersectLine(const line3df& line, float& outT, vector3df& o
  float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom)
  {
      if (vehicle->m_collision) {
@@ -341,7 +462,7 @@ index 462a9866..6bd4e905 100644
          const aabbox3df& box = mesh->getAABB();
          const float minY = box.MinEdge.Y;
          const float maxY = box.MaxEdge.Y;
-@@ -3080,3 +3202,272 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
+@@ -3080,3 +3209,278 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
      }
      return 1.0f;
  }
@@ -407,14 +528,15 @@ index 462a9866..6bd4e905 100644
 +        if (second && (grenade->launcher == second || point->shape2->IsSensor()))
 +            return;
 +        if (!grenade->exploded) {
-+            const b2Vec2 velocity = grenade->getBody()->GetLinearVelocity();
++            b2Vec2 velocity = grenade->getBody()->GetLinearVelocity();
 +            const float restitution = grenade->getBody()->GetShapeList()->GetRestitution();
 +            const float length = powf(velocity.x * velocity.x + velocity.y * velocity.y, 0.5f);
 +            const float speed = grenade->speed;
 +            const float ratio = length / speed;
 +            const float x = (velocity.x - speed * point->normal.x * ratio) * restitution;
 +            const float y = (velocity.y - speed * point->normal.y * ratio) * restitution;
-+            grenade->getBody()->SetLinearVelocity(b2Vec2(x, y));
++            velocity.Set(x, y);
++            grenade->getBody()->SetLinearVelocity(velocity);
 +            return;
 +        }
 +    }
@@ -423,14 +545,15 @@ index 462a9866..6bd4e905 100644
 +        if (first && (grenade->launcher == first || point->shape1->IsSensor()))
 +            return;
 +        if (!grenade->exploded) {
-+            const b2Vec2 velocity = grenade->getBody()->GetLinearVelocity();
++            b2Vec2 velocity = grenade->getBody()->GetLinearVelocity();
 +            const float restitution = grenade->getBody()->GetShapeList()->GetRestitution();
 +            const float length = powf(velocity.x * velocity.x + velocity.y * velocity.y, 0.5f);
 +            const float speed = grenade->speed;
 +            const float ratio = length / speed;
 +            const float x = (speed * point->normal.x * ratio + velocity.x) * restitution;
 +            const float y = (speed * point->normal.y * ratio + velocity.y) * restitution;
-+            grenade->getBody()->SetLinearVelocity(b2Vec2(x, y));
++            velocity.Set(x, y);
++            grenade->getBody()->SetLinearVelocity(velocity);
 +            return;
 +        }
 +    }
@@ -550,65 +673,69 @@ index 462a9866..6bd4e905 100644
 +    }
 +
 +    if (firstData && firstData->segmentIndex != -1) {
-+        intrusive_ptr<BatchMesh> mesh = Application::GetInstance()->getBatchMesh();
-+        const short type = (*reinterpret_cast<SSegmentExt**>(
-+            mesh->segments + mesh->segmentStride * firstData->segmentIndex + 44))->type;
-+        if (type == 5 || type == 3) {
++        intrusive_ptr<BatchMesh> mesh;
++        Application::GetInstance();
++        mesh = GS3DStuff::s_batchMesh;
++        const SSegmentExt* ext = *reinterpret_cast<SSegmentExt**>(
++            mesh->segments + mesh->segmentStride * firstData->segmentIndex + 44);
++        if (ext->getType() == 3 || ext->getType() == 5) {
 +            const b2Body* body = point->shape2->GetBody();
++            const float scale = body->GetMass() / 1000.0f;
 +            float energy = body->GetLinearVelocity().LengthSquared();
-+            energy *= body->GetMass() / 1000.0f;
++            energy *= scale;
 +            if (energy > 30.8641942f) {
 +                int i;
 +                for (i = 0; i < 5; ++i) {
 +                    if (PhysicAttributes::s_destructibleInfos[i].segmentIndex == -1)
 +                        break;
 +                }
-+                if (i < 5) {
-+                    PhysicAttributes::s_destructibleInfos[i].staticShape = point->shape1;
-+                    PhysicAttributes::s_destructibleInfos[i].shape = point->shape2;
++                if (i != 5) {
++                    DestructibleInfo& info = PhysicAttributes::s_destructibleInfos[i];
++                    info.staticShape = point->shape1;
++                    info.shape = point->shape2;
 +                    const b2Body* own = point->shape1->GetBody();
 +                    const b2Body* other = point->shape2->GetBody();
 +                    const float x = (own->GetPosition().x - other->GetPosition().x) * 100.0f;
 +                    const float y = (own->GetPosition().y - other->GetPosition().y) * 100.0f;
-+                    PhysicAttributes::s_destructibleInfos[i].velocity = other->GetLinearVelocity();
-+                    PhysicAttributes::s_destructibleInfos[i].push =
-+                        vector3df(x, y, 50.0f).normalize()
-+                        * PhysicAttributes::s_destructibleInfos[i].velocity.Length();
-+                    PhysicAttributes::s_destructibleInfos[i].segmentIndex = firstData->segmentIndex;
-+                    PhysicAttributes::s_destructibleInfos[i].count = 2000;
-+                    PhysicAttributes::s_destructibleInfos[i].Hit();
++                    info.velocity = other->GetLinearVelocity();
++                    info.push = vector3df(x, y, 50.0f).normalize() * info.velocity.Length();
++                    info.segmentIndex = firstData->segmentIndex;
++                    info.count = 2000;
++                    info.Hit();
 +                }
 +            }
 +        }
 +    }
 +    if (secondData && secondData->segmentIndex != -1) {
-+        intrusive_ptr<BatchMesh> mesh = Application::GetInstance()->getBatchMesh();
-+        const short type = (*reinterpret_cast<SSegmentExt**>(
-+            mesh->segments + mesh->segmentStride * secondData->segmentIndex + 44))->type;
-+        if (type == 5 || type == 3) {
++        intrusive_ptr<BatchMesh> mesh;
++        Application::GetInstance();
++        mesh = GS3DStuff::s_batchMesh;
++        const SSegmentExt* ext = *reinterpret_cast<SSegmentExt**>(
++            mesh->segments + mesh->segmentStride * secondData->segmentIndex + 44);
++        if (ext->getType() == 3 || ext->getType() == 5) {
 +            const b2Body* body = point->shape1->GetBody();
++            const float scale = body->GetMass() / 1000.0f;
 +            float energy = body->GetLinearVelocity().LengthSquared();
-+            energy *= body->GetMass() / 1000.0f;
++            energy *= scale;
 +            if (energy > 30.8641942f) {
 +                int i;
 +                for (i = 0; i < 5; ++i) {
 +                    if (PhysicAttributes::s_destructibleInfos[i].segmentIndex == -1)
 +                        break;
 +                }
-+                if (i < 5) {
-+                    PhysicAttributes::s_destructibleInfos[i].staticShape = point->shape2;
-+                    PhysicAttributes::s_destructibleInfos[i].shape = point->shape1;
++                if (i != 5) {
++                    DestructibleInfo& info = PhysicAttributes::s_destructibleInfos[i];
++                    info.staticShape = point->shape2;
++                    info.shape = point->shape1;
 +                    const b2Body* own = point->shape2->GetBody();
 +                    const b2Body* other = point->shape1->GetBody();
 +                    const float x = (own->GetPosition().x - other->GetPosition().x) * 100.0f;
 +                    const float y = (own->GetPosition().y - other->GetPosition().y) * 100.0f;
-+                    PhysicAttributes::s_destructibleInfos[i].velocity = other->GetLinearVelocity();
-+                    PhysicAttributes::s_destructibleInfos[i].push =
-+                        vector3df(x, y, 50.0f).normalize()
-+                        * PhysicAttributes::s_destructibleInfos[i].velocity.Length();
-+                    PhysicAttributes::s_destructibleInfos[i].segmentIndex = secondData->segmentIndex;
-+                    PhysicAttributes::s_destructibleInfos[i].count = 2000;
-+                    PhysicAttributes::s_destructibleInfos[i].Hit();
++                    info.velocity = other->GetLinearVelocity();
++                    info.push = vector3df(x, y, 50.0f).normalize() * info.velocity.Length();
++                    info.segmentIndex = secondData->segmentIndex;
++                    info.count = 2000;
++                    info.Hit();
 +                }
 +            }
 +        }
