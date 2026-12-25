@@ -1,9 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 37, 2026-12-26, 26 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
-2788 bytes as in retail, 2086 differing, 285 marked lines (attempt 17: 318). **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its
-verification.** `PhysicUpdateManagedBroadPhase.patch` is now a small change on top of the unit (attempt 23): 2772 bytes, but the code from the start to +0x3f0
-is retail's apart from the polarity of two branches (register numbers and stack offsets ignored). See "Round 36" at the end; the sections before it describe the older forms.
+**Current state (round 38, 2026-12-26, 30 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+2788 bytes as in retail, 2086 differing, 285 marked lines. **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its verification.**
+`PhysicUpdateManagedBroadPhase.patch` is attempt 27, on top of the present unit: 2756 bytes, 223 marked lines. The code from the start to +0x3ea is retail's apart from
+the form of two branches (register numbers and stack offsets ignored). See "Round 38" at the end; the sections before it describe the older forms.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -268,3 +268,41 @@ has 3630. The best set that can be explained by known predictors has 3958, so ch
 
 Tools checked: aligned listing, call targets, profile and inline dumps, block order simulator. Three attempts stay unused, because no form was predicted to give retail's order.
 Next step: find one helper that explains several rows of the table, for example an accessor that is still a call in both arms of the margin and of the limit.
+
+## Round 38, 2026-12-26 (r38-w6): four attempts, 30 in total, parked
+
+Attempt 23 was rebuilt unchanged with dumps: 2772 bytes, 2115 different, 361 marked lines. `trace` below is an empty function that is still a call when the branches are
+predicted (`PairTrace<int>::event`, an `extern template` member). It is artificial and only shows which estimates are needed.
+
+| Attempt | Change | Bytes | Different | Marked | `isProjectile` calls |
+|---|---|---|---|---|---|
+| 27 (**patch**) | as 23, a trace in the margin of 30, in the middle-of-the-box arm, in front of the margin test of the first ground branch and in the ground store | 2756 | 2072 | 223 | 2 |
+| 28 | as 27, the first water test written directly in the `if`; traces that give 50 percent to both height tests of the ground branch | 2788 | 2142 | 358 | 2 |
+| 29 | as 27, with `raisesGround` of attempt 25 | 2788 | 1981 | 341 | 2 |
+| 30 | as 28, the water test as in 27 | 2776 | 2122 | 286 | 2 |
+
+The first compile of attempt 28 stopped at a missing parenthesis; the row gives the corrected form.
+
+Attempt 27 has retail's instructions and block order from 0 to 0x3ea, apart from two branch forms at 0xce and 0xde (register numbers and stack offsets ignored). The marked count is the
+lowest so far. This agrees with three rows of the table in round 37 (29 percent for the margin of 30, for the middle of the box and for the margin test of the ground branch),
+but the traces were not tried one by one. The first row, 50 percent for the water test, is still untested: the direct form of attempt 28 gave 72 percent and made the code at
+0x9e to 0xb0 worse, while the 29 percent of attempt 27 gives retail's code there.
+
+**The third `isProjectile` call.** By the simulator it is made by the block reorder pass (`bbro`), which copies the block with the call (0x6fe) behind the reload of the
+owner for objects that are not characters (0x948). No form has shown the copy in a compiled binary yet. GCC copies a block of this size (8 bytes) only if
+
+- the edge from the block with the reload has a frequency of at least 10 of 10000, and
+- the join block has already been placed in another trace when the pass reaches the reload.
+
+The second `isProjectile` block, in the ceiling branch, has a lower frequency; there retail jumps back (0xab0), without a copy. In attempt 23 the edge has 4. In the simulator, on the dump of
+attempt 27, the copy appears for the ground branch only when the edge "height below the limit, to `isVehicle`" has 50 percent and "not a vehicle, to `isCharacter`" has 39, or
+39 and 39 together with 39 for the first height test. With 50 and 50 the frequency is high enough (12), but the order of the blocks prevents the copy, which attempt 30 confirms.
+39 percent is what an early return in front of a call gives. `raisesGround` should give it, but in attempt 29 the whole function gets 50 percent at its call, and the
+height and the ground vertices move to other registers.
+
+Remaining differences of attempt 27: the `isCharacter` block of the ground branch stands at 0x932 instead of 0x6cc; the order of the water arms (0x3ee to 0x440); the refilter loop
+(0x55c to 0x6be) and the car roof part (0x802 to 0xa52) as in round 36.
+
+Next step: early returns for the three height and type tests of the ground branch inside a function that keeps the height in r9, for example by returning the height or by including the store.
+
+Tools checked: aligned listing, call targets by listing, profile and block order dumps, block order simulator. Two attempts stay unused, because no form was predicted to give the three estimates.

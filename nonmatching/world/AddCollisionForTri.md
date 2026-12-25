@@ -168,3 +168,9 @@ frequency of the area test, as a share of the first body block (ours 2971 of 389
 
 Events behind the dot product tests raise the chance of returning from 39 to 61 percent. Even at all three tests the share stays at about 0.66 or more. Events in the returning arms move it the other way. So
 the device does not reach this window and was not compiled. The next step of round 36 stands. Attempts so far: 15.
+
+## Round 38, 2026-12-26 (r38-w1): rebuilt with dumps, no attempt used (15 in total), parked
+
+The saved source was rebuilt in the present unit: 1020 bytes, 381 different, 119 marked lines, 62 of 62 calls, no other function changed. What is left is still the choice inside p0 (retail spills Y, ours Z).
+The new finding of this round (pseudo register numbers follow the list of local declarations, and variables of inlined functions come first) does not help here: the priorities of the
+three components differ (650, 687 and 727), so the number is not used to break a tie. The next step of round 36 stands.

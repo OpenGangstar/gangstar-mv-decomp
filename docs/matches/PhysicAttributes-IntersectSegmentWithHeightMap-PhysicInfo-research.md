@@ -1,5 +1,30 @@
 # PhysicAttributes::IntersectSegmentWithHeightMap (PhysicInfo) research
 
+## Update 2026-12-26: matched
+
+Matched in round 38 (r38-w1) in `src/game/world/PhysicAttributes.cpp`, unit `tu-physic-attributes`, 4542 of 4542 bytes, exact after linking, after 20 attempts (4 in this round).
+
+| Attempt | Change | Different bytes |
+| --- | --- | ---: |
+| 17 | attempt 13 with a null test of `&info` at the end of the last loop's condition | 9 |
+| 18 | attempt 13 with a second counter in the last loop, used for the reads of `s_overlapping` | 5 |
+| 19 | 18, and in edge 2 `neighbors = s_neighbors[info.region]` before `region` | 8, all of them the slots of `region` and `surface` |
+| 20 | 18, and in edge 2 `s_neighbors` read into a local before `region` | 0 |
+
+Why it works:
+
+- Round 36 calculated that one more PHI in the header of the last loop gives the operand order of the edge 2 test. The second counter is such a PHI. GCC's value numbering
+  does not see that two counters are equal, so both live until the induction variable pass, which uses one candidate for both. No instruction is left. The late SRA pass then takes
+  1751, 6, 5 for `bc.Y` and 1944, 1945, 1946 for `bc.X`, as calculated.
+- The last five bytes were reload registers at the start of edge 2. Reload hands them out in rotation in insn order; retail's r0 for the offset of `s_neighbors` and r1 for `region` mean that
+  the table is read first. sched2 hides this in the final order of the instructions.
+- The test of attempt 17 is folded, but range propagation adds no PHI for the names it asserts, so nothing changes in the loop header.
+
+Inferred, with no direct proof in the binary: the second counter, and the by-value parameters of the `triangle3d` constructor. The second counter is a device that fits the evidence; the
+original loop may have carried another value.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN6glitch4core7plane3dIfEERKNS3_8vector3dIfEESB_PS9_SC_`
 (0x2b1204, 4542 bytes). No credit. The function is complete.

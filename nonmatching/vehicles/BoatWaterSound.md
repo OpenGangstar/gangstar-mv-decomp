@@ -143,3 +143,34 @@ targets agree with retail. The differences are the ones described above: the blo
 Tools checked, by calculation only: a test through an `int` helper (`> 0` or `!= 0`, about 72 percent, new in Moto this round) would give the plain value 105 * 0.72 - 53 = 23, still
 below the needed 26, and it is not natural for a clamp; early returns give 39 percent; a static or a constructor label has no place in the clamp.
 No form was justified. Attempts in total: unchanged (6 forms).
+
+## Round 37 (2026-12-26, r37-w4): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 466 bytes of code (468 with the filler), 26 differing lines, the same number of instructions as retail (201). In the final flow graph the block of the `== 1.0f` test
+has frequency 0, and the block that sets 1.0 and 1.1 goes to the end. The registers of `excess` and the unclamped value differ as before.
+
+Checked by reading and arithmetic only:
+
+- The next step of Round 33 (a constant temporary stored in the join block of a nested clamp) works only if the store can change what the reference reads, so it must be a store to the
+  value or to one of the two limits. A store to a member or to another local does not stop `phiprop`. In a natural source such a store is
+  a second clamp, and that is the sequence with frequency 0 again.
+- The tool that solved the drag in Moto (a late inlined helper with an explicit `return`) gives 39 or 61 percent. In a sequence this leaves 23 for the plain value, and 26 are needed.
+  In a nested helper the plain value gets about 39, but then all three values meet in one join and `dom1` threads the 0 too early.
+
+No form was justified. Attempts in total: unchanged (6 forms).
+
+## Round 38 (2026-12-26, r38-w7): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 201 instructions as in retail, 26 differing lines, the same places as in Round 37 (the block that sets 1.0 and 1.1, and the registers of
+`excess` and the unclamped value).
+
+Checked by reading and arithmetic only, with the tools that matched `Moto::UpdatePhysic` in this round:
+
+- A result that passes through a `float` and an `int` keeps the early passes from folding a test. The test for 1.0 here compares `volume` itself, so there is no result to convert.
+- Named values in place of inline calls in a condition raise an arm from 50 to 75 percent. Here every test is a plain comparison of a local, so no arm changes.
+- When a block has a single predecessor left after threading, GCC merges the two and keeps the frequency of the predecessor. So the block of the `== 1.0f` test would also get its frequency
+  (52) if the path of the plain value had a block of its own that is not empty until `dom2`. An empty one is removed before, and its frequency is lost. No natural statement for that block was found:
+  retail has no code there, and dead stores and copies are removed long before `dom2`.
+
+Next step: a source in which the plain value has its own statement up to `dom2`, or in which PRE moves the `== 1.0f` comparison to that path. For the second one the comparison would have to stay a
+separate `bool`, but `forwprop` folds an equality test of floats into the condition at once. No form was justified. Attempts in total: unchanged (6 forms).

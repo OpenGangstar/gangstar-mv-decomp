@@ -4,7 +4,8 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 28 attempts. The saved source is attempt 28, to be compiled with `-finline-limit=186`; see the section of round 35 at the end.
+Status: nonmatching, 43 attempts. Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
+`continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
 
 | attempt | size | frame | instruction ratio | change |
 |---|---|---|---|---|
@@ -342,3 +343,113 @@ Form 28 was rebuilt unchanged with dumps: 4800 of 4840 bytes. 81 percent of the 
   the order of the PHIs in that loop header must differ.
 
 Next: a form in which other variables, or `d` in another way, pass through the header of the j loop. No such form is suggested by the listing, so no attempt was used. The limit 186 was not questioned again.
+
+## Round 38 (2026-12-26, r38-w2): attempts 29 to 33, thirty-three in total, parked
+
+Attempt 28 was rebuilt unchanged first (4800 bytes, the same object as before). All forms use `-finline-limit=186`. The differing bytes are counted by position without the relocated ones. The
+ratio compares the disassembly aligned by instruction, first with registers and then with registers masked; it is not the ratio of the earlier sections. The last column counts the aligned
+lines that differ in the same two ways.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 28 | rebuilt | 4800 | 2302 | 0.813 / 0.944 | 481 / 205 |
+| 29 (saved) | attempt 28 with the search as `for (unsigned int k = 0;; ++k) { if (k >= merged.size()) break; if (merged[k] == i) { isMerged = true; break; } }` | 4800 | 1506 | 0.837 / 0.954 | 420 / 164 |
+| 30 | attempt 28 with `while (k < merged.size() && merged[k] != i) ++k; if (k < merged.size()) continue;` | 4848 | 3107 | 0.500 / 0.845 | 1424 / 568 |
+| 31 | attempt 30 with the size and the list in locals before the loop | 4816 | 2518 | 0.606 / 0.852 | 1074 / 538 |
+| 32 (patch) | attempt 28 with `for (unsigned int k = 0; k < merged.size(); ++k) if (merged[k] == i) goto nextTriangle;` and the label at the end of the outer loop's body | 4818 | 2403 | 0.807 / 0.874 | 632 / 494 |
+| 33 | attempt 32 with `MappedPositions::operator[]` returning the vector by value | 4818 | 2550 | 0.769 / 0.850 | 730 / 587 |
+
+What the dumps show:
+
+- The register rotation at the start of the function follows the order of the blocks in the insn chain, because reload takes its scratch registers in turn. The search for `i` in `merged`
+  decides that order. In attempt 28 the edge of a hit is the first one at the join behind the search. vrp1 threads both edges, keeps the original block for the first edge, and puts the code
+  that follows the search in a copy at the end of the chain. Retail has that code inside the chain.
+- Retail needs three things together: the test at the bottom of the search loop, the copies of the peeled first round at the end of the chain, and the code behind the search inside the chain.
+  Attempt 29 gives only the third. Attempt 32 has no join and gives all three: 0x0 to 0x520 equal retail with the stack slots, except that 0x43a and 0x43e use r3 for r1.
+- A `&&` in the condition of the search becomes a temporary with an estimate of 50 percent. That makes the search loop cold (attempts 30 and 31).
+- In attempt 32 the triangle branch is laid out inline at 0x55a and not at the end of the function. The block behind the search has the frequency 450 in place of 440, and the head of the
+  triangle branch then ties at 4 with the exit of the j loop. The block order simulator reproduces attempts 29 and 32 exactly. In it, a frequency of 3 for the head of the triangle branch, or of 5
+  for the exit of the j loop, gives retail's order there. Joining the two angle tests of the triangle in one condition does not, by simulation.
+- The operand order of the corner comparisons depends on the SSA versions that the sra pass gives to the members of `b` and `c` in the header of the j loop. The lower version comes first. Retail
+  needs a version below those of the corners (about 1030 to 1140) for `b.X`, and higher ones for the other five members. In attempt 32 they are b.X 1347, b.Y 6, b.Z 261, c.X 4, c.Y 1353 and
+  c.Z 1350, so four of the six are wrong. The pass takes released versions, first for `merged` (13), then for `b` (9) and `c` (9), and the ch pass released most of them from the loop headers. In the
+  list of attempt 32 no order of declaration of `merged`, `b` and `c` gives all six.
+- Attempt 33 was meant to leave `normal` out of the memory partition, which would release more versions. The alias dump shows that the partition takes all 17 symbols in one step in both forms,
+  so the number of loads does not matter here.
+
+Next step: start from attempt 32, since its first part is retail's. Look for a form of the triangle branch or of the end of the j loop that breaks the tie of the two frequencies, and measure
+the comparisons again after that. One attempt of this visit was left unused, because no form was justified.
+
+## Round 39 (2026-12-26, r39-w2): attempts 34 to 37, thirty-seven in total, parked
+
+Attempts 29 and 32 were rebuilt unchanged first and gave the same objects as before. All forms use `-finline-limit=186`. The columns are those of round 38. No linked run was made, and the unit in `src` is unchanged.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 34 (patch) | attempt 28 with the four vectors `a` to `d` declared in front of the four index reads | 4796 | 1555 | 0.848 / 0.957 | 385 / 154 |
+| 35 (patch) | attempt 34 with the four lengths and the angle loop in an inline helper `isThinQuad(const vector3df* sides)` that returns from inside the loop | 4784 | 1555 | 0.842 / 0.935 | 418 / 245 |
+| 36 | attempt 35 with the lengths computed in the caller and passed as a second pointer | 4792 | 1564 | 0.828 / 0.930 | 498 / 263 |
+| 37 | attempt 35 with the helper taking the four sides as `const vector3df&` and holding the array `sides` itself | 4808 | 1565 | 0.819 / 0.949 | 496 / 179 |
+
+**The first cause is solved by the order of the declarations.** The block order simulator gives retail's complete order only if the code behind the search has a frequency of about 408 to 448 and the block of the
+thin-quad `continue` (retail 0x1290) has 1 or 2. So the search ends in a joined flag (440), not in a `goto` (450, attempt 32). The chain order that spoiled attempt 28 goes away when the vectors are declared before the
+index reads: the label of their constructor keeps the block in place, and the copy at the end of the insn chain holds only dead stores and disappears. In attempt 34 the bytes 0x0 to 0x520 equal retail's, except for the stack slots
+32 and 36, which are exchanged, and r1 in place of r3 at 0x43a and 0x43e.
+
+**The thin-quad block depends on a copy of the start pointer of `merged`.**
+
+- In attempts 34 and 37 the pass out of SSA form leaves a copy `merged$_M_start = ...` on the two thin edges. The block that it makes for them gets what is left of the 880 of the outer join after the integer frequencies of all other
+  edges are taken off, which is 15. It then stands too early (0xffc in attempt 34).
+- In attempt 35 the versions of the pointer are coalesced, the edges go to the join directly, and the block stands at retail's place with retail's instructions (`mov r5, fp`, `bl 438` at the end).
+- The helper is inferred. The difference comes from the SSA versions of the members of `merged`, so attempt 35 does not prove that retail has a helper.
+
+**What is left is the handing out of SSA versions in the late SRA pass (073).** It decides three things: the coalescing above, the operand order of the corner comparisons (0xc26 to 0xc44 and others), and through them the registers.
+
+- The pass takes released versions from a list, 13 for `merged`, then 9 for `b` and 9 for `c`, three for each member (header, latch and exit of the j loop). The headers of the six members therefore take the places 1, 4, 7, 10, 13 and
+  16 behind those of `merged`. Retail needs a low version only at place 7 (`b.X`).
+- In attempts 34 and 35 the low versions form a run of six in that list: the three members of `d`, then `id`, `ic` and `ib`, which are released from the header of the j loop. A run of six always covers two of the six places. It cannot
+  give retail's pattern, however far the list is shifted.
+- So in retail the members of `d` are not in that run. Either `d` is split in the late pass too, like `a`, `b` and `c`, or its versions are high. If `d` is late, the list has to be 4 or 5 entries longer in front of the run. This is a calculation on the
+  list of attempt 34, not a measurement.
+
+Other differences of attempt 34 are listed for the next visit: the address of `lengths` (retail sp+52, ours r5) and the copy of the loop index at sp+0, the tails of the two `push_back` calls (one `memcpy` call in place of two), the store
+order of the shorts at 0x1064 and 0x1226, and the slots 196 and 204. In attempt 37 the constructor loop of `sides` has separate registers for its bound and for the address of `lengths`, as retail has at 0xd90 to 0xda8.
+
+Next step: a natural form in which the address of `d` is passed to a call that the early inliner leaves alone, as `transformVect` does for `a`, `b` and `c`. Compute the list of released versions from the dumps 070t.ch and 073t.sra before anything is
+compiled. None is suggested by the listing, so two attempts of this visit were left unused.
+
+## Round 40 (2026-12-26, r40-w1): attempts 38 to 43, forty-three in total, parked
+
+Attempt 34 was rebuilt unchanged first and gave the same object as before. All forms use `-finline-limit=186`. The columns are those of round 38: in the last two, the first value counts registers and stack slots and the second does not.
+No linked run was made, and the unit in `src` is unchanged.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 38 | attempt 34 with a struct `SCollisionCorner` (index and position, constructor sets the index to 0xffff) for `a` to `d`, and the choice of the free corner with the barycentric test in a helper `mergeNeighbour`, called once in the j loop | 4850 | 2543 | 0.552 / 0.810 | 1332 / 699 |
+| 39 | attempt 38 with `j = 0` in place of `d.index = 0xffff` in the else arm of `i < count - 1` | 4850 | 2544 | 0.553 / 0.810 | 1324 / 697 |
+| 40 | attempt 39 with `int j = 0` in front of the test and `isMerged = false` in the else arm; object identical to attempt 39 | 4850 | 2544 | 0.553 / 0.810 | 1324 / 697 |
+| 41 (patch) | attempt 40 without the else arm | 4844 | 2480 | 0.587 / 0.859 | 1152 / 491 |
+| 42 | attempt 41 with the whole j loop in a helper that returns `j` | 4896 | 2429 | 0.677 / 0.843 | 1021 / 596 |
+| 43 | attempt 41 with `mergeNeighbour` returning whether `d.index` was set, through `return true` and `return false` | 4852 | 2513 | 0.627 / 0.848 | 1030 / 563 |
+
+None is better than attempt 34 (4796, 1555, 0.848 / 0.957, 385 / 154). That stays the best base by every measure except the size, where attempt 41 is 4 bytes from retail.
+
+**The operand order of the corner comparisons is reproduced (attempts 39, 40, 41 and 43).** The cause named in round 39 is confirmed by the dumps:
+
+- `d` has to be split into scalars in the late SRA pass, together with its index. A helper that takes the corners by reference and is inlined late does that.
+- The pass takes released versions from a last-in, first-out list: 13 for `merged`, then three for each member of `b`, `c` and `d` (header, latch and exit of the j loop), with the members of one corner in reverse order of
+  their first access. With the index in the same struct as the position, the one low version of the list lands on `b.X`, and the others are high.
+- In attempt 38 `c.Z` still gets a low version. In attempt 39 `j` has no PHI at the header of the outer loop, which shifts the list by one, and all six members are as retail needs them.
+- The versions were calculated from the dumps before attempts 38 and 39 were compiled, and the result agreed. This shows that such a form gives retail's order. It does not prove that retail has this struct or this helper; both are inferred.
+
+**What is left is the block order.** All these forms lay out the head of the triangle branch inline at about 0x55a and not at the end of the function.
+
+- In attempts 38 and 39 the empty else arm outlives the early passes, because `d.index` is in memory and `j` has its address taken by `push_back` until pass 052. When it is removed, the edge that skips the j loop
+  is the first one at the join. In attempt 40 the arm is gone in 030t, but the skip edge is the first one there too, and the object does not change.
+- In attempt 41 an edge of the j loop comes first in 054t and 064t, as in attempt 34, but the triangle branch still stands inline. So the order of the edges alone is not the cause.
+- The profile of attempt 41 differs from that of attempt 34 inside the j loop. The early-return prediction (39 / 61 percent) applies to the edges that go to the return block of the helper. Attempt 43 removes it: most of the frequencies in
+  the choice of the corner return to those of attempt 34 (62, 31, 16, 8), and the triangle branch still stands inline. So that prediction is not the only cause either.
+- The remaining cause is not known. Attempts 38 to 43 also differ from retail in the registers of the j loop. That was not traced to a cause.
+
+Next step: rebuild attempts 34 and 41 and compare the passes from 064t to 117t at the join behind the j loop and at the test of `d.index`, to find which copy of the join becomes the head of the triangle branch and where its frequency
+comes from. A form is worth compiling only when the block order simulator puts the triangle branch at the end with the versions above unchanged.

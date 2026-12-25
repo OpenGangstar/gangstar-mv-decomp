@@ -1,4 +1,37 @@
-# Character.cpp near misses measured in the merged translation unit
+# Character::pollForCover()
+
+## Update 2026-12-26: matched (round 39, r39-w3, attempts 37 to 39, 39 in total)
+
+`_ZN9Character12pollForCoverEv` (0x311734, 2616 bytes) stands in `src/game/characters/Character.cpp`. The whole unit `tu-character` is
+EXACT in a linked run, with no change to the unit's flags. The saved sources and patches of the earlier forms were removed; they are in the
+history before this commit. The rest of this file is the old note of the directory `nonmatching/characters/CharacterTuNearMisses`, which also
+covers other functions of the unit. They are all matched.
+
+| Attempt | Change | Size | Differing | Equal instructions of 1171 |
+| --- | --- | ---: | ---: | ---: |
+| 37 | 36 with the reset test of the polygon arm in a named `const bool restart` | 2616 | 203 | 1160 |
+| 38 | 37 with `m_type` read once into a local `type` | 2616 | 217 | 1146 |
+| 39 | 36 with a fourth empty `trace` call behind the `if` that resets the two flags | 2616 | 0 | 1171 |
+
+- The branch at +0xa0e needs 50% on its edge to the end of the helper. The early return estimate (39%) applies when the failed test leads straight to the
+  return block and that block is not the next one. The call puts another block in between while the branches are estimated.
+- Attempt 37 is a natural form that gives the same frequencies and the right branch. Its joined flag releases one more SSA name, so the y of the first corner
+  gets a recycled low version (461 instead of 837) in the late `sra` pass. The operands of `half.y + first.y` are then exchanged, and
+  r7 and sl with them. Attempt 38 was meant to release one name less. It does not: the `vrp1` pass always empties the list of free names before it adds
+  its assertions, so names released earlier do not count, and two stack slots were exchanged as well.
+- Another natural form was excluded without a compile: the polygon arm in front of the circle arm. The last reload before the end of the
+  helper would then be in the circle arm and use r1. The next one, at +0x1c2, would take r2, which is free there. Retail has r0, which follows from
+  r3 in the polygon arm.
+
+**What is natural and what is inferred.** The statements, tests, constants and field accesses are retail's. Retail holds no evidence for the following parts, which are
+marked in the source:
+
+- `CharacterTrace` with four `trace` calls of an empty function (behind the sensor test, in the else arm of the cover test, in the else arm of `if (bestShape)`, and behind the
+  reset of the polygon arm). They leave no code and only steer the branch estimates.
+- The extern template `CharacterCover` with `applyCover`, `setEdge` and the struct `Edge`: the code behind `if (bestShape)` as functions that GCC inlines late.
+- The names and the split of the inline helpers `canUseAsCover`, `resetCover` and `toVector3d`.
+
+## Character.cpp near misses measured in the merged translation unit
 
 These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
@@ -10,7 +43,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `pollForCover()` | 0x311734 | 2616 / 2616 | 252, see round 37 | 30 |
+| `pollForCover()` | 0x311734 | 2612 / 2616 | 38, see round 38 (matched in round 39) | 36 |
 
 ## Remaining differences
 
@@ -549,3 +582,42 @@ Left over:
 
 Next step: form 28 with a helper that gets no reference to a local at all, for example the normal read back from `coverNormal` and the index through a value that is not a parameter. Points 1 and 2 should both follow from the time at
 which the locals are split. Compare the `esra` and `sra` dumps of forms 25 and 28 first.
+
+## Round 38 (r38-w4)
+
+### `pollForCover` (6 attempts, total 36, parked: one branch sense is left)
+
+Form 30 was rebuilt unchanged first (2616, 252). The saved source now holds form 36. `pollForCover-28.patch` applied to form 30 and was removed; both are in the history before this commit.
+
+| Attempt | Change | Size | Differing | Equal instructions of 1171 |
+| --- | --- | ---: | ---: | ---: |
+| 31 | 30 with the normal passed as two floats, both debug tests written out, the polygon corners fetched by a helper | 2612 | 1829 | 1088 |
+| 32 | 31 with the height test as a named bool set by `if`, `else if`, `else`, `bestDistance` declared before `bestShape`, the edge sum in a helper | 2616 | 310 | 1148 |
+| 33 | 32 with the index by value, and the whole edge calculation in the member `setEdge`, which takes the corners by reference | 2612 | 182 | 1141 |
+| 34 | 33 with `bestPoint` declared first and `state` before `bestIndex` | 2612 | 70 | 1139 |
+| 35 | 34 with `bestPoint` back behind `bestShape`, `coverNormal.set(...)`, and `coverDestination` calculated in the helper from x and y | 2612 | 47 | 1162 |
+| 36 (saved) | 35 with the z of the point passed as well, and the index passed in a struct with one member | 2612 | 38 | 1169 |
+
+Form 36 has all 1169 of its instructions in common with retail. Retail has two more at +0xa14, `b` to +0x9d4 and a `nop`. The other differing bytes are offsets that move by four behind it. All 102 call targets agree.
+
+**The difference that is left.** It is the test of `coverMovingRight` at +0xa0e. Retail jumps to the end of the function when it is zero and then has a jump to the reset block. Form 36 jumps to the reset block when it is not zero.
+`bbro` turns a conditional jump around if neither successor follows and the jump is taken less than 50% of the time. The failed test leads to the return block of the helper, so it has the early return estimate and 39%. Retail needs 50% or more.
+
+Solved, seen in the dumps and then in the listing:
+
+- **The branch at +0x63a** has the same cause. In a helper the first `isCurrentPlayer()` edge gets 39%. Written out in the function it gets 50%.
+- **The reload rotation at +0x254 to +0x2b0** went away in form 32. The height test there is a bool that is set in three arms. Form 32 changed other things too, so the bool is the likely cause and not a proved one.
+- **The order of the copies of the best values** follows the PHI order: `bestDistance`, `bestShape`, `bestIndex`. The versions follow the order of declaration, but in some forms a variable moves to the front, as if its place in a hash table were taken. In form 32 it was `bestShape`
+  and in form 33 `bestIndex`. Form 34 exchanged `state` and `bestIndex`, so that `state` moved instead.
+- **The stack slots of the best point and the hit position** depend on recycled SSA versions. `esra` takes them from the list of names freed by `forwprop1` and `ccp1`. It uses three for each scalar with a PHI, in the order edge, normal, point z, y, x.
+  Retail needs version(x) < version(y) in the loop header, y below the products of `normal * 30`, and both above the versions of the hit position. Each inlined constructor or assignment behind the loop puts one name at the front of the `ccp1` part.
+  Two names for the normal and four for the destination miss the window; one name in total hits it. That is why `set` and the calculation in the helper are used. This explains the slots. It does not show how the original was written.
+- **The polygon code** needs `first` to be split into scalars after the helper is inlined. `setEdge` is large enough not to be inlined early, so the corners keep their address until the late `sra` pass.
+- **The compare at +0x8e0.** GCC folds the compare when it inlines the helper and puts the lower version first. A plain int is replaced by the PHI of the loop, which is always lower than the loaded `coverDirection`. In the struct the index becomes a
+  scalar only in the late `sra` pass, when the PHI at the loop exit has a high version. The two scalars of the struct also take the two low free names that the x of the first corner had received.
+
+**Inferred source** in form 36: `CharacterTrace` with three `trace` calls, the extern template `CharacterCover` with `applyCover`, `setEdge` and the struct `Edge`. Retail holds no trace of these names.
+
+Next step, calculated and not compiled: a call `trace(CharacterTrace<int>::event);` in `applyCover` behind the `if` that resets `coverMovingLeft` and `coverMovingRight`, still inside `if (self->coverDirection != edge.index)`. The failed tests of `coverEntered` and
+`coverMovingRight` then lead to a block with a call and not to the return block. They should lose the early return estimate and get 50%, which is enough for retail's branch. `coverEntered` also goes from 61% to 50%, so check that the
+blocks behind it keep their order (their frequencies are 6, 2 and 5 now). The call leaves no code, but it would be a fourth inferred one. First look for a natural form that gives this test 50%.

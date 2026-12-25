@@ -245,3 +245,34 @@ index `i` comes before the address of `turn`. Rounds 29 to 35 changed the arm as
 - The other solution of the simulation: the first loop at 1.1 to 1.2 times and the later two loops at 0.85 to 1.0 times today's frequency.
 
 Next: a natural form of the first polygon loop that is estimated at about 83 percent (tested at the top) or 79 percent (tested at the bottom), on top of attempt 22. A test that exists only for its estimate was not tried.
+
+## Round 38 (2026-12-26, r38-w2): nothing compiled, 22 attempts in total, parked
+
+Only the saved dumps and the allocator simulation of round 37 were used.
+
+- If only the first polygon loop is changed, its body still needs a frequency of about 4780 to 4860. In these loops the guessed number of iterations decides alone; the other estimates are printed as ignored. It gives
+  3, 4 or 5 times the frequency in front of the loop, so 4.8 times cannot come from it. Without a known array bound the call in the body counts too when the test is at the top (29 percent), which makes the loop colder.
+  With the test at the bottom that estimate is missing, and attempt 20 measured 7.1 times. No usual source form was found between these values.
+- The simulation has a second solution. It gives all of retail's high registers if the whole polygon arm has 1.20 to 1.24 times its present frequency (about 1200 to 1230 instead of 995) and the two later loops
+  stay near their present one (0.905 to 0.98 times at 1.20, up to 1.025 at 1.22 and 1.065 at 1.24). The circle arm may then have 0.78 or 1.0 times its present frequency.
+- 61 percent for the polygon arm and three rounds instead of four in the later loops would fit (1.22 and 0.915). These numbers are a calculation. No source is known that gives either of them. The 50 percent of today comes
+  from the joined result of the two `strstr` tests, where the call estimates of both arms cancel.
+
+Next: look for a form of the circle test that estimates the polygon arm at 60 to 62 percent. Without one, no further attempt is justified.
+
+## Round 39 (2026-12-26, r39-w2): no attempt, 22 in total, parked
+
+Both saved forms were rebuilt unchanged with dumps in today's unit: attempt 4 gives 1456 bytes with 673 differing and 271 lines, attempt 22 gives 1448 bytes with 742 differing and 248 lines, as before. The call targets of attempt 22 agree with
+retail (62 of 62, the only other name is the stand-in for the clone at 0x2914c4). The remaining cause is still the one weight of rounds 37 and 38.
+
+The profile dump of attempt 22 lists the estimates: 28 percent (comparison), 61 percent (early return) and 29 percent (call) for `count == 4`, and 71 and 29 percent (the two calls behind the test, which cancel) for the joined result of the two
+`strstr` tests. The tools of round 39's list were checked by calculation against the 60 to 62 percent that the polygon arm needs:
+
+- A flag or a bool helper stays at 50 percent, because both arms begin with a call. Negating it and exchanging the arms changes nothing for the same reason.
+- `int` compared with `> 0` or with 1 gives 72 to 73 percent for one arm (1433 or 537 in place of 1200 to 1230; attempt 10 measured 537). A plain pointer test gives 15 percent (attempts 6 and 11).
+- `if (x) {...} if (!x) {...}` gives the second arm 29 percent of 1990, because the call estimate no longer cancels. That is too cold.
+- The early return estimate alone would give exactly 61 percent, but in the forms measured so far it only stands on the edge that goes straight to the return block. Both arms contain code, so neither edge does. An own return in an arm also takes
+  the estimate away from `count == 4` (attempts 7, 9 and 18).
+- The other known estimates (10, 85, 80 percent) do not combine to 60 to 62 percent with these.
+
+Next: something in the circle test that carries the early return estimate for the polygon arm while `count == 4` keeps its own. No such form is known.

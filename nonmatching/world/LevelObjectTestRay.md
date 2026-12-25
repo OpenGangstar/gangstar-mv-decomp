@@ -15,6 +15,113 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r40-w4): slot model, attempts 30 and 31, parked
+
+Total attempts: 31. **The saved source is still attempt 26.** Two of the six allowed attempts were used. The work stopped there because no remaining
+form improves both the slots and the block order in the simulation.
+
+### Stack slot model
+
+The model reproduces all 140 spilled values and all 53 slots of forms 26 and 30, with no wrong slot:
+
+1. The frequency of a spilled value is the sum over its references of `max(1, block frequency / 10)`.
+2. The values are sorted by frequency, highest first; equal frequencies go by the lower register number. Each takes the first slot whose compressed live
+   ranges do not conflict.
+3. The slots are sorted by the summed frequency of their values. Slot `k` lies at `24 + 4 * k`, minus 4 for each earlier slot whose value lives in
+   the incoming argument area (`hitPoint`, `freePoint`, `hitShape`, `hitNormal`).
+
+### What the retail slots need
+
+Retail's slot order was turned into inequalities between block frequencies (block numbers of the 192r.dce dump of form 26). These are fits, not proofs:
+
+| Code | Form 26 | Retail needs about |
+| --- | --- | --- |
+| Everything behind the three `continue` tests at the loop head | 1411 | 2010 (factor 1.43 to 1.51) |
+| Vehicle capsule block 203 | 125 | 200 or more, so another factor 1.12 to 1.22 |
+| Mesh blocks 101 and 103 | 52 and 44 | 110 to 180, near half of the segment arm |
+| Box height selection 111 | 247 | 130 to 180 |
+| Accept arm of the `closest` test 180 | | at most 50 to 60 |
+| Back-hit body 160 and the code behind the TestPoint tests 73 | | twice form 26 |
+| Entry block against outer loop | 20 | 30 to 49 |
+
+The factor 1.43 has a natural source. The first `continue` test contains calls, so as one `||` expression it becomes a bool that is predicted at 50
+percent. As fully nested `if` statements each test is a direct branch and 7053 of 9900 survive instead of 4950. The other rows have no source that
+the dumps justify, apart from inferred `trace` calls.
+
+### Attempts
+
+| Attempt | Change from attempt 26 | Size | Equal of 3369 | Different lines | Stack operands equal |
+| --- | --- | --- | --- | --- | --- |
+| 26 | base | 7908 | 2835 | 1370 | 291 of 588 |
+| 30 | first `continue` test as nested `if` statements; joined `if (TestPoint(p1) && TestPoint(p2))`; redundant inner `if (backHit)` removed; `trace` in the accept arm of `closest > fraction`, behind the polygon `TestSegment` test and in the `else` of `info->low == kNoLow` | 7900 | 2752 | 1461 | 357 of 558 |
+| 31 | as 30, without the nested `continue` test and without the two polygon `trace` calls | 7968 | 2395 | 3102 | 34 of 507 |
+
+"Stack operands equal" counts, among the aligned instructions with an `sp` operand, those with the same operand.
+
+- Attempt 30 confirms the slot half of the model: the slot violation falls from 53 to 38 and more stack operands agree. The block order gets worse
+  (score 221 of 303, form 26 has 234 of 305). The model had promised 248, so its prediction of the order across a source change is not reliable. It is
+  exact only on the dumps of the form itself.
+- Attempt 31 was predicted from the dumps of form 26 as slightly better in both (order 242, slot violation 50). It is much worse, because the
+  allocation changes: 107 values live in memory instead of 94, `count` gets r11 and `low` is spilled. The simulation of form 26 keeps the set of spilled
+  values fixed and cannot see this. Attempt 27, also with the joined test and without the nested `continue` test, lost ground in the same way (2402
+  equal). Attempt 30 has the joined test together with the nested one and keeps the allocation of form 26.
+
+On the dumps of attempt 30, three 500-step random searches over the branch probabilities reached at best order 246 with slot violation 18. That needs
+six changes at once with no known source, among them the `owner` test in front of `isVehicle` at 85 percent (now 70), the entry test of the loop over
+`body->shapeList` at 61 percent (now 91), the second TestPoint test at 15 percent (now 29) and the `useMesh` test at 71 percent (now 50).
+
+Combinations of up to four simpler levers (polygon `trace` calls removed, accept `trace` removed, `owner` at 85 percent, `isVehicle` at 61, 71 or 85
+percent, `frontHit` at 29 percent) stay between order 221 and 223 at best. Attempt 30 without the two polygon `trace` calls simulates at order 223 and
+slot violation 37. It was not compiled, because its order is still below that of form 26.
+
+### Next step
+
+Start from attempt 30 without the polygon `trace` calls. The `owner` test is at 70 percent and not 85 because the block behind it contains the call of
+`isVehicle`; a form in which that call stands in a later block would give 85. Any new form should keep the nested `continue` test if the TestPoint
+tests are joined. A model of which values are spilled is missing.
+
+## Update 2026-12-26 (r38-w3): attempts 27 to 29, parked
+
+Total attempts: 29. **The saved source is still attempt 26**, which was rebuilt unchanged with dumps first (7908 bytes, 2835 of 3369 aligned
+instructions equal, 1370 different lines in the listing comparison). Three of the six allowed attempts were used. None of the three new forms is better, and
+the remaining ideas have no source that the dumps justify.
+
+Block numbers are those of the 192r.dce dump of form 26: 71/72 the two TestPoint tests, 73-95 the code behind them, 96-110 the segment and mesh
+arm, 111 the test of `frontHit`, 112-157 the front-hit arm, 158-178 the back-hit arm, 179-181 the `closest` test, 207-234 the polygon case.
+
+| Attempt | Change from attempt 26 | Size | Equal of 3369 | Different lines |
+| --- | --- | --- | --- | --- |
+| 27 | joined `if (TestPoint(p1) && TestPoint(p2)) { trace; ... } else { ... }`, `trace` in the null-owner arm behind it, after `if (high < exit) continue;` in the front-hit arm and in the last `else` of `backHit`; redundant inner `if (backHit)` and both calls of the back-hit arm removed | 7948 | 2402 | 2842 |
+| 28 | redundant inner `if (backHit)` removed (its `trace` kept), `trace` in the accept arm of `closest > fraction` | 7888 | 2833 | 1360 |
+| 29 | `trace` behind the polygon `TestSegment` test, in the `else` of `info->low == kNoLow`, and in the accept arm of `closest > fraction` | 7896 | 2833 | 1389 |
+
+`trace` is the empty late-inlined call `trace(RayTrace<int>::event)`; every use of it is inferred.
+
+What was found:
+
+- The case order at +0xe06 is not a separate cause. Retail and attempt 26 both test type 0 and then type 1; only the distance to the polygon block
+  differs, because the small block at +0xeb8 lies in front of it.
+- The bbro simulator reproduces the order of attempt 26 (a difference only in the tail). A search over the branch estimates compared the simulated order
+  with retail's (305 pairs at most). Attempt 26 has 236. With free block frequencies the best result was 277. It needs the blocks behind the two
+  TestPoint tests at about twice their frequency (119 to 142 instead of 59), the back-hit arm at about twice its frequency (36 instead of 18), and both null-owner
+  blocks (75 and 110) at about 50.
+- A joined TestPoint condition gives the frequency 119, but it is wrong: attempt 27 shows that the later arm blocks fall to 83 percent, the order
+  gets worse, and stack slots and registers change through the whole function. Keep the nested tests.
+- A back-hit arm of 36 changes the register choice for `step.Z` and the exit height again (attempts 25 and 28). The note of attempt 26 allows 10 to 29 or 40 to 49.
+  39 percent of 123 would be 48, but no source with that estimate is known at this place.
+- Attempt 29 reached the calculated frequencies (209: 10, 180: 63), and the simulated score rose from 236 to 249. The real code did not gain an equal
+  instruction. The simulated order score alone is therefore not a sufficient reason for a compile.
+- An `int` that holds the TestPoint result and is tested with `> 0` (73 percent) was only calculated: 212 for the first test and 233 for the second, both
+  lower than 236. It was not compiled.
+- Stack slots: the frequency of a spilled value is the sum of its references times the block frequency divided by 10. This reproduces nearly all slots of attempt 26.
+  Compared with retail, six neighbouring pairs of values are in the wrong order there: `slopedIsTop` (117) and `maxTop` (118), `maxTop` and the
+  address of `segment` (122), `segment` and the address of `normal` (136), the address at sfp-140 (46) and `minBottom` (65), `minBottom` and `low` (77), and
+  `slopedNormal.X` (15) and `closestNormal.Z` (22). A lower box arm (111 at about 175 instead of 247) and a lower accept arm (180 at 18 instead of
+  109) remove most of them in the calculation. The assignment of retail's slots to these values was inferred from the aligned instructions.
+
+Next: find a source in which the code behind the nested TestPoint tests has about 119 while the first block of the segment arm stays at 350, and in which the
+back-hit arm has 40 to 49. Check slots and order together before the next compile.
+
 ## Update 2026-12-26 (r37-w7): attempts 24 to 26, parked
 
 Total attempts: 26. **The saved source is now attempt 26** (7908 bytes, the size of retail). Attempt 23 was rebuilt unchanged with dumps first (7944 bytes).

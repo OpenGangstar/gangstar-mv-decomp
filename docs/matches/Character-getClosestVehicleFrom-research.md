@@ -2,7 +2,7 @@
 
 Update 2026-12-25: matched (round 36, r36-w5, attempts 27 to 29, 29 in total). `_ZNK9Character21getClosestVehicleFromEb` (0x30cdbc, 588 bytes)
 stands in `src/game/characters/Character.cpp`; the whole unit `tu-character` is EXACT. The earlier forms are in
-`nonmatching/characters/CharacterTuNearMisses/README.md`.
+`docs/matches/Character-pollForCover-research.md`.
 
 | Attempt | Change | Size | Differing |
 | --- | --- | ---: | ---: |

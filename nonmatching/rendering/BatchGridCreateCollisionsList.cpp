@@ -1,6 +1,6 @@
 // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
 // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
-// candidate (attempt 28) added.
+// candidate (attempt 29, compile with -finline-limit=186) added.
 //
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
 // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
@@ -1241,7 +1241,11 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
     TriangleVector merged;
     for (int i = 0; i < count; ++i) {
         bool isMerged = false;
-        for (unsigned int k = 0; k < merged.size(); ++k) {
+        // Inferred: the exit test stands inside the loop so that the exit without a hit comes first
+        // at the join behind it (round 38).
+        for (unsigned int k = 0;; ++k) {
+            if (k >= merged.size())
+                break;
             if (merged[k] == i) {
                 isMerged = true;
                 break;

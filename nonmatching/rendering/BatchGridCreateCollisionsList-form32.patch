@@ -1,0 +1,44 @@
+--- a/BatchGridCreateCollisionsList.cpp
++++ b/BatchGridCreateCollisionsList.cpp
+@@ -1,6 +1,6 @@
+ // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
+ // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
+-// candidate (attempt 29, compile with -finline-limit=186) added.
++// candidate (attempt 32, compile with -finline-limit=186) added.
+ //
+ // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
+ // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
+@@ -1240,20 +1240,12 @@
+     vector3df normal;
+     TriangleVector merged;
+     for (int i = 0; i < count; ++i) {
+-        bool isMerged = false;
+-        // Inferred: the exit test stands inside the loop so that the exit without a hit comes first
+-        // at the join behind it (round 38).
+-        for (unsigned int k = 0;; ++k) {
+-            if (k >= merged.size())
+-                break;
+-            if (merged[k] == i) {
+-                isMerged = true;
+-                break;
+-            }
++        for (unsigned int k = 0; k < merged.size(); ++k) {
++            if (merged[k] == i)
++                goto nextTriangle;
+         }
+-        if (isMerged)
+-            continue;
+ 
++        {
+         unsigned short ia = indices[i * 3];
+         unsigned short ib = indices[i * 3 + 1];
+         unsigned short ic = indices[i * 3 + 2];
+@@ -1414,6 +1406,8 @@
+         else
+             continue;
+         ++countcol;
++        }
++    nextTriangle:;
+     }
+ }
+ 

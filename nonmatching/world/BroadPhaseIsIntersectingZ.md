@@ -204,3 +204,41 @@ arm), and each box value 1.3 times. Branch estimates alone cannot turn that roun
 names stay two pseudo registers.
 
 Next: a reason for the argument of `getPosition` not to use the pointer that the arms use, together with one value for the box edge of both arms. Attempts so far: 18.
+
+## Round 38, 2026-12-26 (r38-w1): rebuilt with dumps, no attempt used (18 in total), parked
+
+Attempt 17 was rebuilt in the present unit: 472 bytes, 29 different, 26 of 26 calls, no other function changed.
+
+One condition of round 37 is weaker than written there. The pointer to `position` also conflicts with `data2`, which holds r6 until the load behind the `getPosition` call. So retail's r7 needs only **one** box value (r5) to be
+coloured before the pointer, not both box values and the sums.
+
+In units of the block that calls `getPosition` (1.0), with p for the way into that arm, q for passing its first test and s for passing its second:
+
+- box value: 2p + pq; pointer: 2 plus three times the share of both last parts;
+- ours: p = 0.5, q = 0.61, s = 0.39 gives 1.3 against 2.7.
+
+The box value wins only if p is above two thirds and the last parts are almost never reached. The block order rules this out: retail has the last part of the arm without `flagC` behind the `flagC` arm, so
+p cannot be close to 1, and with p = 0.8 and q = 0.61 s would have to be below about 0.06. No known estimate gives that. If the argument of `getPosition` were a separate pseudo register, the pointer would cost about 1
+less, and p = 0.71 (one more empty event in front of the `flagC` arm) would be enough. RTL redundancy elimination could make such a copy only if the last parts could not be reached in one extended block; here every
+block has one predecessor, so `cse1` already joins the addresses. Neither condition has a source form that the dumps justify.
+
+Next: a reason for a second pseudo register for the address of `position`. Attempts so far: 18.
+
+## Round 41, 2026-12-26 (r41-w1): rebuilt with dumps, no attempt used (18 in total), parked
+
+Attempt 17 was rebuilt in the unit with the matched `UpdateDynamicCollisions`: 472 bytes, 29 different, 26 of 26 calls, no other function changed. The only cause left is the register of the pointer to
+`position` (r181 in this dump). By hand calculation, not by a compile, the condition of rounds 37 and 38 can be stated more exactly.
+
+- The allocator divides the cost of a value by the number of its conflicts plus one and puts the lowest result on its stack first; that value is coloured last. Pointer: 7968. Box value: 3840 in each arm. When only one box value
+  is left the divisors are 9 for the box value and 10 for the pointer, because the pointer also conflicts with `data2` and with that box value. So the box value needs only 90% of the pointer's cost.
+- With p, q and s as in round 38 this gives 2p + pq > 1.8 + 2.7 times the share of both last parts. With q = 0.71 and s = 0.21 (call and early return estimates that agree) p has to be 0.81 to 0.87. Today p = 0.5,
+  q = 0.61, s = 0.39. That would take at least three artificial estimates, which is not justified. An estimate of 0.71 for p alone is not enough.
+- **One pseudo register for the box value of both arms** would be enough with today's estimates: 7680 / 9 = 853 against 7968 / 10 = 796. The box value then gets r5 in both arms and the pointer r7, and the values
+  after them follow to r6 and r5, all as in retail. This is the simplest explanation of retail's registers.
+- No source form for it was found. Two SSA names share a pseudo register only through a PHI or a copy. A variable that is set before a second test of `flagC` loses its PHI when that test is
+  threaded. A load in front of the test of `flagC` stays there, and retail loads inside the arms.
+
+Checked and rejected from the tool list: late inlined helpers and labels (only estimates, see above), the PIC pointer live up to the call (no GOT use behind it, and `flow` removes a dead one), a copy that prefers r7 (the
+allocator lists no copy for the pointer or the box values).
+
+Next: a form in which the box edge of both arms is one variable that meets in a PHI behind the arms and whose use there disappears only after expansion. Attempts so far: 18.

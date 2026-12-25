@@ -1,5 +1,25 @@
 # PhysicAttributes::UpdateDynamicCollisions (`_ZN16PhysicAttributes23UpdateDynamicCollisionsEv`, 0x2b0910, 416 B)
 
+## Update 2026-12-26: matched
+
+`PhysicAttributes::UpdateDynamicCollisions` (0x2b0910, 416 bytes) is exact in the linked `tu-physic-attributes` unit. The source is attempt 24 unchanged; no attempt was used
+in round 41 (25 in total).
+
+**Why `GetNextRandomPos` changed.** When GCC builds SSA form it inserts the PHI nodes in the order of a hash table that is indexed by the declaration number (`DECL_UID`) modulo a prime. For
+`GetNextRandomPos` the prime is 509 (267 declarations). In its second loop `wrapped`, `chosen` and `i` have consecutive numbers. The order of the PHIs of `wrapped` and `i` decides which of the two
+is set first at the loop entry, and retail has `wrapped` first. That order is lost only when the number of `i` modulo 509 is 0 or 1, because `i` then moves to the start of the table and `wrapped` stays at its end.
+
+| Source | Number of `i` | modulo 509 | `GetNextRandomPos` |
+|---|---|---|---|
+| before this match | 14035 | 292 | exact |
+| attempt 24 | 14252 | 0 | 4 bytes different |
+| attempt 24 with `empty()` | 14264 | 12 | exact |
+
+The landed file declares STLport's `bool empty() const` in the vector class view, next to the other members that this function needs. It is not called. Any other change of the number of declarations in
+front of `GetNextRandomPos` by two or more would do the same. If a later change of the file moves the `movs r5, #0` at +0xd8 again, look at this number first (`-fdump-tree-ssa-uid`).
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Status: nonmatching after 6 attempts (round 6, worker audio). Unit `physic-attributes-update-dynamic-collisions`, GOT generic mode (got-tools-v2).
 
 Best result: sizes equal at 416 B, 76 non-reloc diffs.
@@ -167,3 +187,32 @@ available register fewer than the counter (its conflict with r0, which holds `th
 
 A conversion of an `int` vertex to `unsigned short` that survives until expansion would solve it, but the redundancy passes always fold it, and `cse1` turns a second read of the table back into
 the first register. The empty late inlined call that matched the clamped `GetHeight` changes only branch estimates, so it does not apply. Attempts so far: 19.
+
+## Round 38, 2026-12-26 (r38-w1): attempts 20 to 25, the function is byte-exact; not landed because GetNextRandomPos changes, 25 in total
+
+The saved patch is now attempt 24: **416 of 416 bytes, no difference**. It cannot be landed as it is, because the matched `GetNextRandomPos` in the same file then differs in 4 bytes
+(one `movs r5, #0` moves by one instruction).
+
+| Attempt | Change to attempt 16 | Size | Different | Other functions |
+|---|---|---|---|---|
+| 20 | `int vertex` and `key = vertex & 0xffff` for the call | 416 | 62 | none |
+| 21 | corners of the current triangle through an inline helper `triangleVertex(unsigned short, unsigned short, int)` | 412 | 124 | none |
+| 22 | the same with `unsigned int` parameters | 412 | 124 | none |
+| 23 | as 22, the three tests as nested `if` statements | 416 | 2 | none |
+| **24** | as 23, corner 0 read directly, the helper only for corners 1 and 2 | 416 | **0** | `GetNextRandomPos`, 4 bytes |
+| 25 | as 24, the helper as a static member of the class | 416 | 0 | `GetNextRandomPos`, the same 4 bytes |
+
+Causes, each predicted from the dumps before the compile:
+
+- **The counter at the loop entry.** The readings of rounds 30 to 37 were wrong: the counter does get ip in the outer region, in retail too. At the entry of the search loop three values change
+  registers in a cycle (counter ip to r3, address of the third corner r6 to ip, first corner r3 to r6). The allocator breaks the cycle at the member with the highest pseudo register number. In attempt 16
+  that is the address of the third corner, in retail the counter, and then two copies cancel and `movs r1, #0` remains.
+- **The number of a pseudo register** follows the list of local declarations. Temporaries of an expression in the function itself come after the user's locals; the variables of an inlined function come before them.
+  So the address of the third corner comes from an inlined function. The name `triangleVertex` is inferred.
+- **The nested tests.** With calls in one `&&` chain the front end stores the condition in a temporary. The last test then loses the loop exit prediction, and the block order changes.
+- **The compare of the first loop (+0x6a).** Ivopts gives the index the last name that the search loop released. If corner 0 also comes from the helper, that name is 127, above the size (121). Read directly it is
+  114 against 126.
+
+What is left is only the side effect. The place of that instruction in `GetNextRandomPos` depends on the declaration numbers in the file: attempts 20 to 23 do not change it, 24 and 25 do.
+
+**Next visit.** First rebuild the patch unchanged after any other change of the file (no attempt). If `GetNextRandomPos` agrees, land it. Otherwise change the number of declarations in front of it.

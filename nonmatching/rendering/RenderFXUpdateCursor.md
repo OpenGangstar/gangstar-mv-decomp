@@ -2,9 +2,10 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 23 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3 on 2026-12-26). Parked. The best forms are attempt 14, saved as
-  [RenderFXUpdateCursor-attempt14.patch](RenderFXUpdateCursor-attempt14.patch), and attempt 21, saved as
-  [RenderFXUpdateCursor-attempt21.patch](RenderFXUpdateCursor-attempt21.patch), both against `menufx.cpp` with the matched `UpdateInput`.
+- Attempts: 30 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5 and 2 on 2026-12-26). Parked. The saved forms are attempt 14
+  ([patch](RenderFXUpdateCursor-attempt14.patch)), attempt 21 ([patch](RenderFXUpdateCursor-attempt21.patch)) and attempt 27
+  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. Start from attempt 29
+  ([patch](RenderFXUpdateCursor-attempt29.patch)), which has the bytes of 27 and keeps `UpdateInput` exact.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 
@@ -232,3 +233,115 @@ changes still break the matched `UpdateInput`.
 Tools checked: a late helper with an early return (used), the empty late call (used in the flag arms), a joined `bool` (22 against 23), and a redundant test (it lowers in steps of one half or more, which leaves the window).
 
 Next: a guard with a frequency of 1400 to 1430 behind it, with the helper of form 22 for `enabled`. Do not compile the forms in the tables again.
+
+## Round 38 (2026-12-26, r38-w5): form 21 rebuilt with dumps, no new attempt, 23 in total
+
+Form 21 was rebuilt unchanged from the patch: 2436 of 2392 bytes, 1849 differing bytes outside relocations, 644 lines with this round's script. The block order simulator reproduces every function of the unit that it can read (84),
+this one included.
+
+**The frequencies of forms 22 and 23 can be calculated.** The first test (`index`) leaves 6100. The test of the helper's result with an early return leaves 61% of that, 3721. Then:
+
+- form 23: one joined test in front of the body, a call and an early return together: 39%, 1451 (measured 1451);
+- form 22: null test of `context` with an early return 89.9%, then 39%: 1304 (measured 1303).
+
+This reading is inferred from the two measured values, because the dumps of 22 and 23 were not kept. The window of 1400 to 1430 needs 37.6 to 38.4% behind the 3721. Calculated for the other ways to write the two tests (not compiled):
+
+| `context` | bit 0x20 and `fourth` | Frequency |
+| --- | --- | ---: |
+| 89.9%, early return | two separate tests: 29% for the bit (the body starts with a call), 21.6% for `fourth` with an early return | 1483 |
+| 85%, no early return | the same | 1403 |
+| 89.9%, early return | the same, `fourth` without an early return (15%) | 1326 |
+| 85%, no early return | joined, 71% instead of 39%, and a helper result with 39% | 1436 |
+
+Only 1403 is inside, at its lower end. The register sums of round 37 (7063 against 7012 at 1451, 6888 against 7011 at 1303) give about 7006 against 7012 at 1403, so `this` and the GOT base would probably still be exchanged. The form also needs a null test
+of `context` whose way out does not lead straight to the return block, and no natural source for that is known. Other factors for the first test (50, 71%) and for the helper's result (29, 39, 50, 71%) gave no value inside the window with a
+consistent set of estimates.
+
+**Block order.** The simulator was run on form 21 with all blocks behind the guard scaled to 1451, 1430, 1415, 1403, 1303, 1163 and 1000. None of these gives retail's order, and none creates the second `inputBehavior & 4` test. The first trace always
+runs on from the `context` choice into its `add_ref` (blocks 25, 26, 29). In retail the two `add_ref` blocks are already one, so the trace ends at +0x1ce. The frequency alone is therefore not enough: the
+two `add_ref` calls must merge before the blocks are reordered, which needs the same register or slot for `target` in both arms.
+
+Tools checked: late helper with an early return and the empty late call (used), joined and nested tests (table), pointer, call, opcode and early return estimates (table), and a redundant test (steps of one half or more, round 37).
+
+Why they do not merge in form 21 (block dump): the arm for the root loads the pointer into r3, stores it at sp+16 and has `mov r0, r3` in front of the call. The arm for `context` loads it into r0, so its call block has no move and is a
+different block. Retail uses r3 in both arms (+0x1c6, +0x232) and has the move once at +0x23c. This is the choice of a reload register for the spilled `target`.
+
+Next step: get r3 for the reload in the `context` arm. Reload hands out its registers in source order, so a further reload in front of this arm, or the other order of the two arms, would shift it (not compiled). A call or test
+that is written twice and joined after reload shifts it too (findings of round 37). The second `inputBehavior & 4` test probably depends on the same merge. The class changes still have to be
+reconciled with the matched `UpdateInput`.
+
+## Round 39 (2026-12-26, r39-w1): attempts 24 to 28, parked, 28 in total
+
+Form 21 was taken from the dumps of round 38 (same source, 2436 bytes, 644 lines). "Lines" is the aligned count of round 38's script.
+
+| # | Change | Size | Bytes | Lines |
+| --- | --- | ---: | ---: | ---: |
+| 21 | Base | 2436 | 1849 | 644 |
+| 24 | As 21, `if (!testCursor(...)) return;` in place of the nested guard | 2436 | 1849 | 644 |
+| 25 | As 21 with a volatile store through `cursor` in the guard, between the test of bit 0x20 and `fourth`. A diagnostic, not a candidate: retail has no such store | 2432 | 1847 | 609 |
+| 26 | As 21, buttons-down arm first, the test of `inputBehavior & 4` written in the moved and the not-moved arm, focus arms exchanged | 2444 | 1856 | 642 |
+| 27 | As 21, the helper tests `if (enabled) {...} return false;`, focus arms exchanged (empty `fifth` first) | 2416 | 1831 | 640 |
+| 28 | As 27, the bit 0x10 through a helper that is inlined late | 2416 | 1831 | 646 |
+
+**The reload registers explain most of the register differences up to the hover test, and one missing reload is the cause.** Reload hands out r0, r1, r2, r3, r6 in turn, in the order of the
+instruction chain, and leaves out registers that the instruction itself uses. The scratch register of a bit test takes a turn too. Up to the test of bit 0x20 (r1) form 21 has the turns of retail. From the load of `lastButtons` on,
+retail is exactly one turn ahead:
+
+| Place | Form 21 | Form 25 | Retail |
+| --- | --- | --- | --- |
+| load of `lastButtons`, buttons up | r2 | r3 | r3 (+0x1ac) |
+| `released = 1`, `pressed = 0` | r3, r6 | r6, r0 | r6, r0 (+0x610) |
+| both 0 | r0 | r1 | r1 (+0x1b4) |
+| `pressed = !lastButtons`: result, operand | r1, r2 | r2, r6 | r2, r6 (+0x1fc) |
+| `cursor` for the two comparisons | r3, r6 | r1, r2 | r1, r2 |
+| `released = 0`, `moved = 0` | r0, r1 | r3, r6 | r3, r6 (+0x660, +0x1be) |
+| `released = 0`, `moved = 1` | r2, r3 | r0, r1 | r0, r1 (+0x226) |
+| scratch of the `inputBehavior & 4` test | r6 | r2 | r2 (+0x1c2) |
+| `target` from `context` | r0 | r3 | r3 (+0x1c6) |
+
+Form 25 has one additional reload in the guard, and all of these registers become retail's. The two `add_ref` calls of `target` then merge, as retail has at +0x23c. So the merge is not a separate question. What is missing
+is something in the source that needs one reload between the test of bit 0x20 and the load of `lastButtons` (in chain order) and leaves no code. It was not found. The block order was still not
+retail's in form 25: the arm for the root stays in front of the `context` arm, and there is still one copy of the `inputBehavior & 4` test.
+
+**Test of `enabled`.** `if (!enabled) return false;` in the helper gives the inverted bool (`eors`) of form 21, because the negation of a loaded bool is not folded into the branch, and VRP turns it into an exclusive or. The positive test of form 27 gives
+retail's plain `cmp r2, #0`.
+
+**Order of the focus arms.** Retail handles the empty `fifth` first in the source: the registers at +0x298 to +0x2b8 (r1, r2, r3, r6, r1) fit only if the block at +0x68a stands in front of them in the chain. Form 27 has this order. This is
+calculated from the turns.
+
+**Hover test, still open.** Retail has the bit 0x10 as a bool that is inverted with `eors` (+0x6a0 to +0x6ac). A named bool (27) is folded by the first forward propagation pass, and a late inlined helper (28) by the second one. For a value that is loaded as a bool the negation stays,
+so the source should give a bool whose definition the pass cannot see through.
+
+The class changes still change the matched `UpdateInput` (840 of 840 bytes long, 152 differ). The other functions of the unit keep their bytes in all five forms; the static initializer was not compared.
+
+Tools checked: reload turns (used), late helper (used for the guard and for bit 0x10), early return in the function (24, no effect), a flag test written in both arms (26, the second copy appears, but at other places than in retail).
+
+Next step: from form 27, the missing reload in the guard and the bool of the hover test. Compare the turns first (table above) and only then the block order. The declarations for `UpdateInput` remain a separate task. Do not compile
+the forms in the tables again.
+
+## Round 41 (2026-12-26, r41-w2): forms 29 and 30
+
+| # | Change | Size | non_reloc_diff | aligned diff lines | `UpdateInput` |
+| --- | --- | ---: | ---: | ---: | --- |
+| 27 | Rebuilt unchanged with dumps, not counted | 2416 | 1831 | 640 | 152 bytes differ |
+| 29 | As 27, the references in `UpdateCursor` are a class of their own (`CursorReference`) | 2416 | 1831 | 640 | exact |
+| 30 | As 29, the focus test accumulated in one bool (`takesFocus`) from a local copy of `inputBehavior` | 2416 | 1835 | 652 | exact |
+
+**Why `UpdateInput` changed.** The class changes are not the cause. With them and without `UpdateCursor` the functions of the unit are exact at object level. The cause is the additional calls of
+`smart_ptr<character>::~smart_ptr()` in `UpdateCursor`. The early inliner then reports a growth of 2 instructions for the destructor and no longer inlines it in `UpdateInput`. As a result `current` is not scalarised there and other SSA names
+are released. In form 29 the references of `UpdateCursor` have a separate type, and `UpdateInput` is exact again with the class changes in place. `CursorReference` is inferred to steer the inliner. There is no evidence for it in retail. The other
+possibility is that retail has `smart_ptr` here and `UpdateInput` needs another source form. One such form (form 27 with a named bool for bit 0x40 in `UpdateInput`) still had 151 differing bytes.
+These results are from an object-level comparison. The static initializer was not compared, and no linked `tryunit` was run for forms 29 and 30.
+
+**Missing reload in the guard, still open.** The turns fit one reload that takes r2, between the scratch register r1 of the 0x20 test and the load of `lastButtons` (r3). Hypothesis, not proven: retail computes `&controllers[index]` again for `fourth`,
+and the pass after reload removes the computation because r3 already has the address. In form 27 cse1 shares the address along the path from the `enabled` test, so no reload is made. The block with the `fourth` test would need a second predecessor
+that disappears before reload. No source form for this was found.
+
+**Hover test, still open.** Form 30 does not give the `eors` either. VRP1 threads the jumps over `takesFocus`, and forwprop3 then folds the bit into the branch. So neither a named bool, a late helper nor an accumulated bool is enough.
+
+**Other differences seen.** At +0x58 retail has x and y of the position in r1 and r2, ours in r2 and r1. The slots of x, y and `lastButtons` are sp+20, 24, 28 in retail and sp+28, 20, 24 in ours. In the matrix block retail loads x again from its slot,
+which suggests another form of the inlined `matrix` constructor.
+
+Tools checked: reload turns, tree and RTL dumps of every pass, SSA name release, object-level comparison of the unit.
+
+Next step: from form 29, find the second predecessor for the `fourth` test, then the order of x and y at +0x58. Do not compile forms 1 to 30 again.

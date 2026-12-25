@@ -1,6 +1,6 @@
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -3285,7 +3285,7 @@
+@@ -3489,7 +3489,7 @@
  template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
  {
      const int index = static_cast<PhysicsBodyData*>(shape->GetBody()->GetUserData())->segmentIndex;
@@ -9,3 +9,60 @@
          return 0;
      return findExt(GS3DStuff::s_batchSceneNode->mesh, index);
  }
+@@ -3502,6 +3502,26 @@
+     return segment && segment->type == 10;
+ }
+ 
++template <typename T>
++struct PairTrace {
++    static void event() {}
++};
++extern template struct PairTrace<int>;
++
++static inline void pairTrace(void (*event)())
++{
++    event();
++}
++
++static inline float marginOf(const LevelObject* owner)
++{
++    if (GameObjectManager::isVehicle(owner)) {
++        pairTrace(PairTrace<int>::event);
++        return 30.0f;
++    }
++    return 40.0f;
++}
++
+ // True if two boxes overlap in X and Y.
+ static inline bool overlapsInPlane(const aabbox3df& a, const aabbox3df& b)
+ {
+@@ -3533,10 +3553,10 @@
+         if (!pair.flagB) {
+             if (!isWater(segment)) {
+                 const float distance = pair.PointCollisionDistance(info->owner->getPosition());
+-                const float margin = GameObjectManager::isVehicle(info->owner) ? 30.0f : 40.0f;
++                const float margin = marginOf(info->owner);
+                 if (pair.flagC && pair.boxA.MaxEdge.Z > info->owner->physics->m_minHeight
+                     && info->owner->getPosition().Z - distance > info->owner->physics->m_minHeight
+-                    && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || distance >= 0.0f)) {
++                    && (pairTrace(PairTrace<int>::event), pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || distance >= 0.0f)) {
+                     info->owner->physics->m_minHeight = info->owner->getPosition().Z;
+                     info->owner->physics->m_up = pair.GetStaticCollisionNormal();
+                 } else if (!pair.flagC && pair.boxA.MinEdge.Z < info->owner->physics->m_maxHeight
+@@ -3566,7 +3586,7 @@
+                     if (height > slot.minHeight
+                         && height < (GameObjectManager::isVehicle(info->owner)
+                                          ? point.Z * 100.0f + 100.0f
+-                                         : (pair.boxB.MinEdge.Z + pair.boxB.MaxEdge.Z) * 0.5f)
++                                         : (pairTrace(PairTrace<int>::event), (pair.boxB.MinEdge.Z + pair.boxB.MaxEdge.Z) * 0.5f))
+                         && (GameObjectManager::isVehicle(info->owner)
+                                 || (GameObjectManager::isCharacter(info->owner)
+                                     && !static_cast<Character*>(info->owner)->unknown455
+@@ -3574,6 +3594,7 @@
+                                     && !static_cast<Character*>(info->owner)->enterFlags[2]
+                                     && !static_cast<Character*>(info->owner)->enterFlags[3])
+                                 || GameObjectManager::isProjectile(info->owner))) {
++                        pairTrace(PairTrace<int>::event);
+                         const b2PolygonShape* ground = reinterpret_cast<const b2PolygonShape*>(pair.shapeA);
+                         const b2Vec2& origin = ground->body->xf.position;
+                         const b2Vec2 corner0(origin.x + ground->getVertices()[0].x, origin.y + ground->getVertices()[0].y);

@@ -36,6 +36,9 @@ extern "C" float sqrtf(float x);
 extern "C" float powf(float x, float y);
 extern "C" double sqrt(double x);
 
+extern float g_collisionUpperDistance;
+extern float g_collisionFrontDistance;
+
 typedef unsigned int size_t;
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
@@ -128,10 +131,10 @@ public:
         return *this;
     }
     quaternion& set(float x, float y, float z);
-    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
-    void toEulerDegree(vector3d<float>& euler) const;
     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
     vector3d<float> operator*(const vector3d<float>& v) const;
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+    void toEulerDegree(vector3d<float>& euler) const;
     float X, Y, Z, W;
 };
 
@@ -146,6 +149,12 @@ public:
     T M[16];
 };
 
+enum EIntersectionRelation3D {
+    ISREL3D_FRONT = 0,
+    ISREL3D_BACK,
+    ISREL3D_PLANAR
+};
+
 template <class T> class plane3d {
 public:
     plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
@@ -153,6 +162,15 @@ public:
         recalculateD(point);
     }
     void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
+    EIntersectionRelation3D classifyPointRelation(const vector3d<T>& point) const
+    {
+        const T d = Normal.dotProduct(point) + D;
+        if (d < -0.000001f)
+            return ISREL3D_FRONT;
+        if (d > 0.000001f)
+            return ISREL3D_BACK;
+        return ISREL3D_PLANAR;
+    }
     vector3d<T> Normal;
     T D;
 };
@@ -160,6 +178,18 @@ public:
 template <class T> struct line3d {
     vector3d<T> start;
     vector3d<T> end;
+};
+
+template <class T> class triangle3d {
+public:
+    // Inferred: by value, as in the public Irrlicht source. No symbol proves it; the copies keep the
+    // block that builds the triangle apart, which gives retail's stack slots.
+    triangle3d(vector3d<T> a, vector3d<T> b, vector3d<T> c)
+        : pointA(a), pointB(b), pointC(c) {}
+    bool getIntersectionWithLimitedLine(const line3d<T>& line, vector3d<T>& out) const;
+    vector3d<T> pointA;
+    vector3d<T> pointB;
+    vector3d<T> pointC;
 };
 
 template <class T> struct aabbox3d {
@@ -171,6 +201,7 @@ template <class T> struct aabbox3d {
         MaxEdge += offset;
     }
     vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
+    vector3d<T> getExtent() const { return MaxEdge - MinEdge; }
     void addInternalPoint(const vector3d<T>& p) { addInternalPoint(p.X, p.Y, p.Z); }
     void addInternalPoint(T x, T y, T z)
     {
@@ -555,6 +586,18 @@ public:
         if (start != 0)
             this->deallocate(start, endOfStorage - start);
     }
+    T* begin() { return start; }
+    T* end() { return finish; }
+    size_t size() const { return finish - start; }
+    bool empty() const { return start == finish; }
+    T& operator[](unsigned int index) { return *(begin() + index); }
+    T* erase(T* first, T* last)
+    {
+        if (first != last)
+            finish = first;
+        return first;
+    }
+    void clear() { erase(begin(), end()); }
     T* start;
     T* finish;
     T* endOfStorage;
@@ -597,8 +640,8 @@ public:
 
 struct b2Vec2 {
     b2Vec2() {}
-    b2Vec2(float x, float y) : x(x), y(y) {}
     void Set(float x_, float y_) { x = x_; y = y_; }
+    b2Vec2(float x, float y) : x(x), y(y) {}
     float LengthSquared() const { return x * x + y * y; }
     float Length() const { return sqrtf(x * x + y * y); }
     float x, y;
@@ -619,13 +662,35 @@ inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
     return v;
 }
 
+struct b2Mat22 {
+    b2Vec2 col1, col2;
+};
+
+inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
+{
+    b2Vec2 u;
+    u.Set(A.col1.x * v.x + A.col2.x * v.y, A.col1.y * v.x + A.col2.y * v.y);
+    return u;
+}
+
+inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
+{
+    return a.x * b.x + a.y * b.y;
+}
+
+struct b2OBB {
+    b2Mat22 R;
+    b2Vec2 center;
+    b2Vec2 extents;
+};
+
 struct b2AABB {
     b2Vec2 lowerBound, upperBound;
 };
 
 struct b2XForm {
     b2Vec2 position;
-    float R[4];
+    b2Mat22 R;
 };
 
 struct b2Joint;
@@ -647,6 +712,7 @@ class b2Shape;
 class b2Body {
 public:
     void* GetUserData() const { return userData; }
+    void SetUserData(void* data) { userData = data; }
     const b2XForm& GetXForm() const { return xf; }
     const b2Vec2& GetPosition() const { return xf.position; }
     b2Vec2 GetLinearVelocity() const { return linearVelocity; }
@@ -783,7 +849,8 @@ public:
         TYPE_CHARACTER = 8,
         TYPE_ROCKET = 18,
         TYPE_GRENADE = 19,
-        TYPE_MOLOTOV = 20
+        TYPE_MOLOTOV = 20,
+        TYPE_CLIMBABLE = 26
     };
     int getType() const { return s_type[objectType]; }
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -793,7 +860,9 @@ public:
     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
     virtual void v20(); virtual void v21(); virtual void v22();
     virtual vector3df getPosition();                // +0x5c
-    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v24(); virtual void v25();
+    virtual vector3df getFront();                   // +0x68
+    virtual void v27();
     virtual void v28(); virtual void v29(); virtual void v30();
     virtual b2Body* getBody() const;                // +0x7c
     virtual void v32(); virtual void v33();
@@ -809,11 +878,14 @@ public:
     unsigned char objectType;       // +0x24
     unsigned char unknown25[0x34 - 0x25];
     LevelObject* carrier;           // +0x34
+    bool TestRay(const vector3df& start, const vector3df& direction, bool a, bool b, bool c,
+                 vector3df* hit, vector3df* normal, b2Shape** shape, vector3df* lastFree);
     static const signed char s_type[];
 };
 
 class CollisionMesh;
 class Character;
+struct Box2DUserInfo;
 
 class Vehicle : public LevelObject {
 public:
@@ -837,6 +909,8 @@ public:
     Wheel* getWheel(int index);
     int getWheelCount() const { return m_wheelCount; }
     bool isOnWater() const;
+    bool isInWater() const;
+    void persistCollision(int type);
     CollisionMesh* getCollisionMesh() { return reinterpret_cast<CollisionMesh*>(collisionMesh); }
     unsigned char unknown38[0x84 - 0x38];
     int m_wheelCount;               // +0x84
@@ -883,6 +957,8 @@ public:
 
 class Character : public LevelObject {
 public:
+    // Inferred override: the receiver of the climbing ray keeps its own temporary with it.
+    virtual const aabbox3df& getBoundingBox();
     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
     virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
     virtual void v48(); virtual void v49(); virtual void v50(); virtual void v51();
@@ -891,6 +967,13 @@ public:
     virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63();
     virtual void v64(); virtual void v65(); virtual void v66();
     virtual Vehicle* getVehicle() const;            // +0x10c
+    virtual bool isCovered() const;                 // +0x110
+    bool isCurrentPlayer() const;
+    bool canClimb();
+    void climb(Box2DUserInfo* data, vector3df normal);
+    void hurdle(vector3df normal);
+    void turnToward(const vector3df& position, bool immediately);
+    void roundCorner(const vector3df& normal);
     void collisionWithVehicle(Vehicle* vehicle, vector3df velocity);
     void followWall(const vector3df& direction);
     void onBumped();
@@ -903,7 +986,8 @@ public:
     bool enterFlags[5];             // +0x456
     unsigned char unknown45b;
     bool ignoresContacts;           // +0x45c
-    unsigned char unknown45d[0x4bc - 0x45d];
+    bool unknown45d;                // +0x45d
+    unsigned char unknown45e[0x4bc - 0x45e];
     Vehicle* m_roofVehicle;         // +0x4bc
     unsigned char unknown4c0[0x584 - 0x4c0];
     unsigned int movementFlags;     // +0x584
@@ -923,8 +1007,29 @@ public:
 
 class Player : public IMapTrackable, public Character {
 public:
+    virtual void p18(); virtual void p19(); virtual void p20();
+    virtual void p21(); virtual void p22(); virtual void p23(); virtual void p24();
+    virtual void p25(); virtual void p26(); virtual void p27(); virtual void p28();
+    virtual void p29(); virtual void p30(); virtual void p31(); virtual void p32();
+    virtual void p33();
+    virtual bool isCovered() const;                 // +0x88
     using IMapTrackable::getVehicle;
     static Player* s_player;
+    unsigned char unknown6f8[0x718 - 0x6f8];
+    float heading;                  // +0x718
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    const vector3df& getLookAt() const;
+    const vector3df& getPosition() const;
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
 };
 
 class Rocket : public LevelObject {
@@ -1239,7 +1344,8 @@ struct GroundBody {
 class b2PolygonShape : public b2Shape {
 public:
     const b2Vec2* getVertices() const { return vertices; }
-    unsigned char before58[88 - 44];
+    unsigned char before38[56 - 44];
+    b2OBB obb;                      // +0x38
     b2Vec2 vertices[12];
     int vertexCount;
 };
@@ -1679,6 +1785,7 @@ public:
     float GetHeightFrom(int source, float range, const vector3df& position, int slot);
     vector3df GetNextRandomPos(int slot, int mode, vector3df position);
     void AddDynamicCollisionShapes(unsigned short key);
+    void UpdateDynamicCollisions();
     void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
                             unsigned short a, unsigned short b, unsigned short c);
     float IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
@@ -1786,7 +1893,7 @@ void EndBlock(MemBlock* block);
 // Data of this file, in retail .bss order. The material indices other than the road's are
 // initialised data; they stay declared only.
 
-static int numContacts __attribute__((used));
+static int numContacts;
 
 int PhysicAttributes::s_meshBufferCnt;
 unsigned short*** PhysicAttributes::s_neighbors;
@@ -3708,6 +3815,338 @@ void PhysicAttributes::UpdateManagedBroadPhase()
     numContacts = 0;
 }
 
+// Inferred helper: a complete getExtent() vector would change the operand order in Persist.
+static inline float getHeight(const aabbox3df& box)
+{
+    return box.MaxEdge.Z - box.MinEdge.Z;
+}
+
+// Inferred helper: the lines of Persist are temporaries, not named locals, in retail's schedule.
+static inline line3df makeLine(const vector3df& start, const vector3df& end)
+{
+    line3df line = {start, end};
+    return line;
+}
+
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but makes its branch less likely.
+template <typename T>
+struct ContactTrace {
+    static void event() {}
+};
+extern template struct ContactTrace<int>;
+
+// Inferred helper, see ContactTrace.
+static inline void contactTrace(void (*event)())
+{
+    event();
+}
+
+// Inferred helper: returning the comparison as a value explains the branch estimates of the wall conditions.
+static inline bool isClimbable(const LevelObject* object)
+{
+    contactTrace(ContactTrace<int>::event);
+    bool climbable = false;
+    if (object->getType() == LevelObject::TYPE_CLIMBABLE)
+        climbable = true;
+    else
+        contactTrace(ContactTrace<int>::event);
+    return climbable;
+}
+
+// Returns its argument. The null test is inferred: it hides the following call from the branch estimate.
+static inline const LevelObject* checkedObject(const LevelObject* object)
+{
+    if (!object)
+        return 0;
+    return object;
+}
+
+// Inferred helper: GCC inlines it after the branch estimates, which gives the frequencies of the wall blocks.
+struct ContactScope {
+    ContactScope() {}
+};
+
+// Inferred helper. Each side has its own copy, which GCC inlines after the branch estimates.
+template <int Side> static bool canPlayerClimb(const LevelObject* object)
+{
+    if (!((object->physics->m_waterLevel != 0.0f || !Player::s_player->isInWater()) && !Player::s_player->unknown455
+          && !Player::s_player->enterFlags[0] && !Player::s_player->isCovered() && !Player::s_player->unknown45d))
+        return false;
+    ContactScope scope;
+    return (Player::s_player->movementFlags & 1) != 0;
+}
+
+// Handles a lasting contact: rotor hits, climbing and hurdling of walls and vehicles, rounding of
+// corners and vehicle collisions.
+void ContactListener::Persist(const b2ContactPoint* point)
+{
+    PhysicsBodyData* firstData = 0;
+    LevelObject* first = 0;
+    if (point->shape1->GetBody()->GetUserData()) {
+        first = static_cast<PhysicsBodyData*>(point->shape1->GetBody()->GetUserData())->owner;
+        firstData = static_cast<PhysicsBodyData*>(point->shape1->GetBody()->GetUserData());
+    }
+    PhysicsBodyData* secondData = 0;
+    LevelObject* second = 0;
+    if (point->shape2->GetBody()->GetUserData()) {
+        second = static_cast<PhysicsBodyData*>(point->shape2->GetBody()->GetUserData())->owner;
+        secondData = static_cast<PhysicsBodyData*>(point->shape2->GetBody()->GetUserData());
+    }
+
+    if (point->shape1->IsSensor() && point->shape1->GetType() == 0
+        && GameObjectManager::isHelicopter(first)) {
+        if (!point->shape2->IsSensor())
+            static_cast<Helicopter*>(first)->handleRotorCollision(second, point->position,
+                                                                  point->shape2);
+        return;
+    }
+    if (point->shape2->IsSensor() && point->shape2->GetType() == 0
+        && GameObjectManager::isHelicopter(second)) {
+        if (!point->shape1->IsSensor())
+            static_cast<Helicopter*>(second)->handleRotorCollision(first, point->position,
+                                                                   point->shape2);
+        return;
+    }
+
+    bool climb1 = (!second || isClimbable(second)) && first
+        && GameObjectManager::isCharacter(checkedObject(first)) && static_cast<Character*>(first)->isCurrentPlayer()
+        && !point->shape2->IsSensor()
+        && canPlayerClimb<1>(first);
+    if (climb1) {
+        // Inferred: retail keeps no trace of this second test. GCC removes it after the branch
+        // estimates; it halves the frequencies of the wall blocks, and its negated copy
+        // decides the operand order of the products below.
+        if (!climb1) {
+        } else {
+            float lift = 0.0f;
+            float limit = 110.0f;
+            if (Player::s_player->isInWater()) {
+                limit = 210.0f;
+                lift = 100.0f;
+            }
+            const float height = secondData->top - Player::s_player->getPosition().Z;
+            if (limit >= height && secondData->top - Player::s_player->getPosition().Z >= 40.0f
+                && point->shape2->GetType() == 1) {
+                glitch::core::quaternion rotation;
+                const vector3df inward(-point->normal.x, -point->normal.y, 0.0f);
+                if (inward.dotProduct(
+                        rotation.fromAngleAxis(-Player::s_player->heading, vector3df(0.0f, 0.0f, 1.0f))
+                        * (CameraManager::getInstance()->getLookAt()
+                           - CameraManager::getInstance()->getPosition()).normalize()) > 0.707f
+                    && Player::s_player->getFront().dotProduct(vector3df(point->normal.x, point->normal.y, 0.0f))
+                        <= -0.707f) {
+                    const b2Vec2 normal = point->normal;
+                    const b2OBB box = reinterpret_cast<const b2PolygonShape*>(point->shape2)->obb;
+                    const float thickness = 2.0f * __builtin_fabsf(b2Dot(normal,
+                        b2Mul(point->shape2->GetBody()->GetXForm().R, b2Mul(box.R, box.extents))));
+                    if (thickness > 0.15f) {
+                        vector3df hit;
+                        if (!Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f),
+                                         -vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
+                                         false, true, false, &hit, 0, 0, 0)) {
+                            if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f) - hit).getLengthSQ()
+                                    > 6400.0f
+                                && Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
+                                            - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
+                                        vector3df(0.0f, 0.0f, getHeight(Player::s_player->getBoundingBox())),
+                                        false, false, false, 0, 0, 0, 0)
+                                && Player::s_player->canClimb())
+                                Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(secondData),
+                                          vector3df(point->normal.x, point->normal.y, 0.0f));
+                        } else if (Player::s_player->canClimb()) {
+                            if (thickness <= 1.1f
+                                && !Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
+                                                    - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
+                                                vector3df(30.0f, 0.0f, -120.0f), false, true, false, &hit,
+                                                0, 0, 0)) {
+                                if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
+                                     - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f - hit)
+                                        .getLengthSQ() > 0.0f)
+                                    Player::s_player->hurdle(vector3df(point->normal.x, point->normal.y, 0.0f));
+                                else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
+                                            - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
+                                        vector3df(0.0f, 0.0f, getHeight(Player::s_player->getBoundingBox())),
+                                        false, false, false, 0, 0, 0, 0))
+                                    Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(secondData),
+                                              vector3df(point->normal.x, point->normal.y, 0.0f));
+                            } else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
+                                            - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
+                                        vector3df(0.0f, 0.0f, getHeight(Player::s_player->getBoundingBox())),
+                                        false, false, false, 0, 0, 0, 0)) {
+                                Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(secondData),
+                                          vector3df(point->normal.x, point->normal.y, 0.0f));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    bool climb2 = (!first || isClimbable(first)) && second
+        && GameObjectManager::isCharacter(checkedObject(second)) && static_cast<Character*>(second)->isCurrentPlayer()
+        && !point->shape1->IsSensor()
+        && canPlayerClimb<2>(second);
+    if (climb2) {
+        // Inferred second test, as for the first shape.
+        if (!climb2) {
+        } else {
+            float lift = 0.0f;
+            float limit = 110.0f;
+            if (Player::s_player->isInWater()) {
+                limit = 210.0f;
+                lift = 100.0f;
+            }
+            const float height = firstData->top - Player::s_player->getPosition().Z;
+            if (limit >= height && firstData->top - Player::s_player->getPosition().Z >= 40.0f
+                && point->shape1->GetType() == 1) {
+                glitch::core::quaternion rotation;
+                const vector3df inward(-point->normal.x, -point->normal.y, 0.0f);
+                if (inward.dotProduct(
+                        rotation.fromAngleAxis(-Player::s_player->heading, vector3df(0.0f, 0.0f, 1.0f))
+                        * (CameraManager::getInstance()->getLookAt()
+                           - CameraManager::getInstance()->getPosition()).normalize()) > 0.707f
+                    && Player::s_player->getFront().dotProduct(vector3df(point->normal.x, point->normal.y, 0.0f))
+                        <= -0.707f) {
+                    const b2Vec2 normal = point->normal;
+                    const b2OBB box = reinterpret_cast<const b2PolygonShape*>(point->shape1)->obb;
+                    const float thickness = 2.0f * __builtin_fabsf(b2Dot(normal,
+                        b2Mul(point->shape1->GetBody()->GetXForm().R, b2Mul(box.R, box.extents))));
+                    if (thickness > 0.15f) {
+                        vector3df hit;
+                        if (!Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f),
+                                         -vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
+                                         false, true, false, &hit, 0, 0, 0)) {
+                            if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f) - hit).getLengthSQ()
+                                    > 6400.0f
+                                && Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
+                                            - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
+                                        vector3df(0.0f, 0.0f, getHeight(Player::s_player->getBoundingBox())),
+                                        false, false, false, 0, 0, 0, 0)
+                                && Player::s_player->canClimb())
+                                Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(firstData),
+                                          vector3df(point->normal.x, point->normal.y, 0.0f));
+                        } else if (Player::s_player->canClimb()) {
+                            if (thickness <= 1.1f
+                                && !Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
+                                                    - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
+                                                vector3df(30.0f, 0.0f, -120.0f), false, true, false, &hit,
+                                                0, 0, 0)) {
+                                if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
+                                     - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f - hit)
+                                        .getLengthSQ() > 1.0f)
+                                    Player::s_player->hurdle(vector3df(point->normal.x, point->normal.y, 0.0f));
+                                else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
+                                            - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
+                                        vector3df(0.0f, 0.0f, getHeight(Player::s_player->getBoundingBox())),
+                                        false, false, false, 0, 0, 0, 0))
+                                    Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(firstData),
+                                              vector3df(point->normal.x, point->normal.y, 0.0f));
+                            } else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
+                                            - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
+                                        vector3df(0.0f, 0.0f, getHeight(Player::s_player->getBoundingBox())),
+                                        false, false, false, 0, 0, 0, 0)) {
+                                Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(firstData),
+                                          vector3df(point->normal.x, point->normal.y, 0.0f));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (!ScriptManager::getInstance()->isInCinematic() && firstData && firstData->owner && secondData
+        && secondData->owner) {
+        b2Shape* shape1 = point->shape1;
+        b2Shape* shape2 = point->shape2;
+        b2Vec2 normal = point->normal;
+        Character* character = 0;
+        Vehicle* vehicle = 0;
+        b2Shape* shape = 0;
+        if (GameObjectManager::isCharacter(firstData->owner)
+            && static_cast<Character*>(firstData->owner)->isCurrentPlayer()
+            && GameObjectManager::isVehicle(secondData->owner)) {
+            character = static_cast<Character*>(firstData->owner);
+            vehicle = static_cast<Vehicle*>(secondData->owner);
+            shape = shape2;
+            normal = b2Vec2(-normal.x, -normal.y);
+        } else if (GameObjectManager::isCharacter(secondData->owner)
+                   && static_cast<Character*>(secondData->owner)->isCurrentPlayer()
+                   && GameObjectManager::isVehicle(firstData->owner)) {
+            vehicle = static_cast<Vehicle*>(firstData->owner);
+            character = static_cast<Character*>(secondData->owner);
+            shape = shape1;
+        }
+        if (shape && shape->GetType() == 0 && vehicle->m_collision && !vehicle->driver
+            && !vehicle->isInWater()) {
+            if (!character->unknown455 && !character->enterFlags[0]
+                && !character->isCovered() && !character->unknown45d && (character->movementFlags & 1)) {
+                vector3df front = character->getFront();
+                front.normalize();
+                vector3df direction(normal.x, normal.y, 0.0f);
+                direction.normalize();
+                if (front.dotProduct(direction) <= -0.866f) {
+                    const vector3df from = Player::s_player->getPosition()
+                        + vector3df(0.0f, 0.0f, g_collisionUpperDistance) - Player::s_player->getFront() * 30.0f;
+                    const vector3df to = from + Player::s_player->getFront() * g_collisionFrontDistance;
+                    float distance = 0.0f;
+                    vector3df hit;
+                    CollisionMesh* mesh = vehicle->getCollisionMesh();
+                    bool blocked = mesh->intersectLine(makeLine(from, to), distance, hit);
+                    const vector3df below = to + vector3df(0.0f, 0.0f, -g_collisionUpperDistance);
+                    bool reached = mesh->intersectLine(makeLine(to, below), distance, hit);
+                    if (character->canClimb()) {
+                        if (!blocked) {
+                            if (reached) {
+                                character->enterFlags[0] = true;
+                                character->enterFlags[1] = true;
+                                character->usesEnterFlags = true;
+                                character->turnToward(Player::s_player->getPosition()
+                                                          - vector3df(normal.x, normal.y, 0.0f), false);
+                                character->m_roofVehicle = vehicle;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (first && !second && first->getType() == LevelObject::TYPE_CHARACTER
+        && static_cast<Character*>(first)->followsWalls)
+        static_cast<Character*>(first)->roundCorner(vector3df(point->normal.x, point->normal.y, 0.0f));
+    if (second && !first && second->getType() == LevelObject::TYPE_CHARACTER
+        && static_cast<Character*>(second)->followsWalls)
+        static_cast<Character*>(second)->roundCorner(vector3df(point->normal.x, point->normal.y, 0.0f));
+
+    if (firstData) {
+        contactTrace(ContactTrace<int>::event);
+        if (firstData->owner == Player::s_player || Player::s_player == static_cast<Character*>(firstData->owner)) {
+            contactTrace(ContactTrace<int>::event);
+            ++numContacts;
+        }
+    }
+
+    if (!point->shape1->IsSensor() && first && GameObjectManager::isVehicle(first)) {
+        if (!point->shape2->IsSensor() && second) {
+            if (GameObjectManager::isVehicle(second))
+                static_cast<Vehicle*>(first)->persistCollision(1);
+            else if (GameObjectManager::isCharacter(second))
+                static_cast<Vehicle*>(first)->persistCollision(2);
+        }
+    }
+    if (!point->shape2->IsSensor() && second && GameObjectManager::isVehicle(second)) {
+        if (!point->shape1->IsSensor() && first) {
+            if (GameObjectManager::isVehicle(first))
+                static_cast<Vehicle*>(second)->persistCollision(1);
+            else if (GameObjectManager::isCharacter(first))
+                static_cast<Vehicle*>(second)->persistCollision(2);
+        }
+    }
+}
+
 // Copies one 208-byte record between attribute sets, refreshes its edge collisions, and
 // copies the shared header fields at +0xc..+0x1c.
 void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex)
@@ -4258,6 +4697,52 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
     }
 }
 
+// Heightmap vertex of one corner of a triangle. The name is inferred; the register order
+// of the search loop below shows that corners 1 and 2 come from an inlined function.
+static inline unsigned short triangleVertex(unsigned int region, unsigned int surface, unsigned int corner)
+{
+    return PhysicAttributes::s_heightmapIndex[region][surface + corner];
+}
+
+// Rebuilds the dynamic collision bodies around the current triangle: the shapes registered for
+// its three vertices and for the far vertex of each neighbouring triangle.
+void PhysicAttributes::UpdateDynamicCollisions()
+{
+    for (int i = 0; i < m_dynamicBodies.size(); ++i) {
+        b2Body* body = m_dynamicBodies[i];
+        if (body->GetUserData()) {
+            delete static_cast<Box2DUserInfo*>(body->GetUserData());
+            body->SetUserData(0);
+        }
+        s_world->DestroyBody(body);
+    }
+    m_dynamicBodies.clear();
+
+    PhysicInfo* info = m_infos;
+    AddDynamicCollisionShapes(s_heightmapIndex[info->region][info->surface]);
+    AddDynamicCollisionShapes(s_heightmapIndex[info->region][info->surface + 1]);
+    AddDynamicCollisionShapes(s_heightmapIndex[info->region][info->surface + 2]);
+    for (int side = 0; side < 3; ++side) {
+        const unsigned short region = info->region;
+        const unsigned short surface = info->surface;
+        const unsigned int neighbor = s_neighbors[region][side][(unsigned short)(surface / 3)];
+        const int neighborSurface = (neighbor & 0x1fff) * 3;
+        if (neighborSurface == 0x1fff * 3)
+            continue;
+        unsigned short vertex;
+        int k;
+        for (k = 0; k < 3; ++k) {
+            vertex = s_heightmapIndex[neighbor >> 13][neighborSurface + k];
+            if (vertex != s_heightmapIndex[region][surface])
+                if (vertex != triangleVertex(region, surface, 1))
+                    if (vertex != triangleVertex(region, surface, 2))
+                        break;
+        }
+        if (k != 3)
+            AddDynamicCollisionShapes(vertex);
+    }
+}
+
 // Position of a heightmap vertex; X and Y are stored in quarter units.
 static inline vector3df vertexPosition(int region, int index)
 {
@@ -4423,6 +4908,238 @@ vector3df PhysicAttributes::GetNextRandomPos(int slot, int mode, vector3df posit
     limitLane(info, lanes);
     return vertexPosition(info.pathRegion, info.pathSurface + info.pathEdge)
         + direction * (info.lane * 2.0f - 1.0f) / (lanes * 2.0f);
+}
+
+// One step of the segment walk: marks the current triangle as visited, tests it against the
+// segment when the segment's vertical plane crosses it, and otherwise recurses into the
+// neighbour or overlapping triangle behind the edge through which the segment leaves.
+bool PhysicAttributes::IntersectSegmentWithHeightMap(PhysicInfo& info, const plane3df& plane,
+                                                     const vector3df& start, const vector3df& end,
+                                                     vector3df* point, vector3df* normal)
+{
+    vector3df a = info.vertex0;
+    vector3df b = info.vertex1;
+    vector3df c = info.vertex2;
+    vector3df pa = end - a;
+    vector3df pb = end - b;
+    vector3df pc = end - c;
+    vector3df ab = b - a;
+    vector3df bc = c - b;
+    vector3df ca = a - c;
+    const vector3df direction = end - start;
+    const vector3df sa = a - start;
+    const vector3df sb = b - start;
+    const vector3df sc = c - start;
+
+    unsigned short& visited =
+        s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+    visited = s_currentUsed | (visited & 3);
+
+    if (plane.classifyPointRelation(a) == glitch::core::ISREL3D_BACK
+        || plane.classifyPointRelation(b) == glitch::core::ISREL3D_BACK
+        || plane.classifyPointRelation(c) == glitch::core::ISREL3D_BACK) {
+        const glitch::core::triangle3d<float> triangle(a, b, c);
+        const line3df line = {start, end};
+        vector3df hit;
+        if (triangle.getIntersectionWithLimitedLine(line, hit)) {
+            if (normal)
+                *normal = ab.crossProduct(bc).normalize();
+            if (point)
+                *point = hit;
+            return true;
+        }
+    }
+
+    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f
+        && (direction.X * sa.Y - direction.Y * sa.X) * (direction.X * sb.Y - direction.Y * sb.X)
+            < 0.0f) {
+        const unsigned short region = info.region;
+        unsigned short* const* const neighbors = s_neighbors[region];
+        const unsigned short index = info.surface / 3;
+        const unsigned short link = neighbors[0][index];
+        const unsigned short next = (link & 0x1fff) * 3;
+        if (next != kNoSurface) {
+            const unsigned short nextRegion = link >> 13;
+            const unsigned short flags =
+                s_neighbors[nextRegion][3][static_cast<unsigned short>(next / 3)];
+            if ((flags & 3) != 1)
+            if ((flags & 3) != 2)
+            if ((flags & 0xfffc) != s_currentUsed) {
+                goto cross0;
+            }
+        }
+        for (int i = 0; i < s_overlappingCnt[region][index]; ++i) {
+            info.region = s_overlapping[region][index][i] >> 13;
+            info.surface = (s_overlapping[region][index][i] & 0x1fff) * 3;
+            const unsigned short flags =
+                s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+            if ((flags & 3) == 1 || (flags & 3) == 2)
+                continue;
+            if ((flags & 0xfffc) == s_currentUsed)
+                continue;
+            const vector3df p0 = packedVertex(info.region, info.surface);
+            info.vertex0 = p0;
+            const vector3df p1 = packedVertex(info.region, info.surface + 1);
+            info.vertex1 = p1;
+            const vector3df p2 = packedVertex(info.region, info.surface + 2);
+            info.vertex2 = p2;
+            pa = end - info.vertex0;
+            pb = end - info.vertex1;
+            pc = end - info.vertex2;
+            ab = info.vertex1 - info.vertex0;
+            bc = info.vertex2 - info.vertex1;
+            ca = info.vertex0 - info.vertex2;
+            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
+                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
+                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+            if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
+                && pc.Y * ca.X - pc.X * ca.Y >= 0.0f)
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+        }
+        goto done0;
+
+    cross0:
+        info.region = static_cast<unsigned short>(link >> 13);
+        info.surface = next;
+        info.vertex0 = GetHeightmapPosition(info.region, info.surface);
+        info.vertex1 = GetHeightmapPosition(info.region, info.surface + 1);
+        info.vertex2 = GetHeightmapPosition(info.region, info.surface + 2);
+        const vector3df back = info.vertex0 - info.vertex1;
+        info.normal = (info.vertex2 - info.vertex1).crossProduct(back).normalize();
+        info.active = true;
+        return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+    }
+done0:
+    if (pb.Y * bc.X - pb.X * bc.Y < 0.0f
+        && (direction.X * sb.Y - direction.Y * sb.X) * (direction.X * sc.Y - direction.Y * sc.X)
+            < 0.0f) {
+        unsigned short*** const tables = s_neighbors;
+        const unsigned short region = info.region;
+        unsigned short* const* const neighbors = tables[region];
+        const unsigned short surface = info.surface;
+        const unsigned short index = surface / 3;
+        const unsigned short link = neighbors[1][index];
+        const unsigned short next = (link & 0x1fff) * 3;
+        if (next != kNoSurface) {
+            const unsigned short nextRegion = link >> 13;
+            const unsigned short flags =
+                s_neighbors[nextRegion][3][static_cast<unsigned short>(next / 3)];
+            if ((flags & 3) != 1)
+            if ((flags & 3) != 2)
+            if ((flags & 0xfffc) != s_currentUsed) {
+                goto cross1;
+            }
+        }
+        for (int i = 0; i < s_overlappingCnt[region][index]; ++i) {
+            info.region = s_overlapping[region][index][i] >> 13;
+            info.surface = (s_overlapping[region][index][i] & 0x1fff) * 3;
+            const unsigned short flags =
+                s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+            if ((flags & 3) == 1 || (flags & 3) == 2)
+                continue;
+            if ((flags & 0xfffc) == s_currentUsed)
+                continue;
+            const vector3df p0 = packedVertex(info.region, info.surface);
+            info.vertex0 = p0;
+            const vector3df p1 = packedVertex(info.region, info.surface + 1);
+            info.vertex1 = p1;
+            const vector3df p2 = packedVertex(info.region, info.surface + 2);
+            info.vertex2 = p2;
+            pa = end - info.vertex0;
+            pb = end - info.vertex1;
+            pc = end - info.vertex2;
+            ab = info.vertex1 - info.vertex0;
+            bc = info.vertex2 - info.vertex1;
+            ca = info.vertex0 - info.vertex2;
+            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
+                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
+                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+            if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
+                && pc.Y * ca.X - pc.X * ca.Y >= 0.0f)
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+        }
+        // The results are not used again.
+        a = GetHeightmapPosition(region, surface);
+        b = GetHeightmapPosition(region, surface + 1);
+        c = GetHeightmapPosition(region, surface + 2);
+        goto done1;
+
+    cross1:
+        info.region = static_cast<unsigned short>(link >> 13);
+        info.surface = next;
+        info.vertex0 = GetHeightmapPosition(info.region, info.surface);
+        info.vertex1 = GetHeightmapPosition(info.region, info.surface + 1);
+        info.vertex2 = GetHeightmapPosition(info.region, info.surface + 2);
+        const vector3df back = info.vertex0 - info.vertex1;
+        info.normal = (info.vertex2 - info.vertex1).crossProduct(back).normalize();
+        info.active = true;
+        return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+    }
+done1:
+    if (!(pc.Y * ca.X - pc.X * ca.Y < 0.0f
+        && (direction.X * sc.Y - direction.Y * sc.X) * (direction.X * sa.Y - direction.Y * sa.X)
+            < 0.0f))
+        return false;
+    const unsigned short region = info.region;
+    unsigned short* const* const neighbors = s_neighbors[region];
+    const unsigned short index = info.surface / 3;
+    const unsigned short link = neighbors[2][index];
+    const unsigned short next = (link & 0x1fff) * 3;
+    if (next != kNoSurface) {
+        const unsigned short nextRegion = link >> 13;
+        const unsigned short flags =
+            s_neighbors[nextRegion][3][static_cast<unsigned short>(next / 3)];
+        if ((flags & 3) != 1)
+        if ((flags & 3) != 2)
+        if ((flags & 0xfffc) != s_currentUsed) {
+            goto cross;
+        }
+    }
+    // Inferred: the second counter always equals the first, and GCC merges the two. Only the operand
+    // order of an earlier test (0x2b1928) shows that this loop carries one more value; no symbol proves it.
+    for (int i = 0, entry = 0; i < s_overlappingCnt[region][index]; ++i, ++entry) {
+        info.region = s_overlapping[region][index][entry] >> 13;
+        info.surface = (s_overlapping[region][index][entry] & 0x1fff) * 3;
+        const unsigned short flags =
+            s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+        if ((flags & 3) == 1 || (flags & 3) == 2)
+            continue;
+        if ((flags & 0xfffc) == s_currentUsed)
+            continue;
+        const vector3df p0 = packedVertex(info.region, info.surface);
+        info.vertex0 = p0;
+        const vector3df p1 = packedVertex(info.region, info.surface + 1);
+        info.vertex1 = p1;
+        const vector3df p2 = packedVertex(info.region, info.surface + 2);
+        info.vertex2 = p2;
+        pa = end - info.vertex0;
+        pb = end - info.vertex1;
+        pc = end - info.vertex2;
+        ab = info.vertex1 - info.vertex0;
+        bc = info.vertex2 - info.vertex1;
+        ca = info.vertex0 - info.vertex2;
+        if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
+            || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
+            || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
+            return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+        if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
+            && pc.Y * ca.X - pc.X * ca.Y >= 0.0f)
+            return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+    }
+    return false;
+
+cross:
+    info.region = static_cast<unsigned short>(link >> 13);
+    info.surface = next;
+    info.vertex0 = GetHeightmapPosition(info.region, info.surface);
+    info.vertex1 = GetHeightmapPosition(info.region, info.surface + 1);
+    info.vertex2 = GetHeightmapPosition(info.region, info.surface + 2);
+    const vector3df back = info.vertex0 - info.vertex1;
+    info.normal = (info.vertex2 - info.vertex1).crossProduct(back).normalize();
+    info.active = true;
+    return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
 }
 
 // Walks the heightmap from the current triangle along the vertical plane through the
