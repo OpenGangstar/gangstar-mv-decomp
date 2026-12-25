@@ -77,3 +77,21 @@ Remaining differences of attempt 8:
 3. The pointer to `position` is r5 instead of r7 and three values move with it; probably a result of 1.
 
 Next: a natural helper for the offset or the distance that is inlined late, then check 2 again. Attempts so far: 9.
+
+## Round 30 (r30-w1): attempt 10, not better; what the offset helper has to be
+
+The saved form (attempt 8) was rebuilt unchanged: 464 bytes against 472, 177 different, and no other function of the unit changes.
+
+- Attempt 10: the height through a new `aabbox3d::getExtent()` (`boxB.getExtent().Z - margin`) and plain `vector3df(0.0f, 0.0f, z)` offsets: 476 bytes, 318
+  different. The arm without flagC now has retail's instructions (height first, then the Y, Z and X sums), because the constructor's label
+  separates the height from the sums. `getExtent` is inlined early, so its call is not there when the probabilities are set, and
+  both tests go back to 39%, with the wrong block order.
+
+The two conditions, from the profile dumps: the block behind the second test must itself lead to the return block and contain a call when
+the probabilities are set (61% and 71% for `return false`), and the height must be in a block of its own later. Only a call inlined
+after the profile pass does both, because inlining splits the block at the call, behind the evaluated arguments. So retail has an
+inline function that takes the height, or a vector with it, and that the early inliner rejects. That inliner rejects a function when the
+growth over all callers in the file, less the size of the function, is positive. A helper with these two callers alone passes the test (attempts 7
+and 9). It would fail with more callers, so the helper is probably also used in functions of this file that are not matched yet.
+
+Next: look for the same `+ 0.0f, + 0.0f, + z` sum in UpdateManagedBroadPhase, ContactListener::Add and Persist. Attempts so far: 10.
