@@ -66,14 +66,19 @@ the dumps justify, apart from inferred `trace` calls.
   values fixed and cannot see this. Attempt 27, also with the joined test and without the nested `continue` test, lost ground in the same way (2402
   equal). Attempt 30 has the joined test together with the nested one and keeps the allocation of form 26.
 
-On the dumps of attempt 30, 500-step random searches over the branch probabilities reached order 246 and slot violation 18, but only with
-several changes at once that have no known source: `isVehicle` at 61 percent, the first TestPoint test at 15 percent, the `useMesh` test at 71 percent
-and the owner test in front of `isVehicle` at 85 percent. No combination tested from the levers with a known source raised the order above 221.
+On the dumps of attempt 30, three 500-step random searches over the branch probabilities reached at best order 246 with slot violation 18. That needs
+six changes at once with no known source, among them the `owner` test in front of `isVehicle` at 85 percent (now 70), the entry test of the loop over
+`body->shapeList` at 61 percent (now 91), the second TestPoint test at 15 percent (now 29) and the `useMesh` test at 71 percent (now 50).
+
+Combinations of up to four simpler levers (polygon `trace` calls removed, accept `trace` removed, `owner` at 85 percent, `isVehicle` at 61, 71 or 85
+percent, `frontHit` at 29 percent) stay between order 221 and 223 at best. Attempt 30 without the two polygon `trace` calls simulates at order 223 and
+slot violation 37. It was not compiled, because its order is still below that of form 26.
 
 ### Next step
 
-Look for a natural form of the vehicle condition `GetBody() && owner && isVehicle(owner)` that gives about 85 and 61 percent, starting from attempt
-30. Any new form should keep the nested `continue` test if the TestPoint tests are joined. A model of which values are spilled is missing.
+Start from attempt 30 without the polygon `trace` calls. The `owner` test is at 70 percent and not 85 because the block behind it contains the call of
+`isVehicle`; a form in which that call stands in a later block would give 85. Any new form should keep the nested `continue` test if the TestPoint
+tests are joined. A model of which values are spilled is missing.
 
 ## Update 2026-12-26 (r38-w3): attempts 27 to 29, parked
 
