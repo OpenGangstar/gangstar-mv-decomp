@@ -1,4 +1,29 @@
-# CharacterAnimator::updateAnimation(int) (0x334d4c, 1560 B) - nonmatching
+# CharacterAnimator::updateAnimation(int) (0x334d4c, 1560 B)
+
+## Update 2026-12-25: matched
+
+The function is in `src/game/characters/CharacterAnimator.cpp` (unit `tu-character-animator`) and is byte-exact. Round 30 (r30-w3) used
+four new attempts, sixteen in total. The text below this section is the older research; the patch it names has been removed.
+
+| Form, starting from the last patch | Size | Differing bytes | Result |
+| --- | --- | --- | --- |
+| `const bool vertical`, all tests written as `mainClip.mode == ...`, `vertical` passed as an argument, `end - 1 <= current` | 1556 | 1101 | bool kept, but the front end merges the two outer tests into one |
+| the same with `mainClip.isMode(7)` as the second outer test | 1552 | 837 | mode tests right, motion block moved: the call makes a temporary for the whole condition with an estimate of 50% |
+| a local `mode` used in the second outer test, `last = getEnd() - 1` in a local | 1560 | 775 | outer tests merged again |
+| `mode == 9 \|\| mainClip.mode == 7`, inline `Timeline::getTime()` for the current position | 1560 | 0 | exact |
+
+What the match shows:
+
+- `a || b` with two comparisons becomes a single OR without a branch when both read the same expression, and also when the operand of the
+  second one is a local variable. With a local in the first and the member in the second, both remain branches with 28% each.
+- A bool that is set before the test and used later as a plain value (here the argument `store`) stays alive until the dominator pass. That
+  pass then replaces the direct comparisons `mode == 9` by the bool. The estimates were made before, from the comparison with 9. This
+  gives `cmp r2, #0` together with 28%.
+- The order of the operands in `end - 1 <= current` follows the SSA version numbers when phiopt builds the value. Names that come from
+  an inlined function are numbered last. An inline accessor for the position therefore keeps `<=`, and with it retail's sign registers. A
+  direct read of the member turns the comparison into `current >= end - 1`.
+
+`Handle`, `Timeline`, `getTime` and the use of `vertical` as the argument are inferred from the code. Their real names are unknown.
 
 `CharacterAnimator.cpp.patch` applies to
 `src/game/characters/CharacterAnimator.cpp` (unit `tu-character-animator`,
