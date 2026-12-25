@@ -1,4 +1,21 @@
-# Teleport::Update (nonmatching)
+# Teleport::Update (0x32f300, 600 B)
+
+## Update 2026-12-25: matched
+
+The function is in `src/game/world/Teleport.cpp` (unit `tu-teleport`) and is byte-exact. Round 30 (r30-w3) used one new
+attempt, nine in total. The rest of this file is the older research; the patch it names has been removed.
+
+The gate test is a function of its own, `if (!open) return false; return elapsed < time;`, which GCC inlines only after the branch
+estimates are made. In its own body the early return and the call heuristics together give the open gate 39% (29% when the
+test stands in Update). The timer block is then more frequent than the block that sets `enabled = true`, which gives retail's order. To keep it
+a call for that long, the source declares it as a static member of a class template with an `extern template` declaration, as the matched
+`StateMachine::_pushState` does. `TeleportGate::isOpen` is a descriptive name.
+
+The two `__builtin_expect` calls on the camera distance come from the earlier research below.
+
+`Update` is the key function of Teleport, so the file now emits `_ZTV8Teleport`. The class view declares the virtual functions
+of the retail vtable by name and in order; the vtable is compared with retail through `comdat_referrers`. The three gate variables are
+external here. Their names come from the retail symbol table.
 
 - Symbol: `_ZN8Teleport6UpdateEi`, retail 0x32f300, 600 bytes. There is no WCH counterpart.
 - Source: `TeleportUpdate.patch`, which applies to `src/game/world/Teleport.cpp` (unit

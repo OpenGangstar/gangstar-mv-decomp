@@ -61822,6 +61822,10 @@
           "address": "0x32f2e9",
           "kind": "code"
         },
+        "_ZN8Teleport6UpdateEi": {
+          "address": "0x32f301",
+          "kind": "code"
+        },
         "_ZN8Teleport6unlockEv": {
           "kind": "code",
           "address": "0x32f559"
@@ -61880,6 +61884,11 @@
           "size": 42,
           "sha256": "46b69b20fb134fb640f00596a0e5c1dccb755206399111df1402a020ca434f8c"
         },
+        "_ZN10Checkpoint6UpdateEi": {
+          "address": "0x31dcad",
+          "size": 196,
+          "sha256": "61a4a5ae603fb48f294a55e6449152ef00903dd54210038439172f0634b8322a"
+        },
         "_ZN10CheckpointC2Ev": {
           "address": "0x31de5d",
           "size": 48,
@@ -61900,10 +61909,20 @@
           "size": 84,
           "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
         },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
         "_ZN17GameObjectManager3AddEP11LevelObjecti": {
           "address": "0x29da91",
           "size": 56,
           "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
+        },
+        "_ZN6Script3runEv": {
+          "address": "0x2e7be1",
+          "size": 14,
+          "sha256": "7d107cd2cb9c2ad7e208c9cb436faa177cbdece62393e58977ce17986238772c"
         },
         "_ZN7MiniMap22registerForMapTrackingEP11LevelObjectb": {
           "address": "0x2bbcc5",
@@ -61914,6 +61933,16 @@
           "address": "0x2bbbb1",
           "size": 72,
           "sha256": "2b1af1fe2fa0757c6e72c3d44916a5a983801b542814898105d5724819d8ab14"
+        },
+        "_ZNK13ScriptManager9getScriptEiN6Script5eTypeE": {
+          "address": "0x306d25",
+          "size": 32,
+          "sha256": "59e42d0d2309d6b6ddb009056d1f8571d5f841168950ddc37afb3d95cd54e3de"
+        },
+        "_ZNK9Character12isInAVehicleEv": {
+          "address": "0x28e751",
+          "size": 64,
+          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
         },
         "_ZdlPv": {
           "address": "0x281425",
@@ -61926,6 +61955,12 @@
           "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
           "plt_got": "0x673d0c"
         },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
         "__aeabi_fadd": {
           "address": "0x27efdc",
           "size": 12,
@@ -61937,6 +61972,12 @@
           "size": 12,
           "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
           "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
         },
         "__aeabi_fmul": {
           "address": "0x27f18c",
@@ -61976,6 +62017,9 @@
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
         },
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
         "_ZNSt6vectorIP8Teleport13GameAllocatorIS1_EED1Ev": {
           "got_slot": "0x676b64"
         },
@@ -61984,6 +62028,15 @@
         },
         "__dso_handle": {
           "got_slot": "0x674da8"
+        },
+        "s_teleportGateOpen": {
+          "got_slot": "0x675d58"
+        },
+        "s_teleportTime": {
+          "got_slot": "0x675634"
+        },
+        "s_teleportTimer": {
+          "got_slot": "0x676030"
         },
         "s_teleports": {
           "got_slot": "0x6767c0"
@@ -62079,6 +62132,15 @@
               "global"
             ]
           ]
+        }
+      },
+      "extra_definitions": [
+        "_ZTV8Teleport"
+      ],
+      "comdat_referrers": {
+        "_ZTV8Teleport": {
+          "sha256": "9bc0f4be08f111e4d38c17755d1702168414d52c8a59e416989733a6f42f97d0",
+          "relocations_sha256": "8dfdc4be9689aae666135144cfa82aa3bbdb17e299bad47cb5e2ab4099fbd2ce"
         }
       }
     },
