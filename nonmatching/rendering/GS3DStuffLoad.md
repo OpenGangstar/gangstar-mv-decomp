@@ -1,9 +1,10 @@
 # GS3DStuff::load (0x297a44, 5176 B), near miss
 
-5 of 6 attempts used. The preserved source is attempt 4, in
-`GS3DStuffLoad.patch`, which applies to the present `GS3DStuff.cpp`. Every
-branch, constant and callee of the listing is present. It is not selected and
-counts for nothing.
+11 attempts in total. The preserved source is attempt 11, in
+`GS3DStuffLoad.patch`, which applies to the present `GS3DStuff.cpp`. It gives
+the retail size, 5176 bytes, with 573 bytes different. See "Round 32, second
+visit" for its causes and what is left; the older sections describe earlier
+forms. It is not selected and counts for nothing.
 
 Attempt 4 first measured 5152 of 5176 bytes with 3539 different. With the
 static initializer and `.bss` layout of round 8 the same source gives 5160
@@ -42,7 +43,7 @@ unbroken; 2 and 3 broke `SSegmentExt::Hit` and `Restore`, which need the
   bytes for `load` with and without it, and so do the unit's selected
   functions, so there is no evidence for the flag on this unit.
 
-## Open
+## Open before round 32 (items 1 to 3 are now solved, see the end)
 
 1. **Block order.** Step 12 lies at 0xb68 in retail, among blocks that
    have a frequency of about 50 to 68 in our dump; ours has 174 like every
@@ -144,3 +145,76 @@ The last attempt was not spent: no cause is known for the lower frequency of ste
 
 Only a possible lead for step 12, whose entry must fall from a frequency of 174 to about 136 or less: a `static bool` that is never written is tested in the branch estimates and removed later without a trace,
 and the blocks behind the test keep the lower frequency. This was confirmed in an unrelated test program, not in this function.
+
+## Round 32, second visit (2026-12-25, r32-w11): 6 attempts, 11 in total, parked
+
+| Attempt | Form | Bytes | Different |
+|---|---|---|---|
+| 6 | Direct reads of `s_weaponManager` and `s_hudManager` as `* const`, `bool TrailMgr::Init`, `getSegmentsEnd()` in the segment loop | 5172 | 1839 |
+| 7 | As 6, with the tests of steps 3, 15 and `gUseDynamicLights` inverted and `SafeDeleteArray` inlined after the branch estimates | 5168 | 3027 |
+| 8 | Step 15 inverted, null test in `SafeDeleteArray`, node vector destructor kept out of the early inliner (it stayed a call) | 5160 | 2868 |
+| 9 | Step 3 as in West Coast Hustle, step 15 inverted, null test in `SafeDeleteArray`, an inferred `AddToRoot` helper in step 4, segment target read as `int` | 5184 | 603 |
+| 10 | As 9, with one `CCustomSceneManager` type for `DeviceView`, and doubled tests and an inverted step 5 test for the cold blocks | 5184 | 673 |
+| 11 | As 10, but without `AddToRoot`, the doubled tests and the inverted step 5 test; the segment stride is read before the segment base | 5176 | 573 |
+
+Attempt 11 needs none of the inferred helpers of attempts 9 and 10. The byte
+counts of attempts 9 and 10 are not a measure of progress, since a shift of a
+few bytes changes most branches and pool loads behind it. With attempt 11 the
+unit's selected functions all keep their bytes; `TestSegment` had differed in
+11 bytes in attempts 6 to 9.
+
+### Confirmed causes
+
+- **Step 12 cold (old item 1).** The managers are read directly as constant
+  pointers. The load is then hoisted into the loop's preheader and the step's
+  entry falls to 116, below the limit of 148 for round 3 of the block
+  reordering.
+- **Step 14 (old item 3).** `TrailMgr::Init` returns `bool`.
+- **Segment loop compare (old item 2).** The end is read through an accessor.
+- **Block order.** All cases tie, so the order follows from the state of GCC's
+  heap and from single branch probabilities elsewhere. Needed are step 3 with
+  `loadCityVisual` first (as in West Coast Hustle), step 15 with
+  `!isInCinematic()` first, and `if (pointer) delete[] pointer;` in
+  `SafeDeleteArray`. `gWaterScene` takes a plain test. Attempt 9 seemed to need
+  `AddToRoot` only because the simulator read the probability of the `ocean`
+  test as 69.80% from the dump; GCC has 69.83%, and with that value the
+  simulator gives the order of attempt 11 without any difference.
+- **Scene and driver registers (0xda8, 0x11f4, 0x12f4).** `DeviceView` had its
+  own `SceneManagerView`, and the cast in `load` made a second variable for the
+  scene. With one type, the registers agree.
+- **Segment target.** Read as an `int`, its test counts as 50% instead of 85%,
+  which puts the offset in r9 and the mesh in fp as in retail.
+- **Segment address (0x1276 to 0x12ca).** Retail reads the stride before the
+  segment base. `const int offset = mesh->segmentStride * segment->index;` in
+  its own statement gives that, and removes two extra instructions.
+- **Step 5 test.** `if (gUseBatching)` with the batching arm first is right.
+  Inverting it adds a reload in the `city` arm and shifts the reload registers
+  of all later code (0x398 to 0x54c in attempt 10).
+
+### Remaining differences of attempt 11
+
+1. **One block, 0x1164 (`movs r1, #0; b 0xe68`).** This is the null result of
+   `CTextureManager::getName`. Ours lies at 0x11f0, behind the pool, which
+   shifts everything from 0x1164 to 0x11f0 by 4 bytes and changes the pool
+   offsets from 0xe34 on. This accounts for most of the 573 bytes. The block
+   has a frequency of 50 in ours; in the simulator, retail's place needs 58 to
+   85, while 48 and 92 fail. Both tests that reach it (the texture pointer and
+   `name.empty()`) count as 15% now. One of them at about 22% to 39% would
+   do. `getName` is inlined early, so its tests are estimated inside `load`.
+   Not compiled: a different test in `getName`, or a second user of `getName`
+   in the unit, so that it is inlined later with its own estimates. The latter
+   needs early returns too, because its present estimates (10% and 15%) are
+   too low.
+2. **Preheader of the segment loop, 0x11fe to 0x1228.** Retail reloads the
+   stride through r0, ours through r6. Retail keeps the address of
+   `s_batchMesh` in fp and that of `material` (sp + 140) in r1; ours has r1
+   and r8. The loop body agrees. The cause is not known; the order in which
+   the two loop invariants get their registers is the likely place.
+3. **Constructor call at 0xea2.** Retail calls the clone of
+   `basic_iostream(basic_streambuf*)` at 0x29756c, ours names `_ZNSdC2Ev`. This
+   needs a binding for the clone when the function is selected; the
+   instructions agree.
+
+Next step: find a form of `getName` with a frequency of 58 to 85 for its null
+block, and take item 2 from the register allocation dump of attempt 11, which
+can be rebuilt without an attempt.

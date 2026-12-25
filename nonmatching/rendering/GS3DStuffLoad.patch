@@ -1,17 +1,8 @@
 diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
+index afa88abc..d31822a2 100644
 --- a/src/game/rendering/GS3DStuff.cpp
 +++ b/src/game/rendering/GS3DStuff.cpp
-@@ -85,17 +85,38 @@ public:
-         if (px)
-             intrusive_ptr_add_ref(px);
-     }
-+    template <class U> intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
-+    {
-+        if (px)
-+            intrusive_ptr_add_ref(px);
-+    }
-     ~intrusive_ptr()
-     {
+@@ -97,12 +97,28 @@ public:
          if (px)
              intrusive_ptr_release(px);
      }
@@ -40,15 +31,15 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      T* operator->() const { return px; }
      T* get() const { return px; }
      operator bool() const { return px != 0; }
-@@ -113,6 +134,7 @@ public:
-     }
+@@ -117,6 +133,7 @@ public:
+     void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
  };
  
 +namespace std { template <class T, class A> class vector; }
  namespace glitch {
  class IReferenceCounted {
  public:
-@@ -139,11 +161,22 @@ public:
+@@ -143,11 +160,22 @@ public:
      virtual void slot2();
      virtual int write(const void* buffer, unsigned int size);  // slot 3 (+0x0c)
  };
@@ -72,7 +63,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  template <class T>
  class vector3d {
  public:
-@@ -273,7 +306,8 @@ namespace scene {
+@@ -282,7 +310,8 @@ namespace scene {
  enum E_SCENE_NODE_TYPE {
      ESNT_ANY = 0x5f796e61,
      ESNT_COLLADA_MESH = 0x6d656164,     // 'daem'
@@ -82,7 +73,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  };
  struct SListHook {
      SListHook* next;
-@@ -338,6 +372,8 @@ public:
+@@ -347,6 +376,8 @@ public:
      ISceneNode* getParent() const;
      const SChildList& getChildren() const;
      ISceneNode* getSceneNodeFromUID(const char* uid);
@@ -91,7 +82,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      bool isVisible() const { return flags & 1; }
      unsigned char unknownC[0xf0 - 0xc];
      SChildList children;  // +0xf0
-@@ -372,7 +408,21 @@ typedef char BillboardSize[sizeof(CBillboardSceneNode) == 496 ? 1 : -1];
+@@ -381,7 +412,21 @@ typedef char BillboardSize[sizeof(CBillboardSceneNode) == 496 ? 1 : -1];
  }  // namespace scene
  namespace collada {
  class CRootSceneNode;
@@ -114,7 +105,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  }  // namespace collada
  namespace scene {
  class IMesh : public IReferenceCounted {
-@@ -380,7 +430,7 @@ public:
+@@ -389,7 +434,7 @@ public:
      virtual IMesh* clone() const = 0;                                               // slot 3
      virtual unsigned int getMeshBufferCount() const = 0;
      virtual void* getMeshBuffer(unsigned int index) const = 0;
@@ -123,7 +114,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      virtual void* getMaterialVertexAttributeMap(unsigned int index) const = 0;
      virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
                               const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>& map) = 0;  // slot 8
-@@ -390,17 +440,21 @@ public:
+@@ -399,17 +444,21 @@ public:
  };
  class CBatchMesh : public IMesh {
  public:
@@ -147,7 +138,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      virtual void* getMaterialVertexAttributeMap(unsigned int index) const;
      virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
                               const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>& map);
-@@ -421,7 +475,8 @@ public:
+@@ -430,7 +479,8 @@ public:
          int offset;                  // +4
      };
      struct SBatch {
@@ -157,9 +148,12 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
          unsigned short firstSegment; // +12
          unsigned char unknown14[6];
      };
-@@ -433,17 +488,20 @@ public:
+@@ -441,18 +491,23 @@ public:
+             segments + (batches[segment.batch].firstSegment + segment.offset) * segmentStride);
      }
  
++    char* getSegmentsEnd() const { return segmentsEnd; }
++
      char* segments;                  // +8
 -    unsigned char unknown12[8];
 +    char* segmentsEnd;               // +12
@@ -180,8 +174,8 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      virtual ~CBatchMeshExt() {}
      virtual void saveSegmentExtraData(const void* data, io::IWriteFile* file,
                                        os::E_ENDIAN endian) const {}                 // slot 18
-@@ -471,7 +529,8 @@ public:
-     virtual void slot65(); virtual void slot66(); virtual void slot67(); virtual void slot68();
+@@ -482,7 +537,8 @@ public:
+     virtual void slot67(); virtual void slot68();
      virtual void slot69(); virtual void slot70(); virtual void slot71(); virtual void slot72();
      virtual void slot73(); virtual void slot74(); virtual void slot75(); virtual void slot76();
 -    virtual void slot77(); virtual void slot78(); virtual void slot79(); virtual void slot80();
@@ -190,7 +184,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      virtual const SViewFrustum* getViewFrustum();         // slot 81
  };
  }  // namespace scene
-@@ -481,17 +540,34 @@ namespace glitch {
+@@ -492,7 +548,22 @@ namespace glitch {
  namespace video {
  enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2, ESPT_COLOR = 6 };
  
@@ -211,9 +205,10 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    int unknown4;
 +    SRenderPass* passes;    // +8
 +};
- class IShader : public IReferenceCounted {};
- 
- class CMaterialRenderer {
+ enum E_SHADER_PARAMETER_VALUE_TYPE { ESPVT_TEXTURE = 12 };
+ enum E_SHADER_STAGE { ESS_VERTEX, ESS_FRAGMENT };
+ class IShader : public IReferenceCounted {
+@@ -509,10 +580,12 @@ class CMaterialRenderer {
  public:
      unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
      int ReferenceCounter;   // +0
@@ -227,7 +222,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  void intrusive_ptr_release(CMaterial* material);
  void intrusive_ptr_release(CMaterialVertexAttributeMap* map);
  
-@@ -526,16 +602,97 @@ public:
+@@ -562,16 +635,99 @@ public:
      int ReferenceCounter;                         // +0
      boost::intrusive_ptr<CMaterialRenderer> renderer;   // +4
  };
@@ -310,6 +305,8 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    const C* c_str() const { return this->_M_Start(); }
 +    bool empty() const { return this->_M_Start() == this->_M_finish; }
 +    basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
++    basic_string& operator+=(const C* text) { return _M_append(text, text + strlen(text)); }
++    basic_string& _M_append(const C* first, const C* last);
 +
 +private:
 +    static void _M_construct_null(C* position) { *position = C(); }
@@ -325,8 +322,8 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  namespace glitch {
  namespace core {
  namespace detail {
-@@ -578,9 +735,43 @@ public:
-     unsigned short solidRendererId;         // +0x2c, 0xffff until created
+@@ -706,9 +862,43 @@ public:
+     void* current;                          // +0x90, the renderer being built
  };
  
 +namespace detail { namespace texturemanager { struct STextureProperties; } }
@@ -369,7 +366,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  };
  
  struct SFixedGLShaderVertexState {
-@@ -645,6 +836,16 @@ public:
+@@ -775,6 +965,16 @@ public:
      virtual ~ISegmentCompileCallback() {}
      virtual void operator()(CBatchMesh* mesh, void* segment, const SCompileInfo& info) = 0;
  };
@@ -386,9 +383,9 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  }  // namespace scene
  }  // namespace glitch
  
-@@ -730,6 +931,27 @@ public:
-     T* _M_end_of_storage;
- };
+@@ -975,6 +1175,27 @@ inline void NodeVector::_M_insert_overflow(glitch::scene::ISceneNode** position,
+     insertSceneNodeOverflow(this, position, value);
+ }
  }  // namespace std
 +void GlitchFree(void* pointer);
 +namespace std {
@@ -414,18 +411,18 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  
  class StateMachine;
  class IEvent;
-@@ -886,15 +1108,23 @@ public:
-     virtual void debug(glitch::video::IVideoDriver* driver);  // slot 50
-     int getType() const { return s_type[m_typeIndex]; }
+@@ -1140,6 +1361,8 @@ public:
+     int GetMetatype();
+     bool isVisible() const { return sceneNode && sceneNode->isVisible(); }
      static void freeHighlights();
 +    static void loadHighlights(const char* name);
 +    static void setup();
      static signed char s_type[];
-     unsigned char unknown4[8];
-     LevelObject* m_next;            // +12
--    unsigned char unknown16[20];
-+    glitch::scene::ISceneNode* sceneNode;   // +16
-+    unsigned char unknown20[16];
+     unsigned short m_flags;         // +4
+     unsigned char unknown6[6];
+@@ -1149,10 +1372,15 @@ public:
+     void* m_owner;                  // +28, name inferred; forceDespawn needs a pointer here
+     unsigned char unknown32[4];
      unsigned char m_typeIndex;      // +36
 +    unsigned char unknown37[43];
 +    int value80;                    // +80
@@ -436,12 +433,46 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    virtual void slot0(); virtual void slot1();
 +    virtual void AddGameObject(LevelObject* object);    // slot 2
 +    static void Setup();
-     void despawn(LevelObject* object);
+     LevelObject* despawn(LevelObject* object);  // returns the object after the removed one
      LevelObject* GetFirst(int list);
      void Clear();
-@@ -922,14 +1152,27 @@ struct DeviceView {
+@@ -1168,9 +1396,28 @@ public:
+     virtual unsigned int getTime();     // slot 3
+ };
+ 
+-struct SceneManagerView {
+-    unsigned char unknown0[228];
++class CLowResCitySceneManager { public: void setNearPlane(float value); };
++class CCustomSceneManager {
++public:
++    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
++    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
++    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
++    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
++    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
++    virtual void slot20(); virtual void slot21();
++    // Slot 22 (+0x58). The last argument is a zeroed 12-byte temporary that has
++    // no destructor.
++    virtual void compileBatch(glitch::scene::ISceneNode* root, glitch::scene::ISceneNode* target, int flags,
++                              glitch::scene::ISegmentCompileCallback* callback, int value,
++                              const glitch::core::vector3d<float>& origin = glitch::core::vector3d<float>());
++    void setLowResCity(glitch::scene::ISceneNode* node);
++    CLowResCitySceneManager* getLowResCitySceneManager();
++    void setOcean(glitch::scene::ISceneNode* node);
++    glitch::scene::ISceneNode* root;     // +4
++    unsigned char unknown8[220];
+     glitch::scene::ICameraSceneNode* activeCamera;   // +228
++    unsigned char unknown232[0x168];
++    bool cullBatch;                      // +0x250
+ };
+ 
+ struct DeviceView {
+@@ -1178,16 +1425,29 @@ struct DeviceView {
+     glitch::video::IVideoDriver* driver;     // +16
+     glitch::video::C2DDriver* driver2d;      // +20
      unsigned char unknown24[4];
-     SceneManagerView* sceneManager;          // +28
+-    SceneManagerView* sceneManager;          // +28
++    CCustomSceneManager* sceneManager;       // +28
      ITimer* timer;                           // +32
 +    unsigned char unknown36[16];
 +    glitch::io::IFileSystem* fileSystem;     // +52
@@ -467,7 +498,16 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  };
  
  class TouchScreenBase {
-@@ -943,14 +1186,28 @@ public:
+@@ -1199,6 +1459,8 @@ public:
+ class MenuManager {
+ public:
+     enum eText { TEXT_9 = 9 };
++    static MenuManager* getInstance();
++    int getPlaylist() const;
+ };
+ class HudScreen {
+ public:
+@@ -1210,16 +1472,29 @@ public:
      bool isDisplayed();
  };
  
@@ -482,22 +522,23 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  class CHudManager {
  public:
      void show();
-+    void showRetro(bool retro);
+     void showRetro(bool visible);
+     inline bool isAnyMessageDisplayed();
 +    void enable();
 +    void activateScreen();
 +    void deactivateScreen();
-     inline bool isAnyMessageDisplayed() __attribute__((used));
-     static CHudManager* s_hudManager;
+     static CHudManager* const s_hudManager;
  
-+    unsigned char unobserved0[156];
+     unsigned char unobserved0[144];
+     HudScreen* screen;            // +144
+-    unsigned char unobserved148[48];
++    unsigned char unobserved148[8];
 +    MiniMap* miniMap;             // +156
- private:
--    unsigned char unobserved0[196];
 +    unsigned char unobserved160[36];
      Message* message196;          // +196
      Message* message200;          // +200
      Message* message204;          // +204
-@@ -965,6 +1222,8 @@ class SoundManager {
+@@ -1234,6 +1509,8 @@ class SoundManager {
  public:
      static SoundManager* getInstance();
      void stopAllSounds(int);
@@ -506,7 +547,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  };
  
  class World {
-@@ -1077,6 +1336,7 @@ extern int b2_tableMask;
+@@ -1351,6 +1628,7 @@ extern int b2_tableMask;
  
  class SpawnZone {
  public:
@@ -514,7 +555,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      static void GetVisibleSpawnZones(std::vector<SpawnZone*, GameAllocator<SpawnZone*> >& zones);
      void Update(int dt);
  };
-@@ -1087,6 +1347,10 @@ struct SSegmentExt;
+@@ -1361,6 +1639,10 @@ struct SSegmentExt;
  typedef std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> > StreamTextureList;
  class CCustomBatchGridSceneNode {
  public:
@@ -525,7 +566,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      static void CreateCollisionsList(const glitch::scene::SCompileInfo& info,
                                       glitch::scene::CBatchMesh::SSegment* segment,
                                       SSegmentExt* extension,
-@@ -1095,10 +1359,18 @@ public:
+@@ -1369,11 +1651,21 @@ public:
                             glitch::core::vector3d<float>& position, float radius,
                             float safeToDelete, float maximum, StreamTextureList& poolable,
                             StreamTextureList& toStream);
@@ -536,20 +577,22 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    glitch::video::ITexture* getPoolTexture();
 +    void setPoolMaterial(glitch::video::CMaterial* material);
 +    void setPoolMaterialID(int id);
++    unsigned char unknown0[0x3c];
++    int state;   // +0x3c, 1 when loaded
  };
  class CStreamTextureManager {
  public:
      static CStreamTextureManager* Get();
+     bool isActive() const;
 +    void Init();
      StreamTextureList& getPoolableTextures();
      StreamTextureList& getTexturesToStream();
      void Update(int maximum);
-@@ -1107,6 +1379,12 @@ public:
- class ScriptManager {
- public:
+@@ -1384,6 +1676,11 @@ public:
      static ScriptManager* getInstance();
+     bool isInCinematic() const;
+     void update(int dt);
 +    static bool debugOn;
-+    bool isInCinematic() const;
 +    static LevelObject* findObject(const char* name);
 +    void loadScripts();
 +    void loadDialogSounds();
@@ -557,7 +600,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      void showLoading();
      void hideLoading();
      void disable();
-@@ -1169,6 +1447,33 @@ public:
+@@ -1456,6 +1753,33 @@ public:
      virtual void c60(); virtual void c61(); virtual void c62(); virtual void c63();
      virtual void c64(); virtual void c65(); virtual void c66();
      virtual Vehicle* getVehicle() const;   // +0x10c
@@ -588,10 +631,10 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    static void loadAnimationFiles();
 +    static void loadBloodObjects(const char* puddle, const char* particle);
 +    static void loadWaterObjects(const char* puddle, const char* particle);
-     inline bool isInAVehicle() const __attribute__((used));
- 
-     unsigned char unobserved4[0x584 - 4];
-@@ -1193,32 +1498,55 @@ public:
+     inline bool isInAVehicle() const;
+     bool isPlayer() const;
+     void updateSceneNode();
+@@ -1490,11 +1814,15 @@ public:
      virtual void p22(); virtual void p23(); virtual void p24(); virtual void p25();
      virtual void p26(); virtual void p27();
      virtual void debug(glitch::video::IVideoDriver* driver);   // slot 28 (+0x70)
@@ -599,23 +642,25 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    virtual void p33(); virtual void p34(); virtual void p35();
 +    virtual class WeaponInfos& getWeaponInfos();   // slot 36 (+0x90)
  };
- class Player : public PlayerPrimary, public Positioned {
+ class Player : public PlayerPrimary, public Character {
  public:
      static void DeletePlayer();
      static Player* s_player;
 +    static Player* s_defaultPlayer;
-     unsigned char unknown8[0x14 - 8];
-     glitch::scene::ISceneNode* sceneNode;   // +0x14
- };
--class SpawnPoint { public: static void ClearAllSpawnInstances(); };
-+class SpawnPoint {
-+public:
-+    static void ClearAllSpawnInstances();
+     using PlayerPrimary::getVehicle;
+     bool isRichAsCroesus() const;
+     void subCash(int amount);
+@@ -1519,20 +1847,32 @@ public:
+ class SpawnPoint {
+ public:
+     static void ClearAllSpawnInstances();
 +    static void CreateAllSpawnInstances();
-+};
+     static void UpdateSpawnCenters(unsigned int dt);
+ };
  class SceneNodeManager {
  public:
      static SceneNodeManager* getInstance();
+     void update(int time);
 +    void setup();
      void tearDown();
  };
@@ -638,19 +683,8 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    static void init();
      static void deinit();
      static DayTime s_dayTime;
-     char unknown0[36];
-     int state;   // +36
- };
--class WantedLevelManager { public: static void CleanInstance(); };
-+class WantedLevelManager {
-+public:
-+    static void CleanInstance();
-+    static WantedLevelManager* getInstance();
-+};
- // Box2D 2.0 types (Box2D, Copyright (c) 2006-2007 Erin Catto, zlib licence):
- // partial Miami views.
- struct b2Vec2 {
-@@ -1637,14 +1965,21 @@ extern template class glitch::scene::CBatchMeshExt<SSegmentExt*>;
+     void update(double dt);
+@@ -2038,11 +2378,13 @@ extern template class glitch::scene::CBatchMeshExt<SSegmentExt*>;
  // this file emits _ZTV19CCustomBatchMeshExt.
  class CCustomBatchMeshExt : public glitch::scene::CBatchMeshExt<SSegmentExt*> {
  public:
@@ -664,76 +698,90 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    GameVectorBase<SSegmentExt*> extensions;   // +0x7c
  };
  
--class CameraManager { public: static void clean(); };
-+class CameraManager {
-+public:
-+    static void clean();
-+    static CameraManager* getInstance();
+ class CameraManager {
+@@ -2051,6 +2393,7 @@ public:
+     static CameraManager* getInstance();
+     const glitch::core::vector3d<float>& getPosition() const;
+     void update(int dt);
 +    glitch::scene::ICameraSceneNode* camera;   // +0
-+};
+ };
  struct b2World {
      unsigned char unknown0[0x19230];
-     b2Body* m_bodyList;     // +0x19230
-@@ -1653,14 +1988,35 @@ class PhysicAttributes {
+@@ -2061,6 +2404,8 @@ class PhysicAttributes {
  public:
      static void Clean();
      static void CleanWorld();
 +    static void LoadArrays(const char* name);
 +    static void InitWorld();
      static b2World* s_world;
+     static float s_waterDt;
+     static struct DestructibleInfo s_destructibleInfos[5];
+@@ -2076,22 +2421,27 @@ public:
+ class SideMissionManager {
+ public:
+     static void clean();
++    static void init();
+     static void update(unsigned int dt);
  };
- class Lock { public: static void clean(); };
--class SideMissionManager { public: static void clean(); };
--class MetroManager { public: ~MetroManager(); };
--class TrailMgr { public: virtual ~TrailMgr(); };
--class CustomResFactory { public: virtual ~CustomResFactory(); };
--class EnvZoneMgr { public: ~EnvZoneMgr(); };
-+class SideMissionManager { public: static void clean(); static void init(); };
-+class MetroManager {
-+public:
+ class MetroManager {
+ public:
 +    MetroManager();
-+    ~MetroManager();
+     ~MetroManager();
 +    void init();
+     static MetroManager* getInstance();
+     void updatePrePhysics();
+     void updatePostPhysics();
 +    unsigned char storage[16];
 +};
-+class TrailMgr {
-+public:
++struct Mission {
++    void load(const char* name);
++    unsigned char unknown0[32];
++    bool flag32;       // +32
+ };
+-struct Mission;
+ class StoryManager {
+ public:
+-    struct State {
+-        unsigned char unknown0[32];
+-        bool flag32;       // +32
+-    };
++    typedef Mission State;
+     static StoryManager* getInstance();
+     static int s_bribeTimer;
+     int unknown0;
+@@ -2108,15 +2458,21 @@ struct DestructibleInfo {
+ };
+ class TrailMgr {
+ public:
 +    TrailMgr();
-+    virtual ~TrailMgr();
-+    void Init(int a, int b, int c, int d, float e, float f);
+     virtual ~TrailMgr();
++    bool Init(int a, int b, int c, int d, float e, float f);
+     void Update();
 +    unsigned char storage[0x170];
-+};
+ };
+-class CustomResFactory { public: virtual ~CustomResFactory(); };
 +class CCustomResFactory { public: virtual ~CCustomResFactory(); };
-+class EnvZoneMgr {
-+public:
+ class EnvZoneMgr {
+ public:
 +    EnvZoneMgr();
-+    ~EnvZoneMgr();
-+    static EnvZoneMgr* Get();
+     ~EnvZoneMgr();
+     static EnvZoneMgr* Get();
 +    void StartAmbientSound();
+     void Update(int dt, const glitch::core::vector3d<float>& position);
 +    unsigned char storage[0x2c];
-+};
+ };
  class Map { public: static void FreeInstance(); };
  class CarSounds { public: static void Clean(); };
- class AnimationManager { public: static void deleteInstance(); };
-@@ -1674,6 +2030,7 @@ template <> intrusive_ptr<CCustomBatchMeshExt>::~intrusive_ptr();
- }
- 
- class NPC;
-+enum E_CUSTOM_MATERIAL_TYPE { ECMT_BACKFACE_CULLING = 0x18 };
- class GS3DStuff : public StateBase, public IEventReceiver {
- public:
-     enum eColorType { COLOR_DIFFUSE };
-@@ -1700,6 +2057,8 @@ public:
+@@ -2171,6 +2527,7 @@ public:
      static void loadCityVisual(const WorldDescriptor& descriptor);
      static void loadCityGameObjects(const WorldDescriptor& descriptor, bool spawnPointsOnly);
      static int loadCityDesc(char**& names);
 +    static int load(int step, int& percent);
-+    static unsigned int CreateMaterialRenderer(const char* name, E_CUSTOM_MATERIAL_TYPE type);
      static void loadPerformanceProfile(const char* name);
      void unload();
      static void tearDown();
-@@ -1751,6 +2110,10 @@ public:
-     static void drawBody(b2Body* body, glitch::video::SColor color);
+@@ -2232,6 +2589,10 @@ public:
+     void checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicle*> >& vehicles);
  
      static GameObjectManager* gom;
 +    static char** s_cityParts;
@@ -743,14 +791,14 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      static int s_streamingState;
      static int s_streamingTimer;
      static int s_streamingDuration;
-@@ -1773,13 +2136,9 @@ public:
+@@ -2254,13 +2615,9 @@ public:
      static MetroManager* m_metroMgr;
      static TrailMgr* s_TrailMgr;
      static BulletTraceManager* s_bulletManager;
 -    static CustomResFactory* s_customResFactory;
 +    static CCustomResFactory* s_customResFactory;
      static EnvZoneMgr* m_envZoneMgr;
-     static int s_dt;
+     static unsigned int s_dt;
 -    static char** s_cityParts;
 -    static int s_curCityPart;
 -    static int s_cityPartsNum;
@@ -758,7 +806,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
      static bool s_streamingDoneAlreadyCalled;
      static bool b_isAutoOri;
      static std::vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > >
-@@ -1797,76 +2156,6 @@ private:
+@@ -2278,78 +2635,6 @@ private:
      int m_value20;      // +20
  };
  
@@ -821,6 +869,8 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 -    basic_string(const basic_string& other);
 -    ~basic_string() {}
 -    basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
+-    basic_string& operator+=(const C* text) { return _M_append(text, text + strlen(text)); }
+-    basic_string& _M_append(const C* first, const C* last);
 -
 -private:
 -    static void _M_construct_null(C* position) { *position = C(); }
@@ -835,7 +885,20 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  namespace stlp_priv {
  template <class Pair> struct _Select1st;
  template <class T> struct _MapConstTraitsT;
-@@ -3050,8 +3339,8 @@ glitch::scene::CBillboardSceneNode* SunMoonSetup(glitch::scene::CSceneManager* s
+@@ -2545,12 +2830,6 @@ private:
+ };
+ }  // namespace std
+ 
+-class CStreamTexture {
+-public:
+-    unsigned char unknown0[0x3c];
+-    int state;   // +0x3c, 1 when loaded
+-};
+-
+ extern glf::Mutex gMutexCreateCollision;
+ extern std::queue<void*> gCollisionSegmentHandles;
+ 
+@@ -3809,8 +4088,8 @@ glitch::scene::CBillboardSceneNode* SunMoonSetup(glitch::scene::CSceneManager* s
  // The segments are destroyed explicitly and returned to the SSegmentExt pool.
  CCustomBatchMeshExt::~CCustomBatchMeshExt()
  {
@@ -846,7 +909,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
              segment->~SSegmentExt();
              SSegmentExt::Free(segment);
          }
-@@ -3475,6 +3764,695 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
+@@ -4529,6 +4808,666 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
      }
  }
  
@@ -1076,27 +1139,6 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    CustomSkyBoxSceneNode(const char* texture, int id);
 +    unsigned char storage[0x594];
 +};
-+class CLowResCitySceneManager { public: void setNearPlane(float value); };
-+class CCustomSceneManager {
-+public:
-+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
-+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
-+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
-+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
-+    virtual void slot20(); virtual void slot21();
-+    // Slot 22 (+0x58). The last argument is a zeroed 12-byte temporary that has
-+    // no destructor.
-+    virtual void compileBatch(glitch::scene::ISceneNode* root, glitch::scene::ISceneNode* target, int flags,
-+                              glitch::scene::ISegmentCompileCallback* callback, int value,
-+                              const glitch::core::vector3d<float>& origin = glitch::core::vector3d<float>());
-+    void setLowResCity(glitch::scene::ISceneNode* node);
-+    CLowResCitySceneManager* getLowResCitySceneManager();
-+    void setOcean(glitch::scene::ISceneNode* node);
-+    glitch::scene::ISceneNode* root;     // +4
-+    unsigned char unknown8[0x248];
-+    bool cullBatch;                      // +0x250
-+};
 +// Only the slot that load calls after reading a compiled batch.
 +class LoadedBatchView {
 +public:
@@ -1124,21 +1166,9 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    void init();
 +    void unlimitedAmmo(WeaponInfos& infos, bool unlimited);
 +    void addWeapon(Weapon* weapon, WeaponInfos& infos);
-+    static WeaponManager* s_weaponManager;
++    static WeaponManager* const s_weaponManager;
 +};
 +class GSLoading { public: static void setGameLoaded(bool loaded); };
-+class Mission { public: void load(const char* name); };
-+class StoryManager {
-+public:
-+    static StoryManager* getInstance();
-+    int unknown0;
-+    Mission* mission;     // +4
-+};
-+class MenuManager {
-+public:
-+    static MenuManager* getInstance();
-+    int getPlaylist() const;
-+};
 +struct MemBlock;
 +MemBlock* StartBlock(unsigned int size, char* buffer);
 +void EndBlock(MemBlock* block);
@@ -1161,7 +1191,8 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +typedef char CustomResFactorySize[sizeof(CCustomResFactory) == 4 ? 1 : -1];
 +template <class T> inline void SafeDeleteArray(T*& pointer)
 +{
-+    delete[] pointer;
++    if (pointer)
++        delete[] pointer;
 +    pointer = 0;
 +}
 +
@@ -1172,7 +1203,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +    Application* application = Application::GetInstance();
 +    DeviceView* device = application->device;
 +    video::IVideoDriver* driver = device->driver;
-+    CCustomSceneManager* scene = reinterpret_cast<CCustomSceneManager*>(device->sceneManager);
++    CCustomSceneManager* scene = device->sceneManager;
 +    if (step == 0)
 +        PrintMemStats();
 +    if (step > 0) {
@@ -1204,11 +1235,11 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +        return 3;
 +    case 3: {
 +        WorldDescriptor world(s_cityParts[s_curCityPart]);
-+        if (s_curCityStep != 0) {
-+            loadCityGameObjects(world, true);
++        if (s_curCityStep == 0) {
++            loadCityVisual(world);
 +            ++s_curCityPart;
 +        } else {
-+            loadCityVisual(world);
++            loadCityGameObjects(world, true);
 +            ++s_curCityPart;
 +        }
 +        if (s_curCityPart >= s_cityPartsNum) {
@@ -1315,7 +1346,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +                        std::stringstream stream;
 +                        stream << name << "_" << i;
 +                        const unsigned int id = CreateMaterialRenderer("LIT_TEXTURED_BACKFACE_CULLING",
-+                                                                       ECMT_BACKFACE_CULLING);
++                                                                       ECMT_LIT_TEXTURED_BACKFACE_CULLING);
 +                        boost::intrusive_ptr<video::CMaterial> replacement = video::CMaterial::allocate(
 +                            Application::GetInstance()->device->driver->materialRendererManager
 +                                ->getMaterialRenderer(id), 0, 0);
@@ -1348,7 +1379,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +                }
 +                // The file stores each neon target as a compile segment index.
 +                const int stride = s_batchMesh->segmentStride;
-+                for (char* it = s_batchMesh->segments; s_batchMesh->segmentsEnd != it; it += stride) {
++                for (char* it = s_batchMesh->segments; it != s_batchMesh->getSegmentsEnd(); it += stride) {
 +                    const scene::CBatchMesh::SSegment* segment =
 +                        reinterpret_cast<const scene::CBatchMesh::SSegment*>(it);
 +                    boost::intrusive_ptr<IReferenceCounted> buffer(
@@ -1357,9 +1388,13 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +                        s_batchMesh->getMaterial((*segment->compileSegments)[segment->index].batch);
 +                    boost::intrusive_ptr<video::CMaterialRenderer> renderer = material->getMaterialRenderer();
 +                    scene::CBatchMesh* mesh = s_batchMesh.get();
-+                    SSegmentExt* extension = segmentExtension(mesh, segment->index);
-+                    if (extension && extension->target)
-+                        extension->target = mesh->getCompiledSegment(reinterpret_cast<int>(extension->target));
++                    const int offset = mesh->segmentStride * segment->index;
++                    SSegmentExt* extension = *reinterpret_cast<SSegmentExt**>(mesh->segments + offset + 44);
++                    if (extension) {
++                        const int target = reinterpret_cast<int>(extension->target);
++                        if (target)
++                            extension->target = mesh->getCompiledSegment(target);
++                    }
 +                }
 +                reinterpret_cast<IReferenceCounted*>(file)->drop();
 +            }
@@ -1458,12 +1493,11 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +        return 12;
 +    }
 +    case 12: {
-+        WeaponManager* weapons = WeaponManager::s_weaponManager;
 +        for (int list = 0; list < 3; ++list) {
 +            for (LevelObject* object = gom->GetFirst(list); object; object = object->m_next) {
 +                switch (object->getType()) {
 +                case 7:
-+                    weapons->addWeapon(reinterpret_cast<Weapon*>(object),
++                    WeaponManager::s_weaponManager->addWeapon(reinterpret_cast<Weapon*>(object),
 +                                       Player::s_player->getWeaponInfos());
 +                    break;
 +                case 8:
@@ -1490,7 +1524,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +        if (!sAlreadyLoaded) {
 +            static char sStoryBuffer[768000];
 +            MemBlock* block = StartBlock(sizeof(sStoryBuffer), sStoryBuffer);
-+            StoryManager::getInstance()->mission->load("./Missions.gmap");
++            StoryManager::getInstance()->state->load("./Missions.gmap");
 +            scripts->loadScripts();
 +            scripts->loadDialogSounds();
 +            if (block)
@@ -1514,10 +1548,10 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
 +        WantedLevelManager::getInstance();
 +        return 15;
 +    case 15: {
-+        if (ScriptManager::getInstance()->isInCinematic())
-+            hud->deactivateScreen();
-+        else
++        if (!ScriptManager::getInstance()->isInCinematic())
 +            hud->activateScreen();
++        else
++            hud->deactivateScreen();
 +        application->SetDrawAll(true);
 +        CControlManager* controls = Application::GetInstance()->controlManager;
 +        controls->init();
@@ -1542,7 +1576,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  // Uncredited stand-in (local_extras) for the vector's out-of-line growth, the
  // retail LOCAL IPA-CP clone of _M_insert_overflow at 0x293b74 (86 bytes). The
  // retail body is not reproduced.
-@@ -3517,11 +4495,6 @@ void GS3DStuff::setPerformanceType(const char* phone)
+@@ -4599,11 +5538,6 @@ void GS3DStuff::setPerformanceType(const char* phone)
  // Data of this file, in retail .bss order. Its initialised data (.data) stays declared only.
  // Types of variables that no function here uses are taken from their size.
  
@@ -1554,7 +1588,7 @@ diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
  bool gUseCustomLights;
  bool gDebugCharacter;
  bool gDebugPlayer;
-@@ -3567,7 +4540,7 @@ PhonePerf gPhonePerf;
+@@ -4649,7 +5583,7 @@ PhonePerf gPhonePerf;
  bool GS3DStuff::b_isAutoOri;
  boost::intrusive_ptr<CCustomBatchMeshExt> GS3DStuff::s_batchMesh;
  CCustomBatchGridSceneNode* GS3DStuff::s_batchSceneNode;
