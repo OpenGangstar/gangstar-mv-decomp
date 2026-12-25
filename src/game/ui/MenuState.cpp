@@ -666,6 +666,14 @@ public:
     void endCutscene();
     int getPlaylistCount() const;
     int getPlaylist() const;
+    int playEx(int sound, const glitch::core::vector3d<float>* position, bool loop, float volume,
+               int channel, bool ambient, float pitch, void (*callback)());
+
+private:
+    unsigned char unknown0[636];
+
+public:
+    bool overrideEnabled;  // +636
 };
 
 class Preferences {
@@ -981,6 +989,7 @@ public:
     enum eText { TextTutorial = 11, TextCount = 23, TextWord = 0x7fffffff };
 
     int getDepth() const;
+    int isInGameMenu() const;
     int consumedCursors() const;
     void consumeCursor();
     void updateMap();
@@ -2297,6 +2306,44 @@ void Menus::Map::LostFocus()
     MenuState::LostFocus();
     MenuManager::getInstance()->cleanupMap();
     Application::s_isInIGMFirst = false;
+}
+
+// Inferred: the event goes through an inline function that returns a button action. It leaves no
+// code, but it decides the branch estimates and with them the block order. The names are not from the game.
+enum ButtonAction { ACTION_NONE, ACTION_CLOSE };
+static inline ButtonAction getButtonAction(int event)
+{
+    if (event == 1)
+        return ACTION_CLOSE;
+    return ACTION_NONE;
+}
+
+// Closing the menu from a deeper level, or the pending mission sound, plays the close sound.
+bool Menus::InGameMenu::Notify(const MenuWidget* widget, int event)
+{
+    MenuManager* manager = MenuManager::getInstance();
+    if (widget != manager->getWidgetByIndex(1))
+        return false;
+    if (getButtonAction(event) != ACTION_CLOSE)
+        return false;
+    const int menuDepth = manager->isInGameMenu();
+    const int depth = GetDepth();
+    if (menuDepth < depth || (gMissionSoundHack && !Application::s_isInIGMFirst)) {
+        gMissionSoundHack = false;
+        SoundManager::getInstance()->fireAndForget(93, 0, false, 0);
+    }
+    manager->pop(false);
+    if (Player::s_player) {
+        if (Player::s_player->getVehicle()) {
+            if (LevelObject::s_type[Player::s_player->getVehicle()->typeIndex] == 6) {
+                SoundManager* sound = SoundManager::getInstance();
+                sound->overrideEnabled = true;
+                sound->playEx(1734, 0, true, 1.0f, 0, true, 1.0f, 0);
+                sound->overrideEnabled = false;
+            }
+        }
+    }
+    return true;
 }
 
 void Menus::OptionGameSettings::SetOrientation(stGameSetting::eOrientation orientation)

@@ -77677,6 +77677,10 @@
           "kind": "code",
           "address": "0x3597d1"
         },
+        "_ZN5Menus10InGameMenu6NotifyEPK10MenuWidgeti": {
+          "kind": "code",
+          "address": "0x3597f5"
+        },
         "_ZN5Menus7Options6NotifyEPK10MenuWidgeti": {
           "kind": "code",
           "address": "0x3598f1"
@@ -78465,6 +78469,16 @@
         "file_symbol_index": 14947
       },
       "external_functions": {
+        "_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE": {
+          "address": "0x370559",
+          "size": 680,
+          "sha256": "d893605701dd875846a8564be9d8258cd771ac1ad0d37b984dc1e6482686f588"
+        },
+        "_ZNK11MenuManager12isInGameMenuEv": {
+          "address": "0x354985",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        },
         "_Z10CustomFreePvi": {
           "address": "0x2813b9",
           "size": 96,
@@ -78629,11 +78643,6 @@
           "address": "0x28861d",
           "size": 56,
           "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
-        },
-        "_ZN5Menus10InGameMenu6NotifyEPK10MenuWidgeti": {
-          "address": "0x3597f5",
-          "size": 252,
-          "sha256": "7b4c34456acdedbd929baf4958b64b56baff739b5ec84aa396f1b43daca6a7a3"
         },
         "_ZN6Player18setLastUsedVehicleEP7Vehicle": {
           "address": "0x32a5f1",

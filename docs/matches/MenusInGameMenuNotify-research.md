@@ -1,4 +1,21 @@
-# Menus::InGameMenu::Notify (nonmatching, placement of one block)
+# Menus::InGameMenu::Notify research
+
+## Update 2026-12-25: matched (attempt 15)
+
+All 252 bytes match in `tu-menu-state`, linked at 0x3597f4. Attempts: 4 in round 31, 15 in total.
+
+| # | Form | Differing | Body frequency | Block with `pop` |
+| --- | --- | --- | ---: | ---: |
+| 12 | separate guards, an object with an empty destructor after the first one | the same block | 430 | not read |
+| 13 | separate guards, nested `if`s for the player, the vehicle and the type | the same block | 430 | 430 |
+| 14 | form 13, second guard through inline `bool isCloseEvent(event)` with two returns | the `gMissionSoundHack` test and the sound block | 606 | 843 |
+| 15 | form 14 with the helper returning an enum (`ACTION_CLOSE` or `ACTION_NONE`), compared at the call | none | 606 | 430 |
+
+In form 15 the body keeps 606 from the helper, so its trace starts in round 3 as in retail, while the blocks after it keep the lower values (430 and
+less) from the plain guard. The simulator predicted this combination before the compile: with the body at 606, every lower value from 200 to 700 gives
+retail's order. The enum, its names and the helper are inferred. They leave no code; only the block order supports them.
+
+The earlier notes follow. The source file they name was removed because the unit holds the body now.
 
 - Symbol: `_ZN5Menus10InGameMenu6NotifyEPK10MenuWidgeti`, retail 0x3597f4, 252 bytes.
 - Source: [MenusInGameMenuNotify.cpp](MenusInGameMenuNotify.cpp), a fragment for `src/game/ui/MenuState.cpp`.
