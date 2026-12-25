@@ -69302,6 +69302,10 @@
           "kind": "code",
           "address": "0x3334c9"
         },
+        "_ZN20AnimatorTreeSelector15switchAnimationEiPN16AnimationManager4ClipEiS2_i": {
+          "kind": "code",
+          "address": "0x333589"
+        },
         "_ZN19AnimatorTreeNodeSetC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti": {
           "kind": "code",
           "address": "0x3338f5"
@@ -69607,6 +69611,21 @@
           "address": "0x2dc5a5",
           "size": 116,
           "sha256": "dda5d47360322f37b6f83f93abde900ab30ae32214ea1b69bd5a1d53eff7e730"
+        },
+        "_ZN16AnimationManager17isBlend2AnimationEi": {
+          "address": "0x32fd75",
+          "size": 24,
+          "sha256": "6ca4d57a07f4b6b606d889087bc6f43acafddaa0527a60091b584e037a5c04db"
+        },
+        "_ZN16AnimationManager17isBlend9AnimationEi": {
+          "address": "0x32fd8d",
+          "size": 24,
+          "sha256": "ff5ca1ac7966d5cc62f4e91dd56fcad6e12d9615409d579ccecd0d9c1d16edb6"
+        },
+        "_ZN31CustomSceneNodeAnimatorSnapShot12CaptureFrameEv": {
+          "address": "0x2dc011",
+          "size": 94,
+          "sha256": "a38ee1eb6d12becffc5c30917dec465b1c85d2f2fbd345463a68afb4971ff3e4"
         }
       },
       "external_globals": {
