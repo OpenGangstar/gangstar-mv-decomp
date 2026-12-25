@@ -97,3 +97,52 @@ Read again against the findings of rounds 31 and 32. The open points are still t
 instance of `setParamIfPresent`, operand order of the empty test), and no single form was found that settles them. The finding about an int that holds a
 bool call and is tested with `> 0` raises a block behind a call and could serve the last test of the inner loop only if the search helper stayed
 a call until the profile pass. That was not tested.
+
+## Round 33 (r33-w3, attempts 9 to 13, 13 in total)
+
+The source part of the patch (file of 15108916, flags of the patch, plus `-fno-data-sections` replaced by `-fdata-sections` as at that commit) was rebuilt
+unchanged first: 1068 of 1064 bytes, 146 lines in a listing aligned without branch targets and pc offsets. The counts below use the same listing.
+The call targets agree with retail (24 of 24) except for `materialForName`, which stands in for retail's clone of `map::operator[]`.
+
+| # | Change against form 6 | Size | Lines |
+| --- | --- | ---: | ---: |
+| 9 | `size()` returns `end() - begin()` | 1068 | 156 |
+| 10 | `size()` with a pointer local `last`; the search loop written in the function behind `if (texture.get())` | 1072 | **108** |
+| 11 | `size()` with the locals `last` and `first`; the loop in a helper that takes the texture and returns a flag `found` | 1072 | 125 |
+| 12 | As 11, but the helper returns early for a null texture and then calls `containsAny` | 1072 | 146 |
+| 13 | As 11 with `if (texture)` and `return true` in the loop; `find` computes `finish - begin()` itself | 1068 | 136 |
+
+Attempt 9 turned out to give the same tree as attempt 8 and brought nothing new. The patch now holds form 10.
+
+**Operand order of the empty test: solved.** In `finish - begin()` the cast of `finish` to int stands in front of the call of `begin()`. The comparison then has a plain int and a
+pointer register, and the expander puts the pointer first. With
+
+    C* last = finish;
+    const C* first = begin();
+    return last - first;
+
+both casts stand behind the call and retail's `finish, begin` order stays (forms 11 to 13). The types `char*` and `const char*` differ, so the test is not
+folded to a pointer comparison and keeps its 13.7 percent. Form 10 does not have the second local yet. In `find` the same change
+reverses the length test in forms 11 and 12, so `find` should keep `finish - begin()`, as in form 13.
+
+**Registers of the second loop: the condition is now exact.** The factor 1.34 of round 30 is wrong. The allocator orders the texture name and the index by the
+sum of their reference frequencies. The index has 408. The name has 56 plus the part inside the search loop. With the frequency h of the first block of the search loop:
+
+| Form | h | Name before index (retail) | `result` keeps fp (retail) |
+| --- | ---: | --- | --- |
+| 6, 12 | 599 | no | yes |
+| 13 | 687 | no | yes |
+| 10 | 729 | yes | no |
+
+- The name needs h of at least about 699.
+- `result` has cost 2104 and the pointer into the name list about 2080 + 3.05 * (h - 687), both divided by 13. `result` keeps its register only up to h of about 694.
+- So no weight of the loop alone gives retail's registers. `result` must also be a little more expensive. If both inlined parameter-id tests
+  (texture and float) were entered with 72 instead of 51 percent, its cost would be about 2160 and h could go up to about 710.
+
+h is 2.64 times the weight of the way into the loop, which is 325 times the estimate of the texture test. The window 699 to 710 needs an estimate of 81.5 to 82.8 percent. Estimates seen:
+85 (`get()`, loop in the function), 80.1 (safe bool in a late helper), 69.8 (`get()` in front of a helper call), 89.9 (form 11).
+Form 12 has 78.4 percent in the helper, but the helper is small enough to be inlined early, and then the caller's 69.8 percent counts.
+
+Next: a form of `setParamIfPresent` whose `setParameter` call is not in the block directly behind the test of the id (72 percent), while the exact SColor instance keeps its bytes.
+Then form 10 with the two locals in `size()`, `finish - begin()` in `find`, and a texture test between 81.5 and 82.8 percent. The calculation shows that
+either change alone fails. The sixth attempt of this visit was not used because no natural source for the id test was found.

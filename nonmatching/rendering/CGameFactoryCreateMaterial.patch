@@ -24,7 +24,7 @@
        "verification_mode": "miami_tu_v1",
 --- a/src/game/rendering/CGameFactory.cpp
 +++ b/src/game/rendering/CGameFactory.cpp
-@@ -14,12 +14,124 @@
+@@ -14,11 +14,127 @@
  extern "C" char* strstr(const char* text, const char* pattern);
  
  void* CustomAlloc(unsigned int size, const char* source, int line, int category);
@@ -34,7 +34,7 @@
  {
      return CustomAlloc(size, source, line, category);
  }
- 
++
 +namespace glitch {
 +namespace memory {
 +enum E_MEMORY_HINT {
@@ -110,7 +110,11 @@
 +        return endOfStorage == buffer.staticBuffer + 16 ? buffer.staticBuffer : buffer.start;
 +    }
 +
-+    unsigned int size() const { return finish - begin(); }
++    unsigned int size() const
++    {
++        C* last = finish;
++        return last - begin();
++    }
 +
 +    unsigned int find(const C* text, unsigned int position = 0) const
 +    {
@@ -145,11 +149,10 @@
 +
 +typedef std::basic_string<char, std::char_traits<char>,
 +                          glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > MaterialName;
-+
+ 
  namespace boost {
  template <bool B, class T = void>
- struct enable_if_c {
-@@ -32,18 +144,40 @@
+@@ -32,17 +148,39 @@
  template <class T>
  class intrusive_ptr {
  public:
@@ -181,16 +184,15 @@
 +        other.px = saved;
 +    }
      T* operator->() const { return px; }
- 
++
 +    // boost's safe bool.
 +    T* get() const { return px; }
 +    typedef T* intrusive_ptr::*unspecified_bool_type;
 +    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
-+
+ 
  private:
      T* px;
- };
-@@ -87,13 +221,21 @@
+@@ -87,13 +225,21 @@
  class CMaterialVertexAttributeMap;
  
  class ITexture : public IReferenceCounted {
@@ -213,7 +215,7 @@
  };
  
  struct SColor {
-@@ -133,10 +275,21 @@
+@@ -133,10 +279,21 @@
      unsigned char technique;     // +8
  };
  
@@ -236,7 +238,7 @@
  namespace scene {
  class IMesh : public IReferenceCounted {
  public:
-@@ -281,6 +434,9 @@
+@@ -281,6 +438,9 @@
  public:
      virtual __attribute__((used)) ~CGameFactory() {}
      virtual void createMaterialRenderer();
@@ -246,7 +248,7 @@
  };
  
  class CLightFactory : public glitch::collada::CColladaFactory {
-@@ -455,26 +611,6 @@
+@@ -455,26 +615,6 @@
      return new (gameFactorySource, 256, 1) CCarMorphingMesh(database, driver, *controller, root);
  }
  
@@ -273,7 +275,7 @@
  namespace stlp_priv {
  
  struct _Rb_tree_node_base {
-@@ -487,10 +623,83 @@
+@@ -487,10 +627,83 @@
  template <class P> struct _Select1st {};
  template <class P> struct _MapTraitsT {};
  
@@ -357,7 +359,7 @@
  
      void clear()
      {
-@@ -510,8 +719,6 @@
+@@ -510,8 +723,6 @@
  
  }
  
@@ -366,7 +368,7 @@
  typedef std::pair<const MaterialName, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialEntry;
  typedef stlp_priv::_Rb_tree<MaterialName, std::less<MaterialName>, MaterialEntry,
                              stlp_priv::_Select1st<MaterialEntry>, stlp_priv::_MapTraitsT<MaterialEntry>,
-@@ -523,3 +730,85 @@
+@@ -523,3 +734,83 @@
  {
      mapTexMat.clear();
  }
@@ -392,15 +394,6 @@
 +// Materials are shared by texture name. A new material is built by glitch's collada factory;
 +// unless one of its textures is a transparent one, its texture, two colours and a float
 +// parameter are set, and with dynamic lights it switches to the "fog+lighting" technique.
-+static inline bool containsAny(const MaterialName& name, const char* const (&words)[3])
-+{
-+    for (int i = 0; i < 3; ++i) {
-+        if (name.find(words[i]) != MaterialName::npos)
-+            return true;
-+    }
-+    return false;
-+}
-+
 +boost::intrusive_ptr<glitch::video::CMaterial> CGameFactory::createMaterial(
 +    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
 +    glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root)
@@ -430,8 +423,15 @@
 +        glitch::collada::SEffectParameter& parameter = material->parameters[i];
 +        if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
 +            boost::intrusive_ptr<glitch::video::ITexture> texture((*parameter.image)->source->texture);
-+            if (texture.get() && containsAny(texture->getName(), transparentNames))
-+                transparent = true;
++            if (texture.get()) {
++                const MaterialName& textureName = texture->getName();
++                for (int j = 0; j < 3; ++j) {
++                    if (textureName.find(transparentNames[j]) != MaterialName::npos) {
++                        transparent = true;
++                        break;
++                    }
++                }
++            }
 +            if (!transparent) {
 +                setParamIfPresent(result, glitch::video::ESPT_TEXTURE, texture);
 +                setParamIfPresent(result, glitch::video::ESPT_COLOR_6,
