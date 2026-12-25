@@ -68,3 +68,35 @@ That gives `ldr r7, [r4, #4]; str r0, [r7]` after the division without any move 
 To check on the next visit: put a form with the pointer load before the multiplication (forms 1 to 3) through the IRA dump, look for a `REG_EQUIV` note on that load, and
 compare the memory cost of the pointer with its register cost. The question is then what makes memory cheaper, not which of the two values has the higher priority. The saved form
 cannot show this, because it loads the pointer after the division.
+
+## Round 33 (r33-w6): the cause of r7 and r8 is confirmed, 6 forms compiled, 11 attempts in total
+
+All forms are 276 bytes unless a size is given. They were compiled standalone with the flags of `tu-day-time`. None matches.
+
+| Form | Change | Differing bytes |
+| --- | --- | --- |
+| 6 | second loop walks `info` and `length` pointers | 268 bytes long; pointer in r7, loop end in r8 |
+| 7 | index loop over the table, `*length++` for the lengths | 268 bytes long; pointer r7, loop end r8, but the exit test moves to `length` |
+| 8 | both loops bounded by a static `dayStateCount` that is never written | 51; still predicted at 80%, because `lengths[4]` bounds the loop |
+| 9 | second loop in a static helper with a `count` parameter | 51; inlined before the profile pass, no effect |
+| 10 | the same helper as an `extern template` | 133; the second loop has retail's order, but the first loop is now too cold |
+| 11 | both loops in the `extern template` helper ([DayTimeAdjustTimeLateHelper.cpp](DayTimeAdjustTimeLateHelper.cpp)) | 28; the whole second loop and its set-up agree with retail |
+
+What the allocator dumps show (this corrects rounds 29 to 32):
+
+- The pointer to `duration` has a register in retail. It is loaded before the multiplication and sched2 moves the load behind the division once the register is r7.
+  The `REG_EQUIV` explanation of round 32 is wrong.
+- In the second loop the loop end costs 8 L + 32 e + 32 and the pointer 16 L, where L and e are the frequencies of the loop and of its entry. The 32 is the exit edge, which GCC
+  counts as 1 even where the value is dead. With 4 iterations (80%, L = 800, e = 200) that is 12832 against 12800, so the pointer is pushed first and gets r8.
+  Any loop estimate with L / e above about 4.05 gives retail's r7 for the pointer and r8 for the loop end. Forms 10 and 11 prove it.
+- `ldr r7, [sp, #20]; adds r7, #52; mov r8, r7` is the move at the loop entry: the loop end has r7 outside the loop and r8 inside it.
+
+What is left in form 11, two causes:
+
+1. The GOT base and the end of the first loop swap r9 and r10. The GOT base costs 72 e over 21 conflicts, the loop end 8 L + 8 e over 19. Retail's order needs L / e below about 7.1 for the
+   first loop; form 11 has 10 (91%).
+2. `stmia r7!, {r0, r1}` comes before the two loads of `total`. The first loop has to store through the array `lengths`, not through a pointer parameter (forms 1 to 5 and 8 agree there).
+
+Next step: the first loop as in the saved form, with the array and its 80%, and the second loop with L / e between about 4.05 and 5.2 (a latch estimate of 80.3 to 84%). Above 5.2 the pointer to
+the lengths outranks the pointer of the first loop and form 10's registers appear. No source form for such an estimate is known: a known count of 4 gives 80%, a
+visible array bound of 4 also gives 80%, and an unknown count gives 91%.
