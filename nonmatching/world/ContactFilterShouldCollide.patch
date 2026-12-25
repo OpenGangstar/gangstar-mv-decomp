@@ -1,104 +1,96 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 24e2f3ab..7a1bb6f7 100644
+index 0cd393bd..89f5e7a2 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -2786,50 +2786,97 @@ static inline BroadPhasePairs* managedPairs()
+@@ -2845,49 +2845,108 @@ static inline BroadPhasePairs* managedPairs()
  // Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
  // of the unit, because it is the key function whose vtable retail keeps between those of
  // DestructionListener and ContactListener.
--bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
--{
--    if (!hasFilter(first->filter) || !hasFilter(second->filter))
--        return false;
--    if (!((first->filter.categoryBits == 0 || second->filter.categoryBits == 0)
--          && first->filter.groupIndex == second->filter.groupIndex)
--        && ((first->filter.maskBits & second->filter.categoryBits) == 0
--            || (first->filter.categoryBits & second->filter.maskBits) == 0)
--        && first->filter.groupIndex != 999 && second->filter.groupIndex != 999)
--        return false;
 +// Artificial: stands for an object whose constructor makes no code. Its label keeps the frequency of the block behind the filter test.
 +struct EmptyScope {
 +    EmptyScope() {}
 +};
- 
--    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
--    if (!info1)
--        return true;
--    PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
--    if (!info2)
++
 +// Inferred helper. Each arrangement has its own copy, which GCC inlines after the branch estimates.
 +template <int Side> struct PairTest {
-+    static bool isCharacterAndVehicle(const PhysicsBodyData* first, const PhysicsBodyData* second)
++    static bool getCharacterAndVehicle(const PhysicsBodyData* first, const PhysicsBodyData* second,
++                                       Character*& character, Vehicle*& vehicle)
 +    {
 +        if (!GameObjectManager::isCharacter(first->owner))
 +            return false;
 +        if (!GameObjectManager::isVehicle(second->owner))
 +            return false;
-         return true;
++        // Retail reads the owner of the first body first in both arrangements.
++        if (Side == 1) {
++            character = static_cast<Character*>(first->owner);
++            vehicle = reinterpret_cast<Vehicle*>(second->owner);
++        } else {
++            vehicle = reinterpret_cast<Vehicle*>(second->owner);
++            character = static_cast<Character*>(first->owner);
++        }
++        return true;
 +    }
 +};
 +extern template struct PairTest<1>;
 +extern template struct PairTest<2>;
- 
++
++// Inferred helper: whether a new pair of an object and static geometry may move the object's height limits.
++template <int Side> static bool setsHeightLimit(ManagedBroadPhasePair& pair, const SSegmentExt* segment)
++{
++    if (!pair.flagB) {
++        if (!segment)
++            return true;
++        if (segment->type == 10)
++            return false;
++        return true;
++    }
++    return !segment;
++}
++
 +static bool ignoresOwner(PhysicsBodyData* info1, PhysicsBodyData* info2)
 +{
-     if (info1->owner && info2->owner) {
-         Character* character = 0;
-         Vehicle* vehicle = 0;
--        if (GameObjectManager::isCharacter(info1->owner) && GameObjectManager::isVehicle(info2->owner)) {
-+        if (PairTest<1>::isCharacterAndVehicle(info1, info2)) {
-             character = static_cast<Character*>(info1->owner);
-             vehicle = reinterpret_cast<Vehicle*>(info2->owner);
--        } else if (GameObjectManager::isCharacter(info2->owner) && GameObjectManager::isVehicle(info1->owner)) {
-+        } else if (PairTest<2>::isCharacterAndVehicle(info2, info1)) {
-             character = static_cast<Character*>(info2->owner);
-             vehicle = reinterpret_cast<Vehicle*>(info1->owner);
-         }
-         if (character && vehicle) {
-             if (reinterpret_cast<Vehicle*>(character->getVehicle()) == vehicle && (character->movementFlags & 0x20))
--                return false;
--            if (vehicle->m_collision && !vehicle->driver && character->usesEnterFlags
--                && (!character->enterFlags[0] || !character->enterFlags[1]
--                    || !character->enterFlags[2] || !character->enterFlags[3]))
--                return false;
++    if (info1->owner && info2->owner) {
++        Character* pairCharacter = 0;
++        Vehicle* pairVehicle = 0;
++        if (!PairTest<1>::getCharacterAndVehicle(info1, info2, pairCharacter, pairVehicle))
++            PairTest<2>::getCharacterAndVehicle(info2, info1, pairCharacter, pairVehicle);
++        Character* const character = pairCharacter;
++        Vehicle* const vehicle = pairVehicle;
++        if (character && vehicle) {
++            const Vehicle* const current = reinterpret_cast<Vehicle*>(character->getVehicle());
++            if (current == vehicle && (character->movementFlags & 0x20))
 +                return true;
-+            if (vehicle->m_collision && !vehicle->driver) {
-+                // Artificial, as in the two carrier tests below: no code, only the estimate of a branch to a call.
-+                __builtin_prefetch(character);
-+                if (character->usesEnterFlags
-+                    && (!character->enterFlags[0] || !character->enterFlags[1]
-+                        || !character->enterFlags[2] || !character->enterFlags[3]))
-+                    return true;
-+            }
-         }
-         LevelObject* owner1 = info1->owner;
-         LevelObject* owner2 = info2->owner;
--        if (LevelObject::s_type[owner1->objectType] == 19 && owner1->carrier && owner1->carrier == owner2)
--            return false;
--        if (LevelObject::s_type[owner2->objectType] == 19 && owner2->carrier && owner2->carrier == owner1)
--            return false;
-+        if (LevelObject::s_type[owner1->objectType] == 19) {
-+            __builtin_prefetch(owner1);
-+            if (owner1->carrier && owner1->carrier == owner2)
++            // Artificial, as in the two carrier tests below: no code, only the estimate of a branch to a call.
++            __builtin_prefetch(vehicle);
++            if (vehicle->m_collision && !vehicle->driver && character->usesEnterFlags
++                && (!character->enterFlags[0] || !character->enterFlags[1]
++                    || !character->enterFlags[2] || !character->enterFlags[3]))
 +                return true;
 +        }
-+        if (LevelObject::s_type[owner2->objectType] == 19) {
-+            __builtin_prefetch(owner2);
-+            if (owner2->carrier && owner2->carrier == owner1)
-+                return true;
-+        }
++        if (LevelObject::s_type[info1->owner->objectType] == 19
++            && (__builtin_prefetch(info1), info1->owner->carrier != 0) && info1->owner->carrier == info2->owner)
++            return true;
++        if (LevelObject::s_type[info2->owner->objectType] == 19
++            && (__builtin_prefetch(info2), info2->owner->carrier != 0) && info2->owner->carrier == info1->owner)
++            return true;
 +    }
 +    return false;
 +}
 +
-+bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
-+{
+ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+ {
+-    if (!hasFilter(first->filter) || !hasFilter(second->filter))
 +    const b2FilterData& filter1 = first->filter;
 +    const b2FilterData& filter2 = second->filter;
 +    if (filter1.categoryBits == 0 && filter1.groupIndex == 0 && filter1.maskBits == 0)
 +        return false;
 +    if (filter2.categoryBits == 0 && filter2.groupIndex == 0 && filter2.maskBits == 0)
-+        return false;
+         return false;
+-    if (!((first->filter.categoryBits == 0 || second->filter.categoryBits == 0)
+-          && first->filter.groupIndex == second->filter.groupIndex)
+-        && ((first->filter.maskBits & second->filter.categoryBits) == 0
+-            || (first->filter.categoryBits & second->filter.maskBits) == 0)
+-        && first->filter.groupIndex != 999 && second->filter.groupIndex != 999)
 +    // Artificial: the two prefetches make no code. They stand for calls that vanish after the branches are
 +    // predicted, as in the matched West Coast Hustle function. Which calls these were is not known.
 +    const bool collide = ((filter1.categoryBits == 0 || filter2.categoryBits == 0) && filter1.groupIndex == filter2.groupIndex)
@@ -107,33 +99,57 @@ index 24e2f3ab..7a1bb6f7 100644
 +        || filter1.groupIndex == 999 || filter2.groupIndex == 999;
 +    if (!collide) {
 +        __builtin_prefetch(first + 1);
-+        return false;
-     }
+         return false;
++    }
  
 +    EmptyScope scope;
 +    __builtin_prefetch(first);
-+    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
-+    if (!info1)
-+        return true;
+     PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
+     if (!info1)
+         return true;
 +    __builtin_prefetch(info1);
-+    PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
-+    if (!info2)
-+        return true;
-+
+     PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
+     if (!info2)
+         return true;
+ 
+-    if (info1->owner && info2->owner) {
+-        Character* character = 0;
+-        Vehicle* vehicle = 0;
+-        if (GameObjectManager::isCharacter(info1->owner) && GameObjectManager::isVehicle(info2->owner)) {
+-            character = static_cast<Character*>(info1->owner);
+-            vehicle = reinterpret_cast<Vehicle*>(info2->owner);
+-        } else if (GameObjectManager::isCharacter(info2->owner) && GameObjectManager::isVehicle(info1->owner)) {
+-            character = static_cast<Character*>(info2->owner);
+-            vehicle = reinterpret_cast<Vehicle*>(info1->owner);
+-        }
+-        if (character && vehicle) {
+-            if (reinterpret_cast<Vehicle*>(character->getVehicle()) == vehicle && (character->movementFlags & 0x20))
+-                return false;
+-            if (vehicle->m_collision && !vehicle->driver && character->usesEnterFlags
+-                && (!character->enterFlags[0] || !character->enterFlags[1]
+-                    || !character->enterFlags[2] || !character->enterFlags[3]))
+-                return false;
+-        }
+-        LevelObject* owner1 = info1->owner;
+-        LevelObject* owner2 = info2->owner;
+-        if (LevelObject::s_type[owner1->objectType] == 19 && owner1->carrier && owner1->carrier == owner2)
+-            return false;
+-        if (LevelObject::s_type[owner2->objectType] == 19 && owner2->carrier && owner2->carrier == owner1)
+-            return false;
+-    }
 +    if (ignoresOwner(info1, info2))
 +        return false;
-+
+ 
      bool ignored = false;
      float low1, high1, low2, high2;
-     if (info1->owner) {
-@@ -2857,9 +2904,13 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -2916,9 +2975,13 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
      bool overlap = low1 < high2 && high1 > low2;
  
      intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
 -    const bool sensor = ((first->IsSensor() && info1->owner) || (second->IsSensor() && info2->owner))
-+    // Artificial: the two prefetches make no code and only set the branch estimates that retail's order needs.
-+    const bool sensor = ((first->IsSensor() && (info1->owner || (__builtin_prefetch(info1), false)))
-+            || ((second->IsSensor() || (__builtin_prefetch(info2), false)) && info2->owner))
++    // Artificial: the prefetch makes no code and only sets the branch estimate that retail's order needs.
++    const bool sensor = ((first->IsSensor() && info1->owner)
++            || (__builtin_prefetch(info2), second->IsSensor() && info2->owner))
          && (!first->IsSensor() || first->GetType() != 0) && (!second->IsSensor() || second->GetType() != 0);
 -    if (!sensor && (!info1->owner || !info2->owner)) {
 +    // Inferred: one joined flag gives the static part the 29 percent of a branch to a call.
@@ -142,3 +158,40 @@ index 24e2f3ab..7a1bb6f7 100644
          b2AABB bounds;
          first->ComputeAABB(&bounds, first->GetBody()->GetXForm());
          const float left1 = bounds.lowerBound.x * 100.0f - 10.0f;
+@@ -2952,9 +3015,16 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+                                        overlap, !(low1 == -999999.0f) && !(high1 == 999999.0f), low1 == -999999.0f);
+             const int index = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData())->segmentIndex;
+             SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
+-            if ((!pair.flagB || !segment) && (!segment || segment->type != 10)) {
++            if (setsHeightLimit<1>(pair, segment)) {
+                 const float distance = pair.PointCollisionDistance(info2->owner->getPosition());
+-                const float margin = GameObjectManager::isVehicle(info2->owner) ? 30.0f : 40.0f;
++                float margin;
++                // Artificial: the prefetches in the two halves make no code, only the estimate of a branch to a call.
++                if (GameObjectManager::isVehicle(info2->owner)) {
++                    __builtin_prefetch(info2);
++                    margin = 30.0f;
++                } else {
++                    margin = 40.0f;
++                }
+                 if (pair.flagC && pair.boxA.MaxEdge.Z > info2->owner->physics->m_minHeight
+                     && info2->owner->getPosition().Z - distance > info2->owner->physics->m_minHeight
+                     && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || margin + distance >= 0.0f)) {
+@@ -2993,9 +3063,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+                                        overlap, !(low2 == -999999.0f) && !(high2 == 999999.0f), low2 == -999999.0f);
+             const int index = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData())->segmentIndex;
+             SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
+-            if ((!pair.flagB || !segment) && (!segment || segment->type != 10)) {
++            if (setsHeightLimit<2>(pair, segment)) {
+                 const float distance = pair.PointCollisionDistance(info1->owner->getPosition());
+-                const float margin = GameObjectManager::isVehicle(info1->owner) ? 30.0f : 40.0f;
++                float margin;
++                if (GameObjectManager::isVehicle(info1->owner)) {
++                    __builtin_prefetch(info1);
++                    margin = 30.0f;
++                } else {
++                    margin = 40.0f;
++                }
+                 if (pair.flagC && pair.boxA.MaxEdge.Z > info1->owner->physics->m_minHeight
+                     && info1->owner->getPosition().Z - distance > info1->owner->physics->m_minHeight
+                     && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || margin + distance >= 0.0f)) {

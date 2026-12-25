@@ -1,7 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 42, 2026-12-26, 29 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 29: 2832 bytes against 2884. It has the frequencies that retail's order asks for in the static
-geometry part and in the first two thirds of `ignoresOwner`. Attempt 23 (2848 bytes, fewer marked lines) is the patch in commit b820c557. See "Round 42" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 43, 2026-12-26, 35 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 35: 2860 bytes against 2884, 680 marked lines (511 with masked registers and slots) against
+1238 (1076) for attempt 29. The code from the start to +0x5a and most of the first 0x258 bytes has retail's instructions. See "Round 43" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -335,3 +335,50 @@ Artificial source in the patch: the prefetches and the empty object. They make n
 
 Tools checked: call targets (88 of 88), aligned listing, profile dump, block order simulator. One attempt of the visit stays unused, because no simulated form gives retail's order. Next step: find the source of the
 pair part's estimates, probably one helper for both halves that GCC inlines late, and simulate it before a compile. Then look at the two missing stack slots.
+
+## Round 43, 2026-12-26 (r43-w6): six attempts, 35 in total, parked
+
+The rebuild of attempt 29 gave the known 2832 bytes, 1238 marked lines and 1076 masked lines. All rows come from the same script.
+
+| Total | Form | Bytes | Marked, exact | Marked, masked |
+|---|---|---|---|---|
+| 30 | as 29; `if (!info1->owner) return false;`, the carrier tests as one condition each, the second sensor prefetch removed, a class template with two members for the height test and the margin | 2794 | 1084 | 916 |
+| 31 | as 30, function templates for the height test (`flagB` first) and the margin | 2840 | 1065 | 892 |
+| 32 | as 29; one prefetch in front of a joined `m_collision` condition, joined carrier tests, the `flagB` test as a conditional expression, the margin as `if`/`else` with a prefetch | 2892 | 977 | 809 |
+| 33 | as 32, the height test as a function template that tests `!pair.flagB` first; both owners are read from the info objects each time instead of through two locals | 2860 | 693 | 526 |
+| 34 | as 33, the character and vehicle helper fills two references; the pair is not const; the whole height update as one function template per half | 2864 | 716 | 550 |
+| 35 (**patch**) | as 34 without the height update function; the helper's second copy assigns the vehicle before the character | 2860 | 680 | 511 |
+
+**The pair part is mostly explained.**
+
+- `flagB` does not need 55 to 61 percent. At 50 percent GCC lays out the block that follows in the source, so the clear case has to come first: `if (!pair.flagB) { ... } return !segment;`. With a const pair GCC keeps the
+  negation as a value (`eors`), so the pair must not be const.
+- The arm behind the height test has 29 percent, as a branch to a call. The margin has 29 percent too.
+- As a conditional expression in the `if` itself, the test is computed as a value with `rsbs`/`adcs`. Retail does not do that.
+
+**Operand order of three compares, and what it says about the source.**
+
+- `cmp r2, fp` (carrier against second owner, +0x49c) needs `info1->owner->carrier == info2->owner`, with the owners read again from the info objects.
+- `cmp r0, r3` (vehicle of the character against the vehicle, +0x250) needs a vehicle variable that gets its register name after the inlining. That is the case when a helper fills it through a reference. The same form
+  puts the two assignment blocks in their natural place, which the reload registers of retail ask for as well.
+- Retail reads the owner of the first info object first in both assignment blocks (+0x224 and +0x63c). The patch does this with a test of the template argument. How the original source did it is not known.
+
+**Retail's order list was corrected.** Retail has four separate blocks that read both owners again: +0xd2, +0x26e, +0x660 and +0x6a8. Ours merges some of them, because their registers are equal. On the graph of attempt 33 the
+simulator misses 19 block pairs of retail's order. With retail's four blocks and frequencies 5 and 6 for the two arms of the `flagC` test in the half without a first owner, 12 pairs are left. Attempts 34 and 35 were not simulated.
+
+Remaining differences of attempt 35:
+
+1. The reload registers from +0x5a. GCC hands them out in rotation (r0, r1, r2, r3, r6) in the order of the blocks before the reordering. Retail is one step behind ours: r6, r0 at +0x5a and +0x62, r3 at +0x98, r1 at +0xac.
+   So retail had another number of reloads in front of these places, and the additional ones left no code. What they were is not known. Most register differences up to +0x230 probably follow from this, and some of the merged blocks too.
+2. The `m_collision` and `driver` tests share one block for the failing case in retail (+0x26e). Retail also keeps the vehicle in r2 from +0x254 to +0x260, so no other block stood between the two tests. Ours has one block for each test.
+3. The `flagC` arms in the half without a first owner have frequencies 6 and 6. Retail needs 5 and 6, so the block in front has 11 instead of 12. A total that is 2 to 5 percent lower for the static part would do.
+   A height function per half (attempt 34) got 39 percent instead of 29, because a void function that ends behind the `if` gets the early return estimate, and it also moves the vectors to other stack places. It is not the answer.
+4. The frame is 420 bytes against 428. Retail keeps the last bound of the second box in r9 and the `flying` value of each half in a byte on the stack; ours does the opposite. Retail also has other slots for `floating` and `flying`
+   in the two halves (0x30/0x50 and 0x50/0x54); ours shares them. The spill order in the allocation dump decides this. It was not simulated.
+
+Artificial source in the patch: the prefetches, the empty object, and the test of the template argument in the character and vehicle helper. The helpers `PairTest` and `setsHeightLimit` and the flag `isStatic` are inferred.
+
+The simulator `bbro_fixed.py` drops edges that the dump prints without a percentage (probability 0). With a corrected parser it gives the real order for all 67 functions of this unit, this function included.
+
+Tools checked: call targets (88 of 88, no difference), aligned listing, profile dump, block order simulator, allocation and reload dump. All six attempts of the visit are used. Next step: find the reloads that vanish in front of
++0x5a and between +0x64 and +0x98, because the registers and the merged blocks depend on them. Then point 2, then point 3.
