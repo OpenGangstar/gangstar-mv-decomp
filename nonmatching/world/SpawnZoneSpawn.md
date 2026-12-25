@@ -133,3 +133,38 @@ mostly shifted branches, so the text describes what differs once branch offsets 
 
 Find a form with the spawning part after the loop in which the threaded block has no PHI (as with the second null check in `SpawnPoint::spawn()`),
 an entry frequency of at most 503, and a body frequency that is not between 180 and 189.
+
+## Round 33 (r33-w3): six attempts, 24 in total, best form 23 (now the saved source)
+
+Form 17 was rebuilt unchanged first (910 of 908; 64 lines differ when branch targets and pool offsets are ignored). The call targets of the saved form
+agree with retail (27 of 27, `callees.py`).
+
+| Attempt | Form | Size | Bytes | Lines that really differ | Result |
+|---|---|---|---|---|---|
+| 19 | form 17 with `for (;;)`, `return` at the end of the list and no test of `object` after the loop | 912 | 396 | 117 | spawning part has a frequency of 21, wrong registers there |
+| 20 | form 17 with `vector3df place(noInit)` at the start of `if (object)` and `place = info.position` later | 916 | 399 | 119 | the spawning part stands in its natural place; all reload registers and saved registers in it are retail's |
+| 21 | spawning in the loop, police test as nested `if`, `const quaternion& rotation` and `place(noInit)` before `getSpawnObject`, `if (!object) continue`, `switch` for kind 3 | 966 | 735 | large | the test of the wanted level gets 29 percent as needed; the spawning part gets 1095 and is moved into the loop |
+| 22 | form 21 with `if (object) {... return;}` and the branch hint on `kind == 3` | 910 | 597 | 72 | the loop optimiser moves the rotation address out of the loop |
+| 23 (kept) | form 22 with an unsigned copy of the metatype in place of the rotation reference, and `isLocked` in an `if` inside `if (kind == 17)` | 912 | 380 | 27 | block order, frame, slots and nearly all registers are retail's |
+| 24 | form 23 with one variable for the list length and `min_(count, 64u)` as the memcpy argument | 930 | 664 | large | the first clamp uses other registers; not useful |
+
+### Confirmed
+
+- The separator that rounds 30 and 31 looked for exists. A statement without code (a conversion) followed by an inlined empty constructor splits the block where
+  the police tests meet, because the label of the constructor stays. The level test then has 29 percent and `getSpawnObject` 1599 of 10000. An address of a
+  member does not work as the statement, because it is loop invariant and moves out of the loop.
+- `isLocked` tested in its own `if` takes the loop-exit estimate only when the kind is 17. The entry frequency falls from 522 to 487; the block order needs at most 503.
+- The simulator gives retail's order for a frequency of the spawning part from 4 to 70, if the edge to the moving-car block has at least a third. A plain test gives
+  13.7 percent and a `switch` 29, so the branch hint from attempt 4 is needed again.
+
+### Left in form 23
+
+1. Compare of `i` with the list length (two places): the operands are swapped. GCC puts the lower SSA version first. Jump threading in `vrp1` gives the length
+   a new version from the list of freed names: 142 here, against 170 for `i + 1`. In form 22 it was 441. One name more or less taken from the list changes this.
+2. Surface and triangle: retail spills the surface and keeps the triangle in r9 and the physics object in fp. All three cost 48 at this frequency (3 per reference). The live
+   ranges are 18 for the first two and 17 for the triangle, so all get priority 2, and the triangle loses the tie. Retail's choice follows if the triangle's range is 16.
+3. Block for a list of exactly 64 entries: retail sets r9 before r4. `uncprop` puts the `count` name back into the PHI argument of the memcpy length. Retail's order
+   follows if the loop length also keeps the name there, because copies of names are emitted before constants.
+4. Two extra bytes each for two branches, probably a consequence of the literal pool position.
+
+Next step: item 1 and item 2 can be calculated from the `vrp1` and `ira` dumps before a form is compiled.

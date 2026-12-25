@@ -1,11 +1,13 @@
 // Inactive research source; no credit. See SpawnZoneSpawn.md.
-// Near miss for SpawnZone::spawn(const SpawnPointInfo&), retail 0x32d9c0, 908 bytes (form 17: 910).
+// Near miss for SpawnZone::spawn(const SpawnPointInfo&), retail 0x32d9c0, 908 bytes (form 23: 912).
 // It goes into src/game/world/SpawnPoint.cpp between SpawnZone::_initRoadBlock and
 // SpawnPoint::_initRoadBlock, with these additions to that file's views:
 //   extern "C" long lrand48();
 //   SpawnPointInfo:    unsigned char laneCount; at +1
 //   GameObjectManager: static bool isCop(int metatype);
-// The int with a test for "greater than zero" is inferred from block frequencies only.
+// The unsigned copy of the metatype and the empty constructor in front of getSpawnObject are
+// inferred. They leave no instruction, but they keep the call out of the block where the police
+// tests meet, and retail's block order needs that.
 
 class AchievementManager {
 public:
@@ -47,7 +49,6 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
         vehicle = *reinterpret_cast<Vehicle**>(reinterpret_cast<char*>(player) + 1800);
     const int playerMetatype = vehicle ? vehicle->GetMetatype() : -1;
     // Branch hint: an empty metatype list is the cold path.
-    LevelObject* object = 0;
     if (__builtin_expect(candidates != 0, 1)) {
     AchievementManager* achievements = AchievementManager::s_achievementManager;
     for (unsigned int i = 0; i < candidates; ++i) {
@@ -71,22 +72,27 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
             continue;
         if (level <= 4 && (candidate == 190 || candidate == 191))
             continue;
-        if (SpawnPoint::kind == 17 && isLocked(achievements, candidate))
-            return;
-        const int allowed = level != 0 || !GameObjectManager::isCop(candidate)
-            || (!s_spawnedCops && lrand48() % 100 < 50);
-        if (allowed > 0) {
-            object = getSpawnObject(candidate);
-            if (object)
-                break;
+        if (SpawnPoint::kind == 17) {
+            if (isLocked(achievements, candidate))
+                return;
         }
-    }
-    }
-    if (object) {
+        if (level == 0) {
+            if (GameObjectManager::isCop(candidate)) {
+                if (s_spawnedCops)
+                    continue;
+                if (lrand48() % 100 >= 50)
+                    continue;
+            }
+        }
+        const unsigned int metatype = candidate;
+        vector3df place(glitch::core::noInit);
+        LevelObject* object = getSpawnObject(metatype);
+        if (object) {
         gom->AddGameObjectOfType(SpawnPoint::kind);
         object->setType(SpawnPoint::kind);
-        vector3df place(info.position);
-        if (SpawnPoint::kind == 3) {
+        place = info.position;
+        // Branch hint: retail keeps the moving-car block inline.
+        if (__builtin_expect(SpawnPoint::kind == 3, 1)) {
             place = GetMovingCarPos(info, (float)(glitch::os::Randomizer::rand() % 100),
                                     glitch::os::Randomizer::rand() % info.laneCount);
         }
@@ -113,5 +119,8 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
         if (object->name)
             delete[] object->name;
         object->name = 0;
+        return;
+        }
+    }
     }
 }
