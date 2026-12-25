@@ -1,4 +1,16 @@
-# Cash::drawCash (nonmatching, near match)
+# Cash::drawCash (0x2b9c78, 376 B)
+
+## Update 2026-12-25 (r30-w8): matched
+
+`src/game/ui/Cash.cpp`, unit `tu-cash`, form 13 (13 attempts in total).
+
+Form 12 with one change: the second loop reads `frames[i]` at each use and has no `frame` local. frameCount stays declared before extraWidth.
+
+Why: copyprop2 releases the names of the two repeated reads after the names of the inlined GetFrameWidth. The first VRP pass takes the last
+released name for the loop-closed frameCount, and that is now 77 instead of 110, below the 80 of `i`. The loop compare puts the
+lower version first, so it is `cmp frameCount, i` as in retail. GCC still loads the frame once.
+
+The history below is from before the match. The candidate files it names were removed (see Git history).
 
 | Symbol | Address | Size | Source |
 | --- | --- | --- | --- |

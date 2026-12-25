@@ -72,3 +72,11 @@ Form 8 was rebuilt in the present unit (with draw2d in it, class fields adjusted
 `hud` (r133, a27) and the constant 184 (r218, a26), both cost 3792 and 12 conflicts. The constant always gets the lower number, because the scan runs
 backwards and meets the index of the address before its base. So the numbers cannot change while retail's `[hud, 184]` address stays; only a
 lower cost or one more conflict for `hud` can. No form for that was found.
+
+## Round 30 (r30-w8, 2026-12-25): no new attempt; attempts so far: 8, parked
+
+Form 8 was rebuilt again in today's unit: 436/436, the same 4 bytes. Checked from the ira dump and ruled out as tie breakers, because they
+change both registers alike or leave this RTL as it is: a reference to the `cash` member (it folds back to `hud->cash`), an inline accessor
+on the manager (it would load the manager twice), a pure `getColor` (it would merge the two `cash` loads as well), and a third use of
+the address. What would do it: a value that dies between the load of `hud` and the first use of 184, or a register preference of
+`hud` for r7.

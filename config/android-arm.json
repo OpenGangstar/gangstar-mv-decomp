@@ -46313,6 +46313,10 @@
           "kind": "code",
           "address": "0x2b9c11"
         },
+        "_ZNK4Cash8drawCashEiRii": {
+          "address": "0x2b9c79",
+          "kind": "code"
+        },
         "_ZNK4Cash6draw2dEv": {
           "kind": "code",
           "address": "0x2b9e05"
@@ -46344,16 +46348,6 @@
           "size": 436,
           "sha256": "4c31ed3a935634b01adfb43c58b36fc8fd036b6c89acddb85c0625adb4db0218"
         },
-        "_ZNK11Application19GetScreenDimensionsERiS0_": {
-          "address": "0x2836cd",
-          "size": 28,
-          "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        },
         "_ZNK10HudElement10resetAlphaEv": {
           "address": "0x2ba909",
           "size": 24,
@@ -46364,10 +46358,15 @@
           "size": 456,
           "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
         },
-        "_ZNK4Cash8drawCashEiRii": {
-          "address": "0x2b9c79",
-          "size": 376,
-          "sha256": "a2a6970ab17d1263beca49abcdd614baa656b726cfc4c0a30da55f63ce84175f"
+        "_ZNK11Application19GetScreenDimensionsERiS0_": {
+          "address": "0x2836cd",
+          "size": 28,
+          "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
+        },
+        "_ZNK13StringManager12formatAmountEibb": {
+          "address": "0x365f79",
+          "size": 452,
+          "sha256": "d82581340006d328d6b7da430e76527a6b1dfbb09e7f332f0143ab10b52b8bf8"
         },
         "_ZNK7ASprite10PaintFrameEiiii": {
           "address": "0x3647c5",
@@ -46378,6 +46377,17 @@
           "address": "0x363665",
           "size": 10,
           "sha256": "fdcde693f1dfe878191146cd63b075e91a5b3f56f1e5515748487ccd5eb328b5"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         }
       },
       "external_globals": {

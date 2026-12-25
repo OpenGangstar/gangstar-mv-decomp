@@ -144,7 +144,7 @@ them the other way round, and it moves the copy of the new finish up by two inst
 
 ## Next hypothesis
 
-`addHitTarget` (see StoryManagerTargets.md) inlines the same STLport function and shows the
+`addHitTarget` (see StoryManager-updateHitList-research.md) inlines the same STLport function and shows the
 same two differences, so one correct form of `_M_insert_overflow` should settle all three.
 If `addHitTarget` matches first, `CustomAlloc(unsigned int)` is bound by a selected function
 and an unverified stand-in becomes acceptable.
