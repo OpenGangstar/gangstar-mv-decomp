@@ -91,6 +91,7 @@ public:
     vector3d<T>& operator-=(const vector3d<T>& o) { X -= o.X; Y -= o.Y; Z -= o.Z; return *this; }
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    bool operator!=(const vector3d<T>& other) const { return other.X != X || other.Y != Y || other.Z != Z; }
     vector3d<T> operator/(T scale) const { T i = (T)1.0 / scale; return vector3d<T>(X * i, Y * i, Z * i); }
     T& operator[](unsigned int i) { return *(&X + i); }
     const T& operator[](unsigned int i) const { return *(&X + i); }
@@ -3944,6 +3945,85 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
     const float z = ((float)a.z + (float)b.z + (float)c.z) * (1.0f / 3.0f);
     const float x = ((float)(a.x * 4) + (float)(b.x * 4) + (float)(c.x * 4)) * (1.0f / 3.0f);
     return vector3df(x, y, z);
+}
+
+template <class T> static inline const T& max_(const T& a, const T& b) { return a > b ? a : b; }
+
+// Inferred only from the branch estimates that retail's block order needs; retail holds no code for
+// either. The end label of the empty constructor keeps a call out of the block in front of it, and
+// the empty event is a call until late inlining removes it.
+struct PhysicScope {
+    PhysicScope() {}
+};
+template <typename T>
+struct PhysicTrace {
+    static void event() {}
+};
+extern template struct PhysicTrace<int>;
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+// Inferred helper: the comparison of an int with zero makes the flat case the likely one.
+static inline int isFlat(const PhysicInfo& info)
+{
+    return info.unknown200;
+}
+
+// Height of the ground under a position for one slot, clamped to the slot's plane or
+// minimum height and to its low sentinel. Returns the stored height when the slot has no
+// surface or the heightmap gives no result.
+float PhysicAttributes::GetHeight(const vector3df& position, float range, int slot, bool exact)
+{
+    m_infos[slot].lastPosition = position;
+    if (m_infos[slot].position.Z == 999999.0f)
+        m_infos[slot].position = position;
+    m_infos[slot].active = false;
+    PhysicInfo* current = &m_infos[slot];
+    float height;
+    if (current->surface == kNoSurface)
+        goto unchanged;
+    {
+        s_currentUsed += 4;
+        PhysicScope scope;
+        height = GetHeight(slot, position, true, exact);
+    }
+    current = &m_infos[slot];
+    if (height == 999999.0f) {
+    unchanged:
+        return current->position.Z;
+    }
+    current->position = position;
+    const PhysicInfo& info = m_infos[slot];
+    if (info.planeNormal != vector3df(0.0f, 0.0f, 0.0f)) {
+        trace(PhysicTrace<int>::event);
+        PhysicScope scope2;
+        float ground;
+        if (isFlat(info) > 0) {
+            trace(PhysicTrace<int>::event);
+            ground = info.minHeight;
+        } else {
+            const float x = position.X * 0.01f;
+            const float y = position.Y * 0.01f;
+            const vector3df& a = info.planeNormal;
+            const vector3df& b = info.vector176;
+            const vector3df& c = info.vector188;
+            const vector3df ab = b - a;
+            const vector3df ca = a - c;
+            const float inverse = 1.0f / (ab.X * -ca.Y + ab.Y * ca.X);
+            const float u = ((x - c.X) * (c.Y - a.Y) - (c.X - a.X) * (y - c.Y)) * inverse;
+            const float v = ((x - b.X) * (b.Y - c.Y) - (b.X - c.X) * (y - b.Y)) * inverse;
+            ground = ab.Z * u + a.Z - ca.Z * (1.0f - u - v);
+        }
+        if (ground > height)
+            height = ground;
+    }
+    if (m_infos[slot].maxHeight < height && m_infos[slot].maxHeight + range > m_infos[slot].minHeight)
+        m_dirty = true;
+    height = max_(height, m_infos[slot].lowSentinel);
+    m_infos[slot].position.Z = height;
+    return m_infos[slot].position.Z;
 }
 
 // A* search over the triangle neighbour tables from the triangle of `slot` to that of a default

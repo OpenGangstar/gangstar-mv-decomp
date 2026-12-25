@@ -28777,6 +28777,10 @@
         "_ZN16PhysicAttributes19ComputeShortestPathEiiN6glitch4core8vector3dIfEES3_f": {
           "kind": "code",
           "address": "0x2af085"
+        },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "kind": "code",
+          "address": "0x2aea35"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -28854,11 +28858,6 @@
           "address": "0x2b1205",
           "size": 4542,
           "sha256": "e0d92b3507096ee2c39d61d6c8a4c1b414be3b212bcde3e17745a0776c9cf89a"
-        },
-        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
-          "address": "0x2aea35",
-          "size": 732,
-          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
         },
         "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
           "address": "0x29d841",

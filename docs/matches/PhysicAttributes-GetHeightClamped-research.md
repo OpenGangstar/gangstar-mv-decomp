@@ -1,5 +1,34 @@
 # PhysicAttributes::GetHeight (clamped overload) research
 
+## Update 2026-12-26: matched
+
+Attempt 22 (round 37, r37-w1) matches all 732 bytes at 0x2aea34 in `src/game/world/PhysicAttributes.cpp`; every other function of the unit stays exact.
+It is attempt 14 with five additions. They leave no code of their own and are inferred only from the branch estimates that retail's block order needs:
+
+- an object with an empty constructor in front of the inner `GetHeight` call. The label at the end of the constructor keeps the call out of the block behind the
+  surface test, so the call heuristic does not apply there (the condition of round 30).
+- an empty event and a second such object at the start of the ground part. The event is a call while the branches are estimated and is removed by late
+  inlining. This makes the block of the `unknown200` test colder than the main path (the third condition of round 32).
+- `unknown200` read through an inline function that returns `int`, compared with `> 0`, and a second event in the flat case. This gives
+  the test of `unknown200` its own estimate (the fourth condition).
+
+A scan with the block order simulator found that the first two conditions need the third within a narrow range before the form was compiled.
+Each addition was then removed on its own to see whether it is needed. None can be left out alone:
+
+| Attempt | Left out | Bytes | Different |
+|---|---|---|---|
+| 22 | nothing | 732 | 0 |
+| 23 | the first constructor object | 728 | 115 |
+| 24 | the second constructor object | 732 | 121 |
+| 25 | the `int` helper and its comparison (`if (info.unknown200)`) | 740 | 421 |
+| 26 | the event at the start of the ground part | 732 | 121 |
+| 27 | the event in the flat case | 728 | 115 |
+
+The match proves the bytes, not that the original source had these particular statements. Real code that was compiled out, such as profiling or debug
+calls, would have the same effect. `vector3d::operator!=` was added to the class view. Attempts: 27 (6 in this visit).
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive source for `_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib`
 (0x2aea34, 732 bytes). No credit. Uses the PhysicAttributes.cpp class views plus:
 
