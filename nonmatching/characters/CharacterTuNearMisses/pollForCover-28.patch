@@ -1,0 +1,30 @@
+--- a/nonmatching/characters/CharacterTuNearMisses/CharacterTuNearMisses.cpp
++++ b/nonmatching/characters/CharacterTuNearMisses/CharacterTuNearMisses.cpp
+@@ -61,8 +61,13 @@
+ // so the tests that lead to the end of the function count as early returns.
+ template <typename T>
+ struct CharacterCover {
+-    static void applyCover(Character* self, b2Shape* bestShape, const b2Vec2& bestNormal, const int& bestIndex)
++    static void applyCover(Character* self, b2Shape* bestShape, const b2Vec2& bestEdge, const b2Vec2& bestNormal,
++        const glitch::core::vector3d<float>& bestPoint, const int& bestIndex)
+     {
++        self->coverShape = bestShape;
++        self->coverEdge = bestEdge;
++        self->coverNormal = toVector3d(bestNormal);
++        self->coverDestination = bestPoint + toVector3d(bestNormal) * 30.0f;
+         if (bestShape->m_type == 0) {
+             if (self->coverEntered && self->coverDirection != -2) {
+                 self->unknown1036.X = bestNormal.x;
+@@ -228,11 +233,7 @@
+                 }
+             }
+             if (bestShape) {
+-                coverShape = bestShape;
+-                coverEdge = bestEdge;
+-                coverNormal = toVector3d(bestNormal);
+-                coverDestination = bestPoint + toVector3d(bestNormal) * 30.0f;
+-                CharacterCover<int>::applyCover(this, bestShape, bestNormal, bestIndex);
++                CharacterCover<int>::applyCover(this, bestShape, bestEdge, bestNormal, bestPoint, bestIndex);
+                 state = 2;
+             } else {
+                 trace(CharacterTrace<int>::event); // Inferred.
