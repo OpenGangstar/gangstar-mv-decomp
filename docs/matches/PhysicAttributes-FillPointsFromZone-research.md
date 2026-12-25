@@ -1,5 +1,14 @@
 # PhysicAttributes::FillPointsFromZone research
 
+## Update 2026-12-25: matched (round 36, r36-w2)
+
+`tu-physic-attributes` is EXACT with this function selected (0x2aff18, 932 bytes linked). The code is attempt 25 of round 35 without a change; no
+further attempt was used. It only waited for `numContacts` to stand in front of its static tables in `.bss`. `UpdateManagedBroadPhase` (0x2aa034) now
+has retail's size of 2788 bytes (attempt 22, see `nonmatching/world/PhysicUpdateManagedBroadPhase.md`) and stands in the unit as an uncredited open
+extra, which gives `numContacts` its place. **A later form of UpdateManagedBroadPhase in the unit must keep 2788 bytes or match.**
+
+The text below is the history of the unmatched forms. The files it names were removed after the match.
+
 **Current state (round 35, 2026-12-25, 25 attempts in total):** the saved source is attempt 25: 932 bytes as in retail and **no byte
 different** with relocation fields masked. It is not in the unit yet, because `numContacts` needs a user in front of it. See "Round 35" at the end.
 
