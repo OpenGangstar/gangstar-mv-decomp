@@ -157,3 +157,15 @@ Remaining differences:
    another order.
 
 Falsified: null flags computed at the start (12), nested wall conditions (8).
+
+## Round 34 (r34-w7): no attempt used, 13 in total, parked
+
+Attempt 13 was rebuilt unchanged with dumps at commit `d1292551`, where the patch applies: 6108 bytes, 394 marked lines without
+the branches. It does not apply to the present source, because `ContactListener::Add` and shared class views are now in the unit.
+The first difference is still the branch at +0x5c, as described in round 32, and the spill slots 40 to 68 follow it. No new form
+of the wall condition is supported by the dumps.
+
+Two facts for the next visit: `ContactListener::Add` is matched and stands behind this function in the file, and a form of exactly 6116 bytes could
+be kept in the unit as an uncredited open extra (docs/BUILDING.md), which puts `numContacts` in its place for `FillPointsFromZone`.
+
+Tools checked: aligned listing and the block order dump. The simulator was not run again.
