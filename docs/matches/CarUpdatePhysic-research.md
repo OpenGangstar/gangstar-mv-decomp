@@ -52,7 +52,7 @@ The older notes follow. The file `CarUpdatePhysic.cpp` they mention was removed 
 - Attempts: 24 in total (forms 19 to 24 in round 34 at the end). Sizes and ratios of forms 1 to 5: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
 - In form 5 the object code of every other function in the unit is identical to form 4. Form 5 was not linked.
 
-This note also holds the rules that `BoatUpdatePhysic.md` and `MotoUpdatePhysic.md` refer to.
+This note also holds the rules that `BoatUpdatePhysic.md` and `MotoUpdatePhysic-research.md` refer to.
 
 ## Remaining differences (retail offset from the function start)
 

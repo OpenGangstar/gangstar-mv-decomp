@@ -83,7 +83,7 @@ the other way round: the arm of other drivers has frequency 314 of 900, below th
 player's arm has 586.
 
 Retail therefore needs at least 450 for the arm of other drivers. With 628 for `driver != 0` the test
-`!driver->isCurrentPlayer()` has to be predicted at 72 percent or more, not at 50. `MotoUpdatePhysic.md` reaches the same number for
+`!driver->isCurrentPlayer()` has to be predicted at 72 percent or more, not at 50. `MotoUpdatePhysic-research.md` reaches the same number for
 its friction. A call that is still not inlined at profile time and stands only in the player's arm would give 71 percent on that
 test and would also raise `driver != 0` to 85 percent, about 543 in total. This is a calculation; no source for such a call is known
 and nothing was compiled for it. A result here should apply to Moto as well.
