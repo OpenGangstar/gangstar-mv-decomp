@@ -125,3 +125,41 @@ The block would also fit at 50 percent if the tail after the fallback had a freq
 the sidewalk fallback to be entered with about 26 to 49 percent instead of 20.7, for example with only the early-return heuristic (39
 percent). Form 14 tried that and failed for the reason given above; a statement that survives between the test and the call of
 `GetRandomDestination` would be needed, and the listing shows none.
+
+## Round 31 (r31-w1, attempts 15 to 20; 20 in total)
+
+The patch now holds form 20: 1876 bytes against 1874, **519 different** (form 12: 739). The block order of the
+lane count and of the first wrong-way test is solved.
+
+15. Form 12 with the sidewalk material and `destination` as separate locals, `destination` assigned from the call: 1860 bytes,
+    1031 different. The return block is split, so neither the early-return nor the call heuristic applies.
+16. Form 12 with an unused `vector3df` after the call: 1870 bytes, 745 different. The call heuristic stays alone (29 percent)
+    and the tail gets frequency 1147, but `lanes = 1` stays inline. The estimate of round 30 that a tail of 820 to 1204 would be
+    enough at 50 percent is therefore wrong.
+17. Form 12 with `if (lanes != 0) return lanes; return 1;` in `getLaneCount`: 1886 bytes, 679 different. The block `lanes = 1`
+    now stands after the lane store, with its own copy of the lane test, as in retail.
+18. Form 17 with two explicit `return true` and a final `return false` in `isWrongWay`, and the lane count written in the
+    function body with a conditional expression: 1870 bytes, 1013 different. The helper is right, the conditional expression is
+    wrong (it makes two registers of the count).
+19. Form 18 with the helper of form 17 again, and a local `lane`: 1882 bytes, 523 different. The lane test still has its operands
+    the wrong way round.
+20. **Kept:** form 19 with an inline member `limitLane(int count)` instead of the local, and `unsigned short oldRegion`: 1876
+    bytes, 519 different. The lane test and its copy agree with retail apart from register names.
+
+Confirmed causes:
+
+- At an even 50 percent the block layout connects the first successor edge. The edge for the true condition comes first, so
+  the sense of the source condition decides which arm stays inline.
+- Explicit `return true` / `return false` keep the 28 percent of the second wrong-way comparison, because the flag is then a
+  constant on every path and jump threading leaves no test. With `return a == b` threading gives that edge 100 percent and the
+  final branch comes out inverted.
+- The front end puts a plain variable second in a comparison, and the SSA passes put the operand with the lower version
+  first. `lanes` therefore comes first only if the member is read in a function that is inlined after the lane count.
+- `int oldRegion` makes a second register for the region, which is spilled and loaded again. With `unsigned short` the shift uses
+  the loaded value directly, as in retail (+0x63e). But then both comparisons of the last loop have simple operands, they are
+  merged into one condition, and the region is tested first. Retail tests the surface first and the region out of line.
+
+What is left: that condition, the choice of registers in the block at +0x64a (retail keeps the triangle in r3 and the edge in r2,
+ours r0 and r6) and the rotation of r8, r9 and sl.
+
+Next: form 20 with the last condition as two nested `if` statements, so that the front end cannot merge them.
