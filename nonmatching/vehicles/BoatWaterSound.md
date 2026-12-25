@@ -158,3 +158,19 @@ Checked by reading and arithmetic only:
   In a nested helper the plain value gets about 39, but then all three values meet in one join and `dom1` threads the 0 too early.
 
 No form was justified. Attempts in total: unchanged (6 forms).
+
+## Round 38 (2026-12-26, r38-w7): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 201 instructions as in retail, 26 differing lines, the same places as in Round 37 (the block that sets 1.0 and 1.1, and the registers of
+`excess` and the unclamped value).
+
+Checked by reading and arithmetic only, with the tools that matched `Moto::UpdatePhysic` in this round:
+
+- A result that passes through a `float` and an `int` keeps the early passes from folding a test. The test for 1.0 here compares `volume` itself, so there is no result to convert.
+- Named values in place of inline calls in a condition raise an arm from 50 to 75 percent. Here every test is a plain comparison of a local, so no arm changes.
+- When a block has a single predecessor left after threading, GCC merges the two and keeps the frequency of the predecessor. So the block of the `== 1.0f` test would also get its frequency
+  (52) if the path of the plain value had a block of its own that is not empty until `dom2`. An empty one is removed before, and its frequency is lost. No natural statement for that block was found:
+  retail has no code there, and dead stores and copies are removed long before `dom2`.
+
+Next step: a source in which the plain value has its own statement up to `dom2`, or in which PRE moves the `== 1.0f` comparison to that path. For the second one the comparison would have to stay a
+separate `bool`, but `forwprop` folds an equality test of floats into the condition at once. No form was justified. Attempts in total: unchanged (6 forms).
