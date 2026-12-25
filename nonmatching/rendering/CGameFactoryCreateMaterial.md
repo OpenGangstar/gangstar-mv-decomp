@@ -57,3 +57,24 @@ Things that changed around the function:
 - CGameFactory::createMaterialRenderer matched with a search helper that returns a bool, and with a condition that is stored in a bool
   before it is tested. Both change the probability of a test without leaving an instruction. The texture test of the
   second loop (85% in form 4) is the place to try the same.
+
+## Round 30 (r30-w4, attempts 6 to 8, 8 in total)
+
+All three were compiled on the file of the patch, with the flags of the patch. The patch now holds attempt 6.
+
+6. 1068 bytes. The search over the three names is an inline helper that returns a bool (`containsAny`), and the texture
+   is tested with `get()`. The length test of the search is now `count, length` with `bhi`, as in retail. The rest is
+   as in form 4, 149 differing instructions with the addresses that follow. The helper is inferred.
+7. 1080 bytes. The helper as a loop with the condition `i < 3 && !found`. The flag stays in the code, and the length test is
+   reversed again. Worse.
+8. 1068 bytes. As 6, with `name.end() == name.begin()` for the empty test. The operands are then in retail's order
+   (`finish, begin`), but the comparison of two pointers is predicted at 15%, and the block that assigns the default
+   name moves to the end of the function. Retail has it behind the first return, so its test is not predicted as cold.
+
+What is left in form 6, with numbers from the IRA dump:
+- The registers of the index and of the texture name in the second loop (r4 and r5 are swapped). The two are taken by
+  frequency: 409 for the index, about 306 for the name. The name needs about 1.34 times its frequency. The pointer into the
+  list has cost 1856 and `result` 2464, so that pointer may grow by at most 1.33. The inner loop alone can therefore
+  not account for it, unless `result` is used in a warmer block as well (for example 72% instead of 51% for the
+  test of the parameter id).
+- The operand order of the empty test, without the pointer heuristic.
