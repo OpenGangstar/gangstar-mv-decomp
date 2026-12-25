@@ -1,5 +1,22 @@
 # MenuManager::updateMarkers (nonmatching)
 
+
+## Update 2026-12-25 (r30-w6): matched
+
+`MenuManager::updateMarkers(int)` is in `src/game/ui/MenuManager_Map.cpp` and is byte-equal (392 bytes); the whole unit is
+exact. Attempts 8 and 9, 9 in total.
+
+| # | Change | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 8 | the window test in an inline member `isInWindow(x, y)` that returns the whole condition | 396 | 147 by position, one exchanged operand pair when aligned |
+| 9 | attempt 8 with the texture width converted to float before the inverse scale is computed | 392 | 0 |
+
+Causes: the bool of the inline function joins the four tests before the branch estimates are made. Jump threading separates them
+again, but the tests keep 50% each instead of the call and else-arm estimates, so the references of `top`, `y` and the
+marker arm weigh less. `x` is then coloured before `y`, the texture height gets r9, and the frame drops to 36 bytes. The
+second point is the operand order of `width * inverse`: the value with the lower SSA version comes first, so the float width must be
+named before the inverse. The text below is the earlier history.
+
 Source: [MenuManagerUpdateMarkers.cpp](MenuManagerUpdateMarkers.cpp). This is the best of 6 forms.
 
 | Symbol | Address | Size | Best result |

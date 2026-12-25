@@ -33756,6 +33756,10 @@
           "kind": "code",
           "address": "0x3583d1"
         },
+        "_ZN11MenuManager13updateMarkersEi": {
+          "kind": "code",
+          "address": "0x358561"
+        },
         "_ZN11MenuManager10_scrollMapERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
           "kind": "code",
           "address": "0x3586e9"
@@ -33900,6 +33904,11 @@
           "size": 12,
           "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
           "plt_got": "0x673c88"
+        },
+        "_ZN10AnimObject11UpdateFrameEf": {
+          "address": "0x36329d",
+          "size": 140,
+          "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
         }
       },
       "external_globals": {
@@ -33908,6 +33917,9 @@
         },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
+        },
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
         }
       },
       "static_initializer": {

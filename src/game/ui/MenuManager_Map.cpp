@@ -250,7 +250,12 @@ public:
 
     unsigned char unknown0[12];
     float angle;  // +12
-    bool enabled; // +16
+    union {
+        bool enabled; // +16
+        bool visible; // updateMarkers' name for it
+    };
+    int x;        // +20
+    int y;        // +24
 };
 
 struct MapTexture {
@@ -259,9 +264,24 @@ struct MapTexture {
     int height; // +40
 };
 
+struct ScaledSize {
+    int width;
+    int height;
+};
+
 class Map {
 public:
     static Map* getInstance();
+
+    void getScaledSize(ScaledSize& size) const
+    {
+        const MapTexture* image = texture;
+        const float imageWidth = image->width;
+        const int imageHeight = image->height;
+        const float inverse = 1.0f / scale;
+        size.width = static_cast<int>(imageWidth * inverse);
+        size.height = static_cast<int>(inverse * imageHeight);
+    }
 
     MapTexture* texture; // +0
     float rotation;      // +4
@@ -341,11 +361,120 @@ public:
     static Player* s_player;
 };
 
+class LevelObject;
+
+class AnimObject {
+public:
+    void UpdateFrame(float elapsed);
+};
+
+// An object shown on the map, its icon and whether the icon is animated.
+struct TrackedObject {
+    TrackedObject(LevelObject* object, AnimObject* icon, bool animated)
+        : object(object), icon(icon), animated(animated) {}
+
+    LevelObject* object;
+    AnimObject* icon;
+    bool animated;
+};
+
+// The minimap's list, with the STLport iterator view of ../hud/MiniMap.cpp.
+namespace stlp_priv {
+
+struct _List_node_base {
+    _List_node_base* _M_next;
+    _List_node_base* _M_prev;
+};
+
+template<class T> struct _List_node : _List_node_base {
+    T _M_data;
+};
+
+} // namespace stlp_priv
+
+namespace std {
+
+template<class T> struct _Nonconst_traits;
+template<class T> struct _Const_traits {
+    typedef const T& reference;
+    typedef _Const_traits<T> _ConstTraits;
+    typedef _Nonconst_traits<T> _NonConstTraits;
+};
+template<class T> struct _Nonconst_traits {
+    typedef T& reference;
+    typedef _Const_traits<T> _ConstTraits;
+    typedef _Nonconst_traits<T> _NonConstTraits;
+};
+
+struct _List_iterator_base {
+    stlp_priv::_List_node_base* _M_node;
+
+    _List_iterator_base(stlp_priv::_List_node_base* node) : _M_node(node) {}
+    void _M_incr() { _M_node = _M_node->_M_next; }
+};
+
+template<class T, class Traits> struct _List_iterator : _List_iterator_base {
+    typedef _List_iterator<T, typename Traits::_NonConstTraits> iterator;
+    typedef _List_iterator<T, typename Traits::_ConstTraits> const_iterator;
+
+    explicit _List_iterator(stlp_priv::_List_node_base* node) : _List_iterator_base(node) {}
+    // Copy constructor of iterator, conversion from iterator for const_iterator.
+    _List_iterator(const iterator& other) : _List_iterator_base(other._M_node) {}
+
+    typename Traits::reference operator*() const
+    {
+        return static_cast<stlp_priv::_List_node<T>*>(_M_node)->_M_data;
+    }
+    _List_iterator& operator++()
+    {
+        _M_incr();
+        return *this;
+    }
+    bool operator==(const_iterator other) const { return _M_node == other._M_node; }
+    bool operator!=(const_iterator other) const { return _M_node != other._M_node; }
+};
+
+// The list above has only the operations of updateMap; this one is walked with iterators.
+template<> class list<TrackedObject, GameAllocator<TrackedObject> > {
+    typedef TrackedObject T;
+    typedef stlp_priv::_List_node_base NodeBase;
+
+public:
+    typedef _List_iterator<T, _Nonconst_traits<T> > iterator;
+    typedef _List_iterator<T, _Const_traits<T> > const_iterator;
+
+    iterator begin() { return iterator(_M_node._M_next); }
+    iterator end() { return iterator(&_M_node); }
+
+private:
+    NodeBase _M_node;
+};
+
+} // namespace std
+
+typedef std::list<TrackedObject, GameAllocator<TrackedObject> > TrackedObjectList;
+
+struct MiniMap {
+    unsigned char unknown0[92];
+    TrackedObjectList trackedObjects;  // +92
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+
+    unsigned char unknown0[156];
+    MiniMap* minimap;  // +156
+};
+
 class MenuManager {
 public:
     int getMapMode() const;
     void cleanupMap();
     void initMap();
+    void updateMarkers(int elapsed);
+    // Whether a point of the scaled map lies in the visible window.
+    bool isInWindow(int x, int y) const { return x >= left && y >= top && x <= right && y <= bottom; }
     void updateMap();
 
 private:
@@ -506,6 +635,51 @@ void MenuManager::initMap()
     if (!(front.X > 0.0f))
         angle = -angle;
     TargetMarker::getInstance()->angle = angle;
+}
+
+// Puts the target marker at the map position of the player or the player's vehicle, hides it
+// when that is outside the window, and advances the animated icons of the minimap.
+void MenuManager::updateMarkers(int elapsed)
+{
+    Player* player = Player::s_player;
+    glitch::core::vector3d<float> position = player->GetPosition();
+    if (Positioned* vehicle = player->getVehicle())
+        position = vehicle->GetPosition();
+
+    const Map* map = Map::getInstance();
+    const float minX = map->minX;
+    const float minY = map->minY;
+    float rangeX = map->maxX;
+    float rangeY = map->maxY;
+    rangeX -= minX;
+    rangeY -= minY;
+    const float relativeX = (position.X - minX) / rangeX;
+    const float relativeY = (-position.Y - minY) / rangeY;
+    ScaledSize size;
+    Map::getInstance()->getScaledSize(size);
+    const int x = static_cast<int>(size.width * relativeX);
+    const int y = static_cast<int>(size.height * relativeY);
+    if (isInWindow(x, y)) {
+        const int markerX = offsetX - left + x;
+        const int markerY = y - top;
+        TargetMarker* target = TargetMarker::getInstance();
+        target->x = markerX;
+        target->y = markerY;
+        TargetMarker::getInstance()->visible = true;
+    } else {
+        TargetMarker::getInstance()->visible = false;
+    }
+
+    MiniMap* minimap = CHudManager::s_hudManager->minimap;
+    TrackedObjectList::iterator it = minimap->trackedObjects.begin();
+    while (it != minimap->trackedObjects.end()) {
+        if (!(*it).animated) {
+            ++it;
+            continue;
+        }
+        (*it).icon->UpdateFrame(elapsed);
+        ++it;
+    }
 }
 
 // Moves the window by the drag since the last touch point, clamps it to the
