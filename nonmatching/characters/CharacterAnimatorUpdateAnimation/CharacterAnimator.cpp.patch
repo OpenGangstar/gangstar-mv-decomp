@@ -1,18 +1,16 @@
 diff --git a/src/game/characters/CharacterAnimator.cpp b/src/game/characters/CharacterAnimator.cpp
-index 5e376752..fc4cf7e3 100644
+index 6ac9b3f7..4a80aa94 100644
 --- a/src/game/characters/CharacterAnimator.cpp
 +++ b/src/game/characters/CharacterAnimator.cpp
-@@ -6,8 +6,7 @@
+@@ -5,7 +5,6 @@
+ // CharacterMisc.cpp and CharacterAnimatorSubAnimation.cpp, and the unintegrated legacy-b
  // units CharacterAnimatorSetMainAnimation.cpp and CharacterAnimatorSetAnimationClip.cpp, on
  // one class view. Functions appear in retail address order.
- // Not reconstructed here yet: updateMotion (draft in
--// nonmatching/characters/CharacterAnimatorUpdateMotion.cpp), updateAnimation,
--// setSubAnimation and the static initializer.
-+// nonmatching/characters/CharacterAnimatorUpdateMotion.cpp), setSubAnimation and the static initializer.
+-// Not reconstructed here yet: updateAnimation.
  //
  // Reconstructed from Miami retail assembly (no West Coast Hustle counterpart for most
  // bodies). Partial Miami ABI views only; field names are provisional.
-@@ -29,6 +28,19 @@ struct vector3d {
+@@ -27,6 +26,19 @@ struct vector3d {
      {
          return vector3d(X - other.X, Y - other.Y, Z - other.Z);
      }
@@ -32,7 +30,7 @@ index 5e376752..fc4cf7e3 100644
      vector3d& operator=(const vector3d& other)
      {
          X = other.X;
-@@ -41,9 +53,31 @@ struct vector3d {
+@@ -39,15 +51,21 @@ struct vector3d {
      T Y;
      T Z;
  };
@@ -41,31 +39,31 @@ index 5e376752..fc4cf7e3 100644
 +    vector3d<float> operator*(const vector3d<float>& value) const;
 +};
  }
+ // Shared header static; its dynamic initialisation is the TU's static initializer.
+ namespace ps {
+ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+ }
  namespace scene {
--class ISceneNode;
-+// Partial view: only the last slot is established.
-+class ISceneNode {
-+public:
+-// Partial view: only the two position slots are established.
++// Partial view: only the position slots and the last slot are established.
+ class ISceneNode {
+ public:
 +    core::vector3d<float> getAbsolutePosition() const;
 +
-+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
-+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-+    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
-+    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
-+    virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
-+    virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
+     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+     virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+@@ -60,6 +78,9 @@ public:
+     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
+     virtual const core::vector3d<float>& getPosition() const;     // +0xa0
+     virtual void setPosition(const core::vector3d<float>& value); // +0xa4
++    virtual void v42(); virtual void v43();
 +    virtual void v44(); virtual void v45();
 +    virtual void updateAbsolutePosition(bool recursive); // +0xb8
-+};
+ };
  }
  }
- class IStreamBase;
-@@ -58,41 +92,171 @@ public:
+@@ -75,41 +96,171 @@ public:
  };
  } // namespace Data
  
@@ -249,10 +247,10 @@ index 5e376752..fc4cf7e3 100644
  // Animator-tree dispatch is observed through raw function tables.
  struct ControlDispatch {
      void* unknown0[4];
-@@ -114,10 +278,13 @@ public:
-     void switchAnimation(int database, AnimationManager::Clip* clip, int blend,
+@@ -132,10 +283,13 @@ public:
                           AnimationManager::Clip* subClip, int filter);
      void setMainScale(float scale);
+     void setSubScale(float scale);
 +    bool update(int elapsed, int mainAnimation, int subAnimation);
  
      const void* vtable;
@@ -263,7 +261,7 @@ index 5e376752..fc4cf7e3 100644
  };
  
  class CharacterAnimator {
-@@ -130,6 +297,7 @@ public:
+@@ -148,6 +302,7 @@ public:
      bool isAnimationEnded(bool main) const;
      void animate(glitch::scene::ISceneNode* node);
      void updateMotion(bool extract, bool store, int lockedAxes);
@@ -271,7 +269,7 @@ index 5e376752..fc4cf7e3 100644
      void resetMotion(glitch::scene::ISceneNode* node, int time);
      bool setSubAnimation(const AnimationManager::Clip& clip, int blend);
      bool setMainAnimation(const AnimationManager::Clip& clip, int blend);
-@@ -205,6 +373,120 @@ void CharacterAnimator::resetMotion(glitch::scene::ISceneNode* node, int time)
+@@ -268,6 +423,120 @@ void CharacterAnimator::resetMotion(glitch::scene::ISceneNode* node, int time)
      updateMotion(false, true, time);
  }
  
@@ -286,8 +284,8 @@ index 5e376752..fc4cf7e3 100644
 +    if (changed)
 +        unknown37c = true;
 +    if (motionNode && unknown37c) {
-+        const bool vertical = Handle<Character>(character)->v68() || mainClip.mode == 8;
-+        resetMotion(character->sceneNode, vertical ? 4 : 2);
++        const int lockedAxes = Handle<Character>(character)->v68() ? 4 : mainClip.mode == 8 ? 4 : 2;
++        resetMotion(character->sceneNode, lockedAxes);
 +        unknown37c = false;
 +    }
 +    const float time = elapsed;
@@ -306,7 +304,7 @@ index 5e376752..fc4cf7e3 100644
 +        const AnimationManager::Descriptor* descriptor =
 +            AnimationManager::getInstance()->getAnimationDescriptor(mainClip.clipId);
 +        if (descriptor->soundMap != -1) {
-+            const int from = previousMain - main->getStart();
++            const int from = previousMain - Handle<Timeline>(main)->getStart();
 +            const int to = currentMain - main->getStart();
 +            CharacterSFXManager::getInstance()->triggerAnimationMapSound(
 +                character, descriptor->soundMap, from, to, looped);
@@ -319,13 +317,13 @@ index 5e376752..fc4cf7e3 100644
 +        subClip.finished = changed ? false : previousSub > currentSub || currentSub >= end - 1;
 +    }
 +
-+    const bool vertical = mainClip.mode == 9;
-+    if (vertical || mainClip.mode == 7) {
++    const int vertical = mainClip.mode == 9;
++    if (vertical == 1 || mainClip.mode == 7) {
 +        if (motionNode) {
-+            if (vertical)
++            if (vertical == 1)
 +                updateMotion(!looped, true, 4);
 +            else
-+                updateMotion(!looped, true, Handle<Character>(character)->v68() ? 4 : 2);
++                updateMotion(!looped, true, character->v68() ? 4 : 2);
 +        }
 +        if (looped) {
 +            // A restarted clip keeps the previous motion.
@@ -335,7 +333,7 @@ index 5e376752..fc4cf7e3 100644
 +                Handle<glitch::scene::ISceneNode>(character->sceneNode)->updateAbsolutePosition(false);
 +            if (character->getBody() && !character->motionLocked) {
 +                if (character->isContactIdle()) {
-+                    character->getBody()->SetLinearVelocity(
++                    Handle<Character>(character)->getBody()->SetLinearVelocity(
 +                        b2Vec2(motion.X / (time / 1000.0f) / 100.0f,
 +                               motion.Y / (time / 1000.0f) / 100.0f));
 +                } else {
@@ -389,10 +387,10 @@ index 5e376752..fc4cf7e3 100644
 +    return !mainClip.loop && mainClip.finished;
 +}
 +
- bool CharacterAnimator::setMainAnimation(const AnimationManager::Clip& clip, int blend)
- {
-     if (clip.anim == mainClip.anim) {
-@@ -212,7 +494,7 @@ bool CharacterAnimator::setMainAnimation(const AnimationManager::Clip& clip, int
+ // Animation -2 clears the sub layer, and -1 as the main animation means that none is set. A new
+ // sub clip starts as the main one when the main layer is empty.
+ bool CharacterAnimator::setSubAnimation(const AnimationManager::Clip& clip, int blend)
+@@ -308,7 +577,7 @@ bool CharacterAnimator::setMainAnimation(const AnimationManager::Clip& clip, int
          selector->setMainScale(clip.speed);
          return false;
      }
