@@ -1,4 +1,17 @@
-# Wheel::draw2d near miss
+# Wheel::draw2d (0x2c0e18, 512 B) and its thunk (0x2c0e04, 20 B): research record
+
+Update 2026-12-25: both matched in `src/game/vehicles/Wheel.cpp` (round 29, 2 attempts for draw2d).
+
+The missing part was the initialiser in the matrix constructor, `CMatrix4() : definitelyIdentityMatrix(false)`, which the matched units
+`tu-moto` and `tu-target-marker` already have. The store itself is dead: the flag becomes true after the `memset`, and the RTL dead store
+pass removes the first store. Its zero stays, because the first common subexpression pass has already given the same register to the
+store in `setTranslation` and to the stack argument of `PaintFrame`. That register is now live from the start of the block, finds no
+free hard register, and is loaded again at each use, as in retail. Z' then gets sl.
+
+The four ones are separate statements, M[0] first (as in `tu-target-marker`); the chained assignment stores them in reverse order.
+The thunk follows from the match.
+
+# Earlier notes (the source files and patches they name were removed)
 
 - Symbols:
   - `_ZNK5Wheel6draw2dEv`: retail 0x2c0e18, 512 bytes.
