@@ -1,0 +1,588 @@
+diff --git a/config/android-arm.json b/config/android-arm.json
+index 26850bf3..687f3b40 100644
+--- a/config/android-arm.json
++++ b/config/android-arm.json
+@@ -63400,6 +63400,10 @@
+           "kind": "code",
+           "address": "0x33e9c1"
+         },
++        "_ZN10Helicopter12UpdatePhysicEf": {
++          "kind": "code",
++          "address": "0x33eeb5"
++        },
+         "_ZN10Helicopter17ResetBodyPositionEv": {
+           "kind": "code",
+           "address": "0x3403dd"
+diff --git a/src/game/vehicles/Helicopter.cpp b/src/game/vehicles/Helicopter.cpp
+index 93029255..a9f5b497 100644
+--- a/src/game/vehicles/Helicopter.cpp
++++ b/src/game/vehicles/Helicopter.cpp
+@@ -8,8 +8,7 @@
+ // VehicleSubclassCollision.cpp, VehicleSubclassLoadExplosion.cpp, VehicleSubclassWarmUp.cpp and
+ // VehicleSubclassImpactSound.cpp on one class view. Functions appear in retail address order.
+ // loadExtraNodeElements is folded in from the vehicles pool worker. stepPhysic follows the
+-// matched Car, Boat and Moto bodies. Not matched yet: UpdatePhysic and
+-// handleRotorCollision.
++// matched Car, Boat and Moto bodies. Not matched yet: handleRotorCollision.
+ //
+ // Reconstructed from Miami retail assembly; no WCH counterpart exists for most bodies.
+ // CreateWheels, ResetBodyPosition and the WarmUp override adapt gangstar-wch-decomp
+@@ -127,7 +126,10 @@ public:
+     {
+         return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength();
+     }
++    vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+     vector3d& normalize();
++    void rotateYZBy(double degrees, const vector3d& center = vector3d());
++    void rotateXYBy(double degrees, const vector3d& center = vector3d());
+ };
+ typedef vector3d<float> vector3df;
+ 
+@@ -142,6 +144,7 @@ public:
+     quaternion(const vector3d<float>& vec) { set(vec.X, vec.Y, vec.Z); }
+     quaternion& set(float x, float y, float z);
+     quaternion operator*(const quaternion& other) const;
++    vector3d<float> operator*(const vector3d<float>& v) const;
+     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+     quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+     void toEulerDegree(vector3d<float>& euler) const;
+@@ -162,6 +165,12 @@ public:
+         out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9];
+         out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10];
+     }
++    __attribute__((always_inline)) void transformVect(vector3d<float>& out, const vector3d<float>& in) const
++    {
++        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8] + M[12];
++        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9] + M[13];
++        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
++    }
+ 
+     T M[16];
+     bool definitelyIdentityMatrix;
+@@ -170,6 +179,8 @@ public:
+ template<class T>
+ class aabbox3d {
+ public:
++    vector3d<T> getExtent() const { return MaxEdge - MinEdge; }
++
+     vector3d<T> MinEdge;
+     vector3d<T> MaxEdge;
+ };
+@@ -348,10 +359,42 @@ struct b2Vec2 {
+     b2Vec2(float x_, float y_) : x(x_), y(y_) {}
+     void SetZero() { x = 0.0f; y = 0.0f; }
+     void Set(float x_, float y_) { x = x_; y = y_; }
++    void operator+=(const b2Vec2& v)
++    {
++        x += v.x;
++        y += v.y;
++    }
++    void operator*=(float a)
++    {
++        x *= a;
++        y *= a;
++    }
++    float Normalize();
+     float x;
+     float y;
+ };
+ 
++inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
++{
++    b2Vec2 v;
++    v.Set(a.x + b.x, a.y + b.y);
++    return v;
++}
++inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
++{
++    b2Vec2 v;
++    v.Set(a.x - b.x, a.y - b.y);
++    return v;
++}
++inline b2Vec2 operator*(float s, const b2Vec2& a)
++{
++    b2Vec2 v;
++    v.Set(s * a.x, s * a.y);
++    return v;
++}
++inline float b2Dot(const b2Vec2& a, const b2Vec2& b) { return a.x * b.x + a.y * b.y; }
++inline float b2Cross(const b2Vec2& a, const b2Vec2& b) { return a.x * b.y - a.y * b.x; }
++
+ struct b2FilterData {
+     unsigned short categoryBits;
+     unsigned short maskBits;
+@@ -400,13 +443,39 @@ class b2Body {
+ public:
+     void SetXForm(const b2Vec2& position, float angle);
+     void* CreateShape(b2ShapeDef* def);
++    enum { e_sleepFlag = 0x0008 };
++    bool IsSleeping() const { return (flags & e_sleepFlag) != 0; }
++    void WakeUp()
++    {
++        flags &= ~e_sleepFlag;
++        sleepTime = 0.0f;
++    }
++    const b2Vec2& GetPosition() const { return position; }
++    const b2Vec2& GetLinearVelocity() const { return linearVelocity; }
++    void SetLinearVelocity(const b2Vec2& v) { linearVelocity = v; }
++    float GetAngularVelocity() const { return angularVelocity; }
++    void SetAngularVelocity(float w) { angularVelocity = w; }
++    __attribute__((always_inline)) void ApplyForce(const b2Vec2& amount, const b2Vec2& point)
++    {
++        if (IsSleeping())
++            WakeUp();
++        force += amount;
++        torque += b2Cross(point - center, amount);
++    }
+ 
+-    unsigned char unknown0[0x04];
++    unsigned short flags;            // +0x00
+     b2Vec2 position;                 // +0x04
+-    unsigned char unknown0c[0x38 - 0x0c];
++    unsigned char unknown0c[0x2c - 0x0c];
++    b2Vec2 center;                   // +0x2c
++    unsigned char unknown34[0x38 - 0x34];
+     float angle;                     // +0x38
+     unsigned char unknown3c[0x40 - 0x3c];
+     b2Vec2 linearVelocity;           // +0x40
++    float angularVelocity;           // +0x48
++    b2Vec2 force;                    // +0x4c
++    float torque;                    // +0x54
++    unsigned char unknown58[0x8c - 0x58];
++    float sleepTime;                 // +0x8c
+ };
+ 
+ class Application {
+@@ -504,8 +573,8 @@ struct WheelInfo
+     WheelInfo()
+         : node(0), skidNode(0), touching(false),
+           position(), offset(),
+-          f24(0.0f), f28(0.0f), f2c(0.0f), spin(0.0f),
+-          skidding(false), f38(0.0f), f3c(0.0f), f40(0.0f), surface(0)
++          groundHeight(0.0f), height(0.0f), previousHeight(0.0f), spin(0.0f),
++          onGround(false), f38(0.0f), f3c(0.0f), f40(0.0f), surface(0)
+     {
+     }
+ 
+@@ -515,8 +584,8 @@ struct WheelInfo
+         skidNode = 0;
+         touching = false;
+         position.X = 0.0f; position.Y = 0.0f; position.Z = 0.0f; offset.X = 0.0f; offset.Y = 0.0f;
+-        offset.Z = 0.0f; f24 = 0.0f; f28 = 0.0f; f2c = 0.0f; spin = 0.0f;
+-        skidding = false;
++        offset.Z = 0.0f; groundHeight = 0.0f; height = 0.0f; previousHeight = 0.0f; spin = 0.0f;
++        onGround = false;
+         f40 = 0.0f;
+         f3c = 0.0f;
+         f38 = 0.0f;
+@@ -528,27 +597,44 @@ struct WheelInfo
+     bool touching;                          // 0x08
+     Vector3 position;                       // 0x0c: wheel position, ground height in Z
+     Vector3 offset;                         // 0x18: node offset in the body plane
+-    float f24, f28, f2c;
++    float groundHeight;                     // 0x24
++    float height;                           // 0x28
++    float previousHeight;                   // 0x2c
+     float spin;                             // 0x30
+-    bool skidding;                          // 0x34
++    bool onGround;                          // 0x34
+     float f38, f3c, f40;
+     int surface;                            // 0x44
+ };
+ 
+-namespace Structs { struct Vehicle; struct Boat; struct Helicopter; struct Moto; }
+-class Character;
+-class Box2DUserInfo;
+-
++// 208 bytes; record 0 belongs to the body, 1 to 4 to the wheels.
+ struct PhysicMaterial {
+-    unsigned char unknown0[0x28];
+-    Vector3 normal;                     // +0x28, ground normal
++    unsigned short type;
++    unsigned short triangle;         // +0x02
++    unsigned char unknown04[0x28 - 0x04];
++    Vector3 normal;                  // +0x28, ground normal
++    unsigned char unknown34[0x94 - 0x34];
++    float ceiling;                   // +0x94, inferred from Helicopter::UpdatePhysic
++    unsigned char unknown98[0xd0 - 0x98];
+ };
+ 
+-struct PhysicAttributes {
+-    unsigned char unknown0[0x30];
+-    PhysicMaterial* material;           // +0x30
++class PhysicAttributes {
++public:
++    float GetWaterHeight(const Vector3& position);
++    float GetHeight(const Vector3& position, float height, int slot, bool flag);
++    float GetHeightFrom(int from, float height, const Vector3& position, int slot);
++    const PhysicMaterial& getMaterial(int slot) const { return material[slot]; }
++    bool isOnWater() const { return material->type == MATERIAL_TYPE_WATER; }
++
++    static int MATERIAL_TYPE_WATER;
++
++    unsigned char unknown00[0x30];
++    PhysicMaterial* material;        // +0x30
+ };
+ 
++namespace Structs { struct Vehicle; struct Boat; struct Helicopter; struct Moto; }
++class Character;
++class Box2DUserInfo;
++
+ class LevelObject {
+ public:
+     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
+@@ -589,7 +675,7 @@ public:
+     virtual Vector3 getLinearVelocity() const;
+     virtual float getHeight() const;
+     virtual void* getSkinMesh();
+-    virtual void* getBoundingBox();
++    virtual const glitch::core::aabbox3d<float>& getBoundingBox();
+     virtual void Update(int);
+     virtual void Stop();                                            // +0xa4
+     virtual void enable();
+@@ -714,7 +800,7 @@ public:
+     virtual Vector3 getLinearVelocity() const;
+     virtual float getHeight() const;
+     virtual void* getSkinMesh();
+-    virtual void* getBoundingBox();
++    virtual const glitch::core::aabbox3d<float>& getBoundingBox();
+     virtual void Update(int);
+     virtual void Stop();
+     virtual void enable();
+@@ -732,6 +818,8 @@ public:
+     void enableBackfaceCulling(bool enabled);
+     void toggleInterior(bool visible);
+     void CreateBody();
++    bool isAirborne() const;
++    float _accelerateVelocity(float current, float target, float rate, float dt) const;
+     Character* getDriver() const { return driver; }
+ 
+     unsigned char unknown30[0x6c - 0x30];
+@@ -742,9 +830,17 @@ public:
+     float rotationY;                            // +0x80
+     int wheelCount;                             // +0x84
+     WheelInfo* wheels;                          // +0x88
+-    unsigned char unknown8c[0xbc - 0x8c];
++    unsigned char unknown8c[0x98 - 0x8c];
++    unsigned int mass;                          // +0x98
++    unsigned char unknown9c[0xac - 0x9c];
++    float dragFactor;                           // +0xac
++    unsigned char unknownb0[0xb8 - 0xb0];
++    float floatHeight;                          // +0xb8
+     bool m_xbc;                                 // +0xbc
+-    unsigned char unknownbd[0x124 - 0xbd];
++    unsigned char unknownbd[0xf0 - 0xbd];
++    float suspensionUp;                         // +0xf0
++    float suspensionDown;                       // +0xf4
++    unsigned char unknownf8[0x124 - 0xf8];
+     bool sunk;                                  // +0x124, inferred from Vehicle::canBeEntered
+     unsigned char unknown125[0x128 - 0x125];
+     Vector3 previousVelocity;                   // +0x128
+@@ -752,7 +848,8 @@ public:
+     unsigned char unknown140[0x160 - 0x140];
+     glitch::scene::ISceneNode* lodNode;         // +0x160
+     glitch::scene::ISceneNode* interiorNode;    // +0x164
+-    unsigned char unknown168[0x178 - 0x168];
++    unsigned char unknown168[0x174 - 0x168];
++    bool turnLeft;                              // +0x174
+     float turnAmount;                           // +0x178
+     unsigned char unknown17c[0x180 - 0x17c];
+     unsigned int motionFlags;                   // +0x180
+@@ -770,7 +867,7 @@ public:
+     Vector3 transformedOffset;                  // +0x244
+     b2Body* body;                               // +0x250
+     unsigned char unknown254[0x26c - 0x254];
+-    float groundOffset;                         // +0x26c
++    float groundOffset;                         // +0x26c, ground height below the body
+     glitch::scene::ISceneNode* enabledSceneNode; // +0x270
+     unsigned char unknown274[0x278 - 0x274];
+     glitch::scene::ISceneNode* bodyNode;        // +0x278
+@@ -778,7 +875,9 @@ public:
+     Character* driver;                          // +0x280
+     float distanceSQ;                           // +0x284
+     float accelerationSQ;                       // +0x288
+-    unsigned char unknown28c[0x344 - 0x28c];
++    unsigned char unknown28c[0x2a0 - 0x28c];
++    float maxSpeed2a0;                          // +0x2a0
++    unsigned char unknown2a4[0x344 - 0x2a4];
+     CollisionMeshSource* collisionSource;       // +0x344
+     CollisionMesh collisionMesh;                // +0x348
+     unsigned char unknown34c[0x3d4 - 0x34c];
+@@ -841,6 +940,18 @@ public:
+     // Not matched yet; declared for the vtable.
+     virtual void UpdatePhysic(float dt);
+ 
++    // Share of the full rotor speed while the rotor starts (1) or stops (3).
++    void getSpoolRatio(float& ratio) const
++    {
++        switch (engineState) {
++        case 1:
++            ratio = rotorSpeed / maxRotorSpeed;
++            break;
++        case 3:
++            ratio = 0.0f;
++            break;
++        }
++    }
+     void tipRotorBlades(float pitch, float roll);
+     bool isPointInB2Poly(const b2Vec2* vertices, int count, const b2Vec2& point);
+     void cleanupRotorCollision();
+@@ -968,10 +1079,10 @@ void Helicopter::respondToCollision(const Vector3& normal, float force)
+         const float spin = wheel.spin;
+         wheel.spin = spin + glitch::core::clamp(force * forward * 15.0f, 0.0f, 700.0f);
+     }
+-    wheels[0].skidding = false;
+-    wheels[1].skidding = false;
+-    wheels[2].skidding = false;
+-    wheels[3].skidding = false;
++    wheels[0].onGround = false;
++    wheels[1].onGround = false;
++    wheels[2].onGround = false;
++    wheels[3].onGround = false;
+ }
+ 
+ int Helicopter::getLeftEnterAnimation() const
+@@ -1096,7 +1207,7 @@ void Helicopter::step()
+     enabledSceneNode->setRotation(tilt * yaw);
+ 
+     for (int i = 0; i < wheelCount; ++i)
+-        wheels[i].f24 = 0.0f;
++        wheels[i].groundHeight = 0.0f;
+     turnAmount = 0.0f;
+     rotorPitch = 0.0f;
+     rotorRoll = 0.0f;
+@@ -1153,6 +1264,234 @@ void Helicopter::stepPhysic()
+     previousPosition = position;
+ }
+ 
++// One physics step: sinking in water, the lift and drag of the tilted rotor, the turn rate, and the
++// height of the four contact points.
++void Helicopter::UpdatePhysic(float dt)
++{
++    tiltRate = dt;
++    float maxSpeed = maxSpeed2a0;
++    sunk = false;
++    float immersion = 0.0f;
++    bool submerged = false;
++    if (physics->isOnWater()) {
++        const Vector3 center = GetPosition();
++        const float waterHeight = physics->GetWaterHeight(center);
++        const float bodyHeight = GetPosition().Z;
++        if (waterHeight > center.Z) {
++            const float depth = bodyHeight - waterHeight;
++            sunk = true;
++            if (depth < -37.5f) {
++                submerged = true;
++                if (engineState == 1 || engineState == 2)
++                    engineState = 3;
++            } else {
++                submerged = false;
++                if (engineState != 1 && engineState != 2 && driver && !rotorSoundDisabled)
++                    engineState = 1;
++            }
++            immersion = depth < -150.0f ? 1.0f : depth / -150.0f;
++            maxSpeed *= 1.0f - immersion;
++        }
++    }
++
++    if (!m_xbc) {
++        Vector3 stick(-m_x3e4, m_x3e8, 0.0f);
++        const float amount = glitch::core::clamp(stick.getLength(), 0.0f, 1.0f);
++        rotorRoll = ((1.0f - immersion) * 0.95f + 0.05f) * amount;
++        if (stick.getLengthSQ() != 0.0f) {
++            stick.normalize();
++            rotorPitch = acosf(glitch::core::clamp(Vector3(0.0f, 1.0f, 0.0f).dotProduct(stick), -1.0f, 1.0f));
++            if (Vector3(1.0f, 0.0f, 0.0f).dotProduct(stick) < 0.0f)
++                rotorPitch = -rotorPitch;
++        } else {
++            rotorPitch = 0.0f;
++        }
++    }
++    const int state = engineState;
++    if (state == 1 || state == 3) {
++        float ratio;
++        getSpoolRatio(ratio);
++        turnAmount *= ratio;
++        rotorRoll *= ratio;
++        accelerationAmount *= ratio;
++    }
++    // On the ground the tilt can only decrease.
++    if (!isAirborne() && rotorRoll > m_x43c)
++        rotorRoll = m_x43c;
++    m_x43c = rotorRoll;
++
++    resetDistance += dt * -1000.0f;
++    if (resetDistance < 0.0f)
++        resetDistance = 0.0f;
++    for (int i = 0; i < wheelCount; ++i)
++        sceneNode->getAbsoluteTransformation().transformVect(wheels[i].position, wheels[i].offset);
++
++    // The lift follows the rotor axis: tilted by the stick, turned to the heading of the tilted body.
++    Vector3 up(0.0f, 0.0f, 1.0f);
++    const float lean = -rotorRoll;
++    up.rotateYZBy(lean * 35.0f);
++    Vector3 front = glitch::core::quaternion(rotationX, rotationY, 0.0f) * Vector3(0.0f, 0.0f, 1.0f);
++    front.Z = 0.0f;
++    front.normalize();
++    float heading = 0.0f;
++    if (front.getLengthSQ() > 0.0f)
++        heading = acosf(glitch::core::clamp(Vector3(0.0f, -1.0f, 0.0f).dotProduct(front), -1.0f, 1.0f));
++    if (Vector3(1.0f, 0.0f, 0.0f).dotProduct(front) > 0.0f)
++        heading = -heading;
++    up.rotateXYBy(heading * glitch::core::RADTODEG);
++    up.normalize();
++    const Vector3 direction = front;
++
++    float power;
++    if (!driver)
++        power = 0.75f;
++    else if (brakeAmount > 0.0f)
++        power = (1.0f - brakeAmount) * 0.6f + 0.4f;
++    else if (accelerationAmount > 0.0f)
++        power = accelerationAmount * 100.0f / 100.0f + 1.0f;
++    else
++        power = 1.0f;
++    const float lift = power * 1961.33f;
++    const float thrust = lift + dragFactor;
++    up.X *= thrust;
++    up.Y *= thrust;
++    up.Z *= lift;
++    b2Vec2 rotorForce(up.X, -up.Y);
++    rotorForce *= 3.0f;
++    float climb = up.Z;
++    if (submerged)
++        climb = 0.0f;
++
++    Vector3 normal = (physics->material[1].normal + physics->material[2].normal) * 0.5f;
++    normal.normalize();
++    const float weight = normal.dotProduct(Vector3(0.0f, 0.0f, mass * 9.8f));
++    normal = normal * weight;
++    groundOffset = physics->GetHeight(GetPosition(), getBoundingBox().getExtent().Z, 0, false);
++
++    b2Vec2 motion;
++    if (m_speed3d4 > 0.05f)
++        motion = body->GetLinearVelocity();
++    else
++        motion.SetZero();
++    const float speedSQ = b2Dot(motion, motion);
++    motion.Normalize();
++    const b2Vec2 airDrag = speedSQ * 6.0f * 3.0f * 0.45f * motion;
++    float friction = 0.0f;
++    for (int i = 0; i < wheelCount; ++i) {
++        if (wheels[i].onGround)
++            friction += 6000.0f;
++    }
++    const b2Vec2 rotorDrag
++        = (dragFactor * (rotorRoll > 0.0f ? rotorRoll * 35.0f / 90.0f : 1.0f) + friction) * motion;
++    const b2Vec2 drag = airDrag + rotorDrag;
++    body->ApplyForce((1.0f - immersion) * (rotorForce - drag), body->GetPosition());
++    if (maxSpeed * maxSpeed < b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity())) {
++        b2Vec2 limited = body->GetLinearVelocity();
++        limited.Normalize();
++        limited *= maxSpeed;
++        body->SetLinearVelocity(limited);
++    }
++
++    if (turnAmount > 0.0f) {
++        float target = 0.0f;
++        if (!submerged)
++            target = (1.0f - immersion) * ((turnLeft ? -1.0f : 1.0f) * turnAmount) * 200.0f / 100.0f;
++        body->SetAngularVelocity(_accelerateVelocity(body->GetAngularVelocity(), target, 3.0f, dt));
++    } else if (!sunk) {
++        // Without rudder the nose turns towards the side the helicopter leans to.
++        Vector3 ahead = GetFront();
++        ahead.Z = 0.0f;
++        ahead.normalize();
++        Vector3 right = GetRight();
++        right.Z = 0.0f;
++        right.normalize();
++        float angle = 0.0f;
++        if (direction.getLengthSQ() > 0.0f && direction.Z != 1.0f)
++            angle = acosf(glitch::core::clamp(direction.dotProduct(ahead), -1.0f, 1.0f));
++        if (direction.dotProduct(right) < 0.0f)
++            angle = -angle;
++        float amount;
++        if (angle < glitch::core::PI / 2.0f && angle > -glitch::core::PI / 2.0f)
++            amount = angle / (glitch::core::PI / 2.0f);
++        else if (angle > 0.0f)
++            amount = -((angle - glitch::core::PI / 2.0f) / (-glitch::core::PI / 2.0f) + 1.0f);
++        else
++            amount = (angle + glitch::core::PI / 2.0f) / (glitch::core::PI / 2.0f) + 1.0f;
++        body->SetAngularVelocity(_accelerateVelocity(
++            body->GetAngularVelocity(), (1.0f - immersion) * (-amount * rotorRoll) * 100.0f / 100.0f, 3.0f, dt));
++    } else {
++        body->SetAngularVelocity(0.0f);
++    }
++
++    const Vector3 delta = velocity - previousVelocity;
++    float slope = 0.0f;
++    float rise = 0.0f;
++    for (int i = 0; i < wheelCount; ++i) {
++        WheelInfo& wheel = wheels[i];
++        if (physics)
++            slope = delta.dotProduct(-physics->getMaterial(i + 1).normal) * 100.0f * dt;
++        float acceleration = dt * -1961.33f + slope;
++        const float height = wheel.position.Z;
++        float water;
++        switch (i) {
++        case 0:
++        case 2:
++            water = physics->GetWaterHeight(wheel.position) + 50.0f;
++            break;
++        default:
++            water = physics->GetWaterHeight(wheel.position) - 50.0f;
++            break;
++        }
++        float buoyancy;
++        if (height < water && physics->isOnWater()) {
++            buoyancy = -acceleration * (height - water) / floatHeight;
++            if (__builtin_fabsf(wheels[i].spin) > 0.0f) {
++                const float damping = dt * 600.0f;
++                if (wheels[i].spin > 0.0f)
++                    wheels[i].spin -= damping;
++                else
++                    wheels[i].spin += damping;
++            }
++        } else {
++            buoyancy = 0.0f;
++        }
++        acceleration += buoyancy;
++        const float climbStep = climb * (1.0f - immersion) * dt;
++        wheels[i].spin += acceleration + climbStep;
++        wheel.spin = glitch::core::clamp(wheel.spin, -1000.0f, 1000.0f);
++        const bool aboveWater
++            = height > water || physics->material->type != PhysicAttributes::MATERIAL_TYPE_WATER;
++        if (aboveWater)
++            wheel.spin = _accelerateVelocity(wheel.spin, 0.0f, 100.0f, dt);
++
++        wheel.groundHeight = wheel.onGround && physics->getMaterial(i + 1).triangle != 0x5ffd
++            ? physics->GetHeight(wheel.position, getBoundingBox().getExtent().Z, i + 1, false)
++            : physics->GetHeightFrom(0, getBoundingBox().getExtent().Z, wheel.position, i + 1);
++        wheel.height = (wheel.groundHeight - wheel.position.Z) * physics->getMaterial(i + 1).normal.Z;
++        wheel.height = glitch::core::clamp(wheel.height, -suspensionDown, suspensionUp);
++        if ((wheel.position.Z < 10000.0f && wheel.position.Z < physics->getMaterial(i + 1).ceiling)
++            || wheel.spin < 0.0f) {
++            wheel.position.Z += dt * wheel.spin;
++        } else if (wheel.spin > 0.0f) {
++            if (wheel.position.Z >= physics->getMaterial(i + 1).ceiling)
++                wheel.position.Z = physics->getMaterial(i + 1).ceiling;
++            else
++                wheel.position.Z = 10000.0f;
++            wheel.spin = 0.0f;
++        }
++        if (wheel.groundHeight > wheel.position.Z) {
++            wheel.position.Z = wheel.groundHeight;
++            if (physics)
++                rise = (-physics->material->normal).dotProduct(velocity) * 100.0f;
++            wheel.spin = rise;
++        }
++        wheel.onGround = false;
++        if (wheel.position.Z <= wheel.groundHeight + 5.0f)
++            wheel.onGround = true;
++        wheel.previousHeight = wheel.height;
++    }
++}
++
+ void Helicopter::init()
+ {
+     Vehicle::init();

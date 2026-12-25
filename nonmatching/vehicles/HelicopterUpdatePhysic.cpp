@@ -1,4 +1,4 @@
-// NONMATCHING: Helicopter::UpdatePhysic 0x33eeb4, see HelicopterUpdatePhysic.md. The complete tu-helicopter unit with form 6.
+// NONMATCHING: Helicopter::UpdatePhysic 0x33eeb4, see HelicopterUpdatePhysic.md. The complete tu-helicopter unit of commit e89c5fc0 with form 12: byte-exact there, 4244 bytes in the current unit.
 // Helicopter.cpp: one source for the retail translation unit Helicopter.cpp (STT_FILE #13840,
 // retail path Game/Gangstar/Vehicle/Helicopter.cpp), verified in got-tools per-TU mode
 // (miami_tu_v1). It merges the former per-function units Helicopter.cpp (members),
@@ -534,6 +534,7 @@ public:
     float GetHeight(const Vector3& position, float height, int slot, bool flag);
     float GetHeightFrom(int from, float height, const Vector3& position, int slot);
     const PhysicMaterial& getMaterial(int slot) const { return material[slot]; }
+    bool isOnWater() const { return material->type == MATERIAL_TYPE_WATER; }
 
     static int MATERIAL_TYPE_WATER;
 
@@ -1135,9 +1136,9 @@ void Helicopter::UpdatePhysic(float dt)
     tiltRate = dt;
     float maxSpeed = maxSpeed2a0;
     sunk = false;
-    bool submerged = false;
     float immersion = 0.0f;
-    if (physics->material->type == PhysicAttributes::MATERIAL_TYPE_WATER) {
+    bool submerged = false;
+    if (physics->isOnWater()) {
         const Vector3 center = GetPosition();
         const float waterHeight = physics->GetWaterHeight(center);
         const float bodyHeight = GetPosition().Z;
@@ -1236,7 +1237,7 @@ void Helicopter::UpdatePhysic(float dt)
     if (m_speed3d4 > 0.05f)
         motion = body->GetLinearVelocity();
     else
-        motion = b2Vec2(0.0f, 0.0f);
+        motion.SetZero();
     const float speedSQ = b2Dot(motion, motion);
     motion.Normalize();
     const b2Vec2 airDrag = speedSQ * 6.0f * 3.0f * 0.45f * motion;
@@ -1294,7 +1295,7 @@ void Helicopter::UpdatePhysic(float dt)
         WheelInfo& wheel = wheels[i];
         if (physics)
             slope = delta.dotProduct(-physics->getMaterial(i + 1).normal) * 100.0f * dt;
-        const float acceleration = dt * -1961.33f + slope;
+        float acceleration = dt * -1961.33f + slope;
         const float height = wheel.position.Z;
         float water;
         switch (i) {
@@ -1307,7 +1308,7 @@ void Helicopter::UpdatePhysic(float dt)
             break;
         }
         float buoyancy;
-        if (height < water && physics->material->type == PhysicAttributes::MATERIAL_TYPE_WATER) {
+        if (height < water && physics->isOnWater()) {
             buoyancy = -acceleration * (height - water) / floatHeight;
             if (__builtin_fabsf(wheels[i].spin) > 0.0f) {
                 const float damping = dt * 600.0f;
@@ -1319,7 +1320,9 @@ void Helicopter::UpdatePhysic(float dt)
         } else {
             buoyancy = 0.0f;
         }
-        wheels[i].spin += acceleration + buoyancy + climb * (1.0f - immersion) * dt;
+        acceleration += buoyancy;
+        const float climbStep = climb * (1.0f - immersion) * dt;
+        wheels[i].spin += acceleration + climbStep;
         wheel.spin = glitch::core::clamp(wheel.spin, -1000.0f, 1000.0f);
         const bool aboveWater
             = height > water || physics->material->type != PhysicAttributes::MATERIAL_TYPE_WATER;

@@ -1,5 +1,44 @@
 # Helicopter::UpdatePhysic(float) near miss
 
+## Update 2026-12-25: byte-exact body, not yet in the unit
+
+Form 12 gives all 4240 bytes of the function (compared with relocated fields left out) when it is compiled in the older state of the
+unit that `HelicopterUpdatePhysic.cpp` holds (commit e89c5fc0 plus the added types). Merged into the current `Helicopter.cpp`
+(`HelicopterUpdatePhysic-merge.patch`, source and config row) the same function text compiles to 4244 bytes. The function
+is therefore **not matched**: nothing is selected, no linked check was made for it and no credit is claimed.
+
+Two operand orders remain in the merged unit, and the rest is literal offsets that follow from them:
+
+- 0x33f208: one addition, retail has the call result first (`mov r1, sl`), ours second.
+- 0x33f8ca: retail `cmp r0, r3; blt`, ours `cmp r3, r0; bgt` (`i + 1 < wheelCount` at the end of the wheel loop).
+
+Both follow the order of SSA version numbers. The function text is the same in both builds, so the difference comes from the
+declarations and functions around it. The likely way is the declaration numbers (DECL_UID), which order the hash tables of
+referenced variables; this was not confirmed in a dump.
+
+Attempts: 6 this visit, 12 in total.
+
+| Form | Change against the form before | Size | Result |
+|---|---|---:|---|
+| 7 | `acceleration += buoyancy;` before the spin sum | 4244 | registers of the wheel loop as in retail, the sum computed after the climb product |
+| 8 | the climb product in a local `climbStep` | 4252 | order of the sum right, buoyancy in r7 again |
+| 9 | `acceleration += climbStep;` as well | 4252 | same code as form 8 |
+| 10 | form 8 with a staged `bool floating` | 4248 | spin in r7, but jump threading gives the water arm 100 percent and moves it inline |
+| 11 | form 8 with `physics->isOnWater()`, an inline `bool` member, in the first test and in the wheel loop | 4240 | 8 differing bytes |
+| 12 | form 11 with `immersion` declared before `submerged`, and `motion.SetZero()` | 4240 | exact in the older unit |
+
+Confirmed in dumps or by the compare:
+
+- Buoyancy gets a bonus of 3248 in the allocator in form 8 because its arm is rare (28 percent), which lifts its priority
+  (1271) above that of the spin (1137).
+- `motion = b2Vec2(0.0f, 0.0f)` stores y before x after scalar replacement. `SetZero()` stores x first, as retail does.
+- The two zero constants at the start follow the order in which `immersion` and `submerged` are declared.
+- The inline water test does not change the branch probability (28 percent in both forms). It changes the SSA names, and that fixed the
+  registers and the addition at 0x33f208.
+
+Next visit: start from the merge patch and compare the `ssa` and `pre` dumps of the two builds to see which names differ. The
+function text itself should not need another change. The text below describes form 6 and earlier.
+
 - Symbol: `_ZN10Helicopter12UpdatePhysicEf`, retail 0x33eeb4 (Thumb), 4240 bytes, unit `tu-helicopter`.
 - Source: `HelicopterUpdatePhysic.cpp`, the complete `tu-helicopter` unit with form 6. It is not selected in the unit.
 - Result: 4252 bytes. With branch targets, literal offsets and call types left out, 66 instructions differ (forms 3, 4 and 5: 91, 94 and 94
