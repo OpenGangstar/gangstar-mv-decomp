@@ -2,13 +2,14 @@
 // path Game/Gangstar/DayTime.cpp), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It
 // merges the former per-function units DayTimeLerpByteColor.cpp ... DayTimeSetAmbientLightName.cpp
 // and the pool units DayTimeInit.cpp, DayTimeDestructor.cpp and DayTimeDeinit.cpp on one class
-// view. Functions appear in retail address order. adjustTime is not matched yet.
+// view. Functions appear in retail address order.
 //
 // Reconstructed from Miami retail assembly. FromHexa follows gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984; the WCH MIT notice is retained at
 // src/game/world/WCH-LICENSE.txt. Offsets are those of the retail loads and stores; no complete
 // object size is claimed.
 
+extern "C" int printf(const char* format, ...);
 extern "C" int sprintf(char* buffer, const char* format, ...);
 extern "C" char* strstr(const char* haystack, const char* needle);
 extern "C" void* memset(void* destination, int value, unsigned int size);
@@ -238,7 +239,7 @@ public:
     virtual void slot7();
     virtual void slot8();
     virtual void slot9();
-    virtual void slot10();
+    virtual int getClipLength(int clip);        // slot 10
     virtual int getStart() const;               // slot 11
     virtual void slot12();
     virtual int getLength() const;              // slot 13
@@ -265,7 +266,7 @@ public:
     virtual void slot11();
     virtual void slot12();
     virtual void setCurrentAnimation(const char* name);       // slot 13
-    virtual void slot14();
+    virtual int getClipIndex(const char* name);              // slot 14
     virtual void slot15();
     virtual void slot16();
     virtual ITimelineController* getTimelineController();      // slot 17
@@ -973,6 +974,35 @@ void ParseSceneNodeList(glitch::scene::ISceneNode& node, int& neonState)
             child->setVisible(IsNeonVisible(neonState));
         else
             ParseSceneNodeList(*child, neonState);
+    }
+}
+
+// Spreads the four day states over 24 hours in proportion to the lengths of their light
+// animation clips, starting at StartTime.
+void DayTime::adjustTime()
+{
+    glitch::scene::ISceneNodeAnimator* animator = GS3DStuff::lightNode->getAnimators().first->value;
+    glitch::scene::ITimelineController* timeline = animator->getTimelineController();
+    long long lengths[4] = {0};
+    long long total = 0;
+    int start = 0;
+    // The null test and the message are inferred. GCC removes both, because the animator was used
+    // above, but only after it has estimated the branches: the first loop then counts for a little
+    // less than the second one, which gives the loop end of the second loop retail's r8.
+    if (animator) {
+        for (int i = 0; i < 4; ++i) {
+            int clip = animator->getClipIndex(gDayStateInfos[i].name);
+            lengths[i] = timeline->getClipLength(clip);
+            total += lengths[i];
+        }
+        start = (long long)(StartTime * 3600000.0f) % 86400000LL;
+    } else {
+        printf("no light animator\n");
+    }
+    for (int i = 0; i < 4; ++i) {
+        *gDayStateInfos[i].start = start;
+        *gDayStateInfos[i].duration = lengths[i] * 86400000LL / total;
+        start += *gDayStateInfos[i].duration;
     }
 }
 

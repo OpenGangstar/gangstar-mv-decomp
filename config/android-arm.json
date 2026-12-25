@@ -17168,6 +17168,10 @@
         "_ZN7DayTime10UpdateInfoEv": {
           "address": "0x320319",
           "kind": "code"
+        },
+        "_ZN7DayTime10adjustTimeEv": {
+          "address": "0x31ff79",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -17231,11 +17235,6 @@
           "address": "0x42fdf9",
           "size": 92,
           "sha256": "692a0c5c82dab2069422784b219ea5a2221f310fba6d6788ea1b06a24ed13f70"
-        },
-        "_ZN7DayTime10adjustTimeEv": {
-          "address": "0x31ff79",
-          "size": 276,
-          "sha256": "ab96a5fa1528ead00a4d936463c1b705f213accd6f9a78885163c4f5eeffa894"
         },
         "_ZN9GS3DStuff9getSkyBoxEv": {
           "address": "0x28eae1",
@@ -17398,6 +17397,12 @@
           "size": 12,
           "sha256": "31ef6f672b2aaa747dd6d3f13488a30ba76058c5d77f99497a43c01892334f94",
           "plt_got": "0x673c4c"
+        },
+        "__aeabi_lmul": {
+          "address": "0x27ed84",
+          "size": 12,
+          "sha256": "0e56efc3713a67e1431ad45bb81b03e66e7e0d07aafae24386e470971e5cecd9",
+          "plt_got": "0x673ecc"
         },
         "__stack_chk_fail": {
           "address": "0x27e850",
