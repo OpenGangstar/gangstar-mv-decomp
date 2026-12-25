@@ -33,7 +33,9 @@ extern float gAutoDestinationCancelDot;
 extern int gAutoDestinationCancelTimer;
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int pool);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 inline void* operator new(unsigned int size, const char* file, int line, int hint)
 {
@@ -398,20 +400,80 @@ class WeaponInfos;
 class IEvent;
 class EventManager;
 
-template <class T>
-class CustomVector {
+template<class T> class GameAllocator {
 public:
-    CustomVector() : start(0), finish(0), endOfStorage(0) {}
-    ~CustomVector()
+    // Written out in the source: the inlined constructor ends the basic block.
+    GameAllocator() {}
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
+        allocated = count;
+        return result;
+    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+};
+
+// STLport 5.1 vector excerpts.
+namespace std {
+struct __true_type {};
+
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+template<class T> inline T* __ucopy_trivial(const T* first, const T* last, T* result)
+{
+    const unsigned int count = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return count == 0 ? result
+        : reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, count)) + count);
+}
+
+template<class T, class A> class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
     {
         if (start)
             CustomFree(start, 0);
     }
 
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int n) { return start[n]; }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
+                            bool atEnd);
+
     T* start;
     T* finish;
     T* endOfStorage;
 };
+
+// Growth of a vector of trivial elements. At the unit's inline limit it is too large for the early
+// inliner, so GCC still sees a call when it estimates the branches of push_back.
+template<class T, class A>
+void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_type&,
+                                      unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = A().allocate(length, length);
+    T* newFinish = __ucopy_trivial(start, position, newStart);
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = __ucopy_trivial(position, finish, newFinish);
+    A().deallocate(start, endOfStorage - start);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
+} // namespace std
 
 namespace Data {
 struct AnimationSet {
@@ -1209,6 +1271,7 @@ public:
     void onTargetCancelled();
     void onTargetDie();
     void clearPhotoTargets();
+    void addPhotoTarget(LevelObject* target);
     void justStoleCar(Vehicle* car);
     void jumpFinished();
     void driftFinished();
@@ -1295,7 +1358,7 @@ public:
     Vector3 savedPosition;                          // +0x7cc
     unsigned short savedMatID;                      // +0x7d8
     unsigned short savedTriID;                      // +0x7da
-    CustomVector<LevelObject*> photoTargets;        // +0x7dc
+    std::vector<LevelObject*, GameAllocator<LevelObject*> > photoTargets;   // +0x7dc
     bool switchWeaponLocked;                        // +0x7e8
     unsigned char unobserved7e9[0x7ec - 0x7e9];
     WeaponInfos* weaponInfos;                       // +0x7ec
@@ -1685,6 +1748,11 @@ void Player::clearPhotoTargets()
 {
     if (photoTargets.start != photoTargets.finish)
         photoTargets.finish = photoTargets.start;
+}
+
+void Player::addPhotoTarget(LevelObject* target)
+{
+    photoTargets.push_back(target);
 }
 
 void Player::justStoleCar(Vehicle* car)

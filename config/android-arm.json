@@ -41228,7 +41228,8 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-fno-short-enums"
+        "-fno-short-enums",
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN6Player13getMarkerTypeEv": {
@@ -41723,6 +41724,10 @@
           "kind": "code",
           "address": "0x32b5c1"
         },
+        "_ZN6Player14addPhotoTargetEP11LevelObject": {
+          "address": "0x32b655",
+          "kind": "code"
+        },
         "_ZN6PlayerD2Ev": {
           "kind": "code",
           "address": "0x32b6d5"
@@ -41779,6 +41784,11 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
         },
         "_Z11CustomAllocjPKcii": {
           "address": "0x281521",
@@ -42608,6 +42618,12 @@
           "size": 12,
           "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
           "plt_got": "0x673cf4"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         },
         "printf": {
           "address": "0x27e4c0",

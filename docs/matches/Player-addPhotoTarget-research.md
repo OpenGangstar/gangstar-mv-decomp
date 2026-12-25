@@ -1,4 +1,16 @@
-# Player::addPhotoTarget (0x32b654, 128 bytes): nonmatching
+# Player::addPhotoTarget (0x32b654, 128 B): research record
+
+Update 2026-12-25: matched in `src/game/characters/Player.cpp` (round 29, 3 attempts, 10 in total).
+
+What was missing:
+- `-finline-limit=72` for the unit. The other 133 functions of `tu-player` are exact with and without it, and 26 other units of this
+  library need the same value. At the default limit the growth function is expanded by the early inliner, before the branch estimates;
+  the growth path then gets 21.6 % (pointer comparison and early return) instead of the lower value with a call in it, and the block
+  order pass puts the block of `max` at the end of the function. With the limit it is expanded later and the block stays in place.
+- `GameAllocator() {}` written out, as in `StoryManager::addHitTarget`: the new finish pointer is advanced before `CustomFree`.
+- The vector is STLport's, with `_M_insert_overflow(finish, value, __true_type(), 1, true)` as in `attempt-7.patch`.
+
+# Earlier notes (the source files and patches they name were removed)
 
 The checkpoint source is `PlayerAddPhotoTarget.cpp` in this directory. It is an inline
 push_back on a vector that grows through CustomAlloc/CustomFree and relocates its

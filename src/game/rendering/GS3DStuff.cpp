@@ -1666,8 +1666,8 @@ public:
     }
 };
 
-// Growth of a vector of elements with a copy constructor. GCC clones it for its constant arguments and
-// expands the clone in line at its only call.
+// Growth of a vector of elements with a copy constructor. With all its branches it is too large for the
+// early inliner, so GCC expands it at its only call after estimating the branches.
 template <class T>
 void GameVector<T>::_M_insert_overflow_aux(T* position, const T& value, const __false_type&,
                                            unsigned int fillLength, bool atEnd)
