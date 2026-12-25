@@ -103,3 +103,14 @@ which costs one more copy (+2 bytes) and an alignment halfword. In the allocator
 
 **Next visit.** Give the vertex the type `int` (`int vertex;`, passed to the `unsigned short` parameter). The argument is then converted into
 a temporary before r0 is loaded, and the vertex no longer conflicts with r0. Not compiled. Attempts so far: 16.
+
+## Round 31 (r31-w1): attempt 17, no change
+
+The proposal of round 30, `int vertex` in the form of attempt 16: 420 bytes, 80 different, the same differences. The
+redundancy pass replaces `(unsigned short)vertex` with the value that was loaded, so the call gets the loop's register again and the vertex (r152 in
+this dump) still conflicts with r0. In the region of the outer loop it is coloured before the counter (r143) and takes r1; the counter
+gets ip.
+
+A copy of the vertex would have to survive until the call is expanded, without an extension instruction, because retail has none.
+A flag or a key variable set before `break` does not give that: jump threading leaves its PHI with one argument and it is removed. No further
+form is justified by the dumps. Attempts so far: 17 (1 in this visit).
