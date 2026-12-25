@@ -438,6 +438,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                 continue;
             }
 
+            const float nearest = closest;
             if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p1)
                 && shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p2)) {
                 float low, high;
@@ -457,12 +458,14 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
                                 &fraction, hitPoint, &normal))
                             continue;
+                    closest = fraction;
                     } else {
                         if (low < position.Z)
                             fraction = 0.0f;
                         else
                             fraction = (low - position.Z) / step.Z;
                         normal = Vector3(0.0f, 0.0f, -1.0f);
+                    closest = fraction;
                     }
                 } else {
                     if (position.Z < low || position.Z + step.Z > high)
@@ -472,12 +475,14 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
                                 &fraction, hitPoint, &normal))
                             continue;
+                    closest = fraction;
                     } else {
                         if (high > position.Z)
                             fraction = 0.0f;
                         else
                             fraction = (high - position.Z) / step.Z;
                         normal = Vector3(0.0f, 0.0f, 1.0f);
+                    closest = fraction;
                     }
                 }
             } else {
@@ -500,7 +505,12 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 continue;
                             if (hitPoint)
                                 *hitPoint = point;
+                            closest = fraction;
+                        } else {
+                            closest = fraction;
                         }
+                    } else {
+                        closest = fraction;
                     }
                 } else {
                     float low, high;
@@ -529,9 +539,11 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
                                         info, &fraction, hitPoint, &normal))
                                     continue;
+                    closest = fraction;
                             } else {
                                 fraction = (high - position.Z) / step.Z;
                                 normal = Vector3(0.0f, 0.0f, 1.0f);
+                    closest = fraction;
                             }
                         } else if (low > entry) {
                             if (backHit) {
@@ -547,9 +559,11 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
                                         info, &fraction, hitPoint, &normal))
                                     continue;
+                    closest = fraction;
                             } else {
                                 fraction = (low - position.Z) / step.Z;
                                 normal = Vector3(0.0f, 0.0f, -1.0f);
+                    closest = fraction;
                             }
                         } else if (low == kNoLow) {
                             if (!PhysicAttributes::IntersectRayCapping(
@@ -570,6 +584,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 }
                                 continue;
                             }
+                            closest = fraction;
                         } else if (high == kNoHigh) {
                             if (!PhysicAttributes::IntersectRayCapping(
                                     position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
@@ -589,6 +604,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 }
                                 continue;
                             }
+                            closest = fraction;
+                        } else {
+                            closest = fraction;
                         }
                     } else if (backHit) {
                         normal = Vector3(backNormal.x, backNormal.y, 0.0f);
@@ -601,32 +619,42 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
                                         info, &fraction, hitPoint, &normal))
                                     continue;
+                    closest = fraction;
                             } else {
                                 fraction = (high - position.Z) / step.Z;
                                 normal = Vector3(0.0f, 0.0f, 1.0f);
+                    closest = fraction;
                             }
                         } else if (low == kNoLow || high == kNoHigh) {
                             if (!PhysicAttributes::IntersectRayCapping(
                                     position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
                                     &fraction, hitPoint, &normal))
                                 continue;
+                    closest = fraction;
                         } else if (high < position.Z) {
                             fraction = (high - position.Z) / step.Z;
                             normal = Vector3(0.0f, 0.0f, 1.0f);
+                    closest = fraction;
                         } else if (low > exit) {
                             if (low > position.Z)
                                 continue;
                             fraction = (low - position.Z) / step.Z;
                             normal = Vector3(0.0f, 0.0f, -1.0f);
+                    closest = fraction;
+                        } else {
+                            closest = fraction;
                         }
+                    } else {
+                        closest = fraction;
                     }
                 }
             }
-            if (closest > fraction) {
-                closest = fraction;
+            if (nearest > closest) {
                 closestNormal = normal;
                 if (hitShape)
                     *hitShape = shapes[i];
+            } else {
+                closest = nearest;
             }
         }
 
@@ -700,8 +728,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                 }
                 {
                     b2Vec2 vertex = b2Mul(shape->GetBody()->xf,
-                        (packedProperties & 0x80) ? shape->GetVertices()[edge]
-                                                  : shape->GetVertices()[(edge + 1) % vertexCount]);
+                        shape->GetVertices()[(packedProperties & 0x80) ? edge : (edge + 1) % vertexCount]);
                     const Vector3 corner(vertex.x * 100.0f, vertex.y * 100.0f, GetPosition().Z);
                     offset = corner - offset;
                     offset.normalize();
@@ -722,8 +749,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 packedProperties &= ~0x80;
                             packedProperties |= 0x100;
                             b2Vec2 vertex = b2Mul(shape->GetBody()->xf,
-                                (packedProperties & 0x80) ? shape->GetVertices()[(edge + 1) % vertexCount]
-                                                          : shape->GetVertices()[edge]);
+                                shape->GetVertices()[(packedProperties & 0x80) ? (edge + 1) % vertexCount : edge]);
                             const Vector3 corner(vertex.x * 100.0f, vertex.y * 100.0f,
                                                  hitPoint->Z);
                             offset = corner - offset;
@@ -734,8 +760,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                 }
                 if ((*freePoint - GetPosition()).getLengthSQ() < 900.0f) {
                     b2Vec2 vertex = b2Mul(shape->GetBody()->xf,
-                        (packedProperties & 0x80) ? shape->GetVertices()[(edge + 3) % vertexCount]
-                                                  : shape->GetVertices()[(edge + 2) % vertexCount]);
+                        shape->GetVertices()[(packedProperties & 0x80) ? (edge + 3) % vertexCount : (edge + 2) % vertexCount]);
                     const Vector3 corner(vertex.x * 100.0f, vertex.y * 100.0f, hitPoint->Z);
                     offset = corner - offset;
                     offset.normalize();
