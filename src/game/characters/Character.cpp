@@ -2747,7 +2747,8 @@ public:
         struct { int recklessSpeed; };  // +0x2a0 character-drive-recklessly
         struct { unsigned char _pz2a0[0x4]; };
     };
-    unsigned char _g3f8[0x154];
+    int unknown676;  // +0x2a4
+    unsigned char _g3f8[0x150];
     unsigned char _h3fb[0x3];
     bool m_immobile;  // +0x3fb character-drive
 };
@@ -2862,8 +2863,17 @@ public:
     bool isDouble() const;
     void show();
     bool isMelee() const;
-    void reload(WeaponInfos* infos);
+    bool isGun() const;
+    bool isProjectile() const;
+    bool isAutomatic() const;
     bool hasAmmo(WeaponInfos* infos) const;
+    bool isReady(float delay);
+    bool isVisible() const
+    {
+        const SceneNodeView* view = reinterpret_cast<const SceneNodeView*>(node);
+        return view && (view->flags & 1);
+    }
+    void reload(WeaponInfos* infos);
     void playReloadSound(Character* character);
     unsigned char _g10[0x10 - S_Weapon];
     glitch::scene::ISceneNode* node;  // +0x10 character-change-weapon
@@ -3151,6 +3161,8 @@ public:
     void turnToward(const glitch::core::vector3d<float>& direction, bool immediate);
     const CharacterDispatch__f16* dispatch__f16() const { return *reinterpret_cast<const CharacterDispatch__f16* const*>(this); }
     bool isInWater() const;
+    int isWatchedCharacterAttackingEnemy() const;
+    bool hasMovementFlag(int flag) const { return (movementFlags & flag) == flag; }
     bool isCurrentPlayer() const;
     void stopFire();
     void freeFireObjects();
@@ -3518,7 +3530,7 @@ public:
     };
     AIController* aiController;  // +0x4e8 character-scene-objects-and-ai
     int behaviorId;  // +0x4ec character-scene-objects-and-ai
-    int unknown1264;  // +0x4f0
+    LevelObject* unknown1264;  // +0x4f0
     union {
         struct { b2FilterData__f22 collisionFilter; };  // +0x4f4 character-collisions-splash-kick
         struct { b2FilterData__f56 collisionFilter__f56; };  // +0x4f4 character-init-physic
@@ -3584,10 +3596,10 @@ public:
         struct { unsigned int stateFlags; };  // +0x584 character-check-destination
         struct { unsigned char _pz584[0x4]; };
     };
-    unsigned char _g58c[0x4];
+    int unknown1416;  // +0x588
     int unknown1420;  // +0x58c
     int unknown1424;  // +0x590
-    unsigned char _g598[0x4];
+    int unknown1428;  // +0x594
     int faction;  // +0x598 character-threat
     int unknown1436;  // +0x59c
     int unknown1440;  // +0x5a0
@@ -4057,6 +4069,14 @@ class WantedLevelManager {
 public:
     static WantedLevelManager* getInstance();
     void incrementMayhemPoints(int points);
+    int unknown0;
+    int level;  // +0x4
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+    bool isInWalkHud() const;
 };
 
 class AIController {
@@ -4182,7 +4202,9 @@ public:
     LevelObject* m_owner;  // +0x0 character-aoe-damage
     unsigned char _g8[0x4];
     float height;  // +0x8 character-climb
-    unsigned char _end[0x18];
+    unsigned char _g14[0x8];
+    bool active;  // +0x14
+    unsigned char _end[0xf];
 };
 
 class CControlManager {
@@ -4193,6 +4215,7 @@ public:
     void unlock();
     void enterSniping(bool animated);
     void exitSniping(bool animated, bool force);
+    bool isInTransition();
 };
 
 struct b2BodyDef {
@@ -9177,6 +9200,577 @@ public:
     int unknown4;
     LevelObject* object;
 };
+
+inline int Character::isWatchedCharacterAttackingEnemy() const
+{
+    if (!unknown1264 || !GameObjectManager::isCharacter(unknown1264))
+        return 0;
+    Character* watched = static_cast<Character*>(unknown1264);
+    if (!watched->hasAttacked(500) || !watched->target)
+        return 0;
+    if (!GameObjectManager::isCharacter(watched->target)) {
+        if (!GameObjectManager::isVehicle(watched->target))
+            return 0;
+        const Character* driver = static_cast<Vehicle*>(watched->target)->m_driver;
+        if (!driver)
+            return 0;
+        return !FactionsManager::getInstance()->isFriendly(watched->faction, driver->faction);
+    }
+    const Character* other = static_cast<Character*>(watched->target);
+    return !FactionsManager::getInstance()->isFriendly(watched->faction, other->faction);
+}
+
+// 0x31a81c, 6392 bytes
+int Character::getProperty(int property) const
+{
+    int value;
+    switch (property) {
+    case 0:
+        value = health > 0;
+        break;
+    case 1:
+        value = health;
+        break;
+    case 3:
+        value = b1105;
+        break;
+    case 4:
+        value = unknown1208 != 0;
+        break;
+    case 5:
+        value = unknown1106;
+        break;
+    case 6:
+        value = !isInAVehicle();
+        break;
+    case 7:
+        value = getVehicle() && GameObjectManager::isBoat(getVehicle());
+        break;
+    case 8:
+        value = doorIndex;
+        break;
+    case 9:
+        isMainAnimationEnded();
+        value = isMainAnimationEnded();
+        break;
+    case 11:
+        isThrowingDriver();
+        value = isThrowingDriver();
+        break;
+    case 12:
+        value = unknown1420;
+        break;
+    case 13:
+        value = unknown1424;
+        break;
+    case 14:
+        value = lrand48() % 1000 + 1;
+        break;
+    case 15:
+        value = unknown1428;
+        break;
+    case 16:
+        value = getWeapon() && getWeapon()->isMelee();
+        break;
+    case 17:
+        value = hasGun();
+        break;
+    case 18:
+        value = getWeapon() && getWeapon()->isGun() && getWeapon()->isVisible();
+        break;
+    case 19:
+        value = getWeapon()
+            && (getWeapon()->getWeaponType() == 1 || (getWeapon()->isMelee() && getWeapon()->isVisible()));
+        break;
+    case 20:
+        value = getWeapon() && (getWeapon()->isGun() || getWeapon()->isProjectile()) && getWeapon()->getClip() == 0;
+        break;
+    case 21:
+        value = getWeapon()->hasAmmo((WeaponInfos*)getWeaponInfos());
+        break;
+    case 22:
+        {
+            bool ready = false;
+            if (getWeapon()) {
+                bool bursts;
+                if (!getWeapon()->isAutomatic()) {
+                    if (!isInAVehicle())
+                        bursts = false;
+                    else
+                        bursts = true;
+                } else {
+                    bursts = true;
+                }
+                if (bursts)
+                    ready = canBurst();
+                else if (getWeapon()->isProjectile())
+                    ready = getWeapon()->isReady(unknown1732 * 0.25f);
+                else if (getWeapon()->isGun())
+                    ready = getWeapon()->isReady(unknown1732);
+            }
+            value = ready;
+        }
+        break;
+    case 23:
+        value = !turnPending;
+        break;
+    case 82:
+        if (aiDestination) {
+            (aiDestination->GetPosition() - GetPosition()).getLengthSQ();
+            value = (int)(aiDestination->GetPosition() - GetPosition()).getLengthSQ();
+        } else {
+            value = 0;
+        }
+        break;
+    case 102:
+        value = aiSource ? (int)(aiSource->GetPosition() - GetPosition()).getLengthSQ() : 0;
+        break;
+    case 38:
+        value = static_cast<Vehicle*>(aiGetVehicle())->m_driver
+            && FactionsManager::getInstance()->isFriendly(faction,
+                static_cast<Vehicle*>(aiGetVehicle())->m_driver->faction);
+        break;
+    case 24:
+        if (target) {
+            const float distanceSquared = (GetPosition() - target->GetPosition()).getLengthSQ();
+            if (unknown1752 > 0)
+                value = unknown1752 * unknown1752 > distanceSquared;
+            else
+                value = (getWeapon()->getRange() * minSweetSpot) * (getWeapon()->getRange() * minSweetSpot)
+                    > distanceSquared;
+        } else {
+            value = 0;
+        }
+        break;
+    case 25:
+        value = target
+            && (GetPosition() - target->GetPosition()).getLengthSQ()
+                > (getWeapon()->getRange() * maxSweetSpot) * (getWeapon()->getRange() * maxSweetSpot);
+        break;
+    case 26:
+        value = unknown1185;
+        break;
+    case 27:
+        value = unknown1186;
+        break;
+    case 28:
+        value = unknown1752 > 0;
+        break;
+    case 29:
+        value = unknown1264 != 0;
+        break;
+    case 30:
+        value = unknown1264 && GameObjectManager::isCharacter(unknown1264)
+            && static_cast<const Character*>(static_cast<Character*>(unknown1264))->isDriving()
+            && !GameObjectManager::isMoto(static_cast<Character*>(unknown1264)->getVehicle());
+        break;
+    case 31:
+        value = isWatchedCharacterAttackingEnemy();
+        break;
+    case 39:
+        value = target
+            && (GetPosition() - target->GetPosition()).getLengthSQ()
+                > getWeapon()->getRange() * getWeapon()->getRange();
+        break;
+    case 41:
+        value = (GetPosition() - target->GetPosition()).getLengthSQ() <= 2250000.0f;
+        break;
+    case 42:
+        if (getWeapon()->isMelee())
+            value = target && (GetPosition() - target->GetPosition()).getLengthSQ() > 4000000.0f;
+        else
+            value = target
+                && (GetPosition() - target->GetPosition()).getLengthSQ()
+                    > getWeapon()->getRange() * getWeapon()->getRange();
+        break;
+    case 40:
+        value = target
+            ? (GetPosition() - target->GetPosition()).dotProduct(target->getLinearVelocity()) < 0.0f
+                && target->getSpeed() - getSpeed() > 5.0f
+            : 0;
+        break;
+    case 35:
+        value = (movementFlags & 0x20000) != 0;
+        break;
+    case 36:
+        value = !(getProperty(130) || getProperty(56) || getProperty(151) || getProperty(63) || getProperty(64))
+            && (!aiGetVehicle() || !hasMovementFlag(0x10000));
+        break;
+    case 37:
+        value = isCurrentPlayer();
+        break;
+    case 43:
+        value = target->getSpeed() <= 1.0f;
+        target->getSpeed();
+        break;
+    case 44:
+        value = target && GameObjectManager::isCharacter(target) && static_cast<Character*>(target)->isInDeepWater();
+        break;
+    case 45:
+        value = stoppedDriving;
+        break;
+    case 46:
+        value = isDriving();
+        break;
+    case 47:
+        value = (movementFlags & 0x2000000) && getVehicle();
+        break;
+    case 48:
+        value = isInAVehicle();
+        break;
+    case 49:
+        value = (movementFlags & 0x40000000) != 0;
+        break;
+    case 50:
+        value = vehicle && vehicle->getProperty(149);
+        break;
+    case 51:
+        value = fallen;
+        break;
+    case 52:
+        value = m_meleeRecoverTime != 0;
+        break;
+    case 53:
+        value = m_flinchVariant != -1;
+        break;
+    case 54:
+        value = unknown1447;
+        break;
+    case 55:
+        value = knockedOut;
+        break;
+    case 56:
+        value = unknown1452 || unknown1449;
+        break;
+    case 57:
+        value = target
+            && ((GameObjectManager::isCharacter(target) && static_cast<Character*>(target)->unknown1452)
+                || GameObjectManager::isCritter(target))
+            && (!static_cast<Character*>(target)->isCurrentPlayer()
+                || (CHudManager::s_hudManager->isInWalkHud()
+                    && !Application::GetInstance()->controls->isInTransition()));
+        break;
+    case 58:
+        value = onFire;
+        break;
+    case 59:
+        value = isInWater();
+        break;
+    case 60:
+        value = isInDeepWater();
+        break;
+    case 62:
+        value = (movementFlags & 1) != 0;
+        break;
+    case 63:
+        value = hurdling;
+        break;
+    case 64:
+        value = coverRight || coverPeekLeft || coverPeekRight;
+        break;
+    case 65:
+        value = WantedLevelManager::getInstance()->level > 0;
+        break;
+    case 66:
+        value = lockOnWeapon || cameraTracksTarget;
+        break;
+    case 67:
+        value = aiming;
+        break;
+    case 68:
+        value = lastCombatTime != 0;
+        break;
+    case 69:
+        value = (unsigned int)Application::GetInstance()->subsystem->timer->getTime() >= (unsigned int)(lastCombatTime + 1500);
+        break;
+    case 70:
+        value = vehicle ? vehicle->getProperty(70) : 0;
+        break;
+    case 71:
+        value = isInMeleeRange();
+        break;
+    case 72:
+        value = target && (GetPosition() - target->GetPosition()).getLengthSQ() <= 108900.0f;
+        break;
+    case 73:
+        value = target && (GetPosition() - target->GetPosition()).getLengthSQ() <= 129600.0f;
+        break;
+    case 74:
+        value = hasMeleeToken();
+        break;
+    case 75:
+        value = (intentions & 0x10) != 0;
+        break;
+    case 76:
+        value = (intentions & 0x20) != 0;
+        break;
+    case 77:
+        value = (movementFlags & 0x1000000) != 0;
+        break;
+    case 78:
+        value = unknown1119 && (unsigned int)Application::GetInstance()->subsystem->timer->getTime() >= lastAttackedTime + 10000;
+        break;
+    case 80:
+        value = destinationPending;
+        break;
+    case 81:
+        value = hasReachedDestination();
+        break;
+    case 83:
+        value = (unknown40 & 0x40) != 0;
+        break;
+    case 84:
+        value = const_cast<Character*>(this)->isProgressingTowardDestination();
+        break;
+    case 85:
+        value = vehicle->physics->planes->unknown88;
+        break;
+    case 86:
+        value = (vehicle->flags & 0x80000) != 0;
+        break;
+    case 88:
+        value = vehicle->unknown676 != 0;
+        break;
+    case 89:
+        value = m_path != 0;
+        break;
+    case 90:
+        value = m_path && followWaypoint == 1;
+        break;
+    case 91:
+        value = (movementFlags & 4) != 0;
+        break;
+    case 92:
+        value = isShutDown;
+        break;
+    case 93:
+        value = maneuver != 0;
+        break;
+    case 94:
+        value = maneuver == 2 || maneuver == 3;
+        break;
+    case 95:
+        value = maneuver == 5;
+        break;
+    case 96:
+        value = maneuver == 1;
+        break;
+    case 97:
+        value = maneuver == 4;
+        break;
+    case 98:
+        value = maneuver == 6;
+        break;
+    case 99:
+        value = unknown1195;
+        break;
+    case 100:
+        value = (movementFlags & 0x80) != 0;
+        break;
+    case 103:
+        value = target && !target->isDead();
+        break;
+    case 104:
+        value = target && GameObjectManager::isCharacter(target) && static_cast<Character*>(target)->isInAVehicle();
+        break;
+    case 106:
+        value = (intentions & 2) != 0;
+        break;
+    case 107:
+        value = (intentions & 4) != 0;
+        break;
+    case 108:
+        value = (intentions & 8) != 0;
+        break;
+    case 109:
+        value = wantToMeleeHit();
+        break;
+    case 110:
+        value = !GameObjectManager::isCop(this) || unknown1216
+            || (WantedLevelManager::getInstance()->level > 1 && !isInAVehicle())
+            || GameObjectManager::isBoat(vehicle);
+        break;
+    case 111:
+        value = (intentions & 0x40) != 0;
+        break;
+    case 112:
+        value = (intentions & 0x80) != 0;
+        break;
+    case 113:
+        value = unknown1152 == 1;
+        break;
+    case 114:
+        value = unknown1152 == 2;
+        break;
+    case 115:
+        value = (intentions & 0x100) != 0;
+        break;
+    case 116:
+        value = (movementFlags & 0x400000) != 0;
+        break;
+    case 117:
+        value = (movementFlags & 0x200000) != 0;
+        break;
+    case 118:
+        value = (movementFlags & 0x800000) && (!vehicle || !GameObjectManager::isBoat(vehicle));
+        break;
+    case 119:
+        value = vehicle && GameObjectManager::isBoat(vehicle);
+        break;
+    case 120:
+        value = isInDeepWater();
+        break;
+    case 121:
+        value = aiGetVehicle() != 0;
+        break;
+    case 122:
+        value = target ? getClosestVehicleFrom(false) != 0 : taggedVehicle != 0;
+        break;
+    case 123:
+        value = target && GameObjectManager::isCharacter(target)
+            && static_cast<const Character*>(static_cast<Character*>(target))->isDriving()
+            && static_cast<Character*>(target)->hasFinishedEnteringVehicle();
+        break;
+    case 124:
+        value = b1149;
+        break;
+    case 125:
+        value = m_coverShape && !static_cast<Box2DUserInfo*>(m_coverShape->m_body->GetUserData())->active;
+        break;
+    case 126:
+        value = isCovered() && coverEntered;
+        break;
+    case 127:
+        value = unknown1150;
+        break;
+    case 128:
+        value = canMoveInCover(true);
+        break;
+    case 129:
+        value = canMoveInCover(false);
+        break;
+    case 130:
+        value = unknown1380 != 0;
+        break;
+    case 131:
+        value = unknown1380 == 1;
+        break;
+    case 132:
+        value = unknown1380 == 2;
+        break;
+    case 133:
+        value = unknown1380 == 7;
+        break;
+    case 134:
+        value = unknown1380 == 8;
+        break;
+    case 135:
+        value = unknown1380 == 5;
+        break;
+    case 136:
+        value = unknown1380 == 6;
+        break;
+    case 137:
+        value = unknown1380 == 3;
+        break;
+    case 138:
+        value = unknown1380 == 4;
+        break;
+    case 139:
+        value = unknown1452 && isUnderVehicle();
+        break;
+    case 141:
+        isSeatedInVehicle();
+        value = isSeatedInVehicle();
+        break;
+    case 151:
+        value = state__f62 != 0;
+        break;
+    case 152:
+        state__f62 == 1 && isCurrentMainAnimation(164);
+        value = state__f62 == 1 && isCurrentMainAnimation(164);
+        break;
+    case 153:
+        state__f62 == 1 && isCurrentMainAnimation(123);
+        value = state__f62 == 1 && isCurrentMainAnimation(123);
+        break;
+    case 154:
+        value = state__f62 == 2;
+        break;
+    case 155:
+        value = state__f62 == 3;
+        break;
+    case 156:
+        value = state__f62 == 4;
+        break;
+    case 157:
+        value = state__f62 == 5;
+        break;
+    case 159:
+        value = unknown1444;
+        break;
+    case 160:
+        value = unknown1445;
+        break;
+    case 161:
+        value = unknown1416 == 0;
+        break;
+    case 162:
+        value = unknown1416 == 1;
+        break;
+    case 163:
+        heardGunshot();
+        value = heardGunshot();
+        break;
+    case 164:
+        value = m_farDetectionRadius > 0.0f;
+        break;
+    case 165:
+        value = m_farDetectionRadius > 0.0f
+            && (GetPosition() - getGuardZoneCenter()).getLengthSQ() > m_farDetectionRadius * m_farDetectionRadius;
+        break;
+    case 166:
+        value = m_farDetectionRadius > 0.0f && (GetPosition() - getGuardZoneCenter()).getLengthSQ() > 900.0f;
+        break;
+    case 32:
+        value = unknown1264
+            ? (GameObjectManager::isVehicle(unknown1264)
+                    ? (GetPosition() - unknown1264->GetPosition()).getLengthSQ() > 1080000.0f
+                    : (GetPosition() - unknown1264->GetPosition()).getLengthSQ() > 360000.0f)
+            : 0;
+        break;
+    case 33:
+        value = unknown1264
+            ? (GameObjectManager::isVehicle(unknown1264)
+                    ? (GetPosition() - unknown1264->GetPosition()).getLengthSQ() <= 1080000.0f
+                    : (GetPosition() - unknown1264->GetPosition()).getLengthSQ() <= 360000.0f)
+            : 0;
+        break;
+    case 34:
+        value = unknown1264
+            ? (GameObjectManager::isVehicle(unknown1264)
+                    ? (GetPosition() - unknown1264->GetPosition()).getLengthSQ() <= 120000.0f
+                    : (GetPosition() - unknown1264->GetPosition()).getLengthSQ() <= 40000.0f)
+            : 0;
+        break;
+    case 168:
+        value = fightAllowed && (!ScriptManager::getInstance()->isInCinematic() || unknown1118);
+        break;
+    case 169:
+        value = getProperty(48) || getProperty(170);
+        break;
+    case 170:
+        value = getProperty(107) || getProperty(108) || getProperty(49);
+        break;
+    case 171:
+        value = !getProperty(110) || !getProperty(17) || getProperty(71) || getProperty(76);
+        break;
+    case 167:
+        value = target != 0;
+        break;
+    }
+    return value;
+}
 
 void Character::onEvent(const IEvent* event, const EventManager*)
 {

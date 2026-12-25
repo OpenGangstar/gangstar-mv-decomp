@@ -75490,6 +75490,10 @@
           "address": "0x319911",
           "kind": "code"
         },
+        "_ZNK9Character11getPropertyEi": {
+          "address": "0x31a81d",
+          "kind": "code"
+        },
         "_ZN9Character13checkDistanceEN6glitch4core8vector3dIfEE": {
           "address": "0x31c1dd",
           "kind": "code"
@@ -75862,6 +75866,11 @@
           "size": 60,
           "sha256": "b966287b45183fdce8f468580ffc958eb75eebc55ed2716ad29afefd881bdc57"
         },
+        "_ZN15CControlManager14isInTransitionEv": {
+          "address": "0x2c1115",
+          "size": 10,
+          "sha256": "493c51b541999229250eba0b52d7ac61076c6afd6ef617f3d358fa95ad9cb687"
+        },
         "_ZN15CControlManager4lockEv": {
           "address": "0x2c1121",
           "size": 6,
@@ -76132,6 +76141,11 @@
           "size": 180,
           "sha256": "a551ce0834ae06233c6e227c07ea62d6f5375188ea5f02f3b6812ef6a034fa72"
         },
+        "_ZN6Weapon7isReadyEf": {
+          "address": "0x2c5715",
+          "size": 140,
+          "sha256": "74fced96e780783f8c02d31f5e26f3522ea3a8ad66e5c0283c0ab1301407f640"
+        },
         "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
           "address": "0x567a29",
           "size": 76,
@@ -76332,6 +76346,11 @@
           "size": 600,
           "sha256": "2a883d894bf6ae98d3d146c5e03b71e3cf34e0fb4813ad35fac1fa3e9b9fc51b"
         },
+        "_ZNK11CHudManager11isInWalkHudEv": {
+          "address": "0x2b57f9",
+          "size": 12,
+          "sha256": "ba93653d2de7bb09c67e5ecd46b5a796e88a7fd6e7f2b12da0727fff25395566"
+        },
         "_ZNK11LevelObject11GetPositionEv": {
           "address": "0x29fb11",
           "size": 14,
@@ -76432,15 +76451,30 @@
           "size": 8,
           "sha256": "ca68a54302b785d548f768eacf7327600158282c3dfadfc9c6331070372b17ef"
         },
+        "_ZNK6Weapon11isAutomaticEv": {
+          "address": "0x2c55c9",
+          "size": 22,
+          "sha256": "15199c4321ed75b5c428b1f0a9c457163e06361da43efd28b7353e43c7298688"
+        },
         "_ZNK6Weapon11isTwoHandedEv": {
           "address": "0x2c5589",
           "size": 8,
           "sha256": "a9abcd5d87d3f60ec36d4ca35a25b176b7bf046cde6902b4bb911b1589617e58"
         },
+        "_ZNK6Weapon12isProjectileEv": {
+          "address": "0x2c55e1",
+          "size": 16,
+          "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
+        },
         "_ZNK6Weapon13getWeaponTypeEv": {
           "address": "0x2c5525",
           "size": 4,
           "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+        },
+        "_ZNK6Weapon5isGunEv": {
+          "address": "0x2c5591",
+          "size": 54,
+          "sha256": "98204f8a3725059aa5b2be07787336dc016eab2afe9d23a97e9ba96bb13b8cb8"
         },
         "_ZNK6Weapon7getClipEv": {
           "address": "0x2c5535",
@@ -76988,6 +77022,9 @@
         "_Z19particlesFXCallbackPN6glitch5scene19ITimelineControllerEPv": {
           "got_slot": "0x675dec"
         },
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
         "_ZN11LevelObject12s_nodePoolIDE": {
           "got_slot": "0x6759fc"
         },
@@ -77468,6 +77505,11 @@
           "address": "0x5bcb24",
           "size": 536,
           "sha256": "d9a52b78c9858691412c5539c8b67d29f0a28e25849a078ca4331941886d1679"
+        },
+        ".rodata._ZNK9Character11getPropertyEi": {
+          "address": "0x5bcd3c",
+          "size": 688,
+          "sha256": "34a4b0023ca0489b576f2265b9081187618cfe12499bb13cb22efd59f0f83caf"
         }
       },
       "static_initializer": {
