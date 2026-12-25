@@ -2,9 +2,10 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 30 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5 and 2 on 2026-12-26). Parked. The saved forms are attempt 14
+- Attempts: 36 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5, 2 and 6 on 2026-12-26). Parked. Start from attempt 34
+  ([patch](RenderFXUpdateCursor-attempt34.patch)) and read "Round 42". The saved forms are attempt 14
   ([patch](RenderFXUpdateCursor-attempt14.patch)), attempt 21 ([patch](RenderFXUpdateCursor-attempt21.patch)) and attempt 27
-  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. Start from attempt 29
+  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. The start of round 42 was attempt 29
   ([patch](RenderFXUpdateCursor-attempt29.patch)), which has the bytes of 27 and keeps `UpdateInput` exact.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
@@ -345,3 +346,68 @@ which suggests another form of the inlined `matrix` constructor.
 Tools checked: reload turns, tree and RTL dumps of every pass, SSA name release, object-level comparison of the unit.
 
 Next step: from form 29, find the second predecessor for the `fourth` test, then the order of x and y at +0x58. Do not compile forms 1 to 30 again.
+
+## Round 42 (2026-12-26, r42-w1): forms 31 to 36, parked, 36 in total
+
+Form 29 was rebuilt unchanged first (2416 bytes, 1831 differing bytes, 640 lines, same object as in round 41; not counted). "Lines" is the aligned count of the same script; it includes calls and literals that only differ before relocation.
+Differing bytes are compared at equal offsets and say little while the block order differs.
+
+| # | Change | Size | Bytes | Lines | `UpdateInput` |
+| --- | --- | ---: | ---: | ---: | --- |
+| 31 | As 29. Press arm: `if (!(inputBehavior & 1) && !hit) ResetFocus(index); else {...}`. Event 10 reads `second` before `first`. Named bools for bit 0x10 and its inverse | 2384 | 1801 | 287 | exact |
+| 32 | As 31, `ignoresHover` tested a second time in the third condition, `behavior` read once, `set_mouse(float, float)` | 2400 | 1818 | 278 | exact |
+| 33 | As 31, `pressed` and `ignoresHover` as `int` with `||`, `position` filled y first, `set_mouse` writes x first | 2384 | 1807 | 288 | exact |
+| 34 | As 33, `ignoresHover` as `bool` with `(pressed != 0) \| !ignoresHover`, the cursor position in two names, y first | 2396 | 1811 | 268 | exact |
+| 35 | As 34, no `trace` calls in the button code: `if (!buttons && lastButtons) released = true; else if (buttons) pressed = !lastButtons;` and `moved = buttons && (x or y changed)` | 2404 | 1838 | 283 | exact |
+| 36 | As 35, `if (!buttons) { if (lastButtons) released = true; } else pressed = !lastButtons;` | 2388 | 1823 | 214 | exact |
+
+No unit test (`tryunit`) or linked check was made for these forms; "exact" is the object-level comparison of the unit. The static initializer was not compared.
+Form 34 is the saved patch. Form 36 has the fewest differing lines and the same calls as retail (74, same targets), but it computes `released` without the branch that retail has at +0x1b0, so it is not the better model of that part.
+To get form 36 from the patch, replace everything from `int pressed = 0;` up to the declaration of `target`:
+
+```cpp
+    int pressed = 0;
+    bool released = false;
+    if (!cursor.buttons) {
+        if (lastButtons)
+            released = true;
+    } else {
+        pressed = !lastButtons;
+    }
+    const bool moved = cursor.buttons && (cursor.x != lastX || cursor.y != lastY);
+```
+
+**Solved: the inverted hover bit (+0x6a0 to +0x6ac).** Form 34 has retail's instructions, up to the branch that follows from the block order. Two things are needed, both read from the dumps:
+
+- The bool of bit 0x10 must have two uses until VRP1, otherwise forward propagation folds it into the branch (27, 28, 30, 31). VRP1 then turns `!ignoresHover` into an exclusive or, which later passes do not fold.
+- The second use has to go away afterwards. In form 32 it stays as a third test. If `pressed` and `!ignoresHover` are joined in one unconditional OR, VRP1 knows on the false edge that `ignoresHover` is set and removes the second test.
+  Expand splits the OR into two jumps again, so it leaves no other trace. It also explains why retail reads `inputBehavior` before the test of `pressed`.
+
+With an `int` the front end makes this OR from `||` by itself (33), but then VRP1 leaves a comparison and the bit is folded. The written `|` of form 34 is inferred.
+
+**Solved: the press arm.** `!(inputBehavior & 1) && !hit` with `ResetFocus` first gives retail's order of blocks and reloads there. This was calculated from the turns and accounts for most of the gain from 640 to 287 lines.
+
+**Solved: +0x58 to +0x6a.** x and y of the position have retail's registers and order in form 34. y is loaded first, and the last use of x comes before the last use of y in RTL. The two names and the order in `set_mouse` are inferred.
+
+**Block order: the conditions are known.** The simulator reproduces all six forms. It was then run on the blocks of form 34 with the two `add_ref` calls of `target` merged and with other frequencies. The 32 blocks from the start to the test of
+`fifth`, including the second `inputBehavior & 4` test, come out in retail's order if all of these hold:
+
+- the code behind the guard (`inputBehavior & 4` test) has a frequency of at least 2000. The copy of the test is only made if the edge to the `context` arm has 1000 or more. The window of 1400 to 1430 in rounds 37 and 38 is therefore wrong; the present 2378 fits;
+- the jump on `cursor.buttons` is not predicted against the released arm (50 percent works; the `trace` call in form 34 gives 71 percent);
+- the block that tests `lastButtons` has a frequency of about 690 to 930, so that both edges out of it stay below 500. A plain nested `if` gives 1189 (36), form 34 gives 1688;
+- the block with `moved = 0` has a frequency of 1000 or more.
+
+These come from a search over the frequencies and are not compiled. The third point is inconsistent with the first two in a simple `if`/`else`. So the frequency of this block must come from a test that jump threading has removed. No source for it was found.
+
+**Missing reload in the guard, still open.** Form 36 uses one more reload in the button code for another reason, and as calculated the two `add_ref` calls then merge. That confirms that everything behind it depends on this one turn. A second reading of the same turn was not excluded: no additional reload, but
+a value that is live in r2 across the test of `lastButtons` and disappears after reload. The recomputed `&controllers[index]` of round 41 looks unlikely (reasoning, not tested): the address takes three instructions, and the first two would put other values in r3, so the pass after reload could not remove them as copies.
+
+**Still different besides that:** x is loaded again from its slot at +0xa0, where ours uses r6. The store to `m_[1][1]` just before it goes through a register, so the pass after reload may lose the slot's value there if the store has no known variable; which form of the constructor does that is not known.
+The slots of x, y and `lastButtons` follow the frequencies: ours are sp+28, 20, 24 in form 34 and 24, 20, 28 in form 35; retail has 20, 24, 28. The order of `first` and `second` after event 11 (+0x6ce, +0x8da) is retail's since form 31.
+
+Inferred source in form 34, all marked in the patch or above: `trace`, `CursorTrace` and `testCursor` (branch estimates, from earlier rounds), `CursorReference` (round 41), the unconditional OR, `cursorX` and `cursorY`.
+
+Tools checked: reload turns (used), jump threading and VRP (used for the hover bit), order of allocation (used for x and y), block order simulator (used, valid for all forms), conditions split at expand (35: the test of `lastButtons` then stays next to the call and the chain order is wrong),
+late helper and named bools (27, 28, 30, 31, fail for the hover bit), phi conversion (36: turns `released` into a value, retail has a branch).
+
+Next step: from form 34, find a source for the button code in which the test of `lastButtons` stays in front of the `pressed` arm, keeps its branch, and gets the lower frequency through a second, threaded test of `cursor.buttons`. Then compare the turns before the block order. Do not compile forms 1 to 36 again.
