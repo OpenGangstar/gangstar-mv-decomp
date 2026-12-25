@@ -99,8 +99,13 @@ struct ISceneManager {
 } // namespace glitch
 
 extern "C" void* memset(void* destination, int value, unsigned int size);
-extern "C" unsigned int strlen(const char* text);
+extern "C" {
+void* memmove(void* destination, const void* source, unsigned int size);
+unsigned int strlen(const char* text);
+char* strcpy(char* destination, const char* source);
+}
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+void* CustomAlloc(unsigned int size);
 inline void* operator new(unsigned int size, const char* file, int line)
 {
     return CustomAlloc(size, file, line, 1);
@@ -187,8 +192,14 @@ public:
 
     ~basic_string()
     {
-        if (storageLimit != storage.local + sizeof(storage.local) && storage.heap)
-            GlitchFree(storage.heap);
+        if (storageLimit != storage.local + sizeof(storage.local))
+            deallocate(storage.heap);
+    }
+
+    static void deallocate(void* block)
+    {
+        if (block)
+            GlitchFree(block);
     }
 
     const char* c_str() const
@@ -259,8 +270,11 @@ void CustomFree(void* pointer, int hint);
 
 namespace std {
 struct __true_type {};
-template <class T> struct less;
+template <class T> struct less {
+    bool operator()(const T& a, const T& b) const { return a < b; }
+};
 template <class First, class Second> struct pair {
+    pair(const First& a, const Second& b) : first(a), second(b) {}
     First first;
     Second second;
 };
@@ -325,7 +339,38 @@ struct _Rb_tree_node_base {
     _Rb_tree_node_base* _M_right;  // +12
 };
 template <class Pair> struct _Select1st;
-template <class Pair> struct _MapTraitsT;
+template <class T> struct _MapConstTraitsT;
+template <class T> struct _MapTraitsT {
+    typedef T& reference;
+    typedef _MapConstTraitsT<T> _ConstTraits;
+    typedef _MapTraitsT<T> _NonConstTraits;
+};
+template <class T> struct _MapConstTraitsT {
+    typedef const T& reference;
+    typedef _MapConstTraitsT<T> _ConstTraits;
+    typedef _MapTraitsT<T> _NonConstTraits;
+};
+
+template <class Value> struct _Rb_tree_node : _Rb_tree_node_base {
+    Value _M_value_field; // +16
+};
+struct _Rb_tree_base_iterator {
+    _Rb_tree_base_iterator(_Rb_tree_node_base* node) : _M_node(node) {}
+    _Rb_tree_node_base* _M_node;
+};
+// The user-written copy constructor makes the ABI pass and return it in memory.
+template <class Value, class Traits> struct _Rb_tree_iterator : _Rb_tree_base_iterator {
+    typedef _Rb_tree_iterator<Value, typename Traits::_NonConstTraits> iterator;
+    typedef _Rb_tree_iterator<Value, typename Traits::_ConstTraits> const_iterator;
+
+    explicit _Rb_tree_iterator(_Rb_tree_node_base* node) : _Rb_tree_base_iterator(node) {}
+    _Rb_tree_iterator(const iterator& other) : _Rb_tree_base_iterator(other._M_node) {}
+    typename Traits::reference operator*() const
+    {
+        return static_cast<_Rb_tree_node<Value>*>(_M_node)->_M_value_field;
+    }
+    bool operator==(const_iterator other) const { return _M_node == other._M_node; }
+};
 
 template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
 class _Rb_tree {
@@ -375,10 +420,50 @@ public:
     iterator find(const Key& key) const { return iterator(_M_find(key)); }
     iterator end() const { return iterator(const_cast<_Rb_tree_node_base*>(&_M_header)); }
 
+    typedef _Rb_tree_iterator<Value, Traits> insert_iterator;
+    insert_iterator insert_unique(insert_iterator position, const Value& value);
+    insert_iterator insert(insert_iterator position, const Value& value)
+    {
+        return insert_unique(position, value);
+    }
+
+    template <class KT> _Rb_tree_node_base* _M_lower_bound(const KT& key) const;
+    // The search and insertion of std::map::operator[].
+    template <class KT> Value& findOrInsert(const KT& key);
+
+    template <class KT> insert_iterator lower_bound(const KT& key) { return insert_iterator(_M_lower_bound(key)); }
+    insert_iterator insert_end() { return insert_iterator(&_M_header); }
+
     _Rb_tree_node_base _M_header; // +0
     unsigned int _M_node_count;    // +16
     unsigned char _M_key_compare[4]; // +20, unobserved
 };
+
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+template <class KT>
+_Rb_tree_node_base* _Rb_tree<Key, Compare, Value, KeyOfValue, Traits, Alloc>::_M_lower_bound(const KT& key) const
+{
+    _Rb_tree_node_base* result = const_cast<_Rb_tree_node_base*>(&_M_header);
+    _Rb_tree_node_base* node = _M_header._M_parent;
+    while (node != 0) {
+        if (!Compare()(static_cast<_Node*>(node)->_M_value_field.first, key)) {
+            result = node;
+            node = node->_M_left;
+        } else {
+            node = node->_M_right;
+        }
+    }
+    return result;
+}
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+template <class KT>
+Value& _Rb_tree<Key, Compare, Value, KeyOfValue, Traits, Alloc>::findOrInsert(const KT& key)
+{
+    insert_iterator position = lower_bound(key);
+    if (position == insert_end() || Compare()(key, (*position).first))
+        position = insert(position, Value(key, int()));
+    return *position;
+}
 } // namespace stlp_priv
 
 typedef std::pair<const int, int> PoolIndexValue;
@@ -406,11 +491,51 @@ struct GameVector {
             finish = first;
         return first;
     }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, std::__true_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(T* position, const T& value, const std::__true_type&, unsigned int fillLength,
+                            bool atEnd);
 
     T* start;        // +0
     T* finish;       // +4
     T* endOfStorage; // +8
 };
+
+template <class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+// Retail keeps the copy on the main path of the growth code; __builtin_expect reproduces that.
+template <class T> inline T* copyTrivial(const T* first, const T* last, T* result)
+{
+    const unsigned int count = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    if (__builtin_expect(count != 0, 1))
+        return reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, count)) + count);
+    return result;
+}
+
+template <class T>
+void GameVector<T>::_M_insert_overflow(T* position, const T& value, const std::__true_type&,
+                                       unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = static_cast<T*>(CustomAlloc(length * sizeof(T)));
+    T* newFinish = copyTrivial(start, position, newStart);
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = copyTrivial(position, finish, newFinish);
+    CustomFree(start, 0);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
 
 typedef void (*RemoveCallback)(void* context, glitch::scene::ISceneNode* node, int flags, char* name);
 
@@ -437,6 +562,7 @@ public:
 
 class Pool {
 public:
+    __attribute__((always_inline)) Pool(const char* name, glitch::collada::CColladaFactory* factory);
     ~Pool();
     int size() const { return nodes.size(); }
     // Distance of the last free node from the end of the vector.
@@ -542,6 +668,24 @@ __attribute__((used)) inline void Pool::extend(int newSize)
     }
 }
 
+// Copies the name; a factory registered for the name replaces the given one.
+glitch::collada::CColladaFactory* GetFactoryFromName(const char* name);
+
+inline Pool::Pool(const char* name, glitch::collada::CColladaFactory* factory)
+    : fileName(0), factory(factory), unknown8(0),
+      lastExtendTime(Application::GetInstance()->reportOwner->target->getRealTime()),
+      usedCount(0), count(0)
+{
+    char* copy = static_cast<char*>(CustomAlloc(strlen(name) + 1, SCENE_NODE_MANAGER_FILE, 133, 2));
+    fileName = copy;
+    strcpy(copy, name);
+    if (glitch::collada::CColladaFactory* registered = GetFactoryFromName(name))
+        this->factory = registered;
+}
+
+// Makes every pool start empty.
+extern bool gUseZeroSizePools;
+
 class SceneNodeManager {
 public:
     SceneNodeManager();
@@ -559,6 +703,7 @@ public:
     bool manage(int poolID, LevelObject* owner, int count);
     glitch::scene::ISceneNode* grab(int poolID, LevelObject* owner, int parameterCount, void*** parameters);
     void tearDown();
+    int findOrCreatePool(const char* name, int size, glitch::collada::CColladaFactory* factory);
 
 private:
     PoolIndex poolIndex;            // +0
@@ -753,6 +898,29 @@ int SceneNodeManager::getPoolID(const char* path) const
     glitch::FileSystemReference fileSystem(Application::GetInstance()->reportOwner->getFileSystem());
     const int key = crc(fileSystem->getAbsolutePath(path).c_str());
     return getPoolID(key);
+}
+
+// Returns the pool of a scene file, created on first use, with at least size nodes.
+int SceneNodeManager::findOrCreatePool(const char* name, int size, glitch::collada::CColladaFactory* factory)
+{
+    if (gUseZeroSizePools)
+        size = 0;
+    glitch::FileSystemReference fileSystem(Application::GetInstance()->reportOwner->getFileSystem());
+    glitch::io::FilePath path = fileSystem->getAbsolutePath(name);
+    const int key = crc(path.c_str());
+    int poolID = getPoolID(key);
+    Pool* pool;
+    if (poolID == -1) {
+        poolID = pools.size();
+        pool = new (SCENE_NODE_MANAGER_FILE, 292) Pool(path.c_str(), factory);
+        pools.push_back(pool);
+        poolIndex.findOrInsert(key).second = poolID;
+    } else {
+        pool = pools[poolID];
+    }
+    if (pool->count < size)
+        pool->extend(size);
+    return poolID;
 }
 
 // Takes a free scene node from a pool, loading another instance when none is left.

@@ -53829,6 +53829,10 @@
         "_ZN4Pool6extendEi": {
           "kind": "code",
           "address": "0x2b4181"
+        },
+        "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
+          "kind": "code",
+          "address": "0x2b4259"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -53967,11 +53971,35 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
+        "_Z18GetFactoryFromNamePKc": {
+          "address": "0x2da4d1",
+          "size": 84,
+          "sha256": "d0f9b75dc1cb46c25256e42b55950d2f182170734df65673df41a27352fa1cab"
+        },
+        "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiiENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE13insert_uniqueENS_17_Rb_tree_iteratorIS5_S9_EERKS5_": {
+          "address": "0x2b3afd",
+          "size": 480,
+          "sha256": "2408089136711857d68078e1c1c7c0b87a51cba46b1f4b62c9b8058061b4a43b"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
         }
       },
-      "kept_weak": [
-        "_ZN4Pool6extendEi"
-      ],
       "discarded_definitions": [
         "_ZN4NodeC2EPN6glitch5scene10ISceneNodeE"
       ],
@@ -53987,6 +54015,9 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "gUseZeroSizePools": {
+          "got_slot": "0x675314"
         }
       },
       "local_rodata": {

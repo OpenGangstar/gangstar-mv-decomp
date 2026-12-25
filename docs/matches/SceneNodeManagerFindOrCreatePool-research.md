@@ -1,4 +1,18 @@
-# SceneNodeManager::findOrCreatePool (nonmatching)
+# SceneNodeManager::findOrCreatePool
+
+Update 2026-12-25 (r29-w3): matched, 576 bytes, in `src/game/world/SceneNodeManager.cpp`, unit `tu-scene-node-manager` (24 selected functions
+exact), no new flags. Attempts 7 to 11 of this round, 11 in total. The notes further down describe the older forms.
+
+7. Pool index search, `operator[]` and vector growth as out-of-class templates: 508 bytes, the pool constructor stays a call.
+8. The constructor `always_inline` again: 576 bytes. The growth function is now inlined after branch prediction, so the block for an empty tree
+   lands where retail has it. Left: operand order of `cmp r2, r5`, r2 and r3 exchanged, the block with `memmove` out of line.
+9. The string destructor passes its pointer to a small `deallocate`, `std::less` as a functor, a `pair` constructor: the compare is right.
+   VRP1 names the search result with the last released SSA version. With `if (... && storage.heap) GlitchFree(storage.heap)` in the destructor
+   that is the second load of the pointer (180), higher than the tree end (88). Without the second load it is 41, lower than 88, and
+   the operands keep their order.
+10. `__builtin_expect(count != 0, 1)` before `memmove` (already established by form 5): the block with the call is in line.
+11. `map::insert(position, value)` between `operator[]` and `insert_unique`: exact. The iterator is copied once more, after the value has been
+    made, and r2 and r3 follow.
 
 `_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE`, 0x2b4258,
 576 bytes. The patch next to this file applies to `src/game/world/SceneNodeManager.cpp`
