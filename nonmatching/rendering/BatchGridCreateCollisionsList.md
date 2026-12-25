@@ -152,3 +152,23 @@ MenuManager::_drawMap were matched with such helpers). Here that is wrong, and t
 
 Next step: find a natural form in which vrp1 and dom1 cannot thread the test of `id` after the inner loop. One way is
 more than 15 statements between the loop and the test. Moving the four side vectors there gives only 12, so it was not compiled.
+
+## Round 32 (2026-12-25, r32-w3): saved form rebuilt with dumps, no new form compiled, eleven attempts in total
+
+What the listing and the dumps add:
+
+- The offset of the next triangle is computed once in each arm (0x2d1b70 and 0x2d1bde), which is what RTL partial redundancy elimination does with a value that only one arm
+  uses. `i + 1` (0x2d1b5c) stands before the test. So at the end of the tree passes `j = i + 1` was still in the block of the test `i < count - 1`, and the sink pass did
+  find a use of `j` on the path that skips the inner loop. The test of `id` after the loop was therefore still a real join when the sink pass ran, and
+  neither vrp1 nor dom1 had threaded it. Only a pass after sink (vrp2, dom2, or a jump pass on RTL) can have removed it.
+- The inner loop of retail tests only `j < count`, in the copied header (0x2d1bd0) and at the bottom (0x2d21b4). The joined test of attempts 3 and 7 to 9 is thus not
+  retail's. It only hides the entry condition from dom1, which an unthreaded join would do as well.
+- A source `if (j < count)` instead of `if (id != 0xffff)` after the loop is ruled out: the path that skips the loop would need a compare there, and retail has none.
+- The four side vectors were not computed before the test. The saved form, which fills `sides` after `push_back`, gives retail's instruction sequence for
+  them (only the first side stays in registers, the other three are read again from the array). So the idea of a join with more than 15 statements has no
+  candidate left except the three index subtractions, which are far too few.
+- A bool that holds `id != 0xffff` does not stop vrp1 as far as the source of GCC 4.4 is remembered here; this was not tested.
+
+Still open: what kept the join from being threaded before the sink pass. One mechanism that fits every fact above is `id` in memory until tree PRE
+(088), which replaces a load at the join by constants and leaves the threading to dom2. It needs an object that neither scalar replacement pass can split (for example one
+with a variable index) and whose stores are dead afterwards. No use of such an object is visible in the listing, so no form was compiled.
