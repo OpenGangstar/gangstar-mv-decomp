@@ -1,9 +1,19 @@
 # buildCollisions and createCollisions
 
+## Update 2026-12-25: matched
+
+`buildCollisions` is exact with the form of attempt 11 (see the last section), without a new attempt. Six bytes still
+differed when that form was measured in round 29. After `createCollisions` was matched in the same file, a rebuild of the
+unchanged form gave retail's bytes, and the linked unit is exact. `createCollisions` now calls `isCollisionSegment` and shares
+the queue and segment helpers, so the change comes from the rest of the file. Which declaration or helper
+decided the r2/r3 choice was not isolated. The entry in `open_extras` is gone. 12 attempts in total.
+
+The rest of this file is the research history; statements there that the function does not match are out of date.
+
 They are free functions of CCustomBatchGridSceneNode.cpp (unit `tu-batch-grid`):
 
 - removeCollisions, 0x2d3a14, 500 B: matched and selected in the unit (2026-12-24)
-- buildCollisions, 0x2d5340, 692 B: nonmatching; compiled in the unit as an uncredited open extra
+- buildCollisions, 0x2d5340, 692 B: matched and selected in the unit (2026-12-25)
 - createCollisions, 0x2d55f4, 608 B: matched (2026-12-25), see docs/matches/CreateCollisions-research.md
 
 6 attempts each (limit reached). All three compile to exactly the retail size.

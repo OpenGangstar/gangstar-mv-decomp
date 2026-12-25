@@ -60359,6 +60359,10 @@
           "kind": "code",
           "address": "0x2d4eb9"
         },
+        "_Z15buildCollisionsP25CCustomBatchGridSceneNodeRSt5queueIPvSt5dequeIS2_SaIS2_EEERKN6glitch4core8aabbox3dIfEEb": {
+          "address": "0x2d5341",
+          "kind": "code"
+        },
         "_Z24DestroyCollisionCallbackiPvS_": {
           "kind": "code",
           "address": "0x2d5855"
@@ -60853,7 +60857,6 @@
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD1Ev"
       ],
       "extra_definitions": [
-        "_Z15buildCollisionsP25CCustomBatchGridSceneNodeRSt5queueIPvSt5dequeIS2_SaIS2_EEERKN6glitch4core8aabbox3dIfEEb",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene10ISceneNodeE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene14IMeshSceneNodeE",
@@ -60907,11 +60910,6 @@
             ]
           ]
         }
-      },
-      "open_extras": {
-        "_Z15buildCollisionsP25CCustomBatchGridSceneNodeRSt5queueIPvSt5dequeIS2_SaIS2_EEERKN6glitch4core8aabbox3dIfEEb": [
-          "_ZN11SSegmentExt7RestoreEv"
-        ]
       }
     },
     "tu-c-stream-texture-manager": {

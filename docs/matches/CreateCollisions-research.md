@@ -12,7 +12,7 @@ statement, because `segments + (...) * segmentStride` evaluates its pointer oper
 into a named local and adds it in the return statement. The array is then loaded last, as in retail, and the function is exact.
 `removeCollisions` uses the same helper at once and stays exact; `buildCollisions` keeps its size and its differing bytes.
 
-`buildCollisions` is still an uncredited open extra. `createCollisions` now calls `isCollisionSegment` as well, so that name is no longer listed
+`buildCollisions` was matched later the same day (BuildCollisions-research.md). `createCollisions` now calls `isCollisionSegment` as well, so that name is no longer listed
 under it.
 
 ## Findings from the earlier attempts
