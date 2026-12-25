@@ -1266,10 +1266,11 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
             continue;
         normal.normalize();
 
+        int j = i + 1;
         if (i < count - 1) {
             const vector3df center((a.X + b.X + c.X) * (1.0f / 3.0f), (a.Y + b.Y + c.Y) * (1.0f / 3.0f),
                                    (a.Z + b.Z + c.Z) * (1.0f / 3.0f));
-            for (int j = i + 1; id == 0xffff && j < count; ++j) {
+            for (; id == 0xffff && j < count; ++j) {
                 vector3df p;
                 vector3df q;
                 vector3df r;
@@ -1332,11 +1333,12 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
                     b = point;
                 }
                 if (id != 0xffff)
-                    merged.push_back(j);
+                    break;
             }
         }
 
         if (id != 0xffff) {
+            merged.push_back(j);
             vector3df sides[4];
             float lengths[4];
             sides[0] = b - a;

@@ -91,3 +91,39 @@ nothing was compiled for this function.
   `countcol` can stand in the unit's `.bss`. See BatchGridStaticInitializer.md.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/rendering/BatchGridCreateCollisionsList.cpp` in today's `tu-batch-grid`: 4960/4840, 3160 differing bytes.
+
+## Round 30 (2026-12-25, r30-w3): attempts 5 to 9, nine in total
+
+All five were compiled with `-fno-data-sections` in place of `-fdata-sections`. The saved source is now attempt 9. It is
+based on the unit as it was before `buildCollisions` and `isCollisionSegment` were matched, so take only the function and its
+helpers from it. The two ratios are those of a sequence comparison over opcodes and over opcodes with operands.
+
+| Attempt | Form | Size | Differing bytes | Ratios |
+|---|---|---|---|---|
+| 5 | the four indices in a local array, plain `j < count` loop with `break` | 4756 | 3118 | 0.705 / 0.319 |
+| 6 | `int j = i; while (id == 0xffff && ++j < count)`, no `break` | 4864 | 2984 | 0.665 / 0.437 |
+| 7 | attempt 3 with `if (id != 0xffff) { merged.push_back(j); break; }` and the joined loop test kept | 4850 | 2532 | 0.727 / 0.487 |
+| 8 | attempt 7 with `int j = i + 1` before the test `i < count - 1` | 4850 | 2530 | 0.725 / 0.487 |
+| 9 | attempt 8 with `push_back(j)` moved behind the loop, at the start of the quad branch | 4848 | 2562 | 0.728 / 0.491 |
+
+Confirmed:
+
+- Remaining difference 1 above is solved by attempt 7. The joined condition `id == 0xffff && j < count` is kept in a bool
+  temporary, so dom1 does not learn `i + 1 < count` from the entry of the inner loop and leaves the outer loop's test
+  alone. The `break` still gives retail's direct exit from the `push_back`. The frame is 380 bytes and most
+  stack slots agree.
+- Attempts 8 and 9: the tree sink pass moves `j = i + 1` below the test `i < count - 1` again. Retail computes it once, before
+  that test, and keeps it in r8 for both arms. So in retail the value has a use in both arms at that time, probably
+  the outer loop's increment.
+
+What still differs, mostly the order of blocks:
+
+- The third area check continues in line in retail; ours places that copy after the next test.
+- After `normalize()` retail falls into the inner loop and has the minimum and maximum section of the plain triangle at the end
+  (0x2d26f8 on). Ours has that section first.
+- The inner loop starts at its top in retail. Ours is rotated and entered in the middle.
+- At the test of `normal.Z` retail has the `>= 0.17364822f` case in line, ours the other one.
+
+Next idea: a form in which the outer increment shares the value `i + 1` with `j`, and the reason for the lower
+estimate of the triangle section. The size of 4840 bytes is needed before `updateBillboards`, CreateCollisionCallbackWithSleep
+and the static initializer can be added to the unit.
