@@ -116,7 +116,9 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
         break;
     case 0x93:
         if (character->GetPosition().Z - character->waterLevel < 300.0f) {
-            if (character->hasFlag(0x80000) || character->hasFlag(0x100000)) {
+            if (!character->hasFlag(0x80000) && !character->hasFlag(0x100000)) {
+                character->fallDown();
+            } else {
                 if (character->hasFlag(0x100000))
                     character->state__f62 = FALL_FREE;
                 character->movementFlags &= ~0x180000u;
@@ -126,8 +128,6 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
                 character->fallen = false;
                 if (character->isCurrentPlayer())
                     Application::GetInstance()->controls->unlock();
-            } else {
-                character->fallDown();
             }
         } else {
             character->state__f62 = FALL_FREE;

@@ -14,7 +14,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
-| `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
+| `onAnimationEnd(Character*, Clip)` | 0x318930 | 1384 / 1384 | 99, order of two blocks | 13, three forms identical |
 | `setProperty(int, int)` | 0x31d630 | 1420 / 1420 | 91, one block group | 10, three forms identical |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
@@ -386,3 +386,13 @@ The saved form is now attempt 7: **1420 / 1420, 91 differing bytes**. Every bloc
 
 What retail needs in one form: `value == 1` taken with 28% (block frequency 54; form 7 has 13.7% and 26, against 36 for the `aiGetVehicle()` test), `isDriving()` at 50%, and one shared
 `doorIndex = 1` block in the source. The 28% needs a block with a call directly behind the other side of `value == 1`, or an `aiGetVehicle()` test below 26.
+
+### Round 30: `onAnimationEnd` (r30-w2, 2 attempts, total 13, parked)
+
+- 12, now the saved form: **1384 / 1384, 99 differing bytes** (before: 1380, 252). Case 0x93 tests `if (!hasFlag(0x80000) && !hasFlag(0x100000)) fallDown(); else { ... }`. The insertion of the
+  flags load that earlier rounds looked for then happens, and the store of `FALL_FREE` is out of line as in retail. Only the order of two tail blocks is left: retail has the
+  `FALL_FREE` block (+0x4b4) before the `setAnimation2(134)` block (+0x4c0), ours has them the other way round.
+  Their frequencies are 58 (588 * 50% * 71% * 28%) and 59 (588 * 19.9% * 50%), so the order hangs on rounding. Retail needs 59 to 64 for the first or 33 to 58 for the second.
+- 13: cases 0x97 and 0x98 with separate, equal bodies, to change the weight of each case. 1384, 748 differing. The two are merged after the estimate and the merged block gets twice
+  the weight, so it is placed first. Retail's jump table has 16 targets besides the default and none that goes directly to the return, so the number of 17 targets is right.
+- Next idea: 72% and not 71% for the branch into the `else` part (59.3), or an estimate below 50% for the deep water test. No source form for either is known.
