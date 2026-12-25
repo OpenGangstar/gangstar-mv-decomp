@@ -1,4 +1,51 @@
-# Moto::UpdatePhysic(float) near miss
+# Moto::UpdatePhysic(float) research
+
+## Update 2026-12-26 (Round 38, r38-w7): matched, 8260 bytes
+
+`_ZN4Moto12UpdatePhysicEf` (0x341c20) is byte-exact in `tu-moto`. Attempts: 6 in this visit, 33 in total. The sections below are the history of the
+near misses. The old source file is removed; "saved form" there means form 25.
+
+| Form | Change | Bytes | Lines |
+|---|---|---:|---:|
+| 28 | Form 25 with the names of "Next", contact tests through `getMaterial()`, `!physics->blocked` read directly, a `bool` handbrake helper | 8262 | 74 |
+| 29 | `isBlocked()` again, the two products of the wall test as named values, the handbrake as a `float` and then an `int`, `wall.set()`, less `getDriver()` | 8262 | 22 |
+| 30 | Form 29 with plain `driver` in the player's friction test | 8260 | 28 |
+| 31 | Form 29 with plain `driver` in the steering and the lean | 8260 | 17 |
+| 32 | Form 31 with `getMaterial()` for all normals and `previousVelocity = velocity = Vector3(0, 0, 0)` | 8262 | 29 |
+| 33 | Form 32 with a reference for each contact surface and `b2Vec2(force.X, force.Y)` in the wall block | 8260 | 0 |
+
+"Lines" are counted as in Round 37. In forms 28 to 32 the number includes up to 13 lines of literals that only differ before relocation; form 33 is given without them.
+The code of forms 30 and 31 differed only in the order of operands.
+
+What solved the last points of Round 37:
+
+- 0x1e4a (the zero of the wall stop, the only size difference): a tie in the register allocator. The zero stored in the stop block and the zero of the wheel loop
+  had the same weighted frequency (5), and a tie goes to the higher allocno number. The loop block had a frequency of 48; it needs 50 or more. The test
+  `a.dotProduct(w) < 0 || b.dotProduct(w) < 0` with inline calls stores its result in a `bool`, which is estimated at 50 percent. With the two products
+  in named values there is no `bool`, the arm gets 75 percent, and the loop zero is served first.
+- 0x1cde (the inverted branch): GCC threads the test of an inline helper over several passes. A `bool` or an `int` result becomes a plain comparison in `phiopt1`, and the threaded branch
+  then has 100 percent. A `float` result that is converted to `int` is not touched by `phiopt1`. `vrp1` threads the outer zero and `dom1` the inner values, and the branch
+  keeps the 28 percent of `controlMode == 1`. The helper is inferred.
+- 0x1092 (`physics` and the static exchanged): PRE inserts loads in the order of their value numbers. The address of the material has to come from inside an inline call (`getMaterial()`).
+- Operand order: `esra` takes the names that `ccp1` and `forwprop1` released, in a fixed order. A sum or product of two names prints the lower name first, and the library call gets the operands in
+  that printed order. This corrects the rule in "Rules for the names" below. The second contact block takes its names before the first one.
+
+Names released by some statements, measured from the dumps (early: before the limit of the speed, late: between the wall test and the contacts):
+
+| Statement | Early | Late | New scalars |
+|---|---:|---:|---:|
+| `getDriver()` | 1 | 0 | 0 |
+| `getMaterial(i)` for a normal | 0 | 2 | 0 |
+| `getMaterial(i)` directly in a condition | 1 | 2 | 0 |
+| the same through a reference local | 0 | 2 | 0 |
+| `a = b = Vector3(0, 0, 0)` for two members | 2 | 2 | 3 |
+| `b2Vec2(x, y)` as an argument | 0 | 1 | 2 |
+| `wall = v` in place of `wall.set(v)` | 0 | 1 | 0 |
+
+Inferred parts, all marked in the source: `getHandbrakeAmount()` and `getHandbrake()`, `getWheel()`, `getDrag()`, the empty `rearWheel`, and the two named products of the wall test. The choice between `driver` and `getDriver()`
+and between `material[i]` and `getMaterial(i)` leaves no code of its own; it is only supported by the operand order.
+
+# History: near miss
 
 - Symbol: `_ZN4Moto12UpdatePhysicEf`, retail 0x341c20 (Thumb), 8260 bytes.
 - Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 25 (see Round 37). It is not selected in the unit.
