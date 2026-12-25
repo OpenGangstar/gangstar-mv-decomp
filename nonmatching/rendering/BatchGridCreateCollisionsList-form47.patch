@@ -1,0 +1,237 @@
+--- a/BatchGridCreateCollisionsList.cpp
++++ b/BatchGridCreateCollisionsList.cpp
+@@ -1,6 +1,6 @@
+ // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
+ // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
+-// candidate (attempt 29, compile with -finline-limit=186) added.
++// candidate (attempt 47, compile with -finline-limit=180) added.
+ //
+ // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
+ // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
+@@ -1221,6 +1221,45 @@
+     return acosf((a + b - c) / (2.0f * sqrtf(a) * sqrtf(b))) * (180.0f / 3.14159265f);
+ }
+ 
++// A corner of a collision triangle or quad: its index in the vertex buffer and its position.
++struct SCollisionCorner {
++    SCollisionCorner() : index(0xffff) {}
++    unsigned short index;
++    glitch::core::vector3df position;
++};
++
++// Adds the free corner of a coplanar neighbour to the triangle a, b, c when the two form a convex
++// quad. Returns whether d is set. Inferred: retail has no symbol for it.
++static bool addCorner(const SCollisionCorner& corner, const glitch::core::vector3df& ab, const glitch::core::vector3df& ac,
++                      const SCollisionCorner& a, SCollisionCorner& b, SCollisionCorner& c, SCollisionCorner& d)
++{
++    if (corner.index == 0xffff)
++        return false;
++    // Barycentric coordinates of the corner: the quad is convex when exactly one
++    // of them is negative.
++    const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
++    const float wa = ((corner.position.X - b.position.X) * (b.position.Y - c.position.Y) - (b.position.X - c.position.X) * (corner.position.Y - b.position.Y)) * scale;
++    const float wb = ((corner.position.X - c.position.X) * (c.position.Y - a.position.Y) - (c.position.X - a.position.X) * (corner.position.Y - c.position.Y)) * scale;
++    const float wc = ((corner.position.X - a.position.X) * (a.position.Y - b.position.Y) - (a.position.X - b.position.X) * (corner.position.Y - a.position.Y)) * scale;
++    if (wa < -0.01f) {
++        if (!(wb < 0.01f || wc < 0.01f)) {
++            d = c;
++            c = corner;
++        }
++    } else if (wb < -0.01f) {
++        if (!(wa < 0.01f || wc < 0.01f)) {
++            d = corner;
++        }
++    } else if (wc < -0.01f) {
++        if (!(wb < 0.01f || wa < 0.01f)) {
++            d = c;
++            c = b;
++            b = corner;
++        }
++    }
++    return d.index != 0xffff;
++}
++
+ // Lists the collision triangles of a compiled segment. Small, thin and steep triangles are
+ // left out, and two coplanar triangles with a common side that form a convex quad become
+ // one quad.
+@@ -1241,11 +1280,7 @@
+     TriangleVector merged;
+     for (int i = 0; i < count; ++i) {
+         bool isMerged = false;
+-        // Inferred: the exit test stands inside the loop so that the exit without a hit comes first
+-        // at the join behind it (round 38).
+-        for (unsigned int k = 0;; ++k) {
+-            if (k >= merged.size())
+-                break;
++        for (unsigned int k = 0; k < merged.size(); ++k) {
+             if (merged[k] == i) {
+                 isMerged = true;
+                 break;
+@@ -1254,21 +1289,20 @@
+         if (isMerged)
+             continue;
+ 
+-        unsigned short ia = indices[i * 3];
+-        unsigned short ib = indices[i * 3 + 1];
+-        unsigned short ic = indices[i * 3 + 2];
+-        unsigned short id = 0xffff;
+-        vector3df a;
+-        vector3df b;
+-        vector3df c;
+-        vector3df d;
+-        transform.transformVect(a, positions[ia]);
+-        transform.transformVect(b, positions[ib]);
+-        transform.transformVect(c, positions[ic]);
+-
+-        vector3df ab = b - a;
+-        vector3df ac = c - a;
+-        vector3df bc = c - b;
++        SCollisionCorner a;
++        SCollisionCorner b;
++        SCollisionCorner c;
++        SCollisionCorner d;
++        a.index = indices[i * 3];
++        b.index = indices[i * 3 + 1];
++        c.index = indices[i * 3 + 2];
++        transform.transformVect(a.position, positions[a.index]);
++        transform.transformVect(b.position, positions[b.index]);
++        transform.transformVect(c.position, positions[c.index]);
++
++        vector3df ab = b.position - a.position;
++        vector3df ac = c.position - a.position;
++        vector3df bc = c.position - b.position;
+         normal = ab.crossProduct(ac);
+         ab.Z = 0.0f;
+         ac.Z = 0.0f;
+@@ -1282,11 +1316,14 @@
+             continue;
+         normal.normalize();
+ 
+-        int j;
++        int j = 0;
+         if (i < count - 1) {
+-            const vector3df center((a.X + b.X + c.X) * (1.0f / 3.0f), (a.Y + b.Y + c.Y) * (1.0f / 3.0f),
+-                                   (a.Z + b.Z + c.Z) * (1.0f / 3.0f));
+-            for (j = i + 1; j < count; ++j) {
++            const vector3df center((a.position.X + b.position.X + c.position.X) * (1.0f / 3.0f),
++                                   (a.position.Y + b.position.Y + c.position.Y) * (1.0f / 3.0f),
++                                   (a.position.Z + b.position.Z + c.position.Z) * (1.0f / 3.0f));
++            for (j = i + 1;; ++j) {
++                if (j >= count)
++                    break;
+                 vector3df p;
+                 vector3df q;
+                 vector3df r;
+@@ -1296,73 +1333,38 @@
+ 
+                 // The corner of the other triangle that is not on the common side, when both
+                 // triangles are coplanar.
+-                unsigned short other = 0xffff;
+-                vector3df point;
+-                if ((c == r && a == p) || (c == p && a == r)) {
++                SCollisionCorner other;
++                if ((c.position == r && a.position == p) || (c.position == p && a.position == r)) {
+                     const float side = (q - center).normalize().dotProduct(normal);
+                     if (side > -0.05f && side < 0.05f) {
+-                        other = indices[j * 3 + 1];
+-                        point = q;
++                        other.index = indices[j * 3 + 1];
++                        other.position = q;
+                     }
+-                } else if ((a == p && b == q) || (a == q && b == p)) {
++                } else if ((a.position == p && b.position == q) || (a.position == q && b.position == p)) {
+                     const float side = (r - center).normalize().dotProduct(normal);
+                     if (side > -0.05f && side < 0.05f) {
+-                        other = indices[j * 3 + 2];
+-                        point = r;
++                        other.index = indices[j * 3 + 2];
++                        other.position = r;
+                     }
+-                } else if ((b == q && c == r) || (b == r && c == q)) {
++                } else if ((b.position == q && c.position == r) || (b.position == r && c.position == q)) {
+                     const float side = (p - center).normalize().dotProduct(normal);
+                     if (side > -0.05f && side < 0.05f) {
+-                        other = indices[j * 3];
+-                        point = p;
++                        other.index = indices[j * 3];
++                        other.position = p;
+                     }
+                 }
+-                if (other != 0xffff) {
+-                    // Barycentric coordinates of the corner: the quad is convex when exactly one
+-                    // of them is negative.
+-                    const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
+-                    const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * scale;
+-                    const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * scale;
+-                    const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * scale;
+-                    if (wa < -0.01f) {
+-                        if (!(wb < 0.01f || wc < 0.01f)) {
+-                            id = ic;
+-                            d = c;
+-                            ic = other;
+-                            c = point;
+-                        }
+-                    } else if (wb < -0.01f) {
+-                        if (!(wa < 0.01f || wc < 0.01f)) {
+-                            id = other;
+-                            d = point;
+-                        }
+-                    } else if (wc < -0.01f) {
+-                        if (!(wb < 0.01f || wa < 0.01f)) {
+-                            id = ic;
+-                            d = c;
+-                            ic = ib;
+-                            c = b;
+-                            ib = other;
+-                            b = point;
+-                        }
+-                    }
+-                }
+-                if (id != 0xffff)
++                if (addCorner(other, ab, ac, a, b, c, d))
+                     break;
+             }
+-        } else {
+-            // Inferred: GCC folds this away early, but it puts the exit of the loop first at the join behind it,
+-            // which retail's block order needs.
+-            id = 0xffff;
+         }
+ 
+         // The four sides stand before the test of id. This is inferred from the retail listing:
+         // it keeps the join from being threaded until after the tree sink pass.
+-        const vector3df sideAB = b - a;
+-        const vector3df sideBC = c - b;
+-        const vector3df sideCD = d - c;
+-        const vector3df sideDA = a - d;
+-        if (id != 0xffff) {
++        const vector3df sideAB = b.position - a.position;
++        const vector3df sideBC = c.position - b.position;
++        const vector3df sideCD = d.position - c.position;
++        const vector3df sideDA = a.position - d.position;
++        if (d.index != 0xffff) {
+             merged.push_back(j);
+             vector3df sides[4];
+             float lengths[4];
+@@ -1402,15 +1404,15 @@
+                 continue;
+         }
+ 
+-        ia -= firstVertex;
+-        ib -= firstVertex;
+-        ic -= firstVertex;
+-        if (id != 0xffff)
+-            id -= firstVertex;
++        a.index -= firstVertex;
++        b.index -= firstVertex;
++        c.index -= firstVertex;
++        if (d.index != 0xffff)
++            d.index -= firstVertex;
+         if (normal.Z <= -0.17364822f)
+-            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, false));
++            ext->vertexIndices.push_back(SCollisionVertexIndex(a.index, b.index, c.index, d.index, false));
+         else if (normal.Z >= 0.17364822f)
+-            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, true));
++            ext->vertexIndices.push_back(SCollisionVertexIndex(a.index, b.index, c.index, d.index, true));
+         else
+             continue;
+         ++countcol;

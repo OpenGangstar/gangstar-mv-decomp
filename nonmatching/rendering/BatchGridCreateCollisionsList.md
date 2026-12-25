@@ -4,7 +4,8 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 43 attempts. Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
+Status: nonmatching, 49 attempts. Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
+corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
 
 | attempt | size | frame | instruction ratio | change |
@@ -453,3 +454,43 @@ None is better than attempt 34 (4796, 1555, 0.848 / 0.957, 385 / 154). That stay
 
 Next step: rebuild attempts 34 and 41 and compare the passes from 064t to 117t at the join behind the j loop and at the test of `d.index`, to find which copy of the join becomes the head of the triangle branch and where its frequency
 comes from. A form is worth compiling only when the block order simulator puts the triangle branch at the end with the versions above unchanged.
+
+## Round 41 (2026-12-26, r41-w5): attempts 44 to 49, forty-nine in total, parked
+
+Attempts 34 and 41 were rebuilt unchanged first and gave the figures of the tables above. The unit in `src` is unchanged and no linked run was made. The columns are those of round 38.
+
+| attempt | change | limit | size | differ | ratio | lines |
+|---|---|---|---|---|---|---|
+| 44 | attempt 41 with the j loop as `for (j = i + 1;; ++j) { if (j >= count) break; ...` | 186 | 4820 | 2295 | 0.604 / 0.895 | 1070 / 352 |
+| 45 (patch) | attempt 34 with that loop, no else arm, the four corners in one struct `SCollisionQuad`, no helper | 186 | 4800 | 1576 | 0.838 / 0.936 | 423 / 234 |
+| 46 | attempt 45 with four separate `SCollisionCorner` variables | 186 | 4796 | 1454 | 0.834 / 0.957 | 428 / 151 |
+| 47 (patch) | attempt 44 with the choice of the free corner in the caller (`SCollisionCorner other`) and only the barycentric test in a helper `addCorner`, which tests `corner.index` first and returns `d.index != 0xffff` | 180 | 4808 | 1539 | 0.847 / 0.955 | 403 / 161 |
+| 48 | attempt 47 with the test of `other.index` in the caller (`&&`), and the helper ending in `if (d.index == 0xffff) return false; return true;` | 178 | 4816 | 1837 | 0.711 / 0.831 | 903 / 652 |
+| 49 | attempt 48 with the result ignored and `if (d.index != 0xffff) break;` in the caller | 178 | 4824 | 2515 | 0.515 / 0.687 | 1650 / 1207 |
+
+**Why the triangle branch moves (confirmed).** It is the order of the edges into the join behind the j loop. vrp2 (116t) threads all edges into that join. The target of the join's first edge keeps the original block and the frequency of that
+edge alone; the other target becomes a copy with the proper sum.
+
+- In attempt 34 the exit of the loop condition comes first. The head of the triangle branch keeps the original block with frequency 4, and the block goes to the end of the function as in retail.
+- In attempt 41 the `break` edge comes first. The triangle branch is the copy with frequency 12 and is laid out inline at 0x55a. With 0 and 4 put into the dump of attempt 41, the block order simulator gave retail's order.
+- The order in attempt 41 comes from an empty forwarder block at the join, which is removed at 028t; that swaps the first two edges. Writing the loop condition as a `break` in the body turns the order round. Attempts 44, 45 and 47 have
+  retail's place for the triangle branch for this reason.
+- In attempt 49 the leftover test at the end of the helper makes a second copy of the `break` edge, which comes first again.
+
+**Helper and registers of the j loop.** In attempts 38 to 44 `point` is a local of the inlined helper, and copyrename merges it with `c`. Retail keeps the two apart, so the free corner is a variable of the caller. Attempt 47 has it there, and the
+operands of all corner comparisons are in retail's order.
+
+**Spill slots.** The slots of the j loop agree with retail in attempts 34 and 45 except for two exchanges, 32/36 and 196/204, both between values of equal frequency. This supports the block frequencies of attempt 34: 50 percent for every
+barycentric test and 62 for the block that computes the coordinates. In attempts 44 and 47 that block has 69, in attempts 48 and 49 it has 44.
+
+**Versions in 073.** In attempt 45 only `c.Y` (807) and `c.Z` (769) are too low. These are the names of the vrp1 assertions `i < count` and `ext != 0`. The assertions take their names from those that copyprop2 (062) frees, starting with the
+code at the end of the function. In attempt 46 `c.X` and `b.Z` are too low and `b.X` is too high. In attempt 47 all six are right.
+
+**What is left in attempt 47:** the slot exchanges; the copies and registers around 0xa40, 0xb76 and 0xd62; the thin-quad `continue`, which has its own block at 0x1290 in retail and in attempt 45; and the second `push_back`, which retail keeps
+apart (two calls of `memcpy`) while attempts 46 and 47 share its end with the first.
+
+The helper is inferred; no retail symbol shows it. Its size is 88 to 91 insns, so it is inlined after the profile only with a limit of about 180 or less. That is inside the range of 157 to 189 found in round 35. No linked run was made with 180 or 178.
+Sizes and profiles of helper variants were read from scratch copies of the unit, with `CreateCollisionsList` itself as in attempt 44 or 45 and the helpers as extra functions. These builds are not in the attempt count.
+
+Next step: keep the edge order and the versions of attempt 47, and bring the frequency of the block behind `other.index != 0xffff` from 69 to 62. Then look for what gives the thin-quad `continue` its own block: compare the versions of
+`merged$_M_start` on the two thin edges in attempts 45 and 47 (see round 38). A form that only moves the test of `other.index` between helper and caller has been tried (47, 48, 49).
