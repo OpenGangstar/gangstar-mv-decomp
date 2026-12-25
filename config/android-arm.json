@@ -27645,6 +27645,10 @@
         "_ZN21ManagedBroadPhasePair15getGroundHeightERKN6glitch4core8vector3dIfEE": {
           "kind": "code",
           "address": "0x2a3335"
+        },
+        "_Z20intersectRayTriangleRKN6glitch4core8vector3dIfEES4_PS3_RfRS2_": {
+          "kind": "code",
+          "address": "0x2a8dc9"
         }
       },
       "verification_mode": "miami_tu_v1",

@@ -1,5 +1,17 @@
 # intersectRayTriangle research
 
+## Update 2026-12-25: matched
+
+Byte-exact (1020 bytes) in `src/game/world/PhysicAttributes.cpp` without hints, attempt 11 (1 in round 30).
+
+**Cause of the last 6 bytes.** `edge2.dotProduct(qvec)` puts the lower SSA version first. The merged Z, Y and X components of `qvec`
+get recycled versions, last released name first. The first ccp pass walks each block backwards and releases dead names on the way, so
+names that die in the last block *before* `out = orig + dir * t` are reused before the address temporaries of that statement. The
+published Moller-Trumbore code ends with `u *= inv_det; v *= inv_det;`. Both results are dead here, they leave no instruction, and
+they release exactly the two low versions that retail shows.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive source for `_Z20intersectRayTriangleRKN6glitch4core8vector3dIfEES4_PS3_RfRS2_`
 (0x2a8dc9, 1020 bytes). No credit. Reconstructed from Miami retail assembly:
 two-sided Moller-Trumbore test (deferred division) with EPSILON 1e-6,
