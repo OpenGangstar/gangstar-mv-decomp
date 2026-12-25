@@ -171,3 +171,9 @@ Tools of the round 35 list that were checked:
   The two sums with `0.0f` show that a whole vector is built, and the constructor's parameter is a variable of its own, so this does not apply.
 - Constructor labels separate the height but hide the call from the prediction (attempts 7, 10 and 12).
 - Late inlining is the confirmed cause (attempt 15); no helper with a larger body is known.
+
+## Round 36, 2026-12-25 (r36-w3): rebuilt, no attempt used (15 in total), parked
+
+Attempt 8 was rebuilt in the present unit: 464 bytes against 472, 177 different, 26 of 26 calls, the last comparison `__aeabi_fcmpge` here and `__aeabi_fcmple` in retail.
+The helper `raisedPoint` of the matched `PointCollisionDistance` was considered for the moved point. It takes three vectors and adds twice per component; retail adds once here, so it is not
+the helper that is missing.

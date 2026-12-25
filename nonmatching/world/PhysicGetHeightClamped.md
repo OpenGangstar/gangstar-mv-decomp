@@ -176,3 +176,18 @@ Tools of the round 35 list, checked against the four conditions of round 32:
   block. This alone does not make `unknown200` true with 61 percent, the fourth condition. Two or three inferred devices at once were not compiled.
 
 Next: put these frequencies into the block order simulator before a compile.
+
+## Round 36, 2026-12-25 (r36-w3): redundant test simulated, no attempt used (21 in total), parked
+
+Attempt 14 was rebuilt in the present unit: 728 bytes, 115 different, 45 of 45 calls. The block at the end is the copy `mov r4, sl` that belongs to the
+`maxHeight` tests (0x162 in ours, 0x2c4 in retail). The copy that belongs to the plane tests already has its place.
+
+The redundant test proposed in round 35 was put into the block order simulator before a compile. The simulator reproduces attempt 14. The scan varied the surface
+test, the test of the result, the first two plane comparisons, the `unknown200` test, the ground comparison and the frequency of the `unknown200` block.
+
+- No case with a colder `unknown200` block alone gives retail's order.
+- The smallest sets need three changes together: the `unknown200` block at about 36 percent of the main path, `unknown200` true with 61 percent, and either the surface test at
+  19 to 28 percent or the test of the result at 28 percent. The other sets need both of the first two plane comparisons changed (61 and 72 percent, or 72 and 61) and the block at 18 percent.
+
+This confirms the four conditions of round 32 apart from the plane comparison itself, which may stay at 50 percent. A redundant test gives only one of the three
+changes, so it was not compiled. Next: one construct that makes the `unknown200` block colder and `unknown200` likelier at the same time.

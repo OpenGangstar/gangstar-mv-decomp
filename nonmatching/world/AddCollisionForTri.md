@@ -145,3 +145,12 @@ last uses of Y and Z. That component (cost 7128, 9 conflicts, priority 792) is p
 The instructions and their order agree, apart from the order of a few register moves.
 
 Call targets: 62 of 62. Tools checked: aligned listing, allocator dump. Next step: a form in which the Y component of the second edge has two conflicts more.
+
+## Round 36, 2026-12-25 (r36-w3): rebuilt, no attempt used (15 in total), parked
+
+Form 13 was rebuilt in the present unit with the corrected accessor (index read first): 1020 bytes, 381 different, 62 of 62 calls, no other matched function changed. The
+two callers of the accessor with the cliff row use `packedVertex` in that build.
+
+The three components of p0 are pushed with the priorities 650 (Z), 687 (Y) and 727 (X), and the Y component of the second edge with 792 right after them, as in
+round 35. That component is born and dies at the same instructions in retail as in ours, so its two missing conflicts cannot come from the order of the
+arithmetic. They need another value that is alive at the same time and that leaves no instruction. None was found.

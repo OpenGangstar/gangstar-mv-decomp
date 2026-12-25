@@ -161,3 +161,9 @@ second part of the next step of round 34 (uses of the address in the corner code
 the address of `first` need fewer uses.
 
 Tools checked: aligned listing, call targets (87 of 87), allocator dump. No form follows from them.
+
+## Round 36, 2026-12-25 (r36-w3): rebuilt, no attempt used (16 in total), parked
+
+The patch still applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` on the present unit (line offsets only, use `patch -p1`; `git apply` refuses it
+alone). It gives 1,872 bytes, 1,327 different, 87 of 87 calls, and no other matched function changes. The allocator dump shows no new cause; the open point of round 35 stands: `this` and
+the address of `first` need fewer uses.

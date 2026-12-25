@@ -223,3 +223,23 @@ Form 13 was rebuilt with dumps: 4542 bytes, the same 9 different. The patch is u
 Tools of the round 35 list that were checked: the Derived* to Base* conversion (the function converts no pointer), a local in front of the loop
 (it has one definition, so it gets no PHI in the header), plain `bool` locals and joined tests (attempts 11 and 12), by-value class arguments (already in the form),
 late inlining of `crossProduct` (attempt 7). The other tools change block frequencies, and those agree already.
+
+## Round 36, 2026-12-25 (r36-w3): rebuilt with dumps, no attempt used (16 in total), parked
+
+The saved patch applies to the present unit and was rebuilt unchanged: 4542 bytes, the same 9 different (0x724 to 0x732 and 0x797 to 0x7a1). It now also changes 4 bytes of the matched
+`GetRandomDestination`, by the shift of declaration numbers. A match has to compensate for that.
+
+The origin of the released names is now known. After the loop headers are copied, the clean-up merges six pairs of blocks, and every merge releases the names of the
+PHIs with one argument. The pair of loop 3 is merged last, so its names are on top: `1748, 8, 1942, 1943, 1744, 443, 449, 357, 677, 7`. The late SRA pass takes the first
+three for `bc.Y` and the next three for `bc.X`, each in the order header, latch join, exit join. The third of each group decides.
+
+By calculation from this list, each of these would give retail's operand order:
+
+- one more PHI in the header of loop 3, or one PHI name released after the last merge;
+- three names taken before `bc.Y`, which means that one component of `ab`, or `bc.Z`, is still alive behind the first loop at that pass;
+- PHIs of `bc.X` created before those of `bc.Y`;
+- the latch join of loop 3 numbered behind the exit join;
+- a third loop whose header is not copied, together with an `i` that is not the first PHI.
+
+Ruled out by the same calculation: a local for the count (retail reads it again), `while (++i < n)` from -1, a block with statements behind loop 3, an additional join block, one or four
+names taken before `bc.Y`, and additional reads or stores that the first dead code pass removes. No natural source for one of the fitting cases is known, so nothing was compiled.

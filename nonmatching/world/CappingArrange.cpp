@@ -1,8 +1,9 @@
-// Inactive research source; see CappingArrange.md. Uses the class views of
-// src/game/world/PhysicAttributes.cpp plus the members listed in the note.
+// Inactive research source (attempt 14); see CappingArrange.md. Uses the class views of
+// src/game/world/PhysicAttributes.cpp.
 
-// Orders a shape pair as (moving shape, capping shape). The capping shape is the one with a
-// batch segment of type 6; without one, or without a moving owner, both are null.
+// Orders a shape pair as (moving shape, capping shape). The capping shape is the first one with
+// a batch segment, if that segment has type 6; without one, or without a moving owner, both are
+// null.
 std::pair<b2Shape*, b2Shape*> CappingCollisionManager::arrange(b2Shape* first, b2Shape* second)
 {
     const PhysicsBodyData* data1 = static_cast<const PhysicsBodyData*>(first->GetBody()->GetUserData());
@@ -10,18 +11,19 @@ std::pair<b2Shape*, b2Shape*> CappingCollisionManager::arrange(b2Shape* first, b
     if (!data1 || !data2)
         return ShapePair(0, 0);
     intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
-    bool secondCapping = false;
+    b2Shape* capping;
+    const SSegmentExt* segment;
     if (data1->segmentIndex != -1) {
-        if (!mesh->getSegmentExt(data1->segmentIndex)->isCapping())
-            return ShapePair(0, 0);
+        capping = first;
+        segment = mesh->getExt(data1->segmentIndex);
     } else {
         if (data2->segmentIndex == -1)
             return ShapePair(0, 0);
-        secondCapping = mesh->getSegmentExt(data2->segmentIndex)->isCapping();
-        if (!secondCapping)
-            return ShapePair(0, 0);
+        capping = second;
+        segment = mesh->getExt(data2->segmentIndex);
     }
-    b2Shape* capping = secondCapping ? second : first;
+    if (segment->type != 6)
+        return ShapePair(0, 0);
     LevelObject* owner = data1->owner;
     if (!owner) {
         if (!data2->owner || !GameObjectManager::isCharacter(data2->owner))
