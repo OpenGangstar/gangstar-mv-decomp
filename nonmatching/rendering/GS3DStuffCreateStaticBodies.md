@@ -245,3 +245,17 @@ index `i` comes before the address of `turn`. Rounds 29 to 35 changed the arm as
 - The other solution of the simulation: the first loop at 1.1 to 1.2 times and the later two loops at 0.85 to 1.0 times today's frequency.
 
 Next: a natural form of the first polygon loop that is estimated at about 83 percent (tested at the top) or 79 percent (tested at the bottom), on top of attempt 22. A test that exists only for its estimate was not tried.
+
+## Round 38 (2026-12-26, r38-w2): nothing compiled, 22 attempts in total, parked
+
+Only the saved dumps and the allocator simulation of round 37 were used.
+
+- If only the first polygon loop is changed, its body still needs a frequency of about 4780 to 4860. In these loops the guessed number of iterations decides alone; the other estimates are printed as ignored. It gives
+  3, 4 or 5 times the frequency in front of the loop, so 4.8 times cannot come from it. Without a known array bound the call in the body counts too when the test is at the top (29 percent), which makes the loop colder.
+  With the test at the bottom that estimate is missing, and attempt 20 measured 7.1 times. No usual source form was found between these values.
+- The simulation has a second solution. It gives all of retail's high registers if the whole polygon arm has 1.20 to 1.24 times its present frequency (about 1200 to 1230 instead of 995) and the two later loops
+  stay near their present one (0.905 to 0.98 times at 1.20, up to 1.025 at 1.22 and 1.065 at 1.24). The circle arm may then have 0.78 or 1.0 times its present frequency.
+- 61 percent for the polygon arm and three rounds instead of four in the later loops would fit (1.22 and 0.915). These numbers are a calculation. No source is known that gives either of them. The 50 percent of today comes
+  from the joined result of the two `strstr` tests, where the call estimates of both arms cancel.
+
+Next: look for a form of the circle test that estimates the polygon arm at 60 to 62 percent. Without one, no further attempt is justified.
