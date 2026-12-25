@@ -243,14 +243,12 @@ Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and 
 | Function | Address | Size, compiled / retail | Differing | Attempts so far |
 |---|---|---|---|---|
 | `bindAnimation(AnimationInfo&, ISceneNode*, bool)` | 0x311134 | 328 / 328 | 1 | 7 |
-| `isTargetInRange(float, float)` | 0x3145c8 | 336 / 336 | 53 | 26, snippets included |
 | `moveTo(vector3d)` | 0x31c45c | 184 / 184 | 28, block order | at least 15, snippets included |
 
 - `bindAnimation`: the loop header is no longer copied. Only the operand order of the loop test at +0x62 differs:
   retail `cmp r8, r4` (end, iterator), ours `cmp r4, r8`. The same iterator gives the retail order in `dropAllInOne`,
   where the loop is written in the function itself and not in an inline helper.
-- `isTargetInRange`: the registers now agree (r5, r6). Only the clamp differs, from +0xf6. Retail places the test against
-  1.0 after the return and keeps `= -1.0f` in line. `glitch::core::clamp` still gives the opposite here.
+- `isTargetInRange`: matched in round 31, see `docs/matches/CharacterTargetRange-research.md`. `round21-misses.patch` held only this function and was removed.
 - `moveTo`: the vehicle test now has retail's `cmp r0, #0; beq; movs r0, #0; b`, and the argument is right. The block that
   calls `Stop()` and returns true follows the vehicle block at +0xa0, where retail has it first, at +0x8c.
 

@@ -2950,6 +2950,7 @@ public:
     static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
     void collisionWithVehicle(Vehicle* other, vector3df velocity);
     void useWeapon(bool held);
+    bool isTargetInRange(float range, float degrees);
     bool canInterruptCurrentClip() const;
     LevelObject* lastVictim() const { return m_lastVehicle; }
     LevelObject* lastAttacker() const { return target; }
@@ -9050,6 +9051,26 @@ bool Character::canBurst() const
     if (isInAVehicle())
         multiplier = 5;
     return now > burstStartTime + burstDelay + multiplier * burstDuration;
+}
+
+bool Character::isTargetInRange(float range, float degrees)
+{
+    bool within = false;
+    if (target) {
+        vector3df direction = target->GetPosition() - GetPosition();
+        if (direction.getLength() <= range) {
+            direction.normalize();
+            vector3df front = GetFront();
+            front.Z = direction.Z;
+            const float dot = direction.dotProduct(front);
+            const float angle = acosf(glitch::core::clamp(dot, -1.0f, 1.0f)) * (180.0f / 3.14159265358979323846f);
+            if (angle < degrees)
+                within = -degrees < angle;
+        }
+    }
+    if (within)
+        return true;
+    return false;
 }
 
 class IEvent {

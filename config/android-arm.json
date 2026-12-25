@@ -75346,6 +75346,10 @@
           "address": "0x313c79",
           "kind": "code"
         },
+        "_ZN9Character15isTargetInRangeEff": {
+          "address": "0x3145c9",
+          "kind": "code"
+        },
         "_ZN9Character5debugEPN6glitch5video12IVideoDriverE": {
           "kind": "code",
           "address": "0x314ca5"

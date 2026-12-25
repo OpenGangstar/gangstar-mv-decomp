@@ -1,4 +1,18 @@
-# Character::isTargetInRange (0x3145c8, 336 B) - nonmatching
+# Character::isTargetInRange (0x3145c8) research
+
+## Update 2026-12-25: matched
+
+Unit `tu-character`, 336 bytes, exact (round 31, r31-w2, 1 attempt in this visit, 28 in total). `nonmatching/characters/CharacterTargetRange.cpp` stays because
+`docs/matches/cross-game-functions.json` pins it; `round21-misses.patch` was removed.
+
+The function ends with `if (within) return true; return false;` and the whole calculation is inside `if (target)`. The block that joins the calculation then has two successors, so it
+is neither the return block nor a forwarder to it, and no edge into it gets the early return estimate. The target test gets 69.83% (pointer 85% and call 29%), the length test 29%, and the body
+2025. That number is odd, so the two sides of `dot < -1.0f` are no longer tied. The extra test disappears later: the constant paths are threaded in `vrp1`, and the last one becomes a plain
+comparison. This is the form of the source that rounds 29 and 30 looked for.
+
+## Earlier notes
+
+Character::isTargetInRange (0x3145c8, 336 B) - nonmatching
 
 Source: `CharacterTargetRange.cpp`, 336 / 336. Attempts: 6 (limit reached).
 
