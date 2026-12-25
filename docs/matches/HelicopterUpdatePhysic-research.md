@@ -9,7 +9,7 @@ Cause of the last two operand orders, from the `ssa` dumps with uids: GCC insert
 variables, which has 509 slots and is indexed by DECL_UID. The order therefore starts at the first uid above a multiple of 509. In the merged unit
 4581 (9 * 509) fell between the climb and the friction variables. In the older unit the break fell between two temporaries of the wheel loop. PHI
 order gives the SSA versions, and these give the operand order. The older state needs 262 to 381 more declarations (or 128 to 246 fewer). The
-Box2D part adds about 350. The full `b2Math.h` with `b2Vec3` would add 516, which is one full turn and changes nothing.
+Box2D part adds 338. The full `b2Math.h` with `b2Vec3` would add 516, which is one full turn and changes nothing.
 
 The rule for other functions: if a body is exact in one state of a unit and not in another, compare the uids (`-fdump-tree-ssa-uid`) modulo 509.
 

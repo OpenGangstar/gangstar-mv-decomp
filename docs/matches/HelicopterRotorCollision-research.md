@@ -1,5 +1,19 @@
 # Helicopter::handleRotorCollision
 
+## Update 2026-12-25: matched (form 13)
+
+All 1176 bytes match in `tu-helicopter`, linked at 0x33ff44. Two forms this visit, 13 in total. Both follow from the block frequencies
+(bbro dump, entry = 10000), starting from form 7:
+
+| Form | Change against form 7 | Differing bytes | What it did |
+|---|---|---:|---|
+| 12 | the `object == 0` arm first | 199 | the null test also gets the early return estimate, 85% becomes 90%: all registers right; the plane block (162) is now hotter than the `object == 0` block (154) and is placed before it |
+| 13 | form 12, and `hit` is set in every arm instead of returning after the two height tests | 0 | no early return estimate on the height tests, plane block 140, order as in retail |
+
+The assignment `hit = false` in the height arm leaves no code: jump threading sends the arm straight to the end. Its estimates stay behind.
+
+The earlier notes follow. The source file they name was removed because the unit holds the body now.
+
 - Symbol: `_ZN10Helicopter20handleRotorCollisionEP11LevelObject6b2Vec2P7b2Shape`, retail `0x33ff44`,
   1176 bytes, TU `Helicopter.cpp` (unit `tu-helicopter`).
 - Status: near match after 6 compiled forms, so it is at the attempt limit. No credit is claimed.

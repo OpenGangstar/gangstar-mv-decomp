@@ -65569,6 +65569,10 @@
           "kind": "code",
           "address": "0x33eeb5"
         },
+        "_ZN10Helicopter20handleRotorCollisionEP11LevelObject6b2Vec2P7b2Shape": {
+          "kind": "code",
+          "address": "0x33ff45"
+        },
         "_ZN10Helicopter17ResetBodyPositionEv": {
           "kind": "code",
           "address": "0x3403dd"
@@ -65737,6 +65741,16 @@
           "size": 148,
           "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
         },
+        "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
+          "address": "0x29d841",
+          "size": 52,
+          "sha256": "dc41db45f968f1991365fafadbc1b39479a7aed503bcdf967001d6a1ee40ab21"
+        },
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
+        },
         "_ZN6Player20addDistanceTravelledEfi": {
           "address": "0x32819d",
           "size": 240,
@@ -65862,6 +65876,11 @@
           "size": 108,
           "sha256": "cb76086fa8deb9c38645fa2e08cb76cbc9990e61aa44cff696582c90de7aa196"
         },
+        "_ZN7Vehicle7getMeshEv": {
+          "address": "0x345ac1",
+          "size": 4,
+          "sha256": "68d3b0c15dab971249281e462c8832009358b360143b445577a9d310e9d3ab41"
+        },
         "_ZN7VehicleC2Ev": {
           "address": "0x348e85",
           "size": 1094,
@@ -65906,6 +65925,21 @@
           "address": "0x30be21",
           "size": 282,
           "sha256": "1d8e033de109a17b3cd0731dca40f6ca2787fd8dd72df26c61818f9f37e203ad"
+        },
+        "_ZNK6glitch4core7plane3dIfE30getIntersectionWithLimitedLineERKNS0_8vector3dIfEES6_RS4_": {
+          "address": "0x33e44d",
+          "size": 386,
+          "sha256": "b3484d2435b75d6f249b5d811c6722685ee8ac21555041df83bf3ba79ac19321"
+        },
+        "_ZNK6glitch4core8aabbox3dIfE21intersectsWithSegmentERKNS0_6line3dIfEERfS7_": {
+          "address": "0x2a4615",
+          "size": 98,
+          "sha256": "da80303098c56f39397a6eb612232e3c9e1753bbb8676bd62177e37bfdfe6dfc"
+        },
+        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+          "address": "0x3e95a1",
+          "size": 14,
+          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
         },
         "_ZNK7Vehicle10isAirborneEv": {
           "address": "0x346519",
