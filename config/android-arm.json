@@ -75446,6 +75446,10 @@
           "kind": "code",
           "address": "0x317de1"
         },
+        "_ZN9Character14onAnimationEndEPS_N16AnimationManager4ClipE": {
+          "address": "0x318931",
+          "kind": "code"
+        },
         "_ZN9Character10drawWeaponEv": {
           "address": "0x318e99",
           "kind": "code"
@@ -75842,6 +75846,11 @@
           "size": 6,
           "sha256": "b39fa8dd891d38293a6df9490a74944f5f976d110a67e7d5f6c7b9a7dff1a03d"
         },
+        "_ZN15CControlManager6unlockEv": {
+          "address": "0x2c1129",
+          "size": 6,
+          "sha256": "146c17f2b8fab0c3d544a8181f1d26ba5e417b22455bede4740c5b9e0b6553cd"
+        },
         "_ZN15FactionsManager10isFriendlyEii": {
           "address": "0x321d89",
           "size": 40,
@@ -76051,6 +76060,11 @@
           "address": "0x32a70d",
           "size": 148,
           "sha256": "53c7443148a329fdb5c50773fdf705b35fae6de2cd9c692e02833d924a9782e2"
+        },
+        "_ZN6Weapon12reloadRocketEP11WeaponInfos": {
+          "address": "0x2c59a1",
+          "size": 164,
+          "sha256": "442436df7b12713562a87fbe5a9e0568dda3dc7323bafe8cfc61c3f8a43ebc02"
         },
         "_ZN6Weapon14stopShootSoundEv": {
           "address": "0x2c6d59",
@@ -76376,6 +76390,11 @@
           "address": "0x2c5525",
           "size": 4,
           "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+        },
+        "_ZNK6Weapon7getClipEv": {
+          "address": "0x2c5535",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
         },
         "_ZNK6Weapon7isMeleeEv": {
           "address": "0x2c55f1",
@@ -77393,6 +77412,11 @@
           "address": "0x5bcfec",
           "size": 644,
           "sha256": "8ed1f5b80d68810cb07009849705e291e807209bc075802b093671e5d02c820e"
+        },
+        ".rodata._ZN9Character14onAnimationEndEPS_N16AnimationManager4ClipE": {
+          "address": "0x5bcb24",
+          "size": 536,
+          "sha256": "d9a52b78c9858691412c5539c8b67d29f0a28e25849a078ca4331941886d1679"
         }
       },
       "static_initializer": {

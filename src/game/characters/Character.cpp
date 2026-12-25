@@ -5533,6 +5533,155 @@ void Character::useWeapon(bool held)
     }
 }
 
+// Called when an animation has ended. Returns whether it started the next one.
+bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip)
+{
+    bool result = false;
+    switch (clip.requestedAnim) {
+    case 0x5e:
+        character->applyDamage(character->maxHealth, 6, 0);
+        character->die(false, true);
+        // fall through
+    case 0x5f:
+    case 0x60:
+        character->state__f62 = FALL_NONE;
+        if (character->isCurrentPlayer())
+            Application::GetInstance()->controls->unlock();
+        break;
+    case 0x1a:
+    case 0x1b:
+    case 0x1c:
+    case 0x1d:
+    case 0x1e:
+        character->unknown1380 = 0;
+        character->fallDown();
+        break;
+    case 0x22:
+    case 0x23:
+    case 0x24:
+        character->coverRight = false;
+        character->coverPeekLeft = false;
+        character->coverPeekRight = false;
+        character->unknown1778 = true;
+        break;
+    case 0x25:
+        character->unknown1447 = false;
+        character->fallen = false;
+        break;
+    case 0x48:
+        character->movementFlags &= ~0x2000u;
+        character->movementFlags |= 0x4000;
+        break;
+    case 0x49:
+        character->setAnimation2(-1, 1.0f, false, 6, 125, 0);
+        break;
+    case 0x4a:
+    case 0x59:
+        if (character->movementFlags & 0x2000) {
+            character->movementFlags &= ~0x2000u;
+            character->movementFlags |= 0x4000;
+        }
+        break;
+    case 0x5c:
+    case 0x5d:
+        character->state__f62 = FALL_FREE;
+        character->unknown1117 = true;
+        break;
+    case 0x93:
+        if (character->GetPosition().Z - character->waterLevel < 300.0f) {
+            if (!character->hasFlag(0x80000) && !character->hasFlag(0x100000)) {
+                character->fallDown();
+            } else {
+                if (character->hasFlag(0x100000))
+                    character->state__f62 = FALL_FREE;
+                character->movementFlags &= ~0x180000u;
+                result = character->setAnimation2(83, 1.0f, false, 6, 125, 0);
+                character->unknown1452 = 0;
+                character->unknown1449 = false;
+                character->fallen = false;
+                if (character->isCurrentPlayer())
+                    Application::GetInstance()->controls->unlock();
+            }
+        } else {
+            character->state__f62 = FALL_FREE;
+            character->movementFlags |= 8;
+        }
+        character->movementFlags &= ~0x20u;
+        character->seatedInVehicle = false;
+        break;
+    case 0x94:
+        character->seatedInVehicle = true;
+        break;
+    case 0x97:
+    case 0x98:
+        character->seatedInVehicle = false;
+        break;
+    case 0x9c:
+    case 0x9d:
+    case 0x9f:
+        if (character->getVehicle() && character->getVehicle()->hasDoors()
+            && character->getVehicle()->isDoorClosed(true) && !character->getVehicle()->isDoorOpening(true)
+            && character->getVehicle()->isDoorClosed(false) && !character->getVehicle()->isDoorOpening(false))
+            character->hide();
+        break;
+    case 0x85:
+    case 0x86:
+        if (character->hasFlag(8)) {
+            if (character->isCurrentPlayer()) {
+                character->resetCollisions();
+                Application::GetInstance()->controls->unlock();
+            }
+            character->movementFlags &= ~8u;
+        }
+        break;
+    case 0x91:
+    case 0x92:
+        character->finishThrownOutOfVehicle();
+        break;
+    case 0x79:
+        if (character->getWeapon()) {
+            if (!character->isCurrentPlayer() && character->getWeapon()->getClip() > 0)
+                character->removeSubAnimation(125);
+            character->getWeapon()->reload((WeaponInfos*)character->getWeaponInfos());
+            if ((character->isCurrentPlayer() && character->getWeapon()->getWeaponType() == 14)
+                || (character->isCurrentPlayer() && character->getWeapon()->getWeaponType() == 15))
+                character->useWeapon(false);
+            else if (character->getWeapon()->getWeaponType() == 11)
+                character->getWeapon()->reloadRocket((WeaponInfos*)character->getWeaponInfos());
+            else if (character->getWeapon() && character->getWeapon()->getWeaponType() == 12)
+                character->getWeapon()->reloadGrenade((WeaponInfos*)character->getWeaponInfos());
+            else if (character->getWeapon() && character->getWeapon()->getWeaponType() == 13)
+                character->getWeapon()->reloadMolotov((WeaponInfos*)character->getWeaponInfos());
+            character->aiming = false;
+            character->weaponRaised = false;
+            character->lastCombatTime = Application::GetInstance()->subsystem->timer->getTime();
+        }
+        break;
+    default:
+        if (AnimationManager::getInstance()->getAnimation(character->animationSet, 0x4b) == clip.clipId) {
+            character->unknown1452 = 0;
+            character->unknown1449 = false;
+            character->fallen = false;
+            character->m_flinchVariant = -1;
+            character->lastCombatTime = 0;
+            character->aiming = false;
+            if (character->isCurrentPlayer()) {
+                if (character->hasFlag(0x40000)) {
+                    character->movementFlags &= ~0x40000u;
+                    CameraManager::getInstance()->enterMode(0, Player::s_player, 0.3f, 0);
+                }
+                Application::GetInstance()->controls->unlock();
+            }
+            if (character->isInDeepWater())
+                result = character->setAnimation2(134, 1.0f, false, 6, 125, 0);
+            else
+                result = character->setAnimation2(83, 1.0f, false, 6, 125, 0);
+        }
+        break;
+    }
+    return result;
+}
+
 inline bool Character::isDead() const
 {
     if (movementFlags & 0x4000)

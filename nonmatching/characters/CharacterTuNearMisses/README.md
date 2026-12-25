@@ -14,7 +14,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
-| `onAnimationEnd(Character*, Clip)` | 0x318930 | 1384 / 1384 | 99, order of two blocks | 13, three forms identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 10 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
@@ -34,9 +33,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   operators gives the same bytes as `../CharacterRoundCorner.cpp`. That is its fifth attempt.
 - `collisionWithVehicle`: matched in round 29, see `docs/matches/CharacterCollisionWithVehicle-research.md`. Leave its declarations out of the patches.
 - `updatePhysic`: matched in round 29, see `docs/matches/CharacterUpdatePhysic-research.md`. Leave its declarations out of the patches.
-- `onAnimationEnd`: in case 0x93 retail places `fallState = 2` out of line and keeps the flags word
-  loaded across it; ours has it inline and loads the flags again (4 bytes shorter). The blocks of
-  cases 0x79 and the default case after it are therefore in another order.
+- `onAnimationEnd`: matched in round 31, see `docs/matches/CharacterOnAnimationEnd-research.md`.
 - `setProperty`: matched in round 31, see `docs/matches/CharacterSetProperty-research.md`.
 - `getAttackableTarget`: matched in round 29, see `docs/matches/CharacterGetAttackableTarget-research.md`. Leave its declarations out of the patches.
 - `aim`: matched in round 30, see `docs/matches/CharacterAimBool-research.md`. Leave its declarations out of the patches.
@@ -223,9 +220,6 @@ Findings:
 - `useWeapon`: GCC puts the older SSA name first. `x = -right.X` before the sum makes the read of `right.X` older than the product. With the sum computed
   first, a snippet gives retail's load position and operand order exactly. Form proposed (high).
 - `calculateRotation`: see `../Character-calculateRotation-00313661/README.md`. Form proposed (medium).
-- `onAnimationEnd`: retail loads the flags again only in the arm that stores the state (partial redundancy elimination), so in the original the
-  compiler could not tell the two members apart either. Ours loads them again after the join. In a snippet with plain members there is no
-  second load at all. The shape that triggers the insertion was not found.
 - `moveOutOfVehicle`: see `../CharacterMoveOutOfVehicle.md`. Form proposed (high).
 
 ## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
@@ -308,7 +302,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 
 - Free recheck 2026-12-25 (not counted): `rotate`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 204/204, 11 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
-- Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.
 - Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 6384/6392, 1139 differing bytes.
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
@@ -332,27 +325,11 @@ since round 25. Its last difference was the order of seven stack slots, which de
   `index * 2` ip. Retail has `index * 2` in r0, the offset in r8 and the start in ip, so there the loop must weigh less compared with the blocks around it. It
   also ranks the count above the info pointer. No form that predicts this was found. Not compiled: a search in the function that sets `info` and breaks, followed by `if (!info)`.
 
-### Round 29: `onAnimationEnd` (0 attempts, only dumps and the block order simulation)
-
-- `onAnimationEnd` (total still 11): the saved form in today's unit gives 1380/1384, 252 differing. The PRE dump has the flags load of the join in `ANTIC_IN`, and its
-  translated value is available on the edge without the store, so the load is partially redundant, but GCC 4.4.0 inserts nothing in the arm with `state__f62 = 2`.
-  Retail does have that insertion. The flag tests already have the `hasFlag` form. No form follows from this, so nothing was compiled.
-
 ### Round 30: `grabAllInOne` (r30-w2, 1 attempt, total 7, parked)
 
 - The search was written in the function itself: `info = 0`, a loop that sets `info` and breaks, then `if (!info)` with `resize`, `new` and `Construct`. 328 / 332, 199 differing
   bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
   The helper form stays the best one (324 / 332, 189 differing).
-
-### Round 30: `onAnimationEnd` (r30-w2, 2 attempts, total 13, parked)
-
-- 12, now the saved form: **1384 / 1384, 99 differing bytes** (before: 1380, 252). Case 0x93 tests `if (!hasFlag(0x80000) && !hasFlag(0x100000)) fallDown(); else { ... }`. The insertion of the
-  flags load that earlier rounds looked for then happens, and the store of `FALL_FREE` is out of line as in retail. Only the order of two tail blocks is left: retail has the
-  `FALL_FREE` block (+0x4b4) before the `setAnimation2(134)` block (+0x4c0), ours has them the other way round.
-  Their frequencies are 58 (588 * 50% * 71% * 28%) and 59 (588 * 19.9% * 50%), so the order hangs on rounding. Retail needs 59 to 64 for the first or 33 to 58 for the second.
-- 13: cases 0x97 and 0x98 with separate, equal bodies, to change the weight of each case. 1384, 748 differing. The two are merged after the estimate and the merged block gets twice
-  the weight, so it is placed first. Retail's jump table has 16 targets besides the default and none that goes directly to the return, so the number of 17 targets is right.
-- Next idea: 72% and not 71% for the branch into the `else` part (59.3), or an estimate below 50% for the deep water test. No source form for either is known.
 
 ### Round 30: `getProperty` (r30-w2, 1 attempt, total 10, parked)
 
