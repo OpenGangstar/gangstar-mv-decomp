@@ -87090,6 +87090,10 @@
           "kind": "code",
           "address": "0x2fc745"
         },
+        "_ZN14ScriptCommands9RaceStart6updateEi": {
+          "kind": "code",
+          "address": "0x2fc79d"
+        },
         "_ZN14ScriptCommands13SystemStopSfx6updateEi": {
           "kind": "code",
           "address": "0x2fc8cd"
@@ -89994,6 +89998,32 @@
           "address": "0x2c552d",
           "size": 4,
           "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
+        },
+        "_ZN11CHudManager14activateScreenEv": {
+          "address": "0x2b5835",
+          "size": 12,
+          "sha256": "ca7b16aac0dc0188d9712d95713526ae53f376887883355c4368eb2c5a739b91"
+        },
+        "_ZN11CHudManager16deactivateScreenEv": {
+          "address": "0x2b5841",
+          "size": 12,
+          "sha256": "e15b5014ee2ec5adaa8eb5a9f873af26c84ca7086457dbd548ac2e215067e6b9"
+        },
+        "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+          "address": "0x354e09",
+          "size": 1132,
+          "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+        },
+        "_ZN4Race2goEv": {
+          "address": "0x2e7101",
+          "size": 6,
+          "sha256": "652e50334d7db132e21134268f7e0db38933a257db8d4ac10db86a6e1dc89854"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
         }
       },
       "external_globals": {
@@ -91274,6 +91304,9 @@
         },
         "g_forceStreamingSleep": {
           "got_slot": "0x676590"
+        },
+        "_ZN12StoryManager17s_raceTimeSecondsE": {
+          "got_slot": "0x674970"
         }
       },
       "local_rodata": {
@@ -91341,12 +91374,20 @@
           "address": "0x5bc7f4",
           "size": 88,
           "sha256": "7672415486a3f64ebfd200f76657dba653845f707fdc035b1bda699b6697ab1f"
+        },
+        ".rodata._ZL13secondsFormat": {
+          "address": "0x5d9ed8",
+          "size": 4,
+          "sha256": "876f0615b4ba02af6b66da0bd9dc12d705ee74346063cf6629255ad305b3e445",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
         }
       },
       "local_data": {
         ".bss": {
           "address": "0xaa5a18",
-          "size": 60,
+          "size": 72,
           "kind": "bss",
           "objects": [
             [
@@ -91378,6 +91419,11 @@
               40,
               20,
               "_ZZN14ScriptCommands36ObjectSetNearestWaterEdgeDestination5setupEvE9materials"
+            ],
+            [
+              60,
+              12,
+              "_ZZN14ScriptCommands9RaceStart6updateEiE6buffer"
             ]
           ]
         }

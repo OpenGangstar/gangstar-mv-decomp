@@ -13,11 +13,7 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 |---|---|---|---|---|
 | UpdateCheckpoint | 0x2fcf58 | 648/648 | 297 | block order and one register |
 | StoryWaitEscape::hasEscapedFrom | 0x2f9ff8 | 280/264 | 197 | GCC sinks the three subtractions |
-| RaceStart::update | 0x2fc79c | 300/304 | 95 | registers, and the .bss position of `buffer` |
 | ActorDriveBad::update | 0x2fd3b8 | 880/884 | 561 | see below |
-
-RaceStart::update forms tried here: a local for the remaining time, and references instead of
-pointers for the two managers. Neither gave the retail registers.
 
 Dialog::setup, ActorSetAnim2::setup and ActorWaitStop::skip have since been matched. The only change
 was the return type of the callee: `MenuManager::setText`, `Character::setAnimation2` and
@@ -82,7 +78,6 @@ allows named objects as parts of a shared `.rodata`.
 | StoryWaitEscape::hasEscapedFrom | 6 of 6 | five in StoryWaitEscapeHasEscapedFrom.md, and the `Vector3` form in the patch |
 | ActorDriveBad::update | 6 of 6 | see above |
 | Dialog::update | at least 5 | not established |
-| RaceStart::update | at least 5 | not established, for the same reason |
 
 No new form was compiled for the functions whose count is not established or is at the limit.
 
@@ -136,11 +131,6 @@ condition here joins calls. West Coast Hustle has no counterpart.
 
 ## Round 21 analysis (saved forms recompiled unchanged)
 
-- `RaceStart::update` (0x2fc79c): apart from the .bss buffer position, only registers differ. Retail has sound r7, menu r8, elapsed
-  sl; the saved form has elapsed r7, menu r8, sound sl. Elapsed costs 12,880 and sound and menu 11,576 each. Retail needs elapsed below
-  them, which needs a timer block frequency below about 4,470 (now a stale 6,100, because `||` with a call goes through a
-  temporary). Two test functions repeated this condition, one in the saved and one in the opposite polarity, and count as 2
-  attempts on top of the earlier ones (at least 5, exact number not established). The opposite polarity moved the start block out of line, unlike retail.
 - `UpdateCheckpoint` (0x2fcf58): retail returns true directly when the checkpoint is not complete, sets texts 12314 and 12315
   in the cases for types 44 and 57, and has one shared display block with a `text != -1` test that GCC did not thread. That
   needs a block of more than 15 statements or a separate block for the test. No natural form was found.
@@ -156,11 +146,12 @@ value from `vehicle` on the equal edge, and `ldr r3; adds r0, r3, #0` copies the
 `getLevel()` getter described above. No source form that separates the two variables is known. No proposal; no new form was
 compiled (6 of 6 used).
 
-Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (RaceStart::update) in today's `tu-script-commands`: 300/304, 98 differing bytes.
-
 Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (UpdateCheckpoint) in today's `tu-script-commands`: 648/648, 297 differing bytes.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/scripting/ScriptCommandsOpen.patch` (ActorDriveBad::update) in today's `tu-script-commands`: 880/884, 561 differing bytes.
 
 Update 2026-12-25: `ActorSetWeapon::setWeapon` and `Dialog::update` have been matched and are no longer in the patch. See
 `docs/matches/ActorSetWeapon-setWeapon-research.md`. The patch applies to the current `ScriptCommands.cpp`.
+
+Update 2026-12-25: `RaceStart::update` has been matched and is no longer in the patch. See
+`docs/matches/RaceStart-update-research.md`.

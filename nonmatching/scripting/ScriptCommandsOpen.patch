@@ -1,17 +1,6 @@
-diff --git a/src/game/scripting/ScriptCommands.cpp b/src/game/scripting/ScriptCommands.cpp
-index 3b862516..a92a8194 100644
 --- a/src/game/scripting/ScriptCommands.cpp
 +++ b/src/game/scripting/ScriptCommands.cpp
-@@ -22,6 +22,8 @@ class WeaponInfos;
- extern "C" int strcmp(const char*, const char*);
- extern "C" unsigned int strlen(const char*);
- extern "C" double sqrt(double);
-+extern "C" int sprintf(char* buffer, const char* format, ...);
-+extern "C" double sqrt(double);
- extern "C" void* memmove(void*, const void*, unsigned int);
- extern "C" long lrand48();
- 
-@@ -75,6 +77,7 @@ public:
+@@ -77,6 +77,7 @@
      }
  
      T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
@@ -19,7 +8,7 @@ index 3b862516..a92a8194 100644
  
      T X, Y, Z;
  };
-@@ -260,6 +263,7 @@ public:
+@@ -262,6 +263,7 @@
      enum Type {
          TYPE_CHARACTER = 8,
          TYPE_PLAYER = 11,
@@ -27,7 +16,7 @@ index 3b862516..a92a8194 100644
          TYPE_CHECKPOINT = 22                // name provisional
      };
  
-@@ -317,6 +321,7 @@ public:
+@@ -319,6 +321,7 @@
      virtual void debug(glitch::video::IVideoDriver* driver);
      virtual void playSFX(int sound);
  
@@ -35,19 +24,19 @@ index 3b862516..a92a8194 100644
      bool isEnabled() const;
      void showHighlight(int mode);
  
-@@ -421,9 +426,10 @@ public:
+@@ -423,9 +426,10 @@
      void setTurnDirection(Vector3 direction);
      void startTurn(float speed);
      void setNextAnimation2(int animation, float speed, bool loop, int blend, int priority);
 +
      void allowCatchup();
--    void attachProp(const Prop* prop);
-     int getNameStrID() const;
-+    void attachProp(const Prop* prop);
++    int getNameStrID() const;
+     void attachProp(const Prop* prop);
+-    int getNameStrID() const;
      void bumpManeuver();
      void changeWeapon(int weapon);
      bool canFightPlayer() const;
-@@ -510,7 +516,8 @@ public:
+@@ -512,7 +516,8 @@
      unsigned char climbLow;                 // +0x458, name provisional
      bool climbHigh;                         // +0x459, name provisional
      bool exitingClimb;                      // +0x45a, name provisional
@@ -57,7 +46,7 @@ index 3b862516..a92a8194 100644
      int vehicleEntryState;                  // +0x460, name provisional
      unsigned char unknown464[0x4c0 - 0x464];
      bool guarding;                          // +0x4c0, name provisional
-@@ -622,7 +629,9 @@ public:
+@@ -624,7 +629,9 @@
      void stopDriving(bool instant);
      void storePosition();
  
@@ -68,7 +57,7 @@ index 3b862516..a92a8194 100644
      int previousWeapon;                     // +0x724, name provisional
      unsigned char unknown728[0x749 - 0x728];
      bool targetLocked;                      // +0x749
-@@ -702,6 +711,7 @@ public:
+@@ -704,6 +711,7 @@
      void openDoor(bool left);
      void removePassenger(Character* passenger);
      void explode(bool damage, bool sound);
@@ -76,7 +65,7 @@ index 3b862516..a92a8194 100644
      VehicleWheel* getWheel(int index);
      int getWheelCount() const { return wheelCount; }
      void mobilize();
-@@ -714,12 +724,18 @@ public:
+@@ -716,12 +724,18 @@
      int wheelCount;                         // +132
      unsigned char unknown088[0x180 - 136];
      unsigned int vehicleFlags;              // +0x180
@@ -96,23 +85,7 @@ index 3b862516..a92a8194 100644
  };
  
  class AIController {
-@@ -853,6 +869,7 @@ public:
-     bool isPlayerWinner() const;
-     void ready();
-     void reset();
-+    void go();
-     void setPlayerPath(const Path* path);
- };
- 
-@@ -873,6 +890,7 @@ class StoryManager {
- public:
-     static StoryManager* getInstance();
-     static int s_raceTimer;
-+    static int s_raceTimeSeconds;
- 
-     void addEscapeTarget(LevelObject* object, int distance);
-     void addHitTarget(LevelObject* object);
-@@ -902,10 +920,17 @@ struct Radio {
+@@ -906,6 +920,11 @@
      bool playing;                           // +96, name provisional
  };
  
@@ -124,13 +97,7 @@ index 3b862516..a92a8194 100644
  class CHudManager {
  public:
      static CHudManager* s_hudManager;
-     static void displayOnMinimap(LevelObject* object, bool show, bool blink);
-+    void activateScreen();
-+    void deactivateScreen();
-     void blink(int element);
-     void hide();
-     void show();
-@@ -915,6 +940,8 @@ public:
+@@ -921,6 +940,8 @@
  
      unsigned char unknown00[116];
      Radio* radio;                           // +116, name provisional
@@ -139,15 +106,7 @@ index 3b862516..a92a8194 100644
  };
  
  class MenuState {
-@@ -942,6 +969,7 @@ public:
-     void hideDialogArrow();
-     void popAll(bool instant);
-     bool setText(eText text, int value, int* arguments);
-+    bool setText(eText text, const char* value, int* arguments);
-     void showDialogArrow();
-     void setTutorialIds(int first, int second);
-     void showTutorial();
-@@ -1133,6 +1161,22 @@ namespace ECinematics_hud {
+@@ -1140,6 +1161,22 @@
  enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
  }
  
@@ -170,7 +129,7 @@ index 3b862516..a92a8194 100644
  class ScriptManager {
  public:
      enum State {
-@@ -1149,6 +1193,10 @@ public:
+@@ -1156,6 +1193,10 @@
      static bool s_useSnipingTransition;
  
      void WaitForStreaming(bool wait);
@@ -181,10 +140,12 @@ index 3b862516..a92a8194 100644
      void addRandomAnimation(Character* character, int animation, int weight);
      int areBlockingCommandsSkipped() const;
      bool canSkipDialog() const;
-@@ -6881,6 +6929,114 @@ ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>
- {
- }
+@@ -6886,6 +6927,114 @@
  
+ ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>(owner)
+ {
++}
++
 +bool ActorDriveBad::update(int elapsed)
 +{
 +    Vehicle* vehicle = Player::s_player->getVehicle();
@@ -291,12 +252,10 @@ index 3b862516..a92a8194 100644
 +        return true;
 +    }
 +    return false;
-+}
-+
+ }
+ 
  void ActorDriveBad::setup()
- {
-     target = 0;
-@@ -9840,6 +9996,20 @@ StoryWaitEscape::StoryWaitEscape(Script* owner) : ScriptCommand<Data::StoryWaitE
+@@ -9847,6 +9996,20 @@
  {
  }
  
@@ -317,10 +276,12 @@ index 3b862516..a92a8194 100644
  void StoryWaitEscape::setup()
  {
  }
-@@ -9966,6 +10136,75 @@ void StoryWaitCheckpoint::skip()
+@@ -9971,6 +10134,75 @@
+     Player::s_player->teleportTo(object);
+     ScriptManager::getInstance()->objectiveText = -1;
      CHudManager::displayOnMinimap(object, false, true);
- }
- 
++}
++
 +inline bool isType(const LevelObject* object, LevelObject::Type type)
 +{
 +    return LevelObject::s_type[object->typeIndex] == type;
@@ -388,48 +349,6 @@ index 3b862516..a92a8194 100644
 +        Player::s_player->unknown700 = 0;
 +    }
 +    return result;
-+}
-+
- bool StoryWaitCheckpoint::update(int elapsed)
- {
-     return UpdateCheckpoint(reinterpret_cast<Checkpoint*>(script->target), true);
-@@ -10471,6 +10710,39 @@ RaceStart::RaceStart(Script* owner) : ScriptCommand<Data::RaceStart>(owner)
- {
  }
  
-+bool RaceStart::update(int elapsed)
-+{
-+    SoundManager* sound = SoundManager::getInstance();
-+    MenuManager* menu = MenuManager::getInstance();
-+    if (ScriptManager::getInstance()->areBlockingCommandsSkipped() || StoryManager::s_raceTimer <= 0) {
-+        sound->fireAndForget(104, 0, false, 0);
-+        Race* race = StoryManager::getInstance()->race;
-+        race->setPlayerPath(reinterpret_cast<const Path*>(script->target));
-+        race->go();
-+        menu->setText(MenuManager::TEXT_RACE_TIMER, 12603, 0);
-+        CHudManager* hud = CHudManager::s_hudManager;
-+        hud->show();
-+        StoryManager::s_raceTimer = 2000;
-+        hud->activateScreen();
-+        return true;
-+    }
-+    if (Player::s_player->isInAVehicle())
-+        Player::s_player->Stop();
-+    StoryManager::s_raceTimer -= elapsed;
-+    if (StoryManager::s_raceTimer < 0)
-+        StoryManager::s_raceTimer = 0;
-+    int seconds = (StoryManager::s_raceTimer + 1000) / 1000;
-+    if (StoryManager::s_raceTimeSeconds != seconds) {
-+        static char buffer[12];
-+        StoryManager::s_raceTimeSeconds = seconds;
-+        sprintf(buffer, "%d", seconds);
-+        menu->setText(MenuManager::TEXT_RACE_TIMER, buffer, 0);
-+        sound->fireAndForget(102, 0, false, 0);
-+    }
-+    CHudManager::s_hudManager->deactivateScreen();
-+    return false;
-+}
-+
- void RaceStart::setup()
- {
-     script->target = script->findObject(pathName);
+ bool StoryWaitCheckpoint::update(int elapsed)

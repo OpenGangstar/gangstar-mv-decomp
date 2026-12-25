@@ -22,6 +22,7 @@ class WeaponInfos;
 extern "C" int strcmp(const char*, const char*);
 extern "C" unsigned int strlen(const char*);
 extern "C" double sqrt(double);
+extern "C" int sprintf(char* buffer, const char* format, ...);
 extern "C" void* memmove(void*, const void*, unsigned int);
 extern "C" long lrand48();
 
@@ -44,6 +45,7 @@ PLACED_STRING(scriptCommandsFile, "_ZL18scriptCommandsFile",
               "..\\..\\..\\project_vs2008/..\\sources\\Game\\Scripts\\ScriptCommands.cpp");
 PLACED_STRING(scriptReaderFile, "_ZL16scriptReaderFile",
               "..\\..\\..\\project_vs2008/..\\data\\build_data\\pydata/strct/ScriptCommands_pystruct_read.h");
+PLACED_STRING(secondsFormat, "_ZL13secondsFormat", "%d");
 PLACED_STRING(subjectRole, "_ZL11subjectRole", "Subject");
 PLACED_STRING(sourceRole, "_ZL10sourceRole", "Source");
 PLACED_STRING(destinationRole, "_ZL15destinationRole", "Destination");
@@ -853,6 +855,7 @@ public:
     bool isPlayerWinner() const;
     void ready();
     void reset();
+    void go();
     void setPlayerPath(const Path* path);
 };
 
@@ -873,6 +876,7 @@ class StoryManager {
 public:
     static StoryManager* getInstance();
     static int s_raceTimer;
+    static int s_raceTimeSeconds;
 
     void addEscapeTarget(LevelObject* object, int distance);
     void addHitTarget(LevelObject* object);
@@ -906,6 +910,8 @@ class CHudManager {
 public:
     static CHudManager* s_hudManager;
     static void displayOnMinimap(LevelObject* object, bool show, bool blink);
+    void activateScreen();
+    void deactivateScreen();
     void blink(int element);
     void hide();
     void show();
@@ -942,6 +948,7 @@ public:
     void hideDialogArrow();
     void popAll(bool instant);
     bool setText(eText text, int value, int* arguments);
+    bool setText(eText text, const char* value, int* arguments);
     void showDialogArrow();
     void setTutorialIds(int first, int second);
     void showTutorial();
@@ -10469,6 +10476,47 @@ IScriptCommand* SystemDebug::create(Script* owner)
 
 RaceStart::RaceStart(Script* owner) : ScriptCommand<Data::RaceStart>(owner)
 {
+}
+
+// The flag comes from an if/else with the running countdown first: that order of the arms decides
+// which copy of the start test GCC keeps, and with it the register of `elapsed`.
+bool RaceStart::update(int elapsed)
+{
+    SoundManager* sound = SoundManager::getInstance();
+    MenuManager* menu = MenuManager::getInstance();
+    const bool skipped = ScriptManager::getInstance()->areBlockingCommandsSkipped();
+    bool started;
+    if (!skipped && StoryManager::s_raceTimer > 0)
+        started = false;
+    else
+        started = true;
+    if (started) {
+        sound->fireAndForget(104, 0, false, 0);
+        Race* race = StoryManager::getInstance()->race;
+        race->setPlayerPath(reinterpret_cast<const Path*>(script->target));
+        race->go();
+        menu->setText(MenuManager::TEXT_RACE_TIMER, 12603, 0);
+        CHudManager* hud = CHudManager::s_hudManager;
+        hud->show();
+        StoryManager::s_raceTimer = 2000;
+        hud->activateScreen();
+        return true;
+    }
+    if (Player::s_player->isInAVehicle())
+        Player::s_player->Stop();
+    StoryManager::s_raceTimer -= elapsed;
+    if (StoryManager::s_raceTimer < 0)
+        StoryManager::s_raceTimer = 0;
+    int seconds = (StoryManager::s_raceTimer + 1000) / 1000;
+    if (StoryManager::s_raceTimeSeconds != seconds) {
+        static char buffer[12];
+        StoryManager::s_raceTimeSeconds = seconds;
+        sprintf(buffer, secondsFormat, seconds);
+        menu->setText(MenuManager::TEXT_RACE_TIMER, buffer, 0);
+        sound->fireAndForget(102, 0, false, 0);
+    }
+    CHudManager::s_hudManager->deactivateScreen();
+    return false;
 }
 
 void RaceStart::setup()
