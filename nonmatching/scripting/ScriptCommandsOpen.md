@@ -389,7 +389,7 @@ them separates the two variables. Next step: as in round 34.
 ## UpdateCheckpoint: round 36 (r36-w1), attempts 23 to 27, parked, 27 in total
 
 Form 20 was rebuilt unchanged with dumps first (632 bytes, 342 differing, 28 of 28 call targets agree). `UpdateCheckpointForm27.patch` applies to the unit without any other
-patch and holds attempt 27, now the best form. "Rows" is the number of unequal rows after aligning the instructions, with literal-pool rows left out for the last form.
+patch and holds attempt 27, now the best form.
 
 | Attempt | Change | Size | Bytes | Result |
 |---:|---|---:|---:|---|
@@ -418,7 +418,7 @@ What this settles (dumps and simulator):
   "refused" constant for the two metatype cases is the form that was missing for the last point of round 35.
 - `vrp1` gives the shared failure block its full frequency only if the returned level-range value is still a variable there. If it is an int that is itself 0 or 1 by threading (forms 24 to 26), most of
   that frequency is subtracted.
-- The simulator predicted the order of every form correctly once the estimates were known.
+- The simulator reproduces the order of form 24 exactly, and it gave retail's order for the estimates of form 27 before that form was compiled.
 
 The names `CHECKPOINT_MISSED`, `CHECKPOINT_REACHED` and `CHECKPOINT_REFUSED`, the helper and the constructors are inferred from code generation only.
 
