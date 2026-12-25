@@ -62,7 +62,7 @@ unbroken; 2 and 3 broke `SSegmentExt::Hit` and `Restore`, which need the
    Swapping the operands or using an iterator object did not change that.
    In the optimized tree dump the entry test has the position first and the
    test at the loop end has it second. The likely cause is the version
-   numbers of the SSA names, as in item 1 of `GS3DStuffUpdate.md`, so the
+   numbers of the SSA names, as in item 1 of `docs/matches/GS3DStuff-update-research.md`, so the
    order would depend on code elsewhere in the function.
 3. Step 14 sets r0 last before `TrailMgr::Init`; ours sets it first. The view
    here declares `Init` as `void`, while the matched `TrailMgr::Init` in

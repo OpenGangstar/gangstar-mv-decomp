@@ -1,4 +1,24 @@
-# GS3DStuff::update (0x293cbc, 2860 B), nonmatching
+# GS3DStuff::update (0x293cbc, 2860 B): research record
+
+Update 2026-12-25: matched in `src/game/rendering/GS3DStuff.cpp` (round 30, attempt 14 in total, the second of this round).
+
+The last difference was the operand order in the test of the second npc loop. The change that fixes it is in another loop, the one
+over `PhysicAttributes::s_destructibleInfos` near the end: its bound is the element count of the array,
+`sizeof(s_destructibleInfos) / sizeof(DestructibleInfo)`, not the literal 5. That bound is unsigned, so the test converts `i`, and the
+conversion has an SSA name of its own (408). `ivcanon` replaces the exit test with a countdown, which leaves the conversion without a
+use. `ivopts` handles this loop first and frees the name, and the second npc loop then takes it for its counter copy, where it had 877
+before. 408 is below 586, the name of the size, so `dom2` keeps `i < size` and the compare is `cmp i, size` as in retail. The loop over
+the array itself compiles to the same bytes with either bound.
+
+Attempt 13 (not kept): `extern template` declarations of the three `push_back` instances, so that they are inlined late. 2856 bytes,
+822 different. The fill loops get higher frequencies as predicted, but the `isCharacter` blocks move and the npc counter still gets 878.
+
+The merge into today's source needed these declarations: `s_npcs` holds `NPC*` (the retail GOT names `vector<NPC*>`), `s_hudManager` is a
+`const` pointer, `checkPickableProximity` is a non-static member, and the loops clear their vectors with `eraseTail`, a second form of
+`erase` for ranges that end at `_M_finish`. A first merge with a static `checkPickableProximity` lacked the `this` argument in the call.
+The function stands at the end of the file, after the statics it uses, not between `updateVisibility` and `draw`.
+
+# Earlier notes (the patch and the source file they name were removed)
 
 Source and class views: `GS3DStuffUpdate.patch` against `src/game/rendering/GS3DStuff.cpp`, the form of attempt 11.
 Measured inside `tu-gs3dstuff`, never linked. 12 attempts used. Best result: 2860 of 2860 bytes, 4 bytes different, in

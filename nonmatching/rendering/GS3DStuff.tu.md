@@ -67,7 +67,7 @@ can print the real ones.
   retail-WEAK copies whose only callers in this TU are unmatched;
   `StateMachine::pushState<GSMainMenu>` (its string sits at 0x5b76dc, in
   another TU's run; `extern template` here); and `pushState<GSBustedMenu>`.
-- Unmatched TU functions (not selected): GS3DStuff::update, load,
+- Unmatched TU functions (not selected): load,
   checkForDespawn, checkPickableProximity, CleanNode, FindAMesh,
   setPerformanceType, SCustomBatchCompileCallback::operator() and
   CreateStaticBodies.
