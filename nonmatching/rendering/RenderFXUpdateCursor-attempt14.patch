@@ -1,5 +1,5 @@
 diff --git a/src/game/rendering/menufx.cpp b/src/game/rendering/menufx.cpp
-index e3a32e2c..72730858 100644
+index 0f7e1c53..7ac55d0f 100644
 --- a/src/game/rendering/menufx.cpp
 +++ b/src/game/rendering/menufx.cpp
 @@ -106,8 +106,14 @@ bool get_verbose_parse();
@@ -32,7 +32,7 @@ index e3a32e2c..72730858 100644
      }
      T* get() const { return m_ptr; }
      T* operator->() const { return m_ptr; }
-@@ -519,6 +525,15 @@ public:
+@@ -525,6 +531,15 @@ public:
      void end_display();
      void advance(float deltaTime, bool render);
      void flush_buffered_text();
@@ -48,7 +48,7 @@ index e3a32e2c..72730858 100644
  };
  
  class player_context;
-@@ -551,7 +566,7 @@ namespace render {
+@@ -559,7 +574,7 @@ namespace render {
  bitmap_info* create_bitmap_info_texture(glitch::video::ITexture* texture);
  }
  
@@ -57,7 +57,7 @@ index e3a32e2c..72730858 100644
  public:
      virtual void slot0();  virtual void slot1();
      virtual bool is(int classId);                         // slot 2
-@@ -561,7 +576,8 @@ public:
+@@ -569,7 +584,8 @@ public:
      virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
      virtual void slot19(); virtual void slot20(); virtual void slot21();
      virtual as_environment* get_environment();            // slot 22
@@ -67,7 +67,7 @@ index e3a32e2c..72730858 100644
      virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
      virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
      virtual void slot35(); virtual void slot36();
-@@ -591,7 +607,7 @@ public:
+@@ -599,7 +615,7 @@ public:
      const matrix& get_world_matrix();
      void set_matrix(const matrix& value);
  
@@ -76,7 +76,7 @@ index e3a32e2c..72730858 100644
      weak_ptr<player> m_player;     // +0x2c
      unsigned char unknown34[0x3c - 0x34];
      weak_ptr<character> m_parent;  // +0x3c
-@@ -731,24 +747,26 @@ void clear_disasm();
+@@ -739,24 +755,26 @@ void clear_disasm();
  
  class RenderFX {
  public:
@@ -115,7 +115,7 @@ index e3a32e2c..72730858 100644
          bool consumed;                   // +36
          char characterPath[256];
      };
-@@ -777,15 +795,11 @@ public:
+@@ -785,15 +803,11 @@ public:
          float scale;
      };
  
@@ -132,7 +132,7 @@ index e3a32e2c..72730858 100644
          __attribute__((noinline)) ~Controller() {}
          __attribute__((noinline)) void Reset()
          {
-@@ -796,8 +810,7 @@ public:
+@@ -804,8 +818,7 @@ public:
              fifth.set_ref(0);
          }
  
@@ -142,18 +142,20 @@ index e3a32e2c..72730858 100644
          gameswf::smart_ptr<gameswf::character> first;   // +0x10
          gameswf::smart_ptr<gameswf::character> second;  // +0x14
          gameswf::smart_ptr<gameswf::character> third;   // +0x18 cursor
-@@ -1266,6 +1279,9 @@ static const char activateAnimation[] = "activated";
+@@ -1276,8 +1289,10 @@ static const char activateAnimation[] = "activated";
  static const char focusOutAnimation[] = "focus_out";
  static const char hideAnimation[] = "hide";
  static const char showAnimation[] = "show";
+-static const char focusInAnimation[] = "focus_in";
 +static const char pressedAnimation[] = "pressed";
 +static const char releasedAnimation[] = "released";
-+static const char clickedAnimation[] = "clicked";
- static const char focusInAnimation[] = "focus_in";
+ static const char clickedAnimation[] = "clicked";
++static const char focusInAnimation[] = "focus_in";
  static const char sendEventFocusIn[] = "on_focus_in";
  static const char sendEventFocusOut[] = "on_focus_out";
-@@ -2541,6 +2557,221 @@ void MenuFX::OnEvent(Event& event)
-         GetStateHandler(event.character)->OnEvent(event);
+ static const char sendEventClicked[] = "on_clicked";
+@@ -2727,6 +2742,224 @@ void RenderFX::UpdateInput(int buttons, int index)
+     }
  }
  
 +// Fragment for the tu-menufx unit; RenderFXUpdateCursor.md lists the class changes it needs.
@@ -200,33 +202,34 @@ index e3a32e2c..72730858 100644
 +        controllers[index].third->set_matrix(matrix);
 +    }
 +
-+    if (!controllers[index].enabled || !context)
-+        return;
-+    if ((inputBehavior & 0x20) && controllers[index].fourth.get())
-+        return;
++    if (controllers[index].enabled && context && !((inputBehavior & 0x20) && controllers[index].fourth.get())) {
 +    root->notify_mouse_state(static_cast<int>(x), static_cast<int>(y), 0);
 +
-+    const bool pressed = cursor.buttons && !lastButtons;
-+    const bool released = !cursor.buttons && lastButtons;
-+    const bool moved = cursor.buttons && (cursor.x != lastX || cursor.y != lastY);
++    bool pressed = false;
++    bool released = false;
++    bool changed = false;
++    if (cursor.buttons) {
++        pressed = !lastButtons;
++        changed = cursor.x != lastX || cursor.y != lastY;
++    } else if (lastButtons) {
++        released = true;
++    }
++    bool moved = false;
++    if (changed)
++        moved = true;
 +
 +    gameswf::smart_ptr<gameswf::character> target((inputBehavior & 4)
 +        ? gameswf::smart_ptr<gameswf::character>(root->m_flash_root)
 +        : gameswf::smart_ptr<gameswf::character>(context));
-+    const gameswf::point input(x * 20.0f, y * 20.0f);
-+    gameswf::smart_ptr<gameswf::character> hit(target->get_topmost_mouse_entity(input.x, input.y));
++    gameswf::smart_ptr<gameswf::character> hit(target->get_topmost_mouse_entity(x * 20.0f, y * 20.0f));
 +    gameswf::smart_ptr<gameswf::character> previous(controllers[index].first.get());
 +
 +    if (controllers[index].fifth.get()) {
 +        if ((inputBehavior & 0x80) && hit.get())
 +            SetFocus(hit.get(), index);
 +    } else {
-+        bool focusOnHover = !(inputBehavior & 0x10);
-+        if (pressed)
-+            focusOnHover = true;
-+        if (!focusOnHover && (inputBehavior & 0x80) && hit.get())
-+            focusOnHover = true;
-+        if (focusOnHover)
++        const bool focusOnHover = !(inputBehavior & 0x10);
++        if (pressed || focusOnHover || ((inputBehavior & 0x80) && hit.get()))
 +            SetFocus(hit.get(), index);
 +    }
 +    if (pressed || released) {
@@ -293,6 +296,7 @@ index e3a32e2c..72730858 100644
 +
 +    gameswf::smart_ptr<gameswf::character> focus(controllers[index].first.get());
 +    if (focus.get() && CanHandleMouseEvent(focus.get())) {
++        const gameswf::point input(x * 20.0f, y * 20.0f);
 +        gameswf::point point;
 +        const gameswf::matrix world = focus->get_world_matrix();
 +        gameswf::matrix inverse;
@@ -369,8 +373,9 @@ index e3a32e2c..72730858 100644
 +            ResetFocus(index);
 +        }
 +    }
++    }
 +}
 +
- // Files every named character under its name, with the dotted path from the root.
- void RenderFX::SearchIndex::Init(RenderFX& owner)
- {
+ // Advances the root movie and, unless input is disabled (bit 0x40), sends a "clicked"
+ // event for every controller whose pending press character finished playing.
+ void RenderFX::Update(int elapsed, bool render)
