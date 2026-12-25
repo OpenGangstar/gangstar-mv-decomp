@@ -1,4 +1,16 @@
-# StateMachine::_pushState (near match)
+# StateMachine::_pushState (0x28e450, 142 B)
+
+## Update 2026-12-25: matched
+
+The function is in `src/game/ai/StateMachine.cpp` (unit `tu-state-machine`) and is byte-exact. Round 30 (r30-w3) used one new
+attempt, twelve in total. The rest of this file is the older research; the sources and patches it names have been removed.
+
+The exact form is attempt 11 with one change: the growth function has no position argument and reads the end of the vector itself
+(`T* const position = last;` as its first statement). At that point `fillLength`, whose address `max` takes, has already been
+stored. The load of `last` is therefore not merged with the one of the full test by FRE, only later by RTL cse. So `last` and not
+`limit` lives across `CustomAlloc`, while the test keeps the operand order `limit`, `last`. This confirms the diagnosis of round 29.
+
+`growAtEnd` is a descriptive name. Retail has it inlined; the arguments of the original STLport member are not known from the code.
 
 Source: `StateMachineWakeupPushState.cpp` (full StateMachine translation unit;
 every other function in it verifies EXACT through unit `state-machine`,

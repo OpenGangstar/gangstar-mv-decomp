@@ -25456,6 +25456,10 @@
           "address": "0x28e431",
           "kind": "code"
         },
+        "_ZN12StateMachine10_pushStateEP9StateBase": {
+          "address": "0x28e451",
+          "kind": "code"
+        },
         "_ZN12StateMachine12_switchStateEP9StateBase": {
           "address": "0x28e4e1",
           "kind": "code"
@@ -25486,20 +25490,26 @@
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
         },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
         "_Z24ResumeStateFromInterruptv": {
           "address": "0x287281",
           "size": 192,
           "sha256": "63c1989c15b46effdae28943202b520e1ac4d8846e11be1bdbe9b3b2ca956d00"
         },
-        "_ZN12StateMachine10_pushStateEP9StateBase": {
-          "address": "0x28e451",
-          "size": 142,
-          "sha256": "e5de8e4d67de174211051cb3563ccff433c9a5180f0a32dfbebb13f477f446c1"
-        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         }
       },
       "external_globals": {
