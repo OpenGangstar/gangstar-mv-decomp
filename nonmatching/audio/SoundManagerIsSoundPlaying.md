@@ -96,3 +96,13 @@ No source form for it is known.
 
 Tools of ROUND34.md: those for block frequencies cannot help, because the zero block is the fall-through; redundant tests, joined ints and helpers are
 resolved on trees; the others need a class object, a loop or a switch. No form was justified.
+
+## Round 35 (r35-w2): one attempt, 15 in total, parked
+
+The bool form with the unit's own declarations was rebuilt unchanged (88 of 88 bytes, the same code as the saved form; the call target agrees). `ce1` and `ce2`
+both report `IF-CASE-1 found, start 2, then 3`.
+
+- Form 15: `if (gUseSounds) {...} return false;` with an object of the whole function whose destructor does nothing. This separated the last statement from the
+  return in `SpawnZone::HasFreeSlot`. Result: the zero block is still found and hoisted by `ce2`, 31 lines differ against 27, and the blocks that return true and false change places.
+- The scope object therefore does not keep a join until RTL. Its label and the empty join are gone before `ce1`.
+- The findings about stack slots and SSA names do not apply, because the function has no spilled value and the hoist does not depend on names.

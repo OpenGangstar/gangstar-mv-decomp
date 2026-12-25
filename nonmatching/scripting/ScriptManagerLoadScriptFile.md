@@ -129,3 +129,17 @@ Call targets of the saved form checked against retail on 2026-12-25: 9 of 9 agre
 New tool checked: a helper that tests its pointer argument for null and returns it hides the call behind the pointer, so a null test loses its call estimate (proved by
 `CGameFactory::createMaterial`). Here it could only make the stream test more likely. Round 33 already has that test in its range (A 60 to 69 of E 70 to 79) and needs a
 colder inner loop, which the helper does not touch. The other tools of ROUND34.md are answered in round 33. No form was justified.
+
+## Round 35 (r35-w2): saved form rebuilt with dumps, no new form, 11 in total
+
+528 of 528 bytes, 9 bytes differ in the same four slots, and all 9 call targets agree.
+
+- The finding from `GS3DStuff::checkVehicleProximity` (an SSA name more or less moves stack slots) was checked and does not apply. These slots are spilled allocnos,
+  which are sorted by their summed frequency; no two of the four are tied, so names and pseudo numbers have no influence.
+- Correction for the "swap loop": it is the byte swap in `FromLittleEndian`. It is folded away, but only after the inliner has used it. As the hottest block of the function
+  it is limited to 10000, and that scales everything else down. Per command it counts 0.61 (early return in the helper) x 11.1 (loop) x 0.97 (behind the loop test).
+  The command loop runs 11.4 times.
+- With the rates of the dump, retail's order needs all of this at once: the read of the command id must be reached in about 70 percent of the commands (or the swap must be that much colder),
+  the stream test must pass 83 percent or more (78.4 now), and the allocation block must have about 29 percent of the stream block (52.5 now) while its edge stays likely.
+- A null test of the stream inside `ReadField` would be folded away and lowers the swap, but it gives 78 percent because the helper has an early return, not 70, and it changes
+  neither of the other two rates. So one inferred test is not enough, and three independent ones have no support in the listing. No form was justified.
