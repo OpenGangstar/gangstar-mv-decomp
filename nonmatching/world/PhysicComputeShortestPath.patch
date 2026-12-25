@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 18c39fd4..ab28ada5 100644
+index 462a9866..9cf2b008 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -44,6 +44,8 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
@@ -11,7 +11,7 @@ index 18c39fd4..ab28ada5 100644
  inline void* operator new[](unsigned int size, const char* filename, int line, int category)
  {
      return CustomAlloc(size, filename, line, category);
-@@ -318,8 +320,15 @@ template <class T> struct less {
+@@ -328,8 +330,15 @@ template <class T> struct less {
      bool operator()(const T& x, const T& y) const { return x < y; }
  };
  template <class T> class allocator {};
@@ -27,8 +27,8 @@ index 18c39fd4..ab28ada5 100644
  namespace stlp_priv {
  struct _Rb_tree_node_base {
      int _M_color;
-@@ -1033,24 +1042,90 @@ template <class T> struct PodVector {
-     T* endOfStorage;
+@@ -1171,28 +1180,88 @@ public:
+     float lowSentinel;         // +204
  };
  
 -// Path search node.
@@ -63,6 +63,10 @@ index 18c39fd4..ab28ada5 100644
      unsigned short unknown20;     // +20
  };
  
+-// A path entry. Its empty destructor keeps the element loop of the path vector's destructor
+-// (inferred: the library has no name for it).
+-struct PathNode : AStarNode {
+-    ~PathNode() {}
 +class AStarList;
 +// Stand-ins for the retail clones of vector<AStarNode>::_M_insert_overflow_aux (.clone.8,
 +// fill count 1) and _M_fill_insert_aux (.clone.10, count 1).
@@ -115,12 +119,10 @@ index 18c39fd4..ab28ada5 100644
 +        }
 +        return -1;
 +    }
-+};
-+
+ };
+ 
  class PhysicAttributes {
- public:
-     PhysicAttributes(int count, b2Body* body, bool pooled);
-@@ -1106,6 +1181,8 @@ public:
+@@ -1251,6 +1320,8 @@ public:
                                         const vector3df& start, const vector3df& end,
                                         vector3df* point, vector3df* normal);
  
@@ -129,16 +131,16 @@ index 18c39fd4..ab28ada5 100644
      static void LoadArrays(const char* path);
  
      static int MATERIAL_TYPE_ROAD;
-@@ -1151,7 +1228,7 @@ public:
+@@ -1296,7 +1367,7 @@ public:
      PhysicInfo* m_infos;        // +0x30
      int m_infoCount;            // +0x34
      int m_timer;                // +0x38: also the plane ground index
--    PodVector<AStarNode> m_path; // +0x3c
+-    GameVector<PathNode> m_path; // +0x3c
 +    AStarList m_path;            // +0x3c
      vector3df m_pathTarget;     // +0x48
      int m_pathLength;           // +0x54
  };
-@@ -2618,6 +2695,102 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
+@@ -2915,6 +2986,102 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
      return vector3df(x, y, z);
  }
  

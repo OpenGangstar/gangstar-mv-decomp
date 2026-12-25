@@ -166,3 +166,4 @@ The last two differences (the compare in the parent search and the finish pointe
 SSA versions. In `dom2` the finish pointer survives in the PHI only if its version is higher than that of the start pointer.
 
 Next: find a natural use of a further outside value in the edge loop.
+The patch (form 12) was adapted to the unit after the destructor match and gives the same 1992 bytes with 893 different.

@@ -103,3 +103,5 @@ with dumps, which repeated a form already in the list above; it is counted as an
 same 1,876 bytes with 1,162 different. The dumps confirm the cause already recorded: the edge loop has frequency
 10,000 only in the body scan, and the corner code uses the address of `direction` too rarely for it
 to win fp. Forms 10 and 11 both show 568 marked lines against retail. No new form follows from the dumps.
+
+Round 31, 2026-12-25 (r31-w1): no attempt used (13 in total). The patch (form 10) was adapted to the present unit: 1,900 bytes, 1,017 different.

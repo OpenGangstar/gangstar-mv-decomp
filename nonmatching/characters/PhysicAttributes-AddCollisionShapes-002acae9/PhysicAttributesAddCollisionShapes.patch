@@ -1,6 +1,8 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index 462a9866..93880f11 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -531,6 +531,76 @@
+@@ -541,6 +541,76 @@ struct b2XForm {
      float R[4];
  };
  
@@ -77,7 +79,7 @@
  struct b2Joint;
  struct b2ContactResult;
  
-@@ -543,13 +613,19 @@
+@@ -553,14 +623,18 @@ struct PhysicsBodyData {
      int segmentIndex;               // +24, -1 without a batch segment
  };
  
@@ -91,14 +93,13 @@
 +    const b2Vec2& GetLinearVelocity() const { return linearVelocity; }
      void* vtable;
      b2XForm xf;                     // +0x04
--    unsigned char unknown28[144 - 28];
-+    unsigned char unknown28[64 - 28];
+     unsigned char unknown28[64 - 28];
+-    float linearVelocityX, linearVelocityY; // +0x40
 +    b2Vec2 linearVelocity;          // +0x40
-+    unsigned char unknown72[144 - 72];
+     unsigned char unknown72[144 - 72];
      void* userData;                 // +0x90
  };
- 
-@@ -604,6 +680,7 @@
+@@ -625,6 +699,7 @@ class b2World {
  public:
      b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
      ~b2World();
@@ -106,7 +107,7 @@
      void SetContactListener(b2ContactListener* listener);
      void SetContactFilter(b2ContactFilter* filter);
      void SetDestructionListener(b2DestructionListener* listener);
-@@ -789,6 +866,8 @@
+@@ -935,6 +1010,8 @@ struct Box2DUserInfo {
      static void Free(void* pointer);
      static void operator delete(void* pointer) { Free(pointer); }
      LevelObject* owner;
@@ -115,7 +116,7 @@
      unsigned char before8[8 - 4];
      float height;                   // +8
      float first;                    // +12
-@@ -1083,7 +1162,8 @@
+@@ -1228,7 +1305,8 @@ public:
      static void Clean();
      static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
      void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
@@ -125,14 +126,21 @@
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -2403,6 +2483,127 @@
-             info.active = true;
-             info.position = position;
-             return;
-+        }
-+    }
-+}
-+
+@@ -2340,8 +2418,8 @@ void DestructibleInfo::update(unsigned int elapsed)
+         staticShape->SetFilter(0, 0, 0);
+         PhysicAttributes::s_world->Refilter(staticShape);
+         b2Body* body = shape->GetBody();
+-        body->linearVelocityX = velocityX;
+-        body->linearVelocityY = velocityY;
++        body->linearVelocity.x = velocityX;
++        body->linearVelocity.y = velocityY;
+         shape = 0;
+         Application::GetInstance();
+         intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+@@ -2746,6 +2824,127 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+     }
+ }
+ 
 +static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
 +static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
 +
@@ -250,6 +258,10 @@
 +                }
 +            }
 +            break;
-         }
-     }
- }
++        }
++    }
++}
++
+ // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
+ // overlapping triangle that contains or is cut by the way from the last position. The centre
+ // of the triangle is computed and not used.

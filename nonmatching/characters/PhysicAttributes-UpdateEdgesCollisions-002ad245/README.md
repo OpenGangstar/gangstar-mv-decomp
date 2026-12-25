@@ -91,3 +91,6 @@ as in retail. The missing 12 bytes are register copies. Two things are left:
    candidate's. No name is free at that point in attempts 8 and 10.
 
 Next: a source form that uses the own region once more in the edge loop, or that releases at least 14 names after the loop header copy. Attempts so far: 10.
+
+Round 31, 2026-12-25 (r31-w1): form 8 was rebuilt in the present unit, 624 bytes and 406 different as before. No attempt used (10 in
+total); the dumps suggested no new form.

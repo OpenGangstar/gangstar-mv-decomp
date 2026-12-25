@@ -114,3 +114,5 @@ gets ip.
 A copy of the vertex would have to survive until the call is expanded, without an extension instruction, because retail has none.
 A flag or a key variable set before `break` does not give that: jump threading leaves its PHI with one argument and it is removed. No further
 form is justified by the dumps. Attempts so far: 17 (1 in this visit).
+The patch is still attempt 16. It was adapted to the unit after the destructor match (`GameVectorBase` in place of `PodVector`) and gives the same
+result.

@@ -1,19 +1,11 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 18c39fd4..53a3890a 100644
+index 462a9866..4ce73d30 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -546,6 +546,7 @@ struct PhysicsBodyData {
- class b2Body {
- public:
-     void* GetUserData() const { return userData; }
-+    void SetUserData(void* data) { userData = data; }
-     const b2XForm& GetXForm() const { return xf; }
-     void* vtable;
-     b2XForm xf;                     // +0x04
-@@ -1028,6 +1029,17 @@ public:
- // STLport vector storage of trivially copied elements.
- template <class T> struct PodVector {
-     PodVector() : start(0), finish(0), endOfStorage(0) {}
+@@ -470,6 +470,17 @@ public:
+         if (start != 0)
+             this->deallocate(start, endOfStorage - start);
+     }
 +    T* begin() { return start; }
 +    T* end() { return finish; }
 +    size_t size() const { return finish - start; }
@@ -28,7 +20,15 @@ index 18c39fd4..53a3890a 100644
      T* start;
      T* finish;
      T* endOfStorage;
-@@ -1098,6 +1110,7 @@ public:
+@@ -556,6 +567,7 @@ struct PhysicsBodyData {
+ class b2Body {
+ public:
+     void* GetUserData() const { return userData; }
++    void SetUserData(void* data) { userData = data; }
+     const b2XForm& GetXForm() const { return xf; }
+     void* vtable;
+     b2XForm xf;                     // +0x04
+@@ -1243,6 +1255,7 @@ public:
      float GetHeight(const vector3df& position, float range, int slot, bool exact);
      float GetHeightFrom(int source, float range, const vector3df& position, int slot);
      void AddDynamicCollisionShapes(unsigned short key);
@@ -36,7 +36,7 @@ index 18c39fd4..53a3890a 100644
      void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
                              unsigned short a, unsigned short b, unsigned short c);
      float IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
-@@ -2755,6 +2768,44 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -3052,6 +3065,44 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  
