@@ -7,8 +7,9 @@
 | --- | ---: | ---: | --- |
 | 11 (best) | 2,364 B (2,368 with the padding of the literal pool) | 10 | `CustomSceneManagerDrawAll.patch` |
 | 33 | 2,364 B | 964 | in the unit, as an uncredited `open_extras` entry |
+| 35 | 2,380 B | 68 | `CustomSceneManagerRenderLightNodes.patch`, applies to today's source |
 
-Attempts for `drawAll`: 33 in total. Neither form is credited.
+Attempts for `drawAll`: 35 in total. Neither form is credited.
 
 `CustomSceneManagerDrawAll.patch` holds form 11, see "Round 29". It applies to
 `src/game/rendering/CCustomSceneManager.cpp` and to the unit's flags and symbols in
@@ -263,7 +264,28 @@ be emitted at all (declared only and bound to retail's copy).
 - Snippet results for the two `operator<`: `boost::intrusive_ptr<video::CMaterial>` in place of the `const` pointer gives
   `STransparentNodeEntry` its 196 bytes (8 lines differ in the best form) and `SDefaultNodeEntry` 162 or 164 of 166.
 
-## Round 34 (r34-w8, 2026-12-25): forms 32 and 33
+## Round 34 (r34-w8, 2026-12-25): forms 32 to 35
 
-These two forms were made for `drawAllWater`, which is matched with form 33. `drawAll` has 2,416 bytes in form 32 and 2,364 bytes with 964
-differing ones in form 33.
+| Form | Change | `drawAll` | Differing bytes | `drawAllWater` |
+| --- | --- | ---: | ---: | --- |
+| 32 | see `docs/matches/CLowResCitySceneManager-drawAllWater-research.md` | 2,416 | 898 lines | exact |
+| 33 | the same note; this is the source of the unit | 2,364 | 964 | exact, linked |
+| 34 | 33 with the `renderList` loop and the pointer constructor of form 21, and the light part in an inline member `renderLightNodes(driver)` | 2,024 | 646 | exact |
+| 35 | as 34, `renderLightNodes(manager, driver)` as a static function | 2,380 | 68 | exact |
+
+- The 964 bytes of form 33 come from the two changes of form 26 (`if (count > 0)` around the loop, `intrusive_ptr(T*, bool)`): they only happened to give the size.
+  Without them all registers are retail's again.
+- In form 34 the helper stays out of line, because it is a COMDAT member and too large. Everything outside the light part agrees with retail apart from stack offsets
+  and the order of the two overflow blocks. So what is open lies in the light part and in the block order.
+- Form 35 has three differences left: the second size test of the light list (16 bytes at 0x8ec), the order of the overflow blocks of `sortedNodes` and `unsortedNodes`,
+  and the exchanged stack slots of the empty light entry and `white` (sp + 72 and sp + 88). The slots come from the helper; form 21 has them right.
+- The block order simulator reproduces form 35. A probability of 35 to 40 percent for the light list sort (52.5 now) removes both block differences, whatever the
+  `defaultNodes` sort has, as long as the `transparentNodes` sort keeps at least 52.5. 41.4 percent, which is what the comparison with 1 (73), the call (29) and an early
+  return (39) give together, is too much. 39 percent is the call and the early return without the comparison estimate.
+  No other single probability removes the second size test.
+
+Forms 34 and 35 cannot replace form 33 in the unit, because an open extra needs retail's size.
+`CustomSceneManagerBatching.patch` was removed: its templates are in the unit now.
+
+Next: a form of the light list sort whose test is not yet a comparison with the constant 1 when the branches are estimated. Without evidence for one, further
+spellings are not worth an attempt.
