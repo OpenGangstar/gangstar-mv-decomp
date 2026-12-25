@@ -775,3 +775,59 @@ A change of the source also changes the numbers, so these are guides and no proo
 Two of the six attempts of this visit were used, four were left. No other form had support in both the listing and the calculation. The unit is not exact: this function still differs in 159 lines.
 
 Next step: look for a form with the four subtractions in front of the test, the comparisons written in the function, V = 7 and fewer dead stores (S + P about 27 to 31), for example evidence in another matched function of this file for a vector that is constructed without zero stores or by a function that returns it.
+
+## Round 48 (2026-12-26, r48-w3): attempts 72 and 73, no match, parked
+
+This visit asked how `p`, `q` and `r` come into being. Attempt 65 was rebuilt unchanged with dumps first (twice, once with `-details-vops`; identical object, no attempt). Both forms were compiled in the scratch copy with the limit 186. The columns
+are those of round 45. No linked run was made and the unit in `src` is unchanged. Attempt 65 stays the saved form.
+
+| attempt | change to attempt 65 | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 65 | rebuilt unchanged | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 72 | `const vector3df p = transform.transformVect(positions[...])` and the same for `q` and `r`, with a second `transformVect` that returns the vector by value | 4816 | 2181 | 0.927 / 0.969 | 204 / 115 |
+| 73 | `p`, `q` and `r` built by a constructor that stores nothing (`vector3df p(vector3df::noInit)`); diagnostic, to check the calculation | 4816 | 1474 | 0.928 / 0.978 | 190 / 84 |
+
+Block order: the simulator gives the real order for attempt 65. For 72 and 73 the prediction before the compile was only that the graph and the order stay those of attempt 65. The simulator reproduces both orders from their own dumps. In 72 the graph did change (see below), so that prediction was wrong.
+The call targets of both forms agree with retail except for the known clone of the overflow helper and one `memcpy`.
+
+**The calculation is confirmed.** Neither form met the target in advance; both were compiled to check the rules.
+
+- Attempt 73, predicted: the nine zero stores leave the list, `c` still starts at place 34 and takes 274, 263, 1168 (`Z`), 1170, 1096, 1173 (`Y`), 1141, 219, 1266 (`X`), 1264, 1262, 1260 (index), and `b` starts with 1258, 1254, 1250. The dump of pass 073 has exactly these names.
+  So the count of released names can be trusted for changes that leave the graph alone, and without the zero stores 11 more names are needed in front of `c`, as calculated in round 47.
+- Attempt 72, predicted: the same list as 73. That did not happen, for a reason that rules out more than this form.
+
+**`p`, `q` and `r` do not come from a function that returns the vector, as long as the corners use `transformVect(out, in)`.** The early inliner refuses `transformVect` in attempt 65, "code size would grow by 6 insns", with six calls in this function. In attempt 72 the six calls are split
+between two functions with three calls each, and both are taken early. The address of `quad` is then no longer passed to a call, `quad` is split in 033t instead of 073t, and vrp1 threads the test of `quad.d.index`. The search loop gets additional PHIs, which is the fault of the forms before attempt 34.
+Making all six calls return by value does not help either (from the dumps, not compiled): `quad.a.position = transformVect(...)` goes through a temporary, so the address of `quad` is not taken at all. The same holds for a vector built from three floats in the loop.
+Retail therefore very probably has one `transformVect` with an output parameter for all six positions, and `p`, `q` and `r` exist before the call.
+
+**The ways to build the vectors.** V, S and P are the counts of round 47, "needed" is the number of additional names in front of `c`; 0 would be a form worth compiling. The values come from the list of attempt 65, by script (13 conditions).
+
+| form | V | S | P | needed |
+|---|---|---|---|---|
+| `p`, `q`, `r` default constructed, then set (attempt 65); declared in an outer or an inner scope | 7 | 30 | 17 | 20 |
+| copied from the stream (`const vector3d&`), then transformed in place: three copy stores instead of three zero stores | 7 | 30 | 17 | 20 |
+| a reference or pointer to the stream's vector as the input only | 7 | 30 | 17 | 20 |
+| no zero stores (attempt 73) | 7 | 21 | 17 | 11 |
+| returned by value, or built from three floats | 7 | 21 | 17 | 11, but `quad` is split early |
+| `p`, `q`, `r` in one array or struct, with or without zero stores | 5 | 30 / 21 | 17 | no solution |
+| `p`, `q`, `r` not in memory | 4 | 12 | 17 | no solution |
+| sides as an array passed on, with or without zero stores of `p`, `q`, `r` | 4 | 30 / 21 | 17 | no solution |
+| sides default constructed, then assigned | 7 | 42 | 17 | 32 |
+| the same without the zero stores of `p`, `q`, `r` | 7 | 33 | 17 | 23 |
+
+Sides built with `operator-`, from three floats or by a copy have three stores each in every case. So no way to build `p`, `q`, `r` and the sides meets the target, and the two suspects of round 47 are closed.
+The rule for `b.X` can be written shorter: V + t has to be 8, 9 or 10, where t counts the variables that also have a PHI behind the search loop.
+
+**Other counts from this visit (calculated, not compiled):**
+
+- With V = 7 and three stores for each vector S is at least 21, so P would have to be about 6 instead of 17. The 17 are `isThinQuad`, `isMerged`, and for each of the three conditions four from `operator==` and one from the joined condition. A form without the twelve of `operator==` would need written-out comparisons, which is not natural source.
+- The versions of `p`, `q` and `r` do not matter: with free thresholds for the comparisons the conditions among `c` and `b` alone still give 20 and 11 only.
+- Each additional PHI place for `quad.d` in front of the search loop's end puts 4 more names in front of `c`. The case for this would be a join that survives until pass 073, for example at the end of each of the three arms (12 names). In attempt 65 the arms have no such join. An inlined
+  constructor or destructor leaves a label that keeps a block apart, but no object with a destructor is known in the arms. One additional join for `b` and `c` as well gives no solution.
+- The names that the 17 PHIs reuse are the vrp1 assertions in reverse block order: the unmapping code at the end first, then the two `push_back`, the test of `d.index`, the angle loop, the clearing loop. This is visible in `064t.vrp1` with `-details`.
+
+Two of the six attempts of this visit were used, seventy-three in total. The other four were left, because no form met the target. The unit is not exact: this function still differs in 159 lines.
+
+Next step: do not vary the construction of `p`, `q`, `r` or of the sides any more, and keep `transformVect(out, in)` with six calls. Look for a natural reason for a join at the end of the three arms (12 names; needed are 11 without zero stores, 12 with one more resolved flag, 20 with zero stores),
+or for another variable with PHIs in the search loop that is split before `quad.c`.
