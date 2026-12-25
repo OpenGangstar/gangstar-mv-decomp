@@ -50,3 +50,12 @@ The index counts three times in the block at the end of the loop. The trigger fr
 with `currentFrame`. With GCC's predictions (50 % for each window test, 4.5 % for the hit) the frame is about 4 % short. If only the
 probability of a hit changed, about 10 to 15 % would be needed; above that the pointer would lose r2. No source form with such a prediction was
 found, so there is no proposal. Attempts so far: 7.
+
+## Round 29 (2026-12-25): estimates worked out, no attempt used, 7 in total, parked
+
+With the loop body run L times, a = share that reaches `frame == 0`, c = share that reaches the compare with `currentFrame` and h = the
+estimate of a hit there, the reference sums are: pointer 3.075 - 2ch, index 3.075 - 3ch, frame 2 + a + c (times L). Retail needs
+pointer > frame > index. Ours has a = 0.25, c = 0.625, h = 0.045 (loop exit estimate shared by two exits), so frame 2.875 is under
+index 2.99. With the same a and c, h must be between 0.107 and 0.16. With the same h, the first test (`previousFrame < frame`) must be
+true for 85 to 90 percent. The loop exit estimate overrides all others on the hit edge, so no return, call or constant heuristic can raise h
+as long as the hit leaves the loop, and an integer comparison of two variables has no estimate of its own. No form was compiled.
