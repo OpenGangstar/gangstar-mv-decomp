@@ -1,4 +1,20 @@
-# GS3DStuff::flushBufferedLines (0x293a54, 288 B), nonmatching
+# GS3DStuff::flushBufferedLines (0x293a54, 288 B): research record
+
+Update 2026-12-25: matched in `src/game/rendering/GS3DStuff.cpp` (round 29, 2 attempts, 8 in total).
+
+The matching form combines forms 5 and 6 below:
+- The inline helper `getSolidMaterial`, used here and in `draw`, stays a call at the first inlining step.
+- `resize` has STLport's full shape: a default value, `erase` for a smaller size and `insert` for a larger one. Retail proves the insert arm:
+  the unit has clones of `_M_fill_insert_aux` for all three element types (0x291aa0, 0x29185c, 0x2919ac). `insert` and what it calls disappear here,
+  because the count is zero. With this, sl and ip agree (form 7, 288 bytes, only r2 and r3 of the color vector exchanged).
+- `erase` ends as in STLport: it copies the elements behind the hole and destroys the old tail, with `memmove` and no destroy
+  step for `unsigned short`. All of it is folded away, but the released SSA names decide the order of the two names that partial
+  redundancy elimination makes for the color vector, and so the last compare and the two registers (form 8, the match).
+
+`SColor()` is an empty constructor, as in other units of this project. The names `getSolidMaterial`, `copyElements` and
+`destroyRange` are ours.
+
+# Earlier notes (the source files and patches they name were removed)
 
 Status: 6 attempts, at the limit. The best form is `GS3DStuffFlushBufferedLines.patch`, which applies to
 `src/game/rendering/GS3DStuff.cpp`. It compiles to 284 bytes. The blocks, their order and nearly all

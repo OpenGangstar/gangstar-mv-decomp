@@ -56273,6 +56273,10 @@
           "address": "0x293a4d",
           "kind": "code"
         },
+        "_ZN9GS3DStuff18flushBufferedLinesEv": {
+          "address": "0x293a55",
+          "kind": "code"
+        },
         "_ZN9GS3DStuff14AddRenderablesEPN6glitch5scene10ISceneNodeERSt6vectorIS3_13GameAllocatorIS3_EENS1_17E_SCENE_NODE_TYPEE": {
           "address": "0x293bcd",
           "kind": "code"
@@ -58234,7 +58238,7 @@
           "address": "0x2914c5",
           "size": 28
         },
-        "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.2": {
+        "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.9": {
           "retail_name": "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.13",
           "address": "0x29608d",
           "size": 180

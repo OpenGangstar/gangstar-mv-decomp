@@ -234,11 +234,15 @@ class CTextureManager;
 class CMaterial;
 class CMaterialVertexAttributeMap;
 class CVertexAttributeMap;
+class SColor;
 class IVideoDriver {
 public:
     virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
     virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void draw3DLines(const core::vector3d<float>* positions, const unsigned short* indices,
+                             const SColor* colors, unsigned int indexCount,
+                             unsigned int lineCount);                 // slot 8 (+0x20)
+    virtual void slot9(); virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
     virtual void slot16(); virtual void slot17(); virtual void slot18();
     virtual void setTransform(E_TRANSFORMATION_STATE state,
@@ -257,6 +261,7 @@ public:
 };
 class SColor {
 public:
+    SColor() {}
     SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
         : b(blue), g(green), r(red), a(alpha) {}
     unsigned char b, g, r, a;
@@ -681,6 +686,14 @@ public:
     boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
     unsigned short createMaterialRenderer(E_MATERIAL_TYPE type);
     boost::intrusive_ptr<CMaterial> getMaterialInstance(unsigned short id, bool shared);
+    // Material of the solid renderer, which is created on first use. The name is inferred.
+    boost::intrusive_ptr<CMaterial> getSolidMaterial(bool shared)
+    {
+        unsigned short id = solidRendererId;
+        if (id == 0xffff)
+            id = createMaterialRenderer(EMT_SOLID);
+        return getMaterialInstance(id, shared);
+    }
 
     unsigned char unknown0[0x18];
     SMaterialRendererEntry* entriesBegin;   // +0x18
@@ -812,6 +825,37 @@ typedef std::vector<glitch::scene::ISceneNode*, GameAllocator<glitch::scene::ISc
 void insertSceneNodeOverflow(NodeVector* vector, glitch::scene::ISceneNode** position,
                              glitch::scene::ISceneNode* const& value);
 
+// STLport's copy and destroy steps of vector::erase, chosen by the element type.
+struct __true_type {};
+struct __false_type {};
+template <class T> struct __type_traits { typedef __false_type trivial; };
+template <> struct __type_traits<unsigned short> { typedef __true_type trivial; };
+
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+
+template <class T>
+inline T* copyElements(const T* first, const T* last, T* result, const __false_type&)
+{
+    for (int count = last - first; count > 0; --count) {
+        *result = *first;
+        ++first;
+        ++result;
+    }
+    return result;
+}
+template <class T>
+inline T* copyElements(const T* first, const T* last, T* result, const __true_type&)
+{
+    unsigned int size = (const char*)last - (const char*)first;
+    return size ? (T*)((char*)memmove(result, first, size) + size) : result;
+}
+template <class T> inline void destroyRange(T* first, T* last, const __false_type&)
+{
+    for (; first != last; ++first)
+        first->~T();
+}
+template <class T> inline void destroyRange(T*, T*, const __true_type&) {}
+
 namespace std {
 template <class T, class A>
 class vector {
@@ -831,6 +875,34 @@ public:
         if (_M_start != _M_finish)
             _M_finish = _M_start;
     }
+    T* erase(T* first, T* last)
+    {
+        if (first == last)
+            return first;
+        T* newFinish = copyElements(last, _M_finish, first, typename __type_traits<T>::trivial());
+        destroyRange(newFinish, _M_finish, typename __type_traits<T>::trivial());
+        _M_finish = newFinish;
+        return first;
+    }
+    // STLport's vector::insert of `count` equal elements. Retail has the two members it calls as clones.
+    void insert(T* position, unsigned int count, const T& value)
+    {
+        if (count != 0) {
+            if ((unsigned int)(_M_end_of_storage - _M_finish) >= count)
+                _M_fill_insert_aux(position, count, value);
+            else
+                _M_insert_overflow_aux(position, value, count);
+        }
+    }
+    void resize(unsigned int count, const T& value = T())
+    {
+        if (count < size())
+            erase(_M_start + count, _M_finish);
+        else
+            insert(_M_finish, count - size(), value);
+    }
+    void _M_fill_insert_aux(T* position, unsigned int count, const T& value);
+    void _M_insert_overflow_aux(T* position, const T& value, unsigned int count);
     void push_back(const T& value)
     {
         if (_M_finish != _M_end_of_storage) {
@@ -1634,7 +1706,6 @@ public:
     T* endOfStorage;
 };
 
-struct __false_type {};
 template <class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
 
 template <class T> inline T* copyConstructRange(T* first, T* last, T* result)
@@ -1938,6 +2009,7 @@ public:
                                    unsigned int type);
     static boost::intrusive_ptr<glitch::video::CMaterial> CreateMaterial(
         const char* textureName, glitch::video::E_MATERIAL_TYPE type);
+    static void flushBufferedLines();
     static void draw3DLineBuffered(const glitch::core::vector3d<float>& start,
                                    const glitch::core::vector3d<float>& end,
                                    glitch::video::SColor color);
@@ -2656,6 +2728,22 @@ static __attribute__((noinline)) void setDriverMaterial(
     driver->setMaterial(material, material ? material->getTechnique() : 0xff, 0);
 }
 
+// Draws the queued debug lines with the solid material, then empties the three buffers.
+void GS3DStuff::flushBufferedLines()
+{
+    glitch::video::IVideoDriver* driver = Application::GetInstance()->device->driver;
+    if (BufferedLineColor.size() != 0) {
+        glitch::video::CMaterialRendererManager* manager = driver->materialRendererManager;
+        setDriverMaterial(driver, manager->getSolidMaterial(true));
+        driver->draw3DLines(&BufferedLinePositions[0], &BufferedLineIndexes[0],
+                            &BufferedLineColor[0], BufferedLineIndexes.size(),
+                            BufferedLineColor.size() / 2);
+    }
+    BufferedLinePositions.resize(0);
+    BufferedLineColor.resize(0);
+    BufferedLineIndexes.resize(0);
+}
+
 void GS3DStuff::draw(const StateMachine*)
 {
     using glitch::core::aabbox3d;
@@ -2669,10 +2757,7 @@ void GS3DStuff::draw(const StateMachine*)
     if (debugAny) {
         driver = Application::GetInstance()->device->driver;
         glitch::video::CMaterialRendererManager* manager = driver->materialRendererManager;
-        unsigned short id = manager->solidRendererId;
-        if (id == 0xffff)
-            id = manager->createMaterialRenderer(glitch::video::EMT_SOLID);
-        setDriverMaterial(driver, manager->getMaterialInstance(id, true));
+        setDriverMaterial(driver, manager->getSolidMaterial(true));
         driver->setTransform(glitch::video::ETS_WORLD, glitch::core::CMatrix4<float>());
         driver->setOption(0x200, true);
     }
