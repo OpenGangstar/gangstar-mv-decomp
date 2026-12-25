@@ -93,3 +93,9 @@ Attempts: 6.
 - The units `tu-camera-manager`, `tu-race`, `tu-debug-console` and `tu-sound-manager` stay exact with `-finline-limit=72`; `tu-day-time` and `tu-cash` do not.
 
 Attempts: 8.
+
+## Round 31 (r31-w5): no form compiled, 8 in total
+
+The open point is unchanged: the block with the speed product needs a call in the profile pass that is inlined later. `-fno-early-inlining` would do
+that, but it is ruled out as a unit flag, because it changes 6 of the 25 selected functions of `tu-camera-manager`. The listing shows no
+trace of a helper with a call of its own, so no form was justified.

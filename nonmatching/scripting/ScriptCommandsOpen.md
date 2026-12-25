@@ -11,7 +11,7 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
-| UpdateCheckpoint | 0x2fcf58 | 648/648 | 297 | block order and one register |
+| UpdateCheckpoint | 0x2fcf58 | 648/648 | 292 | place of two blocks, a second `result = 1`, registers |
 | ActorDriveBad::update | 0x2fd3b8 | 880/884 | 561 | see below |
 
 Dialog::setup, ActorSetAnim2::setup and ActorWaitStop::skip have since been matched. The only change
@@ -197,3 +197,32 @@ The patch holds attempt 7. What is left, from the dumps:
 
 Next step: a form of attempt 7 in which the shared block disappears after DOM1. Not known yet. Three of the six attempts of this visit are
 unused, because no form was justified by the dumps.
+
+## UpdateCheckpoint: attempts 9 and 10 (r31-w5, 2026-12-25), parked, 10 in total
+
+Forms 6 and 7 were rebuilt unchanged first (656 bytes with 393 differing, 644 with 379).
+
+| Attempt | Change | Size | Differing bytes | Result |
+|---:|---|---:|---:|---|
+| 9 | form 6 with an object of the whole function that has an empty destructor, and `result` as `int` | 648 | 292 | the wanted-level block is out of line and both `result = true` paths have direct edges, as in retail; the result is still replaced by the constant 1 |
+| 10 | form 9 with `Shop::triggered` and `UpdateCheckpoint` returning `int` | 644 | 320 | the result stays in r5 (`subs r5, r0, #0`) and is not set again, as in retail |
+
+The patch now holds attempt 9.
+
+What this settles:
+
+- The early return in form 6 put the wanted-level block in line. With an object of the whole function the returns go through the clean-up, the
+  `!complete` test gets 50%, and the order is retail's. That object is inferred from the layout only.
+- The second `result = 1` comes from DOM2, which knows the value of a bool behind `result != 0`. With `int` all the way it knows only that the
+  value is not zero, and the code is retail's.
+- Attempt 10 cannot be the source as it stands. `StoryWaitCheckpoint::update` returns the result directly in retail (0x2fd2ec), but with an `int`
+  callee it gets `subs r3, r0, #1; sbcs r0, r3`. It would need every `update` of the script commands to return `int`, for which there is no evidence.
+- With bool, the edge from the completed checkpoint must be threaded in DOM2 or later. In form 7 the empty block stays because it is not a plain
+  forwarding block. The likely reason is a PHI for memory, since both edges follow a call; the dumps do not show virtual operands, so this was not
+  confirmed.
+
+Still different in both forms: the place of the `text = -1` block and of the return, and the registers. Retail keeps `complete` in fp, the type
+table offset in r6, the metatype in r7 and the distance on the stack. All forms keep the distance in r6 and r7 and spill `complete`.
+
+Next step: find a bool form in which `!result` is threaded in DOM1 and not in VRP1, so that `complete` is threaded in DOM2. Four of the six
+attempts of this visit are unused, because no such form is justified.

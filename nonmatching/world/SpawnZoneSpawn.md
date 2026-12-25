@@ -86,3 +86,15 @@ Both conditions hold if the four separate tests stay and `getSpawnObject` is not
 frequency would be 35. An inline constructor in between (attempt 12) does not separate the blocks.
 
 Next step: find what stands between the police test and `getSpawnObject`. Then reverse the order in which the surface and the triangle are read.
+
+## Round 31 (r31-w5): no form compiled, 12 in total
+
+The flow was calculated for the open block order. With plain nested tests about 89% reaches `getSpawnObject`, which gives the needed frequency of 35.
+`level == 0` needs 29% at the same time, so the block where the tests meet must not begin with the `getSpawnObject` call in the profile pass.
+
+- The constructor label of attempt 12 did not help, because the block before the label is empty and GCC forwards it. A separator needs a
+  statement that is still there in the profile pass. Retail shows no load or store between the meeting point and the call.
+- A bool helper puts the 29% on the test of its result, and the frequency falls to 12 to 26.
+- Two separate `police &&` tests let only about 56% through.
+
+No form satisfies both conditions, so none was compiled. West Coast Hustle has no counterpart of this overload.

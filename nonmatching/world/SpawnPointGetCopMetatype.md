@@ -55,3 +55,28 @@ and case default gets a `-1` of its own.
 What is left: `kind == 3` and `kind == 8` need about 44%, which is opcode with the constant return prediction. GCC gives that only when the constant
 has a block of its own at that time, as `0x3c` has in the default case. In the other cases the empty block is removed, because the other
 arm does not go to the same PHI. No natural form that keeps these blocks is known. Attempts: 8 in total.
+
+## Round 31 (r31-w5): attempt 9, still nonmatching, 9 in total
+
+Forms 6 (saved) and 8 were rebuilt unchanged: 164 bytes with 56 differing, and 168 with 94.
+
+| Form | Change | Result |
+| --- | --- | --- |
+| 9 | form 8 with an inline accessor `getSpawnKind()` for `s_metatypesSpawnCst[...]->kind`, called at each test | 168, 94 differing, identical to form 8 |
+
+The early inliner takes the accessor at all 11 places before the profile pass, so it changes no probability.
+
+The simulation was repeated on the graph of the saved form with the switch cases fixed at 25% each. Retail's order comes out for a whole family:
+
+- `kind == 8` in case 3 at 28%, and in cases 4 and 5 at 48.8% (32% to 38% also work);
+- `kind == 3` at 48.8% (38% also works; best range 44% to 61%);
+- `kind == 5` between 20% and 44%;
+- `kind == 8` in the default case at 72% or more, mostly 90%.
+
+48.8% is the opcode heuristic (28%) combined with the call heuristic (71%). These are the values when each following test begins with a call. That
+would fit an accessor that is still a call in the profile pass and is inlined afterwards. Such an accessor needs a call of its own or about 12
+instructions, and nothing in the listing shows one. Separate `if` statements without `else` are ruled out: after threading they give `kind == 5` 64% to 100%.
+
+`-fno-early-inlining` is ruled out as a unit flag: it changes 15 of the 52 selected functions of `tu-spawn-point`.
+
+Next step: a source form in which the test after each failed compare starts with a call in the profile pass.
