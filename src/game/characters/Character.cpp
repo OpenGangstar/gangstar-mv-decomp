@@ -2914,6 +2914,16 @@ public:
     virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
 };
 
+// Names are ours. The type is an enum: with an int the range test in updatePhysic would let VRP skip the test for no fall.
+enum FallState {
+    FALL_NONE,
+    FALL_JUMP,
+    FALL_FREE,
+    FALL_LAND_SOFT,
+    FALL_LAND_HARD,
+    FALL_LAND_DEADLY
+};
+
 class Character : public LevelObject, public CharacterAnimator, public IEventReceiver {
 public:
     bool isInAVehicle__i() const { return (movementFlags & 0x400) && getVehicle(); }
@@ -3448,7 +3458,7 @@ public:
         struct { unsigned char _pz484[0x4]; };
     };
     float unknown1160;  // +0x488
-    int state__f62;  // +0x48c character-die
+    FallState state__f62;  // +0x48c character-die
     float unknown1168;  // +0x490
     bool unknown1172;  // +0x494
     unsigned char _g498[0x3];
@@ -5226,7 +5236,7 @@ void Character::init()
     maneuver = 0;
     crashSide = 2;
     aiSetDestination(0);
-    state__f62 = 0;
+    state__f62 = FALL_NONE;
     unknown1160 = 0.0f;
     isShutDown = false;
     unknown1185 = false;
@@ -8090,6 +8100,83 @@ Character* Character::getAttackableTarget()
     return best;
 }
 
+void Character::updatePhysic(int elapsed)
+{
+    const vector3df position = GetPosition();
+    if (!hasFlag(0x10000) && !isInAVehicle()) {
+        waterLevel = physics->GetHeight(position, boundingHeight(), 0, false);
+        glitch::core::CMatrix4<float> transform(sceneNode->getAbsoluteTransformation());
+        if (unknown1172 && !(isCurrentMainAnimation(147) && hasFlag(0x20)) && !hurdling
+            && !m_climbing && !unknown1114 && !m_positionChanged) {
+            if (field665) {
+                transform[14] = physics->groundHeight - 140.0f;
+                unknown1117 = false;
+            } else {
+                const float seconds = elapsed / 1000.0f;
+                unknown1168 += seconds * -1961.33f;
+                const float step = seconds * unknown1168;
+                const float floor = isInDeepWater() ? physics->groundHeight - 140.0f : waterLevel;
+                const float next = transform[14] + step;
+                if (floor < next - 50.0f || (floor < next && (state__f62 == FALL_JUMP || state__f62 == FALL_FREE))) {
+                    if (state__f62 == FALL_NONE) {
+                        if (isCurrentPlayer()
+                            && (isCurrentMainAnimation(93) || isCurrentMainAnimation(92)
+                                || isCurrentMainAnimation(123) || isCurrentMainAnimation(164)
+                                || isCurrentMainAnimation(131))) {
+                            state__f62 = FALL_JUMP;
+                        } else {
+                            state__f62 = FALL_FREE;
+                            unknown1117 = true;
+                        }
+                    }
+                    if (isCurrentMainAnimation(3) || isCurrentMainAnimation(5))
+                        state__f62 = FALL_FREE;
+                    if (state__f62 == FALL_FREE) {
+                        transform[14] += step;
+                        unknown1160 -= step;
+                    }
+                } else {
+                    transform[14] = floor;
+                    unknown1168 = 0.0f;
+                    if (unknown1160 > 0.0f || state__f62 == FALL_FREE || state__f62 == FALL_JUMP) {
+                        state__f62 = unknown1160 >= 3000.0f ? FALL_LAND_DEADLY : unknown1160 >= 300.0f ? FALL_LAND_HARD : FALL_LAND_SOFT;
+                        if (state__f62 == FALL_LAND_HARD && waterLevel > physics->groundHeight - 140.0f)
+                            applyDamage((int)((unknown1160 - 300.0f) * 300.0f / 2700.0f), 2, 0);
+                    }
+                    if (isInDeepWater())
+                        triggerBigWaterSplash();
+                    unknown1160 = 0.0f;
+                    unknown1778 = false;
+                    unknown1117 = false;
+                }
+            }
+            field665 = isInDeepWater() && state__f62 == FALL_NONE;
+        } else {
+            field665 = false;
+        }
+        if (m_positionChanged)
+            m_positionChanged = false;
+        sceneNode->setAbsoluteTransformation(transform);
+        sceneNode->updateAbsolutePosition(false);
+    } else {
+        field665 = false;
+    }
+
+    if (m_positionCounter == 1) {
+        m_positionCounter = 2;
+    } else if (m_positionCounter == 2) {
+        if (body) {
+            for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next)
+                PhysicAttributes::s_world->Refilter(shape);
+        }
+        m_positionCounter = 0;
+    }
+    if (unknown1114) {
+        m_climbing = false;
+        unknown1114 = false;
+    }
+}
+
 void Character::reparentToWorld()
 {
     glitch::scene::ISceneNode* parent = sceneNode->getParent();
@@ -8757,7 +8844,7 @@ Character::Character()
     , unknown1152(0)
     , coverState(0)
     , unknown1160(0.0f)
-    , state__f62(0)
+    , state__f62(FALL_NONE)
     , unknown1168(0.0f)
     , unknown1172(true)
     , crashSide(2)

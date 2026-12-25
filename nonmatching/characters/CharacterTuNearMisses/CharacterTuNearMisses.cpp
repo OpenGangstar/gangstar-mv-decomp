@@ -138,7 +138,7 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
         // fall through
     case 0x5f:
     case 0x60:
-        character->state__f62 = 0;
+        character->state__f62 = FALL_NONE;
         if (character->isCurrentPlayer())
             Application::GetInstance()->controls->unlock();
         break;
@@ -178,14 +178,14 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
         break;
     case 0x5c:
     case 0x5d:
-        character->state__f62 = 2;
+        character->state__f62 = FALL_FREE;
         character->unknown1117 = true;
         break;
     case 0x93:
         if (character->GetPosition().Z - character->waterLevel < 300.0f) {
             if (character->hasFlag(0x80000) || character->hasFlag(0x100000)) {
                 if (character->hasFlag(0x100000))
-                    character->state__f62 = 2;
+                    character->state__f62 = FALL_FREE;
                 character->movementFlags &= ~0x180000u;
                 result = character->setAnimation2(83, 1.0f, false, 6, 125, 0);
                 character->unknown1452 = 0;
@@ -197,7 +197,7 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
                 character->fallDown();
             }
         } else {
-            character->state__f62 = 2;
+            character->state__f62 = FALL_FREE;
             character->movementFlags |= 8;
         }
         character->movementFlags &= ~0x20u;
@@ -253,84 +253,6 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
         break;
     }
     return result;
-}
-
-// 0x3192d8, 950 bytes. m_fallState is a second name of state__f62 (+0x48c)
-void Character::updatePhysic(int elapsed)
-{
-    const vector3df position = GetPosition();
-    if (hasFlag(0x10000) || isInAVehicle()) {
-        field665 = false;
-    } else {
-        waterLevel = physics->GetHeight(position, boundingHeight(), 0, false);
-        glitch::core::CMatrix4<float> transform(sceneNode->getAbsoluteTransformation());
-        if (unknown1172 && !(isCurrentMainAnimation(147) && hasFlag(0x20)) && !hurdling
-            && !m_climbing && !unknown1114 && !m_positionChanged) {
-            if (field665) {
-                transform[14] = physics->groundHeight - 140.0f;
-                unknown1117 = false;
-            } else {
-                const float seconds = elapsed / 1000.0f;
-                unknown1168 += seconds * -1961.33f;
-                const float step = seconds * unknown1168;
-                const float floor = isInDeepWater() ? physics->groundHeight - 140.0f : waterLevel;
-                const float next = transform[14] + step;
-                if (floor < next - 50.0f || (floor < next && (m_fallState == 1 || m_fallState == 2))) {
-                    if (state__f62 == 0) {
-                        if (isCurrentPlayer()
-                            && (isCurrentMainAnimation(93) || isCurrentMainAnimation(92)
-                                || isCurrentMainAnimation(123) || isCurrentMainAnimation(164)
-                                || isCurrentMainAnimation(131))) {
-                            state__f62 = 1;
-                        } else {
-                            state__f62 = 2;
-                            unknown1117 = true;
-                        }
-                    }
-                    if (isCurrentMainAnimation(3) || isCurrentMainAnimation(5))
-                        state__f62 = 2;
-                    if (state__f62 == 2) {
-                        transform[14] += step;
-                        unknown1160 -= step;
-                    }
-                } else {
-                    transform[14] = floor;
-                    unknown1168 = 0.0f;
-                    if (unknown1160 > 0.0f || state__f62 == 2 || state__f62 == 1) {
-                        state__f62 = unknown1160 >= 3000.0f ? 5 : unknown1160 >= 300.0f ? 4 : 3;
-                        if (state__f62 == 4 && waterLevel > physics->groundHeight - 140.0f)
-                            applyDamage((int)((unknown1160 - 300.0f) * 300.0f / 2700.0f), 2, 0);
-                    }
-                    if (isInDeepWater())
-                        triggerBigWaterSplash();
-                    unknown1160 = 0.0f;
-                    unknown1778 = false;
-                    unknown1117 = false;
-                }
-            }
-            field665 = isInDeepWater() && state__f62 == 0;
-        } else {
-            field665 = false;
-        }
-        if (m_positionChanged)
-            m_positionChanged = false;
-        sceneNode->setAbsoluteTransformation(transform);
-        sceneNode->updateAbsolutePosition(false);
-    }
-
-    if (m_positionCounter == 1) {
-        m_positionCounter = 2;
-    } else if (m_positionCounter == 2) {
-        if (body) {
-            for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next)
-                PhysicAttributes::s_world->Refilter(shape);
-        }
-        m_positionCounter = 0;
-    }
-    if (unknown1114) {
-        m_climbing = false;
-        unknown1114 = false;
-    }
 }
 
 // 0x31d630, 1412 bytes (retail 1420)
@@ -1725,7 +1647,7 @@ void Character::Update(int elapsed)
     }
     if (state__f62 && !isCurrentMainAnimation(77) && !isCurrentMainAnimation(94)
         && !isCurrentMainAnimation(95) && !isCurrentMainAnimation(147)) {
-        state__f62 = 0;
+        state__f62 = FALL_NONE;
         unknown1160 = 0.0f;
         if (isCurrentPlayer())
             Application::GetInstance()->controls->unlock();

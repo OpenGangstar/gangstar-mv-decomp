@@ -15,7 +15,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `collisionWithVehicle(Vehicle*, vector3df)` | 0x315f94 | 962 / 962 | see below | 6 |
-| `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
 | `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
@@ -41,9 +40,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   `this` in r4 and the GOT base in r5 (ours the reverse, and r6/r7 are swapped too) and places the
   `speed >= 50` block before the other out-of-line blocks; ours places it after the `speed < 50` block.
   Marking `speed < 50` unlikely moved the block but not to the retail position.
-- `updatePhysic`: block placement only, plus r2 where ours has r3 in two short sequences. Retail puts
-  the falling block straight after its test and enters it from the later state test. Reading the state
-  through a second member name is needed to stop GCC from skipping the `state == 0` test.
+- `updatePhysic`: matched in round 29, see `docs/matches/CharacterUpdatePhysic-research.md`. Leave its declarations out of the patches.
 - `onAnimationEnd`: in case 0x93 retail places `fallState = 2` out of line and keeps the flags word
   loaded across it; ours has it inline and loads the flags again (4 bytes shorter). The blocks of
   cases 0x79 and the default case after it are therefore in another order.
@@ -233,9 +230,6 @@ The bb-reorder simulator reproduces the layout of the saved forms, apart from on
 
 - `AllInOneInfo::Construct`: a block with one predecessor and one successor stays inline when twice its frequency is at least the frequency of
   the edge to the join, that is from one third and not one half. The `memmove` block has 29%. From 34% on the simulated order is retail's. Form proposed (medium to high).
-- `updatePhysic`: retail's order results if the block with the `state == 0` test has a frequency below 100 (ours 125) while the
-  test before it stays at 50%. A falling condition stored in a bool, or an inline helper that returns it, could give that through stale frequencies after jump
-  threading. The load of the state shared by both entries is not explained. No proposal.
 - `collisionWithVehicle`: raising only the frequency of the `speed >= 50` block to 62 or more (ours 25) moves it to retail's place. Giving it
   71% of its test would do that, but then it would also be placed inline. The swaps of r4/r5 and r6/r7 were not explained. No proposal.
 - `grabAllInOne`, `getAttackableTarget`, `pollForCover`, `loadAnimationFiles`, `Update`, `getProperty` and `getClosestVehicleFrom`: not reached.
@@ -316,7 +310,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - Free recheck 2026-12-25 (not counted): `rotate`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 204/204, 11 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
 - Free recheck 2026-12-25 (not counted): `collisionWithVehicle`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 962/962, 141 differing bytes.
-- Free recheck 2026-12-25 (not counted): `updatePhysic`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 950/950, 143 differing bytes.
 - Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.
 - Free recheck 2026-12-25 (not counted): `setProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1412/1420, 1237 differing bytes.
 - Free recheck 2026-12-25 (not counted): `meleeHit`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 840/840, 42 differing bytes.

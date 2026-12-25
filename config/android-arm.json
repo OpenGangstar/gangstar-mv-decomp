@@ -72557,6 +72557,10 @@
           "address": "0x319175",
           "kind": "code"
         },
+        "_ZN9Character12updatePhysicEi": {
+          "address": "0x3192d9",
+          "kind": "code"
+        },
         "_ZN9Character3dieEbb": {
           "kind": "code",
           "address": "0x319691"
