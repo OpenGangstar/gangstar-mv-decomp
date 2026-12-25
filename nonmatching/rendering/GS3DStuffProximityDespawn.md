@@ -92,7 +92,7 @@ function entry. Ours have 50 percent, because every `&&` with calls becomes a jo
 (r7/r8, fp/r9) and the 20 missing bytes come from the missing copy. Next: a form in which these four tests are predicted true with
 more than 60 percent.
 
-## checkForDespawn, round 30 (2026-12-25, r30-w4): four forms, 13 attempts in total, parked
+## checkForDespawn, round 30 (2026-12-25, r30-w4): five forms, 14 attempts in total, parked
 
 All forms were compiled in a small file with the unit's `vector3d`; attempt 5 gives the known 956 bytes with 55 different there.
 In all four the two driver tests stand in an inline helper that starts with `if (!driver) return false;`:
@@ -121,3 +121,8 @@ What is needed for the first test: the jump to the body with 33 to 50 percent, a
 percent. Attempt 10 has 28 percent (opcode estimate) and 15 percent. The opcode estimate (28) together with a call in the block of the second
 test (71) would give 48.8, but every small helper is inlined before the estimates are made, so the call is not there. No form for
 this is known.
+
+Attempt 14: the test `hasFlag(0x80) || hasAnyFlag(0x810)` in place, where `hasAnyFlag` is an inline member template with an
+`extern template` declaration, so that it is still a call when the branches are estimated. 952 bytes, 705 differing. The first test
+has 28 percent and the second one 50: GCC finds that the member has no side effects, and such a call does not count
+for the call estimate.

@@ -60,3 +60,22 @@ comparison 28 %, call 29 %, early return 61 %) and the polygon arm at half of it
 `turn` has to fall below 599 and the address of `corner` has to stay above it. The `||` with calls always becomes a joined flag with
 50 percent; a named pointer gives 15 percent (attempt 6), which is too little. No natural form with a value between the two is known: a
 bool helper gives 50 percent and a pointer helper 15 percent.
+
+## Round 30 (2026-12-25, r30-w4): attempts 7 to 9, 9 in total, parked
+
+All on the unit of commit b53794e1. The kept form is still attempt 4 (1456 bytes, 673 differing in the object comparison).
+
+| Attempt | Form | Size | Differing bytes | `count == 4` | Polygon arm |
+|---|---|---|---|---|---|
+| 7 | named pointer for the two `strstr` calls, the circle arm returns by itself | 1464 | 718 | 1371 | 411 |
+| 8 | named pointer, the position comes from an inline getter | 1440 | 704 | 1990 | 298 |
+| 9 | `if (!strstr && !strstr)` with the polygon arm first and its own return | 1464 | 909 | 1371 | 685 |
+
+The last two columns are block frequencies of 10000 in the `optimized` dump. Attempt 4 has 1990 and 995.
+
+- With the entry of `count == 4` at 1990, the polygon arm has to be between about 346 and 560: below 560 the address of `turn` falls behind
+  `data`, above 346 the address of `corner` stays in front of it. A flag gives 995 and a pointer 298.
+- An own return in one of the arms makes `count == 4` colder (1371), and the early return estimates of the two arms cancel out.
+  The arm of attempt 7 is then in range, but the other priorities shift as well: `data` gets r9 and the address of `corner` is spilled.
+- Retail keeps the result of the second `strstr` in r8 and uses it as the zero of the polygon's constructor.
+- Next: a natural form that gives the polygon arm 17 to 28 percent without a second return.
