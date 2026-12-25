@@ -1,9 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 46, 2026-12-26, 51 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+**Current state (round 48, 2026-12-26, 57 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
 2788 bytes as in retail, 2086 differing, 285 marked lines. **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its verification.**
-`PhysicUpdateManagedBroadPhase.patch` is attempt 49, on top of the present unit: 2808 bytes, 1501 raw bytes differing, 124 marked lines (58 with registers masked). See "Round 46" at the end; the
-sections before it describe the older forms, and round 46 corrects two statements of round 45.
+`PhysicUpdateManagedBroadPhase.patch` is attempt 57, on top of the present unit: 2788 bytes, 790 raw bytes differing, 54 marked lines (27 with registers masked). See "Round 48" at the end; the
+sections before it describe the older forms.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -514,3 +514,49 @@ predicted to remove a remaining difference.
 
 Tools checked: aligned listing, call targets (94 of 94 for attempt 49; not run for the others), profile, block order, vrp1 and allocation dumps, block order simulator (`bbro_zero.py`). No linked run was made, because no form
 matches. `PairTrace`, `marginOf`, `updateRoofHeight`, `isWaterSegment`, the repeated `flagB` tests, `inWater` and `character` are inferred.
+
+## Round 48, 2026-12-26 (r48-w2): six attempts, 57 in total, parked at the limit
+
+Attempt 49 was rebuilt unchanged with all dumps first (2808 bytes, the counts of round 46). The marked lines are counted as in round 40.
+
+| Total | Form | Bytes | Raw bytes differing | Marked, exact | Marked, masked |
+|---|---|---|---|---|---|
+| 52 | as 49; the refilter loop gets its segment from a function template that returns null | 2808 | 1501 | 124 | 58 |
+| 53 | as 52, a static member of an `extern template` class | 2808 | 1501 | 124 | 58 |
+| 54 | as 49; the water test of the refilter loop written out: `(index != -1 && getExt(index) && getExt(index)->type == 10) \|\| it->isIntersectingZ()` | 2800 | 621 | 97 | 45 |
+| 55 | as 54; the arms of the refilter loop exchanged; the roof test in the inline helper `isOnRoofOf(const Player*, const Vehicle*)`; no trace in front of the store of the car height | 2784 | 988 | 132 | 69 |
+| 56 | as 55; `flagA && !intersecting` and `!flagA && intersecting`, with an `int`; the release of the roof in a static function `leaveRoof`; `isOnRoofOf` with an early return | 2784 | 1437 | 225 | 164 |
+| 57 (**patch**) | as 55; the refilter arms as `if (flagA && !intersecting) {...} else if (!flagA) { if (intersecting) {...} }`, with an `int`; `isOnRoofOf` without `const`; the car height part written in the function itself | 2788 | 790 | 54 | 27 |
+
+Attempts 52 and 53 give the bytes of attempt 49, because both helpers are inlined before the branches are predicted.
+
+What these forms show (none of it is proved by a match):
+
+1. **The refilter loop is solved** (0x55c to 0x6ca). The constant 0x90 is a plain constant after all; the hypothesis of round 46 was wrong. In the outer region of the allocation the constants 0x90 and 300 compete
+   for r7. The priority is the spill cost divided by the conflicts: 920 against 848 in attempt 49. The use of 300 stands behind `index != -1`, which has 72 percent, and needs about 81. With the test written
+   out, the failing edge leads straight to the block that calls `isIntersectingZ`, so the call estimate is added: 86.3 percent, 920 against 968, and 300 is coloured first. The debug part of
+   the pair's plane test already uses the same spelling for type 9.
+2. The registers r0, r1 and r2 of the two refilter arms show that the arm for a set `flagA` comes first in the source. The place of the arms needs a less frequent test behind `!flagA`, which the `&&` of the first
+   condition gives: it is stored in a flag, because `it->` is an inlined call.
+3. **The car roof loop is solved from 0x91e to 0x944 and from 0x9e8 to 0xa56**, except the operand order at 0x938. The test of the three roof members is a bool helper. The code behind it keeps the frequency 102 / 2 per arm
+   after the jumps are threaded, while the edge to it has 15 percent. The shape loop then has 149, the info array is coloured before the slot count, and the height stays in r8. `updateRoofHeight` and its trace are not needed.
+4. `const` on the parameter of the helper matters: with it `!flag` on a loaded bool becomes an `eors`, and the extra constant keeps the address of the temporary inside the loop over the vehicles.
+
+Remaining differences of attempt 57:
+
+- **Box edges of the car roof part** (0x8a8 to 0x8f0). Three values have the same spill cost (48): `box.MinEdge.X`, `box.MinEdge.Y` and `carBox.MaxEdge.Y`. Retail spills the last one, ours the first one. Allocnos
+  are numbered from the end of each block, and the lowest number is coloured last. Retail's order fits if the first compare of the box test is not in the block that loads the boxes, for example because the return
+  label of an inlined copy constructor ends that block. This is derived from the dump and was not compiled.
+- The registers at 0x912 to 0x91c are one step further in the rotation; probably a result of the spill above.
+- 0x938: retail `cmp r3, sb`, ours `cmp sb, r3`. The direct test of attempt 54 had retail's order, so the SSA versions inside the helper decide.
+- **First part of the pair loop**: the margin (r9 in retail, sl here) and the block at 0xa9e. For the first time one set of frequencies gives both, with retail's order of all blocks in the simulator and the
+  pointer coloured before the margin (block numbers of attempt 57): block 12 (distance and `isVehicle`) at 10 to 25 (20 now), block 15 (test of `flagC`) at 110 to 170 (38 now), 29 percent for `MaxEdge.Z > m_minHeight`, and
+  29 or 39 percent for the edge from `Max - margin < Min` to `distance >= 0` (50 now). The other estimates can stay. The statement of round 46 that no such set exists was wrong.
+  Block 12 takes the frequency of the first edge into the flag of the water test (15 percent of 132), block 15 keeps the value from before the threading (132 * .29). So the estimate for "not water" has to be
+  above about 80 percent with today's two `flagB` tests, or `!flagB` has 29 percent and "not water" 72 percent or more.
+
+Next step: a source form for the first part that gives block 15 a frequency of 110 to 170 while block 12 stays at 10 to 25; the simulator scripts are described above. Then the box edges with a copy constructor of
+the box, and the comparison in `isOnRoofOf` with exchanged operands.
+
+Tools checked: aligned listing, call targets (94 of 94 for attempt 57), profile, inline, invariant motion, block order and allocation dumps, block order simulator (`bbro_zero.py`; it reproduces attempts 54 to 57). No
+linked run was made, because no form matches. Inferred: `PairTrace`, `marginOf`, `isWaterSegment`, the repeated `flagB` tests, `inWater`, `character` and `isOnRoofOf`.

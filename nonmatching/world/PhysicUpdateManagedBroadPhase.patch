@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 5f86cbd7..2ff8696c 100644
+index 5f86cbd7..f7e8e97e 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -3712,11 +3712,47 @@ template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
+@@ -3712,11 +3712,34 @@ template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
  }
  extern template SSegmentExt* segmentOf(b2PolygonShape* shape);
  
@@ -18,8 +18,7 @@ index 5f86cbd7..2ff8696c 100644
 +extern template struct PairTrace<int>;
 +
 +static inline void pairTrace(void (*event)())
- {
--    return segment && segment->type == 10;
++{
 +    event();
 +}
 +
@@ -33,28 +32,16 @@ index 5f86cbd7..2ff8696c 100644
 +    return 40.0f;
 +}
 +
-+// Sets the height of the car roof below the player. The function and its name are inferred.
-+static void updateRoofHeight(Player* player, Vehicle* vehicle, PhysicInfo* infos, int index,
-+                             const aabbox3df& box, const aabbox3df& carBox)
-+{
-+    const float height = PhysicAttributes::getCarHeight(player->getPosition(), box.MaxEdge.Z, vehicle,
-+                                                        carBox.MinEdge.Z);
-+    if (height == -999999.0f) {
-+        if (!player->enterFlags[0]) {
-+            player->usesEnterFlags = false;
-+            player->m_roofVehicle = 0;
-+            for (b2Shape* shape = player->getBody()->GetShapeList(); shape; shape = shape->next)
-+                PhysicAttributes::s_world->Refilter(shape);
-+        }
-+    } else {
-+        pairTrace(PairTrace<int>::event);
-+        if (!player->enterFlags[0])
-+            infos[index].lowSentinel = height;
-+    }
++// Inferred helper: true if the player stands on the roof of this vehicle. GCC keeps the result in a flag
++// until it threads the jumps, which gives the code behind the test the frequency that retail's registers need.
++static inline bool isOnRoofOf(Player* player, Vehicle* vehicle)
+ {
+-    return segment && segment->type == 10;
++    return player->usesEnterFlags && !player->enterFlags[0] && player->m_roofVehicle == vehicle;
  }
  
  // True if two boxes overlap in X and Y.
-@@ -3748,12 +3784,14 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3748,12 +3771,14 @@ void PhysicAttributes::UpdateManagedBroadPhase()
          PhysicsBodyData* info = static_cast<PhysicsBodyData*>(pair.shapeB->GetBody()->GetUserData());
          SSegmentExt* segment = segmentOf(pair.shapeA);
          if (!pair.flagB) {
@@ -72,7 +59,7 @@ index 5f86cbd7..2ff8696c 100644
                      info->owner->physics->m_minHeight = info->owner->getPosition().Z;
                      info->owner->physics->m_up = pair.GetStaticCollisionNormal();
                  } else if (!pair.flagC && pair.boxA.MinEdge.Z < info->owner->physics->m_maxHeight
-@@ -3762,6 +3800,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3762,6 +3787,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                          || distance + (pair.boxB.MaxEdge.Z - pair.boxB.MinEdge.Z) - margin <= 0.0f)) {
                      info->owner->physics->m_maxHeight = info->owner->getPosition().Z - distance;
                  }
@@ -80,7 +67,7 @@ index 5f86cbd7..2ff8696c 100644
              }
          }
          const int count = info->owner->physics->GetPhysicInfoCount();
-@@ -3772,10 +3811,13 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3772,10 +3798,13 @@ void PhysicAttributes::UpdateManagedBroadPhase()
              else
                  point = reinterpret_cast<Vehicle*>(info->owner)->getWheel(i - 1)->position * 0.01f;
              PhysicInfo* infos = info->owner->physics->m_infos;
@@ -98,7 +85,7 @@ index 5f86cbd7..2ff8696c 100644
                  const float height = pair.flagB ? pair.boxA.MaxEdge.Z : pair.getGroundHeight(point);
                  PhysicInfo& slot = infos[i];
                  GameObjectManager::isVehicle(info->owner);
-@@ -3783,19 +3825,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3783,19 +3812,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                      if (height > slot.minHeight
                          && height < (GameObjectManager::isVehicle(info->owner)
                                           ? point.Z * 100.0f + 100.0f
@@ -129,7 +116,7 @@ index 5f86cbd7..2ff8696c 100644
                          slot.planeNormal = vector3df(corner0.x, corner0.y, heights->first);
                          slot.vector176 = vector3df(corner1.x, corner1.y, heights->second);
                          slot.vector188 = vector3df(corner2.x, corner2.y, heights->third);
-@@ -3804,15 +3846,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3804,15 +3833,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                          slot.normal = pair.GetStaticCollisionNormal();
                          info->owner->physics->m_minHeight = slot.minHeight;
                          info->owner->physics->m_up = slot.normal;
@@ -156,7 +143,7 @@ index 5f86cbd7..2ff8696c 100644
                          const signed char type = LevelObject::s_type[info->owner->objectType];
                          if (type == 5)
                              slot.maxHeight = height - reinterpret_cast<Vehicle*>(info->owner)->m_roofHeight;
-@@ -3820,25 +3866,29 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3820,25 +3853,29 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                              slot.maxHeight = height - (-point.Z * 100.0f + pair.boxB.MaxEdge.Z + (type == 6 ? 0.0f : 15.0f));
                          slot.offset = pair.GetStaticCollisionNormal();
                          info->owner->physics->m_maxHeight = height;
@@ -193,19 +180,41 @@ index 5f86cbd7..2ff8696c 100644
          Vehicle* vehicle = GS3DStuff::s_vehicles[i];
          LevelObject* object = reinterpret_cast<LevelObject*>(vehicle);
          if (!object->physics)
-@@ -3860,7 +3910,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3859,18 +3896,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+     }
  
      for (BroadPhasePairs::iterator it = managedPairs()->begin(); it != managedPairs()->end(); ++it) {
-         SSegmentExt* segment = segmentOf(it->shapeA);
+-        SSegmentExt* segment = segmentOf(it->shapeA);
 -        const bool intersecting = isWater(segment) || it->isIntersectingZ();
-+        const bool intersecting = isWaterSegment(segment) || it->isIntersectingZ();
-         if (!it->flagA) {
+-        if (!it->flagA) {
++        const PhysicsBodyData* data = static_cast<const PhysicsBodyData*>(it->shapeA->GetBody()->GetUserData());
++        const int intersecting = (data->segmentIndex != -1
++                && GS3DStuff::s_batchSceneNode->mesh->getExt(data->segmentIndex)
++                && GS3DStuff::s_batchSceneNode->mesh->getExt(data->segmentIndex)->type == 10)
++            || it->isIntersectingZ();
++        if (it->flagA && !intersecting) {
++            s_world->Refilter(it->shapeA);
++            it->flagA = false;
++        } else if (!it->flagA) {
              if (intersecting) {
                  s_world->Refilter(it->shapeA);
-@@ -3907,18 +3957,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
-                 if (!player->usesEnterFlags || player->enterFlags[0]
-                     || player->m_roofVehicle != vehicle)
-                     continue;
+                 it->flagA = true;
+             }
+-        } else {
+-            if (intersecting)
+-                continue;
+-            s_world->Refilter(it->shapeA);
+-            it->flagA = false;
+         }
+     }
+ 
+@@ -3904,20 +3942,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+             const int slots = player->physics->GetPhysicInfoCount();
+             for (int j = 0; j < slots; ++j) {
+                 PhysicInfo* infos = player->physics->m_infos;
+-                if (!player->usesEnterFlags || player->enterFlags[0]
+-                    || player->m_roofVehicle != vehicle)
+-                    continue;
 -                const float height = getCarHeight(player->getPosition(), box.MaxEdge.Z, vehicle,
 -                                                  carBox.MinEdge.Z);
 -                if (height == -999999.0f) {
@@ -214,11 +223,21 @@ index 5f86cbd7..2ff8696c 100644
 -                        player->m_roofVehicle = 0;
 -                        for (b2Shape* shape = player->getBody()->GetShapeList(); shape; shape = shape->next)
 -                            s_world->Refilter(shape);
--                    }
++                if (isOnRoofOf(player, vehicle)) {
++                    const float height = getCarHeight(player->getPosition(), box.MaxEdge.Z, vehicle,
++                                                      carBox.MinEdge.Z);
++                    if (height == -999999.0f) {
++                        if (!player->enterFlags[0]) {
++                            player->usesEnterFlags = false;
++                            player->m_roofVehicle = 0;
++                            for (b2Shape* shape = player->getBody()->GetShapeList(); shape; shape = shape->next)
++                                s_world->Refilter(shape);
++                        }
++                    } else if (!player->enterFlags[0]) {
++                        infos[j].lowSentinel = height;
+                     }
 -                } else if (!player->enterFlags[0]) {
 -                    infos[j].lowSentinel = height;
--                }
-+                updateRoofHeight(player, vehicle, infos, j, box, carBox);
+                 }
              }
          }
-     }
