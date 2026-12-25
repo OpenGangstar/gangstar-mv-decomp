@@ -10,7 +10,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `pollForCover()` | 0x311734 | 2616 / 2616 | 252, see round 37 | 30 |
+| `pollForCover()` | 0x311734 | 2612 / 2616 | 38, see round 38 | 36 |
 
 ## Remaining differences
 
@@ -549,3 +549,42 @@ Left over:
 
 Next step: form 28 with a helper that gets no reference to a local at all, for example the normal read back from `coverNormal` and the index through a value that is not a parameter. Points 1 and 2 should both follow from the time at
 which the locals are split. Compare the `esra` and `sra` dumps of forms 25 and 28 first.
+
+## Round 38 (r38-w4)
+
+### `pollForCover` (6 attempts, total 36, parked: one branch sense is left)
+
+Form 30 was rebuilt unchanged first (2616, 252). The saved source now holds form 36. `pollForCover-28.patch` applied to form 30 and was removed; both are in the history before this commit.
+
+| Attempt | Change | Size | Differing | Equal instructions of 1171 |
+| --- | --- | ---: | ---: | ---: |
+| 31 | 30 with the normal passed as two floats, both debug tests written out, the polygon corners fetched by a helper | 2612 | 1829 | 1088 |
+| 32 | 31 with the height test as a named bool set by `if`, `else if`, `else`, `bestDistance` declared before `bestShape`, the edge sum in a helper | 2616 | 310 | 1148 |
+| 33 | 32 with the index by value, and the whole edge calculation in the member `setEdge`, which takes the corners by reference | 2612 | 182 | 1141 |
+| 34 | 33 with `bestPoint` declared first and `state` before `bestIndex` | 2612 | 70 | 1139 |
+| 35 | 34 with `bestPoint` back behind `bestShape`, `coverNormal.set(...)`, and `coverDestination` calculated in the helper from x and y | 2612 | 47 | 1162 |
+| 36 (saved) | 35 with the z of the point passed as well, and the index passed in a struct with one member | 2612 | 38 | 1169 |
+
+Form 36 has all 1169 of its instructions in common with retail. Retail has two more at +0xa14, `b` to +0x9d4 and a `nop`. The other differing bytes are offsets that move by four behind it. All 102 call targets agree.
+
+**The difference that is left.** It is the test of `coverMovingRight` at +0xa0e. Retail jumps to the end of the function when it is zero and then has a jump to the reset block. Form 36 jumps to the reset block when it is not zero.
+`bbro` turns a conditional jump around if neither successor follows and the jump is taken less than 50% of the time. The failed test leads to the return block of the helper, so it has the early return estimate and 39%. Retail needs 50% or more.
+
+Solved, seen in the dumps and then in the listing:
+
+- **The branch at +0x63a** has the same cause. In a helper the first `isCurrentPlayer()` edge gets 39%. Written out in the function it gets 50%.
+- **The reload rotation at +0x254 to +0x2b0** went away in form 32. The height test there is a bool that is set in three arms. Form 32 changed other things too, so the bool is the likely cause and not a proved one.
+- **The order of the copies of the best values** follows the PHI order: `bestDistance`, `bestShape`, `bestIndex`. The versions follow the order of declaration, but in some forms a variable moves to the front, as if its place in a hash table were taken. In form 32 it was `bestShape`
+  and in form 33 `bestIndex`. Form 34 exchanged `state` and `bestIndex`, so that `state` moved instead.
+- **The stack slots of the best point and the hit position** depend on recycled SSA versions. `esra` takes them from the list of names freed by `forwprop1` and `ccp1`. It uses three for each scalar with a PHI, in the order edge, normal, point z, y, x.
+  Retail needs version(x) < version(y) in the loop header, y below the products of `normal * 30`, and both above the versions of the hit position. Each inlined constructor or assignment behind the loop puts one name at the front of the `ccp1` part.
+  Two names for the normal and four for the destination miss the window; one name in total hits it. That is why `set` and the calculation in the helper are used. This explains the slots. It does not show how the original was written.
+- **The polygon code** needs `first` to be split into scalars after the helper is inlined. `setEdge` is large enough not to be inlined early, so the corners keep their address until the late `sra` pass.
+- **The compare at +0x8e0.** GCC folds the compare when it inlines the helper and puts the lower version first. A plain int is replaced by the PHI of the loop, which is always lower than the loaded `coverDirection`. In the struct the index becomes a
+  scalar only in the late `sra` pass, when the PHI at the loop exit has a high version. The two scalars of the struct also take the two low free names that the x of the first corner had received.
+
+**Inferred source** in form 36: `CharacterTrace` with three `trace` calls, the extern template `CharacterCover` with `applyCover`, `setEdge` and the struct `Edge`. Retail holds no trace of these names.
+
+Next step, calculated and not compiled: a call `trace(CharacterTrace<int>::event);` in `applyCover` behind the `if` that resets `coverMovingLeft` and `coverMovingRight`, still inside `if (self->coverDirection != edge.index)`. The failed tests of `coverEntered` and
+`coverMovingRight` then lead to a block with a call and not to the return block. They should lose the early return estimate and get 50%, which is enough for retail's branch. `coverEntered` also goes from 61% to 50%, so check that the
+blocks behind it keep their order (their frequencies are 6, 2 and 5 now). The call leaves no code, but it would be a fourth inferred one. First look for a natural form that gives this test 50%.

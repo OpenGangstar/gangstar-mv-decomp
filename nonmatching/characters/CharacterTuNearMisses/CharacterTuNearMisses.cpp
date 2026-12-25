@@ -61,12 +61,36 @@ inline void Character::resetCover()
 // so the tests that lead to the end of the function count as early returns.
 template <typename T>
 struct CharacterCover {
-    static void applyCover(Character* self, b2Shape* bestShape, const b2Vec2& bestNormal, const int& bestIndex)
+    // Inferred. The index passed as a plain int gives the comparison with coverDirection the other operand order.
+    struct Edge {
+        int index;
+    };
+
+    // Inferred. With the corners as references GCC splits them into scalars after this function is inlined,
+    // which gives the operand order of the sums.
+    static void setEdge(Character* self, b2Shape* shape, const b2Vec2& first, const b2Vec2& second)
     {
+        b2Vec2 side;
+        side = second - first;
+        const b2Vec2 half(0.5f * side.x, 0.5f * side.y);
+        const b2Vec2 outward(-half.y, half.x);
+        const b2Vec2 middle(half.x + first.x, half.y + first.y);
+        self->coverEdge = outward + middle;
+        const b2XForm& transform = shape->m_body->m_xf;
+        const b2Vec2 edge = self->coverEdge;
+        self->coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
+                        edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
+            + transform.position;
+    }
+
+    static void applyCover(Character* self, b2Shape* bestShape, float pointX, float pointY, float pointZ, float normalX, float normalY, Edge edge)
+    {
+        self->coverDestination = glitch::core::vector3d<float>(pointX, pointY, pointZ)
+            + glitch::core::vector3d<float>(normalX, normalY, 0.0f) * 30.0f;
         if (bestShape->m_type == 0) {
             if (self->coverEntered && self->coverDirection != -2) {
-                self->unknown1036.X = bestNormal.x;
-                self->unknown1036.Y = bestNormal.y;
+                self->unknown1036.X = normalX;
+                self->unknown1036.Y = normalY;
                 self->coverAngle = 0.7f;
                 self->coverMovingLeft = true;
                 self->coverMovingRight = false;
@@ -75,27 +99,17 @@ struct CharacterCover {
                 && self->coverAngle >= self->unknown1036.X * self->coverNormal.X + self->unknown1036.Y * self->coverNormal.Y
                         + self->unknown1036.Z * self->coverNormal.Z) {
                 self->coverAnimation = 0;
-                self->unknown1036.X = bestNormal.x;
-                self->unknown1036.Y = bestNormal.y;
+                self->unknown1036.X = normalX;
+                self->unknown1036.Y = normalY;
                 self->coverAngle = 0.0f;
                 self->coverMovingRight = !self->coverMovingRight;
             }
         } else if (bestShape->m_type == 1) {
-            if (self->coverDirection != bestIndex) {
+            if (self->coverDirection != edge.index) {
                 const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(bestShape);
-                const b2Vec2 first = polygon->m_vertices[bestIndex];
-                const b2Vec2 second = polygon->m_vertices[(bestIndex + 1) % polygon->m_vertexCount];
-                b2Vec2 side;
-                side = second - first;
-                const b2Vec2 half(0.5f * side.x, 0.5f * side.y);
-                const b2Vec2 outward(-half.y, half.x);
-                const b2Vec2 middle(half.x + first.x, half.y + first.y);
-                self->coverEdge = outward + middle;
-                const b2XForm& transform = bestShape->m_body->m_xf;
-                const b2Vec2 edge = self->coverEdge;
-                self->coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
-                                edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
-                    + transform.position;
+                const b2Vec2 first = polygon->m_vertices[edge.index];
+                const b2Vec2 second = polygon->m_vertices[(edge.index + 1) % polygon->m_vertexCount];
+                setEdge(self, bestShape, first, second);
                 if (self->coverEntered && (self->coverDirection != -2 || self->coverMovingRight)) {
                     self->coverMovingLeft = false;
                     self->coverMovingRight = false;
@@ -104,7 +118,7 @@ struct CharacterCover {
             }
         }
         self->coverRequested = true;
-        self->coverDirection = bestIndex;
+        self->coverDirection = edge.index;
     }
 };
 extern template struct CharacterCover<int>;
@@ -137,18 +151,18 @@ void Character::pollForCover()
         b2AABB aabb;
         aabb.lowerBound.Set(position.x - 3.5f, position.y - 3.5f);
         aabb.upperBound.Set(position.x + 3.5f, position.y + 3.5f);
-        if (isDebuggingCover())
+        if ((gDebugPlayerCover && isCurrentPlayer()) || (gDebugNPCCover && !isCurrentPlayer()))
             GS3DStuff::drawAABB(aabb, SColor(255, 147, 20, 255));
 
         b2Shape* shapes[100];
         const int count = body->m_world->Query(aabb, shapes, 100);
-        b2Shape* bestShape = 0;
         b2Vec2 bestEdge;
         b2Vec2 bestNormal;
-        glitch::core::vector3d<float> bestPoint(0.0f, 0.0f, 0.0f);
-        int bestIndex;
         float bestDistance = -1.0f;
+        b2Shape* bestShape = 0;
+        glitch::core::vector3d<float> bestPoint(0.0f, 0.0f, 0.0f);
         int state = 0;
+        int bestIndex;
         if (count > 1) {
             for (int i = 0; i < count; ++i) {
                 b2Shape* shape = shapes[i];
@@ -165,7 +179,14 @@ void Character::pollForCover()
                         const float height = owner ? owner->GetPosition().Z : info->bottom;
                         {
                             bool usable = false;
-                            if (!(GetPosition().Z > height + 50.0f || GetPosition().Z < height - 50.0f))
+                            bool near;
+                            if (GetPosition().Z > height + 50.0f)
+                                near = false;
+                            else if (GetPosition().Z < height - 50.0f)
+                                near = false;
+                            else
+                                near = true;
+                            if (near)
                                 usable = canUseAsCover(info, owner);
                             if (usable) {
 
@@ -212,7 +233,7 @@ void Character::pollForCover()
                                         bestPoint = point;
                                         bestIndex = index;
                                     }
-                                    if (isDebuggingCover()) {
+                                    if ((gDebugPlayerCover && isCurrentPlayer()) || (gDebugNPCCover && !isCurrentPlayer())) {
                                         GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
                                         GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
                                         GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
@@ -230,9 +251,13 @@ void Character::pollForCover()
             if (bestShape) {
                 coverShape = bestShape;
                 coverEdge = bestEdge;
-                coverNormal = toVector3d(bestNormal);
-                coverDestination = bestPoint + toVector3d(bestNormal) * 30.0f;
-                CharacterCover<int>::applyCover(this, bestShape, bestNormal, bestIndex);
+                const float normalX = bestNormal.x;
+                const float normalY = bestNormal.y;
+                coverNormal.set(normalX, normalY, 0.0f);
+                const float pointX = bestPoint.X;
+                CharacterCover<int>::Edge edge;
+                edge.index = bestIndex;
+                CharacterCover<int>::applyCover(this, bestShape, pointX, bestPoint.Y, bestPoint.Z, normalX, normalY, edge);
                 state = 2;
             } else {
                 trace(CharacterTrace<int>::event); // Inferred.
