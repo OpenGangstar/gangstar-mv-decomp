@@ -67,3 +67,29 @@ Both branches must be at least 50 percent, because retail keeps both bodies in l
 almost exactly 50 percent. The pointer heuristic alone gives the stream test 85 percent, and neither a call in both arms nor a missing early return
 brings it below 60. The stream result would therefore have to reach the test as something other than a pointer when GCC estimates it.
 A helper that is inlined later and returns `bool` has only the call and the early return left, which is 39 percent and moves the body. No form was justified.
+
+## Round 32 (2026-12-25, r32-w7): no form compiled, 11 attempts in total
+
+The saved form was rebuilt unchanged: 528 bytes, only the four spill slots (sp+0x18 to sp+0x24) differ.
+
+The slots follow the frequency of each spilled pseudo, highest first, and the lower pseudo number on a tie. Counted by block (E entry, A after
+the stream test, B behind the swap loop, C allocation, D loop preheader, L loop body, T24 and S10 the two store blocks, Z closing block; each at
+least 1), the sums are:
+
+| Pseudo | Sum |
+| --- | --- |
+| `i` | D + 3L |
+| `type` | E + A + C + 2L + Z |
+| `type + 188` | 2A + B + L + Z |
+| GOT | 5E + C + Z |
+| GOT offset | 2E + Z |
+| string address | D + L |
+| `&commandCount` | D + T24 + S10 |
+
+Retail needs them in the order `i`, `type`, `type + 188`, GOT, GOT offset, string address, `&commandCount`. The smallest solution is E = 7, A = 6,
+C = 1, D = 1, L = 19. So the stream test must stay at 80 to 99%, and the loop is entered from about 30% of A. This corrects the
+earlier statement that both tests need about 50%.
+
+The finding about conditions that contain a call does not explain this: none of the joined conditions changes E, A or L in this way. A search
+over the usual branch estimates found one combination only, with a swap loop that is always entered, and that is not natural source. Next step: a source
+form that lowers the loop entry to about 30% while the stream test keeps its estimate.

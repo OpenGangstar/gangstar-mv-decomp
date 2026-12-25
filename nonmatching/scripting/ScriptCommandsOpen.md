@@ -231,3 +231,14 @@ attempts of this visit are unused, because no such form is justified.
 
 The listing was compared with the saved form again. The two missing copies need the loaded `target` and the PHI of its reload in two variables, as
 round 29 says. No source form with that property is known.
+
+## Round 32 (2026-12-25, r32-w7): UpdateCheckpoint and ActorDriveBad::update, no form compiled
+
+`UpdateCheckpoint` (10 attempts in total): the finding about conditions that contain a call does not explain the difference. The two tested values are
+a call result and a bool parameter, and no block weight decides the open instructions. Three other explanations were checked on paper and
+dropped: `result && complete` as one expression (it is split at expand only when both operands are comparisons), duplicated clearing code that
+is joined again (it does not fit the `movs r5, #1` before the jump), and threading that is delayed until the second dominator pass. One idea is
+untested: an expression of two integer comparisons would keep `result` unknown in the second dominator pass and still expand to two compares.
+Attempt 8 (`result & complete`) had the right r5 but a single `tst`.
+
+`ActorDriveBad::update` (7 attempts in total): read again against the round 31 findings; none gives a new form.
