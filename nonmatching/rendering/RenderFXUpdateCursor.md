@@ -2,9 +2,10 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 28 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3 and 5 on 2026-12-26). Parked. The saved forms are attempt 14
+- Attempts: 30 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5 and 2 on 2026-12-26). Parked. The saved forms are attempt 14
   ([patch](RenderFXUpdateCursor-attempt14.patch)), attempt 21 ([patch](RenderFXUpdateCursor-attempt21.patch)) and attempt 27
-  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. Start from attempt 27.
+  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. Start from attempt 29
+  ([patch](RenderFXUpdateCursor-attempt29.patch)), which has the bytes of 27 and keeps `UpdateInput` exact.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 
@@ -317,3 +318,30 @@ Tools checked: reload turns (used), late helper (used for the guard and for bit 
 
 Next step: from form 27, the missing reload in the guard and the bool of the hover test. Compare the turns first (table above) and only then the block order. The declarations for `UpdateInput` remain a separate task. Do not compile
 the forms in the tables again.
+
+## Round 41 (2026-12-26, r41-w2): forms 29 and 30
+
+| # | Change | Size | non_reloc_diff | aligned diff lines | `UpdateInput` |
+| --- | --- | ---: | ---: | ---: | --- |
+| 27 | Rebuilt unchanged with dumps, not counted | 2416 | 1831 | 640 | 152 bytes differ |
+| 29 | As 27, the references in `UpdateCursor` are a class of their own (`CursorReference`) | 2416 | 1831 | 640 | exact |
+| 30 | As 29, the focus test accumulated in one bool (`takesFocus`) from a local copy of `inputBehavior` | 2416 | 1835 | 652 | exact |
+
+**Why `UpdateInput` changed.** The class changes are not the cause. With them and without `UpdateCursor` the functions of the unit are exact at object level. The cause is the additional calls of
+`smart_ptr<character>::~smart_ptr()` in `UpdateCursor`. The early inliner then reports a growth of 2 instructions for the destructor and no longer inlines it in `UpdateInput`. As a result `current` is not scalarised there and other SSA names
+are released. In form 29 the references of `UpdateCursor` have a separate type, and `UpdateInput` is exact again with the class changes in place. `CursorReference` is inferred to steer the inliner. There is no evidence for it in retail. The other
+possibility is that retail has `smart_ptr` here and `UpdateInput` needs another source form. One such form (form 27 with a named bool for bit 0x40 in `UpdateInput`) still had 151 differing bytes.
+These results are from an object-level comparison. The static initializer was not compared, and no linked `tryunit` was run for forms 29 and 30.
+
+**Missing reload in the guard, still open.** The turns fit one reload that takes r2, between the scratch register r1 of the 0x20 test and the load of `lastButtons` (r3). Hypothesis, not proven: retail computes `&controllers[index]` again for `fourth`,
+and the pass after reload removes the computation because r3 already has the address. In form 27 cse1 shares the address along the path from the `enabled` test, so no reload is made. The block with the `fourth` test would need a second predecessor
+that disappears before reload. No source form for this was found.
+
+**Hover test, still open.** Form 30 does not give the `eors` either. VRP1 threads the jumps over `takesFocus`, and forwprop3 then folds the bit into the branch. So neither a named bool, a late helper nor an accumulated bool is enough.
+
+**Other differences seen.** At +0x58 retail has x and y of the position in r1 and r2, ours in r2 and r1. The slots of x, y and `lastButtons` are sp+20, 24, 28 in retail and sp+28, 20, 24 in ours. In the matrix block retail loads x again from its slot,
+which suggests another form of the inlined `matrix` constructor.
+
+Tools checked: reload turns, tree and RTL dumps of every pass, SSA name release, object-level comparison of the unit.
+
+Next step: from form 29, find the second predecessor for the `fourth` test, then the order of x and y at +0x58. Do not compile forms 1 to 30 again.
