@@ -189,3 +189,14 @@ give 37.3, but the listing shows only two.
 
 Next: a source form that gives 37.2 to 39.1 percent at that test. Changes in front of the `mode` test are excluded, because its block must
 stay near 2500. The top of the function (19.9 percent) and the sidewalk fallback (20.7 percent) must stay as they are.
+
+## Round 34 (r34-w6): rebuilt with dumps, no attempt used (21 in total)
+
+Form 21 was rebuilt in the present unit: 1878 bytes, 507 different, as before.
+
+- **The patch now changes another function:** `CollisionMesh::intersectLine` keeps its size but gets 109 different bytes. Its predecessor in round 21
+  did not do this. A match has to settle it as well, probably by the number or order of the declarations that the patch adds.
+- The profile dump confirms that the test of the wrong-way flag has only the neutral `continue` heuristic (50 percent). By the rule that combines
+  heuristics, 28 and 61 percent together give 37.8 for leaving the loop, which lies in the window of round 32 (37.2 to 39.1). An early return heuristic alone gives
+  39.0, also inside. Both need one side of the test to lead to a `return` when the probabilities are set. The present source has none there, and
+  the matched sister function in gangstar-wch has none either; no form was derived.
