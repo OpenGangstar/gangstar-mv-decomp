@@ -1,4 +1,23 @@
-# NPC::debug (nonmatching)
+# NPC::debug
+
+## Update 2026-12-25: matched (r30-w5, attempts 9 and 10)
+
+EXACT in `tu-npc` (696 bytes). Two changes to form 3:
+
+9. `const Vector3& front = GetFront();` instead of a named object. This gives retail's store of the spilled product before the load of
+   `front.Y` at +0x200. The registers stay renamed as in the table below.
+10. In addition an object of the whole function with an empty destructor (`DebugScope`). Exact.
+
+Cause of the renaming: the guard part had a frequency of 3898, because its test has the call heuristic (29%) and the early return
+heuristic together (39%). The allocator simulation of form 9 gives all of retail's registers when the first block of the guard part has 725
+and the rest between about 2800 and 3400. 2900 is the call heuristic alone. The early return heuristic applies because the false edge
+leads to a block that calls the base class and returns. An inlined empty destructor leaves a label on ARM, so the call and the return are
+separate blocks when branches are predicted, and the heuristic does not apply.
+
+What is proved is only that something separates the call from the return. That it was an object with an empty destructor, for
+example a debug or profiling scope that does nothing in this build, is an inference, and the name is invented.
+
+The text below is the history before the match. The saved source it names was removed.
 
 | Symbol | Address | Size | Source |
 | --- | --- | --- | --- |

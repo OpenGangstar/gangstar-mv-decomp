@@ -52542,6 +52542,10 @@
         "_ZN3NPC7onEventEPK6IEventPK12EventManager": {
           "kind": "code",
           "address": "0x325d5d"
+        },
+        "_ZN3NPC5debugEPN6glitch5video12IVideoDriverE": {
+          "kind": "code",
+          "address": "0x325a91"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -52935,6 +52939,52 @@
           "address": "0x30dbb5",
           "size": 432,
           "sha256": "7db82f6bfe86c56c3b7274908d4014d002d433365993c0e6a7c82e7bdb05ea61"
+        },
+        "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_": {
+          "address": "0x3259d9",
+          "size": 184,
+          "sha256": "e91806091a4d71e062d25c9417a93a705a8f209b38bde7f3b47bf531cdca42bb"
+        },
+        "_ZN9Character5debugEPN6glitch5video12IVideoDriverE": {
+          "address": "0x314ca5",
+          "size": 536,
+          "sha256": "9cefdc5162ed62af97c303c880d13ebf794d9631c5405b04e0ab5a94df520d89"
+        },
+        "_ZN9GS3DStuff10drawCircleERKN6glitch4core8vector3dIfEEfjRKNS0_5video6SColorE": {
+          "address": "0x293019",
+          "size": 944,
+          "sha256": "fb820b459bc091aa72067e7cc6f25889584234c20233b8565e2fb80a935b15f8"
+        },
+        "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
+          "address": "0x29275d",
+          "size": 280,
+          "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
+        },
+        "_ZNK14Transformation11GetRotationEv": {
+          "address": "0x32fb29",
+          "size": 4,
+          "sha256": "fc9b290b8006968aa7eb37ffc0cd3d334801c74e937dce899ddb13013d687c03"
+        },
+        "_ZNK6Weapon8getRangeEv": {
+          "address": "0x2c5539",
+          "size": 4,
+          "sha256": "b146f679ba752eb9add3107ef972692d4261277ba1cfa9540de793676f013cd9"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "_ZNK9Character18getGuardZoneCenterEv": {
+          "address": "0x30daad",
+          "size": 36,
+          "sha256": "92d8efcce7c3abe0a4f5bc3fb2901fda3bf1ffc06c84b09556f61c0f46627128"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
         }
       },
       "external_globals": {
@@ -52976,6 +53026,12 @@
         },
         "gDebugNPCToken": {
           "got_slot": "0x674130"
+        },
+        "gDebugGuard": {
+          "got_slot": "0x6756cc"
+        },
+        "gDebugNPCAttackRange": {
+          "got_slot": "0x67537c"
         }
       },
       "local_rodata": {
