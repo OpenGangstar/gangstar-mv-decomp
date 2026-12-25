@@ -348,3 +348,13 @@ since round 25. Its last difference was the order of seven stack slots, which de
     (two references in that block and one at 486 each). So retail's block has a low left-over frequency from a value test that was threaded in more than one step,
     as in `parkVehicle`. Next: a form of the animation test with two nested value tests. It is not known which inline members the original had there.
     `meleeKick` has the same first part, but its bytes do not depend on this.
+
+### Round 29: `onAnimationEnd` and `aim` (0 attempts, only dumps and the block order simulation)
+
+- `onAnimationEnd` (total still 11): the saved form in today's unit gives 1380/1384, 252 differing. The PRE dump has the flags load of the join in `ANTIC_IN`, and its
+  translated value is available on the edge without the store, so the load is partially redundant, but GCC 4.4.0 inserts nothing in the arm with `state__f62 = 2`.
+  Retail does have that insertion. The flag tests already have the `hasFlag` form. No form follows from this, so nothing was compiled.
+- `aim` (total still 7, or 9 with the borderline snippets): the saved form gives 1448/1444, 508 differing. The simulation reproduces our block order, and gives retail's order when two
+  frequencies change: the `rotate(180, 1)` arm needs 71% or more (ours 50%, because both arms begin with a call and the two predictions cancel), and
+  the block that sets `m_rotateDirection` after `unknown1660 >= 180` needs a frequency from 2000 to 3049 (ours 884), so that `if (unknown1664)` is about
+  71% true and not 29%. The first would follow if the first block of the `rotate(180, 1)` arm has no call. No source reason was found for the second.
