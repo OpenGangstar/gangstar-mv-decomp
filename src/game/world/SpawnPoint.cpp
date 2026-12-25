@@ -1398,8 +1398,13 @@ void SpawnPoint::_initRoadBlock()
     car->name = 0;
 }
 
-// Registers a spawn point, first reserving room for 2000. The registers of two values differ from
-// retail (nonmatching/world/SpawnPointAdd.md), so it is an uncredited open extra.
+// Keeps the copy a call until GCC has set the branch probabilities, as retail's code shows; it is
+// inlined into SpawnPoint::add afterwards. Retail has the same member of the visible point vector
+// out of line (0x32cda0).
+extern template SpawnPoint** std::vector<SpawnPoint*, GameAllocator<SpawnPoint*> >::_M_allocate_and_copy(
+    unsigned int count, SpawnPoint** first, SpawnPoint** last);
+
+// Registers a spawn point, first reserving room for 2000.
 void SpawnPoint::add(SpawnPoint* point)
 {
     s_spawnPoints.reserve(2000);

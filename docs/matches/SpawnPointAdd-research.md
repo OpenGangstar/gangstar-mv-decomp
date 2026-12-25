@@ -1,4 +1,18 @@
-# SpawnPoint::add (nonmatching)
+# SpawnPoint::add
+
+## Update 2026-12-25: matched (r30-w5, 1 attempt in this visit)
+
+EXACT in `tu-spawn-point` (180 bytes); now a selection instead of an open extra. The body is the round 29 form. The change is an
+`extern template` declaration of `vector<SpawnPoint*>::_M_allocate_and_copy`. GCC then leaves it as a call in the early inliner,
+predicts its branches in its own body, where the early return heuristic applies to the copy (78.3% instead of 69.8%), and inlines it
+afterwards. That makes the old start cheaper to spill than the GOT offset and swaps r5 and r6, as the round 29 note calculated.
+
+The declaration stands for something in retail's headers that is not known. Retail keeps the same member of
+`vector<const SpawnPointInfo*>` out of line at 0x32cda0, so there too it was not inlined early.
+
+The local clone of `_M_fill_insert_aux` in this unit is now `.clone.6`; the configuration follows.
+
+The text below is the history before the match.
 
 - Symbol: `_ZN10SpawnPoint3addEPS_`, retail 0x32e2bc, 180 bytes, area world.
 - Mode: miami_got_generic_v1 (GOT slot `_ZN10SpawnPoint13s_spawnPointsE`; PLT `memcpy`;

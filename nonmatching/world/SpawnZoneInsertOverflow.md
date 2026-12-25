@@ -12,4 +12,4 @@
 - Lead: a fill loop that compares iterators together with an `if (start)` test before the
   free gives retail's register assignment, but adds the test (90 bytes).
 - Source: `src/game/world/SpawnPoint.cpp`, where the clone is an uncredited, unverified local extra of
-  tu-spawn-point. The unit declares CustomAlloc for the open extra SpawnPoint::add.
+  tu-spawn-point. The unit declares CustomAlloc for SpawnPoint::add.

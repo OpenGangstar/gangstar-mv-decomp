@@ -5024,6 +5024,10 @@
         "_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE": {
           "kind": "code",
           "address": "0x32e371"
+        },
+        "_ZN10SpawnPoint3addEPS_": {
+          "kind": "code",
+          "address": "0x32e2bd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -5049,7 +5053,7 @@
           "size": 86,
           "padding": "c046"
         },
-        "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.5": {
+        "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.6": {
           "retail_name": "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.9",
           "address": "0x32d55d",
           "size": 236
@@ -5476,7 +5480,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN10SpawnPoint3addEPS_",
         "_ZTV10SpawnPoint",
         "_ZTV9SpawnZone"
       ],
@@ -5643,11 +5646,6 @@
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "86061ca7a84c7dd8cf074372c6091f14ae9735a9198cbcc26ba66e1856bd8422"
         }
-      },
-      "open_extras": {
-        "_ZN10SpawnPoint3addEPS_": [
-          "_Z11CustomAllocj"
-        ]
       },
       "jump_tables": {
         ".rodata": {
