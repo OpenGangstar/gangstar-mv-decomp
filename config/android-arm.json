@@ -53327,6 +53327,10 @@
         "_ZN21CustomSkyBoxSceneNode11setSkyColorEN6glitch5video6SColorES2_S2_S2_S2_": {
           "kind": "code",
           "address": "0x2de2d5"
+        },
+        "_Z19createVertexStreamsjjjP6vertexRN5boost13intrusive_ptrIN6glitch5video7IBufferEEE": {
+          "kind": "code",
+          "address": "0x2de525"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -53415,6 +53419,16 @@
           "size": 604,
           "sha256": "8298c794c35f16b83ac85fc023921a40a4ccd346d6c22828a852d9df504b6f8d"
         },
+        "_ZN6glitch5video14CVertexStreams25updateHomogeneityInternalEb": {
+          "address": "0x42ac29",
+          "size": 60,
+          "sha256": "e8ca20801e96fb2cc46b9baa4d568a90ca7d59a727b0d788913668e500f8a351"
+        },
+        "_ZN6glitch5video14CVertexStreams8allocateEj": {
+          "address": "0x42b141",
+          "size": 92,
+          "sha256": "61ae267d473128e9eda1a64c105d2904fdef6e2171206610ff166f6022b53763"
+        },
         "_ZN6glitch5video14CVertexStreams9getStreamENS0_18E_VERTEX_ATTRIBUTEEPNS0_13SVertexStreamES4_": {
           "address": "0x42ab75",
           "size": 40,
@@ -53429,6 +53443,11 @@
           "address": "0x42b531",
           "size": 118,
           "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802"
+        },
+        "_ZN6glitch5video7IBuffer5resetEjPvb": {
+          "address": "0x42b6e9",
+          "size": 190,
+          "sha256": "2131821e0340cb269e9c70beb086c04dac73b0d0bd230f85a830c64f4fa3a3ca"
         },
         "_ZN6glitch7collada16CColladaDatabase14constructSceneEPNS_5video12IVideoDriverEPKcPNS0_15CColladaFactoryE": {
           "address": "0x4759c5",
@@ -53573,6 +53592,12 @@
           "sha256": "cb1809e0fcc0085b38b3069a7391d9fc764d4636061fb1c2337481ae5c48b888",
           "plt_got": "0x673c90"
         },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
         "memmove": {
           "address": "0x27e538",
           "size": 12,
@@ -53684,6 +53709,16 @@
           "size": 144,
           "verified": {
             "sha256": "432364a7f4b193be1f528a4a81d885d9a7ed6fafe616329f3f0e7327f33724b7",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "_ZN6glitch5video17setStreamUnforcedEPNS0_14CVertexStreamsEPNS0_13SVertexStreamERKNS0_17SVertexStreamDataE": {
+          "retail_name": "_ZN6glitch5video14CVertexStreams9setStreamEPNS0_13SVertexStreamERKNS0_17SVertexStreamDataEb.clone.3",
+          "address": "0x2dd2c1",
+          "size": 58,
+          "padding": "c046",
+          "verified": {
+            "sha256": "946169b0ecb3b5a8a18d08a6832d9bf30c7a4febafac343b9bc288eccec9d9de",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         }

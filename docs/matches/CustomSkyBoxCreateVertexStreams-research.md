@@ -1,5 +1,21 @@
 # createVertexStreams (0x2de524, 548 B), nonmatching
 
+## Update 2026-12-25: matched (attempt 15)
+
+All 548 bytes match in `tu-custom-sky-box-scene-node`, linked at 0x2de524. The local `setStream...clone.3` (0x2dd2c0) is the byte-equal, uncredited
+stand-in `setStreamUnforced`, as in `Trail.cpp`. Three forms this visit, 15 in total, starting from attempt 12:
+
+| Attempt | Change | Size | Result |
+|---|---|---:|---|
+| 13 | the "next form" of round 29: attribute read through a member array `streams[1]` of `CVertexStreams` | 556 | forwprop folds the stream address into that array again, `(i + 1) * 16 + 4` |
+| 14 | attempt 12, but the array view starts at the object (20 header bytes, then `streams[1]`) | 536 | base and offsets right, layout and vertex count in the wrong places |
+| 15 | attempt 14 with `streams[]` instead of `streams[1]` | 548 | exact |
+
+Cause of the last difference: with `streams[1]` indexed by the loop variable GCC concludes that the loop runs at most once and predicts its back edge
+at 50 percent. Without a bound it is 91 percent, so the loop is rotated and its values win the registers over the PIC base and the vertex count.
+
+The earlier notes follow. The patch they name was removed because the unit holds the body now.
+
 Source: `CustomSkyBoxCreateVertexStreams-attempt12.patch` (apply with `git apply -p0` to `src/game/rendering/CustomSkyBoxSceneNode.cpp`). The local
 `setStream...clone.3` (0x2dd2c1, 58 B) is an external function. The
 harness was not run.

@@ -22,6 +22,7 @@ void operator delete(void* pointer);
 extern "C" float atan2f(float y, float x);
 extern "C" double sin(double value);
 extern "C" double cos(double value);
+extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
@@ -260,6 +261,10 @@ static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
 }
 }
 
+namespace boost {
+template <class T> class intrusive_ptr;
+}
+
 namespace glitch {
 namespace video {
 struct SColor {
@@ -279,16 +284,18 @@ public:
 
 enum E_MATERIAL_TYPE { EMT_TYPE_8 = 8 };
 enum E_VERTEX_ATTRIBUTE { EVA_TEXCOORD0 = 0, EVA_POSITION = 1, EVA_COLOR0 = 18 };
-enum E_BUFFER_MAP_ACCESS { EBMA_WRITE_DISCARD = 5 };
+enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 4, EBMA_WRITE_DISCARD = 5 };
+enum E_BUFFER_USAGE { EBU_TYPE_4 = 4 };
 
-class IBuffer {
+class IBuffer : public IReferenceCounted {
 public:
-    virtual void slot0(); virtual void slot1(); virtual void slot2();
     virtual void slot3(); virtual void slot4(); virtual void slot5();
-    virtual void slot6(); virtual void slot7(); virtual void slot8();
+    virtual void update(int mode);   // slot 6
+    virtual void slot7(); virtual void slot8();
     virtual void commitMapped();   // slot 9
 
     void* map(E_BUFFER_MAP_ACCESS access);
+    void reset(unsigned int size, void* data, bool own);
     void unmap()
     {
         unsigned int count = mapState & 0x1f;
@@ -301,7 +308,16 @@ public:
         mapState = 0;
     }
 
-    unsigned char unknown4[0x16 - 4];
+    bool isShadowed() const { return (flags22 & 2) != 0; }
+    bool isDirty() const { return (flags22 & 8) != 0; }
+    void refresh()
+    {
+        if ((!isDirty() || isShadowed()) && usage != EBU_TYPE_4)
+            update(0);
+    }
+
+    unsigned char unknown8[0x15 - 8];
+    unsigned char usage;              // +0x15
     unsigned char flags22;            // +0x16
     unsigned char mapState;           // +0x17: low 5 bits = map count
 };
@@ -309,28 +325,52 @@ public:
 struct SVertexStream {
     IBuffer* buffer;                  // +0
     unsigned int offset;              // +4
-    unsigned char unknown8[6];
+    unsigned short attribute;         // +8
+    unsigned short valueType;         // +0xa
+    unsigned short componentCount;    // +0xc
     unsigned short stride;            // +0xe
 };
+
+// A CVertexStreams object together with the streams that follow it.
+struct SVertexStreamArray {
+    unsigned char header[0x14];
+    SVertexStream streams[];          // +0x14
+};
+
+struct SVertexStreamData;
+class CVertexStreams;
+// Stands in for the retail clone of CVertexStreams::setStream (its bool folded to false).
+void setStreamUnforced(CVertexStreams* streams, SVertexStream* stream, const SVertexStreamData& data);
 
 class CVertexStreams {
 public:
     ~CVertexStreams();
+    void updateHomogeneityInternal(bool force);
+    static boost::intrusive_ptr<CVertexStreams> allocate(unsigned int attributes);
     unsigned int getVertexCount() const { return vertexCount; }
+    unsigned char getStreamCount() const { return streamCount; }
+    const SVertexStreamArray* getLayout() const { return reinterpret_cast<const SVertexStreamArray*>(this); }
+    SVertexStream* getStreams() { return reinterpret_cast<SVertexStream*>(this + 1); }
+    void setStream(unsigned int index, const SVertexStreamData& data)
+    {
+        setStreamUnforced(this, getStreams() + index, data);
+    }
     SVertexStream* getStream(E_VERTEX_ATTRIBUTE attribute, SVertexStream* begin,
                              SVertexStream* end);
     SVertexStream* findStream(E_VERTEX_ATTRIBUTE attribute) const
     {
         CVertexStreams* self = const_cast<CVertexStreams*>(this);
-        return self->getStream(attribute, self->streams, self->streamsEnd);
+        return self->getStream(attribute, self->getStreams(), self->streamsEnd);
     }
 
     int referenceCount;               // +0
     unsigned int unknown4;
     unsigned int vertexCount;         // +8
-    unsigned int unknownC;
+    unsigned char unknownC;
+    unsigned char streamCount;        // +0xd
+    unsigned short unknownE;
     SVertexStream* streamsEnd;        // +0x10
-    SVertexStream streams[1];         // +0x14
+    // The streams follow the object, from +0x14 on.
 };
 
 inline void intrusive_ptr_add_ref(CVertexStreams* streams)
@@ -458,6 +498,41 @@ private:
 // The material handle's destructor is the out-of-line retail copy.
 template <>
 intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+}
+
+namespace glitch {
+namespace video {
+// Keeps a buffer mapped for the lifetime of the object.
+template <E_BUFFER_MAP_ACCESS Access>
+class SMapBuffer {
+public:
+    explicit SMapBuffer(const boost::intrusive_ptr<IBuffer>& buffer)
+        : Buffer(buffer), Data(buffer->map(Access)) {}
+    ~SMapBuffer()
+    {
+        if (Data)
+            Buffer->unmap();
+    }
+    void* get() const { return Data; }
+
+private:
+    boost::intrusive_ptr<IBuffer> Buffer;
+    void* Data;
+};
+
+struct SVertexStreamData {
+    SVertexStreamData(const boost::intrusive_ptr<IBuffer>& buffer, unsigned int offset, unsigned int valueType,
+                      unsigned short componentCount, unsigned short stride)
+        : buffer(buffer), offset(offset), valueType(valueType), componentCount(componentCount), stride(stride)
+    {
+    }
+    boost::intrusive_ptr<IBuffer> buffer; // +0
+    unsigned int offset;                  // +4
+    unsigned int valueType;               // +8
+    unsigned short componentCount;        // +0xc
+    unsigned short stride;                // +0xe
+};
+}
 }
 
 namespace std {
@@ -1154,7 +1229,7 @@ void CustomSkyBoxSceneNode::render(void*)
             boost::intrusive_ptr<const scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
             boost::intrusive_ptr<video::CVertexStreams> streams = buffer->getVertexStreams();
             video::SVertexStream* stream =
-                streams->getStream(video::EVA_POSITION, streams->streams, streams->streamsEnd);
+                streams->getStream(video::EVA_POSITION, streams->getStreams(), streams->streamsEnd);
             unsigned char* data =
                 static_cast<unsigned char*>(stream->buffer->map(video::EBMA_WRITE_DISCARD)) + stream->offset;
             if (data)
@@ -1218,6 +1293,62 @@ static inline void brighten(glitch::video::SColor& color, unsigned char boost)
         color.c2 = 255;
     else
         color.c2 = value;
+}
+
+// One vertex of the sky and city meshes.
+struct vertex {
+    float position[3];
+    float normal[3];
+    unsigned char color[4];
+    float texcoord[2];
+};
+
+// Allocates the vertex streams for the given attributes, points each one at its field of the vertex, and fills the
+// buffer with a copy of the vertices. The second parameter is not used.
+boost::intrusive_ptr<glitch::video::CVertexStreams> createVertexStreams(
+    unsigned int attributes, unsigned int, unsigned int vertexCount, vertex* vertices,
+    boost::intrusive_ptr<glitch::video::IBuffer>& buffer)
+{
+    using namespace glitch::video;
+    boost::intrusive_ptr<CVertexStreams> streams = CVertexStreams::allocate(attributes);
+    const SVertexStreamArray* layout = streams->getLayout();
+    for (unsigned int i = 0; i < streams->getStreamCount(); ++i) {
+        const unsigned int attribute = layout->streams[i].attribute;
+        switch (static_cast<int>(attribute)) {
+        case 0:
+            streams->setStream(i, SVertexStreamData(buffer, 0, 6, 3, sizeof(vertex)));
+            break;
+        case 1:
+            streams->setStream(i, SVertexStreamData(buffer, 28, 6, 2, sizeof(vertex)));
+            break;
+        case 17:
+            streams->setStream(i, SVertexStreamData(buffer, 12, 6, 3, sizeof(vertex)));
+            break;
+        case 18:
+            streams->setStream(i, SVertexStreamData(buffer, 24, 1, 4, sizeof(vertex)));
+            break;
+        }
+    }
+    streams->vertexCount = vertexCount;
+    const unsigned int size = vertexCount * sizeof(vertex);
+    void* data = CustomAlloc(size, "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp", 131, 2);
+    buffer->reset(size, data, true);
+    {
+        SMapBuffer<EBMA_WRITE> mapping(buffer);
+        memcpy(mapping.get(), vertices, size);
+    }
+    buffer->refresh();
+    return streams;
+}
+
+void glitch::video::setStreamUnforced(CVertexStreams* streams, SVertexStream* stream, const SVertexStreamData& data)
+{
+    reinterpret_cast<boost::intrusive_ptr<IBuffer>&>(stream->buffer) = data.buffer;
+    stream->offset = data.offset;
+    stream->valueType = data.valueType;
+    stream->componentCount = data.componentCount;
+    stream->stride = data.stride;
+    streams->updateHomogeneityInternal(false);
 }
 
 void CustomSkyBoxSceneNode::setSkyColor(glitch::video::SColor first, glitch::video::SColor second,
@@ -1385,7 +1516,7 @@ void CustomSkyBoxSceneNode::setNightState(bool night)
     boost::intrusive_ptr<glitch::scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
     boost::intrusive_ptr<glitch::video::CVertexStreams> streams = buffer->getVertexStreams();
     glitch::video::SVertexStream* stream =
-        streams->getStream(glitch::video::EVA_POSITION, streams->streams, streams->streamsEnd);
+        streams->getStream(glitch::video::EVA_POSITION, streams->getStreams(), streams->streamsEnd);
     unsigned char* data = static_cast<unsigned char*>(
         stream->buffer->map(glitch::video::EBMA_WRITE_DISCARD)) + stream->offset;
 
