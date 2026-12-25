@@ -147,3 +147,10 @@ the position unchanged). A helper with a larger body, part of which folds away a
 argument), would be refused with two callers. Helpers that only build the sum are always inlined early (nine spellings tested).
 
 Next: find evidence for the larger body, then check 1 and 2 again. Attempts so far: 15 (3 in this visit).
+
+## Round 34 (r34-w6): no attempt used (15 in total)
+
+The function was not rebuilt in this round. A snippet with an unrelated class tested which bodies of the late inlined helper the early inliner refuses with two callers. All eight were
+accepted: the plain sum as the argument, the sum in a named point, a copy that is raised with `+=`, the position by value (two forms), a named offset, a
+default-constructed point that is assigned afterwards, and an offset whose Z is set separately. Copies that fold away are therefore not enough to
+make the body large enough. The helper must do real work besides the sum and the call, or have further callers.
