@@ -1,27 +1,31 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 5f86cbd7..0ca5b162 100644
+index 5f86cbd7..fa69ca5a 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -2896,49 +2896,106 @@ static inline BroadPhasePairs* managedPairs()
+@@ -2896,49 +2896,110 @@ static inline BroadPhasePairs* managedPairs()
  // Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
  // of the unit, because it is the key function whose vtable retail keeps between those of
  // DestructionListener and ContactListener.
 +// Inferred helper. Each arrangement has its own copy, which GCC inlines after the branch estimates.
 +template <int Side> struct PairTest {
 +    static bool getCharacterAndVehicle(const PhysicsBodyData* first, const PhysicsBodyData* second,
-+                                       Character*& character, Vehicle*& vehicle)
++                                       Character** character, Vehicle** vehicle)
 +    {
++        // Artificial: both callers pass the address of a local, so the test makes no code. It only changes the
++        // order of the edges behind the call, which decides where jump threading puts the second test.
++        if (!character)
++            return false;
 +        if (!GameObjectManager::isCharacter(first->owner))
 +            return false;
 +        if (!GameObjectManager::isVehicle(second->owner))
 +            return false;
 +        // Retail reads the owner of the first body first in both arrangements.
 +        if (Side == 1) {
-+            character = static_cast<Character*>(first->owner);
-+            vehicle = reinterpret_cast<Vehicle*>(second->owner);
++            *character = static_cast<Character*>(first->owner);
++            *vehicle = reinterpret_cast<Vehicle*>(second->owner);
 +        } else {
-+            vehicle = reinterpret_cast<Vehicle*>(second->owner);
-+            character = static_cast<Character*>(first->owner);
++            *vehicle = reinterpret_cast<Vehicle*>(second->owner);
++            *character = static_cast<Character*>(first->owner);
 +        }
 +        return true;
 +    }
@@ -47,8 +51,8 @@ index 5f86cbd7..0ca5b162 100644
 +    if (info1->owner && info2->owner) {
 +        Character* pairCharacter = 0;
 +        Vehicle* pairVehicle = 0;
-+        if (!PairTest<1>::getCharacterAndVehicle(info1, info2, pairCharacter, pairVehicle))
-+            PairTest<2>::getCharacterAndVehicle(info2, info1, pairCharacter, pairVehicle);
++        if (!PairTest<1>::getCharacterAndVehicle(info1, info2, &pairCharacter, &pairVehicle))
++            PairTest<2>::getCharacterAndVehicle(info2, info1, &pairCharacter, &pairVehicle);
 +        Character* const character = pairCharacter;
 +        Vehicle* const vehicle = pairVehicle;
 +        if (character && vehicle) {
@@ -140,7 +144,7 @@ index 5f86cbd7..0ca5b162 100644
  
      bool ignored = false;
      float low1, high1, low2, high2;
-@@ -2967,9 +3024,10 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -2967,9 +3028,10 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
      bool overlap = low1 < high2 && high1 > low2;
  
      intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
@@ -154,7 +158,7 @@ index 5f86cbd7..0ca5b162 100644
          b2AABB bounds;
          first->ComputeAABB(&bounds, first->GetBody()->GetXForm());
          const float left1 = bounds.lowerBound.x * 100.0f - 10.0f;
-@@ -3003,9 +3061,16 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -3003,9 +3065,16 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
                                         overlap, !(low1 == -999999.0f) && !(high1 == 999999.0f), low1 == -999999.0f);
              const int index = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData())->segmentIndex;
              SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
@@ -173,7 +177,7 @@ index 5f86cbd7..0ca5b162 100644
                  if (pair.flagC && pair.boxA.MaxEdge.Z > info2->owner->physics->m_minHeight
                      && info2->owner->getPosition().Z - distance > info2->owner->physics->m_minHeight
                      && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || margin + distance >= 0.0f)) {
-@@ -3044,9 +3109,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -3044,9 +3113,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
                                         overlap, !(low2 == -999999.0f) && !(high2 == 999999.0f), low2 == -999999.0f);
              const int index = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData())->segmentIndex;
              SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;

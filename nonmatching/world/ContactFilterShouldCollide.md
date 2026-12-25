@@ -1,7 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 46, 2026-12-26, 45 attempts in total; none of 41 to 45 is better than 40):** `ContactFilterShouldCollide.patch` holds attempt 40: 2856 bytes against 2884, 630 marked lines (476 with masked registers and slots) against
-680 (511) for attempt 35. The first 295 instructions (+0x0 to +0x25c) are retail's when registers and stack slots are masked. See "Round 45" and "Round 46" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 47, 2026-12-26, 51 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 49: 2856 bytes against 2884, 616 marked lines (464 with masked registers and slots, 406 structural) against
+630 (476, 410) for attempt 40. The first 295 instructions (+0x0 to +0x25c) are retail's, registers included, when stack slots and the frame size are ignored; that was already so in attempt 40. See "Round 45" to "Round 47" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -466,3 +466,38 @@ Artificial source in the patch: unchanged from round 45. src is unchanged and ke
 
 Tools checked: aligned and structural listing, block order simulator, reload sequence per block, allocation dump. The call targets are those of round 45 (88 of 88); they were not compared again. One attempt of the visit is unused, because no further
 form is predicted. Next step: `canBeEntered` alone; then a form of `PairTest` with two early returns whose zero results are constants already in vrp1; then the box address of the second half.
+
+## Round 47, 2026-12-26 (r47-w3): attempts 46 to 51, parked
+
+Attempt 40 was rebuilt with dumps: 2856 bytes, 630 / 476 / 410, as recorded. The columns are those of round 45.
+
+| Total | Form | Bytes | Marked, exact | Marked, masked | Structural |
+|---|---|---|---|---|---|
+| 46 | attempt 40; `PairTest` takes the addresses of the two results and starts with two early returns on null addresses | 2748 | 1021 | 835 | 798 |
+| 47 | 46 with `PairTest` as a plain static function template instead of a member of an `extern template` class | 2824 | 785 | 623 | 597 |
+| 48 | 47 with the null test of `character` only | 2856 | 738 | 575 | 548 |
+| 49 | 46 with the null test of `character` only | 2856 | **616** | **464** | **406** |
+| 50 | 49 with two early returns on the owners in `ignoresOwner` | 2856 | 779 | 609 | 535 |
+| 51 | 49 with the late inlined helper `canBeEntered` instead of the vehicle prefetch | 2860 | 854 | 724 | 424 |
+
+**Point 1 (the second type test) has a form.** In attempt 49 both type tests keep the 39 percent of an early return, and the block at +0xd2 is the copy that jump threading makes in vrp1, near the end of the insn chain. The second `isVehicle` block (+0x630 to +0x64a) now has retail's registers. The code before +0x25c does not change.
+
+- When every edge into a join is threaded, the target of the first edge keeps the old block and the other target gets a copy at the end of the chain. The success edge therefore has to be the first one.
+- Edges are removed without keeping the order: the last edge fills the gap. One dead early return in front of the type tests leaves the order success, fail, fail. Two dead ones leave a fail edge first (attempt 47, seen in the vrp1 dump).
+- The dead test must disappear when the helper is inlined. The address of a local does that. Retail does not show such a test, so it is inferred and artificial. A constant argument with a dead arm might do the same; this was not compiled.
+- With two null tests the helper is estimated at 36 insns and the member form is no longer inlined (`max-inline-insns-single limit reached`). With one it is estimated at 34 and is inlined after the estimates. The plain static form with one test is
+  inlined before the estimates (71/29 and 50/50 instead of 61/39 and 39/61).
+
+**Forms that are ruled out.**
+
+- Early returns on the owners scale the pair tests by 1.19, so the block at +0x218 gets 837 instead of 706 and the order of the first half changes. The simulation that favoured this form had assumed that the dead test also lowers that block; it does not.
+- `canBeEntered` alone keeps 85/15 for `m_collision` and `driver`, but the test `current == vehicle` changes from 30/70 to 15/85 and the enter flags from 39/61 to 50/50. The vehicle prefetch stays.
+
+**What is still open.**
+
+- The missing reload turn between the failing block of `m_collision` and the load of `driver` (+0x260). Counted by hand on the reload dump of attempt 49, one more turn (r1) there gives retail's registers in all following blocks up to +0x6b0: r2 for `driver`, r3 and r0 at +0x26e,
+  r1 at +0x674, r2 and r3 at +0x660, r0 at +0x67e, r1 and r2 at +0x6a8. The two failing blocks then have equal registers and can be merged at +0x26e, and the failing block of the second `isVehicle` can share +0x660, as in retail. No source form is known.
+- The frame. The addresses of the two boxes of the second half (r777 and r776) have the same spill cost (1232), and the box of the second shape gets r6. Retail has them the other way round, so that the last bound can share r9 with the address of the box of the first shape. No form was compiled for this.
+
+Artificial source in the patch: that of round 45, and the null test of `character`. src is unchanged and keeps form 7.
+Tools checked: call targets (88 of 88), aligned and structural listing, block order simulator (gives the real order for all six forms), reload and allocation dumps. Next step: a source form for the missing reload turn, simulated on the graph of attempt 49; then the tie between the two box addresses.
