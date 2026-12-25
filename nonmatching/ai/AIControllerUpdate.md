@@ -198,3 +198,24 @@ Tools checked: a redundant or split test and a joined bool for the level (change
 an early return or a late inlined search helper (both exits get the loop exit estimate again). None of them satisfies both points, so nothing was compiled.
 
 Next step: find the missing weight of 60 first, for example with the reload dump of 0x224 to 0x26a. Without it no estimate for the last loop can be right.
+
+## Round 36 (r36-w5; 2 attempts, total 25), parked
+
+Form 23 was rebuilt unchanged with dumps first (782 / 782, 40 differing). It stays the saved form.
+
+| Attempt | Change | Size | Differing bytes | Result |
+|---|---|---|---|---|
+| 24 | form 23 with `if (!child) break;` after `++level` in the second loop, and the last loop as `do { ...; --level; if (level <= 0) break; } while (!child)` | 798 | 658 | the header of the second loop is not copied, and the flag for `level <= 10` is gone |
+| 25 | 24 with the second loop as `if (next && level <= 10) do { ... } while (next && level <= 10)`, and the last loop as `while (level > 0) { ...; --level; if (!child) continue; break; }` | 814 | 660 | the flag is back; `--level` is moved behind the test of the child, and the row address (`subStackIndex * 92`) is computed on each edge |
+
+The idea: the two missing causes (block order and the balance of r5 and r6) contradict each other only at the present scale. All frequencies of the outer loop are scaled by the number of iterations of the second
+loop. With 96 for the outer body, the exit of the last loop is either cold (below 10) or larger than the back edge block. With about 230 there is room for both, and the block of the last `++subStackIndex` then adds enough weight
+to 0x17c. A second exit in the second loop does raise the scale: 198 in form 24 and 378 in form 25.
+
+Why it fails:
+
+- The extra exit changes the code of the second loop. Retail has the header copy with one joined condition (`next` and the flag), which needs one exit, as in form 23.
+- In the last loop, `continue` behind `--level` gives the estimate of 15% that round 35 asked for, but then GCC tests the child before the level and moves the decrement. Retail tests the level first.
+- The two references 0x6e and 0xf6 get further apart (1059 and 774 in form 25), not closer.
+
+Next step: something other than the second loop's exits that raises the scale of the outer loop from 96 to more than 220, with the loops of form 23.
