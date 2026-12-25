@@ -1,10 +1,10 @@
 # Moto::UpdatePhysic(float) near miss
 
 - Symbol: `_ZN4Moto12UpdatePhysicEf`, retail 0x341c20 (Thumb), 8260 bytes.
-- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 13 (see Round 34). It is not selected in the unit.
-- Result: 8240 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.8838
+- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 15 (see Round 35). It is not selected in the unit.
+- Result of form 15: 8248 bytes, 236 differing lines (see Round 35). Result of form 3: 8240 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.8838
   (3015 of 3407 retail instructions line up with exactly equal operands).
-- Attempts: 13 (see Rounds 33 and 34). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
+- Attempts: 17 (see Rounds 33 to 35). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
   with another script, by which form 3 has 0.8687: form 4 has 8232 bytes and 0.8698, form 5 has 8240 bytes and 0.8670.
   Neither is a real improvement, so form 3 is kept.
 - With the added types every selected function of `tu-moto` still matched at object level. No linked check was made.
@@ -189,3 +189,57 @@ A drag condition that gives the arm 360 to 449 of 900 without a late inlined hel
 
 Tools checked: helpers inlined after the profile (excluded above), probabilities (the named range), SSA name order (point 2, no form found), and
 the spellings of the matched Boat (used in form 13).
+
+## Round 35 (2026-12-25, r35-w1): forms 14 to 17, 17 attempts in total
+
+`MotoUpdatePhysic.cpp` now holds form 15. Lines are counted by the round's own alignment script (forms 13 to 17 are comparable with each
+other, not with the older tables). Form 13 was rebuilt unchanged with dumps. All 505 call targets of forms 15 and 17 agree with retail.
+
+| Form | Change | Bytes | Differing lines |
+|---|---|---|---|
+| 13 | rebuilt unchanged | 8280 | 296 |
+| 14 | `resting` and `leaning` as named `bool`, `isEngineKept()` and `isHandbraking()` as inline tests, `GetLinearVelocity()` by value, `inertia` | 8292 | not comparable: the blocks move (1156 by displacement) |
+| 15 | Form 14 with nested tests for `isEngineKept()`, without `isHandbraking()`, `const float change` before the product, and a local `rearWheel` in the drag arm | 8248 | 236 |
+| 16 | Form 15 with `s_dragMarker \|\| resting` (a static null pointer that is never written), for the burnout resistance too | 8272 | 176 |
+| 17 | Form 15 with `!s_dragMarker \|\| resting` (a static pointer to an object) and `isCliff()` from Car | 8264 | 301 |
+
+Forms 16 and 17 use an invented static only to move a branch estimate. Retail shows no trace of one. They were tests of the cause below, they did not
+lead to a match, and they are not saved, although form 16 has fewer differing lines than form 15.
+
+### Settled in this round
+
+- The lean part (0x1362 to 0x15ec) is right with `leaning`, `change` and `inertia` (Open 2 and 3 of Round 33).
+- The block layout of form 15 equals retail everywhere except for the rear skid test, by the simulator and the listing.
+  The drag scaling at 0x450 is inline: the constructor label of `rearWheel` keeps the threaded arm at 450.
+
+### Left in form 15
+
+1. `drag.x` gets fp instead of slot 0x10. This moves nearly all other stack slots by 4 and causes most of the 236 lines. The allocator (178r) gives it fp when
+   its priority is not below that of the pseudo that should have fp (90):
+
+   | Form | Arm / scaling | Cost of `drag.x` | Priority | Result |
+   |---|---|---|---|---|
+   | 15 | 450 / 225 | 2200 | 95 | fp |
+   | 17 | 382 / 191 | 2080 | 94 | fp |
+   | 13 | 225 / 112 | 1824 | 79 | slot |
+   | 16 | 67 / 33 | 1568 | 71 | slot |
+
+   The scaling needs about 180 to stay inline. With equal chances for `length != 0` the arm then has 360 or more, and the cost stays too high. So the range
+   "360 to 449" given under Round 34 is **not sufficient**. Either the scaling has more than half of the arm (as 335 / 204 in form 11), or
+   `drag.x` has fewer uses in retail.
+2. The rear skid test (0x1266, 0x12d6, 0x1cda). Retail's layout needs a probability of less than 50 percent from `flags & 2` to `controlMode == 1`, with
+   a frequency of 9 or 10 for the `controlMode` block, and the edge from the speed test below 10. A helper
+   `if (flags & 2) return controlMode == 1; return false;` that is inlined after the profile would give 39 percent and 10 by calculation. An unrelated
+   test file showed that small helpers of this kind are inlined before the profile and then lose the prediction, also with `const int&`
+   parameters and two uses. No natural form for a late one is known.
+3. Operand order at 0x5d6 and 0x5e2 (`current` first in retail) and 0x1054, 0x1092. `current` needs an SSA name below that of `linearFactor`. The list of
+   released names is used up about 30 places before `current` in form 15. `isCliff()` alone does not change this.
+4. 0x1e4a: retail keeps the zero of the wall stop in r4, ours in r1 with a copy.
+
+### Next
+
+Look for a drag statement whose scaling has more than half of the arm's frequency, or with fewer uses of `drag.x`, and calculate its cost before compiling.
+Only then continue with points 2 and 3; both need a source change that is still unknown.
+
+Tools checked: threaded `bool` conditions (used), constructor labels (used), late inlined helpers (point 2), a never written static (forms 16 and 17),
+names released early (point 3), `controlMode` helpers at all places (form 14, worse).
