@@ -10,7 +10,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `pollForCover()` | 0x311734 | 2616 / 2616 | 507 (form 18: 442), see round 35 | 23 |
+| `pollForCover()` | 0x311734 | 2616 / 2616 | 507 (form 18: 442), see rounds 35 and 36 | 24 |
 
 ## Remaining differences
 
@@ -489,3 +489,24 @@ Forms 22 and 23 answer the question about the frequencies:
   does not return.
 
 Next step: form 23 with the code from the `usable` test on written without early returns, together with a form of the `isCovered()` test whose edge from `active` stays first after inlining.
+
+## Round 36 (r36-w5)
+
+### `pollForCover` (1 attempt, total 24, parked)
+
+Form 21 was rebuilt unchanged first (2616, 507; 1114 of 1171 instructions with r4 and r5 exchanged).
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 24 | 21 with the tests up to `canUseAsCover` in a file-static `bool isUsableCover(self, shape)` with early returns, the rest of the loop body in the function | 2592 | 1972 |
+
+- The static function was inlined in `einline2`, before the branch estimates, so its early returns count for nothing (C = 2938, H = 1469). The size limit is
+  checked against the function before its own callees are inlined. `canUseAsCover` therefore does not count, and the function is too small. Its tests would have to be written in the function itself.
+- That would not help either. The caller tests the result of a call once, with 29%, so the code behind it starts at 2871 of 9900. Form 21, which has retail's stack slots, has 852 there.
+  So the rest of the loop body cannot stand outside the function that holds the tests. This excludes the split that round 35 suggested.
+- Inside one function every branch to its end is an edge to the return block, however the source is nested, and gets the early return estimate. The next step of round 35 ("without early returns after `usable`") does not
+  change that by itself: another statement would have to follow.
+- Calculated, not compiled: a plain nested `if (!isCovered()) { if (info->active) return; }` has no joined bool. It gives H = 0.805 * C, so 3423 with the estimates of form 23, which is too high.
+  It fits (C = 3312, H = 2666) only if the info test passes 61% instead of 78.3%. No form of that test is known.
+
+Next step: find a form of the info test that passes 61% in a static function, and use it with the nested test above. Check the block order with the simulator before trying anything else.
