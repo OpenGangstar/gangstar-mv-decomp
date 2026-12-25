@@ -77,3 +77,22 @@ A switch in an inline function that GCC inlines after the profile pass was calcu
 with truncation, so an entry of 10000 gives 9999 for the switch block, and its half is rounded back to 5000, which is exactly the threshold. It does not help.
 The range check itself gets no predictor at expand, because the RTL heuristics only look at comparisons with 0, 1 and -1. Retail's order therefore
 still needs a real loss of frequency before the switch, and no source for one was found.
+
+## Round 31 (2026-12-25, r31-w7): attempts 6 to 8, 8 in total, parked
+
+All three were compiled as a separate file with the flags of `tu-mission` and today's compiler setup. The saved source is unchanged.
+
+| Form | Change | Size | Result |
+|---|---|---:|---|
+| 6 | `if ((unsigned int)state <= 5)` around the switch, no `default`, `goto clearText` in case 4 | 640 | the second range check is folded by CSE; the dispatch block still follows the check |
+| 7 | `if (this)` around the switch, `goto clearText` | 644 | the test is folded before the profile, so no effect |
+| 8 | saved form with an inline `isTextOver()` (`duration <= 0 \|\| timer <= 0`) at its three places | 664 | inlined before the profile, so the two tests keep their own predictions; worse |
+
+- **What decides the tail.** `bb-reorder.c` compares the frequency of the edge, which is the frequency of the block with the range check times 50 percent, and not
+  the frequency of the dispatch block. In form 6 the dispatch block has 2500 of 9999 and is still placed in line. So the block with
+  `cmp r3, #5` itself must be colder than the entry.
+- **How much.** The model of the pass on the numbers of form 7 puts the tail in line, as in retail, as soon as this block loses 3 of 6209 (values between were not tried).
+  A much larger loss, up to 70 percent, gives the same start of the function.
+- A condition between the timer update and the switch that only disappears after the profile (for example in VRP) would give this loss. No source for one is known.
+- **The call at the end.** Retail prefers `setTextToPrint(-1)` over the return at 0x2a. With `goto clearText` the call has 36.65 percent, from the opcode heuristic (27) and
+  the early return heuristic (61). Without the opcode heuristic it would be 61.
