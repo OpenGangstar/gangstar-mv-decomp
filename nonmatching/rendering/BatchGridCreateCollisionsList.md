@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 16 attempts. The saved source is attempt 12; see the section of round 33 at the end.
+Status: nonmatching, 22 attempts. The saved source is attempt 22; see the section of round 34 at the end.
 
 | attempt | size | frame | instruction ratio | change |
 |---|---|---|---|---|
@@ -212,3 +212,45 @@ in 28 percent of the cases together with a test of `id` at 50 percent would fit.
 spelling that was probed (direct, inline helper, member function, bool, int, short), so no source for these two numbers is known.
 
 Next step: find what gives `other == 0xffff` and `id == 0xffff` these estimates. One attempt of this visit was left unused, because no form was justified.
+
+## Round 34 (2026-12-25, r34-w1): attempts 17 to 22, twenty-two in total, parked
+
+The saved source is now attempt 22. Flags and counting are those of round 33. Attempt 12 was rebuilt with dumps first (4824 bytes, 3844 differ, 0.776 / 0.679).
+The byte counts by position say little here, because one block that stands elsewhere shifts everything behind it; the ratios and the block order are the better measure.
+
+| Attempt | Form | Size | Differing bytes | Ratios |
+|---|---|---|---|---|
+| 17 | attempt 12 with `facesUp` stored last in the constructor of `SCollisionVertexIndex`, nested ifs in place of the `continue`s, `while (id == 0xffff && j < count)`, `if (id == 0xffff) ++j;` | 4772 | 4593 | 0.448 / 0.591 |
+| 18 | attempt 17 with `bool isFound` outside the loop, `while (!isFound && j < count)`, `if (id != 0xffff) isFound = true; else ++j;` | 4892 | 4375 | 0.429 / 0.589 |
+| 19 | attempt 12 with `facesUp` last and `bool isFound = false; if (id != 0xffff) isFound = true; if (isFound) break;` at the end of the loop | 4840 | 4292 | 0.739 / 0.681 |
+| 20 | `for` with nested ifs, `isFound` set inside `if (other != 0xffff)`, `if (isFound) break;` reached in every round | 4864 | 4309 | 0.743 / 0.603 |
+| 21 | attempt 20 with `isFound = false` in explicit `else` arms, so that the found edge comes first at the join | 4864 | 4319 | 0.699 / 0.643 |
+| 22 | nested ifs without a flag, `if (id != 0xffff) break;` as the last statement, reached in every round | 4868 | 4336 | 0.854 / 0.718 |
+
+The two differences in the call targets are explained:
+
+- Retail has two `memcpy` calls and the saved form had one, because retail stores `facesUp` after the four indices. With `facesUp` stored first, the ends of the two arms
+  (`true` and `false`) were identical and the compiler merged them. With `facesUp` last, both calls are there (358 calls in retail and in ours).
+- The other name is only that of our stand-in. `insertVertexIndexOverflow` stands for retail's local clone
+  `_ZNSt6vectorI21SCollisionVertexIndex13GameAllocatorIS0_EE22_M_insert_overflow_auxEPS0_RKS0_RKSt12__false_typejb.clone.21` (0x2cf859, 196 bytes).
+  A match has to map it as a local extra.
+
+Confirmed causes:
+
+- The estimate for leaving the loop is 9 percent divided by the number of exits. Retail's header frequency needs both exits to be reached in every round. The `continue`s of
+  attempt 12 went around the second exit and gave 137. This was the open question of round 33; `other == 0xffff` and `id == 0xffff` need no unusual estimates.
+- A flag is wrong: its test is threaded completely in vrp1, which leaves the latch (attempt 20) or the found path (attempt 21) with the wrong frequency.
+- In attempt 22 the inner loop, the quad branch and the angle loop have retail's block order.
+
+What still differs:
+
+- One block stands in the wrong place, and it moves the tail. Retail has the block at 0x2d1b66 (from the test `i < count - 1` to the test of `ib`, `ic` and `ia` for their minimum and
+  maximum) end with a jump to 0x2d26f8. Ours falls through, and the whole triangle branch follows it. The block order simulator (exact on attempts 20 to 22) gives retail's order
+  in all 87 neighbouring pairs that were checked when that block has frequency 0, the exit from the latch 4 and the block at 0x2d26f8 4. Attempt 22 has 4, 4 and 8. The 8 arises
+  when vrp2 threads the join of the test `id != 0xffff` behind the loop. In all dumps looked at (attempts 12 and 19 to 22), the block that is kept there has the frequency of the
+  first edge into the join, which is the edge from `i < count - 1` (8). The exit from the latch has 4. That the first edge decides is an observation, not read from the compiler's source.
+- `j` is stored too early. Retail stores `i + 1` at 0x2d1bce, after `center` and directly before `j < count`. Ours stores it before `i < count - 1`.
+- Registers and stack slots differ, and the order in which the variables of the outer loop are set to zero differs (0x2d169a to 0x2d16a6).
+
+Next step: `int j;` without a value before the test `i < count - 1`, and `for (j = i + 1; j < count; ++j)` behind `center`. The place of the store in retail supports this directly. Then look
+at the order of the edges into the join of `id != 0xffff`: the exit from the loop has to come before the edge from `i < count - 1`.
