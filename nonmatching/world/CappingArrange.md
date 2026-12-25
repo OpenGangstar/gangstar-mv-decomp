@@ -55,3 +55,14 @@ copy has already moved up in retail. The simulator (`rollout/bbro-sim`) found no
 that gives retail's order.
 
 Next: a form whose join has one more predecessor block at the time of block reordering. Attempts so far: 12.
+
+## Round 30 (r30-w1): attempt 13, same distance, simpler source
+
+One result variable instead of the flags: `capping = 0`; each arm sets it to its shape when `type == 6`; `if (!capping) return ShapePair(0, 0);`;
+the tail as in the saved source. 184 bytes, 67 different. Everything up to the end of the second null return (+0x6a) agrees, and all blocks agree in
+content. Only two things are left: the join block stands behind the second segment test instead of in front of it, and `capping = second` is
+not moved in front of its test (its arm has 28% here and falls through into the join).
+
+Reading of the block reordering pass: the join gets a trace of its own, and the second segment test is an unconnected trace that ends
+with an edge to it, so it is always connected in front. Retail's order needs a trace [X, join] in which X is a block that only leads from the first test
+to the join and is empty by the time of the final code. No source form for X was found. Attempts so far: 13.
