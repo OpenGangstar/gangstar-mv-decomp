@@ -312,3 +312,24 @@ since round 25. Its last difference was the order of seven stack slots, which de
   - Fade value: retail prefers the edge for a negative value (0x319a22 block next, the test against 254 far away). The estimate for `< 0` is 27%, so the compiler must not have seen the constant 0
     when it made the estimate. A comparison through a `const T&` would do that, because the load is only resolved later.
 - `pollForCover`: only the notes and the saved source were read. The size differs by 92 bytes and no single form explains it.
+
+## Round 32 (r32-w2)
+
+### `getClosestVehicleFrom` (4 attempts, total 12, parked)
+
+The saved form (600 / 588, 441 differing) is still the best one by bytes. `getClosestVehicleFrom.patch` holds attempt 11, which has retail's block order. It applies to `Character.cpp` directly.
+
+- Attempt 9: `const unsigned int found = reinterpret_cast<unsigned int>(closest); if (found)`: 600 / 588, 441 differing, the same code as the saved form. `found` has one use, so forwprop folds it back to a pointer test before the profile.
+- Attempt 10: `closest` is an `unsigned int` in the whole function: 620 / 588, 469 differing. The test after the loop gets 42.8% and the return follows the loop directly, as in retail. But `!closest` inside the loop also loses its pointer estimate, and the distance compare moves out of line.
+- Attempt 11 (the patch): `found` is used twice (`if (found)` and the compare with the owner of the shape), and the filter is the inline member `canTakeVehicle`: 600 / 588, 448 differing, 146 of 273 instructions equal (119 before).
+  Only the block order was compared with retail; the member and the cast are inferred source.
+  - Left over, registers: retail has `this` in r6, the offset 640 in r5, 592 in r7, 136 in r8, the GOT in r9, `closest` in sl and the position address in fp, and spills 0x114. Ours has 136 in r5, 592 in r7, `closest` in r8, 640 in r9, the GOT in sl and 0x114 in fp, and spills the position address.
+  - Left over, operand order: `s_player` against `m_driver` (retail `cmp r3, r2`) and the last compare (retail `cmp sl, r3`, ours `cmp r3, r8`).
+- Attempt 12: `isVehicle` and `isDead` moved into the member as well: 624 / 588, 474 differing. The loop is laid out differently. Worse.
+
+### `grabAllInOne` (total 7), `pollForCover` (total 6) and `Update` (total 5), no attempt
+
+- `grabAllInOne`: only the retail listing and the notes were read again. No source form that gives retail's register order was found.
+- `Update`: the first part of the existing comparison was read again. The `coverLocked` arm is still out of line in ours, and the argument order of `setAnimation2` differs. The differences are independent of each other, so no single form was justified.
+  Not tried: `const int x = boolCall(); if (x > 0)`, which gave the missing estimate in `Weapon::shoot` (`docs/matches/WeaponShoot-research.md`).
+- `pollForCover`: not opened in this round.

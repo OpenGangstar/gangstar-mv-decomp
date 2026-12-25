@@ -1,0 +1,82 @@
+--- a/src/game/characters/Character.cpp
++++ b/src/game/characters/Character.cpp
+@@ -2233,6 +2233,7 @@
+ class LevelObject {
+ public:
+     static signed char s_type[];
++    int getType() const { return s_type[typeIndex]; }
+     static unsigned char s_nodePoolID[];
+     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);  // slot 0
+     virtual void dropSceneNode();  // slot 1
+@@ -2728,7 +2729,9 @@
+     };
+     unsigned char _g198[0x14];
+     glitch::core::vector3d<float> m_front;  // +0x198 character-correct-crash
+-    unsigned char _g280[0xdc];
++    unsigned char _g250[0xac];
++    void* unknown592;  // +0x250
++    unsigned char _g280[0x2c];
+     union {
+         struct { Character* driver__f62; };  // +0x280 character-die
+         struct { Character* m_driver; };  // +0x280 character-move-to-vehicle
+@@ -2956,6 +2959,7 @@
+     void resetTurning(bool reorient);
+     bool isUnderVehicle() const;
+     void steerTowardDeepWater();
++    bool canTakeVehicle(Vehicle* car, bool ignoreOwn) const;
+     Vehicle* getClosestVehicleFrom(bool ignoreOwn) const;
+     static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
+     void collisionWithVehicle(Vehicle* other, vector3df velocity);
+@@ -8916,6 +8920,52 @@
+     }
+ }
+ 
++inline bool Character::canTakeVehicle(Vehicle* car, bool ignoreOwn) const
++{
++    if (!car->unknown592 || car->isDead())
++        return false;
++    if (car->m_body && car != lastVehicle)
++        return false;
++    if (car->getType() == 6 || car->getType() == 5)
++        return false;
++    if (car->m_driver || (car->tagger && GameObjectManager::isCop(static_cast<const Character*>(car->tagger)))) {
++        if (GameObjectManager::isCop(this) || ignoreOwn || Player::s_player == car->m_driver)
++            return false;
++    }
++    return !GameObjectManager::isCop(this) || GameObjectManager::isCop(static_cast<LevelObject*>(car));
++}
++
++Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
++{
++    Vehicle* closest = 0;
++    float closestDistance;
++    const vector3df position = GetPosition();
++    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
++        if (GameObjectManager::isVehicle(object) && !object->isDead()) {
++            Vehicle* car = static_cast<Vehicle*>(object);
++            if (canTakeVehicle(car, ignoreOwn)) {
++                const float distance = (car->GetPosition() - position).getLengthSQ();
++                if (!closest || closestDistance > distance) {
++                    closest = car;
++                    closestDistance = distance;
++                }
++            }
++        }
++    }
++    const unsigned int found = reinterpret_cast<unsigned int>(closest);
++    if (found) {
++        vector3df from = GetPosition();
++        vector3df to = closest->GetPosition();
++        from.Z += 50.0f;
++        to.Z += 50.0f;
++        b2Shape* shape = 0;
++        const_cast<Character*>(this)->TestRay(from, to - from, false, false, false, 0, 0, &shape, 0);
++        if (!shape || reinterpret_cast<unsigned int>(static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner) != found)
++            closest = 0;
++    }
++    return closest;
++}
++
+ void Character::reparentToWorld()
+ {
+     glitch::scene::ISceneNode* parent = sceneNode->getParent();

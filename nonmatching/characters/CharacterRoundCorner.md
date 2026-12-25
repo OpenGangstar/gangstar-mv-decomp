@@ -57,3 +57,7 @@ The simulator reproduces the current file: X test 71%, Y test 50%, main path 861
 
 A redundant test in front of the main path (folded later, so the block keeps its lower frequency) was considered, as in the exact `throwOutDriver`. One pointer test with the call estimate gives 69.8% of 8615 = 6013
 and two give about 5100, both above the 4390 needed. In front of the test the X comparison also falls back to 50%, because the call is no longer directly behind it. No form is proposed.
+
+## Round 32 (r32-w2, 0 attempts, total 5)
+
+Analysis only, nothing was compiled. The main path has to be below about 4,390 while the X test still prefers the Y test. By the simulator, a late-inlined zero test (outer estimate 29%, main path 2,900) would work only with 61% from X to Y and 50% at Y. A plain `&&` and a helper with one return per member give neither. No form was justified.

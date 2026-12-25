@@ -123,3 +123,7 @@ void Character::setDestinationFromAIDestination(LevelObject* object)
 - The door block gets below 2000 with the failure branch last in the source (29%, 2299) and one folded pointer test in its own `if` (about 1950).
 - Open: what gives the friendly result 30% or less. A call in that block that disappears later would (29%), or an early return estimate from a helper that is inlined late. A helper with one caller is inlined early,
   and no other function of the unit contains this code.
+
+## Round 32 (r32-w2, 0 attempts, total 12)
+
+Analysis only, nothing was compiled. An `int` that holds the friendly result and is compared with `== 1` should give the 28% estimate, but the compiler may fold it before the profile. The frequency of the door block, below 2,000 in retail, stays unexplained, so this alone would not match.
