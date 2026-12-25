@@ -93,3 +93,6 @@ earlier statement that both tests need about 50%.
 The finding about conditions that contain a call does not explain this: none of the joined conditions changes E, A or L in this way. A search
 over the usual branch estimates found one combination only, with a swap loop that is always entered, and that is not natural source. Next step: a source
 form that lowers the loop entry to about 30% while the stream test keeps its estimate.
+
+The later round 32 finding (`const int x = boolCall(); if (x > 0)` gives 86.9% instead of 71%) was checked as well and does not
+apply: `open` returns a pointer, and the capacity test compares a loaded int without a call.

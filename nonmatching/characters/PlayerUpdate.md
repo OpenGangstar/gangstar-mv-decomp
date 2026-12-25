@@ -425,3 +425,7 @@ In form 8 the second test disappears, the first half gets 2277 and the later blo
 The second point also rules out the split at `isCovered()`, `GetPosition()` or any other block that starts with a call, because all give the second
 test the same 39%. Retail needs a second half of at least 40% of the entry block and, at the same time, a `hideSprint` block of at least 80%
 of it. No form with both is known. The restriction to 40% comes from the reordering thresholds and is an inference, not proved by a match.
+
+The later round 32 finding (`const int x = boolCall(); if (x > 0)` gives 86.9% instead of 71%) was checked as well, on paper only. With one
+`if (current > 0)` both halves change together, so the order of the GOT offset and `application` stays. With the split of form 8 and `> 0` in both tests,
+the second half gets about 63% and `application` stays in front. With `> 0` in the first test only, the second half stays at 39%, below the 40% limit.

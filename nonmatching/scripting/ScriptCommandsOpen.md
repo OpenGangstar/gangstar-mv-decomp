@@ -242,3 +242,9 @@ untested: an expression of two integer comparisons would keep `result` unknown i
 Attempt 8 (`result & complete`) had the right r5 but a single `tst`.
 
 `ActorDriveBad::update` (7 attempts in total): read again against the round 31 findings; none gives a new form.
+
+The later round 32 finding (`const int x = boolCall(); if (x > 0)` gives 86.9% instead of 71%) was checked as well for
+`UpdateCheckpoint`. Form 9 was rebuilt unchanged with dumps (648 bytes). Its test `result != 0` is at 50%, and `complete` (r163) is spilled. A
+`result > 0` test would raise the block that tests `complete` and so its chance of a register, which is retail's fp. This is untested. It cannot give
+the whole match, because the value stays a bool from the call: its range is 0 to 1, `> 0` then means equal to 1, and the constant 1 in the clearing block remains.
+It should only be tried together with a solution for that constant.

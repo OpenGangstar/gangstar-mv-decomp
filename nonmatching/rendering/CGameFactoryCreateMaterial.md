@@ -90,3 +90,10 @@ is in r4 and the pointer into the list of names in r5 (0x210 to 0x288); ours has
   the call, which ends the block, only the NE heuristic would count (72 percent) and `result` would become a little more expensive, as the round 30 note asks.
 
 These are calculations. Neither source was found or compiled, and the operand order of the empty test stays open as a third, independent point.
+
+## Round 32 (r32-w7, no new attempt, 8 in total)
+
+Read again against the findings of rounds 31 and 32. The open points are still three independent ones (last test of the inner loop, weight of the texture
+instance of `setParamIfPresent`, operand order of the empty test), and no single form was found that settles them. The finding about an int that holds a
+bool call and is tested with `> 0` raises a block behind a call and could serve the last test of the inner loop only if the search helper stayed
+a call until the profile pass. That was not tested.
