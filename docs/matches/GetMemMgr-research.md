@@ -1,4 +1,43 @@
-# GetMemMgr (0x28125c, 348 B), nonmatching
+# GetMemMgr (0x28125c) and the static initializer of memory.cpp (0x2816d0) research
+
+## Update 2026-12-25: matched
+
+Unit `tu-memory`, 348 and 84 bytes, exact (round 33, r33-w4, attempt 13, 6 attempts in this visit). The initializer needed no
+attempt of its own: it became exact with GetMemMgr in the unit.
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 8 | loop in the constructor, `bool AddArena(size)` helper | 352/348 | 240 |
+| 9 | form 6 with `-finline-limit=40` (diagnosis only), so that constructor and helper both stay calls | 356/348 | 240 |
+| 10 | `while` loop in a small constructor, body in a helper with reference parameters, early return after a failed `malloc` | 348/348 | 95 |
+| 11 | as 10, with `if (base) ... else limit -= 512 KB` | 348/348 | 27 |
+| 12 | counters in the constructor of a base `MemMgrState`, `MemMgr()` calls `ReserveArenas()`, plain test of `g_useDlMalloc` | 348/348 | 24 |
+| 13 | as 12, with an `int` accessor for the flag compared with `> 0` and `if (base) ... else` | 348/348 | 0 |
+
+Attempt 9 disproves the condition of the notes below. The loop must weigh more against the constructor, not less. Retail's block
+estimates fit a loop at 9100: the `while` test is predicted at 91%.
+
+Forms 11 and 12 had one remaining difference: r5 and r6 exchanged between the GOT base and the zero. In the outer region the GOT base was pushed
+after the address of the arena array, so it was popped first and took r5. Retail needs it one step earlier. Its spill cost had to
+fall against the loop, which means a lower estimate for the blocks outside the loop. In form 13 GCC's estimate for `> 0` on an `int` (73%)
+combines with the early return estimate (61%) to 80.9% (profile dump), and the blocks around the loop fall from 1475 to 1113.
+
+Inferred, because the code does not show them: the base class with its own constructor, the accessor `isDlMallocEnabled` and the test
+with `> 0`. The names of both and of `ReserveArenas` and `arenaBytes` are inferred too.
+
+Changes to the unit:
+
+- `-fno-data-sections` in place of `-fdata-sections`. Evidence: the guard, `sMemMgr`, `vHalf` and the globals of the file form one
+  `.bss` block from 0x681098, reached through one section anchor.
+- `~MemMgr` is no longer `kept_weak` and has lost `__attribute__((used))`; GetMemMgr refers to it.
+- The strings are ordinary literals again, one `.rodata.str1.4` block at 0x5b727c. Retail has the text of GlitchAlloc before that of
+  `CustomAlloc(unsigned int)`, so the latter is defined earlier in the source than its address suggests. GCC outputs these functions
+  in reverse order.
+- The globals of the file are defined here.
+
+`GetMemMgr.cpp` and `GetMemMgrTranslationUnit.cpp`, which the notes below mention, have been removed. They are in the Git history.
+
+## Earlier notes
 
 Source: `GetMemMgr.cpp`. It needs `-fno-data-sections`, because the
 guard and sMemMgr form one `.bss` block (retail puts the guard at

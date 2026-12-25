@@ -34538,7 +34538,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -34712,18 +34712,74 @@
         "_ZN6MemMgr7ReallocEPvjPKci": {
           "kind": "code",
           "address": "0x28111d"
+        },
+        "_Z9GetMemMgrv": {
+          "kind": "code",
+          "address": "0x28125d"
         }
       },
       "external_functions": {
-        "_Z9GetMemMgrv": {
-          "address": "0x28125d",
-          "size": 348,
-          "sha256": "c765e2486905fe35491bcaf64e9a7e5f85c00af577cca8934dec73b5258e8a49"
+        "_ZN3glf5MutexC1Ev": {
+          "address": "0x510c09",
+          "size": 20,
+          "sha256": "e3a032369ad9c4757521a7b1ed8ed808021519dae52c96fdd870ea1a6a86885b"
+        },
+        "_ZN3glf7Console7PrintlnEPKcz": {
+          "address": "0x511d55",
+          "size": 24,
+          "sha256": "05b98c7df7237ac8bd2a6d7b5efca129aabed6c4269bbe76c66aab5410c26592"
         },
         "_ZN3glf7RoundUpIjEET_S1_j": {
           "address": "0x281205",
           "size": 88,
           "sha256": "375579b97b8fc5c14079d7891c7e0e6aad21e82cbf2757b003f3856d7b363c88"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_ui2f": {
+          "address": "0x27e820",
+          "size": 12,
+          "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
+          "plt_got": "0x673d00"
+        },
+        "__cxa_guard_acquire": {
+          "address": "0x27ec10",
+          "size": 12,
+          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
+          "plt_got": "0x673e50"
+        },
+        "__cxa_guard_release": {
+          "address": "0x27ee50",
+          "size": 12,
+          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
+          "plt_got": "0x673f10"
+        },
+        "create_mspace_with_base": {
+          "address": "0x280b99",
+          "size": 88,
+          "sha256": "165920fc67a0fdbb7c579afc78a9702f5a5d6954aae2d0cc2aee04a274d5887f"
         },
         "destroy_mspace": {
           "address": "0x27f4fd",
@@ -34755,15 +34811,15 @@
           "size": 2376,
           "sha256": "777b46806ed6ae2c39c6a3921d655bb20e3853c6ee66e9fc8e50983e96f1ce74"
         },
-        "mspace_usable_size": {
-          "address": "0x27f28d",
-          "size": 30,
-          "sha256": "bab29fc803017cb24c808d2a874b214b686b58478dd02b3591b69f677cf4ab63"
-        },
         "mspace_realloc": {
           "address": "0x280db1",
           "size": 380,
           "sha256": "017b17e0307d70285abe9e4782ab4a68227e3a8e723e58088734371a27fec68d"
+        },
+        "mspace_usable_size": {
+          "address": "0x27f28d",
+          "size": 30,
+          "sha256": "bab29fc803017cb24c808d2a874b214b686b58478dd02b3591b69f677cf4ab63"
         },
         "realloc": {
           "address": "0x376df5",
@@ -34772,6 +34828,15 @@
         }
       },
       "external_globals": {
+        "_ZN3glf5MutexD1Ev": {
+          "got_slot": "0x675c5c"
+        },
+        "_ZN6MemMgrD1Ev": {
+          "got_slot": "0x6762d0"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        },
         "gBlocks": {
           "got_slot": "0x67542c"
         },
@@ -34781,36 +34846,91 @@
         "gEmptyChar": {
           "got_slot": "0x674338"
         },
+        "gMemoryMutex": {
+          "got_slot": "0x6769c4"
+        },
         "gNumBlocks": {
           "got_slot": "0x67704c"
+        },
+        "g_useDlMalloc": {
+          "got_slot": "0x6748f8"
+        },
+        "pTemp": {
+          "got_slot": "0x675de8"
         }
       },
       "local_rodata": {
-        ".rodata._ZL11kMemoryFile": {
-          "address": "0x5b72a4",
-          "size": 52,
-          "sha256": "5ae8e85f35edb5580528534b0416e32dc45062bce33d4a0a41713127660a29a2",
-          "merged_foreign": true
-        },
-        ".rodata._ZL18kGlitchInternalNew": {
-          "address": "0x5b72d8",
-          "size": 24,
-          "sha256": "46221262c8a0757186be0a4ad8f521d9ee6bd4b3fe7323ae724e2d6bc58176dd",
-          "merged_foreign": true
-        },
-        ".rodata._ZL15kUntrappedAlloc": {
-          "address": "0x5b72f0",
-          "size": 28,
-          "sha256": "566ff5a8b47fabe75028528088038fd57a6000de3b06ffd13a48b1f2040f3527",
-          "merged_foreign": true
+        ".rodata.str1.4": {
+          "address": "0x5b727c",
+          "size": 144,
+          "sha256": "d8889242a4610feec4d854816400cbf8fd4e26e0d02b73b285e3ed32f5646144"
         }
       },
-      "kept_weak": [
-        "_ZN6MemMgrD1Ev"
-      ],
-      "discarded_definitions": [
-        "_ZN6MemMgrD2Ev"
-      ]
+      "static_initializer": {
+        "address": "0x2816d1",
+        "size": 84,
+        "sha256": "9d263132348f668d486cb81a0efd6f84fd5a1aeaec954278cb16b990cc9c6b73"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0x681098",
+          "size": 628,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "_ZGVZ9GetMemMgrvE7sMemMgr"
+            ],
+            [
+              4,
+              228,
+              "_ZZ9GetMemMgrvE7sMemMgr"
+            ],
+            [
+              232,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              244,
+              4,
+              "pTemp",
+              "global"
+            ],
+            [
+              248,
+              4,
+              "gNumBlocks",
+              "global"
+            ],
+            [
+              252,
+              320,
+              "gBlocks",
+              "global"
+            ],
+            [
+              572,
+              4,
+              "gCurrentBlock",
+              "global"
+            ],
+            [
+              576,
+              48,
+              "gMemoryMutex",
+              "global"
+            ],
+            [
+              624,
+              1,
+              "g_useDlMalloc",
+              "global"
+            ]
+          ]
+        }
+      }
     },
     "tu-jni-glresloader": {
       "source": "src/game/app/jni_GLResLoader.c",
