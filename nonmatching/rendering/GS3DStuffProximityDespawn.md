@@ -126,3 +126,12 @@ Attempt 14: the test `hasFlag(0x80) || hasAnyFlag(0x810)` in place, where `hasAn
 `extern template` declaration, so that it is still a call when the branches are estimated. 952 bytes, 705 differing. The first test
 has 28 percent and the second one 50: GCC finds that the member has no side effects, and such a call does not count
 for the call estimate.
+
+## checkVehicleProximity, round 30 (2026-12-25, r30-w4): one form, 8 attempts in total, parked
+
+Attempt 8: attempt 7 with two nested conditions, range and distance outside, door and speed inside. 896 bytes, 189 marked lines against 131
+of attempt 7. The outer test is now followed by a block with calls, so it is predicted true with less than 50 percent. The loop is
+rotated and the inner part moves out of line. The kept form stays attempt 7 (872 bytes).
+
+The tests need a prediction above 60 percent for the true edge. Every natural form tried gives 50 percent (joined value) or
+less (the call estimate).
