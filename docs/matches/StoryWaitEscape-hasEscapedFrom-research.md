@@ -1,4 +1,20 @@
-# ScriptCommands::StoryWaitEscape::hasEscapedFrom (0x2f9ff8, 264 B): nonmatching
+# ScriptCommands::StoryWaitEscape::hasEscapedFrom research
+
+## Update 2026-12-25: matched (r30-w7, attempts 16 and 17)
+
+`src/game/scripting/ScriptCommands.cpp`, unit `tu-script-commands`: 0x2f9ff8 (264 bytes), linked and exact.
+
+| Attempt | Form | Size | Result |
+|---|---|---:|---|
+| 16 | both arms return `test \|\| length test` | 272 | the test of +0x385 gets 39%, wrong order |
+| 17 | the vehicle arm as in attempt 13, the other arm `return object.isDead() \|\| length test;` | 264 | exact |
+
+Cause: an `if (...) return true;` gets the early return heuristic (39%), except when its edge goes to the last return block of the function.
+With the `isDead` test inside the returned expression both tests get 50%, which is the first row of the table in the section of round 29.
+The length test is written in both arms, so its three subtractions stay before the `isVehicle` call; GCC merges the two copies at the
+end.
+
+The source file and the patch that the older notes name were removed after the match.
 
 Source: `StoryWaitEscapeHasEscapedFrom.cpp`. It is the combined file from
 which script-commands-combat-g was split; only hasEscapedFrom is

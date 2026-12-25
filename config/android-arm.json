@@ -88052,6 +88052,10 @@
           "kind": "code",
           "address": "0x2f9fbd"
         },
+        "_ZNK14ScriptCommands15StoryWaitEscape14hasEscapedFromERK11LevelObjecti": {
+          "kind": "code",
+          "address": "0x2f9ff9"
+        },
         "_ZN14ScriptCommands15StoryWaitEscape6updateEi": {
           "kind": "code",
           "address": "0x2fa101"
@@ -91348,11 +91352,6 @@
           "address": "0x366971",
           "size": 84,
           "sha256": "0b8693130d497f7ebbc497f35eca75a385f42dbad9f4179ba98a1087dd7189c4"
-        },
-        "_ZNK14ScriptCommands15StoryWaitEscape14hasEscapedFromERK11LevelObjecti": {
-          "address": "0x2f9ff9",
-          "size": 264,
-          "sha256": "33366f989e0c752afd704c42ad19b3cf43eb1b672d3655d9fea6d844e86276d7"
         },
         "_ZNK15BehaviorManager11getBehaviorEi": {
           "address": "0x2c9045",

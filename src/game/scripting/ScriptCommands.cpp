@@ -722,6 +722,8 @@ public:
     Character* driver;                      // +0x280
     unsigned char unknown284[0x29c - 0x284];
     float targetSpeed;                      // +0x29c
+    unsigned char unknown2a0[0x385 - 0x2a0];
+    bool sunk;                              // +0x385, name provisional
 };
 
 class AIController {
@@ -9849,6 +9851,23 @@ StoryWaitEscape::StoryWaitEscape(Script* owner) : ScriptCommand<Data::StoryWaitE
 
 void StoryWaitEscape::setup()
 {
+}
+
+bool StoryWaitEscape::hasEscapedFrom(const LevelObject& object, int distance) const
+{
+    Player* player = Player::s_player;
+    Vector3 position;
+    if (player->isInAVehicle())
+        position = player->getVehicle()->GetPosition();
+    else
+        position = player->GetPosition();
+    Vector3 offset = position - object.GetPosition();
+    if (GameObjectManager::isVehicle(&object)) {
+        if (static_cast<const Vehicle&>(object).sunk)
+            return true;
+        return static_cast<float>(distance * distance) < offset.getLengthSQ();
+    }
+    return object.isDead() || static_cast<float>(distance * distance) < offset.getLengthSQ();
 }
 
 bool StoryWaitEscape::update(int elapsed)

@@ -12,7 +12,6 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
 | UpdateCheckpoint | 0x2fcf58 | 648/648 | 297 | block order and one register |
-| StoryWaitEscape::hasEscapedFrom | 0x2f9ff8 | 280/264 | 197 | GCC sinks the three subtractions |
 | ActorDriveBad::update | 0x2fd3b8 | 880/884 | 561 | see below |
 
 Dialog::setup, ActorSetAnim2::setup and ActorWaitStop::skip have since been matched. The only change
@@ -41,8 +40,7 @@ UpdateCheckpoint forms tried: nested conditions per metatype, an `allowed` flag 
 message variable, the same with a `switch`, a message chosen from the metatype, and a message set
 in each case. The `switch` gives the retail test order for metatypes 44 and 57.
 
-The earlier notes for StoryWaitEscape::hasEscapedFrom, Dialog and the static
-buffers are in this folder.
+The earlier notes for Dialog and the static buffers are in this folder.
 
 ## Flag tests and block order
 
@@ -75,7 +73,6 @@ allows named objects as parts of a shared `.rodata`.
 | Function | Forms so far | Basis |
 |---|---|---|
 | UpdateCheckpoint | 5 of 6 | the five forms listed above; the ledger had no row |
-| StoryWaitEscape::hasEscapedFrom | 6 of 6 | five in StoryWaitEscapeHasEscapedFrom.md, and the `Vector3` form in the patch |
 | ActorDriveBad::update | 7 | see above, and round 29 at the end |
 | Dialog::update | at least 5 | not established |
 
@@ -170,3 +167,6 @@ dump: the dominator pass puts `vehicle` there, and `uncprop` undoes it only when
 Separate variables would then explain both missing copies. The variables stay apart only when their types are
 incompatible or when both are user variables, so the phi would have to be tied to another user variable, for example through a later merge.
 No natural form with that property was found.
+
+Update 2026-12-25: `StoryWaitEscape::hasEscapedFrom` has been matched and is no longer in the patch. See
+`docs/matches/StoryWaitEscape-hasEscapedFrom-research.md`. The patch applies to the current `ScriptCommands.cpp`.
