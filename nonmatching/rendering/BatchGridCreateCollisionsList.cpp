@@ -1,6 +1,6 @@
 // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
 // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
-// candidate (attempt 22) added.
+// candidate (attempt 28) added.
 //
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
 // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
