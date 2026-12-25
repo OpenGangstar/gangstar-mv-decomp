@@ -185,3 +185,24 @@ names do not. The header of loop 3 has two PHIs now (`i` and the memory).
 A PHI for `bc` itself in loop 3 would be the one name. It is missing because the stores to `bc` in loop 3 are already dead in `dce1`.
 
 Next: a source reason for `bc`, or one other value, to stay alive around loop 3 until the `ch` pass. Attempts so far: 13 (3 in this visit).
+
+## Round 34 (r34-w6): attempts 14 and 15, parked, 15 in total
+
+Form 13 stays in the patch (4542 bytes, 9 different; only a comment about the by-value constructor was added).
+
+| Attempt | Change to form 13 | Bytes different |
+| --- | --- | ---: |
+| 14 | `(b - a).crossProduct(c - b)` in place of `ab.crossProduct(bc)`, so `ab` and `bc` are split by the early SRA pass | 11 |
+| 15 | the third edge as an `if` block that ends at a `done2` label, like the other two | 9, the same bytes |
+
+- Attempt 14 corrects `pb.X * bc.Y` but not `pb.Y * bc.X`, and one product of the cross product changes, because `ab.Z` is computed again under a
+  later name. No order of the declarations of `pb`, `pc`, `bc` and `ca` puts all four products right with the names that are free there, except orders
+  with `bc` or `pb` last, for which the needed name is unknown. West Coast Hustle also calls `ab.crossProduct(bc)`. So `ab` and `bc` stay address-taken.
+- The late SRA pass takes 1748, 3, 1942 for the PHIs of `bc.Y` and 1943, 1744, 443 for those of `bc.X`; the third of each group is the one that
+  decides. 1748 and 3 are the memory and the `i` of loop 3, 1942 and 1943 the dead exit copies of loop 3, 1744 and 443 the memory and `ca.X` of loop 2.
+- **New:** the missing value need not be special to loop 3. One more value in the header of *every* loop also gives the right order. The memory symbols of
+  this function are one partition (`MPT`) plus 17 symbols outside it: `ab`, `bc` and the local vectors `p0`, `p1`, `p2` and `back`. A local
+  vector whose stores in the loops survive `dce1` and disappear in the late SRA pass would be such a value. In form 13 all their stores are dead by then, because
+  FRE has forwarded every read. Three more names taken before `bc.Y` would work too.
+
+Next: a source reason for one local vector in the overlapping loops to be read as a whole (a structure copy) instead of by member.

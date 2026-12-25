@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..05b2cfa5 100644
+index 1cdb0dbe..3c1c47cb 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -127,6 +127,12 @@ public:
@@ -31,12 +31,14 @@ index 462a9866..05b2cfa5 100644
      vector3d<T> Normal;
      T D;
  };
-@@ -143,6 +158,16 @@ template <class T> struct line3d {
+@@ -143,6 +158,18 @@ template <class T> struct line3d {
      vector3d<T> end;
  };
  
 +template <class T> class triangle3d {
 +public:
++    // Inferred: by value, as in the public Irrlicht source. No symbol proves it; the copies keep the
++    // block that builds the triangle apart, which gives retail's stack slots.
 +    triangle3d(vector3d<T> a, vector3d<T> b, vector3d<T> c)
 +        : pointA(a), pointB(b), pointC(c) {}
 +    bool getIntersectionWithLimitedLine(const line3d<T>& line, vector3d<T>& out) const;
@@ -48,7 +50,7 @@ index 462a9866..05b2cfa5 100644
  template <class T> struct aabbox3d {
      aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
      aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
-@@ -3052,6 +3077,235 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -3144,6 +3171,235 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  
