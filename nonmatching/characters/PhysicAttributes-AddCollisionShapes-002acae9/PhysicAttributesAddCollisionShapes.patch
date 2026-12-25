@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 24e2f3ab..ea7a2640 100644
+index 24e2f3ab..ca6621fa 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -693,6 +693,36 @@ struct b2XForm {
@@ -115,12 +115,19 @@ index 24e2f3ab..ea7a2640 100644
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -4217,6 +4286,140 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -4217,6 +4286,147 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
 +static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
 +static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
++
++// Position of one corner of a cliff triangle. The helper and its name are inferred: a corner converted
++// inside an inlined function gives retail's operand order (triangle + corner) for the first vertex.
++static inline vector3df cornerPosition(int region, unsigned short surface, int corner)
++{
++    return packedVertex(region, static_cast<unsigned int>(surface) + corner);
++}
 +
 +// Reads edge `edge` of a cliff triangle; false when the triangle behind it is part of a cliff too.
 +static inline bool getCliffEdge(const int& edge, const vector3df& first, const vector3df& second,
@@ -165,11 +172,11 @@ index 24e2f3ab..ea7a2640 100644
 +
 +        int corner;
 +        for (corner = 0; corner < 3; ++corner) {
-+            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][static_cast<unsigned int>(triangle) + corner] == vertex)
++            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle + corner] == vertex)
 +                break;
 +        }
 +
-+        first = packedVertex(MATERIAL_TYPE_CLIFF, triangle + corner);
++        first = cornerPosition(MATERIAL_TYPE_CLIFF, triangle, corner);
 +        second = packedVertex(MATERIAL_TYPE_CLIFF, (corner + 1) % 3 + triangle);
 +        third = packedVertex(MATERIAL_TYPE_CLIFF, (corner + 2) % 3 + triangle);
 +        const vector3df edge1 = first - second;

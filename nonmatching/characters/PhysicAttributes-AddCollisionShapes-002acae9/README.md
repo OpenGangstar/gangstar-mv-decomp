@@ -1,7 +1,7 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 42, 2026-12-26, 27 attempts in total):** the patch holds form 27, 1,884 bytes as in retail with 1,135 different,
-frame 308 and 835 instructions as in retail. See "Round 42" at the end.
+**Current state (round 43, 2026-12-26, 32 attempts in total):** the patch holds form 32, 1,884 bytes as in retail with 1,135 different,
+frame 308 and 835 instructions as in retail. It is form 27 with the operand order of the first vertex corrected. See "Round 43" at the end.
 
 **Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
 different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
@@ -269,3 +269,50 @@ order simulation (agrees for forms 23 and 26).
 
 Keep form 27. Look for a spelling of the scan or of the two facing tests that changes the edge loop header (242) by one or two percent, and check it with the slot
 order before compiling. A simulation of the triangle loop's colouring does not exist yet and would show whether the same change also gives r7, r5 and r8.
+
+## Round 43, 2026-12-26 (r43-w2): five attempts, 28 to 32 (32 in total); parked
+
+`PhysicAttributesAddCollisionShapes.patch` is now form 32 and applies to the present unit with `git apply`. Form 27, rebuilt first, gave the recorded
+result. All forms were measured on the object file of the whole unit, not linked.
+
+| Form | Change | Bytes | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 28 | form 27, search loop with an int index, first vertex with an unsigned sum `triangle + corner` | 1,884 | 1,135 | 767 (same code as 27) |
+| 29 | form 28, first vertex through `cornerPosition`, facing test written per component, `delta` and `position` written out again where used | 1,896 | 1,303 | 727 |
+| 30 (diagnostic) | form 28 with `cornerPosition`, the velocity read twice, and 12 invented arithmetic steps, evaluated twice and subtracted | 1,884 | 1,118 | 768 |
+| 31 (diagnostic) | form 30 with 13 invented steps | 1,884 | 409 | 800 |
+| 32 (**kept**) | form 28 with `cornerPosition` only | 1,884 | 1,135 | 767 |
+
+**Forms 30 and 31 are not candidate source.** They add `probe(vertex) - probe(vertex)` to `count`, where `probe` is a chain of multiplications and
+additions made up for the experiment. It is always zero and leaves no instruction. Its only purpose was to release a chosen number of SSA names, to test
+the explanation below. Nothing in retail suggests such code, so form 31 is not saved as a patch although it has the fewest differing bytes.
+The number of steps was chosen by calculation and then corrected once (12, then 13).
+
+### Findings
+
+- Operand order (solved in form 32). The reassociation passes put `corner` first in every integer sum. A later fold puts the operand with the lower SSA version
+  first, and only when it replaces an operand. The conversion of `corner` gets a higher version than that of `triangle` when it is made inside
+  a function that is inlined late. The helper `cornerPosition` does this; the helper and its name are inferred. The second and third vertex must stay
+  int sums with the remainder first.
+- Registers of the triangle loop (cause supported by forms 30 and 31). In retail `pointA.x` shares a pseudo with `first.X`, and `pointA.y` with `second.Y`.
+  In forms 27, 28 and 32 `pointA.x` shares one with `second.X`, so `first.X` takes r5 and pushes the corner and the triangle one register up. Both
+  copies have the same frequency (97), and the order of the SSA versions decides. The versions depend on how many released names
+  PRE can use again. With form 31 the PHI of `first.X` gets a low version again and `first.Y` a new one: the triangle is then in r7 and
+  the base in r8 as in retail, and `pointA.x` is coalesced as in retail. Form 30, one step shorter, does not reach it.
+- The number of names is therefore a real constraint on the source: retail's source must release about 28 more names than form 32 before the late SRA
+  pass (measured with the statements of form 31, which also reads the velocity twice). Which statements release them is not known.
+- Form 29: a facing test with an explicit vector per component is wrong. It computes the differences before the products, retail computes each
+  product directly after its difference, as `dotProduct(lastPosition - first)` does.
+
+### What is left in form 31, with the names corrected
+
+- The corner is in r6 and the Z of the vertices in r5; retail has them the other way round. One edge component is spilled where retail keeps it in sl.
+- Near-tied slots: `first.X` at 28 and the edge counter at 24 (retail 24 and 28), `this` at 56 (retail 48), and the three
+  components of the normal at 100 (retail 92).
+- The instruction order in the edge loop and in the wall polygon that follows from these.
+
+### Next step
+
+Look for ordinary source that is evaluated again and removed by the compiler (repeated member reads, further inlined helpers, vector copies), worth about 28 names, without
+changing the code of form 32. Count the names per pass in the `-vops` dumps before compiling. Do not use invented arithmetic for a match. The slot order has to be
+looked at separately; form 31 did not correct it. One attempt of the visit was not used because no form with evidence was at hand.
