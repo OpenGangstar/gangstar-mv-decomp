@@ -314,5 +314,5 @@ The number of steps was chosen by calculation and then corrected once (12, then 
 ### Next step
 
 Look for ordinary source that is evaluated again and removed by the compiler (repeated member reads, further inlined helpers, vector copies), worth about 28 names, without
-changing the code of form 32. Count the names per pass in the `-vops` dumps before compiling. Do not use invented arithmetic for a match. The slot order has to be
+changing the code of form 32. Count the names per pass in the `-vops` dumps before compiling. Invented arithmetic as in form 31 would be a last resort, and marked as inferred. The slot order has to be
 looked at separately; form 31 did not correct it. One attempt of the visit was not used because no form with evidence was at hand.
