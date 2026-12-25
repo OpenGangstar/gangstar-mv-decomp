@@ -2,7 +2,7 @@
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
-The saved form compiles to 2860 bytes, 1312 listing lines against 1331; 1545 lines of the
+Form 5 compiles to 2860 bytes, 1312 listing lines against 1331; 1545 lines of the
 normalised diff differ (attempt 4: 1584), mostly registers, stack slots and branch distances.
 
 ## Attempts 1 to 5 (8 in total, see round 32)
@@ -132,3 +132,30 @@ Next step: find a member or helper with side effects that is called in all three
 expands to nothing. Without it, another rearrangement of the conditions is not worth an attempt.
 
 Call targets (round 32, `callees.py` on the saved form): 88 of 88, no difference.
+
+## Round 34, 2026-12-25: one attempt, 9 in total, parked
+
+Form 7 of round 32 was compiled again (2884 bytes, still not matched). It now stands in
+`src/game/world/PhysicAttributes.cpp` as an uncredited open extra, because its compiled size equals
+retail and `ContactListener::Add` (matched, `docs/matches/ContactListenerAdd-research.md`) needs its
+vtable in the read-only data of the unit. **A later form that is put in the unit must compile to
+2884 bytes, or `Add` loses its verification.** The source of form 5 is in the history at `d1292551`
+(`nonmatching/world/ContactFilterShouldCollide.cpp`).
+
+Block order of the dumps of forms 5 and 7, replayed with changed branch estimates (no compile):
+
+- Retail puts the three tests of the second filter directly after those of the first. This needs the
+  separate `isEmptyFilter` tests of forms 5, 6 and 8, and an estimate of about 39% on the last test of
+  each filter. With 50%, or with the `!hasFilter || !hasFilter` test of form 7, the order leaves
+  retail at block index 3.
+- About 7000 combinations of estimates and frequencies for the first fifteen blocks, and 192
+  combinations whose frequencies add up, did not give the retail order. The best one agrees for 14
+  blocks. In all of them the first null test follows directly after the second group comparison,
+  while retail places the second mask test there. Changed estimates alone therefore do not explain
+  the order; the shape of the category test in the source is still different.
+- This is narrower than the statement of round 32 that three estimates give the first 49 blocks:
+  that result kept the inconsistent frequencies of the dump.
+
+Tools checked: aligned listing, call targets, block order simulator, tree profile dump, live range
+shrinking dump. None of them names a source form. Next step: find a category test that repeats the
+group comparison after each zero category before the block order pass, and not as a copy made by it.
