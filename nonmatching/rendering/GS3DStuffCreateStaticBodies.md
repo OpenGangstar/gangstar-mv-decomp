@@ -348,3 +348,40 @@ What is left in attempt 34:
   They also change the allocation of the whole function.
 
 Next: attempt 34 with an index of the swapped loop that costs slightly less than the pointer, or that has a lower pseudo number.
+
+## Round 44 (2026-12-26, r44-w5): attempts 35 to 40, 40 in total, parked
+
+Attempt 40 is saved as `GS3DStuffCreateStaticBodies-attempt40.patch`. It has more differing lines than attempt 34, but only one cause is left, and it is the best base now. The columns are those of Round 41; four of the
+lines in every row are only words of the literal pool that wait for relocation. "End" is the start of the last pool word plus 2, as the comparison script prints it (retail 0x5be, for 1472 bytes).
+
+| Attempt | Form | End | Lines |
+|---|---|---|---:|
+| 35 | attempt 34, with `localPosition = b2Vec2(0.0f, 0.0f)` in the circle constructor, the mesh buffer through `static_pointer_cast` from one buffer class, and one `i` for the two later loops | 0x5be | 45 |
+| 36 | attempt 35 without `plain`, `selectSwappedCorner` and `SwappedPolygonDef`; natural `for` loops, `b2Vec2 vertex;` in the polygon arm, `rotateVect` as extern template | 0x59e | 309 |
+| 37 | attempt 36 without the extern template, `vertex(0.0f, 0.0f)`, the name test joined into a `const int` and compared with 1 | 0x5a6 | 244 |
+| 38 | attempt 37 with the flag set by an `if`, and `const unsigned int vertexCount = count;` in front of `vertex` | 0x59e | 227 |
+| 39 | attempt 37 without `vertex`; the name test selects a pointer (`corners` or 0) and that pointer is tested | 0x5b6 | 79 |
+| 40 | attempt 39 with an explicit `else` for the pointer, and the swapped loop as `do ... while` over `SwappedPolygonDef` (saved) | 0x5c6 | 71 |
+
+What was settled:
+
+- **The three items left by attempt 34 are solved by attempt 35.** The store order at 0x214 comes from the assignment of a `b2Vec2`. The extra reload before 0xee comes from the cast between the loaded and the tested pointer. The registers of the swapped loop
+  (r4, r5, r6) come from the shared `i`: out-of-SSA keeps the variable for one loop and gives the other a new temporary, which has a lower pseudo number and is pushed first.
+- **The polygon arm has 85 percent, not 50.** The mesh buffer costs more in the corrected form, so the first loop and `corner` need more weight to stay in front of it. With 85 percent (the pointer estimate), a first loop of 4 times the arm and later loops of 2 times each,
+  the simulators give retail's registers and block order, and attempt 39 has all of retail's high registers. This replaces the inferred `plain` and `selectSwappedCorner`, and the artificial 39 percent for corner 2: the natural 28 percent is right.
+- **The polygon pointer has to be spilled (sp + 28).** Jump threading in the first VRP pass gives the edge to the polygon arm a block of its own with frequency 20. The first block of the arm merges with it and becomes cheap, unless it starts with a label.
+  The return label of an inlined constructor is such a label (attempts 37 and 38), and then the pointer takes sl.
+- **Operand order of `ldr r2, [r3, r1]`.** It needs that new block at the end of the function. GCC reuses the old block for the target of the first predecessor, so the circle must be the first predecessor: `if (...) p = 0; else p = corners;`, not an initial value.
+- **Which loop keeps `i`.** Loop header copying renames the index of a `for` loop with version numbers released by the first DCE pass, last loop first. With two `for` loops the normal loop gets the higher number and the registers of both loops are exchanged (attempt 39).
+  With a `do ... while` swapped loop the normal loop gets the lower one, as retail needs (attempt 40).
+
+What is left in attempt 40, all from one cause: the block in front of the swapped loop has frequency 212 and needs 846. It holds only the pointer conversion, has one predecessor after jump threading and merges with the threaded block, exactly like the polygon arm above. Its low weight
+
+- puts the address of the corners behind another slot (488, it needs more than 535), which rotates sp + 60, 64 and 68;
+- exchanges sp + 24 and 28 (the address of `turn` has 1668 in place of 2323);
+- changes the instructions in front of the two later loops (0x464 to 0x47c and 0x500 to 0x520).
+
+Next (not compiled): attempt 40 with a label at the start of the swapped arm, so that its block does not merge, for example a `b2Vec2` object with an inline constructor in front of the conversion. Attempts 37 and 38 show that such a label keeps the frequency of its block.
+With 846 the register and block order simulators give retail's order, and the address of the corners is calculated at about 551, which is inside its window (535 to 805).
+
+Inferred, not decoded, in attempt 40: the pointer `polygonCorners` that carries the result of the name test, `SwappedPolygonDef` with its conversion, and the `do ... while` form of the swapped loop.
