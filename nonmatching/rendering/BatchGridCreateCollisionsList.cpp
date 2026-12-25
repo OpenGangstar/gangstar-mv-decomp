@@ -1,6 +1,6 @@
 // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
 // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
-// candidate (attempt 3) added.
+// candidate (attempt 12) added.
 //
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
 // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
@@ -1270,7 +1270,7 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
         if (i < count - 1) {
             const vector3df center((a.X + b.X + c.X) * (1.0f / 3.0f), (a.Y + b.Y + c.Y) * (1.0f / 3.0f),
                                    (a.Z + b.Z + c.Z) * (1.0f / 3.0f));
-            for (; id == 0xffff && j < count; ++j) {
+            for (; j < count; ++j) {
                 vector3df p;
                 vector3df q;
                 vector3df r;
@@ -1337,14 +1337,20 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
             }
         }
 
+        // The four sides stand before the test of id. This is inferred from the retail listing:
+        // it keeps the join from being threaded until after the tree sink pass.
+        const vector3df sideAB = b - a;
+        const vector3df sideBC = c - b;
+        const vector3df sideCD = d - c;
+        const vector3df sideDA = a - d;
         if (id != 0xffff) {
             merged.push_back(j);
             vector3df sides[4];
             float lengths[4];
-            sides[0] = b - a;
-            sides[1] = c - b;
-            sides[2] = d - c;
-            sides[3] = a - d;
+            sides[0] = sideAB;
+            sides[1] = sideBC;
+            sides[2] = sideCD;
+            sides[3] = sideDA;
             lengths[0] = sides[0].getLength();
             lengths[1] = sides[1].getLength();
             lengths[2] = sides[2].getLength();
