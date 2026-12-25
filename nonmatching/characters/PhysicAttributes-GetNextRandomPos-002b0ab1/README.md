@@ -163,3 +163,29 @@ What is left: that condition, the choice of registers in the block at +0x64a (re
 ours r0 and r6) and the rotation of r8, r9 and sl.
 
 Next: form 20 with the last condition as two nested `if` statements, so that the front end cannot merge them.
+
+## Round 32 (r32-w1, attempt 21; 21 in total)
+
+The patch now holds form 21: 1878 bytes against 1874, **507 different** (form 20: 519).
+
+21. **Kept:** form 20 with the last condition as two nested `if` statements. The front end no longer merges them. Block order and
+    instructions now agree with retail, apart from registers and what follows from them.
+
+What is left, from the dumps of form 21:
+
+- The registers r8, r9 and sl are rotated. This also causes one extra pair of moves (+0x450, +0x5d4).
+- The stack slots sp+24 and sp+28 are exchanged, and reload picks other registers in the block at +0x64a.
+- There is one scheduling pair each at +0x3b6 and +0x4c4.
+
+**One cause explains the registers and the slots:** the blocks behind the second loop are too frequent against the loop. The
+allocator has to take the GOT base after `next` and the triangle but before `s_neighbors`, so its cost must lie between about 16,800 and
+17,408 (ours 20,656). The slot order needs a frequency for `mode` above that of `chosen` (ours 807 against 838). Both ask for a
+frequency of about 1298 to 1345 behind the loop, where ours is 1616 (loop header 10000, function entry 2017). This was calculated, not compiled.
+
+The frequency follows from the chance that the test of the wrong-way flag leaves the loop. It must be 37.2 to 39.1 percent. Ours is 50.
+Values that known source forms would give, all outside: one 28 percent test and then a flag 36, a flag compared with `> 0` 27,
+the first test at 28 and a flag compared with `> 0` lower still, two direct 28 percent tests 51.8, a helper inlined late 40. Three direct 28 percent tests would
+give 37.3, but the listing shows only two.
+
+Next: a source form that gives 37.2 to 39.1 percent at that test. Changes in front of the `mode` test are excluded, because its block must
+stay near 2500. The top of the function (19.9 percent) and the sidewalk fallback (20.7 percent) must stay as they are.

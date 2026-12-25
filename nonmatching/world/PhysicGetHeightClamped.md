@@ -131,3 +131,32 @@ the form of `operator!=` alone does not change the first two.
 
 Next: a form that moves the tests in Y and Z to the end of the chain (for example a second test of the same condition), or one that makes the
 `if` around the ground height likelier. Attempts so far: 18 (2 in this visit).
+
+## Round 32 (r32-w1): attempts 19 to 21, no better form
+
+The saved source stays attempt 14 (728 bytes, 115 different; compiled again unchanged with the same result).
+
+| Attempt | Form | Bytes | Different |
+|---|---|---|---|
+| 19 | as 14, `operator!=` written as `!(*this == other)` with an added `operator==` | 732 | 336 |
+| 20 | as 14, the ground height in a static function that is inlined late, and an unused `vector3df` in front of the inner call | 740 | 355 |
+| 21 | as 20, the scaled position as one `vector3df` in front of the `unknown200` test, and `unknown200` as `unsigned char` | 736 | 294 |
+
+**Conditions for retail's block order.** The block order simulator reproduces attempt 14. A scan of the branch estimates over it finds retail's order only
+if all of these hold together (main path = frequency behind the test of the result):
+
+- The surface test takes the empty path with about 19 to 27 percent (ours 37.8). An unused `vector3df` between `s_currentUsed += 4` and the
+  call gives 19.9, confirmed in attempts 20 and 21. A less likely empty path at the test of the result works too.
+- The test of the plane result is true with about 27 to 39 percent (ours 50).
+- The `unknown200` block has that same frequency. Ours always has half the main path, because jump threading merges it
+  with the copy of the test, which keeps the frequency of the first comparison (attempts 20 and 21).
+- `unknown200` is true with 61 percent or more (ours 50). With 61 the plane test may have 27 to 39, with 72 only 39.
+
+Attempts 20 and 21 reach all of them except the third.
+
+**The arithmetic is probably not a function of its own.** The sister game calls a separate `GetJumpHeight` here, which was the reason for attempts
+20 and 21. With a helper, two float comparisons and several sums and products have their operands exchanged. In attempt 14 they all agree with retail.
+
+`if (!flag)` on a `bool` member in such a function leaves an extra exclusive-or (`eors`); a comparison of an `unsigned char` with 0 does not.
+
+Next: a form with the arithmetic in place that meets the four conditions. No natural one is known. Attempts so far: 21 (3 in this visit).
