@@ -1,5 +1,5 @@
 diff --git a/src/game/hud/MiniMap.cpp b/src/game/hud/MiniMap.cpp
-index 5e93eae2..297b5c7a 100644
+index 5e93eae2..b3e721f0 100644
 --- a/src/game/hud/MiniMap.cpp
 +++ b/src/game/hud/MiniMap.cpp
 @@ -17,6 +17,7 @@ extern "C" double sqrt(double);
@@ -29,7 +29,7 @@ index 5e93eae2..297b5c7a 100644
  };
  
  class TargetMarker {
-@@ -642,20 +648,135 @@ MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, i
+@@ -642,20 +648,166 @@ MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, i
      touchRegion.LowerRightCorner.Y = lowerRight.Y - margin;
  }
  
@@ -47,6 +47,75 @@ index 5e93eae2..297b5c7a 100644
      return lower < 1.0f ? lower : 1.0f;
  }
  
++// Inferred: an object for the whole function. Its empty destructor keeps the end of the tests
++// apart from the return.
++struct FunctionScope {
++    ~FunctionScope() {}
++};
++
++// The place on the border of the map for a direction that is not straight ahead. Inferred: returns
++// whether the direction is one of the seven other main ones.
++static bool placeOnBorder(Point& result, float angle, int width, int height, const int& inset)
++{
++    FunctionScope scope;
++    const float pi = 3.14159265f;
++    const float halfPi = 1.57079633f;
++    const float quarterPi = 0.785398163f;
++    const float threeQuarterPi = 2.35619449f;
++    if (angle == quarterPi) {
++        result.X = width - inset;
++        result.Y = inset;
++        return true;
++    } else if (angle == halfPi) {
++        result.X = width - inset;
++        result.Y = height / 2;
++        return true;
++    } else if (angle == threeQuarterPi) {
++        result.X = width - inset;
++        result.Y = height - inset;
++        return true;
++    } else if (angle == pi || angle == -pi) {
++        result.X = width / 2;
++        result.Y = height - inset;
++        return true;
++    } else if (angle == -threeQuarterPi) {
++        result.X = inset;
++        result.Y = height - inset;
++        return true;
++    } else if (angle == -halfPi) {
++        result.X = inset;
++        result.Y = height / 2;
++        return true;
++    } else if (angle == -quarterPi) {
++        result.X = inset;
++        result.Y = inset;
++        return true;
++    } else if (angle > -quarterPi && angle < quarterPi) {
++        result.X = static_cast<int>((width - inset * 2) * ((angle + quarterPi) / halfPi) + inset);
++        result.Y = inset;
++        return false;
++    } else if (angle > quarterPi && angle < threeQuarterPi) {
++        result.X = width - inset;
++        result.Y = static_cast<int>((height - inset * 2) * ((angle - quarterPi) / halfPi) + inset);
++        return false;
++    } else if (angle > threeQuarterPi || angle < -threeQuarterPi) {
++        if (angle < 0) {
++            angle = -angle;
++            angle -= threeQuarterPi;
++        } else {
++            angle = -(angle - pi - quarterPi);
++        }
++        result.X = static_cast<int>((width - inset * 2) * (angle / halfPi) + inset);
++        result.Y = height - inset;
++        return false;
++    } else {
++        result.X = inset;
++        angle = -angle;
++        result.Y = static_cast<int>((height - inset * 2) * ((angle - quarterPi) / halfPi) + inset);
++        return false;
++    }
++}
++
 +Point MiniMap::_calculateXYOffset(const Vector3& position, const ClipRect& clip,
 +                                  bool north, bool special) const
 +{
@@ -124,46 +193,8 @@ index 5e93eae2..297b5c7a 100644
 +    if (angle == 0) {
 +        result.X = width / 2;
 +        result.Y = iconSize;
-+    } else if (angle == quarterPi) {
-+        result.X = width - iconSize;
-+        result.Y = iconSize;
-+    } else if (angle == halfPi) {
-+        result.X = width - iconSize;
-+        result.Y = height / 2;
-+    } else if (angle == threeQuarterPi) {
-+        result.X = width - iconSize;
-+        result.Y = height - iconSize;
-+    } else if (angle == pi || angle == -pi) {
-+        result.X = width / 2;
-+        result.Y = height - iconSize;
-+    } else if (angle == -threeQuarterPi) {
-+        result.X = iconSize;
-+        result.Y = height - iconSize;
-+    } else if (angle == -halfPi) {
-+        result.X = iconSize;
-+        result.Y = height / 2;
-+    } else if (angle == -quarterPi) {
-+        result.X = iconSize;
-+        result.Y = iconSize;
-+    } else if (angle > -quarterPi && angle < quarterPi) {
-+        result.X = static_cast<int>((width - iconSize * 2) * ((angle + quarterPi) / halfPi) + iconSize);
-+        result.Y = iconSize;
-+    } else if (angle > quarterPi && angle < threeQuarterPi) {
-+        result.X = width - iconSize;
-+        result.Y = static_cast<int>((height - iconSize * 2) * ((angle - quarterPi) / halfPi) + iconSize);
-+    } else if (angle > threeQuarterPi || angle < -threeQuarterPi) {
-+        if (angle < 0) {
-+            angle = -angle;
-+            angle -= threeQuarterPi;
-+        } else {
-+            angle = -(angle - pi - quarterPi);
-+        }
-+        result.X = static_cast<int>((width - iconSize * 2) * (angle / halfPi) + iconSize);
-+        result.Y = height - iconSize;
 +    } else {
-+        result.X = iconSize;
-+        angle = -angle;
-+        result.Y = static_cast<int>((height - iconSize * 2) * ((angle - quarterPi) / halfPi) + iconSize);
++        placeOnBorder(result, angle, width, height, iconSize);
 +    }
 +    result.X += originX;
 +    result.Y += originY;
@@ -173,7 +204,7 @@ index 5e93eae2..297b5c7a 100644
  // Draws the map around the followed object, the north marker, the icons of the tracked
  // objects and the marker that shows where the followed object faces.
  void MiniMap::draw2d() const
-@@ -749,7 +870,7 @@ void MiniMap::draw2d() const
+@@ -749,7 +901,7 @@ void MiniMap::draw2d() const
          heading.normalize();
          float angle = acosf(clampCosine(direction.dotProduct(heading) / (direction.getLength() * heading.getLength())));
          Vector3 rotated = direction;
