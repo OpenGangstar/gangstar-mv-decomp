@@ -2,9 +2,9 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 23 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3 on 2026-12-26). Parked. The best forms are attempt 14, saved as
-  [RenderFXUpdateCursor-attempt14.patch](RenderFXUpdateCursor-attempt14.patch), and attempt 21, saved as
-  [RenderFXUpdateCursor-attempt21.patch](RenderFXUpdateCursor-attempt21.patch), both against `menufx.cpp` with the matched `UpdateInput`.
+- Attempts: 28 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3 and 5 on 2026-12-26). Parked. The saved forms are attempt 14
+  ([patch](RenderFXUpdateCursor-attempt14.patch)), attempt 21 ([patch](RenderFXUpdateCursor-attempt21.patch)) and attempt 27
+  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. Start from attempt 27.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 
@@ -268,3 +268,52 @@ different block. Retail uses r3 in both arms (+0x1c6, +0x232) and has the move o
 Next step: get r3 for the reload in the `context` arm. Reload hands out its registers in source order, so a further reload in front of this arm, or the other order of the two arms, would shift it (not compiled). A call or test
 that is written twice and joined after reload shifts it too (findings of round 37). The second `inputBehavior & 4` test probably depends on the same merge. The class changes still have to be
 reconciled with the matched `UpdateInput`.
+
+## Round 39 (2026-12-26, r39-w1): attempts 24 to 28, parked, 28 in total
+
+Form 21 was taken from the dumps of round 38 (same source, 2436 bytes, 644 lines). "Lines" is the aligned count of round 38's script.
+
+| # | Change | Size | Bytes | Lines |
+| --- | --- | ---: | ---: | ---: |
+| 21 | Base | 2436 | 1849 | 644 |
+| 24 | As 21, `if (!testCursor(...)) return;` in place of the nested guard | 2436 | 1849 | 644 |
+| 25 | As 21 with a volatile store through `cursor` in the guard, between the test of bit 0x20 and `fourth`. A diagnostic, not a candidate: retail has no such store | 2432 | 1847 | 609 |
+| 26 | As 21, buttons-down arm first, the test of `inputBehavior & 4` written in the moved and the not-moved arm, focus arms exchanged | 2444 | 1856 | 642 |
+| 27 | As 21, the helper tests `if (enabled) {...} return false;`, focus arms exchanged (empty `fifth` first) | 2416 | 1831 | 640 |
+| 28 | As 27, the bit 0x10 through a helper that is inlined late | 2416 | 1831 | 646 |
+
+**The reload registers explain most of the register differences up to the hover test, and one missing reload is the cause.** Reload hands out r0, r1, r2, r3, r6 in turn, in the order of the
+instruction chain, and leaves out registers that the instruction itself uses. The scratch register of a bit test takes a turn too. Up to the test of bit 0x20 (r1) form 21 has the turns of retail. From the load of `lastButtons` on,
+retail is exactly one turn ahead:
+
+| Place | Form 21 | Form 25 | Retail |
+| --- | --- | --- | --- |
+| load of `lastButtons`, buttons up | r2 | r3 | r3 (+0x1ac) |
+| `released = 1`, `pressed = 0` | r3, r6 | r6, r0 | r6, r0 (+0x610) |
+| both 0 | r0 | r1 | r1 (+0x1b4) |
+| `pressed = !lastButtons`: result, operand | r1, r2 | r2, r6 | r2, r6 (+0x1fc) |
+| `cursor` for the two comparisons | r3, r6 | r1, r2 | r1, r2 |
+| `released = 0`, `moved = 0` | r0, r1 | r3, r6 | r3, r6 (+0x660, +0x1be) |
+| `released = 0`, `moved = 1` | r2, r3 | r0, r1 | r0, r1 (+0x226) |
+| scratch of the `inputBehavior & 4` test | r6 | r2 | r2 (+0x1c2) |
+| `target` from `context` | r0 | r3 | r3 (+0x1c6) |
+
+Form 25 has one additional reload in the guard, and all of these registers become retail's. The two `add_ref` calls of `target` then merge, as retail has at +0x23c. So the merge is not a separate question. What is missing
+is something in the source that needs one reload between the test of bit 0x20 and the load of `lastButtons` (in chain order) and leaves no code. It was not found. The block order was still not
+retail's in form 25: the arm for the root stays in front of the `context` arm, and there is still one copy of the `inputBehavior & 4` test.
+
+**Test of `enabled`.** `if (!enabled) return false;` in the helper gives the inverted bool (`eors`) of form 21, because the negation of a loaded bool is not folded into the branch, and VRP turns it into an exclusive or. The positive test of form 27 gives
+retail's plain `cmp r2, #0`.
+
+**Order of the focus arms.** Retail handles the empty `fifth` first in the source: the registers at +0x298 to +0x2b8 (r1, r2, r3, r6, r1) fit only if the block at +0x68a stands in front of them in the chain. Form 27 has this order. This is
+calculated from the turns.
+
+**Hover test, still open.** Retail has the bit 0x10 as a bool that is inverted with `eors` (+0x6a0 to +0x6ac). A named bool (27) is folded by the first forward propagation pass, and a late inlined helper (28) by the second one. For a value that is loaded as a bool the negation stays,
+so the source should give a bool whose definition the pass cannot see through.
+
+The class changes still change the matched `UpdateInput` (840 of 840 bytes long, 152 differ). The other functions of the unit keep their bytes in all five forms; the static initializer was not compared.
+
+Tools checked: reload turns (used), late helper (used for the guard and for bit 0x10), early return in the function (24, no effect), a flag test written in both arms (26, the second copy appears, but at other places than in retail).
+
+Next step: from form 27, the missing reload in the guard and the bool of the hover test. Compare the turns first (table above) and only then the block order. The declarations for `UpdateInput` remain a separate task. Do not compile
+the forms in the tables again.
