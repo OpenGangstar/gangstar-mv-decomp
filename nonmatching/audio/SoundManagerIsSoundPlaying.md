@@ -84,3 +84,15 @@ edges into the zero block at `ce2`, so they do not apply. The second edge is sti
 What is still needed: an inner join that holds a real statement until `ce2` and that costs no instruction afterwards, or a second conditional edge that returns 0.
 
 Call targets of the saved form checked against retail on 2026-12-25: 1 of 1 agree.
+
+## Round 34 (r34-w3): saved form rebuilt, no new form, 14 in total
+
+88 of 88 bytes, 56 differ, and the call target agrees. The one cause is still the hoist of `r0 = 0` in `ce2`.
+
+One more condition of the hoist is worth following. As far as is known of `ifcvt.c` (not checked in a dump), the block is also left alone when the register it sets
+is live at the start of the other arm. The result would then have to share its pseudo with a value that is read behind the `gUseSounds` test.
+`bool result = gUseSounds; if (result) ...` should not give that, because the value on the false edge is known to be 0 and becomes a constant again.
+No source form for it is known.
+
+Tools of ROUND34.md: those for block frequencies cannot help, because the zero block is the fall-through; redundant tests, joined ints and helpers are
+resolved on trees; the others need a class object, a loop or a switch. No form was justified.

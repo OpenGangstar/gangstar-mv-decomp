@@ -121,3 +121,11 @@ With E = entry of the outer loop, A = stream test, C = allocation block, D = aft
 Next step: a source form that makes the inner command loop or its swap colder (about 42 percent swap, or 0.868 instead of 0.912 to continue the loop). A guard alone is not enough.
 
 Call targets of the saved form checked against retail on 2026-12-25: 9 of 9 agree.
+
+## Round 34 (r34-w3): saved form rebuilt, no new form, 11 in total
+
+528 of 528 bytes, 9 bytes differ, all in the slots sp+0x18 to sp+0x24, and all 9 call targets agree.
+
+New tool checked: a helper that tests its pointer argument for null and returns it hides the call behind the pointer, so a null test loses its call estimate (proved by
+`CGameFactory::createMaterial`). Here it could only make the stream test more likely. Round 33 already has that test in its range (A 60 to 69 of E 70 to 79) and needs a
+colder inner loop, which the helper does not touch. The other tools of ROUND34.md are answered in round 33. No form was justified.

@@ -138,3 +138,19 @@ Both should follow once the registers and the block order agree. They are no sep
 
 Next: a condition on `context` that is a real call at the profile pass (a helper with three or more callers in the file or above the inline limit) and leaves only the load and the
 test. Then the declarations have to serve `UpdateInput` as well, which is matched with a `ref_counted` without base conversion.
+
+## Round 34 (2026-12-25, r34-w3): how the two counts of form 14 were made, no new attempt, 16 in total
+
+Form 14 was rebuilt unchanged from the patch: 2424 of 2392 bytes. The numbers 617 and 1807 describe this same object and measure different things:
+
+- **1807** (round 33) counts bytes. Both functions are compared position by position, and bytes under a relocation are left out. After the first
+  block that is longer or stands elsewhere nearly every later byte counts as different. The rebuild gives 1807 again (2108 with relocations).
+- **617** (round 32) counts lines of the disassembly after equal instructions are aligned, so a moved or longer block counts only once. Counted
+  again with another script that ignores branch targets and literal offsets: 608 differing lines, and 751 equal ones, the same number of
+  equal lines as in round 32. The nine lines of difference come from how the two scripts pair unequal blocks.
+
+Use the aligned lines to compare forms with each other, and the bytes only as the test for a match. The table of the first visit
+(`non_reloc_diff`) belongs to the byte count, the tables of attempts 7 to 16 to the aligned lines.
+
+The open causes are those of round 33. The findings of this round do not change them: a null check inside a helper that returns its argument
+removes the call estimate from a test, but the test of `enabled` needs a call estimate added, and its operand is a byte. No form was justified.
