@@ -161,3 +161,28 @@ the list (estimates, labels, late calls, order of tests) do not add one. An inst
 already moved in front of their tests by then, and no later pass moves instructions between blocks.
 
 Next: only a form whose first arm ends with a test that both the block reordering and the final jump clean-up can see and only the second one removes. Attempts so far: 15.
+
+## Round 42, 2026-12-26 (r42-w3): attempts 16 to 19, 19 in total, parked
+
+Attempt 14 was rebuilt in the unit with the matched `isIntersectingZ`: 184 bytes, 67 different, as before. It stays the saved source. All new attempts are changes of it.
+
+| Attempt | Form | Bytes (retail 188) | Different |
+|---|---|---|---|
+| 16 | both index tests through an inline helper with `return false` and `return true` | 184 | 67 |
+| 17 | the first arm sets `capping`, its other way sets it to null, the second index is read under `if (!capping)`; also changes `FillPointsFromZone` | 180 | 60 |
+| 18 | as 17 with a `bool found` | 184 | 67 |
+| 19 | two separate null tests at the start (second shape first), and the segment of the first arm passed through a helper that returns null for null | 188 | 109 |
+
+**What the simulator allows.** In `bbro_fixed.py` retail's order appears when the shared type test is a trace of its own and is therefore copied. That needs two things
+together: about 70% (0.67 to 0.73 in the scan) for passing the null test at the start, and an edge from the first arm to the shared test that carries less than about 90%
+although it is the only edge of its block. This is a result of the simulator; no compiled form has shown it. The present form has 61% and 100%.
+
+**Why the forms do not reach it.**
+
+- In attempt 18 `vrp1` threads both edges into the test of `found`, and the tree dump then shows the single edge of the first arm without a probability. In the `bbro` dump the
+  edge has 100% again, so a value left by threading on trees does not reach the block order. The two frequencies of the arms change, which is not enough.
+- Attempt 19 aimed at an edge left behind by if-conversion on RTL: a null test whose converted form needs no instruction. The test does survive to the last tree dump and leaves no code. But the
+  copy `capping = first` stands in a block between the test and the shared type test, and the edge of that block has 100%. Retail has this copy in the first arm too.
+- The separate null tests of attempt 19 give 81%, which is too much, and they change the registers from the start of the function.
+
+Next: a form in which `capping = first` is not a copy on the way into the shared test, together with about 70% for the null test. Attempts so far: 19.
