@@ -1,10 +1,18 @@
-// Inactive research source; see BroadPhaseIsIntersectingZ.md. Uses the class views of
+// Inactive research source (attempt 17); see BroadPhaseIsIntersectingZ.md. Uses the class views of
 // src/game/world/PhysicAttributes.cpp plus the members listed in the note.
 
-// The offset is built in a helper so that no constructor label splits the block of the call.
-static inline vector3df vertical(float height)
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but makes its branch less likely.
+template <typename T>
+struct PhysicTrace {
+    static void event() {}
+};
+extern template struct PhysicTrace<int>;
+
+static inline void trace(void (*event)())
 {
-    return vector3df(0.0f, 0.0f, height);
+    event();
 }
 
 // Height test of a pair. A pair with flagB, or whose first shape belongs to a batch segment
@@ -25,12 +33,14 @@ bool ManagedBroadPhasePair::isIntersectingZ()
         if (!flagC) {
             if (boxA.MinEdge.Z < minHeight + 30.0f || boxA.MinEdge.Z + margin > boxB.MaxEdge.Z)
                 return false;
+            trace(PhysicTrace<int>::event);
             const float height = boxB.MaxEdge.Z - boxB.MinEdge.Z - margin;
-            return !(PointCollisionDistance(position + vertical(height)) <= 0.0f);
+            return !(PointCollisionDistance(position + vector3df(0.0f, 0.0f, height)) <= 0.0f);
         }
         if (boxA.MaxEdge.Z > maxHeight || boxA.MaxEdge.Z - margin < boxB.MinEdge.Z)
             return false;
-        return !(PointCollisionDistance(position + vertical(margin)) >= 0.0f);
+        trace(PhysicTrace<int>::event);
+        return !(PointCollisionDistance(position + vector3df(0.0f, 0.0f, margin)) >= 0.0f);
     }
     if (!(boxA.MinEdge.Z <= boxB.MaxEdge.Z))
         return false;
