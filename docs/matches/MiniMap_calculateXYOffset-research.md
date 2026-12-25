@@ -1,5 +1,28 @@
 # MiniMap::_calculateXYOffset at `0x2bc0ad`
 
+## Update 2026-12-26: matched
+
+The function (1856 bytes) is byte-exact in `src/game/hud/MiniMap.cpp` (unit `tu-mini-map`), after 5 more attempts (21 in all). The unit keeps its flags, and the helper
+`placeOnBorder`, the `FunctionScope` object and `-finline-limit=100` of form 16 are gone. GCC now makes `rotateXYBy(...).clone.0` itself, so the stand-in `rotateQuarterTurn`
+is gone too; the clone stays an uncredited `verified` local extra. The sections below are history; the sources and the patch they name were removed and are in Git before this commit.
+
+| Form | Change | Size | Differing lines | Result |
+|---|---|---:|---:|---|
+| 17 | form 16 with `Vector3 offset;` and then its members, `result = Point(...)` in the zero arm, `if (north \|\| length == 0)` | 1848 | 327 | self and result right, but the frame is 8 bytes smaller |
+| 18 | form 17 with `!this` instead of `north` | 1848 | 336 | the same |
+| 19 | form 12 with an always false `if (!north) goto center;` in the north arm | 1856 | 35 | all registers and slots right, two blocks misplaced |
+| 20 | form 12 with an always false `if (centered) goto center;` in front of `angle == 0` | 1856 | 0 | exact |
+| 21 | form 20 without the local `center` point, label renamed to `showCenter` | 1856 | 0 | exact, the form in `src` |
+
+- **Rounds 34 to 36 aimed at the wrong estimate.** `!north` at 71 percent fits the block order and the pointer order, but it gives the values of the `!north` arm so much weight that the allocator keeps
+  them in high registers, and retail spills them. Only a simulation of the spill choice showed that; the order of the blocks and two reference counts were not enough.
+- What fits is `!north` at 50, `length == 0` at 61, `special` at 39 and `angle == 0` at 50 percent, all without help, plus one test at the join that runs into the zero-length arm with the early return
+  estimate (39 percent). It makes the zero-length arm more frequent and everything behind the join less frequent.
+- **The second test of `centered` is inferred.** The flag is false on both ways into the join, so the first value range pass removes the test. Nothing in retail's bytes shows it. West Coast Hustle's matched source has a
+  repeated zero-length test with the same effect.
+- `offset` is declared in front of the `if` and `length` has no initializer because the `goto` may not cross an initialization.
+- The local `center` point of form 12 was not needed.
+
 **Five of six attempts used** (see the last section for C4 and C5). The archived C2 source reproduces
 the best measured layout. C3 produced the same 5,288-byte object. The
 function, helper and dependencies remain uncredited. These are unlinked

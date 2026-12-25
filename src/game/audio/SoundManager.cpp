@@ -978,6 +978,23 @@ bool SoundManager::isSoundPlaying(int sound)
     return gUseSounds && nativeIsMediaPlaying(sound);
 }
 
+// Like retail, the function returns no value of its own after the native call for sounds without a
+// known length. The result of nativeIsMediaPlaying is then still in the return register.
+bool SoundManager::isSoundPlaying(int sound, int)
+{
+    if (!gUseSounds)
+        return false;
+    int length = Sound_Lengths[sound];
+    if (length > 0) {
+        int started = SOUND_STARTED_TIME[sound];
+        if (started == -1 || started + length >= time)
+            return true;
+        SOUND_STARTED_TIME[sound] = -1;
+        return false;
+    }
+    nativeIsMediaPlaying(sound);
+}
+
 bool SoundManager::isLowFpsMusicPlaying() const
 {
     return gUseSounds && nativeIsMediaPlaying(LowFpsMusicSound);

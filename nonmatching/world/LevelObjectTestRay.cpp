@@ -3,8 +3,8 @@
 // src/game/world/WCH-LICENSE.txt).
 // Fragment: it was compiled inside src/game/world/LevelObject.cpp, directly before
 // LevelObject::grabSceneNode, with the view changes listed in the note.
-// This is attempt 23. RayTrace/trace and the unused b2Vec2 are inferred from branch estimates and
-// block splits only; see the note.
+// This is attempt 26. RayTrace/trace, the repeated backHit test and the unused b2Vec2 are inferred
+// from branch estimates and block splits only; see the note.
 
 // ---------------------------------------------------------------------------
 // Views used by TestRay only. Box2D 2.0 types are partial ABI views; offsets are those of
@@ -358,7 +358,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             }
 
             if (!moving) {
-            const float nearest = closest;
             if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p1)) {
                 if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p2)) {
                 float low, high;
@@ -378,7 +377,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
                                 &fraction, hitPoint, &normal))
                             continue;
-                    closest = fraction;
                     } else {
                         trace(RayTrace<int>::event);
                         if (low < position.Z)
@@ -386,7 +384,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         else
                             fraction = (low - position.Z) / step.Z;
                         normal = Vector3(0.0f, 0.0f, -1.0f);
-                    closest = fraction;
                     }
                 } else {
                     if (position.Z < low || position.Z + step.Z > high)
@@ -396,7 +393,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
                                 &fraction, hitPoint, &normal))
                             continue;
-                    closest = fraction;
                     } else {
                         trace(RayTrace<int>::event);
                         if (high > position.Z)
@@ -404,7 +400,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         else
                             fraction = (high - position.Z) / step.Z;
                         normal = Vector3(0.0f, 0.0f, 1.0f);
-                    closest = fraction;
                     }
                 }
                 goto tested;
@@ -435,12 +430,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 continue;
                             if (hitPoint)
                                 *hitPoint = point;
-                            closest = fraction;
                         } else {
-                            closest = fraction;
                         }
                     } else {
-                        closest = fraction;
                     }
                     goto tested;
                 }
@@ -465,6 +457,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 if (high < exit)
                                     continue;
                             } else {
+                                trace(RayTrace<int>::event);
                                 if (position.Z + step.Z > high)
                                     continue;
                             }
@@ -473,11 +466,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
                                         info, &fraction, hitPoint, &normal))
                                     continue;
-                    closest = fraction;
                             } else {
                                 fraction = (high - position.Z) / step.Z;
                                 normal = Vector3(0.0f, 0.0f, 1.0f);
-                    closest = fraction;
                             }
                         } else {
                         trace(RayTrace<int>::event);
@@ -487,6 +478,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 if (low > exit)
                                     continue;
                             } else {
+                                trace(RayTrace<int>::event);
                                 if (position.Z + step.Z < low)
                                     continue;
                             }
@@ -495,11 +487,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
                                         info, &fraction, hitPoint, &normal))
                                     continue;
-                    closest = fraction;
                             } else {
                                 fraction = (low - position.Z) / step.Z;
                                 normal = Vector3(0.0f, 0.0f, -1.0f);
-                    closest = fraction;
                             }
                         } else if (low == kNoLow) {
                             if (!PhysicAttributes::IntersectRayCapping(
@@ -520,7 +510,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 }
                                 continue;
                             }
-                            closest = fraction;
                         } else if (high == kNoHigh) {
                             if (!PhysicAttributes::IntersectRayCapping(
                                     position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
@@ -540,12 +529,12 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 }
                                 continue;
                             }
-                            closest = fraction;
                         } else {
-                            closest = fraction;
                         }
                         }
                     } else if (backHit) {
+                        if (backHit) {
+                        trace(RayTrace<int>::event);
                         normal = Vector3(backNormal.x, backNormal.y, 0.0f);
                         const float exit = (step * (1.0f - backFraction) + position).Z;
                         if (high < exit) {
@@ -556,11 +545,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
                                         info, &fraction, hitPoint, &normal))
                                     continue;
-                    closest = fraction;
                             } else {
                                 fraction = (high - position.Z) / step.Z;
                                 normal = Vector3(0.0f, 0.0f, 1.0f);
-                    closest = fraction;
                             }
                         } else {
                         trace(RayTrace<int>::event);
@@ -569,33 +556,28 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                     position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
                                     &fraction, hitPoint, &normal))
                                 continue;
-                    closest = fraction;
                         } else if (high < position.Z) {
                             fraction = (high - position.Z) / step.Z;
                             normal = Vector3(0.0f, 0.0f, 1.0f);
-                    closest = fraction;
                         } else if (low > exit) {
                             if (low > position.Z)
                                 continue;
                             fraction = (low - position.Z) / step.Z;
                             normal = Vector3(0.0f, 0.0f, -1.0f);
-                    closest = fraction;
                         } else {
-                            closest = fraction;
+                        }
                         }
                         }
                     } else {
-                        closest = fraction;
                     }
                 }
             }
         tested:
-            if (nearest > closest) {
+            if (closest > fraction) {
+                closest = fraction;
                 closestNormal = normal;
                 if (hitShape)
                     *hitShape = shapes[i];
-            } else {
-                closest = nearest;
             }
             } else {
                 float low, high;

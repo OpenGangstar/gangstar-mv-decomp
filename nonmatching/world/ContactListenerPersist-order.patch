@@ -1,0 +1,519 @@
+--- a/src/game/world/PhysicAttributes.cpp
++++ b/src/game/world/PhysicAttributes.cpp
+@@ -36,6 +36,9 @@
+ extern "C" float powf(float x, float y);
+ extern "C" double sqrt(double x);
+ 
++extern float g_collisionUpperDistance;
++extern float g_collisionFrontDistance;
++
+ typedef unsigned int size_t;
+ 
+ void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+@@ -127,10 +130,10 @@
+         return *this;
+     }
+     quaternion& set(float x, float y, float z);
++    quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
++    vector3d<float> operator*(const vector3d<float>& v) const;
+     quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+     void toEulerDegree(vector3d<float>& euler) const;
+-    quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+-    vector3d<float> operator*(const vector3d<float>& v) const;
+     float X, Y, Z, W;
+ };
+ 
+@@ -170,6 +173,7 @@
+         MaxEdge += offset;
+     }
+     vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
++    vector3d<T> getExtent() const { return MaxEdge - MinEdge; }
+     void addInternalPoint(const vector3d<T>& p) { addInternalPoint(p.X, p.Y, p.Z); }
+     void addInternalPoint(T x, T y, T z)
+     {
+@@ -596,8 +600,8 @@
+ 
+ struct b2Vec2 {
+     b2Vec2() {}
++    void Set(float x_, float y_) { x = x_; y = y_; }
+     b2Vec2(float x, float y) : x(x), y(y) {}
+-    void Set(float x_, float y_) { x = x_; y = y_; }
+     float LengthSquared() const { return x * x + y * y; }
+     float Length() const { return sqrtf(x * x + y * y); }
+     float x, y;
+@@ -618,13 +622,35 @@
+     return v;
+ }
+ 
++struct b2Mat22 {
++    b2Vec2 col1, col2;
++};
++
++inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
++{
++    b2Vec2 u;
++    u.Set(A.col1.x * v.x + A.col2.x * v.y, A.col1.y * v.x + A.col2.y * v.y);
++    return u;
++}
++
++inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
++{
++    return a.x * b.x + a.y * b.y;
++}
++
++struct b2OBB {
++    b2Mat22 R;
++    b2Vec2 center;
++    b2Vec2 extents;
++};
++
+ struct b2AABB {
+     b2Vec2 lowerBound, upperBound;
+ };
+ 
+ struct b2XForm {
+     b2Vec2 position;
+-    float R[4];
++    b2Mat22 R;
+ };
+ 
+ struct b2Joint;
+@@ -782,7 +808,8 @@
+         TYPE_CHARACTER = 8,
+         TYPE_ROCKET = 18,
+         TYPE_GRENADE = 19,
+-        TYPE_MOLOTOV = 20
++        TYPE_MOLOTOV = 20,
++        TYPE_CLIMBABLE = 26
+     };
+     int getType() const { return s_type[objectType]; }
+     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+@@ -792,7 +819,9 @@
+     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+     virtual void v20(); virtual void v21(); virtual void v22();
+     virtual vector3df getPosition();                // +0x5c
+-    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
++    virtual void v24(); virtual void v25();
++    virtual vector3df getFront();                   // +0x68
++    virtual void v27();
+     virtual void v28(); virtual void v29(); virtual void v30();
+     virtual b2Body* getBody() const;                // +0x7c
+     virtual void v32(); virtual void v33();
+@@ -808,11 +837,14 @@
+     unsigned char objectType;       // +0x24
+     unsigned char unknown25[0x34 - 0x25];
+     LevelObject* carrier;           // +0x34
++    bool TestRay(const vector3df& start, const vector3df& direction, bool a, bool b, bool c,
++                 vector3df* hit, vector3df* normal, b2Shape** shape, vector3df* lastFree);
+     static const signed char s_type[];
+ };
+ 
+ class CollisionMesh;
+ class Character;
++struct Box2DUserInfo;
+ 
+ class Vehicle : public LevelObject {
+ public:
+@@ -836,6 +868,8 @@
+     Wheel* getWheel(int index);
+     int getWheelCount() const { return m_wheelCount; }
+     bool isOnWater() const;
++    bool isInWater() const;
++    void persistCollision(int type);
+     CollisionMesh* getCollisionMesh() { return reinterpret_cast<CollisionMesh*>(collisionMesh); }
+     unsigned char unknown38[0x84 - 0x38];
+     int m_wheelCount;               // +0x84
+@@ -882,6 +916,8 @@
+ 
+ class Character : public LevelObject {
+ public:
++    // Inferred override: the receiver of the climbing ray keeps its own temporary with it.
++    virtual const aabbox3df& getBoundingBox();
+     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
+     virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
+     virtual void v48(); virtual void v49(); virtual void v50(); virtual void v51();
+@@ -890,6 +926,13 @@
+     virtual void v60(); virtual void v61(); virtual void v62(); virtual void v63();
+     virtual void v64(); virtual void v65(); virtual void v66();
+     virtual Vehicle* getVehicle() const;            // +0x10c
++    virtual bool isCovered() const;                 // +0x110
++    bool isCurrentPlayer() const;
++    bool canClimb();
++    void climb(Box2DUserInfo* data, vector3df normal);
++    void hurdle(vector3df normal);
++    void turnToward(const vector3df& position, bool immediately);
++    void roundCorner(const vector3df& normal);
+     void collisionWithVehicle(Vehicle* vehicle, vector3df velocity);
+     void followWall(const vector3df& direction);
+     void onBumped();
+@@ -902,7 +945,8 @@
+     bool enterFlags[5];             // +0x456
+     unsigned char unknown45b;
+     bool ignoresContacts;           // +0x45c
+-    unsigned char unknown45d[0x4bc - 0x45d];
++    bool unknown45d;                // +0x45d
++    unsigned char unknown45e[0x4bc - 0x45e];
+     Vehicle* m_roofVehicle;         // +0x4bc
+     unsigned char unknown4c0[0x584 - 0x4c0];
+     unsigned int movementFlags;     // +0x584
+@@ -922,8 +966,29 @@
+ 
+ class Player : public IMapTrackable, public Character {
+ public:
++    virtual void p18(); virtual void p19(); virtual void p20();
++    virtual void p21(); virtual void p22(); virtual void p23(); virtual void p24();
++    virtual void p25(); virtual void p26(); virtual void p27(); virtual void p28();
++    virtual void p29(); virtual void p30(); virtual void p31(); virtual void p32();
++    virtual void p33();
++    virtual bool isCovered() const;                 // +0x88
+     using IMapTrackable::getVehicle;
+     static Player* s_player;
++    unsigned char unknown6f8[0x718 - 0x6f8];
++    float heading;                  // +0x718
++};
++
++class CameraManager {
++public:
++    static CameraManager* getInstance();
++    const vector3df& getLookAt() const;
++    const vector3df& getPosition() const;
++};
++
++class ScriptManager {
++public:
++    static ScriptManager* getInstance();
++    bool isInCinematic() const;
+ };
+ 
+ class Rocket : public LevelObject {
+@@ -1238,7 +1303,8 @@
+ class b2PolygonShape : public b2Shape {
+ public:
+     const b2Vec2* getVertices() const { return vertices; }
+-    unsigned char before58[88 - 44];
++    unsigned char before38[56 - 44];
++    b2OBB obb;                      // +0x38
+     b2Vec2 vertices[12];
+     int vertexCount;
+ };
+@@ -1785,7 +1851,7 @@
+ // Data of this file, in retail .bss order. The material indices other than the road's are
+ // initialised data; they stay declared only.
+ 
+-static int numContacts __attribute__((used));
++static int numContacts;
+ 
+ int PhysicAttributes::s_meshBufferCnt;
+ unsigned short*** PhysicAttributes::s_neighbors;
+@@ -3707,6 +3773,311 @@
+     numContacts = 0;
+ }
+ 
++// Inferred only from the branch estimates that retail's block order needs; retail holds no
++// trace of these names. GCC inlines the empty function after it has estimated the branches,
++// so a call leaves no code but makes its branch less likely.
++template <typename T>
++struct ContactTrace {
++    static void event() {}
++};
++extern template struct ContactTrace<int>;
++
++static inline void trace(void (*event)())
++{
++    event();
++}
++
++// Inferred helper: returning the comparison as a value explains the branch estimates of the wall conditions.
++static inline bool isClimbable(const LevelObject* object)
++{
++    trace(ContactTrace<int>::event);
++    bool climbable = false;
++    if (object->getType() == LevelObject::TYPE_CLIMBABLE)
++        climbable = true;
++    else
++        trace(ContactTrace<int>::event);
++    return climbable;
++}
++
++// Returns its argument. The null test is inferred: it hides the following call from the branch estimate.
++static inline const LevelObject* checkedObject(const LevelObject* object)
++{
++    if (!object)
++        return 0;
++    return object;
++}
++
++// Inferred only from the branch estimates: always true, marks its condition as followed by a call.
++static inline bool traced()
++{
++    trace(ContactTrace<int>::event);
++    return true;
++}
++
++// Inferred helper: GCC inlines it after the branch estimates, which gives the frequencies of the wall blocks.
++static inline bool canPlayerClimb()
++{
++    return !Player::s_player->unknown455
++        && !Player::s_player->enterFlags[0] && !Player::s_player->isCovered() && !Player::s_player->unknown45d && (Player::s_player->movementFlags & 1);
++}
++
++// Handles a lasting contact: rotor hits, climbing and hurdling of walls and vehicles, rounding of
++// corners and vehicle collisions.
++void ContactListener::Persist(const b2ContactPoint* point)
++{
++    PhysicsBodyData* firstData = 0;
++    LevelObject* first = 0;
++    if (point->shape1->GetBody()->GetUserData()) {
++        first = static_cast<PhysicsBodyData*>(point->shape1->GetBody()->GetUserData())->owner;
++        firstData = static_cast<PhysicsBodyData*>(point->shape1->GetBody()->GetUserData());
++    }
++    PhysicsBodyData* secondData = 0;
++    LevelObject* second = 0;
++    if (point->shape2->GetBody()->GetUserData()) {
++        second = static_cast<PhysicsBodyData*>(point->shape2->GetBody()->GetUserData())->owner;
++        secondData = static_cast<PhysicsBodyData*>(point->shape2->GetBody()->GetUserData());
++    }
++
++    if (point->shape1->IsSensor() && point->shape1->GetType() == 0
++        && GameObjectManager::isHelicopter(first)) {
++        if (!point->shape2->IsSensor())
++            static_cast<Helicopter*>(first)->handleRotorCollision(second, point->position,
++                                                                  point->shape2);
++        return;
++    }
++    if (point->shape2->IsSensor() && point->shape2->GetType() == 0
++        && GameObjectManager::isHelicopter(second)) {
++        if (!point->shape1->IsSensor())
++            static_cast<Helicopter*>(second)->handleRotorCollision(first, point->position,
++                                                                   point->shape2);
++        return;
++    }
++
++    if ((!second || isClimbable(second)) && first
++        && GameObjectManager::isCharacter(checkedObject(first)) && static_cast<Character*>(first)->isCurrentPlayer()
++        && !point->shape2->IsSensor()
++        && traced() && (first->physics->m_waterLevel != 0.0f || !Player::s_player->isInWater()) && canPlayerClimb()) {
++        float limit = 110.0f;
++        float lift = 0.0f;
++        if (Player::s_player->isInWater()) {
++            limit = 210.0f;
++            lift = 100.0f;
++        }
++        const float height = secondData->top - Player::s_player->getPosition().Z;
++        if (limit >= height && secondData->top - Player::s_player->getPosition().Z >= 40.0f
++            && point->shape2->GetType() == 1) {
++            glitch::core::quaternion rotation;
++            const vector3df inward(-point->normal.x, -point->normal.y, 0.0f);
++            if (inward.dotProduct(
++                    rotation.fromAngleAxis(-Player::s_player->heading, vector3df(0.0f, 0.0f, 1.0f))
++                    * (CameraManager::getInstance()->getLookAt()
++                       - CameraManager::getInstance()->getPosition()).normalize()) > 0.707f
++                && Player::s_player->getFront().dotProduct(vector3df(point->normal.x, point->normal.y, 0.0f))
++                    <= -0.707f) {
++                const b2OBB box = reinterpret_cast<const b2PolygonShape*>(point->shape2)->obb;
++                const float thickness = 2.0f * __builtin_fabsf(b2Dot(point->normal,
++                    b2Mul(point->shape2->GetBody()->GetXForm().R, b2Mul(box.R, box.extents))));
++                if (thickness > 0.15f) {
++                    vector3df hit;
++                    if (!Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f),
++                                     -vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
++                                     false, true, false, &hit, 0, 0, 0)) {
++                        if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f) - hit).getLengthSQ()
++                                > 6400.0f
++                            && Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
++                                        - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
++                                    vector3df(0.0f, 0.0f, Player::s_player->getBoundingBox().getExtent().Z),
++                                    false, false, false, 0, 0, 0, 0)
++                            && Player::s_player->canClimb())
++                            Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(secondData),
++                                      vector3df(point->normal.x, point->normal.y, 0.0f));
++                    } else if (Player::s_player->canClimb()) {
++                        if (thickness <= 1.1f
++                            && !Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
++                                                - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
++                                            vector3df(30.0f, 0.0f, -120.0f), false, true, false, &hit,
++                                            0, 0, 0)) {
++                            if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
++                                 - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f - hit)
++                                    .getLengthSQ() > 0.0f)
++                                Player::s_player->hurdle(vector3df(point->normal.x, point->normal.y, 0.0f));
++                            else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
++                                        - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
++                                    vector3df(0.0f, 0.0f, Player::s_player->getBoundingBox().getExtent().Z),
++                                    false, false, false, 0, 0, 0, 0))
++                                Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(secondData),
++                                          vector3df(point->normal.x, point->normal.y, 0.0f));
++                        } else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
++                                        - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
++                                    vector3df(0.0f, 0.0f, Player::s_player->getBoundingBox().getExtent().Z),
++                                    false, false, false, 0, 0, 0, 0)) {
++                            Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(secondData),
++                                      vector3df(point->normal.x, point->normal.y, 0.0f));
++                        }
++                    }
++                }
++            }
++        }
++    }
++    if ((!first || isClimbable(first)) && second
++        && GameObjectManager::isCharacter(checkedObject(second)) && static_cast<Character*>(second)->isCurrentPlayer()
++        && !point->shape1->IsSensor()
++        && traced() && (second->physics->m_waterLevel != 0.0f || !Player::s_player->isInWater()) && canPlayerClimb()) {
++        float limit = 110.0f;
++        float lift = 0.0f;
++        if (Player::s_player->isInWater()) {
++            limit = 210.0f;
++            lift = 100.0f;
++        }
++        const float height = firstData->top - Player::s_player->getPosition().Z;
++        if (limit >= height && firstData->top - Player::s_player->getPosition().Z >= 40.0f
++            && point->shape1->GetType() == 1) {
++            glitch::core::quaternion rotation;
++            const vector3df inward(-point->normal.x, -point->normal.y, 0.0f);
++            if (inward.dotProduct(
++                    rotation.fromAngleAxis(-Player::s_player->heading, vector3df(0.0f, 0.0f, 1.0f))
++                    * (CameraManager::getInstance()->getLookAt()
++                       - CameraManager::getInstance()->getPosition()).normalize()) > 0.707f
++                && Player::s_player->getFront().dotProduct(vector3df(point->normal.x, point->normal.y, 0.0f))
++                    <= -0.707f) {
++                const b2OBB box = reinterpret_cast<const b2PolygonShape*>(point->shape1)->obb;
++                const float thickness = 2.0f * __builtin_fabsf(b2Dot(point->normal,
++                    b2Mul(point->shape1->GetBody()->GetXForm().R, b2Mul(box.R, box.extents))));
++                if (thickness > 0.15f) {
++                    vector3df hit;
++                    if (!Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f),
++                                     -vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
++                                     false, true, false, &hit, 0, 0, 0)) {
++                        if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f) - hit).getLengthSQ()
++                                > 6400.0f
++                            && Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
++                                        - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
++                                    vector3df(0.0f, 0.0f, Player::s_player->getBoundingBox().getExtent().Z),
++                                    false, false, false, 0, 0, 0, 0)
++                            && Player::s_player->canClimb())
++                            Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(firstData),
++                                      vector3df(point->normal.x, point->normal.y, 0.0f));
++                    } else if (Player::s_player->canClimb()) {
++                        if (thickness <= 1.1f
++                            && !Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
++                                                - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f,
++                                            vector3df(30.0f, 0.0f, -120.0f), false, true, false, &hit,
++                                            0, 0, 0)) {
++                            if ((Player::s_player->getPosition() + vector3df(0.0f, 0.0f, 60.0f)
++                                 - vector3df(point->normal.x, point->normal.y, 0.0f) * 160.0f - hit)
++                                    .getLengthSQ() > 1.0f)
++                                Player::s_player->hurdle(vector3df(point->normal.x, point->normal.y, 0.0f));
++                            else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
++                                        - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
++                                    vector3df(0.0f, 0.0f, Player::s_player->getBoundingBox().getExtent().Z),
++                                    false, false, false, 0, 0, 0, 0))
++                                Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(firstData),
++                                          vector3df(point->normal.x, point->normal.y, 0.0f));
++                        } else if (Player::s_player->TestRay(Player::s_player->getPosition() + vector3df(0.0f, 0.0f, lift + 120.0f)
++                                        - vector3df(point->normal.x, point->normal.y, 0.0f) * 80.0f,
++                                    vector3df(0.0f, 0.0f, Player::s_player->getBoundingBox().getExtent().Z),
++                                    false, false, false, 0, 0, 0, 0)) {
++                            Player::s_player->climb(reinterpret_cast<Box2DUserInfo*>(firstData),
++                                      vector3df(point->normal.x, point->normal.y, 0.0f));
++                        }
++                    }
++                }
++            }
++        }
++    }
++
++    if (!ScriptManager::getInstance()->isInCinematic() && firstData && firstData->owner && secondData
++        && secondData->owner) {
++        b2Shape* shape1 = point->shape1;
++        b2Shape* shape2 = point->shape2;
++        b2Vec2 normal = point->normal;
++        Character* character = 0;
++        Vehicle* vehicle = 0;
++        b2Shape* shape = 0;
++        if (GameObjectManager::isCharacter(firstData->owner)
++            && static_cast<Character*>(firstData->owner)->isCurrentPlayer()
++            && GameObjectManager::isVehicle(secondData->owner)) {
++            character = static_cast<Character*>(firstData->owner);
++            vehicle = static_cast<Vehicle*>(secondData->owner);
++            shape = shape2;
++            normal = b2Vec2(-normal.x, -normal.y);
++        } else if (GameObjectManager::isCharacter(secondData->owner)
++                   && static_cast<Character*>(secondData->owner)->isCurrentPlayer()
++                   && GameObjectManager::isVehicle(firstData->owner)) {
++            vehicle = static_cast<Vehicle*>(firstData->owner);
++            character = static_cast<Character*>(secondData->owner);
++            shape = shape1;
++        }
++        if (shape && shape->GetType() == 0 && vehicle->m_collision && !vehicle->driver
++            && !vehicle->isInWater()) {
++        if (!character->unknown455 && !character->enterFlags[0]
++            && !character->isCovered() && !character->unknown45d && (character->movementFlags & 1)) {
++            vector3df front = character->getFront();
++            front.normalize();
++            vector3df direction(normal.x, normal.y, 0.0f);
++            direction.normalize();
++            if (front.dotProduct(direction) <= -0.866f) {
++                const vector3df from = Player::s_player->getPosition()
++                    + vector3df(0.0f, 0.0f, g_collisionUpperDistance) - Player::s_player->getFront() * 30.0f;
++                const vector3df to = from + Player::s_player->getFront() * g_collisionFrontDistance;
++                CollisionMesh* mesh = vehicle->getCollisionMesh();
++                float distance = 0.0f;
++                vector3df hit;
++                const line3df forward = {from, to};
++                bool blocked = mesh->intersectLine(forward, distance, hit);
++                const vector3df below = to + vector3df(0.0f, 0.0f, -g_collisionUpperDistance);
++                const line3df downward = {to, below};
++                bool reached = mesh->intersectLine(downward, distance, hit);
++                if (character->canClimb()) {
++                    if (!blocked) {
++                        if (reached) {
++                            character->enterFlags[0] = true;
++                            character->enterFlags[1] = true;
++                            character->usesEnterFlags = true;
++                            character->turnToward(Player::s_player->getPosition()
++                                                      - vector3df(normal.x, normal.y, 0.0f), false);
++                            character->m_roofVehicle = vehicle;
++                        }
++                    }
++                }
++            }
++        }
++        }
++    }
++
++    if (first && !second && first->getType() == LevelObject::TYPE_CHARACTER
++        && static_cast<Character*>(first)->followsWalls)
++        static_cast<Character*>(first)->roundCorner(vector3df(point->normal.x, point->normal.y, 0.0f));
++    if (second && !first && second->getType() == LevelObject::TYPE_CHARACTER
++        && static_cast<Character*>(second)->followsWalls)
++        static_cast<Character*>(second)->roundCorner(vector3df(point->normal.x, point->normal.y, 0.0f));
++
++    if (firstData) {
++        trace(ContactTrace<int>::event);
++        if (firstData->owner == Player::s_player || Player::s_player == static_cast<Character*>(firstData->owner)) {
++            trace(ContactTrace<int>::event);
++            ++numContacts;
++        }
++    }
++
++    if (!point->shape1->IsSensor() && first && GameObjectManager::isVehicle(first)) {
++        if (!point->shape2->IsSensor() && second) {
++            if (GameObjectManager::isVehicle(second))
++                static_cast<Vehicle*>(first)->persistCollision(1);
++            else if (GameObjectManager::isCharacter(second))
++                static_cast<Vehicle*>(first)->persistCollision(2);
++        }
++    }
++    if (!point->shape2->IsSensor() && second && GameObjectManager::isVehicle(second)) {
++        if (!point->shape1->IsSensor() && first) {
++            if (GameObjectManager::isVehicle(first))
++                static_cast<Vehicle*>(second)->persistCollision(1);
++            else if (GameObjectManager::isCharacter(first))
++                static_cast<Vehicle*>(second)->persistCollision(2);
++        }
++    }
++}
++
+ // Copies one 208-byte record between attribute sets, refreshes its edge collisions, and
+ // copies the shared header fields at +0xc..+0x1c.
+ void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex)

@@ -15,6 +15,9 @@ TU unit for `ScriptCommands.cpp` (file symbol 6609, Game/Scripts), source
 The 17 open functions are the static initializer and the 16 listed in
 `nonmatching/scripting/ScriptCommandsOpen.md`.
 
+Update 2026-12-26: those functions have since been matched. The last two were `UpdateCheckpoint` and
+`ActorDriveBad::update`; see their research notes in this folder.
+
 Notes:
 
 - Function definitions follow the line numbers that the `create` functions pass to

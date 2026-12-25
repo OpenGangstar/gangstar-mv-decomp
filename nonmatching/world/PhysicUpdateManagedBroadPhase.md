@@ -1,6 +1,6 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 36, 2026-12-25, 23 attempts in total):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+**Current state (round 37, 2026-12-26, 26 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
 2788 bytes as in retail, 2086 differing, 285 marked lines (attempt 17: 318). **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its
 verification.** `PhysicUpdateManagedBroadPhase.patch` is now a small change on top of the unit (attempt 23): 2772 bytes, but the code from the start to +0x3f0
 is retail's apart from the polarity of two branches (register numbers and stack offsets ignored). See "Round 36" at the end; the sections before it describe the older forms.
@@ -231,3 +231,40 @@ Next step: start from the patch. The size must go up by 16 bytes before it can r
 estimates inside `segmentOf` (its early returns) also changed with attempt 23.
 
 See also round 36 in `ContactFilterShouldCollide.md`: a static function that is not declared `inline` and has one caller also stays a call until after the prediction.
+
+## Round 37, 2026-12-26 (r37-w2): three attempts, 26 in total, parked
+
+Attempt 23 was rebuilt unchanged with dumps: 2772 bytes, 2115 different, 361 marked lines. Call targets: 94 in retail, 93 in ours. `isProjectile` is called three times in
+retail and twice in ours; the third call is a copied block.
+
+| Attempt | Change to attempt 23 | Bytes | Different | Marked |
+|---|---|---|---|---|
+| 24 | margin from a small inline helper, `boxB.getCenter().Z` for the limit, `isWater` with an early return | 2872 | 2272 | 716 |
+| 25 | the tests before the ground store in a static function `raisesGround` with early returns and one caller | 2800 | 1990 | 417 |
+| 26 | as 25, but only the two height tests in the function | 2796 | 2123 | 363 |
+
+No form replaces the patch or the form in the unit.
+
+- Attempt 24: the frame grows to 308 bytes, because `getCenter` keeps its vectors on the stack, and constants are moved in front of the loop. The margin helper is inlined
+  early and its test keeps 50 percent. None of the three changes is retail's.
+- Attempt 25: `raisesGround` (78 insns in the inline dump) stays a call until after the prediction, and its tests get 39 percent. The block with `isCharacter` of the ground
+  branch still stands too far back. The height moves from r9 to the stack.
+- Attempt 26: the function is now small enough for the early inliner, so its estimates are lost.
+
+**Estimates.** The block order of attempt 23 was replayed with changed estimates. A score counts the pairs of blocks that stand in retail's order, 4005 at most; attempt 23
+has 3630. The best set that can be explained by known predictors has 3958, so changed estimates of these branches do not give the whole order:
+
+| Branch | Attempt 23 | Needed |
+|---|---|---|
+| segment type is not water, to the distance call | 72 | 50 |
+| `isVehicle`, to the margin of 30 | 50 | 29 |
+| height above the old limit, to the next test | 29 | 39 |
+| not a vehicle, to the middle of the box (+0x70a) | 50 | 29 |
+| height below the limit, to `isVehicle` | 29 | 50 |
+| not a vehicle, to `isCharacter` (+0x6cc) | 29 | 50 |
+| ground branch, height test to the margin test | 50 | 29 |
+
+29 percent fits a call in the block that vanishes later. A search without that restriction reached 4003, with values that no predictor explains.
+
+Tools checked: aligned listing, call targets, profile and inline dumps, block order simulator. Three attempts stay unused, because no form was predicted to give retail's order.
+Next step: find one helper that explains several rows of the table, for example an accessor that is still a call in both arms of the margin and of the limit.

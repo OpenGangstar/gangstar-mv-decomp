@@ -195,3 +195,28 @@ The use must not leave code. Retail loads the buffer once and adds a selected 52
 A repeated `s_fileBuffer + 18` in the `convert` call does not count, because GCC joins it before the allocation.
 
 Next step: a use of `s_fileBuffer` in the pooled arm that GCC keeps until the register allocation and joins afterwards, for example at the end of two arms that the last jump pass merges.
+
+## Round 37 (2026-12-26, r37-w6): form 20, 20 attempts in total, parked
+
+Form 10 was rebuilt with dumps (1380/1376, 809 differing bytes outside relocations, 119 lines). It stays the saved form.
+
+| Attempt | Form | Size | Differing bytes | Lines | Result |
+|---|---|---|---|---|---|
+| 20 | no impossible test; the pooled `convert` with an early return in the static function `convertTgaBuffer()`, the image creation in the static function `createStreamImage()`, one caller each | 1380 | 809 | 153 | both are inlined before the branch estimates, so all blocks keep the frequencies of the form without helpers |
+
+**One estimate explains both the block order and the registers.** The replay of the allocator now also follows the order in which the freely colourable values are removed, and it reproduces the spill order of form 10. In the form without the
+impossible test (both arms 1949):
+
+- The pooled `convert` block at 740 to 765 gives retail's r7 and r8 (GOT offset of `s_fileBuffer` in r7, value of `gUseVRAMPooling` and GOT offset of `gUsePvrtc` in r8). 565 (now) and 700 do not.
+- With 757 or 760 there, and the PVRTC image a few units below the colour block (560 to 565 against 565 to 567), the block order simulator gives retail's order for the whole function.
+- 760 is 39% of 1949, a call (29%) together with an early return (61%). Round 35 concluded that this test alone could not give both. That followed from comparing the priorities as they are in the dump;
+  they rise when the offset of `gUsePvrtc` is removed first.
+
+So the target is a pooled `convert` behind a test with 39%, which means a helper with an early return that is still a call at the estimates. What keeps it from being one:
+
+- With one caller it is inlined early, because the function disappears and nothing grows (form 20). Only a body above the limit for automatic inlining stays a call, and this one is far smaller.
+- With the TGA branch as second caller (form 7) it stays a call, but then the TGA branch starts with a call and the `gUseAtc` test gets 50%.
+- The pooled arm then starts with a call as well, so the arm without pooling must also start with one, or the test of `gUseVRAMPooling` leaves 50%. `createStreamImage()` is too small for this; a static function
+  with the whole arm without pooling would be large enough (not compiled).
+
+Next step: a second caller of the helper that does not change the TGA branch. No other function of this file calls `convert` in retail.

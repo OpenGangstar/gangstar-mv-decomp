@@ -127,3 +127,14 @@ no case with retail's order and a copied test. In the separate form the last blo
 reordering in this compiler (no such message in the later dumps of the whole unit), so the idea of round 34, a tail merged after the reordering, is ruled out.
 
 Next: a reason for the type test of the second arm to exist as a block of its own that does not end the trace of that arm. Attempts so far: 15.
+
+## Round 37, 2026-12-26 (r37-w1): rebuilt with dumps, no attempt used (15 in total), parked
+
+Attempt 14 was rebuilt in the present unit: 184 bytes, 67 different, as before. The devices that matched the clamped `GetHeight` in this round (empty late inlined calls, constructor
+labels) were checked against the connect step of the `bbro` dump and do not help:
+
+- With one shared type test, retail's order needs the join connected before the block that reads the second index. The compiler then copies the test only if one of its successors is still an
+  unconnected trace, and both are connected by that time.
+- With two type tests, the trace of the second arm ends with an edge to the join and is always connected directly in front of it. Estimates do not enter into this choice.
+
+Both devices only change estimates or leave empty blocks, and empty blocks are deleted before the traces are built. Attempts so far: 15.

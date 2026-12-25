@@ -77,6 +77,7 @@ public:
     }
 
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
 
     T X, Y, Z;
 };
@@ -262,6 +263,7 @@ public:
     enum Type {
         TYPE_CHARACTER = 8,
         TYPE_PLAYER = 11,
+        TYPE_SHOP = 21,
         TYPE_CHECKPOINT = 22                // name provisional
     };
 
@@ -319,6 +321,7 @@ public:
     virtual void debug(glitch::video::IVideoDriver* driver);
     virtual void playSFX(int sound);
 
+    int GetMetatype();
     bool isEnabled() const;
     void showHighlight(int mode);
 
@@ -512,7 +515,8 @@ public:
     unsigned char climbLow;                 // +0x458, name provisional
     bool climbHigh;                         // +0x459, name provisional
     bool exitingClimb;                      // +0x45a, name provisional
-    unsigned char unknown45b[0x460 - 0x45b];
+    bool climbing;                          // +0x45b, name provisional
+    unsigned char unknown45c[4];
     int vehicleEntryState;                  // +0x460, name provisional
     unsigned char unknown464[0x4c0 - 0x464];
     bool guarding;                          // +0x4c0, name provisional
@@ -624,7 +628,9 @@ public:
     void stopDriving(bool instant);
     void storePosition();
 
-    unsigned char unknown70c[0x724 - 0x70c];
+    unsigned char unknown70c[4];
+    int unknown710;
+    unsigned char unknown714[0x724 - 0x714];
     int previousWeapon;                     // +0x724, name provisional
     unsigned char unknown728[0x749 - 0x728];
     bool targetLocked;                      // +0x749
@@ -704,6 +710,7 @@ public:
     void openDoor(bool left);
     void removePassenger(Character* passenger);
     void explode(bool damage, bool sound);
+    bool hasAWheelDown() const;
     VehicleWheel* getWheel(int index);
     int getWheelCount() const { return wheelCount; }
     void mobilize();
@@ -716,7 +723,11 @@ public:
     int wheelCount;                         // +132
     unsigned char unknown088[0x180 - 136];
     unsigned int vehicleFlags;              // +0x180
-    unsigned char unknown184[0x280 - 0x184];
+    unsigned char unknown184[0x225 - 0x184];
+    unsigned char crashFlags;               // +0x225, name provisional
+    unsigned char unknown226[0x264 - 0x226];
+    float slide;                            // +0x264, name provisional
+    unsigned char unknown268[0x280 - 0x268];
     Character* getDriver() const { return driver; }
 
     Character* driver;                      // +0x280
@@ -787,6 +798,8 @@ public:
     void restoreWantedLevel();
     void storeWantedLevel();
     void unlock();
+
+    int getLevel() const { return level; }
 
     int unknown00;
     int level;                              // +4
@@ -908,6 +921,11 @@ struct Radio {
     bool playing;                           // +96, name provisional
 };
 
+class Gauge {
+public:
+    void setPercentage(float percentage);
+};
+
 class CHudManager {
 public:
     static CHudManager* s_hudManager;
@@ -923,6 +941,8 @@ public:
 
     unsigned char unknown00[116];
     Radio* radio;                           // +116, name provisional
+    unsigned char unknown78[176 - 120];
+    Gauge* spyGauge;                        // +176, name provisional
 };
 
 class MenuState {
@@ -1142,6 +1162,22 @@ namespace ECinematics_hud {
 enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
 }
 
+// Name provisional; only the fields that the scripts read are declared.
+class Checkpoint : public LevelObject {
+public:
+    unsigned char unknown025[76 - 37];
+    int radius;                             // +76, name provisional
+    int minimumWantedLevel;                 // +80, name provisional
+    int maximumWantedLevel;                 // +84, name provisional
+    bool stopsPlayer;                       // +88, name provisional
+};
+
+class Shop : public Checkpoint {
+public:
+    bool triggered() const;
+    void unlock();
+};
+
 class ScriptManager {
 public:
     enum State {
@@ -1158,6 +1194,10 @@ public:
     static bool s_useSnipingTransition;
 
     void WaitForStreaming(bool wait);
+    int getVehicleReturnStringID(Vehicle* vehicle) const;
+    void message(int text);
+    void returnToVehicle(Vehicle& vehicle);
+    void returnedToVehicle(Vehicle& vehicle);
     void addRandomAnimation(Character* character, int animation, int weight);
     int areBlockingCommandsSkipped() const;
     bool canSkipDialog() const;
@@ -6890,6 +6930,124 @@ ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>
 {
 }
 
+bool ActorDriveBad::update(int elapsed)
+{
+    Vehicle* vehicle = Player::s_player->getVehicle();
+    // Inferred: `current` and `moving` are locals of their own, because retail keeps them in other registers than the
+    // pointers they start with.
+    Vehicle* current = vehicle;
+    if (!vehicle) {
+        current = target;
+    } else if (vehicle != target) {
+        target = vehicle;
+        distance = 1000.0f;
+        count = vehicle->getHealth();
+        accumulated = 0.0f;
+        previous = 0.0f;
+        wantedLevel = WantedLevelManager::getInstance()->level;
+        CHudManager::s_hudManager->showSpyGauge(true);
+        ScriptManager::getInstance()->objectiveText =
+            StoryManager::getInstance()->mission->getLastObjectiveText();
+        current = target;
+    }
+    if (!current)
+        return false;
+    CHudManager* hud = CHudManager::s_hudManager;
+    if (Player::s_player->getVehicle() != target) {
+        if (StoryManager::getInstance()->mission->getLastObjectiveText()
+            != ScriptManager::getInstance()->getVehicleReturnStringID(target)) {
+            ScriptManager::getInstance()->returnToVehicle(*target);
+            hud->showSpyGauge(false);
+        }
+        return false;
+    }
+    if (target != Player::s_player->getVehicle())
+        return false;
+    // The results of these two calls are not used in retail either.
+    StoryManager::getInstance()->mission->getLastObjectiveText();
+    ScriptManager::getInstance();
+    if (StoryManager::getInstance()->mission->getLastObjectiveText()
+        != ScriptManager::getInstance()->objectiveText) {
+        ScriptManager::getInstance()->returnedToVehicle(*target);
+        hud->showSpyGauge(true);
+        count = target->getHealth();
+    }
+    int health = target->getHealth();
+    if (health != count) {
+        if (health < count) {
+            float points = (count - health) * 5;
+            if (points > 0.0f)
+                distance -= points;
+        }
+        count = health;
+    }
+    Vehicle* crashed = target;
+    Vehicle* moving = crashed;
+    if (crashed->crashFlags & 2) {
+        crashed->crashFlags &= ~2;
+        distance -= 20.0f;
+        moving = target;
+    }
+    if (moving->getSpeed() > 75.0f) {
+        float points = (elapsed * 25) / 1000.0f;
+        if (points > 0.0f) {
+            accumulated += points;
+            distance -= points;
+        }
+    } else if (accumulated > 0.0f) {
+        accumulated = 0.0f;
+    }
+    bool airborne;
+    if (!target->hasAWheelDown()) {
+        float points = (elapsed * 50) / 1000.0f;
+        airborne = true;
+        if (points > 0.0f) {
+            previous += points;
+            distance -= points;
+        }
+    } else {
+        airborne = false;
+        if (previous > 0.0f)
+            previous = 0.0f;
+    }
+    if (target->slide > 0.0f) {
+        float points = (elapsed * 50) / 1000.0f;
+        if (points > 0.0f) {
+            slideTotal += points;
+            distance -= points;
+        }
+    } else if (slideTotal > 0.0f) {
+        slideTotal = 0.0f;
+    }
+    int level = WantedLevelManager::getInstance()->getLevel();
+    if (level != 0) {
+        float points = (elapsed * 10) / 1000.0f;
+        if (points > 0.0f) {
+            wantedTotal += points;
+            distance += (elapsed * 10) / -1000.0f;
+        }
+    } else if (wantedTotal > 0.0f) {
+        wantedTotal = 0.0f;
+    }
+    if (wantedLevel != level) {
+        if (wantedLevel < level) {
+            float points = (level - wantedLevel) * 100;
+            if (points > 0.0f)
+                distance -= points;
+        }
+        wantedLevel = level;
+    }
+    if (distance < 0.0f)
+        distance = 0.0f;
+    hud->spyGauge->setPercentage(distance / 1000.0f);
+    if ((!airborne && distance <= 0.0f) || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+        hud->showSpyGauge(false);
+        ScriptManager::getInstance()->objectiveText = -1;
+        return true;
+    }
+    return false;
+}
+
 void ActorDriveBad::setup()
 {
     target = 0;
@@ -9990,6 +10148,132 @@ void StoryWaitCheckpoint::skip()
     Player::s_player->teleportTo(object);
     ScriptManager::getInstance()->objectiveText = -1;
     CHudManager::displayOnMinimap(object, false, true);
+}
+
+inline bool isType(const LevelObject* object, LevelObject::Type type)
+{
+    return LevelObject::s_type[object->typeIndex] == type;
+}
+
+// Inferred from the block order: the constructors below start behind the label of an inlined base constructor, so
+// their calls do not count for the branch estimates.
+struct CheckpointNotice {
+    CheckpointNotice() {}
+};
+
+// Shows the checkpoint on the minimap. The constructor ends the block, so the message test after it stays one test.
+struct CheckpointMarker : CheckpointNotice {
+    CheckpointMarker(LevelObject* object, bool visible, bool blink)
+    {
+        CHudManager::displayOnMinimap(object, visible, blink);
+    }
+};
+
+// Inferred: as int comparisons the two flags are joined in one condition, which expand splits into two jumps again.
+static inline bool isSet(int first, int second)
+{
+    return first != 0 && second != 0;
+}
+
+enum { CHECKPOINT_MISSED, CHECKPOINT_REACHED, CHECKPOINT_REFUSED };
+
+// Whether the player may use the checkpoint now; `text` gets the message for a refusal. Inferred: a separate
+// function that is inlined after the branches are estimated, which retail's block order shows. `levelChecked` tells
+// whether the wanted-level check was reached.
+static int canReachCheckpoint(Checkpoint* checkpoint, int metatype, bool inside, const bool& completes, int& text,
+                              bool& levelChecked)
+{
+    bool complete = completes;
+    bool allowed = true;
+    switch (metatype) {
+    case 44:
+        allowed = Player::s_player->isInAVehicle();
+        if (!allowed && inside) {
+            text = 12314;
+            return CHECKPOINT_REFUSED;
+        }
+        break;
+    case 57:
+        allowed = !Player::s_player->isInAVehicle();
+        if (!allowed && inside) {
+            text = 12315;
+            return CHECKPOINT_REFUSED;
+        }
+        break;
+    }
+    if (!inside || !allowed) {
+        text = -1;
+        return CHECKPOINT_MISSED;
+    }
+    if (Player::s_player->hurdling || Player::s_player->climbing)
+        return CHECKPOINT_MISSED;
+    if (!complete)
+        return CHECKPOINT_REACHED;
+    levelChecked = true;
+    int minimum = checkpoint->minimumWantedLevel;
+    int maximum = checkpoint->maximumWantedLevel;
+    int level = WantedLevelManager::getInstance()->level;
+    const bool inRange = (maximum == -1 || maximum >= level) && (minimum == -1 || minimum <= level);
+    if (!inRange)
+        text = minimum > level ? 12313 : maximum < level ? 12312 : -1;
+    return inRange;
+}
+
+// Returns whether the player reached the checkpoint. With `complete` set, reaching it also
+// completes the objective; otherwise the caller decides what happens.
+bool UpdateCheckpoint(Checkpoint* checkpoint, bool complete)
+{
+    LevelObject* object = Player::s_player;
+    if (Player::s_player->isInAVehicle())
+        object = Player::s_player->getVehicle();
+    float distance = (object->GetPosition() - checkpoint->GetPosition()).getLength();
+    bool result = false;
+    if (!isType(checkpoint, LevelObject::TYPE_SHOP)) {
+        int text = -1;
+        int metatype = checkpoint->GetMetatype();
+        bool inside = checkpoint->radius > distance;
+        bool levelChecked = false;
+        if (canReachCheckpoint(checkpoint, metatype, inside, complete, text, levelChecked) == CHECKPOINT_REACHED) {
+            if (!complete) {
+                CHudManager::displayOnMinimap(checkpoint, true, true);
+                return true;
+            }
+            CHudManager::displayOnMinimap(checkpoint, false, true);
+            const int stopsPlayer = checkpoint->stopsPlayer;
+            if (stopsPlayer > 0)
+                Player::s_player->Stop();
+            if (!isType(checkpoint, LevelObject::TYPE_SHOP) && !isType(checkpoint, LevelObject::TYPE_CHECKPOINT))
+                checkpoint->disable();
+            ScriptManager::getInstance()->message(-1);
+            result = true;
+        } else {
+            // Inferred from the code, not from any name or string: retail has the minimap call and the message test
+            // twice, once for a failed wanted-level check and once for the other refusals. The optimizer joins the
+            // two copies only after register allocation.
+            if (levelChecked) {
+                CheckpointMarker marker(checkpoint, true, true);
+                if (text == -1)
+                    goto done;
+            } else {
+                CheckpointMarker marker(checkpoint, true, true);
+                if (text == -1)
+                    goto done;
+            }
+            CheckpointNotice notice;
+            ScriptManager::getInstance()->message(text);
+        }
+    done:;
+    } else {
+        Shop* shop = static_cast<Shop*>(checkpoint);
+        shop->unlock();
+        result = shop->triggered();
+    }
+    if (isSet(result, complete)) {
+        ScriptManager::getInstance()->objectiveText = -1;
+        Player::s_player->unknown710 = 0;
+        Player::s_player->unknown700 = 0;
+    }
+    return result;
 }
 
 bool StoryWaitCheckpoint::update(int elapsed)

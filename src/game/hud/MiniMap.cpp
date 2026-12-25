@@ -17,6 +17,7 @@ extern "C" double sqrt(double);
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" float acosf(float);
+extern "C" float sqrtf(float);
 
 void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
@@ -231,6 +232,7 @@ class vector2d {
 public:
     vector2d(T x, T y) : X(x), Y(y) {}
     vector2d(const vector2d& other) : X(other.X), Y(other.Y) {}
+    void rotateBy(double degrees, const vector2d& center);
     vector2d& operator=(const vector2d& other)
     {
         X = other.X;
@@ -396,6 +398,10 @@ public:
     Point offset;       // +20
     ClipRect clip;      // +28
     glitch::core::rect<float> bounds;  // +44, in world units
+    unsigned char unknown60[8];
+    float pixelsPerUnit;  // +68
+
+    float getPixelsPerUnit() const { return pixelsPerUnit; }
 };
 
 class TargetMarker {
@@ -642,18 +648,141 @@ MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, i
     touchRegion.LowerRightCorner.Y = lowerRight.Y - margin;
 }
 
-// Retail calls GCC's constant-propagated clone of rotateXYBy, shared with
-// _calculateXYOffset. That member is not defined here yet, so GCC would inline the only
-// remaining call; this out-of-line function stands for the clone and compiles to its bytes.
-static __attribute__((noinline)) void rotateQuarterTurn(Vector3& vector, const Vector3& center)
-{
-    vector.rotateXYBy(90.0, center);
-}
-
 static inline float clampCosine(float value)
 {
     const float lower = value < -1.0f ? -1.0f : value;
     return lower < 1.0f ? lower : 1.0f;
+}
+
+Point MiniMap::_calculateXYOffset(const Vector3& position, const ClipRect& clip,
+                                  bool north, bool special) const
+{
+    const float ratio = Map::getInstance()->getPixelsPerUnit() / scale;
+    Point result;
+    const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
+    const SpriteFModule* frameModule = sprite->GetFModule(spriteFrame->firstFModule);
+    const SpriteModule* module = sprite->GetModule(frameModule->module);
+    const int originX = frameModule->x;
+    const int originY = frameModule->y;
+    const int width = module->width;
+    const int height = module->height;
+
+    Vector3 direction = CameraManager::getInstance()->getLookAt();
+    const Vector3 cameraPosition = CameraManager::getInstance()->getPosition();
+    direction.X -= cameraPosition.X;
+    direction.Y -= cameraPosition.Y;
+    direction.Z = 0;
+    direction.normalize();
+
+    const float pi = 3.14159265f;
+    const float halfPi = 1.57079633f;
+    const float quarterPi = 0.785398163f;
+    const float threeQuarterPi = 2.35619449f;
+    float angle;
+    Vector3 offset;
+    bool centered = false;
+    if (!north) {
+        float length;
+        offset.X = position.X - followedObject->GetPosition().X;
+        offset.Y = position.Y - followedObject->GetPosition().Y;
+        offset.Z = 0;
+        length = offset.getLength();
+        centered = length == 0;
+        if (centered) {
+        showCenter:
+            result.X = (width >> 1) + originX;
+            result.Y = (height >> 1) + originY;
+            return result;
+        }
+        angle = acosf(clampCosine(offset.dotProduct(direction) /
+                                  (direction.getLength() * offset.getLength())));
+        Vector3 rotated = direction;
+        rotated.rotateXYBy(90.0, Vector3());
+        if (offset.dotProduct(rotated) > 0)
+            angle = -angle;
+
+        const float distance = ratio * length;
+        float half = (clip.LowerRightCorner.X - clip.UpperLeftCorner.X) * 0.5f;
+        float radiusSquared = half * half;
+        half = (clip.LowerRightCorner.Y - clip.UpperLeftCorner.Y) * 0.5f;
+        half *= half;
+        radiusSquared += half;
+        const float radius = static_cast<float>(static_cast<int>(sqrtf(radiusSquared)));
+        if (distance < radius) {
+            glitch::core::vector2df point(0, distance);
+            point.rotateBy((angle + pi) * (180.0f / pi), glitch::core::vector2df(0, 0));
+            result.X = width / 2 + static_cast<int>(point.X);
+            result.Y = height / 2 + static_cast<int>(point.Y);
+            if (result.X > iconSize && result.X < width - iconSize &&
+                result.Y > iconSize && result.Y < height - iconSize) {
+                result.X += originX;
+                result.Y += originY;
+                return result;
+            }
+        }
+        if (special) {
+            result.X = -1;
+            result.Y = -1;
+            return result;
+        }
+    } else {
+        angle = acosf(clampCosine(direction.dotProduct(position) /
+                                  (direction.getLength() * position.getLength())));
+        if (direction.X > 0)
+            angle = -angle;
+    }
+
+    // Inferred: centered is always false here and GCC removes the test. Retail's bytes cannot show
+    // it; its block order, registers and stack slots only fit with a test of this weight.
+    if (centered)
+        goto showCenter;
+    if (angle == 0) {
+        result.X = width / 2;
+        result.Y = iconSize;
+    } else if (angle == quarterPi) {
+        result.X = width - iconSize;
+        result.Y = iconSize;
+    } else if (angle == halfPi) {
+        result.X = width - iconSize;
+        result.Y = height / 2;
+    } else if (angle == threeQuarterPi) {
+        result.X = width - iconSize;
+        result.Y = height - iconSize;
+    } else if (angle == pi || angle == -pi) {
+        result.X = width / 2;
+        result.Y = height - iconSize;
+    } else if (angle == -threeQuarterPi) {
+        result.X = iconSize;
+        result.Y = height - iconSize;
+    } else if (angle == -halfPi) {
+        result.X = iconSize;
+        result.Y = height / 2;
+    } else if (angle == -quarterPi) {
+        result.X = iconSize;
+        result.Y = iconSize;
+    } else if (angle > -quarterPi && angle < quarterPi) {
+        result.X = static_cast<int>((width - iconSize * 2) * ((angle + quarterPi) / halfPi) + iconSize);
+        result.Y = iconSize;
+    } else if (angle > quarterPi && angle < threeQuarterPi) {
+        result.X = width - iconSize;
+        result.Y = static_cast<int>((height - iconSize * 2) * ((angle - quarterPi) / halfPi) + iconSize);
+    } else if (angle > threeQuarterPi || angle < -threeQuarterPi) {
+        if (angle < 0) {
+            angle = -angle;
+            angle -= threeQuarterPi;
+        } else {
+            angle = -(angle - pi - quarterPi);
+        }
+        result.X = static_cast<int>((width - iconSize * 2) * (angle / halfPi) + iconSize);
+        result.Y = height - iconSize;
+    } else {
+        result.X = iconSize;
+        angle = -angle;
+        result.Y = static_cast<int>((height - iconSize * 2) * ((angle - quarterPi) / halfPi) + iconSize);
+    }
+    result.X += originX;
+    result.Y += originY;
+    return result;
 }
 
 // Draws the map around the followed object, the north marker, the icons of the tracked
@@ -749,7 +878,7 @@ void MiniMap::draw2d() const
         heading.normalize();
         float angle = acosf(clampCosine(direction.dotProduct(heading) / (direction.getLength() * heading.getLength())));
         Vector3 rotated = direction;
-        rotateQuarterTurn(rotated, Vector3());
+        rotated.rotateXYBy(90.0, Vector3());
         if (rotated.dotProduct(heading) > 0.0f)
             angle = -angle;
 

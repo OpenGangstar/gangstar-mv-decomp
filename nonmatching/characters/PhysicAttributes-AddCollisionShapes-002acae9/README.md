@@ -167,3 +167,9 @@ Tools checked: aligned listing, call targets (87 of 87), allocator dump. No form
 The patch still applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` on the present unit (line offsets only, use `patch -p1`; `git apply` refuses it
 alone). It gives 1,872 bytes, 1,327 different, 87 of 87 calls, and no other matched function changes. The allocator dump shows no new cause; the open point of round 35 stands: `this` and
 the address of `first` need fewer uses.
+
+## Round 37, 2026-12-26 (r37-w1): rebuilt with dumps, no attempt used (16 in total), parked
+
+The patch applies to the present unit by itself with `git apply` and gives 1,880 bytes, 1,325 different; no other function of the unit changes. The eight bytes more than in round 36 come
+from the unit, not from the source of this function. The cause was not traced. The empty event call that matched the clamped `GetHeight` in this round changes only branch estimates. Round 34
+found no change of frequencies that gives retail's allocation, so it was not compiled. The open point of round 35 stands: `this` and the address of `first` need fewer uses.

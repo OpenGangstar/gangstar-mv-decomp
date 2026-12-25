@@ -10,7 +10,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `pollForCover()` | 0x311734 | 2616 / 2616 | 507 (form 18: 442), see rounds 35 and 36 | 24 |
+| `pollForCover()` | 0x311734 | 2616 / 2616 | 252, see round 37 | 30 |
 
 ## Remaining differences
 
@@ -510,3 +510,42 @@ Form 21 was rebuilt unchanged first (2616, 507; 1114 of 1171 instructions with r
   It fits (C = 3312, H = 2666) only if the info test passes 61% instead of 78.3%. No form of that test is known.
 
 Next step: find a form of the info test that passes 61% in a static function, and use it with the nested test above. Check the block order with the simulator before trying anything else.
+
+## Round 37 (r37-w5)
+
+### `pollForCover` (6 attempts, total 30, parked: registers r4 to r6 and the block order are retail's)
+
+Form 21 was rebuilt unchanged first (2616, 507; the simulator reproduces its block order exactly). The saved source now holds form 30, and `pollForCover-28.patch` turns it into form 28.
+`pollForCover-23.patch` was removed; its findings are in round 35 above.
+
+| Attempt | Change | Size | Differing | Equal instructions of 1171 |
+| --- | --- | ---: | ---: | ---: |
+| 25 | 21 with a separate sensor test, an empty late call behind it and one in the else arm of `isCovered() \|\| !active`; `m_type == 1` as a `switch` with one case | 2616 | 303 | 1088 |
+| 26 | 25 with `else if`, the code behind `if (bestShape)` in a static function, an empty late call in the else arm | 2616 | 412 | 1099 |
+| 27 | 26 with that function as a member of an extern template | 2616 | 359 | 1117 |
+| 28 (`pollForCover-28.patch`) | 27 with `const int& bestIndex` | 2616 | 336 | 1126 |
+| 29 | 28 with the vectors passed by value, and two floats in place of `half` | 2612 | 1783 | 1118 |
+| 30 (saved) | 28 with the four plain assignments in front of the call, not in the helper | 2616 | 252 | 1116 |
+
+Solved, each calculated before the compile and then seen in the listing:
+
+- **`this` in r5 and `i` in r4.** `this` must weigh less than `i` (4010). It weighed 4139, and weighs 3809 with C = 4170. The windows of round 34 for C and H (0.521 to 0.55 of the loop body, 2580 to 2720) are not needed:
+  H may stay at 2960. The sensor test passes with 71% and the joined test with 71%, because the other arm of each has a call that is removed later.
+- **The vehicle speed test (+0x9ea).** Its frequency is not what counts, as rounds 34 and 35 assumed. The block before it ends a trace, so it always comes before the `m_type == 1` block as long as both are taken in the last round.
+  The `m_type == 1` block needs a frequency of 15 or more, which puts it into the round before. At 20 or more its values weigh 2 instead of 1 and the polygon code gets other registers. So 15 to 19 is needed.
+- **The code behind `if (bestShape)` is a function of its own that GCC inlines after the branch estimates.** Every failed test in it goes straight to its return block and gets the early return estimate: `m_type == 1` has 37.8% (16), and the
+  block after `coverAnimation > 1` has 20 instead of 16. The second value also exchanges r4 and r6 at +0x79c to +0x810, which had been wrong in every form before. Two separate differences go away with one cause.
+  A static function is inlined too early here (form 26), because it is below the size limit. How the original was written is not known.
+
+Left over:
+
+1. x and y of the best point and of the hit position have their stack slots exchanged (28 and 44, and one pair of 76 to 88). In form 25, without the helper, they are right. The parameters of the helper are references, so the locals are split into
+   scalars later. In form 30 only `bestNormal` and `bestIndex` are passed, and that still exchanges them. By value makes it worse (form 29).
+2. The polygon code: the y of the first corner needs sl and the y of the second r7, and `half + first` has its operands the other way round. In form 21, where everything is in one function, this part was exact.
+3. The branch at +0x63a (`isCurrentPlayer()` of the debug test) has the opposite sense, with the same blocks.
+4. Reload registers at +0x254 to +0x2b0. They rotate by one, so one reload before +0x254 is missing or extra. The differences at +0x4e2 to +0x504 of the older forms are down to the exchanged slots in form 28.
+
+**Inferred source** in both forms: `CharacterTrace` with three `trace` calls and the extern template `CharacterCover`. Retail holds no trace of these names.
+
+Next step: form 28 with a helper that gets no reference to a local at all, for example the normal read back from `coverNormal` and the index through a value that is not a parameter. Points 1 and 2 should both follow from the time at
+which the locals are split. Compare the `esra` and `sra` dumps of forms 25 and 28 first.

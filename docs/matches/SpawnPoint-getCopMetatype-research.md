@@ -1,5 +1,31 @@
 # SpawnPoint::_getCopMetatype(int) const (0x32c568, 164 bytes)
 
+Update 2026-12-26: matched (round 37, r37-w5, attempts 10 to 13, 13 in total). `_ZNK10SpawnPoint15_getCopMetatypeEi` (0x32c568, 164 bytes) stands in
+`src/game/world/SpawnPoint.cpp`; the whole unit `tu-spawn-point` is EXACT.
+
+| Attempt | Change to the saved form | Size | Differing |
+| --- | --- | ---: | ---: |
+| 10 | case 3 jumps into the random block of the default case | 164 | 105 |
+| 11 | form 10 with the random number stored in `result` first | 164 | 105, same as form 10 |
+| 12 | saved form with an empty late call in the "not 8" arm of case 3 and of the default case | 164 | 0, but `CreateAllSpawnInstances` changes |
+| 13 | form 12 with one `kind` variable for all cases | 164 | 0, unit exact |
+
+## Causes
+
+- **Block order.** Only two estimates were wrong: `kind == 8` in case 3 (7.3%, needs 16.1%) and in the default case (79.2%, needs 90.3%). The 16.1% and 90.3%
+  of the other tests are right as they are. Both wrong values contain the call estimate of `rand` (29%). It disappears if the other arm starts with a call too.
+  The ranges in the notes below are not the whole set: 16.1% in all three cases with `kind == 3` at 90.3% also gives retail's order.
+- **Two copies of the random block.** Form 10 shares the block in the source and gets the same estimates and the right block order. But the block with 0x5a then has one
+  predecessor, and if-conversion moves the constant in front of the branch. In retail two copies existed at that point and were merged later. In form 11 the
+  random value still gets a register of its own, because it is not an argument of the PHI of `result`.
+- **Declaration numbers.** The PHI order of `CreateAllSpawnInstances` follows the declaration numbers. Four `kind` variables shift them to a wrong place; one variable does not.
+- The inlined helper uses one clone number, so the local name of the `_M_fill_insert_aux` clone in the config ends in `.clone.7` now. Its retail name is unchanged.
+
+**Inferred source.** `SpawnPointTrace` and the two `trace` calls are inferred from the block order only; retail holds no trace of them. The original probably had something else
+there that was empty in the release build. Form 10 was the natural alternative and does not match.
+
+Everything below is the research before the match. Its source file was removed.
+
 Source: `SpawnPointGetCopMetatype.cpp`, measured in `tu-spawn-point`.
 
 Best result: 160 code bytes against 160, 15 normalized lines, all of them block placement.

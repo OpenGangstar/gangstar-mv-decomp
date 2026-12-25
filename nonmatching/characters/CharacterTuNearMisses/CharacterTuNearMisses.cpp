@@ -29,12 +29,18 @@ static inline glitch::core::vector3d<float> toVector3d(const b2Vec2& v)
     return glitch::core::vector3d<float>(v.x, v.y, 0.0f);
 }
 
-// Inferred from the block frequencies; retail has no symbol for this helper.
-static inline Box2DUserInfo* getShapeInfo(b2Shape* shape)
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but makes its branch less likely.
+template <typename T>
+struct CharacterTrace {
+    static void event() {}
+};
+extern template struct CharacterTrace<int>;
+
+static inline void trace(void (*event)())
 {
-    if (shape->m_isSensor)
-        return 0;
-    return static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
+    event();
 }
 
 inline void Character::resetCover()
@@ -50,6 +56,58 @@ inline void Character::resetCover()
     coverAngle = 0.0f;
     cover = 0;
 }
+
+// Inferred from the block frequencies. GCC inlines a member of an extern template after the branch estimates,
+// so the tests that lead to the end of the function count as early returns.
+template <typename T>
+struct CharacterCover {
+    static void applyCover(Character* self, b2Shape* bestShape, const b2Vec2& bestNormal, const int& bestIndex)
+    {
+        if (bestShape->m_type == 0) {
+            if (self->coverEntered && self->coverDirection != -2) {
+                self->unknown1036.X = bestNormal.x;
+                self->unknown1036.Y = bestNormal.y;
+                self->coverAngle = 0.7f;
+                self->coverMovingLeft = true;
+                self->coverMovingRight = false;
+            }
+            if (self->coverEntered && self->coverAnimation > 1
+                && self->coverAngle >= self->unknown1036.X * self->coverNormal.X + self->unknown1036.Y * self->coverNormal.Y
+                        + self->unknown1036.Z * self->coverNormal.Z) {
+                self->coverAnimation = 0;
+                self->unknown1036.X = bestNormal.x;
+                self->unknown1036.Y = bestNormal.y;
+                self->coverAngle = 0.0f;
+                self->coverMovingRight = !self->coverMovingRight;
+            }
+        } else if (bestShape->m_type == 1) {
+            if (self->coverDirection != bestIndex) {
+                const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(bestShape);
+                const b2Vec2 first = polygon->m_vertices[bestIndex];
+                const b2Vec2 second = polygon->m_vertices[(bestIndex + 1) % polygon->m_vertexCount];
+                b2Vec2 side;
+                side = second - first;
+                const b2Vec2 half(0.5f * side.x, 0.5f * side.y);
+                const b2Vec2 outward(-half.y, half.x);
+                const b2Vec2 middle(half.x + first.x, half.y + first.y);
+                self->coverEdge = outward + middle;
+                const b2XForm& transform = bestShape->m_body->m_xf;
+                const b2Vec2 edge = self->coverEdge;
+                self->coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
+                                edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
+                    + transform.position;
+                if (self->coverEntered && (self->coverDirection != -2 || self->coverMovingRight)) {
+                    self->coverMovingLeft = false;
+                    self->coverMovingRight = false;
+                    self->coverAnimation = 0;
+                }
+            }
+        }
+        self->coverRequested = true;
+        self->coverDirection = bestIndex;
+    }
+};
+extern template struct CharacterCover<int>;
 
 // 0x311734, 2616 bytes
 void Character::pollForCover()
@@ -95,7 +153,11 @@ void Character::pollForCover()
             for (int i = 0; i < count; ++i) {
                 b2Shape* shape = shapes[i];
                 if (body != shape->m_body) {
-                    Box2DUserInfo* info = getShapeInfo(shape);
+                    if (shape->m_isSensor) {
+                        trace(CharacterTrace<int>::event); // Inferred.
+                        continue;
+                    }
+                    Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
                     if (!info)
                         continue;
                     if (isCovered() || !info->active) {
@@ -160,6 +222,8 @@ void Character::pollForCover()
                                 }
                             }
                         }
+                    } else {
+                        trace(CharacterTrace<int>::event); // Inferred.
                     }
                 }
             }
@@ -168,49 +232,10 @@ void Character::pollForCover()
                 coverEdge = bestEdge;
                 coverNormal = toVector3d(bestNormal);
                 coverDestination = bestPoint + toVector3d(bestNormal) * 30.0f;
-                if (bestShape->m_type == 0) {
-                    if (coverEntered && coverDirection != -2) {
-                        unknown1036.X = bestNormal.x;
-                        unknown1036.Y = bestNormal.y;
-                        coverAngle = 0.7f;
-                        coverMovingLeft = true;
-                        coverMovingRight = false;
-                    }
-                    if (coverEntered && coverAnimation > 1
-                        && coverAngle >= unknown1036.X * coverNormal.X + unknown1036.Y * coverNormal.Y
-                                + unknown1036.Z * coverNormal.Z) {
-                        coverAnimation = 0;
-                        unknown1036.X = bestNormal.x;
-                        unknown1036.Y = bestNormal.y;
-                        coverAngle = 0.0f;
-                        coverMovingRight = !coverMovingRight;
-                    }
-                } else if (bestShape->m_type == 1) {
-                    if (coverDirection != bestIndex) {
-                        const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(bestShape);
-                        const b2Vec2 first = polygon->m_vertices[bestIndex];
-                        const b2Vec2 second = polygon->m_vertices[(bestIndex + 1) % polygon->m_vertexCount];
-                        b2Vec2 side;
-                        side = second - first;
-                        const b2Vec2 half(0.5f * side.x, 0.5f * side.y);
-                        const b2Vec2 outward(-half.y, half.x);
-                        const b2Vec2 middle(half.x + first.x, half.y + first.y);
-                        coverEdge = outward + middle;
-                        const b2XForm& transform = bestShape->m_body->m_xf;
-                        const b2Vec2 edge = coverEdge;
-                        coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
-                                        edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
-                            + transform.position;
-                        if (coverEntered && (coverDirection != -2 || coverMovingRight)) {
-                            coverMovingLeft = false;
-                            coverMovingRight = false;
-                            coverAnimation = 0;
-                        }
-                    }
-                }
-                coverRequested = true;
-                coverDirection = bestIndex;
+                CharacterCover<int>::applyCover(this, bestShape, bestNormal, bestIndex);
                 state = 2;
+            } else {
+                trace(CharacterTrace<int>::event); // Inferred.
             }
         }
         if (state == 0)

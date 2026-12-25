@@ -1,4 +1,26 @@
-# ASprite::PaintModule(int, int, int, int) const (0x363f34, 1868 B) - nonmatching
+# ASprite::PaintModule(int, int, int, int) const (0x363f34, 1868 bytes): research
+
+## Update 2026-12-26 (r37-w3): matched with attempt 25
+
+The function is in `src/game/rendering/ASprite.cpp`, unit `tu-asprite`, 1868 of 1868 bytes, exact after linking with the rest of the unit.
+
+Attempt 25 is attempt 23 with one change: `hasTexture()` returns `texture.get() != 0` after its null test, where it returned `true`.
+
+Why it works. Attempt 23 needed exactly one more low SSA name that is released by the first dead code pass after VRP1 (rounds 35 and 36). The second
+comparison is a statement of its own whose only use is an argument of the PHI in front of `if (hasTexture())`. No early pass knows that it is true. VRP1 knows it, puts
+the constant 1 in the PHI and threads the test as before, and the dead comparison is then released by `dce1`. The names were calculated before the compile, and the dumps show them as calculated:
+element 7 takes the new name (124), 3 and 14 take 302 and 303, and 1 takes 125. The estimates (85% and 61%) and the layout do not change.
+
+The saved form also changed two bytes of `ASprite::ASprite(const char*)` (0x364870 and 0x364b28), which the earlier rounds did not record. The cause was the
+conversion of `intrusive_ptr` to a member pointer, which PaintModule does not use since attempt 20. With the unit's earlier `operator bool` all 53 selections are exact. That change of the view was compiled
+once after attempt 25 and leaves PaintModule as it was.
+
+Inferred from code generation, with no direct proof in the binary: `hasTexture()` and its second comparison, the object `margin`, `GetGlobalColor()`, and the
+`extern template` declaration of `setbyproduct_nocheck`.
+
+The patches named below were removed; they are in the history of `nonmatching/rendering/ASpritePaintModule/`.
+
+## Earlier rounds
 
 `ASprite.cpp.patch` applies to `src/game/rendering/ASprite.cpp` (unit
 `tu-asprite`, standard flags) as of commit 2915c62, before the constructors from

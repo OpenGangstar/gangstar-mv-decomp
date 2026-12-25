@@ -159,3 +159,11 @@ coloured first and takes r1, and the counter takes ip.
 A conversion of the vertex that survives until the call would give the argument a register of its own. The redundancy pass removes `(unsigned short)(int)value`
 whenever the call is directly behind the break, and the test of the counter after the loop is threaded before that pass, so the variants with an `int` vertex, a returned value or a
 sentinel all lead back to attempt 17. No form was compiled.
+
+## Round 37, 2026-12-26 (r37-w1): rebuilt with dumps, no attempt used (19 in total), parked
+
+The patch still applies: 420 bytes, 80 different, and no other function of the unit changes. The allocator dump confirms round 36: in the region of the outer loop the vertex has one
+available register fewer than the counter (its conflict with r0, which holds `this` for the call), so it is coloured first and takes r1. Everything else agrees with retail.
+
+A conversion of an `int` vertex to `unsigned short` that survives until expansion would solve it, but the redundancy passes always fold it, and `cse1` turns a second read of the table back into
+the first register. The empty late inlined call that matched the clamped `GetHeight` changes only branch estimates, so it does not apply. Attempts so far: 19.

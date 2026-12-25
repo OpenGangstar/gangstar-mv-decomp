@@ -19,7 +19,7 @@ declaration order of the owner values and the nesting of the flagC test.
 
 Next hypothesis: the box comparisons are inline helpers returning bool, which changes the
 predicted probabilities and therefore the layout (the operator helper did this in
-PhysicGetHeightClamped.cpp).
+the clamped `GetHeight`, now matched).
 
 ## Round 20 diagnosis (r20-layout; the saved form was recompiled unchanged inside the real unit, no new form compiled)
 
@@ -177,3 +177,30 @@ Tools of the round 35 list that were checked:
 Attempt 8 was rebuilt in the present unit: 464 bytes against 472, 177 different, 26 of 26 calls, the last comparison `__aeabi_fcmpge` here and `__aeabi_fcmple` in retail.
 The helper `raisedPoint` of the matched `PointCollisionDistance` was considered for the moved point. It takes three vectors and adds twice per component; retail adds once here, so it is not
 the helper that is missing.
+
+## Round 37, 2026-12-26 (r37-w1): attempts 16 to 18, only registers left, 18 in total, parked
+
+Attempt 8 was rebuilt first: 464 bytes, 177 different, as before. Every change below is made to it.
+
+| Attempt | Form | Bytes (retail 472) | Different |
+|---|---|---|---|
+| 16 | the sum and the call in an `extern template` inline helper, so that the early inliner cannot take it | 392 | 297 |
+| **17, now the saved source** | plain `vector3df(0.0f, 0.0f, z)` offsets, and an empty event call in each arm behind the second box test | 472 | 29 |
+| 18 | as 17, the test of the batch segment in an inline helper that was declared without a body | 472 | 82 |
+
+- Attempt 16: the helper is never inlined. The late inliner refuses growth when the frequency of the call is below a tenth of the entry (here 0.032, dump text
+  `call is unlikely and code size would grow`). Late inlining of a helper with a real body is therefore ruled out in these arms, and so is the reading of rounds 30 to 35. The dump did
+  show retail's block order, because the arms contain a call while the branches are estimated.
+- Attempt 17: a call of an empty function has the same effect and leaves no code. The block order, the calls, the last comparison (`__aeabi_fcmple`) and all
+  instructions agree. The device is inferred. It is the one of the matched `WantedLevelManager::update`. No other function of the unit changes.
+- Attempt 18 was a mistake in the test source: the helper had no body, so the compiler emitted a call instead of the test, and the result says nothing about the form.
+  It also changed 24 bytes of the matched `FillPointsFromZone`.
+
+Remaining difference in attempt 17: the pointer to `position` gets r5 (retail r7), and the values of the boxes and the sums get r6 and r7 (retail r5 and r6).
+
+Cause: the allocator colours the pointer before the box values, by priority (885 against 426 for `boxA.MinEdge.Z` and `boxA.MaxEdge.Z`). r5 is free for it, because the PIC pointer
+is dead by then. Retail's registers follow if the box values are coloured first. By hand calculation the pointer costs 2.7 times the frequency of its block (definition, argument, three loads in each
+arm), and each box value 1.3 times. Branch estimates alone cannot turn that round. One pseudo register for both box values would cost 2.6 times, but the two arms share no PHI, so two
+names stay two pseudo registers.
+
+Next: a reason for the argument of `getPosition` not to use the pointer that the arms use, together with one value for the box edge of both arms. Attempts so far: 18.

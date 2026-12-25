@@ -1,9 +1,9 @@
 # ContactListener::Persist research
 
-**Current state (round 35, 2026-12-25, 14 attempts in total):** the patch still holds attempt 13 and applies to the
-source of the unit since the match of `FillPointsFromZone` (round 36, no new attempt). Attempt 13: 6108 bytes against
-6116, 4392 differing at equal offsets, 559 lines of the aligned diff against 1277 for the former best form
-(form 4). See "Round 32" at the end; the text up to there describes the older forms.
+**Current state (round 37, 2026-12-26, 20 attempts in total):** two patches, each against the present source of the unit.
+`ContactListenerPersist.patch` holds attempt 13 (6108 bytes against 6116, 4392 differing). `ContactListenerPersist-order.patch` holds attempt 20: it has
+retail's code up to +0x2b0 and by the simulator retail's block order in the whole function, but one helper is not inlined, so it has 5972 bytes.
+Continue from attempt 20. See "Round 37" at the end; the text up to there describes the older forms.
 
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN15ContactListener7PersistEPK14b2ContactPoint` (0x2aab18, 6116 bytes). No credit. The
@@ -206,3 +206,46 @@ Next step: a larger static function without `inline` stays a call until after th
 larger part of the wall condition that can stand in such a function.
 
 Tools checked: aligned listing, profile and block order dumps, simulator.
+
+## Round 37 (r37-w2): attempts 15 to 20, 20 in total, parked at the limit of the visit
+
+Attempt 13 was rebuilt unchanged with dumps: 6108 bytes, 4392 different, 170 marked lines (register numbers ignored). `trace` below is an empty function that is
+still a call when the branches are predicted (`ContactTrace<int>::event`, an `extern template` member). It is artificial and only shows which estimates are needed.
+
+| Attempt | Change against 13 | Bytes | Different | Marked | First 0x2b0 bytes |
+|---|---|---|---|---|---|
+| 15 | trace at the start of `isClimbable` and in the counter block | 6108 | 4392 | 170 | differ at 0x5a |
+| 16 | nested `if`s for the walls, `checkedObject`, predicate with two returns and two traces | 6084 | 4421 | 1084 | equal up to 0x74 |
+| 17 | `&&` as in 13, null gives true in the predicate, helper `isPlayer` with three early returns | 6156 | 4659 | 1631 | differ |
+| 18 | null gives false, `isPlayer` with two calls (inlined late) | 6100 | 4513 | 2055 | equal up to about 0x8c |
+| 19 | predicate without null test, result in a variable; `checkedObject`; the water and player state tests in `canPlayerClimb(object)` | 5912 | 3435 | 598 | equal, stack offsets aside |
+| 20 (**order patch**) | as 19, the water test outside `canPlayerClimb()` | 5972 | 3481 | 598 | equal, stack offsets aside |
+
+The marked lines of 19 and 20 come almost only from `canPlayerClimb`, which GCC did not inline.
+
+**Estimates that give retail's order.** The simulator was run on the dumps of these attempts. All of these are needed (addresses are offsets in retail):
+
+- 0x58, null test of the second object: 30 percent, so a call follows it. Type test at 0x6c: about 39 to 49 percent for the wall object, without an early return.
+- The block at 0x72 needs a frequency of at least 500. If the predicate is inlined late and has a null test of its own, the removed paths take it to 0 (attempt 18), and the
+  blocks behind it move.
+- `isCurrentPlayer` at 0xb0c and 0x5a8: between 375 and 500, the frequency of the first `roundCorner` block and a round limit of bbro. A null test
+  with 85 percent and `isCharacter` with 29 give 401. In attempt 13 it is 291.
+- The counter block at 0x10a6 below 375: a call behind the null test of `firstData` and one in the counter block give 361. In attempt 13 it is 440.
+- The blocks 0x12ec and 0x1300 (`isInWater` in the wall conditions) below 45, and 0x131a and 0x132a (the 110.0f arms) above 7. The second pair is only possible when the
+  player state tests are in a helper that is inlined after the prediction: the caller then keeps its 50 percent for the whole group. Written out, the group leaves 1 or 2.
+
+**Why `canPlayerClimb` was not inlined.** With `-finline-limit=72` an `inline` function may have 36 insns by GCC's estimate. The form of attempt 19 has 46. The form of attempt 20 has
+29 and is a candidate, but its calls are cold (block frequency below 1000 of 10000). GCC inlines a cold call only if the code does not grow over all callers: 2 * (size - call) - size
+must not be above 0. The call costs 12 and one more for each argument, so with two callers and no argument the limit is 24.
+The dump `-fdump-ipa-inline` shows the sizes.
+
+**The null test at 0x7a** stays only when the first wall condition is one `&&` chain whose failing paths meet in one block until the second DOM pass. Nested `if`s (16) and a predicate that
+returns true for null (17) let GCC remove it.
+
+Remaining differences: the helper; the spill slots 36 to 72 and with them the stores at 0x2b0 to 0x334; behind 0x5c0 the registers of the wall bodies, which cannot be judged before the helper is inlined.
+
+Next step: attempt 20 with a `canPlayerClimb` of at most 24 insns, or with more arguments (each lowers the growth by 2). For example the player as an argument saves two loads and adds one
+argument, which leaves a growth of 1; the hurdling flag (+0x455) as a second argument would give -2. Then replace the traces by natural calls and compare the stack slots. `CollisionMesh::intersectLine` changes some bytes
+with this function in the unit, as noted in round 35.
+
+Tools checked: aligned listing, call targets of attempt 13 (305 of 305), profile, vrp1, dom1, dom2, inline and block order dumps, simulator.

@@ -1,8 +1,8 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 36, 2026-12-25, 15 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 15: 2852 bytes against 2884, 2315 different,
-1187 marked lines (form 7: 1232). It follows retail's blocks from the start to +0x15a, apart from the places listed in "Round 36". The unit keeps form 7,
-because a form in the unit must have 2884 bytes.
+**Current state (round 37, 2026-12-26, 20 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 18: 2844 bytes against 2884, 2360 different,
+1161 marked lines. From the start to +0x94 it has retail's instructions and block order, apart from registers, stack offsets and the zero result described in
+"Round 37". The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -208,3 +208,39 @@ Remaining differences of attempt 15 in the first part:
 
 Next step: start from the patch. Find what separates the zero results. Then look at the live ranges of the heights and bounds, which decide the frame.
 The function names and the split into functions are inferred.
+
+## Round 37, 2026-12-26 (r37-w2): five attempts, 20 in total, parked
+
+Attempt 15 was rebuilt unchanged with dumps: 2852 bytes, 2315 different, 1187 marked lines.
+
+| Total | Change | Bytes | Different | Marked |
+|---|---|---|---|---|
+| 16 | as 15, the mesh pointer declared at the start and assigned at its old place | 2852 | 2315 | 1187 |
+| 17 | all filter tests in `filtersCollide` with early returns; category and mask tests in `filtersMatch` as an `extern template` with a repeated mask test | 2892 | 2374 | 1111 |
+| 18 (**patch**) | filter tests as one `collide` condition in the function; `__builtin_prefetch` before the second mask test and after the first null test; `ignoresOwner` as in 15 | 2844 | 2360 | 1161 |
+| 19 | as 18, the second 999 test assigned to `collide`, then `return collide` | 2856 | 2323 | 1141 |
+| 20 | as 18, the condition in a scope with an object that has an empty destructor | 2844 | 2357 | 1157 |
+
+**Remaining difference 1 of round 36 is solved.** The simulator, run on the dumps of attempt 15 with consistent frequencies, gives the order of retail's first
+blocks only if the edge from the first mask test to the second has about 29 or 39 percent. The other estimates then have to be near those of attempt 18
+(28 for the group comparison, 72 for each 999 test). In attempt 18 the prefetch gives that edge 29 percent, and the second category test,
+the copy of the group comparison and the second mask test stand where retail has them (+0x7c to +0x92). The matched West Coast Hustle function needs prefetches in
+the same places. They are artificial: they stand for calls that vanish after the prediction, and the original calls are still not known.
+
+Other results:
+
+- `filtersMatch` as a plain static function with one caller is small enough to be inlined early, in attempt 15 too. As an `extern template` it needs a body above
+  the cost of the call; the repeated mask test is enough. The static `filtersCollide` around it was still inlined early and lost its early return estimates.
+- A call in the block after the second category test changes the estimate of the second empty filter test to 71 percent and breaks the order there (attempt 17).
+
+Remaining differences of attempt 18:
+
+1. The zero result of the second 999 test. Retail sets it before the compare (+0x66), so its block had one predecessor. Ours is shared with the empty filter tests.
+   `return collide`, a mesh pointer with a wider scope and an object with an empty destructor do not separate them.
+2. The frame is 420 bytes against 428 and the GOT base is in r6 instead of r7. Attempt 17 had the GOT base in r7.
+3. The blocks after +0x3f0: retail tests the vehicle and walks the pairs for the second arrangement earlier than ours.
+
+Tools checked: call targets (88 of 88 in attempt 18), aligned listing, profile dump, inline dump, block order simulator. The simulator explains only the order; it does
+not name a source form for points 1 and 2. The sixth attempt stays unused, because no form was predicted to change them.
+
+Next step: start from the patch and replay the blocks after +0x3f0 in the simulator in the same way. Then look for the source of point 1.

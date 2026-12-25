@@ -243,3 +243,20 @@ By calculation from this list, each of these would give retail's operand order:
 
 Ruled out by the same calculation: a local for the count (retail reads it again), `while (++i < n)` from -1, a block with statements behind loop 3, an additional join block, one or four
 names taken before `bc.Y`, and additional reads or stores that the first dead code pass removes. No natural source for one of the fitting cases is known, so nothing was compiled.
+
+## Round 37, 2026-12-26 (r37-w1): rebuilt with dumps, no attempt used (16 in total), parked
+
+The saved patch applies and gives 4542 bytes, the same 9 different. It no longer changes `GetRandomDestination` or any other function of the present unit.
+
+The list of released names in front of the late SRA pass is now `1748, 6, 1942, 1943, 1744, 443, 449, 357, 677, 1, 1971, 1972`. As before, `bc.Y` takes the first three and `bc.X` the
+next three, and the third of each group decides. By calculation one more name in front gives retail's order, and so do 3, 5, 6 or 7 names taken before `bc.Y`; 1, 2, 4 and 8 do not. New
+are 5 to 7, which stand for one or two components of an earlier vector (such as `ab`) that are still alive behind the first loop.
+
+Ruled out in addition:
+
+- A local for the loop bound: retail reads the count again on every pass, and the number of statements in the condition does not move the deciding names.
+- A pointer conversion: it moves the names of `pb`, `pc` and `ca`, but not the position of the released names.
+- A loop header PHI with equal arguments left by the first range propagation: this needs a pointer that is first dereferenced inside the loop. `info`, `start`, `end` and the plane
+  are all dereferenced at the entry.
+
+Attempts so far: 16.

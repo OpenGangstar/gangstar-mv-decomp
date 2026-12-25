@@ -1,11 +1,14 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index 9fb95f97..fc58a8ed 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -2475,24 +2475,17 @@
+@@ -2678,24 +2678,8 @@ static inline BroadPhasePairs* managedPairs()
  // Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
  // of the unit, because it is the key function whose vtable retail keeps between those of
  // DestructionListener and ContactListener.
 -bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
--{
++static bool ignoresOwner(PhysicsBodyData* info1, PhysicsBodyData* info2)
+ {
 -    if (!hasFilter(first->filter) || !hasFilter(second->filter))
 -        return false;
 -    if (!((first->filter.categoryBits == 0 || second->filter.categoryBits == 0)
@@ -17,25 +20,15 @@
 -
 -    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
 -    if (!info1)
-+static bool filtersMatch(const b2FilterData& first, const b2FilterData& second)
-+{
-+    if ((first.categoryBits == 0 || second.categoryBits == 0) && first.groupIndex == second.groupIndex)
-         return true;
+-        return true;
 -    PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
 -    if (!info2)
 -        return true;
 -
-+    if ((first.maskBits & second.categoryBits) != 0)
-+        return (first.categoryBits & second.maskBits) != 0;
-+    return false;
-+}
-+
-+static bool ignoresOwner(PhysicsBodyData* info1, PhysicsBodyData* info2)
-+{
      if (info1->owner && info2->owner) {
          Character* character = 0;
          Vehicle* vehicle = 0;
-@@ -2505,19 +2498,42 @@
+@@ -2708,19 +2692,49 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
          }
          if (character && vehicle) {
              if (reinterpret_cast<Vehicle*>(character->getVehicle()) == vehicle && (character->movementFlags & 0x20))
@@ -54,9 +47,8 @@
 +            return true;
          if (LevelObject::s_type[owner2->objectType] == 19 && owner2->carrier && owner2->carrier == owner1)
 -            return false;
--    }
 +            return true;
-+    }
+     }
 +    return false;
 +}
 +
@@ -68,12 +60,19 @@
 +        return false;
 +    if (filter2.categoryBits == 0 && filter2.groupIndex == 0 && filter2.maskBits == 0)
 +        return false;
-+    if (!filtersMatch(filter1, filter2) && filter1.groupIndex != 999 && filter2.groupIndex != 999)
++    // Artificial: the two prefetches make no code. They stand for calls that vanish after the branches are
++    // predicted, as in the matched West Coast Hustle function. Which calls these were is not known.
++    const bool collide = ((filter1.categoryBits == 0 || filter2.categoryBits == 0) && filter1.groupIndex == filter2.groupIndex)
++        || ((filter1.maskBits & filter2.categoryBits) != 0
++            && (__builtin_prefetch(&filter2), (filter1.categoryBits & filter2.maskBits) != 0))
++        || filter1.groupIndex == 999 || filter2.groupIndex == 999;
++    if (!collide)
 +        return false;
 +
 +    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
 +    if (!info1)
 +        return true;
++    __builtin_prefetch(info1);
 +    PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
 +    if (!info2)
 +        return true;
