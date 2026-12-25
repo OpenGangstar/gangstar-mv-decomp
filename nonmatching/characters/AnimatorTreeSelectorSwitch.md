@@ -74,3 +74,24 @@ the position of the `firstFrame` call are now as in retail. Two differences are 
 
 Next visit: look for a natural condition for `animators[1]` with the pointer heuristic and two others, for example a comparison with
 a constant in the same test. Do not compile the two forms above again.
+
+## Round 30 (r30-w5): attempt 7 (7 in total)
+
+The function belongs to `src/game/characters/AnimatorTree.cpp`, where `createTrees` is exact now. Form 5 was put into that unit without another change
+(the members at +76 and +80 are `blendRemaining` and `blendDuration` there, `getStartFrame` is `getFrame`, `scale` is a `float`): 874 of 876 bytes as before.
+
+Attempt 7: form 5 with `if (sub)` in place of `if (hasSub)`, to give the test the pointer heuristic (85%) and let a later pass replace it by `hasSub`. GCC
+does the opposite: `hasSub` then has a single use, is folded into its condition and disappears. 862 bytes, and `sub` is tested everywhere. Retail
+keeps `hasSub` in a register, so it has at least two uses in conditions or one outside a condition.
+
+The simulator gives the complete order of retail from the graph of form 5 for these pairs, where H is the probability of `hasSub` and p that of `animators[1]`:
+
+| H | p |
+|---|---|
+| 50% | 41.5% to 47.5% |
+| 61% | 39% to 41.5% |
+
+It does not for H 70%, 71% or 85% with any p from 29% to 47.5%, nor for p = 29% with any H. The pair 61% and 39% is the one that the heuristics can give: both
+tests with the early return heuristic, and the second one with the call heuristic as well, but without the pointer heuristic. That is
+the profile of a separate function that takes `hasSub` as a `bool`, returns early for both tests and is inlined after the profile. This is a
+calculation; no such form was compiled, because no natural form was found that hides the pointer test.
