@@ -5130,6 +5130,10 @@
         "_ZNK9SpawnZone11HasFreeSlotEv": {
           "kind": "code",
           "address": "0x32cb29"
+        },
+        "_ZN9SpawnZone6UpdateEi": {
+          "kind": "code",
+          "address": "0x32f201"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -5457,6 +5461,11 @@
           "address": "0x32cdc1",
           "size": 112,
           "sha256": "61cc172127e5340bf37b48b97adcbfbccf3091dea786d987f32942747d39ff29"
+        },
+        "_ZN9SpawnZone5spawnERK14SpawnPointInfo": {
+          "address": "0x32d9c1",
+          "size": 908,
+          "sha256": "1cfe6a58a5c4a5320804ac4fca1da225c78d2f971f357d5de94f5a5b1826e49e"
         }
       },
       "external_globals": {
@@ -5582,6 +5591,9 @@
         },
         "_ZN7DayTime9s_dayTimeE": {
           "got_slot": "0x67414c"
+        },
+        "g_printSpawnInfo": {
+          "got_slot": "0x6759e0"
         }
       },
       "extra_definitions": [

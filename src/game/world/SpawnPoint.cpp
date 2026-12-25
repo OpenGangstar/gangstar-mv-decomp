@@ -853,6 +853,8 @@ public:
     bool hasCloseNeighbors(const SpawnPointInfo& info) const;
     bool canSpawn(const SpawnPointInfo& info) const;
     bool HasFreeSlot() const;
+    void spawn(const SpawnPointInfo& info);
+    void Update(int elapsed);
 
     static bool s_spawnEnabled;
 
@@ -1819,6 +1821,41 @@ void SpawnZone::GetVisiblePoints()
         visiblePoints.push_back(point);
     }
     std::random_shuffle(visiblePoints.start, visiblePoints.finish);
+}
+
+extern bool g_printSpawnInfo;
+
+// Counts down the respawn delay, which a forced respawn skips, then spawns at the first
+// visible point that allows it. A full zone goes on only for kind 17, and then only at points
+// whose owner spawns metatype 204 or 205. As in retail, the test for 205 is not covered by the
+// null test of the owner. The two tests at the top are separate statements: GCC skips the second
+// one after a forced respawn, but keeps the block frequencies it estimated before that.
+void SpawnZone::Update(int elapsed)
+{
+    if (IsForceRespawn())
+        spawnTime = 0;
+    if (spawnTime > 0) {
+        spawnTime -= elapsed;
+        return;
+    }
+    bool hasFreeSlot = HasFreeSlot();
+    if (!hasFreeSlot && kind != 17)
+        return;
+    GetVisiblePoints();
+    for (unsigned int i = 0; i < visiblePoints.size(); ++i) {
+        const SpawnPointInfo* info = visiblePoints.start[i];
+        if (hasFreeSlot || (info->owner && info->owner->metatype == 204)
+            || info->owner->metatype == 205) {
+            if (canSpawn(*info)) {
+                spawn(*info);
+                if (g_printSpawnInfo)
+                    PrintSpawnInfo();
+                const SpawnConstants* constants = s_metatypesSpawnCst[spawnGroup];
+                resetSpawnTime(constants->retryMin, constants->retryMax);
+                break;
+            }
+        }
+    }
 }
 
 bool g_printSpawnInfo;
