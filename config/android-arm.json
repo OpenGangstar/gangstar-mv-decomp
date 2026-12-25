@@ -5028,6 +5028,10 @@
         "_ZN10SpawnPoint3addEPS_": {
           "kind": "code",
           "address": "0x32e2bd"
+        },
+        "_ZNK9SpawnZone11HasFreeSlotEv": {
+          "kind": "code",
+          "address": "0x32cb29"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -5477,6 +5481,9 @@
         },
         "_ZN10SpawnPoint18s_prisonerSpawnCstE": {
           "got_slot": "0x67587c"
+        },
+        "_ZN7DayTime9s_dayTimeE": {
+          "got_slot": "0x67414c"
         }
       },
       "extra_definitions": [

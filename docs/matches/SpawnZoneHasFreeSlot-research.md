@@ -1,4 +1,18 @@
-# SpawnZone::HasFreeSlot const (0x32cb28, 396 B), nonmatching
+# SpawnZone::HasFreeSlot const (0x32cb28, 396 B)
+
+## Update 2026-12-25: matched (r30-w5, attempt 13, the first in round 30)
+
+EXACT in `tu-spawn-point` (396 bytes). Form 13 is form 7 (separate zone kind tests, one result variable, plain `if (kind == 16)` first,
+`maxCount > current` in that arm) with an object of the whole function that has an empty destructor (`FunctionScope`).
+
+This is the form asked for below: the kind 16 arm no longer leads straight to the return block when branches are predicted, because the
+inlined destructor leaves a label there. The early return heuristic does not apply, the test keeps 48.8 %, and block order and registers
+are retail's. `NPC::debug` needed the same object for the same reason.
+
+What is proved is only that something without code separates the last statement from the return. That it was an object with an empty
+destructor, for example a profiling scope that does nothing in this build, is an inference, and the name is invented.
+
+The text below is the history before the match. The saved patch it names was removed.
 
 The first candidate (removed, see round 29 below) compiled to 404 B against
 retail's 396 B, with `non_reloc_diff=303`. The logic is fully decoded:
