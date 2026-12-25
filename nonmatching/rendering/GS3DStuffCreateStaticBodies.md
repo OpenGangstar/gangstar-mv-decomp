@@ -276,3 +276,39 @@ The profile dump of attempt 22 lists the estimates: 28 percent (comparison), 61 
 - The other known estimates (10, 85, 80 percent) do not combine to 60 to 62 percent with these.
 
 Next: something in the circle test that carries the early return estimate for the polygon arm while `count == 4` keeps its own. No such form is known.
+
+## Round 41 (2026-12-26, r41-w4): attempts 23 to 28, 28 in total, parked
+
+Attempt 22 was rebuilt unchanged with dumps first. Attempt 27 is saved as `GS3DStuffCreateStaticBodies-attempt27.patch` and is the best base so far. "Lines" counts the differing lines of an aligned listing, with the same tool for all rows. Sizes are the
+end of the last listed instruction and "Listing" is the number of listed lines; retail has 1472 bytes and 653 lines.
+
+| Attempt | Form | Size | Listing | Lines |
+|---|---|---:|---:|---:|
+| 22 | rebuilt unchanged | 1448 | | 271 |
+| 23 | both shapes in a helper that is inlined late, circle arm with its own return | 1462 | 648 | 237 |
+| 24 | attempt 23, but the circle test is made by the caller and handed over as a flag | 1470 | 652 | 151 |
+| 25 | attempt 22 (no shape helper), swapped loop at 75 percent, normal loop at 12.5 percent, corner choice in a small inline template | 1454 | 644 | 111 |
+| 26 | attempt 25, the two corner tests handed over as flags | 1454 | 644 | 111 |
+| 27 | attempt 26, with the corner choice in a `static` function that is long enough to be inlined late (saved) | 1462 | 648 | 92 |
+| 28 | attempt 27, with `new CollisionBodyDef()` in an inline function | 1462 | 648 | 92, same listing as 27 |
+
+What was settled:
+
+- **The estimate of 60 to 62 percent for the polygon arm (rounds 38 and 39) was a wrong lead.** The simulation had not required `buffer` to come before the index of the first loop. Attempts 23 and 24 reach 61 percent exactly, and then the index takes r9 and
+  `buffer` takes fp, the reverse of retail. With that condition added, 61 percent has no solution at all, and the 50 percent of attempt 22 is right.
+- The weight belongs to the two later loops. The swapped loop needs about 1.5 times the frequency of attempt 22 and the normal loop about 0.05 to 0.25 times. Attempts 25 to 28 have this and get all of retail's registers of the outer region: 0.0f r5, GOT pointer r6, `body` r7,
+  the `corners` pointer r8, `corner` sl, `buffer` r9, the index and `data` fp, the address of `turn` spilled.
+- The block order is a second, independent proof. Retail repeats the test for corner 2 at the end of the swapped loop. The block order simulator gives that only if the swapped loop is this warm and the test for corner 2 has 34 to 47 percent. A plain comparison
+  has 28 percent. An early return in a function that is inlined late gives 39. In attempts 25 and 26 GCC inlined the function too early and the estimates were 20 and 28 percent. Attempt 27 has 39 percent and retail's block order.
+
+The sources of these two weights in the patch are inferred, not decoded: the repeated tests of `swapped` (`plain`) and the function `selectSwappedCorner` with `3 % count` and `2 % count`, which only make it long enough. A natural source with the same estimates is not known.
+
+What is left in attempt 27:
+
+- In both later loops retail keeps `body` in r9 and spills `buffer`; ours does the opposite. Neither is used there and both cost the same (608), so the order of their pseudo numbers probably decides. Temporaries get these numbers from the newest declaration
+  to the oldest, and named variables come after them. In ours `body` is represented by the `this` temporary of the late inlined constructor (reg 147) and `buffer` by an older temporary (reg 154). Attempt 28 changed only the SSA version and not the
+  declaration, so it changed nothing.
+- In the swapped loop retail has the polygon pointer in r4, `corner` in r5 and the index in r6; ours has r6, r4 and r5.
+- Some stack slots (sp + 40, 60, 64, 68), the scratch register at 0xee, and the place of one store at 0x214 in the circle arm.
+
+Next: attempt 27 with a source in which the pseudo of `body` belongs to the named variable `body` or to a declaration older than the mesh buffer temporary, for example with a constructor that is inlined early. The dump `134r.expand` shows the number and the name.
