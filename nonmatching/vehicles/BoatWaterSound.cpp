@@ -1,5 +1,5 @@
 // Reconstructed from Miami retail assembly (Boat::_updateWaterSound).
-// NONMATCHING: see BoatWaterSound.md.
+// NONMATCHING: form 12, see "Round 42" in BoatWaterSound.md.
 // Partial Miami ABI view; offsets follow the retail loads and stores.
 
 namespace glitch {
@@ -120,6 +120,12 @@ public:
     // Declared first so this file does not own Boat's vtable.
     virtual ~Boat();
     void _updateWaterSound();
+    // Inferred: the driver test as an inline helper with a return for each result.
+    bool isDrivenByPlayer() const
+    {
+        if (m_driver == static_cast<Character*>(Player::s_player)) return true;
+        return false;
+    }
 
     unsigned char m_pad3d8[0x450 - 0x3d8];
     int m_waterSound;                   // 0x450
@@ -132,24 +138,36 @@ void Boat::_updateWaterSound()
     const int water = PhysicAttributes::MATERIAL_TYPE_WATER;
     const float verticalSpeed = getVelocity().Z;
     const float speed = m_speed;
-    if (speed > 2.0f && m_driver == static_cast<Character*>(Player::s_player)
-        && material == water && verticalSpeed < 0.0f)
+    if (speed > 2.0f)
     {
-        const float excess = speed - 2.0f;
-        const float level = excess * 0.0625f;
-        float volume = level < 0.0f ? 0.0f : (level < 1.0f ? level : 1.0f);
-        // This second clamp is an experiment, not decoded behaviour (see the note, form 2 of round 29).
-        volume = volume < 1.0f ? volume : 1.0f;
-        float pitch;
-        if (volume == 1.0f) pitch = 1.1f;
-        else if (volume < 0.5f) pitch = excess * 0.3f * 0.125f + 0.7f;
-        else pitch = (excess - 8.0f) * (1.1f - 1.0f) * 0.125f + 1.0f;
-        if (m_waterSound == -1)
-            m_waterSound = SoundManager::getInstance()->play(1639, true, 0, true);
-        sound->setVolume(1639, m_waterSound, volume * sound->getSfxVolume());
-        sound->setPitch(1639, m_waterSound, pitch);
+        if (isDrivenByPlayer())
+        {
+            const bool sinking = material == water && verticalSpeed < 0.0f;
+            if (sinking)
+            {
+                const float excess = speed - 2.0f;
+                float volume = excess * 0.0625f;
+                // Inferred: the flag is tested again below. It leaves no code.
+                bool full = false;
+                if (!(volume < 0.0f))
+                {
+                    if (!(volume < 1.0f)) full = true;
+                }
+                else volume = 0.0f;
+                if (full) volume = 1.0f;
+                float pitch;
+                if (volume == 1.0f) pitch = 1.1f;
+                else if (volume < 0.5f) pitch = excess * 0.3f * 0.125f + 0.7f;
+                else pitch = (excess - 8.0f) * (1.1f - 1.0f) * 0.125f + 1.0f;
+                if (m_waterSound == -1)
+                    m_waterSound = SoundManager::getInstance()->play(1639, true, 0, true);
+                sound->setVolume(1639, m_waterSound, volume * sound->getSfxVolume());
+                sound->setPitch(1639, m_waterSound, pitch);
+                return;
+            }
+        }
     }
-    else if (m_waterSound != -1)
+    if (m_waterSound != -1)
     {
         sound->stop(1639, m_waterSound, 0.0f);
         m_waterSound = -1;
