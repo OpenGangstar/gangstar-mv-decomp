@@ -2201,6 +2201,10 @@
           "address": "0x3487d1",
           "kind": "code"
         },
+        "_ZN7Vehicle10CreateBodyEv": {
+          "kind": "code",
+          "address": "0x34b55d"
+        },
         "_ZN7Vehicle15changeEnvMapTexEb": {
           "kind": "code",
           "address": "0x34ba1d"
@@ -2248,6 +2252,41 @@
       },
       "verification_mode": "miami_tu_v1",
       "external_functions": {
+        "_ZN12b2PolygonDef8SetAsBoxEffRK6b2Vec2f": {
+          "address": "0x56a761",
+          "size": 172,
+          "sha256": "44416be1b7b3ce19c914f822c05af10119a2b9d972da3d45312218a76c55b0d6"
+        },
+        "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
+          "address": "0x28e7bd",
+          "size": 36,
+          "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
+        "_ZN16PhysicAttributes13SetIsOnGroundEib": {
+          "address": "0x2a3841",
+          "size": 28,
+          "sha256": "627f8f5e17e5470ca28a01a9c7b67c47c4bdfb19edae035784d700eb8f83fc9b"
+        },
+        "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
+          "address": "0x2a85f1",
+          "size": 216,
+          "sha256": "c4e191d5a8683076fa5d6bcce5aec47c14a815aae564ae3d51b18f5a300d327c"
+        },
+        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
+          "address": "0x567a29",
+          "size": 76,
+          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
+        },
+        "_ZN6b2Body17SetMassFromShapesEv": {
+          "address": "0x567691",
+          "size": 520,
+          "sha256": "c0ccc5725865a7b7cfa765fbcf37545340a2b4743765a55753ff78e74203971d"
+        },
+        "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
+          "address": "0x56cc2d",
+          "size": 76,
+          "sha256": "29db7b4f214c741798e6c3847b010d964038a79bb01864be7307479715fab57d"
+        },
         "_ZN11CHudManager10pokeCarBarEb": {
           "address": "0x2b5b71",
           "size": 32,
@@ -2667,11 +2706,6 @@
           "address": "0x49bcb1",
           "size": 16,
           "sha256": "0cd42792c00c19223347186e3288c3a5b3ccc7c6cad0ac761110e01aca24b3a3"
-        },
-        "_ZN7Vehicle10CreateBodyEv": {
-          "address": "0x34b55d",
-          "size": 1216,
-          "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
         },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
@@ -3123,6 +3157,12 @@
         }
       },
       "external_globals": {
+        "_ZTV11b2CircleDef": {
+          "got_slot": "0x676874"
+        },
+        "_ZTV12b2PolygonDef": {
+          "got_slot": "0x677134"
+        },
         "gNumPooledFire": {
           "got_slot": "0x676130"
         },
@@ -3613,7 +3653,7 @@
             ]
           ]
         },
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.176": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.181": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3621,7 +3661,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.176"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.181"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",

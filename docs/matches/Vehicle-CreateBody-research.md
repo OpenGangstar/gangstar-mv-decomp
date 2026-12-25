@@ -1,4 +1,22 @@
-# Vehicle::CreateBody, checkpoint C5
+# Vehicle::CreateBody research
+
+## Update 2026-12-25: matched (r31-w7, attempts 9 and 10)
+
+`src/game/vehicles/Vehicle.cpp`, unit `tu-vehicle`: `_ZN7Vehicle10CreateBodyEv` 0x34b55c (1,216 bytes), linked and exact with the
+unit's flags. `-fno-short-enums` is not needed, because `b2ShapeType` has a word-sized dummy value. 10 attempts in all.
+
+| # | Form | Size | Result |
+|---|---|---:|---|
+| 9 | the positions of both caps and the centre written through a reference cast to a glitch vector | 1216 | registers different everywhere |
+| 10 | only the centre changed: `b2Vec2 center[1]` | 1216 | exact |
+
+Both open pairs had one cause. A store to a member of an array element has no variable name in its memory reference, so the scheduler
+compares only the field: `center[0].x` may alias `rearCap.localPosition.x`, but not `.y`, and `center[0].y` may alias the reload of
+`length`. Each of the two instructions gets the one dependent that decides the tie. The array is inferred from this effect.
+
+The rest of this file is the older history. It refers to a source file that has been removed.
+
+## Checkpoint C5
 
 Unmatched. Six of six source attempts used. No unit registered and no credit. Equal size, 43 non-relocation bytes differ.
 
@@ -6,7 +24,7 @@ Unmatched. Six of six source attempts used. No unit registered and no credit. Eq
 | --- | --- |
 | Symbol | `_ZN7Vehicle10CreateBodyEv` |
 | Miami Thumb entry | `0x34b55d`, 1,216 bytes |
-| Source | [VehicleCreateBody.cpp](VehicleCreateBody.cpp) (best attempt, C5) |
+| Source | `VehicleCreateBody.cpp` (best attempt, C5) |
 | WCH reference | `src/game/vehicles/Vehicle.cpp:5262-5341` (matched in WCH) |
 
 ## Flags

@@ -875,10 +875,96 @@ struct b2MassData {
     float I;       // +12
 };
 
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        massData.center.x = 0.0f;
+        massData.center.y = 0.0f;
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;
+    void* userData;
+    b2Vec2 position;
+    float angle;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool isSleeping;
+    bool fixedRotation;
+    bool isBullet;
+};
+
 struct b2FilterData {
     unsigned short categoryBits;
     unsigned short maskBits;
     short groupIndex;
+};
+
+enum b2ShapeType {
+    e_unknownShape = -1,
+    e_circleShape,
+    e_polygonShape,
+    e_forceWordSize = 0x7fffffff // the ARM EABI toolchain uses short enums
+};
+
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = e_unknownShape;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2ShapeType type;      // +0x04
+    void* userData;        // +0x08
+    float friction;        // +0x0c
+    float restitution;     // +0x10
+    float density;         // +0x14
+    bool isSensor;         // +0x18
+    b2FilterData filter;   // +0x1a
+};
+
+struct b2CircleDef : public b2ShapeDef {
+    b2CircleDef()
+    {
+        type = e_circleShape;
+        localPosition.x = 0.0f;
+        localPosition.y = 0.0f;
+        radius = 1.0f;
+    }
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2Vec2 localPosition;  // +0x20
+    float radius;          // +0x28
+};
+
+struct b2PolygonDef : public b2ShapeDef {
+    b2PolygonDef()
+    {
+        type = e_polygonShape;
+        vertexCount = 0;
+    }
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    void SetAsBox(float hx, float hy, const b2Vec2& center, float angle);
+    b2Vec2 vertices[4];    // +0x20
+    int vertexCount;       // +0x40
 };
 
 class b2Body;
@@ -897,6 +983,8 @@ public:
 class b2Body {
 public:
     enum { e_sleepFlag = 0x0008 };
+    b2Shape* CreateShape(b2ShapeDef* def);
+    void SetMassFromShapes();
     void SetMass(const b2MassData* massData);
     bool SetXForm(const b2Vec2& position, float angle);
     void WakeUp()
@@ -926,6 +1014,7 @@ public:
 
 class b2World {
 public:
+    b2Body* CreateBody(const b2BodyDef* def);
     void DestroyBody(b2Body* body);
     void Refilter(b2Shape* shape);
 };
@@ -1022,6 +1111,8 @@ struct HeightmapVertex {
 
 class PhysicAttributes {
 public:
+    PhysicAttributes(int type, b2Body* body, bool simulated);
+    void SetIsOnGround(int index, bool onGround);
     ~PhysicAttributes();
     float GetWaterHeight(const Vector3& position);
     void Update(int elapsed);
@@ -1032,15 +1123,20 @@ public:
     static unsigned short** s_heightmapIndex;
     static HeightmapVertex* s_heightmapPosition;
 
-    unsigned char unknown0[0x30];
+    int index;                // +0x00
+    unsigned char unknown4[0x30 - 4];
     PhysicMaterial* material; // +0x30
+    unsigned char unknown34[0x58 - 0x34];
 };
 
 class Box2DUserInfo {
 public:
+    Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
     ~Box2DUserInfo();
     static void Free(void* storage);
     static void operator delete(void* p) { Free(p); }
+
+    int unknown0[9];
 };
 
 class CollisionMesh {
@@ -1693,7 +1789,9 @@ struct VehicleWheel {
     float squishHeight;                         // +0x24
     unsigned char unobserved28[0x34 - 0x28];
     bool onGround;                              // +0x34
-    unsigned char unobserved35[0x44 - 0x35];
+    unsigned char unobserved35[0x38 - 0x35];
+    b2Vec2 load;                                // +0x38, x is a quarter of the vehicle's mass
+    unsigned char unobserved40[0x44 - 0x40];
     Trail* trail;                               // +0x44
 };
 
@@ -4587,6 +4685,125 @@ static const char s_reflectionSampler[] = "reflexion-sampler";
 
 // Binds the day or night environment map to the reflection sampler of the body material.
 // The signed node index gives the operand order of the outer loop compare in retail.
+// Builds the vehicle's body as a capsule: a box between two circles whose radius is half the
+// width, plus a sensor box, all taken from the scene node's bounding box.
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984.
+void Vehicle::CreateBody()
+{
+    b2World* world = PhysicAttributes::s_world;
+    b2BodyDef definition;
+    definition.isBullet = true;
+    body = world->CreateBody(&definition);
+    body->userData = 0;
+
+    const char* file = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Vehicle\\Vehicle.cpp";
+    physics = new (CustomAlloc(sizeof(PhysicAttributes), file, 1165, 1))
+        PhysicAttributes(wheelCount + 1, body, true);
+    for (int i = 0; i < wheelCount; ++i)
+        physics->SetIsOnGround(i + 1, true);
+
+    float minX, minY, maxX, maxY;
+    if (collisionMeshData) {
+        const glitch::core::aabbox3d<float>& box =
+            static_cast<glitch::scene::ISceneNode*>(collisionMeshData)->getBoundingBox();
+        minX = box.MinEdge.X;
+        minY = box.MinEdge.Y;
+        maxX = box.MaxEdge.X;
+        maxY = box.MaxEdge.Y;
+    } else {
+        const glitch::core::aabbox3d<float>& box = skinNode->getBoundingBox();
+        const float lowX = box.MinEdge.X;
+        const float lowY = box.MinEdge.Y;
+        const float highX = box.MaxEdge.X;
+        const float highY = box.MaxEdge.Y;
+        const Vector3 first = GetPosition();
+        maxX = highX - first.X;
+        maxY = highY - first.Y;
+        const Vector3 second = GetPosition();
+        minX = lowX - second.X;
+        minY = lowY - second.Y;
+    }
+    initc0 = maxY - minY;
+    initc4 = maxX - minX;
+    const float halfWidth = maxX / 100.0f;
+    const float back = minY / 100.0f;
+    const float front = halfWidth + back;
+    const float rear = maxY / 100.0f - halfWidth;
+
+    b2PolygonDef hull;
+    hull.vertexCount = 4;
+    hull.vertices[0].x = -halfWidth;
+    hull.vertices[0].y = front;
+    hull.vertices[1].x = halfWidth;
+    hull.vertices[1].y = front;
+    hull.vertices[2].x = halfWidth;
+    hull.vertices[2].y = rear;
+    hull.vertices[3].x = -halfWidth;
+    hull.vertices[3].y = rear;
+    hull.density = 1.0f;
+    hull.filter.categoryBits = 8;
+    hull.filter.maskBits = 0xffff;
+    hull.filter.groupIndex = physics->index + 1;
+
+    b2CircleDef frontCap;
+    frontCap.density = 1.0f;
+    frontCap.filter = hull.filter;
+    frontCap.radius = halfWidth;
+    frontCap.localPosition.x = 0.0f;
+    frontCap.localPosition.y = rear;
+
+    b2CircleDef rearCap;
+    rearCap.density = 1.0f;
+    rearCap.filter = hull.filter;
+    rearCap.radius = halfWidth;
+    rearCap.localPosition.x = 0.0f;
+    rearCap.localPosition.y = front;
+
+    // Inferred: the centre is an array element. The compiler then treats its two stores as
+    // possible aliases of other vectors, which gives retail's instruction order.
+    b2PolygonDef sensor;
+    b2Vec2 center[1];
+    center[0].x = 0.0f;
+    center[0].y = (initc0 + 200.0f) * -0.5f / 100.0f;
+    sensor.SetAsBox(halfWidth, 2.0f, center[0], 0.0f);
+    sensor.isSensor = true;
+    sensor.density = 0.0f;
+
+    body->CreateShape(&hull);
+    body->CreateShape(&frontCap);
+    body->CreateShape(&rearCap);
+    body->CreateShape(&sensor);
+
+    b2Body* const placed = body;
+    const float x = GetPosition().X / 100.0f;
+    const float y = GetPosition().Y / 100.0f;
+    placed->SetXForm(b2Vec2(x, y), rotationZ * -0.0174532924f);
+    body->SetMassFromShapes();
+
+    const float diameter = halfWidth * 2.0f;
+    const float span = halfWidth * 2.0f + (rear - front);
+    savedMass.I = static_cast<float>(init98) * (diameter * halfWidth * 2.0f + span * span) / 12.0f;
+    savedMass.center.x = 0.0f;
+    savedMass.center.y = 0.0f;
+    savedMass.mass = static_cast<float>(init98);
+    body->SetMass(&savedMass);
+
+    if (skinMesh) {
+        b2Body* const target = body;
+        target->userData = new (CustomAlloc(sizeof(Box2DUserInfo), file, 1244, 0))
+            Box2DUserInfo(this, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f);
+    } else {
+        b2Body* const target = body;
+        target->userData = new (CustomAlloc(sizeof(Box2DUserInfo), file, 1246, 0))
+            Box2DUserInfo(this, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f);
+    }
+    CreateWheels(static_cast<Box2DUserInfo*>(body->userData));
+    for (int i = 0; i < wheelCount; ++i) {
+        wheels[i].load.x = static_cast<float>(init98) * 0.25f;
+        wheels[i].load.y = 0.0f;
+    }
+}
+
 void Vehicle::changeEnvMapTex(bool day)
 {
     if (dayEnvMap == day)
