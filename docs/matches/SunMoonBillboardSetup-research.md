@@ -1,5 +1,15 @@
 # SunMoonBillboardSetup (0x2dd2fc, 300 B), nonmatching
 
+## Update 2026-12-25: matched (attempt 7)
+
+All 324 bytes match in `tu-custom-sky-box-scene-node`, linked at 0x2dd2fc. This is the proposal at the end of this note, compiled as
+written: the `dimension2d` temporary is built with placement new in an `unsigned int` array. Its stores then have no
+declaration that the alias check could use, the position stores get one more dependence each, and the scheduler puts them before `mov sl, r2`.
+The same form had matched `RenderFX::ForceTexturesToVRAM`. That the original source had a word array is not proved; it is
+the form that gives retail's order.
+
+The function was an uncredited extra definition of the unit and is a selected function now. The earlier notes follow.
+
 Symbol: `_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc`.
 Source: `SunMoonBillboardSetup.cpp`.
 

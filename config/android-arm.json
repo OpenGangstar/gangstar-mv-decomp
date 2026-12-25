@@ -53235,6 +53235,10 @@
           "address": "0x2dd03d",
           "kind": "code"
         },
+        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc": {
+          "kind": "code",
+          "address": "0x2dd2fd"
+        },
         "_ZN21CustomSkyBoxSceneNode6renderEPv": {
           "kind": "code",
           "address": "0x2dd4e1"
@@ -53613,6 +53617,9 @@
         "_ZTVN6glitch17IReferenceCountedE": {
           "got_slot": "0x675ab4"
         },
+        "_ZTVN6glitch2io26IAttributeExchangingObjectE": {
+          "got_slot": "0x675920"
+        },
         "_ZTVN6glitch5scene10IBillboardE": {
           "got_slot": "0x6765f8"
         },
@@ -53689,7 +53696,6 @@
         }
       },
       "extra_definitions": [
-        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc",
         "_ZN6glitch2io26IAttributeExchangingObjectD0Ev",
         "_ZN6glitch2io26IAttributeExchangingObjectD1Ev",
         "_ZN6glitch5scene10IBillboardD0Ev",
@@ -53877,13 +53883,6 @@
           "sha256": "a96f65c564b1695da724fed5b52761f79d36a4b51c9bb18aedd76eb81d56bef4",
           "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev"
         }
-      },
-      "open_extras": {
-        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc": [
-          "_ZN6glitch5scene19CBillboardSceneNode11setMaterialERKN5boost13intrusive_ptrINS_5video9CMaterialEEE",
-          "_ZN6glitch5scene19CBillboardSceneNodeC2EPNS_5video12IVideoDriverEiRKNS_4core8vector3dIfEERKNS5_11dimension2dIfEENS2_6SColorESE_",
-          "_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE"
-        ]
       },
       "static_initializer": {
         "address": "0x2dcf35",

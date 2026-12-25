@@ -1063,17 +1063,19 @@ bool CustomSkyBoxSceneNode::onRegisterSceneNode()
     return true;
 }
 
-// Not exact and not credited (see nonmatching/rendering/SunMoonBillboardSetup.md). It comes first
+// Creates the billboard of the sun or the moon, hidden, in rendering layer 100. It comes first
 // in the file and uses the source path, so GCC puts that string before those of the constructors,
 // as retail does. Its inline MyBillboard constructor makes this file emit MyBillboard's vtable and
-// destructors.
+// destructors. The size is built in a word array: GCC then cannot tell its stores from those of
+// the position, which gives retail's store order.
 MyBillboard* SunMoonBillboardSetup(glitch::video::IVideoDriver* driver, CustomSkyBoxSceneNode* skyBox,
                                    const char* texture)
 {
     SceneManagerRootView* sceneManager = Application::GetInstance()->getSceneManager();
+    unsigned int sizeStorage[sizeof(glitch::core::dimension2d<float>) / sizeof(unsigned int)];
     MyBillboard* billboard = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp", 48, 1) MyBillboard(
         driver, 0, glitch::core::vector3d<float>(0, 0, 0),
-        glitch::core::dimension2d<float>(1024.0f, 1024.0f));
+        *new (sizeStorage) glitch::core::dimension2d<float>(1024.0f, 1024.0f));
     boost::intrusive_ptr<glitch::video::CMaterial> material =
         GS3DStuff::CreateMaterial(texture, glitch::video::EMT_TYPE_8);
     billboard->setMaterial(material);
