@@ -49964,6 +49964,10 @@
           "kind": "code",
           "address": "0x36a60d"
         },
+        "_ZN9CarSounds21UpdateOffEngineSoundsEv": {
+          "address": "0x36a651",
+          "kind": "code"
+        },
         "_ZN9CarSounds18UpdateStartupSoundEv": {
           "kind": "code",
           "address": "0x36abed"
@@ -50054,11 +50058,6 @@
           "address": "0x36a8b1",
           "size": 576,
           "sha256": "4a26b6e8825cb5aa40ebde4fba2bbb45166db496bf5e046e6d829c82640ce4cc"
-        },
-        "_ZN9CarSounds21UpdateOffEngineSoundsEv": {
-          "address": "0x36a651",
-          "size": 608,
-          "sha256": "753ec9bb86c2d1d4a9f67766b84fb1b747bee6d7fa61882dc786271f8d186158"
         },
         "_ZdaPv": {
           "address": "0x281419",
