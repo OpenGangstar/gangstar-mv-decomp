@@ -209,7 +209,12 @@ public:
         return *this;
     }
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
+    T getLength() const;
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getDistanceFromSQ(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
+    }
     vector3d<T>& normalize();
     T X, Y, Z;
 };
@@ -1374,6 +1379,9 @@ public:
     bool isEnabled() const;
     int GetMetatype();
     bool isVisible() const { return sceneNode && sceneNode->isVisible(); }
+    // Tests of m_flags. Character::hasFlag tests the movement flags instead.
+    int getObjectFlags(int mask) const { return m_flags & mask; }
+    bool hasObjectFlag(unsigned int mask) const { return (m_flags & mask) == mask; }
     static void freeHighlights();
     static void loadHighlights(const char* name);
     static void setup();
@@ -1401,6 +1409,7 @@ public:
     void Clear();
     static bool isVehicle(const LevelObject* object);
     static bool isCharacter(const LevelObject* object);
+    static bool isCop(LevelObject* object);
     static GameObjectManager* s_gom;
 };
 
@@ -1739,7 +1748,15 @@ public:
     virtual void vehicle86(); virtual void vehicle87(); virtual void vehicle88(); virtual void
     vehicle89();
     virtual void updatePrePhysics(float dt);  // slot 90 (+0x168)
-    unsigned char unknown54[0x348 - 0x54];
+    unsigned char unknown54[0x114 - 0x54];
+    LevelObject* attached;           // +0x114
+    unsigned char unknown118[0x140 - 0x118];
+    bool flag140;                    // +0x140
+    unsigned char unknown141[0x1c9 - 0x141];
+    bool exploded;                   // +0x1c9
+    unsigned char unknown1ca[0x280 - 0x1ca];
+    Character* driver;               // +0x280
+    unsigned char unknown284[0x348 - 0x284];
     CollisionMesh collisionMesh;     // +0x348
     unsigned char unknown349[0x3a8 - 0x349];
     int enterDistance;               // +0x3a8
@@ -1789,7 +1806,9 @@ public:
     unsigned char unobserved54[0x455 - 0x54];
     bool flag455;                    // +0x455, both flags are clear when the character is free
     bool flag456;
-    unsigned char unobserved457[0x584 - 0x457];
+    unsigned char unobserved457[0x4a1 - 0x457];
+    bool flag4a1;                    // +0x4a1
+    unsigned char unobserved4a2[0x584 - 0x4a2];
     unsigned int movementFlags;      // +0x584
 };
 
@@ -1851,6 +1870,8 @@ public:
 };
 class SpawnPoint {
 public:
+    static glitch::core::vector3d<float> s_outterCenterCiv;
+    static glitch::core::vector3d<float> s_outterCenterCar;
     static void ClearAllSpawnInstances();
     static void CreateAllSpawnInstances();
     static void UpdateSpawnCenters(unsigned int dt);
@@ -1890,6 +1911,7 @@ public:
     virtual void update(double dt);   // slot 2
     static WantedLevelManager* getInstance();
     static void CleanInstance();
+    int level;                       // +4
 };
 // Box2D 2.0 types (Box2D, Copyright (c) 2006-2007 Erin Catto, zlib licence):
 // partial Miami views.
@@ -3037,6 +3059,69 @@ void GS3DStuff::dtor(const StateMachine*)
 void GS3DStuff::unload()
 {
     SoundManager::getInstance()->stopAllSounds(0);
+}
+
+// Despawns a spawned object that has left its spawn circle, unless the player
+// still needs it. Returns the object that follows a despawned one.
+LevelObject* GS3DStuff::checkForDespawn(LevelObject* object)
+{
+    // Inferred from the branch layout: marked is an int, and both of these tests compare with zero.
+    int marked = (object->m_flags & 0x80) != 0;
+    if (!marked && object->getObjectFlags(0x810) > 0)
+        marked = 1;
+    if (marked > 0) {
+        Player* player = Player::s_player;
+        const bool cop = GameObjectManager::isCop(object);
+        if (object->getType() == 8 && !object->isDead()) {
+            const Character* character = static_cast<const Character*>(object);
+            if (character->isInAVehicle())
+                return object;
+            if (cop && WantedLevelManager::getInstance()->level > 0 && character->flag4a1) {
+                const glitch::core::vector3d<float> offset = player->getPosition() - object->getPosition();
+                if (offset.getLength() < 15000.0f)
+                    return object;
+            }
+        } else if (GameObjectManager::isVehicle(object)
+                   && !static_cast<Vehicle*>(object)->exploded) {
+            const Vehicle* vehicle = static_cast<const Vehicle*>(object);
+            const Character* driver = vehicle->driver;
+            if (driver) {
+                if (driver->m_owner && !driver->hasObjectFlag(0x800))
+                    return object;
+                if (driver->hasFlag(0x10000) && driver->sceneNode
+                    && (driver->sceneNode->flags & 1))
+                    return object;
+            }
+            const int distance = static_cast<int>(
+                object->getPosition().getDistanceFromSQ(Player::s_player->getPosition()));
+            if (vehicle->flag140 && distance > 0 && distance < 100000000)
+                return object;
+
+            const glitch::core::vector3d<float> offset = player->getPosition() - object->getPosition();
+            if (cop && vehicle->driver && offset.getLength() < 15000.0f)
+                return object;
+            if (object == player->moveTarget || object == player->stealVehicle
+                || object == player->lastUsedVehicle)
+                return object;
+            if (vehicle->attached && vehicle->attached->isEnabled()) {
+                const glitch::core::vector3d<float> attachedOffset =
+                    vehicle->attached->getPosition() - object->getPosition();
+                if (attachedOffset.getLength() < 15000.0f)
+                    return object;
+            }
+        }
+
+        const glitch::core::vector3d<float>& center = GameObjectManager::isVehicle(object)
+            ? SpawnPoint::s_outterCenterCar : SpawnPoint::s_outterCenterCiv;
+        const int distanceSquared = GameObjectManager::isVehicle(object) ? 32397042 : 9000000;
+        // Inferred from the block frequencies: the type tests follow a joined value.
+        bool outside = (object->m_flags & 0x1000) != 0;
+        if (!outside)
+            outside = object->getPosition().getDistanceFromSQ(center) >= static_cast<float>(distanceSquared);
+        if (outside || object->getType() == 18 || object->getType() == 19 || object->getType() == 20)
+            return gom->despawn(object);
+    }
+    return object;
 }
 
 void GS3DStuff::onEvent(const IEvent* event, const EventManager*)

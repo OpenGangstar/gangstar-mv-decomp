@@ -59988,6 +59988,10 @@
           "address": "0x291ddd",
           "kind": "code"
         },
+        "_ZN9GS3DStuff15checkForDespawnEP11LevelObject": {
+          "kind": "code",
+          "address": "0x291ded"
+        },
         "_ZN11SSegmentExtD1Ev": {
           "kind": "code",
           "address": "0x292365"
@@ -61073,11 +61077,6 @@
           "size": 356,
           "sha256": "ff7eb1294a2639af3ef81021da388403d39baabb6b457fecf031a5164e4aa6f8"
         },
-        "_ZN9GS3DStuff15checkForDespawnEP11LevelObject": {
-          "address": "0x291ded",
-          "size": 956,
-          "sha256": "f0d9878ac6b6f957601a5d12be0a397d9e360f99de26734d1ad4062dbad16835"
-        },
         "_ZN9HudScreen16setupScreenZonesEv": {
           "address": "0x2bd589",
           "size": 372,
@@ -61581,6 +61580,22 @@
           "address": "0x2b6769",
           "size": 28,
           "sha256": "631bdd42b41f7e0d1c6f994f20b233ba33ab0128d18972acf06878b4443158a3"
+        },
+        "_ZN17GameObjectManager5isCopEP11LevelObject": {
+          "address": "0x29e581",
+          "size": 22,
+          "sha256": "e59794b4926f65457264f5b693c8c3c9723a22a58f0c153e80f141057fdca0c3"
+        },
+        "_ZNK6glitch4core8vector3dIfE9getLengthEv": {
+          "address": "0x28feed",
+          "size": 64,
+          "sha256": "b1e11455e20c732fafbb91dfdc64d7342705f331ce3406f4f14a3b6ecae31b18"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
         }
       },
       "external_globals": {
@@ -62003,6 +62018,12 @@
         },
         "g_useMetro": {
           "got_slot": "0x67585c"
+        },
+        "_ZN10SpawnPoint17s_outterCenterCarE": {
+          "got_slot": "0x676b90"
+        },
+        "_ZN10SpawnPoint17s_outterCenterCivE": {
+          "got_slot": "0x6747cc"
         }
       },
       "local_rodata": {

@@ -1,7 +1,37 @@
-# GS3DStuff::checkForDespawn (0x291dec), nonmatching
+# GS3DStuff::checkForDespawn (0x291dec, 956 bytes): research history
 
-Source: `GS3DStuffProximityDespawn.cpp`, with the class view in `GS3DStuffOpenBodiesView.cpp`. Measured inside `tu-gs3dstuff`.
-`checkVehicleProximity` is matched; its history is in `docs/matches/GS3DStuff-checkVehicleProximity-research.md`.
+## Update 2026-12-25: matched (round 34, r34-w8; 3 attempts in this visit, 26 in total)
+
+The exact source is in `src/game/rendering/GS3DStuff.cpp`. All forms were compiled in the small file first; the last one was then
+ported into the unit without a change of its logic and is exact there too.
+
+| Attempt | Change against attempt 23 | Bytes | Different |
+|---|---|---|---|
+| 24 | `hasFlag(0x1000)` in the last condition | 956 | 14 |
+| 25 | two `if` statements, the distance test apart from the type tests | 956 | 50 |
+| 26 | `bool outside` holds the 0x1000 test, then the distance test; `if (outside \|\| type tests)` | 956 | 0 |
+
+"Different" is the object comparison. All 148 selections of the unit are exact after linking.
+
+### Causes
+
+- **GOT offsets of `s_type` and `s_player` (r6/r7).** They depend on how often the type tests at the end run compared with the distance
+  block. In attempt 23 the type 18 test has frequency 505 and `s_player` wins. In attempt 24 it has 892 and in attempt 26 it has 1742,
+  and `s_type` wins.
+- **Registers of the distance block.** `distanceSquared` gets retail's r8 only when the distance block is cold enough. With frequency 1010
+  its priority (359) is above that of the position address (293). Attempt 24 raised the block to 1784, and the order turned round (300 against 569).
+- Both hold when the 0x1000 test and the distance test are joined in a variable. The distance block then keeps 1010, because the
+  flag test has the 29 percent of the call estimate, and the type tests start from the join, with 1742.
+- **Block order.** The simulator showed that retail's order does not depend on the frequencies of the type tests in the range 360 to 2473.
+
+### What is inferred
+
+The type of `marked`, its two comparisons with zero, and the variable `outside` are inferred from the branch estimates. So are the names
+`exploded`, `attached`, `driver`, `flag140`, `flag4a1`, `level`, `getObjectFlags` and `hasObjectFlag`.
+
+# Earlier notes
+
+The form names below refer to a small file, `GS3DStuffProximityDespawn.cpp`, which was removed after the match.
 
 ## checkForDespawn, retail 956 B, 6 attempts (limit reached)
 The kept form is attempt 5: 956 B, 55 differing non-relocation bytes, 423 of
@@ -135,4 +165,3 @@ New facts from the dumps:
   `isDriverNeeded` makes it 237 with an edge of 376: the registers are right and the order is wrong.
 - With a body of about 8050 (first test 50 percent, second 61, no joined value) and one more early return among the driver tests, both conditions hold (about 560 against 640). That needs a first block of the body
   without a call that counts for the estimate. No form for this is known.
-
