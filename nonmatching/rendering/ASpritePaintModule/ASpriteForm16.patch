@@ -1,0 +1,301 @@
+--- a/src/game/rendering/ASprite.cpp
++++ b/src/game/rendering/ASprite.cpp
+@@ -77,8 +77,14 @@ class CMeshBuffer : public IReferenceCounted {
+ } // namespace scene
+ 
+ namespace core {
+-template<class T> struct position2d { T X, Y; };
++template<class T> struct position2d {
++    position2d(T x, T y) : X(x), Y(y) {}
++    T X, Y;
++};
+ template<class T> struct rect {
++    rect(T x, T y, T x2, T y2) : UpperLeftCorner(x, y), LowerRightCorner(x2, y2) {}
++    T getWidth() const { return LowerRightCorner.X - UpperLeftCorner.X; }
++    T getHeight() const { return LowerRightCorner.Y - UpperLeftCorner.Y; }
+     position2d<T> UpperLeftCorner;
+     position2d<T> LowerRightCorner;
+ };
+@@ -104,16 +110,69 @@ public:
+         M[15] = M[10] = M[5] = M[0] = T(1);
+         definitelyIdentityMatrix = true;
+     }
++    T& operator[](unsigned int index)
++    {
++        definitelyIdentityMatrix = false;
++        return M[index];
++    }
++    // The two products below have the shape of the engine's own out-of-line copies,
++    // CMatrix4Base<float>::setbyproduct_nocheck (0x3e02d4) and multEq (0x3e0760).
++    CMatrix4& setbyproduct_nocheck(const CMatrix4& first, const CMatrix4& second);
++    CMatrix4& multEq(const CMatrix4& other)
++    {
++        if (other.definitelyIdentityMatrix)
++            return *this;
++        if (definitelyIdentityMatrix)
++            return *this = other;
++        CMatrix4 temp(*this);
++        return setbyproduct_nocheck(temp, other);
++    }
++    CMatrix4& operator*=(const CMatrix4& other) { return multEq(other); }
+ 
+ private:
+     T M[16];
+     bool definitelyIdentityMatrix;          // +64
+ };
++
++template<class T>
++inline CMatrix4<T>& CMatrix4<T>::setbyproduct_nocheck(const CMatrix4<T>& first, const CMatrix4<T>& second)
++{
++    M[0] = first.M[0] * second.M[0] + first.M[4] * second.M[1] + first.M[8] * second.M[2] + first.M[12] * second.M[3];
++    M[1] = first.M[1] * second.M[0] + first.M[5] * second.M[1] + first.M[9] * second.M[2] + first.M[13] * second.M[3];
++    M[2] = first.M[2] * second.M[0] + first.M[6] * second.M[1] + first.M[10] * second.M[2] + first.M[14] * second.M[3];
++    M[3] = first.M[3] * second.M[0] + first.M[7] * second.M[1] + first.M[11] * second.M[2] + first.M[15] * second.M[3];
++
++    M[4] = first.M[0] * second.M[4] + first.M[4] * second.M[5] + first.M[8] * second.M[6] + first.M[12] * second.M[7];
++    M[5] = first.M[1] * second.M[4] + first.M[5] * second.M[5] + first.M[9] * second.M[6] + first.M[13] * second.M[7];
++    M[6] = first.M[2] * second.M[4] + first.M[6] * second.M[5] + first.M[10] * second.M[6] + first.M[14] * second.M[7];
++    M[7] = first.M[3] * second.M[4] + first.M[7] * second.M[5] + first.M[11] * second.M[6] + first.M[15] * second.M[7];
++
++    M[8] = first.M[0] * second.M[8] + first.M[4] * second.M[9] + first.M[8] * second.M[10] + first.M[12] * second.M[11];
++    M[9] = first.M[1] * second.M[8] + first.M[5] * second.M[9] + first.M[9] * second.M[10] + first.M[13] * second.M[11];
++    M[10] = first.M[2] * second.M[8] + first.M[6] * second.M[9] + first.M[10] * second.M[10] + first.M[14] * second.M[11];
++    M[11] = first.M[3] * second.M[8] + first.M[7] * second.M[9] + first.M[11] * second.M[10] + first.M[15] * second.M[11];
++
++    M[12] = first.M[0] * second.M[12] + first.M[4] * second.M[13] + first.M[8] * second.M[14] + first.M[12] * second.M[15];
++    M[13] = first.M[1] * second.M[12] + first.M[5] * second.M[13] + first.M[9] * second.M[14] + first.M[13] * second.M[15];
++    M[14] = first.M[2] * second.M[12] + first.M[6] * second.M[13] + first.M[10] * second.M[14] + first.M[14] * second.M[15];
++    M[15] = first.M[3] * second.M[12] + first.M[7] * second.M[13] + first.M[11] * second.M[14] + first.M[15] * second.M[15];
++    definitelyIdentityMatrix = false;
++    return *this;
++}
++
++// Inferred: another file holds the instantiation, so GCC inlines the product only after the
++// estimates of the caller, as retail's stack slots show.
++extern template CMatrix4<float>& CMatrix4<float>::setbyproduct_nocheck(
++    const CMatrix4<float>& first, const CMatrix4<float>& second);
+ } // namespace core
+ 
+ namespace video {
+ 
+ struct SColor {
++    SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
++        : r(red), g(green), b(blue), a(alpha)
++    {
++    }
+     unsigned char r, g, b, a;
+ };
+ 
+@@ -121,6 +180,7 @@ enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 4 };
+ enum E_MATERIAL_TYPE { EMT_SPRITE = 7 };
+ enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2 };
+ enum E_INDEX_TYPE { EIT_NONE = 0xff };
++enum E_TRANSFORMATION_STATE { ETS_WORLD = 1 };
+ enum E_PRIMITIVE_TYPE { EPT_TRIANGLES = 6 };
+ 
+ class IBuffer : public IReferenceCounted {
+@@ -209,7 +269,8 @@ public:
+         other.px = temporary;
+     }
+ 
+-    operator bool() const { return px != 0; }
++    typedef T* intrusive_ptr::*unspecified_bool_type;
++    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+     T* operator->() const { return px; }
+     T* get() const { return px; }
+ 
+@@ -217,6 +278,12 @@ private:
+     T* px;
+ };
+ 
++template<class T>
++inline bool operator==(const intrusive_ptr<T>& a, const intrusive_ptr<T>& b)
++{
++    return a.get() == b.get();
++}
++
+ // Out of line in retail (another TU).
+ template<> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+ 
+@@ -395,7 +462,9 @@ public:
+                       const CPrimitiveStream& primitives, CDriverBinding** binding,
+                       const boost::intrusive_ptr<const scene::CMeshBuffer>& meshBuffer);   // slot 14
+     virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
+-    virtual void slot19(); virtual void slot20(); virtual void slot21();
++    virtual void setTransform(E_TRANSFORMATION_STATE state,
++                              const core::CMatrix4<float>& transform);              // slot 19
++    virtual void slot20(); virtual void slot21();
+     virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size,
+                                                        void* data, bool own);   // slot 22
+     virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
+@@ -435,6 +504,17 @@ public:
+ } // namespace video
+ } // namespace glitch
+ 
++namespace glitch {
++namespace video {
++class C2DDriver {
++public:
++    void draw2DImage(const boost::intrusive_ptr<ITexture>& texture,
++                     const core::rect<int>& destination, const core::rect<int>& source,
++                     const core::rect<int>* clip, const SColor* colors, bool useAlphaChannel);
++};
++} // namespace video
++} // namespace glitch
++
+ // File opened through the device file system; the slots are those of the retail calls.
+ // It is reference counted through its first two words, like IReferenceCounted.
+ class IReadFile {
+@@ -461,7 +541,8 @@ class GlitchDevice {
+ public:
+     unsigned char unknown0[16];
+     glitch::video::IVideoDriver* driver;        // +16
+-    unsigned char unknown20[32];
++    glitch::video::C2DDriver* driver2d;         // +20
++    unsigned char unknown24[28];
+     IFileSystem* fileSystem;                    // +52
+ };
+ 
+@@ -471,10 +552,15 @@ public:
+     GlitchDevice* GetDevice() const { return device; }
+     glitch::video::IVideoDriver* GetVideoDriver() const { return device->driver; }
+ 
++    void GetScreenScaleFactors(float& x, float& y) const;
++
+     unsigned char unknown0[0x179bc];
+     GlitchDevice* device;                       // +0x179bc
+ };
+ 
++extern bool gUseDraw2dOptim;
++extern bool bNoScale;
++
+ glitch::video::CTextureManager* GetTextureManager();
+ 
+ // ---------------------------------------------------------------------------
+@@ -507,6 +593,11 @@ public:
+         unsigned char kind, image;          // +0, +1
+         short x, y, width, height;          // +2, +4, +6, +8 (source rectangle)
+     };
++    // Byte-loaded view of the same record.
++    struct __attribute__((packed)) PackedModule {
++        unsigned char kind, unknown1;
++        short x, y, width, height;
++    };
+     // 8-byte frame-module record; module index at +0.
+     struct __attribute__((packed)) FModule {
+         unsigned short module;
+@@ -584,6 +675,7 @@ public:
+         void Begin();
+         void Clear();
+         void End();
++        boost::intrusive_ptr<glitch::video::ITexture> GetTexture() const { return m_texture; }
+         void AppendQuad(const glitch::core::rect<int>& destination,
+                         const glitch::core::rect<int>& source,
+                         const glitch::video::SColor& color);
+@@ -638,13 +730,15 @@ public:
+ 
+     static Renderer* s_renderer;
+     static glitch::core::CMatrix4<float> s_global_transform;
++    static float s_global_scale;
++    static glitch::video::SColor* s_global_color;
+ 
+ private:
+     ASpriteData* data;                                          // +4
+     bool ownsData;                                              // +8
+     boost::intrusive_ptr<glitch::video::ITexture> texture;      // +12
+-    unsigned char unknown16[16];
+-    bool unknown32;                                             // +32
++    mutable SpriteBounds bounds;                                // +16
++    bool unknown32;                                             // +32: only measure
+     bool unknown33;                                             // +33
+     int unknown36;                                              // +36
+     int unknown40;                                              // +40
+@@ -979,6 +1073,88 @@ void ASprite::_setPtr(unsigned char* bytes)
+         data->Swap();
+ }
+ 
++// Draws one module, or only extends the measured bounds. Modules of the batch texture
++// go to the sprite renderer; others are drawn through the 2D driver under the sprite
++// transform.
++namespace {
++template<class T> inline const T& smaller(const T& a, const T& b) { return b < a ? b : a; }
++template<class T> inline const T& larger(const T& a, const T& b) { return a < b ? b : a; }
++inline int magnitude(int value) { return value < 0 ? -value : value; }
++} // namespace
++
++void ASprite::PaintModule(int module, int x, int y, int flags) const
++{
++    if (texture) {
++        Application* application = Application::GetInstance();
++        const ASpriteData::PackedModule* modules =
++            reinterpret_cast<const ASpriteData::PackedModule*>(
++                reinterpret_cast<const char*>(data) + data->modules);
++        const ASpriteData::PackedModule* entry = modules + module;
++        const int sourceX = entry->x;
++        const int sourceY = entry->y;
++        const int width = entry->width;
++        const int height = entry->height;
++        if (unknown32) {
++            bounds.left = smaller(x, bounds.left);
++            bounds.top = smaller(y, bounds.top);
++            bounds.right = larger(x + width, bounds.right);
++            bounds.bottom = larger(y + height, bounds.bottom);
++        } else if (entry->kind != 5) {
++            if (unknown33)
++                x += 120;
++            int clipWidth = unknown44;
++            if (clipWidth < 0)
++                clipWidth = width;
++            int clipHeight = unknown48;
++            if (clipHeight < 0)
++                clipHeight = height;
++            glitch::core::rect<int> clip(x + unknown36, y + unknown40,
++                                         x + clipWidth, y + clipHeight);
++            glitch::core::rect<int> source(sourceX, sourceY, sourceX + width, sourceY + height);
++            if (flags & 16) {
++                const int right = source.LowerRightCorner.X;
++                source.LowerRightCorner.X = source.UpperLeftCorner.X;
++                source.UpperLeftCorner.X = right;
++            }
++            if (flags & 32) {
++                const int bottom = source.LowerRightCorner.Y;
++                source.LowerRightCorner.Y = source.UpperLeftCorner.Y;
++                source.UpperLeftCorner.Y = bottom;
++            }
++
++            if (gUseDraw2dOptim && s_renderer && s_renderer->GetTexture() == texture) {
++                glitch::video::SColor color(255, 255, 255, 255);
++                if (s_global_color)
++                    memcpy(&color, s_global_color, sizeof(color));
++                s_renderer->AppendQuad(clip, source, color);
++                return;
++            }
++
++            float scaleX = 0.0f;
++            float scaleY = 0.0f;
++            glitch::core::CMatrix4<float> transform;
++            application->GetScreenScaleFactors(scaleX, scaleY);
++            if (bNoScale) {
++                scaleX = 1.0f;
++                scaleY = 1.0f;
++            } else {
++                scaleX *= s_global_scale;
++                scaleY *= s_global_scale;
++            }
++            transform[0] = scaleX;
++            transform[5] = scaleY;
++            transform[10] = 1.0f;
++            transform *= s_global_transform;
++            application->device->driver->setTransform(glitch::video::ETS_WORLD, transform);
++            glitch::video::C2DDriver* driver2d = application->device->driver2d;
++            const boost::intrusive_ptr<glitch::video::ITexture>& image = texture;
++            const glitch::core::rect<int> destination(
++                x, y, x + magnitude(source.getWidth()), y + magnitude(source.getHeight()));
++            driver2d->draw2DImage(image, destination, source, &clip, s_global_color, false);
++        }
++    }
++}
++
+ ASprite::ASprite(unsigned char* bytes)
+     : data(0), ownsData(false), texture(0), unknown32(false), unknown33(true),
+       unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)
