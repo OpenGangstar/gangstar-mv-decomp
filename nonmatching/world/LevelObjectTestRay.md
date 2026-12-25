@@ -15,9 +15,65 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
-## Update 2026-12-26 (r45-w2): loop tail, filter test and slot weights, attempts 50 to 52, parked
+## Update 2026-12-26 (r46-w3): what each trace call supplies, attempts 53 and 54, parked
 
-Total attempts: 52. **The saved source is now attempt 52** (7920 bytes; retail has 7908). Three of six allowed attempts were used; for the rest no justified form was left. None matches.
+Total attempts: 54. **The saved source is still attempt 52** (7920 bytes; retail has 7908). Two of six allowed attempts were used; for the rest no justified form was left. None matches.
+`trace` is the empty late-inlined call; all its uses are inferred. Line numbers are those of the saved fragment, block numbers those of the `bbro` dump of attempt 52.
+
+| Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal | Slots right |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 52 | saved form | 7920 | 3050 | 702 | 2879 | 524 of 637 | 32 of 36 |
+| 53 | 52 without 12 `trace` calls (lines 420, 428, 440, 445, 468, 472, 486, 490, 538, 668, 673, 678) | 7912 | 3028 | 756 | 2850 | 504 of 629 | 31 of 36 |
+| 54 | 53 with `maxTop = std::max(maxTop, top)` and `minBottom = std::min(minBottom, bottom)`, and without the third arm of the loop head tests | 7880 | 3014 | 756 | 2851 | 514 of 624 | 30 of 36 |
+
+### What the trace calls supply
+
+Each one gives its arm 29 percent instead of 50. The effect was tested one at a time in the block order and slot model, on the best model state found (below).
+
+- **Lines 420, 428, 468, 472, 486, 490, 538, 668, 673 and 678 are not needed as a group.** In that state most change nothing, and attempt 53 confirms that all 12 removed calls together cost
+  only 22 equal instructions and one slot, with 8 bytes less. The caps and range tests in the two height arms therefore give no evidence for a shared helper.
+- **Lines 511, 564, 583, 603, 661 and 683 are supported** (back hit, the two inside tests, the accept test, the polygon test). Without one of them two to five slots or about ten blocks go wrong.
+- Lines 414, 418 and 420 only matter together, and the model accepts several combinations. They cannot be separated by the block order.
+- Line 849 (`ground > closest`): the model wants 50 percent there if +0x108e is to stand in its place, and 71 if the back-hit blocks are to be right. Unchanged from the last visit.
+
+### Helpers tested in the model only
+
+- **The whole shape test as one late-inlined function in which every `continue` is a `return`** (early return, 39 percent on each such edge, combined with the pointer estimate where there is one): 17 to 22
+  of 36 slots, and a much worse order. Rejected, also with any single edge left out.
+- **A late-inlined function for the two height tests at the loop head** (61 percent for `info->high == kNoHigh`): `minBottom` gets 109, still above the limit of 102. Rejected.
+- **An `isMoving` or `isVehicle` helper**: 29, 50 or 71 percent on the filter, `moving` and mesh tests improves neither the slots nor the order.
+
+### What retail needs, in the model
+
+Four changes of frequency that no source form explains together give 35 of 36 slots and about 270 of 290 neighbouring blocks (now 32 and 252):
+
+1. The arm `info->high == kNoHigh` at 0.76 to 0.81 of its value in 52 (54 to 57.5 percent). Equivalent: the `minBottom` assignment at 15 percent, or no third arm and 39 percent for the assignment to
+   `maxTop` with 61 for the one to `minBottom`.
+2. The box code (block 76 and everything it reaches) 4 to 8 percent more frequent. 61 percent for the second half of `frontHit || backHit` gives 7 percent, but no source was found for it. The 73 percent
+   of an `int` tested with `> 0` gives 15 percent, which is too much.
+3. The entry 2 percent less frequent than the shape loop now makes it.
+4. Block 252 at 8 instead of 7, a tie.
+
+`slopedNormal.Z` (184, here 192) follows if the accept arm (block 179) drops to 4 to 7 percent. That moves other slots away (the best state then has 34 of 36), so it is not a solution alone.
+
+### Confirmed by the compiles
+
+- The model predicts the result: 53 has the predicted slots and nearly the predicted order.
+- `std::max`/`std::min` assignments give the same slot weights as the `if` statements (168, 170 and 91 for `slopedIsTop`, `maxTop` and `minBottom`), so the spelling is not the missing cause.
+
+### Tools checked
+
+The late-inlined empty call (used; it only gives 29, 50 or 71), a late-inlined function with early returns (rejected above), a comparison of an `int` (too strong), `std::max`/`std::min` (no effect on the
+weights), the redundant test that is removed late (it only lowers blocks, points 2 and 3 need higher ones), and `__builtin_expect` (no established use here, so not used).
+
+### Next step
+
+Find the source of point 2. It is the only one that decides many blocks at once: 87, 93, 102, 109 and 146 all need it. Attempt 53 is a good base for that, since it has 12 inferred calls fewer: delete the listed
+lines from the saved fragment. Do not compile 53 or 54 again.
+
+## Update 2026-12-26 (r45-w2): loop tail, filter test and slot weights, attempts 50 to 52, parked (older)
+
+Total attempts: 52. The saved source is attempt 52 (7920 bytes; retail has 7908). Three of six allowed attempts were used; for the rest no justified form was left. None matches.
 
 | Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal | Slots right |
 | --- | --- | --- | --- | --- | --- | --- | --- |
