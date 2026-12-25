@@ -36849,6 +36849,10 @@
           "address": "0x3b3cf5",
           "kind": "code"
         },
+        "_ZN8RenderFX12UpdateCursorERNS_6CursorEi": {
+          "address": "0x3b403d",
+          "kind": "code"
+        },
         "_ZN8RenderFX6UpdateEib": {
           "kind": "code",
           "address": "0x3b4995"
@@ -37545,6 +37549,16 @@
           "size": 12,
           "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
           "plt_got": "0x673d08"
+        },
+        "_ZN7gameswf4root17screen_to_logicalERNS_5pointE": {
+          "address": "0x38ca55",
+          "size": 280,
+          "sha256": "f2f07a51d0109c22aeaba5bff6ac80d8ced7212a820476522fef8ceb4fa5d281"
+        },
+        "_ZN7gameswf4root18notify_mouse_stateEiii": {
+          "address": "0x38ccc1",
+          "size": 8,
+          "sha256": "b2eda3aaa45add001bd1f5a1d767edbc61ffe48e0f5739e6aa79bd664bb48115"
         }
       },
       "external_globals": {
@@ -37750,6 +37764,16 @@
           "size": 8,
           "sha256": "688496160447b3c6bbd7152398fefa98bef1261106bd834cca86ed9fd27d8cb6",
           "merged_foreign": true
+        },
+        ".rodata._ZL16pressedAnimation": {
+          "address": "0x5c81b8",
+          "size": 8,
+          "sha256": "5159418bdd91b52ddce27029bdbcc72462406786c17de22dd6de52fee03afffd"
+        },
+        ".rodata._ZL17releasedAnimation": {
+          "address": "0x5c81c0",
+          "size": 12,
+          "sha256": "e6fef3b5e4063258e655cbaf14f1fea6325c1e36c5520d2060c8f35c49158e6c"
         }
       },
       "static_initializer": {
@@ -60885,6 +60909,10 @@
           "address": "0x294a41",
           "kind": "code"
         },
+        "_ZN27SCustomBatchCompileCallback18CreateStaticBodiesEPN6glitch5scene10ISceneNodeEPv": {
+          "kind": "code",
+          "address": "0x295131"
+        },
         "_ZrsI11SSegmentExtER14ReadFileStreamS2_RT_": {
           "address": "0x2956f1",
           "kind": "code"
@@ -61233,11 +61261,6 @@
           "address": "0x2d161d",
           "size": 4840,
           "sha256": "65057c707c5f9efab4c0d18be6388ac09506d37284d42fa4a27a2565aba3c7e3"
-        },
-        "_ZN27SCustomBatchCompileCallback18CreateStaticBodiesEPN6glitch5scene10ISceneNodeEPv": {
-          "address": "0x295131",
-          "size": 1472,
-          "sha256": "41820b8da355daa2904984b3ec793752b0f31c71ac0e86875da59a9f1748f1fc"
         },
         "_ZN3Map12FreeInstanceEv": {
           "address": "0x2baead",
@@ -62409,6 +62432,73 @@
           "size": 12,
           "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
           "plt_got": "0x673d7c"
+        },
+        "_ZN5boost13intrusive_ptrIKN6glitch5video14CVertexStreamsEED1Ev": {
+          "address": "0x28fbed",
+          "size": 36,
+          "sha256": "0b8cbfe1f8ccb7b048e3b6141eb66e5e6094258a0d7d56cb153b37401425d724"
+        },
+        "_ZN6glitch4core10quaternion9normalizeEv": {
+          "address": "0x28fdd9",
+          "size": 158,
+          "sha256": "f8eec88341761a25012e2ea9cbb3a6aabdd9405bec74e7ac43a4b488c89e594b"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "_ZNK6glitch4core8CMatrix4IfE18getRotationDegreesEv": {
+          "address": "0x28fc11",
+          "size": 452,
+          "sha256": "b48788799926abe38127463711222028374aa7209f4b9f0893f0875d60076e42"
+        },
+        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+          "address": "0x3e95a1",
+          "size": 14,
+          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
+        "__aeabi_dmul": {
+          "address": "0x27eeb0",
+          "size": 12,
+          "sha256": "4f0dceb31e9d4653aac9998a4bebd44d41bf0ec5e32616184526e18cbce97983",
+          "plt_got": "0x673f30"
+        },
+        "__aeabi_dsub": {
+          "address": "0x27ea18",
+          "size": 12,
+          "sha256": "8c61ccb2e83d9a39b51a0d26952a3993b78584ca49258559c83c396739341ce5",
+          "plt_got": "0x673da8"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "cos": {
+          "address": "0x27e6d0",
+          "size": 12,
+          "sha256": "cb1809e0fcc0085b38b3069a7391d9fc764d4636061fb1c2337481ae5c48b888",
+          "plt_got": "0x673c90"
+        },
+        "sin": {
+          "address": "0x27e5e0",
+          "size": 12,
+          "sha256": "af2f7a9e2f6937863c69a580f3aa01663130d921cb97d29a48c095bf6cab61e9",
+          "plt_got": "0x673c40"
         }
       },
       "external_globals": {
@@ -63160,6 +63250,16 @@
           "address": "0x5b8414",
           "size": 244,
           "sha256": "9f8d2998623899d12cdefaad44157f148d410db9f3f103192b2ef260d795b3ea"
+        },
+        ".rodata._ZL14circleNodeName": {
+          "address": "0x5b8508",
+          "size": 8,
+          "sha256": "859f90a04b8f408d20f607b026ffc2bf94b59b523adfdf200c130d665de9789a"
+        },
+        ".rodata._ZL19lowerCircleNodeName": {
+          "address": "0x5b8510",
+          "size": 8,
+          "sha256": "4b5b628fa68aa645c5409ffae079f67f9c5115c3b22ba07120abcc5fdde19af0"
         }
       },
       "local_data": {
@@ -63740,7 +63840,7 @@
           "address": "0x2914c5",
           "size": 28
         },
-        "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.9": {
+        "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.10": {
           "retail_name": "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEEixISsEERjRKT_.clone.13",
           "address": "0x29608d",
           "size": 180

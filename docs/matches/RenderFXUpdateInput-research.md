@@ -1,5 +1,11 @@
 # RenderFX::UpdateInput
 
+## Update 2026-12-26 (r45-w7): the reference is a `smart_ptr<const character>`
+
+`current` is now a `smart_ptr<const gameswf::character>` that only holds the reference, and the function works with `focused`. The bytes are the same. The
+const is inferred: it gives the reference an instantiation of its own, so that `UpdateCursor` can use the ordinary `smart_ptr<character>` without
+stopping the early inlining of the destructor here. See `RenderFXUpdateCursor-research.md`.
+
 ## Update 2026-12-25 (r32-w7): matched
 
 The function (0x3b3cf4, 840 bytes) is selected in `tu-menufx` and exact, with attempt 19. The rest of this file is the

@@ -88,3 +88,8 @@ the retail symbol table; the constructors and their order come from the listing.
 - The map header must set `_M_parent` before `_M_color`. The other order gives
   392 bytes with the two stores swapped.
 - 4 forms were compiled for the initializer; the fourth is exact.
+
+## Update 2026-12-26
+
+`CreateStaticBodies` is matched; see docs/matches/GS3DStuff-CreateStaticBodies-research.md. The list of unmatched
+functions above is the state at the time of the merge.

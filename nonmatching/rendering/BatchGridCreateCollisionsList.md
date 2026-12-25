@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 71 attempts (see the last section; attempts 68 to 71 are not better than attempt 65). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -568,3 +568,210 @@ instructions. In our forms both arms load r3 first and r4 after the call, so the
 
 Next step: start from attempt 55. Find why `c.Y` and `c.Z` take released names of the triangle branch, and look for a spelling of the smallest, longest and middle side that releases fewer names there. Then compare
 the reloads of `ext` in the two `push_back` arms in the 178r.ira dump. Two of the six attempts of this visit were left unused, because no further form was supported by the dumps.
+
+## Round 44 (2026-12-26, r44-w2): attempts 58 and 59, fifty-nine in total, parked
+
+Attempt 55 was rebuilt unchanged first, with an identical object. The unit in `src` is unchanged and no linked run was made. The columns are those of round 38.
+
+| attempt | change | limit | size | differ | ratio | lines |
+|---|---|---|---|---|---|---|
+| 58 | attempt 55 with the overflow path of `push_back` as a specialization of `_M_insert_overflow_aux`, meant to be inlined late; the two angle formulas of the triangle branch written out; the four relative indices computed from one `const unsigned short offset` | 186 | 4776 | 2594 | 0.672 / 0.920 | 882 / 294 |
+| 59 (patch) | attempt 55 with the two angle formulas written out, and the destructor of the mapped position stream reading the buffer through its own accessor (`getPositionBuffer`) and not through `getPositionStream()->buffer` | 186 | 4796 | 1563 | 0.846 / 0.939 | 404 / 222 |
+
+Attempt 52 still has fewer differing lines (381 / 139) and bytes (1322). Attempt 59 is saved because more of its structure agrees. The block order simulator was run before attempt 58. It was **not** run before attempt 59; afterwards it gave the same order as for
+attempt 55. The call targets of attempt 59 agree with retail except for the known clone of the overflow helper and one `memcpy`, the shared end of the two `push_back`.
+
+**Attempt 58** failed because `push_back` stayed an out-of-line call. The early inliner takes a member function with two callers only when the total size does not grow, and here it grew. The late inliner rejects it as unlikely and growing.
+
+**Solved: the versions of `c.Y` and `c.Z`.** The names were followed pass by pass in attempt 55. Copy propagation (062) releases names. The range pass vrp1 takes them for its assertions, in the order of the versions of the asserted variables; the released names come
+with the blocks descending. The assertion names are released again and become the corner PHIs in 073. The first PHI of `c.Y` gets the name of the assertion on `i < count`, and that of `c.Z` the name of the second assertion `ext != 0`. In attempt 55 the
+`push_back` copies and the reads through the pointers of `std::min` and `std::max` supplied low names there. In attempt 59 the first PHIs are `c.X` 1139, `c.Y` 1138, `c.Z` 1156, `b.X` 9, `b.Y` 1269 and `b.Z` 1270, and the operands of the corner comparisons are in retail's order. What
+moves the list in attempt 59 is the unmapping code at the end of the function: when it does not recompute the stream address, vrp1 has other assertions on it. The two changes were not compiled separately.
+
+**The angle formulas of the triangle branch are written out in retail (from the listing).** Retail adds `middle + longest` and `shortest + middle` in source order. A helper loses that order in our forms, because its expressions are put into version order when they are folded into the caller.
+
+**What is left in attempt 59 points to one decision of the allocator.** Retail keeps the address of `lengths` at sp+52. Attempt 59 keeps it in r7 (pseudo 978 in the 178r dump, cost 160, priority 13 in the region of the search loop). The following differences agree with that: retail has the first
+parts of the sides in r7, r9 and fp, ours in r9, fp and on the stack; retail loads all three parts before the first product; the temporaries of the angle loop are in r6 and not in r8; the thin-quad block restores two registers and not four; and the slots 28 and 36 differ. The order of
+the register copies around 0xa54, 0xb92 and 0xd62 and the shared end of the two `push_back` may follow from it too. That was not tested.
+
+88 of the cost of 160 come from the loop that clears `sides`: its end pointer `&sides[4]` equals `&lengths[0]`, and gcse makes one pseudo of the two. Without that part the cost would be 72, below the temporaries of the angle loop (84), and the address would probably be spilled as in
+retail. Retail copies the address to r2 in front of the clearing loop (0xd9a and 0xd9c). That fits a separate pseudo for the end pointer, but it can also come from a move at the border of an allocator region, so this is a lead and no proof. A single copy does not
+survive the copy propagation at the end of gcse, so a source form that keeps the two apart was not found.
+
+The accessor `getPositionBuffer` is inferred: no retail symbol shows it. The angle formulas are inferred from the listing.
+
+Next step: start from attempt 59. Find why retail spills the address of `lengths`. Compare the pseudo of the end pointer of the clearing loop in 144r to 157r with a form in which `sides` is constructed differently, and look at the reload of `ext` and the slots only after that. Four of the six attempts of this visit were
+left unused, because no further form was supported by the dumps.
+
+## Round 45 (2026-12-26, r45-w3): attempts 60 to 64, no match, parked
+
+All forms start from attempt 59 and were compiled in the scratch copy with the limit 186. "Differ" counts bytes outside relocations, "lines" counts marked lines of the aligned listing with and without registers and slots.
+
+| attempt | change to attempt 59 | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 59 | rebuilt unchanged, no new attempt | 4796 | 1563 | 0.846 / 0.939 | 404 / 222 |
+| 60 | `sideCD` and `sideDA` computed after `push_back` | 4836 | 1160 | 0.841 / 0.961 | 408 / 146 |
+| 61 | two tests of `quad.d.index`, the first one only around `push_back` | 4808 | 2252 | 0.772 / 0.942 | 619 / 222 |
+| 62 (patch) | the arrays `sides` and `lengths` and the angle loop in a helper `isThinQuad` that takes the four sides by reference and is inlined late | 4800 | 1568 | 0.912 / 0.980 | 206 / 72 |
+| 63 | the array `sides` as the only member of a struct `SQuadSides` | 4800 | 1540 | 0.849 / 0.938 | 398 / 225 |
+| 64 (patch) | an empty call, inlined late, between `push_back` and `sides` | 4800 | 1563 | 0.909 / 0.982 | 209 / 65 |
+
+The block order simulator was run before every compile. It reproduced the order of attempt 59, and that order did not change when the clearing loop got the frequencies 33, 44 and 55. It also reproduces the order of attempts 60 to 64.
+The call targets of attempts 62 and 64 agree with retail except for the known clone of the overflow helper and one `memcpy`.
+
+**Solved: why retail spills the address of `lengths`.** The cost of 160 has three parts: 44 outside the loops, 32 in the angle loop and 88 in the loop that clears `sides`. A replay of the allocator's region says that the address is spilled at a cost of about 128 or less.
+In attempt 59 the clearing loop has the frequency 116, because GCC does not know its trip count when it estimates the profile (pass 040). The start values of the loop pass through PHIs with equal arguments (`PHI <3, 3>`) at the join behind the inlined `push_back`, since that join holds no statement.
+With any statement at the join the trip count is known and the frequency is 46. The address then goes to sp+52, it is copied to r2 in front of the clearing loop as in retail, and the first side gets r7, r9 and fp. A separate pseudo for the end pointer is not needed.
+A snippet with only the vector and the array shows the same effect: the loop is unknown without a statement, unknown with an empty constructor at the join, and known with an empty call that is inlined late.
+
+**Attempt 60** is wrong because the sink pass does not move the two sides behind the clearing loop. **Attempt 61** gives retail's quad section, but vrp1 threads the second test, and that spoils the PHI of the start pointer of `merged` and the versions of `b.X` and `c.X`.
+**Attempt 63** changes nothing in the profile: the early inliner takes the generated constructor of `SQuadSides`.
+
+**The corner comparisons.** Retail needs a low version for the first PHI of `b.X` and high versions for `b.Y`, `b.Z`, `c.X`, `c.Y` and `c.Z`. In attempt 62 `b.X` has 1164 and `c.Y` 758, so six comparisons have the wrong operand order.
+The cause is the reference parameters: the four sides stay in memory until late inlining, and their 12 stores and 8 PHIs put 20 more names on the list of released versions that pass 073 takes its names from. Attempt 64 keeps the sides out of memory. Its first PHIs are `b.X` 9, `b.Y` 1271, `b.Z` 1272, `c.X` 1139, `c.Y` 1138 and `c.Z` 1156, and all operands are in retail's order.
+
+The empty call of attempt 64 (`trace(BatchGridTrace<int>::event)`) is inferred and artificial. It shows what the join needs, not what the source said. The helper `isThinQuad` of attempt 62 is inferred too. No retail symbol shows either. A natural statement at the join has to disappear later and must not put the sides into memory.
+Moving `quad.d.index -= firstVertex` there is ruled out by the listing, because retail has separate copies of the index subtractions in the two arms, which needs the later test of `quad.d.index`.
+
+What is left in attempt 64:
+
+- The stack slots of the corner values and their copies at the exits of the search loop (0xa52 to 0xa78, 0xb76 to 0xba4, 0xd62 to 0xd82, 0xff8 to 0x100e). Retail has the index of `d` after the loop in its own slot sp+16. Ours shares the slot sp+84 with the index of `c`.
+  The out-of-SSA pass does not join the two, since they belong to different variables. The slots are shared later, when the allocator joins spilled pseudos that are connected by copies. The exchanges 112/116 and 32/36 and of sl and r8 at 0x5e6 also remain.
+- The two `push_back` calls for `vertexIndices` share one end with one `memcpy`. Retail has two ends (0x1238 to 0x1256). The store order of the shorts at 0x1064 differs as well.
+- The `memmove` arm in the growth of `merged` stands at 0x12b0 in retail and at the end in ours.
+- The branch forms at 0x114e and 0x115c, which depend on distance only.
+
+Next step: start from attempt 64. Compare the order of the copies in the 178r dump ("Coalescing spilled allocnos" and the list of slots) with the sharing that retail shows for sp+16, sp+20, sp+44 and sp+84, and find which copy frequency or pseudo order separates the index of `d` from that of `c`. Look for a natural statement for the join at the same time.
+One of the six attempts of this visit was left unused, because no further form was supported by the dumps.
+
+## Round 46 (2026-12-26, r46-w1): attempts 65 to 67, no match, parked
+
+All forms were compiled in the scratch copy with the limit 186. The columns are those of round 45.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 64 | rebuilt unchanged, no new attempt | 4800 | 1563 | 0.909 / 0.982 | 209 / 65 |
+| 65 (patch) | attempt 62 with a local `primitives` for `info.primitives`; `quad.d` first takes the corner of the other triangle, and `other` is a copy of it made after the test | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 66 | attempt 65 with `p`, `q` and `r` declared in front of both loops | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 67 | the changes of attempt 65 on attempt 64 (empty call instead of `isThinQuad`) | 4804 | 1421 | 0.865 / 0.954 | 397 / 165 |
+
+The objects of attempts 65 and 66 differ in two bytes only, the order of the loads of sp+88 and sp+172 at 0x0d80. The block order simulator was run before every compile, and it reproduces the order of all three forms.
+
+**Solved: the slots 112 and 116.** Two spilled values with equal frequency get their slots by pseudo register number. In attempt 64 both pointers were temporaries, and `info.vertexStreams` had the lower number. A named local gets a lower number than a temporary, so the local `primitives` gives retail's slots in attempts 65 to 67.
+
+**Solved in part: the index of `d` after the search loop.** It no longer shares a slot with the index of `c`. It has a slot of its own in attempt 65, but at sp+28 and not at sp+16, because the other corner values are still shared differently.
+
+**Why the corner values share the wrong slots (from the dumps).** The out-of-SSA pass joins the value of a corner part at the exit of the loop either with its value at the loop header (H) or with its new value at the latch (L), whichever has the lower SSA version. Retail's slots need L below H for `c.X`, `c.Z` and `c.index` and H below L for `c.Y`: retail has `c.Y` before and after the loop in sp+20. `c.Y` then conflicts with the address of `lengths`, which is why retail has that address in sp+52 and ours has it in sp+20.
+The versions come from the list of released names. Pass 070 releases some names and takes 22, and pass 073 takes the rest in the order `merged` (13 names), `d` (16), `c` (12), `b` (12), newest first.
+
+For the list of attempt 65 a script tested every start position of `c` against 13 conditions: the comparison operands, the sharing above and the registers at the latch. Exactly one position meets all of them. It lies 20 names further down the list. The same condition holds for the list of attempt 62 at one position only.
+The list of attempt 67 has no such position; the best one meets 11. This speaks for the helper with reference parameters and against a form that keeps the sides out of memory. It is a calculation and not a proof, because a change of the source also changes the list.
+
+What was ruled out for the 20 names: moving the declarations of `p`, `q` and `r` out of the loops (attempt 66) does not shorten the list, since the nine zero stores are still deleted by pass 065. By calculation, leaving out the zero stores or the nine result stores needs 11 more names, leaving out both needs 2 more, and leaving out the 12 stores of the sides needs 8 more. No source form was found that does one of these.
+
+What is left in attempt 65:
+
+- The slots and registers of the corner values at the exits of the search loop (0xa44 to 0xa8a, 0xb78 to 0xba4, 0xd62 to 0xd8e, 0xff8 to 0x100e), and the operand order of the corner comparisons that depend on the same versions.
+- The address of `lengths` (sp+52 in retail, sp+20 in ours), which is expected to follow.
+- The exchange of sl and r8 at 0x5e6, the store order of the shorts at 0x1064 and the two ends of `push_back` for `vertexIndices` (0x1238 to 0x1256), where retail does not reload `ext` in the first arm. The reload registers are one step apart from 0x1012 on, so these may be consequences. That was not tested.
+- The `memmove` arm at 0x12b0, and the branch forms at 0x114e and 0x115c.
+
+Inferred statements in the patch: the helper `isThinQuad`, the local `primitives`, the use of `quad.d` for the corner of the other triangle, and the earlier inferences of attempt 59. No retail symbol shows them. The natural replacement for the empty call of attempt 64 is the helper.
+
+Next step: start from attempt 65 and look for a natural form that takes 20 more names before `c`, or releases 20 fewer above `sideAB` in the list of pass 065. Three of the six attempts of this visit were left unused, because no further form was supported by the dumps.
+
+## Round 47 (2026-12-26, r47-w1): attempts 68 and 69, no match, parked
+
+Both forms were compiled in the scratch copy with the limit 186. The columns are those of round 45. No linked run was made and the unit in `src` is unchanged. The saved form is still attempt 65.
+
+| attempt | change to attempt 65 | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 65 | rebuilt unchanged (three times, with more dumps), identical object, no new attempt | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 68 | `isThinQuad(const SCollisionQuad& quad)`, which computes the four sides itself; no sides in front of the test of `quad.d.index` | 4826 | 2380 | 0.797 / 0.877 | 691 / 477 |
+| 69 | `quad` declared once in front of the loop over `i`, with `quad.d.index = 0xffff;` in each round | 4812 | 2915 | 0.562 / 0.699 | 1492 / 1157 |
+
+The block order simulator was run on the dumps of attempt 65 before both compiles, and it reproduces the order of all three forms from their own dumps. It did not predict the orders of 68 and 69 in advance.
+
+**Ruled out.** Attempt 68: the triangle branch moves inline to 0x55a again, which fits a join that is threaded before the late passes. The sides have to stand in front of the test, also when the quad is in memory.
+Attempt 69: the three coordinates of `quad.d` stay alive around the outer loop and get two more PHIs each. `c` starts 6 names further down and not 9, and the code of the outer loop no longer agrees with retail. `quad` belongs inside the loop over `i`.
+
+**The count for attempt 65.** Pass 065 releases these names, newest first. Place 0 is the newest.
+
+| places | number | released by |
+|---|---|---|
+| 0 to 2 | 3 | copies in the growth of `merged` |
+| 3 to 14 | 12 | stores to `sideDA`, `sideCD`, `sideBC`, `sideAB` |
+| 15 to 23 | 9 | stores of the transformed `r`, `q`, `p` |
+| 24 to 32 | 9 | zero stores of the constructors of `r`, `q`, `p` |
+| 33 to 49 | 17 | PHIs with constant arguments that jump threading leaves: 1 from `isThinQuad`, 5 from each of the three corner conditions, 1 `isMerged` |
+| 50 | 1 | `k` of the search in `merged` |
+| 51 to 57 | 7 | memory PHIs of the four sides and `r`, `q`, `p` at the head of the outer loop |
+| 58 to 64 | 7 | the same seven at the join of all `continue`s |
+| 65 to 68 | 4 | `isThinQuad`, the growth of `merged`, the loop that clears `sides` (2) |
+| 69 to 71 | 3 | memory PHIs of `r`, `q`, `p` behind the search loop |
+| 72 to 86 | 15 | the original PHIs of the three corner conditions, all with low numbers |
+
+Between that and the start of `c`, pass 070 takes 22 names (10 for copied statements, 12 for PHIs) and gives 9 back, 8 older names lie on top of the list, and pass 073 takes 13 for `merged` and 16 for `d`. So `c` starts at place 34. The 20 names of round 46 mean place 54, the PHI of `sideAB`.
+
+**What follows from the count (calculation, not proved by a compile):**
+
+- The first PHI of `b.X` is taken 18 places behind the start of `c`, now at place 52. It must be a low number. Places 51 to 71 are always high, so the start has to move at least 20 places down, or 2 up, to `k`.
+- The assertions of vrp1 only give the numbers at places 33 to 49. More or fewer of them at the end of the function (the destructor of the mapped buffer, the `push_back` calls, the minimum and maximum) cannot repair `b.X` alone. Moving 2 places up would also need about 15 fewer low names from the end of the function.
+  This closes the lead of the unmapping code for forms with the sides in memory.
+- With the start at place 54 the conditions on `c.X`, `c.Y` and `c.Z` hold because exactly seven variables in memory have PHIs at the outer loop: the four sides and `p`, `q`, `r`. Variants with fewer of them, for example only two or three sides passed by reference, meet the conditions at no start within 3 places.
+- Seven variables with 12 + 18 dead stores need 20 more names taken in front of `c`. Leaving out the 9 zero stores leaves 11, and leaving out the 12 stores of the sides leaves 8. Leaving out both is one too many.
+- Subtraction with operators, by components or with `set` stores each side three times in every case, so it changes nothing in these counts. The same holds for a length by `getLength` or by `sqrtf` of a product. Copying a corner as a struct or member by member only changes names that pass 073 takes after its PHIs.
+  Indices kept outside the corner struct meet the conditions at no start position.
+- A flag or a bool helper that jump threading resolves releases one more name each and moves `c` the wrong way.
+
+These points were calculated from the lists of attempt 65 and not compiled. A change of the source can also change the numbers themselves.
+
+**Neighbours.** The matched `AddCollisionForTri` in PhysicAttributes.cpp uses named `const` copies of the positions, `p1 - p0` with operators, `crossProduct`, `getLengthSQ() * 0.5f` and `normalize()`, as this function does already. It has no counterpart of the search over other triangles or of the angle test. `vector3d(NoInit)` exists in
+PhysicAttributes.cpp and SpawnPoint.cpp only as an inference, so it is no evidence for `p`, `q` and `r` without zero stores.
+
+**The address of `lengths`** is still at sp+20. Round 46 derives this from the second PHI of `c.Y`, which has to be higher than the first. No form with the right start of `c` exists yet, so it is not tested whether sp+52 follows.
+
+Four of the six attempts of this visit were left unused: no natural form was found whose count gives 20.
+
+Next step: keep attempt 65 and look for more names taken in front of `c`, not for fewer released ones. Candidates have to be values in memory until pass 073 with PHIs in the search loop, or statements in a loop head that pass 070 copies. Count them with the table above before compiling.
+
+## Round 47, second visit (2026-12-26, r47-w4): attempts 70 and 71, no match, parked
+
+This visit questioned the structure and not the list of released names. Attempt 65 was rebuilt unchanged with dumps first (identical object, no attempt). Both forms were compiled in the scratch copy with the limit 186. The columns are those
+of round 45. No linked run was made and the unit in `src` is unchanged. Attempt 65 stays the saved form.
+
+| attempt | change to attempt 65 | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 65 | rebuilt unchanged | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 70 | `SCollisionQuad found = quad;` behind the search loop, used from there on; no sides in front of the test of `d.index`, `isThinQuad` gets the four differences as temporaries | 4992 | 2499 | 0.592 / 0.735 | 1334 / 1054 |
+| 71 | the three comparisons of two sides in one inline helper `isSameSide(a, b, p, q)`, which returns `(a == p && b == q) \|\| (a == q && b == p)` | 4824 | 1631 | 0.836 / 0.906 | 527 / 368 |
+
+The block order simulator reproduces attempts 65, 70 and 71 from their own dumps. It was run on attempt 65 before the compiles. It did not predict the orders of 70 and 71 in advance.
+
+**What the listing says from 0x2d1c14 to 0x2d28b0, and what it rules out:**
+
+- The search computes `p`, `q` and `r`, and each of the three arms has its own difference to `center`, its own `normalize` call and its own temporary (sp+316, sp+304, sp+292). After the two tests of the side, the arm reads the index of its corner from
+  the index buffer a second time, through a pointer kept in a stack slot (sp+148, 152, 156). So the index of a corner of the other triangle is not kept in a local structure. Only the positions could be, and by calculation the list of attempt 65 with `p`, `q` and `r` as one variable has no start of `c` that meets the 13 conditions.
+- All arms then go to one comparison of that index with 0xffff (0x2d1f28). A search function that returns 0, 1, 2 or -1 would not leave this comparison behind, because the test of the result is threaded and the index itself is not tested. The corner search is therefore not a function that returns an index.
+- The two tests of the triangle branch are not the test of the quad. The quad leaves for `angle <= 2` and for `angle >= 178`. The triangle leaves only for `<= 2` with its first angle and only for `>= 178` with its second. One yes/no helper cannot serve both; at most a function that returns an angle could.
+- The three sides are compared in the pattern of one helper, `(u == s && v == t) || (u == t && v == s)` for (c, a, r, p), (a, b, p, q) and (b, c, q, r). Attempt 71 tested this.
+- Corner `a` keeps its registers and slots in the loop and behind it. `b` keeps its slots too. No statement that assigns the whole quad is visible.
+- No copy or store of retail in this range lacks a statement in attempt 65. The statements of attempt 65 without direct support in the listing are `isThinQuad`, the four named sides in front of the test, `quad.d` as the first place of the free corner, and the local `primitives`.
+
+**Attempt 70** tested whether copies of the four corners, and not the four sides, keep the join behind the search loop from being threaded. They do not have retail's effect: `i + 1` is computed separately in the two arms again (retail computes it once, before the test), the triangle branch moves inline, and the four sides are computed in front of the loop
+that clears `sides`, where retail computes them behind it. So the subtractions have to stand in front of the test of `d.index`.
+
+**Attempt 71** changes the estimates. The test of `d.index` in the loop goes from 30 to 42 (129t dump), and the first arm from 4 and 13 to 6 and 22. The third arm of the convex test is then laid out inline at 0xa72 and not at 0xfce. So the comparisons stand in the function itself, or in a helper that keeps the estimates of attempt 65.
+
+**Conditions for the next form (calculated on the list of attempt 65 only).** Let V be the variables that are in memory until pass 065 and have PHIs at the outer loop, t those that also have one behind the search loop, S their dead stores and P the PHIs with constant arguments that threading leaves (17).
+
+- `b.X` gets a low name and `b.Y` a high one only if 4 + V + 4 + t is 16 to 18. Attempt 65 has V = 7 and t = 3.
+- `c` starts at the right place when the names taken in front of it exceed those of attempt 65 by V + S + P - 34. With V = 7, S = 30 and P = 17 this is 20, as in the note above. Without the nine zero stores it is 11 (checked by script).
+- On the list of attempt 67 (sides not in memory) a solution needs four more variables in memory with about one store each, and 12 or 13 more names in front of `c`; without the zero stores 3 or 4.
+- An angle helper with three `const float&` parameters, meant to keep the operand order of the triangle branch, adds 3 variables and 5 stores. It meets the conditions at no start: 12 of 13 at a shift of 28, and without the sides in memory 12 of 13 at a shift of 12. It was not compiled.
+
+A change of the source also changes the numbers, so these are guides and no proof.
+
+Two of the six attempts of this visit were used, four were left. No other form had support in both the listing and the calculation. The unit is not exact: this function still differs in 159 lines.
+
+Next step: look for a form with the four subtractions in front of the test, the comparisons written in the function, V = 7 and fewer dead stores (S + P about 27 to 31), for example evidence in another matched function of this file for a vector that is constructed without zero stores or by a function that returns it.

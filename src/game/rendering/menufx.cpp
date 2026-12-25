@@ -106,8 +106,14 @@ bool get_verbose_parse();
 
 class ref_counted {
 public:
+    virtual void slot0();
+    virtual void slot1();
     void add_ref() const;
     void drop_ref();
+
+private:
+    mutable int m_ref_count;   // +4
+    void* m_weak_proxy;        // +8
 };
 
 template <class T>
@@ -117,12 +123,12 @@ public:
     smart_ptr(T* value) : m_ptr(value)
     {
         if (m_ptr)
-            reinterpret_cast<ref_counted*>(m_ptr)->add_ref();
+            ((const ref_counted*)m_ptr)->add_ref();  // a base conversion where T is complete
     }
     ~smart_ptr()
     {
         if (m_ptr)
-            reinterpret_cast<ref_counted*>(m_ptr)->drop_ref();
+            ((ref_counted*)m_ptr)->drop_ref();
     }
     T* get() const { return m_ptr; }
     T* operator->() const { return m_ptr; }
@@ -429,37 +435,43 @@ struct point {
 };
 
 struct matrix {
+    // Inferred: rows as structs. With a plain float[2][3] GCC 4.4 orders the first matrix of
+    // RenderFX::UpdateCursor differently from retail. The layout is the same.
+    struct row {
+        float v[3];
+    };
+
     matrix() { set_identity(); }
     void set_identity()
     {
         __builtin_memset(&m_[0], 0, sizeof(m_));
-        m_[0][0] = 1.0f;
-        m_[1][1] = 1.0f;
+        m_[0].v[0] = 1.0f;
+        m_[1].v[1] = 1.0f;
     }
     void set_inverse(const matrix& other);
     void transform(rect* bound) const;
     void transform(point* result, const point& p) const
     {
-        result->x = m_[0][0] * p.x + m_[0][1] * p.y + m_[0][2];
-        result->y = m_[1][0] * p.x + m_[1][1] * p.y + m_[1][2];
+        result->x = m_[0].v[0] * p.x + m_[0].v[1] * p.y + m_[0].v[2];
+        result->y = m_[1].v[0] * p.x + m_[1].v[1] * p.y + m_[1].v[2];
     }
     void concatenate_translation(float tx, float ty)
     {
-        m_[0][2] = infinite_to_fzero(m_[0][0] * tx + m_[0][1] * ty + m_[0][2]);
-        m_[1][2] = infinite_to_fzero(m_[1][0] * tx + m_[1][1] * ty + m_[1][2]);
+        m_[0].v[2] = infinite_to_fzero(m_[0].v[0] * tx + m_[0].v[1] * ty + m_[0].v[2]);
+        m_[1].v[2] = infinite_to_fzero(m_[1].v[0] * tx + m_[1].v[1] * ty + m_[1].v[2]);
     }
-    float get_determinant() const { return m_[0][0] * m_[1][1] - m_[1][0] * m_[0][1]; }
+    float get_determinant() const { return m_[0].v[0] * m_[1].v[1] - m_[1].v[0] * m_[0].v[1]; }
     float get_x_scale() const
     {
-        float scale = sqrtf(m_[0][0] * m_[0][0] + m_[0][1] * m_[0][1]);
+        float scale = sqrtf(m_[0].v[0] * m_[0].v[0] + m_[0].v[1] * m_[0].v[1]);
         if (get_determinant() < 0.0f)
             scale = -scale;
         return scale;
     }
-    float get_y_scale() const { return sqrtf(m_[1][1] * m_[1][1] + m_[1][0] * m_[1][0]); }
+    float get_y_scale() const { return sqrtf(m_[1].v[1] * m_[1].v[1] + m_[1].v[0] * m_[1].v[0]); }
     float get_rotation() const;
     void set_scale_rotation(float x_scale, float y_scale, float rotation);
-    float m_[2][3];
+    row m_[2];
 };
 
 class cxform {
@@ -525,6 +537,15 @@ public:
     void end_display();
     void advance(float deltaTime, bool render);
     void flush_buffered_text();
+    void set_mouse(const point& position) { m_mouse.x = position.x; m_mouse.y = position.y; }
+    void screen_to_logical(point& position);
+    void notify_mouse_state(int x, int y, int buttons);
+
+    unsigned char unknown12[4];
+    character* m_flash_root;       // +0x10
+    unsigned char unknown20[52];
+    point m_mouse;                 // +0x48
+    int m_controller;              // +0x50
 };
 
 class player_context;
@@ -559,7 +580,7 @@ namespace render {
 bitmap_info* create_bitmap_info_texture(glitch::video::ITexture* texture);
 }
 
-class character {
+class character : public ref_counted {
 public:
     virtual void slot0();  virtual void slot1();
     virtual bool is(int classId);                         // slot 2
@@ -569,7 +590,8 @@ public:
     virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
     virtual void slot19(); virtual void slot20(); virtual void slot21();
     virtual as_environment* get_environment();            // slot 22
-    virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
+    virtual void slot23(); virtual void slot24(); virtual void slot25();
+    virtual character* get_topmost_mouse_entity(float x, float y); // slot 26
     virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
     virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
     virtual void slot35(); virtual void slot36();
@@ -599,7 +621,7 @@ public:
     const matrix& get_world_matrix();
     void set_matrix(const matrix& value);
 
-    unsigned char unknown4[0x2c - 4];
+    unsigned char unknown12[0x2c - 12];
     weak_ptr<player> m_player;     // +0x2c
     unsigned char unknown34[0x3c - 0x34];
     weak_ptr<character> m_parent;  // +0x3c
@@ -739,24 +761,26 @@ void clear_disasm();
 
 class RenderFX {
 public:
-    struct Cursor;
+    struct Cursor {
+        Cursor() { y = 0; x = 0; rotation = 0; buttons = 0; }
+        float x, y;
+        float rotation;
+        int buttons;
+    };
 
     class Event {
     public:
         gameswf::character* character;   // +0
         const char* characterName;       // +4
         unsigned int type;               // +8
-        union {
-            unsigned char unknown12[24];
-            struct {
-                float x;
-                float y;
-                float z;
-                int unknown24;
-                int unknown28;
-                int controller;
-            } payload;
-        };
+        struct {
+            float x;
+            float y;
+            float z;
+            int unknown24;
+            int unknown28;
+            int controller;
+        } payload;
         bool consumed;                   // +36
         char characterPath[256];
     };
@@ -785,15 +809,11 @@ public:
         float scale;
     };
 
-    // The controller position is a three-float struct whose constructor assigns Y, X,
-    // then Z; only that order reproduces the retail store order.
-    struct Vec3 { Vec3() { Y = 0; X = 0; Z = 0; } float X, Y, Z; };
-
     // 40-byte controller record. Retail keeps out-of-line weak copies of the inline
     // Reset and destructor (as of DepthSearchData's Init and destructor below).
     class Controller {
     public:
-        Controller() : unknown12(0), enabled(true) { Reset(); }
+        Controller() : enabled(true) { Reset(); }
         __attribute__((noinline)) ~Controller() {}
         __attribute__((noinline)) void Reset()
         {
@@ -804,8 +824,7 @@ public:
             fifth.set_ref(0);
         }
 
-        Vec3 position;
-        int unknown12;
+        Cursor last;                                    // +0
         gameswf::smart_ptr<gameswf::character> first;   // +0x10
         gameswf::smart_ptr<gameswf::character> second;  // +0x14
         gameswf::smart_ptr<gameswf::character> third;   // +0x18 cursor
@@ -1276,8 +1295,10 @@ static const char activateAnimation[] = "activated";
 static const char focusOutAnimation[] = "focus_out";
 static const char hideAnimation[] = "hide";
 static const char showAnimation[] = "show";
-static const char focusInAnimation[] = "focus_in";
+static const char pressedAnimation[] = "pressed";
+static const char releasedAnimation[] = "released";
 static const char clickedAnimation[] = "clicked";
+static const char focusInAnimation[] = "focus_in";
 static const char sendEventFocusIn[] = "on_focus_in";
 static const char sendEventFocusOut[] = "on_focus_out";
 static const char sendEventClicked[] = "on_clicked";
@@ -2627,7 +2648,9 @@ void RenderFX::UpdateInput(int buttons, int index)
     gameswf::character* focused = controllers[index].first.get();
     if (!focused)
         return;
-    gameswf::smart_ptr<gameswf::character> current(focused);
+    // Inferred: the const. It gives this reference an instantiation of its own. With smart_ptr<character> GCC counts its
+    // destructor calls together with those of UpdateCursor and ~Controller, and no longer inlines the destructor here in the early pass.
+    gameswf::smart_ptr<const gameswf::character> current(focused);
     if (!buttons)
         return;
     gameswf::character* clicked = controllers[index].fourth.get();
@@ -2639,9 +2662,9 @@ void RenderFX::UpdateInput(int buttons, int index)
     event.payload.x = 0.0f;
     event.payload.z = 0.0f;
     event.payload.unknown24 = 0;
-    event.character = current.get();
+    event.character = focused;
     event.type = 3;
-    event.characterName = current->m_name.c_str();
+    event.characterName = focused->m_name.c_str();
     event.characterPath[0] = 0;
     event.consumed = false;
     event.payload.unknown28 = buttons;
@@ -2654,9 +2677,9 @@ void RenderFX::UpdateInput(int buttons, int index)
     float originX, originY;
     // Built in place, as in GetLocalPosition: the order of the loads below depends on it.
     unsigned int storage[6];
-    const gameswf::matrix& world = *new (storage) gameswf::matrix(current->get_world_matrix());
-    originX = world.m_[0][2];
-    originY = world.m_[1][2];
+    const gameswf::matrix& world = *new (storage) gameswf::matrix(focused->get_world_matrix());
+    originX = world.m_[0].v[2];
+    originY = world.m_[1].v[2];
     const bool horizontal = (buttons & 12) != 0;
     weightX = horizontal ? 1.0f : 10.0f;
     weightY = ((buttons & 1) || (buttons & 2)) ? 1.0f : 10.0f;
@@ -2669,8 +2692,8 @@ void RenderFX::UpdateInput(int buttons, int index)
     for (int i = 0; i < candidates.size(); ++i) {
         gameswf::character* candidate = candidates.m_buffer[i];
         gameswf::matrix matrix = candidate->get_world_matrix();
-        const float dx = (matrix.m_[0][2] - originX) * weightX;
-        const float dy = (matrix.m_[1][2] - originY) * weightY;
+        const float dx = (matrix.m_[0].v[2] - originX) * weightX;
+        const float dy = (matrix.m_[1].v[2] - originY) * weightY;
         const float distance = dx * dx + dy * dy;
         if (dy < 0.0f && __builtin_fabsf(dy) > 0.0f && distance < up.distance) {
             up.distance = distance;
@@ -2722,8 +2745,246 @@ void RenderFX::UpdateInput(int buttons, int index)
     }
     bool pressedAction = (buttons & 16) != 0;
     if (pressedAction && listener && !(inputBehavior & 0x40)) {
-        PlayAnim(current.get(), clickedAnimation, 0);
-        controllers[index].fourth.set_ref(current.get());
+        PlayAnim(focused, clickedAnimation, 0);
+        controllers[index].fourth.set_ref(focused);
+    }
+}
+
+// Starts a cursor event for a character with an empty payload.
+static inline void beginEvent(RenderFX::Event& event, gameswf::character* character, unsigned int type)
+{
+    event.payload.y = 0.0f;
+    event.payload.x = 0.0f;
+    event.payload.z = 0.0f;
+    event.payload.unknown24 = 0;
+    event.type = type;
+    event.character = character;
+    event.characterName = character->m_name.c_str();
+    event.characterPath[0] = 0;
+    event.payload.unknown28 = 0;
+    event.consumed = false;
+}
+
+// Inferred: trace and CursorTrace. They follow only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but makes its branch less likely.
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+template <typename T>
+struct CursorTrace {
+    static void event() {}
+    // A controller takes cursor input unless it is disabled, has no context, or waits for an animation.
+    static bool isActive(const RenderFX* movie, int index)
+    {
+        if (movie->controllers[index].enabled) {
+            trace(CursorTrace::event);
+            if (!movie->context)
+                return false;
+            return !((movie->inputBehavior & 0x20) && movie->controllers[index].fourth.get());
+        }
+        return false;
+    }
+};
+extern template struct CursorTrace<int>;
+
+// Inferred: with plain operands GCC joins the three button flags of UpdateCursor without branches.
+static inline bool isDown(int buttons)
+{
+    return buttons != 0;
+}
+
+// Applies a cursor state to one controller: moves the cursor clip, finds the character under the
+// cursor, and turns the changes of button and hit into focus, roll, drag, press and release events.
+void RenderFX::UpdateCursor(Cursor& cursor, int index)
+{
+    if (static_cast<unsigned int>(index) >= 4)
+        return;
+
+    const float lastY = controllers[index].last.y;
+    const float lastX = controllers[index].last.x;
+    const int lastButtons = controllers[index].last.buttons;
+    controllers[index].last = cursor;
+
+    const float cursorY = cursor.y;
+    const float cursorX = cursor.x;
+    gameswf::point position(cursorX, cursorY);
+    root->set_mouse(position);
+    root->m_controller = index;
+    root->screen_to_logical(position);
+    const float x = position.x;
+    const float y = position.y;
+
+    if (controllers[index].third.get()) {
+        gameswf::matrix matrix;
+        matrix.concatenate_translation(x * 20.0f, y * 20.0f);
+        matrix.set_scale_rotation(1.0f, 1.0f, cursor.rotation);
+        controllers[index].third->set_matrix(matrix);
+    }
+
+    if (CursorTrace<int>::isActive(this, index)) {
+        root->notify_mouse_state(static_cast<int>(x), static_cast<int>(y), 0);
+
+        const bool pressed = isDown(cursor.buttons) && !isDown(lastButtons);
+        const bool released = !isDown(cursor.buttons) && isDown(lastButtons);
+        const bool moved = isDown(cursor.buttons) && (cursor.x != lastX || cursor.y != lastY);
+
+        gameswf::smart_ptr<gameswf::character> target((inputBehavior & 4)
+            ? gameswf::smart_ptr<gameswf::character>(root->m_flash_root)
+            : gameswf::smart_ptr<gameswf::character>(context));
+        gameswf::smart_ptr<gameswf::character> hit(target->get_topmost_mouse_entity(x * 20.0f, y * 20.0f));
+        gameswf::smart_ptr<gameswf::character> previous(controllers[index].first.get());
+
+        if (!controllers[index].fifth.get()) {
+            const int behavior = inputBehavior;
+            const bool ignoresHover = (behavior & 0x10) != 0;
+            // The | is inferred from retail's branches.
+            if ((pressed | !ignoresHover) || (ignoresHover && (behavior & 0x80) && hit.get()))
+                SetFocus(hit.get(), index);
+        } else {
+            if ((inputBehavior & 0x80) && hit.get())
+                SetFocus(hit.get(), index);
+        }
+        if (pressed || released) {
+            if (controllers[index].first.get() != controllers[index].fourth.get())
+                controllers[index].fourth.set_ref(0);
+        }
+        if (controllers[index].fifth.get() && !CanHandleMouseEvent(controllers[index].fifth.get()))
+            controllers[index].fifth.set_ref(0);
+
+        if (previous.get() != controllers[index].first.get()) {
+            if (controllers[index].second.get() && CanHandleMouseEvent(controllers[index].second.get())) {
+                const gameswf::point point = GetLocalPosition(controllers[index].second.get(), x, y);
+                Event event;
+                beginEvent(event, controllers[index].second.get(), 9);
+                event.payload.controller = index;
+                event.payload.unknown24 = cursor.buttons;
+                event.payload.x = point.x;
+                event.payload.y = point.y;
+                if (listener->CanHandleEvent(event))
+                    SendEvent(event);
+            }
+            if (hit.get() && CanHandleMouseEvent(hit.get())) {
+                const gameswf::point point = GetLocalPosition(hit.get(), x, y);
+                Event event;
+                beginEvent(event, hit.get(), 8);
+                event.payload.controller = index;
+                event.payload.unknown24 = cursor.buttons;
+                event.payload.x = point.x;
+                event.payload.y = point.y;
+                if (listener->CanHandleEvent(event))
+                    SendEvent(event);
+            }
+        }
+
+        if (moved && controllers[index].first.get()) {
+            if (controllers[index].first.get() == controllers[index].second.get()
+                && hit.get() != controllers[index].first.get()
+                && CanHandleMouseEvent(controllers[index].first.get())) {
+                Event event;
+                beginEvent(event, controllers[index].first.get(), 11);
+                event.payload.controller = index;
+                const gameswf::point point = GetLocalPosition(controllers[index].first.get(), x, y);
+                event.payload.unknown24 = cursor.buttons;
+                event.payload.x = point.x;
+                event.payload.y = point.y;
+                if (listener->CanHandleEvent(event))
+                    SendEvent(event);
+            }
+            if (controllers[index].second.get() != controllers[index].first.get()
+                && hit.get() == controllers[index].first.get()
+                && CanHandleMouseEvent(controllers[index].first.get())) {
+                Event event;
+                beginEvent(event, controllers[index].first.get(), 10);
+                event.payload.controller = index;
+                const gameswf::point point = GetLocalPosition(controllers[index].first.get(), x, y);
+                event.payload.unknown24 = cursor.buttons;
+                event.payload.x = point.x;
+                event.payload.y = point.y;
+                if (listener->CanHandleEvent(event))
+                    SendEvent(event);
+            }
+        }
+        controllers[index].second.set_ref(hit.get());
+
+        gameswf::smart_ptr<gameswf::character> focus(controllers[index].first.get());
+        if (focus.get() && CanHandleMouseEvent(focus.get())) {
+            const gameswf::point input(x * 20.0f, y * 20.0f);
+            gameswf::point point;
+            const gameswf::matrix world = focus->get_world_matrix();
+            gameswf::matrix inverse;
+            inverse.set_inverse(world);
+            inverse.transform(&point, input);
+            if (pressed) {
+                if (!(inputBehavior & 1) && !hit.get()) {
+                    ResetFocus(index);
+                } else {
+                    if (!(inputBehavior & 0x40))
+                        PlayAnim(focus.get(), pressedAnimation, 0);
+                    Event event;
+                    beginEvent(event, focus.get(), 4);
+                    event.payload.controller = index;
+                    event.payload.unknown24 = cursor.buttons;
+                    event.payload.x = point.x;
+                    event.payload.y = point.y;
+                    SendEvent(event);
+                    controllers[index].fifth.set_ref(focus.get());
+                }
+            } else if (released) {
+                if (!(inputBehavior & 1) && hit.get() != focus.get()) {
+                    Event event;
+                    beginEvent(event, focus.get(), 7);
+                    event.payload.controller = index;
+                    event.payload.unknown24 = cursor.buttons;
+                    event.payload.x = point.x;
+                    event.payload.y = point.y;
+                    SendEvent(event);
+                    ResetFocus(index);
+                } else {
+                    Event event;
+                    beginEvent(event, focus.get(), 6);
+                    event.payload.controller = index;
+                    event.payload.unknown24 = cursor.buttons;
+                    event.payload.x = point.x;
+                    event.payload.y = point.y;
+                    if (listener->CanHandleEvent(event)) {
+                        bool animated = false;
+                        if (!(inputBehavior & 0x40)) {
+                            animated = PlayAnim(focus.get(), releasedAnimation, 0);
+                            if (!animated)
+                                animated = PlayAnim(focus.get(), clickedAnimation, 0);
+                        }
+                        SendEvent(event);
+                        if (animated) {
+                            controllers[index].fourth.set_ref(focus.get());
+                        } else {
+                            Event click;
+                            beginEvent(click, focus.get(), 2);
+                            click.payload.controller = index;
+                            click.payload.x = point.x;
+                            click.payload.y = point.y;
+                            SendEvent(click);
+                        }
+                    }
+                }
+                controllers[index].fifth.set_ref(0);
+            } else if (moved) {
+                if (!(inputBehavior & 0x40)) {
+                    Event event;
+                    beginEvent(event, focus.get(), 5);
+                    event.payload.controller = index;
+                    event.payload.unknown24 = cursor.buttons;
+                    event.payload.x = point.x;
+                    event.payload.y = point.y;
+                    SendEvent(event);
+                }
+                controllers[index].fifth.set_ref(focus.get());
+            } else if (!(inputBehavior & 1) && !hit.get() && !controllers[index].fifth.get()) {
+                ResetFocus(index);
+            }
+        }
     }
 }
 

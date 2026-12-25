@@ -1,13 +1,84 @@
-# RenderFX::UpdateCursor (nonmatching)
+# RenderFX::UpdateCursor
+
+## Update 2026-12-26 (r45-w7): artificial source removed, still exact
+
+Five changed forms were compiled, with dumps, and compared with the matched object section by section. The landed form is C4. The linked unit
+`tu-menufx` is exact with it (136 symbols).
+
+| Form | Change to the matched source | Result |
+| --- | --- | --- |
+| C1 | Guard as two late helpers without `trace` (`isActive` calls `canTakeInput`), literal scales | block order of the guard wrong, 2412 bytes; event 10 compare turned round |
+| C2 | No `testCursor`, literal scales, `smart_ptr` for `CursorReference` (its destructor reads the pointer into a local) | `UpdateCursor` exact, `UpdateInput` changed |
+| C3 | No `testCursor`, literal scales, `CursorReference` kept | only the event 10 compare is turned round |
+| C4 | As C2 with the unchanged `smart_ptr`; the reference in `UpdateInput` is a `smart_ptr<const character>` | whole unit exact |
+| C5 | As C4, `matrix` as `float m_[2][3]`, `\|\|` in the hover test | only `UpdateCursor` changed, 2396 bytes, both changes visible |
+
+Removed:
+
+- **`testCursor`.** `isActive` contains a call and its template is `extern`, so GCC inlines it late without the function pointer.
+- **The scales read from the matrix.** They only added two released SSA names (44 and 45) in front of the ones that PRE takes for `second` and `first`.
+  With `smart_ptr` the late inlined destructors give such names too, `second` gets 634 and `first` 427 (C4), and the literals 1.0f are exact.
+- **`CursorReference`.** `UpdateCursor` is exact with the ordinary `smart_ptr<character>`. The cause was only in `UpdateInput`: the early inliner
+  adds 2 instructions for each destructor call in the unit and saves about 14 for the function itself. `~Controller` has 5 calls, `UpdateInput` 2 and `UpdateCursor` 4,
+  which is too many. `UpdateInput` now has its own instantiation, `smart_ptr<const character>`. This is inferred too, but it needs no class of its own.
+
+Still needed:
+
+- **`trace` and `CursorTrace`.** The block simulator gives retail's order only if the way on after the test of `enabled` has 39 to 49 percent
+  (29, 50, 55, 61 and 71 percent fail, with several estimates for the later tests). One `if` in the function gives 50 percent, and so does an ordinary inline member,
+  because GCC inlines it before it estimates the branches (seen in C1, where both helpers were inlined early). An early return alone gives 61 and
+  a call alone 29. Only both together, in a helper that is inlined late, give 39. A second helper in place of the empty `trace` is too small to be inlined late.
+- **`|` in the hover test.** With `||` a third test of `ignoresHover` stays (`cmp r1, #0`), as in form 32. Without the second use of `ignoresHover` the inverted bit is folded (form 31, not repeated).
+- **Rows of `matrix` as structs.** With `float[2][3]` the loads and stores of the first matrix and of `inverse` are scheduled differently
+  (+0x9a to +0xa0, +0xb4, +0xe8, +0x122, +0x484, +0x4b8). No other function of the unit depends on it.
+- **`isDown`.** Not tested again.
+
+A lead that was not followed: retail probably had `smart_ptr<character>` in `UpdateInput` as well. Then its destructor is inlined late there, the frequencies rise
+(the block with the weights has 278 instead of 195), and the named bools of the matched `UpdateInput`, which are inferred, may be the wrong model.
+
+## Update 2026-12-26 (r44-w6): matched
+
+The function (0x3b403c, 2392 bytes) is selected in `tu-menufx` and exact in the linked unit, with attempt 48 (6 in this visit).
+The rest of this file is the history of the earlier attempts; the saved source and patches it names have been removed and
+are in the history of this branch, last in commit 8fbb9c2e.
+
+| Attempt | Change | Size | Aligned rows that differ | Differing bytes outside relocations |
+| ---: | --- | ---: | ---: | ---: |
+| 43 | `pressed`, `released` and `moved` as joined conditions with plain operands; early return for a missing context in the guard | 2408 | 452 | 1823 |
+| 44 | 43 with the operands read through the inline `isDown()` | 2392 | 75 | 1153 |
+| 45 | 44 with locals `x` and `y`, `second` read first in the event 10 test, first matrix from a helper by value | 2352 | 523 | 1868 |
+| 46 | 45 without the helper, rows of `matrix` as structs | 2392 | 41 | 1123 |
+| 47 | 46 with a plain `inverse` instead of placement new, event 10 test as `second != first` | 2392 | 41 | 1123 |
+| 48 | 47 with the scales read back from the identity matrix | 2392 | 32 | 0 |
+
+The 32 rows of attempt 48 are relocated fields and literal pool words, which the object comparison does not resolve. The first
+build of 46 stopped at a declaration error (`UpdateInput` indexes the matrix too) and is not counted separately.
+
+- **Button flags.** With plain operands GCC joins `a && b` into `&` and the branches are lost. Through an inline function they stay,
+  and the false block of `pressed` is threaded in `vrp1` and `dom1`. This gives the block frequencies that the two `released`
+  blocks and the merged `add_ref` calls need. The early return for the context raises the frequency of the path after it.
+- **Slots of x and y.** Both have the same frequency, so the lower pseudo register gets the first slot. `x` is declared before `y`.
+- **First matrix.** With `float m_[2][3]` the alias information of each access names the local variable, and the stores are scheduled
+  differently. With an array of row structs the base is unknown, as retail's order needs, and 1.0 is still folded.
+- **Event 10 test.** GCC orders the operands of `first != second` by the numbers of its temporaries. In attempt 47 PRE gave
+  `second` 642 and `first` 646, in attempt 48 `first` 262 and `second` 638, and only the second order gives retail's compare.
+- **Placement new for `inverse`** has no effect any more: 46 and 47 have the same differing bytes. It was removed.
+
+Inferred, because retail shows only their effect: `CursorReference`, `trace`, `CursorTrace` and `testCursor`, `isDown`, the row
+struct of `matrix`, the `|` in the hover test, and the two scales read from the matrix. The last one is the weakest: it was
+chosen only for the numbering of the temporaries, and the original source most likely had another cause for it. No attempt was
+left to test whether the older ones (`CursorReference`, the trace helpers, the `|`) are still needed.
+
+## Earlier attempts
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
-- Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
+- Source (removed after the match): `RenderFXUpdateCursor.cpp`, a fragment for `src/game/rendering/menufx.cpp`.
 - Attempts: 42 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5, 2, 6 and 6 on 2026-12-26). Parked. Start from attempt 42
-  ([patch](RenderFXUpdateCursor-attempt42.patch)) and read "Round 43". The older saved forms are attempt 34
-  ([patch](RenderFXUpdateCursor-attempt34.patch)), attempt 14
-  ([patch](RenderFXUpdateCursor-attempt14.patch)), attempt 21 ([patch](RenderFXUpdateCursor-attempt21.patch)) and attempt 27
-  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. The start of round 42 was attempt 29
-  ([patch](RenderFXUpdateCursor-attempt29.patch)), which has the bytes of 27 and keeps `UpdateInput` exact.
+  (`RenderFXUpdateCursor-attempt42.patch`) and read "Round 43". The older saved forms are attempt 34
+  (`RenderFXUpdateCursor-attempt34.patch`), attempt 14
+  (`RenderFXUpdateCursor-attempt14.patch`), attempt 21 (`RenderFXUpdateCursor-attempt21.patch`) and attempt 27
+  (`RenderFXUpdateCursor-attempt27.patch`), all against `menufx.cpp` with the matched `UpdateInput`. The start of round 42 was attempt 29
+  (`RenderFXUpdateCursor-attempt29.patch`), which has the bytes of 27 and keeps `UpdateInput` exact.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 

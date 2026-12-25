@@ -1,9 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 42, 2026-12-26, 38 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+**Current state (round 46, 2026-12-26, 51 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
 2788 bytes as in retail, 2086 differing, 285 marked lines. **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its verification.**
-`PhysicUpdateManagedBroadPhase.patch` is attempt 38, on top of the present unit: 2820 bytes, 1599 raw bytes differing, all 94 calls of retail. The code agrees with retail from the start to 0x3f0
-apart from register numbers and two exchanged stack slots. See "Round 42" at the end; the sections before it describe the older forms.
+`PhysicUpdateManagedBroadPhase.patch` is attempt 49, on top of the present unit: 2808 bytes, 1501 raw bytes differing, 124 marked lines (58 with registers masked). See "Round 46" at the end; the
+sections before it describe the older forms, and round 46 corrects two statements of round 45.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -356,7 +356,7 @@ as in round 40.
 | 35 | attempt 22, the form of the unit, rebuilt with dumps. This repeats an old form; it counts because it is not the saved form | 2788 | 2481 | 449 | 326 |
 | 36 | as 33; plain `segmentOf`; the owner test of the ground branch written out in a nested `if`; the owner test of the ceiling branch written out, with a trace at the start of the branch; the character arm first in the water part | 2800 | 2478 | 497 | 392 |
 | 37 | as 36; no trace in the ceiling branch, `!pair.flagB` tested again there and in front of the first water test | 2810 | 2531 | 288 | 200 |
-| 38 (**patch**) | as 37; the second `flagB` test as its own `if`; the water part and the car roof part in static functions with one caller each, the vehicle arm first; `marginOf` as a template | 2820 | 1599 | 207 | 96 |
+| 38 | as 37; the second `flagB` test as its own `if`; the water part and the car roof part in static functions with one caller each, the vehicle arm first; `marginOf` as a template | 2820 | 1599 | 207 | 96 |
 
 Causes that these forms confirmed in the object code or the dumps (none of them is proved by a match):
 
@@ -381,3 +381,136 @@ Next step: find what keeps r7 from the constant 0x90 in the outer region; a sour
 
 Tools checked: aligned listing, call targets (94 of 94), profile, block order and allocation dumps, block order and slot simulators, order of the temporaries. Two attempts of the visit stay unused, because no
 form was found that the dumps predict to remove one of the remaining differences. `PairTrace`, `marginOf`, `updateWaterLevel`, `updateRoofHeight` and the repeated `flagB` tests are inferred.
+
+## Round 43, 2026-12-26 (r43-w7): six attempts, 44 in total, parked at the limit
+
+Attempt 38 was rebuilt unchanged with dumps first (2820 bytes, the same counts as in round 42). The marked lines are counted as in round 40.
+
+| Total | Form | Bytes | Raw bytes differing | Marked, exact | Marked, masked |
+|---|---|---|---|---|---|
+| 38 | rebuilt for comparison, no attempt | 2820 | 1599 | 207 | 96 |
+| 39 (**patch**) | as 38; `isWaterSegment` of the matched `isIntersectingZ` at all three water tests instead of `isWater`; the height test of the ceiling branch as a nested `if` behind the owner test | 2808 | 1543 | 148 | 73 |
+| 40 | as 39; the water part and the car roof part written in the function itself, the character arm first | 2808 | 1594 | 159 | 85 |
+| 41 | as 40; the segment lookup written as in the matched `isIntersectingZ`, without `segmentOf` and `findExt` | 2808 | 1594 | 159 | 85 |
+| 42 | as 41; `const int intersecting` with `else if (!intersecting)`; the three roof tests as one positive condition and no trace in front of the store of the car height | 2804 | 1575 | 196 | 103 |
+| 43 | as 41; the box test of the car roof with four early `return false` | 2808 | 1617 | 162 | 84 |
+| 44 | as 41; the water part in `updateWaterLevel` again, the car roof part still in the function itself | 2808 | 1543 | 149 | 75 |
+
+What these forms show (none of it is proved by a match):
+
+1. **`isWaterSegment` settles the margin of 30.** Its separate false returns leave the guarded block with the frequency of the first one: 20 instead of 101 for the first part of the pair loop, 6 instead of 29
+   for the margin of 30. Retail's order there (12, 15, 148, 16, 17, 147, 57) and the missing copy of block 13 follow.
+2. **The nested height test** leaves that test with frequency 1 and puts the block for type 5 at the end, as in retail.
+3. **Point 4 of round 42 is doubtful.** With the water part in the function itself and the character arm first, both arms have retail's slots (0xa0 and 0x94), address registers and instruction order; only
+   their places differ. With `updateWaterLevel` the slots agree, but r2 and r3 are exchanged. What is missing is the reason why the vehicle arm follows the `isCharacter` test.
+4. `segmentOf` and `findExt` are not needed: attempts 40 and 41 have the same counts and the same listing differences.
+5. Whether the car roof part is a separate function changes only the stack slots, not its registers. Retail has 0xa0 and 0x94 for the water part and 0x88 for the car roof. Both parts in the function itself
+   (attempts 40 and 41) or both in static functions (attempt 39) give these slots; attempt 44 mixes the two and gets 0x94, 0x88 and 0xa0.
+6. An `int` for the result of the height test avoids the `eors` of attempt 20 and gives the refilter loop the same code as the `continue` form. The table stays in r8 and 0x90 in r7.
+
+A small unrelated test file, read through the profile dump and the object code: a plain `return;` in a void function gives no early return estimate; named locals in two arms share one stack slot, while
+unnamed temporaries get one each. So the two slots of the water part are temporaries.
+
+Remaining differences of attempt 39 (block numbers of the dump of attempt 38):
+
+- `getGroundHeight` (38) and `isInWater` (75) still tie at 388. The simulator gives retail's order of the water arms with 38 at 387 or less, or with 75 at 522 and the vehicle arm at 816, which means a water part twice as frequent and
+  39 percent for "is a character". No natural source for either is known.
+- End of the function: retail has the block at 0xa9e (`distance >= 0`) before the one at 0xab0, ours has it behind. In the simulator one set of assumed frequencies gives the whole order: 75 at 776, 72 at 551, 15 at 19, 16 at 7,
+  18 at 4, 19 at 3, 56 at 35, 57 at 10, 58 at 2, 65 at 9, 66 at 2, 133 at 6, 139 at 2.
+- The margin is in r9 in retail and in r10 here. The slots 0x24 and 0x28 in the ground store are exchanged.
+- Refilter loop (0x55c to 0x6bc) and car roof part (0x8a8 to 0xa54): registers and spills, as in round 42. In retail the info array and the shape pointer of the roof part have r5, and the slot count has r10.
+
+Next step: a source form that makes the vehicle arm follow the `isCharacter` test with the water part in the function itself, checked in the simulator before the compile. Attempt 41 is the simplest source to start
+from; `isWaterSegment` and the nested height test should stay.
+
+Tools checked: aligned listing, call targets (94 of 94 for attempts 39 and 44; not run for the others), profile, block order and allocation dumps, block order simulator. `PairTrace`, `marginOf`, `updateWaterLevel`,
+`updateRoofHeight`, `isWaterSegment` and the repeated `flagB` tests are inferred.
+
+## Round 45, 2026-12-26 (r45-w5): three of five attempts, 47 in total, parked
+
+Attempt 39 was rebuilt unchanged with dumps first, with the counts of round 43. The function has no counterpart in the WCH project.
+
+| Total | Form | Bytes | Raw bytes differing | Marked, exact | Marked, masked |
+|---|---|---|---|---|---|
+| 45 | as 41; the three corners written `origin + ground->getVertices()[n]`; the arms of `marginOf` exchanged | 2808 | 1588 | 153 | 85 |
+| 46 | as 45; `const float margin = isVehicle(owner) ? 30.0f : 40.0f` in the function itself, without `marginOf` and its trace | 2816 | 1639 | 158 | 93 |
+| 47 (**patch**) | as 39; the corners as in 45 | 2808 | 1537 | 142 | 73 |
+
+What these forms show (none of it is proved by a match):
+
+1. **The slots 0x24 and 0x28 are solved.** The vector operator of Box2D gives them. The two values have equal spill cost, and the tie is broken by the pseudo number; inside the inlined operator the two sums are
+   numbered in the reverse order. The whole ground store now agrees with retail. The operator was already in the file; no shared declaration changed.
+2. The order of the arms in `marginOf` has no effect. The block of 30 stays in front of the block of 40, because the empty trace call keeps it as a block of its own that is inserted first. The reload
+   registers of retail (r1 for 40, r2 for 30) fit the opposite order.
+3. Without the trace (attempt 46) the block behind the margin has a lower frequency (28 instead of 38), the block order of the first part changes, the margin stays in r10 and the file grows by 8 bytes. The
+   traced helper stays for now, although it is not a natural source.
+
+Simulator results for the water part, with the character arm first in the source as the slots require (block 75 is `isInWater`, 72 `isVehicle`, 38 `getGroundHeight`):
+
+- The tie has a simple cause: 38 is 2676 * .5 * .29 and 75 is 2676 * .29 * .5, both 388.
+- Retail's order needs 75 above 38 and also an estimate below about 47 percent for "is a character". 522 for 75 and 816 for 72 work (water test 50 percent, character 39 percent). With 388 and 950 the order works
+  only if 38 is 387 or less; 669 and 669 keep the character arm first. 551 with 391 or 1349 works only while just block 38 is lowered to 225; with the whole ground part scaled to fit, at least six other places
+  go wrong, so this pair is ruled out.
+- 39 percent is the early return estimate, which exists only in a function that is inlined late, and there the temporaries ascend (attempts 38, 39 and 44: r2 and r3 exchanged). No natural source gives both.
+- Separate water and ground tests in either order, and a single `else if` for the water test, do not help: they keep the tie or raise 38 to 551.
+
+Simulator results for the end of the function (0xa9e before 0xab0), with the water values 522 and 816. In the values searched, the full order appears only with all of these together: `height < maxHeight` and "not a
+vehicle" in the ceiling branch at about 21 percent (call and early return joined); the repeated `flagB` test kept; in the first part of the loop, the test behind `Max - margin < Min` at 61 to 71 percent instead of 50;
+and the block behind the margin at 49 to 62 (57 to 62 for 61 percent) instead of 38. A higher frequency of that last block would also fit the margin register: the pointer to the temporary must cost more than the
+margin (now 24 against 40) to be coloured first.
+
+Remaining differences of attempt 47: the water arms (0x3f2 to 0x442), the block at 0xa9e, the margin (r9 in retail, r10 here), the refilter loop (0x55c to 0x6bc) and the car roof part (0x8a8 to 0xa54).
+
+Refilter loop: in retail the table is in r7 and 0x90 in r8; here 0x90 takes r7 in the outer region of the allocation dump and the table is left with r8. The other constants have the same places in both (1 in r11, 300 in
+r10, 0x40 in r6, one table offset in r9 and the other at sp+8), but retail loads 0x90 first and 1 later, ours loads 1 first. In retail r7 must be taken or refused when 0x90 is coloured. No source form for that is known.
+
+Next step: a natural source that gives "is a character" about 39 percent, or a lower frequency for `getGroundHeight`, while the temporaries stay in the function itself; and a source that raises the block behind the
+margin to 49 to 62. Both can be checked in the simulator. Two attempts stay unused, because no form is predicted to remove a remaining difference.
+
+Tools checked: aligned listing, call counts (94 and 94), profile, optimized, block order and allocation dumps, block order simulator (`bbro_zero.py`; its order equals the compiled one for attempt 39). `PairTrace`,
+`marginOf`, `updateWaterLevel`, `updateRoofHeight`, `isWaterSegment` and the repeated `flagB` tests are inferred.
+
+## Round 46, 2026-12-26 (r46-w4): four of six attempts, 51 in total, parked
+
+Attempt 47 was not rebuilt; its dumps of round 45 were still there and its source was the same. The marked lines are counted as in round 40.
+
+| Total | Form | Bytes | Raw bytes differing | Marked, exact | Marked, masked |
+|---|---|---|---|---|---|
+| 48 | as 47, without `updateWaterLevel`; the result of the water test in a flag set behind `TestPoint`; the water part as an own `if (flag)` with `const bool character`, the vehicle arm as `if (!character && ...)` | 2796 | 2317 | 277 | 146 |
+| 49 (**patch**) | as 48; the ground part tests its own `const bool water`, the water part tests a second flag `inWater` | 2808 | 1501 | 124 | 58 |
+| 50 | as 49; one condition `!pair.flagB && !isWaterSegment(segment)` in the first part of the pair loop instead of two nested `if`s | 2802 | 2534 | 278 | 220 |
+| 51 | as 49; no repeated `flagB` test in the first part, and `if (pair.flagC) { if (...) } else if (...)` there | 2788 | 2541 | 260 | 197 |
+
+What these forms show (none of it is proved by a match):
+
+1. **The water arms are solved.** From 0x3ce to 0x44e attempt 49 agrees with retail in order, slots (0xa0 and 0x94) and registers. Two things were needed:
+   - `if (character) {...} if (!character && ...) {...}` instead of an `else`. The second arm is then a join and gets no call estimate, so "is a character" has 29 percent. The statement of round 45 that
+     39 percent is needed was wrong: any value below about 47 percent works if `isInWater` is more frequent than `getGroundHeight`.
+   - The water test behind the `if` of `TestPoint` instead of behind a `continue`. `isInWater` and `isVehicle` then have 450 against 388 for `getGroundHeight`, and the tie is gone.
+2. **Which pass threads the second water test matters.** With one flag for both tests (attempt 48) vrp1 threads both tests in one pass, and the copied `isCharacter` block keeps the estimated edge frequency (1338). The
+   water part then moves in front of the ground store. With `const bool water` tested as `!water` and a second flag (attempt 49) the second test is threaded later and the block has 637, as retail's order needs.
+3. **The repeated `flagB` test must be an `if` of its own.** In one condition with the water test (attempt 50) the block behind it falls to frequency 0 instead of 20, and the 30 of the margin moves.
+4. **The ceiling part tests `flagC` again.** An `else` without the second test (attempt 51) puts the ground part of the first section in front, which retail does not do. The size of 2788 is a coincidence.
+5. **The margin register, corrected.** The allocation dump shows the order r8, r10, r9, r11. The first value that is coloured gets r10, so retail coloured the pointer to the temporary (0xdc) before the margin. The pointer
+   has three references and the margin five, and every block below frequency 20 counts as 1. The pointer therefore comes first only if its block (behind `MinEdge.Z < m_maxHeight`) has a frequency of 20 or more, while
+   the blocks of the margin stay below 20. Here it has 4 (attempt 49), 8 (attempt 50) and 11 (attempt 51). This is calculated from the dumps; no form has reached it. The 49 to 62 of round 45 for the block
+   behind the margin come from the block order alone and are not enough for the register: with the present estimates about 190 is needed there. No set of estimates was found that gives both.
+
+Simulator, with the water values of attempt 49. Two places of the block order are left, both around the block at 0xa9e. The full order appears for example with 60 for the block behind the margin and 20 in front of it, 29
+percent for the margin of 30 (or 55, 11 and 50 percent), one of the two tests behind `flagC` at 50 percent, 71 percent for the test behind `Max - margin < Min`, and in the ceiling branch 21 percent both for `height < maxHeight`
+and for one of the two owner tests. The simulator did not foresee the leftover of 0 in attempt 50, because the frequencies left by threading are an input and were estimated wrongly.
+
+Refilter loop, from the allocation dump: the constants 0x90, 1 and 0x40 keep the register of the outer region (r7, r11, r6), while the constant 300 and the two table offsets are coloured again inside the loop. The difference
+is probably that the first three are set by one instruction and so count as equivalent to a constant; 300 is built with two. If 0x90 were coloured again in the loop, the table would come first and take r7, and 0x90 would get
+r8, as in retail. So retail's 0x90 probably had no constant equivalence. This is a hypothesis; no source form for it is known, and none was tried.
+
+Car roof part: retail colours the info array before the slot count. In the dump the array has cost 288 (priority 26) and the count 336 (priority 33). The array has only one use, the store of the height, so that block would need
+a frequency of about 11 instead of 1. The pointer comparison and the call together give 7 percent for the whole block in front of it. No form was tried.
+
+Remaining differences of attempt 49: the margin (r9 in retail, r10 here, 0xd2 to 0x13e), the refilter loop (0x55c to 0x6bc), the car roof part (0x80e to 0xa78) and the block at 0xa9e.
+
+Next step: a source form for the refilter loop in which 0x90 is not a plain constant for the allocator, and one that makes the store of the car height more frequent. Two attempts of the visit stay unused, because no form is
+predicted to remove a remaining difference.
+
+Tools checked: aligned listing, call targets (94 of 94 for attempt 49; not run for the others), profile, block order, vrp1 and allocation dumps, block order simulator (`bbro_zero.py`). No linked run was made, because no form
+matches. `PairTrace`, `marginOf`, `updateRoofHeight`, `isWaterSegment`, the repeated `flagB` tests, `inWater` and `character` are inferred.
