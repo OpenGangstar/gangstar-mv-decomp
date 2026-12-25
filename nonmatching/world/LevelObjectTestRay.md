@@ -15,6 +15,42 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r37-w7): attempts 24 to 26, parked
+
+Total attempts: 26. **The saved source is now attempt 26** (7908 bytes, the size of retail). Attempt 23 was rebuilt unchanged with dumps first (7944 bytes).
+
+"Lines" counts the listing lines that differ after alignment, registers and stack offsets included. "Equal" counts aligned instructions with registers, stack offsets and literals ignored, of
+3369 in retail. Both scripts are new in this round, so compare the numbers only within this table.
+
+| Form | Bytes | Lines | Equal | Change |
+| --- | ---: | ---: | ---: | --- |
+| 23 | 7944 | 1503 | 2767 | Base. |
+| 24 | 7948 | 1468 | 2778 | No `nearest` copy: the final test is `if (closest > fraction) { closest = fraction; ... }`, and the arms no longer assign `closest`. |
+| 25 | 7888 | 1360 | 2833 | Form 24 with empty late calls at the start of the back-hit arm and in front of the two tests of `position.Z + step.Z` that stand in the `else` of `backHit`. |
+| 26 | 7908 | 1370 | 2835 | Form 25 with a second, redundant `if (backHit)` around the back-hit arm. Saved here. |
+
+What is settled now (from dumps and the comparison, not from a match):
+
+- **Direction of the closest test.** Form 24 gives retail's compare direction and structure at +0xa9a and nearly all of +0xb00 to +0xbff. The open question of the last section is answered: no copy.
+- **Back-hit code, +0xcc2 to +0xd5d.** In form 26 it has retail's instructions, registers and block order, with other numbers for spill slots. The three copies of the `IntersectRayCapping`
+  arguments that retail merges at +0xd36 are merged as well. Two pseudos compete for sl here: `step.Z` and the exit height. The allocator spills the one with the lower priority first (memory cost
+  divided by the conflicts that are left), and in a tie the one with the lower cost. With the block at 62 of 10000 the exit height wins sl, at 36 (form 25) too. The calculation gave the tie, and so
+  retail's choice, for 10 to 29 and for 40 to 49. Form 26 has 18 and confirms it. The merge of the argument blocks follows, because reload then picks the same registers in each copy.
+
+What is left:
+
+- Numbers of many spill slots, already from the prologue on. They follow from use frequencies, so they depend on the remaining estimates.
+- The tests at +0x138c should have a higher frequency than the test at +0x13e2, which has about 13 to 15 in retail's order. This fits a back-hit block of 40 to 49 better than one of 18.
+  That needs 33 to 40 percent for `backHit` where the hit block has 123. No spelling is known: 39 percent needs a call and an early return, and the arm is inside the loop.
+- The blocks for `step.Z <= 0` (+0xeb8), for a missing owner (+0xfd4, +0xfde) and the case order at +0xe06 are as in the last section.
+- A beam search over the estimates of all branches of form 25, with the block order simulator, reached 124 of 143 retail neighbours (118 without a change). It needed four changes at once that no known
+  source gives, so it is not a justified form.
+
+Tools checked: the late inlined call and the redundant test (both used), a named `bool` condition (the arms test single hit flags), an early return in a late helper (needs the arm itself in the helper, and the arm has
+`continue` and changes six locals).
+
+Next: rebuild form 26 and look at the order of the spill slots, now that the structure up to +0xd5d agrees. Do not compile the forms in the tables again.
+
 ## Update 2026-12-26 (r36-w7): attempts 19 to 23, parked
 
 Total attempts: 23. **The saved source is now attempt 23** (7944 bytes, 5611 differing bytes). The older sections below describe attempt 14 and earlier. `LevelObjectTestRayForm16.patch`

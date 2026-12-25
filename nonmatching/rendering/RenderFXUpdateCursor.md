@@ -2,8 +2,9 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 20 (6 in the first visit, 6, 4 and 4 on 2026-12-25). Parked. The best form is attempt 14, saved as
-  [RenderFXUpdateCursor-attempt14.patch](RenderFXUpdateCursor-attempt14.patch) against `menufx.cpp` with the matched `UpdateInput`.
+- Attempts: 23 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3 on 2026-12-26). Parked. The best forms are attempt 14, saved as
+  [RenderFXUpdateCursor-attempt14.patch](RenderFXUpdateCursor-attempt14.patch), and attempt 21, saved as
+  [RenderFXUpdateCursor-attempt21.patch](RenderFXUpdateCursor-attempt21.patch), both against `menufx.cpp` with the matched `UpdateInput`.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 
@@ -199,3 +200,35 @@ Tools checked against the open estimates: the late inlined call (39 percent thro
 is a byte that is compared with zero, so the pointer estimate does not apply), and a named `bool` condition (form 14 has one already, it leaves the first test at 50 percent).
 
 Next: a source of 34 to 45 percent for the test of `enabled` inside the joined guard, without an early return. No known estimate gives it. Do not compile the forms in the tables again.
+
+## Round 37 (2026-12-26, r37-w7): attempts 21 to 23, parked, 23 in total
+
+Form 14 was rebuilt unchanged with dumps (2424 bytes). "Lines" counts the listing lines that differ after alignment, by a new script, so compare it only within this table.
+
+| # | Change | Size | Lines |
+| --- | --- | ---: | ---: |
+| 14 | Base | 2424 | 620 |
+| 21 | Flag arms of form 18. The whole guard is an inferred helper `isActive(movie, index)` that is inlined late, returns false for a disabled controller and has the empty call behind that test | 2436 | 612 |
+| 22 | As 21, but the helper only tests `enabled`; `context` and the bit 0x20 are two nested tests in the function | 2416 | 729 |
+| 23 | As 22 with `context` and the bit 0x20 in one joined test | 2416 | 675 |
+
+What the forms show:
+
+- **Test of `enabled`: solved.** The open point of rounds 32 to 36 was a source of 34 to 45 percent without an early return in the function itself. An early return and a call inside a helper that is inlined late give
+  39 percent. All three forms have the return block directly behind the test, as retail does at +0x156. In form 21 the test is inverted (`eors`), because `!enabled` is kept as a bool. A test of
+  `enabled` with the return of false at the end does not have this (22, 23).
+- **Registers of `this` and the GOT base: explained.** Both are pushed last by the allocator, and the one with the higher sum of block frequencies over its uses gets r4. Retail has `this` in r4. The sums
+  are 8489 against 7018 in form 21, 6888 against 7011 in form 22 and 7063 against 7012 in form 23, and only form 22 has them exchanged. Forms 15 and 17 to 19 fit this too: they have 927 to 1303 behind
+  the guard. So the low frequency is the likely cause there, and not the early return itself (their sums were not calculated).
+- **Frequency behind the guard.** The registers need about 1400 or more. The block order needs less than 1432, because retail ends the trace at +0x1ce, where the way on has 35 percent of this frequency and must
+  stay below 500. Form 22 has 1303 and form 23 has 1451, so both miss this window narrowly. In form 21 only the first block has a lower frequency (1163) and the rest keeps 2378. The window assumes 50 percent for the test of
+  `inputBehavior & 4` and the estimates of form 23 in the event arms.
+- **Gangstar: West Coast Hustle** has an exact match of its `UpdateCursor` (2012 bytes). Its guard, flag arms and event order are different, and it is held by many steering statements that are tuned to that function. Its
+  document names none that would give the missing estimate here.
+
+Still different: the second copy of the `inputBehavior & 4` test, the cold blocks +0x1d0 to +0x1e2 in front of the arm for pressed buttons, the slots of x and y (exchanged in 22 and 23), and r8, r9 and sl. The class
+changes still break the matched `UpdateInput`.
+
+Tools checked: a late helper with an early return (used), the empty late call (used in the flag arms), a joined `bool` (22 against 23), and a redundant test (it lowers in steps of one half or more, which leaves the window).
+
+Next: a guard with a frequency of 1400 to 1430 behind it, with the helper of form 22 for `enabled`. Do not compile the forms in the tables again.
