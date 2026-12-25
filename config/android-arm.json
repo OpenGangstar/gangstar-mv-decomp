@@ -75680,6 +75680,10 @@
         "_ZN9Character18loadAnimationFilesEv": {
           "address": "0x31ca7d",
           "kind": "code"
+        },
+        "_ZN9Character11setPropertyEii": {
+          "address": "0x31d631",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -76088,6 +76092,11 @@
           "size": 300,
           "sha256": "24da8edfd5a01e2c0c1069d9cb20adbe6d0ba0f93a68e2244997340584370fb4"
         },
+        "_ZN6glitch2os10Randomizer4randEv": {
+          "address": "0x4a2f3d",
+          "size": 80,
+          "sha256": "5170481149700ac037b76d5b7857b05c1c947650f4933a23a58448ef9e0d4083"
+        },
         "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
           "address": "0x2a5085",
           "size": 66,
@@ -76457,6 +76466,11 @@
           "address": "0x28e751",
           "size": 64,
           "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
+        },
+        "_ZNK9Character21getClosestVehicleFromEb": {
+          "address": "0x30cdbd",
+          "size": 588,
+          "sha256": "a695eaa2c5b909176d7509b9f0f785a349b5f746ce082edf7f3a0e80f4263f03"
         },
         "_ZdlPv": {
           "address": "0x281425",
@@ -77374,6 +77388,11 @@
           "address": "0x5bcafc",
           "size": 40,
           "sha256": "7936c39a0e74f974e2ed4158691632bc8e218cb738d49fa9052ae69970ff77c2"
+        },
+        ".rodata._ZN9Character11setPropertyEii": {
+          "address": "0x5bcfec",
+          "size": 644,
+          "sha256": "8ed1f5b80d68810cb07009849705e291e807209bc075802b093671e5d02c820e"
         }
       },
       "static_initializer": {

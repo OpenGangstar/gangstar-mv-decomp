@@ -2928,6 +2928,8 @@ enum FallState {
 
 class Character : public LevelObject, public CharacterAnimator, public IEventReceiver {
 public:
+    // Inferred helper: retail has no symbol for it, because every call was inlined.
+    bool isPassenger() const { return hasFlag(0x2000000) && getVehicle(); }
     bool isInAVehicle__i() const { return (movementFlags & 0x400) && getVehicle(); }
     bool isHighlighted2() const { if (!m_controller) return false; return m_controller->flags & 1; }
     void hideHighlight() { if (m_controller && (m_controller->flags & 1)) vehicle->showHighlight(-1); }
@@ -4959,7 +4961,7 @@ void Character::moveOutOfVehicle(bool)
         reparentNodeAndInheritOrientation(getVehicle()->driverDoor, sceneNode);
         break;
     }
-    if ((movementFlags & 0x2000000) && getVehicle())
+    if (isPassenger())
         getVehicle()->removePassenger(this);
     else
         getVehicle()->setDriver(0);
@@ -5663,6 +5665,258 @@ void Character::loadAnimationFiles()
     animator = SceneAnimationSet::getColladaDatabase(1, kAlligatorAnimationsFile)->constructAnimator();
     CustomSceneNodeAnimatorFilter::createFilter(animator, 1, allBones, 1);
     InitAllInOnes();
+}
+
+// Sets a numbered property of the character. Scripts and the AI use the same numbers.
+void Character::setProperty(int property, int value)
+{
+    Character* driver;
+    switch (property) {
+    case 0xa0:
+        unknown1445 = value;
+        break;
+    case 0x9f:
+        unknown1444 = value;
+        break;
+    case 0x90:
+        if (aiGetVehicle())
+            aiGetVehicle()->setProperty(0x90, value);
+        break;
+    case 0x85:
+        if (value)
+            unknown1380 = 7;
+        else
+            unknown1380 = 0;
+        break;
+    case 0x7c:
+        b1149 = value;
+        break;
+    case 0x7a:
+        setTaggedVehicle(getClosestVehicleFrom(false));
+        aiSetVehicle(taggedVehicle);
+        if (taggedVehicle->m_driver)
+            taggedVehicle->m_driver->b1105 = true;
+        break;
+    case 0x76:
+        if (value)
+            movementFlags |= 0x800000;
+        else
+            movementFlags &= ~0x800000u;
+        break;
+    case 0x75:
+        if (value)
+            movementFlags |= 0x200000;
+        else
+            movementFlags &= ~0x200000u;
+        break;
+    case 0x73:
+        if (value)
+            intentions |= 0x100;
+        else
+            intentions &= ~0x100;
+        break;
+    case 0x74:
+        if (value)
+            movementFlags |= 0x400000;
+        else
+            movementFlags &= ~0x400000u;
+        break;
+    case 0x72:
+        unknown1152 = value ? 2 : 0;
+        coverCrouched = false;
+        break;
+    case 0x71:
+        unknown1152 = value ? 1 : 0;
+        coverCrouched = true;
+        break;
+    case 0x70:
+        if (value)
+            intentions |= 0x80;
+        else
+            intentions &= ~0x80;
+        break;
+    case 0x6f:
+        if (value) {
+            intentions |= 0x40;
+            unknown1118 = true;
+        } else {
+            intentions &= ~0x40;
+        }
+        break;
+    case 0x6c:
+        if (value)
+            intentions |= 8;
+        else
+            intentions &= ~8;
+        break;
+    case 0x6b:
+        if (value)
+            intentions |= 4;
+        else
+            intentions &= ~4;
+        break;
+    case 0x67:
+        if (!value) {
+            target = 0;
+            aiTarget = 0;
+        }
+        break;
+    case 0x6a:
+        if (value)
+            intentions |= 2;
+        else
+            intentions &= ~2;
+        break;
+    case 0x63:
+        unknown1195 = value;
+        break;
+    case 0x62:
+        maneuver = value ? 6 : (maneuver == 6 ? 0 : maneuver);
+        break;
+    case 0x61:
+        maneuver = value ? 4 : (maneuver == 4 ? 0 : maneuver);
+        break;
+    case 0x60:
+        maneuver = value ? 1 : (maneuver == 1 ? 0 : maneuver);
+        break;
+    case 0x5f:
+        maneuver = value ? 5 : (maneuver == 5 ? 0 : maneuver);
+        break;
+    case 0x5e:
+        maneuver = value ? 3 - (glitch::os::Randomizer::rand() & 1)
+                         : (maneuver == 2 || maneuver == 3 ? 0 : maneuver);
+        break;
+    case 0x5c:
+        isShutDown = value;
+        break;
+    case 0x5b:
+        setDriveRecklessly(value);
+        break;
+    case 0x57:
+        crashSide = 2;
+        break;
+    case 0x55:
+        if (vehicle)
+            vehicle->physics->planes->unknown88 = value;
+        break;
+    case 0x54:
+        resetProgression();
+        break;
+    case 0x53:
+        if (value)
+            unknown40 |= 0x40;
+        else
+            unknown40 &= ~0x40;
+        break;
+    case 0x50:
+        destinationPending = value;
+        break;
+    case 0x43:
+        aiming = value;
+        weaponRaised = false;
+        break;
+    case 0x3e:
+        if (value)
+            movementFlags |= 1;
+        else
+            movementFlags &= ~1u;
+        break;
+    case 0x3d:
+        lastCombatTime = Application::GetInstance()->subsystem->timer->getTime();
+        break;
+    case 0x38:
+        if (value) {
+            fallDown();
+        } else {
+            unknown1452 = 0;
+            unknown1449 = false;
+        }
+        break;
+    case 0x37:
+        knockedOut = value;
+        break;
+    case 0x2e:
+        if (value) {
+            if (isSeatedInVehicle())
+                movementFlags |= 0x800000;
+        } else {
+            movementFlags &= ~0x800000u;
+        }
+        break;
+    case 0x4e:
+        unknown1119 = value;
+        break;
+    case 0x4c:
+        if (value)
+            intentions |= 0x20;
+        else
+            intentions &= ~0x20;
+        break;
+    case 0x4b:
+        if (value)
+            intentions |= 0x10;
+        else
+            intentions &= ~0x10;
+        break;
+    case 0x46:
+        if (vehicle)
+            vehicle->setProperty(0x46, value);
+        break;
+    case 0x23:
+        if (value)
+            movementFlags |= 0x20000;
+        else
+            movementFlags &= ~0x20000u;
+        break;
+    case 0x1b:
+        unknown1186 = value;
+        break;
+    case 0xd:
+        unknown1424 = value;
+        break;
+    case 0xc:
+        unknown1420 = value;
+        break;
+    case 8:
+        if (value == 1) {
+            if (!static_cast<const Character*>(this)->isDriving() && target && GameObjectManager::isCharacter(target)
+                && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving()) {
+                doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
+                break;
+            }
+        }
+        if (value == 1 || static_cast<const Character*>(this)->isDriving())
+            doorIndex = 1;
+        else if (isPassenger() || value == 2)
+            doorIndex = 2;
+        else if (value == 3 || aiGetVehicle())
+            doorIndex = static_cast<Vehicle*>(aiGetVehicle())->getClosestEntryPoint(*this);
+        else
+            doorIndex = 0;
+        break;
+    case 5:
+        unknown1106 = value;
+        break;
+    case 3:
+        unknown1118 = value;
+        b1105 = value;
+        break;
+    case 1:
+        health = value;
+        break;
+    case 0x2d:
+        // The second test of the value leaves no code. It sets the branch estimate that retail's block order shows.
+        if (value)
+            stoppedDriving = true;
+        else
+            stoppedDriving = false;
+        if (!value)
+            resetCollisions();
+        break;
+    case 0x33:
+        fallen = value;
+        break;
+    }
 }
 
 void Character::leaveCombat()
@@ -8462,7 +8716,7 @@ void Character::clean()
     events->detach(22, this);
     events->detach(21, this);
 
-    if (vehicle && (movementFlags & 0x2000000) && getVehicle()) {
+    if (vehicle && isPassenger()) {
         vehicle->removePassenger(this);
         movementFlags &= ~0x2000000u;
     }

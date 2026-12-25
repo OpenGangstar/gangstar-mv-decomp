@@ -15,7 +15,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1384 / 1384 | 99, order of two blocks | 13, three forms identical |
-| `setProperty(int, int)` | 0x31d630 | 1420 / 1420 | 91, one block group | 10, three forms identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 10 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
@@ -38,9 +37,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 - `onAnimationEnd`: in case 0x93 retail places `fallState = 2` out of line and keeps the flags word
   loaded across it; ours has it inline and loads the flags again (4 bytes shorter). The blocks of
   cases 0x79 and the default case after it are therefore in another order.
-- `setProperty`: in case 8 retail falls through to `doorIndex = 1` when `isDriving()` is true and
-  places the remaining tests directly after the switch dispatch. Ours does the opposite, which moves
-  the shared blocks. Marking `isDriving()` likely gives 1404 bytes and another wrong order.
+- `setProperty`: matched in round 31, see `docs/matches/CharacterSetProperty-research.md`.
 - `getAttackableTarget`: matched in round 29, see `docs/matches/CharacterGetAttackableTarget-research.md`. Leave its declarations out of the patches.
 - `aim`: matched in round 30, see `docs/matches/CharacterAimBool-research.md`. Leave its declarations out of the patches.
 - `meleeHit`: matched in round 30, see `docs/matches/CharacterMeleeHit-research.md`. Leave its declarations out of the patches.
@@ -226,8 +223,6 @@ Findings:
 - `useWeapon`: GCC puts the older SSA name first. `x = -right.X` before the sum makes the read of `right.X` older than the product. With the sum computed
   first, a snippet gives retail's load position and operand order exactly. Form proposed (high).
 - `calculateRotation`: see `../Character-calculateRotation-00313661/README.md`. Form proposed (medium).
-- `setProperty`, case 8: `isDriving()` gives 39% to `doorIndex = 1` and 61% to the other tests. Retail needs the first at 50% or more. Why the
-  other tests follow the switch dispatch directly in retail is open.
 - `onAnimationEnd`: retail loads the flags again only in the arm that stores the state (partial redundancy elimination), so in the original the
   compiler could not tell the two members apart either. Ours loads them again after the join. In a snippet with plain members there is no
   second load at all. The shape that triggers the insertion was not found.
@@ -314,7 +309,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - Free recheck 2026-12-25 (not counted): `rotate`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 204/204, 11 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
 - Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.
-- Free recheck 2026-12-25 (not counted): `setProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1412/1420, 1237 differing bytes.
 - Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 6384/6392, 1139 differing bytes.
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
@@ -322,15 +316,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 
 ## Round 29 (r29-w2)
 
-- `setProperty` (0x31d630), attempt 6 of 6, now the saved form: 1416 / 1420, 171 differing bytes (before: 1412, 1237). It compiles in today's
-  `Character.cpp` without any of the patches. In case 8 the conditions are one flat chain: `value == 1 && !isDriving() && ...`, then
-  `value == 1 || isDriving()` for `doorIndex = 1`, then the other tests. The shared `doorIndex = 1` block then no longer gets the early return
-  heuristic (39%), and all blocks before +0x4c4 are where retail has them. Three things are left, all after that offset:
-  - The `resetCollisions()` block of case 0x2d has 29% (call heuristic) and frequency 56. Retail places it with the blocks of frequency 96, that is 50%.
-    `if (value) stoppedDriving = true; else stoppedDriving = false; if (!value) resetCollisions();` would give that after jump threading (not compiled).
-  - `fallDown()` comes before the `rand()` block in retail, ours is the reverse. Both have frequency 56.
-  - Retail does not merge the `doorIndex = 0` block with the end of the `getClosestEntryPoint` block, and has it directly after the last
-    `aiGetVehicle()` test. The older nested form kept that block apart, the new one merges it (4 bytes).
 
 - `getClosestVehicleFrom` (0x30cdbc), attempt 6 of 6: 604 / 588, 448 differing bytes, so the saved form stays. The filter was moved to an inline
   member (`bool canTakeVehicle(Vehicle*, bool) const`, one `return false` for each reason), because the second `isDead()` call in retail hints at a
@@ -358,21 +343,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - The search was written in the function itself: `info = 0`, a loop that sets `info` and breaks, then `if (!info)` with `resize`, `new` and `Construct`. 328 / 332, 199 differing
   bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
   The helper form stays the best one (324 / 332, 189 differing).
-
-### Round 30: `setProperty` (r30-w2, 4 attempts, total 10, parked)
-
-The saved form is now attempt 7: **1420 / 1420, 91 differing bytes**. Every block has retail's bytes; the only difference is that the four blocks of `value == 1` in case 8
-(0x4ee to 0x525 in retail) come after the `aiGetVehicle()` and `getVehicle()` groups and not before them.
-
-- 7: case 0x2d as `if (value) ... = true; else ... = false; if (!value) resetCollisions();`. This is confirmed: it gives retail's place for `resetCollisions()`. Case 8 has the
-  driver's test nested in `if (value == 1) { if (...) { ...; break; } }`, followed by `if (value == 1 || isDriving())` as before. The `doorIndex = 0` block is separate again.
-- 8: `if (value == 1) { ... else doorIndex = 1; } else if (isDriving()) doorIndex = 1; else chooseDoor(value);` with an inline member. 1412, 1208 differing. The member is
-  inlined early, so `isDriving()` keeps 39%. The end of the function is in retail's order.
-- 9: as 8 without the member and with `isDriving() || value == 1`. 1408, 1222 differing. 10: with `isDriving() && value != 1`. 1412, 1267 differing. `isDriving()` has 50% in both, but the
-  merged `doorIndex = 1` block is hotter than the other side, so it is not placed next.
-
-What retail needs in one form: `value == 1` taken with 28% (block frequency 54; form 7 has 13.7% and 26, against 36 for the `aiGetVehicle()` test), `isDriving()` at 50%, and one shared
-`doorIndex = 1` block in the source. The 28% needs a block with a call directly behind the other side of `value == 1`, or an `aiGetVehicle()` test below 26.
 
 ### Round 30: `onAnimationEnd` (r30-w2, 2 attempts, total 13, parked)
 
