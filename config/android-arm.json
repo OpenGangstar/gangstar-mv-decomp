@@ -77294,6 +77294,10 @@
           "address": "0x30c6ad",
           "kind": "code"
         },
+        "_ZN9Character11roundCornerERKN6glitch4core8vector3dIfEE": {
+          "address": "0x30c771",
+          "kind": "code"
+        },
         "_ZNK9Character17isSeatedInVehicleEv": {
           "address": "0x30c851",
           "kind": "code"

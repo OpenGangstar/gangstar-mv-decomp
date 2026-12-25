@@ -3588,7 +3588,7 @@ public:
         struct { int destinationLimitSquared; };  // +0x53c character-members
         struct { unsigned char _pz53c[0x4]; };
     };
-    Vector3 unknown1344;  // +0x540
+    Vector3 cornerOffset;  // +0x540
     float waterLevel;  // +0x54c character-state
     union {
         struct { b2Body* body; };  // +0x550 character-collisions-splash-kick
@@ -7151,6 +7151,30 @@ void Character::followWall(const vector3df& wall)
     float distance = wall.dotProduct(forward) < 0.0f ? -500.0f : 500.0f;
     setDestination(vector3df(distance * wall.X + position.X, distance * wall.Y + position.Y,
         distance * wall.Z + position.Z), 100);
+}
+
+// Inferred helper. The two results for a vector that is not zero have to be separate returns.
+inline bool isZero(const vector3df& vector)
+{
+    if (vector.X != 0.0f)
+        return false;
+    if (vector.Y == 0.0f) {
+        if (vector.Z == 0.0f)
+            return true;
+    }
+    return false;
+}
+
+void Character::roundCorner(const vector3df& corner)
+{
+    if (isZero(cornerOffset)) {
+        cornerOffset = corner;
+        return;
+    }
+    cornerOffset += corner;
+    vector3df position = GetPosition();
+    setDestination(vector3df(cornerOffset.X * 500.0f + position.X, cornerOffset.Y * 500.0f + position.Y,
+        cornerOffset.Z * 500.0f + position.Z), 100);
 }
 
 void Character::cutoffManeuver()
