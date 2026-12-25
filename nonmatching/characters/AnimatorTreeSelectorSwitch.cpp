@@ -142,38 +142,31 @@ void AnimatorTreeSelector::switchAnimation(int filterStart, AnimationManager::Cl
         mainFrame = animators[0]->getControl()->frame;
 
     bool hasSub = sub != 0;
-    int subFrame;
-    float weight0;
-    float weight1;
-    float weight2;
-    float weight3;
-    if (!hasSub || !animators[1]) {
-    reset:
-        subFrame = 0;
-        weight0 = 0.5f;
-        weight1 = 0.5f;
-        weight2 = 0.5f;
-        weight3 = 0.5f;
-    } else {
-        if (AnimationManager::isSynchronizable(main->syncGroup, sub->syncGroup)) {
+    int subFrame = 0;
+    float weight0 = 0.5f;
+    float weight1 = 0.5f;
+    float weight2 = 0.5f;
+    float weight3 = 0.5f;
+    if (hasSub) {
+        const bool playing = animators[1] != 0;
+        if (playing && AnimationManager::isSynchronizable(main->syncGroup, sub->syncGroup)) {
             int start = animators[0]->getControl()->getStartFrame();
             int frame = animators[0]->getControl()->frame;
             subFrame = frame + animators[1]->getControl()->getStartFrame() - start;
-        } else if (sub->clip == animators[1]->getControl()->getClip()) {
+            if (baseTree == 4) {
+                weight0 = blenders[1]->weights[0];
+                weight1 = blenders[1]->weights[1];
+                weight2 = blenders[2]->weights[0];
+                weight3 = blenders[2]->weights[1];
+            }
+        } else if (playing && sub->clip == animators[1]->getControl()->getClip()) {
             subFrame = animators[1]->getControl()->frame;
-        } else {
-            goto reset;
-        }
-        if (baseTree == 4) {
-            weight0 = blenders[1]->weights[0];
-            weight1 = blenders[1]->weights[1];
-            weight2 = blenders[2]->weights[0];
-            weight3 = blenders[2]->weights[1];
-        } else {
-            weight0 = 0.5f;
-            weight1 = 0.5f;
-            weight2 = 0.5f;
-            weight3 = 0.5f;
+            if (baseTree == 4) {
+                weight0 = blenders[1]->weights[0];
+                weight1 = blenders[1]->weights[1];
+                weight2 = blenders[2]->weights[0];
+                weight3 = blenders[2]->weights[1];
+            }
         }
     }
 
@@ -208,7 +201,9 @@ void AnimatorTreeSelector::switchAnimation(int filterStart, AnimationManager::Cl
             animators[2]->getControl()->setClip(clip2);
             animators[3]->getControl()->setClip(clip3);
         }
-        if (subFrame) {
+        if (subFrame == 0) {
+            animators[1]->getControl()->setFrame(animators[1]->getControl()->firstFrame);
+        } else {
             animators[1]->getControl()->setFrame(subFrame);
             if (baseTree == 4) {
                 animators[2]->getControl()->setFrame(subFrame);
@@ -218,8 +213,6 @@ void AnimatorTreeSelector::switchAnimation(int filterStart, AnimationManager::Cl
                 blenders[2]->weights[0] = weight2;
                 blenders[2]->weights[1] = weight3;
             }
-        } else {
-            animators[1]->getControl()->setFrame(animators[1]->getControl()->firstFrame);
         }
         animators[1]->filter.setFilter(filterStart, filterEnd, true);
         if (blenders[1])

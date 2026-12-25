@@ -50,3 +50,27 @@ Verdict: the two points above are safe improvements, but the main difference and
 the frequencies) are unexplained. Attempts: 4, unchanged.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/characters/AnimatorTreeSelectorSwitch.cpp` in today's `tu-animator-tree`: 864/876, 696 differing bytes.
+
+## Round 29 (r29-w7): two new forms, 6 of 6 attempts used
+
+The saved source is now form 5. The best result is 874 bytes against 876, with 434 differing bytes (it was 864 and 696).
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 5 | `subFrame = 0` and the four weights of 0.5f as initial values; `const bool playing = animators[1] != 0` in `if (hasSub)`, tested in both branches (`if (playing && isSynchronizable(...)) else if (playing && equal clip)`); each branch saves the weights under `if (baseTree == 4)`; `if (subFrame == 0)` with the `firstFrame` call first | 874/876 | 434 |
+| 6 | as 5, with `isSynchronizable` behind an inline helper that checks the first clip pointer | 872/876 | 710 |
+
+Form 5 confirms the two points from round 20: the doubled `baseTree == 4` test, the shared weight loads and constants and
+the position of the `firstFrame` call are now as in retail. Two differences are left:
+
+- The synchronizable block has to come before the two blocks at 0x3337c4 and 0x3337de. In form 5 the `playing` test has only the
+  call heuristic (29%), and the block comes after them. In form 6 it has no heuristic (50%). Both edges are then equal, GCC takes
+  the target with the lower frequency, and the block becomes the fallthrough. The simulator gives retail's complete
+  order for 45 to 48%. The pointer heuristic (85%) combined with two heuristics of 29% gives 48.6%, and with the call
+  heuristic and one of 28% (a comparison with a constant) 47.4%. What the second one is in the source is not known.
+- `filterStart` and `mainFrame` have each other's place (fp and [sp]). The allocation priorities are 1134 for `filterStart` and
+  1538 for `mainFrame`, and retail needs the opposite order. The frequency of the synchronizable block does not change
+  them. If `sub->clip >= 0` had no call heuristic (73% instead of 52.5%), `filterStart` would gain, but not enough alone.
+
+Next visit: look for a natural condition for `animators[1]` with the pointer heuristic and two others, for example a comparison with
+a constant in the same test. Do not compile the two forms above again.
