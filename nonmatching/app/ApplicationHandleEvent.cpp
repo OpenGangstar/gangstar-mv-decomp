@@ -100,27 +100,30 @@ public:
     static bool s_isInLoadingAll;
 };
 
-static inline void rotateTo(glitch::video::E_ORIENTATION orientation)
-{
-    ScriptManager::getInstance()->isInCinematic();
-    if (!gAfterPostPostInit) {
-        if (GS3DStuff::b_isAutoOri)
-            GS3DStuff::SetCurrentOrientation(orientation);
-    } else if (GS3DStuff::b_isAutoOri) {
-        GS3DStuff::SetCurrentOrientation(orientation);
-        if (MenuManager::getInstance()->isInGameMenu() && Application::s_isInIGMFirst)
-            showStatusBar(GS3DStuff::s_orientation == 3);
-    }
-}
-
 bool Application::HandleEvent(glf::Event event, const void* data)
 {
     switch (event.getType()) {
     case 3:
-        rotateTo(glitch::video::EOO_270);
+        ScriptManager::getInstance()->isInCinematic();
+        if (!gAfterPostPostInit) {
+            if (GS3DStuff::b_isAutoOri)
+                GS3DStuff::SetCurrentOrientation(glitch::video::EOO_270);
+        } else if (GS3DStuff::b_isAutoOri) {
+            GS3DStuff::SetCurrentOrientation(glitch::video::EOO_270);
+            if (MenuManager::getInstance()->isInGameMenu() && s_isInIGMFirst)
+                showStatusBar(GS3DStuff::s_orientation == 3);
+        }
         break;
     case 4:
-        rotateTo(glitch::video::EOO_90);
+        ScriptManager::getInstance()->isInCinematic();
+        if (!gAfterPostPostInit) {
+            if (GS3DStuff::b_isAutoOri)
+                GS3DStuff::SetCurrentOrientation(glitch::video::EOO_90);
+        } else if (GS3DStuff::b_isAutoOri) {
+            GS3DStuff::SetCurrentOrientation(glitch::video::EOO_90);
+            if (MenuManager::getInstance()->isInGameMenu() && s_isInIGMFirst)
+                showStatusBar(GS3DStuff::s_orientation == 3);
+        }
         break;
     case 8:
         g_sleepTimer = 0;
