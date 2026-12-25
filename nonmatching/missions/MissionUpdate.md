@@ -70,3 +70,10 @@ The const pointer does not change the frequency of the dispatch block, which is 
 Retail's branch needs an edge to the dispatch below the threshold of `bbro`, which is half of the entry frequency.
 Frequencies that join again after `if (timer > 0)` do not lower it. Next: a source reason for an earlier exit, or for a branch predictor on the range
 check of the switch.
+
+## Round 30 (r30-w3): nothing compiled, still 5 attempts
+
+A switch in an inline function that GCC inlines after the profile pass was calculated as a way below one half. The frequencies are scaled
+with truncation, so an entry of 10000 gives 9999 for the switch block, and its half is rounded back to 5000, which is exactly the threshold. It does not help.
+The range check itself gets no predictor at expand, because the RTL heuristics only look at comparisons with 0, 1 and -1. Retail's order therefore
+still needs a real loss of frequency before the switch, and no source for one was found.
