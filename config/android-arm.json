@@ -24581,6 +24581,10 @@
           "kind": "code",
           "address": "0x2c80ed",
           "binding": "local"
+        },
+        "_ZN13WeaponManager28getKeepWeaponsWhenBustedCostER11WeaponInfos": {
+          "address": "0x2c7a2d",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -24599,6 +24603,11 @@
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        },
         "_ZN17GameObjectManager19AddGameObjectOfTypeEi": {
           "address": "0x29d8a9",
           "size": 20,
@@ -24613,6 +24622,11 @@
           "address": "0x2c555d",
           "size": 4,
           "sha256": "c9dd07655b48363420a746a6abadd3033933cfd55ede85a449b6b4c11a80664e"
+        },
+        "_ZN6Weapon12reloadRocketEP11WeaponInfos": {
+          "address": "0x2c59a1",
+          "size": 164,
+          "sha256": "442436df7b12713562a87fbe5a9e0568dda3dc7323bafe8cfc61c3f8a43ebc02"
         },
         "_ZN6Weapon4lockEv": {
           "address": "0x2c57cd",
@@ -24639,6 +24653,16 @@
           "size": 4,
           "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
         },
+        "_ZNK6Weapon11isTwoHandedEv": {
+          "address": "0x2c5589",
+          "size": 8,
+          "sha256": "a9abcd5d87d3f60ec36d4ca35a25b176b7bf046cde6902b4bb911b1589617e58"
+        },
+        "_ZNK6Weapon12isProjectileEv": {
+          "address": "0x2c55e1",
+          "size": 16,
+          "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
+        },
         "_ZNK6Weapon13getWeaponTypeEv": {
           "address": "0x2c5525",
           "size": 4,
@@ -24648,6 +24672,11 @@
           "address": "0x2c5591",
           "size": 54,
           "sha256": "98204f8a3725059aa5b2be07787336dc016eab2afe9d23a97e9ba96bb13b8cb8"
+        },
+        "_ZNK6Weapon7getClipEv": {
+          "address": "0x2c5535",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
         },
         "_ZNK6Weapon8isDoubleEv": {
           "address": "0x2c5581",
@@ -24680,6 +24709,12 @@
           "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
           "plt_got": "0x673d0c"
         },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        },
         "__cxa_guard_acquire": {
           "address": "0x27ec10",
           "size": 12,
@@ -24697,36 +24732,17 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
-        },
-        "_ZNK6Weapon7getClipEv": {
-          "address": "0x2c5535",
-          "size": 4,
-          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
-        },
-        "_ZN6Weapon12reloadRocketEP11WeaponInfos": {
-          "address": "0x2c59a1",
-          "size": 164,
-          "sha256": "442436df7b12713562a87fbe5a9e0568dda3dc7323bafe8cfc61c3f8a43ebc02"
-        },
-        "_ZNK6Weapon11isTwoHandedEv": {
-          "address": "0x2c5589",
-          "size": 8,
-          "sha256": "a9abcd5d87d3f60ec36d4ca35a25b176b7bf046cde6902b4bb911b1589617e58"
-        },
-        "_ZNK6Weapon12isProjectileEv": {
-          "address": "0x2c55e1",
-          "size": 16,
-          "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
-        },
-        "_ZN11LevelObject11GetMetatypeEv": {
-          "address": "0x2a1ca1",
-          "size": 48,
-          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
         }
       },
       "external_globals": {
         "_ZN11LevelObject6s_typeE": {
           "got_slot": "0x67412c"
+        },
+        "_ZN11MenuManager16s_WeaponShopDataE": {
+          "got_slot": "0x675478"
+        },
+        "_ZN11MenuManager21s_WeaponShopDataCountE": {
+          "got_slot": "0x6746e8"
         },
         "_ZN13WeaponManager15s_weaponManagerE": {
           "got_slot": "0x674dac"

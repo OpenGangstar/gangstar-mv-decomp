@@ -1,4 +1,22 @@
-# WeaponManager::getKeepWeaponsWhenBustedCost (0x2c7a2c, 248 bytes)
+# WeaponManager::getKeepWeaponsWhenBustedCost (0x2c7a2c, 248 bytes): matched
+
+## Update 2026-12-25: matched (r32-w3, first attempt of this visit, at least 12 in total)
+
+The function is now in `src/game/combat/WeaponManager.cpp` and selected in `tu-weapon-manager`. All 248 bytes agree.
+
+The form is the combined one of round 30 with one change. The test `type == 251 && !locked` stands in an inline helper `isOwnedWeapon` that returns the
+`int` 0, 0 or 1, and the caller compares the result with 1.
+
+Why it works: the notes of rounds 24 to 31 had worked out that the test in front of the body must be a separate test of a joined value and must be taken in 15% to
+42% of the cases. GCC predicts a comparison of an integer with a constant other than 0 at 28%. A test against 0 gets no such prediction (50%, the result of round 30), and a
+`bool` compared with `true` is folded to a test against 0. An `int` that is compared with 1 keeps the comparison until the branches are estimated. Jump threading
+then removes it, and only the frequencies stay.
+
+Inferred source: `isOwnedWeapon`, its `int` result, the comparison with 1 and `getShopWeaponCount`. Only their effect on the code is known. The member name `armor` is provisional.
+
+The sections below are the earlier research. The source and patches they mention were removed after the match.
+
+## Earlier research
 
 Status: nonmatching (register allocation). Source is in
 WeaponManagerKeepWeaponsCost.cpp.

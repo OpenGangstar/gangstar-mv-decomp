@@ -231,7 +231,21 @@ struct PlayerDispatch {
 class Player {
 public:
     const PlayerDispatch* dispatch;
+    unsigned char unknown4[0x580 - 0x4];
+    int armor;                  // +1408 (provisional name)
     static Player* s_player;
+};
+
+struct WeaponShopData {
+    int price;                  // +0
+    int id;                     // +4: low half item type, high half weapon index
+    unsigned char unknown8[0x14 - 0x8];
+};
+
+class MenuManager {
+public:
+    static WeaponShopData s_WeaponShopData[];
+    static int s_WeaponShopDataCount;
 };
 
 class GameObjectManager {
@@ -263,6 +277,7 @@ public:
     bool isBareHanded();
     int getBestUnlockedMeleeWeapon(WeaponInfos& infos);
     int getBestUnlockedWeapon(WeaponInfos& infos);
+    int getKeepWeaponsWhenBustedCost(WeaponInfos& infos);
     bool hasUnlockedGun(WeaponInfos& infos);
     void releaseWeaponInfos(WeaponInfos* infos) const;
     bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
@@ -393,6 +408,49 @@ int WeaponManager::getBestUnlockedWeapon(WeaponInfos& infos)
             best = i;
     }
     return best;
+}
+
+// Weapons 3 and 7 are sold together with weapons 5 and 8.
+static inline int getShopWeaponCount(WeaponInfos& infos, int index)
+{
+    if (index == 3)
+        return infos.weapons[5]->isLocked() ? 1 : 2;
+    if (index == 7)
+        return infos.weapons[8]->isLocked() ? 1 : 2;
+    return 1;
+}
+
+// 1 when the shop item is a weapon that the player owns. Both helpers are inferred. Retail keeps only their
+// inlined code, and the comparison of the result with 1 fixes the branch probability.
+static inline int isOwnedWeapon(WeaponInfos& infos, int type, int index)
+{
+    if (type != 251)
+        return 0;
+    if (infos.weapons[index]->isLocked())
+        return 0;
+    return 1;
+}
+
+// Price of keeping the unlocked weapons and the armour after an arrest.
+int WeaponManager::getKeepWeaponsWhenBustedCost(WeaponInfos& infos)
+{
+    int total = 0;
+    Player* player = Player::s_player;
+    int itemCount = MenuManager::s_WeaponShopDataCount;
+    for (int i = 0; i < itemCount; i++) {
+        int id = MenuManager::s_WeaponShopData[i].id;
+        int type = id & 0xffff;
+        int index = id >> 16;
+        if (isOwnedWeapon(infos, type, index) == 1) {
+            int count = getShopWeaponCount(infos, index);
+            int cost = MenuManager::s_WeaponShopData[i].price * 10;
+            total += count * cost / 100;
+        } else if (type == 133 && index == 1 && player->armor > 0) {
+            int cost = player->armor * MenuManager::s_WeaponShopData[i].price * 10;
+            total += cost / 20000;
+        }
+    }
+    return total;
 }
 
 bool WeaponManager::hasUnlockedGun(WeaponInfos& infos)
