@@ -96,3 +96,18 @@ needs a copy into the clamps that the first CSE pass removes. No source form fol
 Retail's rescale code was read again. It loads the width into r7, keeps the half width and then the new left edge in r6, and uses the width
 from r7 in both clamps. The top and height follow the same pattern with r5, r9 and sl. The cause is still the one recorded above: the width
 (cost 14776) must be allocated after the new left edge (12448), with 9 conflicts each. No source form follows from that.
+
+## Round 33 (r33-w4, 2026-12-25): no form compiled, 7 attempts in total
+
+The saved form was rebuilt unchanged with dumps: 928/928 bytes, 23 different. One new condition from the allocator dump: if both the new left edge
+and the new top had a fifth reference in the main block (cost 15560 instead of 12448) that disappears after allocation, the priorities would be 1729 for the left edge,
+1641 for the width and 1414 for the top. That is retail's order and keeps the two axes symmetrical.
+
+Tools checked, and why each fails:
+
+- Frequency tools (redundant tests, `if`/`if` in place of `if`/`else`, bool helpers, joined integer results) only change the clamp blocks. At best they give a tie.
+- A second local or a copy for the width is removed by the first CSE pass, because both clamp blocks have a single predecessor and belong to its extended block.
+- A memory equivalence for the width needs a width that lives in one block only.
+- Separate loads in the clamps are merged again by the CSE pass or by the copy propagation of the GCSE pass.
+
+Next step: a source form with one more use of the new left edge and of the new top. None is known.

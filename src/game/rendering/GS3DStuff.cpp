@@ -97,15 +97,35 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    intrusive_ptr& operator=(T* pointer)
+    {
+        intrusive_ptr(pointer).swap(*this);
+        return *this;
+    }
     T* detach()
     {
         T* pointer = px;
         px = 0;
         return pointer;
     }
+    void swap(intrusive_ptr& other)
+    {
+        T* pointer = px;
+        px = other.px;
+        other.px = pointer;
+    }
     T* operator->() const { return px; }
     T* get() const { return px; }
     operator bool() const { return px != 0; }
+    // boost's own conversion, where a null member pointer stands for false. Only
+    // CTextureManager::getName uses it; the other tests match with operator bool.
+    typedef T* intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
 private:
     T* px;
 };
@@ -117,6 +137,7 @@ public:
     void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
 };
 
+namespace std { template <class T, class A> class vector; }
 namespace glitch {
 class IReferenceCounted {
 public:
@@ -143,11 +164,22 @@ public:
     virtual void slot2();
     virtual int write(const void* buffer, unsigned int size);  // slot 3 (+0x0c)
 };
-class IFileSystem;
+class IFileSystem {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2();
+    virtual IReadFile* createAndOpenFile(const char* name);    // slot 3 (+0x0c)
+};
 }  // namespace io
 namespace os { enum E_ENDIAN { EEN_LITTLE, EEN_BIG }; }
 
+namespace memory { enum E_MEMORY_HINT { EMH_DEFAULT }; }
 namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {
+public:
+    SAllocator() {}
+    SAllocator(const SAllocator&) {}
+    ~SAllocator() {}
+};
 template <class T>
 class vector3d {
 public:
@@ -282,7 +314,8 @@ namespace scene {
 enum E_SCENE_NODE_TYPE {
     ESNT_ANY = 0x5f796e61,
     ESNT_COLLADA_MESH = 0x6d656164,     // 'daem'
-    ESNT_COLLADA_SKINNED = 0x73656164   // 'daes'
+    ESNT_COLLADA_SKINNED = 0x73656164,  // 'daes'
+    ESNT_LIGHT = 0x7468676c             // 'lght'
 };
 struct SListHook {
     SListHook* next;
@@ -347,6 +380,8 @@ public:
     ISceneNode* getParent() const;
     const SChildList& getChildren() const;
     ISceneNode* getSceneNodeFromUID(const char* uid);
+    void getSceneNodesFromType(E_SCENE_NODE_TYPE type,
+                               std::vector<ISceneNode*, core::SAllocator<ISceneNode*, memory::EMH_DEFAULT> >& nodes);
     bool isVisible() const { return flags & 1; }
     unsigned char unknownC[0xf0 - 0xc];
     SChildList children;  // +0xf0
@@ -381,7 +416,21 @@ typedef char BillboardSize[sizeof(CBillboardSceneNode) == 496 ? 1 : -1];
 }  // namespace scene
 namespace collada {
 class CRootSceneNode;
-class CColladaFactory;
+class CColladaFactory {};
+class CColladaDatabase {
+public:
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* name,
+                                             CColladaFactory* factory);
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* name,
+                                             bool flag, CColladaFactory* factory);
+};
+class CResFactory;
+class CResFileManager {
+public:
+    static CResFileManager* Inst;
+    unsigned char unknown0[0x24];
+    void* factory;                    // +0x24
+};
 }  // namespace collada
 namespace scene {
 class IMesh : public IReferenceCounted {
@@ -389,7 +438,7 @@ public:
     virtual IMesh* clone() const = 0;                                               // slot 3
     virtual unsigned int getMeshBufferCount() const = 0;
     virtual void* getMeshBuffer(unsigned int index) const = 0;
-    virtual void* getMaterial(unsigned int index) const = 0;
+    virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const = 0;
     virtual void* getMaterialVertexAttributeMap(unsigned int index) const = 0;
     virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
                              const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>& map) = 0;  // slot 8
@@ -399,17 +448,21 @@ public:
 };
 class CBatchMesh : public IMesh {
 public:
+    struct SCompileSegment;
     struct SSegment {
-        int unknown0;
+        SCompileSegment** compileSegments;   // +0
         int index;                   // +4
         unsigned char unknown8[24];
         bool active;                 // +32
     };
+    explicit CBatchMesh(unsigned int segmentStride);
     virtual ~CBatchMesh();
+    void quantizeComponents(bool flag0, bool flag1, video::IVideoDriver* driver);
+    unsigned int getMaterialCount() const { return batchesEnd - batches; }
     virtual IMesh* clone() const;
     virtual unsigned int getMeshBufferCount() const;
     virtual void* getMeshBuffer(unsigned int index) const;
-    virtual void* getMaterial(unsigned int index) const;
+    virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const;
     virtual void* getMaterialVertexAttributeMap(unsigned int index) const;
     virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
                              const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>& map);
@@ -430,7 +483,8 @@ public:
         int offset;                  // +4
     };
     struct SBatch {
-        unsigned char unknown0[12];
+        IReferenceCounted* buffer;   // +0
+        unsigned char unknown4[8];
         unsigned short firstSegment; // +12
         unsigned char unknown14[6];
     };
@@ -441,18 +495,23 @@ public:
             segments + (batches[segment.batch].firstSegment + segment.offset) * segmentStride);
     }
 
+    char* getSegmentsEnd() const { return segmentsEnd; }
+
     char* segments;                  // +8
-    unsigned char unknown12[8];
+    char* segmentsEnd;               // +12
+    unsigned char unknown16[4];
     SCompileSegment* compileSegments; // +20
     unsigned char unknown24[8];
     SBatch* batches;                 // +32
-    unsigned char unknown36[76];
+    SBatch* batchesEnd;              // +36
+    unsigned char unknown40[72];
     int segmentStride;               // +112
     unsigned char unknown116[8];
 };
 template <typename T>
 class CBatchMeshExt : public CBatchMesh {
 public:
+    explicit CBatchMeshExt(unsigned int segmentStride) : CBatchMesh(segmentStride) {}
     virtual ~CBatchMeshExt() {}
     virtual void saveSegmentExtraData(const void* data, io::IWriteFile* file,
                                       os::E_ENDIAN endian) const {}                 // slot 18
@@ -482,7 +541,8 @@ public:
     virtual void slot67(); virtual void slot68();
     virtual void slot69(); virtual void slot70(); virtual void slot71(); virtual void slot72();
     virtual void slot73(); virtual void slot74(); virtual void slot75(); virtual void slot76();
-    virtual void slot77(); virtual void slot78(); virtual void slot79(); virtual void slot80();
+    virtual void setFarValue(float value);                // slot 77 (+308)
+    virtual void slot78(); virtual void slot79(); virtual void slot80();
     virtual const SViewFrustum* getViewFrustum();         // slot 81
 };
 }  // namespace scene
@@ -492,7 +552,22 @@ namespace glitch {
 namespace video {
 enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2, ESPT_COLOR = 6 };
 
-class ITexture : public IReferenceCounted {};
+class ITexture : public IReferenceCounted {
+public:
+    unsigned char unknown8[0x38];
+    unsigned short id;      // +0x40
+};
+struct SRenderPass {
+    int unknown0;
+    unsigned int state;     // +4
+    unsigned char unknown8[0x28];
+    bool dirty;             // +0x30
+};
+struct STechnique {
+    int unknown0;
+    int unknown4;
+    SRenderPass* passes;    // +8
+};
 enum E_SHADER_PARAMETER_VALUE_TYPE { ESPVT_TEXTURE = 12 };
 enum E_SHADER_STAGE { ESS_VERTEX, ESS_FRAGMENT };
 class IShader : public IReferenceCounted {
@@ -509,10 +584,12 @@ class CMaterialRenderer {
 public:
     unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
     int ReferenceCounter;   // +0
+    unsigned char unknown4[0x14];
+    STechnique* techniques; // +0x18
 };
 inline void intrusive_ptr_add_ref(CMaterialRenderer* renderer) { ++renderer->ReferenceCounter; }
 void intrusive_ptr_release(CMaterialRenderer* renderer);
-void intrusive_ptr_add_ref(CMaterial* material);
+inline void intrusive_ptr_add_ref(CMaterial* material);
 void intrusive_ptr_release(CMaterial* material);
 void intrusive_ptr_release(CMaterialVertexAttributeMap* map);
 
@@ -562,15 +639,98 @@ public:
     int ReferenceCounter;                         // +0
     boost::intrusive_ptr<CMaterialRenderer> renderer;   // +4
 };
+inline void intrusive_ptr_add_ref(CMaterial* material) { ++material->ReferenceCounter; }
 }  // namespace video
 }  // namespace glitch
 
 // Out of line in retail: called, never inlined.
+class CCustomBatchMeshExt;
 namespace boost {
 template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 template <> intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
 template <> intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>::~intrusive_ptr();
+template <> intrusive_ptr<CCustomBatchMeshExt>::~intrusive_ptr();
 }  // namespace boost
+
+// STLport view of the maps keyed by scene-node name. Their string members and
+// _M_lower_bound are out of line in retail.
+namespace std {
+template <class T> struct char_traits;
+template <class T> class allocator {
+public:
+    allocator() {}
+    allocator(const allocator&) {}
+    ~allocator() {}
+};
+template <class First, class Second> struct pair {
+    typedef First first_type;
+    pair(const First& a, const Second& b) : first(a), second(b) {}
+    pair(const pair& other) : first(other.first), second(other.second) {}
+    First first;
+    Second second;
+};
+template <class T> struct less {
+    bool operator()(const T& x, const T& y) const { return x < y; }
+};
+}  // namespace std
+
+namespace stlp_priv {
+template <class Value, class Base> struct _STLP_alloc_proxy : public Base {
+    _STLP_alloc_proxy(const Base& allocator, Value value) : Base(allocator), _M_data(value) {}
+    Value _M_data;
+};
+template <class C, class A> class _String_base {
+protected:
+    enum { DEFAULT_SIZE = 16 };
+    _String_base(const A& allocator, unsigned int size)
+        : _M_finish(_M_static_buf), _M_end_of_storage(allocator, _M_static_buf + DEFAULT_SIZE)
+    {
+        _M_allocate_block(size);
+    }
+    ~_String_base() { _M_deallocate_block(); }
+    bool _M_using_static_buf() const
+    {
+        return _M_end_of_storage._M_data == _M_static_buf + DEFAULT_SIZE;
+    }
+    const C* _M_Start() const { return _M_using_static_buf() ? _M_static_buf : _M_dynamic_buf; }
+    void _M_allocate_block(unsigned int size);
+    void _M_deallocate_block();
+
+    union {
+        C* _M_dynamic_buf;
+        C _M_static_buf[DEFAULT_SIZE];
+    };
+    C* _M_finish;           // +16
+    _STLP_alloc_proxy<C*, A> _M_end_of_storage;   // +20
+};
+}  // namespace stlp_priv
+
+namespace std {
+template <class C, class Traits, class A>
+class basic_string : protected stlp_priv::_String_base<C, A> {
+    typedef stlp_priv::_String_base<C, A> Base;
+
+public:
+    basic_string() : Base(A(), Base::DEFAULT_SIZE) { _M_terminate_string(); }
+    basic_string(const C* text, const A& allocator = A());
+    basic_string(const basic_string& other);
+    ~basic_string() {}
+    const C* c_str() const { return this->_M_Start(); }
+    bool empty() const { return this->_M_Start() == this->_M_finish; }
+    basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
+    basic_string& operator+=(const C* text) { return _M_append(text, text + strlen(text)); }
+    basic_string& _M_append(const C* first, const C* last);
+
+private:
+    static void _M_construct_null(C* position) { *position = C(); }
+    void _M_terminate_string() { _M_construct_null(this->_M_finish); }
+    basic_string& _M_assign(const C* first, const C* last);
+};
+template <class C, class Traits, class A>
+bool operator<(const basic_string<C, Traits, A>& x, const basic_string<C, Traits, A>& y);
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
+}  // namespace std
+
 
 namespace glitch {
 namespace core {
@@ -706,9 +866,46 @@ public:
     void* current;                          // +0x90, the renderer being built
 };
 
+namespace detail { namespace texturemanager { struct STextureProperties; } }
+typedef std::basic_string<char, std::char_traits<char>,
+                          core::SAllocator<char, memory::EMH_DEFAULT> > TextureName;
+struct STextureNameNode {
+    int color;
+    void* links[3];
+    int unknown16[2];
+    TextureName name;       // +0x18
+};
+struct STextureEntry {
+    boost::intrusive_ptr<ITexture> value;
+    STextureNameNode* node;
+};
 class CTextureManager {
 public:
+    typedef core::detail::SIDedCollection<boost::intrusive_ptr<ITexture>, unsigned short, false,
+                                          detail::texturemanager::STextureProperties,
+                                          core::detail::sidedcollection::SValueTraits>
+        Collection;
     boost::intrusive_ptr<ITexture> getTexture(const char* name, const char* path);
+    const boost::intrusive_ptr<ITexture>& get(unsigned short id) const
+    {
+        return id < static_cast<unsigned int>(entriesEnd - entriesBegin) ? entriesBegin[id].value
+                                                                         : Collection::Invalid;
+    }
+    // Inferred form. The test through the member pointer makes GCC 4.4 rate the null
+    // result at 28 percent instead of 15, which decides where its block is placed.
+    const char* getName(unsigned short id) const
+    {
+        if (get(id).operator boost::intrusive_ptr<ITexture>::unspecified_bool_type()) {
+            const TextureName& name = entriesBegin[id].node->name;
+            return name.empty() ? 0 : name.c_str();
+        }
+        return 0;
+    }
+    unsigned char unknown0[0x18];
+    STextureEntry* entriesBegin;    // +0x18
+    STextureEntry* entriesEnd;      // +0x1c
+    unsigned char unknown20[0x54];
+    unsigned int flags;             // +0x74
 };
 
 struct SFixedGLShaderVertexState {
@@ -774,6 +971,16 @@ class ISegmentCompileCallback {
 public:
     virtual ~ISegmentCompileCallback() {}
     virtual void operator()(CBatchMesh* mesh, void* segment, const SCompileInfo& info) = 0;
+};
+class CDummyTransformationSceneNode {
+public:
+    explicit CDummyTransformationSceneNode(int id);
+    unsigned char storage[0x190];
+};
+class CLightSceneNode {
+public:
+    explicit CLightSceneNode(bool flag);
+    unsigned char storage[0x158];
 };
 }  // namespace scene
 }  // namespace glitch
@@ -975,6 +1182,27 @@ inline void NodeVector::_M_insert_overflow(glitch::scene::ISceneNode** position,
     insertSceneNodeOverflow(this, position, value);
 }
 }  // namespace std
+void GlitchFree(void* pointer);
+namespace std {
+template <class T, glitch::memory::E_MEMORY_HINT Hint>
+class vector<T, glitch::core::SAllocator<T, Hint> > {
+public:
+    vector() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    ~vector()
+    {
+        if (_M_start)
+            GlitchFree(_M_start);
+    }
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int index) { return _M_start[index]; }
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
+};
+}  // namespace std
+typedef std::vector<glitch::scene::ISceneNode*,
+                    glitch::core::SAllocator<glitch::scene::ISceneNode*, glitch::memory::EMH_DEFAULT> >
+    SceneNodeVector;
 
 class StateMachine;
 class IEvent;
@@ -1140,6 +1368,8 @@ public:
     int GetMetatype();
     bool isVisible() const { return sceneNode && sceneNode->isVisible(); }
     static void freeHighlights();
+    static void loadHighlights(const char* name);
+    static void setup();
     static signed char s_type[];
     unsigned short m_flags;         // +4
     unsigned char unknown6[6];
@@ -1149,10 +1379,15 @@ public:
     void* m_owner;                  // +28, name inferred; forceDespawn needs a pointer here
     unsigned char unknown32[4];
     unsigned char m_typeIndex;      // +36
+    unsigned char unknown37[43];
+    int value80;                    // +80
 };
 
 class GameObjectManager {
 public:
+    virtual void slot0(); virtual void slot1();
+    virtual void AddGameObject(LevelObject* object);    // slot 2
+    static void Setup();
     LevelObject* despawn(LevelObject* object);  // returns the object after the removed one
     LevelObject* GetFirst(int list);
     void Clear();
@@ -1168,9 +1403,28 @@ public:
     virtual unsigned int getTime();     // slot 3
 };
 
-struct SceneManagerView {
-    unsigned char unknown0[228];
+class CLowResCitySceneManager { public: void setNearPlane(float value); };
+class CCustomSceneManager {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21();
+    // Slot 22 (+0x58). The last argument is a zeroed 12-byte temporary that has
+    // no destructor.
+    virtual void compileBatch(glitch::scene::ISceneNode* root, glitch::scene::ISceneNode* target, int flags,
+                              glitch::scene::ISegmentCompileCallback* callback, int value,
+                              const glitch::core::vector3d<float>& origin = glitch::core::vector3d<float>());
+    void setLowResCity(glitch::scene::ISceneNode* node);
+    CLowResCitySceneManager* getLowResCitySceneManager();
+    void setOcean(glitch::scene::ISceneNode* node);
+    glitch::scene::ISceneNode* root;     // +4
+    unsigned char unknown8[220];
     glitch::scene::ICameraSceneNode* activeCamera;   // +228
+    unsigned char unknown232[0x168];
+    bool cullBatch;                      // +0x250
 };
 
 struct DeviceView {
@@ -1178,16 +1432,29 @@ struct DeviceView {
     glitch::video::IVideoDriver* driver;     // +16
     glitch::video::C2DDriver* driver2d;      // +20
     unsigned char unknown24[4];
-    SceneManagerView* sceneManager;          // +28
+    CCustomSceneManager* sceneManager;       // +28
     ITimer* timer;                           // +32
+    unsigned char unknown36[16];
+    glitch::io::IFileSystem* fileSystem;     // +52
 };
 
+class CControlManager {
+public:
+    void init();
+    bool isLocked() const;
+    void unlock();
+};
 class Application {
 public:
     static Application* GetInstance();
+    void SetDrawAll(bool drawAll);
     void GetScreenDimensions(int& width, int& height) const;
     unsigned char unknown0[0x179bc];
     DeviceView* device;                      // +0x179bc
+    unsigned char unknown179c0[0x24];
+    CControlManager* controlManager;         // +0x179e4
+    unsigned char unknown179e8[8];
+    int targetFrameRate;                     // +0x179f0
 };
 
 class TouchScreenBase {
@@ -1199,6 +1466,8 @@ public:
 class MenuManager {
 public:
     enum eText { TEXT_9 = 9 };
+    static MenuManager* getInstance();
+    int getPlaylist() const;
 };
 class HudScreen {
 public:
@@ -1210,16 +1479,29 @@ public:
     bool isDisplayed();
 };
 
+class MiniMap {
+public:
+    void registerForMapTracking(LevelObject* object, bool flag);
+    void setFollowedObject(LevelObject* object) { followedObject = object; }
+    unsigned char unknown0[100];
+    LevelObject* followedObject;  // +100
+};
+
 class CHudManager {
 public:
     void show();
     void showRetro(bool visible);
     inline bool isAnyMessageDisplayed();
+    void enable();
+    void activateScreen();
+    void deactivateScreen();
     static CHudManager* const s_hudManager;
 
     unsigned char unobserved0[144];
     HudScreen* screen;            // +144
-    unsigned char unobserved148[48];
+    unsigned char unobserved148[8];
+    MiniMap* miniMap;             // +156
+    unsigned char unobserved160[36];
     Message* message196;          // +196
     Message* message200;          // +200
     Message* message204;          // +204
@@ -1234,6 +1516,8 @@ class SoundManager {
 public:
     static SoundManager* getInstance();
     void stopAllSounds(int);
+    void useIPodRadio();
+    void setPlaylist(int playlist);
 };
 
 class World {
@@ -1351,6 +1635,7 @@ extern int b2_tableMask;
 
 class SpawnZone {
 public:
+    static void PostLoadAll();
     static void GetVisibleSpawnZones(std::vector<SpawnZone*, GameAllocator<SpawnZone*> >& zones);
     void Update(int dt);
 };
@@ -1361,6 +1646,10 @@ struct SSegmentExt;
 typedef std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> > StreamTextureList;
 class CCustomBatchGridSceneNode {
 public:
+    CCustomBatchGridSceneNode(const glitch::core::dimension2d<unsigned int>& cellSize,
+                              unsigned int value, int id,
+                              boost::intrusive_ptr<glitch::scene::CBatchMesh>& mesh);
+    void buildMaterialList();
     static void CreateCollisionsList(const glitch::scene::SCompileInfo& info,
                                      glitch::scene::CBatchMesh::SSegment* segment,
                                      SSegmentExt* extension,
@@ -1369,11 +1658,21 @@ public:
                            glitch::core::vector3d<float>& position, float radius,
                            float safeToDelete, float maximum, StreamTextureList& poolable,
                            StreamTextureList& toStream);
+    unsigned char storage[0x218];
+};
+class CStreamTexture {
+public:
+    glitch::video::ITexture* getPoolTexture();
+    void setPoolMaterial(glitch::video::CMaterial* material);
+    void setPoolMaterialID(int id);
+    unsigned char unknown0[0x3c];
+    int state;   // +0x3c, 1 when loaded
 };
 class CStreamTextureManager {
 public:
     static CStreamTextureManager* Get();
     bool isActive() const;
+    void Init();
     StreamTextureList& getPoolableTextures();
     StreamTextureList& getTexturesToStream();
     void Update(int maximum);
@@ -1384,6 +1683,11 @@ public:
     static ScriptManager* getInstance();
     bool isInCinematic() const;
     void update(int dt);
+    static bool debugOn;
+    static LevelObject* findObject(const char* name);
+    void loadScripts();
+    void loadDialogSounds();
+    void loadProps();
     void showLoading();
     void hideLoading();
     void disable();
@@ -1456,6 +1760,33 @@ public:
     virtual void c60(); virtual void c61(); virtual void c62(); virtual void c63();
     virtual void c64(); virtual void c65(); virtual void c66();
     virtual Vehicle* getVehicle() const;   // +0x10c
+    virtual void c68();
+    virtual void c69();
+    virtual void c70();
+    virtual void c71();
+    virtual void c72();
+    virtual void c73();
+    virtual void c74();
+    virtual void c75();
+    virtual void c76();
+    virtual void c77();
+    virtual void c78();
+    virtual void c79();
+    virtual void c80();
+    virtual void c81();
+    virtual void c82();
+    virtual void c83();
+    virtual void c84();
+    virtual void c85();
+    virtual void c86();
+    virtual void c87();
+    virtual void c88();
+    virtual void c89();
+    virtual void c90();
+    virtual class AIController* getController();   // slot 91 (+0x16c)
+    static void loadAnimationFiles();
+    static void loadBloodObjects(const char* puddle, const char* particle);
+    static void loadWaterObjects(const char* puddle, const char* particle);
     inline bool isInAVehicle() const;
     bool isPlayer() const;
     void updateSceneNode();
@@ -1490,11 +1821,15 @@ public:
     virtual void p22(); virtual void p23(); virtual void p24(); virtual void p25();
     virtual void p26(); virtual void p27();
     virtual void debug(glitch::video::IVideoDriver* driver);   // slot 28 (+0x70)
+    virtual void p29(); virtual void p30(); virtual void p31(); virtual void p32();
+    virtual void p33(); virtual void p34(); virtual void p35();
+    virtual class WeaponInfos& getWeaponInfos();   // slot 36 (+0x90)
 };
 class Player : public PlayerPrimary, public Character {
 public:
     static void DeletePlayer();
     static Player* s_player;
+    static Player* s_defaultPlayer;
     using PlayerPrimary::getVehicle;
     bool isRichAsCroesus() const;
     void subCash(int amount);
@@ -1519,20 +1854,32 @@ public:
 class SpawnPoint {
 public:
     static void ClearAllSpawnInstances();
+    static void CreateAllSpawnInstances();
     static void UpdateSpawnCenters(unsigned int dt);
 };
 class SceneNodeManager {
 public:
     static SceneNodeManager* getInstance();
     void update(int time);
+    void setup();
     void tearDown();
 };
 void DeinitAllInOnes();
 void ClearMapTexMat();
-class BehaviorManager { public: static void tearDown(); };
+class Behavior;
+class AIController { public: void setBehavior(const Behavior* behavior); };
+class BehaviorManager {
+public:
+    static void tearDown();
+    static void setup();
+    static BehaviorManager* getInstance();
+    void resolveScripts();
+    static const Behavior* PLAYER;
+};
 class CharacterSFXManager { public: static void deleteInstance(); };
 class DayTime {
 public:
+    static void init();
     static void deinit();
     static DayTime s_dayTime;
     void update(double dt);
@@ -2038,11 +2385,13 @@ extern template class glitch::scene::CBatchMeshExt<SSegmentExt*>;
 // this file emits _ZTV19CCustomBatchMeshExt.
 class CCustomBatchMeshExt : public glitch::scene::CBatchMeshExt<SSegmentExt*> {
 public:
+    explicit CCustomBatchMeshExt(unsigned int segmentStride)
+        : glitch::scene::CBatchMeshExt<SSegmentExt*>(segmentStride) {}
     virtual ~CCustomBatchMeshExt();
     virtual void saveSegmentExtraData(const void* data, glitch::io::IWriteFile* file, bool swap) const;
     virtual void loadSegmentExtraData(void* data, glitch::io::IReadFile* file, bool swap);
 
-    GameVectorBase<SSegmentExt*> segments;   // +0x7c
+    GameVectorBase<SSegmentExt*> extensions;   // +0x7c
 };
 
 class CameraManager {
@@ -2051,6 +2400,7 @@ public:
     static CameraManager* getInstance();
     const glitch::core::vector3d<float>& getPosition() const;
     void update(int dt);
+    glitch::scene::ICameraSceneNode* camera;   // +0
 };
 struct b2World {
     unsigned char unknown0[0x19230];
@@ -2061,6 +2411,8 @@ class PhysicAttributes {
 public:
     static void Clean();
     static void CleanWorld();
+    static void LoadArrays(const char* name);
+    static void InitWorld();
     static b2World* s_world;
     static float s_waterDt;
     static struct DestructibleInfo s_destructibleInfos[5];
@@ -2076,22 +2428,27 @@ public:
 class SideMissionManager {
 public:
     static void clean();
+    static void init();
     static void update(unsigned int dt);
 };
 class MetroManager {
 public:
+    MetroManager();
     ~MetroManager();
+    void init();
     static MetroManager* getInstance();
     void updatePrePhysics();
     void updatePostPhysics();
+    unsigned char storage[16];
 };
-struct Mission;
+struct Mission {
+    void load(const char* name);
+    unsigned char unknown0[32];
+    bool flag32;       // +32
+};
 class StoryManager {
 public:
-    struct State {
-        unsigned char unknown0[32];
-        bool flag32;       // +32
-    };
+    typedef Mission State;
     static StoryManager* getInstance();
     static int s_bribeTimer;
     int unknown0;
@@ -2108,15 +2465,21 @@ struct DestructibleInfo {
 };
 class TrailMgr {
 public:
+    TrailMgr();
     virtual ~TrailMgr();
+    bool Init(int a, int b, int c, int d, float e, float f);
     void Update();
+    unsigned char storage[0x170];
 };
-class CustomResFactory { public: virtual ~CustomResFactory(); };
+class CCustomResFactory { public: virtual ~CCustomResFactory(); };
 class EnvZoneMgr {
 public:
+    EnvZoneMgr();
     ~EnvZoneMgr();
     static EnvZoneMgr* Get();
+    void StartAmbientSound();
     void Update(int dt, const glitch::core::vector3d<float>& position);
+    unsigned char storage[0x2c];
 };
 class Map { public: static void FreeInstance(); };
 class CarSounds { public: static void Clean(); };
@@ -2171,6 +2534,7 @@ public:
     static void loadCityVisual(const WorldDescriptor& descriptor);
     static void loadCityGameObjects(const WorldDescriptor& descriptor, bool spawnPointsOnly);
     static int loadCityDesc(char**& names);
+    static int load(int step, int& percent);
     static void loadPerformanceProfile(const char* name);
     void unload();
     static void tearDown();
@@ -2232,6 +2596,10 @@ public:
     void checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicle*> >& vehicles);
 
     static GameObjectManager* gom;
+    static char** s_cityParts;
+    static int s_cityPartsNum;
+    static int s_curCityPart;
+    static int s_curCityStep;
     static int s_streamingState;
     static int s_streamingTimer;
     static int s_streamingDuration;
@@ -2254,13 +2622,9 @@ public:
     static MetroManager* m_metroMgr;
     static TrailMgr* s_TrailMgr;
     static BulletTraceManager* s_bulletManager;
-    static CustomResFactory* s_customResFactory;
+    static CCustomResFactory* s_customResFactory;
     static EnvZoneMgr* m_envZoneMgr;
     static unsigned int s_dt;
-    static char** s_cityParts;
-    static int s_curCityPart;
-    static int s_cityPartsNum;
-    static int s_curCityStep;
     static bool s_streamingDoneAlreadyCalled;
     static bool b_isAutoOri;
     static std::vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > >
@@ -2277,78 +2641,6 @@ private:
     bool m_drawable;    // +17
     int m_value20;      // +20
 };
-
-// STLport view of the maps keyed by scene-node name. Their string members and
-// _M_lower_bound are out of line in retail.
-namespace std {
-template <class T> struct char_traits;
-template <class T> class allocator {
-public:
-    allocator() {}
-    allocator(const allocator&) {}
-    ~allocator() {}
-};
-template <class First, class Second> struct pair {
-    typedef First first_type;
-    pair(const First& a, const Second& b) : first(a), second(b) {}
-    pair(const pair& other) : first(other.first), second(other.second) {}
-    First first;
-    Second second;
-};
-template <class T> struct less {
-    bool operator()(const T& x, const T& y) const { return x < y; }
-};
-}  // namespace std
-
-namespace stlp_priv {
-template <class Value, class Base> struct _STLP_alloc_proxy : public Base {
-    _STLP_alloc_proxy(const Base& allocator, Value value) : Base(allocator), _M_data(value) {}
-    Value _M_data;
-};
-template <class C, class A> class _String_base {
-protected:
-    enum { DEFAULT_SIZE = 16 };
-    _String_base(const A& allocator, unsigned int size)
-        : _M_finish(_M_static_buf), _M_end_of_storage(allocator, _M_static_buf + DEFAULT_SIZE)
-    {
-        _M_allocate_block(size);
-    }
-    ~_String_base() { _M_deallocate_block(); }
-    void _M_allocate_block(unsigned int size);
-    void _M_deallocate_block();
-
-    union {
-        C* _M_dynamic_buf;
-        C _M_static_buf[16];
-    };
-    C* _M_finish;           // +16
-    _STLP_alloc_proxy<C*, A> _M_end_of_storage;   // +20
-};
-}  // namespace stlp_priv
-
-namespace std {
-template <class C, class Traits, class A>
-class basic_string : protected stlp_priv::_String_base<C, A> {
-    typedef stlp_priv::_String_base<C, A> Base;
-
-public:
-    basic_string() : Base(A(), Base::DEFAULT_SIZE) { _M_terminate_string(); }
-    basic_string(const C* text, const A& allocator = A());
-    basic_string(const basic_string& other);
-    ~basic_string() {}
-    basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
-    basic_string& operator+=(const C* text) { return _M_append(text, text + strlen(text)); }
-    basic_string& _M_append(const C* first, const C* last);
-
-private:
-    static void _M_construct_null(C* position) { *position = C(); }
-    void _M_terminate_string() { _M_construct_null(this->_M_finish); }
-    basic_string& _M_assign(const C* first, const C* last);
-};
-template <class C, class Traits, class A>
-bool operator<(const basic_string<C, Traits, A>& x, const basic_string<C, Traits, A>& y);
-typedef basic_string<char, char_traits<char>, allocator<char> > string;
-}  // namespace std
 
 namespace stlp_priv {
 template <class Pair> struct _Select1st;
@@ -2544,12 +2836,6 @@ private:
     C c;
 };
 }  // namespace std
-
-class CStreamTexture {
-public:
-    unsigned char unknown0[0x3c];
-    int state;   // +0x3c, 1 when loaded
-};
 
 extern glf::Mutex gMutexCreateCollision;
 extern std::queue<void*> gCollisionSegmentHandles;
@@ -3809,8 +4095,8 @@ glitch::scene::CBillboardSceneNode* SunMoonSetup(glitch::scene::CSceneManager* s
 // The segments are destroyed explicitly and returned to the SSegmentExt pool.
 CCustomBatchMeshExt::~CCustomBatchMeshExt()
 {
-    for (unsigned int i = 0; i < segments.size(); ++i) {
-        if (SSegmentExt* segment = segments[i]) {
+    for (unsigned int i = 0; i < extensions.size(); ++i) {
+        if (SSegmentExt* segment = extensions[i]) {
             segment->~SSegmentExt();
             SSegmentExt::Free(segment);
         }
@@ -4529,6 +4815,709 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
     }
 }
 
+// ---------------------------------------------------------------------------
+// Views used only by GS3DStuff::load.
+
+// STLport string stream: the constructor and operator<< for a C string are
+// inlined into load, the rest is called.
+namespace std {
+template <class C, class Traits> class basic_streambuf;
+class locale {
+public:
+    locale();
+    void* impl;
+};
+class ios_base {
+public:
+    enum { left = 1, adjustfield = 7, unitbuf = 0x2000 };
+    enum { goodbit = 0, badbit = 1, failbit = 4 };
+    ios_base();
+    virtual ~ios_base();
+    int flags() const { return _M_fmtflags; }
+    int width() const { return _M_width; }
+    void width(int value) { _M_width = value; }
+    int rdstate() const { return _M_iostate; }
+
+protected:
+    void _M_check_exception_mask()
+    {
+        if (_M_iostate & _M_exception_mask)
+            _M_throw_failure();
+    }
+    void _M_throw_failure() __attribute__((noreturn));
+    int _M_fmtflags;          // +4
+    int _M_iostate;           // +8
+    int _M_openmode;          // +12
+    int _M_seekdir;           // +16
+    int _M_exception_mask;    // +20
+    int _M_precision;         // +24
+    int _M_width;             // +28
+    locale _M_locale;         // +32
+    int unknown36[15];
+};
+template <class C, class Traits>
+class basic_ios : public ios_base {
+public:
+    basic_ios() : _M_fill(C()), _M_streambuf(0), _M_tied_ostream(0) {}
+    virtual ~basic_ios();
+    basic_streambuf<C, Traits>* rdbuf() const { return _M_streambuf; }
+    signed char fill() const { return _M_fill; }
+    void clear(int state)
+    {
+        _M_iostate = rdbuf() ? state : (state | badbit);
+        _M_check_exception_mask();
+    }
+    void setstate(int state) { clear(rdstate() | state); }
+
+protected:
+    void init(basic_streambuf<C, Traits>* buffer);
+    signed char _M_fill;                       // +96
+    basic_streambuf<C, Traits>* _M_streambuf; // +100
+    void* _M_tied_ostream;                    // +104
+};
+template <class C, class Traits>
+class basic_streambuf {
+public:
+    virtual ~basic_streambuf();
+    virtual void slot2(); virtual void slot3(); virtual void slot4(); virtual void slot5();
+    virtual void slot6(); virtual void slot7(); virtual void slot8(); virtual void slot9();
+    virtual void slot10();
+    virtual int xsputn(const C* text, int count);      // slot 11 (+44)
+    virtual int _M_xsputnc(signed char character, int count);    // slot 12 (+48)
+    int sputn(const C* text, int count) { return xsputn(text, count); }
+    int _M_sputnc(signed char character, int count) { return _M_xsputnc(character, count); }
+
+protected:
+    basic_streambuf()
+        : _M_gbegin(0), _M_gnext(0), _M_gend(0), _M_pbegin(0), _M_pnext(0), _M_pend(0) {}
+    C* _M_gbegin;
+    C* _M_gnext;
+    C* _M_gend;
+    C* _M_pbegin;
+    C* _M_pnext;
+    C* _M_pend;
+    locale _M_locale;
+};
+template <class C, class Traits, class A>
+class basic_stringbuf : public basic_streambuf<C, Traits> {
+public:
+    explicit basic_stringbuf(int mode) : _M_mode(mode) {}
+    virtual ~basic_stringbuf();
+
+private:
+    int _M_mode;                         // +32
+    basic_string<C, Traits, A> _M_str;   // +36
+    C _M_Buf[8];
+};
+template <class C, class Traits> class basic_ostream;
+}  // namespace std
+namespace stlp_priv {
+template <class C, class Traits> bool __init_bostr(std::basic_ostream<C, Traits>& stream);
+template <class C, class Traits, class Number>
+std::basic_ostream<C, Traits>& __put_num(std::basic_ostream<C, Traits>& stream, Number value);
+}  // namespace stlp_priv
+namespace std {
+template <class C, class Traits>
+class basic_istream : virtual public basic_ios<C, Traits> {
+public:
+    virtual ~basic_istream();
+
+protected:
+    explicit basic_istream(basic_streambuf<C, Traits>* buffer) : _M_gcount(0) { this->init(buffer); }
+    int _M_gcount;
+};
+template <class C, class Traits>
+class basic_ostream : virtual public basic_ios<C, Traits> {
+public:
+    class sentry {
+    public:
+        explicit sentry(basic_ostream& stream)
+            : _M_str(stream), _M_ok(stlp_priv::__init_bostr(stream)) {}
+        ~sentry()
+        {
+            if (_M_str.flags() & ios_base::unitbuf)
+                _M_str.flush();
+        }
+        operator bool() const { return _M_ok; }
+
+    private:
+        basic_ostream& _M_str;
+        bool _M_ok;
+    };
+    virtual ~basic_ostream();
+    basic_ostream& operator<<(int value)
+    {
+        return stlp_priv::__put_num(*this, static_cast<long>(value));
+    }
+    basic_ostream& flush();
+    void _M_put_nowiden(const C* text)
+    {
+        sentry guard(*this);
+        if (guard) {
+            bool failed = true;
+            int count = strlen(text);
+            int padding = this->width() > count ? this->width() - count : 0;
+            if (padding == 0) {
+                failed = this->rdbuf()->sputn(text, count) != count;
+            } else if ((this->flags() & ios_base::adjustfield) == ios_base::left) {
+                failed = this->rdbuf()->sputn(text, count) != count;
+                failed = failed || this->rdbuf()->_M_xsputnc(this->fill(), padding) != padding;
+            } else {
+                failed = this->rdbuf()->_M_xsputnc(this->fill(), padding) != padding;
+                failed = failed || this->rdbuf()->sputn(text, count) != count;
+            }
+            this->width(0);
+            if (failed)
+                this->setstate(ios_base::failbit);
+        }
+    }
+
+protected:
+    explicit basic_ostream(basic_streambuf<C, Traits>* buffer) { this->init(buffer); }
+};
+template <class Traits>
+inline basic_ostream<char, Traits>& operator<<(basic_ostream<char, Traits>& stream, const char* text)
+{
+    stream._M_put_nowiden(text);
+    return stream;
+}
+template <class C, class Traits, class A>
+basic_ostream<C, Traits>& operator<<(basic_ostream<C, Traits>& stream,
+                                     const basic_string<C, Traits, A>& text);
+// Retail calls GCC's clone of basic_iostream(basic_streambuf*) for the null buffer
+// that basic_stringstream passes (0x29756c). Here the constructor is written for
+// that argument and kept out of line. Declared in local_extras.
+template <class C, class Traits>
+class basic_iostream : public basic_istream<C, Traits>, public basic_ostream<C, Traits> {
+public:
+    virtual ~basic_iostream();
+
+protected:
+    __attribute__((noinline)) basic_iostream()
+        : basic_istream<C, Traits>(0), basic_ostream<C, Traits>(0)
+    {
+        this->init(0);
+    }
+};
+template <class C, class Traits, class A>
+class basic_stringstream : public basic_iostream<C, Traits> {
+public:
+    explicit basic_stringstream(int mode = 0x18) : _M_buf(mode) { this->init(&_M_buf); }
+    virtual ~basic_stringstream();
+    basic_string<C, Traits, A> str() const;
+
+private:
+    basic_stringbuf<C, Traits, A> _M_buf;
+};
+typedef basic_stringstream<char, char_traits<char>, allocator<char> > stringstream;
+}  // namespace std
+extern template class std::basic_ios<char, std::char_traits<char> >;
+extern template class std::basic_streambuf<char, std::char_traits<char> >;
+extern template class std::basic_stringbuf<char, std::char_traits<char>, std::allocator<char> >;
+extern template class std::basic_istream<char, std::char_traits<char> >;
+extern template class std::basic_ostream<char, std::char_traits<char> >;
+extern template class std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> >;
+
+class CGameFactory : public glitch::collada::CColladaFactory {
+public:
+    static CGameFactory* getInstance();
+};
+class CLightFactory : public glitch::collada::CColladaFactory {
+public:
+    static CLightFactory* getInstance();
+};
+class WorldDescriptor {
+public:
+    explicit WorldDescriptor(const char* name);
+    ~WorldDescriptor();
+    int flags;
+    char* names[3];
+    int unknown16;
+    char* unknown20;
+};
+class BulletTraceManager {
+public:
+    BulletTraceManager();
+    unsigned char storage[0x308];
+};
+class CustomSkyBoxSceneNode {
+public:
+    CustomSkyBoxSceneNode(const char* texture, int id);
+    unsigned char storage[0x594];
+};
+// Only the slot that load calls after reading a compiled batch.
+class LoadedBatchView {
+public:
+    virtual void s0();  virtual void s1();  virtual void s2();  virtual void s3();
+    virtual void s4();  virtual void s5();  virtual void s6();  virtual void s7();
+    virtual void s8();  virtual void s9();  virtual void s10(); virtual void s11();
+    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
+    virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
+    virtual void s20(); virtual void s21(); virtual void s22(); virtual void s23();
+    virtual void s24(); virtual void s25(); virtual void s26(); virtual void s27();
+    virtual void s28(); virtual void s29(); virtual void s30(); virtual void s31();
+    virtual void s32(); virtual void s33(); virtual void s34(); virtual void s35();
+    virtual void s36(); virtual void s37(); virtual void s38(); virtual void s39();
+    virtual void s40(); virtual void s41(); virtual void s42(); virtual void s43();
+    virtual void s44(); virtual void s45(); virtual void s46(); virtual void s47();
+    virtual void s48(); virtual void s49(); virtual void s50(); virtual void s51();
+    virtual void s52(); virtual void s53(); virtual void s54(); virtual void s55();
+    virtual void s56(); virtual void s57(); virtual void s58(); virtual void s59();
+    virtual void s60(); virtual void s61(); virtual void s62(); virtual void s63();
+    virtual void onLoaded();             // slot 64 (+0x100)
+};
+class Weapon;
+class WeaponManager {
+public:
+    void init();
+    void unlimitedAmmo(WeaponInfos& infos, bool unlimited);
+    void addWeapon(Weapon* weapon, WeaponInfos& infos);
+    static WeaponManager* const s_weaponManager;
+};
+class GSLoading { public: static void setGameLoaded(bool loaded); };
+struct MemBlock;
+MemBlock* StartBlock(unsigned int size, char* buffer);
+void EndBlock(MemBlock* block);
+void PrintMemStats();
+float GetLowResFarPlane();
+void PostBatchCompilationStep(boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh);
+extern int LoadingPercents[16];
+extern bool gUseBatching;
+extern bool gUseDynamicLights;
+extern bool gDrawWaterNear;
+extern bool g_loadBatch;
+extern bool g_isLoadingBatch;
+extern bool g_useMetro;
+extern const char* g_batchFileName;
+// Layouts read from the stack offsets and allocation sizes in retail load.
+typedef char BasicIosSize[sizeof(std::basic_ios<char, std::char_traits<char> >) == 0x6c ? 1 : -1];
+typedef char StringStreamSize[sizeof(std::stringstream) == 0xbc ? 1 : -1];
+typedef char CustomBatchMeshSize[sizeof(CCustomBatchMeshExt) == 0x88 ? 1 : -1];
+typedef char TrailMgrSize[sizeof(TrailMgr) == 0x174 ? 1 : -1];
+typedef char CustomResFactorySize[sizeof(CCustomResFactory) == 4 ? 1 : -1];
+template <class T> inline void SafeDeleteArray(T*& pointer)
+{
+    if (pointer)
+        delete[] pointer;
+    pointer = 0;
+}
+
+// Names and files used by load. Each string has its own section because the linker
+// pooled three of them into other files.
+static const char waterSceneFile[]
+    __attribute__((section(".rodata._ZL14waterSceneFile"))) = "./miami_water.bdae";
+static const char oceanSceneFile[] __attribute__((section(".rodata._ZL14oceanSceneFile"))) = "./ocean.bdae";
+static const char oceanMeshName[] __attribute__((section(".rodata._ZL13oceanMeshName"))) = "ocean_lo-mesh";
+static const char citySceneFile[] __attribute__((section(".rodata._ZL13citySceneFile"))) = "./miami.bdae";
+static const char sunSceneFile[] __attribute__((section(".rodata._ZL12sunSceneFile"))) = "sun.bdae";
+static const char sunDummyName[] __attribute__((section(".rodata._ZL12sunDummyName"))) = "sun_dummy-node";
+static const char moonDummyName[] __attribute__((section(".rodata._ZL13moonDummyName"))) = "moon_dummy-node";
+static const char nameSeparator[] __attribute__((section(".rodata._ZL13nameSeparator"))) = "_";
+static const char litTexturedName[]
+    __attribute__((section(".rodata._ZL15litTexturedName"))) = "LIT_TEXTURED_BACKFACE_CULLING";
+static const char alphaAtlasName[] __attribute__((section(".rodata._ZL14alphaAtlasName"))) = "alpha_atlas";
+static const char vegetationName[] __attribute__((section(".rodata._ZL14vegetationName"))) = "vegetation";
+static const char glowEffectName[] __attribute__((section(".rodata._ZL14glowEffectName"))) = "gloweffect";
+static const char fenceName[] __attribute__((section(".rodata._ZL9fenceName"))) = "fence02";
+static const char metroMoverName[] __attribute__((section(".rodata._ZL14metroMoverName"))) = "MetroMover_00";
+static const char lowResCityFile[]
+    __attribute__((section(".rodata._ZL14lowResCityFile"))) = "./miami_lod.bdae";
+static const char navMeshFile[]
+    __attribute__((section(".rodata._ZL11navMeshFile"))) = "./nav_mesh_arrays.bin";
+static const char skyBackgroundFile[]
+    __attribute__((section(".rodata._ZL17skyBackgroundFile"))) = "./backgroundtex.tga";
+static const char sunGlowFile[] __attribute__((section(".rodata._ZL11sunGlowFile"))) = "./add-glow.tga";
+static const char moonGlowFile[]
+    __attribute__((section(".rodata._ZL12moonGlowFile"))) = "./add-glow-moon.tga";
+static const char playerObjectName[] __attribute__((section(".rodata._ZL16playerObjectName"))) = "Johnny_00";
+static const char missionsFile[] __attribute__((section(".rodata._ZL12missionsFile"))) = "./Missions.gmap";
+static const char highlightsFile[]
+    __attribute__((section(".rodata._ZL14highlightsFile"))) = "./Highlights.array";
+static const char bloodPuddleFile[]
+    __attribute__((section(".rodata._ZL15bloodPuddleFile"))) = "./blood_puddle.bdae";
+static const char bloodParticlesFile[]
+    __attribute__((section(".rodata._ZL18bloodParticlesFile"))) = "./p_blood_00.bdae";
+static const char waterParticlesFile[]
+    __attribute__((section(".rodata._ZL18waterParticlesFile"))) = "./p_water_00.bdae";
+
+// Runs one step of the loading sequence and returns the next one.
+int GS3DStuff::load(int step, int& percent)
+{
+    using namespace glitch;
+    Application* application = Application::GetInstance();
+    DeviceView* device = application->device;
+    video::IVideoDriver* driver = device->driver;
+    CCustomSceneManager* scene = device->sceneManager;
+    if (step == 0)
+        PrintMemStats();
+    if (step > 0) {
+        percent += LoadingPercents[step - 1];
+        LoadingPercents[step - 1] = 0;
+    }
+    CHudManager* hud = CHudManager::s_hudManager;
+    hud->showRetro(false);
+    switch (step) {
+    case 0:
+        SceneNodeManager::getInstance()->setup();
+        return 1;
+    case 1:
+        driver->setOption(0x100, true);
+        driver->setOption(0x10, true);
+        driver->textureManager->flags &= ~1u;
+        s_customResFactory = new (gs3dStuffSource, 0x557, 1) CCustomResFactory;
+        collada::CResFileManager::Inst->factory = s_customResFactory;
+        s_lastTime = device->timer->getTime();
+        application->targetFrameRate = 100;
+        return 2;
+    case 2:
+        GameObjectManager::Setup();
+        LevelObject::setup();
+        s_cityPartsNum = loadCityDesc(s_cityParts);
+        s_curCityPart = 0;
+        s_curCityStep = 0;
+        city = 0;
+        return 3;
+    case 3: {
+        WorldDescriptor world(s_cityParts[s_curCityPart]);
+        if (s_curCityStep == 0) {
+            loadCityVisual(world);
+            ++s_curCityPart;
+        } else {
+            loadCityGameObjects(world, true);
+            ++s_curCityPart;
+        }
+        if (s_curCityPart >= s_cityPartsNum) {
+            s_curCityPart = 0;
+            ++s_curCityStep;
+        }
+        if (s_curCityPart < s_cityPartsNum && s_curCityStep <= 1)
+            return 3;
+        return 4;
+    }
+    case 4: {
+        CameraManager::getInstance();
+        CameraManager::getInstance()->camera->setFarValue(static_cast<float>(gPhonePerf.value12));
+        CStreamTextureManager::Get()->Init();
+        PrintMemStats();
+        gWaterScene = collada::CColladaDatabase::constructScene(driver, waterSceneFile,
+                                                                CLightFactory::getInstance());
+        if (gWaterScene)
+            scene->root->addChild(gWaterScene);
+        gOceanScene = collada::CColladaDatabase::constructScene(driver, oceanSceneFile,
+                                                                CGameFactory::getInstance());
+        {
+            SceneNodeVector nodes;
+            gOceanScene->getSceneNodesFromType(scene::ESNT_COLLADA_MESH, nodes);
+            for (unsigned int i = 0; i < nodes.size(); ++i) {
+                boost::intrusive_ptr<video::CMaterial> material =
+                    reinterpret_cast<collada::CMeshSceneNode*>(nodes[i])->getMaterial(0);
+                const unsigned char technique = material->getTechnique();
+                video::SRenderPass* pass = material->getMaterialRenderer()->techniques[technique].passes;
+                const unsigned int state = pass->state;
+                pass->state = state & ~0x1000000u;
+                if (state & 0x1000000u)
+                    pass->dirty = true;
+            }
+            scene::ISceneNode* ocean = gOceanScene->getSceneNodeFromUID(oceanMeshName);
+            if (ocean) {
+                boost::intrusive_ptr<video::CMaterial> material =
+                    reinterpret_cast<collada::CMeshSceneNode*>(ocean)->getMaterial(0);
+                ocean->setAutomaticCulling(0x8c);
+                gOceanScene2 = collada::CColladaDatabase::constructScene(driver, oceanSceneFile,
+                                                                         CGameFactory::getInstance());
+                scene->root->addChild(gOceanScene2);
+                gDrawWaterNear = false;
+                ocean = gOceanScene2->getSceneNodeFromUID(oceanMeshName);
+                material = reinterpret_cast<collada::CMeshSceneNode*>(ocean)->getMaterial(0);
+                ocean->setAutomaticCulling(0x8c);
+            }
+        }
+        if (!g_loadBatch) {
+            city = collada::CColladaDatabase::constructScene(driver, citySceneFile,
+                                                             CGameFactory::getInstance());
+            SceneNodeVector lights;
+            city->getSceneNodesFromType(scene::ESNT_LIGHT, lights);
+            for (int i = 0; static_cast<unsigned int>(i) < lights.size(); ++i)
+                lights[i]->setVisible(false);
+        }
+        sunNode = reinterpret_cast<scene::ISceneNode*>(
+            new (gs3dStuffSource, 0x5e5, 1) scene::CDummyTransformationSceneNode(0));
+        moonNode = reinterpret_cast<scene::ISceneNode*>(
+            new (gs3dStuffSource, 0x5e6, 1) scene::CDummyTransformationSceneNode(0));
+        scene::ISceneNode* sun = 0;
+        scene::ISceneNode* moon = 0;
+        if (gUseDynamicLights) {
+            lightNode = collada::CColladaDatabase::constructScene(driver, sunSceneFile, true,
+                                                                  CLightFactory::getInstance());
+            usedLightNode = reinterpret_cast<scene::ISceneNode*>(
+                new (gs3dStuffSource, 0x5ec, 1) scene::CLightSceneNode(true));
+            scene->root->addChild(lightNode);
+            scene->root->addChild(usedLightNode);
+            sun = lightNode->getSceneNodeFromUID(sunDummyName);
+            moon = lightNode->getSceneNodeFromUID(moonDummyName);
+        } else if (!g_loadBatch) {
+            sun = city->getSceneNodeFromUID(sunDummyName);
+            moon = city->getSceneNodeFromUID(moonDummyName);
+        }
+        if (sun)
+            sun->addChild(sunNode);
+        if (moon)
+            moon->addChild(moonNode);
+        DayTime::init();
+        return 5;
+    }
+    case 5:
+        if (gUseBatching) {
+            s_batchMesh = new (gs3dStuffSource, 0x616, 1) CCustomBatchMeshExt(0x30);
+            boost::intrusive_ptr<scene::CBatchMesh> batchMesh(s_batchMesh);
+            const core::dimension2d<unsigned int> cellSize(48, 48);
+            s_batchSceneNode = new (gs3dStuffSource, 0x618, 1)
+                CCustomBatchGridSceneNode(cellSize, 2, -1, batchMesh);
+            scene->root->addChild(reinterpret_cast<scene::ISceneNode*>(s_batchSceneNode));
+            if (g_loadBatch) {
+                io::IReadFile* file = device->fileSystem->createAndOpenFile(g_batchFileName);
+                g_isLoadingBatch = true;
+                s_batchMesh->load(file, driver, device->fileSystem, 0, CGameFactory::getInstance());
+                g_isLoadingBatch = false;
+                // Every textured material gets a renderer named after its texture.
+                for (int i = 0; static_cast<unsigned int>(i) < s_batchMesh->getMaterialCount(); ++i) {
+                    video::CMaterial* material = s_batchMesh->getMaterial(i).get();
+                    boost::intrusive_ptr<video::ITexture> texture;
+                    material->getParameter(
+                        material->getMaterialRenderer()->getParameterID(video::ESPT_TEXTURE, 0), 0, texture);
+                    if (texture) {
+                        std::string name(GetVideoDriver()->textureManager->getName(texture->id));
+                        std::stringstream stream;
+                        stream << name << nameSeparator << i;
+                        const unsigned int id = CreateMaterialRenderer(litTexturedName,
+                                                                       ECMT_LIT_TEXTURED_BACKFACE_CULLING);
+                        boost::intrusive_ptr<video::CMaterial> replacement = video::CMaterial::allocate(
+                            Application::GetInstance()->device->driver->materialRendererManager
+                                ->getMaterialRenderer(id), 0, 0);
+                        replacement->setParameter(
+                            replacement->getMaterialRenderer()->getParameterID(video::ESPT_COLOR, 0), 0,
+                            video::SColor(255, 255, 255, 255));
+                        replacement->setParameter(
+                            replacement->getMaterialRenderer()->getParameterID(
+                                static_cast<video::E_SHADER_PARAMETER_TYPE>(5), 0), 0,
+                            video::SColor(255, 255, 255, 255));
+                        replacement->setParameter(
+                            replacement->getMaterialRenderer()->getParameterID(video::ESPT_TEXTURE, 0), 0,
+                            texture);
+                        if (!strstr(stream.str().c_str(), alphaAtlasName)
+                            && !strstr(stream.str().c_str(), vegetationName)
+                            && !strstr(stream.str().c_str(), glowEffectName)
+                            && !strstr(stream.str().c_str(), fenceName)
+                            && !strstr(stream.str().c_str(), metroMoverName)) {
+                            s_batchMesh->setMaterial(
+                                i, replacement, boost::intrusive_ptr<video::CMaterialVertexAttributeMap>());
+                            const unsigned char technique = replacement->getTechnique();
+                            video::SRenderPass* pass =
+                                replacement->getMaterialRenderer()->techniques[technique].passes;
+                            const unsigned int state = pass->state;
+                            pass->state = state | 0x200000;
+                            if (!(state & 0x200000))
+                                pass->dirty = true;
+                        }
+                    }
+                }
+                // The file stores each neon target as a compile segment index.
+                char* it = s_batchMesh->segments;
+                const int stride = s_batchMesh->segmentStride;
+                for (; it != s_batchMesh->getSegmentsEnd(); it += stride) {
+                    const scene::CBatchMesh::SSegment* segment =
+                        reinterpret_cast<const scene::CBatchMesh::SSegment*>(it);
+                    boost::intrusive_ptr<IReferenceCounted> buffer(
+                        s_batchMesh->batches[(*segment->compileSegments)[segment->index].batch].buffer);
+                    boost::intrusive_ptr<video::CMaterial> material =
+                        s_batchMesh->getMaterial((*segment->compileSegments)[segment->index].batch);
+                    boost::intrusive_ptr<video::CMaterialRenderer> renderer = material->getMaterialRenderer();
+                    scene::CBatchMesh* mesh = s_batchMesh.get();
+                    const int offset = mesh->segmentStride * segment->index;
+                    SSegmentExt* extension = *reinterpret_cast<SSegmentExt**>(mesh->segments + offset + 44);
+                    if (extension) {
+                        const int target = reinterpret_cast<int>(extension->target);
+                        if (target)
+                            extension->target = mesh->getCompiledSegment(target);
+                    }
+                }
+                reinterpret_cast<IReferenceCounted*>(file)->drop();
+            }
+            if (g_loadBatch) {
+                reinterpret_cast<LoadedBatchView*>(s_batchSceneNode)->onLoaded();
+                reinterpret_cast<scene::ISceneNode*>(s_batchSceneNode)->drop();
+            } else {
+                reinterpret_cast<scene::ISceneNode*>(s_batchSceneNode)->drop();
+                SCustomBatchCompileCallback callback(reinterpret_cast<scene::CSceneManager*>(scene));
+                scene->cullBatch = false;
+                scene->root->addChild(city);
+                city->drop();
+                scene->compileBatch(scene->root, reinterpret_cast<scene::ISceneNode*>(s_batchSceneNode), 0,
+                                    &callback, 0);
+                PostBatchCompilationStep(s_batchMesh);
+                s_batchMesh->quantizeComponents(false, false, driver);
+                scene->cullBatch = true;
+                city->remove();
+            }
+            s_batchSceneNode->buildMaterialList();
+            StreamTextureList& textures = CStreamTextureManager::Get()->getPoolableTextures();
+            for (int i = 0; static_cast<unsigned int>(i) < textures.size(); ++i) {
+                for (int j = 0; static_cast<unsigned int>(j) < s_batchMesh->getMaterialCount(); ++j) {
+                    video::CMaterial* material = s_batchMesh->getMaterial(j).get();
+                    boost::intrusive_ptr<video::ITexture> texture;
+                    material->getParameter(
+                        material->getMaterialRenderer()->getParameterID(video::ESPT_TEXTURE, 0), 0, texture);
+                    if (textures[i]->getPoolTexture() == texture.get()) {
+                        textures[i]->setPoolMaterial(material);
+                        textures[i]->setPoolMaterialID(j);
+                        break;
+                    }
+                }
+            }
+        } else {
+            scene->root->addChild(city);
+        }
+        return 6;
+    case 6:
+        city = collada::CColladaDatabase::constructScene(driver, lowResCityFile,
+                                                         CGameFactory::getInstance());
+        scene->setLowResCity(city);
+        scene->getLowResCitySceneManager()->setNearPlane(GetLowResFarPlane());
+        scene->setOcean(gOceanScene);
+        PrintMemStats();
+        return 7;
+    case 7:
+        PhysicAttributes::LoadArrays(navMeshFile);
+        PhysicAttributes::InitWorld();
+        m_envZoneMgr = new (gs3dStuffSource, 0x715, 1) EnvZoneMgr();
+        EnvZoneMgr::Get()->StartAmbientSound();
+        WeaponManager::s_weaponManager->init();
+        BehaviorManager::setup();
+        Character::loadAnimationFiles();
+        gom = GameObjectManager::s_gom;
+        for (int i = 0; i < s_cityPartsNum; ++i) {
+            WorldDescriptor world(s_cityParts[i]);
+            loadCityGameObjects(world, false);
+            SafeDeleteArray(s_cityParts[i]);
+        }
+        SafeDeleteArray(s_cityParts);
+        SpawnPoint::CreateAllSpawnInstances();
+        SideMissionManager::init();
+        return 8;
+    case 8:
+        SpawnZone::PostLoadAll();
+        return 9;
+    case 9:
+        driver->setOption(0x10, false);
+        skyBox = reinterpret_cast<scene::ISceneNode*>(
+            new (gs3dStuffSource, 0x763, 1) CustomSkyBoxSceneNode(skyBackgroundFile, 0));
+        scene->root->addChild(skyBox);
+        driver->setOption(0x10, true);
+        return 10;
+    case 10:
+        sunGlow = SunMoonSetup(reinterpret_cast<scene::CSceneManager*>(scene), sunNode, sunGlowFile);
+        moonGlow = SunMoonSetup(reinterpret_cast<scene::CSceneManager*>(scene), moonNode,
+                                moonGlowFile);
+        return 11;
+    case 11: {
+        Player* player = static_cast<Player*>(
+            reinterpret_cast<Positioned*>(ScriptManager::getInstance()->findObject(playerObjectName)));
+        player->p4();
+        reinterpret_cast<Character&>(static_cast<Positioned&>(*player)).getController()
+            ->setBehavior(BehaviorManager::PLAYER);
+        Player::s_player = player;
+        Player::s_defaultPlayer = player;
+        WeaponManager::s_weaponManager->unlimitedAmmo(player->getWeaponInfos(), false);
+        GameObjectManager::s_gom->AddGameObject(
+            reinterpret_cast<LevelObject*>(static_cast<Positioned*>(Player::s_player)));
+        LevelObject* followed =
+            reinterpret_cast<LevelObject*>(static_cast<Positioned*>(Player::s_player));
+        MiniMap* map = hud->miniMap;
+        if (map)
+            map->setFollowedObject(followed);
+        return 12;
+    }
+    case 12: {
+        for (int list = 0; list < 3; ++list) {
+            for (LevelObject* object = gom->GetFirst(list); object; object = object->m_next) {
+                switch (object->getType()) {
+                case 7:
+                    WeaponManager::s_weaponManager->addWeapon(reinterpret_cast<Weapon*>(object),
+                                       Player::s_player->getWeaponInfos());
+                    break;
+                case 8:
+                    object->unknownVirtual44();
+                    break;
+                case 24:
+                    if (object->value80 == 5) {
+                        MiniMap* map = hud->miniMap;
+                        if (map)
+                            map->registerForMapTracking(object, false);
+                    }
+                    break;
+                }
+                CleanNode(object->sceneNode);
+            }
+        }
+        return 13;
+    }
+    case 13: {
+        GSLoading::setGameLoaded(true);
+        ScriptManager* scripts = ScriptManager::getInstance();
+        ScriptManager::debugOn = false;
+        static bool sAlreadyLoaded = false;
+        if (!sAlreadyLoaded) {
+            static char sStoryBuffer[768000];
+            MemBlock* block = StartBlock(sizeof(sStoryBuffer), sStoryBuffer);
+            StoryManager::getInstance()->state->load(missionsFile);
+            scripts->loadScripts();
+            scripts->loadDialogSounds();
+            if (block)
+                EndBlock(block);
+            scripts->loadProps();
+            sAlreadyLoaded = true;
+        }
+        LevelObject::loadHighlights(highlightsFile);
+        Character::loadBloodObjects(bloodPuddleFile, bloodParticlesFile);
+        Character::loadWaterObjects(waterParticlesFile, waterParticlesFile);
+        CameraManager::getInstance();
+        BehaviorManager::getInstance()->resolveScripts();
+        return 14;
+    }
+    case 14:
+        s_bulletManager = new (gs3dStuffSource, 0x7f2, 1) BulletTraceManager();
+        scene->root->addChild(reinterpret_cast<scene::ISceneNode*>(s_bulletManager));
+        reinterpret_cast<scene::ISceneNode*>(s_bulletManager)->drop();
+        s_TrailMgr = new (gs3dStuffSource, 0x7f5, 1) TrailMgr();
+        s_TrailMgr->Init(4, 60, 0, 600, 25.0f, 0.15f);
+        WantedLevelManager::getInstance();
+        return 15;
+    case 15: {
+        if (!ScriptManager::getInstance()->isInCinematic())
+            hud->activateScreen();
+        else
+            hud->deactivateScreen();
+        application->SetDrawAll(true);
+        CControlManager* controls = Application::GetInstance()->controlManager;
+        controls->init();
+        if (controls->isLocked())
+            controls->unlock();
+        const int playlist = MenuManager::getInstance()->getPlaylist();
+        if (playlist >= -1) {
+            SoundManager::getInstance()->useIPodRadio();
+            SoundManager::getInstance()->setPlaylist(playlist);
+        }
+        if (g_useMetro) {
+            m_metroMgr = new (gs3dStuffSource, 0x83b, 1) MetroManager();
+            m_metroMgr->init();
+        }
+        hud->enable();
+        return 16;
+    }
+    }
+    return 16;
+}
+
 // Uncredited stand-in (local_extras) for the vector's out-of-line growth, the
 // retail LOCAL IPA-CP clone of _M_insert_overflow at 0x293b74 (86 bytes). The
 // retail body is not reproduced.
@@ -4599,11 +5588,6 @@ void GS3DStuff::setPerformanceType(const char* phone)
 // Data of this file, in retail .bss order. Its initialised data (.data) stays declared only.
 // Types of variables that no function here uses are taken from their size.
 
-// Reserve the retail place of load's function-local statics (sAlreadyLoaded and
-// sStoryBuffer); that function is not reconstructed here.
-static bool loadFlagReserved __attribute__((used));
-static char loadBufferReserved[768000] __attribute__((used));
-
 bool gUseCustomLights;
 bool gDebugCharacter;
 bool gDebugPlayer;
@@ -4649,7 +5633,7 @@ PhonePerf gPhonePerf;
 bool GS3DStuff::b_isAutoOri;
 boost::intrusive_ptr<CCustomBatchMeshExt> GS3DStuff::s_batchMesh;
 CCustomBatchGridSceneNode* GS3DStuff::s_batchSceneNode;
-CustomResFactory* GS3DStuff::s_customResFactory;
+CCustomResFactory* GS3DStuff::s_customResFactory;
 std::vector<Vehicle*, GameAllocator<Vehicle*> > GS3DStuff::s_vehicles;
 std::vector<NPC*, GameAllocator<NPC*> > GS3DStuff::s_npcs;
 std::vector<Player*, GameAllocator<Player*> > GS3DStuff::s_players;

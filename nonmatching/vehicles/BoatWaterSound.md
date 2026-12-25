@@ -97,3 +97,17 @@ What the dumps and the block order simulator (`P/rollout/bbro-sim`) add:
 - A nested clamp gives fv = 26 and the right place, but `dom1` already threads the 0. It would fit if the three values became known only in the PRE pass
   between `dom1` and `dom2`, for example a load through a reference that `phiprop` cannot move. No source for that was found.
 - The clamped and the unclamped value get one register in retail. A copy between them with a frequency above 0 would explain it, so this is the same cause.
+
+## Round 33 (r33-w4, 2026-12-25): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 468/464 bytes, 138 different. Its profile dump has every float test at 50 percent. The condition of round 32 is confirmed: the three values must become
+known between `dom1` and `dom2`, with a frequency of about 26 on the path of the plain value. Tools checked, by reading and arithmetic only:
+
+- `phiprop` does not move a load `*ref` when the virtual definition of the load is in the block of the pointer PHI, for example when a temporary for a constant is
+  stored in the join block. `min_(max_(x, 0.0f), 1.0f)` written directly has that property, because 1.0f is stored after the join of `max_`. The constants are then threaded as in
+  retail. But this clamp is a sequence, so the block of `== 1.0f` still ends at frequency 0 (105 - 53 - 52).
+- The nested clamp through references has the frequency 26, but nothing in it blocks `phiprop`.
+- A clamp helper with early returns and inverted tests (39 and 61 percent, inlined late) gives 41 for the constant 0 and about 23 for the plain value, below the needed 26.
+- Redundant tests and different test order do not change when the constants become known.
+
+Next step: a nested clamp in which a constant temporary is stored in the join block.

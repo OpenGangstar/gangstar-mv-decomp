@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 4 attempts (limit 6).
+Status: nonmatching, 16 attempts. The saved source is attempt 12; see the section of round 33 at the end.
 
 | attempt | size | frame | instruction ratio | change |
 |---|---|---|---|---|
@@ -172,3 +172,43 @@ What the listing and the dumps add:
 Still open: what kept the join from being threaded before the sink pass. One mechanism that fits every fact above is `id` in memory until tree PRE
 (088), which replaces a load at the join by constants and leaves the threading to dom2. It needs an object that neither scalar replacement pass can split (for example one
 with a variable index) and whose stores are dead afterwards. No use of such an object is visible in the listing, so no form was compiled.
+
+## Round 33 (2026-12-25, r33-w1): attempts 12 to 16, sixteen in total, parked
+
+The saved source is now attempt 12. All forms were compiled with `-fno-data-sections` in place of `-fdata-sections`. The differing bytes are counted
+by position in the object file with relocations unresolved, so they are comparable with each other but not with the older tables; attempt 9
+has 3863 when it is counted this way. The ratios are those of a sequence comparison over opcodes, and over opcodes with operands where stack and
+literal pool offsets are masked.
+
+| Attempt | Form | Size | Differing bytes | Ratios |
+|---|---|---|---|---|
+| 9 (rebuilt) | saved form of round 30 | 4848 | 3863 | 0.726 / 0.684 |
+| 12 | attempt 9 with a plain `j < count` loop, `if (id != 0xffff) break;`, and the four sides computed into named vectors before `if (id != 0xffff)` | 4824 | 3842 | 0.776 / 0.680 |
+| 13 | attempt 12 with `if (id == 0xffff) continue; merged.push_back(j); break;` in the loop | 4856 | 4033 | 0.721 / 0.594 |
+| 14 | attempt 12 with `if (id == 0xffff) continue; break;`, `push_back` behind the loop | 4844 | 4338 | 0.577 / 0.507 |
+| 15 | attempt 12 with `while (id == 0xffff && j < count)`, each `continue` with its own `++j`, and `if (id == 0xffff) ++j;` at the end | 4812 | 4572 | 0.438 / 0.605 |
+| 16 | attempt 12 with `if (j < count) do { ... } while (id == 0xffff && ++j < count);` | 4864 | 4316 | 0.652 / 0.539 |
+
+Confirmed in the dumps:
+
+- The question left open in round 32 has an answer. The four named side vectors are 12 subtractions with their copies, which is more than the 15 statements that
+  vrp1 and dom1 are willing to copy, so the join stays. The sink pass then moves the subtractions into the quad arm, and vrp2 threads the small join.
+  `j = i + 1` keeps a use in both arms at the time of the sink pass and stays before the test `i < count - 1`, as in retail. The remark of round 31 that 12
+  subtractions are not enough was wrong. The statement of round 32 that the sides were not computed before the test does not hold either, because the sink
+  pass moves them.
+- `push_back(j)` has to stay behind the loop. In the loop (attempt 13), `j` is sunk again and vrp2 does not thread the join.
+
+What still differs is the order of blocks, and it follows from the estimates of the inner loop. An exact simulator of the block reordering pass was
+run on attempt 14 with changed estimates. Of the 78 neighbouring pairs of blocks from `normalize()` to the end of the quad branch, 75 come out as in retail when
+
+- the loop header has a frequency of 81 to 92, where attempt 12 has 137 and attempt 14 has 35 (the entry block has 87). That is a chance of about 8 to
+  9.5 percent per round of leaving the loop;
+- the test `id != 0xffff` at the end of the arms with `id = ic` leans to the quad side by at least 40 percent.
+
+No tested form gives both. `break` under a plain test is estimated at 4.5 percent, and the paths that are threaded use all of it up, so the test ends at 0 percent.
+`continue` with a separate `break` gives 72 percent, but then 17 percent of the rounds leave through it. The joined condition of attempt 15 gives a header of 81, but
+the loop keeps a second test of `id` at its top. The guard of attempt 16 halves the frequency of the loop (28). By calculation, a test of `other` that passes
+in 28 percent of the cases together with a test of `id` at 50 percent would fit. GCC estimates `!= 0xffff` at 72 percent for every
+spelling that was probed (direct, inline helper, member function, bool, int, short), so no source for these two numbers is known.
+
+Next step: find what gives `other == 0xffff` and `id == 0xffff` these estimates. One attempt of this visit was left unused, because no form was justified.

@@ -5,7 +5,7 @@
 - Result of form 10: 7004 bytes, 70 differing lines. Form 5 had 7008 bytes in its older unit. Forms 1 to 4 were measured with one diff script and form 5 with another, which also counts
   indirect calls and literals and therefore gives lower values. By the second script form 4 has a ratio of 0.9734 and
   form 5 has 0.9738 (2897 of 2976 lines equal).
-- Attempts: 12 in total. Sizes and ratios of forms 1 to 5: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
+- Attempts: 18 in total (forms 13 to 18 in round 33 at the end). Sizes and ratios of forms 1 to 5: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
 - In form 5 the object code of every other function in the unit is identical to form 4. Form 5 was not linked.
 
 This note also holds the rules that `BoatUpdatePhysic.md` and `MotoUpdatePhysic.md` refer to.
@@ -135,3 +135,45 @@ Two ideas from other vehicles were checked without an attempt and do not apply:
 Every other function of the unit has the same bytes with form 10 as with form 7.
 
 Next: a drag condition with about 34 to 49 percent for the drag arm, for example one of the two tests above 60 percent.
+
+## Round 33 (r33-w2): forms 13 to 18, 18 attempts in total, parked
+
+The saved source stays form 10. All 432 call targets of form 10 agree with retail's. Every form below replaces only the drag statement of form 10; the counts are lines of the script of this round, by which form 10 has 63.
+
+| Form | Drag condition | Size | Lines |
+| --- | --- | ---: | ---: |
+| 13 | `!(vehicle && isRolling(vehicle->field1a9, vehicle->speed))` with `vehicle = this` and an inline helper | 7004 | 789 |
+| 14 | `bool dragging = false; if (field1a9) dragging = speed > 0.5f;`, then `!vehicle \|\| !dragging` | 7020 | 267 |
+| 15 | `bool resting = true; if (field1a9 && speed > 0.5f) resting = false;`, then `!vehicle \|\| resting` | 7020 | 265 |
+| 16 | `const bool resting = !field1a9 \|\| !(speed > 0.5f);`, then `!vehicle \|\| resting` | 7012 | 243 |
+| 17 | `resting` as in 16, then `s_dragMode == 1 \|\| resting` with a static int that is never written | 7012 | 122 |
+| 18 | as 17, and the drag arm works on a local `b2Vec2 motion;` that is assigned to `drag` at the end | 7012 | 108 |
+
+What the dumps of these forms show:
+
+- **The drag arm can now get 324.** This is within the needed range. In form 18 the arm stands out of line at 0x1198 with 50 / 50 on both edges of the speed test, and the block at 0x129c is back at its retail place (open since form 10).
+  Three things are needed together:
+  1. `resting` as a named bool in the negated form, so the zero arm is the first incoming edge and takes over the old test block.
+  2. A test in front of it that is estimated at 72 percent and folded before the first VRP pass. A static int that is never written, compared with a constant other than zero, does this. A null test of `this`
+     (85 percent) is folded only in VRP; the jump is then not threaded before `phiopt`, and the bool stays in the code (form 16).
+  3. A label at the start of the drag arm. The threaded block has frequency 225 and otherwise merges with the first block of the arm, which then has 225 again (form 17). An inlined
+     constructor leaves such a label, also the empty `b2Vec2()`.
+- **Form 14 and 15 are the same code**, because `phiopt` turns form 15 into form 14. The remaining edge from the speed test to the drag arm gets 100 percent, so block reordering puts the arm inline at 0x43c.
+- **The slots 0x10 and 0x18 are right in forms 14 and 16** (arm 383). In form 18 `motion` and `drag` are not coalesced, and the extra copies cost more than the slots gain.
+- A null test in one condition with a call gives a joined bool with 50 percent (form 13).
+- C++ gives no estimate for `goto` in this compiler (checked with a separate probe), so a `goto` around the arm does not help.
+- **Still open in all forms:** the `Stop(); field225 = false` block (0x1332) and the operand order at 0x6cc, 0x6de, 0x14ea, 0x1530 and 0x1770.
+- The helper of Moto (`getRearDrag`, used twice and inlined late) does not fit: Car's second drag, in the water part, tests `length > 0.0f` and not `length != 0.0f`, and has no speed test.
+
+The condition of form 17 is inferred. Retail cannot show it.
+
+```cpp
+const bool resting = !field1a9 || !(speed > 0.5f);
+if (s_dragMode == 1 || resting) {              // static int s_dragMode = 0;
+    drag = b2Vec2(0.0f, 0.0f);
+} else {
+    b2Vec2 motion;                             // the constructor's label keeps the arm at 324
+    ...
+```
+
+Next: form 17 with a label at the start of the arm that needs no copy of `drag`, for example a default constructed local that receives only the rear axle's position. If the slots are right there, points 1 and 2 are the only ones left.

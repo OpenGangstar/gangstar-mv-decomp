@@ -103,3 +103,23 @@ The other members of the class were read in retail for code that `update` could 
 flag of the wanted meter, but it also sets the meter's level, `+8` and `+0x1c`, which `update` does not do. `setWantedLevel`,
 `forceWantedLevel`, `storeWantedLevel`, `restoreWantedLevel`, `lock` and `unlock` share nothing with the open blocks. There is still no
 evidence for the late inlined helpers that the simulator asks for.
+
+## Round 33 (2026-12-25, r33-w5): attempts 8 and 9, 9 in total
+
+The saved form was placed in today's `WantedLevelManager.cpp` and rebuilt with dumps. The block order simulator, with the corrected block
+numbers, gives the real order of all three forms below, so its earlier results for this function stand.
+
+| Attempt | Form | Size | Differing lines |
+|---|---|---|---|
+| saved | unchanged | 332 | 62 |
+| 8 | `forceWantedLevel(0)` for the two places that clear the points and the level (its body stores the two fields in the order of retail) | 340 | 80 |
+| 9 | `if (level > 0 && !escaping && minimumLevel == 0) { start; return; } if (escaping) { ... }`, with an explicit `return` at the end of the escape | 332 | 114 |
+
+- Attempt 8: GCC does not inline `forceWantedLevel`, so retail has the two stores in the source.
+- Attempt 9: the explicit `return` does not add the early return prediction to the end of the escape (29%, the call alone). The simulated
+  solution with 21% there cannot be reached that way. The `level > 0` test keeps its 73%.
+- The exchange of r8 and sl is not a result of the block order: it is the same in attempt 9, whose order is quite different. The constant 188 and `hud`
+  have the same references. Ours gives `hud` the first register because its pseudo register has the lower number. In retail the constant
+  comes first, so there the value of `hud` probably has a later pseudo register than the constant. No source form for that was found.
+- Tools checked: early returns (no effect), a shared member function (not inlined), a joined condition (attempt 9).
+  Late inlined helpers would fit the simulator, but nothing in the binary shows one.

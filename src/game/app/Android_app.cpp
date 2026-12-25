@@ -47,6 +47,8 @@ extern bool m_bPauseApp;
 extern int ResumeCount;
 extern int m_timerForResume;
 void ResumeFromInt();
+void PauseDueInt();
+void IGP_End();
 void OnInternalInterrupt(bool internal);
 
 // Log tags. Retail keeps both in the string pools of other files.
@@ -60,6 +62,13 @@ static const char resumeFromInterruptMessage[]
     __attribute__((section(".rodata._ZL26resumeFromInterruptMessage"))) = "--- APPRESUME ---";
 static const char internalResumeFormat[]
     __attribute__((section(".rodata._ZL20internalResumeFormat"))) = "appResume internal ResumeCount:%d";
+// The strings of appPause.
+static const char pauseMessage[]
+    __attribute__((section(".rodata._ZL12pauseMessage"))) = "--- APPPAUSE ---";
+static const char leaveIgpMessage[]
+    __attribute__((section(".rodata._ZL15leaveIgpMessage"))) = "--- IGP onning ---";
+static const char dangerMessage[]
+    __attribute__((section(".rodata._ZL13dangerMessage"))) = "***************DANGER***************";
 
 extern "C" {
 
@@ -150,6 +159,37 @@ void appResume(int type, int count)
         delete text;
         if (ResumeCount > 0)
             OnInternalInterrupt(false);
+    }
+}
+
+// Inferred. The level is never written, so GCC removes the test in appPause() after the branches were
+// estimated, and retail cannot show it.
+static int s_pauseTraceLevel = 0;
+
+// Java activity callback. Type 1 pauses the game and leaves the IGP screen, type 2 only logs.
+void appPause(int type, int count)
+{
+    gUseSounds = true;
+    switch (type) {
+    case 1:
+        if (count > 1 || ResumeCount > 0) {
+            appDebugLog(logTag, pauseMessage);
+            PauseDueInt();
+            if (isInIgp) {
+                IGP_End();
+                appDebugLog(logTag, leaveIgpMessage);
+                isInIgp = true;
+            }
+            m_bPauseApp = true;
+        }
+        break;
+    case 2:
+        appDebugLog(logTag, dangerMessage);
+        break;
+    case 0:  // Inferred case: only its share of the estimate is visible in retail.
+        if (s_pauseTraceLevel > 0)
+            appDebugLog(logTag, "appPause");
+        break;
     }
 }
 

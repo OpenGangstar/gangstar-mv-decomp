@@ -105,3 +105,21 @@ trace of a helper with a call of its own, so no form was justified.
 The saved form was rebuilt unchanged with dumps: 672 of 668 bytes, 395 differing without relocations. In the block order simulator retail's order needs the first
 key test at 29 to 39 percent, together with at least 50 percent for the free-look test, or 50 percent together with at least 71 percent for the second
 test. A joined bool gives 50 and 50, and a nested conditional expression does not give these values either. No form was justified.
+
+## Round 33 (r33-w1): no form compiled, 8 in total, parked
+
+Form 6 was rebuilt unchanged with profile, IRA, block order and scheduling dumps (672 of 668 bytes). The causes are the same: the key test in the
+speed argument has no predictor (50 percent), and `milliseconds` is spilled where retail keeps it in sl. The opcode ratio is 0.889, with operands 0.693.
+
+Tools checked against the first cause, each by its rule in GCC 4.4 and by the dumps:
+
+- Call estimate (29 percent, what is needed): the block with the product has no call, and GCC only counts calls with side effects, so a pure or constant function
+  does not help. Helpers that call nothing are inlined early (forms 6 and 7).
+- `updatePosition` written once in each arm would give 29 and 50 percent, but retail loads the virtual function before the key test, so the test is part of an
+  argument.
+- A joined `int` compared with a constant changes only later frequencies; after threading the key test itself stays at 50 percent.
+- `const int x = key; if (x > 0)` predicts the wrong side (73 percent for a pressed key).
+- A redundant test of the HUD pointer in front changes the frequency of the key test, not its two edges.
+- The early return estimate needs an edge to the return block, which an argument does not have.
+
+Next step: find a side effect in the speed product that is gone after the profile pass, for example a helper that is inlined late.

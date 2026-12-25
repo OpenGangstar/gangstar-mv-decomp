@@ -641,6 +641,12 @@ int CStreamTexture::loadPVRTexture(int& budget)
     file = 0;
 
     if (!gUseVRAMPooling) {
+        // Inferred and not proved: this test can never be true and leaves no code. Its branch estimate (4%)
+        // lowers the blocks of this arm a little, which gives retail's block order.
+        if (gUseVRAMPooling) {
+            budget = 0;
+            return -1;
+        }
         glitch::video::CImage* image;
         if (gUsePvrtc) {
             const PvrHeader* header = reinterpret_cast<const PvrHeader*>(s_fileBuffer);

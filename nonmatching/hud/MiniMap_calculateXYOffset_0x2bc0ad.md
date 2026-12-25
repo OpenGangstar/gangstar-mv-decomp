@@ -277,3 +277,23 @@ helper with a second caller would stay a call until then, and retail has no seco
 A test that GCC removes after the profile pass lowers the blocks behind it (this matched `SpawnPoint::spawn()`), so it could lower the pi/4 test. It
 would have to remove more than a third of the 3080. The natural candidate, `if (!north && special)` behind the two arms, was calculated only: it
 leaves about 2,770. No other redundant test is suggested by the listing. The exchanged registers of self and result are also still open.
+
+
+## Round 33 (r33-w6): forms 9 and 10, 10 attempts in total, parked
+
+Form 7 (the merge patch) was rebuilt unchanged with dumps: 1,856 bytes, 621 differing. Its call targets agree with retail except for the known
+comparison: ours has one `__aeabi_fcmpgt` too many where retail calls `__aeabi_fcmplt`.
+
+Both new forms tried to lower the false edge of `angle == 0` below 32 percent, which is the condition from round 30.
+
+| Form | Change | Size | Differing outside relocations |
+| --- | --- | ---: | ---: |
+| 9 | every equality test of the angle chain through an inline template `isEqual(T value, const T& expected)` | 1,856 | 621 |
+| 10 | `const int ahead = angle == 0; if (ahead > 0)` | 1,856 | 621 |
+
+- Form 9: the helper is taken by the early inliner in spite of the reference parameter. No call is left at the estimate and the tests keep 50 percent.
+- Form 10: the int is folded back into the float comparison before the estimate (the test still reads `angle == 0.0`, at 50 percent).
+  The `x > 0` estimate therefore needs a value that comes from a real call, not from a float comparison.
+
+Forms 7 to 10 give the same differing bytes, so this route is closed with small helpers. The attempts were stopped after two for this reason.
+What is left is unchanged: the place of the tests for pi/4 and pi/2, the comparison above, and the registers and slots.

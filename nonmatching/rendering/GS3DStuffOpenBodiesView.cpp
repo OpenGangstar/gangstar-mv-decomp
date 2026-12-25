@@ -170,6 +170,7 @@ class b2Body;
     virtual void debug(glitch::video::IVideoDriver* driver);     // slot 50
     virtual void slot51();
     bool isEnabled() const;
+    int getFlags(int mask) const { return m_flags & mask; }
     bool hasFlag(unsigned int mask) const { return (m_flags & mask) == mask; }
     unsigned short m_flags;         // +4
     unsigned char unknown6[6];

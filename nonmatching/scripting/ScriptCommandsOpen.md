@@ -248,3 +248,44 @@ The later round 32 finding (`const int x = boolCall(); if (x > 0)` gives 86.9% i
 `result > 0` test would raise the block that tests `complete` and so its chance of a register, which is retail's fp. This is untested. It cannot give
 the whole match, because the value stays a bool from the call: its range is 0 to 1, `> 0` then means equal to 1, and the constant 1 in the clearing block remains.
 It should only be tried together with a solution for that constant.
+
+## UpdateCheckpoint: round 33 (r33-w6), attempts 11 to 14, parked, 14 in total
+
+Form 9 was rebuilt unchanged with dumps first (648 bytes). `ScriptCommandsOpen.patch` still holds form 9, which has the fewest differing
+bytes. `UpdateCheckpointForm11.patch` and `UpdateCheckpointForm14.patch` apply on top of it.
+
+| Attempt | Change | Size | Differing bytes | Result |
+|---:|---|---:|---:|---|
+| 11 | form 9 with `bool result` and the last test in an inline helper with two `int` parameters (`first != 0 && second != 0`) | 644 | 383 | the last test and the clearing block have retail's instructions: `subs r5, r0, #0`, two compares, no second `result = 1` |
+| 12 | 11 with `inside = false` in the cases, a helper for the two player flags, an inline constructor for the `!complete` display, `stopsPlayer > 0` on an int copy | 644 | 375 | the `climbing` test and the `!complete` block move out of line |
+| 13 | 12 with an early `return false` for both player flags and a bool local in case 57 | 640 | 371 | same order as 12 |
+| 14 | 13 with the three reach tests in an `extern template` helper and an inline helper for the wanted-level range | 648 | 322 | `Stop()` in line and the wanted-level tests start like retail's; the texts of the cases become store-flag sequences, and `!complete` is out of line |
+
+What this settles:
+
+- The open question of the second `result = 1` is answered by form 11 (compiled, but not proved by a match). As two `int` comparisons the condition
+  stays one expression through the second dominator pass, so the result is not replaced by 1, and expand splits it into two jumps.
+- The rest is mainly block order, and that follows from the estimates. A simulation of the block reordering reproduces the order of form 11
+  exactly. With changed estimates it gives retail's order when all of these hold: `hurdling` or `climbing` not set is at least about 61%,
+  `!complete` is at least about 61%, and the call of `Stop()` is above about 39% (52% is enough).
+  The upper level test must also come before the lower one, with a share of at least half for the range that fails.
+- `const int stopsPlayer = ...; if (stopsPlayer > 0)` gives 52.5% and puts `Stop()` in line, as in retail.
+- An early return inside a helper gives 61% for going on (`early return` heuristic), but only if the helper is still a call when the caller is
+  estimated. In form 14 the helper was small enough for the early inliner in spite of `extern template`, and its tests went back to 50%.
+- `inside = false` in the cases (forms 12 to 14) removes the inverted bool (`eors`) in case 57, which retail has. The `allowed` flag of form 11 is right.
+
+Checked against the known tools: the inline constructor in front of the `!complete` display did not hide its call (both arms count, 50%), the early
+return is hidden by the object of the whole function, and `if (x > 0)` was used for `stopsPlayer`. The registers (`complete` in fp, the distance on the
+stack) were not studied separately, because the weights behind them change with the block order.
+
+Next step: form 11 with the `stopsPlayer` copy, the range helper of form 14, and a reach helper that is large enough to stay a call until the
+estimate. No natural helper of that size was found, so the two remaining attempts of this visit were not used.
+
+## ActorDriveBad::update: round 33 (r33-w6), no form compiled, 7 in total
+
+The saved form was rebuilt unchanged with dumps: 880 of 884 bytes, 560 differing, and the call targets agree with retail (65 calls). Only the two missing copies
+are left. In the PRE dump the load in the first condition is still a temporary of its own (`D.39048_13`), while the reloads on the other edges are `pretmp` values and
+the PHI is `prephitmp`. In the `uncprop` dump the load has the PHI's variable. So the merge happens between these two passes, which points to the
+pass that renames SSA copies (inferred from the pass order, its own dump was not made). That pass merges a temporary with a PHI, but not two user
+variables. Checked and not applicable: a removed test, an int from a bool call, late helpers and constructor labels, because they change the
+blocks and not the variables. A user local for the load and an inline getter were tried in earlier rounds.

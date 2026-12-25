@@ -15,6 +15,31 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-25 (r33-w6): attempt 16, parked
+
+Total attempts: 16. The saved source is still attempt 14, which was rebuilt unchanged with dumps (7912 bytes, 5359 differing). `LevelObjectTestRayForm16.patch` changes it
+to attempt 16. The numbers come from a fourth script (registers, stack offsets, literals and branch targets ignored), so they compare only with each other.
+
+| Form | Bytes | Differing bytes | Ratio | Any order | Change |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 14 | 7912 | 5359 | 0.804 | 2465 of 3374 | Base. |
+| 16 | 7928 | 5613 | 0.811 | 2484 of 3374 | Form 15 (nested vehicle tests, `goto` behind the mesh code) with `const int backHit` and `if (frontHit \|\| backHit > 0)`. |
+
+Attempt 16 confirms the condition that attempts 13 to 15 worked towards: the back-hit block now has 125, more than the 119 of the second TestPoint block, and
+comes before it, as in retail (+0xcc2 before +0xd5e). The spelling is not the original: GCC tests the int with `cmp r1, #1`, and retail has `cmp r1, #0` at +0xa0a.
+So the hit test is 50/50 twice in retail, and the box code gets its frequency in another way.
+
+What the retail order says about the frequencies (calculated from the reordering rules, not compiled):
+
+- The `low > entry` block (+0x118c) comes after the X bounds code (+0x115c, 25), and in form 16 it has 62 and comes too early. It is half of the front-hit block.
+- So the front-hit block should have about 50 to 60 and the back-hit block more than 119. That fits when `frontHit` is estimated at 29 percent
+  and the box code has 170 or a little more. 29 percent is the call estimate: the front-hit arm would begin with a call that is inlined later.
+- Form 15 has 217 for the box code. With 29 percent for `frontHit` that would give 63 and 154, which also fits. This is the next form to try, when a
+  natural helper at the start of the front-hit arm is found. The vector operators are inlined before the estimate and do not count.
+- The two blocks for a missing owner (+0xfd4 and +0xfde) come before the code after the loop (50) in retail. Ours have 18 and 75. This is not explained.
+
+The call targets were compared with retail as well. Apart from the `fcmpeq` and `fdiv` calls that retail merges (see "Tail merging"), all targets agree.
+
 ## Update 2026-12-25 (r31-w5): attempt 15, parked
 
 Total attempts: 15. The saved source is still attempt 14, which was rebuilt unchanged (7912 bytes, not counted). The numbers come from a third

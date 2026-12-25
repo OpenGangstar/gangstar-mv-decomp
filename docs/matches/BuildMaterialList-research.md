@@ -1,5 +1,30 @@
 # CCustomBatchGridSceneNode::buildMaterialList (0x2d4414, 840 B)
 
+## Update 2026-12-25: matched (r33-w1, attempts 23 to 26, 26 in total)
+
+`CCustomBatchGridSceneNode::buildMaterialList` (0x2d4414, 840 bytes) is exact in unit `tu-batch-grid`, and all other functions of the unit stay exact.
+The source is `src/game/rendering/CCustomBatchGridSceneNode.cpp`. No unit flag was changed.
+
+**The cause of the long search was a wrong callee.** The call at the name test goes to the import stub 0x27f00c, which is `strstr`. All earlier forms called
+`strcmp` (0x27e85c). The object comparison masks call targets, so it did not show this; the linker context check of the unit did. The meaning is
+also the opposite of what the notes say: materials whose first texture has "atlas" in its name are listed, all others are left out.
+
+`strstr` returns a pointer, and GCC estimates a pointer that is not null at 85 percent. That is the estimate above 50 percent which rounds 30 to 32 asked for.
+
+| Attempt | Form | Size | Result |
+| --- | --- | ---: | --- |
+| 23 | `if (texture && strcmp(...) != 0)` and an object with an empty constructor at the start of the body | 836 | multiplication, registers and slots are retail's, the two blocks after the name test are exchanged |
+| 24 | attempt 23 with `materials.size() - 1` computed before that object | 840 | all 401 instructions equal, but the wrong callee |
+| 25 | nested `if (texture) { if (strstr(...)) {...} }` | 864 | the body has frequency 14, so the append loop is hot |
+| 26 | `if (texture && strstr(...))` | 840 | exact |
+
+In attempt 26 the joined condition gives the body 11, and only its first block takes the 14 of the threaded edge. The multiplication is in that block and the append loop
+stays cold. The empty object of attempts 23 and 24 was an inferred construct and is no longer needed.
+
+The string "atlas" is a named array, because retail keeps it apart from the other literal of the file.
+
+The rest of this file is the history. Where it says `strcmp`, it describes forms with the wrong callee.
+
 Source: `BatchGridBuildMaterialList.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 23 functions stay equal at measure with these types.
 

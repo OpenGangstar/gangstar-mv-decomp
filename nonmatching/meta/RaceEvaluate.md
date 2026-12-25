@@ -103,3 +103,31 @@ as in the other matches, but not for two integers in place.
 A joined flag for `path && currentCheckpoint` after the loop would remove only about 48 of the 318 weighted references that `this` has to lose (computed, not compiled).
 
 Count: the last snippet of this visit had a loop shaped like the first loop here, so it counts as attempt 8. The visit used 2 attempts.
+
+## Round 33 (2026-12-25, r33-w1): attempt 9, 9 in total, parked
+
+The saved form (form 3) was rebuilt with dumps: 1384 bytes, still only r5 and r6 exchanged. All 58 calls go to the same functions as retail's.
+
+Attempt 9 is form 3 with a redundant second test in the first loop:
+`if (player < opponent) { ++place; } else if (player >= opponent) {...}`. The second test is gone in the final code. Result: 1396 bytes, worse.
+The profile gives 50 percent for the first test and 29 percent for the second, so the position arm falls from frequency 2175 to 1087.
+
+- The register order becomes retail's: the GOT pointer gets r5 and `this` r6. This confirms the weights above. The round 13 remark that a redundant test is ruled out
+  was wrong about the frequency; the arm does get colder.
+- A second register is lost by it. Retail keeps the stack address `sp + 160` in fp and loads the constant 0x59c from the literal pool in each iteration. In attempt 9
+  the constant gets fp and the address goes to the stack. That causes the 12 extra bytes and the other slots.
+
+So the arm has two bounds. The spill order in the IRA dumps compares cost over conflicts. In form 3 the constant has cost 7496 (priority 159) and the four stack addresses
+have cost 8440 (priority 228 and up). In attempt 9 the addresses have cost 4952 (priority 115 and up). Interpolated, the addresses stay ahead only while the arm has a frequency of
+about 1380 or more. `this` falls behind the GOT pointer through the arm alone only at about 1110 or less. **The arm alone can therefore never give retail's registers.**
+The arm has to be between about 1380 and 1550, and `this` must also lose about 80 to 130 weighted references after the loop. These bounds are estimates, not tested by a compile.
+
+Tools of round 33 checked against this:
+
+- A helper inlined late with an early return gives the arm 20.7 percent (1552), which is inside the range, but `this` must then lose about 130 after the loop.
+- A joined flag for `path && currentCheckpoint` gives about 48 of them, a second redundant test of `path` a similar amount. Neither is enough, and there is no evidence for either.
+- `const int` with a comparison with zero: attempts 7 and 8, folded for two integers.
+- Order of the arms, `goto` and early exits: forms 3 and 6, no change of the estimate.
+- Switch cases, constructor labels, class arguments by value and constant tables: nothing in the function corresponds to them. The unit flags are supported by the other functions.
+
+Next step: a source for a path test of about 50 percent after the loop, together with a comparison helper that is inlined late. Without both, no form is worth a compile.

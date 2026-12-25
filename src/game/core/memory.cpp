@@ -6,12 +6,25 @@
 // Allocation front ends route through the active memory block when one is
 // open, otherwise through the global memory manager. MemMgr serves requests
 // from its dlmalloc mspaces in order and falls back to the system heap.
-// MemMgr::Free/Alloc/Realloc are retail WEAK (inline header members). MemMgr::~MemMgr (WEAK,
-// referenced only by the open GetMemMgr, absorbed from memmgr-destructor) is kept_weak:
-// __attribute__((used)) emits it until GetMemMgr is matched.
+// MemMgr::Free/Alloc/Realloc and ~MemMgr are retail WEAK (inline header members). GetMemMgr
+// registers the destructor with __aeabi_atexit.
+
+// Shared header static; its dynamic initialisation is part of the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 extern "C" {
 typedef void* mspace;
+mspace create_mspace_with_base(void* base, unsigned int capacity, int locked);
 void* mspace_malloc(mspace space, unsigned int size);
 unsigned int mspace_usable_size(const void* pointer);
 void mspace_free(mspace space, void* pointer);
@@ -37,6 +50,20 @@ enum E_MEMORY_HINT { EMH_DEFAULT, EMH_FORCE_32BIT = 0x7fffffff };
 namespace glf {
 template <typename T>
 T RoundUp(T value, unsigned int alignment);
+
+class Console {
+public:
+    static void Println(const char* format, ...);
+};
+
+class Mutex {
+public:
+    Mutex();
+    ~Mutex();
+
+private:
+    int unknown0[12];
+};
 }
 
 template <class T> inline T max_(T a, T b)
@@ -50,12 +77,16 @@ struct MemArena {
     mspace space;       // +8
 };
 
-class MemMgr {
-public:
-    void Free(void* pointer);
-    void* Alloc(unsigned int size, const char* file, int line);
-    void* Realloc(void* pointer, unsigned int size, const char* file, int line);
-    __attribute__((used)) ~MemMgr();
+extern bool g_useDlMalloc;
+
+// Inferred: the counters are cleared by an inline constructor of their own. Its return label ends the
+// block after __cxa_guard_acquire in GetMemMgr, which decides the branch estimates there.
+struct MemMgrState {
+    MemMgrState()
+        : arenaCount(0), allocationCount(0), usedBytes(0), peakUsedBytes(0), systemBytes(0),
+          peakSystemBytes(0), largestRequest(0), arenaBytes(0)
+    {
+    }
 
     void* unknown0;
     MemArena arenas[16];            // +0x04
@@ -66,7 +97,57 @@ public:
     unsigned int systemBytes;       // +0xd4
     unsigned int peakSystemBytes;   // +0xd8
     unsigned int largestRequest;    // +0xdc
+    unsigned int arenaBytes;        // +0xe0
 };
+
+class MemMgr : public MemMgrState {
+public:
+    MemMgr() { ReserveArenas(); }
+    void ReserveArenas();
+    void Free(void* pointer);
+    void* Alloc(unsigned int size, const char* file, int line);
+    void* Realloc(void* pointer, unsigned int size, const char* file, int line);
+    ~MemMgr();
+};
+
+// Inferred: an int accessor, compared with "> 0", gives the branch estimate that retail's registers
+// need. A plain test of the flag has the same instructions.
+inline int isDlMallocEnabled()
+{
+    return g_useDlMalloc;
+}
+
+// With dlmalloc enabled, reserves up to 30 MB as mspaces of at most 10 MB each. After a failed
+// malloc it retries with an arena 512 KB smaller.
+inline void MemMgr::ReserveArenas()
+{
+    const int enabled = isDlMallocEnabled();
+    if (enabled > 0) {
+        const unsigned int totalLimit = 30 * 1024 * 1024;
+        unsigned int arenaLimit = 10 * 1024 * 1024;
+        unsigned int reserved = 0;
+        while (reserved < totalLimit) {
+            unsigned int size = totalLimit - reserved;
+            if (size > arenaLimit)
+                size = arenaLimit;
+            void* base = malloc(size);
+            if (base) {
+                if (size > 1024.0f)
+                    glf::Console::Println("one pool of %f mb", size / (1024.0f * 1024.0f));
+                else
+                    glf::Console::Println("one pool of %f kb", size / 1024.0f);
+                arenaBytes += size;
+                MemArena& arena = arenas[arenaCount++];
+                arena.space = create_mspace_with_base(base, size, 0);
+                arena.base = static_cast<char*>(base);
+                arena.size = size;
+                reserved += size;
+            } else {
+                arenaLimit -= 512 * 1024;
+            }
+        }
+    }
+}
 
 class MemBlock {
 public:
@@ -106,16 +187,13 @@ void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint, int tag
     int line);
 void GlitchFree(void* pointer);
 
-// Retail merges these into one .rodata.str1.4 block (0x5b72a4); named
-// arrays let each one be placed at its retail address.
-static const char kMemoryFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Utils\\memory.cpp";
-static const char kGlitchInternalNew[] = "glitch internal_new ";
-static const char kUntrappedAlloc[] = "untrapped alloc memory.cpp";
+// The path of this file as retail passes it to the tracking allocators.
+#define MEMORY_FILE "..\\..\\..\\project_vs2008/..\\sources\\Utils\\memory.cpp"
 
 extern char gEmptyChar;
 extern MemBlock* gCurrentBlock;
 extern unsigned int gNumBlocks;
-extern StaticBlock gBlocks[];
+extern StaticBlock gBlocks[16];
 
 void EndBlock(MemBlock*)
 {
@@ -206,6 +284,12 @@ inline MemMgr::~MemMgr()
     arenaCount = 0;
 }
 
+MemMgr* GetMemMgr()
+{
+    static MemMgr sMemMgr;
+    return &sMemMgr;
+}
+
 static inline bool IsStaticPointer(void* pointer)
 {
     for (unsigned int i = 0; i < gNumBlocks; i++) {
@@ -285,7 +369,7 @@ void* GlitchRealloc(void* pointer, unsigned int size, glitch::memory::E_MEMORY_H
 
 void* GlitchRealloc(void* pointer, unsigned int size, glitch::memory::E_MEMORY_HINT hint)
 {
-    return GlitchRealloc(pointer, size, hint, 0, kMemoryFile, 840);
+    return GlitchRealloc(pointer, size, hint, 0, MEMORY_FILE, 840);
 }
 
 void PrintMemStats()
@@ -331,7 +415,7 @@ void* MemBlock::Alloc(unsigned int size, const char* file, int line, int)
 
 void* VoxAlloc(unsigned int size)
 {
-    return CustomAlloc(size, kMemoryFile, 907, 0);
+    return CustomAlloc(size, MEMORY_FILE, 907, 0);
 }
 
 void* VoxAlloc(unsigned int size, vox::VoxMemHint, const char* file, const char*, int line)
@@ -351,7 +435,14 @@ void* SwfAlloc(unsigned int size, swf::MemHint, const char* file, int line)
 
 void* SwfAlloc(unsigned int size, swf::MemHint hint)
 {
-    return SwfAlloc(size, hint, kMemoryFile, 870);
+    return SwfAlloc(size, hint, MEMORY_FILE, 870);
+}
+
+// Defined ahead of its retail address: GCC outputs these functions in reverse, and retail's string
+// pool has the text of GlitchAlloc before this one.
+void* CustomAlloc(unsigned int size)
+{
+    return CustomAlloc(size, "untrapped alloc memory.cpp", 646, 0);
 }
 
 // Retail loads the GOT base here and does not use it. That is what a test of a global leaves when both
@@ -366,7 +457,7 @@ void* MyGlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT, const char
 
 void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint)
 {
-    return MyGlitchAlloc(size, hint, kGlitchInternalNew, 0);
+    return MyGlitchAlloc(size, hint, "glitch internal_new ", 0);
 }
 
 void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint, int, const char* file, int line)
@@ -382,11 +473,6 @@ void* operator new[](unsigned int size, int hint, int tag, const char* file, int
 void* operator new(unsigned int size, int hint, int tag, const char* file, int line)
 {
     return GlitchAlloc(size, static_cast<glitch::memory::E_MEMORY_HINT>(hint), tag, file, line);
-}
-
-void* CustomAlloc(unsigned int size)
-{
-    return CustomAlloc(size, kUntrappedAlloc, 646, 0);
 }
 
 void* operator new[](unsigned int size)
@@ -411,7 +497,7 @@ MemBlock* StartBlock(unsigned int size, char* buffer)
     StaticBlock* block = &gBlocks[index];
     gNumBlocks = index + 1;
     if (!buffer) {
-        block->start = static_cast<char*>(CustomAlloc(size, kMemoryFile, 69, 0));
+        block->start = static_cast<char*>(CustomAlloc(size, MEMORY_FILE, 69, 0));
         block->ownsMemory = true;
     } else {
         block->start = buffer;
@@ -423,3 +509,10 @@ MemBlock* StartBlock(unsigned int size, char* buffer)
     gCurrentBlock = reinterpret_cast<MemBlock*>(block);
     return reinterpret_cast<MemBlock*>(block);
 }
+
+char* pTemp = new char[200];
+unsigned int gNumBlocks;
+StaticBlock gBlocks[16];
+MemBlock* gCurrentBlock;
+glf::Mutex gMemoryMutex;
+bool g_useDlMalloc;

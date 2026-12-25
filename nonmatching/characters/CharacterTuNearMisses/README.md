@@ -2,9 +2,7 @@
 
 These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
-`CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
-`grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
-of the file that has `InitAllInOnes`. `declarations-4.patch` adds the
+`CharacterTuNearMisses.cpp`. `declarations-4.patch` adds the
 declarations for `pollForCover`, which was compiled just before `Character::leaveCover`; it
 applies to the selected file, not on top of the other patches. `declarations-6.patch` adds the declarations for
 `getClosestVehicleFrom`, `canMoveInCover` and `moveOutOfVehicle`, also on the selected file. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
@@ -12,9 +10,8 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
-| `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | 189, registers | 7 |
-| `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see round 32 (r32-w9) | 12 |
+| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 584 / 588 | 257, see round 33 (r33-w2) | 18 |
+| `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see rounds 32 and 33 | 12 |
 
 ## Remaining differences
 
@@ -35,10 +32,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 - `getAttackableTarget`: matched in round 29, see `docs/matches/CharacterGetAttackableTarget-research.md`. Leave its declarations out of the patches.
 - `aim`: matched in round 30, see `docs/matches/CharacterAimBool-research.md`. Leave its declarations out of the patches.
 - `meleeHit`: matched in round 30, see `docs/matches/CharacterMeleeHit-research.md`. Leave its declarations out of the patches.
-- `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
-  offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
-  and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
-  the function itself, without the inline helper, is further away (356 bytes).
+- `grabAllInOne`: matched in round 33, see `docs/matches/GrabAllInOne-research.md`.
 - `getProperty`: matched in round 32, see `docs/matches/CharacterGetProperty-research.md`.
 - `pollForCover`: all calls, constants, stack slots and field accesses have a counterpart in retail. Ignoring
   registers, about 80% of the instruction sequence is the same. Retail keeps the shape count of the query in
@@ -148,8 +142,6 @@ The bb-reorder simulator reproduces the layout of the saved forms, apart from on
 
 - `AllInOneInfo::Construct`: a block with one predecessor and one successor stays inline when twice its frequency is at least the frequency of
   the edge to the join, that is from one third and not one half. The `memmove` block has 29%. From 34% on the simulated order is retail's. Form proposed (medium to high).
-- `grabAllInOne`, `getAttackableTarget`, `pollForCover`, `loadAnimationFiles`, `Update`, `getProperty` and `getClosestVehicleFrom`: not reached.
-  `loadAnimationFiles` still waits for `Construct` and `bindAnimation`.
 
 ## Round 21: approved extra attempts (r21-x1)
 
@@ -158,7 +150,7 @@ The user allowed one extra compile for each of ten functions of this file. `drop
 `round21-misses.patch`; `init` has matched since (round 22), and the patch now holds the remaining four and applies to the round 22 version. All ten were compiled together in one
 object with the flags of `tu-character`; the 254 other selected functions kept their bytes.
 Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and the other declarations of
-`declarations-2.patch` in part, so leave those out of the older patches.
+the former `declarations-2.patch` (removed in round 33) in part, so leave those out of the older patches.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts so far |
 |---|---|---|---|---|
@@ -220,7 +212,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 
 - Free recheck 2026-12-25 (not counted): `rotate`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 204/204, 11 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
-- Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
 
 ## Round 29 (r29-w2)
@@ -234,18 +225,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
   much (203, 1122 and 758). Retail lies between the two. The return directly after the loop needs a chance of about 50% or less for the ray test part; both forms
   have 86%.
 
-- `grabAllInOne` (0x314b58), return visit without a new compile, total still 6. The saved form was rebuilt with dumps: 324 / 332, 188 differing bytes. In today's
-  `Character.cpp` it needs `setRenderingLayer` as slot 53 of `ISceneNode`, `AnimatorTreeSelector::reset()`, `treeSelector` for `helperB`, and a `grab()` that
-  increments the word at +4 (the class there has the count at +0, because it has no virtual function; that is 3 of the differing instructions).
-  Allocation: our search loop has frequency 3035 against 307 before and 157 after it (loop exit heuristic, 4.5%). The vector start is used in the loop, so it gets r1, the GOT offset r0, and
-  `index * 2` ip. Retail has `index * 2` in r0, the offset in r8 and the start in ip, so there the loop must weigh less compared with the blocks around it. It
-  also ranks the count above the info pointer. No form that predicts this was found. Not compiled: a search in the function that sets `info` and breaks, followed by `if (!info)`.
-
-### Round 30: `grabAllInOne` (r30-w2, 1 attempt, total 7, parked)
-
-- The search was written in the function itself: `info = 0`, a loop that sets `info` and breaks, then `if (!info)` with `resize`, `new` and `Construct`. 328 / 332, 199 differing
-  bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
-  The helper form stays the best one (324 / 332, 189 differing).
 
 ### Round 30: `getClosestVehicleFrom` and `pollForCover` (r30-w2, 0 attempts)
 
@@ -262,8 +241,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
   - `found` true at the start and cleared under `if (!closest)`, with the filter in the inline member of attempt 6: 612 / 588, 462 differing. The reused join also has 765.
   - So a flag cannot lower the frequency of the ray block: a join with a PHI gives its own frequency to the block behind it. Only a test that GCC folds (an empty block, removed as a forwarder)
     leaves the lower frequency. The block must come below 450 (half of the 900 of the entry). Two folded pointer tests give about 454 to 570, so this needs an unlikely number of them.
-- `grabAllInOne`: no attempt, total 7. The IRA dump of the best form was read. Ours colours `info` first (r5), then the count (r6), with the start of the vector in r1, the GOT offset in r0 and the doubled
-  index in ip. Retail has the count in r5, `info` in r6, the doubled index in r0, the GOT offset in r8 and the start in ip, and uses r1 for nothing across the loop. No source form that predicts this order was found.
 
 ### `pollForCover` (total still 6), no attempt
 
@@ -285,7 +262,6 @@ The saved form (600 / 588, 441 differing) is still the best one by bytes. `getCl
 
 ### `grabAllInOne` (total 7) and `pollForCover` (total 6), no attempt
 
-- `grabAllInOne`: only the retail listing and the notes were read again. No source form that gives retail's register order was found.
 - `pollForCover`: not opened in this round.
 
 ## Round 32, second visit (r32-w9)
@@ -333,3 +309,53 @@ register for the start inside the loop, takes r1 from the offset and moves the o
 - The count must rank above the info. It does (407 against about 285) if the loop body has almost no weight, while the block with the increment and the compare keeps about 3178.
 
 So the loop body must have a stale, almost empty frequency. No source form that gives this was found, and nothing was compiled.
+
+## Round 33 (r33-w2)
+
+### `getClosestVehicleFrom` (6 attempts, total 18, parked, one known difference left)
+
+`getClosestVehicleFrom.patch` now holds attempt 18 and applies to `Character.cpp` directly: 584 / 588, 257 differing by address. The old body was removed from
+`CharacterTuNearMisses.cpp`. All allocated registers and all blocks except one are retail's; most of the differing bytes are shifted by 4 bytes. `getType()`, `isLastVehicle()` and the
+local `driver` are inferred.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 13 | attempt 11 with `if (closest)` on the pointer, and after the ray `if (!shape) return 0; if (owner != closest) return 0;` | 604 | 465 |
+| 14 | the older `&&` chain, and the end as `if (!shape) return 0; if (owner == closest) return closest; return 0;` | 596 | 455 |
+| 15 | end of 14; `isVehicle && !isDead && unknown592 && !isDead` in one condition, the rest in the member `canTakeVehicle` | 588 | 241 |
+| 16 | nested `isVehicle` and `isDead` tests, a member for 592, `isDead`, body and types, and a member for the driver tests | 592 | 447 |
+| 17 | `isVehicle` outside, the rest up to the body test in one condition, then types, driver and police tests with `continue` | 596 | 448 |
+| 18 | as 17, the driver read into a local before the compare with `Player::s_player`, and the police test as nested `if`/`else continue` | 584 | 257 |
+
+What was found:
+
+- **End of the function.** `return 0` directly from the `!shape` test gives the null return estimate to the block that contains the ray test (20.5% for `if (closest)`), so the
+  return follows the loop as in retail. The last test has to be `owner == closest` first; with `!=` the wrong one of its two edges stays direct, and the block `closest = 0` moves.
+- **Offsets 136, 592, 640 and the GOT.** Retail's registers follow when the first tests have natural frequencies (1319, 921, 461, 392) and the type and driver tests have the
+  stale 50% of a joined condition of 1320 (950 and 684). Attempt 17 is the first form with retail's register for every value that lives across the loop.
+- **Driver compare.** Retail reads the driver before `s_player` (it needs r0 as another reload register there) and compares `cmp r3, r2`. Reading it into a local first gives both, and
+  with it all the reload registers before 0x30ce88.
+- **Left over.** `isCop(this)` before the distance block. Retail branches to an out-of-line `isCop(car)` (0x30cfd0, `beq; b`). The nested form of attempt 18 has 50% there, because
+  both arms contain calls, so the second call stays inline. The joined condition of attempt 17, `if (isCop(this) && !isCop(car)) continue;`, has 71% and puts the call out of line, but
+  ends in `bne` instead of `beq`.
+
+Next form (not compiled): attempt 18 with the police test as the joined condition `if (!GameObjectManager::isCop(this) || GameObjectManager::isCop(static_cast<LevelObject*>(car)))` around
+the distance block. It should keep the 71% and test the second call in retail's direction. Check that the distance block keeps more than about 215: below that the 0x114 offset
+takes fp from the position address. If it does not, write the same test as an inline helper with `if (!isCop(self)) return true; return isCop(car);`.
+
+### `pollForCover` (0 attempts, total 12, parked)
+
+The saved form was rebuilt with dumps: 2620 / 2616, 1068 differing, and all 102 call targets agree with retail's.
+
+- `declarations-4.patch` was written again for today's `Character.cpp`. With it all other functions of the unit keep their bytes. The 3 bytes in `getCoverPoint` that differed before are gone, so this no longer stands in the way of a match.
+- Everything between 0x1a0 and 0x2c0 is retail's code apart from the registers of `this` and `i` (r4 and r5 exchanged) and one reload register for the counter of the mesh.
+- With today's numbers the loop starts at 9900. The body test passes 85% (8415), and the `info` test passes 69.8%, because its other side calls `isCovered()`. That gives C = 5876 and H = C / 2 = 2938. For a sum of the uses of `this` below 4000 with H above 2640,
+  the `info` test has to pass about 63 to 66%.
+- Checked against the estimates that are known:
+  - A static level that is never written in front of the height test (47.5%) gives H = 2791 and a sum of about 4060, still too high.
+  - The same as a comparison with a constant (72 or 73%) in place of one of the two pointer estimates gives C = 4975 to 6143, never the needed 5280 to 5580.
+  - `info` tested without a call behind it (85%) gives 7153. The body test with the call behind it and `info` at 85% gives 5877, the same as now.
+  - A late inlined helper with an early return (61%) gives C = 5133 and H below 2640.
+- The nested character test, which is needed for the debug blocks, raises the later blocks a little and so does not lower the sum.
+
+No single known form reaches the range, so nothing was compiled.

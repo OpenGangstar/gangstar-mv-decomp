@@ -5,7 +5,8 @@
 | `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | none in form 21 (object comparison, not linked, see "Round 31") |
 | `drawAll` | 0x2d9908 | 2,364 B | 2,368 B (literal pool padding included) | 10 |
 
-Attempts: 23 for each function (both were compiled together; 12 before round 30, 18 before round 31). All results are
+Attempts: 31 for each function (both were compiled together; 12 before round 30, 18 before round 31, 23 before round 32,
+25 before round 33). All results are
 unlinked object comparisons from `tryunit --measure`. Neither function is credited.
 
 `CustomSceneManagerDrawAll.patch` holds form 11, see "Round 29". It applies to
@@ -216,3 +217,61 @@ constant 1. No evidence for such a helper was found, so the four remaining attem
 
 A match of drawAll is not enough to link it. The two `renderListAutoBatching` clones (770 and 768 bytes, retail 762 and 764) and four library
 functions (362, 572, 164 and 200 bytes, retail 354, 556, 166 and 196) still have other sizes than in retail.
+
+## Round 33 (r33-w8, 2026-12-25): forms 26 to 31, 31 attempts in total
+
+`CustomSceneManagerDrawAllWater.patch` holds form 30, the best base for linking `drawAllWater` on its own. It applies to the source at
+82adaff0 and needs `-finline-limit=80` (72 today; the evidence is in rounds 21 to 31). The other two patches are unchanged. All results
+are object comparisons. Nothing was linked and neither function is credited.
+
+The call targets of both functions agree with retail in forms 11 and 21, apart from the numbers of GCC's clones and one stand-in name.
+
+### Form 11 rebuilt: the last 10 bytes of drawAll
+
+The two cold blocks that call `_M_insert_overflow_aux` have the same frequency (60). Retail has the block of the third list
+(`sortedNodes`, back to +0x67a) at +0x906 and the block of the first list (`unsortedNodes`, back to +0x286) at +0x916. Ours are the other
+way round. GCC takes tied blocks from its heap in an order that depends on the other frequencies of the function. No source form that gives
+the needed estimates and has evidence was found. The engine's `CSceneManager::renderLists` (0x3dfcc0) has the same light section as ours.
+
+### Why drawAllWater has to wait
+
+The rules do not require a match of drawAll. An uncredited drawAll of retail's size (2,364 B) can be an `open_extras` entry, as
+`Player::Update` is in its unit. Form 26 gives drawAll this size (its code is further from retail than in form 11). What still blocks the
+link is the library code that the unit emits: it has no `tu.tsv` row, so each function must be byte-exact (`library_comdats`) or must not
+be emitted at all (declared only and bound to retail's copy).
+
+| Attempt | Form | drawAll size | drawAllWater | Clones (retail 762, 764) |
+|---|---|---|---|---|
+| 26 | form 21, `intrusive_ptr(T*, bool)` as in boost, `if (count > 0)` around the loop of `renderList` | 2,364 | exact | 770, 768 |
+| 27 | 26, `heapsort` and two library members of the default list declared only, `started` in place of `first` in the batching template | 2,364 | 277 lines differ | 762, 764 |
+| 28 | 27, `heapsort` defined, the two `operator<` declared only | 2,364 | 277 lines differ | 762, 764 |
+| 29 | 28, pointer assignment written out in place of copy and swap | 2,364 | exact | 760, 760 |
+| 30 | 29, `heapsort` of the default and transparent lists and `~vector<STransparentNodeEntry>` declared only, retail's `GlitchAlloc` signature | 2,364 | exact | 760, 760 |
+| 31 | 30, `_M_erase`, `_M_insert_overflow_aux` and `_M_fill_insert_aux` of both lists declared only, three strings as named arrays | 2,364 | 277 lines differ | 762, 764 |
+
+"Exact" means that only names of clones and relocated words differ. `setOcean` (180) and `drawAllLowRes` (368) are exact in all six.
+
+- Both clones are now small enough for uncredited `local_extras`.
+- In form 30, 14 library functions have retail's size and differ only in names and padding: `heapsink` and `heapsort` of the distance
+  list, all emitted members of the unsorted, distance and render data lists, and `_M_fill_insert` of the default and transparent lists.
+- Four do not: `_M_erase` of the default (168) and transparent (184) lists, 11 lines each, and `_M_insert_overflow_aux` (416, 1 line) and
+  `_M_fill_insert_aux` (628, 87 lines) of the transparent list.
+- Cause of the 277 lines in form 31, from the dumps of forms 30 and 31: without the `_M_erase` bodies, `~intrusive_ptr` is the only caller
+  of `intrusive_ptr_release`, so GCC inlines the release before the profile pass. In form 30 it is inlined late. The estimates before
+  that point are the same.
+- In a snippet of `vector::resize` alone (no attempt at either function), this assignment gives the copy loop of both `_M_erase` functions
+  exactly: `T* added = other.px; if (added) add_ref(added); T* old = px; px = added; if (old) release(old);`. The destroy loop has two
+  registers exchanged there, but it agrees with retail inside the unit in form 30.
+- Snippet results for the two `operator<`: `boost::intrusive_ptr<video::CMaterial>` in place of the `const` pointer gives
+  `STransparentNodeEntry` its 196 bytes (8 lines differ in the best form) and `SDefaultNodeEntry` 162 or 164 of 166.
+
+### Next step
+
+1. Form 30 with the assignment above. Keep both `_M_erase` defined, so that the release keeps its second caller, and declare only
+   `_M_insert_overflow_aux` and `_M_fill_insert_aux` of the transparent list. Write the source path, "drawn" and
+   "Allow_ZWrite_On_Transparent" as named arrays with their own `.rodata` sections; retail has them at 0x5bb24c, 0x5bb2a0 and 0x5bb2a8.
+   Round 31 saw two instructions change places with the path as a named array, so check +0x200. This form has not been compiled.
+2. If `drawAllWater` stays exact and both `_M_erase` are exact, run `python -m tools.got_generic suggest`. List the exact library functions
+   in `library_comdats`, the clones in `local_extras` and drawAll in `open_extras`. `.bss` grows from 36 to 60 bytes, for the guard at
+   0xaa56b0 and `visibility` at 0xaa56b4.
+3. Leave the import `CMaterial::getHashCode` undeclared: only the clones use it.

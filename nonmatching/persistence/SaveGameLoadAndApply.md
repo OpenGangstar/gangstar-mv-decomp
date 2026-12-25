@@ -98,3 +98,16 @@ MenuManager::_drawMap. None is better here, so the patch is unchanged.
 ## Round 32 (r32-w8, 2026-12-25): no form compiled, 15 attempts in total
 
 The notes were read again. No form is known that has both the block order of form 6 and the priorities of form 8.
+
+## Round 33 (r33-w5, 2026-12-25): one new form, 16 attempts in total
+
+The saved form was rebuilt unchanged from the source as of commit 5b26397: 2640 of 2652 bytes, 751 differing lines in a side by side
+disassembly without branch targets. The patch is unchanged.
+
+| Attempt | Form | Size | Differing lines |
+|---|---|---|---|
+| 16 | `do { if (!PeekBlock(next)) break; ... } while (loaded && !finished);`, the plain form of attempt 14 | 2608/2652 | 1599 |
+
+Attempt 16 is worse. It keeps case constants and their addresses in registers and stack slots across the loop, as form 8 does, the frame differs, and
+`this` leaves r7. All `do` loops tried so far (8, 12, 14 and 16) hoist too much, so the loop should be a `while` with the test at the top. The open point is the
+same as before: the block order of form 6 with `loaded` coloured before the block pointer.

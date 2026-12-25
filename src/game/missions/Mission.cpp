@@ -83,6 +83,7 @@ class Application {
 public:
     static Application* GetInstance();
     void GetScreenDimensions(int& width, int& height) const;
+    void SetDrawAll(bool drawAll);
 
     unsigned char unknown0[0x179bc];
     MiamiDevice* device; // +0x179bc
@@ -94,6 +95,12 @@ public:
     static MenuManager* getInstance();
     void setText(eText slot, int id, int* parameters);
     void showChapterIntro(int chapter, int mission, int title, int text, int image, int mask);
+    void hideChapterIntro();
+
+    unsigned char unknown0[0x1f8];
+    bool redrawAll;          // +504
+    unsigned char unknown505[0x204 - 0x1f9];
+    int chapterIntroState;   // +516
 };
 
 namespace glf {
@@ -143,8 +150,11 @@ public:
     Message* titleMessage;          // +200
     Message* objectiveMessage;      // +204
     void hideMinisave();
+    void activateScreen();
     void deactivateScreen();
     void lock();
+    void unlock();
+    void show();
     bool isVisible() const;
     void hide();
     // The declaration is const: start() and end() depend on it (see
@@ -229,6 +239,9 @@ class ScriptManager {
 public:
     static ScriptManager* getInstance();
     bool isChapterStartup(const Script* script) const;
+    bool areBlockingCommandsSkipped() const;
+    bool isInCinematic() const;
+    bool checkScreenPress();
 
     unsigned char unobserved00[0x14];
     Script* currentScript; // +0x14
@@ -247,6 +260,7 @@ public:
     virtual ~IMissionCondition();
     virtual bool evaluate(int elapsed) = 0;
     virtual void draw() = 0; // +12
+    virtual int failureCause() = 0; // +16
 };
 
 namespace Structs {
@@ -278,6 +292,11 @@ struct Mission {
     int unknown16, unknown20, unknown24, unknown28, unknown32, unknown36, unknown40;
 };
 }
+
+// Inferred. The level is never written, so GCC removes the test in Mission::isTextOver() after the
+// branches were estimated, and retail cannot show it. Its only effect is that the end of
+// Mission::update() counts as colder than the switch.
+static int s_textTraceLevel = 0;
 
 class Mission {
 public:
@@ -313,6 +332,20 @@ public:
     int getMissionMask(int chapter, int mission) const;
     void load(const char* file);
     void fail();
+    void update(int elapsed);
+    // Inferred helper: separate returns give retail's order at the end of update().
+    bool isTextOver()
+    {
+        if (s_textTraceLevel > 0) {
+            setTextToPrint(currentMessage);
+            return false;
+        }
+        if (currentMessage < 0)
+            return false;
+        if (textDuration <= 0)
+            return true;
+        return textTimer <= 0;
+    }
     bool end();
     bool start(int index, int duration, bool resume);
     bool startSilent(int missionId);
@@ -540,6 +573,98 @@ void Mission::fail()
         clearConditions();
         Player::s_player->clearPhotoTargets();
         WantedLevelManager::getInstance()->resetWantedLevel();
+    }
+}
+
+void Mission::update(int elapsed)
+{
+    if (textTimer > 0)
+        textTimer -= elapsed;
+
+    switch (state) {
+    default:
+        break;
+    case 5:
+        if (textDuration <= 0 || textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+            state = 0;
+            SoundManager::getInstance()->setJustSfxVolume(savedSfxVolume);
+            currentMissionId = -1;
+            setTextToPrint(-1);
+            MenuManager::getInstance()->setText(MenuManager::Text11, -1, 0);
+        }
+        break;
+    case 1:
+        if (textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+            textTimer = 3000;
+            textDuration = 3000;
+            CHudManager::s_hudManager->missionMessage->setMessage(currentMessage, -1,
+                static_cast<MenuManager::eText>(12));
+            state = 2;
+        }
+        break;
+    case 3:
+        if (textTimer <= 0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+            textTimer = 0;
+            textDuration = 0;
+            if (MenuManager::getInstance()->chapterIntroState == 3 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+                state = 4;
+                chapterStartup = ScriptManager::getInstance()->isChapterStartup(
+                    ScriptManager::getInstance()->currentScript);
+                CHudManager* hud = CHudManager::s_hudManager;
+                hud->activateScreen();
+                if (hudWasVisible && !ScriptManager::getInstance()->isInCinematic())
+                    hud->show();
+                hud->unlock();
+                hud->missionMessage->clearMessage(true);
+                SoundManager::getInstance()->setJustSfxVolume(savedSfxVolume);
+            } else if (MenuManager::getInstance()->chapterIntroState == 1) {
+                MenuManager::getInstance()->hideChapterIntro();
+                textTimer = 500;
+                textDuration = 500;
+            }
+        }
+        break;
+    case 2:
+        if (ScriptManager::getInstance()->checkScreenPress() || ScriptManager::getInstance()->areBlockingCommandsSkipped()
+            || textDuration <= 0 || textTimer <= 0) {
+            textTimer = 1000;
+            textDuration = 1000;
+            state = 3;
+            unknown16 = 0;
+            // Inferred: the comparison with zero raises the estimate of this branch, the code stays the same.
+            const int skipped = ScriptManager::getInstance()->areBlockingCommandsSkipped();
+            if (skipped > 0) {
+                state = 4;
+                textTimer = 0;
+                textDuration = 0;
+                chapterStartup = ScriptManager::getInstance()->isChapterStartup(
+                    ScriptManager::getInstance()->currentScript);
+                CHudManager* hud = CHudManager::s_hudManager;
+                hud->activateScreen();
+                if (hudWasVisible && !ScriptManager::getInstance()->isInCinematic())
+                    hud->show();
+            }
+            CHudManager::s_hudManager->missionMessage->clearMessage(false);
+        }
+        break;
+    case 4:
+        if (MenuManager::getInstance()->redrawAll) {
+            Application::GetInstance()->SetDrawAll(true);
+            MenuManager::getInstance()->redrawAll = false;
+        }
+        for (int i = 0; i < conditionCount; i++) {
+            if (!conditions[i]->evaluate(elapsed)) {
+                cause = conditions[i]->failureCause();
+                fail();
+                goto clearText;
+            }
+        }
+        break;
+    }
+
+    if (isTextOver()) {
+clearText:
+        setTextToPrint(-1);
     }
 }
 

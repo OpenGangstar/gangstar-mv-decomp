@@ -68,3 +68,41 @@ Both are explained above, and no form is known for either.
 Nothing was compiled. A possible lead from `docs/matches/CarSounds-UpdateOnEngineSounds-research.md`: there the operand order of a comparison followed the
 declaration order of two locals, because that order decides the SSA numbers after the loop header copy. The operand order of the matrix product
 also follows SSA numbers. Whether the declaration order of locals reaches it here is not checked.
+
+## Round 33 (2026-12-25, r33-w5): attempts 8 to 13, 13 in total
+
+All forms were compiled in the unit as of commit 2915c62 with the patch applied (attempt 7, rebuilt unchanged: 1868 bytes). The count is the number of
+differing lines in a side by side disassembly, without branch targets.
+
+| Attempt | Change to attempt 7 | Size | Differing lines |
+|---|---|---|---|
+| 7 | none | 1868 | 136 |
+| 8 | Irrlicht's `setbyproduct_nocheck(temp, other)` with `const T* m1, *m2`; the copy is a local of `operator*=` under `if (!identity)` | 1876 | 279 |
+| 9 | `transform.setScale(vector3d(scaleX, scaleY, 1.0f))` for the three element stores | 1868 | 163 |
+| 10 | a second function in the unit that calls `operator*=` (diagnostic only) | **1868** | **100** |
+| 11 | attempt 10 with the product of attempt 8 and an early return for the identity | 1868 | 154 |
+| 12 | attempt 11, but the second function calls only `setbyproduct_nocheck` | 1832 | 1026 |
+| 13 | attempt 12 without `m1` and `m2` | 1832 | 1026 (same as 12) |
+
+**The application pointer's slot is explained.** Attempt 10 gives sp+36 and moves the two temporaries of the product as in retail. In retail
+the matrix product is therefore inlined late, after the profile, so it has more than one caller in the original unit. With one caller
+GCC inlines it in the early pass. What is left in attempt 10 is only the operand order of the product, apart from one instruction pair at 0x700.
+
+**The operand order comes from reused SSA names, in the scalar replacement after late inlining.** When the callee makes and scalarises the copy itself (attempts 7
+to 11), the 16 elements get rising new numbers, all below the numbers of the global transform. When the copy is still a memory object at the late
+inlining (attempts 12 and 13), the elements take released numbers. They are numbered in the order 15 11 7 3 14 10 6 2 13 9 5 1 12 8 4 0:
+
+| | elements above the number of their partner |
+|---|---|
+| retail | 3, 14, 12, 8, 4 |
+| attempts 12 and 13 | 3, 14, 5, 1, 12, 8, 4, 0 |
+
+So the first ten elements agree already. Attempts 12 and 13 have other problems (frame 0x104, retail 0xdc: the elements of the global transform are
+spilled, and its address and the application pointer exchange their registers), so they are not usable as they are.
+
+The second function of attempts 10 to 13 is a probe, not a claim about the source. Retail's unit has no other function that multiplies matrices, so the
+second call must come from an inline function of the matrix class or from a call that is removed later.
+
+Next: a form in which the copy is scalarised after the late inlining and two or three names fewer are released high, for example the two levels
+`operator*=` and `multiplyBy` of attempt 7 with a product function that takes the copy by reference. The setter form of attempt 9 is wrong: retail stores elements
+0, 10 and 5 through the index operator, as attempt 7 does.

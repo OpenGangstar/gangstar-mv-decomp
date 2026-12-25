@@ -1,6 +1,6 @@
 # GS3DStuff::checkForDespawn (0x291dec) and checkVehicleProximity (0x29033c), nonmatching
 
-Sources: `GS3DStuffProximityDespawn.cpp`, with the class view in
+Sources: `GS3DStuffProximityDespawn.cpp` (checkForDespawn) and `GS3DStuffCheckVehicleProximity.patch`, with the class view in
 `GS3DStuffOpenBodiesView.cpp`. Measured inside `tu-gs3dstuff`.
 
 ## checkForDespawn, retail 956 B, 6 attempts (limit reached)
@@ -192,3 +192,66 @@ after the branch estimates. `isTemporary` returns int. 912 bytes, 662 differing;
 
 After jump threading the second test of a joined value has (joined - first) / (1 - first). With 28 percent for the first test and 39 for the joined value
 that is the 15 percent of attempt 10. A second test above 50 percent needs a joined value above 64.
+
+## checkVehicleProximity, round 33 (2026-12-25, r33-w7): six forms, 20 attempts in total, parked
+
+The kept form is attempt 19 in `GS3DStuffCheckVehicleProximity.patch` (a patch for `src/game/rendering/GS3DStuff.cpp`, with all declarations): 892 of 892 bytes,
+**10 differing bytes**. The version in `GS3DStuffProximityDespawn.cpp` is obsolete. The patch leaves every other selected function of the unit unchanged.
+Called functions compared with retail: 29 of 29, no difference.
+
+| Attempt | Form | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 15 | attempt 13, but `if (!nearest \|\| closer) { if (doors && speed) ... }` nested instead of `continue` | 892 | 29 |
+| 16 | the end of the function in place: `car = stealVehicle; if (!car) car = moveTarget; if (car && ...) nearCar(); else notNearCar();` | 888 | 242 |
+| 17 | and one joined condition `nearest && canBeEntered && isFree && !isNearShop()` | 892 | 14 |
+| 18 | the end in a `static inline` helper; GCC inlines it only at the "called once" stage, so its arms stand in another order | 892 | 101 |
+| 19 (kept) | the same helper with `always_inline` | 892 | 10 |
+| 20 | attempt 19 with three `continue` tests, one for each axis, instead of one joined range test | 904 | 663 |
+
+**What is left** is one swap: the previous nearest offset has X at sp+16 and Y at sp+20 in retail, and the other way round in ours (0x6c, 0x6e, 0x148, 0x152,
+0x206, 0x208, 0x210, 0x218, 0x288, 0x28c). Slots are given in the order of the SSA versions of the loop PHIs. Loop header copying makes these PHIs from
+the list of freed names, last freed first. Attempt 19 gives X 261 and Y 269; retail needs X above Y.
+
+How the list comes about (read from the dumps with virtual operands):
+- VRP frees the names of its assertions in block order: `s_player` in block 2 (235), in block 3 (269), before the loop (259), then `i` (261).
+- Dead code removal then frees 17 names of joined conditions, two for each condition whose jump was threaded.
+- Header copying takes 17 names before it reaches X, then takes one for `i` and one for Y. X therefore gets 261, `i` 259 and Y 269.
+- With one or two names fewer in between, X gets 259 or 269 and Y gets 235 or the name below it, which is the retail order. A joined condition without calls between its
+  tests that is left out does exactly this: attempt 20 has X 274 and Y 240.
+- But attempt 20 also loses the high frequency that the joined range test leaves on the distance test (3868, now 967), and the loop registers change.
+
+What the attempts prove about the source: the range test is one joined value, the `nearest || closer` test is a nested `if`, and both tests at the end are single conditions.
+The order of `cmp size, i` also depends on freed names and is right in attempts 18 to 20.
+
+Next: a form that keeps the joined range test and has one joined condition or one assertion fewer elsewhere, for example in the first cover test. Do not change the loop.
+
+## checkForDespawn, round 33 (2026-12-25, r33-w7): six forms, 23 attempts in total, parked
+
+The kept form is attempt 23 in `GS3DStuffProximityDespawn.cpp`: 956 of 956 bytes, **50 differing bytes** in the small file. The flags and the 0x810 mask now have retail's r3 and r2.
+Called functions compared with retail (attempt 5, the same calls): 41 of 41. All forms were compiled in the small file.
+
+| Attempt | First flag test | Driver tests | Size | Differing bytes | Result |
+| --- | --- | --- | ---: | ---: | --- |
+| 18 | `bool marked = (m_flags & 0x80) != 0; if (!marked && (m_flags & 0x810)) marked = true; if (marked)` | `isDriverNeeded` | 956 | 601 | **both register pairs are retail's**; the block that returns the object stands directly after the flag tests |
+| 19 | as 18, second test `getFlags(0x810) > 0` | `isDriverNeeded` | 952 | 683 | the body has frequency 3898, below the second test (5000), so the second test moves out of line |
+| 20 | as 19, with the second test in a nested `if` | `isDriverNeeded` | 952 | 700 | flag tests right; the return block comes too late |
+| 21 | as 20, `int marked`, `if (marked > 0)` | `isDriverNeeded` | 956 | 666 | return block right; the block for type 8 comes too early |
+| 22 | as 19, `int marked`, `if (marked > 0)` | `isDriverNeeded` | 956 | 666 | the same bytes as 21, but the body keeps 6334 |
+| 23 (kept) | as 22 | in place, as in attempt 5 | 956 | 50 | block order right; only the GOT offsets of `s_type` and `s_player` are swapped (r6/r7) |
+
+New facts from the dumps:
+- A `marked` variable that also feeds the join (`marked` stays, or becomes 1) is used twice. GCC therefore does not fold it into the first jump, and `ifcombine` cannot merge the two
+  masks into 0x890. The first test then has 50 percent, which gives the flags r3. The estimates 28 and 29 percent are gone.
+- The second test must have more than 50 percent, otherwise block reordering starts the next trace with the return block. `> 0` on an int gives 73.
+- The body needs a frequency of at least 5794 (its edge to the vehicle test must reach 5000), otherwise the block for type 8 gets a higher priority. `marked > 0` gives 6334.
+- What is left: the block that computes the distance must be colder than the test for type 18 (503 now, attempt 23 has 655), but it must also be reached before the block for type 8.
+  Block reordering does that when the distance block has at least 500, or when the edge into it is stronger than the edge into the `isInAVehicle` block (434 now).
+  `isDriverNeeded` makes it 237 with an edge of 376: the registers are right and the order is wrong.
+- With a body of about 8050 (first test 50 percent, second 61, no joined value) and one more early return among the driver tests, both conditions hold (about 560 against 640). That needs a first block of the body
+  without a call that counts for the estimate. No form for this is known.
+
+## Base of the saved patch (2026-12-25)
+
+`GS3DStuffCheckVehicleProximity.patch` applies to `src/game/rendering/GS3DStuff.cpp` of commit 8cbb2cdf. It no longer applies after the match of
+`GS3DStuff::load`: that change adds `value80` to `LevelObject`, declares slot 36 of `PlayerPrimary` and uses `Positioned` in `load`, while the patch
+replaces `Positioned` by `LevelObject` and needs its size of 40 bytes. Merge the two views first; that is a declaration change.

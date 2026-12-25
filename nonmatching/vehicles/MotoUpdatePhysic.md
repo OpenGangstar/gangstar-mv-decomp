@@ -1,10 +1,10 @@
 # Moto::UpdatePhysic(float) near miss
 
 - Symbol: `_ZN4Moto12UpdatePhysicEf`, retail 0x341c20 (Thumb), 8260 bytes.
-- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 3. It is not selected in the unit.
+- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 7 (see Round 33). It is not selected in the unit.
 - Result: 8240 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.8838
   (3015 of 3407 retail instructions line up with exactly equal operands).
-- Attempts: 5 of 6. Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
+- Attempts: 11 (see Round 33). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
   with another script, by which form 3 has 0.8687: form 4 has 8232 bytes and 0.8698, form 5 has 8240 bytes and 0.8670.
   Neither is a real improvement, so form 3 is kept.
 - With the added types every selected function of `tu-moto` still matched at object level. No linked check was made.
@@ -82,3 +82,68 @@ Point 1 was worked out again on the new build. The reload of `driver` in front o
 test gives 69.8% (pointer 85% with the call estimate 29%). A call in the other drivers' arm would give 71% for the player and so a frequency of about 446, just too low.
 Only a comparison with a constant other than zero (72%) would be enough (452), and GCC folds that for a `bool`. A second test of the same condition
 (which solved `CarSounds::UpdateOnEngineSounds`) does not raise this branch either. No form was compiled.
+
+## Round 33 (2026-12-25, r33-w5): forms 6 to 11, 11 attempts in total
+
+`MotoUpdatePhysic.cpp` now holds form 7. The count below is the number of differing lines in a side by side disassembly
+with branch targets left out (form 3 has 756).
+
+| Form | Change | Bytes | Differing lines |
+|---|---|---|---|
+| 6 | The burnout test, the reset of `unknown450` and the drag test as named `bool` locals | 8248 | 342 |
+| 7 | `wantsBurnout()` and `isRolling()` as inline helpers, the reset still as a `bool`, `anchor` as a local, `grip` before `weight`, `limit()` for the lean | 8264 | 342 |
+| 8 | Form 7 with `if (engineOn) return speed > 0.5f; return false;`, the handbrake test `(flags & 2) && controlMode == 1` as an inline helper at all four places, `limit()` inside the expression | 8236 | 411 |
+| 9 | Form 7 with `getRearDrag(float factor)` for the drag and the burnout resistance, and `getLeanForce(acceleration, lean)` | 8308 | 583 |
+| 10 | Form 9 with `const float& factor` and an `else` around the drag | 8308 | 525 |
+| 11 | Form 10 with `if (!(engineOn && speed > 0.5f))` and without `getLeanForce` | 8300 | 523 |
+
+Most of the differing lines of form 7 are stack slots that are 4 too high, because `drag.x` is in fp instead of slot 0x10.
+
+### Causes that are now settled
+
+- **Point 1 above was a wrong lead.** The `isCurrentPlayer()` test does not need 72 percent. Retail places every block from the reset
+  test on in round 2 of the block reordering. For that, both ways out of the burnout test need a frequency below 450. The joined
+  condition (forms 6 and 7) gives this, and the burnout, the friction arm and the zero drag then stand where retail has them.
+- The burnout object: `anchor` must be a named `b2Vec2` before `Initialize`. 0xd0a to 0xda6 is then equal.
+- The lean limits: `limit()` returns a reference to the value or to a limit, bound to `const float& effort`. Frame 0x13c and all slots of
+  the limits are as in retail. `limit()` inside the expression (form 8) loses the memory temporaries (frame 0x124).
+- `const float change = lean - m_x444; m_x444 = lean;` before the product gives the retail order of 0x15a4.
+- **The drag arm.** With form 11 everything from 0x37a to 0x5d4 is equal apart from the choice of sb or fp, and `drag.x` and `drag.y` get their retail slots
+  0x10 and 0x14. The helper is used twice, so it is inlined after the profile and keeps its early return predictions. Each `return` is
+  predicted at 39 percent, so the drag arm has 335 and the scaling 204:
+
+```cpp
+// Inferred.
+inline b2Vec2 Moto::getRearDrag(const float& factor) const
+{
+    if (!(engineOn && speed > 0.5f))
+        return b2Vec2(0.0f, 0.0f);
+    b2Vec2 drag = body->GetLinearVelocityFromWorldPoint(
+        b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
+    const float length = drag.Length();
+    if (length == 0.0f)
+        return drag;
+    drag *= factor / length;
+    return drag;
+}
+```
+
+  `!engineOn ||` compiles to an exclusive or in such a helper, and a by-value factor is loaded before the test.
+  The frequency 335 also lies in the range of 304 to 449 that `CarUpdatePhysic.md` asks for.
+
+### Open
+
+1. Form 11 exchanges sb and fp (`dt` and a loop value), keeps one more value in memory and so changes the registers of the wheel loop at 0x820. Form 7 has
+   the wheel loop right. The difference is the helper or its second use in the burnout (0x1998).
+2. 0x14ee and 0x1544: retail keeps `m_x428` in sl across the limits and has the product as first operand. Form 7 loads the field again,
+   `getLeanForce` keeps it but exchanges the operands and the slots of the two arms.
+3. 0x1432 and 0x1502: retail has the `m_x444` arm out of line and the `-lean` arm inline.
+4. 0x1266, 0x12d6 and 0x12f0: for the rear skid node retail does not hoist the load of `driftAmount`, and the `controlMode == 1` test stands at 0x1cda.
+   Partial redundancy elimination hoists the load only if one edge that already has the value has a frequency of 10 or more. Ours has 11 (from the
+   `speed >= skidSpeed` test). The simulator puts the `controlMode` test at 0x1cda if it has less than 45 percent. Form 8 does neither.
+5. The operand order of the sums at 0x5d6, 0x1054, 0x1078 and 0x1092 follows the SSA numbers and changes with the forms.
+
+The simulator `bbro.py` mapped blocks wrongly in this function: the pass numbers blocks in insn chain order. With that corrected it gives the
+real order of Moto and Boat. The earlier simulated numbers in this note should not be used.
+
+Tools checked: joined conditions and late inlined helpers (used above), SSA name reuse (point 5, no form found), and profile probabilities (points 1 to 4).

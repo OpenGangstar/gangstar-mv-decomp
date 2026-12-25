@@ -108,3 +108,38 @@ Form 8 was rebuilt unchanged with dumps (780 / 782, 172 bytes differ). The block
 noted above. No form with a reason for another estimate was found, so nothing was compiled. One technique that is new and not tried here: a condition written
 as two separate tests (`if (x) ... if (!x) ...`) is threaded to the same code but changes the block frequencies (see
 `docs/matches/CarSounds-UpdateOnEngineSounds-research.md`).
+
+
+## Round 33 (r33-w6; 6 attempts, total 20), parked
+
+`AIControllerUpdateAttempt20.patch` is the best form now: 782 / 782 bytes, 49 differing. It applies to today's `src/game/ai/AIController.cpp`. The
+call targets of forms 8, 18 and 20 agree with retail (13 calls). Form 8 was rebuilt unchanged first (780 bytes, 172 differing).
+
+| Attempt | Change | Size | Differing bytes | Result |
+|---|---|---|---|---|
+| 15 | form 8 with an object that has an empty inline constructor before `if (level != 0)` | 780 | 175 | the exits of the copy loop join in front of the test, as in retail |
+| 16 | 15 without the `count` local, and the last search loop as `if (level > 0) do ... while (level > 0 && !child)` | 780 | 141 | the load at the last `++subStackIndex` is merged, `count > level` has retail's operand order, the entry of the copy loop is right |
+| 17 | 16 with a second counter `running`, `level = running - 1` | 780 | 136 | the copy of the old level is made before the test of the loop |
+| 18 | 17 with `--running`, and `level = running + 1` before the `break` | 776 | 129 | the old and new level are exchanged between r8 and the stack |
+| 19 | 18 with the copy loop as `if` and `do ... while` | 786 | 139 | the copies are right, the exits of the loop are placed differently |
+| 20 | 18 with `running` declared before `level`, and `if (!child) { ++level; break; }` in the second loop | 782 | 49 | the copy loop is exact apart from r5 and r6 |
+
+Causes that the dumps show (no match proves them yet):
+
+- The label of an inlined constructor keeps `level != 0` in a block of its own, so the failed `canExit()` is no longer threaded past it. The object
+  (`ResumeScope` in the patch) is inferred from this effect only.
+- The first level test of the last search loop as a separate `if` is estimated at 73% instead of 91.7%. The edge for a level of zero or less then has
+  frequency 26, above the limit of 10, and partial redundancy elimination merges the load. The frequency window of 121 to 164 from round 30 is not needed.
+- With `running` declared first, the PHI at the head of the copy loop belongs to `running` and not to `level`. The copies then go on both edges.
+  A PHI argument of another variable gets its copy before the loop test instead (form 17).
+
+What is left in form 20:
+
+1. r5 and r6 (0x17c and 0x184) are exchanged. The two constants have almost the same allocation cost: 17256 against 18412 in form 17.
+2. The block `ldr r3, [r4, r5]; b` of the last search loop (frequency 703 in form 17) is placed before the `++level` block for a missing child (159).
+   Retail has them the other way round, so the last loop is probably estimated to run much less often.
+3. `mov r8, r1` and `mov sb, r1` at 0x5c are exchanged.
+4. The `break` for a missing child made two things worse: the registers at 0xe0 to 0xf0 and the operands of the first `count > level` (0x218). Both are right in
+   forms 16 and 17, which have `next = child ? child->behavior : 0`.
+
+Next step: form 20 with the second loop of form 17 (not compiled; it should leave points 1 to 3), then a form of the last search loop with a lower estimate.

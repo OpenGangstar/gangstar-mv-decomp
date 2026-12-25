@@ -109,3 +109,13 @@ heuristic gives here. No further form was found.
 WeaponManager::getKeepWeaponsWhenBustedCost was matched with a test that is first joined into an `int` and then compared with 1. This gives 28% on a test that
 otherwise has none, and jump threading removes it afterwards. By calculation it does not solve this function: the edge that remains after threading is that of the
 pointer test itself (85%, or 69.8% with the call), and the simulator needs 41.5% to 47.5% on that edge. No form was compiled.
+
+## Round 33 (r33-w5, 2026-12-25): no new attempt, 7 in total
+
+Form 5 was rebuilt with dumps (874 bytes, 91 differing lines in a side by side disassembly). The simulator gives its real order. The differences are
+the place of the block at 0x3337xx (retail offset 0x1e8, `isSynchronizable`) and the exchange of fp and [sp] between `filterStart` and `mainFrame`.
+
+The pair of 61% and 39% from round 30 was checked against the rule of GCC's early return prediction. It marks an edge to a block that
+only leads to the block with the return statement, and only in the function that is profiled. In the function itself the `hasSub` part does not
+lead to the return, so the prediction can only come from a helper that is inlined after the profile. Such a helper needs a second caller or a
+separate copy in the binary. Neither was found for this block. (In `Moto::UpdatePhysic` a drag helper with two calls shows exactly this effect.)

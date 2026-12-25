@@ -1,0 +1,62 @@
+--- a/src/game/characters/Character.cpp
++++ b/src/game/characters/Character.cpp
+@@ -3356,6 +3356,7 @@
+     void updateCoverMovementDirection(float angle);
+     void checkDestination();
+     void setDestinationFromAIDestination(LevelObject* destination);
++    int chooseDoor(Vehicle* car);
+     void initPhysic();
+     void updateCameraOffset(float amount);
+     static bool onMeleeHitAnimationEnd(Character* character, AnimationManager::Clip clip);
+@@ -5201,6 +5202,51 @@
+     return position;
+ }
+ 
++// Inferred helper: picks the door of a vehicle that the character goes to. 0 means that no door can be used.
++inline int Character::chooseDoor(Vehicle* car)
++{
++    switch (doorIndex) {
++    default:
++        if (!isCurrentPlayer()) {
++            if (car->m_driver) {
++                if (FactionsManager::getInstance()->isFriendly(faction, car->m_driver->faction)) {
++                    doorIndex = 2;
++                    return 2;
++                }
++            }
++        }
++        doorIndex = car->getClosestEntryPoint(*this);
++        return doorIndex;
++    case 1:
++        return 1;
++    case 2:
++        return 2;
++    }
++}
++
++void Character::setDestinationFromAIDestination(LevelObject* object)
++{
++    if ((GameObjectManager::isVehicle(object) || GameObjectManager::isCharacter(object)) && !object->sceneNode)
++        destinationPending = false;
++    if (GameObjectManager::isVehicle(object)) {
++        Vehicle* car = static_cast<Vehicle*>(object);
++        const int door = chooseDoor(car);
++        if (door) {
++            const vector3df position = car->getDoorPosition(door);
++            destination = position;
++            if (position.X == -1.0f && position.Y == -1.0f && position.Z == -1.0f)
++                destinationPending = false;
++            else
++                destinationPending = true;
++        } else {
++            destinationPending = false;
++        }
++    } else {
++        destination = object->GetPosition();
++        destinationPending = true;
++    }
++}
++
+ void Character::teleportShapeToVehicle()
+ {
+     if (getBody() && getVehicle()) {
