@@ -153,3 +153,22 @@ still the frequency of the block that updates `best`, which sets the order of th
 Tools of ROUND34.md: a late helper is the only one that reaches the 61% needed for the kind tests, and round 33 shows why the whole loop body cannot be that helper.
 For the object distance, two rejects with an early return let 37% through (30% where the second is cancelled) and a `bool` helper 50%; 53% are needed.
 The null-check helper found in this round applies to pointers returned by a call, which these tests do not have. No form was justified.
+
+## Round 35 (r35-w2): form 0 of round 33 rebuilt, no new form, 10 in total
+
+604 of 600 bytes with 337 differing, and all 31 call targets agree.
+
+The finding from `GS3DStuff::checkVehicleProximity` does not apply. It concerns stack slots that are given out while SSA form is left. Here the slots belong to values spilled by the
+allocator and follow the summed frequency; only the two position values tie.
+
+The inequalities of round 29 were solved once more with the estimates of the dump. `best != 0` has 93.3 percent (pointer 85 and call 71), `distance < bestDistance` 50, so N = 0.5335 F.
+With r as the share of N that reaches the block updating `best`, U = 0.5335 F r. The first two inequalities then leave a small window for F, the block that reads the position:
+
+| Object-distance test | r | F allowed | Other condition |
+| --- | --- | --- | --- |
+| two tests with `continue` (25 percent, saved) | 0.625 | 840 to 878 | p1 at least 0.70, and below 0.76 |
+| `bool` helper (50 percent) | 0.75 | 798 to 836 | p1 at least about 0.55 |
+
+F is 719 now. A `bool` helper for both kind tests gives 782 by calculation, which misses the second row by 16. A helper that returns the point or null gives 773 (85 percent) or 849 (93.3).
+849 fits the first row, but then p1 must be 0.70 to 0.76, and the tests in such a helper get 50, 61 or, with a null return, a much higher value. So none of the known estimates
+satisfies all conditions, and no form was compiled. Next step: a form in which the two kind tests together pass 56 to 71 percent, with the object distance in a `bool` helper.

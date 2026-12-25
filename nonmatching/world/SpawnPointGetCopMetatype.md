@@ -130,3 +130,18 @@ test itself. Worked out from this table, not compiled:
 
 Tools of ROUND34.md: helpers with one early inlining change nothing (form 9), an accessor with `> 0` does not fit a comparison with 8, 3 and 5, and the switch
 already has four edges with 25% each. A test of a static that is never written was not used. Next step as in round 33.
+
+## Round 35 (r35-w2): saved form rebuilt with dumps, no new form, 9 in total
+
+164 of 164 bytes, 56 differ, and the call target agrees.
+
+Why no form is justified, worked out from the profile dump and the ranges of round 33 (nothing here was compiled):
+
+- For `kind == 8` in cases 4 and 5 retail needs 38 to 50 percent, or 16 to 20 percent together with `kind == 3` at 38 to 79. The comparison gives 28 percent, and the return estimates
+  change that to 16.1 (constant goes straight to the return), 44.1 (constant in a block of its own) or 90.3 (`-1` straight to the return on the other side).
+- 44.1 needs the other arm of the same test to go to the same join. That holds for the last test of a chain only. In cases 4 and 5 the other arm of `kind == 8` is the
+  test for 3, and the other arm of `kind == 3` is the test for 5, and retail has the tests in this order. So neither can get 44.1.
+- `result == -1 && kind == 5` behind the chain makes the arm of `kind == 3` go to the join, but that join is no longer the return, so the constant estimate disappears and 28 is left.
+- An early return in the other arm would give 37.8, just outside the range, and the other arm is a test and not a return.
+
+The findings about SSA names and stack slots do not apply: the function has no spilled value. Next step as in round 33.
