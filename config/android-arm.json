@@ -34122,6 +34122,10 @@
           "address": "0x3b1381",
           "kind": "code"
         },
+        "_ZN8RenderFX17CollectCharactersEPN7gameswf9characterEPKci": {
+          "kind": "code",
+          "address": "0x3b13a9"
+        },
         "_ZN8RenderFX14FindCharactersEPN7gameswf9characterEPKci": {
           "address": "0x3b1495",
           "kind": "code"
@@ -34805,11 +34809,6 @@
           "address": "0x3b2cc1",
           "size": 480,
           "sha256": "80f04ad0e46257e1f017c3ef10176d24cb82414ea016f1b1cceacd723783c29e"
-        },
-        "_ZN8RenderFX17CollectCharactersEPN7gameswf9characterEPKci": {
-          "address": "0x3b13a9",
-          "size": 236,
-          "sha256": "3e402f339c239d62b82cd894e8a22ef78c424ee0d4c8f61d1b581f4e11fb26d5"
         },
         "_ZN8RenderFX8SetFocusEPN7gameswf9characterEi": {
           "address": "0x3b3b1d",

@@ -1,5 +1,17 @@
 # RenderFX::CollectCharacters (0x3b13a9, 236 B)
 
+Update 2026-12-25 (round 29, r29-w3): matched, 236 of 236 bytes, in `src/game/rendering/menufx.cpp` (unit `tu-menufx`).
+Eleven attempts in total, four in this round.
+
+1. The name test and the empty-name test are nested `if` statements. Each condition with a call becomes its own
+   0/1 value, and jump threading then gives the push block a low frequency. One joined condition keeps 738 for the
+   store block, and the reserve call stays inline (234 bytes).
+2. The flag tests are plain `flags & 4` (50%). With `(flags & 4) == 4` (28%) the push block has frequency 104, the
+   old size loses its place before the buffer pointer in the allocation order, and r2 and r3 swap. With 184 all registers are
+   retail's.
+3. Without the 0/1 values (early `break`) the push block has 634, and `this` takes a low register (232 bytes).
+4. The append is the unit's `push_back_construct`, and the name length comes from the signed size byte.
+
 Source: `RenderFXCollectCharactersPersistCore.cpp` (main already holds an earlier attempt as `RenderFXCollectCharacters.cpp`), adapted from WCH menufx.cpp with
 the Miami layout:
 - visible flag at +0xab, sprite enabled flag at +0xfa

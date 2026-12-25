@@ -583,7 +583,9 @@ public:
     effect* m_effect;              // +0x60
     unsigned char unknown64[0xab - 0x64];
     bool m_visible;                // +0xab
-    unsigned char unknownAC[0xfa - 0xac];
+    unsigned char unknownAC[0xb8 - 0xac];
+    array<character*> m_children;  // +0xb8, sprites only
+    unsigned char unknownC8[0xfa - 0xc8];
     bool m_enabled;                // +0xfa
 };
 
@@ -1518,6 +1520,27 @@ gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)
         return 0;
     depthSearch.Init(parent, name);
     return DepthSearch(0);
+}
+
+// Collects a character and its descendants. Search flags: 1 skips hidden characters, 2 skips disabled
+// sprites, 4 skips characters without a name.
+void RenderFX::CollectCharacters(gameswf::character* character, const char* name, int flags)
+{
+    bool visible = !(flags & 1) || character->m_visible;
+    if (character->is(2) && (flags & 2) && !character->m_enabled)
+        visible = false;
+    if (!visible)
+        return;
+
+    if (!name || strstr(character->m_name.c_str(), name)) {
+        if (!(flags & 4) || character->m_name.size() != 0)
+            characters.push_back_construct(character);
+    }
+
+    if (character->is(2)) {
+        for (int i = 0; i < character->m_children.size(); ++i)
+            CollectCharacters(character->m_children[i], name, flags);
+    }
 }
 
 const gameswf::array<gameswf::character*>& RenderFX::FindCharacters(
