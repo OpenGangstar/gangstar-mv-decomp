@@ -2,9 +2,7 @@
 
 These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
-`CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
-`grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
-of the file that has `InitAllInOnes`. `declarations-4.patch` adds the
+`CharacterTuNearMisses.cpp`. `declarations-4.patch` adds the
 declarations for `pollForCover`, which was compiled just before `Character::leaveCover`; it
 applies to the selected file, not on top of the other patches. `declarations-6.patch` adds the declarations for
 `getClosestVehicleFrom`, `canMoveInCover` and `moveOutOfVehicle`, also on the selected file. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
@@ -13,7 +11,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
-| `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | 189, registers | 7 |
 | `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see round 32 (r32-w9) | 12 |
 
 ## Remaining differences
@@ -35,10 +32,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 - `getAttackableTarget`: matched in round 29, see `docs/matches/CharacterGetAttackableTarget-research.md`. Leave its declarations out of the patches.
 - `aim`: matched in round 30, see `docs/matches/CharacterAimBool-research.md`. Leave its declarations out of the patches.
 - `meleeHit`: matched in round 30, see `docs/matches/CharacterMeleeHit-research.md`. Leave its declarations out of the patches.
-- `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
-  offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
-  and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
-  the function itself, without the inline helper, is further away (356 bytes).
+- `grabAllInOne`: matched in round 33, see `docs/matches/GrabAllInOne-research.md`.
 - `getProperty`: matched in round 32, see `docs/matches/CharacterGetProperty-research.md`.
 - `pollForCover`: all calls, constants, stack slots and field accesses have a counterpart in retail. Ignoring
   registers, about 80% of the instruction sequence is the same. Retail keeps the shape count of the query in
@@ -148,8 +142,6 @@ The bb-reorder simulator reproduces the layout of the saved forms, apart from on
 
 - `AllInOneInfo::Construct`: a block with one predecessor and one successor stays inline when twice its frequency is at least the frequency of
   the edge to the join, that is from one third and not one half. The `memmove` block has 29%. From 34% on the simulated order is retail's. Form proposed (medium to high).
-- `grabAllInOne`, `getAttackableTarget`, `pollForCover`, `loadAnimationFiles`, `Update`, `getProperty` and `getClosestVehicleFrom`: not reached.
-  `loadAnimationFiles` still waits for `Construct` and `bindAnimation`.
 
 ## Round 21: approved extra attempts (r21-x1)
 
@@ -220,7 +212,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 
 - Free recheck 2026-12-25 (not counted): `rotate`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 204/204, 11 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
-- Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
 
 ## Round 29 (r29-w2)
@@ -234,18 +225,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
   much (203, 1122 and 758). Retail lies between the two. The return directly after the loop needs a chance of about 50% or less for the ray test part; both forms
   have 86%.
 
-- `grabAllInOne` (0x314b58), return visit without a new compile, total still 6. The saved form was rebuilt with dumps: 324 / 332, 188 differing bytes. In today's
-  `Character.cpp` it needs `setRenderingLayer` as slot 53 of `ISceneNode`, `AnimatorTreeSelector::reset()`, `treeSelector` for `helperB`, and a `grab()` that
-  increments the word at +4 (the class there has the count at +0, because it has no virtual function; that is 3 of the differing instructions).
-  Allocation: our search loop has frequency 3035 against 307 before and 157 after it (loop exit heuristic, 4.5%). The vector start is used in the loop, so it gets r1, the GOT offset r0, and
-  `index * 2` ip. Retail has `index * 2` in r0, the offset in r8 and the start in ip, so there the loop must weigh less compared with the blocks around it. It
-  also ranks the count above the info pointer. No form that predicts this was found. Not compiled: a search in the function that sets `info` and breaks, followed by `if (!info)`.
-
-### Round 30: `grabAllInOne` (r30-w2, 1 attempt, total 7, parked)
-
-- The search was written in the function itself: `info = 0`, a loop that sets `info` and breaks, then `if (!info)` with `resize`, `new` and `Construct`. 328 / 332, 199 differing
-  bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
-  The helper form stays the best one (324 / 332, 189 differing).
 
 ### Round 30: `getClosestVehicleFrom` and `pollForCover` (r30-w2, 0 attempts)
 
@@ -262,8 +241,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
   - `found` true at the start and cleared under `if (!closest)`, with the filter in the inline member of attempt 6: 612 / 588, 462 differing. The reused join also has 765.
   - So a flag cannot lower the frequency of the ray block: a join with a PHI gives its own frequency to the block behind it. Only a test that GCC folds (an empty block, removed as a forwarder)
     leaves the lower frequency. The block must come below 450 (half of the 900 of the entry). Two folded pointer tests give about 454 to 570, so this needs an unlikely number of them.
-- `grabAllInOne`: no attempt, total 7. The IRA dump of the best form was read. Ours colours `info` first (r5), then the count (r6), with the start of the vector in r1, the GOT offset in r0 and the doubled
-  index in ip. Retail has the count in r5, `info` in r6, the doubled index in r0, the GOT offset in r8 and the start in ip, and uses r1 for nothing across the loop. No source form that predicts this order was found.
 
 ### `pollForCover` (total still 6), no attempt
 
@@ -285,7 +262,6 @@ The saved form (600 / 588, 441 differing) is still the best one by bytes. `getCl
 
 ### `grabAllInOne` (total 7) and `pollForCover` (total 6), no attempt
 
-- `grabAllInOne`: only the retail listing and the notes were read again. No source form that gives retail's register order was found.
 - `pollForCover`: not opened in this round.
 
 ## Round 32, second visit (r32-w9)

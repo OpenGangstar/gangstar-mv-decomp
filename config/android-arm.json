@@ -76592,6 +76592,10 @@
           "kind": "code",
           "address": "0x3149f1"
         },
+        "_Z12grabAllInOnePKc": {
+          "kind": "code",
+          "address": "0x314b59"
+        },
         "_ZN9Character4initEv": {
           "kind": "code",
           "address": "0x3102e9"
@@ -77939,6 +77943,11 @@
           "address": "0x31127d",
           "size": 64,
           "sha256": "1fec807eeba2ec539142c581f0cc9f7b83a9ab3031577f09eb8a48d2049cc569"
+        },
+        "_ZN20AnimatorTreeSelector5resetEv": {
+          "address": "0x332b49",
+          "size": 34,
+          "sha256": "4773075dd1751ea4ee4ff6f1cbe18797f794c068b36251a50f9ea4c8234d6e14"
         }
       },
       "external_globals": {
@@ -78150,9 +78159,6 @@
           "sha256": "34647f0192cfa331c2917b5631bc942ab33c70cae0e0cbf7cc51747ea66de83c"
         }
       },
-      "kept_weak": [
-        "_ZNK18AllInOneDefinition10GetMeshIdxEPKc"
-      ],
       "local_extras": {
         "_ZStL23insertCharacterOverflowRSt6vectorIP9Character13GameAllocatorIS1_EEPS1_RKS1_": {
           "retail_name": "_ZNSt6vectorIP9Character13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.6",

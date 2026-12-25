@@ -40,44 +40,6 @@ Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
 }
 
 /// 0x31783c, 1444 bytes. Uses position2d, line3d and ISceneCollisionManager from Character.cpp.
-// 0x314b58, 332 bytes. Uses the AllInOne classes of Character.cpp.
-// Returns an unused scene of a definition, or creates another one.
-static inline AllInOneInfo* getFreeAllInOne(int index)
-{
-    const unsigned int count = gAllInOnes[index].size();
-    for (unsigned int i = 0; i < count; ++i) {
-        AllInOneInfo* info = gAllInOnes[index][i];
-        if (!info->inUse)
-            return info;
-    }
-    gAllInOnes[index].resize(count + 1);
-    AllInOneInfo* info = new (CHARACTER_FILE, 329, 1) AllInOneInfo();
-    gAllInOnes[index][count] = info;
-    info->Construct(gAllInOneDefinitions[index]);
-    return gAllInOnes[index][count];
-}
-
-glitch::scene::ISceneNode* grabAllInOne(const char* name)
-{
-    if (!gUseAllInOneAnims || !strstr(name, "char_"))
-        return 0;
-    for (int i = 0; i < 4; ++i) {
-        const int mesh = gAllInOneDefinitions[i].GetMeshIdx(name);
-        if (mesh < 0)
-            continue;
-        AllInOneInfo* info = getFreeAllInOne(i);
-        glitch::scene::ISceneNode* node = info->meshes[mesh];
-        node->setUserPointer(info);
-        node->setVisible(true);
-        node->setRenderingLayer(150);
-        info->inUse = true;
-        reinterpret_cast<AnimatorTreeSelector*>(info->animation.helperB)->reset();
-        info->node->grab();
-        return info->node;
-    }
-    return 0;
-}
-
 inline bool Character::canUseAsCover(const Box2DUserInfo* info, LevelObject* owner) const
 {
     Application::GetInstance();

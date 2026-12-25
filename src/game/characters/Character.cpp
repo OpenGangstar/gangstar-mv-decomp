@@ -701,9 +701,11 @@ namespace glitch {
 class IReferenceCounted {
 public:
     void drop() const;
+    void grab() const { ++referenceCount; }
 
 private:
-    int referenceCount;
+    void* dispatch;
+    mutable int referenceCount;
 };
 }
 
@@ -793,6 +795,9 @@ public:
     virtual void unobservedSlot48();  // slot 48
     virtual void setUserPointer(void* pointer);  // slot 49
     virtual void* getUserPointer();  // slot 50
+    virtual void unobservedSlot51();  // slot 51
+    virtual void unobservedSlot52();  // slot 52
+    virtual void setRenderingLayer(int layer);  // slot 53
     void slot0__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-collisions-splash-kick
     void slot0__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-particles-fx
     void slot0__f61() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-change-weapon
@@ -980,6 +985,7 @@ public:
     AnimatorTreeSelector();
     virtual ~AnimatorTreeSelector();
     void createTrees(glitch::scene::ISceneNode* node, SceneAnimationSet* set, bool shared, bool reset);
+    void reset();
     void setBlend2Weights(int blender, float first, float second);
     void setBlend9Weights(int blender, float first, float second);
     void setBlend2_5Weights(int blender, float first, float second);
@@ -8304,6 +8310,48 @@ void AllInOneInfo::Construct(AllInOneDefinition& definition)
     shadowNode = node->getSceneNodeFromUID(kShadowNodeName);
     MemStat after;
     GetMemStat(after);
+}
+
+// Returns the index of an unused scene of a definition, or -1. Inferred helper: retail has no symbol for it.
+static inline int findFreeAllInOne(int index)
+{
+    const unsigned int count = gAllInOnes[index].size();
+    for (int i = 0; (unsigned int)i < count; ++i) {
+        if (!gAllInOnes[index][i]->inUse)
+            return i;
+    }
+    return -1;
+}
+
+// Takes an unused all-in-one scene that has the mesh `name`, or creates one, and shows the mesh.
+glitch::scene::ISceneNode* grabAllInOne(const char* name)
+{
+    if (!gUseAllInOneAnims || !strstr(name, kCharacterMeshPrefix))
+        return 0;
+    int i = 0;
+    do {
+        const int mesh = gAllInOneDefinitions[i].GetMeshIdx(name);
+        if (mesh < 0)
+            continue;
+        int slot = findFreeAllInOne(i);
+        if (slot < 0) {
+            slot = gAllInOnes[i].size();
+            gAllInOnes[i].resize(slot + 1);
+            AllInOneInfo* created = new (CHARACTER_FILE, 329, 1) AllInOneInfo();
+            gAllInOnes[i][slot] = created;
+            created->Construct(gAllInOneDefinitions[i]);
+        }
+        AllInOneInfo* info = gAllInOnes[i][slot];
+        glitch::scene::ISceneNode* node = info->meshes[mesh];
+        node->setUserPointer(info);
+        node->setVisible(true);
+        node->setRenderingLayer(150);
+        info->inUse = true;
+        info->animation.treeSelector->reset();
+        info->node->grab();
+        return info->node;
+    } while (++i < 4);
+    return 0;
 }
 
 void Character::startDriving()
