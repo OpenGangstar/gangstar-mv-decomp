@@ -22,9 +22,9 @@ come from the pinned retail library and the repository's attribution rules.
 | Area | Functions | Code bytes | Matched |
 | --- | ---: | ---: | ---: |
 | ai | 180 | 19,748 | 75.55% |
-| app | 263 | 27,768 | 94.18% |
+| app | 263 | 27,768 | 95.07% |
 | audio | 197 | 24,488 | 87.64% |
-| characters | 625 | 135,342 | 67.32% |
+| characters | 625 | 135,342 | 67.44% |
 | combat | 165 | 23,710 | 92.54% |
 | core | 272 | 31,880 | 92.79% |
 | hud | 342 | 33,890 | 94.52% |
@@ -32,12 +32,12 @@ come from the pinned retail library and the repository's attribution rules.
 | meta | 136 | 11,284 | 87.73% |
 | missions | 278 | 21,470 | 88.63% |
 | persistence | 295 | 21,750 | 81.20% |
-| rendering | 529 | 116,822 | 68.11% |
+| rendering | 529 | 116,822 | 69.95% |
 | scripting | 2,746 | 144,144 | 95.90% |
-| ui | 798 | 78,286 | 89.12% |
+| ui | 798 | 78,286 | 94.76% |
 | vehicles | 389 | 107,950 | 70.09% |
-| world | 508 | 97,996 | 66.35% |
-| **total** | **8,016** | **915,850** | **79.86%** |
+| world | 508 | 97,996 | 68.17% |
+| **total** | **8,016** | **915,850** | **80.81%** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,204 bytes**, with
