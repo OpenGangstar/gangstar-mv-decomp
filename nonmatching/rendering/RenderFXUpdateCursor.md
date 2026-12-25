@@ -113,3 +113,28 @@ The class changes of the patch also change the matched `RenderFX::UpdateInput` (
 functions of the unit keep their bytes. A match therefore needs class declarations that serve both functions.
 
 Next: find source for a test of `enabled` that leans to the return, and for a nonzero-buttons arm below 50 percent. Neither has a known natural form.
+
+## Round 33 (r33-w3, no new attempt, 16 in total)
+
+Form 14 was rebuilt unchanged from the patch on today's `menufx.cpp`: 2424 of 2392 bytes, 1807 differing bytes without relocations.
+
+**Call targets.** Retail has 74 calls that the check can name, ours has 76. No callee is wrong. `SendEvent` is called 11 times instead of 10 and
+`ref_counted::add_ref` 5 times instead of 4. Both surplus calls are tail merges that GCC does only in retail:
+
+- The arm for a moved cursor (event 5) jumps into the arm for a press at +0x560, so both share the last stores, `SendEvent` and the assignment of `fifth`.
+  Ours merges only the assignment, because the two arms hold the event address and the zero in different registers.
+- The two copies of the `target` choice share one `add_ref` block at +0x23c. Ours keeps a separate one for `context`.
+
+Both should follow once the registers and the block order agree. They are no separate source question.
+
+**Estimates of the guard and the flags, checked against the tool list of round 33.** The open points are the ones of round 32.
+
+- Test of `enabled` (+0x152): 50 percent now. Retail places the return block directly behind it, so the way on must be at 45 percent or less. An
+  early return gives 61 percent for the way on, also inside a helper. Redundant tests, two statements instead of `else`, and a joined bool leave this first test at 50.
+  A comparison with a constant or with `> 0` is excluded, because retail tests the byte against zero for equality. Only the call heuristic
+  (29 percent) goes in the right direction. It needs a call in the block behind the test that is inlined after the profile pass, and a small accessor is inlined before it.
+- Test of `cursor.buttons`: 50 percent, and retail compares with zero for equality, so no opcode heuristic applies. Neither arm starts with a call or a return.
+- The order of cases, constructor labels and class arguments by value have no place in these blocks.
+
+Next: a condition on `context` that is a real call at the profile pass (a helper with three or more callers in the file or above the inline limit) and leaves only the load and the
+test. Then the declarations have to serve `UpdateInput` as well, which is matched with a `ref_counted` without base conversion.
