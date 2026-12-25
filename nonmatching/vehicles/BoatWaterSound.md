@@ -21,3 +21,23 @@ consequence, the registers of `excess` and `volume` (r5 and r8 in retail, r6 and
 goes to the end. In retail it follows the clamp to 1, so it must have a frequency above 0.
 
 Free recheck 2026-12-25 (not counted): `BoatWaterSound.cpp` in today's `tu-boat`: 464/464, 177 differing bytes.
+
+## Round 29 (r29-w6, 2026-12-25): 2 attempts, parked
+
+| Form | Change | Size | Different bytes | Frequency of the `== 1.0f` block |
+|---|---|---:|---:|---:|
+| old | saved form, rebuilt unchanged (`t.py cmp` counts 199; the older count was 177) | 464 | 199 | 0 |
+| 1 | nested clamp `v < 0 ? 0 : (v < 1 ? v : 1)` | 464 | 195 | 26 |
+| 2 | form 1 and a second `v < 1 ? v : 1` (saved now) | 464 | 160 | 0 |
+
+Causes confirmed in the dumps:
+
+- Every threaded edge subtracts its frequency from the block it skips. In the sequential clamp the two tests are predicted 50% each, so
+  the path of the constant 0 (53 of 105) and the path of the constant 1 (52) leave 0 for the `== 1.0f` test. The nested clamp leaves 26,
+  and the block then stands where retail has it.
+- In the nested clamp all three values meet in one PHI. `dom1` threads 0 through the `== 1.0f` test and `vrp2`/`dom2` then
+  fold `0 < 0.5f`. Retail still has that test at run time, so there the constant 0 must pass one more join before `dom2`.
+  In the sequential clamp `vrp1` makes that join. Form 2 makes it too, but the join has only half of the frequency (52) and ends at 0 again.
+- Retail therefore needs both: a frequency of 26 to 52 for the block, and the extra join for the constant 0.
+- The register difference (retail: `excess` r5, handle r6, `volume` r8; here r6, r8, r5) does not follow from the block order. It is the same in
+  all three forms.

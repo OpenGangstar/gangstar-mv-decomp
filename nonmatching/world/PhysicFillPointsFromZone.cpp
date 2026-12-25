@@ -1,6 +1,7 @@
-// Inactive research source; no credit. See PhysicFillPointsFromZone.md.
-// Uses the class views of src/game/world/PhysicAttributes.cpp and these declarations.
-// quaternion also needs a constructor taking X, Y, Z and W.
+// Inactive research source (attempt 10); no credit. See PhysicFillPointsFromZone.md.
+// Uses the class views of src/game/world/PhysicAttributes.cpp. The unit also needs a
+// quaternion constructor taking X, Y, Z and W, a declared std::vector<T, A>::push_back and
+// the member declaration; the zone*Reserved placeholders are replaced by the real statics.
 
 // One spawn position taken from a triangle of the navigation heightmap.
 struct SpawnPointInfo {
@@ -15,32 +16,14 @@ struct SpawnPointInfo {
     void* link;                        // +40
 };
 
-namespace std {
-template <class T, class A> class vector {
-public:
-    void push_back(const T& value);
-};
-} // namespace std
-
-// One corner of a heightmap triangle. The constructor converts the height and Y at once; X
-// stays packed until the centre is computed.
-struct HeightmapCorner {
-    HeightmapCorner(int region, int index)
-        : vertex(PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]),
-          Y(vertex.y * 4), Z(vertex.z) {}
-    const HeightmapVertex& vertex;
-    float Y;
-    float Z;
-};
-
-// Centre of a heightmap triangle; X and Y are stored in quarter units.
+// Centre of a heightmap triangle.
 static inline vector3df heightmapCenter(int region, int first)
 {
-    const HeightmapCorner a(region, first);
-    const HeightmapCorner b(region, first + 1);
-    const HeightmapCorner c(region, first + 2);
+    const vector3df a = PhysicAttributes::GetHeightmapPosition(region, first);
+    const vector3df b = PhysicAttributes::GetHeightmapPosition(region, first + 1);
+    const vector3df c = PhysicAttributes::GetHeightmapPosition(region, first + 2);
     vector3df center;
-    center.X = ((float)(a.vertex.x * 4) + (float)(b.vertex.x * 4) + (float)(c.vertex.x * 4)) * (1.0f / 3.0f);
+    center.X = (a.X + b.X + c.X) * (1.0f / 3.0f);
     center.Y = (a.Y + b.Y + c.Y) * (1.0f / 3.0f);
     center.Z = (a.Z + b.Z + c.Z) * (1.0f / 3.0f);
     return center;
@@ -57,8 +40,8 @@ static inline float clampToRange(float value, float low, float high)
 void PhysicAttributes::FillPointsFromZone(int type, const aabbox3df& zone,
                                           std::vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> >& points)
 {
-    const int* materials = 0;
     unsigned int materialCount = 0;
+    const int* materials = 0;
     if (type == 8) {
         static int civMatIds[] = { MATERIAL_TYPE_SIDEWALK, MATERIAL_TYPE_PARK };
         materials = civMatIds;

@@ -72,3 +72,10 @@ probability. Points 2 and 3 depend on SSA versions and reference counts, which a
 No form was compiled for this check, so the last attempt is still open.
 
 Free recheck 2026-12-25 (not counted): `CarUpdatePhysic.cpp` in today's `Car.cpp`: 7004/7012, 1564 differing bytes.
+
+## Round 29 (2026-12-25, r29-w6)
+
+Read again without a compile, so the last attempt is still open (5 of 6). Helicopter::UpdatePhysic became byte-exact in its older unit with
+an inline `isOnWater()` test, `SetZero()` in place of a temporary zero vector, and another order of two declarations. All three
+move the SSA names, which is the cause of point 2 here. Which of them applies to Car cannot be read from the dumps, and point 1
+is not explained by any of them.

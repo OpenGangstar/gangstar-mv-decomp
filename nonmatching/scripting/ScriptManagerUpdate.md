@@ -53,3 +53,10 @@ places. The patch holds the earlier form. One attempt is left.
 Add the symbol (0x308ef1), extend the `.bss` row of `local_data` to 1,112 B with
 `g_currentAchievement` and the globals, and remove the `.bss.wll` row, the external entries of the
 globals and `kept_weak`. The string `Achievement` is at 0x5bca28 (12 B).
+
+## Round 29 (2026-12-25): sixth form, 6 of 6 used, parked
+
+`s_hudManager` and `s_achievementManager` declared as constant pointers (proved by other matches) and read directly, without the locals
+`hud` and `achievements`: 2136 bytes against 2140, and as many differing lines (242) as the saved form. The three blocks do not move, and
+the registers of the achievement part stay as they were. So those registers do not come from the declaration and are left to the block
+frequencies. The bars block still has 900, like three others of the same round, and is taken last of them.

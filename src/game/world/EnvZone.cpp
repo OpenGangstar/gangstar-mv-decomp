@@ -4,8 +4,8 @@
 // EnvZoneMgrDestructors.cpp, EnvZoneMgrZones.cpp, EnvZoneMixContains.cpp) and the
 // unintegrated EnvZoneMgrGet.cpp, EnvZoneSwitchAmbientSound.cpp and
 // EnvZoneMgrConstructor.cpp. Reconstructed from Miami retail assembly; functions appear in
-// retail address order. Unmatched functions of the TU (Activate and the zone-vector helpers)
-// are only declared.
+// retail address order. Unmatched functions of the TU (the zone-vector helpers) are
+// only declared.
 //
 // Partial Miami ABI views. EnvZone derives from the 44-byte LevelObject: bounding box
 // +44..+64, colours +68/+72/+76, day and night sounds +80/+84, ambient
@@ -495,6 +495,31 @@ void EnvZoneMgr::StopAmbientSounds()
         currentZone->Deactivate(0);
     if (ambientZone)
         ambientZone->Deactivate(0);
+}
+
+// Starts the zone's night or day ambience unless one is playing, the phone has none, the main
+// menu is up or, on request, the player is driving.
+void EnvZone::Activate(int fadeTime, bool checkPlayer)
+{
+    SoundManager* soundManager = SoundManager::getInstance();
+    const float time = DayTime::s_dayTime.getTime();
+    int sound;
+    if (time >= gEnvZoneNightStart || time < gEnvZoneDayStart)
+        sound = nightSound;
+    else
+        sound = daySound;
+    if (sound < 0 || ambientChannel >= 0)
+        return;
+    ambientSound = sound;
+    if (!gPhonePerf.ambientSounds || StateMachine::s_isInMainMenu)
+        return;
+    if (!checkPlayer || !Player::s_player->isDriving()) {
+        const int current = ambientSound;
+        soundManager->forceAmbient = true;
+        const int channel = soundManager->playEx(current, 0, true, 1.0f, fadeTime, true, 1.0f, 0);
+        soundManager->forceAmbient = false;
+        ambientChannel = channel;
+    }
 }
 
 void EnvZoneMgr::StartAmbientSound()

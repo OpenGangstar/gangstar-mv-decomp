@@ -130,3 +130,12 @@ Without `gUseBatching` it only adds `city` to the root. Otherwise:
    material that uses its pool texture and store the material and its index.
 
 Free recheck 2026-12-25 (not counted), `GS3DStuff::load` (0x297a44): `GS3DStuffLoad.patch` in today's `tu-gs3dstuff`: 5160/5176, 3502 differing bytes.
+
+## Round 29 (2026-12-25): read again, no attempt used, 5 in total, parked
+
+The last attempt was not spent: no cause is known for the lower frequency of step 12 or for the compare of step 5, and correcting
+`TrailMgr::Init` alone cannot match. Lessons from matches of this round to use in the next form:
+- `resize` and `erase` in STLport's full shape (see `docs/matches/GS3DStuff-flushBufferedLines-research.md`). They change which SSA names are
+  free, and so the operand order of compares.
+- Iterators whose `operator!=` is `!(a == b)` (see the notes of `PostBatchCompilationStep`).
+- `CMatrix4() : definitelyIdentityMatrix(false)`, where a matrix is built (see `docs/matches/Wheel-draw2d-research.md`).

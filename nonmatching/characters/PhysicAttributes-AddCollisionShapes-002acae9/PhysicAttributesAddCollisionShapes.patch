@@ -1,8 +1,6 @@
-diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 6f16828e..74dad858 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -423,6 +423,76 @@ struct b2XForm {
+@@ -531,6 +531,76 @@
      float R[4];
  };
  
@@ -79,7 +77,7 @@ index 6f16828e..74dad858 100644
  struct b2Joint;
  struct b2ContactResult;
  
-@@ -435,13 +505,19 @@ struct PhysicsBodyData {
+@@ -543,13 +613,19 @@
      int segmentIndex;               // +24, -1 without a batch segment
  };
  
@@ -100,7 +98,7 @@ index 6f16828e..74dad858 100644
      void* userData;                 // +0x90
  };
  
-@@ -496,6 +572,7 @@ class b2World {
+@@ -604,6 +680,7 @@
  public:
      b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
      ~b2World();
@@ -108,21 +106,52 @@ index 6f16828e..74dad858 100644
      void SetContactListener(b2ContactListener* listener);
      void SetContactFilter(b2ContactFilter* filter);
      void SetDestructionListener(b2DestructionListener* listener);
-@@ -659,6 +736,8 @@ private:
- // a flat ground piece), the four corner heights and the batch segment it came from.
- struct Box2DUserInfo {
+@@ -789,6 +866,8 @@
+     static void Free(void* pointer);
+     static void operator delete(void* pointer) { Free(pointer); }
      LevelObject* owner;
 +    Box2DUserInfo(LevelObject* owner, float minimum, float maximum, float unknown12,
 +                  float unknown16, bool unknown20, int segmentIndex, float third, float fourth);
      unsigned char before8[8 - 4];
      float height;                   // +8
      float first;                    // +12
-@@ -1752,6 +1831,122 @@ static inline vector3df packedVertex(int region, int index)
-         PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]);
- }
- 
+@@ -1083,7 +1162,8 @@
+     static void Clean();
+     static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
+     void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
+-    void AddCollisionShapes(int index, unsigned short neighbor);
++    void AddCollisionShapes(int slot, unsigned short vertex);
++    bool HasBodyAt(const b2Vec2& position) const;
+     AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
+                                 int* index);
+     static void CleanWorld();
+@@ -2403,6 +2483,127 @@
+             info.active = true;
+             info.position = position;
+             return;
++        }
++    }
++}
++
 +static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
 +static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
++
++// Whether one of the collision bodies stands at `position`.
++inline bool PhysicAttributes::HasBodyAt(const b2Vec2& position) const
++{
++    for (int i = 0; i < m_infoCount; ++i) {
++        const PhysicInfo* const info = &m_infos[i];
++        for (int b = 0; b < 12; ++b) {
++            const b2Body* body = info->bodies[b];
++            if (!body)
++                break;
++            if (position.x == body->GetXForm().position.x
++                && position.y == body->GetXForm().position.y)
++                return true;
++        }
++    }
++    return false;
++}
 +
 +// Adds a wall polygon for the cliff edges that meet in `vertex` and face the body of `slot`.
 +void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
@@ -152,11 +181,12 @@ index 6f16828e..74dad858 100644
 +        if (normal.dotProduct(m_infos[slot].lastPosition - first) < 0.0f)
 +            continue;
 +        if (m_body) {
-+            const b2Vec2& velocity = m_body->GetLinearVelocity();
++            const b2Vec2 velocity = m_body->GetLinearVelocity();
 +            if (normal.dotProduct(vector3df(velocity.x, velocity.y, 0.0f)) > 0.0f)
 +                continue;
 +        }
 +
++        const unsigned short face = triangle / 3;
 +        for (int edge = 0; edge < 2; ++edge) {
 +            switch (edge) {
 +            case 0:
@@ -164,8 +194,7 @@ index 6f16828e..74dad858 100644
 +                pointA = b2Vec2(second.X, second.Y);
 +                pointB = b2Vec2(first.X, first.Y);
 +                if (MATERIAL_TYPE_CLIFF
-+                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][corner]
-+                                                            [(unsigned short)(triangle / 3)]) >> 13)
++                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][corner][face]) >> 13)
 +                    continue;
 +                break;
 +            case 1:
@@ -173,70 +202,54 @@ index 6f16828e..74dad858 100644
 +                pointA = b2Vec2(first.X, first.Y);
 +                pointB = b2Vec2(third.X, third.Y);
 +                if (MATERIAL_TYPE_CLIFF
-+                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][(corner + 2) % 3]
-+                                                            [(unsigned short)(triangle / 3)]) >> 13)
++                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][(corner + 2) % 3][face]) >> 13)
 +                    continue;
 +                break;
 +            }
 +
 +            const b2Vec2 position(pointA.x / 100.0f, pointA.y / 100.0f);
-+            for (int i = 0; i < m_infoCount; ++i) {
-+                const PhysicInfo& info = m_infos[i];
-+                for (int b = 0; b < 12; ++b) {
-+                    b2Body* old = info.bodies[b];
-+                    if (!old)
-+                        break;
-+                    if (position.x == old->GetXForm().position.x
-+                        && position.y == old->GetXForm().position.y)
-+                        goto nextEdge;
++            if (HasBodyAt(position))
++                continue;
++
++            PhysicInfo* const infos = m_infos;
++            direction = vector3df(-direction.Y, direction.X, 0.0f);
++            direction.normalize();
++            const b2Vec2 delta(pointB.x - pointA.x, pointB.y - pointA.y);
++            const float width = m_infoCount > 1 ? 300.0f : 200.0f;
++            if (!((delta.x * delta.x + delta.y * delta.y) / 10000.0f > 0.0004f))
++                continue;
++            PhysicInfo& info = infos[slot];
++            if (!(normal.dotProduct(direction) > 0.0f))
++                continue;
++
++            b2BodyDef definition;
++            definition.position = position;
++            const float minimum = minReference(minReference(second.Z, first.Z), third.Z);
++            const float maximum = maxReference(third.Z, maxReference(first.Z, second.Z));
++            definition.userData = new (PHYSIC_ATTRIBUTES_FILE, 3508, 0)
++                Box2DUserInfo(0, minimum, maximum, 0.0f, 0.0f, false, -1, 0.0f, 0.0f);
++            b2Body* const created = s_world->CreateBody(&definition);
++
++            b2PolygonDef shape;
++            shape.vertices[0].Set(0.0f, 0.0f);
++            shape.vertices[1].Set(width * -direction.X / 100.0f, width * -direction.Y / 100.0f);
++            shape.vertices[2].Set((delta.x - width * direction.X) / 100.0f,
++                                       (delta.y - width * direction.Y) / 100.0f);
++            shape.vertices[3].Set(delta.x / 100.0f, delta.y / 100.0f);
++            shape.vertexCount = 4;
++            shape.density = 1.0f;
++            shape.filter.categoryBits = 0;
++            shape.filter.maskBits = 0xffff;
++            shape.filter.groupIndex = m_poolId + 1;
++            created->CreateShape(&shape);
++
++            for (int b = 0; b < 12; ++b) {
++                if (!info.bodies[b]) {
++                    info.bodies[b] = created;
++                    break;
 +                }
 +            }
-+
-+            {
-+                PhysicInfo* const infos = m_infos;
-+                direction = vector3df(-direction.Y, direction.X, 0.0f);
-+                direction.normalize();
-+                const b2Vec2 delta(pointB.x - pointA.x, pointB.y - pointA.y);
-+                const float width = m_infoCount > 1 ? 300.0f : 200.0f;
-+                if (!((delta.x * delta.x + delta.y * delta.y) / 10000.0f > 0.0004f))
-+                    continue;
-+                if (!(normal.dotProduct(direction) > 0.0f))
-+                    continue;
-+
-+                b2BodyDef definition;
-+                definition.position = position;
-+                const float minimum = minReference(minReference(second.Z, first.Z), third.Z);
-+                const float maximum = maxReference(third.Z, maxReference(first.Z, second.Z));
-+                definition.userData = new (PHYSIC_ATTRIBUTES_FILE, 3508, 0)
-+                    Box2DUserInfo(0, minimum, maximum, 0.0f, 0.0f, false, -1, 0.0f, 0.0f);
-+                b2Body* const created = s_world->CreateBody(&definition);
-+
-+                b2PolygonDef shape;
-+                shape.vertices[0] = b2Vec2(0.0f, 0.0f);
-+                shape.vertices[1] = b2Vec2(width * -direction.X / 100.0f, width * -direction.Y / 100.0f);
-+                shape.vertices[2] = b2Vec2((delta.x - width * direction.X) / 100.0f,
-+                                           (delta.y - width * direction.Y) / 100.0f);
-+                shape.vertices[3] = b2Vec2(delta.x / 100.0f, delta.y / 100.0f);
-+                shape.vertexCount = 4;
-+                shape.density = 1.0f;
-+                shape.filter.categoryBits = 0;
-+                shape.filter.maskBits = 0xffff;
-+                shape.filter.groupIndex = m_poolId + 1;
-+                created->CreateShape(&shape);
-+
-+                for (int b = 0; b < 12; ++b) {
-+                    if (!infos[slot].bodies[b]) {
-+                        infos[slot].bodies[b] = created;
-+                        break;
-+                    }
-+                }
-+                break;
-+            }
-+        nextEdge:;
-+        }
-+    }
-+}
-+
- // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
- // overlapping triangle that contains or is cut by the way from the last position. The centre
- // of the triangle is computed and not used.
++            break;
+         }
+     }
+ }

@@ -39,3 +39,24 @@ other two (tried: 570 and 610), the simulator gives retail's order for the whole
 give it in the simulator. No source that raises only this block was found. No complete proposal.
 
 Free recheck 2026-12-25 (not counted): CStreamTextureLoadPVRTexture.cpp in today's tu-cstream-texture: 1380/1376, 809 differing bytes.
+
+## Round 29 (r29-w5, attempts 7 and 8, parked)
+
+| Form | Size | Differing bytes | Change |
+| --- | --- | --- | --- |
+| 7 | 1384 | 1024 | `if (!gUsePvrtc) convert(...)` in an inline helper, called from the TGA branch and from the pooled path |
+| 8 | 1380 | 809 (the bytes of the saved form) | the helper only in the pooled path, and the path without pooling in an inline member `createImage()` |
+
+What the simulator adds to the tie of the three cold blocks (each 565):
+
+- Every frequency of the pooled `convert` block from 566 to 760 gives retail's order for the whole function. 975 does not.
+- 760 is what 39% of 1949 gives. That is the prediction of a call (29%) together with an early return (61%), so it is what a helper gives that ends after
+  the `if` and is inlined after the profile pass.
+- Retail's order also appears when both other blocks are three lower (562). That is what late inlining gives, because the call edge frequency is cut to thousandths.
+
+Form 7 has the 39%, but the late helper call has side effects on two other predictions. The test of `gUseVRAMPooling` becomes 71% to 29%, because only
+the pooled arm then starts with a call. The test of `gUseAtc` becomes 50%, because both arms contain a call. Retail has the ATC block out of line, so
+the TGA branch cannot start with a call at that point. In form 8 each helper has one user and is therefore inlined before the profile pass.
+
+A form is still needed that has the helper in the pooled path inlined late, the test in the TGA branch written directly, and a call in the
+first block of the path without pooling. A second user of the helper elsewhere in the unit would do it. None is known. Attempts: 8.

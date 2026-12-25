@@ -50,3 +50,20 @@ starts one block later, at the `ext` test, so that the extension for `== 9` beco
 using the original. No source form known.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/world/IsCollisionSegment.cpp` in today's `tu-batch-grid`: 112/112, 9 differing bytes.
+
+## Round 29 (r29-w5): attempts 7 and 8, parked
+
+Read from the dumps of the saved form: cse1 and cse2 both follow `g_createCollisions`, `ext`, `targets`, `size`, 1, 3, 2, 5, 4, 6 and
+then start again at 9. Between them gcse1 shares the left shift (r2 in retail) but not the right shift, so the block of 9 keeps
+`asrs`. Retail needs the block of 9 on the path of cse2 (the right shift becomes a copy) and the block of 10 outside it (the copy stays alive).
+
+The idea tested was a comparison that only cse1 can fold, so that a block vanishes between the two passes.
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 7 | 6 listed a second time, paired with 9 | the second test disappears in the tree passes; same bytes as the saved form (9 different) |
+| 8 | 1 to 6 in an inline helper that takes `int`, then 9 or 6 on the `short` | the second test stays to the end; 116 bytes, 39 different |
+
+This idea is ruled out in general: all ten blocks before 9 are in the final code, so a vanishing block cannot bring 9 onto a path that starts
+at the first test. The path of cse2 must start at the test of `ext` (which then has two predecessors at that point), while the one of cse1
+ends before 9. Look only for forms that do this. Attempts so far: 8.

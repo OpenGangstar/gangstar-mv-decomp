@@ -3,8 +3,7 @@
 // per-function units (TouchScreenBaseAccessors.cpp ... TouchScreenTouchIDList.cpp and
 // the TouchScreenBase/TouchScreenGlf parts of TouchScreenStructors.cpp and
 // TouchScreenPlatformForwarders.cpp) on one class view. Functions appear in retail
-// address order. Not defined here yet: getDimension(), isRegionPressed,
-// getTouchIDInitiatedInRegion and getTouchIDInRegion.
+// address order.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/TouchScreenBase.{h,cpp}, src/game/core/Point2D.h and
@@ -28,7 +27,26 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 namespace glitch {
 namespace core {
 template <class T>
-class rect;
+struct vector2d {
+    vector2d(T x, T y) : X(x), Y(y) {}
+    // Comparing both coordinates in one call decides the registers of the region queries.
+    bool operator<=(const vector2d<T>& other) const { return X <= other.X && Y <= other.Y; }
+    bool operator>=(const vector2d<T>& other) const { return X >= other.X && Y >= other.Y; }
+    T X;
+    T Y;
+};
+
+template <class T>
+class rect {
+public:
+    bool isPointInside(const vector2d<T>& pos) const
+    {
+        return UpperLeftCorner <= pos && LowerRightCorner >= pos;
+    }
+
+    vector2d<T> UpperLeftCorner;  // +0
+    vector2d<T> LowerRightCorner; // +8
+};
 }
 }  // namespace glitch
 
@@ -53,19 +71,48 @@ public:
 
 inline IUpdatable::~IUpdatable() {}
 
+namespace rct_detail {
+
+template <class T>
+inline const T& minimum(const T& first, const T& second)
+{
+    return second < first ? second : first;
+}
+
+template <class T>
+inline const T& maximum(const T& first, const T& second)
+{
+    return first < second ? second : first;
+}
+
+}  // namespace rct_detail
+
 template <class Coordinate>
 struct Rct {
+    Rct(Coordinate left, Coordinate top, Coordinate right, Coordinate bottom)
+        : left(left), top(top), right(right), bottom(bottom)
+    {
+        _validate();
+    }
     virtual ~Rct() {}
+
+    void _validate()
+    {
+        const Coordinate orderedLeft = rct_detail::minimum(left, right);
+        const Coordinate orderedRight = rct_detail::maximum(left, right);
+        const Coordinate orderedTop = rct_detail::minimum(top, bottom);
+        const Coordinate orderedBottom = rct_detail::maximum(top, bottom);
+        left = orderedLeft;
+        top = orderedTop;
+        right = orderedRight;
+        bottom = orderedBottom;
+    }
 
     Coordinate left;
     Coordinate top;
     Coordinate right;
     Coordinate bottom;
 };
-
-// The destructors are reached only from the open functions, so the template is
-// instantiated explicitly (folded in from the misc-2 pool worker).
-template struct Rct<short>;
 
 // STLport list reduced to the inline push_back and sort entry points.
 void* CustomAlloc(unsigned int size);
@@ -269,6 +316,11 @@ void TouchScreenBase::_trace(const char*) const
 {
 }
 
+Rct<short> TouchScreenBase::getDimension() const
+{
+    return Rct<short>(getLeftBound(), getTopBound(), getRightBound(), getBottomBound());
+}
+
 void TouchScreenBase::getDimension(Rct<short>& result) const
 {
     const short left = getLeftBound();
@@ -358,6 +410,44 @@ void TouchScreenBase::touchCancelled(const Point2D<short>&, long id)
     points[id].externalId = -1;
     if (slotCount - 1 == id)
         --slotCount;
+}
+
+// True if the touch point lies inside the region.
+static inline bool containsTouchPoint(const glitch::core::rect<float>& region,
+                                      const Point2D<short>& point)
+{
+    return region.isPointInside(glitch::core::vector2d<float>(point.x, point.y));
+}
+
+// True if an active touch is inside the region.
+bool TouchScreenBase::isRegionPressed(const glitch::core::rect<float>& region) const
+{
+    for (int i = 0; i < slotCount; ++i) {
+        const _TouchPointInfo& slot = points[i];
+        if (containsTouchPoint(region, slot.current) && slot.hasPoints && slot.active)
+            return true;
+    }
+    return false;
+}
+
+long TouchScreenBase::getTouchIDInitiatedInRegion(const glitch::core::rect<float>& region) const
+{
+    for (int i = 0; i < slotCount; ++i) {
+        const _TouchPointInfo& slot = points[i];
+        if (containsTouchPoint(region, slot.first) && slot.hasPoints && slot.active)
+            return i;
+    }
+    return -1;
+}
+
+long TouchScreenBase::getTouchIDInRegion(const glitch::core::rect<float>& region) const
+{
+    for (int i = 0; i < slotCount; ++i) {
+        const _TouchPointInfo& slot = points[i];
+        if (containsTouchPoint(region, slot.current) && slot.hasPoints && slot.active)
+            return i;
+    }
+    return -1;
 }
 
 Point2D<short>* TouchScreenBase::getTouchPoint(long id)

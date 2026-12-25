@@ -15,7 +15,7 @@
 // SideMission's virtual order is read from retail _ZTV11SideMission (all pure) and
 // _ZTV20AmbulanceSideMission. Retail side-mission destructors are not virtual.
 // AmbulanceSideMission's key function is begin, so its vtable is emitted here (an
-// uncredited extra); pickUp and dropOff are still open. The checkpoint vector follows
+// uncredited extra). The checkpoint vector follows
 // the STLport layout: an allocator proxy holds the end-of-storage pointer, and
 // deallocation goes through the out-of-line std::allocator member.
 
@@ -133,6 +133,49 @@ public:
 class NPC : public Character {
 };
 
+class Vehicle {
+public:
+    void mobilize();
+    void immobilize();
+
+    // Set by immobilize, cleared by mobilize.
+    bool isImmobilized() const { return immobilized; }
+
+private:
+    unsigned char unknown0[0x3fb];
+    bool immobilized;                                           // +0x3fb
+};
+
+class Player {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2();
+    virtual void slot3(); virtual void slot4(); virtual void slot5();
+    virtual void slot6(); virtual void slot7(); virtual void slot8();
+    virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14();
+    virtual void slot15(); virtual void slot16();
+    virtual Vehicle* getVehicle();                              // +68
+
+    static Player* s_player;
+};
+
+class Script {
+public:
+    enum eType {};
+    void run();
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    Script* getScript(int id, Script::eType type) const;
+};
+
+class GS3DStuff {
+public:
+    static void forceDespawn(LevelObject* object);
+};
+
 class PhysicAttributes {
 public:
     static unsigned short MATERIAL_TYPE_SIDEWALK;
@@ -161,6 +204,8 @@ public:
         if (_M_start)
             _M_end_of_storage.deallocate(_M_start, _M_end_of_storage._M_data - _M_start);
     }
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int index) { return _M_start[index]; }
     void clear()
     {
         if (_M_start != _M_finish)
@@ -204,7 +249,11 @@ public:
     static Checkpoint* addCheckpoint(int metatype, vector3d<float> origin, float minDistance,
         float maxDistance, unsigned short zone, unsigned short& node);
     static void removeCheckpoint(Checkpoint*& checkpoint);
+    static LevelObject* enableCheckpoints(CheckpointVector& checkpoints,
+        vector3d<float> position);
     static void disableCheckpoints(CheckpointVector& checkpoints);
+    static bool isInCheckpointRange(vector3d<float> position, Checkpoint* checkpoint);
+    static bool isInCheckpointsRange(vector3d<float> position, CheckpointVector& checkpoints);
     static void getCheckpoints(int type, CheckpointVector& checkpoints);
     static int calculateTime(vector3d<float> from, vector3d<float> to, int speed, int level);
     static float calculateMoney(vector3d<float> from, vector3d<float> to, int rate, int level);
@@ -238,9 +287,9 @@ public:
 private:
     Checkpoint* checkpoint;             // +0x20
     CheckpointVector hospitals;         // +0x24
-    Checkpoint* hospital;               // +0x30
+    int pickUpTime;                     // +0x30, counts down while the patient gets in or out
     bool pickedUp;                      // +0x34
-    bool delivered;                     // +0x35
+    bool delivered;                     // +0x35, set in the range of a hospital
 };
 
 void AmbulanceSideMission::end()
@@ -281,7 +330,77 @@ void AmbulanceSideMission::clean()
 {
     removeCheckpoint(checkpoint);
     disableCheckpoints(hospitals);
-    hospital = 0;
+    pickUpTime = 0;
+}
+
+// Stops the vehicle at a hospital, runs the exit script halfway through the timer, and then
+// lets the vehicle go. Returns true when that is done.
+bool AmbulanceSideMission::dropOff(vector3d<float> position, int elapsed)
+{
+    if (!delivered) {
+        for (int i = 0; i < hospitals.size(); ++i) {
+            if (hospitals[i] && isInCheckpointRange(position, hospitals[i]))
+                delivered = true;
+        }
+    }
+    bool done = false;
+    if (delivered) {
+        if (!Player::s_player->getVehicle()->isImmobilized()) {
+            ScriptManager::getInstance()->getScript(79, (Script::eType)0)->run();
+            Player::s_player->getVehicle()->immobilize();
+            pickUpTime = 600;
+            if (isInCheckpointsRange(position, hospitals))
+                disableCheckpoints(hospitals);
+            return false;
+        }
+        pickUpTime -= elapsed;
+        if (pickUpTime <= 300) {
+            if (pickedUp) {
+                pickedUp = false;
+                ScriptManager::getInstance()->getScript(78, (Script::eType)0)->run();
+                return false;
+            }
+            done = pickUpTime <= 0;
+            if (done) {
+                delivered = false;
+                Player::s_player->getVehicle()->mobilize();
+            }
+        }
+    }
+    return done;
+}
+
+// Stops the vehicle at the patient, sends the player to the nearest hospital, and once the
+// patient is in, lets the vehicle go. Returns true when that is done.
+bool AmbulanceSideMission::pickUp(vector3d<float> position, int& time, float& money, int elapsed)
+{
+    pickedUp = true;
+    if (checkpoint && !isInCheckpointRange(position, checkpoint)) {
+        if (checkpoint && pickUpTime <= 0)
+            return false;
+    }
+    if (!Player::s_player->getVehicle()->isImmobilized()) {
+        ScriptManager::getInstance()->getScript(79, (Script::eType)0)->run();
+        Player::s_player->getVehicle()->immobilize();
+        pickUpTime = 300;
+        removeCheckpoint(checkpoint);
+        LevelObject* hospital = enableCheckpoints(hospitals, position);
+        int travelTime = calculateTime(position, hospital->getPosition(), 80, level);
+        float reward = calculateMoney(position, hospital->getPosition(), 75, level);
+        time += travelTime;
+        money += reward;
+        return false;
+    }
+    pickUpTime -= elapsed;
+    // Tested and returned: with two uses GCC does not fold the comparison into the branch
+    // before it predicts it.
+    bool done = pickUpTime <= 0;
+    if (done) {
+        ScriptManager::getInstance()->getScript(78, (Script::eType)0)->run();
+        Player::s_player->getVehicle()->mobilize();
+        GS3DStuff::forceDespawn(npc);
+    }
+    return done;
 }
 
 void AmbulanceSideMission::begin(vector3d<float> origin, int newLevel, int& time, float& money)
@@ -315,7 +434,7 @@ AmbulanceSideMission::AmbulanceSideMission()
     checkpoint = 0;
     getCheckpoints(45, hospitals);
     pickedUp = false;
-    hospital = 0;
+    pickUpTime = 0;
     delivered = false;
     active = false;
 }

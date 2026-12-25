@@ -53,3 +53,18 @@ tests of the loop over `m_textures`:
   known.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/rendering/CStreamTextureManagerUpdate.cpp` in today's `tu-c-stream-texture-manager`: 488/488, 4 differing bytes.
+
+## Visit of 2026-12-25 (r29-w8): 2 attempts, 8 in total
+
+Both changed only the vector helpers, to free more SSA names before `ch`. Both give 488 B with the same 4
+differing bytes, so the visit stopped (three forms with identical bytes).
+
+7. `erase(T*)` in STLport's real shape: `if (position + 1 != end()) copyPointers(position + 1, finish, position,
+   __true_type())`, then `--finish` and `return position`.
+8. Form 7 plus `operator[]` as `*(begin() + index)`, `push_back` through a placement `copyConstruct`, and an
+   empty `destroy` call in `erase`.
+
+The recycled index name does move: `i.4_476` in form 6, `i.4_177` in form 8. The size is `D.3160_142` there. So
+the helpers do decide the name, and it has to come out below the size (142 or less). Next visit: count names in
+the ivopts dump of a candidate first (`i.4_N = (unsigned int) i`), and look for helpers in the start loop that
+leave one more low name free last.

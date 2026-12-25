@@ -8,7 +8,7 @@ units to 293.
 
 Most newly verified functions had been matched earlier and are integrated here
 for the first time. Eight more MenuState.cpp functions match only before
-linking; `nonmatching/ui/MenuStateOpen.md` gives the reasons, and they earn no
+linking; `docs/matches/MenuState-ServiceConstructors-research.md` gives the reasons, and they earn no
 credit.
 
 CCustomSceneManager.cpp needs the got-tools v3.7.10 rules for virtual thunks

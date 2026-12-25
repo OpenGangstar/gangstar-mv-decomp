@@ -4,41 +4,6 @@
 
 extern "C" float cosf(float);
 
-// 0x31c514, 640 bytes
-LevelObject* Character::detectIntruder()
-{
-    const float distanceSQ = (Player::s_player->GetPosition() - GetPosition()).getLengthSQ();
-    LevelObject* intruder;
-    if (m_nearDetectionRadius * m_nearDetectionRadius >= distanceSQ) {
-        if (Player::s_player->hasFlag(0x400) && Player::s_player->getVehicle())
-            intruder = Player::s_player->playerVehicle();
-        else
-            intruder = Player::s_player;
-    } else {
-        if (!(m_farDetectionRadius * m_farDetectionRadius >= distanceSQ))
-            return 0;
-        const vector3df direction = (Player::s_player->GetPosition() - GetPosition()).normalize();
-        const vector3df front = GetFront();
-        if (!(cosf(m_detectionAngle * 0.017453292f) <= direction.dotProduct(front)))
-            return 0;
-        if (static_cast<const Player*>(Player::s_player)->isDriving())
-            intruder = Player::s_player->playerVehicle();
-        else
-            intruder = Player::s_player;
-    }
-    if (!intruder)
-        return 0;
-    vector3df from = m_eyeNode->getAbsolutePosition();
-    vector3df to = intruder->GetPosition();
-    to.Z += 50.0f;
-    b2Shape* shape = 0;
-    TestRay(from, to - from, false, false, false, 0, 0, &shape, 0);
-    if (shape && shape->m_body->m_userData
-        && static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner == intruder)
-        return Player::s_player;
-    return 0;
-}
-
 // 0x30cdbc, 588 bytes
 Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
 {
@@ -74,96 +39,6 @@ Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
     return closest;
 }
 
-// 0x3139d4, 204 bytes
-static inline glitch::core::quaternion rotationOf(const glitch::core::CMatrix4<float>& source)
-{
-    glitch::core::CMatrix4<float> matrix(source);
-    return glitch::core::quaternion(matrix);
-}
-static inline void readRotation(glitch::core::quaternion& out, const glitch::core::CMatrix4<float>& source)
-{
-    glitch::core::CMatrix4<float> matrix(source);
-    out = matrix;
-}
-
-void Character::rotate(float angle, float)
-{
-    glitch::core::quaternion rotation = rotationOf(sceneNode->getAbsoluteTransformation());
-    const float radians = angle * 0.017453292f;
-    rotation = rotationAroundZ(radians) * rotation;
-    sceneNode->setRotation(rotation);
-    readRotation(rotation, attachNode->getRelativeTransformation());
-    rotation = rotationAroundZ(radians) * rotation;
-    attachNode->setRotation(rotation);
-}
-
-// 0x315f94, 962 bytes
-void Character::collisionWithVehicle(Vehicle* other, vector3df velocity)
-{
-    if ((movementFlags & 0x20) || m_lastVehicle)
-        return;
-    if (movementFlags & 0x10000)
-        return;
-    if (other->getSpeed() > 18.0f) {
-        const float speed = velocity.getLength() / 1000.0f * 3600.0f;
-        if (speed > 18.0f) {
-            int damage = 0;
-            int variant = 0;
-            if (speed < 50.0f) {
-                damage = (int)((isPlayer() ? getMaxHealth() / 3.0f : getMaxHealth()) * 0.29999998f);
-                variant = 0;
-            } else if (speed >= 50.0f) {
-                if (isPlayer())
-                    damage = (int)(getMaxHealth() / 3.0f);
-                else
-                    damage = (int)(float)getMaxHealth();
-                variant = 1;
-            }
-
-            float best = 0.0f;
-            float dot = GetFront().dotProduct(-velocity);
-            if (best < dot) {
-                unknown1380 = variant + 3;
-                best = dot;
-            }
-            dot = GetRight().dotProduct(-velocity);
-            if (best < dot) {
-                unknown1380 = variant + 7;
-                best = dot;
-            }
-            dot = GetFront().dotProduct(velocity);
-            if (best < dot) {
-                unknown1380 = variant + 1;
-                best = dot;
-            }
-            dot = GetRight().dotProduct(velocity);
-            if (best < dot)
-                unknown1380 = variant + 5;
-
-            if (other->m_driver)
-                other->m_driver->shout(4);
-            applyDamage(damage, 8, other->m_driver);
-            m_lastVehicle = other;
-            lastCombatTime = 0;
-            aiming = false;
-            if (!isCurrentPlayer()) {
-                AchievementManager::s_achievementManager->recordRanOverPed();
-                LevelObject* driver = other->m_driver;
-                if (Player::s_player == driver && getHealth() <= 0)
-                    Player::s_player->onObjectKilled(this);
-            } else {
-                if (!isInDeepWater()) {
-                    Player::s_player->stopShooting();
-                    Application::GetInstance()->controls->lock();
-                }
-                playSFX(13);
-            }
-            if (isInDeepWater())
-                unknown1380 = 0;
-        }
-    }
-}
-
 // 0x318930, 1380 bytes (retail 1384)
 bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip)
 {
@@ -196,7 +71,7 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
         // fall through
     case 0x5f:
     case 0x60:
-        character->state__f62 = 0;
+        character->state__f62 = FALL_NONE;
         if (character->isCurrentPlayer())
             Application::GetInstance()->controls->unlock();
         break;
@@ -236,14 +111,14 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
         break;
     case 0x5c:
     case 0x5d:
-        character->state__f62 = 2;
+        character->state__f62 = FALL_FREE;
         character->unknown1117 = true;
         break;
     case 0x93:
         if (character->GetPosition().Z - character->waterLevel < 300.0f) {
             if (character->hasFlag(0x80000) || character->hasFlag(0x100000)) {
                 if (character->hasFlag(0x100000))
-                    character->state__f62 = 2;
+                    character->state__f62 = FALL_FREE;
                 character->movementFlags &= ~0x180000u;
                 result = character->setAnimation2(83, 1.0f, false, 6, 125, 0);
                 character->unknown1452 = 0;
@@ -255,7 +130,7 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
                 character->fallDown();
             }
         } else {
-            character->state__f62 = 2;
+            character->state__f62 = FALL_FREE;
             character->movementFlags |= 8;
         }
         character->movementFlags &= ~0x20u;
@@ -313,87 +188,10 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
     return result;
 }
 
-// 0x3192d8, 950 bytes. m_fallState is a second name of state__f62 (+0x48c)
-void Character::updatePhysic(int elapsed)
-{
-    const vector3df position = GetPosition();
-    if (hasFlag(0x10000) || isInAVehicle()) {
-        field665 = false;
-    } else {
-        waterLevel = physics->GetHeight(position, boundingHeight(), 0, false);
-        glitch::core::CMatrix4<float> transform(sceneNode->getAbsoluteTransformation());
-        if (unknown1172 && !(isCurrentMainAnimation(147) && hasFlag(0x20)) && !hurdling
-            && !m_climbing && !unknown1114 && !m_positionChanged) {
-            if (field665) {
-                transform[14] = physics->groundHeight - 140.0f;
-                unknown1117 = false;
-            } else {
-                const float seconds = elapsed / 1000.0f;
-                unknown1168 += seconds * -1961.33f;
-                const float step = seconds * unknown1168;
-                const float floor = isInDeepWater() ? physics->groundHeight - 140.0f : waterLevel;
-                const float next = transform[14] + step;
-                if (floor < next - 50.0f || (floor < next && (m_fallState == 1 || m_fallState == 2))) {
-                    if (state__f62 == 0) {
-                        if (isCurrentPlayer()
-                            && (isCurrentMainAnimation(93) || isCurrentMainAnimation(92)
-                                || isCurrentMainAnimation(123) || isCurrentMainAnimation(164)
-                                || isCurrentMainAnimation(131))) {
-                            state__f62 = 1;
-                        } else {
-                            state__f62 = 2;
-                            unknown1117 = true;
-                        }
-                    }
-                    if (isCurrentMainAnimation(3) || isCurrentMainAnimation(5))
-                        state__f62 = 2;
-                    if (state__f62 == 2) {
-                        transform[14] += step;
-                        unknown1160 -= step;
-                    }
-                } else {
-                    transform[14] = floor;
-                    unknown1168 = 0.0f;
-                    if (unknown1160 > 0.0f || state__f62 == 2 || state__f62 == 1) {
-                        state__f62 = unknown1160 >= 3000.0f ? 5 : unknown1160 >= 300.0f ? 4 : 3;
-                        if (state__f62 == 4 && waterLevel > physics->groundHeight - 140.0f)
-                            applyDamage((int)((unknown1160 - 300.0f) * 300.0f / 2700.0f), 2, 0);
-                    }
-                    if (isInDeepWater())
-                        triggerBigWaterSplash();
-                    unknown1160 = 0.0f;
-                    unknown1778 = false;
-                    unknown1117 = false;
-                }
-            }
-            field665 = isInDeepWater() && state__f62 == 0;
-        } else {
-            field665 = false;
-        }
-        if (m_positionChanged)
-            m_positionChanged = false;
-        sceneNode->setAbsoluteTransformation(transform);
-        sceneNode->updateAbsolutePosition(false);
-    }
-
-    if (m_positionCounter == 1) {
-        m_positionCounter = 2;
-    } else if (m_positionCounter == 2) {
-        if (body) {
-            for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next)
-                PhysicAttributes::s_world->Refilter(shape);
-        }
-        m_positionCounter = 0;
-    }
-    if (unknown1114) {
-        m_climbing = false;
-        unknown1114 = false;
-    }
-}
-
 // 0x31d630, 1412 bytes (retail 1420)
 void Character::setProperty(int property, int value)
 {
+    Character* driver;
     switch (property) {
     case 0xa0:
         unknown1445 = value;
@@ -601,23 +399,18 @@ void Character::setProperty(int property, int value)
         unknown1420 = value;
         break;
     case 8:
-        if (value == 1) {
-            Character* driver;
-            if (!static_cast<const Character*>(this)->isDriving() && target && GameObjectManager::isCharacter(target)
-                && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving())
-                doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
-            else
-                doorIndex = 1;
-        } else if (!static_cast<const Character*>(this)->isDriving()) {
-            if ((hasFlag(0x2000000) && getVehicle()) || value == 2)
-                doorIndex = 2;
-            else if (value == 3 || aiGetVehicle())
-                doorIndex = static_cast<Vehicle*>(aiGetVehicle())->getClosestEntryPoint(*this);
-            else
-                doorIndex = 0;
-        } else {
+        if (value == 1 && !static_cast<const Character*>(this)->isDriving() && target
+            && GameObjectManager::isCharacter(target)
+            && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving())
+            doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
+        else if (value == 1 || static_cast<const Character*>(this)->isDriving())
             doorIndex = 1;
-        }
+        else if ((hasFlag(0x2000000) && getVehicle()) || value == 2)
+            doorIndex = 2;
+        else if (value == 3 || aiGetVehicle())
+            doorIndex = static_cast<Vehicle*>(aiGetVehicle())->getClosestEntryPoint(*this);
+        else
+            doorIndex = 0;
         break;
     case 5:
         unknown1106 = value;
@@ -641,106 +434,6 @@ void Character::setProperty(int property, int value)
         fallen = value;
         break;
     }
-}
-
-// 0x313c78, 804 bytes. Declare getAttackableTarget() in Character.
-extern "C" void* memmove(void* destination, const void* source, unsigned int size);
-void* CustomAlloc(unsigned int size);
-
-template<class T> class GameAllocator {};
-
-namespace stlp_priv {
-inline void* copyTrivial(const void* first, const void* last, void* result)
-{
-    const int size = static_cast<const char*>(last) - static_cast<const char*>(first);
-    if (size == 0)
-        return result;
-    return static_cast<char*>(memmove(result, first, size)) + size;
-}
-}
-
-// STLport vector over GameAllocator. push_back always appends one element, and retail specialised
-// _M_insert_overflow into a local clone (.clone.6 at 0x313c20). insertCharacterOverflow stands in for it.
-namespace std {
-template<class T, class A> class vector;
-}
-static void insertCharacterOverflow(std::vector<Character*, GameAllocator<Character*> >& vector,
-    Character** position, Character* const& value);
-
-namespace std {
-template<class T> class vector<T, GameAllocator<T> > {
-public:
-    vector() : start(0), finish(0), endOfStorage(0) {}
-    ~vector()
-    {
-        if (start)
-            CustomFree(start, 0);
-    }
-
-    unsigned int size() const { return finish - start; }
-    T& operator[](unsigned int index) { return start[index]; }
-    void push_back(const T& value)
-    {
-        if (finish != endOfStorage) {
-            *finish = value;
-            ++finish;
-        } else {
-            insertCharacterOverflow(*this, finish, value);
-        }
-    }
-
-    T* start;
-    T* finish;
-    T* endOfStorage;
-};
-}
-
-// _M_insert_overflow for trivially copyable elements, appending one element.
-static __attribute__((noinline)) void insertCharacterOverflow(
-    std::vector<Character*, GameAllocator<Character*> >& vector, Character** position, Character* const& value)
-{
-    const unsigned int oldSize = vector.size();
-    const unsigned int length = oldSize + glitch::core::max_(oldSize, 1u);
-    Character** newStart = static_cast<Character**>(CustomAlloc(length * sizeof(Character*)));
-    Character** newFinish = static_cast<Character**>(stlp_priv::copyTrivial(vector.start, position, newStart));
-    *newFinish = value;
-    ++newFinish;
-    CustomFree(vector.start, 0);
-    vector.start = newStart;
-    vector.finish = newFinish;
-    vector.endOfStorage = newStart + length;
-}
-
-Character* Character::getAttackableTarget()
-{
-    std::vector<Character*, GameAllocator<Character*> > candidates;
-    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
-        if (object == this || !GameObjectManager::isCharacter(object))
-            continue;
-        Character* character = static_cast<Character*>(object);
-        if (static_cast<Character*>(object)->isTargetable()
-            && !FactionsManager::getInstance()->isFriendly(faction, character->faction) && canDetect(character))
-            candidates.push_back(character);
-    }
-    if (!isPlayer() && canDetect(Player::s_player))
-        candidates.push_back(Player::s_player);
-
-    float bestScore = 0.0f;
-    Character* best = 0;
-    for (int i = 0; i < candidates.size(); ++i) {
-        float proximity = getWeapon()->getRangeSQ();
-        const vector3df offset = GetPosition() - candidates[i]->GetPosition();
-        const float facing
-            = GetFront().dotProduct((candidates[i]->GetPosition() - GetPosition()).normalize()) + 1.0f;
-        const float threat = getThreatFactor(candidates[i]);
-        proximity /= offset.getLengthSQ();
-        const float score = threat * ((proximity * 100.0f * 0.01f) * (facing * 100.0f * 0.01f));
-        if (!best || score > bestScore) {
-            best = candidates[i];
-            bestScore = score;
-        }
-    }
-    return best;
 }
 
 // 0x31783c, 1444 bytes. Uses position2d, line3d and ISceneCollisionManager from Character.cpp.
@@ -1016,7 +709,7 @@ int Character::getProperty(int property) const
         value = getWeapon() && (getWeapon()->isGun() || getWeapon()->isProjectile()) && getWeapon()->getClip() == 0;
         break;
     case 21:
-        value = getWeapon()->hasAmmo(static_cast<WeaponInfos*>(const_cast<void*>(getWeaponInfos())));
+        value = getWeapon()->hasAmmo((WeaponInfos*)getWeaponInfos());
         break;
     case 22:
         value = getWeapon()
@@ -1467,9 +1160,6 @@ int Character::getProperty(int property) const
                     : (GetPosition() - unknown1264->GetPosition()).getLengthSQ() <= 40000.0f)
             : 0;
         break;
-    case 167:
-        value = target != 0;
-        break;
     case 168:
         value = fightAllowed && (!ScriptManager::getInstance()->isInCinematic() || unknown1118);
         break;
@@ -1481,6 +1171,9 @@ int Character::getProperty(int property) const
         break;
     case 171:
         value = !getProperty(110) || !getProperty(17) || getProperty(71) || getProperty(76);
+        break;
+    case 167:
+        value = target != 0;
         break;
     }
     return value;
@@ -1567,72 +1260,68 @@ void Character::pollForCover()
         if (count > 1) {
             for (int i = 0; i < count; ++i) {
                 b2Shape* shape = shapes[i];
-                if (shape->m_body == body || shape->m_isSensor)
-                    continue;
-                Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
-                if (!info)
-                    continue;
-                if (!isCovered()) {
-                    if (info->active)
-                        continue;
-                }
-                LevelObject* owner = info->m_owner;
-                const float height = owner ? owner->GetPosition().Z : info->bottom;
-                if (GetPosition().Z > height + 50.0f || GetPosition().Z < height - 50.0f)
-                    continue;
-                if (!canUseAsCover(info, owner))
-                    continue;
+                if (shape->m_body != body && !shape->m_isSensor) {
+                    Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
+                    if (info && (isCovered() || !info->active)) {
+                        LevelObject* owner = info->m_owner;
+                        const float height = owner ? owner->GetPosition().Z : info->bottom;
+                        if (GetPosition().Z <= height + 50.0f && GetPosition().Z >= height - 50.0f) {
+                            if (canUseAsCover(info, owner)) {
 
-                b2Segment segment;
-                const bool targeted = !isCurrentPlayer() && target && !isCovered();
-                if (targeted)
-                    segment.p1 = target->getBody()->m_xf.position;
-                else
-                    segment.p1 = body->m_xf.position;
-                bool entered = false;
-                if (coverEntered) {
-                    segment.p2 = coverEdge;
-                    entered = coverEntered;
-                }
-                float fraction;
-                b2Vec2 normal;
-                const int index = getCoverPoint(shape, fraction, normal, segment, entered, targeted);
-                if (index == -1)
-                    continue;
+                                b2Segment segment;
+                                const bool targeted = !isCurrentPlayer() && target && !isCovered();
+                                if (targeted)
+                                    segment.p1 = target->getBody()->m_xf.position;
+                                else
+                                    segment.p1 = body->m_xf.position;
+                                bool entered = false;
+                                if (coverEntered) {
+                                    segment.p2 = coverEdge;
+                                    entered = coverEntered;
+                                }
+                                float fraction;
+                                b2Vec2 normal;
+                                const int index = getCoverPoint(shape, fraction, normal, segment, entered, targeted);
+                                if (index != -1) {
 
-                const b2Vec2 hit = b2Vec2((1.0f - fraction) * segment.p1.x, (1.0f - fraction) * segment.p1.y)
-                    + b2Vec2(fraction * segment.p2.x, fraction * segment.p2.y);
-                const glitch::core::vector3d<float> point = glitch::core::vector3d<float>(hit.x, hit.y, 0.0f) * 100.0f;
-                if (!isCovered()) {
-                    b2Shape* blocker;
-                    if (!TestRay(point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 30.0f
-                                + glitch::core::vector3d<float>(0.0f, 0.0f, GetPosition().Z + 50.0f),
-                            glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f), false, false, false, 0, 0, &blocker, 0)) {
-                        if (!blocker)
-                            continue;
-                        Box2DUserInfo* blockerInfo = static_cast<Box2DUserInfo*>(blocker->m_body->GetUserData());
-                        if (blockerInfo && blockerInfo->m_owner && !GameObjectManager::isCharacter(blockerInfo->m_owner))
-                            continue;
+                                    const b2Vec2 hit = b2Vec2((1.0f - fraction) * segment.p1.x, (1.0f - fraction) * segment.p1.y)
+                                        + b2Vec2(fraction * segment.p2.x, fraction * segment.p2.y);
+                                    const glitch::core::vector3d<float> point = glitch::core::vector3d<float>(hit.x, hit.y, 0.0f) * 100.0f;
+                                    if (!isCovered()) {
+                                        b2Shape* blocker;
+                                        if (!TestRay(point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 30.0f
+                                                    + glitch::core::vector3d<float>(0.0f, 0.0f, GetPosition().Z + 50.0f),
+                                                glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f), false, false, false, 0, 0, &blocker, 0)) {
+                                            if (!blocker)
+                                                continue;
+                                            Box2DUserInfo* blockerInfo = static_cast<Box2DUserInfo*>(blocker->m_body->GetUserData());
+                                            if (blockerInfo && blockerInfo->m_owner && !GameObjectManager::isCharacter(blockerInfo->m_owner))
+                                                continue;
+                                        }
+                                    }
+
+                                    const float distance = (point - GetPosition()).getLengthSQ();
+                                    const bool closer = bestDistance < 0.0f || bestDistance > distance;
+                                    if (closer) {
+                                        bestShape = shape;
+                                        bestDistance = distance;
+                                        bestPoint = point;
+                                        bestNormal = normal;
+                                        bestEdge = segment.p2;
+                                        bestIndex = index;
+                                    }
+                                    if (isDebuggingCover()) {
+                                        GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
+                                        GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
+                                        GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
+                                        const glitch::core::vector3d<float> end
+                                            = point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 100.0f;
+                                        GS3DStuff::drawLine(point, end, 400.0f, SColor(255, 255, 255, 255));
+                                    }
+                                }
+                            }
+                        }
                     }
-                }
-
-                const float distance = (point - GetPosition()).getLengthSQ();
-                const bool closer = bestDistance < 0.0f || bestDistance > distance;
-                if (closer) {
-                    bestShape = shape;
-                    bestDistance = distance;
-                    bestPoint = point;
-                    bestNormal = normal;
-                    bestEdge = segment.p2;
-                    bestIndex = index;
-                }
-                if (isDebuggingCover()) {
-                    GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
-                    GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
-                    GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
-                    const glitch::core::vector3d<float> end
-                        = point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 100.0f;
-                    GS3DStuff::drawLine(point, end, 400.0f, SColor(255, 255, 255, 255));
                 }
             }
         }
@@ -1887,7 +1576,7 @@ void Character::Update(int elapsed)
     }
     if (state__f62 && !isCurrentMainAnimation(77) && !isCurrentMainAnimation(94)
         && !isCurrentMainAnimation(95) && !isCurrentMainAnimation(147)) {
-        state__f62 = 0;
+        state__f62 = FALL_NONE;
         unknown1160 = 0.0f;
         if (isCurrentPlayer())
             Application::GetInstance()->controls->unlock();
@@ -1929,37 +1618,6 @@ void Character::Update(int elapsed)
 
     if (b1105 && target && !isDead() && !isKnockedOut())
         onAttacked();
-}
-
-bool Character::canMoveInCover(bool left) const
-{
-    const b2Vec2& position = body->GetPosition();
-    b2Segment segment;
-    const b2Vec2 normal(coverNormal.X, coverNormal.Y);
-    segment.p1 = position;
-    const b2Vec2 behind = position - normal;
-    const b2Vec2 side(-coverNormal.Y, coverNormal.X);
-    const b2Vec2 offset = 1.001f * side;
-    if (left) {
-        segment.p1 = segment.p1 - side;
-        segment.p2 = behind - offset;
-    } else {
-        segment.p1 = segment.p1 + side;
-        segment.p2 = behind + offset;
-    }
-    float fraction;
-    b2Vec2 point;
-    const int result = getCoverPoint(m_coverShape, fraction, point, segment, m_crouched, false);
-    if (gDebugNPCCover) {
-        glitch::video::SColor color(255, 255, 255, 255);
-        GS3DStuff::drawShape(m_coverShape, color);
-        if (result != -1) {
-            color.g = 0;
-            color.r = 0;
-        }
-        GS3DStuff::drawSegment(segment, 400.0f, color);
-    }
-    return result != -1;
 }
 
 void Character::moveOutOfVehicle(bool)

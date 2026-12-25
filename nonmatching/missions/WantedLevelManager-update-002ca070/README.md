@@ -59,3 +59,21 @@ original source must therefore hide or counter that prediction, for example with
 (73% and 29% combine to 52.5%). No source form with all these numbers was found, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/missions/WantedLevelManager-update-002ca070/WantedLevelManagerUpdate.cpp` in today's `tu-wanted-level-manager`: 332/332, 158 differing bytes.
+
+## Round 29 (r29-w7, no new attempt, still 6)
+
+The saved form was put into the real source file with the unit's flags (332 bytes, same differences) and the block order was searched
+again with the frequencies recomputed for each set of probabilities. No single changed probability gives retail's order.
+The smallest solutions change two:
+
+| condition layout | changed probabilities |
+|---|---|
+| saved form (`minimumLevel` test nested) | clear request 21%, `!escaping` 29% |
+| saved form | `level > 0` 52% to 63%, `escaping` of the second test 71% |
+| `minimumLevel == 0` in the same `&&` | clear request 29%, `level > 0` 52% |
+| same | `level > 0` 50% to 63% with one of: start block 21%, end of the escape 21%, `escaping` 61% |
+| same | clear request 21%, `!escaping` 29% |
+
+A clear request of 21% means a call in that arm when branches are predicted (39% and 29% combined), for example a helper with several
+callers that ends the escape. No evidence for such a helper was found. A named bool for `level > 0 && !escaping` was simulated as well and
+does not reach the order with plausible numbers.

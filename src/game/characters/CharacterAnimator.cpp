@@ -5,7 +5,7 @@
 // CharacterMisc.cpp and CharacterAnimatorSubAnimation.cpp, and the unintegrated legacy-b
 // units CharacterAnimatorSetMainAnimation.cpp and CharacterAnimatorSetAnimationClip.cpp, on
 // one class view. Functions appear in retail address order.
-// Not reconstructed here yet: updateAnimation and setSubAnimation.
+// Not reconstructed here yet: updateAnimation.
 //
 // Reconstructed from Miami retail assembly (no West Coast Hustle counterpart for most
 // bodies). Partial Miami ABI views only; field names are provisional.
@@ -131,6 +131,7 @@ public:
     void switchAnimation(int database, AnimationManager::Clip* clip, int blend,
                          AnimationManager::Clip* subClip, int filter);
     void setMainScale(float scale);
+    void setSubScale(float scale);
 
     const void* vtable;
     TreeNode* nodes[6];         // +4
@@ -265,6 +266,39 @@ void CharacterAnimator::resetMotion(glitch::scene::ISceneNode* node, int time)
 {
     animate(node);
     updateMotion(false, true, time);
+}
+
+// Animation -2 clears the sub layer, and -1 as the main animation means that none is set. A new
+// sub clip starts as the main one when the main layer is empty.
+bool CharacterAnimator::setSubAnimation(const AnimationManager::Clip& clip, int blend)
+{
+    const int current = subClip.anim;
+    const int anim = clip.anim;
+    if (anim != current) {
+        if (mainClip.blendOut <= 0)
+            blend = 0;
+        if (anim != -2 || mainClip.anim == -1) {
+            if (anim == -2 || mainClip.anim != -1) {
+                subClip = clip;
+                AnimatorTreeSelector* switcher = selector;
+                const int database = character->getAnimationDataBaseID();
+                const int filter = AnimationManager::getFilter(character->animationSet, mainClip, subClip);
+                switcher->switchAnimation(database, &mainClip, blend, &subClip, filter);
+            } else {
+                mainClip = clip;
+                if (AnimationManager::isSubAnimation(clip.clipId))
+                    subClip = clip;
+                selector->switchAnimation(character->getAnimationDataBaseID(), &mainClip, blend, 0, 0);
+            }
+        } else {
+            selector->switchAnimation(character->getAnimationDataBaseID(), &mainClip, blend, 0, 0);
+            subClip.anim = anim;
+        }
+        return true;
+    }
+    subClip.speed = clip.speed;
+    selector->setSubScale(clip.speed);
+    return false;
 }
 
 bool CharacterAnimator::setMainAnimation(const AnimationManager::Clip& clip, int blend)

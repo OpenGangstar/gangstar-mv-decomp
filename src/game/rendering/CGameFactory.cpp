@@ -2,14 +2,16 @@
 // Reconstructed from Miami retail assembly (retail path sources/Utils). The
 // class views are partial: only the fields and virtual slots that the matched
 // functions use. Field names are inferred from use.
-// Not matched yet: both createMaterialRenderer overrides,
-// CGameFactory::createMaterial and CLightFactory::createGeometry.
+// Not matched yet: CGameFactory::createMaterial.
 // setParamIfPresent<SColor> (called by the unmatched
-// CGameFactory::createMaterial) is kept_weak. So are the CGameFactory and
-// CLightFactory D0s, whose vtables are reached only through unmatched key
-// functions: `used` on the inline destructors emits them. The D1s emitted with
-// them are uncredited foreign COMDATs (retail keeps those in Application.cpp),
-// and the D2s, absent from retail, are discarded.
+// CGameFactory::createMaterial) is kept_weak. The two factory D1s are
+// uncredited foreign COMDATs (retail keeps those in Application.cpp), and the
+// D2s, absent from retail, are discarded; `used` on the inline destructors
+// keeps the D2s in the form that the harness discards.
+//
+// Built with -fno-data-sections: retail addresses both name arrays from one
+// anchor. Strings that the linker shares with other files are named arrays in
+// sections of their own.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -45,6 +47,11 @@ struct enable_if : public enable_if_c<Cond::value, T> {
 template <class T>
 class intrusive_ptr {
 public:
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
     intrusive_ptr(T* p) : px(p)
     {
         if (px)
@@ -55,7 +62,19 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* temporary = px;
+        px = other.px;
+        other.px = temporary;
+    }
     T* operator->() const { return px; }
+    T* get() const { return px; }
 
 private:
     T* px;
@@ -120,6 +139,7 @@ struct SColor {
 
 class CMaterialRenderer {
 public:
+    int referenceCount; // +0
     unsigned char getTechniqueID(const char* name) const;
     unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
 };
@@ -146,6 +166,11 @@ public:
     unsigned char technique;     // +8
 };
 
+inline void intrusive_ptr_add_ref(CMaterialRenderer* renderer)
+{
+    ++renderer->referenceCount;
+}
+
 void intrusive_ptr_add_ref(CMaterial* material);
 void intrusive_ptr_release(CMaterial* material);
 }
@@ -155,7 +180,7 @@ class IMesh : public IReferenceCounted {
 public:
     virtual IMesh* clone() const = 0;
     virtual unsigned getMeshBufferCount() const = 0;
-    virtual IMeshBuffer* getMeshBuffer(unsigned index) const = 0;
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned index) const = 0;
     virtual const boost::intrusive_ptr<video::CMaterial>& getMaterial(unsigned index) const = 0;
     virtual const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>&
         getMaterialVertexAttributeMap(unsigned index) const = 0;
@@ -167,10 +192,30 @@ public:
 };
 }
 
+namespace res {
+struct String;
+template <class T> class vector;
+}
+
 namespace collada {
+class CColladaFactory;
 class CColladaDatabase;
 struct SController;
 class CRootSceneNode;
+struct SLibraryAnimationClips;
+struct SLight;
+class SEffectList;
+struct SInstanceMaterial;
+struct SGeometry {
+    const char* id;   // +0
+    const char* name; // +4
+};
+struct SNode;
+struct SCamera;
+struct SInstanceModularSkin;
+struct SCoronas;
+struct SEmitter;
+struct SForce;
 enum E_PREPARE_BUFFER_STEP {};
 
 struct STextureSource {
@@ -187,6 +232,45 @@ struct SEffectParameter {
     int type;                        // +0x08
     unsigned char unknownC[0x14 - 0xc];
     SImageRef** image;               // +0x14
+};
+
+struct SRenderPass {
+    unsigned char unknown0[0x58];
+    unsigned int flags;              // +0x58
+
+    bool isBlended() const { return (flags >> 19) & 1; }
+};
+
+struct STechnique {
+    unsigned char unknown0[8];
+    SRenderPass* pass;               // +0x08
+};
+
+struct SEffect {
+    unsigned char unknown0[4];
+    const char* name;                // +0x04
+    unsigned char unknown8[4];
+    STechnique* technique;           // +0x0c
+    int parameterCount;              // +0x10
+    SEffectParameter* parameters;    // +0x14
+
+    int getParameterCount() const { return parameterCount; }
+    const SEffectParameter& getParameter(int index) const { return parameters[index]; }
+};
+
+class CColladaDatabase {
+public:
+    static CColladaFactory DefaultFactory;
+
+    CColladaDatabase(const char* file, CColladaFactory* factory);
+    ~CColladaDatabase();
+    boost::intrusive_ptr<video::CMaterialRenderer> constructEffect(video::IVideoDriver* driver,
+                                                                   const char* name,
+                                                                   CRootSceneNode* root) const;
+
+private:
+    void* unknown0;
+    void* unknown4;
 };
 
 struct SMaterial {
@@ -222,7 +306,7 @@ public:
     virtual ~CMorphingMesh();
     virtual scene::IMesh* clone() const;
     virtual unsigned getMeshBufferCount() const;
-    virtual scene::IMeshBuffer* getMeshBuffer(unsigned index) const;
+    virtual boost::intrusive_ptr<scene::IMeshBuffer> getMeshBuffer(unsigned index) const;
     virtual const boost::intrusive_ptr<video::CMaterial>& getMaterial(unsigned index) const;
     virtual const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>&
         getMaterialVertexAttributeMap(unsigned index) const;
@@ -248,13 +332,72 @@ class CColladaFactory {
 public:
     CColladaFactory() {}
     virtual ~CColladaFactory();
+    virtual void* createAnimator(const CColladaDatabase& database, SLibraryAnimationClips* clips);
+    virtual void* createLight(const CColladaDatabase& database, SLight* light);
+    virtual void getAdditionalEffects(const CColladaDatabase& database, SEffect* effect,
+                                      SEffectList& effects);
+    virtual const char* getEffectName(const CColladaDatabase& database, const char* material,
+                                      const char* name);
+    virtual void createMaterialRenderer(const CColladaDatabase& database, video::IVideoDriver* driver,
+                                        SEffect* effect, CRootSceneNode* root);
+    virtual boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(
+        const CColladaDatabase& database, video::IVideoDriver* driver, SEffect* effect,
+        const char* technique, const char* profile, CRootSceneNode* root);
     virtual boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase& database,
                                                                   video::IVideoDriver* driver,
                                                                   SMaterial* material,
                                                                   CRootSceneNode* root);
+    virtual void* createMaterialVertexAttributeMap(const CColladaDatabase& database,
+                                                   SInstanceMaterial* material,
+                                                   const boost::intrusive_ptr<IMesh>& mesh,
+                                                   const boost::intrusive_ptr<video::CMaterial>& renderer,
+                                                   unsigned int index, bool flag);
+    virtual int getVertexBufferConfig(const CColladaDatabase& database, SGeometry* geometry);
+    virtual int getIndexBufferConfig(const CColladaDatabase& database, SGeometry* geometry);
+    virtual bool isSharingMeshBuffers(const CColladaDatabase& database, SGeometry* geometry);
+    virtual boost::intrusive_ptr<IMesh> createGeometry(const CColladaDatabase& database,
+                                                       video::IVideoDriver* driver,
+                                                       SGeometry* geometry);
+    virtual boost::intrusive_ptr<IMesh> createMorph(const CColladaDatabase& database,
+                                                    video::IVideoDriver* driver,
+                                                    SController* controller, CRootSceneNode* root);
+    virtual scene::ISceneNode* createNode(const CColladaDatabase& database, SNode* node);
+    virtual scene::ISceneNode* createBillboard(const CColladaDatabase& database, SNode* node);
+    virtual scene::ISceneNode* createCameraNode(const CColladaDatabase& database, SCamera* camera);
+    virtual scene::ISceneNode* createMeshNode(const CColladaDatabase& database,
+                                              const boost::intrusive_ptr<IMesh>& mesh, void* data);
+    virtual scene::ISceneNode* createSkinNode(const CColladaDatabase& database,
+                                              const boost::intrusive_ptr<IMesh>& mesh, void* data);
+    virtual scene::ISceneNode* createModularSkinNode(const CColladaDatabase& database,
+                                                     const boost::intrusive_ptr<IMesh>& mesh,
+                                                     void* data);
     virtual scene::ISceneNode* createScene(const CColladaDatabase& database);
+    virtual void* createSkin(const CColladaDatabase& database, video::IVideoDriver* driver,
+                             SController* controller, CRootSceneNode* root);
+    virtual void* createModularSkin(const CColladaDatabase& database, SInstanceModularSkin* skin,
+                                    CRootSceneNode* root);
+    virtual void* createCoronas(const CColladaDatabase& database, video::IVideoDriver* driver,
+                                SCoronas* coronas, CRootSceneNode* root);
+    virtual void* createParticleSystem(const CColladaDatabase& database, video::IVideoDriver* driver,
+                                       SEmitter* emitter, res::vector<res::String>* names,
+                                       CRootSceneNode* root);
+    virtual void* createParticleSystemGravityForce(const CColladaDatabase& database, SForce* force);
+    virtual void* createParticleSystemWindForce(const CColladaDatabase& database, SForce* force);
+    virtual void* createParticleSystemDeflectorForce(const CColladaDatabase& database, SForce* force);
+    virtual scene::ISceneNode* getExternalLightSceneNode(
+        const CColladaDatabase& database, const boost::intrusive_ptr<const video::CMaterial>& material,
+        unsigned short id, unsigned int index, const char* name);
+    virtual scene::ISceneNode* getExternalLightSceneNode(
+        const CColladaDatabase& database,
+        const boost::intrusive_ptr<const video::CMaterialRenderer>& renderer, unsigned short id,
+        unsigned int index, const char* name);
 };
 }
+}
+
+namespace boost {
+template <>
+intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
 }
 
 // Setting a morph weight clamps it to 1.0, and only on change stores it and
@@ -277,7 +420,7 @@ public:
     bool dirty; // +0x40
 };
 
-static const char gameFactorySource[] =
+static const char gameFactorySource[] __attribute__((section(".rodata._ZL17gameFactorySource"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Utils\\CGameFactory.cpp";
 
 struct SPhonePerf {
@@ -287,13 +430,19 @@ struct SPhonePerf {
 
 extern bool gUseDynamicLights;
 extern SPhonePerf gPhonePerf;
+extern bool g_isLoadingBatch;
 
-// createMaterialRenderer (not matched) is the key function, so the vtable
-// and the header-inline destructors stay with it.
+// createMaterialRenderer is the key function of both factories, so this file emits their vtables.
 class CGameFactory : public glitch::collada::CColladaFactory {
 public:
     virtual __attribute__((used)) ~CGameFactory() {}
-    virtual void createMaterialRenderer();
+    virtual boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SEffect* effect, const char* technique, const char* profile,
+        glitch::collada::CRootSceneNode* root);
+    virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root);
 };
 
 class CLightFactory : public glitch::collada::CColladaFactory {
@@ -301,11 +450,17 @@ public:
     CLightFactory(bool morph);
     virtual __attribute__((used)) ~CLightFactory() {}
     static CLightFactory* getInstance(); // emitted by Application.cpp
-    virtual void createMaterialRenderer();
+    virtual boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SEffect* effect, const char* technique, const char* profile,
+        glitch::collada::CRootSceneNode* root);
     virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
         const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
         glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root);
-    virtual boost::intrusive_ptr<CCarMorphingMesh> createMorph(
+    virtual boost::intrusive_ptr<glitch::collada::IMesh> createGeometry(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SGeometry* geometry);
+    virtual boost::intrusive_ptr<glitch::collada::IMesh> createMorph(
         const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
         glitch::collada::SController* controller, glitch::collada::CRootSceneNode* root);
     virtual glitch::scene::ISceneNode* createScene(const glitch::collada::CColladaDatabase& database);
@@ -372,36 +527,8 @@ glitch::scene::ISceneNode* CLightFactory::createScene(const glitch::collada::CCo
     return glitch::collada::CColladaFactory::createScene(database);
 }
 
-// The object-type prefixes sit in two retail string blocks, so each is a named array.
-static const char kCar[] = "car_";
-static const char kChar[] = "char_";
-static const char kBoat[] = "boat_";
-static const char kBike[] = "bike_";
-static const char kHeli[] = "heli_";
-static const char kGun[] = "gun_";
-static const char kMetro[] = "metro_";
-
-// The light factory when the scene name has one of the prefixes at its start or
-// after a '/', otherwise null.
-glitch::collada::CColladaFactory* GetFactoryFromName(const char* name)
-{
-    const char* prefixes[] = {kCar, kChar, kBoat, kBike, kHeli, kGun, kMetro};
-    for (int i = 0; i < 7; ++i) {
-        const char* match = strstr(name, prefixes[i]);
-        if (match && (match == name || match[-1] == '/'))
-            return CLightFactory::getInstance();
-    }
-    return 0;
-}
-
-CCarMorphingMesh::CCarMorphingMesh(const glitch::collada::CColladaDatabase& database,
-                                   glitch::video::IVideoDriver* driver,
-                                   glitch::collada::SController& controller,
-                                   glitch::collada::CRootSceneNode* root)
-    : glitch::collada::CMorphingMesh(database, driver, controller, root)
-{
-    dirty = true;
-}
+// GCC emits the functions from here to GetFactoryFromName in the reverse order. This source order
+// gives the string literals and the two name arrays the order that they have in retail.
 
 enum { ESAMPLER_TEXTURE = 11 };
 
@@ -460,8 +587,154 @@ boost::intrusive_ptr<glitch::video::CMaterial> CLightFactory::createMaterial(
     return result;
 }
 
+enum { ESPT_SAMPLER = 2 };
+
+static const char kAlphaBlend[] __attribute__((section(".rodata._ZL11kAlphaBlend"))) =
+    "alphablend";
+static const char kOcean[] __attribute__((section(".rodata._ZL6kOcean"))) =
+    "ocean";
+static const char kWater[] __attribute__((section(".rodata._ZL6kWater"))) =
+    "water";
+static const char kGlowEffects[] __attribute__((section(".rodata._ZL12kGlowEffects"))) =
+    "gloweffects";
+static const char kAlphaTestFile[] __attribute__((section(".rodata._ZL14kAlphaTestFile"))) =
+    "./AlphaTest.bdae";
+
+inline bool usesName(const glitch::collada::SEffect* effect, const char* technique, const char* name)
+{
+    return strstr(effect->name, name) || strstr(technique, name);
+}
+
+// The test never fails where it is used and leaves no instruction. It keeps the base factory's call
+// out of the first block of its branch, so GCC does not predict the branch by that call.
+inline glitch::collada::SEffect* checkedEffect(glitch::collada::SEffect* effect)
+{
+    if (!effect)
+        return 0;
+    return effect;
+}
+
+inline bool bindsSampler(const glitch::collada::SEffect* effect)
+{
+    for (int i = 0; i < effect->getParameterCount(); ++i) {
+        if (effect->getParameter(i).type == ESPT_SAMPLER)
+            return true;
+    }
+    return false;
+}
+
+// While a batch loads, an effect without the pass flag and without one of the special names (in
+// the effect name or the technique) that binds a sampler gets the "AlphaTest" effect from
+// ./AlphaTest.bdae instead. So does every skybox effect with a sampler. glitch's collada factory
+// builds all other effects.
+boost::intrusive_ptr<glitch::video::CMaterialRenderer> CGameFactory::createMaterialRenderer(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SEffect* effect, const char* technique, const char* profile,
+    glitch::collada::CRootSceneNode* root)
+{
+    const char* names[] = {kAlphaBlend, kOcean, kWater, kGlowEffects};
+    bool keep = false;
+    glitch::collada::SRenderPass* pass = effect->technique->pass;
+    if (g_isLoadingBatch)
+        keep = pass->isBlended();
+    for (int i = 0; i < 4; ++i) {
+        if (usesName(effect, technique, names[i])) {
+            keep = true;
+            break;
+        }
+    }
+    const bool replace = strstr(effect->name, "skybox") || !keep;
+    if (replace) {
+        if (bindsSampler(effect)) {
+            glitch::collada::CColladaDatabase alphaTest(
+                kAlphaTestFile, &glitch::collada::CColladaDatabase::DefaultFactory);
+            boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+                alphaTest.constructEffect(driver, "AlphaTest", 0);
+            return renderer;
+        }
+    }
+    {
+        glitch::collada::SEffect* checked = checkedEffect(effect);
+        boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+            glitch::collada::CColladaFactory::createMaterialRenderer(database, driver, checked,
+                                                                     technique, profile, root);
+        return renderer;
+    }
+}
+
+// On phones that are not in low-performance mode, effects for car textures and Johnny's character
+// that bind two or three samplers get the "CarEnvMap" effect from ./car_env_mat_iphone3g.bdae
+// instead. glitch's collada factory builds every other effect.
+boost::intrusive_ptr<glitch::video::CMaterialRenderer> CLightFactory::createMaterialRenderer(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SEffect* effect, const char* technique, const char* profile,
+    glitch::collada::CRootSceneNode* root)
+{
+    if (!gPhonePerf.lowPerformance) {
+        const bool isCar = strstr(effect->name, "car_texture") || strstr(technique, "car_texture") ||
+                           strstr(effect->name, "char_johnny") || strstr(technique, "char_johnny");
+        int samplers = 0;
+        for (int i = 0; i < effect->getParameterCount(); ++i) {
+            if (effect->getParameter(i).type == ESPT_SAMPLER)
+                ++samplers;
+        }
+        if ((samplers == 2 || samplers == 3) && isCar) {
+            glitch::collada::CColladaDatabase environment(
+                "./car_env_mat_iphone3g.bdae", &glitch::collada::CColladaDatabase::DefaultFactory);
+            boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+                environment.constructEffect(driver, "CarEnvMap", 0);
+            return renderer;
+        } else {
+            // Written out twice, as in retail; the compiler merges the two calls after placing
+            // the isCar test.
+            return glitch::collada::CColladaFactory::createMaterialRenderer(database, driver, effect,
+                                                                            technique, profile, root);
+        }
+    }
+    return glitch::collada::CColladaFactory::createMaterialRenderer(database, driver, effect,
+                                                                    technique, profile, root);
+}
+
+// The object-type prefixes sit in two retail string blocks, so each is a named array.
+static const char kCar[] __attribute__((section(".rodata._ZL4kCar"))) =
+    "car_";
+static const char kChar[] __attribute__((section(".rodata._ZL5kChar"))) =
+    "char_";
+static const char kBoat[] __attribute__((section(".rodata._ZL5kBoat"))) =
+    "boat_";
+static const char kBike[] __attribute__((section(".rodata._ZL5kBike"))) =
+    "bike_";
+static const char kHeli[] __attribute__((section(".rodata._ZL5kHeli"))) =
+    "heli_";
+static const char kGun[] __attribute__((section(".rodata._ZL4kGun"))) =
+    "gun_";
+static const char kMetro[] __attribute__((section(".rodata._ZL6kMetro"))) =
+    "metro_";
+
+// The light factory when the scene name has one of the prefixes at its start or
+// after a '/', otherwise null.
+glitch::collada::CColladaFactory* GetFactoryFromName(const char* name)
+{
+    const char* prefixes[] = {kCar, kChar, kBoat, kBike, kHeli, kGun, kMetro};
+    for (int i = 0; i < 7; ++i) {
+        const char* match = strstr(name, prefixes[i]);
+        if (match && (match == name || match[-1] == '/'))
+            return CLightFactory::getInstance();
+    }
+    return 0;
+}
+
+CCarMorphingMesh::CCarMorphingMesh(const glitch::collada::CColladaDatabase& database,
+                                   glitch::video::IVideoDriver* driver,
+                                   glitch::collada::SController& controller,
+                                   glitch::collada::CRootSceneNode* root)
+    : glitch::collada::CMorphingMesh(database, driver, controller, root)
+{
+    dirty = true;
+}
+
 // Builds a 68-byte CCarMorphingMesh through the tagged allocator.
-boost::intrusive_ptr<CCarMorphingMesh> CLightFactory::createMorph(
+boost::intrusive_ptr<glitch::collada::IMesh> CLightFactory::createMorph(
     const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
     glitch::collada::SController* controller, glitch::collada::CRootSceneNode* root)
 {
@@ -561,4 +834,213 @@ MaterialMap mapTexMat;
 void ClearMapTexMat()
 {
     mapTexMat.clear();
+}
+
+// The vertex stream and buffer views below are partial. Slot numbers and field names are inferred
+// from use; setStream and unmap are inline here.
+namespace glitch {
+namespace core {
+template<class T> class vector2d {
+public:
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector2d& other) : X(other.X), Y(other.Y) {}
+    vector2d& operator=(const vector2d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    T X, Y;
+};
+typedef vector2d<float> vector2df;
+}
+namespace video {
+enum E_BUFFER_MAP_ACCESS { EBMA_READ = 3, EBMA_WRITE = 4 };
+class IBuffer : public IReferenceCounted {
+public:
+    virtual void slot3(); virtual void slot4(); virtual void slot5();
+    virtual void slot6(); virtual void slot7(); virtual void slot8();
+    virtual void commitMapped();   // +36
+    void* map(E_BUFFER_MAP_ACCESS access);
+    void reset(unsigned int size, void* data, bool own);
+    void unmap()
+    {
+        unsigned int count = mapState & 0x1f;
+        if (count > 1) {
+            mapState = (mapState & ~0x1f) | (count - 1);
+            return;
+        }
+        if (flags22 & 0x20)
+            commitMapped();
+        mapState = 0;
+    }
+    unsigned char unknown8[0x16 - 8];
+    unsigned char flags22;    // +0x16
+    unsigned char mapState;   // +0x17: low 5 bits = map count
+};
+
+template<E_BUFFER_MAP_ACCESS Access>
+class SMapBuffer {
+public:
+    explicit SMapBuffer(const boost::intrusive_ptr<IBuffer>& buffer)
+        : Buffer(buffer), Data(buffer->map(Access))
+    {
+    }
+    ~SMapBuffer()
+    {
+        if (Data)
+            Buffer->unmap();
+    }
+    void* get() const { return Data; }
+
+private:
+    boost::intrusive_ptr<IBuffer> Buffer;
+    void* Data;
+};
+
+namespace detail {
+struct SVertexAttributeTypeInspection {
+    static const unsigned char ValueTypeSize[];
+};
+}
+
+struct SVertexStream {
+    template<class T> const T& getElement(const void* data, unsigned int index) const
+    {
+        return *reinterpret_cast<const T*>(static_cast<const char*>(data) + index * stride);
+    }
+
+    boost::intrusive_ptr<IBuffer> buffer;   // +0
+    unsigned int offset;                    // +4
+    unsigned short unknown8;
+    unsigned short valueType;               // +0xa
+    unsigned short componentCount;          // +0xc
+    unsigned short stride;                  // +0xe
+};
+
+// Maps the data of one vertex stream. unmap() can end the mapping before the end of the scope.
+template<E_BUFFER_MAP_ACCESS Access>
+class SMapVertexStream {
+public:
+    explicit SMapVertexStream(const SVertexStream* stream)
+        : Stream(stream), Data(static_cast<unsigned char*>(stream->buffer->map(Access)) + stream->offset)
+    {
+    }
+    ~SMapVertexStream() { unmap(); }
+    void unmap()
+    {
+        if (Data) {
+            Stream->buffer->unmap();
+            Data = 0;
+        }
+    }
+    const void* get() const { return Data; }
+
+private:
+    const SVertexStream* Stream;
+    unsigned char* Data;
+};
+
+struct SVertexStreamData {
+    SVertexStreamData(const boost::intrusive_ptr<IBuffer>& buffer, unsigned int offset,
+                      unsigned int valueType, unsigned short componentCount,
+                      unsigned short stride)
+        : buffer(buffer), offset(offset), valueType(valueType),
+          componentCount(componentCount), stride(stride)
+    {
+    }
+    boost::intrusive_ptr<IBuffer> buffer;
+    unsigned int offset;
+    unsigned int valueType;
+    unsigned short componentCount;
+    unsigned short stride;
+};
+
+class CVertexStreams {
+public:
+    void updateHomogeneityInternal(bool force);
+    void setStream(unsigned int index, const SVertexStreamData& data)
+    {
+        SVertexStream& stream = getStreams()[index];
+        stream.buffer = data.buffer;
+        stream.offset = data.offset;
+        stream.valueType = data.valueType;
+        stream.componentCount = data.componentCount;
+        stream.stride = data.stride;
+        updateHomogeneityInternal(false);
+    }
+    int referenceCount;           // +0
+    unsigned int unknown4;
+    unsigned int vertexCount;     // +8
+    unsigned char streamCount;    // +0xc
+    unsigned char unknownD[0x14 - 0xd];
+
+    // The streams are stored behind the object.
+    SVertexStream* getStreams() { return reinterpret_cast<SVertexStream*>(this + 1); }
+};
+
+class IVideoDriver {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21();
+    virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size,
+                                                       void* data, bool own);   // +88
+};
+}
+
+namespace scene {
+class IMeshBuffer : public IReferenceCounted {
+public:
+    video::CVertexStreams* getVertexStreams() const { return vertexStreams; }
+private:
+    video::CVertexStreams* vertexStreams;   // +8
+};
+}
+}
+
+glitch::video::IVideoDriver* GetVideoDriver();
+
+static const char kCarBody[] __attribute__((section(".rodata._ZL8kCarBody"))) =
+    "car_body";
+
+// Geometry whose name contains "car_body" gets its own copy of vertex stream 1 of mesh buffer 0:
+// the first two floats of each vertex, packed in a new driver buffer.
+boost::intrusive_ptr<glitch::collada::IMesh> CLightFactory::createGeometry(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SGeometry* geometry)
+{
+    using namespace glitch::video;
+    boost::intrusive_ptr<glitch::collada::IMesh> mesh =
+        glitch::collada::CColladaFactory::createGeometry(database, driver, geometry);
+    if (strstr(geometry->name, kCarBody)) {
+        boost::intrusive_ptr<glitch::scene::IMeshBuffer> meshBuffer = mesh->getMeshBuffer(0);
+        glitch::scene::IMeshBuffer* const buffer = meshBuffer.get();
+        CVertexStreams* streams = buffer->getVertexStreams();
+        if (streams->streamCount > 1) {
+            SVertexStream* stream = &streams->getStreams()[1];
+            const int vertexCount = streams->vertexCount;
+            const unsigned short valueType = stream->valueType;
+            const unsigned int typeSize =
+                detail::SVertexAttributeTypeInspection::ValueTypeSize[valueType];
+            const unsigned short componentCount = stream->componentCount;
+            const unsigned int size = vertexCount * componentCount * typeSize;
+            const unsigned int stride = componentCount * typeSize;
+            SMapVertexStream<EBMA_READ> source(stream);
+            boost::intrusive_ptr<IBuffer> copy = GetVideoDriver()->createBuffer(0, 0, 0, 0, true);
+            copy->reset(size, CustomAlloc(size, gameFactorySource, 304, 2), true);
+            SMapBuffer<EBMA_WRITE> mapping(copy);
+            glitch::core::vector2df* destination = static_cast<glitch::core::vector2df*>(mapping.get());
+            for (int vertex = 0; vertex < vertexCount; ++vertex)
+                destination[vertex] =
+                    glitch::core::vector2df(stream->getElement<glitch::core::vector2df>(source.get(), vertex));
+            source.unmap();
+            const SVertexStreamData data(copy, 0, valueType, componentCount, stride);
+            buffer->getVertexStreams()->setStream(1, data);
+        }
+    }
+    return mesh;
 }

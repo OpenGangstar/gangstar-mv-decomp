@@ -1,4 +1,31 @@
-# Weapon::shoot(Character*, bool) (0x2c707c, 752 B) - nonmatching (basic-block placement)
+# Weapon::shoot(Character*, bool) (0x2c707c, 752 B) - nonmatching (4 bytes left, register pair)
+
+## Update 2026-12-25 (r29-w5, attempts 7 to 11)
+
+Best form: [WeaponShoot.patch](WeaponShoot.patch), against `src/game/combat/Weapon.cpp`. It gives 752 bytes with 4 different (0x1d4, 0x1e0, 0x1ea, 0x1ec). It replaces the
+earlier `WeaponShoot.cpp`; the sections below describe that file. Attempts: 11 in total, 5 on this visit.
+
+- Attempt 7: `goto done` with a user label in front of the last `return false`. 471 bytes, as before; the label block holds no statement and is removed before the
+  profile is made.
+- Attempt 8: a result variable and a `dry` flag, tested once at the end. The entry probability becomes 29%, but the result lives in r3 and not in r0. 748 bytes.
+- Attempt 9: the `dry` flag only, with `return true` in each branch and `return false` at the end. Retail's block order, all 28 blocks. 40 bytes.
+- Attempt 10: `CameraManager::getInstance()->camera` (field at +0). Retail loads this field; the old class returned the camera itself. 6 bytes.
+- Attempt 11: the same function in the real unit, with that file's classes. 4 bytes.
+
+Confirmed: the exit after `isReady` does not count as an early return because it goes to the shared test `if (dry && dryPending)` and not to the return block.
+Jump threading later sends it straight to `return false`. Only the call heuristic remains, 29%, which is the upper end of the range that the block-order simulator gave.
+
+What is left: the differences in Y and Z of `ray.end - shooter->GetPosition()` are in r9 and fp here and in fp and r9 in retail. The allocator removes the pseudo with
+the lowest priority first. The priority is the memory cost divided by 14 for Y and by 13 for Z. The cost here is 64 (block frequency 43 of 10000, rounded to 4), so both
+are 4, and the tie goes the wrong way. With a rounded frequency of 5, 6, 9 or 10, Y is lower than Z and retail's registers follow. This is derived from the allocator dump
+and has not been shown by a compile.
+
+So this block, the player's shot of types 12 and 13, needs a frequency of at least 50. It is 210 x 29% (delay test) x 71% (`isCurrentPlayer`). With an early return
+on the failing side of the delay test it would be 210 x 39% x 71% = 58. No natural form was found that has this and also keeps the 29% at the entry. Do not try other
+operand orders for the subtraction.
+
+
+## Earlier form
 
 miami_got_generic_v1 candidate. The size matches (752 B). The remaining difference is the placement
 of one block.

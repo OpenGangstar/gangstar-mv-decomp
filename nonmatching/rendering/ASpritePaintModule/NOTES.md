@@ -39,3 +39,15 @@ should fix the tail and leave the slot and the operand registers.
 Not examined beyond this note. The untried form named above would be a changed form, and the limit is reached. Attempts: 6, unchanged.
 
 Free recheck 2026-12-25 (not counted): ASprite.cpp.patch in today's tu-asprite: 1872/1868, 1186 differing bytes.
+
+## Visit r29-w6, 2026-12-25 (no attempt used, total stays at 6)
+
+Attempt 5 was rebuilt unchanged with dumps, as of commit 2915c62 (1868/1868, 171 differing bytes). The patch no longer applies to the present
+`ASprite.cpp` (4 of 11 hunks fail), which now has its own `CMatrix4`, `SColor` and `Renderer` views.
+
+The operand order of the matrix product follows the SSA numbers: GCC puts the lower number first. In the build all elements of the
+copied matrix are numbered before the elements of `s_global_transform`, because the product is inlined with its statements
+in order. In retail the elements 3, 4, 8, 12 and 14 of the copy have higher numbers than the elements they are multiplied with, and the other elements lower ones.
+The two scale products also have lower numbers than elements 4 and 5 of the global transform, and in the build higher ones.
+So retail gave out numbers that earlier passes had released, in an order that depends on what stood before the product. A form can only be chosen when the
+statements that release these numbers are known. That is not the case, so nothing was compiled.

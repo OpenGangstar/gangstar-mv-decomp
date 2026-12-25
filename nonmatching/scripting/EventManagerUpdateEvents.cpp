@@ -60,13 +60,16 @@ public:
     static void Println(const char* format, ...);
 };
 
-struct Button {
-    bool IsDown() const { return state & 1; }
-    bool WasDown() const { return state & 2; }
+// glf::SmplButton. SmplButton::UpdateFrame (0x511df4) shows the bit fields.
+struct SmplButton {
+    bool IsDown() const { return isDown; }
+    bool WasDown() const { return wasDown; }
 
-    unsigned short unobserved00;
-    unsigned char state;                    // +2
-    unsigned char unobserved03;
+    unsigned short value;                   // +0
+    unsigned short isDown : 1;              // +2
+    unsigned short wasDown : 1;
+    unsigned short isRepeating : 1;
+    unsigned short frames : 13;
 };
 
 struct Cursor {
@@ -101,8 +104,8 @@ public:
     enum Code { KeyA = 10, KeyF1 = 40, KeyF12 = 51, KeyNumpad0 = 56, KeyNumpad9 = 65 };
 
     unsigned char unobserved00[0x58];
-    Button keys[1];                         // +0x58
-    const Button& GetKey(Code k) const { return keys[k]; }
+    SmplButton keys[96];                    // +0x58, up to the mouse that follows
+    const SmplButton& GetKey(int k) const { return keys[k]; }
 };
 
 class Mouse : public InputDevice {
@@ -110,9 +113,9 @@ public:
     unsigned char unobserved00[0x14];
     InputPrimitiveArray<Cursor> cursors;    // +0x14
     unsigned char unobserved1c[0x60 - 0x1c];
-    Button left;                            // +0x60
-    Button wheelDown;                       // +0x64
-    Button wheelUp;                         // +0x68
+    SmplButton left;                        // +0x60
+    SmplButton wheelDown;                   // +0x64
+    SmplButton wheelUp;                     // +0x68
 };
 
 class InputManager {
@@ -142,44 +145,48 @@ void EventManager::updateEvents(glf::InputManager& inputManager)
 
     glitch::SEvent::SKeyInput input;
     for (int i = glf::Keyboard::KeyF1; i < glf::Keyboard::KeyF12; ++i) {
-        const glf::Button& key = keyboard.GetKey((glf::Keyboard::Code)(i));
+        const glf::SmplButton& key = keyboard.GetKey(i);
+        bool pressed = key.IsDown();
         input.Char = 0;
         input.Key = i - glf::Keyboard::KeyF1 + 0x70;
-        input.Shift = input.Control = false;
-        bool pressed = key.IsDown();
+        input.Control = false;
+        input.Shift = false;
         if (pressed || key.WasDown()) {
             input.PressedDown = pressed;
             console->onKeyboardEvent(input);
         }
     }
     for (int i = glf::Keyboard::KeyNumpad0; i < glf::Keyboard::KeyNumpad9; ++i) {
-        const glf::Button& key = keyboard.GetKey((glf::Keyboard::Code)(i));
-        input.Char = i - glf::Keyboard::KeyNumpad0 + '0';
-        input.Key = input.Char + 0x30;
-        input.Shift = input.Control = false;
+        const glf::SmplButton& key = keyboard.GetKey(i);
         bool pressed = key.IsDown();
+        input.Char = i - glf::Keyboard::KeyNumpad0 + '0';
+        input.Key = i - glf::Keyboard::KeyNumpad0 + 0x60;
+        input.Control = false;
+        input.Shift = false;
         if (pressed || key.WasDown()) {
             input.PressedDown = pressed;
             console->onKeyboardEvent(input);
         }
     }
     for (int i = '0'; i < '9'; ++i) {
-        const glf::Button& key = keyboard.GetKey((glf::Keyboard::Code)(i - '0'));
+        const glf::SmplButton& key = keyboard.GetKey(i - '0');
+        bool pressed = key.IsDown();
         input.Char = i;
         input.Key = i;
-        input.Shift = input.Control = false;
-        bool pressed = key.IsDown();
+        input.Control = false;
+        input.Shift = false;
         if (pressed || key.WasDown()) {
             input.PressedDown = pressed;
             console->onKeyboardEvent(input);
         }
     }
     for (int i = glf::Keyboard::KeyA; i < glf::Keyboard::KeyA + 'z' - 'a'; ++i) {
-        const glf::Button& key = keyboard.GetKey((glf::Keyboard::Code)(i));
-        input.Char = i - glf::Keyboard::KeyA + 'a';
-        input.Key = input.Char - 0x20;
-        input.Shift = input.Control = false;
+        const glf::SmplButton& key = keyboard.GetKey(i);
         bool pressed = key.IsDown();
+        input.Char = i - glf::Keyboard::KeyA + 'a';
+        input.Key = i - glf::Keyboard::KeyA + 'A';
+        input.Control = false;
+        input.Shift = false;
         if (pressed || key.WasDown()) {
             input.PressedDown = pressed;
             console->onKeyboardEvent(input);
@@ -190,11 +197,12 @@ void EventManager::updateEvents(glf::InputManager& inputManager)
         {39, 37}, {37, 39}, {38, 40}, {36, 38},     // left, right, down, up
     };
     for (int i = 0; i < 8; ++i) {
-        const glf::Button& key = keyboard.GetKey((glf::Keyboard::Code)(keys[i][0]));
+        const glf::SmplButton& key = keyboard.GetKey(keys[i][0]);
+        bool pressed = key.IsDown();
         input.Char = 0;
         input.Key = keys[i][1];
-        input.Shift = input.Control = false;
-        bool pressed = key.IsDown();
+        input.Control = false;
+        input.Shift = false;
         if (pressed || key.WasDown()) {
             input.PressedDown = pressed;
             console->onKeyboardEvent(input);

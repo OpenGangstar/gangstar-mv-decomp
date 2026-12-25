@@ -23,3 +23,18 @@ offset a priority of 2210 (cost 22104) and the random value 1989 (cost 19896), s
 random value has one more use, or its GOT offset is used in a colder block.
 
 Free recheck 2026-12-25 (not counted): `SpawnPointSpawnInstance.cpp` in today's `SpawnPoint.cpp`: 460/468, 334 differing bytes.
+
+## Round 29 (r29-w7, 0 attempts, 6 in total)
+
+The saved form was rebuilt in today's unit with dumps (460 of 468; the frame, the blocks and their order agree with retail). The missing 8 bytes
+are the copies for r8. Allocator priorities, with cost = 8 times the sum of the block frequencies of all references:
+
+| Value | References (frequency) | Cost |
+|---|---|---|
+| GOT offset of `s_metatypesSpawnCst` | definition and use in the first block (1000 each), use after the null check (763) | 22104 |
+| random value | definition and use in the first block (1000 each), test of bit 0 (487) | 19896 |
+
+The random value needs 2208 more, which is one more reference in a block with a frequency of at least 276. A search over the four branch
+probabilities before the null check found no set that keeps retail's block order and gives the test of bit 0 a higher frequency than the block
+after the null check. So the cause is an extra reference to the random value that leaves no instruction, and not a probability. No form that
+gives such a reference is known, so nothing was compiled.

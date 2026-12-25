@@ -36,3 +36,17 @@ Tried:
 - Retail has the `isFriendly` result and `doorSide = 2` out of line and `chooseDoor` inline. The probabilities behind this were not worked out, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `CharacterSetDestinationFromAIDestination.cpp` in today's `tu-character`: 292/292, 195 differing bytes.
+
+## Round 29 (r29-w2; 2 attempts, total 8)
+
+Both forms were compiled in today's `Character.cpp` with its own types (`destinationPending`, `doorIndex`, `m_driver`, `getClosestEntryPoint`). The
+saved source stays the best form (292 / 292, 195 differing).
+
+- Form 1: one `(isVehicle || isCharacter) && !sceneNode` test, nested `!= 1` and `!= 2` tests, `return` after a failed door choice, a named
+  `const vector3df door`. 300 / 292, 236 differing. The member copies and the two door tests are now like retail's.
+- Form 2: as form 1, with `if (doorIndex) { ... } else destinationPending = false;` and no `return`. 292 / 292, 223 differing.
+- Block layout, by simulation from form 1: the first ten blocks of retail need the door choice to fail with 50% or more (ours 39%) and
+  `isFriendly()` to be true with at most 50% (ours 50%). The vehicle tests, the door tests and the player test then need 71 to 86% (ours 51% for `!= 2` and
+  50% for the player test). In 150,000 sampled combinations none gave retail's tail, where `doorIndex = 2` and `getDoorPosition()` come after the position branch.
+  So the flow graph itself differs, probably with separate `getDoorPosition()` calls that were merged later.
+- Next: work out a form in which each door value has its own call and the shared tail is made by cross jumping. The round 7 switch (332 bytes) did not do this.

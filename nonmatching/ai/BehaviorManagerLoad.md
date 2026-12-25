@@ -21,3 +21,10 @@ pooled at 0x5b7d1c.
 
 In the allocator dump the GOT base (r156) has cost 13924 inside the first loop, more than the behaviour name (r147, 8324) and the
 `behaviors` pointer (r148, 8412), so it gets the low register. Retail needs the opposite. No source cause was found.
+
+## Round 29 (r29-w2): rebuilt with dumps, no new form compiled (total still 6)
+
+396 / 404, 273 differing bytes. The block order is already retail's; only the allocation differs (GOT base r7 instead of r8). The references to the GOT base in the
+loop weigh 7094 (address of "Player") plus 6873 (the five stores, at 50% each), against 13745 for the uses of the name, which are cheap moves. The base would
+lose r7 only if each store had less than about 25%, but then the block order would change, because retail has the second store inline after its
+test, which needs 50%. So the cause is not in the branch probabilities. Nothing else was found.

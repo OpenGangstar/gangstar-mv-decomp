@@ -59,6 +59,7 @@ void CarSounds::UpdateOnEngineSounds()
     float volume;
     float gain;
     int i;
+    int engineRpm;
     const int state = onFade->GetState();
     const int remaining = onFade->GetNbRemainingFades();
     if (state == 2 && remaining == 0) {
@@ -100,27 +101,29 @@ void CarSounds::UpdateOnEngineSounds()
                 previousUpper = upper;
                 continue;
             }
+            engineRpm = rpm;
         } else {
-            const bool outside = rpm < lower || rpm > upper;
-            if (outside) {
+            engineRpm = rpm;
+            if (upper < engineRpm || lower > engineRpm) {
                 previousUpper = upper;
                 continue;
             }
         }
-        pitch = static_cast<float>(rpm) / static_cast<float>(reference);
-        if (rpm < lower)
+        pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
+        if (engineRpm < lower)
             volume = 0.0f;
-        else if (rpm < previousUpper)
-            volume = InterpolateLinear(lower, previousUpper, rpm, 0.0f, gain);
-        else if (rpm < nextLower)
+        else if (engineRpm < previousUpper)
+            volume = InterpolateLinear(lower, previousUpper, engineRpm, 0.0f, gain);
+        else if (engineRpm < nextLower)
             volume = gain;
-        else if (rpm < upper)
-            volume = InterpolateLinear(nextLower, upper, rpm, gain, 0.0f);
+        else if (engineRpm < upper)
+            volume = InterpolateLinear(nextLower, upper, engineRpm, gain, 0.0f);
         else
             volume = 0.0f;
         if (!playing) {
             onEngineChannels[i] = s_SoundCallbacks.play(id, true, volume, pitch);
-        } else {
+        }
+        if (playing) {
             s_SoundCallbacks.setVolume(id, channel, volume);
             s_SoundCallbacks.setPitch(id, channel, pitch);
         }

@@ -423,6 +423,23 @@ public:
     bool isInCinematic() const;
 };
 
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    int isSoundPlaying(int sound);
+    int playEx(int sound, const Vector3* position, bool loop, float volume, int fadeMs, bool fade,
+               float pitch, void (*callback)());
+    void stop(int sound, int handle, float fadeMs);
+    void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
+    void fireAndForget(int sound, const Vector3& position)
+    {
+        fireAndForget(sound, &position, false, 0);
+    }
+
+    unsigned char unknown0[0x27c];
+    bool positionalOverride;        // +0x27c
+};
+
 class MenuManager {
 public:
     static MenuManager* getInstance();
@@ -603,6 +620,22 @@ struct WheelInfo {
     int surface;                            // 0x44
 };
 
+struct CarSoundParameters {
+    int mode;           // +0x00
+    bool trigger;       // +0x04
+    int rpm;            // +0x08
+    int load;           // +0x0c
+    unsigned int gear;  // +0x10
+    float scale;        // +0x14
+    int rpmCopyA;       // +0x18
+    int rpmCopyB;       // +0x1c
+};
+
+class CarSounds {
+public:
+    void Update(CarSoundParameters* parameters);
+};
+
 class Vehicle : public LevelObject, public MarkerInterface {
 public:
     Vehicle();
@@ -694,6 +727,34 @@ public:
     Character* getDriver() const { return driver; }
     void loadExplosion(const char* animation);
     void enableBackfaceCulling(bool enabled);
+    bool isAirborne() const;
+    bool hasAWheelDown() const;
+    bool isCompletelyGrounded() const;
+    void _adjustEnginePitch(unsigned int gear);
+    void stopSfx(int sound, bool& stopping)
+    {
+        if (!stopping) {
+            stopping = true;
+            SoundManager::getInstance()->stop(sound, -1, 500.0f);
+        }
+    }
+    void updateLoopSfx(int soundId, bool active, bool& stopping)
+    {
+        const int playing = SoundManager::getInstance()->isSoundPlaying(soundId);
+        if (!playing)
+            stopping = false;
+        if (!active) {
+            if (playing)
+                stopSfx(soundId, stopping);
+        } else if (!playing) {
+            SoundManager* sound = SoundManager::getInstance();
+            sound->positionalOverride = true;
+            sound->playEx(soundId, 0, true, 1.0f, 0, true, 1.0f, 0);
+            sound->positionalOverride = false;
+        } else if (wasAirborne) {
+            stopSfx(soundId, stopping);
+        }
+    }
     void CreateBody();
     void resetPreviousPos();
     void _setYaw(float radians);
@@ -731,16 +792,35 @@ public:
     unsigned char unknown184[0x18c - 0x184];
     float accelerationAmount;                   // +0x18c
     float brakeScale;                           // +0x190
-    unsigned char unknown194[0x1a9 - 0x194];
+    int gear;                                   // +0x194, -1 = held rpm
+    unsigned char unknown198[0x1a8 - 0x198];
+    bool noLandingSound;                        // +0x1a8
     bool engineOn;                              // +0x1a9
     unsigned char unknown1aa[0x1ac - 0x1aa];
     float brakeForce;                           // +0x1ac
     float minBrakeSpeed;                        // +0x1b0
-    unsigned char unknown1b4[0x210 - 0x1b4];
+    unsigned char unknown1b4[0x1d0 - 0x1b4];
+    CarSounds* carSounds;                       // +0x1d0
+    CarSoundParameters* carSoundParameters;     // +0x1d4
+    int idleSoundRpm;                           // +0x1d8
+    unsigned char unknown1dc[0x1e0 - 0x1dc];
+    int previousSoundRpm;                       // +0x1e0
+    int carSoundMode;                           // +0x1e4
+    bool carSoundTrigger;                       // +0x1e8
+    int soundMinimumRpm;                        // +0x1ec
+    int soundRpmRange;                          // +0x1f0
+    unsigned char unknown1f4[0x1f8 - 0x1f4];
+    float enginePitchSpeed;                     // +0x1f8
+    float soundMaximumSpeed;                    // +0x1fc
+    int previousSoundLoad;                      // +0x200
+    int soundLoadDuration;                      // +0x204
+    int soundLoadCountdown;                     // +0x208
+    float previousSoundGear;                    // +0x20c
     glitch::core::vector3df previousPosition;   // +0x210
     unsigned char unknown21c;
     bool jumping;                               // +0x21d
-    unsigned char unknown21e[0x225 - 0x21e];
+    unsigned char unknown21e[0x224 - 0x21e];
+    bool wasAirborne;                           // +0x224
     unsigned char keepEngine : 1;               // +0x225 bit 0
     unsigned char unknown225rest : 7;
     unsigned char unknown226[0x238 - 0x226];
@@ -760,7 +840,10 @@ public:
     float accelerationSQ;                       // +0x288
     unsigned char unknown28c[0x2a0 - 0x28c];
     float maxSpeed;                             // +0x2a0
-    unsigned char unknown2a4[0x3d4 - 0x2a4];
+    unsigned char unknown2a4[0x390 - 0x2a4];
+    bool skidSoundStopping;                     // +0x390
+    bool wheelieSoundStopping;                  // +0x391
+    unsigned char unknown392[0x3d4 - 0x392];
     float unknown3d4;                           // +0x3d4
     float spinAngle;                            // +0x3d8
     unsigned char unknown3dc[0x3fc - 0x3dc];
@@ -980,6 +1063,23 @@ void Moto::Stop()
     if (driver && !driver->isDead() && !driver->chaseVehicle)
         driver->playAnimation(159, 1.0f, 0, 6, 125, 0);
     riderAccelerating = false;
+}
+
+void Moto::playDriveSfx(unsigned int gear)
+{
+    const bool enabled = (flags & 0x10) && getDriver() == Player::s_player;
+    if (!enabled)
+        return;
+    updateLoopSfx(299, driftAmount > 0.0f && isCompletelyGrounded(), skidSoundStopping);
+    updateLoopSfx(282, (flags & 2) && (wheels[0].skidding || wheels[1].skidding) && controlMode == 1, wheelieSoundStopping);
+    if (isAirborne() && !noLandingSound)
+        wasAirborne = true;
+    if (wasAirborne && hasAWheelDown()) {
+        wasAirborne = false;
+        SoundManager::getInstance()->fireAndForget(getSmallImpactSound(), GetPosition());
+    }
+    if (gear > 1)
+        _adjustEnginePitch(gear);
 }
 
 void Moto::_processBrake(int)
@@ -1341,6 +1441,60 @@ void Moto::spinWheels(float dt)
         wheels[0].node->setRotation(steering * spin);
     else
         wheels[0].node->setRotation(spin);
+}
+
+void Moto::UpdateCarSounds()
+{
+    carSoundParameters->mode = carSoundMode;
+    const int mode = carSoundMode;
+
+    if (mode == 1) {
+        if (unknown450) {
+            carSoundParameters->rpm = idleSoundRpm;
+            previousSoundLoad = 1;
+        } else {
+            carSoundParameters->rpm =
+                static_cast<int>((enginePitchSpeed / soundMaximumSpeed) * soundRpmRange) + soundMinimumRpm;
+        }
+        carSoundParameters->trigger = carSoundTrigger;
+        if (gear != -1) {
+            carSoundParameters->gear = gear;
+        } else {
+            carSoundParameters->gear = 1;
+            carSoundParameters->rpm = previousSoundRpm;
+        }
+
+        if (soundLoadCountdown || unknown450) {
+            carSoundParameters->load = previousSoundLoad;
+        } else {
+            if (previousSoundGear != static_cast<float>(gear) || !(flags & 1u) ||
+                carSoundParameters->rpm == 0 || carSoundTrigger)
+                carSoundParameters->load = 0;
+            else if (flags & 1u)
+                carSoundParameters->load = mode;
+            else
+                carSoundParameters->load = previousSoundLoad;
+            if (previousSoundLoad != carSoundParameters->load)
+                soundLoadCountdown = soundLoadDuration;
+        }
+        if (gear == -1)
+            carSoundParameters->load = 0;
+        if (--soundLoadCountdown < 0)
+            soundLoadCountdown = 0;
+
+        carSoundParameters->scale = 1.0f;
+        carSoundParameters->rpmCopyB = carSoundParameters->rpm;
+        carSoundParameters->rpmCopyA = carSoundParameters->rpm;
+        carSounds->Update(carSoundParameters);
+        previousSoundGear = static_cast<float>(gear);
+        previousSoundRpm = carSoundParameters->rpm;
+        previousSoundLoad = carSoundParameters->load;
+        if (carSoundTrigger)
+            carSoundTrigger = false;
+    } else if (mode == 2) {
+        carSounds->Update(carSoundParameters);
+        carSoundMode = 0;
+    }
 }
 
 void Moto::ResetBodyPosition()

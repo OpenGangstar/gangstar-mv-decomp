@@ -37,3 +37,25 @@ retail's order for many combinations in which that block has 500 to 3655. The gu
 threaded, unlike `widget != ... || event != 1`. No source with a fitting probability was derived. Attempts: 6.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/ui/MenusInGameMenuNotify.cpp` in today's `tu-menu-state`: 252/252, 41 differing bytes.
+
+## Round 29 (r29-w8): two attempts, 8 in total, parked
+
+| # | Form | Result |
+| --- | --- | --- |
+| 7 | two separate guards: `if (widget != ...) return false; if (event != 1) return false;` | 252 bytes, the same 41 differ |
+| 8 | first guard, then `switch (event) { case 1: ...; return true; } return false;` | 252 bytes, more differences (the `movs r0, #1` block moves too) |
+
+Both forms remove the threading and give consistent frequencies, so stale frequencies are not the whole cause. The simulator
+(`rollout/bbro-sim`) gives retail's order only when the block with the two calls has a frequency of about 510 to 690. Then its
+trace starts one round earlier, and the block of sound 1734 is not raised as a successor of a finished trace. The measured values:
+
+| Form | first guard | second guard | body frequency |
+| --- | --- | --- | ---: |
+| `\|\|` (saved form) | pointer 85% | nonequal 72% | 420, later blocks stale |
+| 7 | pointer and early return 78.4% | nonequal, call and early return 80.1% | 430 |
+| 8 | pointer and early return 78.4% | call and early return 61% | 843 |
+
+Combinations of GCC's heuristics that fit are 78.4% with 71% or 72% (the second guard without the early-return prediction), and
+85% with 61% or 62% (the first guard without it). The early-return prediction is made for every edge that goes straight to
+the return block unless that block is next in the layout. No ordinary source form is known in which only one of the two guards gets it.
+Next: look for a form in which one of the guards does not lead straight to the return block when the `profile` pass runs.

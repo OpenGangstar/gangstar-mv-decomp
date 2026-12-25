@@ -96,6 +96,7 @@ template <class T> class vector3d {
 public:
     vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
 
     vector3d operator+(const vector3d& other) const
     {

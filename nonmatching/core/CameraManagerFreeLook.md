@@ -51,3 +51,31 @@ There is no complete proposal because of the block order. The first two changes 
 with the stop rule reached.
 
 Free recheck 2026-12-25 (not counted), `CameraManager::updateFreeLook` (0x351048): `CameraManagerFreeLook.cpp` in today's `tu-camera-manager`: 692/668, 443 differing bytes.
+
+## Round 29 (r29-w5, attempts 5 and 6, parked at the limit of 6)
+
+`CameraManagerFreeLook.patch` is the better form. It applies to `src/game/core/CameraManager.cpp` and uses that unit's own classes. It replaces the
+older `CameraManagerFreeLook.cpp`, which is in the history of this file.
+
+| Form | Size | Bytes that differ outside relocations | Change |
+| --- | --- | --- | --- |
+| 5 | 676 | 442 | the unit's vector class, the `crossProduct` of FollowCamera.cpp on a fresh `vector3df(0, 0, 1)`, the speed as a conditional expression in the argument list |
+| 6 | 672 | 395 | `vector3df up; up.set(0, 0, 1)`; `toSeconds(milliseconds)` for the product (inlined early, so without effect) |
+
+Settled:
+
+- The frame is retail's 108 bytes, and the cross product, the angle helper and the last part of the function are retail's.
+- The speed is computed inside the argument list: retail loads the virtual function before it tests the key.
+- **An inlined constructor hides a call from the profile pass.** On ARM a constructor returns `this` through a label that GCC treats as a user label. Blocks are not
+  merged over such a label. After `vector3df up(0, 0, 1)` the `getLookAt` call is therefore in a second block, and the call heuristic (29%) does not
+  apply to the test before it. With a default constructor and `set` the call is in the first block. The test is then 29% to 71%, and the first
+  `freeLook` test stands in line as in retail.
+
+Open:
+
+- The second `freeLook` test is at the end of the function. The simulator gives retail's order for the whole function when the key test before it is also 29%
+  to 71%, with 50% for the `freeLook` test itself. The call heuristic gives exactly that if the block with the speed product contains a call when the profile pass
+  runs, so a helper that is inlined late. A plain `toSeconds` is inlined early. What the helper is in retail is not known.
+- Registers: retail has `milliseconds` in sl, this form spills it. Look at it again when the block order is right.
+
+Attempts: 6.

@@ -54,3 +54,6 @@ class views; neither produced an object.
   in PhysicAttributes.cpp is changed; moving this function alone does not do it.
 
 Free recheck 2026-12-25 (not counted): `PhysicUpdateManagedBroadPhase.cpp` in today's `tu-physic-attributes`: 2828/2788 bytes, 2263 differing bytes.
+
+Round 29, 2026-12-25: not compiled (0 new attempts, 6 in total). The place of `numContacts` still depends on
+the order of the definitions in the unit, and no form is predicted to explain the 907 lines. Parked.

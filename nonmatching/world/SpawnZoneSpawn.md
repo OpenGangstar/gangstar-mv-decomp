@@ -32,3 +32,28 @@ Give memcpy its own clamped length and give the loop the separately computed one
 bound gets a later SSA version than `i`.
 
 Free recheck 2026-12-25 (not counted): `SpawnZoneSpawn.cpp` in today's `SpawnPoint.cpp`: 910/908, 643 differing bytes.
+
+## Round 29 (r29-w7, 4 attempts, 10 in total)
+
+The saved source now uses the names of today's unit. The zone tests the inherited `type` at +40, not the member at +72; with that corrected and
+nothing else changed the old form is a declaration fix and not an attempt.
+
+| Attempt | Form | Size | Result |
+|---|---|---|---|
+| 7 | both clamps through an inline `min_`, `physics` in a local before `Init` | 912 | the compares of `i` and the length have retail's operand order (the inlined helper gives the length a later SSA version) |
+| 8 (kept) | also the two achievement tests in an inline helper that returns bool | 908 | the block order is retail's everywhere |
+| 9 | also the police test as a nested `if` | 908 | the achievement block moves behind the player's last vehicle, unlike retail |
+| 10 | form 8 with both clamps on the raw count | 896 | the first clamp is laid out the other way round |
+
+Confirmed cause of the extra compare in the old form: `return` inside the loop is predicted as a loop exit (2%), and block reordering then copied
+the test of the wanted level behind the second achievement test. The simulator needs at least 39% for that edge. In a helper the edge leads to
+the end of the helper and gets the ordinary 39%.
+
+What is left in form 8:
+
+- After the object is found retail keeps `&info.rotation` in r7, the returned position in sl, and the offset 624 of the scene node in sl. Ours
+  has the position and the offset in r7 and the rotation in sl. The frequency of these blocks is 12 of 10000, so the allocator rounds all
+  reference frequencies to 1, and the costs are 40 for the offset, 32 for the rotation and 24 for the position. The rotation must come first.
+  At a frequency of 26 (form 9) the offset falls behind it, but the position moves ahead.
+- Retail spills the surface and keeps the physics object in fp and the triangle in r9. Ours spills the triangle.
+- In the first clamp retail sets the loop length to 64 before the memcpy length; ours sets them the other way round and reuses the register.

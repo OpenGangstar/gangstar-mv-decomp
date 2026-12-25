@@ -59,3 +59,35 @@ Attempts missing from the tables have no recorded size.
 Free recheck 2026-12-25 (not counted), `GS3DStuff::checkForDespawn` (0x291dec): `GS3DStuffProximityDespawn.cpp` in today's `tu-gs3dstuff`: 956/956, 55 differing bytes.
 
 Free recheck 2026-12-25 (not counted), `GS3DStuff::checkVehicleProximity` (0x29033c): `GS3DStuffProximityDespawn.cpp` in today's `tu-gs3dstuff`: 884/892, 651 differing bytes.
+
+## checkForDespawn, round 29 (2026-12-25): three forms, 9 attempts in total, parked
+
+A small file with only the classes that the function needs gives the same bytes as the unit, so forms can be tested without it.
+The kept form is still attempt 5. New facts:
+
+- `m_mayhemDisabled` (+0x1c) is a pointer; GS3DStuff::forceDespawn(int) proves it. Attempt 7 is attempt 5 with the pointer type:
+  the same bytes, because the joined value of the two driver tests keeps its 39 percent.
+- Attempt 8: `(m_flags & 0x80) || hasAnyFlag(0x810)` and the explosion test nested in the isVehicle branch. 952 bytes.
+  **All registers of both pairs are retail's**, but the second flag test and the last distance block move out of line.
+- Attempt 9: attempt 5 with only the nested explosion test. 964 bytes, the isVehicle block moves in front of the driver tests.
+
+So the explosion test has to stay in the joined condition, and the first flag test needs a probability between 0.333 (registers) and
+0.5 (block order; 0.5 puts the second flag test out of line). Attempt 5 gives 0.137, attempt 4 gives 0.28. The distance block must fall from
+687 to below 529: one more early return with 39 percent among the driver tests would do it (462).
+
+## checkVehicleProximity, round 29 (2026-12-25): one form, 7 attempts in total, parked
+
+A small file with the unit's `vector3d` (its copy constructor matters, it makes the returned vectors escape) gives the known
+884 bytes for attempt 6.
+
+Attempt 7 (kept): `isWithinRange(offset, range)` together with the single condition, and `CHudManager::s_hudManager` declared
+`static CHudManager* const`. 872 bytes; the lines that a diff marks fall from 230 to 121. Now right: the order of all three
+comparisons, the second `isDoorClear` directly after the first, everything after the loop.
+
+Left: the block that restores the previous nearest offset. Retail has it once out of line for the failed range and distance
+tests (0x288, after the shared return) and a copy of it, with a copy of the loop end, for the failed door and speed tests (0x20c). We have
+one block with both entries. In the block order pass this means: in retail the restoring block starts a trace only in the second round, so
+each edge into it from the three range tests and from the distance test has less than 40 percent, or a frequency below half of the
+function entry. Ours have 50 percent, because every `&&` with calls becomes a joined value. The register swaps in the loop
+(r7/r8, fp/r9) and the 20 missing bytes come from the missing copy. Next: a form in which these four tests are predicted true with
+more than 60 percent.

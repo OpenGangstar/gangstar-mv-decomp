@@ -26,7 +26,7 @@ All field copies, the switch on the engine type and the node setup are equal.
 | 6 | growth as a free function on references; local for the morphing record | 1488 | 120, same differences as form 3 |
 
 The frequency of the loop body decides difference 1: 9100 with a guard probability of 85% in form 6, 93.3% in
-form 5. See "Block order" in `VehicleUpdateNPCEngine.md`.
+form 5. See "Block order" in `docs/matches/Vehicle-updateNPCEngine-research.md`.
 
 ## Diagnosis, worker r21-d24 (no attempt used)
 
@@ -39,3 +39,19 @@ Form 3 was rebuilt unchanged in the current unit, whose vector helper has change
 - Differences 2 and 3 are unchanged. There is no proposal.
 
 Free recheck 2026-12-25 (not counted): `VehicleLoad.cpp` in today's `Vehicle.cpp`: 1484/1484, 209 differing bytes.
+
+## Diagnosis, round 29 (r29-w6, 2026-12-25): no attempt used, parked
+
+The saved form was rebuilt unchanged with dumps: 1484/1484, 215 differing bytes. The cause of difference 1 is not the back edge, as the
+previous diagnosis says, but the slow path of `push_back`:
+
+- `rotate_loop` in `bb-reorder.c` puts the block with the most frequent exit from the trace last. Here the edge to the slow path (15% of 9100 =
+  1365) beats the loop exit (9% = 819), so the loop is rotated behind the test `finish != endOfStorage`. In retail the bottom test is last, so
+  the edge to the slow path has to be below 819, a probability of less than 9%.
+- The pointer heuristic alone gives 15%. Together with the call heuristic it gives 6.7% (610), which also puts the slow path and
+  its `oldSize != 0` arm where retail has them. The call heuristic applies only if the first block of the slow path contains a call when the profile
+  is made. So `insertOverflow` was still a call at that time in the original, and was inlined later, by the IPA inliner.
+- Here `einline2` already inlines it, because it has one caller and its removal makes the unit smaller.
+  A next visit needs evidence for a reason why the original kept the call, for example a second caller in the unit. Load is the only
+  function of the retail unit with this growth code (the next one is in `DebugCamera::updateTouchInputs`).
+- `i = 0` stands before the guard in retail and behind it here.

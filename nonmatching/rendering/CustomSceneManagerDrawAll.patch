@@ -35,7 +35,6 @@ index 8cb77c74..973a4f5c 100644
        },
        "verification_mode": "miami_tu_v1",
 diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCustomSceneManager.cpp
-index fa25de95..b522c00e 100644
 --- a/src/game/rendering/CCustomSceneManager.cpp
 +++ b/src/game/rendering/CCustomSceneManager.cpp
 @@ -18,6 +18,73 @@
@@ -112,7 +111,7 @@ index fa25de95..b522c00e 100644
  namespace glitch {
  struct SEvent;
  
-@@ -40,6 +107,11 @@ namespace io {
+@@ -40,6 +107,11 @@
  class IAttributes;
  struct SAttributeReadWriteOptions;
  class IFileSystem;
@@ -124,7 +123,7 @@ index fa25de95..b522c00e 100644
  class IReadFile;
  class IWriteFile;
  
-@@ -52,6 +124,37 @@ public:
+@@ -52,6 +124,37 @@
  }
  
  namespace video {
@@ -162,7 +161,7 @@ index fa25de95..b522c00e 100644
  class IVideoDriver {
  public:
      virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
-@@ -63,10 +166,26 @@ public:
+@@ -63,10 +166,26 @@
      virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
      virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
      virtual void setOption(unsigned int option, bool enabled);   // slot 32
@@ -176,9 +175,10 @@ index fa25de95..b522c00e 100644
 +    virtual void slot61(); virtual void slot62();
 +    virtual void setDepthRange(float nearValue, float farValue); // slot 63
      bool getOption(unsigned int option) const { return (options & option) != 0; }
-+    void deleteAllDynamicLights();
- 
+-
 -    unsigned char unknown4[0x88 - 4];
++    void deleteAllDynamicLights();
++
 +    unsigned char unknown4[0x3c - 4];
 +    unsigned short maxLights;                                    // +0x3c
 +    unsigned char unknown3e[0x88 - 0x3e];
@@ -190,7 +190,7 @@ index fa25de95..b522c00e 100644
  };
  }
  namespace gui { class ICursorControl; class IGUIEnvironment; }
-@@ -79,17 +198,6 @@ inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
+@@ -79,17 +198,6 @@
  template <class T>
  inline const T clamp(const T& value, const T& low, const T& high) { return min_(max_(value, low), high); }
  
@@ -208,7 +208,7 @@ index fa25de95..b522c00e 100644
  template <typename T>
  struct dimension2d {
      dimension2d(T width, T height) : Width(width), Height(height) {}
-@@ -103,20 +211,265 @@ template <class T> void heapsort(T* array, int size);
+@@ -103,20 +211,265 @@
  }
  
  namespace std {
@@ -475,7 +475,7 @@ index fa25de95..b522c00e 100644
  namespace boost {
  template <class T>
  class intrusive_ptr {
-@@ -126,7 +479,12 @@ public:
+@@ -126,10 +479,25 @@
          if (px)
              intrusive_ptr_add_ref(px);
      }
@@ -489,30 +489,74 @@ index fa25de95..b522c00e 100644
      {
          if (px != 0)
              intrusive_ptr_release(px);
-@@ -167,12 +525,13 @@ public:
++    }
++    intrusive_ptr& operator=(const intrusive_ptr& other)
++    {
++        T* old = px;
++        px = other.px;
++        if (px)
++            intrusive_ptr_add_ref(px);
++        if (old)
++            intrusive_ptr_release(old);
++        return *this;
+     }
+     T* operator->() const { return px; }
+     T* get() const { return px; }
+@@ -139,6 +507,23 @@
+ }
+ 
+ namespace glitch {
++template <class T> class ISharedMemoryBlockHeader {
++public:
++    mutable int referenceCount;  // +0
++};
++template <class T> inline void intrusive_ptr_add_ref(const ISharedMemoryBlockHeader<T>* block)
++{
++    ++block->referenceCount;
++}
++template <class T> inline void intrusive_ptr_release(const ISharedMemoryBlockHeader<T>* block)
++{
++    if (--block->referenceCount == 0) {
++        T* object = const_cast<T*>(static_cast<const T*>(block));
++        object->~T();
++        ::operator delete(object);
++    }
++}
++
+ namespace video {
+ struct SRenderPass {
+     int unknown0;
+@@ -158,22 +543,14 @@
+     STechnique* techniques;      // +24
+ };
+ 
+-class CMaterial {
++class CMaterial : public ISharedMemoryBlockHeader<CMaterial> {
+ public:
+     ~CMaterial();
+     unsigned char getTechnique() const;
+ 
+-    int referenceCount;          // +0
      CMaterialRenderer* renderer; // +4
  };
  
 -// always_inline: setOcean inlines this release in retail, while the TU-wide
 -// inline limit keeps CLowResCitySceneManager D0 from inlining D1.
 -inline __attribute__((always_inline)) void intrusive_ptr_release(CMaterial* material)
-+inline void intrusive_ptr_add_ref(CMaterial* material) { ++material->referenceCount; }
-+inline void intrusive_ptr_release(CMaterial* material)
- {
+-{
 -    if (__builtin_expect(--material->referenceCount == 0, 0))
 -        delete material;
-+    if (--material->referenceCount == 0) {
-+        material->~CMaterial();
-+        ::operator delete(material);
-+    }
- }
+-}
  }
  
-@@ -187,12 +546,40 @@ enum E_SCENE_NODE_TYPE { ESNT_UNKNOWN };
+ namespace scene {
+@@ -187,12 +564,40 @@
  enum E_SCENE_NODE_RENDER_PASS { ESNRP_NONE };
  enum EMESH_WRITER_TYPE { EMWT_NONE };
  
 -class ISceneNode : public virtual io::IAttributeExchangingObject {
+-public:
+-    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7(int value);
 +struct SListHook {
 +    SListHook* next;
 +    SListHook* prev;
@@ -539,8 +583,7 @@ index fa25de95..b522c00e 100644
 +
 +// The child-list hook sits at +4, the node's own child list at +0xf0.
 +class ISceneNode : public virtual io::IAttributeExchangingObject, public SListHook {
- public:
--    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7(int value);
++public:
 +    virtual void slot4();  virtual void slot5(int value);  virtual void slot6();
 +    virtual void render(void* renderData);      // slot 7
      virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
@@ -552,10 +595,11 @@ index fa25de95..b522c00e 100644
      virtual void slot20(); virtual void slot21(); virtual void slot22();
      virtual void addChild(ISceneNode* child);   // slot 23
      virtual void slot24();
-@@ -209,8 +596,17 @@ public:
+@@ -209,7 +614,16 @@
      virtual void setSlot53(int value);          // slot 53
  
      ISceneNode* getSceneNodeFromUID(const char* uid);
+-};
 +    core::vector3d<float> getAbsolutePosition() const;
 +    bool isVisible() const { return (flags & 1) != 0; }
 +
@@ -563,14 +607,13 @@ index fa25de95..b522c00e 100644
 +    SChildList children;                        // +0xf0
 +    unsigned char unknownfc[0x11c - 0xfc];
 +    unsigned int flags;                         // +0x11c
- };
- 
-+inline ISceneNode* SChildIterator::operator*() const { return static_cast<ISceneNode*>(node); }
++};
 +
++inline ISceneNode* SChildIterator::operator*() const { return static_cast<ISceneNode*>(node); }
+ 
  class CBatchSceneNode : public ISceneNode {
  };
- 
-@@ -245,8 +641,53 @@ inline void intrusive_ptr_release(CBatchMesh* mesh) { mesh->drop(); }
+@@ -245,8 +659,53 @@
  
  class CSceneManager : public virtual io::IAttributeExchangingObject {
  public:
@@ -625,7 +668,7 @@ index fa25de95..b522c00e 100644
      typedef std::vector<SDefaultNodeEntry, core::SAllocator<SDefaultNodeEntry, memory::EMH_DEFAULT> >
          DefaultNodeArray;
      typedef std::vector<ISceneNode*, core::SAllocator<ISceneNode*, memory::EMH_DEFAULT> > SceneNodeArray;
-@@ -299,6 +740,39 @@ public:
+@@ -299,6 +758,39 @@
      virtual IMeshWriter* createMeshWriter(EMESH_WRITER_TYPE type);
  
      void setActiveCamera(ICameraSceneNode* camera);
@@ -665,7 +708,7 @@ index fa25de95..b522c00e 100644
  
      ISceneNode* root;                                    // +4
      unsigned char unknown8[0x14 - 8];
-@@ -307,21 +781,44 @@ public:
+@@ -307,21 +799,44 @@
      boost::intrusive_ptr<io::IFileSystem> fileSystem;    // +0x20
      gui::IGUIEnvironment* gui;                           // +0x24
      gui::ICursorControl* cursorControl;                  // +0x28
@@ -715,7 +758,7 @@ index fa25de95..b522c00e 100644
  void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
  
  inline void* operator new(unsigned int size, const char* file, int line, int hint)
-@@ -331,22 +828,45 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
+@@ -331,22 +846,45 @@
  
  void* operator new(unsigned int size, int hint, int flags, const char* file, int line);
  
@@ -764,7 +807,7 @@ index fa25de95..b522c00e 100644
  
  class CLowResCitySceneManager;
  
-@@ -367,8 +887,8 @@ public:
+@@ -367,8 +905,8 @@
  
      CLowResCitySceneManager* lowResCity;              // +0x28c
      bool needsRegistration;                           // +0x290
@@ -775,7 +818,7 @@ index fa25de95..b522c00e 100644
  };
  
  class CLowResCitySceneManager : public CCustomSceneManager {
-@@ -377,16 +897,16 @@ public:
+@@ -377,16 +915,16 @@
                              const boost::intrusive_ptr<glitch::io::IFileSystem>& fileSystem,
                              glitch::gui::ICursorControl* cursorControl, glitch::scene::IMeshCache* meshCache,
                              glitch::gui::IGUIEnvironment* gui);
@@ -796,7 +839,7 @@ index fa25de95..b522c00e 100644
      float nearPlane;                                  // +0x2b4
  };
  
-@@ -426,7 +946,10 @@ public:
+@@ -426,7 +964,10 @@
  };
  
  struct PhonePerformance {
@@ -808,7 +851,7 @@ index fa25de95..b522c00e 100644
      int lowResFarPlane;   // +16
  };
  
-@@ -478,7 +1001,7 @@ CCustomSceneManager::CCustomSceneManager(glitch::video::IVideoDriver* driver,
+@@ -478,7 +1019,7 @@
      : glitch::scene::CSceneManager(driver, fileSystem, cursorControl, meshCache, gui)
  {
      lowResCity = 0;
@@ -817,7 +860,7 @@ index fa25de95..b522c00e 100644
  }
  
  CLowResCitySceneManager::CLowResCitySceneManager(glitch::video::IVideoDriver* driver,
-@@ -495,7 +1018,7 @@ CLowResCitySceneManager::CLowResCitySceneManager(glitch::video::IVideoDriver* dr
+@@ -495,7 +1036,7 @@
  CLowResCitySceneManager* CCustomSceneManager::getLowResCitySceneManager()
  {
      if (!lowResCity)
@@ -826,7 +869,7 @@ index fa25de95..b522c00e 100644
              CLowResCitySceneManager(driver, fileSystem, cursorControl, meshCache, gui);
      return lowResCity;
  }
-@@ -509,12 +1032,12 @@ void CCustomSceneManager::setLowResCity(glitch::scene::ISceneNode* city)
+@@ -509,12 +1050,12 @@
  {
      if (lowResCity != 0)
          return;
@@ -842,7 +885,7 @@ index fa25de95..b522c00e 100644
              CCustomBatchGridSceneNode(glitch::core::dimension2d<unsigned int>(48, 48), 2, -1, mesh);
          lowResCity->root->addChild(grid);
          grid->drop();
-@@ -572,7 +1095,7 @@ __attribute__((noinline)) void renderDefaultNodeBatch(glitch::scene::CSceneManag
+@@ -572,7 +1113,7 @@
  void CLowResCitySceneManager::drawAllLowRes(glitch::scene::CSceneManager* source)
  {
      needsRegistration = true;
@@ -851,7 +894,7 @@ index fa25de95..b522c00e 100644
      unknown289 = false;
      if (!gDisplayLowRes)
          return;
-@@ -589,7 +1112,7 @@ void CLowResCitySceneManager::drawAllLowRes(glitch::scene::CSceneManager* source
+@@ -589,7 +1130,7 @@
          camera->setNearValue(farValue);
          camera->setFarValue(nearPlane);
          camera->slot4();
@@ -860,7 +903,7 @@ index fa25de95..b522c00e 100644
          setActiveCamera(camera);
          if (needsRegistration)
              registerSceneNodes(static_cast<glitch::scene::ISceneNode*>(0));
-@@ -599,10 +1122,196 @@ void CLowResCitySceneManager::drawAllLowRes(glitch::scene::CSceneManager* source
+@@ -599,10 +1140,199 @@
          camera->setNearValue(nearValue);
          camera->setFarValue(farValue);
          camera->slot4();
@@ -883,6 +926,9 @@ index fa25de95..b522c00e 100644
 +{
 +    if (nodes.size() == 0)
 +        return;
++    boost::intrusive_ptr<glitch::video::CMaterial> last(0);
++    for (unsigned int i = 0; i < nodes.size(); ++i)
++        last = nodes[i].node->getMaterial(0);
 +    manager->currentPass = 8;
 +    nodes.push_back(glitch::scene::CSceneManager::STransparentNodeEntry());
 +}

@@ -47,3 +47,15 @@ the guard part stay wrong. Together with the +0x200 order this points to a sourc
 inside the guard part, probably where `end` is computed. That form is not known, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/ai/NPCDebug.cpp` in today's `tu-npc`: 696/696, 68 differing bytes.
+
+## Round 29 (r29-w8): 2 attempts, attempts so far: 8
+
+| # | Form | Size | Result |
+| --- | --- | --- | --- |
+| 7 | the three guard conditions in a local `const bool` | 696 | same bytes as form 3 |
+| 8 | `if (gDebugGuard && guardRadius > 0.0f) { if (!isDead()) { ... } }` | 720 | blocks of the attack-range part move to the end, registers further away |
+
+In form 3 the `&&` with the call to `isDead` already gives a PHI, so form 7 changes nothing. The guard part has the frequency of the test of this
+PHI, 3900. Form 8 has no PHI and gives the guard part 927. The value that puts `driver` in r8 in the allocator simulation, 1000 to 1450, is between
+these two, and even there three values of the guard part were wrong. So the frequency alone is not the cause. The next thing to look
+for is still the +0x200 store order, that is, how `end` is computed.

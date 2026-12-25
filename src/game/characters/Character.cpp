@@ -6,8 +6,8 @@
 // Not selected here: Character D0 and its thunk (the deleting-destructor residual unit;
 // the D1/D2 bodies here are stand-ins) and the bespoke-profile units (blood puddles, free
 // blood, OnSpawn, remove collisions). Two file-local helpers stand at the retail addresses
-// of GCC IPA clones as got-tools local extras: the CMatrix4 copy constructor (byte-verified)
-// and rotationAroundZ (an uncredited stand-in for the quaternion::set(0, 0, z) clone).
+// of GCC IPA clones as byte-verified, uncredited got-tools local extras: the CMatrix4 copy
+// constructor and setAroundZ (the quaternion::set(0, 0, z) clone).
 //
 // Reconstructed from Miami retail assembly. Where an operation matches, names and shapes
 // follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -568,6 +568,7 @@ const float PI = 3.14159265359f;
 }
 extern bool gDebugPathFinding;
 extern bool gDebugCharacter;
+extern bool gDebugNPCCover;
 static const char kLeftHandWeaponNode[] = "l_h_weapon-node";
 static const char kRightHandWeaponNode[] = "r_h_weapon-node";
 extern "C" char* strstr(const char* text, const char* pattern);
@@ -604,7 +605,6 @@ static const int S_b2Vec2 = 0x0;
 static const int S_b2Body = 0x0;
 static const int S_Lock = 0x0;
 static const int S_Player = /*TODO*/ 0;
-static const int S_b2Shape = 0x0;
 static const int S_Weapon = 0x0;
 static const int S_Path = 0x0;
 static const int S_CameraManager = 0x0;
@@ -750,7 +750,7 @@ public:
     virtual const void* getTransformedBoundingBox() const;  // slot 13
     virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;  // slot 14
     virtual void setAbsoluteTransformation(core::CMatrix4<float>&);  // slot 15
-    virtual core::CMatrix4<float> getRelativeTransformation() const;  // slot 16
+    virtual const core::CMatrix4<float>& getRelativeTransformation() const;  // slot 16
     virtual void setRelativeTransformation(const core::CMatrix4<float>&);  // slot 17
     virtual void setVisible(bool);  // slot 18
     virtual int getID() const;  // slot 19
@@ -1055,7 +1055,8 @@ public:
         glitch::scene::ISceneNode* m_shadow;  // +0x2f0 character-on-despawn
         glitch::scene::ISceneNode* sceneNode__f62;  // +0x2f0 character-die
     };
-    unsigned char _g2f4[0x300 - 0x2f4];
+    glitch::scene::ISceneNode* m_eyeNode;  // +0x2f4 character-detect-intruder
+    unsigned char _g2f8[0x300 - 0x2f8];
     AnimatorTreeSelector* treeSelector;  // +0x300 character-aim
     AnimationManager::Clip m_currentClip;  // +0x304 character-set-animation
     union {
@@ -2177,6 +2178,12 @@ public:
     quaternion(float x, float y, float z) { set(x, y, z); }
     quaternion& set(float x, float y, float z);
     quaternion& normalize();
+    enum eRotationZ { ROTATION_Z };
+    quaternion(eRotationZ, float z);
+    quaternion(const CMatrix4<float>& matrix) { *this = matrix; }
+    quaternion& operator=(const CMatrix4<float>& matrix);
+    quaternion& operator=(const quaternion& other) { X = other.X; Y = other.Y; Z = other.Z; W = other.W; return *this; }
+    quaternion& operator*=(const quaternion& other) { return *this = other * *this; }
     quaternion operator*(const quaternion& other) const;
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
@@ -2520,6 +2527,8 @@ public:
     WeaponInfos* getWeaponInfos__f90() { return reinterpret_cast<WeaponInfos* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[80])(const_cast<LevelObject*>(this)); }  // slot 80, character-set-weapon
     void slot98__f62(int animation, float speed, bool flag, int layer, int priority, int extra) { return reinterpret_cast<void (*)(LevelObject*, int, float, bool, int, int, int)>((*reinterpret_cast<void* const* const*>(this))[98])(const_cast<LevelObject*>(this), animation, speed, flag, layer, priority, extra); }  // slot 98, character-die
     bool isEnabled() const;
+    bool isVisible() const { return sceneNode__f11 && (sceneNode__f11->flags & 1); }
+    bool isActive() const { return isVisible() && (!m_body || (objectFlags & 0x800)); }
     const CharacterDispatch__f8* dispatch__f8() const { return *reinterpret_cast<const CharacterDispatch__f8* const*>(this); }
     const LevelObjectDispatch__f13* dispatch__f13() const { return *reinterpret_cast<const LevelObjectDispatch__f13* const*>(this); }
     const LevelObjectDispatch__f15* dispatch__f15() const { return *reinterpret_cast<const LevelObjectDispatch__f15* const*>(this); }
@@ -2608,6 +2617,7 @@ public:
     const VehicleDispatch__f9* dispatch__f9() const { return *reinterpret_cast<const VehicleDispatch__f9* const*>(this); }
     const VehicleDispatch__f12* dispatch__f12() const { return *reinterpret_cast<const VehicleDispatch__f12* const*>(this); }
     void clearChase();
+    bool isRented() const { return flags & 0x10000; }
     void driveRecklessly()
         {
             const int speed = recklessSpeed;
@@ -2802,6 +2812,10 @@ inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
     return a.x * b.x + a.y * b.y;
 }
 
+struct b2Segment {
+    b2Vec2 p1, p2;
+};
+
 class b2Body {
 public:
     void SetXForm(const b2Vec2& position, float angle);
@@ -2811,6 +2825,7 @@ public:
     void* CreateShape(b2ShapeDef* def);
     void SetMassFromShapes();
     float GetAngle() const { return m_angle; }
+    const b2Vec2& GetPosition() const { return m_xf.position; }
     unsigned char _g4[0x4 - S_b2Body];
     b2XForm m_xf;  // +0x4 character-move-covered
     unsigned char _g1c[0x1c];
@@ -2897,6 +2912,16 @@ class IEventReceiver {
 public:
     virtual ~IEventReceiver() {}
     virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
+};
+
+// Names are ours. The type is an enum: with an int the range test in updatePhysic would let VRP skip the test for no fall.
+enum FallState {
+    FALL_NONE,
+    FALL_JUMP,
+    FALL_FREE,
+    FALL_LAND_SOFT,
+    FALL_LAND_HARD,
+    FALL_LAND_DEADLY
 };
 
 class Character : public LevelObject, public CharacterAnimator, public IEventReceiver {
@@ -3135,6 +3160,10 @@ public:
     void triggerSmallWaterSplash(float height);
     void shoot(bool held);
     void setNextAnimation2(int animation, float speed, bool loop, int blendIn, int blendOut);
+    void drawWeapon();
+    Character* getAttackableTarget();
+    LevelObject* detectIntruder();
+    void parkVehicle(const glitch::core::vector3d<float>& position, bool any);
     void onCombat();
     void allowCatchup();
     int getCoverIdleAnim() const;
@@ -3275,6 +3304,8 @@ public:
     void updateCameraOffset(float amount);
     static bool onMeleeHitAnimationEnd(Character* character, AnimationManager::Clip clip);
     void moveCovered(float x, float y);
+    static int getCoverPoint(b2Shape* shape, float& fraction, b2Vec2& point, b2Segment& segment, bool side, bool);
+    bool canMoveInCover(bool left) const;
     void showBloodPuddle(const glitch::core::vector3d<float>& position, bool idleDeath);
     void removeBloodPuddle();
     bool getNextWaypoint(glitch::core::vector3d<float>& out);
@@ -3427,7 +3458,7 @@ public:
         struct { unsigned char _pz484[0x4]; };
     };
     float unknown1160;  // +0x488
-    int state__f62;  // +0x48c character-die
+    FallState state__f62;  // +0x48c character-die
     float unknown1168;  // +0x490
     bool unknown1172;  // +0x494
     unsigned char _g498[0x3];
@@ -3969,7 +4000,9 @@ public:
     Character* character() { return (Character*)((unsigned char*)this + 4); }
     void delockTarget();
     void onObjectKilled(LevelObject* object);
-    unsigned char _g4f8[0x4f8 - S_Player];
+    unsigned char _g708[0x10];
+    Vehicle* lastUsedVehicle;  // +0x708
+    unsigned char _g4f8[0x4f8 - 0x14 - S_Player];
     b2FilterData__f47 collisionFilter;  // +0x4f8 character-visibility
     unsigned char _g554[0x56];
     b2Body* body;  // +0x554 character-visibility
@@ -3982,6 +4015,18 @@ public:
     unsigned char _g678[0x24];
     unsigned char _h67a[0x2];
     bool hasTarget;  // +0x67a character-physic-target-car
+};
+
+struct SpawnPoint {
+    int type;
+    glitch::core::vector3d<float> position;  // +4
+    glitch::core::quaternion rotation;       // +0x10
+};
+
+class SpawnZone {
+public:
+    static SpawnPoint* GetClosestSpawnPoint(const glitch::core::vector3d<float>& position, int type,
+        const LevelObject* object, bool any, bool water, bool air);
 };
 
 class SceneNodeManager {
@@ -4016,7 +4061,10 @@ public:
 
 class b2Shape {
 public:
-    unsigned char _g4[0x4 - S_b2Shape];
+    virtual void unknownSlot0();
+    virtual int TestSegment(const b2XForm& xf, float* lambda, b2Vec2* normal, const b2Segment& segment,
+                            float maxLambda) const;  // slot 1 (+4)
+
     int m_type;  // +0x4 character-move-covered
     b2Shape* m_next;  // +0x8 character-collisions-splash-kick
     b2Body* m_body;  // +0xc character-aoe-damage
@@ -4032,6 +4080,12 @@ class b2PolygonShape : public b2Shape {
 public:
     unsigned char _g28[0x10];
     b2OBB m_obb;  // +0x38 character-move-covered
+};
+
+class b2CircleShape : public b2Shape {
+public:
+    unsigned char _g28[0x8];
+    b2Vec2 m_localPosition;  // +0x30
 };
 
 struct b2AABB {
@@ -4250,6 +4304,10 @@ public:
     static void* FindAMesh(glitch::scene::ISceneNode* node);
     static unsigned int s_dt;
     static void draw3DLineBuffered(const Vector3& origin, const Vector3& endpoint, glitch::video::SColor color);
+    static void drawShape(b2Shape* shape, glitch::video::SColor color);
+    static void drawSegment(b2Segment segment, float height, glitch::video::SColor color);
+    static int TestSegment(const b2PolygonShape& shape, const b2XForm& xf, float* lambda, b2Vec2* normal,
+                           const b2Segment& segment, float maxLambda);
 };
 
 class WeaponManager {
@@ -4258,6 +4316,7 @@ public:
     static Weapon* createWeapon(int id);
     void lockWeapon(int weapon, WeaponInfos& infos);
     void unlockWeapon(int weapon, WeaponInfos& infos, bool notify);
+    bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
 };
 
 template<class T> class GameAllocator {};
@@ -4296,6 +4355,17 @@ private:
     _STLP_alloc_proxy<T> endOfStorage;
 };
 
+// push_back appends one element through this helper. The Character* vector calls the local clone
+// that retail made of _M_insert_overflow with the last three arguments constant (0x313c20).
+template<class T> void appendOverflow(vector<T, GameAllocator<T> >& v, T* position, const T& value)
+{
+    v._M_insert_overflow(position, value, __true_type(), 1, true);
+}
+static void insertCharacterOverflow(vector<Character*, GameAllocator<Character*> >& v, Character** position, Character* const& value);
+inline void appendOverflow(vector<Character*, GameAllocator<Character*> >& v, Character** position, Character* const& value)
+{
+    insertCharacterOverflow(v, position, value);
+}
 template<class T> class vector<T, GameAllocator<T> > {
 public:
     vector() : start(0), finish(0), endOfStorage(0) {}
@@ -4330,7 +4400,7 @@ public:
             *finish = value;
             ++finish;
         } else {
-            _M_insert_overflow(finish, value, __true_type(), 1, true);
+            appendOverflow(*this, finish, value);
         }
     }
     void _M_fill_insert(T* position, unsigned int count, const T& value);
@@ -4427,6 +4497,13 @@ template<class T> inline void vector<T, GameAllocator<T> >::_M_insert_overflow(T
 // Defined out of line in the retail unit.
 template<> void vector<const char*, GameAllocator<const char*> >::_M_insert_overflow(const char** position,
     const char* const& value, const __true_type& trivial, unsigned int count, bool atEnd);
+}
+
+namespace std {
+static __attribute__((noinline)) void insertCharacterOverflow(vector<Character*, GameAllocator<Character*> >& v, Character** position, Character* const& value)
+{
+    v._M_insert_overflow(position, value, __true_type(), 1, true);
+}
 }
 
 class AllInOneDefinition {
@@ -4541,6 +4618,7 @@ std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> > gAllInOnes[4];
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" float acosf(float);
+extern "C" float cosf(float);
 extern "C" float sqrtf(float);
 
 template<class T> void glitch::core::vector3d<T>::rotateXYBy(double degrees, const vector3d<T>& center)
@@ -4637,14 +4715,22 @@ inline quaternion& quaternion::set(float x, float y, float z)
 // Stand-in for the IPA-CP clone GCC makes of quaternion::set(0, 0, z) in the
 // retail TU (a LOCAL function at 0x313269, 200 bytes). With only part of the TU
 // present GCC inlines set instead, so this file-local function is linked at the
-// clone's retail address as an uncredited local extra (got-tools item F). Its
-// body is not the clone's: a by-value return cannot reproduce set's reference
-// return, so the stand-in keeps to bindings the selected code already uses.
-static glitch::core::quaternion __attribute__((noinline)) rotationAroundZ(float z)
+// clone's retail address as an uncredited, byte-verified local extra (got-tools
+// item F). It returns a reference, as set does: that decides the argument order
+// before the call in Character::rotate.
+static __attribute__((noinline)) glitch::core::quaternion& setAroundZ(glitch::core::quaternion& rotation, float z)
 {
-    glitch::core::quaternion rotation;
-    rotation.Z = z;
-    return rotation;
+    return rotation.set(0.0f, 0.0f, z);
+}
+
+inline glitch::core::quaternion::quaternion(eRotationZ, float z)
+{
+    setAroundZ(*this, z);
+}
+
+static inline glitch::core::quaternion rotationAroundZ(float z)
+{
+    return glitch::core::quaternion(glitch::core::quaternion::ROTATION_Z, z);
 }
 
 // ---- functions
@@ -5150,7 +5236,7 @@ void Character::init()
     maneuver = 0;
     crashSide = 2;
     aiSetDestination(0);
-    state__f62 = 0;
+    state__f62 = FALL_NONE;
     unknown1160 = 0.0f;
     isShutDown = false;
     unknown1185 = false;
@@ -5668,7 +5754,7 @@ void Character::land()
 
 inline __attribute__((used)) bool Character::isDriving() const
 {
-    return (movementFlags & 0x400) && dispatch__f28()->getVehicle(this);
+    return hasFlag(0x400) && dispatch__f28()->getVehicle(this);
 }
 
 void Character::setFollowPath(const Path* path, bool loop, int waypoint)
@@ -7765,6 +7851,398 @@ glitch::core::quaternion Character::calculateRotation(float angle, float)
     return sceneNode->getRotation() * rotationAroundZ(turn);
 }
 
+// Turns both scene nodes around the Z axis.
+void Character::rotate(float angle, float)
+{
+    {
+        glitch::core::CMatrix4<float> transform(sceneNode->getAbsoluteTransformation());
+        glitch::core::quaternion rotation(transform);
+        rotation *= rotationAroundZ(angle * glitch::core::DEGTORAD);
+        sceneNode->setRotation(rotation);
+    }
+    {
+        glitch::core::CMatrix4<float> transform(attachNode->getRelativeTransformation());
+        glitch::core::quaternion rotation(transform);
+        rotation *= rotationAroundZ(angle * glitch::core::DEGTORAD);
+        attachNode->setRotation(rotation);
+    }
+}
+
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x + b.x, a.y + b.y);
+    return v;
+}
+
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    return b2Vec2(a.x - b.x, a.y - b.y);
+}
+
+inline b2Vec2 b2Mul(const b2XForm& T, const b2Vec2& v)
+{
+    return T.position + b2Mul(T.R, v);
+}
+
+// Tests the segment against a cover shape. keepEnd keeps the end of the segment, which is otherwise moved to
+// the centre of the shape. extend moves the start to the far side. Circles give -2 for a hit and -1 for a miss.
+int Character::getCoverPoint(b2Shape* shape, float& fraction, b2Vec2& normal, b2Segment& segment, bool keepEnd,
+    bool extend)
+{
+    int result = -1;
+    if (shape) {
+        switch (shape->m_type) {
+        case 0:
+            if (!keepEnd)
+                segment.p2 = b2Mul(shape->m_body->m_xf, static_cast<b2CircleShape*>(shape)->m_localPosition);
+            if (extend) {
+                b2Vec2 direction = segment.p2 - segment.p1;
+                direction.x *= 2.0f;
+                direction.y *= 2.0f;
+                segment.p1 = direction + segment.p1;
+            }
+            if (shape->TestSegment(shape->m_body->m_xf, &fraction, &normal, segment, 1.0f))
+                result = -2;
+            break;
+        case 1:
+            if (!keepEnd)
+                segment.p2 = shape->m_body->m_xf.position;
+            if (extend) {
+                b2Vec2 direction = segment.p2 - segment.p1;
+                direction.x *= 2.0f;
+                direction.y *= 2.0f;
+                segment.p1 = direction + segment.p1;
+            }
+            result = GS3DStuff::TestSegment(*static_cast<b2PolygonShape*>(shape), shape->m_body->m_xf, &fraction,
+                &normal, segment, 1.0f);
+            break;
+        }
+    }
+    return result;
+}
+
+// The cover normal of Character read as the two-dimensional vector that Box2D uses. Retail loads its Y
+// twice in canMoveInCover, so the two reads went through different types there.
+struct CharacterCoverView {
+    unsigned char _g0[0x3f4];
+    b2Vec2 normal;  // +0x3f4
+};
+
+// Looks for cover one step further to the given side of the body.
+bool Character::canMoveInCover(bool left) const
+{
+    const b2Vec2& position = body->GetPosition();
+    b2Segment segment;
+    segment.p1 = position;
+    const CharacterCoverView* const cover = reinterpret_cast<const CharacterCoverView*>(this);
+    const b2Vec2 normal(cover->normal.x, cover->normal.y);
+    const b2Vec2 behind = position - normal;
+    const b2Vec2 side(-coverNormal.Y, coverNormal.X);
+    const b2Vec2 offset = 1.001f * side;
+    if (left) {
+        segment.p1 = segment.p1 - side;
+        segment.p2 = behind - offset;
+    } else {
+        segment.p1 = segment.p1 + side;
+        segment.p2 = behind + offset;
+    }
+    float fraction;
+    b2Vec2 point;
+    const int result = getCoverPoint(m_coverShape, fraction, point, segment, m_crouched, false);
+    if (gDebugNPCCover) {
+        glitch::video::SColor color(255, 255, 255, 255);
+        GS3DStuff::drawShape(m_coverShape, color);
+        if (result != -1) {
+            color.g = 0;
+            color.r = 0;
+        }
+        GS3DStuff::drawSegment(segment, 400.0f, color);
+    }
+    return result != -1;
+}
+
+void Character::aiSetDestination(LevelObject* object)
+{
+    aiDestination = object;
+    if (object
+        && ((!GameObjectManager::isVehicle(object) && !GameObjectManager::isCharacter(object)) || object->sceneNode)) {
+        destinationPending = true;
+        if (GameObjectManager::isCharacter(aiDestination)) {
+            const Character* character = static_cast<Character*>(aiDestination);
+            if (character->isDriving()) {
+                if (!unknown1648) {
+                    Vehicle* vehicle = static_cast<Character*>(aiDestination)->getVehicle();
+                    if (GameObjectManager::isMoto(vehicle) || GameObjectManager::isBoat(vehicle))
+                        unknown1648 = vehicle->getClosestEntryPoint(*this);
+                    else
+                        unknown1648 = 1;
+                }
+                aiDestination = static_cast<Character*>(aiDestination)->getVehicle();
+                destinationLimitSquared = 900;
+            } else {
+                destinationLimitSquared = 7225;
+            }
+        } else if (GameObjectManager::isVehicle(aiDestination)) {
+            destinationLimitSquared = 900;
+        } else if (!static_cast<const Character*>(this)->isDriving()) {
+            destinationLimitSquared = 225;
+        } else {
+            destinationLimitSquared = 62500;
+        }
+    } else {
+        destinationPending = false;
+    }
+    destinationReached = false;
+}
+
+void Character::drawWeapon()
+{
+    if ((isCurrentAnimation(121, isCovered()) && !isAnimationEnded(isCovered()))
+        || (isCurrentMainAnimation(103) && !isMainAnimationEnded()))
+        return;
+    if (isCovered()) {
+        if (isBehindCover()) {
+            int animation = 85;
+            if (!coverCrouched)
+                animation = 87;
+            if (!coverTransition || !getWeapon()->isGrenade()) {
+                setAnimation2(animation, 1.0f, false, 6, 125, 0);
+                setNextAnimation2(1, 1.0f, true, 1, 125);
+            }
+        }
+    } else if (!isInAVehicle()) {
+        if (!hasFlag(0x10000))
+            setAnimation2(1, 1.0f, false, 6, 125, 0);
+    } else if (WeaponManager::s_weaponManager->isWeaponUsableFromVehicle(*this, getWeapon())) {
+        if (GameObjectManager::isBoat(vehicle) || GameObjectManager::isMoto(vehicle))
+            setAnimation2(2, 1.0f, false, 6, 125, 0);
+    }
+}
+
+void Character::parkVehicle(const glitch::core::vector3d<float>& position, bool any)
+{
+    Vehicle* car = Player::s_player->lastUsedVehicle;
+    if (car->isRented() || car->isActive()) {
+        SpawnPoint* spawn = SpawnZone::GetClosestSpawnPoint(position, 17, car, any,
+            GameObjectManager::isBoat(car), GameObjectManager::isHelicopter(car));
+        if (spawn) {
+            glitch::core::vector3d<float> destination = spawn->position;
+            destination.Z = car->physics->GetHeight(destination, boundingHeight(), 0, false);
+            car->SetRotation(spawn->rotation);
+            car->SetPosition(destination);
+        }
+    }
+}
+
+LevelObject* Character::detectIntruder()
+{
+    LevelObject* intruder = 0;
+    const float distanceSQ = (Player::s_player->GetPosition() - GetPosition()).getLengthSQ();
+    if (m_nearDetectionRadius * m_nearDetectionRadius >= distanceSQ) {
+        if (static_cast<const Player*>(Player::s_player)->isDriving())
+            intruder = Player::s_player->playerVehicle();
+        else
+            intruder = Player::s_player;
+    } else if (m_farDetectionRadius * m_farDetectionRadius >= distanceSQ) {
+        const vector3df direction = (Player::s_player->GetPosition() - GetPosition()).normalize();
+        const vector3df front = GetFront();
+        if (cosf(m_detectionAngle * 0.017453292f) <= direction.dotProduct(front)) {
+            if (static_cast<const Player*>(Player::s_player)->isDriving())
+                intruder = Player::s_player->playerVehicle();
+            else
+                intruder = Player::s_player;
+        }
+    }
+    if (!intruder)
+        return 0;
+    vector3df from = m_eyeNode->getAbsolutePosition();
+    vector3df to = intruder->GetPosition();
+    to.Z += 50.0f;
+    b2Shape* shape = 0;
+    TestRay(from, to - from, false, false, false, 0, 0, &shape, 0);
+    if (shape && shape->m_body->m_userData
+        && static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner == intruder)
+        return Player::s_player;
+    return 0;
+}
+
+Character* Character::getAttackableTarget()
+{
+    std::vector<Character*, GameAllocator<Character*> > candidates;
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (object != this && GameObjectManager::isCharacter(object)) {
+            Character* character = static_cast<Character*>(object);
+            if (static_cast<Character*>(object)->isTargetable()
+                && !FactionsManager::getInstance()->isFriendly(faction, character->faction) && canDetect(character))
+                candidates.push_back(character);
+        }
+    }
+    if (!isPlayer() && canDetect(Player::s_player))
+        candidates.push_back(Player::s_player);
+
+    int i;
+    float bestScore = 0.0f;
+    Character* best = 0;
+    for (i = 0; i < candidates.size(); ++i) {
+        float proximity = getWeapon()->getRangeSQ();
+        const vector3df offset = GetPosition() - candidates[i]->GetPosition();
+        const float facing
+            = GetFront().dotProduct((candidates[i]->GetPosition() - GetPosition()).normalize()) + 1.0f;
+        const float threat = getThreatFactor(candidates[i]);
+        proximity /= offset.getLengthSQ();
+        const float score = threat * ((proximity * 100.0f * 0.01f) * (facing * 100.0f * 0.01f));
+        if (!best || score > bestScore) {
+            best = candidates[i];
+            bestScore = score;
+        }
+    }
+    return best;
+}
+
+void Character::updatePhysic(int elapsed)
+{
+    const vector3df position = GetPosition();
+    if (!hasFlag(0x10000) && !isInAVehicle()) {
+        waterLevel = physics->GetHeight(position, boundingHeight(), 0, false);
+        glitch::core::CMatrix4<float> transform(sceneNode->getAbsoluteTransformation());
+        if (unknown1172 && !(isCurrentMainAnimation(147) && hasFlag(0x20)) && !hurdling
+            && !m_climbing && !unknown1114 && !m_positionChanged) {
+            if (field665) {
+                transform[14] = physics->groundHeight - 140.0f;
+                unknown1117 = false;
+            } else {
+                const float seconds = elapsed / 1000.0f;
+                unknown1168 += seconds * -1961.33f;
+                const float step = seconds * unknown1168;
+                const float floor = isInDeepWater() ? physics->groundHeight - 140.0f : waterLevel;
+                const float next = transform[14] + step;
+                if (floor < next - 50.0f || (floor < next && (state__f62 == FALL_JUMP || state__f62 == FALL_FREE))) {
+                    if (state__f62 == FALL_NONE) {
+                        if (isCurrentPlayer()
+                            && (isCurrentMainAnimation(93) || isCurrentMainAnimation(92)
+                                || isCurrentMainAnimation(123) || isCurrentMainAnimation(164)
+                                || isCurrentMainAnimation(131))) {
+                            state__f62 = FALL_JUMP;
+                        } else {
+                            state__f62 = FALL_FREE;
+                            unknown1117 = true;
+                        }
+                    }
+                    if (isCurrentMainAnimation(3) || isCurrentMainAnimation(5))
+                        state__f62 = FALL_FREE;
+                    if (state__f62 == FALL_FREE) {
+                        transform[14] += step;
+                        unknown1160 -= step;
+                    }
+                } else {
+                    transform[14] = floor;
+                    unknown1168 = 0.0f;
+                    if (unknown1160 > 0.0f || state__f62 == FALL_FREE || state__f62 == FALL_JUMP) {
+                        state__f62 = unknown1160 >= 3000.0f ? FALL_LAND_DEADLY : unknown1160 >= 300.0f ? FALL_LAND_HARD : FALL_LAND_SOFT;
+                        if (state__f62 == FALL_LAND_HARD && waterLevel > physics->groundHeight - 140.0f)
+                            applyDamage((int)((unknown1160 - 300.0f) * 300.0f / 2700.0f), 2, 0);
+                    }
+                    if (isInDeepWater())
+                        triggerBigWaterSplash();
+                    unknown1160 = 0.0f;
+                    unknown1778 = false;
+                    unknown1117 = false;
+                }
+            }
+            field665 = isInDeepWater() && state__f62 == FALL_NONE;
+        } else {
+            field665 = false;
+        }
+        if (m_positionChanged)
+            m_positionChanged = false;
+        sceneNode->setAbsoluteTransformation(transform);
+        sceneNode->updateAbsolutePosition(false);
+    } else {
+        field665 = false;
+    }
+
+    if (m_positionCounter == 1) {
+        m_positionCounter = 2;
+    } else if (m_positionCounter == 2) {
+        if (body) {
+            for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next)
+                PhysicAttributes::s_world->Refilter(shape);
+        }
+        m_positionCounter = 0;
+    }
+    if (unknown1114) {
+        m_climbing = false;
+        unknown1114 = false;
+    }
+}
+
+void Character::collisionWithVehicle(Vehicle* other, vector3df velocity)
+{
+    if (!hasFlag(0x20) && !m_lastVehicle) {
+        if (hasFlag(0x10000))
+            return;
+        if (other->getSpeed() > 18.0f) {
+            const float speed = velocity.getLength() / 1000.0f * 3600.0f;
+            if (speed > 18.0f) {
+                int damage = 0;
+                int variant = 0;
+                if (speed < 50.0f) {
+                    damage = (int)((isPlayer() ? getMaxHealth() / 3.0f : getMaxHealth()) * 0.29999998f);
+                    variant = 0;
+                } else if (speed >= 50.0f) {
+                    if (isPlayer())
+                        damage = (int)(getMaxHealth() / 3.0f);
+                    else
+                        damage = (int)(float)getMaxHealth();
+                    variant = 1;
+                }
+
+                float best = 0.0f;
+                float dot = GetFront().dotProduct(-velocity);
+                if (best < dot) {
+                    unknown1380 = variant + 3;
+                    best = dot;
+                }
+                dot = GetRight().dotProduct(-velocity);
+                if (best < dot) {
+                    unknown1380 = variant + 7;
+                    best = dot;
+                }
+                dot = GetFront().dotProduct(velocity);
+                if (best < dot) {
+                    unknown1380 = variant + 1;
+                    best = dot;
+                }
+                dot = GetRight().dotProduct(velocity);
+                if (best < dot)
+                    unknown1380 = variant + 5;
+
+                if (other->m_driver)
+                    other->m_driver->shout(4);
+                applyDamage(damage, 8, other->m_driver);
+                m_lastVehicle = other;
+                lastCombatTime = 0;
+                aiming = false;
+                if (!isCurrentPlayer()) {
+                    AchievementManager::s_achievementManager->recordRanOverPed();
+                    LevelObject* driver = other->m_driver;
+                    if (Player::s_player == driver && getHealth() <= 0)
+                        Player::s_player->onObjectKilled(this);
+                } else {
+                    if (!isInDeepWater()) {
+                        Player::s_player->stopShooting();
+                        Application::GetInstance()->controls->lock();
+                    }
+                    playSFX(13);
+                }
+                if (isInDeepWater())
+                    unknown1380 = 0;
+            }
+        }
+    }
+}
+
 void Character::reparentToWorld()
 {
     glitch::scene::ISceneNode* parent = sceneNode->getParent();
@@ -8432,7 +8910,7 @@ Character::Character()
     , unknown1152(0)
     , coverState(0)
     , unknown1160(0.0f)
-    , state__f62(0)
+    , state__f62(FALL_NONE)
     , unknown1168(0.0f)
     , unknown1172(true)
     , crashSide(2)

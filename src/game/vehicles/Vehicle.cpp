@@ -864,6 +864,11 @@ struct b2Vec2 {
     float y;
 };
 
+struct b2Mat22 {
+    b2Vec2 col1;
+    b2Vec2 col2;
+};
+
 struct b2MassData {
     float mass;    // +0
     b2Vec2 center; // +4
@@ -904,7 +909,8 @@ public:
     unsigned short m_flags;           // +0x00
     unsigned char unknown2[2];
     b2Vec2 position;                  // +0x04
-    unsigned char unknown0c[0x38 - 0x0c];
+    b2Mat22 R;                        // +0x0c
+    unsigned char unknown1c[0x38 - 0x1c];
     float m_angle;                    // +0x38
     unsigned char unknown3c[4];
     b2Vec2 linearVelocity;            // +0x40
@@ -1588,7 +1594,8 @@ public:
     void onVehicleBumped();
     void setTaggedVehicle(Vehicle* vehicle);
     void stopRiding();
-    bool isDriving() { return (stateFlags & 0x400) && getVehicle(); }
+    bool hasFlag(unsigned int flag) const { return (stateFlags & flag) == flag; }
+    bool isDriving() { return hasFlag(0x400) && getVehicle(); }
 
     unsigned char unobserved2c[0x42c - 0x2c];
     b2Shape* groundShape;                           // +0x42c
@@ -1866,6 +1873,7 @@ public:
     void Init4CylTurboSounds();
     void InitNPCEngineSounds(int type);
     void resetPreviousPos();
+    void resetVehicle();
     const glitch::core::aabbox3d<float>& GetMeshBoundingBox(const glitch::scene::ISceneNode* node) const;
     void setHasBeenStolen();
     bool getHasBeenStolen();
@@ -2101,7 +2109,8 @@ public:
     glitch::scene::ISceneNode* skinNode;            // +0x278
     glitch::scene::ISceneNode* beaconNode;          // +0x27c
     Character* driver;                              // +0x280
-    unsigned char unobserved284[0x28c - 0x284];
+    float init284;                                  // +0x284
+    float init288;                                  // +0x288
     glitch::scene::ISceneNodeAnimator* leftDoorAnimator;    // +0x28c
     glitch::scene::ISceneNodeAnimator* rightDoorAnimator;   // +0x290
     unsigned char* enterAnim;                       // +0x294
@@ -2418,6 +2427,42 @@ void Vehicle::_adjustTraction(b2Body* body, float amount)
     setBodyFloat(body,64, velocityX - correction * lateralX);
 }
 
+// Sets the wanted speed from the gear powers: the progress through the current gear blends
+// the power of this gear into the next one.
+void Vehicle::_processAccel(int time)
+{
+    using namespace gameloft::vehicle::gear_profiles;
+    if (driveState == 3) {
+        targetSpeed = reverseForce * accelerationAmount;
+    } else {
+        const GearProfile& profile = profiles[init118];
+        float low;
+        float high;
+        float progress;
+        if (profile.gearCount > 1) {
+            low = init8c * profile.gearRatios[gear - 1];
+            high = init8c * profile.gearRatios[gear];
+            if (gear != 1) {
+                const float lower = profile.shiftSpeeds[gear - 2];
+                progress = (speed / 1000.0f * 3600.0f / soundMaximumSpeed - lower)
+                    / (profile.shiftSpeeds[gear - 1] - lower);
+            } else {
+                progress = speed / 1000.0f * 3600.0f / soundMaximumSpeed / profile.shiftSpeeds[0];
+            }
+        } else {
+            high = init8c * profile.gearRatios[gear - 1];
+            low = 0.0f;
+            progress = 1.0f;
+        }
+        progress = clamp(progress, 0.0f, 1.0f);
+        targetSpeed = ((high - low) * progress + low) * accelerationAmount;
+    }
+    minBrakeSpeed += static_cast<float>(time) / -100.0f;
+    if (minBrakeSpeed < 0.0f)
+        minBrakeSpeed = 0.0f;
+    body->WakeUp();
+}
+
 void Vehicle::_processReverse(int)
 {
     targetSpeed = -forwardForce * brakeAmount;
@@ -2726,6 +2771,23 @@ void Vehicle::resetPreviousPos()
     b2Body* collisionBody = body;
     previousPosition = Vector3(collisionBody->position.x * 100.0f, collisionBody->position.y * 100.0f,
                             height / count - transformedOffset.Z);
+}
+
+void Vehicle::resetVehicle()
+{
+    SetPosition(Vector3(-42205.0f, -27279.0f, 678.0f));
+    basisX = Vector3(1.0f, 0.0f, 0.0f);
+    basisY = Vector3(0.0f, 1.0f, 0.0f);
+    basisZ = Vector3(0.0f, 0.0f, 1.0f);
+    rotationZ = 0.0f;
+    rotationX = 0.0f;
+    rotationY = 0.0f;
+    init284 = 0.0f;
+    init288 = 0.0f;
+    init268 = 0.0f;
+    basis30 = Vector3(0.0f, 1.5f, 0.0f);
+    resetPreviousPos();
+    hasBeenStolen = false;
 }
 
 void Vehicle::setHasBeenStolen() { hasBeenStolen = true; }
@@ -3323,6 +3385,66 @@ void Vehicle::setFireSwitch(bool enabled)
 {
     fireSwitch = enabled;
     fireStartTime = fireTime = Application::GetInstance()->device->timer->getTime();
+}
+
+struct b2CollisionShapeView : b2Shape {
+    unsigned char unknown28[0x58 - 0x28];
+    b2Vec2 vertices[4];                 // +0x58
+};
+
+inline void subtractVector(Vector3& target, const Vector3& value)
+{
+    target.X -= value.X;
+    target.Y -= value.Y;
+    target.Z -= value.Z;
+}
+
+inline void addVector(Vector3& target, const Vector3& value)
+{
+    target.X += value.X;
+    target.Y += value.Y;
+    target.Z += value.Z;
+}
+
+inline void multiplyVector(b2Vec2& v, float a)
+{
+    v.x *= a;
+    v.y *= a;
+}
+
+void Vehicle::getCollisionRect(Vector3* corners, float margin)
+{
+    if (!isEnabled())
+        return;
+
+    b2Vec2 points[4];
+    for (b2Shape* shape = body->shapeList; shape; shape = shape->next) {
+        const b2CollisionShapeView* polygon = static_cast<const b2CollisionShapeView*>(shape);
+        for (int i = 0; i < 4; ++i) {
+            float x = polygon->vertices[i].x * body->R.col1.x + polygon->vertices[i].y * body->R.col2.x;
+            float y = polygon->vertices[i].x * body->R.col1.y + polygon->vertices[i].y * body->R.col2.y;
+            const float positionX = body->position.x;
+            y += body->position.y;
+            x += positionX;
+            points[i] = b2Vec2(x, y);
+            multiplyVector(points[i], 100.0f);
+        }
+    }
+    corners[0] = Vector3(points[0].x, points[0].y, 0.0f);
+    corners[1] = Vector3(points[1].x, points[1].y, 0.0f);
+    corners[2] = Vector3(points[2].x, points[2].y, 0.0f);
+    corners[3] = Vector3(points[3].x, points[3].y, 0.0f);
+
+    Vector3 right = LevelObject::GetRight();
+    Vector3 front = LevelObject::GetFront();
+    addVector(corners[0], front * margin * 3.0f);
+    addVector(corners[0], right * margin);
+    addVector(corners[1], front * margin * 3.0f);
+    subtractVector(corners[1], right * margin);
+    subtractVector(corners[2], front * margin * 3.0f);
+    subtractVector(corners[2], right * margin);
+    subtractVector(corners[3], front * margin * 3.0f);
+    addVector(corners[3], right * margin);
 }
 
 void Vehicle::debug(glitch::video::IVideoDriver*)
@@ -4844,6 +4966,109 @@ void Vehicle::openDoor(bool left)
         showOccupants();
 }
 
+// Drives the two looped engine sounds of an NPC vehicle: the idle loop and the driving loop are blended by the
+// speed, faded in over two seconds, and the pitch swings slowly in an eight second cycle. Both loops stop when
+// the vehicle has no NPC driver or the player drives a vehicle.
+void Vehicle::_updateNPCEngine(const Vector3& position, int elapsed)
+{
+    SoundManager* sound = SoundManager::getInstance();
+    if (engineSound != -1 && engineSound2 != -1 && driver && driver != Player::GetPlayer()
+        && !Player::GetPlayer()->isDriving()) {
+        const float volume = sound->getSfxVolume();
+        engineCycleTime -= elapsed;
+        if (engineCycleTime <= 0)
+            engineCycleTime = 8000;
+        const float cycle = engineCycleTime;
+        bool settling = false;
+        if (cycle / 8000.0f > 0.2)
+            settling = true;
+        const float currentSpeed = speed;
+        const float blend = currentSpeed / 3.0f;
+        const bool moving = blend > 0.0f;
+
+        float swing;
+        float amount = 0.0f;
+        if (moving) {
+            if (currentSpeed > 3.0f) {
+                const float range = maxSpeed2a0 * 0.35f - 3.0f;
+                amount = min_(range, currentSpeed - 3.0f) / range + 0.3f;
+            } else {
+                amount = currentSpeed * 0.3f / 3.0f;
+            }
+        }
+
+        // About sin(1600 / 3500 * PI / 2): the two halves of the cycle meet at this value.
+        const float turn = 0.65793872f;
+        if (settling) {
+            const float progress = (cycle - 1600.0f) / 6400.0f;
+            swing = (1.0f - progress) * (1.0f - turn) + turn;
+        } else {
+            swing = sinf((1600.0f - cycle) / 3500.0f * 1.5707963705062866f);
+        }
+        const float pitchScale = amount * swing + 0.7f;
+
+        if (engineHandle == -1 && engineHandle2 == -1)
+            engineFadeTime = 2000;
+        else
+            engineFadeTime = clamp(engineFadeTime - elapsed, 0, 2000);
+        const float fade = engineFadeTime / 2000.0f;
+        const float gain = 1.0f - fade;
+
+        if (blend >= 1.0f) {
+            if (engineHandle != -1) {
+                sound->stop(engineSound, engineHandle, 0.0f);
+                engineHandle = -1;
+            }
+            if (engineHandle2 == -1) {
+                if (gPhonePerf.npcEngineSounds)
+                    engineHandle2 = sound->play3D(engineSound2, position, true, false, 0);
+            } else {
+                sound->setSourcePos(engineSound2, engineHandle2, position);
+            }
+            sound->setPitch(engineSound2, engineHandle2, pitchScale);
+            sound->setVolume(engineSound2, engineHandle2, volume * gain);
+            sound->setVelocity(engineSound2, engineHandle2, velocity);
+        } else if (moving) {
+            if (engineHandle2 != -1)
+                sound->setSourcePos(engineSound2, engineHandle2, position);
+            else if (gPhonePerf.npcEngineSounds)
+                engineHandle2 = sound->play3D(engineSound2, position, true, false, 0);
+            if (engineHandle == -1) {
+                if (gPhonePerf.npcEngineSounds)
+                    engineHandle = sound->play3D(engineSound, position, true, false, 0);
+            } else {
+                sound->setSourcePos(engineSound, engineHandle, position);
+            }
+            sound->setVolume(engineSound, engineHandle, volume * ((1.0f - blend) * gain));
+            sound->setVelocity(engineSound, engineHandle, velocity);
+            sound->setVolume(engineSound2, engineHandle2, volume * (blend * gain));
+            sound->setVelocity(engineSound2, engineHandle2, velocity);
+            sound->setPitch(engineSound2, engineHandle2, pitchScale);
+        } else {
+            if (engineHandle2 != -1) {
+                sound->stop(engineSound2, engineHandle2, 0.0f);
+                engineHandle2 = -1;
+            }
+            if (engineHandle != -1)
+                sound->setSourcePos(engineSound, engineHandle, position);
+            else if (gPhonePerf.npcEngineSounds)
+                engineHandle = sound->play3D(engineSound, position, true, false, 0);
+            sound->setVolume(engineSound, engineHandle, volume * gain);
+            sound->setVelocity(engineSound, engineHandle, velocity);
+        }
+    } else {
+        engineCycleTime = 0;
+        if (engineHandle != -1) {
+            sound->stop(engineSound, engineHandle, 500.0f);
+            engineHandle = -1;
+        }
+        if (engineHandle2 != -1) {
+            sound->stop(engineSound2, engineHandle2, 500.0f);
+            engineHandle2 = -1;
+        }
+    }
+}
+
 int Vehicle::getVelDirec()
 {
     if (isEnabled()) {
@@ -5871,4 +6096,172 @@ void Vehicle::explode(bool playSound, bool visible)
     CHudManager::displayOnMinimap(this, false, true);
     AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
     driver = 0;
+}
+
+static inline void startNodeAnim(glitch::scene::ISceneNode* node)
+{
+    glitch::scene::ITimelineController* timeline = node->getAnimators().front()->getTimelineCtrl();
+    if (timeline) {
+        timeline->setCurrentTime(static_cast<int>(static_cast<float>(timeline->startTime + timeline->endTime) * 0.5f));
+        timeline->setSpeed(1.0f);
+    }
+}
+
+// Handles a badly damaged vehicle. Out of the water it burns and explodes six seconds after its death, or only smokes
+// below 30% health. In water it counts as destroyed once it has come to rest below the surface, unless the player is in it.
+void Vehicle::_handleDestruction(int elapsed)
+{
+    bool inWater = false;
+    for (int i = 0; i <= wheelCount; ++i) {
+        if (physics->material[i].type == PhysicAttributes::MATERIAL_TYPE_WATER
+            && GetPosition().Z < physics->GetWaterHeight(GetPosition())) {
+            inWater = true;
+            break;
+        }
+    }
+
+    if (!inWater) {
+        if (secondPooledNode && isDead()) {
+            field3a4 += elapsed;
+            if (field3a4 > 5999) {
+                field3a4 = 0;
+                if (this == Lock::getInstance()->target)
+                    Lock::getInstance()->setTarget(0);
+                explode(true, true);
+            }
+            secondPooledNode->setVisible(true);
+            glitch::scene::ITimelineController* timeline =
+                secondPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(static_cast<int>((timeline->startTime + timeline->endTime) * 0.5f));
+                timeline->setSpeed(1.0f);
+            }
+            if (!skidPlaying && !explosionFlag) {
+                skidHandle = SoundManager::getInstance()->play3D(288, GetPosition(), true, true, 0);
+                if (skidHandle != -1)
+                    skidPlaying = true;
+            } else if (skidPlaying) {
+                SoundManager::getInstance()->setSourcePos(288, skidHandle, GetPosition());
+            }
+            firstPooledNode->setVisible(true);
+            timeline =
+                firstPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(static_cast<int>((timeline->startTime + timeline->endTime) * 0.5f));
+                timeline->setSpeed(1.0f);
+            }
+        } else if (firstPooledNode && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3
+            && static_cast<float>(health) / static_cast<float>(maxHealth) > 0.0f) {
+            firstPooledNode->setVisible(true);
+            glitch::scene::ITimelineController* timeline =
+                firstPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(static_cast<int>((timeline->startTime + timeline->endTime) * 0.5f));
+                timeline->setSpeed(1.0f);
+            }
+        } else {
+            glitch::scene::ITimelineController* timeline =
+                firstPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(timeline->startTime);
+                timeline->setSpeed(0.0f);
+            }
+            timeline = secondPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(timeline->startTime);
+                timeline->setSpeed(0.0f);
+            }
+            if (skidPlaying) {
+                SoundManager::getInstance()->stop(288, skidHandle, 0.0f);
+                skidHandle = -1;
+                skidPlaying = false;
+            }
+        }
+
+        if (!repairMaterialPending && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3) {
+            boost::intrusive_ptr<glitch::video::CMaterial> material;
+            if (repairMaterialNode)
+                material = repairMaterialNode->getMaterial(0).get();
+            else
+                material = skinNode->getMaterial(0);
+            GS3DStuff::ChangeMaterialTexture(material, damageTexture);
+            repairMaterialPending = true;
+        }
+    } else if (Player::s_player->getVehicle() != this) {
+        const float height = skinNode->getBoundingBox().MaxEdge.Z;
+        const float bottom = GetPosition().Z;
+        const bool sunk = velocity.X == 0.0f && velocity.Y == 0.0f && velocity.Z == 0.0f
+            && bottom + height < 0.0f;
+        if (sunk) {
+            health = 0;
+            explosionFinished = true;
+            stopDriving();
+            Stop();
+            EventManager::s_eventManager->raise(EvVehicleDestroyed(this));
+            stopSiren();
+            explosionFlag = true;
+            AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
+        }
+    }
+}
+
+// Starts the fire node, its looping fire sound and the smoke node. Without a fire node the smoke shows only while the
+// health is between 0% and 30%. Below 30% the damaged texture is applied once.
+void Vehicle::_setFire(int)
+{
+    bool inWater = false;
+    for (int i = 0; i <= wheelCount; ++i) {
+        if (physics->material[i].type == PhysicAttributes::MATERIAL_TYPE_WATER) {
+            inWater = true;
+            break;
+        }
+    }
+    (void)inWater;
+
+    if (secondPooledNode) {
+        secondPooledNode->setVisible(true);
+        startNodeAnim(secondPooledNode);
+        if (!skidPlaying && !explosionFlag) {
+            skidHandle = SoundManager::getInstance()->play3D(288, GetPosition(), true, true, 0);
+            if (skidHandle != -1)
+                skidPlaying = true;
+        } else if (skidPlaying) {
+            SoundManager::getInstance()->setSourcePos(288, skidHandle, GetPosition());
+        }
+        firstPooledNode->setVisible(true);
+        startNodeAnim(firstPooledNode);
+    } else {
+        if (firstPooledNode && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3
+            && static_cast<float>(health) / static_cast<float>(maxHealth) > 0.0f) {
+            firstPooledNode->setVisible(true);
+            startNodeAnim(firstPooledNode);
+        } else {
+            glitch::scene::ITimelineController* timeline =
+                firstPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(timeline->startTime);
+                timeline->setSpeed(0.0f);
+            }
+            timeline = secondPooledNode->getAnimators().front()->getTimelineCtrl();
+            if (timeline) {
+                timeline->setCurrentTime(timeline->startTime);
+                timeline->setSpeed(0.0f);
+            }
+            if (skidPlaying) {
+                SoundManager::getInstance()->stop(288, skidHandle, 0.0f);
+                skidHandle = -1;
+                skidPlaying = false;
+            }
+        }
+    }
+
+    if (!repairMaterialPending && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3) {
+        boost::intrusive_ptr<glitch::video::CMaterial> material;
+        if (repairMaterialNode)
+            material = repairMaterialNode->getMaterial(0).get();
+        else
+            material = skinNode->getMaterial(0);
+        GS3DStuff::ChangeMaterialTexture(material, damageTexture);
+        repairMaterialPending = true;
+    }
 }

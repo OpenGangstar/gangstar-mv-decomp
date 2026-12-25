@@ -88,3 +88,22 @@ does not fit, because it would lift two other values above `i*4`.
 The two position values tie, and the tie is decided by the pseudo number. No source form was found. There is no proposal.
 
 Free recheck 2026-12-25 (not counted): `SpawnZoneGetClosestSpawnPoint.cpp` in today's `SpawnPoint.cpp`: 604/600, 337 differing bytes.
+
+## Round 29 diagnosis (r29-w7), no new form compiled
+
+The saved form was rebuilt inside today's `SpawnPoint.cpp` with the unit's declarations (`zone->SpawnPoint::type` at +40, the 44-byte records
+at +112, whose `spawnPoint` is at +36). It gives 596/600; the 4 bytes are the destructor of the local vector, which is a call there and inline in retail. The slots differ
+as in the table above.
+
+The slot order gives inequalities for the block frequencies (block 1000 = hottest). F is the block that reads the point's position, U the
+block that updates `best`, N the block that calls `hasCloseNeighbors`, O the block with the object distance, p1 and p2 the chance to pass the boat and the helicopter test:
+
+- `best` below `type`: F + U < 1171. `bestDistance` above `pointCount`: 0.933 F + U > 1064.
+- `pointCount` above `i*4`: p1 < 0.76. `i*4` above the object's X: F + O <= 897 + 255 p1.
+- The Z difference between the position and `object`: N + 95 <= 3 O <= F + 32.
+- F = 655 + 255 p1 p2.
+
+The saved form has F 719, U 240, N 384, O 192 and p1 = p2 = 0.5. The chance of the `distance < bestDistance` test must therefore rise from 50 % to about 60 to 80 %,
+and with 71 % both kind tests must rise to about 71 % too. No heuristic of GCC 4.4 gives that for a plain `continue`. A bool helper
+around the distance test makes it worse (29 %, the call heuristic). `if (!want && is) continue; if (want && !is) continue;` breaks the
+fourth inequality by calculation. No form is justified. Attempts: 9, none in round 29.

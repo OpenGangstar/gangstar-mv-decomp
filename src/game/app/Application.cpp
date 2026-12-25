@@ -1894,11 +1894,8 @@ struct ListIterator {
 template <class T>
 class AppList {
 public:
-    AppList()
-    {
-        node.next = &node;
-        node.prev = &node;
-    }
+    // The node base is value-initialized first, as in STLport's _STLP_alloc_proxy.
+    AppList() : node() { node.prev = node.next = &node; }
 
     ~AppList() { clear(); }
 
@@ -2542,6 +2539,31 @@ void Application::ExitApplication()
 {
     SoundManager::getInstance()->stopAllSounds(0);
     appDestroy();
+}
+
+extern Application* gApplication;
+extern bool bNoScale;
+
+Application::Application()
+    : glf::App(static_cast<glf::App::CreationFlag>(0))
+{
+    fileSystem = 0;
+    touchScreen = 0;
+    accelerometer = 0;
+    moviePlayer = 0;
+    stateMachine = 0;
+    controlManager = 0;
+    flag179e8 = false;
+    value179f8 = 0.0f;
+    value179fc = 0;
+    drawAll = false;
+    soundNeedsInit = true;
+    object17a04 = 0;
+    soundThreadRunning = false;
+    gApplication = this;
+    flag17a02 = false;
+    resumeData = 0;
+    bNoScale = false;
 }
 
 void Application::RegisterForDrawingInScene(IDrawable* drawable)

@@ -15,7 +15,7 @@ int GetMetatype(int index);
 // Added to Player: Vehicle* lastVehicle at +1800 (from the start of Player).
 // Added to SpawnPoint: int _getCopMetatype(int wantedLevel) const;
 // Added to SpawnZone: void spawn(const SpawnPointInfo& info);
-// LevelObject::animator (+16) is an IObjectAnimator*.
+// Added to the file: extern "C" long lrand48();
 
 // Animator slots observed through the vtable: +184 switches it on.
 class IObjectAnimator {
@@ -42,42 +42,51 @@ public:
     static AchievementManager* s_achievementManager;
 };
 
-// Tries the zone's metatypes in random order and spawns the first one that is allowed at the
-// point: not the player's own model, no late police models at low wanted levels, no locked
-// parked cars. Vehicles get a driver unless they are parked.
+// Two parked cars have to be unlocked by an achievement.
+static inline bool isLocked(AchievementManager* achievements, int candidate)
+{
+    if (candidate == 64) {
+        if (!achievements->IsAchievementCompleted(24))
+            return true;
+    } else if (candidate == 193) {
+        if (!achievements->IsAchievementCompleted(25))
+            return true;
+    }
+    return false;
+}
+
+template <class T> static inline T min_(T a, T b) { return a < b ? a : b; }
+
 void SpawnZone::spawn(const SpawnPointInfo& info)
 {
     GameObjectManager* gom = GameObjectManager::s_gom;
-    int index = metatype;
-    if (kind == 16 || kind == 17 || kind == 5)
+    int index = spawnGroup;
+    if (SpawnPoint::type == 16 || SpawnPoint::type == 17 || SpawnPoint::type == 5)
         index = info.owner->metatype;
     unsigned char metatypes[64];
     unsigned int count = s_metatypesCount[index];
-    if (count > 64)
-        count = 64;
-    unsigned int candidates = count;
-    if (count >= 64)
-        candidates = 64;
+    count = min_(64u, count);
+    const unsigned int candidates = min_(count, 64u);
     memcpy(metatypes, s_spawnMetatypes[index], count);
     std::random_shuffle(metatypes, metatypes + candidates);
     Player* player = Player::s_player;
     Vehicle* vehicle = player->getVehicle();
     if (!vehicle)
-        vehicle = player->lastVehicle;
+        vehicle = *reinterpret_cast<Vehicle**>(reinterpret_cast<char*>(player) + 1800);
     const int playerMetatype = vehicle ? vehicle->GetMetatype() : -1;
     // Branch hint: an empty metatype list is the cold path.
     if (__builtin_expect(candidates != 0, 1)) {
     AchievementManager* achievements = AchievementManager::s_achievementManager;
     for (unsigned int i = 0; i < candidates; ++i) {
         int candidate = ::GetMetatype(metatypes[i]);
-        if (kind == 16) {
+        if (SpawnPoint::type == 16) {
             _initRoadBlock(info, candidate);
             return;
         }
         if (playerMetatype == candidate)
             continue;
         const int level = WantedLevelManager::getInstance()->getLevel();
-        const int spawnKind = s_metatypesSpawnCst[metatype]->kind;
+        const int spawnKind = s_metatypesSpawnCst[spawnGroup]->kind;
         if (s_spawnedCops < level && (spawnKind == 8 || spawnKind == 3 || spawnKind == 5) && (i & 1)) {
             const int cop = _getCopMetatype(level);
             if (cop >= 0)
@@ -89,25 +98,18 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
             continue;
         if (level <= 4 && (candidate == 190 || candidate == 191))
             continue;
-        if (kind == 17) {
-            if (candidate == 64) {
-                if (!achievements->IsAchievementCompleted(24))
-                    return;
-            } else if (candidate == 193) {
-                if (!achievements->IsAchievementCompleted(25))
-                    return;
-            }
-        }
+        if (SpawnPoint::type == 17 && isLocked(achievements, candidate))
+            return;
         if (level == 0 && GameObjectManager::isCop(candidate)
             && (s_spawnedCops || lrand48() % 100 >= 50))
             continue;
         LevelObject* object = getSpawnObject(candidate);
         if (object) {
-        gom->AddGameObjectOfType(kind);
-        object->setType(kind);
+        gom->AddGameObjectOfType(SpawnPoint::type);
+        object->setType(SpawnPoint::type);
         vector3df place(info.position);
         // Branch hint: moving cars are the hot path.
-        if (__builtin_expect(kind == 3, 1)) {
+        if (__builtin_expect(SpawnPoint::type == 3, 1)) {
             place = GetMovingCarPos(info, (float)(glitch::os::Randomizer::rand() % 100),
                                     glitch::os::Randomizer::rand() % info.laneCount);
         }
@@ -116,16 +118,17 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
         object->activate();
         object->setRotation(info.rotation);
         object->setPosition(place);
-        object->physics->Init(info.surface, info.triangle, object->getPosition());
+        PhysicAttributes* physics = object->physics;
+        physics->Init(info.surface, info.triangle, object->getPosition());
         object->setPosition(place);
         if (GameObjectManager::isVehicle(object)) {
             if (object->node) {
                 object->node->setRotation(info.rotation);
                 object->node->setPosition(place);
             }
-            if (s_metatypesSpawnCst[metatype]->kind != 17) {
+            if (s_metatypesSpawnCst[spawnGroup]->kind != 17) {
                 static_cast<Vehicle*>(object)->setSpeed();
-                object->animator->setEnabled(true);
+                static_cast<IObjectAnimator*>(object->animator)->setEnabled(true);
                 GameObjectManager::s_gom->spawnNPCInVehicle(static_cast<Vehicle*>(object), -1);
             }
         }

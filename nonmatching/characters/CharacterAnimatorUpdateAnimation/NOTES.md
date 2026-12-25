@@ -49,3 +49,39 @@ order simulator reproduces its layout, so the retail layout was searched by chan
   not a complete form, and no proposal was written.
 
 Free recheck 2026-12-25 (not counted), `CharacterAnimator::updateAnimation` (0x334d4c): `CharacterAnimator.cpp.patch` in today's `tu-character-animator`: 1568/1560, 840 differing bytes.
+
+## Round 29 (2026-12-25, r29-w8): six attempts, twelve in total
+
+`CharacterAnimator.cpp.patch` now holds the last form of this visit and applies to today's `CharacterAnimator.cpp`. Its size is 1564 of 1560 bytes.
+All blocks are in retail's order and all registers agree. Only these instructions differ:
+
+| Place | Retail | Patch |
+| --- | --- | --- |
+| +0x11c, +0x258 | `cmp r2, #0` and `beq` | `cmp r2, #1` and `bne` |
+| +0x37a, +0x38c (`end - 1 <= current`) | sign of `current` in r3, sign bit of `end - 1` in r0 | the other way round, 4 bytes longer with padding |
+
+| Form | Size | Result |
+| --- | --- | --- |
+| nested ternary for `resetMotion` with a handle; `mode == 9` direct in the outer test; no handle on the inner `v68()` and the scene node; handle on `getRotation()` | 1552 | the two mode tests are merged (`a \| b`), motion block in line |
+| the same with the bool in the outer test | 1564 | r9 and sl swapped, contact blocks and the `updateMotion(..., 4)` block misplaced |
+| the same, inner test `mode == 9` direct | 1552 | r9 and sl right, but the bool in r2 is gone |
+| second form with the handle on the inner `v68()` | 1556 | r9 and sl swapped, the 2 out of line |
+| second form with `int vertical`, `vertical == 1` twice, handle on `getBody()` of the idle contact | 1560 | r9 and sl right, block order of the later blocks wrong |
+| the same, no handle on `getRotation()`, handles on the scene node and on the first `main->getStart()` | 1564 | the table above |
+
+Branch estimates that retail needs. The block order simulator gives retail's complete order with them, and the last form confirms it:
+
+- `v68()` in the choice for `resetMotion`: 50%, with `mode == 8` tested second.
+- `mode == 9` and `mode == 7`: 28% each, and 28 or 29% for the inner test of mode 9. With 50% for the outer test, `looped` becomes more expensive
+  than `currentMain` and the two change registers.
+- `looped`: 71% for skipping the motion part (call heuristic, so nothing stands before the call of `getRotation()`).
+- `updateAbsolutePosition` 50%, idle contact 50% or more, sound map 61% or more (72% here). In these three places an inlined function
+  has to stand before the first call, so that the call heuristic does not apply. `Handle` in the patch does that; its real counterpart is unknown.
+
+Next steps:
+
+1. Write both end tests as `end - 1 <= current`. This should swap the two sign registers and remove the 4 bytes. Not compiled yet.
+2. Find the source of the mode test. Retail compares a bool with 0, but the profile pass must have seen a comparison with a constant
+   other than 0 (28%). `vertical == 1` on an `int` gives the estimate but leaves `cmp #1`. A direct `mode == 9` in both tests also gives it,
+   and the dominator pass would replace it by a bool that is computed before and still used elsewhere (seen in the first form of this visit). So look for a
+   bool that is set before the outer test and has at least two other uses at the time of the forward propagation pass.

@@ -32,8 +32,12 @@ inline void* operator new[](unsigned int size, const char* file, int line, int h
 
 namespace glitch {
 namespace core {
+// Selects a constructor that leaves the value as it is.
+enum NoInit { noInit };
+
 template <class T> class vector3d {
 public:
+    explicit vector3d(NoInit) {}
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
@@ -76,6 +80,13 @@ public:
     {
     }
     aabbox3d(const vector3d<T>& minimum, const vector3d<T>& maximum) : MinEdge(minimum), MaxEdge(maximum) {}
+    bool isPointInside(const vector3d<T>& p) const
+    {
+        bool inside = p.X >= MinEdge.X && p.X <= MaxEdge.X;
+        inside &= p.Y >= MinEdge.Y && p.Y <= MaxEdge.Y;
+        inside &= p.Z >= MinEdge.Z && p.Z <= MaxEdge.Z;
+        return inside;
+    }
 
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
@@ -83,6 +94,7 @@ public:
 
 class quaternion {
 public:
+    explicit quaternion(NoInit) {}
     quaternion() : X(0), Y(0), Z(0), W(1.0f) {}
     quaternion(float x, float y, float z) { set(x, y, z); }
     quaternion(const vector3d<float>& euler) { set(euler.X, euler.Y, euler.Z); }
@@ -445,10 +457,14 @@ public:
     virtual void setPosition(const vector3df& position);                // +164
 };
 
+struct SpawnPointInfo;
+
 class PhysicAttributes {
 public:
     void Init(unsigned short type, unsigned short flags, const vector3df& position);
     float GetHeight(const vector3df& position, float height, int layer, bool exact);
+    static void FillPointsFromZone(int kind, const glitch::core::aabbox3d<float>& box,
+                                   std::vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> >& points);
 
     static unsigned char** s_neighborsWrongWay;
 };
@@ -495,10 +511,24 @@ public:
     virtual void slot37();
     virtual void slot38();
     virtual const glitch::core::aabbox3d<float>* getBoundingBox(); // +156
+    virtual void slot40(); virtual void slot41(); virtual void slot42(); virtual void slot43();
+    virtual void slot44();
+    virtual void deactivate();                                     // +180
 
     int GetMetatype();
     int getFrameActions() const;
     int getKind() const { return s_type[objectType]; }
+
+    // Only the release of an old name is observed.
+    void setName(const char* value)
+    {
+        delete[] name;
+        name = 0;
+        if (value) {
+            name = new char[strlen(value) + 1];
+            memcpy(name, value, strlen(value) + 1);
+        }
+    }
 
     static const signed char s_type[];
 
@@ -523,6 +553,7 @@ class GameObjectManager {
 public:
     void AddGameObjectOfType(int type);
     LevelObject* SpawnGameObject(int metatype);
+    LevelObject* CreateGameObjectFromMetatype(int metatype);
     int GetMetatypeFromName(const char* name);
     void RemoveGameObjectOfType(int type);
     void Add(LevelObject* object, int list);
@@ -639,7 +670,7 @@ typedef std::vector<SpawnZone*, GameAllocator<SpawnZone*> > SpawnZoneVector;
 extern unsigned char* s_spawnMetatypes[256];
 extern unsigned char s_metatypesCount[256];
 extern bool gUseSpawn;
-extern LevelObject* s_spawnPool[];
+extern LevelObject* s_spawnPool[256];
 extern SpawnInfo gSpawnInfos[7];
 extern Vehicle* gChasedVehicle;
 extern int gForceRespawnTime;
@@ -654,14 +685,28 @@ struct SpawnZoneOwner {
 };
 
 struct SpawnPointInfo {
+    SpawnPointInfo()
+        : surface(0), triangle(0), position(glitch::core::noInit), rotation(glitch::core::noInit) {
+        memset(this, 0, sizeof(*this));
+    }
+
     unsigned char surface;              // +0
-    unsigned char laneCount;            // +1
     unsigned short triangle;            // +2
-    unsigned char unknown4[4];
+    short linkedId;                     // +4
     vector3df position;                 // +8
     glitch::core::quaternion rotation;  // +20
     SpawnZoneOwner* owner;              // +36
+    void* link;                         // +40
 };
+
+typedef std::vector<SpawnPointInfo, GameAllocator<SpawnPointInfo> > SpawnPointInfoList;
+typedef std::vector<const SpawnPointInfo*, GameAllocator<const SpawnPointInfo*> > SpawnPointPointers;
+
+// Library code: the instances are called, not emitted here.
+namespace std {
+template <> void SpawnPointInfoList::push_back(const SpawnPointInfo& value);
+template <> void SpawnPointPointers::reserve(unsigned int count);
+}
 
 // A road-block record of a zone, also used as its linked spawn entry list.
 struct RoadBlockInfo {
@@ -683,6 +728,7 @@ public:
             finish = start;
     }
     void push_back(const SpawnPointInfo* const& value);
+    void reserve(unsigned int count) { reinterpret_cast<SpawnPointPointers&>(*this).reserve(count); }
 };
 
 class SpawnPoint {
@@ -718,6 +764,7 @@ public:
     static void releaseSpawnObject(LevelObject* object);
     static void UpdateSpawnCenters(unsigned int elapsed);
     static void ClearAllSpawnInstances();
+    static void CreateAllSpawnInstances();
 
     static const SpawnConstants s_carSpawnCst;
     static const SpawnConstants s_boatSpawnCst;
@@ -746,7 +793,7 @@ public:
     unsigned short triangleId;          // +34
     short spawnTime;                    // +36
     short unknown38;
-    int type;                           // +40
+    int kind;                           // +40
     unsigned char spawnGroup;           // +44
 };
 
@@ -785,7 +832,7 @@ private:
     SpawnPointInfoVector visiblePoints;                         // +76
     std::basic_string<char, std::char_traits<char>, std::allocator<char> > name; // +88
     GameVector<RoadBlockInfo> roadBlocks;                       // +112
-    GameVectorBase<SpawnPointInfo*> points;                     // +124
+    SpawnPointInfoVector points;                                // +124
     int unknown136;                                             // +136, from the level record
     int unknown140;                                             // +140, from the level record
 };
@@ -865,7 +912,7 @@ void SpawnZone::EnableSpawns(bool enabled)
 
 void SpawnZone::PostLoad2()
 {
-    if (SpawnPoint::type != 3)
+    if (kind != 3)
         return;
     for (RoadBlockInfo* entry = roadBlocks.start; entry != roadBlocks.finish; ++entry) {
         entry->link = 0;
@@ -960,7 +1007,7 @@ void PrintSpawnInfo()
 unsigned char SpawnZone::peekSpawnedMetatype(const SpawnPointInfo& info) const
 {
     int index = spawnGroup;
-    if (SpawnPoint::type == 16 || SpawnPoint::type == 17 || SpawnPoint::type == 5)
+    if (kind == 16 || kind == 17 || kind == 5)
         index = info.owner->metatype;
     return *s_spawnMetatypes[index];
 }
@@ -969,6 +1016,50 @@ void SpawnPoint::resetSpawnTime(int minimum, int maximum)
 {
     int range = maximum - minimum;
     spawnTime = minimum + glitch::os::Randomizer::rand() % range;
+}
+
+static inline bool isWithin(const vector3df& a, const vector3df& b, int radiusSQ)
+{
+    const vector3df delta = a - b;
+    return radiusSQ > delta.getLengthSQ();
+}
+
+// Null-checked access to a listed object. The test is known to succeed in the loop below and
+// leaves no instruction, but it keeps GCC's call heuristic off the flag test.
+static inline LevelObject* checkedObject(LevelObject* object)
+{
+    if (!object)
+        return 0;
+    return object;
+}
+
+// Reports whether an active object other than type 9 is near the point: within 500 units,
+// or 1000 units while the player drives at 100 or faster. The smaller radius has to be the
+// first branch: GCC then gives it a block of its own, which fixes the registers of the
+// loop constants.
+bool SpawnZone::hasCloseNeighbors(const SpawnPointInfo& info) const
+{
+    LevelObject* object = GameObjectManager::s_gom->GetFirst(0);
+    int radiusSQ;
+    LevelObject* vehicle = Player::s_player->getVehicle();
+    if (!vehicle || !(vehicle->getSpeed() >= 100.0f))
+        radiusSQ = 250000;
+    else
+        radiusSQ = 1000000;
+    for (; object; object = object->next) {
+        if (LevelObject::s_type[object->objectType] == 9)
+            continue;
+        if (!(object->flags & 1))
+            continue;
+        LevelObject* neighbor = checkedObject(object);
+        vector3df objectPosition = neighbor->getPosition();
+        vector3df center = info.position;
+        objectPosition.Z = 0.0f;
+        center.Z = 0.0f;
+        if (isWithin(objectPosition, center, radiusSQ))
+            return true;
+    }
+    return false;
 }
 
 // Checks one point of the zone: the global switches, the wanted level for zone type 6, the
@@ -1019,12 +1110,6 @@ bool SpawnZone::canSpawn(const SpawnPointInfo& info) const
         }
     }
     return true;
-}
-
-static inline bool isWithin(const vector3df& a, const vector3df& b, int radiusSQ)
-{
-    const vector3df delta = a - b;
-    return radiusSQ > delta.getLengthSQ();
 }
 
 // Reports whether an active object other than type 9, the given object and the ignored
@@ -1155,6 +1240,40 @@ void SpawnPoint::UpdateSpawnCenters(unsigned int elapsed)
     s_outterCenterCiv.Z = height;
 }
 
+static inline int SpawnMetatypeCount(int type)
+{
+    return s_metatypesCount[type];
+}
+
+// Counts the pooled instances each metatype needs (one per spawnable metatype, fixed counts
+// for seven special ones), creates them, frees their names and deactivates them.
+// setName is inlined late. That puts this function behind the static initializer.
+void SpawnPoint::CreateAllSpawnInstances()
+{
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    int counts[256];
+    memset(counts, 0, sizeof(counts));
+    int extras[7][2] = {{90, 3}, {60, 3}, {91, 3}, {61, 11}, {190, 3}, {191, 3}, {4, 4}};
+    for (int type = 0; type < 256; type++) {
+        for (int i = 0; i < SpawnMetatypeCount(type); i++)
+            counts[s_spawnMetatypes[type][i]] = 1;
+    }
+    for (int i = 0; i < 7; i++)
+        counts[extras[i][0]] = extras[i][1];
+    int slot = 0;
+    for (int metatype = 0; metatype < 256; ++metatype) {
+        int count = counts[metatype];
+        for (int i = 0; i < count; ++i) {
+            s_spawnPool[slot] = gom->CreateGameObjectFromMetatype(metatype);
+            s_spawnPool[slot]->flags |= 256;
+            s_spawnPool[slot]->GetMetatype();
+            s_spawnPool[slot]->setName(0);
+            s_spawnPool[slot]->deactivate();
+            ++slot;
+        }
+    }
+}
+
 // Spawns one object of the metatype at the player's place.
 LevelObject* SpawnPoint::spawn(int metatype)
 {
@@ -1279,12 +1398,11 @@ void SpawnPoint::_initRoadBlock()
     car->name = 0;
 }
 
-// Registers a spawn point, first reserving room for 2000. Two registers and the block order
-// differ from retail (nonmatching/world/SpawnPointAdd.md), so it is an uncredited open extra.
+// Registers a spawn point, first reserving room for 2000. The registers of two values differ from
+// retail (nonmatching/world/SpawnPointAdd.md), so it is an uncredited open extra.
 void SpawnPoint::add(SpawnPoint* point)
 {
-    if (s_spawnPoints.capacity() < 2000)
-        s_spawnPoints.reserve(2000);
+    s_spawnPoints.reserve(2000);
     s_spawnPoints.push_back(point);
 }
 
@@ -1303,7 +1421,7 @@ void SpawnPoint::Load(const Structs::SpawnPoint& data)
                           static_cast<float>(data.rotation[2])));
     materialId = data.materialId;
     triangleId = data.triangleId;
-    type = data.type;
+    kind = data.type;
     const SpawnConstants* constants = &s_civSpawnCst;
     switch (data.type) {
     case 8:
@@ -1381,10 +1499,10 @@ void SpawnZone::Load(const Structs::SpawnZone& data)
     s_spawnPoints.resize(s_spawnPoints.size() - 1);
     box = glitch::core::aabbox3d<float>(vector3df(data.boxMin[0], data.boxMin[1], data.boxMin[2]),
                                         vector3df(data.boxMax[0], data.boxMax[1], data.boxMax[2]));
-    SpawnPoint::type = data.type;
+    kind = data.type;
     unknown136 = data.unknown84;
     unknown140 = data.unknown88;
-    switch (SpawnPoint::type) {
+    switch (kind) {
     case 8:
         type = 0;
         break;
@@ -1524,6 +1642,52 @@ inline void SpawnPointInfoVector::push_back(const SpawnPointInfo* const& value)
     }
 }
 
+// Collects the zone's points, from the placed spawn points or from the height map, and
+// lists all of them.
+// quaternion has an operator= that copies member by member; the memcpy gives retail's block copy.
+void SpawnZone::PostLoad()
+{
+    if (kind == 17 || kind == 6 || kind == 5) {
+        for (SpawnPoint** it = s_spawnPoints.begin(); it != s_spawnPoints.end(); ++it) {
+            SpawnPoint* point = *it;
+            if (point->kind == 17 || point->kind == 6 || point->kind == 5) {
+                const vector3df position = point->position;
+                if (box.isPointInside(position)) {
+                    SpawnPointInfo info;
+                    info.surface = point->materialId;
+                    info.triangle = point->triangleId;
+                    info.linkedId = -1;
+                    info.position = position;
+                    memcpy(&info.rotation, &point->rotation, sizeof(info.rotation));
+                    info.owner = reinterpret_cast<SpawnZoneOwner*>(point);
+                    reinterpret_cast<SpawnPointInfoList&>(roadBlocks).push_back(info);
+                }
+            }
+        }
+    } else if (kind == 16) {
+        for (SpawnPoint** it = s_spawnPoints.begin(); it != s_spawnPoints.end(); ++it) {
+            SpawnPoint* point = *it;
+            if (point->kind == 16) {
+                SpawnPointInfo info;
+                info.surface = point->materialId;
+                info.triangle = point->triangleId;
+                info.linkedId = -1;
+                info.position.X = point->position.X;
+                info.position.Y = point->position.Y;
+                info.position.Z = point->position.Z;
+                memcpy(&info.rotation, &point->rotation, sizeof(info.rotation));
+                info.owner = reinterpret_cast<SpawnZoneOwner*>(point);
+                reinterpret_cast<SpawnPointInfoList&>(roadBlocks).push_back(info);
+            }
+        }
+    } else {
+        PhysicAttributes::FillPointsFromZone(kind, box, reinterpret_cast<SpawnPointInfoList&>(roadBlocks));
+    }
+    points.reserve(roadBlocks.size());
+    for (unsigned int i = 0; i < roadBlocks.size(); ++i)
+        points.push_back(reinterpret_cast<SpawnPointInfo*>(&roadBlocks.start[i]));
+}
+
 static inline double getDistance2D(const vector3df& a, const vector3df& b)
 {
     return sqrt(vector3df(a.X - b.X, a.Y - b.Y, 0.0f).getLengthSQ());
@@ -1541,7 +1705,7 @@ void SpawnZone::GetVisiblePoints()
     const float minDistance = gSpawnInfos[type].minDistance;
     visiblePoints.clear();
     for (unsigned int i = 0; i < points.size(); ++i) {
-        SpawnPointInfo* point = points.start[i];
+        SpawnPointInfo* point = const_cast<SpawnPointInfo*>(points.start[i]);
         const double innerDistance = getDistance2D(point->position, inner);
         const double outerDistance = getDistance2D(point->position, outer);
         const bool tooFar = isAtLeast(outerDistance, maxDistance);

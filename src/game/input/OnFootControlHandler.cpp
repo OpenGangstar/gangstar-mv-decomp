@@ -69,9 +69,29 @@ public:
     virtual ~LevelObject();
 };
 
-struct WeaponState {
+struct SceneNode {
     unsigned char unobserved0[284];
-    unsigned int flags;  // +284; 1 = keeps controls
+    unsigned int flags;  // +284, bit 0 = visible
+};
+
+struct WeaponInfos;
+
+class Character;
+
+class Weapon {
+public:
+    bool isGrenade() const;
+    bool isMelee() const;
+    int getWeaponType() const;
+    int getClip() const;
+    bool hasAmmo(WeaponInfos* infos) const;
+    void playDrySound(Character* owner);
+    void startGrenadeTimer();
+
+    unsigned char unobserved0[112];
+    unsigned int cookTime;     // +112
+    unsigned char unobserved116[47];
+    bool triggerPressed;       // +163
 };
 
 class Character : public LevelObject {
@@ -153,8 +173,8 @@ public:
     virtual void unknownCharacterSlot76();
     virtual void unknownCharacterSlot77();
     virtual void unknownCharacterSlot78();
-    virtual void unknownCharacterSlot79();
-    virtual void unknownCharacterSlot80();
+    virtual Weapon* getCurrentWeapon();                  // slot 79 (+316)
+    virtual WeaponInfos* getCurrentWeaponInfos();        // slot 80 (+320)
     virtual void unknownCharacterSlot81();
     virtual void unknownCharacterSlot82();
     virtual void unknownCharacterSlot83();
@@ -172,16 +192,26 @@ public:
     virtual void setStick(float angle, float strength);  // slot 95 (+380)
 
     unsigned char unobserved4[12];
-    WeaponState* weaponState;              // +16
-    unsigned char unobserved20[0x455 - 20];
+    SceneNode* sceneNode;                  // +16
+    unsigned char unobserved20[0x445 - 20];
+    bool continuousFire;                   // +0x445, set while weapon type 10 fires
+    unsigned char unobserved446[0x455 - 0x446];
     bool weaponLowered;                    // +0x455
     bool weaponHolstered;                  // +0x456
-    unsigned char unobserved457[0x666 - 0x457];
+    unsigned char unobserved457[0x5b4 - 0x457];
+    unsigned int throwHoldTime;            // +0x5b4
+    unsigned char unobserved5b8[0x666 - 0x5b8];
     bool actionRequest;                    // +0x666: sprint, shake and shop button state
     unsigned char unobserved667[0x6f0 - 0x667];
-    bool flag6f0;                          // +0x6f0, role not established
+    bool attackHeld;                       // +0x6f0, set while the attack button is held
 
     void lowerWeapon(bool instant);
+    void useWeapon(bool release);
+    void shoot(bool force);
+    void meleeAttack();
+    void stopSprinting();
+    void stopShooting();
+    bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }
 };
 
 class PlayerPrimary {
@@ -247,6 +277,7 @@ class SoundManager {
 public:
     static SoundManager* getInstance();
     void stopAllSounds(int fadeTime);
+    void fireAndForget(int id, const glitch::core::vector3d<float>* position, bool loop, int flags);
 };
 
 class StateMachine {
@@ -262,19 +293,47 @@ class CameraManager {
 public:
     static CameraManager* getInstance();
     bool hasEntered() const;
+    void enterMode(int mode, LevelObject* target, float duration, int value);
 };
 
 class CControlManager {
 public:
     bool isLocked() const;
+
+    unsigned char unobserved0[26];
+    bool sniping;  // +26
+};
+
+class Clock {
+public:
+    virtual void unknownClockSlot0();
+    virtual void unknownClockSlot1();
+    virtual void unknownClockSlot2();
+    virtual void unknownClockSlot3();
+    virtual unsigned int getTime();  // slot 4 (+16)
+};
+
+struct GameContext {
+    unsigned char unobserved0[32];
+    Clock* clock;  // +32
 };
 
 class Application {
 public:
     static Application* GetInstance();
 
-    unsigned char unobserved0[0x179e4];
+    unsigned char unobserved0[0x179bc];
+    GameContext* context;             // +0x179bc
+    unsigned char unobserved179c0[0x179e4 - 0x179c0];
     CControlManager* controlManager;  // +0x179e4
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+    void walking();
+    void pokeThrowBar(bool full);
+    void hideSprint(bool instant);
 };
 
 class ScriptManager {
@@ -339,17 +398,17 @@ public:
 
 private:
     Character* character;  // +4
-    int unknown8;          // +8
+    unsigned int pressTime;  // +8: time of the press, then the hold time
     float lastZ;           // +12
 };
 
-OnFootControlHandler::OnFootControlHandler() : unknown8(0), lastZ(0.0f)
+OnFootControlHandler::OnFootControlHandler() : pressTime(0), lastZ(0.0f)
 {
 }
 
 void OnFootControlHandler::exit()
 {
-    character->flag6f0 = false;
+    character->attackHeld = false;
 }
 
 bool OnFootControlHandler::exiting()
@@ -453,6 +512,98 @@ void OnFootControlHandler::handleSwitchWeaponButton(const EvVirtualButton* butto
     }
 }
 
+// A press arms the weapon trigger (or plays the dry sound when out of ammo),
+// stops sprinting, starts the grenade hold timer, and does a melee attack for
+// melee weapons. Holding the button cooks a timed grenade (type 12) or fires
+// the weapon. Releasing it throws a held grenade with the measured hold time.
+// The two release states carry the same statements; the compiler merges them.
+void OnFootControlHandler::handleAttackButton(const EvVirtualButton* event)
+{
+    if (character->getCurrentWeapon()->isGrenade() && character->getCurrentWeapon()->getClip() <= 0)
+        return;
+
+    switch (event->state) {
+    default:
+        if (!character->getCurrentWeapon()->isMelee()
+            && character->getCurrentWeapon()->getClip() <= 0
+            && !character->getCurrentWeapon()->hasAmmo(character->getCurrentWeaponInfos()))
+            character->getCurrentWeapon()->playDrySound(character);
+        else
+            character->getCurrentWeapon()->triggerPressed = true;
+
+        if (character->actionRequest) {
+            character->stopSprinting();
+            character->actionRequest = false;
+            CHudManager::s_hudManager->hideSprint(true);
+        }
+        if (character->getCurrentWeapon()->isGrenade()) {
+            pressTime = Application::GetInstance()->context->clock->getTime();
+            if (character->getCurrentWeapon()->getWeaponType() == 12) {
+                SoundManager::getInstance()->fireAndForget(230, 0, false, 0);
+                character->getCurrentWeapon()->startGrenadeTimer();
+            } else {
+                SoundManager::getInstance()->fireAndForget(246, 0, false, 0);
+            }
+            CHudManager::s_hudManager->pokeThrowBar(false);
+        }
+        if (character->getCurrentWeapon()->isMelee()) {
+            character->meleeAttack();
+            return;
+        }
+        if (character->getCurrentWeapon()->getWeaponType() == 10)
+            character->continuousFire = true;
+        // fall through
+    case 1:
+        if (character->getCurrentWeapon()->isGrenade()) {
+            if (character->getCurrentWeapon()->getWeaponType() == 12) {
+                unsigned int elapsed = Application::GetInstance()->context->clock->getTime() - pressTime;
+                if (elapsed > character->getCurrentWeapon()->cookTime) {
+                    character->shoot(true);
+                    pressTime = Application::GetInstance()->context->clock->getTime();
+                } else if (elapsed > character->getCurrentWeapon()->cookTime >> 1) {
+                    CHudManager::s_hudManager->pokeThrowBar(true);
+                } else {
+                    CHudManager::s_hudManager->pokeThrowBar(false);
+                }
+            } else {
+                CHudManager::s_hudManager->pokeThrowBar(false);
+            }
+        }
+        if (!character->getCurrentWeapon()->isMelee())
+            character->useWeapon(false);
+        character->attackHeld = true;
+        break;
+    case 2:
+        if (character->getCurrentWeapon()->getWeaponType() == 10) {
+            character->stopShooting();
+            character->continuousFire = false;
+        }
+        if (character->getCurrentWeapon()->isGrenade()) {
+            unsigned int held = Application::GetInstance()->context->clock->getTime() - pressTime;
+            pressTime = held;
+            character->throwHoldTime = held;
+            character->useWeapon(true);
+            CHudManager::s_hudManager->pokeThrowBar(false);
+        }
+        character->attackHeld = false;
+        break;
+    case 3:
+        if (character->getCurrentWeapon()->getWeaponType() == 10) {
+            character->stopShooting();
+            character->continuousFire = false;
+        }
+        if (character->getCurrentWeapon()->isGrenade()) {
+            unsigned int held = Application::GetInstance()->context->clock->getTime() - pressTime;
+            pressTime = held;
+            character->throwHoldTime = held;
+            character->useWeapon(true);
+            CHudManager::s_hudManager->pokeThrowBar(false);
+        }
+        character->attackHeld = false;
+        break;
+    }
+}
+
 void OnFootControlHandler::handleVirtualButton(const EvVirtualButton* event)
 {
     switch (event->id) {
@@ -524,4 +675,13 @@ void OnFootControlHandler::activate()
 bool OnFootControlHandler::entering()
 {
     return CameraManager::getInstance()->hasEntered();
+}
+
+void OnFootControlHandler::enter(float blend)
+{
+    if (Application::GetInstance()->controlManager->sniping)
+        CameraManager::getInstance()->enterMode(0, Player::s_player, blend, 0);
+    else if (!character->isVisible())
+        static_cast<Player*>(character)->resetControls(0);
+    CHudManager::s_hudManager->walking();
 }

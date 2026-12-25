@@ -27,3 +27,19 @@ So in retail something changed the edge list, or gave case 0 a slightly higher f
 (empty cases, empty inline calls, dead stores before a fall-through, separate bodies for 3 and 6, a `goto` to a common tail,
 `return` in a case, `do while (0)`, an enclosing `if`, an extra test in case 0) all kept case 0 first.
 No source form was found. The r9/r10 exchange in case 4/1 is not explained by the tie. Attempts: 9, unchanged.
+
+## Round 29 (2026-12-25): 2 more attempts, 11 in total, better form saved, parked
+
+| Form | Result |
+| --- | --- |
+| `s_hudManager` declared as a constant pointer and used directly, without a local | 676 bytes; the exchange of r9 and r10 in case 4/1 is gone, only the block order is left. Saved in `ScriptManagerSetState.cpp` |
+| The same with `case 2: case 5: break;` and an empty inline call between the labels of case 3 and case 6 | same bytes |
+
+So the two differences did not share one cause. The 86 other functions of the unit stay exact with the constant pointer.
+
+For the order of the edges: GCC makes them in the order default, 0, 1, 2, 3, ... and a removed edge is replaced by the last one of the list.
+Cases with only `break` get the label after the switch before any edge exists, so they never cause a removal (second form). Case 3/6 comes
+before case 0 only if the default edge is removed while the edge of case 3/6 is the last one. That needs a default part with a statement that
+vanishes after inlining and an own block for case 6 or 3 that also vanishes, with the default part standing before them in the
+source. Nothing in the binary shows such statements, so this was not compiled. An empty inline trace or assert call would be the likeliest
+source of them.

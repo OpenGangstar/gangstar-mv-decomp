@@ -56,6 +56,7 @@ extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" void* memmove(void*, const void*, unsigned int);
 void CustomFree(void* pointer, int hint);
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+void* CustomAlloc(unsigned int size);
 
 inline void* operator new(unsigned int, void* place) { return place; }
 
@@ -81,12 +82,42 @@ class LevelObject {
 public:
     static signed char s_type[];
 
-    void* vtable;
+    bool isEnabled() const;
+
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
+    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+    UNOBSERVED_SLOT(12)
+    virtual bool isInState(int state) const;     // +52
+    UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15) UNOBSERVED_SLOT(16) UNOBSERVED_SLOT(17)
+    UNOBSERVED_SLOT(18) UNOBSERVED_SLOT(19) UNOBSERVED_SLOT(20) UNOBSERVED_SLOT(21)
+    UNOBSERVED_SLOT(22) UNOBSERVED_SLOT(23) UNOBSERVED_SLOT(24) UNOBSERVED_SLOT(25)
+    UNOBSERVED_SLOT(26) UNOBSERVED_SLOT(27) UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29)
+    UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
+    virtual int getMaxHealth() const;            // +128
+    UNOBSERVED_SLOT(33) UNOBSERVED_SLOT(34) UNOBSERVED_SLOT(35) UNOBSERVED_SLOT(36)
+    UNOBSERVED_SLOT(37) UNOBSERVED_SLOT(38) UNOBSERVED_SLOT(39) UNOBSERVED_SLOT(40)
+    UNOBSERVED_SLOT(41) UNOBSERVED_SLOT(42) UNOBSERVED_SLOT(43) UNOBSERVED_SLOT(44)
+    UNOBSERVED_SLOT(45) UNOBSERVED_SLOT(46) UNOBSERVED_SLOT(47) UNOBSERVED_SLOT(48)
+    UNOBSERVED_SLOT(49) UNOBSERVED_SLOT(50) UNOBSERVED_SLOT(51) UNOBSERVED_SLOT(52)
+    UNOBSERVED_SLOT(53) UNOBSERVED_SLOT(54) UNOBSERVED_SLOT(55) UNOBSERVED_SLOT(56)
+    UNOBSERVED_SLOT(57) UNOBSERVED_SLOT(58) UNOBSERVED_SLOT(59) UNOBSERVED_SLOT(60)
+    UNOBSERVED_SLOT(61) UNOBSERVED_SLOT(62) UNOBSERVED_SLOT(63) UNOBSERVED_SLOT(64)
+    UNOBSERVED_SLOT(65) UNOBSERVED_SLOT(66) UNOBSERVED_SLOT(67) UNOBSERVED_SLOT(68)
+    UNOBSERVED_SLOT(69) UNOBSERVED_SLOT(70) UNOBSERVED_SLOT(71) UNOBSERVED_SLOT(72)
+    UNOBSERVED_SLOT(73) UNOBSERVED_SLOT(74) UNOBSERVED_SLOT(75) UNOBSERVED_SLOT(76)
+    UNOBSERVED_SLOT(77) UNOBSERVED_SLOT(78) UNOBSERVED_SLOT(79) UNOBSERVED_SLOT(80)
+    UNOBSERVED_SLOT(81) UNOBSERVED_SLOT(82) UNOBSERVED_SLOT(83) UNOBSERVED_SLOT(84)
+    UNOBSERVED_SLOT(85) UNOBSERVED_SLOT(86) UNOBSERVED_SLOT(87) UNOBSERVED_SLOT(88)
+    UNOBSERVED_SLOT(89) UNOBSERVED_SLOT(90) UNOBSERVED_SLOT(91) UNOBSERVED_SLOT(92)
+    virtual bool canBeProtected() const;         // +372
+
     unsigned char unknown4[8];
     LevelObject* next;              // +12
     ISceneNode* sceneNode;          // +16
     unsigned char unknown20[16];
     unsigned char type;             // +36
+    unsigned char unknown37[3];
 };
 
 class Shop : public LevelObject {
@@ -97,6 +128,9 @@ public:
 class GameObjectManager {
 public:
     LevelObject* GetFirst(int list);
+    static bool isVehicle(const LevelObject* object);
+    static bool isCharacter(const LevelObject* object);
+    static bool isBoat(LevelObject* object);
 
     static GameObjectManager* s_gom;
 };
@@ -141,21 +175,25 @@ public:
     virtual WeaponInfos& getWeaponInfos() const;   // +144
 };
 
-class Character {
+class Character : public LevelObject {
 public:
-    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
-    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
-    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
-    UNOBSERVED_SLOT(12) UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15)
-    UNOBSERVED_SLOT(16) UNOBSERVED_SLOT(17) UNOBSERVED_SLOT(18) UNOBSERVED_SLOT(19)
-    UNOBSERVED_SLOT(20) UNOBSERVED_SLOT(21) UNOBSERVED_SLOT(22) UNOBSERVED_SLOT(23)
-    UNOBSERVED_SLOT(24) UNOBSERVED_SLOT(25) UNOBSERVED_SLOT(26) UNOBSERVED_SLOT(27)
-    UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29) UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
-    virtual int getMaxHealth() const;   // +128
+    bool hasStateFlags(unsigned int mask) const { return (stateFlags & mask) == mask; }
 
-    unsigned char unknown4[1400 - 4];
+    unsigned char unknown40[1400 - 40];
     int health;                         // +1400
     int armor;                          // +1404
+    int unknown1408;
+    unsigned int stateFlags;            // +1412
+};
+
+class Vehicle : public LevelObject {
+public:
+    unsigned char unknown40[292 - 40];
+    bool unknown292;                    // +292
+    unsigned char unknown293[901 - 293];
+    bool unknown901;                    // +901
+    unsigned char unknown902[980 - 902];
+    float health;                       // +980
 };
 
 class Player : public MarkerInterface, public Character {
@@ -258,14 +296,31 @@ struct TargetEntry {
     int value;
 };
 
-template<class T> class GameVector;
+// STLport 5.1 vector excerpts, as in src/game/world/Metro.cpp. One copy helper serves the growth
+// of every element type and erase.
+struct __true_type {};
 
-// Uncredited stand-in (local_extras) for the vector's out-of-line growth, the retail LOCAL
-// IPA clone of _M_insert_overflow at 0x2ce408 (94 bytes): same call shape, no body. See
-// nonmatching/missions/StoryManagerAddTargets.md for the near matches of the clone itself.
-void insertTargetOverflow(GameVector<TargetEntry>*, TargetEntry*, const TargetEntry&)
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+inline void* __copy_trivial(const void* first, const void* last, void* result)
 {
+    const unsigned int count = (const char*)last - (const char*)first;
+    return count ? (void*)((char*)memmove(result, first, count) + count) : result;
 }
+
+template<class T> class GameAllocator {
+public:
+    // Written out in the source: the inlined constructor ends the basic block, so the increment
+    // of newFinish in the growth function stays in front of the CustomFree call.
+    GameAllocator() {}
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
+        allocated = count;
+        return result;
+    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+};
 
 template<class T> class GameVector {
 public:
@@ -278,6 +333,7 @@ public:
     }
 
     unsigned int size() const { return finish - start; }
+    T* end() const { return finish; }
 
     void clear()
     {
@@ -288,21 +344,20 @@ public:
     void push_back(const T& value)
     {
         if (finish != endOfStorage) {
-            new (finish) T(value);
+            *finish = value;
             ++finish;
         } else {
-            insertTargetOverflow(this, finish, value);
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
         }
     }
 
+    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
+                            bool atEnd);
+
     void erase(T* position)
     {
-        T* next = position + 1;
-        if (next != finish) {
-            const int bytes = reinterpret_cast<char*>(finish) - reinterpret_cast<char*>(next);
-            if (bytes != 0)
-                memmove(position, next, bytes);
-        }
+        if (position + 1 != finish)
+            __copy_trivial(position + 1, finish, position);
         --finish;
     }
 
@@ -310,6 +365,36 @@ public:
     T* finish;
     T* endOfStorage;
 };
+
+// The entry lists construct the new element in place.
+template<> inline void GameVector<TargetEntry>::push_back(const TargetEntry& value)
+{
+    if (finish != endOfStorage) {
+        new (finish) TargetEntry(value);
+        ++finish;
+    } else {
+        _M_insert_overflow(finish, value, __true_type(), 1, true);
+    }
+}
+
+// Growth of a vector of trivial elements, defined outside the class.
+template<class T>
+void GameVector<T>::_M_insert_overflow(T* position, const T& value, const __true_type&,
+                                       unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = GameAllocator<T>().allocate(length, length);
+    T* newFinish = static_cast<T*>(__copy_trivial(start, position, newStart));
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<T*>(__copy_trivial(position, finish, newFinish));
+    GameAllocator<T>().deallocate(start, endOfStorage - start);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
 
 #define STORY_MANAGER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Story\\StoryManager.cpp"
 
@@ -324,6 +409,7 @@ public:
 
     const GameVector<TargetEntry>& getEscapeList() const;
     int getNumHitTargets() const;
+    bool protectFailed();
     bool isProtected(LevelObject* object);
     void setDetected(bool detected);
     bool isDetected() const;
@@ -346,6 +432,7 @@ public:
     void clearEscapeList();
     void removeProtectTarget(LevelObject* object);
     void removeEscapeTarget(const LevelObject* object);
+    void addHitTarget(LevelObject* object);
     void removeHitTarget(LevelObject* object);
 
     static int s_bribeTimer;
@@ -413,6 +500,31 @@ void StoryManager::draw()
 {
     if (mission)
         mission->draw();
+}
+
+// Used by protectFailed. As a helper it ends in its own joined value, so the test of `vehicle` gets even odds.
+static inline bool isWrecked(const LevelObject* object, bool vehicle)
+{
+    return vehicle && (static_cast<const Vehicle*>(object)->unknown901 ||
+                       (static_cast<const Vehicle*>(object)->unknown292 &&
+                        static_cast<const Vehicle*>(object)->health <= 0.1f));
+}
+
+bool StoryManager::protectFailed()
+{
+    for (TargetEntry* entry = protectTargets.start; entry != protectTargets.end(); ++entry) {
+        LevelObject* object = entry->object;
+        const bool vehicle = GameObjectManager::isVehicle(object);
+        if ((GameObjectManager::isCharacter(object) &&
+             static_cast<Character*>(object)->hasStateFlags(0x4000) &&
+             !static_cast<Character*>(object)->hasStateFlags(0x2000) && !object->canBeProtected()) ||
+            isWrecked(object, vehicle) ||
+            (GameObjectManager::isBoat(object) && object->isInState(149)) || !object->isEnabled()) {
+            setFailureStringID(entry->value);
+            return true;
+        }
+    }
+    return false;
 }
 
 StoryManager::~StoryManager()
@@ -600,4 +712,9 @@ void StoryManager::removeHitTarget(LevelObject* object)
             return;
         }
     }
+}
+
+void StoryManager::addHitTarget(LevelObject* object)
+{
+    hitTargets.push_back(object);
 }

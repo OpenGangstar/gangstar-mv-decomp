@@ -60,3 +60,25 @@ branch as RTL expansion wrote it, and inverts it only if its probability is belo
 A source that gives one of them without moving a block was not found. Attempts: 6.
 
 Free recheck 2026-12-25 (not counted): `AnimatorSetApplyValues.cpp` in today's `tu-custom-scene-node-animator`: 294/294, 3 differing bytes.
+
+## Round 29 (r29-w6, 2026-12-25): 2 attempts, total 8, parked
+
+The kept form was rebuilt unchanged first (294/294, 3 bytes). It stays the best form.
+
+New evidence: +0x18 is a pointer, not a count. `ISceneNodeAnimator::updateTime` (0x49c6dc) loads it, tests it and calls slot 4 of
+its vtable, and the engine's own `CSceneNodeAnimatorSet::applyAnimationValues` (0x498f70) has the same `count || pointer` test.
+
+Forms compiled, both 290 B (the `pendingTargets` test moves in line, everything else equal):
+7. kept form with `void* timelineCallback` at +0x18;
+8. `if (filter().hasFilter())` (helper with two returns), then
+   `const int targetCount = getTargetCount(); if (targetCount == 0 && timelineCallback == 0) return;`.
+
+Cause, from the bbro and profile dumps (E = entry frequency): round 2 of the block reordering joins the callback block and the body
+when the edge between them has at least 0.2 E. The kept form has 0.73 * 0.5 * 0.5 = 0.18 E and stays apart. A pointer test gives
+0.73 * 0.5 * 0.85 = 0.31 E and is joined. In form 8 the test of a plain local also gets the call heuristic, so the callback block has
+71% instead of 50%. The helper is folded early and leaves 73%.
+
+What retail needs: the callback block ends in `bne body`, so either the body probability is above 50% and the edge stays below 0.2 E
+(with a pointer: filter test below 47%, or `getTargetCount()` true in at least 68% of the cases), or the callback block is not directly in
+front of the body in the block chain at expand (for example because jump threading made it as a copy at the end of the function).
+Next visit: look for a natural source with one of these two properties.

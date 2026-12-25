@@ -1069,7 +1069,7 @@ void CCustomBatchGridSceneNode::buildMaterialList()
                 int index = segment->reference->ranges[segment->index].group;
                 if (found.find(index) == found.end()) {
                     MaterialPtr material = mesh->getMaterial(index);
-                    if (material.get()) {
+                    if (material) {
                         if (material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0) != 0xffff) {
                             boost::intrusive_ptr<glitch::video::ITexture> texture;
                             material->getParameter(

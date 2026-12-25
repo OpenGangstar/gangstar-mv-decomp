@@ -26,3 +26,32 @@ moved up when a null return stands between them and the join, and the last owner
 50%. No complete form. Attempts: 8, over the limit.
 
 Free recheck 2026-12-25 (not counted): `CappingArrange.cpp` in today's `tu-physic-attributes`: 184/188 bytes, 59 differing bytes.
+
+## Round 29 (r29-w1): attempts 9 to 12, one block out of place
+
+The unit's name for `getSegmentExt` is `getExt`. Sizes include the pool; retail has 188 bytes, of which two are alignment.
+
+- Attempt 9: `return ShapePair(0, 0)` after each capping test, and the owner in a local (`owner = data1->owner; if (!owner) { ...; owner =
+  data2->owner; first = second; } if (!owner) return ShapePair(0, 0);`): 188 bytes, 91 different.
+- Attempt 10: two flags set in the arms and tested afterwards (`if (!firstCapping && !secondCapping)`): 184 bytes, 98 different. The first test
+  goes to the join with 69%, so the join is placed directly behind it.
+- Attempt 11: a flag only for the first shape, tested in its arm and used again in `capping = firstCapping ? first : second`: 184 bytes, 67 different.
+- **Attempt 12, now the saved source:** the same with a flag for the second shape: 184 bytes, 67 different.
+
+Confirmed causes:
+
+- The last owner test. The single test of the local gets 85% for not null. Jump threading takes the path with `data1->owner` away
+  from that edge, so the rest of it falls below 50%. `first = second` is then not moved up and lands in the last block, as in
+  retail. All of retail's code from the owner test of the second body to the end agrees since attempt 9.
+- The copies `capping = first` and `capping = second` are moved in front of their tests by if-conversion, either because the
+  copy block follows its test with another block behind it, or because the edge has at least 50%. A flag with two uses
+  removes the 72% prediction of `type != 6` and gives exactly 50%. Attempts 11 and 12 have both copies in retail's place.
+
+Remaining difference in attempts 11 and 12: only the position of the join block (`if (!data1->owner)` and the store of the pair). Retail has it before the block that reads the
+second segment index, ours after it, and three bytes of branches follow from that. In the block reordering pass the join starts its own trace, and the
+connect step puts every unconnected trace that ends with an edge to it in front of it, here the second capping test. Retail's order needs another block
+that leads into the join with a higher probability, such as a separate copy block for the first shape, but this
+copy has already moved up in retail. The simulator (`rollout/bbro-sim`) found no change of one or two probabilities in the graph of attempt 11
+that gives retail's order.
+
+Next: a form whose join has one more predecessor block at the time of block reordering. Attempts so far: 12.

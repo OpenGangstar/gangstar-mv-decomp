@@ -10,22 +10,26 @@ std::pair<b2Shape*, b2Shape*> CappingCollisionManager::arrange(b2Shape* first, b
     if (!data1 || !data2)
         return ShapePair(0, 0);
     intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
-    b2Shape* capping = 0;
+    bool secondCapping = false;
     if (data1->segmentIndex != -1) {
-        if (mesh->getSegmentExt(data1->segmentIndex)->isCapping())
-            capping = first;
-    } else if (data2->segmentIndex != -1) {
-        if (mesh->getSegmentExt(data2->segmentIndex)->isCapping())
-            capping = second;
+        if (!mesh->getSegmentExt(data1->segmentIndex)->isCapping())
+            return ShapePair(0, 0);
+    } else {
+        if (data2->segmentIndex == -1)
+            return ShapePair(0, 0);
+        secondCapping = mesh->getSegmentExt(data2->segmentIndex)->isCapping();
+        if (!secondCapping)
+            return ShapePair(0, 0);
     }
-    if (!capping)
-        return ShapePair(0, 0);
-    if (!data1->owner) {
+    b2Shape* capping = secondCapping ? second : first;
+    LevelObject* owner = data1->owner;
+    if (!owner) {
         if (!data2->owner || !GameObjectManager::isCharacter(data2->owner))
             return ShapePair(0, 0);
+        owner = data2->owner;
         first = second;
-        if (!data2->owner)
-            return ShapePair(0, 0);
     }
+    if (!owner)
+        return ShapePair(0, 0);
     return ShapePair(first, capping);
 }

@@ -424,7 +424,7 @@ public:
     virtual void unknown30();
     virtual void unknown31();
     virtual int getMaxHealth() const;  // 32, used on Character only
-    virtual void unknown33();
+    virtual int getHealth() const;     // 33, used on Character only
     virtual void unknown34();
     virtual void unknown35();
     virtual void unknown36();
@@ -965,8 +965,13 @@ struct CarRentalOffer {
 
 struct WeaponShopEntry {
     int price;  // +0
-    int code;   // +4: type in the low half, value in the high half
-    unsigned char unknown8[12];
+    union {
+        int code;  // +4: type in the low half, value in the high half
+        unsigned short type;
+    };
+    int textId;               // +8
+    const char* frame;        // +12
+    bool restricted;          // +16
 };
 
 class MenuManager {
@@ -1019,7 +1024,7 @@ public:
     static int s_CarRentalDataCount;
     static int s_WeaponShopDataCount;
     static CarRentalOffer** s_CarRentalData;
-    static WeaponShopEntry s_WeaponShopData[];
+    static const WeaponShopEntry s_WeaponShopData[];
 
 private:
     unsigned char unobservedPrefix[488];
@@ -1293,7 +1298,7 @@ public:
     static void SetOrientation(stGameSetting::eOrientation orientation);
     static void SetOrientation(int orientation);
 private:
-    static const stGameSetting s_gameSettings[];
+    static stGameSetting s_gameSettings[2];
 
     int selections[9];           // +112
     int** chapterScripts;        // +148
@@ -1432,6 +1437,12 @@ extern bool gMissionSoundHack;
 
 namespace Menus {
 
+OptionGameSettings::stGameSetting OptionGameSettings::s_gameSettings[2]
+    __attribute__((section(".data._ZN5Menus18OptionGameSettings14s_gameSettingsE"))) = {
+    { 0, 0, 0x1011, "Show Tutorials", 2 },
+    { 1, 2, 0x1036, "Orientation", 3 },
+};
+
 struct AchievementCategory {
     int textId;
     const char* icon;
@@ -1451,8 +1462,7 @@ struct HelpCategory {
 
 static int s_helpPageCount;
 
-static const HelpCategory s_helpCategories[]
-    __attribute__((section(".rodata._ZN5MenusL16s_helpCategoriesE"))) = {
+static const HelpCategory s_helpCategories[] = {
     { 0x106b, 0x106c, 0x106d },
     { 0x106e, 0x106f, 0x1072 },
     { 0x1073, 0x1074, 0x1077 },
@@ -1497,8 +1507,6 @@ static const char infoHelpName[] __attribute__((section(".rodata._ZL12infoHelpNa
     "InfoHelp";
 static const char mainMenuName[] __attribute__((section(".rodata._ZL12mainMenuName"))) =
     "MainMenu";
-static const char splashName[] __attribute__((section(".rodata._ZL10splashName"))) =
-    "Splash";
 static const char minisaveName[] __attribute__((section(".rodata._ZL12minisaveName"))) =
     "Minisave";
 static const char copBribeName[] __attribute__((section(".rodata._ZL12copBribeName"))) =
@@ -1523,8 +1531,6 @@ static const char inGameCarRentalName[] __attribute__((section(".rodata._ZL19inG
     "InGameCarRental";
 static const char inGameWeaponShopName[] __attribute__((section(".rodata._ZL20inGameWeaponShopName"))) =
     "InGameWeaponShop";
-static const char emptyIcon[] __attribute__((section(".rodata._ZL9emptyIcon"))) =
-    "empty";
 static const char serviceMissionsName[] __attribute__((section(".rodata._ZL19serviceMissionsName"))) =
     "ServiceMissions";
 static const char mapName[] __attribute__((section(".rodata._ZL7mapName"))) =
@@ -1547,12 +1553,6 @@ static const char serviceCarRentalName[] __attribute__((section(".rodata._ZL20se
     "ServiceCarRental";
 static const char optionGameSettingsName[] __attribute__((section(".rodata._ZL22optionGameSettingsName"))) =
     "OptionGameSettings";
-static const char chapterScriptsPath[] __attribute__((section(".rodata._ZL18chapterScriptsPath"))) =
-    "./ChapterScripts.pyarray";
-static const char menuStateSource[] __attribute__((section(".rodata._ZL15menuStateSource"))) =
-    "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuState.cpp";
-static const char widgetButtonPrefix[] __attribute__((section(".rodata._ZL18widgetButtonPrefix"))) =
-    "btn";
 static const char selectedFrameSuffix[] __attribute__((section(".rodata._ZL19selectedFrameSuffix"))) =
     "_sel";
 static const char partFormat[] __attribute__((section(".rodata._ZL10partFormat"))) =
@@ -1853,6 +1853,54 @@ void Menus::OptionGameSettings::LostFocus()
     manager->getWidgetByIndex(28)->SetListener(0);
 }
 
+void Menus::ServiceWeaponShop::Refresh()
+{
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Shop* shop = manager->getWidget<Widgets::Shop>(3);
+    MenuWidget* cash = manager->getWidgetByIndex(16);
+    Widgets::Arrows* arrows = manager->getWidget<Widgets::Arrows>(18);
+    shop->Reset();
+    Player* player = Player::s_player;
+    const int count = MenuManager::s_WeaponShopDataCount;
+    for (int i = 0; i != 4; ++i) {
+        const int index = arrows->GetCurrentPage() * 4 + i;
+        if (i >= count)
+            break;
+        const int price = static_cast<int>(MenuManager::s_WeaponShopData[index].price * scale);
+        int flags;
+        if (inGame || !MenuManager::s_WeaponShopData[index].restricted) {
+            if (player->contextWord == 0 && (player->isRichAsCroesus() || price <= player->cash))
+                flags = 7;
+            else
+                flags = 6;
+        } else {
+            flags = 4;
+        }
+        const int code = MenuManager::s_WeaponShopData[index].code;
+        switch (MenuManager::s_WeaponShopData[index].type) {
+        case 133:
+            switch (code >> 16) {
+            case 2:
+                if (player->getMaxHealth() == player->getHealth())
+                    flags &= ~1;
+                break;
+            case 1:
+                if (player->armorContext == 200)
+                    flags &= ~1;
+                break;
+            }
+            break;
+        }
+        char frame[32];
+        sprintf(frame, partFormat, MenuManager::s_WeaponShopData[index].frame,
+                (flags & 1) ? selectedFrameSuffix : emptyText);
+        shop->SetItem(i, MenuManager::s_WeaponShopData[index].textId, price, frame, flags);
+    }
+    shop->UpdateLocalization();
+    cash->UpdateLocalization();
+    arrows->UpdateLocalization();
+}
+
 void Menus::OptionGameSettings::Refresh()
 {
     MenuManager* manager = MenuManager::getInstance();
@@ -1902,7 +1950,7 @@ void MenuState::OnEvent(RenderFX::Event& event)
     const int count = widgetIds.count();
     MenuManager* manager = MenuManager::getInstance();
     bool focusedButton = false;
-    if (event.type == 8 && strstr(event.characterName, widgetButtonPrefix) == event.characterName) {
+    if (event.type == 8 && strstr(event.characterName, "btn") == event.characterName) {
         menu->SetFocus(event.GetCharacterPath(), 0);
         focusedButton = true;
     }
@@ -2023,6 +2071,48 @@ void Menus::ServiceCorruption::GotFocus()
     corruption->SetWantedLevel(WantedLevelManager::getInstance()->level);
 }
 
+// GCC emits these four backwards. The jump table of Infos::Notify has to be written before the first
+// use of s_helpCategories: that gives s_helpCategories and the id arrays of the Service constructors an
+// anchor block of their own (docs/matches/MenuState-ServiceConstructors-research.md).
+bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
+{
+    if (Infos::Notify(widget, event))
+        return true;
+
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
+    if (widget != arrows || (event != 1 && event != 2))
+        return false;
+
+    const int page = arrows->GetCurrentPage();
+    int firstPage = 0;
+    for (int category = 0; category < sizeof(s_helpCategories) / sizeof(s_helpCategories[0]); ++category) {
+        const int pageCount = s_helpCategories[category].endPage - s_helpCategories[category].firstPage;
+        const int categoryPage = page - firstPage;
+        if (categoryPage < pageCount) {
+            Widgets::Title* title = static_cast<Widgets::Title*>(manager->getWidgetByIndex(15));
+            title->SetTextId(s_helpCategories[category].title);
+            title->UpdateLocalization();
+            const int textId = categoryPage + s_helpCategories[category].firstPage;
+            Widgets::Help* help = static_cast<Widgets::Help*>(manager->getWidgetByIndex(13));
+            help->SetTextId(textId);
+            const char* icon = "empty";
+            for (int entry = 0;
+                 entry < sizeof(s_helpSpecializedEntries) / sizeof(s_helpSpecializedEntries[0]); ++entry) {
+                if (s_helpSpecializedEntries[entry].textId == textId) {
+                    icon = s_helpSpecializedEntries[entry].icon;
+                    break;
+                }
+            }
+            help->SetIcon(icon);
+            help->UpdateLocalization();
+            break;
+        }
+        firstPage += pageCount;
+    }
+    return true;
+}
+
 bool Menus::InfoAbout::Notify(const MenuWidget* widget, int event)
 {
     if (Infos::Notify(widget, event))
@@ -2060,6 +2150,69 @@ bool Menus::InfoAbout::Notify(const MenuWidget* widget, int event)
     return false;
 }
 
+bool Menus::InfoAchievements::Notify(const MenuWidget* widget, int event)
+{
+    if (Infos::Notify(widget, event))
+        return true;
+
+    Widgets::Arrows* arrows =
+        static_cast<Widgets::Arrows*>(MenuManager::getInstance()->getWidgetByIndex(18));
+    if (widget != arrows || (event != 1 && event != 2))
+        return false;
+
+    Widgets::Title* title =
+        static_cast<Widgets::Title*>(MenuManager::getInstance()->getWidgetByIndex(15));
+    title->SetTextId(s_achievementCategories[arrows->GetCurrentPage()].textId);
+    title->SetIcon(s_achievementCategories[arrows->GetCurrentPage()].icon);
+    title->UpdateLocalization();
+
+    Widgets::Achievements* achievements =
+        static_cast<Widgets::Achievements*>(MenuManager::getInstance()->getWidgetByIndex(11));
+    achievements->SetCategory(arrows->GetCurrentPage());
+    if (event == 1) {
+        achievements->Reset();
+        achievements->UpdateLocalization();
+    }
+    return true;
+}
+
+bool Menus::Infos::Notify(const MenuWidget* widget, int event)
+{
+    if (InGameMenu::Notify(widget, event))
+        return true;
+
+    MenuManager* manager = MenuManager::getInstance();
+    if (!(widget == manager->getWidgetByIndex(1) && event == 2 && !MenuManager::s_swipeAction))
+        return false;
+
+    switch (static_cast<const Widgets::IGMenu*>(widget)->GetLastPressedButton()) {
+    case 0:
+        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
+        manager->switchTo(infoAchievementsName, false);
+        break;
+    case 1:
+        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
+        manager->switchTo(infoStatisticsName, false);
+        break;
+    case 2:
+        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
+        manager->switchTo(infoHelpName, false);
+        break;
+    case 3:
+        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
+        manager->switchTo(infoAboutName, false);
+        break;
+    case 4:
+        manager->clearFocus();
+        if (GSLoading::isGameLoaded()) {
+            launchTwitter(Application::GetInstance()->GetStringManager()->GetLanguage());
+            return true;
+        }
+        break;
+    }
+    return true;
+}
+
 void Menus::InfoAbout::LostFocus()
 {
     MenuManager::getInstance()->getMenuFX()->SetVisible(koreanChartPath, false);
@@ -2084,6 +2237,35 @@ void loadProgress()
 }
 
 }  // namespace Menus
+
+void MenuState::GotFocus()
+{
+    const int count = widgetIds.count();
+    MenuManager* manager = MenuManager::getInstance();
+    const bool animate = manager->areAnimsEnabled();
+    for (int index = 0; index < 35; ++index) {
+        MenuWidget* widget = index < 0 ? 0 : manager->getWidgetByIndex(index);
+        if (widget->IsVisible()) {
+            int entry;
+            for (entry = 0; entry < count; ++entry) {
+                if (index == widgetIds[entry])
+                    break;
+            }
+            if (entry < count)
+                widget->Enable();
+            else if (IsModal())
+                widget->Disable();
+            else if (widget->AutoHide())
+                widget->Hide(animate);
+        }
+    }
+    for (int entry = 0; entry < count; ++entry) {
+        const int index = widgetIds[entry];
+        MenuWidget* widget = index < 0 ? 0 : manager->getWidgetByIndex(index);
+        if (!widget->IsVisible())
+            widget->Show();
+    }
+}
 
 void Menus::InGameMenu::GotFocus()
 {
@@ -2237,6 +2419,34 @@ static inline MenuWidget* findWidget(const MenuManager* manager, int index)
     if (!widget)
         return 0;
     return widget;
+}
+
+bool Menus::Map::Notify(const MenuWidget* widget, int event)
+{
+    if (InGameMenu::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    if (widget != manager->getWidgetByIndex(1) || event != 2)
+        return false;
+    switch (static_cast<const Widgets::IGMenu*>(widget)->GetLastPressedButton()) {
+    case 0:
+        manager->push(serviceMissionsName, false);
+        break;
+    case 1:
+        manager->push(optionVolumesName, false);
+        break;
+    case 2:
+        manager->push(infoAchievementsName, false);
+        break;
+    case 3: {
+        confirmationEnabled = true;
+        Dialog* dialog = static_cast<Dialog*>(manager->getState(confirmName));
+        dialog->SetMessage(0x1025 - (StoryManager::getInstance()->mission->getState() != 4));
+        manager->push(confirmName, false);
+        break;
+    }
+    }
+    return true;
 }
 
 bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
@@ -2899,108 +3109,6 @@ Menus::OptionGameSettings::~OptionGameSettings()
     SafeDeleteArray(chapterScriptCounts);
 }
 
-bool Menus::Infos::Notify(const MenuWidget* widget, int event)
-{
-    if (InGameMenu::Notify(widget, event))
-        return true;
-
-    MenuManager* manager = MenuManager::getInstance();
-    if (!(widget == manager->getWidgetByIndex(1) && event == 2 && !MenuManager::s_swipeAction))
-        return false;
-
-    switch (static_cast<const Widgets::IGMenu*>(widget)->GetLastPressedButton()) {
-    case 0:
-        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
-        manager->switchTo(infoAchievementsName, false);
-        break;
-    case 1:
-        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
-        manager->switchTo(infoStatisticsName, false);
-        break;
-    case 2:
-        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
-        manager->switchTo(infoHelpName, false);
-        break;
-    case 3:
-        SoundManager::getInstance()->fireAndForget(99, 0, false, 0);
-        manager->switchTo(infoAboutName, false);
-        break;
-    case 4:
-        manager->clearFocus();
-        if (GSLoading::isGameLoaded()) {
-            launchTwitter(Application::GetInstance()->GetStringManager()->GetLanguage());
-            return true;
-        }
-        break;
-    }
-    return true;
-}
-
-bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
-{
-    if (Infos::Notify(widget, event))
-        return true;
-
-    MenuManager* manager = MenuManager::getInstance();
-    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
-    if (widget != arrows || (event != 1 && event != 2))
-        return false;
-
-    const int page = arrows->GetCurrentPage();
-    int firstPage = 0;
-    for (int category = 0; category < sizeof(s_helpCategories) / sizeof(s_helpCategories[0]); ++category) {
-        const int pageCount = s_helpCategories[category].endPage - s_helpCategories[category].firstPage;
-        const int categoryPage = page - firstPage;
-        if (categoryPage < pageCount) {
-            Widgets::Title* title = static_cast<Widgets::Title*>(manager->getWidgetByIndex(15));
-            title->SetTextId(s_helpCategories[category].title);
-            title->UpdateLocalization();
-            const int textId = categoryPage + s_helpCategories[category].firstPage;
-            Widgets::Help* help = static_cast<Widgets::Help*>(manager->getWidgetByIndex(13));
-            help->SetTextId(textId);
-            const char* icon = emptyIcon;
-            for (int entry = 0;
-                 entry < sizeof(s_helpSpecializedEntries) / sizeof(s_helpSpecializedEntries[0]); ++entry) {
-                if (s_helpSpecializedEntries[entry].textId == textId) {
-                    icon = s_helpSpecializedEntries[entry].icon;
-                    break;
-                }
-            }
-            help->SetIcon(icon);
-            help->UpdateLocalization();
-            break;
-        }
-        firstPage += pageCount;
-    }
-    return true;
-}
-
-bool Menus::InfoAchievements::Notify(const MenuWidget* widget, int event)
-{
-    if (Infos::Notify(widget, event))
-        return true;
-
-    Widgets::Arrows* arrows =
-        static_cast<Widgets::Arrows*>(MenuManager::getInstance()->getWidgetByIndex(18));
-    if (widget != arrows || (event != 1 && event != 2))
-        return false;
-
-    Widgets::Title* title =
-        static_cast<Widgets::Title*>(MenuManager::getInstance()->getWidgetByIndex(15));
-    title->SetTextId(s_achievementCategories[arrows->GetCurrentPage()].textId);
-    title->SetIcon(s_achievementCategories[arrows->GetCurrentPage()].icon);
-    title->UpdateLocalization();
-
-    Widgets::Achievements* achievements =
-        static_cast<Widgets::Achievements*>(MenuManager::getInstance()->getWidgetByIndex(11));
-    achievements->SetCategory(arrows->GetCurrentPage());
-    if (event == 1) {
-        achievements->Reset();
-        achievements->UpdateLocalization();
-    }
-    return true;
-}
-
 // --- Android helpers ---------------------------------------------------------------------
 
 void hideStatusBar()
@@ -3088,6 +3196,13 @@ ServiceMissions::ServiceMissions()
     widgetIds.append(ids, 3);
 }
 
+ServiceWeaponShop::ServiceWeaponShop(const char* name)
+    : Services(name), scale(1.0f), inGame(false), selectedWeapon(-1)
+{
+    const int ids[] = { 17, 16, 3, 18, 20 };
+    widgetIds.append(ids, 5);
+}
+
 InGameWeaponShop::InGameWeaponShop()
     : ServiceWeaponShop(inGameWeaponShopName)
 {
@@ -3100,6 +3215,13 @@ InGameWeaponShop::InGameWeaponShop()
     }
     scale = 0.75f;
     inGame = true;
+}
+
+ServiceCarRental::ServiceCarRental(const char* name)
+    : Services(name), scale(1.0f), selectedVehicle(-1)
+{
+    const int ids[] = { 16, 3, 18, 20 };
+    widgetIds.append(ids, 4);
 }
 
 InGameCarRental::InGameCarRental()
@@ -3158,10 +3280,11 @@ OptionGameSettings::OptionGameSettings()
     ids[1] = 28;
     widgetIds.append(ids, 2);
     __builtin_memset(selections, 0, sizeof(selections));
-    ResStream resource(chapterScriptsPath, 1);
+    ResStream resource("./ChapterScripts.pyarray", 1);
     DataStream stream(resource, DataStream::LittleEndian);
     const int count = ScriptManager::getInstance()->getGameSettingCount();
-    const char* const source = menuStateSource;
+    const char* const source =
+        "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuState.cpp";
     chapterScripts = static_cast<int**>(CustomAlloc(count * sizeof(int*), source, 1872, 2));
     chapterScriptCounts = static_cast<int*>(CustomAlloc(count * sizeof(int), source, 1873, 2));
     for (int i = 0; i < count; ++i) {
@@ -3263,7 +3386,7 @@ Minisave::Minisave() : Confirm(minisaveName)
 }
 
 Splash::Splash()
-    : MenuState(splashName)
+    : MenuState("Splash")
 {
     const int widgetId = 25;
     widgetIds.append(&widgetId, 1);

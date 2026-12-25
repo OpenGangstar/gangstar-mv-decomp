@@ -1790,7 +1790,17 @@ public:
     Boat();
     void initDynamicHeight();
     void _updateWaterSound();
-    b2Vec2 getForceBelow(float maximum) const;
+    void getPropellerRatio(float& ratio) const
+    {
+        switch (propellerState) {
+        case 1:
+            ratio = propellerSpeed / propellerMaxSpeed;
+            break;
+        case 3:
+            ratio = 0.0f;
+            break;
+        }
+    }
 
     static const int s_boatSmallImpactSounds[3];
     static const int s_boatMediumImpactSounds[3];
@@ -1912,13 +1922,6 @@ static inline float steeringCurve(float amount)
 }
 
 // The drive force acts only below the reachable speed.
-inline b2Vec2 Boat::getForceBelow(float maximum) const
-{
-    if (!(speed < maximum))
-        return b2Vec2(0.0f, 0.0f);
-    return driveForce;
-}
-
 // Moves the boat for one physics step. Adapted from West Coast Hustle's Vehicle::UpdatePhysic: contact
 // points, side friction at both ends of the hull, the driving force, steering, and one spring per
 // contact point that follows the water or ground height.
@@ -1943,10 +1946,14 @@ void Boat::UpdatePhysic(float dt)
         brakeAmount = 0.0f;
         pitch = 0.0f;
     }
-    if (propellerNode && (propellerState == 1 || propellerState == 3)) {
-        const float ratio = propellerState == 3 ? 0.0f : propellerSpeed / propellerMaxSpeed;
-        turnAmount *= ratio;
-        accelerationAmount *= ratio;
+    if (propellerNode) {
+        const int state = propellerState;
+        if (state == 1 || state == 3) {
+            float ratio;
+            getPropellerRatio(ratio);
+            turnAmount *= ratio;
+            accelerationAmount *= ratio;
+        }
     }
 
     const float frontAngle = steeringAngle * 0.3f;
@@ -2030,7 +2037,11 @@ void Boat::UpdatePhysic(float dt)
                 if (speedSQ > limitSQ)
                     body->SetLinearVelocity(limitSQ / speedSQ * current);
                 else if (speedSQ != limitSQ) {
-                    const b2Vec2 force = getForceBelow(maximum);
+                    b2Vec2 force;
+                    if (speed < maximum)
+                        force = driveForce;
+                    else
+                        force = b2Vec2(0.0f, 0.0f);
                     body->ApplyForce(force - drag, rearPoint);
                 }
                 body->ApplyImpulse(rearImpulse, rearPoint);
@@ -2081,9 +2092,8 @@ void Boat::UpdatePhysic(float dt)
         const PhysicMaterial& surface = physics->getMaterial(i + 1);
         if (surface.type == PhysicAttributes::MATERIAL_TYPE_CLIFF && wheels[i].onGround) {
             const b2Vec2 push(surface.normal.X, surface.normal.Y);
-            b2Vec2& motion = body->linearVelocity;
-            motion.y += push.y;
-            motion.x += push.x;
+            const b2Vec2 motion = body->GetLinearVelocity();
+            body->SetLinearVelocity(push + motion);
         }
     }
 

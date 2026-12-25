@@ -17,22 +17,10 @@ void GS3DStuff::drawShape(b2Shape* shape, glitch::video::SColor color)
 
     b2Vec2 position;
     switch (shape->m_type) {
-    case e_circleShape: {
-        const b2CircleShape* circle = static_cast<const b2CircleShape*>(shape);
-        const b2Vec2 local = circle->m_localPosition;
-        float x = body->m_xf.R.col1.x * local.x + body->m_xf.R.col2.x * local.y;
-        float y = body->m_xf.R.col1.y * local.x + body->m_xf.R.col2.y * local.y;
-        x += body->m_xf.position.x;
-        y += body->m_xf.position.y;
-        const float radius = circle->m_radius * 100.0f;
-        const vector3df center(x * 100.0f, y * 100.0f, z);
-        drawCircle(center, radius, 36, color);
-        break;
-    }
     case e_polygonShape: {
         const b2PolygonShape* polygon = reinterpret_cast<const b2PolygonShape*>(shape);
         const int count = polygon->m_vertexCount;
-        position = body->m_xf.position;
+        position = body->GetPosition();
         b2Vec2 vertices[4];
         for (int i = 0; i < count; ++i) {
             const b2Vec2& local = polygon->m_vertices[i];
@@ -53,6 +41,18 @@ void GS3DStuff::drawShape(b2Shape* shape, glitch::video::SColor color)
                 draw3DLineBuffered(vector3df(vertices[i].x, vertices[i].y, z),
                                    vector3df(vertices[i + 1].x, vertices[i + 1].y, z), color);
         }
+        break;
+    }
+    case e_circleShape: {
+        const b2CircleShape* circle = static_cast<const b2CircleShape*>(shape);
+        const b2Vec2& local = circle->m_localPosition;
+        float x = body->m_xf.R.col1.x * local.x + body->m_xf.R.col2.x * local.y;
+        float y = body->m_xf.R.col1.y * local.x + body->m_xf.R.col2.y * local.y;
+        x += body->m_xf.position.x;
+        y += body->m_xf.position.y;
+        const float radius = circle->m_radius * 100.0f;
+        const vector3df center(x * 100.0f, y * 100.0f, z);
+        drawCircle(center, radius, 36, color);
         break;
     }
     }

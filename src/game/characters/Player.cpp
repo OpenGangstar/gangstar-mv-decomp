@@ -33,7 +33,9 @@ extern float gAutoDestinationCancelDot;
 extern int gAutoDestinationCancelTimer;
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int pool);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 inline void* operator new(unsigned int size, const char* file, int line, int hint)
 {
@@ -82,7 +84,17 @@ public:
 
     T X, Y, Z;
 };
-template<class T> class CMatrix4;
+template<class T> class CMatrix4 {
+public:
+    vector3d<T> getUp() const { return vector3d<T>(M[8], M[9], M[10]); }
+
+    T M[16];
+};
+template<class T> class aabbox3d {
+public:
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
 class quaternion {
 public:
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
@@ -95,6 +107,8 @@ public:
         return *this;
     }
     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+    quaternion operator*(const quaternion& other) const;
     vector3d<float> operator*(const vector3d<float>& vector) const;
 
     float X, Y, Z, W;
@@ -320,6 +334,9 @@ public:
     ~PhysicAttributes();
     void Init(unsigned short matID, unsigned short triID, const Vector3& position);
     void ResetPlaneGrounds();
+    static Vector3 GetRandomDestination(unsigned short matID, unsigned short& triID, const Vector3& around,
+                                        float minDistance, float maxDistance);
+    float GetHeight(const Vector3& position, float height, int layer, bool water);
 
     static b2World* s_world;
     static const unsigned short MATERIAL_TYPE_SIDEWALK;
@@ -383,20 +400,80 @@ class WeaponInfos;
 class IEvent;
 class EventManager;
 
-template <class T>
-class CustomVector {
+template<class T> class GameAllocator {
 public:
-    CustomVector() : start(0), finish(0), endOfStorage(0) {}
-    ~CustomVector()
+    // Written out in the source: the inlined constructor ends the basic block.
+    GameAllocator() {}
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
+        allocated = count;
+        return result;
+    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+};
+
+// STLport 5.1 vector excerpts.
+namespace std {
+struct __true_type {};
+
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+template<class T> inline T* __ucopy_trivial(const T* first, const T* last, T* result)
+{
+    const unsigned int count = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return count == 0 ? result
+        : reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, count)) + count);
+}
+
+template<class T, class A> class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
     {
         if (start)
             CustomFree(start, 0);
     }
 
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int n) { return start[n]; }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
+                            bool atEnd);
+
     T* start;
     T* finish;
     T* endOfStorage;
 };
+
+// Growth of a vector of trivial elements. At the unit's inline limit it is too large for the early
+// inliner, so GCC still sees a call when it estimates the branches of push_back.
+template<class T, class A>
+void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_type&,
+                                      unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = A().allocate(length, length);
+    T* newFinish = __ucopy_trivial(start, position, newStart);
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = __ucopy_trivial(position, finish, newFinish);
+    A().deallocate(start, endOfStorage - start);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
+} // namespace std
 
 namespace Data {
 struct AnimationSet {
@@ -916,6 +993,8 @@ public:
 
     bool isCurrentPlayer() const;
     bool isPlayer() const;
+    LevelObject* getAttackableTarget();
+    void aim(bool on);
     bool isInAVehicle() const;
     bool isDown() const;
     bool isKnockedOut() const;
@@ -1002,7 +1081,8 @@ public:
     };
     unsigned char unobserved650[0x665 - 0x650];
     bool unknown669;                                // +0x665 (Player +0x669)
-    unsigned char unobserved666[0x670 - 0x666];
+    bool aimBlocked;                                // +0x666, name inferred
+    unsigned char unobserved667[0x670 - 0x667];
     int drivingState;                               // +0x670 (Player +0x674)
     bool canLock;                                   // +0x674
     bool locking;                                   // +0x675
@@ -1191,6 +1271,7 @@ public:
     void onTargetCancelled();
     void onTargetDie();
     void clearPhotoTargets();
+    void addPhotoTarget(LevelObject* target);
     void justStoleCar(Vehicle* car);
     void jumpFinished();
     void driftFinished();
@@ -1208,6 +1289,7 @@ public:
     void switchContext(eContext context, bool save);
     void stopDriving(bool exitImmediately);
     void initDriving(bool value);
+    void InstantLeaveVehicle();
     void onTargetReached();
     void setLastUsedVehicle(Vehicle* vehicle);
     void onObjectKilled(LevelObject* object);
@@ -1215,6 +1297,7 @@ public:
     void lockTarget(LevelObject* target, bool force);
     void delockTarget();
     void updateLockTarget();
+    bool hasLock() const { return locked || locking; }                       // name inferred
     // The weapon through Player's own slot, as Player::canDetect names it.
     __attribute__((always_inline)) Weapon* getActiveWeapon() const { return getWeapon(); }
     bool isSprinting() const { return stopFlag71c || (stateFlags & 0x82); }   // name inferred
@@ -1275,7 +1358,7 @@ public:
     Vector3 savedPosition;                          // +0x7cc
     unsigned short savedMatID;                      // +0x7d8
     unsigned short savedTriID;                      // +0x7da
-    CustomVector<LevelObject*> photoTargets;        // +0x7dc
+    std::vector<LevelObject*, GameAllocator<LevelObject*> > photoTargets;   // +0x7dc
     bool switchWeaponLocked;                        // +0x7e8
     unsigned char unobserved7e9[0x7ec - 0x7e9];
     WeaponInfos* weaponInfos;                       // +0x7ec
@@ -1665,6 +1748,11 @@ void Player::clearPhotoTargets()
 {
     if (photoTargets.start != photoTargets.finish)
         photoTargets.finish = photoTargets.start;
+}
+
+void Player::addPhotoTarget(LevelObject* target)
+{
+    photoTargets.push_back(target);
 }
 
 void Player::justStoleCar(Vehicle* car)
@@ -2310,6 +2398,45 @@ Player::Player()
     loaded5d8 = CharacterSFXManager::getInstance()->getSoundSet(playerSoundSet);
 }
 
+// Leaves the vehicle without the animation, then puts the current player upright on a random
+// sidewalk destination.
+void Player::InstantLeaveVehicle()
+{
+    Player* player = s_player;
+    stopDrive();
+    aiSetVehicle(vehicle);
+    finishedStopDriving();
+    EnvZoneMgr::Get()->StartAmbientSound();
+    Application* application = Application::GetInstance();
+    if (isCurrentPlayer())
+        application->controlManager->lock();
+    show(false);
+
+    unsigned short triangle;
+    unsigned short material = PhysicAttributes::MATERIAL_TYPE_SIDEWALK;
+    Vector3 position = PhysicAttributes::GetRandomDestination(material, triangle,
+        Vector3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
+    Character* character = &static_cast<Character&>(*player);
+    character->SetPosition(position);
+
+    glitch::core::quaternion rotation;
+    // The reference keeps GCC from proving that the vector and rotation do not overlap, as in
+    // Character::teleportToNearestTriangle. This fixes the order of the first stores.
+    const Vector3& up = Vector3(0.0f, 0.0f, 1.0f);
+    const glitch::core::CMatrix4<float>& transform = player->sceneNode->getAbsoluteTransformation();
+    rotation.rotationFromTo(up, transform.getUp());
+    character->SetRotation(rotation * character->GetRotation());
+
+    player->physics->Init(material, triangle, character->GetPosition());
+    PhysicAttributes* physics = player->physics;
+    const glitch::core::aabbox3d<float>& box
+        = *static_cast<const glitch::core::aabbox3d<float>*>(getBoundingBox());
+    position.Z = physics->GetHeight(position, box.MaxEdge.Z - box.MinEdge.Z, 0, false);
+    character->SetPosition(position);
+    player->_SetTarget(0, true);
+    character->goToIdle();
+}
+
 void Player::setLastUsedVehicle(Vehicle* car)
 {
     if (lastUsedVehicle && (lastUsedVehicle->flags & 0x10000))
@@ -2478,6 +2605,43 @@ void Player::leaveCombat()
 {
     delockTarget();
     Character::leaveCombat();
+}
+
+// The drawWeapon branch comes last: the block between the aim call and the end gives retail's
+// branch at the last test.
+void Player::updateLockTarget()
+{
+    Application::GetInstance();
+    if (!locked) {
+        LevelObject* attackable = getAttackableTarget();
+        if (!attackable)
+            delockTarget();
+        else if (attackable != target)
+            lockTarget(attackable, false);
+        if (!hasLock()) {
+            if (!isInSnipingHUD() && !isInAVehicle() && lockTime && !getWeapon()->isMelee()
+                && getWeapon()->getWeaponType() != 15)
+                aim(true);
+            else
+                canLock = true;
+            return;
+        }
+    }
+    if (!target || target->isDead() || (locking && !target->isVisibleOnScreen())) {
+        delockTarget();
+        return;
+    }
+    if (isCovered())
+        return;
+    if (aimBlocked)
+        return;
+    if (lockTime) {
+        if (!getWeapon()->isMelee() && getWeapon()->getWeaponType() != 15)
+            aim(!isInAVehicle() && !isInSnipingHUD());
+    } else {
+        drawWeapon();
+        lockTime = Application::GetInstance()->device->timer->getTime();
+    }
 }
 
 void Player::moveTo(LevelObject* destination)

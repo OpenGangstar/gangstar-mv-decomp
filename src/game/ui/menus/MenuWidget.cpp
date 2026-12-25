@@ -1002,6 +1002,8 @@ static const char gameSettingRightButton[] = "widgetGameSetting.btnRight";      
 static const char gameSettingSelectionBackground[] = "widgetGameSetting.selectionBackground";  // 0x5c3f44
 static const char statisticsEntryFormat[] = "widgetStatistics.anim.btnScroll.entry%d";    // 0x5c3f6c
 static const char scrollButtonName[] = "btnScroll";                                       // 0x5c3f94
+static const char igMenuTitleText[] = "widgetIGMenu.txtTitle.text";                      // 0x5c357c
+static const char igMenuButtonTextFormat[] = "widgetIGMenu.groupBoutons.btnMenu%d.text";  // 0x5c3fa0
 static const char igMenuBackTextPath[] = "widgetIGMenu.btnBack.text";                     // 0x5c3fcc
 static const char widgetMainMenuName[] = "widgetMainMenu";                                // 0x5c3fe8
 static const char widgetMainMenuTwitterName[] = "widgetMainMenu.btnTwitter";              // 0x5c3ff8
@@ -1498,6 +1500,30 @@ void Widgets::Title::UpdateLocalization()
         StringManager* strings = Application::GetInstance()->GetStringManager();
         renderFX->SetText(titleTextPath, strings->getString(textId), true);
     }
+}
+
+// Defined here and not at its address (0x35f3a4). The first function with a loop that GCC compiles also sets up the costs
+// of the induction variable pass, which numbers the GOT register before "this" and changes the registers of this
+// function. In retail another function came first. GCC compiles this group in reverse order of definition.
+void Widgets::IGMenu::UpdateLocalization()
+{
+    char name[128];
+    MenuWidget::UpdateLocalization();
+    MenuManager* manager = MenuManager::getInstance();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    const char* title = titleTextId == -1 ? emptyText : strings->getString(titleTextId);
+    manager->setMenuFXText(igMenuTitleText, title, true, false);
+
+    for (int i = 0; i < 5; ++i) {
+        if (buttons[i].textId != -1) {
+            sprintf(name, igMenuButtonTextFormat, i);
+            const char* text = strings->getString(buttons[i].textId);
+            manager->setMenuFXText(name, text, true, false);
+        }
+    }
+    const char* backText = strings->getString(backButtonTextId);
+    manager->setMenuFXText(igMenuBackTextPath, backText, true, false);
+    manager->clearFocus();
 }
 
 void Widgets::MapLegend::UpdateLocalization()

@@ -1,8 +1,6 @@
-diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index b5bef85b..fdd9800f 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -122,6 +122,12 @@ public:
+@@ -123,6 +123,12 @@
      T M[16];
  };
  
@@ -15,7 +13,7 @@ index b5bef85b..fdd9800f 100644
  template <class T> class plane3d {
  public:
      plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
-@@ -129,6 +135,15 @@ public:
+@@ -130,6 +136,15 @@
          recalculateD(point);
      }
      void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
@@ -31,10 +29,12 @@ index b5bef85b..fdd9800f 100644
      vector3d<T> Normal;
      T D;
  };
-@@ -138,6 +153,16 @@ template <class T> struct line3d {
+@@ -137,6 +152,16 @@
+ template <class T> struct line3d {
+     vector3d<T> start;
      vector3d<T> end;
- };
- 
++};
++
 +template <class T> class triangle3d {
 +public:
 +    triangle3d(const vector3d<T>& a, const vector3d<T>& b, const vector3d<T>& c)
@@ -43,23 +43,13 @@ index b5bef85b..fdd9800f 100644
 +    vector3d<T> pointA;
 +    vector3d<T> pointB;
 +    vector3d<T> pointC;
-+};
-+
+ };
+ 
  template <class T> struct aabbox3d {
-     aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
-     aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
-@@ -1869,6 +1894,243 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -2676,6 +2701,235 @@
      }
  }
  
-+// Reads one packed heightmap vertex; X and Y are stored in quarter units.
-+static inline vector3df packedVertex(int region, int index)
-+{
-+    const HeightmapVertex& vertex =
-+        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]];
-+    return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
-+}
-+
 +// One step of the segment walk: marks the current triangle as visited, tests it against the
 +// segment when the segment's vertical plane crosses it, and otherwise recurses into the
 +// neighbour or overlapping triangle behind the edge through which the segment leaves.
@@ -133,12 +123,12 @@ index b5bef85b..fdd9800f 100644
 +            info.vertex1 = p1;
 +            const vector3df p2 = packedVertex(info.region, info.surface + 2);
 +            info.vertex2 = p2;
-+            pa = end - p0;
-+            pb = end - p1;
-+            pc = end - p2;
-+            ab = p1 - p0;
-+            bc = p2 - p1;
-+            ca = p0 - p2;
++            pa = end - info.vertex0;
++            pb = end - info.vertex1;
++            pc = end - info.vertex2;
++            ab = info.vertex1 - info.vertex0;
++            bc = info.vertex2 - info.vertex1;
++            ca = info.vertex0 - info.vertex2;
 +            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
 +                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
 +                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
@@ -195,12 +185,12 @@ index b5bef85b..fdd9800f 100644
 +            info.vertex1 = p1;
 +            const vector3df p2 = packedVertex(info.region, info.surface + 2);
 +            info.vertex2 = p2;
-+            pa = end - p0;
-+            pb = end - p1;
-+            pc = end - p2;
-+            ab = p1 - p0;
-+            bc = p2 - p1;
-+            ca = p0 - p2;
++            pa = end - info.vertex0;
++            pb = end - info.vertex1;
++            pc = end - info.vertex2;
++            ab = info.vertex1 - info.vertex0;
++            bc = info.vertex2 - info.vertex1;
++            ca = info.vertex0 - info.vertex2;
 +            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
 +                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
 +                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
@@ -261,12 +251,12 @@ index b5bef85b..fdd9800f 100644
 +        info.vertex1 = p1;
 +        const vector3df p2 = packedVertex(info.region, info.surface + 2);
 +        info.vertex2 = p2;
-+        pa = end - p0;
-+        pb = end - p1;
-+        pc = end - p2;
-+        ab = p1 - p0;
-+        bc = p2 - p1;
-+        ca = p0 - p2;
++        pa = end - info.vertex0;
++        pb = end - info.vertex1;
++        pc = end - info.vertex2;
++        ab = info.vertex1 - info.vertex0;
++        bc = info.vertex2 - info.vertex1;
++        ca = info.vertex0 - info.vertex2;
 +        if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
 +            || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
 +            || SegmentsIntersect(start, end, info.vertex2, info.vertex0))

@@ -44,3 +44,34 @@ The saved form was rebuilt unchanged (516 bytes against 520). Findings:
 The function is at its limit of 6 attempts. Because points 3 and 4 are open there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `CarPlayDriveSfx.cpp` in today's `Car.cpp`: 516/520, 343 differing bytes.
+
+## Hint from `Moto::playDriveSfx` (2026-12-25, r29-w8, nothing compiled for this function)
+
+The Moto version is exact now, see `docs/matches/MotoPlayDriveSfx-research.md`. Its form should carry over: an inline helper for a loop sound with the
+active state as a parameter, a second helper for the stop code, a local `bool` for the two early tests, and no `__builtin_expect`.
+
+## Round 29 (r29-w6): one new attempt, 7 in total
+
+The block reordering simulator (`rollout/bbro-sim`) now gives the complete retail order, all 37 blocks, from the graph of the saved form. It needs
+these probabilities, and no `__builtin_expect`:
+
+| Test | Needed | What gives it |
+| --- | --- | --- |
+| `flags & 0x10` | 61% to continue | early return |
+| driver is the player | 39% to continue; only about 39% works with the 61% above | early return and call heuristic together, but **no** pointer heuristic. The plain compare always gets the pointer heuristic (22%) |
+| sound active, both loops | 16% to 20.7% | early return and call heuristic together: 20.7%. The active arm must begin with a call that is still a call at profile time, and it must end at the return of its function |
+| sound playing, inactive arm | up to 39% | early return, call, or both |
+| brake flag, wheel 2, wheel 3, to the mode test | 61 / 39 / 61% or 50 / 29 / 71% | the first set is a function with two `return false` tests and `return controlMode == 1` |
+| `wasAirborne`, then `hasAWheelDown()` | 50% and 50%, or 39% and 61% | open. The present form has 29% and 50% |
+
+So each loop sound is updated by an inlined function with its own profile. The active arm calls a second function that has at least two callers, because
+GCC inlines a function with one caller before it makes the profile.
+
+Attempt 7: inline helpers `isPlayer`, `isBurningOut` (two `return false` tests), `startLoopSound`, `stopLoopSound` and `updateLoopSound`, no hints.
+528 bytes. GCC inlined `isPlayer`, `isBurningOut` and `startLoopSound` (one caller each) before the profile, so the active test kept 50% and the player test
+kept the pointer heuristic. The start arm did get 20.7% and the stop arm 39%.
+
+The member at +0x34 of the wheels is `onGround` in `Car.cpp` (`VehicleWheel`), so the second sound plays when a rear wheel is on the ground.
+
+Next: find why the player test has no pointer heuristic, and why the call to `hasAWheelDown()` does not lower the landing test. Both must be right before
+the block order can match. The saved source stays the best form. `Moto::playDriveSfx` has the same code.

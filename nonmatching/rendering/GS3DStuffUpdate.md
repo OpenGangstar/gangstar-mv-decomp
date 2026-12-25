@@ -1,7 +1,8 @@
 # GS3DStuff::update (0x293cbc, 2860 B), nonmatching
 
-Source and class views: `GS3DStuffUpdate.cpp`, the form of attempt 6. Measured
-inside `tu-gs3dstuff`, never linked. 6 of 6 attempts used.
+Source and class views: `GS3DStuffUpdate.patch` against `src/game/rendering/GS3DStuff.cpp`, the form of attempt 11.
+Measured inside `tu-gs3dstuff`, never linked. 12 attempts used. Best result: 2860 of 2860 bytes, 4 bytes different, in
+two comparisons (see "Round 29"). The sections before that one describe attempt 6 (`GS3DStuffUpdate.cpp`, removed).
 
 | Attempt | Flags | Size | non_reloc_diff | Change |
 |---|---|---|---|---|
@@ -65,3 +66,36 @@ guards `updateStreaming`. `isFirstFrame` is the function's own static at
 0x677284.
 
 Free recheck 2026-12-25 (not counted), `GS3DStuff::update` (0x293cbc): `GS3DStuffUpdate.cpp` in today's `tu-gs3dstuff`: 2860/2860, 44 differing bytes.
+
+## Round 29 (2026-12-25, 6 attempts, total 12): parked
+
+| Attempt | Size | Instructions that differ | Change to the form before it |
+|---|---|---|---|
+| 7 | 2860 | 41 | `std::min(gPhonePerf.value24, s_dt) / 1000.0f`; metatype terms in the order 5, 74, 242 |
+| 8 | 2860 | 35 | `s_dt` read into a local before `gNumPhysicIteration = 0` (worse place of the store) |
+| 9 | 2860 | 25 | attempt 7 with a local `elapsed = s_dt` and `if (elapsed > gPhonePerf.value24) elapsed = gPhonePerf.value24;` |
+| 10 | 2860 | 21 | attempt 9 with the STLport growth function (`fillLength`, `atEnd`, `__copy_trivial`, allocator object) |
+| 11 | 2860 | 4 | attempt 10 with `static CHudManager* const s_hudManager` and an inline `__fill_n`; kept |
+| 12 | 2860 | 4 | attempt 11 with the loop directly on `fillLength` and `_M_set`; same differences |
+
+The other selected functions of the unit keep their bytes in attempt 11.
+
+Confirmed causes, all from the dumps:
+
+- Metatype test: GCC emits the first two terms in reverse order.
+- Step length: the clamp of a local becomes a `MIN_EXPR`, which gives retail's loads, registers and spill slots.
+- `hud` in r6: with the `const` pointer the load has a REG_EQUIV note, which lowers the memory cost of the pseudo. It then ranks below the
+  addresses of `s_bribeTimer` and `s_player`, as in retail. `Mission::update` and MissionConditionProtectCar.cpp also point to a `const` declaration.
+- Loop comparisons: `dom2` puts the operand with the lower SSA version first. The unsigned copies of the eight counters are
+  made in `ivopts` from the list of freed names, last freed first. With the library growth function inlined three times,
+  seven of the eight names have the right order.
+
+Left: the second npc loop, at 0x3f0 and 0x44c. Retail has `cmp i, size`, ours `cmp size, i`. Its counter gets the name 877,
+and retail needs one below 584 (the name of the size). The names taken before it, 742, 878, 727 and 877, are the
+memory-version PHIs of the npc and player fill loops, freed by `cunroll`. The names 249, 590, 417, 580 and 617 are low and stand
+further down the list.
+
+Next: a form of the growth function, or of its callers, that frees another number of names in `cunroll`, for example one in
+which `ch` copies the header of the npc fill loop as it does for the vehicle loop. A form can be judged from the `ivopts` dump alone.
+
+`GS3DStuffUpdate.patch` applies to the unit as it was at commit b06785af; the classes changed after that.

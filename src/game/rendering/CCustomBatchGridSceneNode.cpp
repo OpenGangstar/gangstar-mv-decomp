@@ -9,12 +9,8 @@
 // on one class view. Functions appear in retail address order.
 //
 // The retail-WEAK copies that no matched code of this file references are selected
-// too: buildTextureMatIdMap<256> and the SToProcess destructors and out
-// as kept_weak; the IViewCallback and SToDelete destructors, in and out through their
-// weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
-// here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md),
-// createCollisions (nonmatching/rendering/BatchGridCollisions.md) and the large unmatched
-// members (billboards, texture pool).
+// too: the IViewCallback, SToProcess and SToDelete destructors, in and out through their weak
+// vtables (declared COMDAT referrers). Their D2s are discarded. Not selected here: the large unmatched members (billboards).
 //
 // onRegisterSceneNode is the key function, so this file emits the class's vtable, VTT and
 // construction vtables (uncredited; the linked vtable and VTT equal retail). They hold the weak
@@ -23,6 +19,7 @@
 //
 // buildCollisions is here but not matched: it is an uncredited open extra. GCC inlines the
 // queue helpers of removeCollisions as retail does only when a second function uses them.
+// createCollisions calls it.
 //
 // The constructors call a local IPA clone of vector<bool>::push_back (value folded to
 // false); pushBackFalse stands in for it in the same way (verified equal, uncredited).
@@ -38,6 +35,8 @@
 void operator delete(void*) throw();
 void GlitchFree(void* pointer);
 extern "C" float ceilf(float value);
+extern "C" float floorf(float value);
+extern "C" void* memset(void* destination, int value, __SIZE_TYPE__ size);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 inline void* operator new(__SIZE_TYPE__ size, const char* file, int line, int category)
@@ -134,6 +133,8 @@ class IReferenceCounted : public SReferenceCount {
 public:
     virtual ~IReferenceCounted() {}
     virtual void onDelete();
+    void grab() { ++referenceCount; }
+    bool drop() const;
 };
 
 namespace io {
@@ -154,9 +155,56 @@ extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttribut
 }
 
 namespace video {
-class CMaterial;
-class IBuffer;
+class CMaterial {
+public:
+    int referenceCount;
+};
 class IVideoDriver;
+
+enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    void* map(E_BUFFER_READ_MAP_ACCESS access) const;
+    void unmap() const
+    {
+        IBuffer* self = const_cast<IBuffer*>(this);
+        const unsigned int count = self->mapState & 0x1F;
+        if (count > 1) {
+            self->mapState = (self->mapState & ~0x1F) | (count - 1);
+        } else {
+            if (self->flags & 0x20)
+                self->unmapImpl();
+            self->mapState = 0;
+        }
+    }
+
+private:
+    virtual void method12();
+    virtual void method16();
+    virtual void method20();
+    virtual void method24();
+    virtual void method28();
+    virtual void method32();
+    virtual void unmapImpl();                  // slot +36
+
+    unsigned char unknown8[14];
+    unsigned char flags;                       // +22
+    unsigned char mapState;                    // +23, the map count in the low five bits
+};
+
+struct SVertexStream {
+    IBuffer* buffer;                           // +0
+    unsigned int offset;                       // +4
+    unsigned char unknown8[6];
+    unsigned short stride;                     // +14
+};
+
+// The stream records follow this header, the position stream first.
+struct SVertexStreams {
+    const SVertexStream* getPositionStream() const { return reinterpret_cast<const SVertexStream*>(this + 1); }
+    unsigned char unknown0[20];
+};
 }
 
 namespace core {
@@ -170,13 +218,69 @@ typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory:
 }
 }
 
-namespace boost { template <class T> class intrusive_ptr { T* px; }; }
+namespace glitch {
+namespace scene {
+class CMeshBuffer : public IReferenceCounted {
+public:
+    video::SVertexStreams* vertexStreams;      // +8
+    video::IBuffer* indexBuffer;               // +12
+    unsigned int indexOffset;                  // +16
+};
+}
+}
+
+namespace boost {
+inline void intrusive_ptr_add_ref(glitch::video::CMaterial* material)
+{
+    ++material->referenceCount;
+}
+
+template <class T> class intrusive_ptr { T* px; };
+
+// Retail calls the destructor of this one out of line (weak copy elsewhere).
+template <> class intrusive_ptr<glitch::video::CMaterial> {
+    typedef intrusive_ptr this_type;
+
+public:
+    typedef glitch::video::CMaterial* this_type::*unspecified_bool_type;
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr();
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &this_type::px; }
+
+private:
+    glitch::video::CMaterial* px;
+};
+
+// Only this one is created and destroyed in this file.
+template <> class intrusive_ptr<glitch::scene::CMeshBuffer> {
+public:
+    intrusive_ptr(glitch::scene::CMeshBuffer* p) : px(p)
+    {
+        if (px)
+            px->grab();
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            px->drop();
+    }
+    glitch::scene::CMeshBuffer* operator->() const { return px; }
+
+private:
+    glitch::scene::CMeshBuffer* px;
+};
+}
 
 struct SSegmentExt;
 
 namespace glitch {
 namespace scene {
 class ISceneNodeAnimator;
+class SViewFrustum;
 class ITriangleSelector;
 class IMesh;
 
@@ -258,25 +362,32 @@ public:
 
 class CBatchMesh {
 public:
-    // One batch segment (stride bytes apart in the pool).
-    struct SSegment {
-        void* reference;                       // +0
-        int index;                             // +4
-        unsigned char unknown8[4];
-        core::aabbox3d<float>* bounds;         // +12
-        unsigned char unknown16[16];
-        bool active;                           // +32
-        unsigned char unknown33[11];
-        SSegmentExt* ext;                      // +44
-    };
-
     struct SRange {
         int group;
         int index;
     };
 
+    struct SReference {
+        SRange* ranges;
+    };
+
+    // One batch segment (stride bytes apart in the pool).
+    struct SSegment {
+        SReference* reference;                 // +0
+        int index;                             // +4
+        unsigned char unknown8[4];
+        core::aabbox3d<float>* bounds;         // +12
+        unsigned char unknown16[16];
+        bool active;                           // +32
+        unsigned char unknown33[3];
+        unsigned short firstVertex;            // +36
+        unsigned char unknown38[6];
+        SSegmentExt* ext;                      // +44
+    };
+
     struct SGroup {
-        unsigned char unknown0[12];
+        CMeshBuffer* meshBuffer;               // +0
+        unsigned char unknown4[8];
         unsigned short firstSegment;           // +12
         unsigned char unknown14[6];
     };
@@ -290,8 +401,9 @@ public:
     SSegment* getSourceSegment(void* handle) const
     {
         const SRange& range = ranges[reinterpret_cast<int>(handle)];
-        return reinterpret_cast<SSegment*>(
-            segments + (groups[range.group].firstSegment + range.index) * segmentStride);
+        // The named offset makes GCC load the segment array last, as createCollisions does.
+        const int offset = (groups[range.group].firstSegment + range.index) * segmentStride;
+        return reinterpret_cast<SSegment*>(segments + offset);
     }
 
     unsigned char unknown0[8];
@@ -302,6 +414,17 @@ public:
     SGroup* groups;                            // +32
     unsigned char unknown36[76];
     int segmentStride;                         // +112
+};
+
+// A second view of the same mesh. CreateCollisions reads the segment array through both views, so
+// GCC keeps two loads until RTL and orders them as retail does. The name is ours.
+class CCompiledBatchMesh : public CBatchMesh {
+public:
+    SSegment* getCompiledSegment(int index)
+    {
+        const int offset = index * segmentStride;
+        return reinterpret_cast<SSegment*>(segments + offset);
+    }
 };
 
 class CBatchSceneNode : public IMeshSceneNode {
@@ -428,6 +551,19 @@ struct _Bit_iterator_base {
         }
         _M_offset = offset;
     }
+    // The same step with a hint. Only SToProcess::in uses it: the hint gives its registers, and
+    // updateTexturePool needs the step without one (see docs/matches/SToProcessIn-research.md).
+    void _M_advance_hinted(int count)
+    {
+        int offset = count + _M_offset;
+        _M_p += offset / 32;
+        offset = offset % 32;
+        if (__builtin_expect(offset < 0, 1)) {
+            offset += 32;
+            --_M_p;
+        }
+        _M_offset = offset;
+    }
     int _M_subtract(const _Bit_iterator_base& other) const
     {
         return 32 * (_M_p - other._M_p) + _M_offset - other._M_offset;
@@ -454,10 +590,20 @@ struct _Bit_iter : public _Bit_iterator_base {
         _M_bump_up();
         return old;
     }
+    _Bit_iter& operator+=(int count)
+    {
+        _M_advance(count);
+        return *this;
+    }
     _Bit_iter operator+(int count) const
     {
         _Bit_iter result = *this;
-        result._M_advance(count);
+        return result += count;
+    }
+    _Bit_iter advancedHinted(int count) const
+    {
+        _Bit_iter result = *this;
+        result._M_advance_hinted(count);
         return result;
     }
     int operator-(const _Bit_iter& other) const { return _M_subtract(other); }
@@ -537,6 +683,11 @@ public:
     T* begin() const { return _M_start; }
     T* end() const { return _M_finish; }
     T& operator[](unsigned int index) { return _M_start[index]; }
+    void clear()
+    {
+        if (_M_finish != _M_start)
+            _M_finish = _M_start;
+    }
 
     void push_back(const T& value)
     {
@@ -689,11 +840,50 @@ template <class T> class GameAllocator {};
 
 class CStreamTexture {
 public:
+    bool isStreamed();
     int getPoolMaterialID();
+    void resetStream(bool release);
 };
 
+typedef std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> > TextureVector;
+typedef std::vector<glitch::core::position2d<int>, GameAllocator<glitch::core::position2d<int> > > SafeCellVector;
+
+namespace std {
+template <>
+inline void TextureVector::push_back(CStreamTexture* const& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        *_M_finish = value;
+        ++_M_finish;
+    } else {
+        _M_insert_overflow(_M_finish, value, __true_type(), 1, true);
+    }
+}
+}
+
+extern TextureVector safeTextures;
+extern SafeCellVector newSafeCells;
+
+// Stands in for the retail clone of SafeCellVector::_M_insert_overflow_aux, which only serves
+// newSafeCells.
+void insertSafeCellOverflow(glitch::core::position2d<int>* position, const glitch::core::position2d<int>& value,
+                            unsigned int count, bool atEnd);
+
+namespace std {
+template <>
+inline void SafeCellVector::push_back(const glitch::core::position2d<int>& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        new (_M_finish) glitch::core::position2d<int>(value);
+        ++_M_finish;
+    } else {
+        insertSafeCellOverflow(_M_finish, value, 1, true);
+    }
+}
+}
+
 // Indexes the streamed textures by pool material id. Retail keeps the <256>
-// instantiation as a weak copy here; its caller is not matched yet (kept_weak).
+// instantiation as a weak copy here.
 template <unsigned int N>
 void buildTextureMatIdMap(std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> >& textures,
                           CStreamTexture* (&map)[N])
@@ -702,6 +892,7 @@ void buildTextureMatIdMap(std::vector<CStreamTexture*, GameAllocator<CStreamText
         map[textures[i]->getPoolMaterialID()] = textures[i];
 }
 
+// Without the explicit instantiation GCC inlines it into updateTexturePool.
 template void buildTextureMatIdMap<256u>(std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> >& textures,
                                          CStreamTexture* (&map)[256]);
 
@@ -845,6 +1036,18 @@ typedef std::vector<b2Body*, GameAllocator<b2Body*> > BodyVector;
 
 namespace std {
 template <>
+inline void vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >::push_back(
+    glitch::scene::CBatchMesh::SSegment* const& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        *_M_finish = value;
+        ++_M_finish;
+    } else {
+        _M_insert_overflow(_M_finish, value, __true_type(), 1, true);
+    }
+}
+
+template <>
 inline void vector<b2Body*, GameAllocator<b2Body*> >::push_back(b2Body* const& value)
 {
     if (_M_finish != _M_end_of_storage) {
@@ -877,6 +1080,11 @@ struct CollisionBodyDef {
 
 // The collision types 2, 3 and 5 are restored after their bodies are rebuilt; types
 // 6, 9 and 10 build one body per triangle.
+struct CollisionTriangle {
+    unsigned short indices[4];                 // the last is 0xffff for a triangle
+    bool oneSided;                             // +8
+};
+
 struct SSegmentExt {
     void Restore();
     short getType() const { return type; }
@@ -884,6 +1092,7 @@ struct SSegmentExt {
     short type;                                // +0
     unsigned short flags;                      // +2
     CollisionBodyDef* body;                    // +4
+    std::vector<CollisionTriangle> triangles;  // +8
 };
 
 typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >
@@ -896,6 +1105,10 @@ void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment
 
 // The same clone for vector<vector2d<int> >::resize(0, value).
 void resizeCellsToZero(std::vector<glitch::core::vector2d<int> >* list, const glitch::core::vector2d<int>& value);
+
+// The same clone for vector<position2d<int> >::resize(0, value).
+void resizePositionsToZero(std::vector<glitch::core::position2d<int> >* list,
+                           const glitch::core::position2d<int>& value);
 
 // How often a segment is held by loaded cells, and by cells loaded in this update.
 struct SSegmentUse {
@@ -910,8 +1123,10 @@ struct SSegmentRange {
     glitch::scene::CBatchMesh::SSegment** last;
 };
 
+extern SegmentList segmentToProcess;
 extern bool g_createCollisions;
 extern std::queue<void*> gCollisionSegmentHandles;
+extern std::queue<void*> g_criticalCollisions;
 extern std::queue<void*> g_removedCollisionSegmentHandles;
 
 namespace glf {
@@ -924,12 +1139,23 @@ public:
 
 extern unsigned int g_collisionIterations;
 extern glf::Mutex g_MutexRemovedCollision;
+extern glf::Mutex gMutexCreateCollision;
 
 // Stands in for the retail clone of vector<bool>::push_back(bool) with the value folded
 // to false.
 void pushBackFalse(std::vector<bool>* bits);
 
 void DestroyCollisionCallback(int unused, void* handle, void* user);
+
+// The materials of a cell, by pool material id.
+typedef std::pair<int, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialRef;
+typedef std::vector<MaterialRef> MaterialRefVector;
+
+class CCustomBatchGridSceneNode;
+void createCollisions(CCustomBatchGridSceneNode* node, glitch::core::vector3d<float>& position, float radius,
+                      const glitch::core::aabbox3d<float>& box);
+void removeCollisions(CCustomBatchGridSceneNode* node, glitch::core::vector3d<float>& position,
+                      const glitch::core::aabbox3d<float>& bounds);
 
 // Retail calls the destructors of these vectors out of line (weak copies elsewhere).
 namespace std {
@@ -940,7 +1166,7 @@ vector<glitch::core::position2d<int> >::~vector();
 template <>
 vector<SegmentList, GameAllocator<SegmentList> >::~vector();
 template <>
-vector<vector<pair<int, boost::intrusive_ptr<glitch::video::CMaterial> > > >::~vector();
+vector<MaterialRefVector>::~vector();
 }
 
 // onRegisterSceneNode is the key function, so this file emits the vtable, the VTT and the
@@ -958,11 +1184,19 @@ public:
         virtual void out(int x, int y, int width, int height) = 0;
     };
 
-    // Queues each still-unvisited cell inside the grid and marks it visited (in() is
-    // not reconstructed yet).
+    // Queues each still-unvisited cell inside the grid and marks it visited.
     struct SToProcess : public IViewCallback {
         virtual __attribute__((used)) ~SToProcess() {}
-        virtual void in(int x, int y, int width, int height);
+        virtual __attribute__((used)) void in(int x, int y, int width, int height)
+        {
+            if (y < 0 || x < 0 || y >= height || x >= width)
+                return;
+            int index = width * y + x;
+            if ((*visited)[index])
+                return;
+            *visited->begin().advancedHinted(index) = true;
+            cells->push_back(glitch::core::vector2d<int>(x, y));
+        }
         virtual __attribute__((used)) void out(int, int, int, int) {}
 
         std::vector<bool>* visited;                             // +4
@@ -1048,6 +1282,9 @@ public:
                                  BodyVector* bodies, const glitch::core::vector3d<float>& d, int triangle,
                                  bool sensor);
     void updateCells(glitch::core::vector3d<float>& position, float radius, float margin);
+    void updateTexturePool(const glitch::scene::SViewFrustum* frustum, glitch::core::vector3d<float>& position,
+                           float radius, float margin, float unused, TextureVector& textures,
+                           TextureVector& streams);
 
     // The extra call level decides the order of the spill slots in updateCells.
     float scaleX(float x) const { return (x - gridOrigin.X) * gridSize.Width / gridExtent.X; }
@@ -1065,6 +1302,15 @@ public:
     {
         return reinterpret_cast<const SegmentList*>(gridCells)[x * gridSize.Height + y];
     }
+    // The extra call level decides the registers of the cell coordinates in updateTexturePool.
+    unsigned int cellIndex(const glitch::core::position2d<int>& cell) const
+    {
+        return cell.Y * gridSize.Width + cell.X;
+    }
+    MaterialRefVector& getMaterials(const glitch::core::position2d<int>& cell)
+    {
+        return materials[cellIndex(cell)];
+    }
     SSegmentUse& getUse(int segment) const { return reinterpret_cast<SSegmentUse*>(gridVisible)[segment]; }
 
     SToProcess toProcess;                                           // +0x188
@@ -1074,8 +1320,7 @@ public:
     glitch::core::vector3d<float> lastPosition;                     // +0x1b8
     std::vector<bool> visited;                                      // +0x1c4
     std::vector<SegmentList, GameAllocator<SegmentList> > cellSegments;   // +0x1d8
-    std::vector<std::vector<std::pair<int, boost::intrusive_ptr<glitch::video::CMaterial> > > >
-        materials;                                                  // +0x1e4
+    std::vector<MaterialRefVector> materials;                       // +0x1e4
     int lastLoadedX;                                                // +0x1f0
     int lastLoadedY;                                                // +0x1f4
     std::vector<glitch::core::position2d<int> > loaded;            // +0x1f8
@@ -1088,6 +1333,12 @@ template <>
 void vector<SegmentList, GameAllocator<SegmentList> >::push_back(const SegmentList& value);
 template <>
 void vector<SegmentList, GameAllocator<SegmentList> >::resize(unsigned int count, const SegmentList& value);
+}
+
+// Uncredited stand-in (local_extras) for the growth clone of newSafeCells. The retail body is not
+// reproduced.
+void insertSafeCellOverflow(glitch::core::position2d<int>*, const glitch::core::position2d<int>&, unsigned int, bool)
+{
 }
 
 bool isSegmentLoaded(CCustomBatchGridSceneNode* node, void* segment)
@@ -1179,6 +1430,51 @@ void CCustomBatchGridSceneNode::CreateCollisions(const glitch::core::vector3d<fl
     bodies->push_back(body);
 }
 
+// Builds one body per collision triangle, or quad, of a segment from the vertex positions of
+// its mesh buffer.
+void CCustomBatchGridSceneNode::CreateCollisions(void* segment)
+{
+    typedef glitch::core::vector3d<float> vector3df;
+    glitch::scene::CBatchMesh* mesh = m_segments;
+    SSegmentExt* collision = static_cast<glitch::scene::CCompiledBatchMesh*>(mesh)
+                                 ->getCompiledSegment(reinterpret_cast<int>(segment))->ext;
+    glitch::scene::CBatchMesh::SSegment* source = mesh->getSourceSegment(segment);
+    const glitch::scene::CBatchMesh::SRange& range = source->reference->ranges[source->index];
+    boost::intrusive_ptr<glitch::scene::CMeshBuffer> meshBuffer(mesh->groups[range.group].meshBuffer);
+
+    glitch::video::SVertexStreams* streams = meshBuffer->vertexStreams;
+    const glitch::video::SVertexStream* positions = streams->getPositionStream();
+    const unsigned char* indices = static_cast<const unsigned char*>(
+        meshBuffer->indexBuffer->map(glitch::video::EBRMA_READ)) + meshBuffer->indexOffset;
+    const unsigned char* vertices = static_cast<const unsigned char*>(
+        positions->buffer->map(glitch::video::EBRMA_READ)) + positions->offset;
+    const int firstVertex = source->firstVertex;
+
+    // The explicit test halves the frequency of the loop, which decides the registers.
+    if (collision->triangles.size() > 0) {
+        for (int i = 0; static_cast<unsigned int>(i) < collision->triangles.size(); ++i) {
+            const CollisionTriangle& triangle = collision->triangles[i];
+            vector3df a = *reinterpret_cast<const vector3df*>(
+                vertices + (triangle.indices[0] + firstVertex) * positions->stride);
+            vector3df b = *reinterpret_cast<const vector3df*>(
+                vertices + (triangle.indices[1] + firstVertex) * positions->stride);
+            vector3df c = *reinterpret_cast<const vector3df*>(
+                vertices + (triangle.indices[2] + firstVertex) * positions->stride);
+            vector3df d(0.0f, 0.0f, 0.0f);
+            if (triangle.indices[3] != 0xffff)
+                d = *reinterpret_cast<const vector3df*>(
+                    vertices + (triangle.indices[3] + firstVertex) * positions->stride);
+            CreateCollisions(a, b, c, triangle.oneSided, segment, &collision->body->bodies, d, i,
+                             collision->getType() == 9 || collision->getType() == 10);
+        }
+    }
+
+    if (vertices)
+        streams->getPositionStream()->buffer->unmap();
+    if (indices)
+        meshBuffer->indexBuffer->unmap();
+}
+
 // Billboards are refreshed only while collision creation is enabled.
 void CCustomBatchGridSceneNode::onRegisterSceneNode()
 {
@@ -1240,6 +1536,20 @@ void resizeCellsToZero(std::vector<glitch::core::vector2d<int> >* list, const gl
 {
     glitch::core::vector2d<int>* start = list->_M_start;
     glitch::core::vector2d<int>* finish = list->_M_finish;
+    unsigned int size = finish - start;
+    if (0 < size) {
+        if (finish != start)
+            list->_M_finish = start;
+    } else {
+        list->_M_fill_insert(finish, 0, value);
+    }
+}
+
+void resizePositionsToZero(std::vector<glitch::core::position2d<int> >* list,
+                           const glitch::core::position2d<int>& value)
+{
+    glitch::core::position2d<int>* start = list->_M_start;
+    glitch::core::position2d<int>* finish = list->_M_finish;
     unsigned int size = finish - start;
     if (0 < size) {
         if (finish != start)
@@ -1355,6 +1665,34 @@ void buildCollisions(CCustomBatchGridSceneNode* node, std::queue<void*>& segment
     }
 }
 
+// Builds collisions around position: queued segments within half of radius are moved to
+// the critical queue, which is processed without a limit.
+void createCollisions(CCustomBatchGridSceneNode* node, glitch::core::vector3d<float>& position, float radius,
+                      const glitch::core::aabbox3d<float>& box)
+{
+    if (g_createCollisions) {
+        gMutexCreateCollision.Lock();
+        const float half = radius * 0.5f;
+        const glitch::core::vector3d<float> minEdge(position.X - half, position.Y - half, position.Z - half);
+        const glitch::core::vector3d<float> maxEdge(position.X + half, position.Y + half, position.Z + half);
+        const glitch::core::aabbox3d<float> area(minEdge, maxEdge);
+        const unsigned int count = gCollisionSegmentHandles.size();
+        for (int i = 0; static_cast<unsigned int>(i) < count; ++i) {
+            void* handle = gCollisionSegmentHandles.front();
+            gCollisionSegmentHandles.pop();
+            glitch::scene::CBatchMesh::SSegment* segment = node->m_segments->getSourceSegment(handle);
+            if (isCollisionSegment(node, handle) && isSegmentLoaded(node, handle)
+                && segment->bounds->intersectsWithBox(area))
+                g_criticalCollisions.push(handle);
+            else
+                gCollisionSegmentHandles.push(handle);
+        }
+        buildCollisions(node, g_criticalCollisions, area, false);
+        buildCollisions(node, gCollisionSegmentHandles, box, true);
+        gMutexCreateCollision.Unlock();
+    }
+}
+
 void DestroyCollisionCallback(int unused, void* handle, void* user)
 {
     g_removedCollisionSegmentHandles.push(handle);
@@ -1379,10 +1717,37 @@ void CreateCollisionCallback(int unused, void* handle, void* user)
         gCollisionSegmentHandles.push(handle);
 }
 
+// Queues a segment for collision creation when its collision type needs it. A segment of type
+// 2 also joins the segments of the last loaded cell. The null test is repeated in each condition;
+// that decides the predicted frequencies and with them the registers.
+bool CCustomBatchGridSceneNode::doStream(glitch::scene::CBatchMesh::SSegment* segment)
+{
+    SSegmentExt* collision = m_segments->getSegment(segment->index)->ext;
+    if (collision && collision->getType() == 2) {
+        const int width = gridSize.Width;
+        const int x = lastLoadedX;
+        const int y = lastLoadedY;
+        if (x != 0xffff && y != 0xffff) {
+            CreateCollisionCallback(0, reinterpret_cast<void*>(segment->index), 0);
+            cellSegments[y * width + x].push_back(segment);
+        }
+    }
+    if (collision
+        && (collision->getType() == 8 || collision->getType() == 7 || collision->getType() == 6
+            || collision->getType() == 9 || collision->getType() == 10 || collision->getType() == 3
+            || collision->getType() == 5 || collision->getType() == 4)) {
+        CreateCollisionCallback(0, reinterpret_cast<void*>(segment->index), 0);
+        return true;
+    }
+    if (collision && collision->body && collision->body->bodies.size() == 0 && collision->getType() == 1)
+        CreateCollisionCallback(0, reinterpret_cast<void*>(segment->index), 0);
+    return segment->active;
+}
+
 // Loads the cells that came into view since the last position and releases those that
 // are now further away than radius plus margin.
-// A header inline that retail keeps as a weak copy; its caller is not matched yet, so `used` emits it (kept_weak).
-inline __attribute__((used)) void CCustomBatchGridSceneNode::updateCells(
+// A header inline that retail keeps as a weak copy.
+inline void CCustomBatchGridSceneNode::updateCells(
     glitch::core::vector3d<float>& position, float radius, float margin)
 {
     typedef glitch::core::vector2d<int> Cell;
@@ -1441,4 +1806,106 @@ inline __attribute__((used)) void CCustomBatchGridSceneNode::updateCells(
     }
 
     lastPosition = position;
+}
+
+// Builds and removes collisions around position, updates the visible cells and lists the
+// textures: new ones of the loaded cells to stream, the ones still in use as safe. Streamed
+// textures that are neither are reset.
+void CCustomBatchGridSceneNode::updateTexturePool(const glitch::scene::SViewFrustum* frustum,
+                                                  glitch::core::vector3d<float>& position, float radius,
+                                                  float margin, float unused, TextureVector& textures,
+                                                  TextureVector& streams)
+{
+    typedef glitch::core::position2d<int> Cell;
+    typedef glitch::core::vector3d<float> Vector;
+
+    const float range = radius + margin;
+    const float left = toCellX(position.X - range);
+    const float top = toCellY(position.Y - range);
+    const float right = toCellX(position.X + range);
+    const float bottom = toCellY(position.Y + range);
+    const float x0 = floorf(left);
+    const float y0 = floorf(top);
+    const float x1 = ceilf(right);
+    const float y1 = ceilf(bottom);
+    const Vector min((int)x0 * gridExtent.X / gridSize.Width + gridOrigin.X,
+                     (int)y0 * gridExtent.Y / gridSize.Height + gridOrigin.Y, -999999.0f);
+    const float endX = ceilf(x1);
+    const float endY = ceilf(y1);
+    const Vector max(endX * gridExtent.X / gridSize.Width + gridOrigin.X,
+                     endY * gridExtent.Y / gridSize.Height + gridOrigin.Y, 999999.0f);
+    const glitch::core::aabbox3d<float> box(min, max);
+    createCollisions(this, position, radius, box);
+    removeCollisions(this, position, box);
+
+    resizePositionsToZero(&loaded, Cell(0, 0));
+    resizePositionsToZero(&released, Cell(0, 0));
+    if (safeTextures.size() != 0)
+        safeTextures.clear();
+    lastLoadedX = 0xffff;
+    lastLoadedY = 0xffff;
+    updateCells(position, radius, margin);
+    if (loaded.size() != 0 || released.size() != 0) {
+        resizeSegmentsToZero(&segmentToProcess, 0);
+        CStreamTexture* textureById[256];
+        CStreamTexture* safeById[256];
+        CStreamTexture* streamById[256];
+        memset(textureById, 0, sizeof(textureById));
+        memset(safeById, 0, sizeof(safeById));
+        memset(streamById, 0, sizeof(streamById));
+        buildTextureMatIdMap(textures, textureById);
+
+        for (int i = 0; i < loaded.size(); ++i) {
+            const Cell cell = loaded[i];
+            for (unsigned int j = 0; j < getMaterials(cell).size(); ++j) {
+                const MaterialRef material = getMaterials(cell)[j];
+                if (material.second) {
+                    const int id = material.first;
+                    CStreamTexture* texture = textureById[id];
+                    if (texture && !texture->isStreamed()) {
+                        if (!streamById[id]) {
+                            streams.push_back(texture);
+                            streamById[id] = texture;
+                            safeTextures.push_back(texture);
+                            safeById[id] = texture;
+                        }
+                    }
+                }
+            }
+        }
+
+        const glitch::core::dimension2d<unsigned int> size = gridSize;
+        if (newSafeCells.size() != 0)
+            newSafeCells.clear();
+        for (unsigned int y = 0; y < size.Height; ++y) {
+            const unsigned int row = y * size.Width;
+            for (unsigned int x = 0; x < size.Width; ++x) {
+                if (*(visited.begin() + (row + x)))
+                    newSafeCells.push_back(Cell(x, y));
+            }
+        }
+
+        for (int i = 0; i < newSafeCells.size(); ++i) {
+            const Cell cell = newSafeCells[i];
+            for (unsigned int j = 0; j < getMaterials(cell).size(); ++j) {
+                const MaterialRef material = getMaterials(cell)[j];
+                if (material.second) {
+                    const int id = material.first;
+                    CStreamTexture* texture = textureById[id];
+                    if (texture && !safeById[id]) {
+                        safeTextures.push_back(texture);
+                        safeById[id] = texture;
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < textures.size(); ++i) {
+            if (textures[i]->isStreamed() && !safeById[textures[i]->getPoolMaterialID()]
+                && !streamById[textures[i]->getPoolMaterialID()]) {
+                textures[i]->getPoolMaterialID();
+                textures[i]->resetStream(true);
+            }
+        }
+    }
 }

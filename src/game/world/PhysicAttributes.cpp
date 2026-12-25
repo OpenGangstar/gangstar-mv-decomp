@@ -503,8 +503,24 @@ public:
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
+    void Set(float x_, float y_) { x = x_; y = y_; }
     float x, y;
 };
+
+// Box2D's vector operators.
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x + b.x, a.y + b.y);
+    return v;
+}
+
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x - b.x, a.y - b.y);
+    return v;
+}
 
 struct b2AABB {
     b2Vec2 lowerBound, upperBound;
@@ -807,6 +823,7 @@ public:
     ~ManagedBroadPhasePair();
     void updateAABB();
     bool isIntersecting2D();
+    float getGroundHeight(const vector3df& point);
     float PointCollisionDistance(vector3df point);
     vector3df GetStaticCollisionNormal();
 
@@ -930,6 +947,7 @@ public:
 struct CollisionVertex {
     ~CollisionVertex() {}
     vector3df& value() { return *reinterpret_cast<vector3df*>(this); }
+    const vector3df& value() const { return *reinterpret_cast<const vector3df*>(this); }
     float X, Y, Z;
 };
 
@@ -1303,6 +1321,26 @@ bool ManagedBroadPhasePair::isIntersecting2D()
         && a.MaxEdge.X >= b.MinEdge.X && a.MaxEdge.Y >= b.MinEdge.Y;
 }
 
+// Height of the static triangle under a point, by barycentric interpolation of its corner heights.
+float ManagedBroadPhasePair::getGroundHeight(const vector3df& point)
+{
+    b2PolygonShape* ground = shapeA;
+    GroundBody* body = reinterpret_cast<GroundBody*>(ground->body);
+    Box2DUserInfo* heights = body->heights;
+    const b2Vec2* vertices = ground->getVertices();
+    b2Vec2 a = body->position + vertices[0];
+    b2Vec2 b = body->position + vertices[1];
+    b2Vec2 c = body->position + vertices[2];
+    const float base = heights->first;
+    b2Vec2 edge = b - a;
+    b2Vec2 side = a - c;
+    float inv = 1.0f / (-side.y * edge.x + edge.y * side.x);
+    float lambda = ((point.X - c.x) * (c.y - a.y) - (c.x - a.x) * (point.Y - c.y)) * inv;
+    float mu = ((point.X - b.x) * (b.y - c.y) - (b.x - c.x) * (point.Y - b.y)) * inv;
+    return heights->first + (heights->second - base) * lambda
+        - (base - heights->third) * (1.0f - lambda - mu);
+}
+
 void DestructibleInfo::Init()
 {
     unknown0 = 0;
@@ -1459,6 +1497,114 @@ bool planeBoxOverlap(const vector3df& normal, const vector3df& vert, const vecto
         return true;
     return false;
 }
+
+// Triangle/box overlap test of the Akenine-Moller algorithm: nine edge cross product axes,
+// the three box axes and the triangle plane. The bounds are passed by reference.
+static inline void findMinMax(float x0, float x1, float x2, float& min, float& max)
+{
+    min = max = x0;
+    if (x1 < min) min = x1;
+    if (x1 > max) max = x1;
+    if (x2 < min) min = x2;
+    if (x2 > max) max = x2;
+}
+
+#define AXISTEST_X01(a, b, fa, fb)                                \
+    p0 = a * v0.Y - b * v0.Z;                                   \
+    p2 = a * v2.Y - b * v2.Z;                                   \
+    if (p0 < p2) { min = p0; max = p2; } else { min = p2; max = p0; } \
+    rad = fa * boxhalfsize.Y + fb * boxhalfsize.Z;              \
+    if (min > rad || max < -rad) return false;
+
+#define AXISTEST_X2(a, b, fa, fb)                                 \
+    p0 = a * v0.Y - b * v0.Z;                                   \
+    p1 = a * v1.Y - b * v1.Z;                                   \
+    if (p0 < p1) { min = p0; max = p1; } else { min = p1; max = p0; } \
+    rad = fa * boxhalfsize.Y + fb * boxhalfsize.Z;              \
+    if (min > rad || max < -rad) return false;
+
+#define AXISTEST_Y02(a, b, fa, fb)                                \
+    p0 = -a * v0.X + b * v0.Z;                                  \
+    p2 = -a * v2.X + b * v2.Z;                                  \
+    if (p0 < p2) { min = p0; max = p2; } else { min = p2; max = p0; } \
+    rad = fa * boxhalfsize.X + fb * boxhalfsize.Z;              \
+    if (min > rad || max < -rad) return false;
+
+#define AXISTEST_Y1(a, b, fa, fb)                                 \
+    p0 = -a * v0.X + b * v0.Z;                                  \
+    p1 = -a * v1.X + b * v1.Z;                                  \
+    if (p0 < p1) { min = p0; max = p1; } else { min = p1; max = p0; } \
+    rad = fa * boxhalfsize.X + fb * boxhalfsize.Z;              \
+    if (min > rad || max < -rad) return false;
+
+#define AXISTEST_Z12(a, b, fa, fb)                                \
+    p1 = a * v1.X - b * v1.Y;                                   \
+    p2 = a * v2.X - b * v2.Y;                                   \
+    if (p2 < p1) { min = p2; max = p1; } else { min = p1; max = p2; } \
+    rad = fa * boxhalfsize.X + fb * boxhalfsize.Y;              \
+    if (min > rad || max < -rad) return false;
+
+#define AXISTEST_Z0(a, b, fa, fb)                                 \
+    p0 = a * v0.X - b * v0.Y;                                   \
+    p1 = a * v1.X - b * v1.Y;                                   \
+    if (p0 < p1) { min = p0; max = p1; } else { min = p1; max = p0; } \
+    rad = fa * boxhalfsize.X + fb * boxhalfsize.Y;              \
+    if (min > rad || max < -rad) return false;
+
+bool triBoxOverlap(const vector3df& boxcenter, const vector3df& boxhalfsize, const vector3df* triverts)
+{
+    vector3df v0, v1, v2;
+    float min, max, p0, p1, p2, rad, fex, fey, fez;
+    vector3df normal, e0, e1, e2;
+
+    v0 = triverts[0] - boxcenter;
+    v1 = triverts[1] - boxcenter;
+    v2 = triverts[2] - boxcenter;
+
+    e0 = v1 - v0;
+    e1 = v2 - v1;
+    e2 = v0 - v2;
+
+    fex = __builtin_fabsf(e0.X);
+    fey = __builtin_fabsf(e0.Y);
+    fez = __builtin_fabsf(e0.Z);
+    AXISTEST_X01(e0.Z, e0.Y, fez, fey);
+    AXISTEST_Y02(e0.Z, e0.X, fez, fex);
+    AXISTEST_Z12(e0.Y, e0.X, fey, fex);
+
+    fex = __builtin_fabsf(e1.X);
+    fey = __builtin_fabsf(e1.Y);
+    fez = __builtin_fabsf(e1.Z);
+    AXISTEST_X01(e1.Z, e1.Y, fez, fey);
+    AXISTEST_Y02(e1.Z, e1.X, fez, fex);
+    AXISTEST_Z0(e1.Y, e1.X, fey, fex);
+
+    fex = __builtin_fabsf(e2.X);
+    fey = __builtin_fabsf(e2.Y);
+    fez = __builtin_fabsf(e2.Z);
+    AXISTEST_X2(e2.Z, e2.Y, fez, fey);
+    AXISTEST_Y1(e2.Z, e2.X, fez, fex);
+    AXISTEST_Z12(e2.Y, e2.X, fey, fex);
+
+    findMinMax(v0.X, v1.X, v2.X, min, max);
+    if (min > boxhalfsize.X || max < -boxhalfsize.X) return false;
+
+    findMinMax(v0.Y, v1.Y, v2.Y, min, max);
+    if (min > boxhalfsize.Y || max < -boxhalfsize.Y) return false;
+
+    findMinMax(v0.Z, v1.Z, v2.Z, min, max);
+    if (min > boxhalfsize.Z || max < -boxhalfsize.Z) return false;
+
+    normal = e1.crossProduct(e0);
+    if (!planeBoxOverlap(normal, v0, boxhalfsize)) return false;
+    return true;
+}
+#undef AXISTEST_X01
+#undef AXISTEST_X2
+#undef AXISTEST_Y02
+#undef AXISTEST_Y1
+#undef AXISTEST_Z12
+#undef AXISTEST_Z0
 
 // Returns the centre of the edge shared by path nodes `index` and `index + 1`, 3 units
 // above the ground, or the path target for the last node.
@@ -2014,6 +2160,48 @@ void PhysicAttributes::Clean()
     }
 }
 
+// Two-sided Moller-Trumbore test with a deferred division. Hits outside 0..1 are rejected;
+// the hit point is optional.
+bool PhysicAttributes::IntersectRayTriangle(const vector3df& origin, const vector3df& direction,
+                                            const vector3df& v0, const vector3df& v1,
+                                            const vector3df& v2, float* t, vector3df* point)
+{
+    const float epsilon = 0.000001f;
+    const vector3df edge1 = v1 - v0;
+    const vector3df edge2 = v2 - v0;
+    const vector3df p = edge2.crossProduct(direction);
+    const float determinant = edge1.dotProduct(p);
+    vector3df q;
+    if (determinant > epsilon) {
+        const vector3df offset = origin - v0;
+        const float u = offset.dotProduct(p);
+        if (u < 0.0f || u > determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        const float v = direction.dotProduct(q);
+        if (v < 0.0f || u + v > determinant)
+            return false;
+    } else if (determinant < -epsilon) {
+        const vector3df offset = origin - v0;
+        const float u = offset.dotProduct(p);
+        if (u > 0.0f || u < determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        const float v = direction.dotProduct(q);
+        if (v > 0.0f || u + v < determinant)
+            return false;
+    } else {
+        return false;
+    }
+    const float distance = edge2.dotProduct(q) * (1.0f / determinant);
+    if (distance < 0.0f || distance > 1.0f)
+        return false;
+    *t = distance;
+    if (point)
+        *point = origin + direction * distance;
+    return true;
+}
+
 // Casts a segment against the three- or four-cornered cap of a static polygon. The normal
 // faces the other way for polygons marked with the 999999 height.
 bool PhysicAttributes::IntersectRayCapping(const vector3df& origin, const vector3df& direction,
@@ -2056,6 +2244,50 @@ bool PhysicAttributes::IntersectRayCapping(const vector3df& origin, const vector
 }
 
 CollisionMesh::~CollisionMesh() {}
+
+// Two-sided Moller-Trumbore test of one triangle with a deferred division.
+bool CollisionMesh::intersectRayTriangle(const vector3df& origin, const vector3df& direction,
+                                         unsigned int triangle, float& t, vector3df& hit) const
+{
+    const float epsilon = 0.000001f;
+    const int a = triangles[triangle].a;
+    const int b = triangles[triangle].b;
+    const int c = triangles[triangle].c;
+    vector3df v0 = transformed[a].value();
+    vector3df v1 = transformed[b].value();
+    vector3df v2 = transformed[c].value();
+    vector3df edge1 = v1 - v0;
+    vector3df edge2 = v2 - v0;
+    vector3df p = edge2.crossProduct(direction);
+    float determinant = edge1.dotProduct(p);
+    vector3df q;
+    float u, v;
+    if (determinant > epsilon) {
+        vector3df offset = origin - v0;
+        u = offset.dotProduct(p);
+        if (u < 0.0f || u > determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        v = direction.dotProduct(q);
+        if (v < 0.0f || u + v > determinant)
+            return false;
+    } else if (determinant < -epsilon) {
+        vector3df offset = origin - v0;
+        u = offset.dotProduct(p);
+        if (u > 0.0f || u < determinant)
+            return false;
+        q = edge1.crossProduct(offset);
+        v = direction.dotProduct(q);
+        if (v > 0.0f || u + v < determinant)
+            return false;
+    } else {
+        return false;
+    }
+    float inverse = 1.0f / determinant;
+    t = edge2.dotProduct(q) * inverse;
+    hit = origin + direction * t;
+    return true;
+}
 
 // After a bounding-box rejection test, the segment is cast as a ray against every
 // triangle; the nearest hit in front of the start inside the segment wins.
@@ -2127,16 +2359,52 @@ void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIn
     m_up = other.m_up;
 }
 
-// Unpacks a heightmap vertex; X and Y are stored in quarter units.
-static inline vector3df unpackVertex(const HeightmapVertex& vertex)
+// Unpacks a heightmap vertex of three shorts; X and Y are stored in quarter units.
+static inline vector3df unpackVertex(const short* vertex)
 {
-    return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
+    return vector3df(vertex[0] * 4, vertex[1] * 4, vertex[2]);
 }
 
 static inline vector3df packedVertex(int region, int index)
 {
-    return unpackVertex(
-        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]);
+    return unpackVertex(reinterpret_cast<const short*>(
+        &PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]));
+}
+
+// Finds the walkable heightmap triangle that contains the position in XY and stores its
+// region, first index, corners, normal and the queried position.
+void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo& info)
+{
+    for (int region = 0; region < s_meshBufferCnt; ++region) {
+        for (unsigned int index = 0; index < s_neighborsCnt[region]; index += 3) {
+            const unsigned short flags = s_neighbors[region][3][index / 3];
+            if ((flags & 3) == 1 || (flags & 3) == 2)
+                continue;
+            const vector3df a = packedVertex(region, index);
+            const vector3df b = packedVertex(region, index + 1);
+            const vector3df c = packedVertex(region, index + 2);
+            const vector3df pa = position - a;
+            const vector3df pb = position - b;
+            const vector3df pc = position - c;
+            const vector3df ab = b - a;
+            const vector3df bc = c - b;
+            const vector3df ca = a - c;
+            if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f
+                || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
+                continue;
+            info.region = region;
+            info.surface = index;
+            info.vertex0 = a;
+            info.vertex1 = b;
+            info.vertex2 = c;
+            const vector3df ba = a - b;
+            const vector3df cb = c - b;
+            info.normal = cb.crossProduct(ba).normalize();
+            info.active = true;
+            info.position = position;
+            return;
+        }
+    }
 }
 
 // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an

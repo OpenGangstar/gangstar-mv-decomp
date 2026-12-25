@@ -15,13 +15,22 @@
 // at +0x300). Partial private declarations only.
 //
 // onAnimate is declared first in BulletTraceManager, so it is the key function and this file
-// emits the vtable, VTT and construction vtables. The constructors are
-// still open. The TU also carries glitch::ps::vHalf from the particle headers, whose static
+// emits the vtable, VTT and construction vtables. The TU also carries glitch::ps::vHalf from the particle headers, whose static
 // initializer precedes the getBoundingBox guard in the TU's .bss.
 
 extern "C" void* memset(void* destination, int value, __SIZE_TYPE__ size);
 extern "C" double sqrt(double);
 extern "C" long lrand48();
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+inline void* operator new[](unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+#define BULLET_TRACE_MANAGER_CPP \
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\BulletTraceManager.cpp"
 
 namespace std {
 template <typename CharT>
@@ -56,6 +65,7 @@ public:
 template <typename T>
 class vector3d {
 public:
+    vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     vector3d& operator=(const vector3d& other)
@@ -116,7 +126,13 @@ public:
 };
 }  // namespace core
 
-class IReferenceCounted {
+// Base of IReferenceCounted, so the count is set before the vtable pointer.
+struct SReferenceCount {
+    SReferenceCount() : referenceCounter(1) {}
+    mutable int referenceCounter;
+};
+
+class IReferenceCounted : public SReferenceCount {
 public:
     // Retail slot order: D1, D0, onDelete. onDelete is the first non-inline virtual,
     // so IReferenceCounted's vtable is not emitted here.
@@ -126,7 +142,6 @@ public:
     bool drop() const;
 
 private:
-    mutable int referenceCounter;
     const char* debugName;
 };
 
@@ -148,6 +163,27 @@ extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttribut
 }
 }  // namespace io
 
+// Reference count at the start of a block that is allocated in one piece. Retail has a copy of its
+// release for CVertexStreams (0x505ecd).
+template <class T>
+class ISharedMemoryBlockHeader {
+public:
+    mutable int referenceCounter;
+};
+template <class T>
+inline void intrusive_ptr_add_ref(const ISharedMemoryBlockHeader<T>* header)
+{
+    ++header->referenceCounter;
+}
+template <class T>
+inline void intrusive_ptr_release(const ISharedMemoryBlockHeader<T>* header)
+{
+    if (--header->referenceCounter == 0) {
+        static_cast<const T*>(header)->~T();
+        ::operator delete(const_cast<ISharedMemoryBlockHeader<T>*>(header));
+    }
+}
+
 inline void intrusive_ptr_add_ref(const IReferenceCounted* object)
 {
     object->grab();
@@ -161,6 +197,22 @@ namespace video {
 class CMaterial {
 public:
     unsigned char getTechnique() const;
+
+    mutable int referenceCounter;           // +0x00
+};
+inline void intrusive_ptr_add_ref(const CMaterial* material)
+{
+    ++material->referenceCounter;
+}
+
+enum E_MATERIAL_TYPE { EMT_BULLET_TRACE = 2 };   // name inferred from this use
+
+// Four bytes; the member names follow the engine's RGBA order.
+struct SColor {
+    SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
+        : r(red), g(green), b(blue), a(alpha) {}
+
+    unsigned char r, g, b, a;
 };
 class CVertexAttributeMap;
 class CDriverBinding : public IReferenceCounted {
@@ -176,10 +228,12 @@ public:
     virtual void unknownSlot3();
     virtual void unknownSlot4();
     virtual void unknownSlot5();
-    virtual void unknownSlot6();
+    virtual void update(int mode);          // +0x18
     virtual void unknownSlot7();
     virtual void unknownSlot8();
     virtual void commitMapped();            // +0x24
+
+    void reset(unsigned int size, void* data, bool own);
 
     void* map(E_BUFFER_MAP_ACCESS access);
     void unmap()
@@ -194,14 +248,22 @@ public:
         mapState = 0;
     }
 
-    unsigned char unknown0c[0x16 - 0x0c];
+    // Sends a changed buffer to the driver; the bit names are inferred.
+    void refresh()
+    {
+        if ((!isClean() || isForced()) && usage != 4)
+            update(0);
+    }
+    bool isClean() const { return flags & 8; }
+    bool isForced() const { return flags & 2; }
+
+    unsigned char unknown0c[0x15 - 0x0c];
+    unsigned char usage;                    // +0x15
     unsigned char flags;                    // +0x16
     unsigned char mapState;                 // +0x17: low 5 bits = map count
 };
 
 class CVertexStreams;
-void intrusive_ptr_add_ref(const CVertexStreams* streams);
-void intrusive_ptr_release(const CVertexStreams* streams);
 }  // namespace video
 }  // namespace glitch
 
@@ -226,6 +288,17 @@ public:
         if (px != 0)
             intrusive_ptr_release(px);
     }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* temporary = px;
+        px = other.px;
+        other.px = temporary;
+    }
     T* get() const { return px; }
     T* operator->() const { return px; }
     operator bool() const { return px != 0; }
@@ -241,46 +314,112 @@ intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 
 namespace glitch {
 namespace video {
-class CVertexStreams {
+class CMaterialRendererManager {
 public:
-    ~CVertexStreams();
-
-    mutable int referenceCounter;
-    unsigned char unknown04[0x14 - 4];
-    boost::intrusive_ptr<IBuffer> buffer;   // +0x14: buffer of the first stream
+    boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
 };
 
-inline void intrusive_ptr_add_ref(const CVertexStreams* streams)
+struct SVertexStream {
+    boost::intrusive_ptr<IBuffer> buffer;   // +0x00
+    unsigned int offset;                    // +0x04
+    unsigned short attribute;               // +0x08
+    unsigned short valueType;               // +0x0a
+    unsigned short componentCount;          // +0x0c
+    unsigned short stride;                  // +0x0e
+};
+
+struct SVertexStreamData {
+    SVertexStreamData(const boost::intrusive_ptr<IBuffer>& buffer, unsigned int offset,
+                      unsigned int valueType, unsigned short componentCount, unsigned short stride)
+        : buffer(buffer), offset(offset), valueType(valueType), componentCount(componentCount),
+          stride(stride) {}
+
+    boost::intrusive_ptr<IBuffer> buffer;   // +0x00
+    unsigned int offset;                    // +0x04
+    unsigned int valueType;                 // +0x08: 1 = unsigned byte, 6 = float
+    unsigned short componentCount;          // +0x0c
+    unsigned short stride;                  // +0x0e
+};
+
+class CVertexStreams;
+static void setVertexStream(CVertexStreams* streams, SVertexStream* stream,
+                            const SVertexStreamData& data) __attribute__((noinline));
+
+class CVertexStreams : public ISharedMemoryBlockHeader<CVertexStreams> {
+public:
+    ~CVertexStreams();
+    static boost::intrusive_ptr<CVertexStreams> allocate(unsigned char streamCount,
+                                                         unsigned int attributes);
+    void setStream(unsigned int index, const SVertexStreamData& data)
+    {
+        setVertexStream(this, streams + index, data);
+    }
+
+    unsigned char unknown04[0x08 - 4];
+    unsigned int vertexCount;               // +0x08
+    unsigned char unknown0c[0x14 - 0x0c];
+    SVertexStream streams[2];               // +0x14: position and color here
+
+    void updateHomogeneityInternal(bool);
+};
+
+// Body of CVertexStreams::setStream(SVertexStream*, const SVertexStreamData&, bool) as GCC specialised
+// it in retail (0x30b0c0): every caller passes the same flag, so the parameter is gone. Written as a
+// file static without the flag, because GCC would inline the three-argument form here.
+static void setVertexStream(CVertexStreams* streams, SVertexStream* stream,
+                            const SVertexStreamData& data)
 {
-    ++streams->referenceCounter;
-}
-inline void intrusive_ptr_release(CVertexStreams* streams)
-{
-    if (__builtin_expect(--streams->referenceCounter == 0, 0))
-        delete streams;
-}
-inline void intrusive_ptr_release(const CVertexStreams* streams)
-{
-    if (--streams->referenceCounter == 0)
-        delete streams;
+    stream->buffer = data.buffer;
+    stream->offset = data.offset;
+    stream->valueType = data.valueType;
+    stream->componentCount = data.componentCount;
+    stream->stride = data.stride;
+    streams->updateHomogeneityInternal(false);
 }
 
+namespace detail {
 // Keeps a buffer mapped for the lifetime of the object.
-template <E_BUFFER_MAP_ACCESS Access>
-class SMapBuffer {
+template <class AccessType, AccessType Access>
+class SMapBufferBase {
 public:
-    explicit SMapBuffer(const boost::intrusive_ptr<IBuffer>& buffer)
+    explicit SMapBufferBase(const boost::intrusive_ptr<IBuffer>& buffer)
         : Buffer(buffer), Data(buffer->map(Access)) {}
-    ~SMapBuffer()
+    ~SMapBufferBase()
     {
         if (Data)
             Buffer->unmap();
     }
     void* get() const { return Data; }
 
+    void reset(const boost::intrusive_ptr<IBuffer>& buffer = boost::intrusive_ptr<IBuffer>(),
+               AccessType access = Access);
+
 private:
     boost::intrusive_ptr<IBuffer> Buffer;
     void* Data;
+};
+
+// Every call passes the default access, so GCC specialises it into a local copy, as in retail
+// (0x30b0fc, 118 bytes). This body is an uncredited stand-in and not byte-equal: retail tests the new
+// buffer once, before the assignment, and has a copy of the assignment for each result.
+template <class AccessType, AccessType Access>
+void SMapBufferBase<AccessType, Access>::reset(const boost::intrusive_ptr<IBuffer>& buffer,
+                                               AccessType access)
+{
+    if (Buffer.get() != buffer.get()) {
+        if (Data)
+            Buffer->unmap();
+        Buffer = buffer;
+        Data = buffer ? buffer->map(access) : 0;
+    }
+}
+}  // namespace detail
+
+template <E_BUFFER_MAP_ACCESS Access>
+class SMapBuffer : public detail::SMapBufferBase<E_BUFFER_MAP_ACCESS, Access> {
+public:
+    explicit SMapBuffer(const boost::intrusive_ptr<IBuffer>& buffer)
+        : detail::SMapBufferBase<E_BUFFER_MAP_ACCESS, Access>(buffer) {}
 };
 
 class CPrimitiveStream {
@@ -328,6 +467,10 @@ public:
     virtual void unknownSlot18();
     virtual void setTransform(E_TRANSFORMATION_STATE state,
                               const core::CMatrix4<float>& matrix);                    // +0x4c
+    virtual void unknownSlot20();
+    virtual void unknownSlot21();
+    virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size,
+                                                       void* data, bool own);          // +0x58
 
     void draw(const boost::intrusive_ptr<const CVertexStreams>& streams,
               const CPrimitiveStream& primitives)
@@ -340,6 +483,9 @@ public:
     {
         setMaterial(material, material ? material->getTechnique() : 0xff, 0);
     }
+
+    unsigned char unknown04[0xdc - 4];
+    CMaterialRendererManager* materialRendererManager;                                 // +0xdc
 };
 }  // namespace video
 
@@ -443,7 +589,8 @@ public:
     virtual void registerNodeForRendering(void* node, void* data, int pass, int type,
                                           int layer, int order);  // +36
 
-    unsigned char unknown04[0x14 - 4];
+    ISceneNode* rootNode;                   // +0x04
+    unsigned char unknown08[0x14 - 8];
     video::IVideoDriver* videoDriver;       // +0x14
     unsigned char unknown18[0xe4 - 0x18];
     ISceneNode* activeCamera;               // +0xe4
@@ -453,6 +600,7 @@ public:
 // (parameter lists simplified where the destructors do not depend on them).
 class ISceneNode : public virtual io::IAttributeExchangingObject {
 public:
+    ISceneNode(int id, const Vector3& position, const Quaternion& rotation, const Vector3& scale);
     virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
     virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
     virtual ~ISceneNode();
@@ -526,7 +674,35 @@ protected:
 };
 }  // namespace scene
 
+namespace collada {
+class CColladaFactory;
+
+class CColladaDatabase {
+public:
+    static CColladaFactory DefaultFactory;
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* file, bool shared,
+                                             CColladaFactory* factory);
+};
+}  // namespace collada
+
 }  // namespace glitch
+
+struct DeviceView {
+    unsigned char unknown00[0x10];
+    glitch::video::IVideoDriver* driver;     // +0x10
+    unsigned char unknown14[0x1c - 0x14];
+    glitch::scene::ISceneManager* sceneManager;   // +0x1c
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+
+    unsigned char unknown00000[0x179bc];
+    DeviceView* device;                      // +0x179bc
+};
+
+glitch::video::IVideoDriver* GetVideoDriver();
 
 // Finishes an impact flash (defined in Weapon.cpp).
 void WepaonAnimCallback(glitch::scene::ITimelineController* controller, void* data);
@@ -545,11 +721,12 @@ struct BulletTraceRecord {
 // One corner of a trace triangle.
 struct BulletTraceVertex {
     glitch::core::vector3d<float> position;
-    unsigned int color;
+    glitch::video::SColor color;
 };
 
 class BulletTraceManager : public glitch::scene::ISceneNode {
 public:
+    BulletTraceManager();
     virtual void onAnimate(unsigned int);
     virtual bool onRegisterSceneNode();
     virtual ~BulletTraceManager();
@@ -567,7 +744,7 @@ private:
     int traceCount;                                                  // +0x2ec
     boost::intrusive_ptr<glitch::video::CMaterial> material;         // +0x2f0
     boost::intrusive_ptr<glitch::video::CVertexStreams> vertexStreams;
-    boost::intrusive_ptr<glitch::IReferenceCounted> sharedResource;
+    boost::intrusive_ptr<glitch::video::IBuffer> vertexBuffer;
     glitch::scene::ISceneNode** impacts;                             // +0x2fc
 };
 
@@ -661,7 +838,7 @@ void BulletTraceManager::onAnimate(unsigned int)
 // the trace apart, and one at the tail.
 void BulletTraceManager::render(void*)
 {
-    boost::intrusive_ptr<glitch::video::IBuffer> buffer(vertexStreams->buffer);
+    boost::intrusive_ptr<glitch::video::IBuffer> buffer(vertexStreams->streams[0].buffer);
     glitch::video::SMapBuffer<glitch::video::EBMA_WRITE_DISCARD> map(buffer);
     BulletTraceVertex* vertices = static_cast<BulletTraceVertex*>(map.get());
     const glitch::core::vector3d<float> camera = sceneManager->activeCamera->getAbsolutePosition();
@@ -696,4 +873,47 @@ BulletTraceManager::~BulletTraceManager()
         impacts[i]->drop();
     delete[] impacts;
     impacts = 0;
+}
+
+// The linker kept the copy of this string that belongs to another retail unit, so it has a section of its own.
+static const char kMuzzleFlashFile[] __attribute__((section(".rodata._ZL16kMuzzleFlashFile"))) =
+    "./sfx_muzzle_flash.bdae";
+
+// The eight impact flashes are loaded once and hidden under the scene root. The vertex buffer holds
+// one triangle per trace; render only moves the corners.
+BulletTraceManager::BulletTraceManager()
+    : glitch::scene::ISceneNode(-1, glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f),
+                                glitch::core::quaternion(),
+                                glitch::core::vector3d<float>(1.0f, 1.0f, 1.0f)),
+      traceCount(0)
+{
+    material = GetVideoDriver()->materialRendererManager->createMaterialInstance(
+        glitch::video::EMT_BULLET_TRACE);
+    glitch::video::SColor headColor(255, 255, 0, 255);
+    glitch::video::SColor tailColor(255, 255, 0, 255);
+    vertexStreams = glitch::video::CVertexStreams::allocate(0, 0x40001);
+    vertexBuffer = GetVideoDriver()->createBuffer(0, 1, 0, 0, true);
+    boost::intrusive_ptr<glitch::video::IBuffer> buffer(vertexBuffer);
+    vertexStreams->setStream(0, glitch::video::SVertexStreamData(buffer, 0, 6, 3, sizeof(BulletTraceVertex)));
+    vertexStreams->setStream(1, glitch::video::SVertexStreamData(buffer, 12, 1, 4, sizeof(BulletTraceVertex)));
+    vertexStreams->vertexCount = 24;
+    buffer->reset(24 * sizeof(BulletTraceVertex),
+                  new (BULLET_TRACE_MANAGER_CPP, 49, 2) unsigned char[24 * sizeof(BulletTraceVertex)], true);
+    glitch::video::SMapBuffer<glitch::video::EBMA_WRITE> map(buffer);
+    BulletTraceVertex* vertices = static_cast<BulletTraceVertex*>(map.get());
+    for (int i = 0; i < 24; ++i) {
+        const int corner = i % 3;
+        vertices[i].position = glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f);
+        vertices[i].color = corner == 2 ? tailColor : headColor;
+    }
+    impacts = new (BULLET_TRACE_MANAGER_CPP, 62, 2) glitch::scene::ISceneNode*[8];
+    for (int i = 0; i < 8; ++i) {
+        impacts[i] = glitch::collada::CColladaDatabase::constructScene(
+            Application::GetInstance()->device->driver, kMuzzleFlashFile, true,
+            &glitch::collada::CColladaDatabase::DefaultFactory);
+        impacts[i]->setVisible(false);
+        Application::GetInstance()->device->sceneManager->rootNode->addChild(impacts[i]);
+    }
+    map.reset();
+    buffer->refresh();
 }

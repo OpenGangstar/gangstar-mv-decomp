@@ -50,3 +50,20 @@ Ghidra gave the same control flow; the types above come from the listing.
 - Retail keeps the record's region in r7 and spills the s_neighbors value over the corner loop.
   This source keeps that value in r5 and the region in r8. The schedule of the corner loads and
   of the first division follows from the registers.
+
+## Round 29 (r29-w1): attempt 7, miss
+
+The patch no longer applies to the present unit because the unit has gained `b2World::DestroyBody`, `~Box2DUserInfo` and `Free`; the function body
+still compiles there unchanged and gives the same 624 bytes, 418 of them different.
+
+- Attempt 7: the first link read in the statement order of the matched `GetHeight` (`ownNeighbors = s_neighbors[ownRegion]`, then the
+  index, then `ownNeighbors[edge][index]`). Same bytes.
+- Retail loads `s_neighbors[region]` before the division and ours after it, but this is not the expansion order. In our RTL the load stands before
+  the call as well. The row gets the low register r7, and the second scheduling pass moves the load behind the call. In retail the row gets
+  r8, which needs a copy from r0 before the call.
+- So the whole middle part has one cause: in the loop over the corners of the neighbour, retail gives r7 to the own region, r8 to the third
+  corner's address, and leaves the `s_neighbors` value in memory (sp+0). Ours gives r7 to an address, r5 to `s_neighbors` and r8 to the region.
+  In the allocator's order for that loop our `s_neighbors` value is taken before the region and the surface; retail must take it after them.
+- The first corner test compares the preloaded corner first in retail, so its SSA name comes earlier than the candidate's.
+
+Next: look for a source difference that lowers the weight of the `s_neighbors` value over the corner loop. Attempts so far: 7.

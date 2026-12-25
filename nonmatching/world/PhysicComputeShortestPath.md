@@ -26,7 +26,7 @@ Measured on the object file, not linked: 1960 bytes against 1984, 903 instructio
 - Ghidra gave the control flow, the calls and the constants correctly. It shifted the
   arguments of the calls that return a structure through a hidden pointer.
 
-## Attempts (5 of 6)
+## Attempts (6 of 6; the last one is described at the end)
 
 1. List operations written out by hand: 2092 bytes, similarity 0.23.
 2. Named search keys and a loop with break: 1922 bytes, 0.495, frame as retail.
@@ -88,3 +88,20 @@ The matched West Coast Hustle counterpart was compared again. It reaches its lay
 are not ordinary source. No natural form was found that gives the same effect. The last attempt stays unused. Attempts: 5 of 6.
 
 Free recheck 2026-12-25 (not counted): `PhysicComputeShortestPath.patch` in today's `tu-physic-attributes`: 1960/1984 bytes, 1587 differing bytes.
+
+## Attempt 6, 2026-12-25 (parked, 6 of 6)
+
+Form 6 is form 5 with the elements of the lists read through `operator[]`, as STLport's vector does,
+in place of `start[i]`. The patch in this folder is now form 6 and applies to today's unit. Size
+1,950 bytes against 1,984; 1,587 bytes differ before linking, as in form 5, and the aligned listing
+has 623 differing lines against 639.
+
+- Confirmed cause: `simple_iv` in GCC 4.4 does not accept a value of reference type. The element
+  address returned by `operator[]` is a reference, so the induction variable pass sees only
+  `i * 24` and keeps the byte offset. The `ivopts` dump of form 6 has the offset (+= 24) in the goal
+  search and in the parent search too, as retail has. No second use of `i * 24` is needed; the
+  hypothesis above is withdrawn. AddCollisionShapes shows the same rule from the other side.
+- Not changed: the prologue registers (retail `this` in sl, index in r7, zero in r6; ours r6, sl
+  and r8), the two swapped stack slots at sp+64 and sp+68, and the place of the goal search loop.
+- Next: find why the goal search is colder in retail. The searches here are an inlined `find`
+  member; a goal search written directly in the `while` body was not compiled.

@@ -35,3 +35,18 @@ No proposal. The saved file loads the animator twice; retail loads it once.
 
 Attempts so far: 25. Nineteen snippet forms (`h`, `i`, `j`, `k`, `m`) repeat the statement order of this function (call,
 size test, calls in the guarded block, return), so they are counted. This is far over the limit of 6.
+
+## Round 29 (2026-12-25): two forms, 27 attempts in total, parked
+
+26. List iterator with `!(*this == other)`, `size() > 0`, one local animator: 58 bytes, 15 bytes differ: the register swap and one
+    comparison with exchanged operands.
+27. `!animators.empty() && animators.size() > 0`, the size counted by a helper with two iterators (kept as
+    `CheckpointGrabSceneNode.patch`, applies to `src/game/missions/Checkpoint.cpp`): 58 bytes, 14 bytes differ, only the r4/r5 swap.
+    Both comparisons agree with retail now. This form does not prove that the source tests `empty()`.
+
+The allocator colours the object with the larger sum of reference frequencies first. The animator has five references in the guarded
+block (819), the node three in the entry block (1059): 4095 against 3177. The guarded block must run at most 0.6 times as often as the
+function. Its frequency is that of the loop exit, because GCC merges the two blocks, so it equals the frequency with which the loop is
+entered: 0.91 of the entry in form 26 (loop estimate) and 0.77 in form 27 (pointer comparison 85 percent). A test in front of the loop
+with an estimate of 50 or 39 percent would settle it. No natural form with such a test is known: every test of the list is a pointer
+comparison.

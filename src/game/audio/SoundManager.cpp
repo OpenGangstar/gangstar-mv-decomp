@@ -92,6 +92,8 @@ int sprintf(char* buffer, const char* format, ...);
 unsigned int strlen(const char* text);
 char* strcpy(char* destination, const char* source);
 char* strstr(const char* haystack, const char* needle);
+int strcmp(const char* left, const char* right);
+int memcmp(const void* left, const void* right, unsigned int size);
 void* memcpy(void* destination, const void* source, unsigned int size);
 void appDebugLog(const char* tag, const char* format, ...);
 
@@ -118,6 +120,78 @@ void CustomFree(void* pointer, int flags);
 inline void* operator new[](unsigned int size, const char* source, int line, int category)
 {
     return CustomAlloc(size, source, line, category);
+}
+
+// STLport string, reduced to what this file uses.
+namespace stlp_priv {
+template <class C, class A> class _String_base {
+public:
+    void _M_deallocate_block();
+    void _M_throw_out_of_range() const;
+
+    bool usesStaticBuffer() const { return endOfStorage == buffers.staticBuffer + 16; }
+    const C* _M_Start() const { return usesStaticBuffer() ? buffers.staticBuffer : buffers.dynamicBuffer; }
+    const C* _M_Finish() const { return finish; }
+
+    union {
+        C* dynamicBuffer;
+        C staticBuffer[16];
+    } buffers;
+    C* finish;                              // +0x10
+    C* endOfStorage;                        // +0x14
+};
+}
+
+namespace std {
+template <class T> class allocator {
+public:
+    allocator() {}
+    ~allocator() {}
+};
+template <class T> struct char_traits {
+    static int compare(const T* left, const T* right, unsigned int size) { return memcmp(left, right, size); }
+};
+
+template <class T> inline const T& min(const T& a, const T& b) { return b < a ? b : a; }
+
+template <class C, class Traits = char_traits<C>, class Alloc = allocator<C> >
+class basic_string : private stlp_priv::_String_base<C, Alloc> {
+public:
+    basic_string(const C* text, const Alloc& allocator = Alloc());
+    ~basic_string() { this->_M_deallocate_block(); }
+
+    unsigned int size() const { return this->_M_Finish() - this->_M_Start(); }
+
+    int compare(unsigned int position, unsigned int count, const basic_string& other,
+                unsigned int otherPosition, unsigned int otherCount) const
+    {
+        if (position > size() || otherPosition > other.size())
+            this->_M_throw_out_of_range();
+        return _M_compare(this->_M_Start() + position,
+                          this->_M_Start() + position + min(count, size() - position),
+                          other._M_Start() + otherPosition,
+                          other._M_Start() + otherPosition + min(otherCount, other.size() - otherPosition));
+    }
+
+private:
+    // The tests are written with returns and with >= because the block order and the two separate length
+    // tests of getPlaylistIndexFromString depend on it.
+    static int _M_compare(const C* first1, const C* last1, const C* first2, const C* last2)
+    {
+        const int length1 = last1 - first1;
+        const int length2 = last2 - first2;
+        const int result = Traits::compare(first1, first2, min(length1, length2));
+        if (result != 0)
+            return result;
+        if (length1 >= length2)
+            return length1 > length2 ? 1 : 0;
+        return -1;
+    }
+};
+typedef basic_string<char> string;
+
+// The members come from the library; the declaration also keeps them out of the early inliner.
+extern template class basic_string<char>;
 }
 
 template <class T> class GameAllocator {};
@@ -366,6 +440,7 @@ public:
     void setListenerPos(const glitch::core::vector3d<float>& position, const glitch::core::vector3d<float>& at,
                         const glitch::core::vector3d<float>& up);
     void getPlaylistName(int index, char* name) const;
+    int getPlaylistIndexFromString(const char* name) const;
     void stopAllMusic();
     void stop(int sound, int channel, float fade);
     void resumeAllSounds();
@@ -1080,6 +1155,25 @@ void SoundManager::init()
         for (int channel = 0; channel < 4; channel++)
             channels[i][channel] = 0;
     }
+}
+
+// Playlists are compared by their first 127 characters, the most getPlaylistName returns.
+int SoundManager::getPlaylistIndexFromString(const char* name) const
+{
+    if (strcmp(name, "GANGSTAR_NONE") == 0)
+        return -2;
+    if (strcmp(name, "GANGSTAR_ALL_SONGS") == 0)
+        return -1;
+    std::string wanted(name);
+    int index = -2;
+    for (int i = 0; i < 4; ++i) {
+        std::string playlist(playlists[i]);
+        if (wanted.compare(0, 127, playlist, 0, 127) == 0) {
+            index = i;
+            break;
+        }
+    }
+    return index;
 }
 
 void SoundManager::unInit()

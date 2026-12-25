@@ -2,8 +2,7 @@
 
 - Symbol: `_ZN7Vehicle9collisionEN6glitch4core8vector3dIfEEiPS_`, retail 0x34cba0 (Thumb), 1222 bytes, unit
   `tu-vehicle`.
-- Source: `VehicleCollision.cpp`, form 5: 1224 bytes, 203 changed lines. The block order is equal.
-  Attempts: 6 of 6, the limit. No credit is claimed.
+- Source: `VehicleCollision.cpp`, form 8: 1222 bytes, 128 different. Attempts: 8. No credit is claimed.
 
 ## Remaining differences
 
@@ -38,3 +37,31 @@ some scheduling and the operands of the two player tests.
 This is a low-confidence idea, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `VehicleCollision.cpp` in today's `Vehicle.cpp`: 1222/1222, 151 differing bytes.
+
+## Round 29 (r29-w6, 2026-12-25): 2 attempts, total 8, parked
+
+| Form | Change | Size | Different bytes |
+|---|---|---:|---:|
+| 5 | saved form, rebuilt unchanged | 1222 | 157 |
+| 7 | inline `isPlayer(character)`, and `getVelocity()` that returns the velocity by value | 1222 | 130 |
+| 8 | `other->getDriver() == Player::GetPlayer()` instead of `isPlayer`, `getVelocity()` kept (saved now) | 1222 | 128 |
+
+Solved, confirmed by the bytes and dumps:
+
+- **Spill slots.** `getVelocity()` returns by value. Scalar replacement then names the six components from the list of released SSA
+  names, last one first, so their pseudos have descending numbers and share the slots of retail.
+- **Operands of the player tests.** With the getter, the condition is folded again when the copies are removed, and the operand with the
+  lower SSA version (the PHI of the converted `s_player`) goes first, while the driver is still loaded first. The
+  `isPlayer` helper gives the opposite order, because the PHI inside an inlined body gets a high version.
+
+What is left has two causes, both block frequencies:
+
+1. r5 and r7 (all remaining register differences). IRA spills first the cheapest of four allocnos: `this`, the impact pointer, the
+   GOT base and the offset 384. The GOT base costs 49,560 and the offset 51,528. Retail needs the GOT base above the
+   offset, so the blocks that load `s_player` and the managers have to be about 20% more frequent together (or the offset cheaper).
+2. The speed test block of the attacker (frequency 255) comes before the block of `addFrontWeight(amount * 0.5f)`
+   (227), and after it in retail. The first must be below the second.
+
+Ideas for a next visit, not compiled: the vehicle of the player in a local before the test of `pokeCarBar` removes the flag of that
+condition and raises the block (about +130 of the +246 reference units that are needed). Alone it does not turn the order. An `attachedBody` test
+that is not predicted as a pointer test gives the speed test 150, but makes the GOT base cheaper.

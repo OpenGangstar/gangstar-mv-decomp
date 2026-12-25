@@ -1306,6 +1306,8 @@ void CCustomBatchGridSceneNode::updateBillboards()
 
     boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(m_segments);
     vector3df normal;
+    float c;
+    float s;
     const vector3df position = Application::GetInstance()->getActiveCamera()->getPosition();
     vector3df direction = Application::GetInstance()->getActiveCamera()->getTarget() - position;
     direction.Z = 0.0f;
@@ -1343,8 +1345,8 @@ void CCustomBatchGridSceneNode::updateBillboards()
             if (-normal.Y * direction.X + normal.X * direction.Y + 0.0f * direction.Z < 0.0f)
                 angle = -angle;
 
-            const float c = cosf(angle);
-            const float s = sinf(angle);
+            c = cosf(angle);
+            s = sinf(angle);
             const float minusS = -s;
             const float moveX = center.X - c * center.X + s * center.Y - 0.0f * center.Z;
             const float moveY = center.Y - s * center.X - c * center.Y - 0.0f * center.Z;

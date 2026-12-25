@@ -83,3 +83,13 @@ such as a clamp for the two distance limits or a sign helper for `sideDot`, coul
 same way. No form was worked out. Attempts so far: 5.
 
 Free recheck 2026-12-25 (not counted): `VehicleCameraUpdate.cpp` in today's `tu-vehicle-camera`: 1004/1004 bytes, 151 differing bytes.
+
+## Round 29 (r29-w1, dumps only, no attempt used; attempts so far: 5)
+
+`VehicleCameraUpdate.cpp` rebuilt unchanged: 1004 bytes, 151 different. All tests after the two null checks are floating point or
+combined conditions, so GCC gives every one of them 50 percent. With p for the first and q for the second rotation block, retail's choice
+(`velocityDirection` spilled, `sideDot` in fp) needs `23 * (3 - p) < 28 * (1 + p + (1 - p) * q)`. With q = 0.5 that is p above 0.73,
+although retail has the block out of line. Nested tests or a switch give p = 0.28, which is worse. The frequencies of the rotation blocks
+are therefore not the cause. What is left is the number of conflicts: about 33 instead of 28 for `velocityDirection`, or
+at most 19 instead of 23 for `sideDot`. Also open is why retail puts the block that stores the lower limit before the
+`frontDot < 1.0f` test. No form predicts either, so the last attempt is still unused.

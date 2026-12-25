@@ -1,6 +1,7 @@
 // ScriptManager::setState (0x307c60, 676 bytes): nonmatching.
 // Excerpt: compile it inside src/game/scripting/ScriptManager.cpp (unit
 // tu-script-manager), whose class view declares everything it uses. See the .md file.
+// CHudManager::s_hudManager must be declared there as `static CHudManager* const s_hudManager;`.
 
 void ScriptManager::setState(State state)
 {
@@ -14,14 +15,13 @@ void ScriptManager::setState(State state)
     case StateStarting: {
         bIsInOnlyCutScene = true;
         screenPressed = false;
-        CHudManager* hud = CHudManager::s_hudManager;
-        hud->hide();
+        CHudManager::s_hudManager->hide();
         showSkipButton();
         Player::s_player->_SetTarget(0, false);
         Player::s_player->goToIdle();
         Player::s_player->unobservedPlayerSlot12(68, 0);
         Player::s_player->unobservedPlayerSlot6();
-        hud->deactivateScreen();
+        CHudManager::s_hudManager->deactivateScreen();
         CameraManager::getInstance()->updateUpVector(0.0f);
         application->controlManager->lock();
         WantedLevelManager::getInstance()->storeWantedLevel();
@@ -47,9 +47,8 @@ void ScriptManager::setState(State state)
     }
     case StateNone: {
         bIsInOnlyCutScene = false;
-        CHudManager* hud = CHudManager::s_hudManager;
-        hud->show();
-        hud->activateScreen();
+        CHudManager::s_hudManager->show();
+        CHudManager::s_hudManager->activateScreen();
         Player::s_player->unobservedSlot96(-1, 1, 0, 6);
         application->controlManager->unlock();
         if ((StoryManager::getInstance()->flags & 1) &&

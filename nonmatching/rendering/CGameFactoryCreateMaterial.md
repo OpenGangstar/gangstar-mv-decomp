@@ -45,3 +45,15 @@ no form was found that accounts for all differences.
   `count, length` and branches with `bhi`; ours compares `length, count` with `bcc`. In our dump `count` is a value
   that partial redundancy elimination made (`prephitmp`), so its SSA version is higher than that of `length`.
 - The shift of the three stack slots for `driver`, `this` and the guard offset follows from the registers of the second loop.
+
+## Round 29 (r29-w7, no new attempt, still 5 of 6)
+
+The three remaining differences of form 4 are independent of each other and one attempt is left, so nothing was compiled.
+Things that changed around the function:
+
+- The unit now holds both createMaterialRenderer functions, is compiled with `-fno-data-sections`, and has its functions in
+  the reverse of the retail address order. The patch was made on 15108916 and has to be redone by hand.
+- The names of the search are the shared array `{"alphablend", "ocean", "water", "gloweffects"}`.
+- CGameFactory::createMaterialRenderer matched with a search helper that returns a bool, and with a condition that is stored in a bool
+  before it is tested. Both change the probability of a test without leaving an instruction. The texture test of the
+  second loop (85% in form 4) is the place to try the same.

@@ -1,26 +1,32 @@
-diff --git a/src/game/characters/Player.cpp b/src/game/characters/Player.cpp
-index 992ecf23..180fc727 100644
 --- a/src/game/characters/Player.cpp
 +++ b/src/game/characters/Player.cpp
-@@ -66,6 +66,8 @@ public:
-         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
-     }
-     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
-+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
-+    T getDistanceFromSQ(const vector3d<T>& other) const { return (*this - other).getLengthSQ(); }
-     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
-     vector3d<T>& normalize();
- 
-@@ -513,6 +515,8 @@ public:
+@@ -559,13 +559,15 @@
      void showCash(bool visible);
      bool isInSniperHud() const;
      bool isInCameraHud() const;
 +    bool isInDriveHud() const;
 +    bool isInFlyHud() const;
+     void hideSprint(bool);
+     void showSprint();
+     bool isNearShop() const;
+     void nearShop();
+     void notNearShop();
  
-     static CHudManager* s_hudManager;
+-    static CHudManager* s_hudManager;
++    static CHudManager* const s_hudManager;
  
-@@ -584,8 +588,14 @@ public:
+     unsigned char unobserved0[0x74];
+     HudWidget* radio;                               // +0x74
+@@ -590,7 +592,7 @@
+     void recordWantedLevel(int level);
+     void recordTimeInCover(int minutes);
+ 
+-    static AchievementManager* s_achievementManager;
++    static AchievementManager* const s_achievementManager;
+ };
+ 
+ class CControlManager {
+@@ -643,6 +645,11 @@
      void StartAmbientSound();
  };
  
@@ -31,19 +37,16 @@ index 992ecf23..180fc727 100644
 +
  class GameObjectManager {
  public:
+     virtual void slot0();
+@@ -656,6 +663,7 @@
+     static bool isCop(const Character* character);
+     static bool isCop(LevelObject* object);
+     static bool isCritter(LevelObject* object);
 +    GameObjectList* getObjectList(int list);
-     static bool isVehicle(const LevelObject* object);
-     static bool isBoat(LevelObject* object);
-     static bool isCharacter(const LevelObject* object);
-@@ -610,6 +620,7 @@ public:
-     static WantedLevelManager* getInstance();
-     void incrementMayhemPoints(int points);
-     void resetWantedLevel();
-+    void forceWantedLevel(int level);
- };
+     void AddGameObjectOfType(int type);
+     void RemoveGameObjectOfType(int type);
  
- class Lock {
-@@ -621,6 +632,7 @@ public:
+@@ -689,6 +697,7 @@
  class SoundManager {
  public:
      static SoundManager* getInstance();
@@ -51,23 +54,15 @@ index 992ecf23..180fc727 100644
      void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
  };
  
-@@ -628,6 +640,7 @@ class CameraManager {
- public:
-     static CameraManager* getInstance();
-     void goToSide(bool left);
-+    void updateUpVector(float angle);
- };
- 
- class GS3DStuff {
-@@ -715,6 +728,7 @@ public:
+@@ -790,6 +799,7 @@
      virtual void debug(glitch::video::IVideoDriver*);                     // 50
      virtual void playSFX(int);                                            // 51 (+0xcc)
  
 +    int GetMetatype();
      bool isEnabled() const;
+     bool isVisibleOnScreen();
      bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
-                  Vector3* hitPosition, Vector3* hitNormal, b2Shape** hitShape, Vector3*);
-@@ -722,7 +736,8 @@ public:
+@@ -798,7 +808,8 @@
      static signed char s_type[];
  
      unsigned short flags4;                          // +0x04
@@ -77,7 +72,7 @@ index 992ecf23..180fc727 100644
      glitch::scene::ISceneNode* sceneNode;           // +0x10
      unsigned char unobserved14[0x18 - 0x14];
      PhysicAttributes* physics;                      // +0x18
-@@ -830,7 +845,7 @@ public:
+@@ -917,7 +928,7 @@
      virtual void damageArmor(int);
      virtual void debug(glitch::video::IVideoDriver*);
      virtual void onEvent(const IEvent*, const EventManager*);             // 90
@@ -86,15 +81,7 @@ index 992ecf23..180fc727 100644
      virtual bool hasGun() const;
      virtual bool isInSnipingHUD();
      virtual void AOEDamage(LevelObject*, Vector3, Vector3, float, float, int);
-@@ -859,6 +874,7 @@ public:
-     Vector3 getCoverDestination() const;
-     void setDestination(const Vector3& destination, int mode);
-     void cleanPhysic();
-+    void reparentToWorld();
-     Character* getTarget() const { return reinterpret_cast<Character*>(target); }
-     void bindAnimation(CharacterAnimator::AnimationInfo& info, glitch::scene::ISceneNode* node, bool reset);
-     bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
-@@ -881,7 +897,9 @@ public:
+@@ -983,7 +994,9 @@
      bool flag47d;                                   // +0x47d, set for every Player
      unsigned char unobserved47e[0x484 - 0x47e];
      int coverObject;                                // +0x484
@@ -104,19 +91,8 @@ index 992ecf23..180fc727 100644
 +    unsigned char unobserved4c8[0x4e8 - 0x4c8];
      AIController* aiController;                     // +0x4e8
      int loaded4ec;                                  // +0x4ec
-     unsigned char unobserved4f0[0x4f4 - 0x4f0];
-@@ -901,7 +919,9 @@ public:
-     int loaded588;                                  // +0x588
-     unsigned char unobserved58c[0x598 - 0x58c];
-     int faction;                                    // +0x598
--    unsigned char unobserved59c[0x5bc - 0x59c];
-+    unsigned char unobserved59c[0x5a6 - 0x59c];
-+    bool unknown5a6;                                // +0x5a6
-+    unsigned char unobserved5a7[0x5bc - 0x5a7];
-     int loaded5bc;                                  // +0x5bc
-     unsigned char unobserved5c0[0x5d8 - 0x5c0];
-     int loaded5d8;                                  // +0x5d8
-@@ -990,6 +1010,7 @@ public:
+     LevelObject* aiTarget;                          // +0x4f0
+@@ -1115,6 +1128,7 @@
      bool getHasBeenStolen();
      void setHasBeenStolen();
      void resetPreviousPos();
@@ -124,26 +100,20 @@ index 992ecf23..180fc727 100644
      void addPassenger(Character* passenger);
      glitch::scene::ISceneNode* getNearestDoorDummy(Vector3 position);
      bool isLeftDoor(const glitch::scene::ISceneNode* door) const;
-@@ -1098,6 +1119,15 @@ public:
+@@ -1224,6 +1238,7 @@
      void SetSpeed();
      void ResetPlayerTest(bool);
      void switchContext(eContext context, bool save);
 +    void Respawn();
-+    void setUnknown750(bool value)
-+    {
-+        if (unknown749) {
-+            unknown750 = false;
-+            return;
-+        }
-+        unknown750 = value;
-+    }
      void stopDriving(bool exitImmediately);
-     void onTargetReached();
-     void setLastUsedVehicle(Vehicle* vehicle);
-@@ -2000,6 +2030,66 @@ void Player::_SetTarget(LevelObject* newTarget, bool)
+     void initDriving(bool value);
+     void InstantLeaveVehicle();
+@@ -2270,6 +2285,69 @@
      Lock::getInstance()->setTarget(target);
  }
  
++static inline int isListed(const LevelObject* object) { return object ? object->mayhemDisabled : 0; }
++
 +// Resets the player and moves it to the nearest respawn point (metatype 183).
 +void Player::Respawn()
 +{
@@ -154,7 +124,10 @@ index 992ecf23..180fc727 100644
 +    pendingAnimation = -1;
 +    CControlManager* controls = Application::GetInstance()->controlManager;
 +    movementFlags = 0;
-+    setUnknown750(false);
++    if (!unknown749)
++        unknown750 = unknown749;
++    else
++        unknown750 = false;
 +    _SetTarget(0, false);
 +    unknown5a6 = false;
 +    WantedLevelManager::getInstance()->forceWantedLevel(0);
@@ -174,10 +147,8 @@ index 992ecf23..180fc727 100644
 +
 +    LevelObject* nearest = 0;
 +    float nearestDistance = -1.0f;
-+    for (LevelObject* object = GameObjectManager::s_gom->getObjectList(2)->GetFirst(); object;
++    for (LevelObject* object = GameObjectManager::s_gom->getObjectList(2)->GetFirst(); isListed(object);
 +         object = object->next) {
-+        if (!object->mayhemDisabled)
-+            break;
 +        if (object->GetMetatype() == 183) {
 +            const float distance = GetPosition().getDistanceFromSQ(object->GetPosition());
 +            if (!nearest || distance < nearestDistance) {

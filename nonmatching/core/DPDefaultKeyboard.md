@@ -44,3 +44,24 @@ unknown, so nothing was compiled for the function itself. Four small functions t
 calls repeat part of case 'J' and are counted as 4 further attempts.
 
 Free recheck 2026-12-25 (not counted): `DPDefaultKeyboard.cpp` in today's `tu-debug-console`: 2172/2180, 1618 differing bytes.
+
+## Round 29 (r29-w8): one attempt
+
+The saved source now has a user-defined copy constructor in `vector3d`. This confirms the diagnosis of r21-d5: the three GetPosition results of
+case 'J' keep their own stack slots, and the frame is 132 bytes as in retail (it was 108). The size stays 2172 of 2180, because only the
+order of the case blocks differs now.
+
+Retail's order from the jump table is ``mo3405CDEFA6BGLMOPRQSTY`jkWUXJ``; the object gives ``o03564ABCDEGJFLUWXQRSTOP`MYkmj``. The first section has
+'P' and 'R' right but 'k' and 'j' the wrong way round.
+
+Simulator results (the simulator reproduces the order of the object's 30 case blocks):
+
+- With a frequency of 291 instead of 290 for 'm' and one more entry pushed by the dispatch block, the order becomes
+  ``mo04356ABCDEFGJLMOPRQSTY`jkWUX``. The whole end of retail's list then agrees.
+- With 289 for 'J' in addition, and one or two more successors for '5' and 'm', 'J' moves to the end:
+  ``mo03456ABGLMOPRQSTY`jkWUXCDEFJ``. That leaves 8 of 29 neighbours wrong.
+- Single changes and pairs of changes by one unit give nothing better, so the cause is not only a rounding difference.
+
+No source form follows from this yet, so no further form was compiled. Next step: explain why 'm' is more frequent than the other cases, and look
+for a block that the dispatch block pushes in addition to the 30 cases and the default.
+The static initializer 0x3727c8 stays blocked by this function and by the empty clone call.

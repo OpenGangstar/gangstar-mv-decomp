@@ -1,0 +1,207 @@
+diff --git a/src/game/combat/Weapon.cpp b/src/game/combat/Weapon.cpp
+index d4579f4a..90d39031 100644
+--- a/src/game/combat/Weapon.cpp
++++ b/src/game/combat/Weapon.cpp
+@@ -47,6 +47,17 @@ template<class T> inline vector3d<T> operator*(T scale, const vector3d<T>& v)
+ {
+     return vector3d<T>(scale * v.X, scale * v.Y, scale * v.Z);
+ }
++template<class T> class position2d {
++public:
++    position2d() : X(0), Y(0) {}
++    position2d(const position2d& other) : X(other.X), Y(other.Y) {}
++
++    T X, Y;
++};
++template<class T> class line3d {
++public:
++    vector3d<T> start, end;
++};
+ template<class T> class CMatrix4 {
+ public:
+     T M[16];
+@@ -242,9 +253,21 @@ public:
+     virtual unsigned int getTime();         // +16
+ };
+ 
++class ICameraSceneNode;
++
++class ISceneCollisionManager {
++public:
++    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
++    virtual void slot4();
++    virtual glitch::core::line3d<float> getRayFromScreenCoordinates(
++        glitch::core::position2d<int> position, ICameraSceneNode* camera);              // +20
++};
++
+ struct SceneManager {
+     int unknown00;
+     ISceneNode* rootSceneNode;              // +0x04
++    unsigned char unknown08[0x2c - 0x08];
++    ISceneCollisionManager* collisionManager; // +0x2c
+ };
+ 
+ struct Device {
+@@ -263,6 +286,7 @@ public:
+ class Application {
+ public:
+     static Application* GetInstance();
++    void getScreenCenter(glitch::core::position2d<int>& center) const;
+ 
+     unsigned char unknown00000[0x179bc];
+     Device* device;                         // +0x179bc
+@@ -295,6 +319,21 @@ public:
+     const Vector3& getPosition() const;
+     const Vector3& getLookAt() const;
+     float getFOV() const;
++
++    ICameraSceneNode* camera;               // +0
++};
++
++struct PhotoState {
++    unsigned char unknown00[0x58];
++    bool shotTaken;                         // +0x58
++};
++
++class CHudManager {
++public:
++    static CHudManager* s_hudManager;
++
++    unsigned char unknown00[0x84];
++    PhotoState* photo;                      // +0x84
+ };
+ 
+ class BulletTraceManager {
+@@ -534,6 +573,7 @@ public:
+     virtual bool isInSnipingHUD();          // +372
+ 
+     bool isInAVehicle() const;
++    bool isPlayer() const;
+     bool isCurrentPlayer() const;
+     float getSpread() { return isCrouching() ? crouchingSpread : standingSpread; }
+     void showBloodSplash(const Vector3& position, const Vector3& normal);
+@@ -544,7 +584,8 @@ public:
+     ISceneNode* headNode;           // +0x2f4
+     unsigned char unknown2f8[0x64c - 0x2f8];
+     LevelObject* target;            // +0x64c
+-    unsigned char unknown650[0x6c8 - 0x650];
++    unsigned char unknown650[0x6c4 - 0x650];
++    float reactionTime;             // +0x6c4
+     float standingSpread;           // +0x6c8
+     float crouchingSpread;          // +0x6cc
+ };
+@@ -665,6 +706,7 @@ public:
+     void playShootSound(Character* character);
+     void photo(Character* photographer);
+     void shoot(Character* shooter, Vector3 position, Vector3 direction, bool detonate);
++    bool shoot(Character* shooter, bool aimed);
+     void drawMuzzleFlash(ISceneNode* node, ITimelineController* controller);
+     void loadGatlingFlash(const char* file, ISceneNode* parent, ISceneNode*& flash,
+         ITimelineController*& controller);
+@@ -686,8 +728,8 @@ public:
+     unsigned int lastShotTime;              // +0x68
+     unsigned int value6c;                   // +0x6c
+     int value70;                            // +0x70
+-    int value74;                            // +0x74
+-    int value78;                            // +0x78
++    unsigned int shootDelay;                // +0x74, milliseconds
++    unsigned int lastDelayedShotTime;       // +0x78
+     Rocket* rocket;                         // +0x7c
+     Grenade* grenade;                       // +0x80
+     Molotov* molotov;                       // +0x84
+@@ -700,7 +742,7 @@ public:
+     unsigned char unknowna0;
+     bool locked;                            // +0xa1
+     bool automatic;                         // +0xa2
+-    bool visible;                           // +0xa3
++    bool dryShotPending;                    // +0xa3
+ };
+ 
+ void WepaonAnimCallback(ITimelineController* controller, void* userData);
+@@ -1310,6 +1352,65 @@ void Weapon::drawMuzzleFlash(ISceneNode* node, ITimelineController* controller)
+     }
+ }
+ 
++// Fires the weapon by type, from both hands for type 8 and in turn for type 5. Returns whether it fired.
++bool Weapon::shoot(Character* shooter, bool aimed)
++{
++    bool dry = false;
++    if (isReady(shooter->reactionTime)) {
++        if (getClip() <= 0 && shooter->isPlayer()) {
++            lastShotTime = Application::GetInstance()->device->timer->getTime();
++            dry = true;
++        } else if (weaponType == 5 && (weaponFlags & 2)) {
++            drawMuzzleFlash(secondEffect, secondController);
++            weaponFlags &= ~2u;
++            shoot(shooter, getSecondWeaponPosition(), getSecondWeaponFront(), false);
++            return true;
++        } else if (weaponType == 8) {
++            drawMuzzleFlash(gatlingFlash, gatlingController);
++            shoot(shooter, GetPosition(), GetFront(), false);
++            drawMuzzleFlash(secondEffect, secondController);
++            shoot(shooter, getSecondWeaponPosition(), getSecondWeaponFront(), false);
++            return true;
++        } else if (weaponType == 11) {
++            drawMuzzleFlash(gatlingFlash, gatlingController);
++            shoot(shooter, GetPosition(), GetFront(), false);
++            return true;
++        } else if (weaponType == 12 || weaponType == 13) {
++            if (Application::GetInstance()->device->timer->getTime() - lastDelayedShotTime <= shootDelay) {
++                dry = true;
++            } else {
++                drawMuzzleFlash(gatlingFlash, gatlingController);
++                if (shooter->isCurrentPlayer()) {
++                    glitch::core::position2d<int> center;
++                    Application::GetInstance()->getScreenCenter(center);
++                    glitch::core::line3d<float> ray = Application::GetInstance()->device->sceneManager
++                        ->collisionManager->getRayFromScreenCoordinates(center, CameraManager::getInstance()->camera);
++                    shoot(shooter, GetPosition(), (ray.end - shooter->GetPosition()).normalize(), aimed);
++                } else {
++                    shoot(shooter, GetPosition(), shooter->GetFront(), aimed);
++                }
++                lastDelayedShotTime = Application::GetInstance()->device->timer->getTime();
++                return true;
++            }
++        } else if (weaponType == 15) {
++            CHudManager::s_hudManager->photo->shotTaken = true;
++            photo(shooter);
++            return true;
++        } else {
++            if (!shooter->isInSnipingHUD())
++                drawMuzzleFlash(gatlingFlash, gatlingController);
++            weaponFlags |= 2;
++            shoot(shooter, GetPosition(), GetFront(), false);
++            return true;
++        }
++    }
++    if (dry && dryShotPending) {
++        playDrySound(shooter);
++        dryShotPending = false;
++    }
++    return false;
++}
++
+ void Weapon::loadGatlingFlash(const char* file, ISceneNode*, ISceneNode*& flash,
+     ITimelineController*& controller)
+ {
+@@ -1387,7 +1488,7 @@ void Weapon::Load(const Structs::Weapon& data)
+     value30 = data.value6c;
+     value34 = data.value50;
+     value70 = data.value5c;
+-    value74 = data.value7c;
++    shootDelay = data.value7c;
+     if (data.isDouble)
+         weaponFlags |= 1;
+     else
+@@ -1471,8 +1572,8 @@ Weapon::Weapon()
+     lastShotTime = 0;
+     value6c = 0;
+     value70 = 0;
+-    value74 = 0;
+-    value78 = 0;
++    shootDelay = 0;
++    lastDelayedShotTime = 0;
+     rocket = 0;
+-    visible = false;
++    dryShotPending = false;
+ }

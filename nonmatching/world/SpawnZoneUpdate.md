@@ -48,3 +48,17 @@ Ideas with low confidence: a one-case `switch (kind)`, or a done flag in place o
 the spawn block part of the loop. No complete proposal. Attempts used: 6 of 6.
 
 Free recheck 2026-12-25 (not counted): `SpawnZoneUpdate.cpp` in today's `SpawnPoint.cpp`: 216/212, 152 differing bytes.
+
+## Round 29 (r29-w7, 1 attempt, 7 in total)
+
+With all other probabilities as they are, the block order simulator gives retail's order when `kind == 17` has 50% to 61%. Nothing
+else has to change for the order.
+
+Attempt 7 put the test into an inline helper with a one-case `switch`, to avoid the opcode heuristic. GCC turns the switch into the same
+comparison before it predicts branches, and the test gets 28%: 216 of 212 bytes, 150 different. The colder loop moves the free-slot flag
+to r8 and the constant 44 to sl, as in retail. The other four are exchanged in pairs: retail has the zone in r4, the delay and the loop counter in r5,
+the GOT base in r6 and the point in r7; this form has r5, r4, r7 and r6.
+
+A comparison that is stored in a bool with two uses is not folded into the branch, and has no opcode heuristic (this matched
+AmbulanceSideMission::pickUp). With the early return it would give 61% here. No second use of `kind == 17` is visible in
+retail's code, so this was not compiled.

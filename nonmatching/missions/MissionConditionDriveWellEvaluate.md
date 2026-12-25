@@ -24,3 +24,18 @@ the reverse. The HUD variable has three references and the vehicle two, so the H
 vehicle first, for example because it shares one variable with the difference computed from it. No source form was found.
 
 Free recheck 2026-12-25 (not counted): `MissionConditionDriveWellEvaluate.cpp` in today's `tu-mission-condition-drive-well`: 636/636 bytes, 393 differing bytes.
+
+## Round 29 (attempt 7, parked)
+
+Attempt 7 reads `Player::s_player` into a named local before the comparison: 636 bytes, 396 differing bytes, worse. It loads
+the vehicle after the player, retail loads it before. The allocation does not change.
+
+The allocator dump gives the exact condition. A value's priority is its cost divided by the conflicts left after the easily
+coloured values are gone, plus one. In the saved form these are: vehicle 16000/11 = 1454, offset of `s_hudManager` in the global
+offset table 24000/13 = 1846, HUD manager 24000/11 = 2181. The lowest is put on the stack first and gets its register last.
+Retail's registers (vehicle r6, table offset r8, HUD manager sl) need the order HUD manager, table offset, vehicle. The HUD manager
+must therefore be below 1846 and not above the vehicle. A cost of 16000, which is two references in place of three, does that
+(16000/11 = 1454). More references to the vehicle alone do not: the table offset would then go first and get sl.
+
+Next: a form in which the first call uses the loaded pointer and only the second call uses the saved variable. A plain copy
+does not survive copy propagation. Attempts: 7.

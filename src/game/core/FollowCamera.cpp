@@ -170,6 +170,11 @@ public:
     virtual Character* getLockTarget() const;
     virtual void setCameraOffset(const CameraVector&);
     virtual const CameraVector& getCameraOffset() const;
+
+    unsigned char unobserved20[0x3d6 - 20];
+    bool coverFacingLeft;         // +0x3d6
+    unsigned char unobserved3d7[0x3f4 - 0x3d7];
+    CameraVector coverNormal;     // +0x3f4
 };
 // Actual Miami constructor/table evidence and pinned WCH PlayerTest primary base.
 // Partial interfaces establish only the Character subobject offset, not full sizes.
@@ -218,6 +223,7 @@ public:
     virtual void goToSide(bool);
     void setPosition(const CameraVector&);
     void setLookAt(const CameraVector&);
+    float getHeight(CameraVector position) const;
     static PhysicAttributes* s_physicAttr;
 protected:
     Character* target;            // 4, stored by native Camera::init.
@@ -348,6 +354,59 @@ void FollowCamera::goBehind(LevelObject* object)
     position.Z = target->GetPosition().Z + 250.0f;
 }
 
+static inline CameraVector cameraOffsetFromFacing(const CameraVector& facing)
+{
+    const CameraVector up(0.0f, 0.0f, 1.0f);
+    return CameraVector(-facing.Y * up.Z + facing.Z * up.Y,
+                        -facing.Z * up.X + facing.X * up.Z,
+                        -facing.X * up.Y + facing.Y * up.X);
+}
+
+// Places the camera 450 units back from the target and 250 units above it. The mode picks the
+// direction: along or against the target's front (0, 1), against or along its right side (2, 3),
+// against the cover normal (4), or that turned towards the open side of the cover (5).
+void FollowCamera::_init(LevelObject* object, int mode)
+{
+    Camera::init(object, 0);
+    if (!target)
+        return;
+    setLookAt(target->GetPosition());
+    previousHeight = Camera::getHeight(target->GetPosition());
+    lookAt.Z = lookAt.Z + 180.0f;
+
+    CameraVector direction;
+    switch (mode) {
+    case 0:
+        direction = target->GetFront();
+        break;
+    case 1:
+        direction = -target->GetFront();
+        break;
+    case 2:
+        direction = -target->GetRight();
+        break;
+    case 3:
+        direction = target->GetRight();
+        break;
+    case 4:
+        direction = -target->coverNormal;
+        break;
+    case 5: {
+        const CameraVector& normal = target->coverNormal;
+        const CameraVector side(normal.Y, -normal.X, 0.0f);
+        const float sign = target->coverFacingLeft ? -1.0f : 1.0f;
+        const CameraVector offset = side * sign;
+        direction = -normal + offset;
+        direction.normalize();
+        break;
+    }
+    }
+    setPosition(target->GetPosition() - direction * 450.0f);
+    position.Z = target->GetPosition().Z + 250.0f;
+    target->setCameraOffset(cameraOffsetFromFacing(getFacing()));
+    previousHeight = target->getHeight();
+}
+
 void FollowCamera::init(LevelObject* owner, int mode)
 {
     _init(owner, mode);
@@ -360,13 +419,6 @@ void FollowCamera::init(LevelObject* owner, int mode)
 template<class T> static inline const T& observed(const void* p, unsigned offset)
 {
     return *reinterpret_cast<const T*>(reinterpret_cast<const unsigned char*>(p) + offset);
-}
-static inline CameraVector cameraOffsetFromFacing(const CameraVector& facing)
-{
-    const CameraVector up(0.0f, 0.0f, 1.0f);
-    return CameraVector(-facing.Y * up.Z + facing.Z * up.Y,
-                        -facing.Z * up.X + facing.X * up.Z,
-                        -facing.X * up.Y + facing.Y * up.X);
 }
 void FollowCamera::update(float)
 {

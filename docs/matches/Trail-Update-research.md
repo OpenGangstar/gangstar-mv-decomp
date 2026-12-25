@@ -1,5 +1,22 @@
 # Trail Update: default-mode reconstruction research
 
+## Update 2026-12-25: matched
+
+Byte-exact (264 bytes, 0x2e2430) in `src/game/world/Trail.cpp` without hints, 2 attempts in this visit, at least 12 in total.
+
+The block order of retail needs a probability between 30 and 45 percent for the mapped-buffer arm. The profile dump of the saved
+form gave 63: 73 for a comparison with `> 0`, 61 from the early return heuristic and 29 from the call heuristic. Without the first one the
+other two give 39. A single `const bool visible = activeIndexCount > 0;` that is both tested and passed to `setVisible` has two uses,
+so the comparison is not moved into the condition before the probabilities are set, and `visible != 0` has no prediction of its own.
+The dominator pass later replaces the value by the constants 0 and 1 on the two paths, which gives retail's instructions.
+
+The first attempt had equal instructions but called `__aeabi_f2uiz` for the alpha; retail calls `__aeabi_f2iz`, so the value is
+converted through `int` (second attempt).
+
+`nonmatching/world/TrailUpdate.cpp` is kept because `cross-game-functions.json` names it. The later source
+`TrailUpdatePersistCore.cpp` was removed; its note is the section "Later form" at the end.
+The text below is the earlier history.
+
 Status: six-candidate bounded investigation complete; best264-byte
 near match, zero game/data/unit credit. No retail-linked equality claimed.
 
@@ -187,3 +204,44 @@ Machine-readable final source/flags/size/raw and linked hashes, exact
 231-byte difference count, actual raw79.379036/linked81.879036 diagnostics,
 all six candidate pointers, provenance distinction and zero credit fields
 are in build/trail-update/nonmatching-proposal.json.
+
+## Later form (TrailUpdatePersistCore)
+
+Source: `TrailUpdatePersistCore.cpp`, intended as a generic GOT unit. The
+older `TrailUpdate.cpp` research file on main is kept unchanged. This one
+is adapted
+from WCH Trail::Update, with glitch buffers (`IBuffer::map` through an
+`SMapBufferWrite` whose destructor is out of line).
+
+Best result (local opcode diff only; the harness was not run): 123
+against 123 instructions, with a 40-line diff that is block layout only.
+The instruction stream is the same apart from the PLT `blx`/`bl` pairs.
+- Retail places the shared `setVisible(visible)` tail (with the epilogue)
+  straight after the live-count test, and the mapped-buffer block after
+  it.
+- We place the mapped-buffer block first. The first
+  `trailPointCount <= 0` test is also inverted (`bgt` plus `b`, instead
+  of `ble`).
+
+Needed to reach this point:
+- an inline `SPrimitiveStream::setRange(count, 0, vertexCount)`, so the
+  stream pointer is loaded once;
+- a single `bool visible` passed to one `setVisible` call.
+
+Tried, without effect: `__builtin_expect` either way on the index-count
+test and on the loop condition (worse), and an early-return form.
+
+### Attempt count: at least 10 (limit 6)
+
+Trail-Update-research.md lists six candidates and this note implies at least four more.
+
+### Diagnosis, round 21 (r21-d6, no new attempt)
+
+The saved form was recompiled unchanged.
+
+Simulation of block reordering (`rollout/bbro-sim`, which gives the real order for the saved form) gives retail's order
+when the mapped-buffer arm of `activeIndexCount > 0` has a probability between 30 and 45 percent and the block
+frequencies follow from it. The saved form has 85 percent in the final CFG: 73 for `> 0`, 61 for an early return. No
+source form that lowers it is known.
+
+Free recheck 2026-12-25 (not counted): `TrailUpdatePersistCore.cpp` in today's `tu-trail`: 264/264 bytes, 205 differing bytes.

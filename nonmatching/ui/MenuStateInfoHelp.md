@@ -1,7 +1,7 @@
 # MenuState.cpp: InfoHelp and Service ctors (byte-identical, once blocked by tools)
 
 Since got-tools v3.7.15 `InfoHelp::GotFocus`, `InfoHelp` C1/C2 and the static initializer are matched in
-`tu-menu-state`. The four Service constructors are still open; `MenuStateOpen.md` says why. The rest of
+`tu-menu-state`. So are the four Service constructors since 2026-12-25 (`docs/matches/MenuState-ServiceConstructors-research.md`). The rest of
 this note describes the earlier state.
 
 Inactive source. No credit. Mode `miami_got_generic_v1` (got-tools-v3.2).

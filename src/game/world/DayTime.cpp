@@ -3,7 +3,7 @@
 // merges the former per-function units DayTimeLerpByteColor.cpp ... DayTimeSetAmbientLightName.cpp
 // and the pool units DayTimeInit.cpp, DayTimeDestructor.cpp and DayTimeDeinit.cpp on one class
 // view. Functions appear in retail address order. UpdateNeonObjects,
-// adjustTime, UpdateSkyEntity and UpdateInfo are not matched yet.
+// adjustTime and UpdateInfo are not matched yet.
 //
 // Reconstructed from Miami retail assembly. FromHexa follows gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984; the WCH MIT notice is retained at
@@ -15,10 +15,43 @@ extern "C" char* strstr(const char* haystack, const char* needle);
 
 namespace glitch {
 namespace core {
-template <class T> class vector3d {
-public:
+template <typename T>
+struct vector3d {
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-    T X, Y, Z;
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T>& operator*=(const T value)
+    {
+        X *= value;
+        Y *= value;
+        Z *= value;
+        return *this;
+    }
+    vector3d<T>& normalize();
+    T X;
+    T Y;
+    T Z;
+};
+
+template <typename T>
+struct dimension2d {
+    dimension2d(T width, T height) : Width(width), Height(height) {}
+    dimension2d<T> operator*(const T scale) const
+    {
+        return dimension2d<T>(Width * scale, Height * scale);
+    }
+    T Width;
+    T Height;
 };
 }
 }
@@ -119,6 +152,8 @@ struct SceneNodeListHook {
     SceneNodeListHook* prev;
 };
 
+class ISceneNode;
+
 // The slots are those of the retail calls; the unused ones are placeholders.
 class ISceneNodeBase {
 public:
@@ -141,9 +176,30 @@ public:
     virtual void slot16();
     virtual void slot17();
     virtual void setVisible(bool visible);        // +0x48
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void addChild(ISceneNode* child);     // +0x5c
+    virtual void slot24();
+    virtual void slot25();
+    virtual void remove();                        // +0x68
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual const core::vector3d<float>& getScale() const;  // +0x90
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void setPosition(const core::vector3d<float>& position);  // +0xa4
 };
-
-class ISceneNode;
 
 class SceneNodeIterator {
 public:
@@ -170,6 +226,8 @@ public:
 class ISceneNode : public ISceneNodeBase, public SceneNodeListHook {
 public:
     ISceneNode* getSceneNodeFromUID(const char* uid);
+    ISceneNode* getParent() const;
+    core::vector3d<float> getAbsolutePosition() const;
 
     unsigned char unknown12[232];
     SceneNodeList children;                       // +244
@@ -179,6 +237,24 @@ inline ISceneNode& SceneNodeIterator::operator*() const
 {
     return *static_cast<ISceneNode*>(node);
 }
+
+class BillboardPrimaryBase {
+public:
+    virtual void primarySlot0();
+    virtual void primarySlot1();
+    virtual void setSize(const core::dimension2d<float>& size);         // slot 2
+};
+
+class CBillboardSceneNode : public BillboardPrimaryBase, public ISceneNode {
+};
+
+class CSceneManager {
+public:
+    ISceneNode* getSkyParent() const { return skyParent; }
+private:
+    unsigned char unknown0[0xe4];
+    ISceneNode* skyParent;   // +0xe4
+};
 }  // namespace scene
 }  // namespace glitch
 
@@ -567,6 +643,46 @@ void ParseSceneNodeList(glitch::scene::ISceneNode& node, int& neonState)
             child->setVisible(IsNeonVisible(neonState));
         else
             ParseSceneNodeList(*child, neonState);
+    }
+}
+
+class MyBillboard : public glitch::scene::BillboardPrimaryBase, public glitch::scene::ISceneNode {
+public:
+    unsigned char unknown100[0x1e8 - 0x100];
+    glitch::core::dimension2d<float> baseSize;   // +0x1e8
+    glitch::core::vector3d<float> offset;        // +0x1f0
+};
+
+// Places a sky entity 1000 units from the origin, in the direction of the anchor's parent. The
+// billboard node is reparented under the sky parent when needed. MyBillboard keeps the direction
+// as its offset and is scaled with the parent. Slot names are inferred from use.
+void UpdateSkyEntity(glitch::scene::CSceneManager* sceneManager, MyBillboard* billboard,
+                     glitch::scene::ISceneNode* anchor,
+                     glitch::scene::CBillboardSceneNode* billboardNode)
+{
+    if (anchor && anchor->getParent()) {
+        glitch::core::vector3d<float> position = anchor->getParent()->getAbsolutePosition();
+        const float scale = anchor->getParent()->getScale().X;
+        position.normalize();
+        position *= 1000.0f;
+
+        glitch::scene::ISceneNode* skyParent = sceneManager->getSkyParent();
+        if (billboardNode) {
+            glitch::scene::ISceneNode* node = billboardNode;
+            if (node->getParent() != skyParent) {
+                node->remove();
+                skyParent->addChild(node);
+            }
+            node->setPosition(position);
+        }
+
+        const glitch::core::vector3d<float> origin = sceneManager->getSkyParent()->getAbsolutePosition();
+        if (billboard) {
+            billboard->offset = position;
+            position = position + origin;
+            billboard->setPosition(position);
+            billboard->setSize(billboard->baseSize * scale);
+        }
     }
 }
 

@@ -1,19 +1,19 @@
 # CLowResCitySceneManager::drawAllWater and CCustomSceneManager::drawAll: nonmatching
 
-| Function | Address | Retail | Ours (form 6) | Aligned instructions |
+| Function | Address | Retail | Ours (form 11) | Differing bytes |
 | --- | --- | ---: | ---: | --- |
-| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | 575 of 594 |
-| `drawAll` | 0x2d9908 | 2,364 B | 2,380 B | 1,067 of 1,071 |
+| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | 125 |
+| `drawAll` | 0x2d9908 | 2,364 B | 2,368 B (literal pool padding included) | 10 |
 
-Attempts: 6 of 6 for each function (both were compiled together). All results are
+Attempts: 12 for each function (both were compiled together; 6 before round 29). All results are
 unlinked object comparisons from `tryunit --measure`. Neither function is credited.
 
-`CustomSceneManagerDrawAll.patch` holds form 6. It applies to
+`CustomSceneManagerDrawAll.patch` holds form 11, see "Round 29". It applies to
 `src/game/rendering/CCustomSceneManager.cpp` and to the unit's flags and symbols in
-`config/android-arm.json`, as they stand in the commit that adds this note. The patch
+`config/android-arm.json`, as they stand at b2bdab58. The patch
 changes `-finline-limit` from 72 to 80, `-fdata-sections` to `-fno-data-sections`, and
-marks the `CLowResCitySceneManager` destructor `noinline`. With them every function that
-the unit already selects still measures zero non-relocation differences. The unit was
+marks the `CLowResCitySceneManager` destructor `noinline`. With form 6 every function that
+the unit already selects still measured zero non-relocation differences; with form 11 only `setOcean` was checked. The unit was
 not linked in this state.
 
 ## What settled the shape
@@ -79,3 +79,37 @@ on both functions with other probabilities.
 - The exchanged stack slots in `drawAll` (0x9c and 0x94) are not explained.
 
 Two differences are open, so there is no proposal. No new form was compiled (6 of 6 used).
+
+## Round 29 (r29-w7): the release needs a second caller, 12 attempts in total
+
+All forms start from form 6 (the patch applied to its own base source, limit 80). Differing bytes are for the object comparison.
+
+| Attempt | Change | `drawAllWater` | `drawAll` | `setOcean` |
+| --- | --- | --- | --- | --- |
+| (6) | rebuilt unchanged, not counted | 1,260/1,260, 467 | 2,384/2,364, 64 | exact |
+| 7 | plain inline release with `delete material` | 1,252/1,260, 694 | 2,360/2,364, 1,202 | not measured |
+| 8 | as 7, with the `delete` in an inline helper | the same | the same | 176/180, 21 |
+| 9 | retail's release: an inline template on `ISharedMemoryBlockHeader<T>`, destructor call and `operator delete` | 467 | 64 | exact |
+| 10 | as 9, the template not declared inline | 467 | 64 | exact |
+| 11 | as 9, with `intrusive_ptr::operator=` that calls the release itself, used in the stand-in `renderTransparentNodeBatch` | 1,260/1,260, 125 | 2,368/2,364, 10 | exact |
+| 12 | as 11, with a fuller loop in the stand-in (three material pointers, `setNextNode`) | 125 | 10 | exact |
+
+Form 11 is saved.
+
+- Retail's release is `glitch::intrusive_ptr_release(const ISharedMemoryBlockHeader<CMaterial>*)` (0x3db42c, 26 bytes). It has no null
+  check, so `delete` (7, 8) is ruled out: the null check hides the calls from the test `count == 0`.
+- GCC inlines a function early when that shrinks the unit, and this includes the offline copy. A release with a single caller, the
+  destructor of the pointer, therefore disappears into it before the branches are predicted. With a second caller it stays a call
+  until later. The pointer test then has the call heuristic (78.3% in the destructor and 69.8% where the destructor is inlined early, instead of 89.9%).
+  This removes the copied light-list test in `drawAll` and gives retail's block order there except for one pair.
+- `drawAll` now differs only in the order of the two `_M_insert_overflow` calls of the first and the last `renderList`. The earlier
+  note called this exchanged stack slots. The two blocks have the same frequency (60), so the order is a tie that depends on the
+  other cold blocks. In the simulator one changed probability is enough, for example 37 to 39% instead of 73% for the
+  `heapsort` call of `defaultNodes`, or 50% or less for the one of `transparentNodes`.
+- `drawAllWater` has two differences left. The two release blocks have 245 and need more than the 261 of the
+  `registerSceneNodes` block. 78.3% x 39% of 900 is 274, so there the pointer destructor itself must stay a call until late, which means more
+  callers of it. The `waterNodes` overflow block still has 427 and needs more than the 559 of the `resize` block.
+
+Next visit: these numbers depend on how often the inline functions are used in the unit, so the stand-ins matter. Reconstruct
+`renderListAutoBatching<STransparentNodeEntry>.clone.6` (0x2d9120, 764 bytes) and the `SDefaultNodeEntry` instance first. Retail's
+`pop_back` destroys the last entry there (0x2d93a4); the `pop_back` in the patch only moves the end pointer.

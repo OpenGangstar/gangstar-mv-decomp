@@ -38,3 +38,25 @@ Selecting the function also needs a local clone at 0x2914c4 (28 B, the
 and a string pool that extends past 0x5b8508 ("Circle", "circle").
 
 Free recheck 2026-12-25 (not counted), `SCustomBatchCompileCallback::CreateStaticBodies` (0x295130): `GS3DStuffCreateStaticBodies.cpp` in today's `tu-gs3dstuff`: 1408/1472, 868 differing bytes.
+
+## Round 29 (2026-12-25): diagnosed, nothing new compiled, 6 attempts in total, parked
+
+`GS3DStuffCreateStaticBodies.patch` is attempt 4 ported to the unit of commit b53794e1. It compiles there, all other functions of the
+unit stay exact (also with `CollisionBodyDef()` without `noinline`), and gives the known 1456 bytes.
+
+Priorities (spill cost divided by the number of left conflicts) in that build, with the block of `count == 4` at 19.9 % (constant
+comparison 28 %, call 29 %, early return 61 %) and the polygon arm at half of it:
+
+| Object | Priority | Ours | Retail |
+|---|---|---|---|
+| address of `corner` | 1722 | r8 | sl |
+| `buffer` | 1469 | sl | r9 |
+| address of `turn` / end of `corners` | 1141 | fp | spilled |
+| address of `corners` | 938 | spilled | spilled |
+| zero for the bool members of the body definition | 682 | r9 | r8 |
+| `data` | 599 | spilled | fp |
+
+`data` has only two references, one of them in the entry block, so its priority hardly depends on the branch estimates. The address of
+`turn` has to fall below 599 and the address of `corner` has to stay above it. The `||` with calls always becomes a joined flag with
+50 percent; a named pointer gives 15 percent (attempt 6), which is too little. No natural form with a value between the two is known: a
+bool helper gives 50 percent and a pointer helper 15 percent.

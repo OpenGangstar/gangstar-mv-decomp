@@ -30,3 +30,23 @@ What is left:
 Attempts missing from the table have no recorded size.
 
 Free recheck 2026-12-25 (not counted), `GS3DStuff::drawShape` (0x2933c8): `GS3DStuffDrawShape.cpp` in today's `tu-gs3dstuff`: 1084/1080, 718 differing bytes.
+
+## Round 29 (2026-12-25): 1080 of 1080 bytes, four instructions differ (attempts 7 to 11, 11 in total)
+
+The kept form is now attempt 9. It needs `b2Vec2 b2Body::GetPosition() const { return m_xf.position; }` in the view.
+Relocations apart, everything is equal except the operand order of the two additions of the body position in the vertex loop:
+retail has `fadd(rotated, position)`, we have `fadd(position, rotated)`.
+
+| Attempt | Size | Change | Result |
+| --- | --- | --- | --- |
+| 7 | 1084 | position through `GetPosition()` by value | y is loaded before x, as in retail |
+| 8 | 1080 | circle centre by const reference, not copied | the second load of `shape` is gone |
+| 9 | 1080 | `case e_polygonShape` before `case e_circleShape` | all registers of the circle arm and of the last part, and the products of the loop, become retail's; **kept** |
+| 10 | 1076 | loop: `rotated` vector and `operator+` | worse, the two additions are merged into the products |
+| 11 | 1076 | loop: one `vertex` vector updated in place | same bytes as attempt 10 |
+
+Cause of the rest: GCC puts the operand with the lower SSA version first. The two loads of the body position get versions 48 and 50
+(the freed numbers of the two copy statements), the rotated coordinates 64 and 71. Retail needs a load with a higher version, although it stands
+before the loop. That is possible when the vector `position` is split into scalars only by the late pass, which happens
+if its address is still needed after the early inliner (a const reference to a function that only the main inliner
+expands). No natural form of that kind was found; `x`/`y` must stay plain floats that are changed in place.

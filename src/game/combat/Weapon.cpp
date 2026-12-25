@@ -273,6 +273,20 @@ public:
     static SoundManager* getInstance();
     int fireAndForget(int sound, const Vector3* position, bool loop, int flags);
     void stop(int sound, int handle, float fade);
+    int playEx(int sound, const Vector3* position, bool loop, float volume, int fade, bool flag,
+               float pitch, void (*callback)());
+    void setSourcePos(int sound, int handle, const Vector3& position);
+
+    int playLoop(int sound, const Vector3* position)
+    {
+        unknown27c = true;
+        const int handle = playEx(sound, position, true, 1.0f, 0, true, 1.0f, 0);
+        unknown27c = false;
+        return handle;
+    }
+
+    unsigned char unknown000[0x27c];
+    bool unknown27c;                        // +0x27c, set around playEx
 };
 
 class CameraManager {
@@ -493,19 +507,6 @@ public:
     static GameObjectManager* s_gom;
 };
 
-class Player;
-struct PlayerDispatch {
-    void* unknown0[17];
-    LevelObject* (*getWeapon)(Player*);        // +68
-    void* unknown72[18];
-    WeaponInfos* (*getWeaponInfos)(Player*);   // +144
-};
-class Player {
-public:
-    const PlayerDispatch* dispatch;
-    static Player* s_player;
-};
-
 class Character : public LevelObject {
 public:
     // LevelObject's slots 0-51 come first; getVehicle is slot 67.
@@ -546,6 +547,53 @@ public:
     unsigned char unknown650[0x6c8 - 0x650];
     float standingSpread;           // +0x6c8
     float crouchingSpread;          // +0x6cc
+};
+
+// Partial view: the player starts with a 4-byte primary base, so its Character part is at +4.
+class PlayerPrimary {
+public:
+    virtual void unknownPlayerSlot0();
+    virtual void unknownPlayerSlot1();
+    virtual void unknownPlayerSlot2();
+    virtual void unknownPlayerSlot3();
+    virtual void unknownPlayerSlot4();
+    virtual void unknownPlayerSlot5();
+    virtual void unknownPlayerSlot6();
+    virtual void unknownPlayerSlot7();
+    virtual void unknownPlayerSlot8();
+    virtual void unknownPlayerSlot9();
+    virtual void unknownPlayerSlot10();
+    virtual void unknownPlayerSlot11();
+    virtual void unknownPlayerSlot12();
+    virtual void unknownPlayerSlot13();
+    virtual void unknownPlayerSlot14();
+    virtual void unknownPlayerSlot15();
+    virtual void unknownPlayerSlot16();
+    virtual LevelObject* getWeapon();           // slot 17, +68
+    virtual void unknownPlayerSlot18();
+    virtual void unknownPlayerSlot19();
+    virtual void unknownPlayerSlot20();
+    virtual void unknownPlayerSlot21();
+    virtual void unknownPlayerSlot22();
+    virtual void unknownPlayerSlot23();
+    virtual void unknownPlayerSlot24();
+    virtual void unknownPlayerSlot25();
+    virtual void unknownPlayerSlot26();
+    virtual void unknownPlayerSlot27();
+    virtual void unknownPlayerSlot28();
+    virtual void unknownPlayerSlot29();
+    virtual void unknownPlayerSlot30();
+    virtual void unknownPlayerSlot31();
+    virtual void unknownPlayerSlot32();
+    virtual void unknownPlayerSlot33();
+    virtual void unknownPlayerSlot34();
+    virtual void unknownPlayerSlot35();
+    virtual WeaponInfos* getWeaponInfos();      // slot 36, +144
+};
+
+class Player : public PlayerPrimary, public Character {
+public:
+    static Player* s_player;
 };
 
 enum PhotoResult {
@@ -636,7 +684,7 @@ public:
     int ammoType;                           // +0x60
     unsigned int weaponFlags;               // +0x64
     unsigned int lastShotTime;              // +0x68
-    int value6c;                            // +0x6c
+    unsigned int value6c;                   // +0x6c
     int value70;                            // +0x70
     int value74;                            // +0x74
     int value78;                            // +0x78
@@ -873,7 +921,7 @@ void Weapon::reload(WeaponInfos* infos)
             ammo -= count;
         }
     }
-    manager->setAmmo(getAmmoType(), ammo, *Player::s_player->dispatch->getWeaponInfos(Player::s_player));
+    manager->setAmmo(getAmmoType(), ammo, *Player::s_player->getWeaponInfos());
 }
 
 Vector3 Weapon::getSecondWeaponPosition() const
@@ -1142,6 +1190,82 @@ void Weapon::playReloadSound(Character* character)
     }
 }
 
+// Not in retail's address order: GCC compiles the later of two unrelated functions first, and retail
+// has this function's jump table in front of playReloadSound's.
+void Weapon::playShootSound(Character* character)
+{
+    Vector3 position(0.0f, 0.0f, 0.0f);
+    if (character && character->isInAVehicle())
+        position = character->getVehicle()->GetPosition();
+    else
+        position = GetPosition();
+    switch (getWeaponType()) {
+    case 10:
+        // -2: idle, -1: the start sound was played, otherwise the handle of the loop.
+        if (shootSoundHandle == -2) {
+            playStartShootSound(position);
+            shootSoundHandle = -1;
+        } else if (shootSoundHandle == -1) {
+            shootSoundHandle = SoundManager::getInstance()->playLoop(227, &position);
+        } else {
+            SoundManager::getInstance()->setSourcePos(227, shootSoundHandle, position);
+        }
+        break;
+    case 14:
+        SoundManager::getInstance()->fireAndForget(255, &position, false, 0);
+        break;
+    case 3:
+    case 5:
+        SoundManager::getInstance()->fireAndForget(215, &position, false, 0);
+        break;
+    case 4:
+        SoundManager::getInstance()->fireAndForget(242 + lrand48() % 4, &position,
+                                                   character == Player::s_player, 0);
+        break;
+    case 6:
+        SoundManager::getInstance()->fireAndForget(253, &position, false, 0);
+        break;
+    case 7:
+    case 8:
+        // Bit 3 alternates between two shot sounds.
+        if (weaponFlags & 8) {
+            weaponFlags &= ~8u;
+            SoundManager::getInstance()->fireAndForget(258, &position,
+                                                       character == Player::s_player, 0);
+        } else {
+            weaponFlags |= 8;
+            SoundManager::getInstance()->fireAndForget(259, &position,
+                                                       character == Player::s_player, 0);
+        }
+        break;
+    case 9:
+        if (weaponFlags & 8) {
+            weaponFlags &= ~8u;
+            SoundManager::getInstance()->fireAndForget(207, &position,
+                                                       character == Player::s_player, 0);
+        } else {
+            weaponFlags |= 8;
+            SoundManager::getInstance()->fireAndForget(208, &position,
+                                                       character == Player::s_player, 0);
+        }
+        break;
+    case 11:
+        SoundManager::getInstance()->fireAndForget(251, &position, false, 0);
+        break;
+    case 12:
+        if (value6c > 120)
+            SoundManager::getInstance()->fireAndForget(232, &position, false, 0);
+        break;
+    case 15:
+        SoundManager::getInstance()->fireAndForget(218, &position, false, 0);
+        break;
+    case 13:
+        if (value6c > 120)
+            SoundManager::getInstance()->fireAndForget(248, &position, false, 0);
+        break;
+    }
+}
+
 // This unit is built without per-object data sections, as in retail, so the default section name of
 // a string that has its own .rodata row is spelled out.
 static const char kMuzzleFlash[] __attribute__((section(".rodata._ZL12kMuzzleFlash"))) = "./sfx_muzzle_flash.bdae";
@@ -1171,8 +1295,8 @@ void Weapon::drawMuzzleFlash(ISceneNode* node, ITimelineController* controller)
         &glitch::collada::CColladaDatabase::DefaultFactory);
     if (!gatlingFlash)
         return;
-    Player::s_player->dispatch->getWeapon(Player::s_player)->sceneNode->setVisible(true);
-    ISceneNode* bone = Player::s_player->dispatch->getWeapon(Player::s_player)
+    Player::s_player->getWeapon()->sceneNode->setVisible(true);
+    ISceneNode* bone = Player::s_player->getWeapon()
         ->sceneNode->getSceneNodeFromUID("flash_dummy_gun-node");
     if (bone) {
         bone->addChild(gatlingFlash);
@@ -1197,8 +1321,8 @@ void Weapon::loadGatlingFlash(const char* file, ISceneNode*, ISceneNode*& flash,
         &glitch::collada::CColladaDatabase::DefaultFactory);
     if (!flash)
         return;
-    Player::s_player->dispatch->getWeapon(Player::s_player)->sceneNode->setVisible(true);
-    ISceneNode* bone = Player::s_player->dispatch->getWeapon(Player::s_player)
+    Player::s_player->getWeapon()->sceneNode->setVisible(true);
+    ISceneNode* bone = Player::s_player->getWeapon()
         ->sceneNode->getSceneNodeFromUID("flash_dummy_gun-node");
     if (bone) {
         bone->addChild(flash);

@@ -1,13 +1,62 @@
 // Wheel.cpp: Miami translation unit (retail file symbol index 3925).
 // Reconstructed from Miami retail assembly. update is Wheel's key function,
-// so its vtable is emitted here. Not matched yet: draw2d.
+// so its vtable is emitted here.
+
+extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
 namespace core {
 template <class T> struct vector3d {
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
     T X, Y, Z;
+};
+
+template <class T> class CMatrix4
+{
+public:
+    CMatrix4() : definitelyIdentityMatrix(false)
+    {
+        memset(M, 0, 16 * sizeof(T));
+        M[0] = (T)1;
+        M[5] = (T)1;
+        M[10] = (T)1;
+        M[15] = (T)1;
+        definitelyIdentityMatrix = true;
+    }
+
+    CMatrix4& operator=(const CMatrix4& other)
+    {
+        memcpy(M, other.M, 16 * sizeof(T) + sizeof(bool));
+        return *this;
+    }
+
+    CMatrix4& setRotationRadians(const vector3d<T>& rotation);
+
+    void rotateVect(vector3d<T>& vect) const
+    {
+        vector3d<T> tmp = vect;
+        vect.X = tmp.X * M[0] + tmp.Y * M[4] + tmp.Z * M[8];
+        vect.Y = tmp.X * M[1] + tmp.Y * M[5] + tmp.Z * M[9];
+        vect.Z = tmp.X * M[2] + tmp.Y * M[6] + tmp.Z * M[10];
+    }
+
+    CMatrix4& setTranslation(const vector3d<T>& translation)
+    {
+        definitelyIdentityMatrix = false;
+        M[12] = translation.X;
+        M[13] = translation.Y;
+        M[14] = translation.Z;
+        return *this;
+    }
+
+    T M[16];
+    bool definitelyIdentityMatrix;
 };
 }
 namespace ps {
@@ -35,6 +84,7 @@ struct SpriteModule {
 
 class ASprite {
 public:
+    static glitch::core::CMatrix4<float> s_global_transform;
     void PaintFrame(int frame, int x, int y, int flags) const;
     int GetFrameFromAFrame(int animation, int aframe) const;
     const SpriteFrame* GetFrame(int frame) const;
@@ -328,4 +378,36 @@ Wheel::Wheel(ASprite* sprite, int frame)
     const float centerX = part->x + m_range;
     m_centerX = centerX;
     m_centerY = centerY;
+}
+
+// Turns the wheel's sprite about its own centre while the wheel is touched.
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/vehicles/Wheel.cpp:221. See src/game/world/WCH-LICENSE.txt.
+void Wheel::draw2d() const
+{
+    if (!(m_flags & 1))
+        return;
+    if (m_flags & 2)
+    {
+        float rotation = m_amount;
+        if (!m_direction)
+            rotation = -rotation;
+        const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
+        const SpriteFModule* frameModule = sprite->GetFModule(spriteFrame->firstFModule);
+        const SpriteModule* module = sprite->GetModule(frameModule->module);
+        const float x = (module->width >> 1) + frameModule->x;
+        const float y = (module->height >> 1) + frameModule->y;
+        glitch::core::CMatrix4<float> matrix;
+        matrix.setRotationRadians(glitch::core::vector3d<float>(0, 0, rotation));
+        glitch::core::vector3d<float> translation(-x, -y, 0);
+        matrix.rotateVect(translation);
+        matrix.setTranslation(glitch::core::vector3d<float>(x, y, 0) + translation);
+        ASprite::s_global_transform = matrix;
+        sprite->PaintFrame(frame, 0, 0, 0);
+        ASprite::s_global_transform = glitch::core::CMatrix4<float>();
+    }
+    else
+    {
+        HudElement::draw2d();
+    }
 }

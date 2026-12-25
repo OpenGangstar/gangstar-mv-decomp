@@ -28,3 +28,11 @@ less than 50% on the return edge together with a much colder `isInAVehicle` bloc
 3507 now). The second does not fit `isVisible()`, whose flag test has 50%.
 
 No proposal.
+
+## Round 29 (r29-w8, no new attempt)
+
+The simulator was run over combinations of the first five probabilities. With an early-return prediction on the edge from `isInAVehicle` to the
+return, the block order stays right, but the `getEventID` block (12 bytes) is copied behind `isInAVehicle`. The copy is not made only when the
+frequency of the `isInAVehicle` block times the probability of going on is below 1000 of 10000. With 61% this means a frequency below 1640; it is 3507 here, and
+1689 is the lowest that the ordinary predictions of a direct form give in retail's order. So the second way of round 19 needs still
+another predictor in the visibility test. No form was found that gives it.

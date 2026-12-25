@@ -5,8 +5,7 @@
 // ~Trail is the key function, so the two-slot vtable is emitted here.
 // AddPoint shifts the ring by one point and moves the vertex pairs along through the
 // mapped vertex buffer. CreateMeshSceneNode builds the buffers and the hidden scene
-// node. BuildPoint writes the vertex pair of one point. Not matched yet: the Update
-// overload without arguments.
+// node. BuildPoint writes the vertex pair of one point.
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
@@ -408,6 +407,12 @@ public:
     }
     virtual ~CMeshBuffer();
     virtual void onDelete();
+    void setRange(unsigned int first, unsigned int minimum, unsigned int count)
+    {
+        primitives.first = first;
+        primitives.minimum = minimum;
+        primitives.count = count;
+    }
 
 private:
     boost::intrusive_ptr<video::CVertexStreams> streams; // +8
@@ -474,6 +479,10 @@ glitch::video::IVideoDriver* GetVideoDriver();
 typedef glitch::core::vector3d<float> Vector3;
 typedef glitch::core::vector3d<float> TrailVector;
 
+namespace glitch { namespace core {
+template <class T> inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
+} }
+
 struct TrailPoint {
     TrailPoint() : remainingLife(0) {}
 
@@ -510,6 +519,7 @@ public:
     void SetSegmentWidth(float width);
     void SetLastAddedPoint(glitch::core::vector3d<float> point);
     void Render();
+    void Update();
     void AddPoint(Vector3& left, Vector3& right, bool buildFlag);
     bool Update(TrailVector& left, TrailVector& right, bool force);
     void BuildPoint(int index, bool buildFlag);
@@ -685,6 +695,34 @@ bool Trail::Update(TrailVector& left,TrailVector& right,bool force)
     }
     AddPoint(left,right,false);
     return true;
+}
+
+// Ages the points, counts the leading live ones, sets the drawn index range and fades the
+// alpha of each vertex pair with the remaining life. The node is hidden without a live pair.
+void Trail::Update()
+{
+    activePointCount = 0;
+    for (int i = 0; i < trailPointCount; ++i) {
+        points[i].remainingLife = glitch::core::max_(points[i].remainingLife - 1, 0);
+        if (points[i].remainingLife <= 0)
+            break;
+        ++activePointCount;
+    }
+
+    const int activeIndexCount = activePointCount * 6 - 6;
+    const bool visible = activeIndexCount > 0;
+    if (visible) {
+        mesh->setRange(activeIndexCount, 0, vertexCount);
+        glitch::video::SMapBufferWrite map(vertexBuffer, glitch::video::EBMA_WRITE);
+        TrailVertex* vertices = static_cast<TrailVertex*>(map.data);
+        for (int i = 0; i < trailPointCount; ++i) {
+            const unsigned char alpha = static_cast<int>(
+                static_cast<float>(points[i].remainingLife) / trailLifetime * 192.0f);
+            vertices[i * 2].color.a = alpha;
+            vertices[i * 2 + 1].color.a = alpha;
+        }
+    }
+    meshSceneNode->setVisible(visible);
 }
 
 // Miami drops the mesh scene node and mesh directly instead of queueing the

@@ -41,3 +41,19 @@ none is proposed.
 No new form was compiled in this round; the attempt count is unchanged.
 
 Free recheck 2026-12-25 (not counted), `SoundManager::isSoundPlaying` (0x36ee80): `SoundManagerIsSoundPlaying.cpp` in today's `tu-sound-manager`: 88/88, 56 differing bytes.
+
+## Round 29 (r29-w8): one attempt, parked
+
+- `bool` for the function and for the native function, as the exact unit declares them, with the saved structure: the instruction
+  sequence is the same as in the saved form, still with the hoist. The bool types are not the
+  cause.
+- Why the zero block should have two predecessors: when leaving SSA, GCC merges the constant results of several *conditional*
+  edges into one block, but gives a fall-through edge its own copy. Retail has exactly that pair: `movs r0, #0` at +0x34 after the
+  store (fall-through) and the separate zero block at +0x3c. So +0x3c needs a second conditional edge that returns 0 and is
+  still there at `ce2`, and that disappears afterwards.
+- A block that sets the hard register r0 directly would also stop `ce2` (Thumb-1 has small register classes), but all
+  returns of a function go through one temporary, so no C++ form was found for it.
+- The other retail functions with such a block and matched source are `EventManager::_attach` (a return from inside a loop) and three functions that return a
+  float. Neither applies here.
+
+Attempts: 1 in this visit, 11 in total.

@@ -71,3 +71,23 @@ change as well: `GetHeight(int, ...)` (4234 bytes against 4474) and `AddDynamicC
 The shared change was therefore reverted.
 
 Free recheck 2026-12-25 (not counted): `IntersectRayTriangle.cpp` in today's `tu-physic-attributes`: 1020/1020 bytes, 40 differing bytes.
+
+## Attempt 10 (round 29, r29-w1): 6 bytes left, no hints
+
+`IntersectRayTriangle.cpp` now holds this form: the body of attempt 9 with the unit's unchanged `crossProduct`, compiled in
+PhysicAttributes.cpp together with the two sibling functions, which are matched now. 1020 of 1020 bytes, 6 differ
+(0x2ce, 0x2d2, 0x2e0 to 0x2e5). Attempts so far: 10 (1 in this visit). The cause of the block order and of the operands of `u` is
+described in `docs/matches/CollisionMesh-intersectRayTriangle-research.md`: more than 15 `crossProduct` calls in the unit keep the calls
+until the late inliner, so `__builtin_expect` is not needed.
+
+**What is left.** In `edge2.dotProduct(qvec)` retail has `edge2.X * qvec.X`, `qvec.Y * edge2.Y` and `qvec.Z * edge2.Z`; this form has
+`edge2` first three times. The first operand is the one with the lower SSA version. The merged components of `qvec` are made in the
+early SRA pass from recycled versions, in the order Z, Y, X, beginning with the version that was released last. In this form these are
+168, 175 and 195, the address temporaries of `out = orig + dir * t`, against 69, 66 and 63 for `edge2`. Retail therefore has exactly two
+low versions released after them. In `CollisionMesh::intersectRayTriangle` the same effect came from address temporaries of the kind
+`&this->member`, which the first forwprop pass releases. So this function should contain exactly two such temporaries (or two other
+early released names) that belong to its own body and do not change the code. The plain accesses `vert[1]` and `vert[2]` do not
+make any, because they are pointer additions. Making `tvec`, `u` and `v` local to the two arms does not change these versions and was not
+compiled.
+
+Next visit: find the two temporaries, then compile that form only.

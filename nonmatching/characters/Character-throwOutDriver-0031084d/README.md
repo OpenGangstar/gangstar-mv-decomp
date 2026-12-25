@@ -35,3 +35,10 @@ Frequencies of the saved form: the block after the two null tests 7041, the poli
 No source form that removes the call heuristic from both tests was found, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `CharacterThrowOutDriver.cpp` in today's `tu-character`: 424/436, 312 differing bytes.
+
+## Round 29 (r29-w2): no new form compiled (total still 7)
+
+One idea, not compiled because no natural source for it was found: the call heuristic looks only at the first block of a branch. An inlined constructor
+leaves a label that ends its block (see `Map::draw` and `Character::getCoverPoint`), so a local object with an empty constructor at the start of a
+branch would hide the call behind it. That would give the 90% and 50% that the round 21 calculation asks for. It explains the first block
+(`immobilize()`) if the function declares a vector there, but nothing similar is known for the police block.

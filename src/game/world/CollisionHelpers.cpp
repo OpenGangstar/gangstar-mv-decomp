@@ -6,11 +6,15 @@
 // default constructor of their result also splits the basic block, so values computed before
 // it keep their place (classify and the circle against segment test need this).
 // getClosestPoint is folded in from the misc-2 pool worker.
-// Not matched yet: the segment against segment intersect and the capsule against capsule
-// canGoToPoint.
-// Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
-// through unmatched code. They are kept_weak, emitted here as `used` inline
-// virtuals.
+// Base2D::getType is a retail-WEAK copy that nothing here calls. It is kept_weak, emitted here as a `used` inline virtual.
+
+extern "C" float sqrtf(float);
+
+// STLport's comparison helpers.
+namespace std {
+template <class T> inline const T& min(const T& a, const T& b) { return b < a ? b : a; }
+template <class T> inline const T& max(const T& a, const T& b) { return a < b ? b : a; }
+}
 
 namespace glitch {
 namespace core {
@@ -75,6 +79,7 @@ struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
     float Normalize();
+    float Length() const { return sqrtf(x * x + y * y); }
     float LengthSquared() const { return x * x + y * y; }
     float x;
     float y;
@@ -102,6 +107,8 @@ inline b2Vec2 operator*(float s, const b2Vec2& a)
     return v;
 }
 inline float b2Dot(const b2Vec2& a, const b2Vec2& b) { return a.x * b.x + a.y * b.y; }
+inline float b2Cross(const b2Vec2& a, const b2Vec2& b) { return a.x * b.y - a.y * b.x; }
+inline float b2Abs(float a) { return __builtin_fabsf(a); }
 
 namespace CollisionHelpers {
 vector3df getClosestPoint(const line3df& line, const vector3df& point);
@@ -131,7 +138,13 @@ public:
 
 class Capsule2D {
 public:
-    virtual __attribute__((used)) int getType() { return 3; }
+    // The end point is assigned as a whole in the body. The loop in canGoToPoint depends on it.
+    Capsule2D(const b2Vec2& start, const b2Vec2& end, float radius) : start(start)
+    {
+        this->end = end;
+        this->radius = radius;
+    }
+    virtual int getType() { return 3; }
     b2Vec2 start;    // +4
     b2Vec2 end;      // +12
     float radius;    // +20
@@ -142,6 +155,16 @@ bool intersect(const Circle2D& circle, const Segment2D& segment, float& t, b2Vec
 bool intersect(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& normal);
 bool intersect(const Capsule2D& a, const Capsule2D& b, float& ta, float& tb, b2Vec2& point);
 bool canGoToPoint(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& destination);
+bool canGoToPoint(const Capsule2D& obstacle, const Capsule2D& path, float& t, b2Vec2& destination);
+
+// A corner around the obstacle that the path may turn to.
+struct Detour {
+    Detour() : distance(0.0f), blocked(false) {}
+    Detour(const b2Vec2& position) : position(position), distance(0.0f), blocked(false) {}
+    b2Vec2 position;
+    float distance;  // +8, squared distance to the end of the path
+    bool blocked;    // +12
+};
 }
 
 // Closest point on a segment by projection onto the segment direction. The
@@ -204,6 +227,43 @@ float CollisionHelpers::Segment2D::classify(const b2Vec2& point) const
     b2Vec2 offset = start - point;
     b2Vec2 direction = end - start;
     return offset.y * direction.x - offset.x * direction.y;
+}
+
+// Intersects two segments. It first rejects segments whose bounding boxes are apart and nearly
+// parallel ones. Then it solves for both segment parameters and checks that they are in range.
+bool CollisionHelpers::intersect(const Segment2D& a, const Segment2D& b, float& t, float& s, b2Vec2& point)
+{
+    const b2Vec2 aMin(std::min(a.start.x, a.end.x), std::min(a.start.y, a.end.y));
+    const b2Vec2 aMax(std::max(a.start.x, a.end.x), std::max(a.start.y, a.end.y));
+    const b2Vec2 bMin(std::min(b.start.x, b.end.x), std::min(b.start.y, b.end.y));
+    const b2Vec2 bMax(std::max(b.start.x, b.end.x), std::max(b.start.y, b.end.y));
+    if (aMin.x > bMax.x || aMax.x < bMin.x || aMin.y > bMax.y || aMax.y < bMin.y)
+        return false;
+
+    b2Vec2 d1 = a.end - a.start;
+    b2Vec2 d2 = b.end - b.start;
+    b2Vec2 e = a.start - b.start;
+    float uNum = e.x * d2.y - e.y * d2.x;
+    float vNum = e.x * d1.y - e.y * d1.x;
+    float denom = d2.x * d1.y - d2.y * d1.x;
+    if (b2Abs(denom) < 0.015625f)
+        return false;
+
+    if (denom > 0.0f) {
+        if (uNum < 0.0f || uNum > denom || vNum < 0.0f || vNum > denom)
+            return false;
+    } else {
+        if (uNum > 0.0f || uNum < denom || vNum > 0.0f || vNum < denom)
+            return false;
+    }
+
+    float inv = 1.0f / denom;
+    t = uNum * inv;
+    s = vNum * inv;
+    point = a.start + t * d1;
+    if (t < 0.0f || t > 1.0f || s < 0.0f || s > 1.0f)
+        return false;
+    return true;
 }
 
 // Tests whether a segment passes through a circle and returns the point closest to its centre.
@@ -282,5 +342,82 @@ bool CollisionHelpers::canGoToPoint(const Circle2D& circle, const Capsule2D& cap
     b2Vec2 direction = (hit - swept.center) + (capsule.start - swept.center);
     direction.Normalize();
     destination = radius * direction + swept.center;
+    return false;
+}
+
+// Tests whether the path capsule passes an obstacle capsule. When it does not, the
+// destination becomes one of the four corners around the obstacle: the one nearest to the
+// path's end among those the path's start can reach, or among all four when none can be
+// reached.
+bool CollisionHelpers::canGoToPoint(const Capsule2D& obstacle, const Capsule2D& path, float& t,
+                                    b2Vec2& destination)
+{
+    const b2Vec2 obstacleStart = obstacle.start;
+    const b2Vec2 obstacleEnd = obstacle.end;
+    const float obstacleRadius = obstacle.radius;
+    const b2Vec2 pathStart = path.start;
+    const b2Vec2 pathEnd = path.end;
+    const float pathRadius = path.radius;
+
+    destination = pathEnd;
+    float s;
+    b2Vec2 point;
+    if (!intersect(obstacle, path, s, t, point))
+        return true;
+
+    const float startDistance = (obstacleStart - pathStart).Length();
+    const float endDistance = (obstacleEnd - pathStart).Length();
+    Detour detours[4];
+    const float radius = obstacleRadius + pathRadius;
+    b2Vec2 direction = obstacleEnd - obstacleStart;
+    direction.Normalize();
+    const b2Vec2 along = radius * direction;
+    b2Vec2 nearCorner;
+    b2Vec2 farCorner;
+    if (startDistance < endDistance) {
+        nearCorner = obstacleStart - along;
+        farCorner = obstacleEnd + along;
+    } else {
+        nearCorner = obstacleEnd + along;
+        farCorner = obstacleStart - along;
+    }
+    const b2Vec2 side = radius * b2Vec2(direction.y, -direction.x);
+    detours[0] = Detour(nearCorner + side);
+    detours[1] = Detour(nearCorner - side);
+    detours[2] = Detour(farCorner + side);
+    detours[3] = Detour(farCorner - side);
+
+    bool reachable = false;
+    for (int i = 0; i < 4; ++i) {
+        float detourS;
+        float detourT;
+        b2Vec2 detourPoint;
+        const Capsule2D detourPath(pathStart, detours[i].position, pathRadius);
+        detours[i].blocked = intersect(obstacle, detourPath, detourS, detourT, detourPoint);
+        reachable = reachable || !detours[i].blocked;
+    }
+
+    float nearest = 999999.0f;
+    if (reachable) {
+        for (int i = 0; i < 4; ++i) {
+            if (!detours[i].blocked) {
+                const float distance = (pathEnd - detours[i].position).LengthSquared();
+                detours[i].distance = distance;
+                if (nearest > distance) {
+                    nearest = distance;
+                    destination = detours[i].position;
+                }
+            }
+        }
+    } else {
+        for (int i = 0; i < 4; ++i) {
+            const float distance = (pathEnd - detours[i].position).LengthSquared();
+            detours[i].distance = distance;
+            if (nearest > distance) {
+                nearest = distance;
+                destination = detours[i].position;
+            }
+        }
+    }
     return false;
 }
