@@ -1,4 +1,26 @@
-# Checkpoint::grabSceneNode (0x31dd9c, 58 bytes) - nonmatching
+# Checkpoint::grabSceneNode (0x31dd9c, 58 B): matched
+
+## Update 2026-12-25: matched (r31-w6, attempts 31 to 33)
+
+The function is now in `src/game/missions/Checkpoint.cpp` and selected in `tu-checkpoint`.
+
+The cause named in round 30 was right: the guarded block has to run at most 0.6 times as often as the function. The pass dumps show where the higher
+value comes from. The block has its own estimate until vrp2. Then the size test in front of it is folded, GCC merges the block into the loop exit, and it takes
+over the loop exit's frequency (819). GCC 4.4 does not merge a block that starts with a user label, and the constructor of an ARM class leaves such a label when it is inlined.
+
+| # | Form | Differing bytes | Guarded block |
+| --- | --- | ---: | ---: |
+| 31 | saved form, iterator classes with constructors and a converting `const_iterator first = animators.begin()` | 7 | 646 |
+| 32 | default constructor, then an assignment from `begin()`, whose value comes from a second constructor | 7 | 646 |
+| 33 | saved form, `const_iterator` with an empty default constructor that `begin()` uses before it sets the node | 0 | 413 |
+
+In 31 and 32 a second label stands between the test and the first call, so the call heuristic does not count (61% instead of 39%). In 33 the
+only label is at the start of the block: the block keeps its frequency and the call is seen.
+
+`Checkpoint` now needs an undefined key function (`getBoundingBox`), because `grabSceneNode` had that role in the class view.
+The `empty()` test in front of `size()` is from form 27 and is not proved to be in the original source.
+
+## Earlier research: Checkpoint::grabSceneNode (0x31dd9c, 58 bytes) - nonmatching
 
 Source: `CheckpointGrabSceneNode.cpp`, compiled with the class views of
 `src/game/missions/Checkpoint.cpp` (unit `checkpoint` flags). Externals:

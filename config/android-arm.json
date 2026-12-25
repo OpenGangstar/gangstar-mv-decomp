@@ -57830,6 +57830,10 @@
           "kind": "code",
           "address": "0x31dd71"
         },
+        "_ZN10Checkpoint13grabSceneNodeEiPPPv": {
+          "kind": "code",
+          "address": "0x31dd9d"
+        },
         "_ZN10CheckpointD1Ev": {
           "kind": "code",
           "address": "0x31ddd9"
@@ -57861,6 +57865,11 @@
         "file_symbol_index": 12250
       },
       "external_functions": {
+        "_ZN11LevelObject6UpdateEi": {
+          "address": "0x29f6d9",
+          "sha256": "f65a635b07e04bb4ffdf8f8e4a0bf7fa6073cd8ae57688c217f2c772fa96cc83",
+          "size": 68
+        },
         "_ZN11LevelObject6enableEv": {
           "address": "0x2a1c0d",
           "size": 148,
@@ -57871,10 +57880,20 @@
           "size": 88,
           "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
         },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064",
+          "size": 84
+        },
         "_ZN14Transformation11SetPositionERKN6glitch4core8vector3dIfEE": {
           "address": "0x32faf5",
           "size": 14,
           "sha256": "dda238e812aaa2b052e13dc66345aff60385e4ac2fb5f253bad49e6b1d7560b5"
+        },
+        "_ZN14Transformation13grabSceneNodeEiPPPv": {
+          "address": "0x32fc09",
+          "size": 74,
+          "sha256": "e38077b1cd8e7424168e8164e8351aa0623427308aa75e1f27550accf4130acb"
         },
         "_ZN14Transformation4LoadERKN7Structs6MarkerEPN6glitch7collada15CColladaFactoryE": {
           "address": "0x32fbe5",
@@ -57896,37 +57915,26 @@
           "size": 56,
           "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
         },
+        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+          "address": "0x3e94f5",
+          "size": 4,
+          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
-        "_ZN13CameraManager11getInstanceEv": {
-          "address": "0x350e6d",
-          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064",
-          "size": 84
-        },
-        "_ZN11LevelObject6UpdateEi": {
-          "address": "0x29f6d9",
-          "sha256": "f65a635b07e04bb4ffdf8f8e4a0bf7fa6073cd8ae57688c217f2c772fa96cc83",
-          "size": 68
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "plt_got": "0x673d2c",
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "size": 12
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "plt_got": "0x674024",
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "size": 12
-        },
         "__aeabi_fadd": {
           "address": "0x27efdc",
           "plt_got": "0x673f94",
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "size": 12
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "plt_got": "0x673d08",
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
           "size": 12
         },
         "__aeabi_fcmple": {
@@ -57935,10 +57943,16 @@
           "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
           "size": 12
         },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "plt_got": "0x673d08",
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "plt_got": "0x674024",
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "size": 12
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "plt_got": "0x673d2c",
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "size": 12
         }
       },
