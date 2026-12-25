@@ -7,8 +7,9 @@
 // StringManagerIsURL.cpp, StringManagerConstructors.cpp and
 // StringManagerDestructors.cpp on one class view. Functions appear in retail address
 // order. ~StringManager is the key function, so the StringManager vtable is emitted
-// here, as in retail. Not defined here yet: formatAmount and loadPackSheet
-// (see StringManagerFormatAndLoad.md in nonmatching/persistence).
+// here, as in retail. SHEETS and LANGUAGES are declared only.
+// The history of formatAmount and loadPackSheet is in
+// docs/matches/StringManager-formatAmount-research.md.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/persistence/StringManager.cpp and StringManager.h. MIT notice retained in
@@ -31,6 +32,8 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 
 extern "C" {
+int sprintf(char* buffer, const char* format, ...);
+void* memcpy(void* destination, const void* source, unsigned int size);
 unsigned int strlen(const char*);
 int strcmp(const char* left, const char* right);
 char* strcat(char* destination, const char* source);
@@ -40,6 +43,55 @@ void* memset(void* destination, int value, unsigned int size);
 }
 
 char* removeAccent(char* str);
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+namespace glitch {
+class IReferenceCounted {
+public:
+    void drop() const;
+};
+}
+
+// Partial views of the file system objects loadPackSheet uses; only the called
+// virtual slots are established.
+class IReadFile {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual int read(void* buffer, unsigned int size);
+
+    void drop() const { reinterpret_cast<const glitch::IReferenceCounted*>(this)->drop(); }
+};
+
+class IFileSystem {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual IReadFile* createAndOpenFile(const char* path);
+};
+
+struct Device {
+    char unknown0[0x34];
+    IFileSystem* fileSystem;
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    IFileSystem* GetFileSystem() const { return device->fileSystem; }
+
+private:
+    char unknown0[0x179bc];
+    Device* device;
+};
+
+class MenuManager {
+public:
+    static char getCharAutoLineFeed();
+};
 
 class StringManager {
 public:
@@ -61,31 +113,49 @@ public:
     void unloadPack(unsigned int pack);
     void unloadPackSheet(unsigned int pack, unsigned int sheet);
     const char* getString(int id) const;
+    const char* formatAmount(int amount, bool html, bool currency) const;
 
 private:
+    static const char* const SHEETS[];
+    static const char* const LANGUAGES[];
     unsigned int currentPack;  // +4, also the language
     void* packSheets[8][13];   // +8
 };
 
 // Retail merged these literals with the rest of the TU's strings, so each one is a
-// named array with its own section, placed at its retail address.
-static const char kFontJapanese[] = "font_japanese.ttf";
-static const char kFontKorean[] = "font_korean.ttf";
-static const char kFontLatin[] = "font_latin.ttf";
-static const char kFontChinese[] = "font_chinese.ttf";
-static const char kUrlFontOpen[] = "<font color=\"#2040FF\">";
-static const char kFontClose[] = "</font>";
-static const char kHttp[] = "http://";
+// named array with its own section, placed at its retail address. The unit needs
+// -fno-data-sections for its statics, so the sections are named here.
+#define STRING_SECTION(mangled) __attribute__((section(".rodata." #mangled), aligned(4)))
+
+static const char kFontJapanese[] STRING_SECTION(_ZL13kFontJapanese) = "font_japanese.ttf";
+static const char kFontKorean[] STRING_SECTION(_ZL11kFontKorean) = "font_korean.ttf";
+static const char kFontLatin[] STRING_SECTION(_ZL10kFontLatin) = "font_latin.ttf";
+static const char kFontChinese[] STRING_SECTION(_ZL12kFontChinese) = "font_chinese.ttf";
+static const char kUrlFontOpen[] STRING_SECTION(_ZL12kUrlFontOpen) = "<font color=\"#2040FF\">";
+static const char kFontClose[] STRING_SECTION(_ZL10kFontClose) = "</font>";
+static const char kHttp[] STRING_SECTION(_ZL5kHttp) = "http://";
 
 // The language codes; retail pools some of them into the tails of other files' strings.
-static const char kEnglish[] = "en";
-static const char kFrench[] = "fr";
-static const char kSpanish[] = "es";
-static const char kGerman[] = "de";
-static const char kItalian[] = "it";
-static const char kJapanese[] = "ja";
-static const char kChinese[] = "zh";
-static const char kKorean[] = "ko";
+static const char kEnglish[] STRING_SECTION(_ZL8kEnglish) = "en";
+static const char kFrench[] STRING_SECTION(_ZL7kFrench) = "fr";
+static const char kSpanish[] STRING_SECTION(_ZL8kSpanish) = "es";
+static const char kGerman[] STRING_SECTION(_ZL7kGerman) = "de";
+static const char kItalian[] STRING_SECTION(_ZL8kItalian) = "it";
+static const char kJapanese[] STRING_SECTION(_ZL9kJapanese) = "ja";
+static const char kChinese[] STRING_SECTION(_ZL8kChinese) = "zh";
+static const char kKorean[] STRING_SECTION(_ZL7kKorean) = "ko";
+
+// formatAmount and loadPackSheet.
+static const char kDollar[] STRING_SECTION(_ZL7kDollar) = " $";
+static const char kSpaceDollar[] STRING_SECTION(_ZL12kSpaceDollar) = "&nbsp;$";
+static const char kReversedSpace[] STRING_SECTION(_ZL14kReversedSpace) = ";psbn&";
+static const char kPackPath[] STRING_SECTION(_ZL9kPackPath) = "./%s.%s";
+static const char kSourceFile[] STRING_SECTION(_ZL11kSourceFile) =
+    "..\\..\\..\\project_vs2008/..\\sources\\Data\\Text\\StringManager.cpp";
+static const char kNeedles[] STRING_SECTION(_ZL8kNeedles) = "\\?!;|";
+static const char kSpace[] STRING_SECTION(_ZL6kSpace) = "&nbsp;";
+static const char kEmpty[] STRING_SECTION(_ZL6kEmpty) = "";
+static const char kTextFontOpen[] STRING_SECTION(_ZL13kTextFontOpen) = "<font color=\"#FFFF33\">";
 
 const char* StringManager::getFontName() const
 {
@@ -171,6 +241,81 @@ char* strchrs(char* text, const char* characters)
         }
     }
     return 0;
+}
+
+// Writes the digits backwards with the pack's separators, then reverses the buffer. The
+// non-breaking space is therefore stored backwards too.
+const char* StringManager::formatAmount(int amount, bool html, bool currency) const
+{
+    static const char* nbsp = kReversedSpace;
+    static int nbspSize = strlen(nbsp);
+    static char szBuffer[64];
+    memset(szBuffer, 0, sizeof(szBuffer));
+    char* output = szBuffer;
+    int remaining = amount;
+    if (!amount)
+        *output++ = '0';
+    else {
+        int digits = 0;
+        while (remaining) {
+            const int quotient = remaining / 10;
+            *output++ = remaining - quotient * 10 + '0';
+            ++digits;
+            if (digits == 3 && quotient) {
+                switch (currentPack) {
+                case 4:
+                    if (html) {
+                        strcat(output, nbsp);
+                        output += nbspSize;
+                    } else
+                        *output++ = ' ';
+                    break;
+                case 5:
+                    *output++ = ',';
+                    break;
+                case 2:
+                    *output++ = '.';
+                    break;
+                case 1:
+                case 3:
+                    if (amount > 9999) {
+                        if (html) {
+                            strcat(output, nbsp);
+                            output += nbspSize;
+                        } else
+                            *output++ = ' ';
+                    }
+                    break;
+                default:
+                    *output++ = ',';
+                    break;
+                }
+                digits = 0;
+            }
+            remaining = quotient;
+        }
+    }
+    if (currency) {
+        if (currentPack == 0)
+            *output++ = '$';
+        else if (currentPack == 3)
+            *output++ = '$';
+    }
+    *output = 0;
+    strRev(szBuffer);
+    if (currency) {
+        switch (currentPack) {
+        case 4:
+            strcat(szBuffer, kDollar);
+            break;
+        case 1:
+        case 2:
+        case 5:
+            strcat(szBuffer, html ? kSpaceDollar : kDollar);
+            break;
+        }
+    }
+    return szBuffer;
 }
 
 // The constructor marks no pack as current and clears the 416-byte sheet table.
@@ -289,6 +434,114 @@ StringManager::~StringManager()
 {
     for (unsigned int pack = 0; pack < 8; ++pack)
         unloadPack(pack);
+}
+
+static inline void swapIfBigEndian(unsigned short& value)
+{
+    int endian = 1;
+    if (*reinterpret_cast<unsigned char*>(&endian) == 0) {
+        unsigned char* first = reinterpret_cast<unsigned char*>(&value);
+        unsigned char* last = first + sizeof(value) - 1;
+        while (first < last) {
+            *first ^= *last;
+            *last ^= *first;
+            *first ^= *last;
+            ++first;
+            --last;
+        }
+    }
+}
+
+// Reads one sheet of a language pack: a string count, then length-prefixed strings.
+// The escapes \\0 and \\1 open and close a font tag, a space before ?, ! or ; becomes a
+// non-breaking one, and | stands for the automatic line feed.
+int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)
+{
+    static const char* fontOpen = kTextFontOpen;
+    static const char* fontClose = kFontClose;
+    static const char* nbsp = kSpace;
+    static const char* strEmpty = kEmpty;
+    static const char* needles = kNeedles;
+    static char source[1024];
+    static char destination[1024];
+    char path[100];
+    sprintf(path, kPackPath, SHEETS[sheet], LANGUAGES[pack]);
+    IReadFile* stream = Application::GetInstance()->GetFileSystem()->createAndOpenFile(path);
+    if (!stream)
+        return 0;
+    unsigned short count;
+    unsigned short length;
+    stream->read(&count, sizeof(count));
+    swapIfBigEndian(count);
+    char** strings = static_cast<char**>(CustomAlloc((count + 1) * sizeof(char*), kSourceFile, 162, 2));
+    memset(strings, 0, count * sizeof(char*) + 1);
+    for (unsigned short i = 0; i < count; ++i) {
+        stream->read(&length, sizeof(length));
+        swapIfBigEndian(length);
+        static int fontOpenSize = strlen(fontOpen);
+        static int fontCloseSize = strlen(fontClose);
+        static int nbspSize = strlen(nbsp);
+        source[0] = 0;
+        destination[0] = 0;
+        stream->read(source, length);
+        source[length] = 0;
+        char* last = source;
+        int size = 0;
+        char* found = strchrs(last, needles);
+        while (found) {
+            const int copied = found - last;
+            memcpy(destination + size, last, copied);
+            size += copied;
+            destination[size] = 0;
+            switch (*found) {
+            case '\\':
+                switch (found[1]) {
+                case '0':
+                    memcpy(destination + size, fontOpen, fontOpenSize);
+                    size += fontOpenSize;
+                    break;
+                case '1':
+                    memcpy(destination + size, fontClose, fontCloseSize);
+                    size += fontCloseSize;
+                    break;
+                case '\\':
+                    destination[size++] = found[1];
+                    break;
+                }
+                ++found;
+                break;
+            case '?':
+            case '!':
+            case ';':
+                if (size != 0) {
+                    const int previous = size - 1;
+                    if (destination[previous] == ' ') {
+                        memcpy(destination + previous, nbsp, nbspSize);
+                        size = previous + nbspSize;
+                    }
+                }
+                destination[size++] = *found;
+                break;
+            case '|':
+                destination[size++] = MenuManager::getCharAutoLineFeed();
+                break;
+            }
+            last = ++found;
+            found = strchrs(last, needles);
+        }
+        destination[size] = 0;
+        strcat(destination + size, last);
+        const int textLength = strlen(destination);
+        strings[i] = const_cast<char*>(strEmpty);
+        if (length != 0) {
+            strings[i] = static_cast<char*>(CustomAlloc(textLength + 1, kSourceFile, 240, 2));
+            strcpy(strings[i], destination);
+        }
+    }
+    strings[count] = 0;
+    packSheets[pack][sheet] = strings;
+    stream->drop();
+    return 1;
 }
 
 const char* StringManager::getString(int id) const
