@@ -1,4 +1,39 @@
-# DayTime::UpdateNeonObjects (nonmatching)
+# DayTime::UpdateNeonObjects (0x31fcf0, 536 B): matched
+
+## Update 2026-12-25: matched (r31-w6, attempt 16)
+
+The function is now in `src/game/world/DayTime.cpp` and selected in `tu-day-time`. All 536 bytes, the relocations and the 32 bytes of `.data` at 0x677978 agree.
+
+Attempts of this visit, each compiled inside `DayTime.cpp`:
+
+| Attempt | Change against the previous form | Size | Differing bytes |
+| --- | --- | --- | --- |
+| 11 | both time windows tested by one inline helper `isInRange(now, start, duration)` | 536 | 212 |
+| 12 | `hideEnd` as a local; begin, end, stride and lookup all through one pool view | 544 | 262 |
+| 13 | separate `if (end != begin)` with a `do`/`while` loop, loop end read through the pool view | 552 | 228 |
+| 14 | as 13, iterator built before the `if` | 552 | 218 |
+| 15 | `while (it != end)`, end iterator from the mesh view before the loop and from the pool view after each step | 536 | 14 |
+| 16 | end iterator declared before the first one, material read inside the lookup helper after the stride, plain type tests with `continue` | 536 | 0 |
+
+What each part does:
+
+- `isInRange` gives retail's order of the time blocks. The earlier idea that `now >= hideStart` must be predicted at 29 to 39 percent was not needed: with the helper all time
+  tests stay at 50 percent. `hideEnd` as a local puts that sum in ip.
+- Retail loads the stride and the end pointer again in the loop. RTL partial redundancy elimination joined the loop load with the load before the loop when both went
+  through the same member declaration, and left them alone when they went through two different ones (forms 11 to 15).
+- A `do`/`while` loop is predicted to continue at 86 percent, a loop with its test at the top at 91 percent. Only the second gives the block weights
+  with which `now` stays in r5 and r6.
+- A condition that contains an inline call (`info->getType() == 8 || ...`) is evaluated into a temporary first. The test of the flags then no longer guards the call of
+  `IsNeonVisible` directly and gets 50 percent instead of 29. Without the calls the constants 32 and `&index` are cheaper than the pattern level, and the level gets sl.
+- Two iterators in the order end, begin give the operand order of the first compare (`cmp r3, r4`).
+- The two operands of the product are ordered by the age of their values, newest first. The stride has to be read before the material.
+
+Inferred source: the helper `isInRange`, the second view `SSegmentPool` of the batch mesh, the refresh of the end iterator in the loop header, and the split type tests. Only their effect on
+the code is known.
+
+Correction: the fifth row of `sProgressivePattern` was `{0, 1, 0, 1, 1}` in all earlier forms. Retail has `{1, 0, 1, 1, 1}` at 0x67798c; the unit check found this.
+
+## Earlier research: DayTime::UpdateNeonObjects (nonmatching)
 
 - Symbol: `_ZN7DayTime17UpdateNeonObjectsEv`, retail 0x31fcf0, 536 bytes,
   area world. No WCH counterpart.
@@ -20,7 +55,7 @@
 
 ## Revised source (attempts 5 and 6, limit reached)
 
-[DayTimeUpdateNeonObjectsRevised.cpp](DayTimeUpdateNeonObjectsRevised.cpp) was compiled inside
+`DayTimeUpdateNeonObjectsRevised.cpp` (removed after the match) was compiled inside
 `src/game/world/DayTime.cpp` with the flags of unit `tu-day-time`. It is 536 of 536 bytes and still
 not a match; zero match credit. It corrects four errors in the earlier draft, each read from retail:
 
@@ -58,7 +93,7 @@ Free recheck 2026-12-25 (not counted): `DayTimeUpdateNeonObjectsRevised.cpp` in 
 ## Round 29 (attempts 7 to 10, parked)
 
 Four forms compiled inside `DayTime.cpp`, none better than the saved form in bytes, but several causes are now known.
-The last form is kept as [DayTimeUpdateNeonObjects.patch](DayTimeUpdateNeonObjects.patch), a difference against
+The last form is kept as `DayTimeUpdateNeonObjects.patch` (removed after the match), a difference against
 `DayTime.cpp` with the revised source inserted.
 
 | Attempt | Form | Size | Differing bytes |

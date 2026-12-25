@@ -2,8 +2,8 @@
 // path Game/Gangstar/DayTime.cpp), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It
 // merges the former per-function units DayTimeLerpByteColor.cpp ... DayTimeSetAmbientLightName.cpp
 // and the pool units DayTimeInit.cpp, DayTimeDestructor.cpp and DayTimeDeinit.cpp on one class
-// view. Functions appear in retail address order. UpdateNeonObjects,
-// adjustTime and UpdateInfo are not matched yet.
+// view. Functions appear in retail address order. adjustTime and UpdateInfo
+// are not matched yet.
 //
 // Reconstructed from Miami retail assembly. FromHexa follows gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984; the WCH MIT notice is retained at
@@ -266,6 +266,7 @@ public:
         if (px)
             intrusive_ptr_add_ref(px);
     }
+    T* get() const { return px; }
     ~intrusive_ptr()
     {
         if (px != 0)
@@ -300,6 +301,78 @@ struct Calendar {
 };
 }  // namespace glf
 
+namespace glitch { class IReferenceCounted { public: void grab() const { ++referenceCount; } void drop() const; private: virtual void f0(); mutable int referenceCount; }; }
+extern float gStartShowingNeonTime, gStartHidingNeonTime, gNeonTransition;
+struct NeonMaterialInfo {
+    short type;                    // +0
+    unsigned short flags;          // +2
+};
+
+struct BatchSegment {
+    int unknown0;
+    int material;                  // +4
+    unsigned char unknown8[32 - 8];
+    bool visible;                  // +32
+    unsigned char unknown33[44 - 33];
+    NeonMaterialInfo* info;        // +44
+};
+
+class SegmentIterator {
+public:
+    SegmentIterator(char* segment, int stride) : segment(segment), stride(stride) {}
+    BatchSegment& operator*() const { return *reinterpret_cast<BatchSegment*>(segment); }
+    SegmentIterator& operator++()
+    {
+        segment += stride;
+        return *this;
+    }
+    bool operator!=(const SegmentIterator& other) const { return segment != other.segment; }
+
+private:
+    char* segment;
+    int stride;
+};
+
+// Reference-counted batch mesh; segments are segmentStride bytes apart. The class view is inferred
+// from the offsets this unit reads.
+class BatchMesh : public glitch::IReferenceCounted {
+public:
+    SegmentIterator begin() const { return SegmentIterator(segmentsBegin, segmentStride); }
+    SegmentIterator end() const { return SegmentIterator(segmentsEnd, segmentStride); }
+
+    char* segmentsBegin;           // +8
+    char* segmentsEnd;             // +12
+    unsigned char unknown16[96];
+    int segmentStride;             // +112
+};
+
+// A second view of the same mesh. Retail loads the stride and the end pointer again inside the
+// segment loop and does not reuse the values loaded before it, which needs two different member
+// declarations. The names and the split are inferred.
+struct SSegmentPool {
+    unsigned char unknown0[8];
+    char* entries;                             // +8
+    char* entriesEnd;                          // +12
+    unsigned char unknown16[96];
+    int stride;                                // +112
+};
+inline NeonMaterialInfo* getSegmentInfo(BatchMesh* mesh, const BatchSegment* segment)
+{
+    SSegmentPool* pool = reinterpret_cast<SSegmentPool*>(mesh);
+    return reinterpret_cast<BatchSegment*>(pool->entries + pool->stride * segment->material)->info;
+}
+inline SegmentIterator getSegmentsEnd(BatchMesh* mesh, int stride)
+{
+    return SegmentIterator(reinterpret_cast<SSegmentPool*>(mesh)->entriesEnd, stride);
+}
+inline void intrusive_ptr_add_ref(BatchMesh* object) { object->grab(); }
+inline void intrusive_ptr_release(BatchMesh* object) { object->drop(); }
+
+class Application {
+public:
+    static Application* GetInstance();
+};
+
 class LightSceneNode : public glitch::scene::ISceneNode {
 public:
     char unknown252[52];
@@ -315,6 +388,7 @@ class GS3DStuff {
 public:
     static CustomSkyBoxSceneNode* getSkyBox();
     static glitch::scene::ISceneNode* lightNode;
+    static BatchMesh* s_batchMesh;
 };
 
 class IVideoDriver;
@@ -402,6 +476,7 @@ public:
     void stateChange();
     void setAmbientLightName(const char* name);
     void adjustTime();
+    void UpdateNeonObjects();
     void UpdateInfo();
 
     static DayTime s_dayTime;
@@ -630,6 +705,71 @@ void DayTime::stateChange()
     CustomSkyBoxSceneNode* skyBox = GS3DStuff::getSkyBox();
     GetVideoDriver();
     skyBox->setNightState(state == 3);
+}
+
+// True during the `duration` milliseconds after `start`. The helper is inferred: only its inlined
+// code is left in retail.
+static inline bool isInRange(long long time, int start, int duration)
+{
+    return time >= start && time < start + duration;
+}
+
+// Picks the neon blink pattern for the time of day. The signs light up in five steps during
+// gNeonTransition hours after gStartShowingNeonTime and go out the same way after
+// gStartHidingNeonTime. A new pattern refreshes the visibility of every neon segment.
+void DayTime::UpdateNeonObjects()
+{
+    static signed char sProgressivePattern[6][5] = {
+        {0, 0, 0, 0, 0},
+        {1, 0, 0, 0, 0},
+        {1, 0, 1, 0, 0},
+        {1, 0, 1, 0, 1},
+        {1, 0, 1, 1, 1},
+        {1, 1, 1, 1, 1},
+    };
+
+    Application::GetInstance();
+    const long long now = time % 86400000;
+    const int showStart = (int)(gStartShowingNeonTime * 3600000.0f);
+    const float hideTime = gStartHidingNeonTime;
+    const int duration = (int)(gNeonTransition * 3600000.0f);
+    int level;
+    if (isInRange(now, showStart, duration)) {
+        level = (int)((float)(now - showStart) / (float)duration * 5.0f) + 1;
+    } else {
+        const int hideStart = (int)(hideTime * 3600000.0f);
+        const int hideEnd = hideStart + duration;
+        if (isInRange(now, hideStart, duration))
+            level = 4 - (int)((float)(now - hideStart) / (float)duration * 5.0f);
+        else if (now > hideEnd && now < showStart)
+            level = 0;
+        else
+            level = 5;
+    }
+    const unsigned int pattern = level;
+    if (currentHour != pattern) {
+        gPattern = sProgressivePattern[pattern];
+        gPatternLength = 5;
+        boost::intrusive_ptr<BatchMesh> mesh(GS3DStuff::s_batchMesh);
+        int index = 0;
+        // The end iterator is refreshed after every segment. The order of the two iterators and the
+        // separate type tests are inferred from retail's compare order and register choice.
+        SegmentIterator end = mesh->end();
+        SegmentIterator it = mesh->begin();
+        for (; it != end; ++it, end = getSegmentsEnd(mesh.get(), mesh->segmentStride)) {
+            BatchSegment* segment = &*it;
+            NeonMaterialInfo* info = getSegmentInfo(mesh.get(), segment);
+            if (!info)
+                continue;
+            if (info->type != 8) {
+                if (info->type != 7)
+                    continue;
+            }
+            if (!(info->flags & 16))
+                segment->visible = IsNeonVisible(index);
+        }
+        currentHour = level;
+    }
 }
 
 // Shows or hides every "neon_" child node according to the neon pattern and searches the other

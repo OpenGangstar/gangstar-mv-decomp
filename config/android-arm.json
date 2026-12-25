@@ -16718,6 +16718,10 @@
           "address": "0x31fcd1",
           "kind": "code"
         },
+        "_ZN7DayTime17UpdateNeonObjectsEv": {
+          "kind": "code",
+          "address": "0x31fcf1"
+        },
         "_Z18ParseSceneNodeListRN6glitch5scene10ISceneNodeERi": {
           "address": "0x31ff09",
           "kind": "code"
@@ -16746,6 +16750,11 @@
           "address": "0x28241d",
           "size": 20,
           "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
         "_ZN21CustomSkyBoxSceneNode13setNightStateEb": {
           "address": "0x2df745",
@@ -16776,6 +16785,11 @@
           "address": "0x28eae1",
           "size": 20,
           "sha256": "548ac94cd7aab540d357f664b33c9eba8e8cda1785c5d41694598b8a972eddc9"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
         },
         "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
           "address": "0x3e95a1",
@@ -16833,6 +16847,12 @@
           "size": 12,
           "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
           "plt_got": "0x673e94"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
         },
         "__aeabi_f2lz": {
           "address": "0x27ea0c",
@@ -16935,6 +16955,12 @@
         "_ZN7DayTime9s_dayTimeE": {
           "got_slot": "0x67414c"
         },
+        "_ZN7DayTimeD1Ev": {
+          "got_slot": "0x6764a4"
+        },
+        "_ZN9GS3DStuff11s_batchMeshE": {
+          "got_slot": "0x6746ac"
+        },
         "_ZN9GS3DStuff9lightNodeE": {
           "got_slot": "0x674784"
         },
@@ -16943,6 +16969,9 @@
         },
         "_ZTV7DayTime": {
           "got_slot": "0x674644"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
@@ -16953,6 +16982,9 @@
         "gDefaultAmbientLightName": {
           "got_slot": "0x6758d8"
         },
+        "gNeonTransition": {
+          "got_slot": "0x67474c"
+        },
         "gNeonTweaks": {
           "got_slot": "0x676f58"
         },
@@ -16962,6 +16994,12 @@
         "gPatternLength": {
           "got_slot": "0x676e14"
         },
+        "gStartHidingNeonTime": {
+          "got_slot": "0x674758"
+        },
+        "gStartShowingNeonTime": {
+          "got_slot": "0x675198"
+        },
         "g_dayTweak": {
           "got_slot": "0x676268"
         },
@@ -16970,12 +17008,6 @@
         },
         "g_tweaks": {
           "got_slot": "0x676f3c"
-        },
-        "__dso_handle": {
-          "got_slot": "0x674da8"
-        },
-        "_ZN7DayTimeD1Ev": {
-          "got_slot": "0x6764a4"
         }
       },
       "extra_definitions": [
@@ -17125,6 +17157,19 @@
               "global"
             ]
           ]
+        },
+        ".data": {
+          "address": "0x677978",
+          "size": 32,
+          "kind": "data",
+          "objects": [
+            [
+              0,
+              30,
+              "_ZZN7DayTime17UpdateNeonObjectsEvE19sProgressivePattern"
+            ]
+          ],
+          "sha256": "40f89fb8720dcfb1dce407dcf588c10f7339dd730b1ed49da81525ba2b3e662e"
         }
       },
       "comdat_referrers": {

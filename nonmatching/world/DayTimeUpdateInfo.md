@@ -2,7 +2,7 @@
 
 ## Update 2026-12-25 (r31-w6, attempts 9 to 14): code bytes equal, two string constants in the wrong order
 
-`DayTimeUpdateInfo.patch` (against the current `DayTime.cpp`) is the best form, 14. Its 2332 bytes equal retail's in every byte outside relocations. It is **not a match**:
+`DayTimeUpdateInfo.patch` (against `DayTime.cpp` as of commit 4f5d539d; `UpdateNeonObjects`, matched later, already added `isInRange` to the unit) is the best form, 14. Its 2332 bytes equal retail's in every byte outside relocations. It is **not a match**:
 the object cannot be linked at retail's addresses, so it earns no credit. The reason is the order of the literals. Retail has, one after another from 0x5bd818,
 "ambient-environment-light", "Direct02-light", "Direct01-light". GCC puts "Direct01-light" before "Direct02-light" here, in all fourteen forms. That also shows that the
 source of `directName` is still not retail's.
