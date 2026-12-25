@@ -28854,6 +28854,10 @@
         "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
           "kind": "code",
           "address": "0x2aea35"
+        },
+        "_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN6glitch4core7plane3dIfEERKNS3_8vector3dIfEESB_PS9_SC_": {
+          "kind": "code",
+          "address": "0x2b1205"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -28927,10 +28931,10 @@
           "size": 1884,
           "sha256": "234eb0d2079d0eb66f3c12c8730b3da8a72b82519dc3fdbc8ee165cf699bb281"
         },
-        "_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN6glitch4core7plane3dIfEERKNS3_8vector3dIfEESB_PS9_SC_": {
-          "address": "0x2b1205",
-          "size": 4542,
-          "sha256": "e0d92b3507096ee2c39d61d6c8a4c1b414be3b212bcde3e17745a0776c9cf89a"
+        "_ZNK6glitch4core10triangle3dIfE30getIntersectionWithLimitedLineERKNS0_6line3dIfEERNS0_8vector3dIfEE": {
+          "address": "0x2a719d",
+          "size": 382,
+          "sha256": "712305257ab086a2da6eff33fedbf4784a5176a0621309bdfbdbfb700391f3b1"
         },
         "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
           "address": "0x29d841",

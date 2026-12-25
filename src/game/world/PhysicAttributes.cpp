@@ -146,6 +146,12 @@ public:
     T M[16];
 };
 
+enum EIntersectionRelation3D {
+    ISREL3D_FRONT = 0,
+    ISREL3D_BACK,
+    ISREL3D_PLANAR
+};
+
 template <class T> class plane3d {
 public:
     plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
@@ -153,6 +159,15 @@ public:
         recalculateD(point);
     }
     void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
+    EIntersectionRelation3D classifyPointRelation(const vector3d<T>& point) const
+    {
+        const T d = Normal.dotProduct(point) + D;
+        if (d < -0.000001f)
+            return ISREL3D_FRONT;
+        if (d > 0.000001f)
+            return ISREL3D_BACK;
+        return ISREL3D_PLANAR;
+    }
     vector3d<T> Normal;
     T D;
 };
@@ -160,6 +175,18 @@ public:
 template <class T> struct line3d {
     vector3d<T> start;
     vector3d<T> end;
+};
+
+template <class T> class triangle3d {
+public:
+    // Inferred: by value, as in the public Irrlicht source. No symbol proves it; the copies keep the
+    // block that builds the triangle apart, which gives retail's stack slots.
+    triangle3d(vector3d<T> a, vector3d<T> b, vector3d<T> c)
+        : pointA(a), pointB(b), pointC(c) {}
+    bool getIntersectionWithLimitedLine(const line3d<T>& line, vector3d<T>& out) const;
+    vector3d<T> pointA;
+    vector3d<T> pointB;
+    vector3d<T> pointC;
 };
 
 template <class T> struct aabbox3d {
@@ -4423,6 +4450,238 @@ vector3df PhysicAttributes::GetNextRandomPos(int slot, int mode, vector3df posit
     limitLane(info, lanes);
     return vertexPosition(info.pathRegion, info.pathSurface + info.pathEdge)
         + direction * (info.lane * 2.0f - 1.0f) / (lanes * 2.0f);
+}
+
+// One step of the segment walk: marks the current triangle as visited, tests it against the
+// segment when the segment's vertical plane crosses it, and otherwise recurses into the
+// neighbour or overlapping triangle behind the edge through which the segment leaves.
+bool PhysicAttributes::IntersectSegmentWithHeightMap(PhysicInfo& info, const plane3df& plane,
+                                                     const vector3df& start, const vector3df& end,
+                                                     vector3df* point, vector3df* normal)
+{
+    vector3df a = info.vertex0;
+    vector3df b = info.vertex1;
+    vector3df c = info.vertex2;
+    vector3df pa = end - a;
+    vector3df pb = end - b;
+    vector3df pc = end - c;
+    vector3df ab = b - a;
+    vector3df bc = c - b;
+    vector3df ca = a - c;
+    const vector3df direction = end - start;
+    const vector3df sa = a - start;
+    const vector3df sb = b - start;
+    const vector3df sc = c - start;
+
+    unsigned short& visited =
+        s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+    visited = s_currentUsed | (visited & 3);
+
+    if (plane.classifyPointRelation(a) == glitch::core::ISREL3D_BACK
+        || plane.classifyPointRelation(b) == glitch::core::ISREL3D_BACK
+        || plane.classifyPointRelation(c) == glitch::core::ISREL3D_BACK) {
+        const glitch::core::triangle3d<float> triangle(a, b, c);
+        const line3df line = {start, end};
+        vector3df hit;
+        if (triangle.getIntersectionWithLimitedLine(line, hit)) {
+            if (normal)
+                *normal = ab.crossProduct(bc).normalize();
+            if (point)
+                *point = hit;
+            return true;
+        }
+    }
+
+    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f
+        && (direction.X * sa.Y - direction.Y * sa.X) * (direction.X * sb.Y - direction.Y * sb.X)
+            < 0.0f) {
+        const unsigned short region = info.region;
+        unsigned short* const* const neighbors = s_neighbors[region];
+        const unsigned short index = info.surface / 3;
+        const unsigned short link = neighbors[0][index];
+        const unsigned short next = (link & 0x1fff) * 3;
+        if (next != kNoSurface) {
+            const unsigned short nextRegion = link >> 13;
+            const unsigned short flags =
+                s_neighbors[nextRegion][3][static_cast<unsigned short>(next / 3)];
+            if ((flags & 3) != 1)
+            if ((flags & 3) != 2)
+            if ((flags & 0xfffc) != s_currentUsed) {
+                goto cross0;
+            }
+        }
+        for (int i = 0; i < s_overlappingCnt[region][index]; ++i) {
+            info.region = s_overlapping[region][index][i] >> 13;
+            info.surface = (s_overlapping[region][index][i] & 0x1fff) * 3;
+            const unsigned short flags =
+                s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+            if ((flags & 3) == 1 || (flags & 3) == 2)
+                continue;
+            if ((flags & 0xfffc) == s_currentUsed)
+                continue;
+            const vector3df p0 = packedVertex(info.region, info.surface);
+            info.vertex0 = p0;
+            const vector3df p1 = packedVertex(info.region, info.surface + 1);
+            info.vertex1 = p1;
+            const vector3df p2 = packedVertex(info.region, info.surface + 2);
+            info.vertex2 = p2;
+            pa = end - info.vertex0;
+            pb = end - info.vertex1;
+            pc = end - info.vertex2;
+            ab = info.vertex1 - info.vertex0;
+            bc = info.vertex2 - info.vertex1;
+            ca = info.vertex0 - info.vertex2;
+            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
+                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
+                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+            if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
+                && pc.Y * ca.X - pc.X * ca.Y >= 0.0f)
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+        }
+        goto done0;
+
+    cross0:
+        info.region = static_cast<unsigned short>(link >> 13);
+        info.surface = next;
+        info.vertex0 = GetHeightmapPosition(info.region, info.surface);
+        info.vertex1 = GetHeightmapPosition(info.region, info.surface + 1);
+        info.vertex2 = GetHeightmapPosition(info.region, info.surface + 2);
+        const vector3df back = info.vertex0 - info.vertex1;
+        info.normal = (info.vertex2 - info.vertex1).crossProduct(back).normalize();
+        info.active = true;
+        return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+    }
+done0:
+    if (pb.Y * bc.X - pb.X * bc.Y < 0.0f
+        && (direction.X * sb.Y - direction.Y * sb.X) * (direction.X * sc.Y - direction.Y * sc.X)
+            < 0.0f) {
+        unsigned short*** const tables = s_neighbors;
+        const unsigned short region = info.region;
+        unsigned short* const* const neighbors = tables[region];
+        const unsigned short surface = info.surface;
+        const unsigned short index = surface / 3;
+        const unsigned short link = neighbors[1][index];
+        const unsigned short next = (link & 0x1fff) * 3;
+        if (next != kNoSurface) {
+            const unsigned short nextRegion = link >> 13;
+            const unsigned short flags =
+                s_neighbors[nextRegion][3][static_cast<unsigned short>(next / 3)];
+            if ((flags & 3) != 1)
+            if ((flags & 3) != 2)
+            if ((flags & 0xfffc) != s_currentUsed) {
+                goto cross1;
+            }
+        }
+        for (int i = 0; i < s_overlappingCnt[region][index]; ++i) {
+            info.region = s_overlapping[region][index][i] >> 13;
+            info.surface = (s_overlapping[region][index][i] & 0x1fff) * 3;
+            const unsigned short flags =
+                s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+            if ((flags & 3) == 1 || (flags & 3) == 2)
+                continue;
+            if ((flags & 0xfffc) == s_currentUsed)
+                continue;
+            const vector3df p0 = packedVertex(info.region, info.surface);
+            info.vertex0 = p0;
+            const vector3df p1 = packedVertex(info.region, info.surface + 1);
+            info.vertex1 = p1;
+            const vector3df p2 = packedVertex(info.region, info.surface + 2);
+            info.vertex2 = p2;
+            pa = end - info.vertex0;
+            pb = end - info.vertex1;
+            pc = end - info.vertex2;
+            ab = info.vertex1 - info.vertex0;
+            bc = info.vertex2 - info.vertex1;
+            ca = info.vertex0 - info.vertex2;
+            if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
+                || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
+                || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+            if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
+                && pc.Y * ca.X - pc.X * ca.Y >= 0.0f)
+                return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+        }
+        // The results are not used again.
+        a = GetHeightmapPosition(region, surface);
+        b = GetHeightmapPosition(region, surface + 1);
+        c = GetHeightmapPosition(region, surface + 2);
+        goto done1;
+
+    cross1:
+        info.region = static_cast<unsigned short>(link >> 13);
+        info.surface = next;
+        info.vertex0 = GetHeightmapPosition(info.region, info.surface);
+        info.vertex1 = GetHeightmapPosition(info.region, info.surface + 1);
+        info.vertex2 = GetHeightmapPosition(info.region, info.surface + 2);
+        const vector3df back = info.vertex0 - info.vertex1;
+        info.normal = (info.vertex2 - info.vertex1).crossProduct(back).normalize();
+        info.active = true;
+        return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+    }
+done1:
+    if (!(pc.Y * ca.X - pc.X * ca.Y < 0.0f
+        && (direction.X * sc.Y - direction.Y * sc.X) * (direction.X * sa.Y - direction.Y * sa.X)
+            < 0.0f))
+        return false;
+    const unsigned short region = info.region;
+    unsigned short* const* const neighbors = s_neighbors[region];
+    const unsigned short index = info.surface / 3;
+    const unsigned short link = neighbors[2][index];
+    const unsigned short next = (link & 0x1fff) * 3;
+    if (next != kNoSurface) {
+        const unsigned short nextRegion = link >> 13;
+        const unsigned short flags =
+            s_neighbors[nextRegion][3][static_cast<unsigned short>(next / 3)];
+        if ((flags & 3) != 1)
+        if ((flags & 3) != 2)
+        if ((flags & 0xfffc) != s_currentUsed) {
+            goto cross;
+        }
+    }
+    // Inferred: the second counter always equals the first, and GCC merges the two. Only the operand
+    // order of an earlier test (0x2b1928) shows that this loop carries one more value; no symbol proves it.
+    for (int i = 0, entry = 0; i < s_overlappingCnt[region][index]; ++i, ++entry) {
+        info.region = s_overlapping[region][index][entry] >> 13;
+        info.surface = (s_overlapping[region][index][entry] & 0x1fff) * 3;
+        const unsigned short flags =
+            s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+        if ((flags & 3) == 1 || (flags & 3) == 2)
+            continue;
+        if ((flags & 0xfffc) == s_currentUsed)
+            continue;
+        const vector3df p0 = packedVertex(info.region, info.surface);
+        info.vertex0 = p0;
+        const vector3df p1 = packedVertex(info.region, info.surface + 1);
+        info.vertex1 = p1;
+        const vector3df p2 = packedVertex(info.region, info.surface + 2);
+        info.vertex2 = p2;
+        pa = end - info.vertex0;
+        pb = end - info.vertex1;
+        pc = end - info.vertex2;
+        ab = info.vertex1 - info.vertex0;
+        bc = info.vertex2 - info.vertex1;
+        ca = info.vertex0 - info.vertex2;
+        if (SegmentsIntersect(start, end, info.vertex0, info.vertex1)
+            || SegmentsIntersect(start, end, info.vertex1, info.vertex2)
+            || SegmentsIntersect(start, end, info.vertex2, info.vertex0))
+            return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+        if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f
+            && pc.Y * ca.X - pc.X * ca.Y >= 0.0f)
+            return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
+    }
+    return false;
+
+cross:
+    info.region = static_cast<unsigned short>(link >> 13);
+    info.surface = next;
+    info.vertex0 = GetHeightmapPosition(info.region, info.surface);
+    info.vertex1 = GetHeightmapPosition(info.region, info.surface + 1);
+    info.vertex2 = GetHeightmapPosition(info.region, info.surface + 2);
+    const vector3df back = info.vertex0 - info.vertex1;
+    info.normal = (info.vertex2 - info.vertex1).crossProduct(back).normalize();
+    info.active = true;
+    return IntersectSegmentWithHeightMap(info, plane, start, end, point, normal);
 }
 
 // Walks the heightmap from the current triangle along the vertical plane through the
