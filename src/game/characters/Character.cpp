@@ -2950,6 +2950,7 @@ public:
     static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
     void collisionWithVehicle(Vehicle* other, vector3df velocity);
     void useWeapon(bool held);
+    void reloadWeapon();
     bool isTargetInRange(float range, float degrees);
     bool canInterruptCurrentClip() const;
     LevelObject* lastVictim() const { return m_lastVehicle; }
@@ -4191,6 +4192,7 @@ public:
     void lock();
     void unlock();
     void enterSniping(bool animated);
+    void exitSniping(bool animated, bool force);
 };
 
 struct b2BodyDef {
@@ -5578,6 +5580,52 @@ void Character::useWeapon(bool held)
             unknown1472 = reinterpret_cast<LevelObject*>(getWeapon())->GetPosition() - GetPosition();
             m_weaponOffsetValid = true;
         }
+    }
+}
+
+// Reloads the current weapon, with the animation when the character is on screen.
+void Character::reloadWeapon()
+{
+    if (isVisible()) {
+        if (isCurrentMainAnimation(121))
+            return;
+    } else {
+        getWeapon()->reload(getWeaponInfos());
+        getWeapon()->playReloadSound(this);
+        return;
+    }
+
+    if (isInAVehicle()) {
+        if (getWeapon()) {
+            getWeapon()->reload(getWeaponInfos());
+            return;
+        }
+    }
+    if (getWeapon() && getWeapon()->isGrenade()) {
+        getWeapon()->reload(getWeaponInfos());
+        if (getWeapon()->getWeaponType() == 12)
+            getWeapon()->reloadGrenade(getWeaponInfos());
+        else
+            getWeapon()->reloadMolotov(getWeaponInfos());
+        lastCombatTime = Application::GetInstance()->device__f50->timer->getTime();
+    }
+    if (isInCover() && !isBehindCover() && !isMainAnimationEnded()
+        && (getWeapon()->getWeaponType() != 14 || getWeapon()->getWeaponType() != 15))
+        return;
+    if (!isInCover()) {
+        if (!isSubAnimationEnded()) {
+            if (this)  // inferred, like the test of `this` below: GCC removes both, but retail's block order needs them
+                return;
+        }
+    }
+    if (this && isInSnipingHUD()) {
+        Application::GetInstance()->controls->exitSniping(true, false);
+    } else if (AnimationManager::getInstance()->getAnimation(animationSet, 121) > 0) {
+        coverRequested = true;
+        setAnimation2(121, 1.0f, false, 6, 125, 0);
+        getWeapon()->playReloadSound(this);
+        if (isInCover())
+            coverShotPending = true;
     }
 }
 

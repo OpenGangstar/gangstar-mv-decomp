@@ -75422,6 +75422,10 @@
           "address": "0x31683d",
           "kind": "code"
         },
+        "_ZN9Character12reloadWeaponEv": {
+          "address": "0x316b31",
+          "kind": "code"
+        },
         "_ZNK9Character14isInMeleeRangeEv": {
           "address": "0x316d71",
           "kind": "code"
@@ -75847,6 +75851,11 @@
           "address": "0x2c9031",
           "size": 20,
           "sha256": "148fbcdef41925dac174f3899c70a840b21e01cbf7103659f7cb796deb97a333"
+        },
+        "_ZN15CControlManager11exitSnipingEbb": {
+          "address": "0x2c1275",
+          "size": 92,
+          "sha256": "ab330386659b91de853f4a8b7268375f92f359f3de8fb68237edabc452a2f468"
         },
         "_ZN15CControlManager11exitVehicleEb": {
           "address": "0x2c12e1",

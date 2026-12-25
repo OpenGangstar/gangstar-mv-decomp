@@ -1,4 +1,19 @@
-# Character::reloadWeapon (0x316b30, 576 B): nonmatching
+# Character::reloadWeapon (0x316b30) research
+
+## Update 2026-12-25: matched
+
+Unit `tu-character`, 576 bytes, exact (round 31, r31-w2, 3 attempts in this visit, 7 in total). The start and the grenade part have the form of the exact `reloadWeaponImmediately()`.
+
+1. That form, with nested tests for the vehicle and for the sub animation: 568 / 576. Registers and all blocks but one agree; the `isSubAnimationEnded()` block stood in line.
+2. `this && isInSnipingHUD()`: the call in the block behind the cover test no longer cancels the call heuristic, so the `isSubAnimationEnded()` block gets 29% and goes to the end. 576 / 576, 3 differing
+   bytes: the two jumps at the end were in the other order. Neither target follows the last block, so GCC makes the edge with at least 50% the conditional jump; the return had 39%.
+3. Matched: the return is behind a second test of `this`. The edge then does not lead straight to the return at prediction time, has no early return estimate and stays at 50%.
+
+The two tests of `this` are inferred. GCC removes them; they probably come from inline helpers. The analysis below that the `isInAVehicle()` test has to run at 1727 or more was not needed: it has 1450 to 2378.
+
+## Earlier notes
+
+Character::reloadWeapon (0x316b30, 576 B): nonmatching
 
 Source: `CharacterReloadWeapon.cpp` (unit `character-reload-weapon`, removed from config).
 The best build is 572 B and has the same semantics and calls.
