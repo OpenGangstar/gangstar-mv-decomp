@@ -48,3 +48,12 @@ The saved form was rebuilt unchanged with the IRA dump. Attempts stay at 5; one 
 - Retail therefore needs 33 more on the pointer or 33 less on the loop end. The loop end would lose 64 if it were spilled outside the loop, but then the
   frame would be larger than retail's 60 bytes. A pointer that is also live at the loop entry would only draw level. No source form was found for
   either.
+
+## Round 31 (r31-w6): dumps read again, no form compiled
+
+Attempts stay at 5. The second loop is a region of its own for the allocator. There the priorities are 12832/9 = 1425 for the loop end and 12800/9 = 1422 for the
+pointer of forms 1 to 3. The 32 is the cost of the one move at the loop entry (allocator frequency 8), so it only disappears if the loop is entered less often than once in
+1000 block executions. It cannot be removed through the loop's estimate.
+
+Two things would give the pointer the higher priority and are left to try: one conflict less than the loop end, or a third reference that disappears after register allocation. A local
+`int* duration` that is also read by `start += *duration` gives the third reference, but retail loads the pointer again for that read, so this form is ruled out.
