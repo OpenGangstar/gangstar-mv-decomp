@@ -107,3 +107,27 @@ same surface test, so the test is also more probable there than the plain source
 not compiled here, because no Miami note establishes `__builtin_expect` for this function.
 
 Attempts so far: 16 (4 in this visit).
+
+## Round 31 (r31-w1): attempts 17 and 18, no better form
+
+The saved source stays attempt 14 (728 bytes, 115 different; compiled again unchanged in the present unit with the same result).
+
+| Attempt | Form | Bytes | Different |
+|---|---|---|---|
+| 17 | as 14, `s_currentUsed += 4` in an inline function | 728 | 115, the same bytes as 14 |
+| 18 | as 14, `s_currentUsed += 4` in the constructor of a local object that lives around the inner `GetHeight` call | 748 | 425 |
+
+**A way to remove the call heuristic.** Constructors and destructors contain a label at their end that is not removed when they are inlined.
+A block that has a statement in front of an inlined constructor and a call after it therefore stays split in two while the probabilities
+are set, and the call heuristic, which looks only at the first block, does not apply. In attempt 18 the surface test has 80 percent and
+the main path 4885, as asked for in round 30.
+
+**The estimate of round 30 is wrong.** A main path of 4000 or more is not enough. The two successors of the plane test in X, the test in Y
+and the test of `unknown200`, always have half the main path each, so both pass the limit of 2000 at the same time. Block
+reordering then continues with the test in Y, because it already follows in the chain. Retail continues with `unknown200`. That needs the
+edge to `unknown200` to be more probable than 50 percent, or its block to be at least a tenth colder than the test in Y, or the tests
+in Y and Z to stand later in the chain before the reordering. Float comparisons have no opcode prediction, so
+the form of `operator!=` alone does not change the first two.
+
+Next: a form that moves the tests in Y and Z to the end of the chain (for example a second test of the same condition), or one that makes the
+`if` around the ground height likelier. Attempts so far: 18 (2 in this visit).
