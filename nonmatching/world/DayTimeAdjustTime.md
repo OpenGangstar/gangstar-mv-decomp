@@ -100,3 +100,17 @@ What is left in form 11, two causes:
 Next step: the first loop as in the saved form, with the array and its 80%, and the second loop with L / e between about 4.05 and 5.2 (a latch estimate of 80.3 to 84%). Above 5.2 the pointer to
 the lengths outranks the pointer of the first loop and form 10's registers appear. No source form for such an estimate is known: a known count of 4 gives 80%, a
 visible array bound of 4 also gives 80%, and an unknown count gives 91%.
+
+## Round 34 (r34-w2): no form compiled, 11 attempts in total
+
+The saved form (25 bytes) and form 11 (28 bytes) were rebuilt unchanged with dumps. Both reproduce, and the six call targets agree with retail. One cause is left in the
+saved form (r7 and r8 in the second loop) and two in form 11, as listed above. The tools of ROUND34.md against the one cause of the saved form:
+
+- The allocator needs L - 4e > 4 in units of the block frequency divided by 10. Both loops are predicted by "loop iterations", which overrides all other estimates (80%, 8000 against
+  2000). Rounding down can add at most 3, so no change of scale (redundant tests before the loops, an early return, `if (count > 0)`) can reach it.
+- Redundant tests, flags, separate `if` statements and calls inside the loop change only blocks that are merged again; the entry and the body keep the ratio 4.
+- `do ... while` with the same count gives the same ratio (75% at the latch after the header copy). A `while` latch without a known count gives 86% or more, which is above the window of 5.2.
+- A guess of 5 iterations (83.3%, ratio 5) would fit. It needs a count that GCC cannot see and an array bound of 5, but `lengths` has 4 elements by the frame size.
+- Late inlining keeps the ratio when the count is known in the helper, and gives 91% when it is not.
+
+A next form needs a reason for 5 guessed iterations, or a pointer cost that does not depend on the ratio (one conflict less than the loop end).
