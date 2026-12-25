@@ -5170,6 +5170,10 @@
           "kind": "code",
           "address": "0x32e951"
         },
+        "_ZN9SpawnZone20GetClosestSpawnPointERKN6glitch4core8vector3dIfEEiPK11LevelObjectbbb": {
+          "kind": "code",
+          "address": "0x32ea0d"
+        },
         "_ZN9SpawnZone8PostLoadEv": {
           "kind": "code",
           "address": "0x32ed19"
@@ -5587,6 +5591,16 @@
           "size": 12,
           "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
           "plt_got": "0x674038"
+        },
+        "_ZN17GameObjectManager6isBoatEi": {
+          "address": "0x29d7f1",
+          "size": 34,
+          "sha256": "213517d89e9f47c08628994717e5cf26fcecd1d5b252e641f29e6f02d55a2439"
+        },
+        "_ZN17GameObjectManager12isHelicopterEi": {
+          "address": "0x29d82d",
+          "size": 18,
+          "sha256": "3e3288bb7b25d9387db3987b155833de529d781d095f9f922509f6fc5c9a63f5"
         }
       },
       "external_globals": {

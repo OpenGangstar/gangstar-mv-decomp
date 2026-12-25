@@ -1,5 +1,34 @@
 # SpawnZone::GetClosestSpawnPoint
 
+Update 2026-12-26: matched (round 37, r37-w5, attempts 11 to 15, 15 in total). `_ZN9SpawnZone20GetClosestSpawnPointERKN6glitch4core8vector3dIfEEiPK11LevelObjectbbb`
+(0x32ea0c, 600 bytes) stands in `src/game/world/SpawnPoint.cpp`; the whole unit `tu-spawn-point` is EXACT. The source has no statement that only steers the compiler.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 11 | kind tests in a helper that returns the record or null, one joined condition for the update | 600 | 33 |
+| 12 | form 11 with an accessor for the kind, the count written as `finish - start`, the position copied into a vector, and a downcast that keeps the update block alive | 612 | 244 |
+| 13 | form 12 with an inlined constructor in the update block | 600 | 12 |
+| 14 | form 13 with the kind tests as `(want && !is) \|\| (!want && is)` | 596 | 424 |
+| 15 | the two joined kind tests with a plain `continue`, the joined update condition, no helper, no downcast, no constructor | 600 | 0 |
+
+## Causes
+
+- `(wantBoat && !isBoat) || (!wantBoat && isBoat)` contains calls, so GCC evaluates it into a bool and tests that. Two things follow. The `want` test
+  gets 29 percent, because its arm starts with a call. And when the bool is threaded, the copy that leads to the helicopter test goes to the end
+  of the instruction chain, behind a block whose last reload is r1. Retail's reload registers r2, r0/r1, r2/r1 in the helicopter blocks show exactly that.
+- `(!best || distance < bestDistance) && (!hasCloseNeighbors || (in range))` is joined as well. All rejecting edges meet in one block of 4792. The two threaded kind tests
+  leave rejecting edges of only 158 and 79. The block that updates `best` holds only PHI copies, disappears, and is split off again when GCC
+  leaves SSA form, with what is left of 9100: 4071. Retail needs 3910 to 4500. So `bestDistance` (1105) passes `pointCount` (1090), and `best` (1218) stays below `type` (1262).
+- An inline accessor for the kind gives its value a later SSA name than `type`, which puts `type` first in the compare. The count written
+  directly gets an earlier name than the loop index, which puts the count first.
+- `vector3df searchPosition = position;` is split into scalars. They get pseudo numbers in the other order than two float locals, which settles the tie between sp+36 and sp+40.
+- The accessor stands in front of the function (`kindOf`) and is not a member. A new member of `SpawnZone` moves the declaration numbers and changes the PHI order in
+  `SpawnPoint::CreateAllSpawnInstances`.
+
+The older notes below looked for one estimate that would give the update block its frequency. The block has no estimate of its own.
+
+## History
+
 Miami `_ZN9SpawnZone20GetClosestSpawnPointERKN6glitch4core8vector3dIfEEiPK11LevelObjectbbb`,
 a 600-byte Thumb function at 0x32ea0c (GOT-free). It is a static function;
 the first bool parameter is unused.

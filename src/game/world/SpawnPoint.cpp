@@ -639,6 +639,8 @@ public:
     static bool isCop(LevelObject* object);
     static bool isCop(int metatype);
     static bool isVehicle(const LevelObject* object);
+    static bool isBoat(int metatype);
+    static bool isHelicopter(int metatype);
     void spawnNPCInVehicle(Vehicle* vehicle, int metatype);
     LevelObject* GetFirst(int kind);
 
@@ -899,6 +901,7 @@ public:
     static void Add(SpawnZone* zone);
     static void Remove(SpawnZone* zone);
     static void PostLoadAll();
+    static SpawnPoint* GetClosestSpawnPoint(const vector3df& position, int type, const LevelObject* object, bool unused, bool wantBoat, bool wantHelicopter);
     static void GetAllSpawnZones(SpawnZoneVector& zones);
     static void GetVisibleSpawnZones(SpawnZoneVector& zones);
     void PostLoad();
@@ -1962,6 +1965,54 @@ void SpawnZone::GetAllSpawnZones(SpawnZoneVector& zones)
 {
     for (SpawnZone** it = gSpawnZones.begin(); it != gSpawnZones.end(); ++it)
         zones.push_back(*it);
+}
+
+// Inferred: the operand order of the kind test in GetClosestSpawnPoint shows an inline accessor.
+static inline int kindOf(const SpawnPoint* point) { return point->kind; }
+
+// Returns the spawn point of the given kind that is closest to a position, or null. For boats and helicopters
+// only a point that spawns (or does not spawn) one is taken, as the caller asks.
+SpawnPoint* SpawnZone::GetClosestSpawnPoint(const vector3df& position, int type, const LevelObject* object,
+    bool, bool wantBoat, bool wantHelicopter)
+{
+    GameVectorBase<SpawnZone*> zones;
+    GetAllSpawnZones(reinterpret_cast<SpawnZoneVector&>(zones));
+
+    vector3df searchPosition = position;
+    searchPosition.Z = 0.0f;
+    vector3df objectPosition = const_cast<LevelObject*>(object)->getPosition();
+    objectPosition.Z = 0.0f;
+
+    SpawnPoint* best = 0;
+    float bestDistance = 0.0f;
+    const unsigned int zoneCount = zones.size();
+    for (unsigned int i = 0; i < zoneCount; ++i) {
+        SpawnZone* zone = zones.start[i];
+        if (kindOf(zone) != type)
+            continue;
+        const unsigned int pointCount = zone->roadBlocks.finish - zone->roadBlocks.start;
+        for (int j = 0; j < pointCount; ++j) {
+            SpawnPoint* point = reinterpret_cast<SpawnPoint*>(reinterpret_cast<const SpawnPointInfo&>(zone->roadBlocks.start[j]).owner);
+            if (type == 17) {
+                if ((wantBoat && !GameObjectManager::isBoat(zones.start[i]->peekSpawnedMetatype(reinterpret_cast<const SpawnPointInfo&>(zone->roadBlocks.start[j]))))
+                    || (!wantBoat && GameObjectManager::isBoat(zones.start[i]->peekSpawnedMetatype(reinterpret_cast<const SpawnPointInfo&>(zone->roadBlocks.start[j])))))
+                    continue;
+                if ((wantHelicopter && !GameObjectManager::isHelicopter(zones.start[i]->peekSpawnedMetatype(reinterpret_cast<const SpawnPointInfo&>(zone->roadBlocks.start[j]))))
+                    || (!wantHelicopter && GameObjectManager::isHelicopter(zones.start[i]->peekSpawnedMetatype(reinterpret_cast<const SpawnPointInfo&>(zone->roadBlocks.start[j])))))
+                    continue;
+            }
+            const vector3df pointPosition = vector3df(point->position.X, point->position.Y, 0.0f);
+            const float distance = (searchPosition - pointPosition).getLengthSQ();
+            const float objectDistance = (int)(pointPosition - objectPosition).getLengthSQ();
+            if ((!best || distance < bestDistance)
+                && (!point->hasCloseNeighbors(object) || (objectDistance < 10000.0f && objectDistance > 0.0f))) {
+                bestDistance = distance;
+                best = point;
+            }
+        }
+    }
+    best->hasCloseNeighbors(object);
+    return best;
 }
 
 void SpawnZone::GetVisibleSpawnZones(SpawnZoneVector& zones)
