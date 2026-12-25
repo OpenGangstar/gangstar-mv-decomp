@@ -2576,6 +2576,69 @@ void DestructibleInfo::Hit()
         ->Hit();
 }
 
+// Inferred only from the branch estimates that retail's block order needs; retail holds no code for
+// it. The empty event is a call until late inlining removes it.
+template <typename T>
+struct PhysicTrace {
+    static void event() {}
+};
+extern template struct PhysicTrace<int>;
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+// Inferred helper. Its separate false returns keep the result a flag until GCC threads the jumps,
+// which leaves the block that reads the second index with the frequency of the null test alone.
+// Retail's block order in arrange needs that. The name and the null test are ours.
+static inline bool hasBatchSegment(const PhysicsBodyData* data)
+{
+    if (!data)
+        return false;
+    if (data->segmentIndex == -1)
+        return false;
+    return true;
+}
+
+// Orders a shape pair as (moving shape, capping shape). The capping shape is the first one with
+// a batch segment, if that segment has type 6; without one, or without a moving owner, both are
+// null. The two trace calls are inferred: they leave no code, but retail's block order needs the
+// estimate of the first one and its registers that of the second one.
+std::pair<b2Shape*, b2Shape*> CappingCollisionManager::arrange(b2Shape* first, b2Shape* second)
+{
+    const PhysicsBodyData* data1 = static_cast<const PhysicsBodyData*>(first->GetBody()->GetUserData());
+    const PhysicsBodyData* data2 = static_cast<const PhysicsBodyData*>(second->GetBody()->GetUserData());
+    if (!data1 || !data2) {
+        trace(PhysicTrace<int>::event);
+        return ShapePair(0, 0);
+    }
+    intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+    b2Shape* capping;
+    const SSegmentExt* segment;
+    if (hasBatchSegment(data1)) {
+        capping = first;
+        segment = mesh->getExt(data1->segmentIndex);
+    } else {
+        trace(PhysicTrace<int>::event);
+        if (!hasBatchSegment(data2))
+            return ShapePair(0, 0);
+        capping = second;
+        segment = mesh->getExt(data2->segmentIndex);
+    }
+    if (segment->type != 6)
+        return ShapePair(0, 0);
+    LevelObject* owner = data1->owner;
+    if (!owner) {
+        if (!data2->owner || !GameObjectManager::isCharacter(data2->owner))
+            return ShapePair(0, 0);
+        owner = data2->owner;
+        first = second;
+    }
+    if (!owner)
+        return ShapePair(0, 0);
+    return ShapePair(first, capping);
+}
+
 bool CappingCollisionManager::isGoodPair(b2Shape* first, b2Shape* second)
 {
     std::pair<b2Shape*, b2Shape*> arranged = arrange(first, second);
@@ -2693,18 +2756,6 @@ float ManagedBroadPhasePair::PointCollisionDistance(vector3df point)
     }
     const vector3df normal = ab.crossProduct(ac).normalize();
     return normal.dotProduct(point - center);
-}
-
-// Inferred only from the branch estimates that retail's block order needs; retail holds no code for
-// it. The empty event is a call until late inlining removes it.
-template <typename T>
-struct PhysicTrace {
-    static void event() {}
-};
-extern template struct PhysicTrace<int>;
-static inline void trace(void (*event)())
-{
-    event();
 }
 
 // Inferred helper. Its two false returns and the test of its result stay separate until GCC threads

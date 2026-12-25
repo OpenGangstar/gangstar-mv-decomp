@@ -40,7 +40,7 @@ No credit. Uses the PhysicAttributes.cpp class views plus:
   `ManagedBroadPhasePair`
 - `static CCustomBatchGridSceneNode* GS3DStuff::s_batchSceneNode`, whose batch mesh is an
   `intrusive_ptr<BatchMesh>` at +0x12c, read through `getBatchMesh()`
-- `BatchMesh::getSegmentExt` as in CappingArrange.md
+- `BatchMesh::getSegmentExt` as in CappingCollisionManager-arrange-research.md
 
 Measured diff: 468 code bytes against 468, 167 normalized lines, block layout and one
 register. After the second box comparison retail falls through to the shared
