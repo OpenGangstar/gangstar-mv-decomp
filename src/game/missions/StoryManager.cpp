@@ -83,6 +83,7 @@ public:
     static signed char s_type[];
 
     bool isEnabled() const;
+    void showHighlight(int mode);
 
     UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
     UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
@@ -95,7 +96,9 @@ public:
     UNOBSERVED_SLOT(26) UNOBSERVED_SLOT(27) UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29)
     UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
     virtual int getMaxHealth() const;            // +128
-    UNOBSERVED_SLOT(33) UNOBSERVED_SLOT(34) UNOBSERVED_SLOT(35) UNOBSERVED_SLOT(36)
+    UNOBSERVED_SLOT(33)
+    virtual bool isDead() const;                 // +136
+    UNOBSERVED_SLOT(35) UNOBSERVED_SLOT(36)
     UNOBSERVED_SLOT(37) UNOBSERVED_SLOT(38) UNOBSERVED_SLOT(39) UNOBSERVED_SLOT(40)
     UNOBSERVED_SLOT(41) UNOBSERVED_SLOT(42) UNOBSERVED_SLOT(43) UNOBSERVED_SLOT(44)
     UNOBSERVED_SLOT(45) UNOBSERVED_SLOT(46) UNOBSERVED_SLOT(47) UNOBSERVED_SLOT(48)
@@ -177,6 +180,7 @@ public:
 
 class Character : public LevelObject {
 public:
+    bool isKnockedOut() const;
     bool hasStateFlags(unsigned int mask) const { return (stateFlags & mask) == mask; }
 
     unsigned char unknown40[1400 - 40];
@@ -354,11 +358,14 @@ public:
     void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
                             bool atEnd);
 
-    void erase(T* position)
+    T* begin() { return start; }
+
+    T* erase(T* position)
     {
         if (position + 1 != finish)
             __copy_trivial(position + 1, finish, position);
         --finish;
+        return position;
     }
 
     T* start;
@@ -434,6 +441,7 @@ public:
     void removeEscapeTarget(const LevelObject* object);
     void addHitTarget(LevelObject* object);
     void removeHitTarget(LevelObject* object);
+    void updateHitList(bool keepKnockedOut);
 
     static int s_bribeTimer;
     static StoryManager* s_instance;
@@ -647,6 +655,37 @@ void StoryManager::setup()
 {
     if (!s_instance)
         s_instance = new (STORY_MANAGER_FILE, 60, 1) StoryManager();
+}
+
+// Drops the targets that are gone, dead or, unless they are to be kept, knocked out.
+void StoryManager::updateHitList(bool keepKnockedOut)
+{
+    LevelObject** it = hitTargets.begin();
+    while (it != hitTargets.end()) {
+        LevelObject* target = *it;
+        bool remove = false;
+        if (!target->isEnabled()) {
+            remove = true;
+        } else if (GameObjectManager::isVehicle(target)) {
+            Vehicle* vehicle = static_cast<Vehicle*>(target);
+            if (vehicle->unknown901
+                || (GameObjectManager::isBoat(target) && target->isInState(149))
+                || vehicle->unknown292)
+                remove = true;
+        } else if (target->isDead()
+            || (GameObjectManager::isCharacter(target) && !keepKnockedOut
+                && static_cast<Character*>(target)->isKnockedOut())) {
+            remove = true;
+        }
+
+        if (remove) {
+            target->showHighlight(-1);
+            CHudManager::displayOnMinimap(target, false, true);
+            it = hitTargets.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void StoryManager::addEscapeTarget(LevelObject* object, int value)

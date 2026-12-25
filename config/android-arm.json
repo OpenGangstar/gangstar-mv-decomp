@@ -24136,6 +24136,10 @@
           "address": "0x2ce2d5",
           "kind": "code"
         },
+        "_ZN12StoryManager13updateHitListEb": {
+          "address": "0x2ce339",
+          "kind": "code"
+        },
         "_ZN12StoryManager15addEscapeTargetEP11LevelObjecti": {
           "kind": "code",
           "address": "0x2ce469"
@@ -24207,6 +24211,11 @@
           "address": "0x2b693d",
           "size": 84,
           "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
+        },
+        "_ZN11LevelObject13showHighlightEi": {
+          "address": "0x2a1cd1",
+          "size": 292,
+          "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
         },
         "_ZN13ScriptManager11getInstanceEv": {
           "address": "0x308d89",
@@ -24377,6 +24386,11 @@
           "address": "0x29f721",
           "size": 8,
           "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "_ZNK9Character12isKnockedOutEv": {
+          "address": "0x30c85d",
+          "size": 8,
+          "sha256": "40ea8656bec814197be10fb1eb69710474c6ff2ba7c2fbbea22a3c42eeb24784"
         },
         "_ZdlPv": {
           "address": "0x281425",

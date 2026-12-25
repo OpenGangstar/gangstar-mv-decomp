@@ -1,4 +1,19 @@
-# StoryManager::updateHitList (0x2ce338, 208 B) - nonmatching
+# StoryManager::updateHitList (0x2ce338, 208 B)
+
+## Update 2026-12-25 (r30-w8): matched
+
+`src/game/missions/StoryManager.cpp`, unit `tu-story-manager`, 2 more forms (12 in total).
+
+- Form 11: `bool remove = false;` and `remove = true;` in the arms, where form 8 assigned the whole condition. Same 208 bytes,
+  still the two swapped compares. The two `||` temporaries now take low SSA versions, and `pre` reuses one of them for the
+  finish of the loop header (3, against 1 for the position).
+- Form 12: the same text at the function's address order in the file (after `setup`). The declaration numbers move, so
+  the header PHIs are numbered in another order: the position gets 3 and the renamed finish gets 1. Exact.
+
+The match therefore depends on the declaration numbers before this function. After adding or removing declarations above it in
+StoryManager.cpp, check the whole unit again.
+
+The history below is from before the match; the patch it names was removed (see Git history).
 
 addHitTarget (0x2ce5b0) matched on 2026-12-25: see docs/matches/StoryManager-addHitTarget-research.md.
 
