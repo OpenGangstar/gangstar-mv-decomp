@@ -115,3 +115,35 @@ seen here, because attempt 9 with two callers was accepted.
 
 Next: none of the saved bodies of UpdateManagedBroadPhase and ShouldCollide moves the point before `PointCollisionDistance`, so no
 further caller is known. Attempts so far: 12 (2 in this visit).
+
+## Round 32 (r32-w12): attempts 13 to 15, the late inlined helper is confirmed by a diagnostic build
+
+The saved form was rebuilt unchanged: 464 bytes against 472, 177 different. `callees.py`: 26 of 26 calls; the only difference is the last
+comparison, `__aeabi_fcmpge` here and `__aeabi_fcmple` in retail (difference 2 of round 29).
+
+- Attempt 13: one result variable instead of early returns, positive conditions, an inferred `isWater(segment)`, plain
+  `vector3df(0.0f, 0.0f, z)` offsets and a float `top`: 472 bytes, 301 different. An edge that goes straight to the return block gets 39% in this
+  form too, so the last part of the arm without flagC is inline again. The last comparison has retail's operand order here.
+- Attempt 14: attempt 8 with both sums and calls in an inline member
+  `float raisedDistance(const vector3df& position, float height) { return PointCollisionDistance(position + vector3df(0.0f, 0.0f, height)); }`
+  and two extra dummy callers: 472 bytes, 282 different. Four callers are not enough, the helper is inlined early.
+- Attempt 15, **diagnostic only**: the same with seven dummy callers (nine in all). The helper is now inlined after the profile pass: 468
+  bytes, 183 different, but the instruction sequence is retail's except for one `adds`. Both arms get 71% for `return false`, the block order is retail's,
+  and the height is computed before the sums. The byte count is high only because of shifted literal offsets and one register.
+  The dummy callers have no basis in retail, so this form is not saved as source.
+
+So the helper of round 30 exists, and only two differences remain with it:
+
+1. The last comparison. PRE gives the merged `boxB.MinEdge.Z` a recycled SSA name, and `fold` puts the lower version first. In the saved form it
+   is 170 against 88, in attempt 13 it is 72 against 93. The number of names released before PRE decides it.
+2. The pointer to `position` is r5 instead of r7, which moves r6 and r7 one place. The allocator gives it r5 because the PIC pointer (r5) is dead by
+   then. Retail would choose r7 if the PIC pointer were still live there, or if this pointer had a lower priority than the box values
+   (826 against 426 now). Which one it is, is not known.
+
+Why the early inliner refuses the helper in retail is open. Generic snippets give the rule: inlining this body grows the caller by 7
+instructions, and the function is refused only if this growth over all callers is larger than the body. That needs five or more callers
+or a larger body. Retail has only the two calls here with a moved point (the other callers of `PointCollisionDistance` pass
+the position unchanged). A helper with a larger body, part of which folds away after inlining (for example an optional
+argument), would be refused with two callers. Helpers that only build the sum are always inlined early (nine spellings tested).
+
+Next: find evidence for the larger body, then check 1 and 2 again. Attempts so far: 15 (3 in this visit).

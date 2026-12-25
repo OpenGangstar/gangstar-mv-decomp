@@ -127,3 +127,6 @@ Remaining differences, in the order of the function:
    the car roof part has the box edges in other registers. Retail reads the box of the scene node completely before the `getAABB` call.
 
 Next step: find what lowers the flow in point 2, then points 3 to 5 in the same form.
+
+Call targets (round 32, `callees.py` on the saved form): 94 in retail, 95 here. `GameObjectManager::isProjectile` is called 3 times in retail and
+4 times here. That is a duplicated block, not a wrong function.

@@ -140,3 +140,5 @@ body never gets more than the frequency of its call. No form is predicted to rea
 
 Round 31, 2026-12-25 (r31-w1): no attempt used (5 in total). The patch (same form) was adapted to the present unit, with the member names of
 the matched `DestructibleInfo::update`. It gives the same 3212 bytes with 2320 different.
+
+Call targets (round 32, `callees.py` on the saved form): 121 of 121, no difference.

@@ -130,3 +130,5 @@ Causes that remain, from the simulator and the dumps:
 
 Next step: find a member or helper with side effects that is called in all three places and
 expands to nothing. Without it, another rearrangement of the conditions is not worth an attempt.
+
+Call targets (round 32, `callees.py` on the saved form): 88 of 88, no difference.
