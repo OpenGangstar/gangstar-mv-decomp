@@ -1,4 +1,25 @@
-# DP_Default::onKeyboardInput (0x371770, 2180 B): near match
+# DP_Default::onKeyboardInput (0x371770, 2180 B)
+
+## Update 2026-12-25: matched (r31-w8, three attempts in this visit)
+
+`tu-debug-console` selects the function, and the linked bytes equal retail. The earlier count was unknown ("at least" six and four snippets).
+
+The simulator gave retail's whole block order for the graph of the saved form with two changes: one switch edge slot in front of `'0'`
+is freed, so that the last case (`'o'`) moves into it, and case `'J'` is slightly less frequent than the other cases.
+
+1. **Form 1** (2180 bytes, 87 differing): an empty case with a value below `'0'`, and `if (player)` around the body of case `'J'`.
+   GCC drops the edge of an empty case because it equals the default and moves the last edge into the gap. The test of `player` folds, since the
+   function has returned already for a null pointer, but it runs through the profile pass and lowers the frequency by rounding. This gives all 30 blocks
+   retail's order.
+2. **Form 2** (79 differing): case `'E'` moved behind `'S'` in the source. This gives the r2/r3 rotation of the reloads of `released`.
+3. **Form 3** (0 differing): the test of case `'A'` has a fourth term, `!isMovingLeftward`, which was set to false just before and folds.
+   Without it the third test is the last one in front of a call and gets 29%; GCC then inverts the branch and adds a jump to the shared
+   `move(0, 0)`. With it the third test leads to another test, gets 61% and keeps retail's `beq`/`b` pair.
+
+Inferred, because retail shows only their effect: the empty case (its key value is unknown), `if (player)` in case `'J'`, and the fourth term in case `'A'`.
+The source has a comment at each. The members' `.bss` flag `screenshotMode` is placed through `local_data`, and the function's statics are uncredited.
+
+The older notes follow.
 
 - Source: `DPDefaultKeyboard.cpp`, the whole `DebugConsole.cpp` translation unit with this member
   added. Build it as `src/game/core/DebugConsole.cpp` with the flags of unit `tu-debug-console`.
