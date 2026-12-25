@@ -1,21 +1,19 @@
-# CLowResCitySceneManager::drawAllWater and CCustomSceneManager::drawAll: nonmatching
+# CCustomSceneManager::drawAll (0x2d9908, 2,364 bytes): nonmatching
 
-| Function | Address | Retail | Ours (form 11) | Differing bytes |
-| --- | --- | ---: | ---: | --- |
-| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | none in form 21 (object comparison, not linked, see "Round 31") |
-| `drawAll` | 0x2d9908 | 2,364 B | 2,368 B (literal pool padding included) | 10 |
+`CLowResCitySceneManager::drawAllWater` (0x2d941c, 1,260 bytes) is matched since round 34 with form 33, see
+`docs/matches/CLowResCitySceneManager-drawAllWater-research.md`. Both functions were compiled together, so this note keeps the history of both.
 
-Attempts: 31 for each function (both were compiled together; 12 before round 30, 18 before round 31, 23 before round 32,
-25 before round 33). All results are
-unlinked object comparisons from `tryunit --measure`. Neither function is credited.
+| Form | `drawAll` | Differing bytes | Where |
+| --- | ---: | ---: | --- |
+| 11 (best) | 2,364 B (2,368 with the padding of the literal pool) | 10 | `CustomSceneManagerDrawAll.patch` |
+| 33 | 2,364 B | 964 | in the unit, as an uncredited `open_extras` entry |
+
+Attempts for `drawAll`: 33 in total. Neither form is credited.
 
 `CustomSceneManagerDrawAll.patch` holds form 11, see "Round 29". It applies to
 `src/game/rendering/CCustomSceneManager.cpp` and to the unit's flags and symbols in
-`config/android-arm.json`, as they stand at b2bdab58. The patch
-changes `-finline-limit` from 72 to 80, `-fdata-sections` to `-fno-data-sections`, and
-marks the `CLowResCitySceneManager` destructor `noinline`. With form 6 every function that
-the unit already selects still measured zero non-relocation differences; with form 11 only `setOcean` was checked. The unit was
-not linked in this state.
+`config/android-arm.json`, as they stand at b2bdab58, not to today's source. A match of `drawAll` has to keep `drawAllWater` and the
+library functions of the unit exact, so a new form should start from today's source.
 
 ## What settled the shape
 
@@ -220,7 +218,7 @@ functions (362, 572, 164 and 200 bytes, retail 354, 556, 166 and 196) still have
 
 ## Round 33 (r33-w8, 2026-12-25): forms 26 to 31, 31 attempts in total
 
-`CustomSceneManagerDrawAllWater.patch` holds form 30, the best base for linking `drawAllWater` on its own. It applies to the source at
+Form 30 was the best base for linking `drawAllWater` on its own (its patch was removed after the match). It applied to the source at
 82adaff0 and needs `-finline-limit=80` (72 today; the evidence is in rounds 21 to 31). The other two patches are unchanged. All results
 are object comparisons. Nothing was linked and neither function is credited.
 
@@ -265,13 +263,7 @@ be emitted at all (declared only and bound to retail's copy).
 - Snippet results for the two `operator<`: `boost::intrusive_ptr<video::CMaterial>` in place of the `const` pointer gives
   `STransparentNodeEntry` its 196 bytes (8 lines differ in the best form) and `SDefaultNodeEntry` 162 or 164 of 166.
 
-### Next step
+## Round 34 (r34-w8, 2026-12-25): forms 32 and 33
 
-1. Form 30 with the assignment above. Keep both `_M_erase` defined, so that the release keeps its second caller, and declare only
-   `_M_insert_overflow_aux` and `_M_fill_insert_aux` of the transparent list. Write the source path, "drawn" and
-   "Allow_ZWrite_On_Transparent" as named arrays with their own `.rodata` sections; retail has them at 0x5bb24c, 0x5bb2a0 and 0x5bb2a8.
-   Round 31 saw two instructions change places with the path as a named array, so check +0x200. This form has not been compiled.
-2. If `drawAllWater` stays exact and both `_M_erase` are exact, run `python -m tools.got_generic suggest`. List the exact library functions
-   in `library_comdats`, the clones in `local_extras` and drawAll in `open_extras`. `.bss` grows from 36 to 60 bytes, for the guard at
-   0xaa56b0 and `visibility` at 0xaa56b4.
-3. Leave the import `CMaterial::getHashCode` undeclared: only the clones use it.
+These two forms were made for `drawAllWater`, which is matched with form 33. `drawAll` has 2,416 bytes in form 32 and 2,364 bytes with 964
+differing ones in form 33.
