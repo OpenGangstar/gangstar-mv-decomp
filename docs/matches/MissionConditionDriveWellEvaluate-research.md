@@ -1,4 +1,18 @@
-# MissionConditionDriveWell::evaluate (0x2e5d50, 636 bytes) - nonmatching
+# MissionConditionDriveWell::evaluate (0x2e5d50, 636 B): matched
+
+## Update 2026-12-25: matched (r31-w6, attempt 8)
+
+The function is now in `src/game/missions/MissionConditionDriveWell.cpp` and selected in `tu-mission-condition-drive-well`.
+
+The change against the earlier form: `s_hudManager` is declared as a constant pointer (`static CHudManager* const s_hudManager`), as other matched units have it, and the first two calls
+read it directly, without the local `hud`. All 636 bytes agree. The prologue then keeps the vehicle in r6 and the HUD manager in sl, as in retail. The earlier note had
+the condition (the HUD manager must be cheaper than the table offset); a constant pointer lowers the memory cost of the value that holds it, see
+`Mission-start-research.md`. The constructor and the destructor keep their local pointers and stay exact.
+
+`evaluate` is the key function of the class, so the object now also emits the vtable. It is declared in `extra_definitions` and `comdat_referrers`, and its 32 bytes and its
+relocations equal retail's.
+
+## Earlier research: MissionConditionDriveWell::evaluate (0x2e5d50, 636 bytes) - nonmatching
 
 Source: `MissionConditionDriveWellEvaluate.cpp`. The size is 636 against 636. The only instruction
 differences are in the prologue: retail keeps the HUD manager in sl and the vehicle in r6
