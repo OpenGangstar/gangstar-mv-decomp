@@ -98,6 +98,7 @@ inline int Character::isWatchedCharacterAttackingEnemy() const
 }
 
 // 0x31a81c, 6392 bytes
+// The tests of `this` in cases 22, 57 and 123 and in hasVisibleGun() are inferred: GCC removes them, but they set the block frequencies.
 int Character::getProperty(int property) const
 {
     int value;
@@ -153,7 +154,7 @@ int Character::getProperty(int property) const
         value = hasGun();
         break;
     case 18:
-        value = getWeapon() && getWeapon()->isGun() && getWeapon()->isVisible();
+        value = hasVisibleGun();
         break;
     case 19:
         value = getWeapon()
@@ -166,10 +167,10 @@ int Character::getProperty(int property) const
         value = getWeapon()->hasAmmo((WeaponInfos*)getWeaponInfos());
         break;
     case 22:
-        value = getWeapon()
+        value = getWeapon() && this
             && (firesInBursts()
                     ? canBurst()
-                    : (getWeapon()->isProjectile() ? getWeapon()->isReady(unknown1732 * 0.25f)
+                    : this && (getWeapon()->isProjectile() ? getWeapon()->isReady(unknown1732 * 0.25f)
                                                    : getWeapon()->isGun() && getWeapon()->isReady(unknown1732)));
         break;
     case 23:
@@ -305,11 +306,12 @@ int Character::getProperty(int property) const
         break;
     case 57:
         value = target
+            && (this && (this && (this
             && ((GameObjectManager::isCharacter(target) && static_cast<Character*>(target)->unknown1452)
                 || GameObjectManager::isCritter(target))
             && (!static_cast<Character*>(target)->isCurrentPlayer()
                 || (CHudManager::s_hudManager->isInWalkHud()
-                    && !Application::GetInstance()->controls->isInTransition()));
+                    && !Application::GetInstance()->controls->isInTransition())))));
         break;
     case 58:
         value = onFire;
@@ -488,9 +490,9 @@ int Character::getProperty(int property) const
         value = target ? getClosestVehicleFrom(false) != 0 : taggedVehicle != 0;
         break;
     case 123:
-        value = target && GameObjectManager::isCharacter(target)
+        value = target && (this && GameObjectManager::isCharacter(target)
             && static_cast<const Character*>(static_cast<Character*>(target))->isDriving()
-            && static_cast<Character*>(target)->hasFinishedEnteringVehicle();
+            && static_cast<Character*>(target)->hasFinishedEnteringVehicle());
         break;
     case 124:
         value = b1149;

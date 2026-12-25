@@ -15,7 +15,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
-| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 10 |
+| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | 234, order of 2 tail block groups | 16 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
 | `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 
@@ -357,3 +357,70 @@ since round 25. Its last difference was the order of seven stack slots, which de
     leaves the lower frequency. The block must come below 450 (half of the 900 of the entry). Two folded pointer tests give about 454 to 570, so this needs an unlikely number of them.
 - `grabAllInOne`: no attempt, total 7. The IRA dump of the best form was read. Ours colours `info` first (r5), then the count (r6), with the start of the vector in r1, the GOT offset in r0 and the doubled
   index in ip. Retail has the count in r5, `info` in r6, the doubled index in r0, the GOT offset in r8 and the start in ip, and uses r1 for nothing across the loop. No source form that predicts this order was found.
+
+### `getProperty` (0x31a81c), 6 attempts, total 16, parked with one precise next form
+
+The saved form is now attempt 12: 6392 / 6392, 234 differing bytes (627 before). It needs `declarations-7.patch`, made against `Character.cpp` of commit 7ce9d613. Every instruction
+has a counterpart, and only the zero block of case 22 and the last blocks of case 171 are in another place. Block numbers below are those of the RTL dump. The bb-reorder simulator gives our order exactly for every form.
+
+What the attempts proved:
+
+- Case 18 as an inline member with `if (!getWeapon()) return false;` and a folded test of `this` before `isGun()` has 40 in its second block and 12 in its third. Case 123 as
+  `target && (this && isCharacter(target) && ...)` has 38 and 11. With these two, cases 18, 30, 44, 104 and 123 are all in retail's place.
+  `target && this && ...` without the brackets does not work, because the front end joins two simple tests into one.
+- Case 57 needs less than the `isGun()` block of case 22 in its `isCritter()` block. One folded test of `this` behind `target` gives 11, enough when `isGun()` has 13.
+- Case 22 needs 33 to 41 in its zero block. That block is made when GCC leaves SSA form, and its frequency is 65 minus the blocks that assign a call result: `canBurst()`, the
+  first `isReady()` and the second `isReady()`. It is not the sum of its edges, as the notes above assumed.
+- With one early return for each case (first test 78.3%, `isGun()` 13, second `isReady()` 5) the zero block is 65 - 13 - 5 - `canBurst()`, so the `canBurst()` block has to have 6 to 14.
+- The `canBurst()` block stands behind the join of the `isAutomatic() || isInAVehicle()` result. All edges into that join are threaded in `vrp1`. The join is reused for the target of its first
+  edge and keeps the frequency of that edge only; the other target gets a copy with the sum. First edge `isAutomatic()` true: 36, zero block 11. First edge "neither": 44, zero block 3.
+  First edge `isInAVehicle()` true: 8, zero block 39, and the simulation then gives retail's order for all 308 blocks.
+
+| Attempt | Case 22 | Result | `canBurst()` / zero block |
+|---|---|---|---|
+| 11 | saved form, `this` before `isGun()`; 123 without brackets | 6416 / 6392, 4196 | 32 / 23 |
+| 12 (saved) | saved form, `this` before and inside the conditional; three tests in case 57 | 6392 / 6392, 234 | 27 / 26 |
+| 13 | member with early returns; `firesInBursts()` as `if (automatic) return true; if (!vehicle) return false; return true;` | 6392 / 6392, 688 | 36 / 11 |
+| 14 | the same, `firesInBursts()` as `if (!automatic) { if (vehicle) return true; return false; } return true;` | 688 | 36 / 11 |
+| 15 | in the case itself, `bool bursts = true; if (!automatic) { if (!vehicle) bursts = false; } else { bursts = true; }` | 688 | 44 / 3 |
+| 16 | in the case itself, `if (!automatic) { if (vehicle) bursts = true; else bursts = false; } else { bursts = true; }` | 688 | 44 / 3 |
+
+Order of the edges, read from the CFG dumps: in a helper that is inlined, the edges follow the order of the blocks in the helper, so `isAutomatic()` always comes first. In the function itself the `then` branch of the nested
+`if` ends in a jump that is resolved later, so its edge comes last, and the edge of the `else` branch comes first. Removing a block that only sets a constant keeps the place of its edge.
+
+Next attempt (17), not compiled because the visit limit of 6 was reached. It is attempt 16 with the inner `if` turned round, so that the `else` branch is `bursts = true`. Expected 0 differing bytes.
+Cases 18, 57 (one test of `this`) and 123 are as described above, `firesInBursts()` is not used, and case 22 is:
+
+```cpp
+        {
+            bool ready = false;
+            if (getWeapon()) {
+                bool bursts;
+                if (!getWeapon()->isAutomatic()) {
+                    if (!isInAVehicle())
+                        bursts = false;
+                    else
+                        bursts = true;
+                } else {
+                    bursts = true;
+                }
+                if (bursts)
+                    ready = canBurst();
+                else if (getWeapon()->isProjectile())
+                    ready = getWeapon()->isReady(unknown1732 * 0.25f);
+                else if (getWeapon()->isGun())
+                    ready = getWeapon()->isReady(unknown1732);
+            }
+            value = ready;
+        }
+```
+
+```cpp
+    case 57:
+        value = target
+            && (this && ((GameObjectManager::isCharacter(target) && static_cast<Character*>(target)->unknown1452)
+                || GameObjectManager::isCritter(target))
+            && (!static_cast<Character*>(target)->isCurrentPlayer()
+                || (CHudManager::s_hudManager->isInWalkHud()
+                    && !Application::GetInstance()->controls->isInTransition())));
+```
