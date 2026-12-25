@@ -5,8 +5,8 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 `CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
 `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
 of the file that has `InitAllInOnes`. `declarations-4.patch` adds the
-declarations for `pollForCover`, which was compiled just before `Character::leaveCover`. `declarations-5.patch` does the
-same for `Update`. Each of the two applies to the selected file, not on top of the other patches. `declarations-6.patch` adds the declarations for
+declarations for `pollForCover`, which was compiled just before `Character::leaveCover`; it
+applies to the selected file, not on top of the other patches. `declarations-6.patch` adds the declarations for
 `getClosestVehicleFrom`, `canMoveInCover` and `moveOutOfVehicle`, also on the selected file. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
 declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave those out of the patches. "Differing" counts non-relocation bytes that differ from retail.
 
@@ -15,7 +15,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
-| `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 
 ## Remaining differences
 
@@ -65,50 +64,15 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   `canMoveInCover` declaration, put the unit's own `operator+` and `operator-` for `b2Vec2` before their first use, and add
   the `GS3DStuff` part by hand. In that copy `getCoverPoint` changed by 3 bytes; which of these edits causes it was not tested.
   Next idea: compare the loop's stack slots again on the new form, above all the slot of the shape count (sp+0x20).
-- `Update`: the size and the stack frame are the same as in retail, and about 90% of the instruction sequence
-  agrees when registers are ignored. The preserved source is the third of five forms.
-  What still differs:
-  - Retail places the `coverLocked` block (`isReadyToShoot`, `shoot(false)`) in the main path. Ours is far away,
-    because the compiler expects a branch to a block with a call to be taken only 29% of the time.
-  - In the fade code, retail places the test against 254 far away. Ours follows the test against zero.
-  - In the distance test for cover, retail keeps the result of `isCurrentPlayer()` in r6 and also uses it as the
-    zero in the block that leaves cover. Ours spills it, because that block has a low estimated frequency.
-  - The order of several blocks at the end, the load of `s_weaponManager`, and a few reload registers. Some of these
-    follow from the points above. With the r6 allocation in place, the first `setAnimation2` call is identical.
-  Findings (the control flow and call arguments were cross-checked with the Ghidra decompiler; offsets, constants,
-  stack slots and block order come from the listing, the rest from compiler dumps):
-  - The four tests of `0x4000`, `0x2000` and `isInSnipingHUD()` must be one inline helper that returns `bool`.
-    The same holds for the two shadow tests and for the weapon types 14 and 15. Written out, the blocks move.
-  - The fade value needs `if (alpha < 0) ... else if (alpha >= 255)`. A nested conditional folds to a minimum and loses
-    the test. `core::clamp` with literal arguments leaves the literals in memory.
-  - The zero vector for `canSeeLevelObject` is a named local in `Update`, and it shares its slot with `position` in the
-    cover test. This works only when `targetPosition` is a compiler temporary, here bound to a const reference.
-    The original source for that is not known.
-  - `__builtin_expect` around the whole `coverLocked && isReadyToShoot()` has no effect. On each operand it moves the block
-    into the main path, but the preceding `canSeeLevelObject` block then moves away.
-  - `__builtin_expect` on the distance test gives the bool r6 as in retail, but moves the leave block into the main
-    path. Retail has it at the end of the function. A likelihood between 29% and 99% seems to be needed for both tests.
-  - Limiting the fade value through nested conditionals that return `const T&` was compiled in the fifth form.
-    It was not isolated from the other two changes.
-  - Not tried here: a `switch` on the bool with a single case. GCC gives switch edges even probabilities, so the call
-    heuristic does not apply. `WeaponManager::swapWeapon` matched with `switch (weapon->isDouble())`, which keeps a block
-    with a call in the main path without `__builtin_expect`. That is within the 29% to 99% range needed for the
-    `coverLocked` and distance tests. It does not explain the block order at the end or the reload registers. The saved
-    source was not recompiled to check this.
-  One attempt is left. It was not used on 2026-12-25: no form follows from the dumps for the 29% to 99% range above.
+- `Update`: matched in round 32, see `docs/matches/CharacterUpdate-research.md`.
 - `bindAnimation`: matched in round 25.
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
 
-Round 18 rebuilt the saved forms of `Update` and `pollForCover` unchanged on the present `Character.cpp`. They still
-give 3656 and 2696 bytes. No new form was compiled, because no single idea explains all differences:
+Round 18 rebuilt the saved form of `pollForCover` unchanged on the then current `Character.cpp`. It still
+gave 2696 bytes. No new form was compiled, because no single idea explains all differences:
 
-- `Update`: besides the points above, retail loads the vtable of `this` before the weapon's position in the first grenade
-  offset, has the squared terms of the target distance in another order, and keeps the weapon manager in sl and the
-  slot offset in r6 (ours the reverse). The last one may come from declaring `s_weaponManager` as a constant pointer,
-  as `Player.cpp` does. Together with a single-case `switch` on `isReadyToShoot()` that is the best basis for the
-  last attempt, but neither explains the order of the shadow blocks at the end or the fade test against 254.
 - `pollForCover`: the profile dump confirms the 29% call prediction on the height test and on `canUseAsCover`. A
   single-case `switch` on those two results would make them even. Whether that also closes the 80 bytes is
   not known.
@@ -258,7 +222,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
 - Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
-- Free recheck 2026-12-25 (not counted): `Update`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 3656/3656, 2410 differing bytes.
 
 ## Round 29 (r29-w2)
 
@@ -284,12 +247,11 @@ since round 25. Its last difference was the order of seven stack slots, which de
   bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
   The helper form stays the best one (324 / 332, 189 differing).
 
-### Round 30: `getClosestVehicleFrom`, `Update` and `pollForCover` (r30-w2, 0 attempts)
+### Round 30: `getClosestVehicleFrom` and `pollForCover` (r30-w2, 0 attempts)
 
 - `getClosestVehicleFrom` (total still 6): the saved form was rebuilt unchanged (600 / 588, 441 differing). `if (closest)` after the loop is estimated at 78.3% (pointer test, call and early return
   together) and has 86% (705 of 819) after the threading of the path without any object. For retail's return directly after the loop it must be about 45% or less before the threading. 39% would do
   (call and early return without the pointer estimate), but retail compares the vehicle itself with 0, so a separate flag does not fit. No form follows.
-- `Update` (total still 5): only the saved source and the notes were read. At least six separate block or register differences are left. The `coverLocked` arm keeps 29% as `&&` and as nested tests.
 - `pollForCover` (total still 6): not opened beyond the notes.
 
 ## Round 31 (r31-w2)
@@ -303,14 +265,8 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - `grabAllInOne`: no attempt, total 7. The IRA dump of the best form was read. Ours colours `info` first (r5), then the count (r6), with the start of the vector in r1, the GOT offset in r0 and the doubled
   index in ip. Retail has the count in r5, `info` in r6, the doubled index in r0, the GOT offset in r8 and the start in ip, and uses r1 for nothing across the loop. No source form that predicts this order was found.
 
-### `Update` (total still 5) and `pollForCover` (total still 6), no attempt
+### `pollForCover` (total still 6), no attempt
 
-- `Update`: the saved form was rebuilt unchanged in today's unit with dumps (3656 / 3656, 2410 differing). To apply `declarations-5.patch`, drop its `filterSpeed`, `isCop(const Character*)` and
-  `isWeaponUsableFromVehicle` lines. Compared by segments without registers, nearly all code of retail is present. The differences are the points listed above and the order of the blocks after the exit block.
-  - `coverLocked`: a folded test of `this` in front of `isReadyToShoot()` gives 50% and 69.8% instead of 29%, but the block then has about 2520, and the main path 7231. The first round of bb-reorder takes only blocks of
-    5000 or more, so it should still go on with the main path. This was worked out from the frequencies and not compiled. Either the main path is below 5000 in retail or the block is reached in another way.
-  - Fade value: retail prefers the edge for a negative value (0x319a22 block next, the test against 254 far away). The estimate for `< 0` is 27%, so the compiler must not have seen the constant 0
-    when it made the estimate. A comparison through a `const T&` would do that, because the load is only resolved later.
 - `pollForCover`: only the notes and the saved source were read. The size differs by 92 bytes and no single form explains it.
 
 ## Round 32 (r32-w2)
@@ -327,9 +283,7 @@ The saved form (600 / 588, 441 differing) is still the best one by bytes. `getCl
   - Left over, operand order: `s_player` against `m_driver` (retail `cmp r3, r2`) and the last compare (retail `cmp sl, r3`, ours `cmp r3, r8`).
 - Attempt 12: `isVehicle` and `isDead` moved into the member as well: 624 / 588, 474 differing. The loop is laid out differently. Worse.
 
-### `grabAllInOne` (total 7), `pollForCover` (total 6) and `Update` (total 5), no attempt
+### `grabAllInOne` (total 7) and `pollForCover` (total 6), no attempt
 
 - `grabAllInOne`: only the retail listing and the notes were read again. No source form that gives retail's register order was found.
-- `Update`: the first part of the existing comparison was read again. The `coverLocked` arm is still out of line in ours, and the argument order of `setAnimation2` differs. The differences are independent of each other, so no single form was justified.
-  Not tried: `const int x = boolCall(); if (x > 0)`, which gave the missing estimate in `Weapon::shoot` (`docs/matches/WeaponShoot-research.md`).
 - `pollForCover`: not opened in this round.

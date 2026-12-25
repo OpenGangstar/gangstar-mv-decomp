@@ -76022,6 +76022,10 @@
           "address": "0x319911",
           "kind": "code"
         },
+        "_ZN9Character6UpdateEi": {
+          "address": "0x3199d5",
+          "kind": "code"
+        },
         "_ZNK9Character11getPropertyEi": {
           "address": "0x31a81d",
           "kind": "code"
@@ -76288,6 +76292,11 @@
           "size": 292,
           "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
         },
+        "_ZN11LevelObject17canSeeLevelObjectEPS_RN6glitch4core8vector3dIfEE": {
+          "address": "0x29f745",
+          "size": 132,
+          "sha256": "d9ae89e6a5e77abe9a2a83de5f7719da3c01d64c2c3f6343432bd6ccdf95e3ff"
+        },
         "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
           "address": "0x2a1ec9",
           "size": 624,
@@ -76297,6 +76306,11 @@
           "address": "0x29f71d",
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN11LevelObject6UpdateEi": {
+          "address": "0x29f6d9",
+          "size": 68,
+          "sha256": "f65a635b07e04bb4ffdf8f8e4a0bf7fa6073cd8ae57688c217f2c772fa96cc83"
         },
         "_ZN11LevelObject6enableEv": {
           "address": "0x2a1c0d",
@@ -76322,6 +76336,11 @@
           "address": "0x2c816d",
           "size": 4,
           "sha256": "35670bb79141dd43ff99efdf7b3389dba10de780c792cf02a685a59f85553750"
+        },
+        "_ZN12AIController6updateEi": {
+          "address": "0x2c8241",
+          "size": 782,
+          "sha256": "05b7274c9fd25cafa9b4691ad6b58476a7a11ca886ee755db0aa42d1db6bce3e"
         },
         "_ZN12EventManager6detachEiP14IEventReceiver": {
           "address": "0x370949",
@@ -76892,6 +76911,11 @@
           "address": "0x29f721",
           "size": 8,
           "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "_ZNK12AIController11getBehaviorEv": {
+          "address": "0x2c8171",
+          "size": 4,
+          "sha256": "a78fc9996461c9de89dede305a4ebaddf18e69f73df2a59a239610bf4bdef4cd"
         },
         "_ZNK13ScriptManager13isInCinematicEv": {
           "address": "0x306d59",
@@ -77569,11 +77593,17 @@
         "_ZN13WeaponManager15s_weaponManagerE": {
           "got_slot": "0x674dac"
         },
+        "_ZN15BehaviorManager3DIEE": {
+          "got_slot": "0x6745cc"
+        },
         "_ZN15BehaviorManager8SHUTDOWNE": {
           "got_slot": "0x674098"
         },
         "_ZN16PhysicAttributes19MATERIAL_TYPE_WATERE": {
           "got_slot": "0x676f2c"
+        },
+        "_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE": {
+          "got_slot": "0x6771fc"
         },
         "_ZN16PhysicAttributes7s_worldE": {
           "got_slot": "0x674e34"
@@ -77644,6 +77674,12 @@
         "gDebugPathFinding": {
           "got_slot": "0x676ce8"
         },
+        "gEnableAi": {
+          "got_slot": "0x675934"
+        },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
+        },
         "gProgressionDistance": {
           "got_slot": "0x67540c"
         },
@@ -77670,6 +77706,9 @@
         },
         "gTempFirstTime": {
           "got_slot": "0x67668c"
+        },
+        "gTweakEnableShadow": {
+          "got_slot": "0x677074"
         },
         "gUseAllInOneAnims": {
           "got_slot": "0x67562c"

@@ -542,6 +542,14 @@ public:
 private:
     unsigned char unobserved[0x48];
 };
+extern bool gEnableAi;
+extern bool gTweakEnableShadow;
+struct PhonePerf {
+    bool unknown0[8];
+    bool shadows;  // +0x8
+    int streamingRadius;  // +0xc
+};
+extern PhonePerf gPhonePerf;
 typedef bool (*AnimationCallback)(Character*,AnimationManager::Clip);
 typedef bool (*DoorAnimationCallback)(Character*, AnimationManager::Clip);
 typedef bool (*OpenDoorAnimationCallback)(Character*, AnimationManager::Clip);
@@ -1830,6 +1838,8 @@ struct BoundingBox {
 struct Wheel {
     unsigned char unknown0[12];
     vector3df position;
+    unsigned char unknown18[12];
+    float waterDepth;  // +0x24
 };
 
 struct CoverMarker { unsigned char unknown0[20]; bool active; };
@@ -2212,6 +2222,7 @@ public:
         unsigned short& newTriangle, const glitch::core::vector3d<float>& position, float minRadius,
         float maxRadius);
     static int MATERIAL_TYPE_WATER;
+    static int MATERIAL_TYPE_DEATH_WATER;
     static b2World* s_world;
     void SetPhysicInfo(const PhysicAttributes& other, int, int);
     void ResetPlaneGrounds();
@@ -2541,6 +2552,7 @@ public:
     const LevelObjectDispatch__f41* dispatch__f41() const { return *reinterpret_cast<const LevelObjectDispatch__f41* const*>(this); }
     const LevelObjectDispatch__f44* dispatch__f44() const { return *reinterpret_cast<const LevelObjectDispatch__f44* const*>(this); }
     const LevelObjectDispatch__f45* dispatch__f45() const { return *reinterpret_cast<const LevelObjectDispatch__f45* const*>(this); }
+    bool canSeeLevelObject(LevelObject* object, Vector3& hit);
     bool TestRay(const Vector3& from, const Vector3& to, bool a, bool b, bool c,
                      Vector3* hit, Vector3* normal, b2Shape** shape, Vector3* lastFree);
     int GetMetatype();
@@ -2571,7 +2583,7 @@ public:
         struct { unsigned char _pz18[0x4]; };
     };
     union {
-        struct { int unknown28; };  // +0x1c character-helpers
+        struct { void* unknown28; };  // +0x1c character-helpers
         struct { b2Body* m_body; };  // +0x1c character-apply-damage
         struct { void* m_collisionBody__f8; };  // +0x1c character-throw-out-driver
     };
@@ -2599,6 +2611,8 @@ public:
     void reverse(float value);
     bool isLeftDoor(int door) const;
     Wheel* getWheel(int index);
+    bool unknown79__f98() { return reinterpret_cast<bool (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[79])(this); }  // slot 79
+    bool unknown80__f98() { return reinterpret_cast<bool (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[80])(this); }  // slot 80
     void steer(bool left, float amount) { reinterpret_cast<void (*)(Vehicle*, bool, float)>((*reinterpret_cast<void* const* const*>(this))[68])(this, left, amount); }  // slot 68
     bool isDoorOpening(bool left) { return reinterpret_cast<bool (*)(Vehicle*, bool)>((*reinterpret_cast<void* const* const*>(this))[96])(this, left); }  // slot 96
     bool hasDoors() { return reinterpret_cast<bool (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[77])(this); }  // slot 77
@@ -2843,8 +2857,19 @@ public:
     };
 };
 
+class WeaponAnimator {
+public:
+    virtual void unobservedSlot0();  // slot 0
+    virtual void unobservedSlot1();  // slot 1
+    virtual void unobservedSlot2();  // slot 2
+    virtual void setCurrentFrame(int);  // slot 3
+    unsigned char unknown4[0xc];
+    int endFrame;  // +0x10
+};
+
 class Weapon {
 public:
+    LevelObject* asLevelObject() { return reinterpret_cast<LevelObject*>(this); }
     static bool s_loadGatlingFlash;
     int getWeaponType() const;
     int getClip() const;
@@ -2879,7 +2904,9 @@ public:
     glitch::scene::ISceneNode* node;  // +0x10 character-change-weapon
     unsigned char _g6c[0x58];
     unsigned int targetDistance;  // +0x6c character-shoot
-    unsigned char _g94[0x24];
+    unsigned char _g8c[0x1c];
+    glitch::scene::ISceneNode* flashNode;  // +0x8c
+    WeaponAnimator* animator;  // +0x90
     glitch::scene::ISceneNode* secondNode;  // +0x94 character-change-weapon
 };
 
@@ -3256,6 +3283,9 @@ public:
     float calculateScale(float height);
     bool isBehindCover() const;
     void lean(float first, float second);
+    bool isIncapacitated();
+    void aimAlong(float angle, const Vector3& direction, const Vector3& front);
+    static bool isNodeVisible(const glitch::scene::ISceneNode* node) { return reinterpret_cast<const SceneNodeView*>(node)->flags & 1; }
     bool isLocked() const;
     const CharacterDispatch__f34* dispatch__f34() const { return *reinterpret_cast<const CharacterDispatch__f34* const*>(this); }
     const CharacterDispatch__f35* dispatch__f35() const { return *reinterpret_cast<const CharacterDispatch__f35* const*>(this); }
@@ -4063,6 +4093,7 @@ public:
     static BehaviorManager* getInstance();
     const Behavior* getBehavior(int id) const;
     static const Behavior* SHUTDOWN;
+    static const Behavior* DIE;
 };
 
 class WantedLevelManager {
@@ -4071,6 +4102,8 @@ public:
     void incrementMayhemPoints(int points);
     int unknown0;
     int level;  // +0x4
+    unsigned char unknown8[0x5b];
+    bool playerSeen;  // +0x63
 };
 
 class CHudManager {
@@ -4084,6 +4117,8 @@ public:
     explicit AIController(LevelObject* object);
     ~AIController();
     void setBehavior(const Behavior* behavior);
+    const Behavior* getBehavior() const;
+    void update(int elapsed);
     void reset();
     unsigned char unobserved[0x188];
 };
@@ -4345,7 +4380,7 @@ public:
 
 class WeaponManager {
 public:
-    static WeaponManager* s_weaponManager;
+    static WeaponManager* const s_weaponManager;
     static Weapon* createWeapon(int id);
     void lockWeapon(int weapon, WeaponInfos& infos);
     void unlockWeapon(int weapon, WeaponInfos& infos, bool notify);
@@ -9200,6 +9235,236 @@ public:
     int unknown4;
     LevelObject* object;
 };
+
+inline bool Character::isIncapacitated()
+{
+    return hasFlag(0x4000) && !hasFlag(0x2000) && !isInSnipingHUD();
+}
+
+// Inferred from the block order: retail's compiler did not know the lower bound 0 when it
+// estimated the branches, so the bounds are passed by reference.
+template<class T> inline T limitValue(const T& value, const T& low, const T& high)
+{
+    if (value < low)
+        return low;
+    if (value >= high)
+        return high;
+    return value;
+}
+
+inline void Character::aimAlong(float angle, const Vector3& direction, const Vector3& front)
+{
+    aim(angle * (180.0f / glitch::core::PI), -direction.X * front.Y + direction.Y * front.X);
+}
+
+// 0x3199d4, 3656 bytes
+void Character::Update(int elapsed)
+{
+    if (hidden)
+        show(true);
+    if (health <= 0 && aiController->getBehavior() != BehaviorManager::DIE && !unknown1380)
+        aiController->setBehavior(BehaviorManager::DIE);
+
+    fireUpdate();
+    if (isIncapacitated()) {
+        if (fireNode) {
+            fireNode->setVisible(false);
+            freeFireObjects();
+        }
+    }
+    if (isIncapacitated() && !unknown28 && !isCurrentPlayer()) {
+        unknown1188 += elapsed;
+        const int alpha = limitValue((int)((float)unknown1188 / 3000.0f * -255.0f + 255.0f), 0, 255);
+        if (alpha == 0) {
+            flags |= 0x1000;
+            return;
+        }
+    }
+
+    if (getWeapon() && getWeapon()->getWeaponType() == 10) {
+        if (getWeapon()->getClip() == 1)
+            shoot(false);
+        if (shootingStopped || getWeapon()->getClip() == 0)
+            getWeapon()->animator->setCurrentFrame(getWeapon()->animator->endFrame);
+        if (shootingStopped && !unknown1093)
+            getWeapon()->flashNode->setVisible(false);
+        if (ScriptManager::getInstance()->isInCinematic()) {
+            getWeapon()->animator->setCurrentFrame(getWeapon()->animator->endFrame);
+            getWeapon()->flashNode->setVisible(false);
+            shootingStopped = true;
+            unknown1093 = false;
+        }
+    }
+
+    if (getWeapon() && getWeapon()->isGrenade()) {
+        if (isCurrentMainAnimation(127)) {
+            const Vector3 offset = getWeapon()->asLevelObject()->GetPosition() - GetPosition();
+            if (unknown1472.Z > offset.Z && unknown1708) {
+                coverLocked = true;
+                unknown1708 = false;
+            }
+        }
+        if (isCurrentSubAnimation(127)) {
+            coverLocked = true;
+            unknown1708 = false;
+        }
+        unknown1472 = getWeapon()->asLevelObject()->GetPosition() - GetPosition();
+    }
+
+    if (isInAVehicle() && (GameObjectManager::isBoat(vehicle) || GameObjectManager::isMoto(vehicle))) {
+        const int animation = AnimationManager::getInstance()->getAnimation(animationSetRef(), 2);
+        if (getWeapon() && WeaponManager::s_weaponManager->isWeaponUsableFromVehicle(*this, getWeapon())
+            && animation == vehicleAimAnimation) {
+            if (target) {
+                const float angle = acosf((target->GetPosition() - GetPosition()).normalize().dotProduct(GetFront()));
+                aimAlong(angle, (target->GetPosition() - GetPosition()).normalize(), GetFront());
+            } else {
+                treeSelector->setBlend2_5Weights(
+                    AnimationManager::getInstance()->getAnimationDescriptor(animation)->blender, 0.0f, 0.0f);
+            }
+        }
+        if (GameObjectManager::isBoat(vehicle)) {
+            const float left = vehicle->getWheel(0)->waterDepth;
+            const float right = vehicle->getWheel(1)->waterDepth;
+            if (left > -250.0f || right > -250.0f)
+                movementFlags |= 0x80;
+            else
+                movementFlags &= ~0x80;
+        }
+    }
+
+    filterSpeed(elapsed);
+    if ((GameObjectManager::isCop(this) || m_farDetectionRadius > 0.0f) && !isDead()) {
+        Vector3 hit;
+        unknown1185 = canSeeLevelObject(Player::s_player, hit);
+        if (GameObjectManager::isCop(this)) {
+            if (unknown1185)
+                WantedLevelManager::getInstance()->playerSeen = true;
+            if (WantedLevelManager::getInstance()->level <= 0) {
+                b1105 = false;
+                intentions &= ~0x40;
+            }
+        }
+    }
+
+    // The second test of coverLocked is inferred. It leaves no code, but lowers the block weights as in retail.
+    if (coverLocked) {
+        if (coverLocked && isReadyToShoot()) {
+            if (isCurrentPlayer() && (getWeapon()->getWeaponType() == 14 || getWeapon()->getWeaponType() == 15))
+                Application::GetInstance()->controls->enterSniping(true);
+            else
+                shoot(false);
+            coverLocked = false;
+        }
+    }
+
+    Application::GetInstance();
+    LevelObject::Update(elapsed);
+    if (unknown1096 != 2.0f)
+        pitch = unknown1096;
+
+    if (gEnableAi) {
+        if (isCurrentPlayer() || isVisible() || isInAVehicle()) {
+            if (!isCurrentPlayer() && cover) {
+                const Vector3 offset = GetPosition() - Player::s_player->GetPosition();
+                const float limit = (float)gPhonePerf.streamingRadius + (float)gPhonePerf.streamingRadius * 0.5f;
+                if (limit * limit < offset.getLengthSQ()) {
+                    leaveCover();
+                    intentions &= ~0x80;
+                    coverEntered = false;
+                    coverMoving = true;
+                    coverMovingLeft = false;
+                    coverMovingRight = false;
+                    coverAnimation = 4;
+                    coverDirection = -1;
+                    coverAngle = 0.0f;
+                    cover = 0;
+                    b1149 = false;
+                }
+            }
+            aiController->update(elapsed);
+        }
+    }
+
+    movementFlags &= ~0x40;
+    if (isMainAnimationEnded() && m_nextAnimation.anim >= 0) {
+        setAnimation2(m_nextAnimation.unknown18, m_nextAnimation.speed, m_nextAnimation.loop,
+            m_nextAnimation.blendIn, m_nextAnimation.blendOut, 0);
+        m_nextAnimation.unknown18 = -1;
+    }
+    if (isSubAnimationEnded() && m_nextSubAnimation.anim >= 0) {
+        setAnimation2(m_nextSubAnimation.unknown18, m_nextSubAnimation.speed, m_nextSubAnimation.loop,
+            m_nextSubAnimation.blendIn, m_nextSubAnimation.blendOut, 0);
+        if (m_nextSubAnimation.unknown18 == 91)
+            updateSubAnimation();
+        m_nextSubAnimation.unknown18 = -1;
+    }
+
+    if (!hasFlag(0x800) && isInAVehicle() && !vehicle->unknown79__f98() && !vehicle->unknown80__f98())
+        lean(turnLeft ? turnAmount : -turnAmount, pitch);
+    if (reinterpret_cast<PhysicMaterialInfo*>(physics->planes)->materialType
+        == PhysicAttributes::MATERIAL_TYPE_DEATH_WATER)
+        health = 0;
+
+    if (turning && !isDead() && !isIncapacitated()) {
+        if (isInAVehicle()) {
+            resetTurning(false);
+        } else if (turnToward(turnDirection, turnSpeed)) {
+            setAnimation2(83, 1.0f, false, 6, 125, 0);
+            resetTurning(false);
+        }
+    }
+
+    if (exitingVehicle && !isCurrentMainAnimation(147) && !isCurrentMainAnimation(151)
+        && !isCurrentMainAnimation(152) && !isCurrentMainAnimation(160) && !isCurrentMainAnimation(161)) {
+        resetCollisions();
+        exitingVehicle = false;
+    }
+    if (state__f62 && !isCurrentMainAnimation(77) && !isCurrentMainAnimation(94)
+        && !isCurrentMainAnimation(95) && !isCurrentMainAnimation(147)) {
+        state__f62 = FALL_NONE;
+        unknown1160 = 0.0f;
+        if (isCurrentPlayer())
+            Application::GetInstance()->controls->unlock();
+    }
+
+    if (b1149 && !isInAVehicle())
+        pollForCover();
+    if (isCovered() && coverEntered && coverRequested) {
+        if (isBehindCover() || isGoingBehindCover()) {
+            updateCoverFacing();
+            coverRequested = false;
+            lastCombatTime = 0;
+            aiming = false;
+        }
+        if (!isCurrentPlayer() && target) {
+            Vector3 position = GetPosition();
+            Vector3 targetPosition = target->GetPosition();
+            position.Z += 50.0f;
+            targetPosition.Z += 50.0f;
+            b2Shape* shape = 0;
+            TestRay(position, targetPosition - position, false, false, false, 0, 0, &shape, 0);
+            unknown1150 = m_coverShape == shape;
+        }
+    }
+
+    if (b1637 && hasFlag(1))
+        triggerSmallWaterSplash(0.0f);
+    else if (!isIncapacitated() && isInWater() && hasFlag(1))
+        triggerSmallWaterSplash(-50.0f - mountNode->getAbsolutePosition().Z);
+    else
+        stopParticlesFX(smallWaterSplash);
+
+    if (isNodeVisible(m_shadow) && (isInWater() || isInAVehicle() || isDead()))
+        m_shadow->setVisible(false);
+    else if (!isNodeVisible(m_shadow) && !(isInWater() || isInAVehicle() || isDead()))
+        m_shadow->setVisible(true);
+    if (m_shadow && isNodeVisible(m_shadow))
+        m_shadow->setVisible(gPhonePerf.shadows ? gTweakEnableShadow : false);
+
+    if (b1105 && target && !isDead() && !isKnockedOut())
+        onAttacked();
+}
 
 inline int Character::isWatchedCharacterAttackingEnemy() const
 {
