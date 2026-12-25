@@ -76032,6 +76032,10 @@
           "kind": "code",
           "address": "0x36ee5d"
         },
+        "_ZN12SoundManager14isSoundPlayingEii": {
+          "address": "0x36ee81",
+          "kind": "code"
+        },
         "_ZNK12SoundManager20isLowFpsMusicPlayingEv": {
           "kind": "code",
           "address": "0x36eed9"
@@ -76228,11 +76232,6 @@
           "address": "0x284f9d",
           "size": 60,
           "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
-        },
-        "_ZN12SoundManager14isSoundPlayingEii": {
-          "address": "0x36ee81",
-          "size": 88,
-          "sha256": "228d2efd921686da93f61fd23eeb9cb6d010b3be4f656cf2fa1b822d431d83d4"
         },
         "_ZN22RadioStationController14selectRandomAdEv": {
           "address": "0x36da39",

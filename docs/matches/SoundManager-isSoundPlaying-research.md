@@ -1,4 +1,21 @@
-# SoundManager::isSoundPlaying (0x36ee80, 88 B): near match
+# SoundManager::isSoundPlaying(int, int) (0x36ee80, 88 B)
+
+## Update 2026-12-26: matched (r37-w7, attempt 17, the first form of round 37)
+
+The source is in `src/game/audio/SoundManager.cpp`, unit `tu-sound-manager`: 88 of 88 bytes, and all 80 functions of the unit are EXACT.
+
+The difference from all earlier forms: for sounds without a known length the function calls `nativeIsMediaPlaying(sound);` as a statement and then ends without a
+`return`. The result of the native call is still in r0, so retail's instructions look like `return nativeIsMediaPlaying(sound);`. `SoundManager::playEx` in the same
+file also returns a value on some of its paths only. No statement that only steers the compiler is needed.
+
+The explanation is derived from the known rules of the compiler and was not checked in the dumps. A path without a `return` gets a second, empty return statement. The paths that
+return a constant then join in a block of their own, which copies the value, and the native path does not go through it. That join no longer lies on every path to the exit, and the
+zero block stands directly in front of it as a branch target. `ce2` moves such a block in front of the branch only if its successor lies on every path or if the branch is taken
+at least half of the time. After register allocation the copy is a move of r0 to r0, and the join disappears. This is the second join that the round 33 section looked for.
+
+Try this on other functions whose constant block is moved in front of its branch: look for a path that ends in a call whose result may simply be left in r0.
+
+The earlier research follows.
 
 Source: `SoundManagerIsSoundPlaying.cpp` (unit `sound-manager-is-sound-playing`,
 GOT generic, removed from config).
