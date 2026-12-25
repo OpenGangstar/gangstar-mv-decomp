@@ -65,3 +65,61 @@ saved source stays the best form (292 / 292, 195 differing).
 - Next: find a form that gives the friendly path 29 to 39% and leaves the door block a stale frequency near 1400.
 
 `Character::roundCorner` was read again in the same visit; no form is justified by its dumps, so nothing was compiled (5 in total).
+
+## Round 31 (r31-w2): 3 attempts, total 12, parked
+
+All forms use the types of today's `Character.cpp`. The saved source stays the best by bytes (292 / 292, 195 differing), but attempt 3 below has the closest flow graph.
+
+1. Each door value with its own `getDoorPosition()` call and copy, one shared -1.0f test after them: 320 / 292, 236 differing. The call blocks do merge, except those whose temporary has another
+   stack slot. Retail loads the door number before the `== 1` test, so it has one call block and a local door variable, not separate calls.
+2. The same in an inline member with a `return` for each case, and nested `if` statements for the friendly test: 328 / 292, 233 differing. The nested tests remove the stored result of the `&&` expression,
+   and the choice and the failure then follow the friendly test as in retail.
+3. A local `door`, nested tests, `goto` after `doorIndex = 2`, the position branch first and `if (this && door)`: 300 / 292, 216 differing, 79 of 135 instructions equal (48 before):
+
+```cpp
+void Character::setDestinationFromAIDestination(LevelObject* object)
+{
+    if ((GameObjectManager::isVehicle(object) || GameObjectManager::isCharacter(object)) && !object->sceneNode)
+        destinationPending = false;
+    if (!GameObjectManager::isVehicle(object)) {
+        destination = object->GetPosition();
+        destinationPending = true;
+    } else {
+        Vehicle* car = static_cast<Vehicle*>(object);
+        int door = doorIndex;
+        if (door != 1) {
+            if (door != 2) {
+                if (!isCurrentPlayer()) {
+                    if (car->m_driver) {
+                        if (FactionsManager::getInstance()->isFriendly(faction, car->m_driver->faction)) {
+                            doorIndex = 2;
+                            door = 2;
+                            goto chosen;
+                        }
+                    }
+                }
+                door = car->getClosestEntryPoint(*this);
+                doorIndex = door;
+            }
+        }
+    chosen:
+        if (this && door) {
+            const vector3df position = car->getDoorPosition(door);
+            destination = position;
+            if (position.X == -1.0f && position.Y == -1.0f && position.Z == -1.0f)
+                destinationPending = false;
+            else
+                destinationPending = true;
+        } else {
+            destinationPending = false;
+        }
+    }
+}
+```
+
+- `goto` has no estimate in C++ with this compiler (the friendly test stays at 50%). `this && door` is folded to one test without a jump, so it does not lower the door block; two nested `if` statements would.
+- Simulation of retail's graph (`!= 1` at 72%, `!= 2` at 51% as they are now): the order is right when the friendly result has at most about 30% and the door block is below 2000. With `!= 1` at 61% or less, 39% to 45% is
+  enough for the friendly result. A choice that fails with 39% to 79% is fine.
+- The door block gets below 2000 with the failure branch last in the source (29%, 2299) and one folded pointer test in its own `if` (about 1950).
+- Open: what gives the friendly result 30% or less. A call in that block that disappears later would (29%), or an early return estimate from a helper that is inlined late. A helper with one caller is inlined early,
+  and no other function of the unit contains this code.
