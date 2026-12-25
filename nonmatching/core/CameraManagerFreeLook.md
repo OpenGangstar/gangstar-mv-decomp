@@ -99,3 +99,9 @@ Attempts: 8.
 The open point is unchanged: the block with the speed product needs a call in the profile pass that is inlined later. `-fno-early-inlining` would do
 that, but it is ruled out as a unit flag, because it changes 6 of the 25 selected functions of `tu-camera-manager`. The listing shows no
 trace of a helper with a call of its own, so no form was justified.
+
+## Round 32 (r32-w4): no form compiled, total unchanged
+
+The saved form was rebuilt unchanged with dumps: 672 of 668 bytes, 395 differing without relocations. In the block order simulator retail's order needs the first
+key test at 29 to 39 percent, together with at least 50 percent for the free-look test, or 50 percent together with at least 71 percent for the second
+test. A joined bool gives 50 and 50, and a nested conditional expression does not give these values either. No form was justified.

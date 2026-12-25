@@ -65,3 +65,8 @@ Attempts: 1 in this visit, 11 in total.
 - `if (nativeIsMediaPlaying(sound)) return true; return false;`: same bytes. The tree passes turn it into the returned value itself.
 
 A second edge into the zero block that exists only until `ce2` therefore cannot come from a repeated condition or from a normalised call result.
+
+## Round 32 (r32-w4): no form compiled, 13 in total
+
+The findings of this round (frequencies kept from removed tests, `> 0` on a call result) change block frequencies only. The hoist depends on the number of
+edges into the zero block at `ce2`, so they do not apply. The second edge is still unexplained.

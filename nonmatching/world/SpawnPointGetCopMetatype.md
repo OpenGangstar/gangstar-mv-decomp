@@ -80,3 +80,11 @@ instructions, and nothing in the listing shows one. Separate `if` statements wit
 `-fno-early-inlining` is ruled out as a unit flag: it changes 15 of the 52 selected functions of `tu-spawn-point`.
 
 Next step: a source form in which the test after each failed compare starts with a call in the profile pass.
+
+## Round 32 (r32-w4): no form compiled, 9 in total
+
+The two effects found in this round were checked against the required values. A test that is removed after the profile pass only lowers the
+frequency of the blocks behind it; it does not change the 48.8% that `kind == 8` and `kind == 3` need. An `int` accessor for the kind that is still a
+call in the profile pass would give 28% for `kind == 8` in case 3, 48.8% in cases 4 and 5 and for `kind == 3`, and 28% for `kind == 5`, which all
+fit. It would also give 28% for `kind == 8` in the default case, where at least 72% is needed. The early inliner only leaves such a call if the
+accessor makes the caller larger, and no accessor of that size is known here.

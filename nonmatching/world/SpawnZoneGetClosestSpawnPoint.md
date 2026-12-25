@@ -111,3 +111,10 @@ fourth inequality by calculation. No form is justified. Attempts: 9, none in rou
 ## Round 31 (r31-w5): read again, no form compiled, 9 in total
 
 The frequencies that round 29 asks for (60 to 80 percent for the distance test) have no known source form.
+
+## Round 32 (r32-w4): no form compiled, 9 in total
+
+The inequalities of round 29 were solved for the probabilities behind the point's position. `best && !(distance < bestDistance)` has to let about 63 to 70
+percent through (now 53), `hasCloseNeighbors` needs about 42 to 50 percent, and the two object-distance tests together have to let 50 to 70 percent through
+(now 25). `continue` has a hit rate of 50 in GCC 4.4 and changes nothing. A redundant test only lowers frequencies, and a bool or int that collects
+the result puts a call estimate on the test. No form gives these values.
