@@ -1316,6 +1316,8 @@ public:
     // The weapon through Player's own slot, as Player::canDetect names it.
     __attribute__((always_inline)) Weapon* getActiveWeapon() const { return getWeapon(); }
     bool isSprinting() const { return stopFlag71c || (stateFlags & 0x82); }   // name inferred
+    // Inferred: not const, because retail compares unknown669 and unknown6f4 directly (see Character::isFree).
+    bool canMove() { return !unknown669 && isFree() && !unknown6f4; }
 
     static int s_collectibleTimer;
     static Player* s_player;
@@ -2771,8 +2773,7 @@ void Player::Update(int elapsed)
 {
     Character::Update(elapsed);
     if (isCurrentPlayer()) {
-        if (!unknown669 && isFree() && !unknown6f4 && !isCovered()
-            && isSprinting())
+        if (canMove() && !isCovered() && isSprinting())
             CHudManager::s_hudManager->showSprint();
         else
             CHudManager::s_hudManager->hideSprint(false);
