@@ -1,9 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 40, 2026-12-26, 34 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+**Current state (round 42, 2026-12-26, 38 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
 2788 bytes as in retail, 2086 differing, 285 marked lines. **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its verification.**
-`PhysicUpdateManagedBroadPhase.patch` is attempt 33, on top of the present unit: 2796 bytes, all 94 calls of retail, among them the third `isProjectile` call.
-See "Round 40" at the end; the sections before it describe the older forms.
+`PhysicUpdateManagedBroadPhase.patch` is attempt 38, on top of the present unit: 2820 bytes, 1599 raw bytes differing, all 94 calls of retail. The code agrees with retail from the start to 0x3f0
+apart from register numbers and two exchanged stack slots. See "Round 42" at the end; the sections before it describe the older forms.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -344,3 +344,40 @@ Remaining differences of attempt 33, from the simulator (block numbers of the du
 
 Tools checked: aligned listing, call targets (94 of 94), profile and block order dumps, block order simulator, allocation dump. Two attempts of the visit stay unused, because no source form was
 found that gives the estimates of points 1 to 3. The function name `followsGround`, the split and the traces are inferred.
+
+## Round 42, 2026-12-26 (r42-w6): four attempts, 38 in total, parked
+
+Attempt 33 was rebuilt unchanged with dumps (2796 bytes). The estimates of retail were then searched with the block order simulator and compared with the spill slots. The marked lines are counted
+as in round 40.
+
+| Total | Form | Bytes | Raw bytes differing | Marked, exact | Marked, masked |
+|---|---|---|---|---|---|
+| 33 | rebuilt for comparison, no attempt | 2796 | 2389 | 355 | 217 |
+| 35 | attempt 22, the form of the unit, rebuilt with dumps. This repeats an old form; it counts because it is not the saved form | 2788 | 2481 | 449 | 326 |
+| 36 | as 33; plain `segmentOf`; the owner test of the ground branch written out in a nested `if`; the owner test of the ceiling branch written out, with a trace at the start of the branch; the character arm first in the water part | 2800 | 2478 | 497 | 392 |
+| 37 | as 36; no trace in the ceiling branch, `!pair.flagB` tested again there and in front of the first water test | 2810 | 2531 | 288 | 200 |
+| 38 (**patch**) | as 37; the second `flagB` test as its own `if`; the water part and the car roof part in static functions with one caller each, the vehicle arm first; `marginOf` as a template | 2820 | 1599 | 207 | 96 |
+
+Causes that these forms confirmed in the object code or the dumps (none of them is proved by a match):
+
+1. **The ground store block is a leftover.** With `if (height tests) { if (owner tests) { store } }`, all written out, GCC threads the paths around the block and its frequency falls to 4. The loop end is
+   then copied behind the water part (0x3fe), as in retail, and no longer behind the ground store. The third `isProjectile` call stays, so `followsGround` is not needed.
+2. **The pair loop needs 50 percent for "the boxes intersect".** The slots 0xc, 0x10, 0x14 and 0x18 then agree with retail. The extra `getExt` test in `segmentOf` (attempts 23 to 34) gave 29 percent and is dropped.
+3. **`height < maxHeight` has half the frequency that the plain source gives** (167 of 10000 instead of 335), and so has the part in front of the wheel loop. A second test of `flagB` gives both without code.
+   That test is inferred from the estimates only. The source that has this effect naturally is not known.
+4. **The water part is probably a function that is inlined late.** Temporaries of the caller descend in the frame in source order; those of a function that is inlined late ascend. Retail has the vehicle arm
+   first in the code, with 0x94, and the character arm behind it, with 0xa0. The car roof temporary lies below both (0x88), so its part is probably such a function too. Attempt 38 gives all of these slots.
+
+Remaining differences of attempt 38 (block numbers of the dump of attempt 38, which are those of attempt 33):
+
+- `getGroundHeight` (block 38) and `isInWater` (block 75) both have frequency 388. Retail places 75 first, so 75 must be higher by at least one.
+- The margin of 30 (block 12) has 29. In the simulator retail's order needs about 21 to 23, with block 15 at 15 to 18 and nothing left in block 13. Then 12, 15, 148 and 16 follow the copy of block 53.
+- Registers: the margin is in r9 in retail and in r10 here, and the pointers to the temporaries are exchanged with it. The slots 0x24 and 0x28 in the ground store are exchanged.
+- Refilter loop (0x55c to 0x6be): retail has the global offset table in r7 and the constant 0x90 in r8. Here the constant takes r7 and the table r8. In the allocation dump the constant (r802) gets r7 in the
+  outer region, where the table is spilled, and the loop region then has only r8 left for the table. In retail r7 must be taken or refused when the constant is coloured in the outer region.
+- Car roof part (0x8a8 to 0xa52): other registers and spills, with the same calls.
+
+Next step: find what keeps r7 from the constant 0x90 in the outer region; a source form for the first three points should then be checked in the simulator before a compile.
+
+Tools checked: aligned listing, call targets (94 of 94), profile, block order and allocation dumps, block order and slot simulators, order of the temporaries. Two attempts of the visit stay unused, because no
+form was found that the dumps predict to remove one of the remaining differences. `PairTrace`, `marginOf`, `updateWaterLevel`, `updateRoofHeight` and the repeated `flagB` tests are inferred.
