@@ -1,4 +1,25 @@
-# isCollisionSegment (0x2cea24, 112 B), nonmatching
+# isCollisionSegment (0x2cea24, 112 B)
+
+## Update 2026-12-25: matched (r30-w3)
+
+The function is in `src/game/rendering/CCustomBatchGridSceneNode.cpp` (unit `tu-batch-grid`). Attempts: 11 (3 in this visit).
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 9 | `return g_createCollisions && ext && ext->body && size() == 0 && (type tests);` on the unit's classes | 112, 7 bytes; the copy before `== 9` is there |
+| 10 | 9 with the type tests in the inline member `SSegmentExt::isCollision()` | 112, 2 bytes: the tests of 1 and 3 exchanged |
+| 11 | 10 with 3 written before 1 | exact |
+
+Causes, from the dumps:
+
+- The single return expression gives retail's copy of the extended type in the block that tests for 9. The path analysis below
+  (a second predecessor of the `ext` test) was not needed.
+- Registers r2 and r0 for the type: the result has r0, and IRA passes that preference along the copies of the comparison
+  with 10, divided by 4 per step. With the tests written in the function each one is an "early return" (19.9 percent), block 9 has
+  frequency 477 and a preference of 1 for r0 is left. In the inline member the comparisons are plain ones (28 percent), the
+  frequency falls below 320, the preference is rounded down to 0 and the type gets r2.
+
+The research history follows. The old source file was removed.
 
 Source: `IsCollisionSegment.cpp`, intended as a generic GOT unit. Global:
 `g_createCollisions` (GOT 0x675a18).

@@ -60291,6 +60291,10 @@
           "kind": "code",
           "address": "0x2cea0d"
         },
+        "_Z18isCollisionSegmentP25CCustomBatchGridSceneNodePv": {
+          "address": "0x2cea25",
+          "kind": "code"
+        },
         "_Z15isSegmentLoadedP25CCustomBatchGridSceneNodePv": {
           "kind": "code",
           "address": "0x2cea95"
@@ -60439,11 +60443,6 @@
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_Z18isCollisionSegmentP25CCustomBatchGridSceneNodePv": {
-          "address": "0x2cea25",
-          "size": 112,
-          "sha256": "0687b53c0322d59b3dc3907a80b4258624ea24a98af082745693c6f6856bcea5"
         },
         "_ZN11SSegmentExt7RestoreEv": {
           "address": "0x28ec11",
