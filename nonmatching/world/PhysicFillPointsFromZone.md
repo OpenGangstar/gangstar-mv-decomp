@@ -1,7 +1,7 @@
 # PhysicAttributes::FillPointsFromZone research
 
-**Current state (round 34, 2026-12-25, 20 attempts in total):** the saved source is attempt 17: 932 bytes as in retail, 46
-different with relocation fields masked (attempt 10: 160 by the same count). See "Round 34" at the end.
+**Current state (round 35, 2026-12-25, 25 attempts in total):** the saved source is attempt 25: 932 bytes as in retail and **no byte
+different** with relocation fields masked. It is not in the unit yet, because `numContacts` needs a user in front of it. See "Round 35" at the end.
 
 Inactive source for
 `_ZN16PhysicAttributes18FillPointsFromZoneEiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EE`
@@ -193,3 +193,30 @@ example the memberwise copy only for the returned value. Then the two table regi
 
 Landing: `numContacts` needs `UpdateManagedBroadPhase` or `ContactListener::Persist` in the unit. Under the open extra rule
 (docs/BUILDING.md) one of them can be compiled uncredited, but only at its retail size (2788 or 6116 bytes; the saved forms have 2844 and 6108).
+
+## Round 35 (r35-w7): attempts 21 to 25, 25 in total; every byte agrees, landing blocked
+
+All forms were compiled in the unit together with the open form of `UpdateManagedBroadPhase`. Attempt 17 was first rebuilt unchanged.
+
+| Attempt | Change | Different |
+|---|---|---|
+| 17, rebuilt | | 46 |
+| 21 | `quaternion rotation(0, 0, 0, 0)` set in the order X, Y, Z, W, the returned value copied member by member, default copy into the point | 30 |
+| 22 | `SpawnPointInfo` as in the matched `SpawnPoint.cpp` (constructor with `memset`), memberwise `quaternion::operator=`, `memcpy` into `info.rotation` | 4 |
+| 23 | `GetHeightmapPosition` reads the index into a local first | 0, but `AddDynamicCollisionShapes` changes |
+| 24 | the changed accessor as a separate static helper | 200 |
+| 25 (**kept**) | as 23, with `packedVertex` in `AddDynamicCollisionShapes` | **0** |
+
+Causes:
+
+- The constructor of the point clears the whole object with `memset`. Dead store elimination then leaves only the stores that retail has.
+- The memberwise assignment loads the returned rotation as X, Y, Z, W. The copy into the point is a block copy.
+- fp and r9 of the two table addresses follow from the order of the two loads in `GetHeightmapPosition`. Its own copy in the unit stays exact.
+  `AddDynamicCollisionShapes` stays exact only when it reads its vertices through `packedVertex`.
+- The function must call or inline `GetHeightmapPosition` itself. With a private helper (24) it is written out earlier and its statics move to anchor + 0.
+- With attempt 25 and `UpdateManagedBroadPhase` (its attempt 17) in the unit, all other functions of the unit keep their bytes. `pairExist` had one
+  exchanged operand with some of the forms in between; this depends only on the number of declarations before it.
+
+Landing: the open extra rule asks for `UpdateManagedBroadPhase` at 2788 bytes (2808 now) or `ContactListener::Persist` at 6116 (6108 now). When one
+of them has its size, apply `PhysicUpdateManagedBroadPhase.patch`, add the configuration rows and move this note to docs/matches. No further
+attempt on this function is needed. The targets of the literal pool and the call targets (34 of 34) agree by name; the final check of the unit has not been run.

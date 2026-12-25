@@ -1,10 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 32, 2026-12-25, 11 attempts in total):** the best form is now
-`PhysicUpdateManagedBroadPhase.patch` (attempt 11): 2844 bytes against 2788, 2132 differing at equal
-offsets, 699 lines of the aligned diff against 854 for the former best form. The section "Round 32"
-at the end replaces the open points about the erase edge and the null check. The text up to there
-describes the older forms.
+**Current state (round 35, 2026-12-25, 17 attempts in total):** the best form is now
+`PhysicUpdateManagedBroadPhase.patch` (attempt 17): 2808 bytes against 2788, 2004 differing at equal
+offsets, 318 marked lines of the aligned listing against 487 for attempt 11. The patch applies to commit 3397a89a and also contains
+`FillPointsFromZone`. See "Round 35" at the end; the sections before it describe the older forms.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -146,3 +145,45 @@ the views that are still missing.
 
 Tools checked: aligned listing, call targets, block frequencies of the final dump. No form follows from them. Next step: look for the body of the water test
 in the other functions that contain it (`isIntersectingZ`, `ShouldCollide`), where the same late inlining is suspected.
+
+## Round 35 (r35-w7): attempts 12 to 17, 17 in total, parked at the limit of the visit
+
+Attempt 11 was merged into the present source and rebuilt unchanged with dumps: 2844 bytes, 2132 different, 487 marked lines (register numbers ignored).
+
+| Attempt | Change | Bytes | Different | Marked |
+|---|---|---|---|---|
+| 12 | the box test of the car roof in one inline helper, `getWheelCount()` in the height loop, the water part as an own `if (isWater(segment))` after the ground part | 2808 | 2005 | 337 |
+| 13 | as 12, `!isCharacter` first in the water part, the slot reference before the unused `isVehicle`; `segmentOf` as an `extern template` (probe) | 2808 | 2004 | 318 |
+| 14 | as 13, `segmentOf` reads the user data twice (probe for a larger helper) | 2808 | 2004 | 318 |
+| 15 | as 13 with the plain helper and an unused normal of the triangle at the start of the loop body | 2808 | 2004 | 318 |
+| 16 | as 13 with the plain helper and an unused `getCenter()` as first statement of the body | 2808 | 2004 | 318 |
+| 17 (**kept**) | as 13 with the plain helper, without the probes | 2808 | 2004 | 318 |
+
+Attempts 13 to 17 give the same bytes.
+
+Causes confirmed by the listings:
+
+- One box test helper leaves a merge block. The loop over the vehicles then gets the copied header, as in retail.
+- Two tests of the water condition in a row lower the flow into the ground part.
+- The water part tests `!isCharacter` first: the vehicle part follows directly, the character part stands behind it.
+- The slot address is computed before the unused `isVehicle` call.
+
+**The one main cause that is left is the first edge of the loop.** The block order simulator was run on the dump of attempt 12 with changed
+frequencies. If the edge from `isIntersecting2D` to the body has about 29 percent instead of 50, the simulator gives retail's order for the whole pair loop,
+apart from the two water arms that attempt 13 has corrected: the second half of the ceiling test stays inline (0x12e), the 40.0 constant follows the
+`isVehicle` test (0xcc), and the ground height call (0x444) and the 0x70a block move behind the loop. A scale of all frequencies does not do this.
+
+GCC gives 29 percent when the first block of the body starts with a call that is still a call at the prediction pass and leaves no code.
+The probes did not produce it:
+
+- 13 and 14: the helper is still inlined early, also with a larger body.
+- 15: the call survives until the prediction pass, but `GetBody()` and `GetUserData()` before it leave empty blocks, so it is not in the first block.
+- 16: the edge stays at 50 percent; the profile dump no longer holds the `getCenter()` call, so it is gone before the prediction.
+
+`ContactFilter::ShouldCollide` and `ContactListener::Persist` show the same need for a vanished call, and the matched West Coast Hustle counterpart of
+ShouldCollide uses `__builtin_prefetch` in such places. That was not tried here, because it is not natural source.
+
+Other differences: the car roof part (2788 against 2808 bytes comes from there and from the block order), and the GOT offsets that retail reloads in the
+vehicle loops. Call targets: 94 in retail, 93 here; `isProjectile` is called 3 times in retail and twice here, which is a duplicated block.
+
+Next step: find a function that is called first in the loop body, before any inlined accessor, and expands to nothing.

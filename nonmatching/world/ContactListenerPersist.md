@@ -1,6 +1,7 @@
 # ContactListener::Persist research
 
-**Current state (round 32, 2026-12-25, 13 attempts in total):** the patch holds attempt 13: 6108 bytes against
+**Current state (round 35, 2026-12-25, 14 attempts in total):** the patch still holds attempt 13 and now applies on top of
+`PhysicUpdateManagedBroadPhase.patch` (commit 3397a89a). Attempt 13: 6108 bytes against
 6116, 4392 differing at equal offsets, 559 lines of the aligned diff against 1277 for the former best form
 (form 4). See "Round 32" at the end; the text up to there describes the older forms.
 
@@ -169,3 +170,19 @@ Two facts for the next visit: `ContactListener::Add` is matched and stands behin
 be kept in the unit as an uncredited open extra (docs/BUILDING.md), which puts `numContacts` in its place for `FillPointsFromZone`.
 
 Tools checked: aligned listing and the block order dump. The simulator was not run again.
+
+## Round 35 (r35-w7): one attempt, 14 in total, parked
+
+Attempt 13 was merged into the present source and rebuilt unchanged with dumps: 6108 bytes, 4392 different, 170 marked lines without register numbers. The members of
+`Character` keep the names of the unit (`unknown455` is the hurdling flag, `enterFlags[0]` climbing, `enterFlags[1]` the high climb).
+With this patch `CollisionMesh::intersectLine` keeps its size but changes some bytes. This must be solved before the function can stand in the unit.
+
+- 14: the predicate `isClimbable` as a `switch` over the type with one case, without the null test: 6100 bytes, 4515 different, 786 marked lines. The listing now agrees up to 0x74
+  (attempt 13: up to 0x5a), but the blocks behind it move. GCC turns a switch with one case into a comparison before the prediction pass, so the
+  test has 28 percent again. Rejected.
+
+The condition from round 32 still holds: equal probabilities at 0x6c, and the block at 0x4c4 more frequent than the one at 0x72. By the frequencies, a
+null test with 15 percent and a type test with 50 percent, without a merge of the two results, would give both. A comparison with a constant always gets
+28 percent, unless its value comes out of a call that is inlined after the prediction pass. `UpdateManagedBroadPhase` needs such a call too.
+
+Tools checked: aligned listing, call targets (305 of 305), profile and block order dumps. No further form follows from them.

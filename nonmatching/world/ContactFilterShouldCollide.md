@@ -159,3 +159,12 @@ Block order of the dumps of forms 5 and 7, replayed with changed branch estimate
 Tools checked: aligned listing, call targets, block order simulator, tree profile dump, live range
 shrinking dump. None of them names a source form. Next step: find a category test that repeats the
 group comparison after each zero category before the block order pass, and not as a copy made by it.
+
+## Round 35, 2026-12-25 (r35-w7): no attempt used (9 in total), parked
+
+The form in the unit was rebuilt unchanged: 2884 bytes, 2372 different, 1232 marked lines. It keeps its size also with the open forms of
+`UpdateManagedBroadPhase`, `FillPointsFromZone` and `AddCollisionShapes` in the unit.
+
+Tools checked: aligned listing (the first difference after the frame size is still the category test at +0x24), call targets (88 of 88). The simulator was
+not run again, because round 34 showed that changed estimates alone do not give the order of the first blocks. `UpdateManagedBroadPhase` needs a call
+that vanishes after the prediction pass, as this function does; the call has not been identified in either.
