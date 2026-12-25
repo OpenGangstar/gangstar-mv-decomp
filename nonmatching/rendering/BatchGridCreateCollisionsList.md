@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 67 attempts. The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -643,3 +643,39 @@ What is left in attempt 64:
 
 Next step: start from attempt 64. Compare the order of the copies in the 178r dump ("Coalescing spilled allocnos" and the list of slots) with the sharing that retail shows for sp+16, sp+20, sp+44 and sp+84, and find which copy frequency or pseudo order separates the index of `d` from that of `c`. Look for a natural statement for the join at the same time.
 One of the six attempts of this visit was left unused, because no further form was supported by the dumps.
+
+## Round 46 (2026-12-26, r46-w1): attempts 65 to 67, no match, parked
+
+All forms were compiled in the scratch copy with the limit 186. The columns are those of round 45.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 64 | rebuilt unchanged, no new attempt | 4800 | 1563 | 0.909 / 0.982 | 209 / 65 |
+| 65 (patch) | attempt 62 with a local `primitives` for `info.primitives`; `quad.d` first takes the corner of the other triangle, and `other` is a copy of it made after the test | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 66 | attempt 65 with `p`, `q` and `r` declared in front of both loops | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 67 | the changes of attempt 65 on attempt 64 (empty call instead of `isThinQuad`) | 4804 | 1421 | 0.865 / 0.954 | 397 / 165 |
+
+The objects of attempts 65 and 66 differ in two bytes only, the order of the loads of sp+88 and sp+172 at 0x0d80. The block order simulator was run before every compile, and it reproduces the order of all three forms.
+
+**Solved: the slots 112 and 116.** Two spilled values with equal frequency get their slots by pseudo register number. In attempt 64 both pointers were temporaries, and `info.vertexStreams` had the lower number. A named local gets a lower number than a temporary, so the local `primitives` gives retail's slots in attempts 65 to 67.
+
+**Solved in part: the index of `d` after the search loop.** It no longer shares a slot with the index of `c`. It has a slot of its own in attempt 65, but at sp+28 and not at sp+16, because the other corner values are still shared differently.
+
+**Why the corner values share the wrong slots (from the dumps).** The out-of-SSA pass joins the value of a corner part at the exit of the loop either with its value at the loop header (H) or with its new value at the latch (L), whichever has the lower SSA version. Retail's slots need L below H for `c.X`, `c.Z` and `c.index` and H below L for `c.Y`: retail has `c.Y` before and after the loop in sp+20. `c.Y` then conflicts with the address of `lengths`, which is why retail has that address in sp+52 and ours has it in sp+20.
+The versions come from the list of released names. Pass 070 releases some names and takes 22, and pass 073 takes the rest in the order `merged` (13 names), `d` (16), `c` (12), `b` (12), newest first.
+
+For the list of attempt 65 a script tested every start position of `c` against 13 conditions: the comparison operands, the sharing above and the registers at the latch. Exactly one position meets all of them. It lies 20 names further down the list. The same condition holds for the list of attempt 62 at one position only.
+The list of attempt 67 has no such position; the best one meets 11. This speaks for the helper with reference parameters and against a form that keeps the sides out of memory. It is a calculation and not a proof, because a change of the source also changes the list.
+
+What was ruled out for the 20 names: moving the declarations of `p`, `q` and `r` out of the loops (attempt 66) does not shorten the list, since the nine zero stores are still deleted by pass 065. By calculation, leaving out the zero stores or the nine result stores needs 11 more names, leaving out both needs 2 more, and leaving out the 12 stores of the sides needs 8 more. No source form was found that does one of these.
+
+What is left in attempt 65:
+
+- The slots and registers of the corner values at the exits of the search loop (0xa44 to 0xa8a, 0xb78 to 0xba4, 0xd62 to 0xd8e, 0xff8 to 0x100e), and the operand order of the corner comparisons that depend on the same versions.
+- The address of `lengths` (sp+52 in retail, sp+20 in ours), which is expected to follow.
+- The exchange of sl and r8 at 0x5e6, the store order of the shorts at 0x1064 and the two ends of `push_back` for `vertexIndices` (0x1238 to 0x1256), where retail does not reload `ext` in the first arm. The reload registers are one step apart from 0x1012 on, so these may be consequences. That was not tested.
+- The `memmove` arm at 0x12b0, and the branch forms at 0x114e and 0x115c.
+
+Inferred statements in the patch: the helper `isThinQuad`, the local `primitives`, the use of `quad.d` for the corner of the other triangle, and the earlier inferences of attempt 59. No retail symbol shows them. The natural replacement for the empty call of attempt 64 is the helper.
+
+Next step: start from attempt 65 and look for a natural form that takes 20 more names before `c`, or releases 20 fewer above `sideAB` in the list of pass 065. Three of the six attempts of this visit were left unused, because no further form was supported by the dumps.
