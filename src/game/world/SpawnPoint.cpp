@@ -1123,6 +1123,70 @@ void SpawnPoint::resetSpawnTime(int minimum, int maximum)
     spawnTime = minimum + glitch::os::Randomizer::rand() % range;
 }
 
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but makes its branch less likely.
+template <typename T>
+struct SpawnPointTrace {
+    static void event() {}
+};
+extern template struct SpawnPointTrace<int>;
+
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+// Returns the police metatype for the wanted level that fits this point's kind, or -1.
+int SpawnPoint::_getCopMetatype(int wantedLevel) const
+{
+    int result = -1;
+    int kind;
+    switch (wantedLevel) {
+    case 3:
+        kind = s_metatypesSpawnCst[spawnGroup]->kind;
+        if (kind == 8)
+            result = glitch::os::Randomizer::rand() & 1 ? 0x5a : 0xc4;
+        else {
+            trace(SpawnPointTrace<int>::event); // Inferred.
+            if (kind == 3)
+                result = 0x3d;
+            else if (kind == 5)
+                result = 0x3b;
+        }
+        break;
+    case 4:
+        kind = s_metatypesSpawnCst[spawnGroup]->kind;
+        if (kind == 8)
+            result = 0x5b;
+        else if (kind == 3)
+            result = 0x5c;
+        else if (kind == 5)
+            result = 0x3b;
+        break;
+    case 5:
+        kind = s_metatypesSpawnCst[spawnGroup]->kind;
+        if (kind == 8)
+            result = 0xbe;
+        else if (kind == 3)
+            result = 0xbf;
+        else if (kind == 5)
+            result = 0x3b;
+        break;
+    default:
+        kind = s_metatypesSpawnCst[spawnGroup]->kind;
+        if (kind == 8)
+            result = glitch::os::Randomizer::rand() & 1 ? 0x5a : 0xc4;
+        else {
+            trace(SpawnPointTrace<int>::event); // Inferred.
+            if (kind == 3)
+                result = 0x3c;
+        }
+        break;
+    }
+    return result;
+}
+
 static inline bool isWithin(const vector3df& a, const vector3df& b, int radiusSQ)
 {
     const vector3df delta = a - b;

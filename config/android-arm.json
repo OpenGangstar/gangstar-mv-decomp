@@ -5078,6 +5078,10 @@
           "kind": "code",
           "address": "0x32c551"
         },
+        "_ZNK10SpawnPoint15_getCopMetatypeEi": {
+          "kind": "code",
+          "address": "0x32c569"
+        },
         "_ZNK9SpawnZone17hasCloseNeighborsERK14SpawnPointInfo": {
           "kind": "code",
           "address": "0x32c671"
@@ -5247,7 +5251,7 @@
           "size": 86,
           "padding": "c046"
         },
-        "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.6": {
+        "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.7": {
           "retail_name": "_ZNSt6vectorIP10SpawnPoint13GameAllocatorIS1_EE18_M_fill_insert_auxEPS1_jRKS1_RKSt12__false_type.clone.9",
           "address": "0x32d55d",
           "size": 236
@@ -5549,11 +5553,6 @@
           "address": "0x32cdc1",
           "size": 112,
           "sha256": "61cc172127e5340bf37b48b97adcbfbccf3091dea786d987f32942747d39ff29"
-        },
-        "_ZNK10SpawnPoint15_getCopMetatypeEi": {
-          "address": "0x32c569",
-          "size": 164,
-          "sha256": "4a91e680621d152faa6133b1921359f217fa1d3d8bfb69295cc9fa0f7c6afd56"
         },
         "_ZN17GameObjectManager17spawnNPCInVehicleEP7Vehiclei": {
           "address": "0x29f28d",
