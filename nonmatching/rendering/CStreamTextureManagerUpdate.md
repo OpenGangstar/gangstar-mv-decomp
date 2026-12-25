@@ -68,3 +68,27 @@ The recycled index name does move: `i.4_476` in form 6, `i.4_177` in form 8. The
 the helpers do decide the name, and it has to come out below the size (142 or less). Next visit: count names in
 the ivopts dump of a candidate first (`i.4_N = (unsigned int) i`), and look for helpers in the start loop that
 leave one more low name free last.
+
+## Visit of 2026-12-25 (r30-w4): 6 attempts, 14 in total, parked
+
+The saved source is now form 12. The four differing bytes are the same as in form 6, but the index name is one step away from a low one.
+
+| Form | Result |
+| --- | --- |
+| 9. Form 6 with one `texture` variable for both loops | 488, same 4 bytes, same names |
+| 10. Form 6 with `continue` after `elapsed = 0` | 492, frame setup and tail change |
+| 11. `if (!m_current && m_toStream.size() != 0) {...} else if (!m_current) {...}` | 496. Both size tests have retail's order (the freed name is 79), but the `&&` with a call is evaluated through a temporary, which changes the block frequencies and with them r6 to sl |
+| 12. Form 6 with STLport's helpers (`_M_erase` with a tag, `__copy_ptrs`, `__copy_trivial`, `_Copy_Construct`, `operator[]` as `*(begin() + index)`) and `m_current->Start()` | 488, same 4 bytes; saved |
+| 13. Form 12 with `m_textures[i]->` in both tests of the second loop | 500, both size tests have retail's order (name 85), but the store to `texture` forces two loads to be repeated |
+| 14. Form 12 with an index variable per loop | 488, same 4 bytes, same names |
+
+Confirmed in the dumps (`-fdump-tree-all-vops`):
+
+- The index name is the memory PHI `MPT` of the last block. `dom1` makes that PHI from the names that `ch` used as
+  temporaries, and `ch` takes them from the names freed by `copyprop2`. Those are the copies that `fre` leaves for
+  redundant expressions (repeated loads, casts and address calculations).
+- In form 12 the temporaries of `ch` are 126, 186, 188, 187, 177, 168, 167 and 438 (not all of this order is certain). The PHI gets the
+  second one, 186. The size is 142, so the first one, 126, would give retail's order.
+
+Next: form 12 with one more redundant expression in `Update` (a repeated load or cast that `fre` removes), without a
+store in between. Check `copyprop2` and `ivopts` with `names` 126 and 186 in mind. Forms 11 and 13 show that the compare does turn.
