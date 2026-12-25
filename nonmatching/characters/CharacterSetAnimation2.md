@@ -64,3 +64,24 @@ Free recheck 2026-12-25 (not counted): `CharacterSetAnimation2.cpp` in today's `
   `isSubAnimationEnded()` (ours 29%), and 29 to 39% for the full animation test (ours 50%). The last tests can have any value tried. The round 21 values
   above (at least 50% for `isSubAnimationEnded()`) are not enough at exactly 50%. 71% would result if GCC saw a call only on the path that
   skips the block. No source form is known for that.
+
+## Round 30 (r30-w2): 3 attempts in this visit, at least 11 in total, parked
+
+All three were compiled in the merged `tu-character`, with the member `animationSet` and the base class calls (no local reference). Every form has 252 / 252 bytes.
+
+1. **Best form, 85 differing bytes, block order only; all registers agree.** It is saved as `CharacterSetAnimation2-9.patch`. The condition is an inline member
+   `canPlayCurrentClip()` (early `return true` for a cinematic, one `if (isSub && !ended) { if (full || !can) return false; }`, one `return a || b || c`).
+   Retail has no symbol for such a helper.
+2. The same helper with `if (isSub) { if (!ended && (full || !can)) return false; }`: 154 bytes. Same block order, but `speed` and `this + 0x2c` change places.
+3. The tests of form 2 written in the function itself: 154 bytes, and the tests are then in the first trace.
+
+What is left in form 1 is the place of one group: retail has `isSubAnimationEnded()` directly behind the first `isSubAnimation()`, and the path for `anim < 0` before
+the `isFullAnimation()` group. Simulated frequencies give retail's order if
+
+- the cinematic test goes to the play call with more than 55% (71% in forms 1 and 2, 50% in form 3), and
+- entering `isSubAnimationEnded()` has more than 50%. At exactly 50% the second `isSubAnimation()` block wins, because its own frequency is higher, and
+- the `isFullAnimation()` test is entered with 29% (`ended || (...)` stored in one value, as in form 2).
+
+`speed` gets r7 only while the frequencies of the two "ended" blocks together stay about 4300 below that of the final call.
+More than 50% on the second point needs a block without a call between the two tests, for example a null test of a converted pointer that GCC removes later. The
+source must then convert a `Character*` other than `this`. That is a guess and was not compiled.
