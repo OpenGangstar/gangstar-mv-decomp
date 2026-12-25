@@ -15,6 +15,48 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r38-w3): attempts 27 to 29, parked
+
+Total attempts: 29. **The saved source is still attempt 26**, which was rebuilt unchanged with dumps first (7908 bytes, 2835 of 3369 aligned
+instructions equal, 1370 different lines in the listing comparison). Three of the six allowed attempts were used. None of the three new forms is better, and
+the remaining ideas have no source that the dumps justify.
+
+Block numbers are those of the 192r.dce dump of form 26: 71/72 the two TestPoint tests, 73-95 the code behind them, 96-110 the segment and mesh
+arm, 111 the test of `frontHit`, 112-157 the front-hit arm, 158-178 the back-hit arm, 179-181 the `closest` test, 207-234 the polygon case.
+
+| Attempt | Change from attempt 26 | Size | Equal of 3369 | Different lines |
+| --- | --- | --- | --- | --- |
+| 27 | joined `if (TestPoint(p1) && TestPoint(p2)) { trace; ... } else { ... }`, `trace` in the null-owner arm behind it, after `if (high < exit) continue;` in the front-hit arm and in the last `else` of `backHit`; redundant inner `if (backHit)` and both calls of the back-hit arm removed | 7948 | 2402 | 2842 |
+| 28 | redundant inner `if (backHit)` removed (its `trace` kept), `trace` in the accept arm of `closest > fraction` | 7888 | 2833 | 1360 |
+| 29 | `trace` behind the polygon `TestSegment` test, in the `else` of `info->low == kNoLow`, and in the accept arm of `closest > fraction` | 7896 | 2833 | 1389 |
+
+`trace` is the empty late-inlined call `trace(RayTrace<int>::event)`; every use of it is inferred.
+
+What was found:
+
+- The case order at +0xe06 is not a separate cause. Retail and attempt 26 both test type 0 and then type 1; only the distance to the polygon block
+  differs, because the small block at +0xeb8 lies in front of it.
+- The bbro simulator reproduces the order of attempt 26 (a difference only in the tail). A search over the branch estimates compared the simulated order
+  with retail's (305 pairs at most). Attempt 26 has 236. With free block frequencies the best result was 277. It needs the blocks behind the two
+  TestPoint tests at about twice their frequency (119 to 142 instead of 59), the back-hit arm at about twice its frequency (36 instead of 18), and both null-owner
+  blocks (75 and 110) at about 50.
+- A joined TestPoint condition gives the frequency 119, but it is wrong: attempt 27 shows that the later arm blocks fall to 83 percent, the order
+  gets worse, and stack slots and registers change through the whole function. Keep the nested tests.
+- A back-hit arm of 36 changes the register choice for `step.Z` and the exit height again (attempts 25 and 28). The note of attempt 26 allows 10 to 29 or 40 to 49.
+  39 percent of 123 would be 48, but no source with that estimate is known at this place.
+- Attempt 29 reached the calculated frequencies (209: 10, 180: 63), and the simulated score rose from 236 to 249. The real code did not gain an equal
+  instruction. The simulated order score alone is therefore not a sufficient reason for a compile.
+- An `int` that holds the TestPoint result and is tested with `> 0` (73 percent) was only calculated: 212 for the first test and 233 for the second, both
+  lower than 236. It was not compiled.
+- Stack slots: the frequency of a spilled value is the sum of its references times the block frequency divided by 10. This reproduces nearly all slots of attempt 26.
+  Compared with retail, six neighbouring pairs of values are in the wrong order there: `slopedIsTop` (117) and `maxTop` (118), `maxTop` and the
+  address of `segment` (122), `segment` and the address of `normal` (136), the address at sfp-140 (46) and `minBottom` (65), `minBottom` and `low` (77), and
+  `slopedNormal.X` (15) and `closestNormal.Z` (22). A lower box arm (111 at about 175 instead of 247) and a lower accept arm (180 at 18 instead of
+  109) remove most of them in the calculation. The assignment of retail's slots to these values was inferred from the aligned instructions.
+
+Next: find a source in which the code behind the nested TestPoint tests has about 119 while the first block of the segment arm stays at 350, and in which the
+back-hit arm has 40 to 49. Check slots and order together before the next compile.
+
 ## Update 2026-12-26 (r37-w7): attempts 24 to 26, parked
 
 Total attempts: 26. **The saved source is now attempt 26** (7908 bytes, the size of retail). Attempt 23 was rebuilt unchanged with dumps first (7944 bytes).
