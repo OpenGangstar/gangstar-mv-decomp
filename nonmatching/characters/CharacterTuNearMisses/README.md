@@ -11,7 +11,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 588 / 588 | 23, see rounds 34 and 35 | 26 |
-| `pollForCover()` | 0x311734 | 2616 / 2616 | 507 (form 18: 442), see round 35 | 21 |
+| `pollForCover()` | 0x311734 | 2616 / 2616 | 507 (form 18: 442), see round 35 | 23 |
 
 ## Remaining differences
 
@@ -460,7 +460,7 @@ Two shapes satisfy all of this. No source form is known for either:
 
 Not possible: the first two tests as a joined test of their own (1718, and the loop end is still about 135 short).
 
-### `pollForCover` (3 attempts, total 21, parked: every stack slot is retail's)
+### `pollForCover` (5 attempts, total 23, parked: every stack slot is retail's in form 21, retail's frequencies in form 23)
 
 Form 18 was rebuilt unchanged first (2616, 442). The saved source now holds form 21. It has more differing bytes than form 18 (507), but only because more of them follow from the exchange of r4 and r5:
 with the two registers exchanged, 1114 of 1171 instructions agree in order, against 1091 in form 18.
@@ -470,6 +470,8 @@ with the two registers exchanged, 1114 of 1171 instructions agree in order, agai
 | 19 | 18 with the body of the search loop in an inline member with early returns | 1404 | not inlined, like 17 |
 | 20 | 18 with `bestPoint` declared after `bestNormal` (then `bestEdge`) | 2616 | 534 (1098 of 1171) |
 | 21 (saved) | 18 with the order `bestEdge`, `bestNormal`, `bestPoint` | 2616 | 507 (1114 of 1171) |
+| 22 | 21 with the body of the search loop in a file-static function with early returns, `getShapeInfo` kept | 2596 | 1923 |
+| 23 (`pollForCover-23.patch`) | 22 with the sensor test as an early return of its own, without `getShapeInfo` | 2592 | 2004 |
 
 - **The order of the declarations is solved.** It decides two things: the pseudo numbers of the scalar parts (the last declaration gets the lowest ones), and the order in which the names released before `vrp1` are used
   again for the new PHI nodes. The second one decides which of x and y gets `0.0` first in front of the loop. That one has the higher weight and the lower stack slot. In form 20 this was x, in retail and in form 21 it is y.
@@ -479,4 +481,15 @@ with the two registers exchanged, 1114 of 1171 instructions agree in order, agai
   The sensor flag is compared with 0, so it gets no estimate. With the body at 85%, the rest has to give 0.613 to 0.647. The estimate of a joined info test is 69.8% (or 59.6% with an early return), and none of the usual ones fits.
   A block that is reached by both sides of an `||` has 75%, and 0.85 * 0.75 * 0.85 = 0.542 would fit, but no such condition is visible in the listing.
 
-Next step: a source for that 0.75, or another estimate for the info test. The order of the declarations and the slots need no more work.
+Forms 22 and 23 answer the question about the frequencies:
+
+- **A file-static function with one caller is inlined at any size**, where an `inline` member is not (forms 17 and 19). It is inlined after the branch estimates, so its early returns count: each test in front of a `return`
+  is combined with 61% for not returning. That gives 0.899 for the body, 0.61 for the sensor flag and 0.783 for the info.
+- In form 23 C is 4252 and H is 0.899 * 0.61 * 0.783 * 0.61 of the loop body = 2594. Both agree with what retail needs (H 2580 to 2720, C low enough for `this`). This was calculated before the compile.
+- One thing breaks the block order: the block that loads `m_owner` has 2126. The simulator gives the block order of form 21 again as soon as it has less than 2000, with nothing else changed. The block is reached from the
+  `isCovered()` test and from the `active` test, and keeps the frequency of the first edge only. Without the function the first edge is the one from `active` (half). Inlining sorts the edges by block number,
+  and then the one from `isCovered()` comes first. A conditional expression, `&&` instead of `||` or a named bool all leave the `isCovered()` block with the lower number, so none of them was compiled.
+- The returns behind the `index` test and in the blocker test raise the blocks behind them (721 against 526), which also changes the stack slots. So the static function probably does not contain that part, or that part
+  does not return.
+
+Next step: form 23 with the code from the `usable` test on written without early returns, together with a form of the `isCovered()` test whose edge from `active` stays first after inlining.
