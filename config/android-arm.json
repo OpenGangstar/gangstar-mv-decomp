@@ -77526,6 +77526,10 @@
           "address": "0x30dd65",
           "kind": "code"
         },
+        "_ZN9Character31setDestinationFromAIDestinationEP11LevelObject": {
+          "address": "0x30dd8d",
+          "kind": "code"
+        },
         "_ZN9Character22teleportShapeToVehicleEv": {
           "address": "0x30deb1",
           "kind": "code"
@@ -78814,11 +78818,6 @@
           "address": "0x30c881",
           "size": 68,
           "sha256": "9849b111103cd3161ed46c239177a1569757e2d0bb867fc49d14308806813af2"
-        },
-        "_ZN9Character31setDestinationFromAIDestinationEP11LevelObject": {
-          "address": "0x30dd8d",
-          "size": 292,
-          "sha256": "e7831e8863011e87321d1291dd1765c4ba876ff5e14eff3f83dfc1c9980955b2"
         },
         "_ZN9GS3DStuff11TestSegmentERK14b2PolygonShapeRK7b2XFormPfP6b2Vec2RK9b2Segmentf": {
           "address": "0x28e889",
