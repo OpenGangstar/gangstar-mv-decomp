@@ -1,6 +1,37 @@
-# CStreamTexture::loadPVRTexture (nonmatching)
+# CStreamTexture::loadPVRTexture(int&) (0x2dfe48, 1376 bytes): research
 
-Source: [CStreamTextureLoadPVRTexture.cpp](CStreamTextureLoadPVRTexture.cpp), the whole `tu-cstream-texture`
+## Update 2026-12-26 (r41-w2): matched with form 33
+
+The function is in `src/game/rendering/CStreamTexture.cpp`, unit `tu-cstream-texture`, 1376 of 1376 bytes. All 25 selections of the unit are exact after linking.
+Three compiles in this visit, 35 in total.
+
+| Attempt | Form | Function | Rest of the unit |
+|---|---|---|---|
+| 33 | form 30, `!gUsePvrtc` in place of `true` as the last argument of `convert` in the TGA branch | exact | constructor C2: 9 bytes at 0x2f2 |
+| 34 | as 33, without the unused `extern int g_temp;` | exact | constructor C2: 9 bytes at 0x2f2, another order |
+| 35 | as 33, `extern unsigned int s_bufferSize;` moved in front of `g_buffer` | exact | exact |
+
+**Why the comparison at 0x390 changed.** PRE takes released SSA names from a stack. Its last entries before the match were 169, 331, 393 and 428, and the face count took 331, which is above the next
+face (301), so GCC wrote the comparison the other way round. VRP1 uses up the whole stack (it even makes the new names 583 to 590) and fills it again when it removes its assertions. A name released
+before VRP1 therefore changes nothing (form 32). One more name released between VRP1 and PRE moves every later name by one place, and the face count takes the one in front, 169.
+`!gUsePvrtc` is such a name. No early pass knows its value; the first dominator pass knows it from the branch on `gUsePvrtc`, passes the constant to `convert`, and `dce2` releases the name. The dumps show it as calculated:
+the face count is 171 and the next face 303 (both two higher, because the new expression has two names of its own).
+
+**Why the constructor changed.** GCC keeps the variables of a function in a hash table by declaration number, here with 251 entries, and the order of the PHIs follows the table. With the new declarations `size` of the ATC
+loop (4754) and `s_bufferSize` (3248) had the same remainder, so `size` was put elsewhere, in front of `skipped`. Attempt 34 moved the collision to `level`. A model of the table reproduced the order of these variables in all three
+builds and showed which places of the `s_bufferSize` declaration are free of a collision. Only the order of two declarations differs, and no artificial declaration was needed.
+
+Inferred from code generation, with no direct proof in the binary:
+
+- `!gUsePvrtc` as the last argument of `convert` in the TGA branch (retail passes the constant 1), and the test `if (!gUsePvrtc)` around that call, which is always true there;
+- the template `StreamTextureOptions<int>` with `convertBuffer()` and the empty `started()`, both called through a function pointer by `startImage()`;
+- `if (faces)` and the empty object `DirtyBitScope` in `ITexture::setDataDirty`.
+
+They leave no code. The text below is the earlier history. The inactive source it mentions was removed; it is in the history of `nonmatching/rendering/`.
+
+## Earlier rounds
+
+Source: `CStreamTextureLoadPVRTexture.cpp` (removed), the whole `tu-cstream-texture`
 source with loadPVRTexture added.
 
 The table and the first list describe the first saved form; the present one is form 30 of round 39 (last section).

@@ -6838,6 +6838,10 @@
           "kind": "code",
           "address": "0x2dfdad"
         },
+        "_ZN14CStreamTexture14loadPVRTextureERi": {
+          "kind": "code",
+          "address": "0x2dfe49"
+        },
         "_ZN14CStreamTexture6streamERi": {
           "kind": "code",
           "address": "0x2e03a9"
@@ -6880,10 +6884,10 @@
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
-        "_ZN14CStreamTexture14loadPVRTextureERi": {
-          "address": "0x2dfe49",
-          "size": 1376,
-          "sha256": "9103083ca1ec993617dece534087c2d6a34783cf233b6c0fad135cdc713833c2"
+        "_ZN21CStreamTextureManager14GetFreeTextureEv": {
+          "address": "0x2e1835",
+          "size": 316,
+          "sha256": "a9e6c8559d6abc1ce197bd169ea8b939d600443af35d056065c8bf292e94814a"
         },
         "_ZN21CStreamTextureManager14SetFreeTextureEi": {
           "address": "0x2e1429",
@@ -6905,6 +6909,11 @@
           "size": 36,
           "sha256": "c199ce03999f94f6afeedde1e2cdeb462e9465e05c9ba9d98a21424bd0f106b6"
         },
+        "_ZN5boost13intrusive_ptrIN6glitch5video27CMaterialVertexAttributeMapEED1Ev": {
+          "address": "0x290a15",
+          "size": 36,
+          "sha256": "c414548ad2d096bf8195539dcbdd81375c914c8f71f5eeb733a98a4d9f3b21cd"
+        },
         "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
           "address": "0x283bc5",
           "size": 36,
@@ -6919,6 +6928,11 @@
           "address": "0x448ecd",
           "size": 38,
           "sha256": "fc1b93d44c5d1bb0e785c5c534139033c467e8e78929679790e4637aa6b02377"
+        },
+        "_ZN6glitch5video12pixel_format7convertENS0_14E_PIXEL_FORMATEPKvjS2_Pvjjjb": {
+          "address": "0x450ed1",
+          "size": 11822,
+          "sha256": "dc95ae60131f51abde8c77f78bbcd97f4984fff81574f23d8c4ddf5471980d93"
         },
         "_ZN6glitch5video15CTextureManager10addTextureEPKcRKN5boost13intrusive_ptrINS0_6CImageEEEb": {
           "address": "0x4486e9",
@@ -6954,6 +6968,16 @@
           "address": "0x433b99",
           "size": 82,
           "sha256": "cbb247da51692106ec26f263068c39f4a32945607f53d65d166f9f32b5ef24c9"
+        },
+        "_ZN6glitch5video8ITexture4bindEb": {
+          "address": "0x4541a9",
+          "size": 86,
+          "sha256": "9eac469866e316a4301a0239707945c461bd102b69c9aaf9c8bf7774b7398358"
+        },
+        "_ZN6glitch5video8ITexture7setDataEPvbb": {
+          "address": "0x45422d",
+          "size": 262,
+          "sha256": "5a852f9420338f7eff297bf7e0c17054c9c7a37a99eae0dc1847a135dc9c66ed"
         },
         "_ZN6glitch5video9CMaterial8allocateERKN5boost13intrusive_ptrINS0_17CMaterialRendererEEEPKch": {
           "address": "0x437301",
@@ -7080,6 +7104,9 @@
         "_ZN6glitch4core6detail15SIDedCollectionIN5boost13intrusive_ptrINS_5video8ITextureEEEtLb0ENS5_6detail14texturemanager18STexturePropertiesENS1_15sidedcollection12SValueTraitsEE7InvalidE": {
           "got_slot": "0x674870"
         },
+        "_ZN9GS3DStuff11s_batchMeshE": {
+          "got_slot": "0x6746ac"
+        },
         "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev": {
           "got_slot": "0x67561c"
         },
@@ -7097,6 +7124,9 @@
         },
         "gPhonePerf": {
           "got_slot": "0x674edc"
+        },
+        "gStreamedTextureCommitDelay": {
+          "got_slot": "0x6756f0"
         },
         "gStreamedTextures": {
           "got_slot": "0x675bf4"

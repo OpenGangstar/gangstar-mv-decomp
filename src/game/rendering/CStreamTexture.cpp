@@ -2,7 +2,8 @@
 // Reconstructed from the Miami retail assembly; the glitch declarations
 // follow GS3DStuffCreateMaterial.cpp. The class views are partial: only the
 // fields that the matched functions use. Member names are inferred from use.
-// loadPVRTexture is not matched yet.
+// The statements of loadPVRTexture and its helpers that are marked as inferred leave no code; see
+// docs/matches/CStreamTexture-loadPVRTexture-research.md.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -167,6 +168,7 @@ namespace glitch {
 namespace video {
 class CMaterial;
 class CMaterialRenderer;
+class CMaterialVertexAttributeMap;
 }
 }
 
@@ -176,6 +178,8 @@ template <>
 intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
 template <>
 intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
+template <>
+intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>::~intrusive_ptr();
 }
 
 namespace glitch {
@@ -279,6 +283,9 @@ public:
 namespace pixel_format {
 unsigned int computeMipmapSizeInBytes(E_PIXEL_FORMAT format, unsigned int width,
                                       unsigned int height, unsigned char level, bool cube);
+void convert(E_PIXEL_FORMAT sourceFormat, const void* source, unsigned int sourcePitch,
+             E_PIXEL_FORMAT targetFormat, void* target, unsigned int targetPitch,
+             unsigned int width, unsigned int height, bool flip);
 }
 
 class CImage : public IReferenceCounted {
@@ -298,8 +305,17 @@ inline void intrusive_ptr_release(CImage* image)
     image->drop();
 }
 
+// Inferred: the label of the inlined constructor starts a block of its own, which retail's registers
+// in setDataDirty need. It leaves no code.
+struct DirtyBitScope {
+    DirtyBitScope() {}
+};
+
 class ITexture : public IReferenceCounted {
 public:
+    void setData(void* data, bool ownMemory, bool deleteMemory);
+    void bind(bool force);
+
     void setLODBias(float bias)
     {
         if (bias != lodBias) {
@@ -307,14 +323,58 @@ public:
             dirtyFlags |= 0x100;
         }
     }
+
+    // Marks level 0 of every face, or every level when the driver does not build the mip levels.
+    // Retail keeps an out-of-line copy at 0x453ef0, which shows the parameter and both tests.
+    void setDataDirty(bool force) const
+    {
+        if (stateFlags & 2) {
+            if (data || force) {
+                dirtyFlags |= 1;
+                const int faces = getFaceCount();
+                unsigned int bit = 0;
+                int face = 0;
+                do {
+                    unsigned int* bits = getDirtyBits();
+                    bits[bit >> 5] |= 1u << (bit & 31);
+                    bit += mipLevelCount;
+                } while (faces > ++face);
+            }
+        } else {
+            if (data || force) {
+                dirtyFlags |= 1;
+                const unsigned int levels = mipLevelCount;
+                const unsigned int faces = getFaceCount();
+                // Inferred: the count is 6 or 1, so GCC removes this test, but the block keeps the lower estimate.
+                if (faces) {
+                    const DirtyBitScope scope;
+                    const unsigned int bits = levels * faces;
+                    unsigned int* first = getDirtyBits();
+                    unsigned int* last = first + ((bits + 31) >> 5);
+                    for (; first != last; ++first)
+                        *first = 0xffffffffu;
+                }
+            }
+        }
+    }
+
     unsigned short getId() const { return id; }
 
-    unsigned char unknown8[0x40 - 0x8];
-    unsigned short id;         // +0x40
-    unsigned char unknown42[2];
-    unsigned short dirtyFlags; // +0x44
+    unsigned char unknown8[0x30 - 0x8];
+    void* data;                  // +0x30
+    unsigned int* offsets;       // +0x34, mip offsets followed by the dirty bits
+    unsigned char unknown38[0x3c - 0x38];
+    unsigned int desc;           // +0x3c, bits 0-1 = texture type
+    unsigned short id;           // +0x40
+    unsigned char mipLevelCount; // +0x42
+    unsigned char stateFlags;    // +0x43
+    mutable unsigned short dirtyFlags; // +0x44
     unsigned char unknown46[0x4c - 0x46];
-    float lodBias;             // +0x4c
+    float lodBias;               // +0x4c
+
+private:
+    unsigned int* getDirtyBits() const { return offsets + (mipLevelCount + 1); }
+    unsigned int getFaceCount() const { return (desc & 3) == 2 ? 6 : 1; }
 };
 
 inline void intrusive_ptr_add_ref(ITexture* texture)
@@ -380,6 +440,8 @@ public:
     setParameter(unsigned short id, unsigned int index, const T& value);
 };
 }
+
+class CMaterialVertexAttributeMap;
 
 class CMaterial
     : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
@@ -502,8 +564,19 @@ enum E_CUSTOM_MATERIAL_TYPE {
     CUSTOM_MATERIAL_FORCE_WORD = 0x7fffffff
 };
 
+// The mesh that batches the streamed geometry (partial view of its virtual interface).
+class CBatchMesh {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void setMaterial(
+        unsigned int index, const boost::intrusive_ptr<glitch::video::CMaterial>& material,
+        const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>& attributeMap); // +0x20
+};
+
 class GS3DStuff {
 public:
+    static CBatchMesh* s_batchMesh;
     static int CreateMaterialRenderer(const char* name, E_CUSTOM_MATERIAL_TYPE type);
 };
 
@@ -522,16 +595,18 @@ private:
     DeviceView* device; // +0x179bc
 };
 
+struct SPoolSlot {
+    glitch::video::ITexture* texture; // +0
+    int index;                        // +4
+};
+
 class CStreamTextureManager {
 public:
     static CStreamTextureManager* Get();
+    SPoolSlot* GetFreeTexture();
     void SetFreeTexture(int index);
 };
 
-struct SPoolSlot {
-    int unknown0;
-    int index; // +4
-};
 
 struct PhonePerf {
     unsigned char unknown0[4];
@@ -631,19 +706,29 @@ struct TgaHeader {
     unsigned char descriptor;
 };
 
+// The same header read in place from the file buffer, where it need not be aligned.
+struct PackedTgaHeader {
+    unsigned char unknown0[12];
+    unsigned short width;
+    unsigned short height;
+    unsigned char bitsPerPixel;
+    unsigned char descriptor;
+} __attribute__((packed));
+
 extern bool gTextureStreamBusy;
 extern bool gLoadMipMaps;
 extern bool gCopyDayMaterial;
 extern PhonePerf gPhonePerf;
 extern int s_ActiveCount;
+extern int gStreamedTextureCommitDelay;
 extern unsigned char* s_fileBuffer;
 extern unsigned int s_fileBufferSize;
+extern unsigned int s_bufferSize;
 extern unsigned char* g_buffer;
 extern bool gUsePvrtc;
 extern bool gUseAtc;
 extern bool gUseVRAMPooling;
 extern std::vector<CStreamTexture*, std::allocator<CStreamTexture*> > gStreamedTextures;
-extern unsigned int s_bufferSize;
 extern float g_texLODBias;
 extern int g_temp;
 
@@ -869,6 +954,124 @@ CStreamTexture::~CStreamTexture()
     g_buffer = 0;
     delete[] s_fileBuffer;
     s_fileBuffer = 0;
+}
+
+// Inferred from the branch estimates that retail's block order and registers need: the template, the
+// call through a function pointer and the empty started(). GCC inlines both functions after it has
+// estimated the branches, so the calls leave no code.
+template <typename T>
+struct StreamTextureOptions {
+    static void started() {}
+    static void convertBuffer()
+    {
+        if (gUsePvrtc)
+            return;
+        glitch::video::pixel_format::convert(glitch::video::EPF_TGA, s_fileBuffer + 18, 0,
+                                             glitch::video::EPF_TGA, s_fileBuffer + 18, 0, 1024, 1024, true);
+    }
+};
+extern template struct StreamTextureOptions<int>;
+
+static inline void startImage(void (*start)())
+{
+    start();
+}
+
+// Turns the file that Start read into a texture, once the asynchronous read has finished and a few more
+// calls have passed. Without pooling it builds an image and adds a texture to the texture manager; with
+// pooling it writes the data into a free pool texture. Then it puts the texture in the day or the night
+// material of the batch mesh.
+int CStreamTexture::loadPVRTexture(int& budget)
+{
+    if (gTextureStreamBusy || readPosition++ < gStreamedTextureCommitDelay) {
+        budget = 0;
+        return 0;
+    }
+    file->drop();
+    file = 0;
+
+    if (!gUseVRAMPooling) {
+        startImage(StreamTextureOptions<int>::started);
+        glitch::video::CImage* image;
+        if (gUsePvrtc) {
+            const PvrHeader* header = reinterpret_cast<const PvrHeader*>(s_fileBuffer);
+            const unsigned int mipLevels = UseMipMaps() ? 10 : 0;
+            const glitch::core::dimension2d<int>& size = glitch::core::dimension2d<int>(header->width, header->height);
+            image = new (STREAM_TEXTURE_SOURCE, 252, 1) glitch::video::CImage(
+                format, size, s_fileBuffer + 52, streamSize - 52, mipLevels, true, false);
+        } else if (gUseAtc) {
+            const unsigned char* header = s_fileBuffer;
+            const int width = (header[1] << 8) | header[0];
+            const int height = (header[3] << 8) | header[2];
+            const unsigned int mipLevels = UseMipMaps() ? 10 : 0;
+            const glitch::core::dimension2d<int>& size = glitch::core::dimension2d<int>(width, height);
+            image = new (STREAM_TEXTURE_SOURCE, 272, 1) glitch::video::CImage(
+                format, size, s_fileBuffer + 12, streamSize - 12, mipLevels, true, false);
+        } else {
+            const PackedTgaHeader* header = reinterpret_cast<const PackedTgaHeader*>(s_fileBuffer);
+            const int dataSize = header->height * header->width * header->bitsPerPixel / 8;
+            // Always true here; the pooled path below has the same test. Retail passes the constant true as the
+            // last argument. That it was written as !gUsePvrtc is inferred: GCC finds the constant late, and the
+            // name that this frees gives retail's operand order in the loop of setDataDirty.
+            if (!gUsePvrtc)
+                glitch::video::pixel_format::convert(glitch::video::EPF_TGA, s_fileBuffer + 18, 0,
+                                                     glitch::video::EPF_TGA, s_fileBuffer + 18, 0, 1024, 1024, !gUsePvrtc);
+            const glitch::core::dimension2d<int>& size = glitch::core::dimension2d<int>(header->width, header->height);
+            image = new (STREAM_TEXTURE_SOURCE, 303, 1) glitch::video::CImage(
+                format, size, s_fileBuffer + 18, dataSize, 0, true, false);
+        }
+        if (inUse && previousTexture) {
+            boost::intrusive_ptr<glitch::video::ITexture> pool = poolTexture;
+            nightMaterial->setParameter(
+                nightMaterial->getMaterialRenderer()->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, pool);
+            material->setParameter(
+                material->getMaterialRenderer()->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, pool);
+            Application::GetInstance()->GetDevice()->driver->textureManager->removeTexture(previousTexture);
+        }
+        const std::string& name = nightActive ? names[1] : names[0];
+        texture = Application::GetInstance()->GetDevice()->driver->textureManager->addTexture(
+            name.c_str(), image, true).get();
+        texture->setLODBias(g_texLODBias);
+    } else {
+        startImage(StreamTextureOptions<int>::convertBuffer);
+        if (inUse && previousTexture) {
+            boost::intrusive_ptr<glitch::video::ITexture> pool = poolTexture;
+            nightMaterial->setParameter(
+                nightMaterial->getMaterialRenderer()->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, pool);
+            material->setParameter(
+                material->getMaterialRenderer()->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, pool);
+            CStreamTextureManager::Get()->SetFreeTexture(poolSlot->index);
+        }
+        SPoolSlot* slot = CStreamTextureManager::Get()->GetFreeTexture();
+        slot->texture->setData(s_fileBuffer + (gUsePvrtc ? 52 : 18), false, gUsePvrtc);
+        slot->texture->setDataDirty(false);
+        slot->texture->bind(false);
+        texture = slot->texture;
+        poolSlot = slot;
+        getPoolMaterialID();
+    }
+
+    boost::intrusive_ptr<glitch::video::ITexture> streamed = texture;
+    if (nightActive) {
+        GS3DStuff::s_batchMesh->setMaterial(poolMaterialID, nightMaterial,
+            boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>());
+        nightMaterial->setParameter(
+            nightMaterial->getMaterialRenderer()->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, streamed);
+        if (!gCopyDayMaterial) {
+            nightMaterial->setParameter(
+                nightMaterial->getMaterialRenderer()->getParameterID(glitch::video::ESPT_COLOR_6, 0), 0,
+                glitch::video::SColor(255, 255, 255, 255));
+            nightMaterial->setParameter(
+                nightMaterial->getMaterialRenderer()->getParameterID(glitch::video::ESPT_FLOAT_10, 0), 0, 0.5f);
+        }
+    } else {
+        GS3DStuff::s_batchMesh->setMaterial(poolMaterialID, material,
+            boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>());
+        material->setParameter(
+            material->getMaterialRenderer()->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, streamed);
+    }
+    inUse = false;
+    return 1;
 }
 
 bool CStreamTexture::stream(int& budget)
