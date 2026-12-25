@@ -1,6 +1,6 @@
 # Character::setDestinationFromAIDestination (`_ZN9Character31setDestinationFromAIDestinationEP11LevelObject`, 0x30dd8c, 292 B)
 
-Status: nonmatching after 6 attempts (round 7, worker audio). GOT generic mode (got-tools-v2). Census kinds: PLT (`__aeabi_fcmpeq`).
+Status: nonmatching after 16 attempts; the best form is attempt 13 in `setDestinationFromAIDestination.patch` (round 33). GOT generic mode (got-tools-v2). Census kinds: PLT (`__aeabi_fcmpeq`).
 
 The semantics are fully decoded; the kept source is attempt 6, at 296/292 B with 212 non-reloc diffs.
 
@@ -127,3 +127,25 @@ void Character::setDestinationFromAIDestination(LevelObject* object)
 ## Round 32 (r32-w2, 0 attempts, total 12)
 
 Analysis only, nothing was compiled. An `int` that holds the friendly result and is compared with `== 1` should give the 28% estimate, but the compiler may fold it before the profile. The frequency of the door block, below 2,000 in retail, stays unexplained, so this alone would not match.
+
+## Round 33 (r33-w2): 4 attempts, total 16, parked
+
+`setDestinationFromAIDestination.patch` holds attempt 13. It applies to today's `Character.cpp` and replaces the old standalone source: 288 / 292, 182 differing. Up to the friendly test the
+instructions and registers are retail's, except that the constant 2 is loaded before its compare and not the constant 1. After that the same instructions stand in another block order. The helpers are inferred.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 13 | an inline `chooseDoor(car)` with a `switch` on `doorIndex` (default first) that returns the door, one test and one door block after it | 288 | 182 |
+| 14 | nested `!= 1` and `!= 2` tests, an inline `setDoor(door)`, and `door && isDoorUsable(car)`, where the helper tests a static level that is never written | 284 | 204 |
+| 15 | as 14, the tests in the helper with `return 1` and `return 2`, and the static test in `setDoor` too | 296 | 222 |
+| 16 | as 15 without `setDoor`, the friendly condition as one `&&` | 296 | 218 |
+
+- **Door block, solved.** The door block needs a frequency below 2000. `door && isDoorUsable(car)` with the folded test gives it 1988 (attempts 14 to 16; attempt 13 has 2767).
+- **Friendly test, open.** Its arm must have at most 45%; it has 50% in all forms. The simulator then gives retail's order (`5c`, `74`, `7c`, `86`, `8c`, `92`, `9c`, `bc`, `c4`, the door block) from the graph of attempt 13.
+  - A visible call in the friendly arm would give 29%. `setDoor` was meant as a helper that is inlined late, but two uses are not enough to stop the early inliner here, even with the static test and a call in it.
+  - The `&&` condition keeps natural frequencies on both sides (457 and 2162), so the arm with the lower frequency still comes first.
+- In attempt 16 the inline `getClosestEntryPoint` became a real call. The unit has one more use of it because the helper `isDoorUsable` calls it. Use another call there.
+- **Constant 1.** Retail loads 1 before the compare with 1 and shares one `movs r2, #2` between the `== 2` path and the friendly path. No form gives that yet.
+- Call targets compared with retail: `isVehicle()` has three calls in retail and two in ours. The third is the copy of the test block that the block order makes (0x30de20), not another call in the source.
+- Tools checked: joined and negated conditions (16), static level that is never written (14, 15), late inlining (14, 15), a `switch` with an extra case (attempt 13 has the third of 7100, no effect on the friendly test),
+  an early return in the arm (it does not lead straight to the return). None gives the friendly arm less than 50%.

@@ -61,3 +61,15 @@ and two give about 5100, both above the 4390 needed. In front of the test the X 
 ## Round 32 (r32-w2, 0 attempts, total 5)
 
 Analysis only, nothing was compiled. The main path has to be below about 4,390 while the X test still prefers the Y test. By the simulator, a late-inlined zero test (outer estimate 29%, main path 2,900) would work only with 61% from X to Y and 50% at Y. A plain `&&` and a helper with one return per member give neither. No form was justified.
+
+## Round 33 (r33-w2, 0 attempts, total 5)
+
+The saved form was rebuilt with dumps (224 / 224, 116 differing by address). Its 13 calls have the same targets as retail's. Checked against this round's tools:
+
+- **Static level that is never written** in front of the main path: the main path falls to 47.5% of 8750, about 4160, which is low enough for the registers. But the call is then no longer directly behind the X test, the test is 50/50, and
+  block reordering takes the main path (the lower frequency) and not the Y test. Placed after `getPosition()`, the test keeps the X estimate, but the first uses of 0x540 keep 8615, and the offset still ranks first.
+- **Joined condition, also negated**: the first incoming edge gives the main path 5000 with a 50/50 X test. The registers need less than about 4390 and the order needs at least 4500.
+- **Zero test inlined late**, `if (X != 0) return false; return Y == 0 && Z == 0;`: by the estimates it gives 61% from X to Y, 50% at Y and about 2900 for the main path, so both conditions hold. It stays out of reach because a helper with one
+  caller is inlined early. In retail only `roundCorner` and the constructors use the offset 0x540, and no other matched function of the unit has a zero test on three members.
+
+If a second user of such a zero test turns up in the unit, compile that form first.
