@@ -89,7 +89,7 @@ none for `goto` or `continue`. So neither can move a branch estimate, here or in
 The first test after the loop also counts. `this` weighs about 165 less if the path test there is estimated at 45 percent and not at 85. A late-inlined comparison
 helper (20.7 percent, 185 less) together with such a test would be just enough. No source for the second estimate is known.
 
-## Round 32 (2026-12-25, r32-w5): attempt 7, 7 in total, parked
+## Round 32 (2026-12-25, r32-w5): attempts 7 and 8, 8 in total, parked
 
 Attempt 7 is form 3 with `const int behind = player < opponent; if (behind > 0) ++place; else {...}` in the first loop. The comparison with zero together with the call
 estimate would give the position arm about 13 percent, which is what the weights above ask for. Result: 1384 bytes, 48 differing, the same as form 3. The two integer
@@ -101,3 +101,5 @@ leaves 50 percent for both arms; the float version gets only the call estimate a
 as in the other matches, but not for two integers in place.
 
 A joined flag for `path && currentCheckpoint` after the loop would remove only about 48 of the 318 weighted references that `this` has to lose (computed, not compiled).
+
+Count: the last snippet of this visit had a loop shaped like the first loop here, so it counts as attempt 8. The visit used 2 attempts.
