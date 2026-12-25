@@ -137,3 +137,9 @@ instead of 4840. An open extra must have retail's size, so updateBillboards cann
 4840 bytes. Next visit: no new form is needed here, only that function.
 
 Attempts so far: 9.
+
+## Round 34 (r34-w1, 2026-12-25): nothing compiled, 9 in total
+
+CreateCollisionsList does not have to match first. Its attempt 19 has exactly retail's size (4840 bytes, compiled as a copy of the unit with `-fno-data-sections`), and
+`BatchGridCreateCollisionsList-form19.patch` turns the saved source into it. An uncredited function of retail's size may stand in the unit as an open extra (docs/BUILDING.md, "Open extras").
+The next step is to put both functions into today's unit.

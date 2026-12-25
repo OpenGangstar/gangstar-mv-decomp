@@ -126,10 +126,19 @@ numbers, gives the real order of all three forms below, so its earlier results f
 
 ## Round 34 (r34-w1, 2026-12-25): no new attempt, 9 in total
 
-The listing and the notes were read again; nothing was compiled. No form was justified:
+The saved form was rebuilt unchanged with dumps and aligned with retail. The five call targets agree. There are two separate causes:
 
-- Block order: a flag, a joined condition, explicit returns and a member function were tried in earlier rounds. The simulator still asks for two or more changed estimates,
-  and the listing shows no second copy of code that would point to a shared helper.
-- Exchange of r8 and sl: GCC numbers all variables of the source before the constants that appear at the expansion, so any local `hud` comes before the constant 188. For retail's order the
-  kept pointer would have to be made by a later pass. Reading `s_hudManager` twice does not give that, because the byte store in between forces a reload. This is reasoning from
-  the pass order; it was not tested.
+- Block order. Ours has the clear request at 39% (early return), `level > 0` at 73%, `!escaping` at 50%. After the escape blocks, ours places the clear request block (3900 of 10000) before the
+  common exit; retail places the exit first and the clear request block behind the cooldown code.
+- Exchange of r8 and sl (the constant 188 and `hud`), which does not depend on the order.
+
+Tools checked for the block order. The estimates needed are those of rounds 29 and 30 (at least two of them have to change):
+
+- A test that is removed after the profile, two statements for `else if`, a joined `int`, nested against joined tests: these change the 73% of `level > 0` or join it, but leave the clear request
+  at 39%. The simulated solutions with only `level > 0` changed also need a call in another block. Attempt 9 is one of these forms.
+- Early returns: no effect (attempts 7 and 9). Case labels, search loops, constructors and class arguments: the listing has no such code here.
+- Helpers that are inlined late: they fit (a clear request of 21% and `!escaping` of 29% both need a call), but retail shows no second copy of either block. `forceWantedLevel` is not inlined (attempt 8).
+- Accessors compared with `> 0`: they give the 73% that is already there.
+
+For the registers: GCC numbers all variables of the source before the constants that appear at the expansion, so any local `hud` comes before 188. Reading `s_hudManager` again does not help,
+because the byte store in between forces a reload. This last point is reasoning from the pass order; it was not tested.

@@ -25,3 +25,9 @@ being compiled earlier in the unit, because their static counters come first. Th
 own and follows those two.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/world/CreateCollisionCallbackWithSleep.cpp` in today's `tu-batch-grid`: 112/112, 6 differing bytes.
+
+## Round 34 (r34-w1, 2026-12-25): nothing compiled, 4 in total
+
+CreateCollisions (0x2d2904) is matched in today's unit. CreateCollisionsList does not have to match first. Its attempt 19 has exactly retail's size (4840 bytes, compiled as a copy of the unit with `-fno-data-sections`), and
+`BatchGridCreateCollisionsList-form19.patch` turns the saved source into it. An uncredited function of retail's size may stand in the unit as an open extra (docs/BUILDING.md, "Open extras").
+With `countcol` in its place the counter should get its offset of 20.

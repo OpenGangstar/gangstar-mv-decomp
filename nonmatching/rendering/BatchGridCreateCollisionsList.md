@@ -254,3 +254,10 @@ What still differs:
 
 Next step: `int j;` without a value before the test `i < count - 1`, and `for (j = i + 1; j < count; ++j)` behind `center`. The place of the store in retail supports this directly. Then look
 at the order of the edges into the join of `id != 0xffff`: the exit from the loop has to come before the edge from `i < count - 1`.
+
+### Use as an open extra
+
+Attempt 19 is kept as `BatchGridCreateCollisionsList-form19.patch`, a change to the saved source. It is further from retail than attempt 22, but it has exactly retail's size (4840 bytes) and puts
+`countcol` at offset 4 of the section anchor. As an open extra of `tu-batch-grid` it could unblock updateBillboards (0x2d1084), CreateCollisionCallbackWithSleep (0x2d65f4) and the static initializer
+(0x2d41ac). This was not tried in round 34: the six attempts were used, and compiling an earlier form again counts as one. The size has to be checked again
+in today's unit, whose class views differ from those of the copy.

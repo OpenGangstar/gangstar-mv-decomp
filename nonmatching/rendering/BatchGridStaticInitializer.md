@@ -53,3 +53,9 @@ When both functions have retail's size, the unit needs:
 - `external_functions` for `glf::Mutex::Mutex()`, `__aeabi_atexit`, `std::allocator<void**>::allocate` (0x2d33cc)
   and `std::__node_alloc::_M_allocate`;
 - `verified` local extras for the two stand-ins.
+
+## Round 34 (r34-w1, 2026-12-25): nothing compiled, 1 in total
+
+CreateCollisionsList does not have to match first. Its attempt 19 has exactly retail's size (4840 bytes, compiled as a copy of the unit with `-fno-data-sections`), and
+`BatchGridCreateCollisionsList-form19.patch` turns the saved source into it. An uncredited function of retail's size may stand in the unit as an open extra (docs/BUILDING.md, "Open extras").
+That gives `countcol` its place, and CreateCollisionCallbackWithSleep brings the second `count`.
