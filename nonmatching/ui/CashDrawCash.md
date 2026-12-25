@@ -38,3 +38,29 @@ the UIDs extraWidth n, frameCount n + 1, i n + 2 (1816 to 1818 alone, 2394 to 23
 frameCount comes before extraWidth in that order. That is so when frameCount is declared first (forms 3 and 5, which then
 differ at +0xfa, the compare of the second loop), or when `UID(frameCount)` is a multiple of the prime (31 or 61), so that the original
 file had another number of declarations before this function. The second case cannot be proved from this function alone. Attempts: 6.
+
+## Round 29 (r29-w3, 2026-12-25): attempts 7 to 12, all as a member of the class in `src/game/ui/Cash.cpp`
+
+Rechecks, not counted: the kept form in the present unit, and in the unit with form 8 of updateCounter added: 376/376, the same 4 bytes both times.
+The test of the alignment must be `!` of a `bool` field (retail has the `eors`). The unit now has a one-byte enum there, needed by draw2d, so
+the rechecks used `!reinterpret_cast<const bool&>(alignment)`.
+
+The attempts tested the declaration number idea of round 21. Fields of the known layouts were declared to move the numbers (a field moves them by 2):
+
+7. A `bool isAlignedLeft()` accessor and all known fields: 372, no `eors`; frameCount is 2575.
+8. Without the accessor: 376, the same 4 bytes; frameCount 2571.
+9. Four words after +68: 376, the same 4 bytes; frameCount 2575.
+10. frameCount 2573, a multiple of 31: 376, the same 4 bytes. So the table does not have 31 slots.
+11. frameCount 2562, a multiple of 61: the PHI order changes. The result is 380, as this form also held the text in one more variable.
+12. (`CashDrawCash-attempt12.patch`) frameCount declared first, and the second loop written `frameCount > i`: 376. The two stores at +0x16e are in retail's order. Only the operands
+    of the two compares at +0xfa and +0x110 are exchanged (`cmp r4, sl` for `cmp sl, r4`), and the two branches follow.
+
+So the declaration number has the same effect as declaring frameCount first, and is not needed.
+
+What decides the compare: the loop header copy (ch) writes the test with the lower SSA version first. The version of frameCount after
+the loop is a recycled name, handed out in the first VRP pass when the loops are put in loop-closed form. The first variable gets 110 and the second gets 80, and
+the counter `i` has 84. Retail needs frameCount first in the list and below the version of `i`.
+Next: form 12 with a small change before that pass that releases other names (for example the text or the width in one more or one less temporary), read from
+the ssa, vrp1 and ch dumps.
+
+Attempts: 12 in total, 6 in this round.
