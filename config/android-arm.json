@@ -2115,6 +2115,10 @@
           "kind": "code",
           "address": "0x34c4ad"
         },
+        "_ZN7Vehicle11applyDamageEiiP11LevelObject": {
+          "kind": "code",
+          "address": "0x34ca01"
+        },
         "_ZN7Vehicle11getVelDirecEv": {
           "address": "0x34d069",
           "kind": "code"
@@ -2250,6 +2254,26 @@
         }
       },
       "external_functions": {
+        "_ZN11CHudManager10pokeCarBarEb": {
+          "address": "0x2b5b71",
+          "size": 32,
+          "sha256": "1b86eb7b3a53c0dc0ee47129d1b4823209ef405ca1d06782a419581571b68452"
+        },
+        "_ZN17GameObjectManager5isCopEP11LevelObject": {
+          "address": "0x29e581",
+          "size": 22,
+          "sha256": "e59794b4926f65457264f5b693c8c3c9723a22a58f0c153e80f141057fdca0c3"
+        },
+        "_ZN18AchievementManager12recordDamageEi": {
+          "address": "0x2cd255",
+          "size": 56,
+          "sha256": "7e3a559575eff7c29f36432f14030c02801696a9c4db73bd2adac35b2bc6242c"
+        },
+        "_ZN4Lock7animateEv": {
+          "address": "0x30e495",
+          "size": 28,
+          "sha256": "cb15c757bf57961ae1c48f3618047ed0e1263a95b6b2324f900a3d3626876a7f"
+        },
         "_ZNK6glitch7collada16CColladaDatabase11getMaterialEPKc": {
           "address": "0x475051",
           "size": 60,

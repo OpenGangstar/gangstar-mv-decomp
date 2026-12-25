@@ -1,4 +1,23 @@
-# Vehicle::applyDamage near miss
+# Vehicle::applyDamage research
+
+## Update 2026-12-25: matched (r30-w7, attempts 17 and 18)
+
+`src/game/vehicles/Vehicle.cpp`, unit `tu-vehicle`: `_ZN7Vehicle11applyDamageEiiP11LevelObject` 0x34ca00 (416 bytes), linked and exact. No
+`__builtin_expect` is used.
+
+| # | Form | Size | Result |
+|---|---|---:|---|
+| 17 | in the unit; `this == Lock::getInstance()->target`; the damage test in an inline bool helper | 416 | block order after the driver test wrong |
+| 18 | the same with the test written in the `if`, player side `Player::GetPlayer() == driver` | 416 | exact |
+
+Cause: the condition calls an inline function, so its value goes through a flag that is tested again. When jump threading removes the
+retest, the block behind it takes the frequency of the first incoming edge only, not the sum. In form 17 that edge is the flag
+test of the driver (450). In form 18 the edges are created in another order and the first is the flag test of the empty vehicle (80).
+The health update then falls below the last limit of block reordering, is laid out after the other traces are found, and is joined
+directly behind the driver's flag test. `LevelObject::applyDamage` returns bool.
+
+The source file that the older notes name was removed after the match.
+
 
 - Symbol: `_ZN7Vehicle11applyDamageEiiP11LevelObject`, retail 0x34ca00, 416 bytes.
 - The best form is `VehicleApplyDamage.cpp`. Against retail it leaves 16 normalized lines of difference:
