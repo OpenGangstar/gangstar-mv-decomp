@@ -4,41 +4,6 @@
 
 extern "C" float cosf(float);
 
-// 0x30cdbc, 588 bytes
-Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
-{
-    Vehicle* closest = 0;
-    float closestDistance;
-    const vector3df position = GetPosition();
-    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
-        if (GameObjectManager::isVehicle(object) && !object->isDead()) {
-            Vehicle* car = static_cast<Vehicle*>(object);
-            if (car->unknown592 && !car->isDead() && (!car->m_body || lastVehicle == car)
-                && car->getType() != 6 && car->getType() != 5
-                && ((!car->m_driver && (!car->tagger || !GameObjectManager::isCop(car->tagger)))
-                    || (!GameObjectManager::isCop(this) && !ignoreOwn && Player::s_player != car->m_driver))
-                && (!GameObjectManager::isCop(this) || GameObjectManager::isCop(static_cast<LevelObject*>(car)))) {
-                const float distance = (car->GetPosition() - position).getLengthSQ();
-                if (!closest || closestDistance > distance) {
-                    closest = car;
-                    closestDistance = distance;
-                }
-            }
-        }
-    }
-    if (closest) {
-        vector3df from = GetPosition();
-        vector3df to = closest->GetPosition();
-        from.Z += 50.0f;
-        to.Z += 50.0f;
-        b2Shape* shape = 0;
-        const_cast<Character*>(this)->TestRay(from, to - from, false, false, false, 0, 0, &shape, 0);
-        if (!shape || static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner != closest)
-            closest = 0;
-    }
-    return closest;
-}
-
 /// 0x31783c, 1444 bytes. Uses position2d, line3d and ISceneCollisionManager from Character.cpp.
 inline bool Character::canUseAsCover(const Box2DUserInfo* info, LevelObject* owner) const
 {

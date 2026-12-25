@@ -1,14 +1,14 @@
 --- a/src/game/characters/Character.cpp
 +++ b/src/game/characters/Character.cpp
-@@ -2233,6 +2233,7 @@
+@@ -2250,6 +2250,7 @@
  class LevelObject {
  public:
      static signed char s_type[];
-+    int getType() const { return s_type[typeIndex]; }
++    int getType() const { return s_type[typeIndex]; }  // inferred helper
      static unsigned char s_nodePoolID[];
      virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);  // slot 0
      virtual void dropSceneNode();  // slot 1
-@@ -2728,7 +2729,9 @@
+@@ -2748,7 +2749,9 @@
      };
      unsigned char _g198[0x14];
      glitch::core::vector3d<float> m_front;  // +0x198 character-correct-crash
@@ -19,42 +19,43 @@
      union {
          struct { Character* driver__f62; };  // +0x280 character-die
          struct { Character* m_driver; };  // +0x280 character-move-to-vehicle
-@@ -2956,6 +2959,7 @@
+@@ -2989,6 +2992,7 @@
      void resetTurning(bool reorient);
      bool isUnderVehicle() const;
      void steerTowardDeepWater();
-+    bool canTakeVehicle(Vehicle* car, bool ignoreOwn) const;
++    bool isLastVehicle(const Vehicle* car) const { return car == lastVehicle; }  // inferred helper
      Vehicle* getClosestVehicleFrom(bool ignoreOwn) const;
      static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
      void collisionWithVehicle(Vehicle* other, vector3df velocity);
-@@ -8916,6 +8920,52 @@
+@@ -8999,6 +9003,55 @@
      }
  }
  
-+inline bool Character::canTakeVehicle(Vehicle* car, bool ignoreOwn) const
-+{
-+    if (!car->unknown592 || car->isDead())
-+        return false;
-+    if (car->m_body && car != lastVehicle)
-+        return false;
-+    if (car->getType() == 6 || car->getType() == 5)
-+        return false;
-+    if (car->m_driver || (car->tagger && GameObjectManager::isCop(static_cast<const Character*>(car->tagger)))) {
-+        if (GameObjectManager::isCop(this) || ignoreOwn || Player::s_player == car->m_driver)
-+            return false;
-+    }
-+    return !GameObjectManager::isCop(this) || GameObjectManager::isCop(static_cast<LevelObject*>(car));
-+}
-+
 +Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
 +{
 +    Vehicle* closest = 0;
 +    float closestDistance;
 +    const vector3df position = GetPosition();
 +    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
-+        if (GameObjectManager::isVehicle(object) && !object->isDead()) {
++        if (GameObjectManager::isVehicle(object)) {
 +            Vehicle* car = static_cast<Vehicle*>(object);
-+            if (canTakeVehicle(car, ignoreOwn)) {
++            if (!object->isDead() && car->unknown592 && !car->isDead() && (!car->m_body || isLastVehicle(car))) {
++                if (car->getType() == 6 || car->getType() == 5)
++                    continue;
++                if (car->m_driver || (car->tagger && GameObjectManager::isCop(static_cast<const Character*>(car->tagger)))) {
++                    if (GameObjectManager::isCop(this) || ignoreOwn)
++                        continue;
++                    const Character* driver = car->m_driver;
++                    if (Player::s_player == driver)
++                        continue;
++                }
++                if (GameObjectManager::isCop(this)) {
++                    if (GameObjectManager::isCop(static_cast<LevelObject*>(car))) {
++                        // A police officer may take a police car.
++                    } else {
++                        continue;
++                    }
++                }
 +                const float distance = (car->GetPosition() - position).getLengthSQ();
 +                if (!closest || closestDistance > distance) {
 +                    closest = car;
@@ -63,16 +64,18 @@
 +            }
 +        }
 +    }
-+    const unsigned int found = reinterpret_cast<unsigned int>(closest);
-+    if (found) {
++    if (closest) {
 +        vector3df from = GetPosition();
 +        vector3df to = closest->GetPosition();
 +        from.Z += 50.0f;
 +        to.Z += 50.0f;
 +        b2Shape* shape = 0;
 +        const_cast<Character*>(this)->TestRay(from, to - from, false, false, false, 0, 0, &shape, 0);
-+        if (!shape || reinterpret_cast<unsigned int>(static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner) != found)
-+            closest = 0;
++        if (!shape)
++            return 0;
++        if (static_cast<Box2DUserInfo*>(shape->m_body->m_userData)->m_owner == closest)
++            return closest;
++        return 0;
 +    }
 +    return closest;
 +}

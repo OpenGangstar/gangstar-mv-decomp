@@ -10,7 +10,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
+| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 584 / 588 | 257, see round 33 (r33-w2) | 18 |
 | `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see round 32 (r32-w9) | 12 |
 
 ## Remaining differences
@@ -309,3 +309,36 @@ register for the start inside the loop, takes r1 from the offset and moves the o
 - The count must rank above the info. It does (407 against about 285) if the loop body has almost no weight, while the block with the increment and the compare keeps about 3178.
 
 So the loop body must have a stale, almost empty frequency. No source form that gives this was found, and nothing was compiled.
+
+## Round 33 (r33-w2)
+
+### `getClosestVehicleFrom` (6 attempts, total 18, parked, one known difference left)
+
+`getClosestVehicleFrom.patch` now holds attempt 18 and applies to `Character.cpp` directly: 584 / 588, 257 differing by address. The old body was removed from
+`CharacterTuNearMisses.cpp`. All allocated registers and all blocks except one are retail's; most of the differing bytes are shifted by 4 bytes. `getType()`, `isLastVehicle()` and the
+local `driver` are inferred.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 13 | attempt 11 with `if (closest)` on the pointer, and after the ray `if (!shape) return 0; if (owner != closest) return 0;` | 604 | 465 |
+| 14 | the older `&&` chain, and the end as `if (!shape) return 0; if (owner == closest) return closest; return 0;` | 596 | 455 |
+| 15 | end of 14; `isVehicle && !isDead && unknown592 && !isDead` in one condition, the rest in the member `canTakeVehicle` | 588 | 241 |
+| 16 | nested `isVehicle` and `isDead` tests, a member for 592, `isDead`, body and types, and a member for the driver tests | 592 | 447 |
+| 17 | `isVehicle` outside, the rest up to the body test in one condition, then types, driver and police tests with `continue` | 596 | 448 |
+| 18 | as 17, the driver read into a local before the compare with `Player::s_player`, and the police test as nested `if`/`else continue` | 584 | 257 |
+
+What was found:
+
+- **End of the function.** `return 0` directly from the `!shape` test gives the null return estimate to the block that contains the ray test (20.5% for `if (closest)`), so the
+  return follows the loop as in retail. The last test has to be `owner == closest` first; with `!=` the wrong one of its two edges stays direct, and the block `closest = 0` moves.
+- **Offsets 136, 592, 640 and the GOT.** Retail's registers follow when the first tests have natural frequencies (1319, 921, 461, 392) and the type and driver tests have the
+  stale 50% of a joined condition of 1320 (950 and 684). Attempt 17 is the first form with retail's register for every value that lives across the loop.
+- **Driver compare.** Retail reads the driver before `s_player` (it needs r0 as another reload register there) and compares `cmp r3, r2`. Reading it into a local first gives both, and
+  with it all the reload registers before 0x30ce88.
+- **Left over.** `isCop(this)` before the distance block. Retail branches to an out-of-line `isCop(car)` (0x30cfd0, `beq; b`). The nested form of attempt 18 has 50% there, because
+  both arms contain calls, so the second call stays inline. The joined condition of attempt 17, `if (isCop(this) && !isCop(car)) continue;`, has 71% and puts the call out of line, but
+  ends in `bne` instead of `beq`.
+
+Next form (not compiled): attempt 18 with the police test as the joined condition `if (!GameObjectManager::isCop(this) || GameObjectManager::isCop(static_cast<LevelObject*>(car)))` around
+the distance block. It should keep the 71% and test the second call in retail's direction. Check that the distance block keeps more than about 215: below that the 0x114 offset
+takes fp from the position address. If it does not, write the same test as an inline helper with `if (!isCop(self)) return true; return isCop(car);`.
