@@ -1,5 +1,29 @@
 # SpawnZone::PostLoad (0x32ed18, 712 bytes)
 
+## Update 2026-12-25: matched
+
+All 712 bytes match, and the whole unit `tu-spawn-point` is exact. The function is in
+`src/game/world/SpawnPoint.cpp`. This visit used one attempt, so there are 8 in total.
+
+The matching form is the one from round 22 (704 bytes, frame 0x5c) with one change: the rotation is
+copied with `memcpy(&info.rotation, &point->rotation, sizeof(info.rotation))` in both loops.
+
+Causes, now confirmed by the exact bytes:
+
+- Retail copies the rotation as a block (`ldmia`/`stmia`). Since `SpawnPoint::Load` was matched, `quaternion`
+  has an `operator=` of its own that copies member by member. That replaced the block copy, and the
+  frame fell from 0x64 to 0x5c. The memcpy restores the block copy without changing `quaternion`.
+- The constructor of the record sets its first two fields before the members that are left alone.
+  These two stores form a block of their own in front of the `memset`, so the call heuristic does not
+  apply to the test of the box and the GOT base stays in sl, as round 21 predicted.
+- The record's construction leaves no floating-point constant behind, so loop-invariant motion spends
+  its places on the stack addresses that retail keeps.
+
+Whether retail used memcpy or a type with an implicit copy is not known. `vector3d(NoInit)` and
+`quaternion(NoInit)` are inferred.
+
+## History before the match
+
 Source: `SpawnZonePostLoad.cpp`, measured in `tu-spawn-point`.
 
 Best result: 684 code bytes against 708, 157 normalized lines. The block order, the calls and

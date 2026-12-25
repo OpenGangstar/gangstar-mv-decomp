@@ -4984,6 +4984,10 @@
           "kind": "code",
           "address": "0x32e951"
         },
+        "_ZN9SpawnZone8PostLoadEv": {
+          "kind": "code",
+          "address": "0x32ed19"
+        },
         "_ZN9SpawnZone11PostLoadAllEv": {
           "kind": "code",
           "address": "0x32efe1"
@@ -5132,11 +5136,6 @@
           "address": "0x3464dd",
           "size": 20,
           "sha256": "254811d139431bdcd0d217e23b407e8960be018436b0a59d6ed9778e7de6f796"
-        },
-        "_ZN9SpawnZone8PostLoadEv": {
-          "address": "0x32ed19",
-          "size": 712,
-          "sha256": "b5179fc9da1740c7d49dc95b4b7d0e52958f4706f7e6c18f30123d490d293fde"
         },
         "_ZN9stlp_priv12_String_baseIcSaIcEE19_M_deallocate_blockEv": {
           "address": "0x283be9",
@@ -5333,6 +5332,21 @@
           "address": "0x29edb1",
           "size": 160,
           "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
+        },
+        "_ZN16PhysicAttributes18FillPointsFromZoneEiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EE": {
+          "address": "0x2aff19",
+          "size": 932,
+          "sha256": "29ba5462a1a909a1f63ddf8de630d465ceb0fa3b4d7fd24a6cec5f3dc7837768"
+        },
+        "_ZNSt6vectorI14SpawnPointInfo13GameAllocatorIS0_EE9push_backERKS0_": {
+          "address": "0x2a5ed1",
+          "size": 376,
+          "sha256": "a48bc91b79bae4e73727fa85955027691cd7038f27c1eb0c690ad082b03b7a4f"
+        },
+        "_ZNSt6vectorIPK14SpawnPointInfo13GameAllocatorIS2_EE7reserveEj": {
+          "address": "0x32cdc1",
+          "size": 112,
+          "sha256": "61cc172127e5340bf37b48b97adcbfbccf3091dea786d987f32942747d39ff29"
         }
       },
       "external_globals": {
