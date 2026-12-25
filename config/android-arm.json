@@ -23203,6 +23203,10 @@
           "kind": "code",
           "address": "0x2c6f55"
         },
+        "_ZN6Weapon5shootEP9Characterb": {
+          "address": "0x2c707d",
+          "kind": "code"
+        },
         "_ZN6Weapon16loadGatlingFlashEPKcPN6glitch5scene10ISceneNodeERS5_RPNS3_19ITimelineControllerE": {
           "kind": "code",
           "address": "0x2c736d"
@@ -23449,6 +23453,11 @@
           "size": 280,
           "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
         },
+        "_ZNK11Application15getScreenCenterERN6glitch4core10position2dIiEE": {
+          "address": "0x283721",
+          "size": 30,
+          "sha256": "0f11d2189ce3c4026c710e1cfaf8e87ab56b40a9c3ed2c323d8f08cd728207fc"
+        },
         "_ZNK11LevelObject8GetRightEv": {
           "address": "0x29f80d",
           "size": 38,
@@ -23498,6 +23507,11 @@
           "address": "0x30c471",
           "size": 36,
           "sha256": "e57996644e390aec972c6a869797a715d793be32fa6a37c5779f28c536cd0e93"
+        },
+        "_ZNK9Character8isPlayerEv": {
+          "address": "0x30c451",
+          "size": 32,
+          "sha256": "507b009743a1235cc21a4b637f294cff30e9da0a2140cb6f10fe0499b76d463f"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -23624,6 +23638,9 @@
         },
         "_Z23WeaponFlameAnimCallbackPN6glitch5scene19ITimelineControllerEPv": {
           "got_slot": "0x676abc"
+        },
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
         },
         "_ZN11LevelObject6s_typeE": {
           "got_slot": "0x67412c"
