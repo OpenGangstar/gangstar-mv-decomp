@@ -173,3 +173,9 @@ the address of `first` need fewer uses.
 The patch applies to the present unit by itself with `git apply` and gives 1,880 bytes, 1,325 different; no other function of the unit changes. The eight bytes more than in round 36 come
 from the unit, not from the source of this function. The cause was not traced. The empty event call that matched the clamped `GetHeight` in this round changes only branch estimates. Round 34
 found no change of frequencies that gives retail's allocation, so it was not compiled. The open point of round 35 stands: `this` and the address of `first` need fewer uses.
+
+## Round 38, 2026-12-26 (r38-w1): rebuilt with dumps, no attempt used (16 in total), parked
+
+The patch applies to the present unit by itself and gives 1,872 bytes, 1,327 different, 559 marked lines, 87 of 87 calls; no other function of the unit changes. The 1,880 bytes of round 37 were not seen again.
+The new finding of this round (the allocator breaks a cycle of moves at a loop entry at the highest pseudo register number, see `UpdateDynamicCollisions`) can explain single moves, but not the
+choice of `fp` and `r9` for a whole region, which follows from costs. The open point of round 35 stands: `this` and the address of `first` need fewer uses.

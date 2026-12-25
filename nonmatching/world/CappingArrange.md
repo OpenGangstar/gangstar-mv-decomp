@@ -138,3 +138,9 @@ labels) were checked against the connect step of the `bbro` dump and do not help
 - With two type tests, the trace of the second arm ends with an edge to the join and is always connected directly in front of it. Estimates do not enter into this choice.
 
 Both devices only change estimates or leave empty blocks, and empty blocks are deleted before the traces are built. Attempts so far: 15.
+
+## Round 38, 2026-12-26 (r38-w1): rebuilt with dumps, no attempt used (15 in total), parked
+
+Attempt 14 was rebuilt in the present unit: 184 bytes, 67 different, 2 of 2 calls, no other function changed. The new finding of this round (the number of a pseudo register decides where the allocator
+breaks a cycle of moves at a loop entry, see `UpdateDynamicCollisions`) does not apply: the function has no loop, and only the place of the join block is wrong. A condition that the front
+end stores in a temporary because it contains calls changes estimates and threading, not the connect step described in rounds 34 and 37. No form is justified. The next step of round 36 stands.

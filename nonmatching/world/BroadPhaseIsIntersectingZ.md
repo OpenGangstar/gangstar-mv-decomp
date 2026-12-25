@@ -204,3 +204,22 @@ arm), and each box value 1.3 times. Branch estimates alone cannot turn that roun
 names stay two pseudo registers.
 
 Next: a reason for the argument of `getPosition` not to use the pointer that the arms use, together with one value for the box edge of both arms. Attempts so far: 18.
+
+## Round 38, 2026-12-26 (r38-w1): rebuilt with dumps, no attempt used (18 in total), parked
+
+Attempt 17 was rebuilt in the present unit: 472 bytes, 29 different, 26 of 26 calls, no other function changed.
+
+One condition of round 37 is weaker than written there. The pointer to `position` also conflicts with `data2`, which holds r6 until the load behind the `getPosition` call. So retail's r7 needs only **one** box value (r5) to be
+coloured before the pointer, not both box values and the sums.
+
+In units of the block that calls `getPosition` (1.0), with p for the way into that arm, q for passing its first test and s for passing its second:
+
+- box value: 2p + pq; pointer: 2 plus three times the share of both last parts;
+- ours: p = 0.5, q = 0.61, s = 0.39 gives 1.3 against 2.7.
+
+The box value wins only if p is above two thirds and the last parts are almost never reached. The block order rules this out: retail has the last part of the arm without `flagC` behind the `flagC` arm, so
+p cannot be close to 1, and with p = 0.8 and q = 0.61 s would have to be below about 0.06. No known estimate gives that. If the argument of `getPosition` were a separate pseudo register, the pointer would cost about 1
+less, and p = 0.71 (one more empty event in front of the `flagC` arm) would be enough. RTL redundancy elimination could make such a copy only if the last parts could not be reached in one extended block; here every
+block has one predecessor, so `cse1` already joins the addresses. Neither condition has a source form that the dumps justify.
+
+Next: a reason for a second pseudo register for the address of `position`. Attempts so far: 18.
