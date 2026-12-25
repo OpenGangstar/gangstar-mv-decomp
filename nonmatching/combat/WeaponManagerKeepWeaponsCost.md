@@ -80,3 +80,24 @@ second use has to vanish without another branch. `else if (!isWeapon && ...)` is
 through the tests `index == 1` and `type == 133`, and jump threading would remove them. WCH's matched source tests the category directly.
 
 Next: a natural second use of the weapon flag inside the weapon branch, where its value is known.
+
+## Round 30 (r30-w7): two more attempts, no match (at least 10 in total)
+
+1. The weapon test in a helper, `if (type == 251) return true; return false;`, called as `if (isWeaponItem(type))`, the rest as in the patch.
+   248 bytes. **All registers and stack slots are as in retail.** The helper's result is tested a second time, so the weapon
+   block keeps 28% to 29% after jump threading. Block order is wrong: block reordering rotates the loop at the exit edge with the highest
+   frequency. That is now the weapon branch (2548) instead of the `index == 1` test (2256 = 29.3% of 7780). In retail it is the
+   `index == 1` test.
+2. `if (type == 251 && !infos.weapons[index]->isLocked()) { count = helper(infos, index); ... } else if (...)`, with the count in a static helper.
+   248 bytes. Block order as in retail, `index`, `type`, `total` and the item count in retail's registers. Only `infos` is wrong: it
+   takes fp, and 1408 goes to the stack. The combined test goes through a temporary with 50%, so the body has frequency 4550 while the
+   branch in front has 1248.
+
+Together these bound retail's numbers. The branch to the first `isLocked` call must be below 24.8% (1248 = 13.7% fits), and the body behind
+the combined test must have between 14.5% and about 42% of the loop frequency (`total` needs at least 1311, `infos` must stay below the
+constant 1408). Form 2 with a prediction of 28% or 29% on the temporary instead of 50% meets all conditions. 29% would come
+from a call directly at the start of the body, for example the count helper if it were inlined late. A static helper with one caller
+is always inlined early, so a second caller in the same file would be needed; none is known.
+
+Next: start from form 2 and look for a natural reason for 28% or 29% on the combined test.
+Form 2 is saved as `WeaponManagerKeepWeaponsCost-combined.patch` (against 55164ed0).
