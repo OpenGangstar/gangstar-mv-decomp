@@ -76,3 +76,25 @@ The scheduler starts a new dependence list after about 33 memory accesses. In th
 halfword of `rearCap.filter`. If it happened two accesses later, at the store of `x`, the first pair would come out as in retail.
 No source order was found that moves it, because the number of accesses before it is fixed. The second pair is not explained.
 No further form was compiled.
+
+## Attempt 8, visit r30-w7 (2026-12-25): no gain, 8 in all
+
+Form: `localPosition.Set(0.0f, rear)` and `.Set(0.0f, front)` for the caps, and `b2Vec2(0.0f, expression)` passed straight to
+`SetAsBox`. Result 1204/1216. `Set` gives exactly the bytes of the separate assignments, so the first pair is unchanged. The unnamed
+centre is wrong: its `x` is stored after the soft-float calls and its address is not kept in r8. Retail has a named centre whose `x` is
+stored before `y` is calculated. The saved source stays the attempt 7 form.
+
+What the second scheduler's dependence lists show (rebuild of the saved form, `-fdump-rtl-sched2-details -fsched-verbose=6`):
+
+- The pending memory list cannot explain either pair. Retail makes the same accesses, and every store before the flush must be
+  scheduled before it. That leaves `hull.filter.categoryBits` and the last halfword of `rearCap.filter` as the only possible flush points,
+  the same as in the build. The idea of attempt 7 (a flush two accesses later) is therefore excluded.
+- Both pairs are ties of equal priority, decided by the number of dependent instructions, then by source order.
+- Second pair: load of `length` 3 dependents, vtable store 3. Retail's order needs a fourth dependent for the load. The only
+  candidate is the store of `center.y`. It would depend on the load if its memory reference had no variable name (`<variable>.y`
+  in the dumps, as the `hull.vertices[i]` stores have), that is, if it were written through a pointer or as a member of an array element.
+- First pair: `y` has 4 dependents, `x` 3. `x` needs two more. It gets them only if `x` alone is written through such a nameless
+  reference and comes after `y` in the source. No natural form with that property was found.
+
+Next visit: look for a Box2D or glitch helper that writes one component through a pointer. Do not try orders of the three rear cap
+stores again: radius, x, y in any order that keeps radius before y gives the same schedule.
