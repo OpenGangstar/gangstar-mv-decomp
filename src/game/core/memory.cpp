@@ -354,6 +354,16 @@ void* SwfAlloc(unsigned int size, swf::MemHint hint)
     return SwfAlloc(size, hint, kMemoryFile, 870);
 }
 
+// Retail loads the GOT base here and does not use it. That is what a test of a global leaves when both
+// arms make the same call: GCC merges the arms after register allocation and drops the test. Which
+// global retail tested is not known.
+void* MyGlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT, const char* file, int line)
+{
+    if (gCurrentBlock)
+        return CustomAlloc(size, file, line, 0);
+    return CustomAlloc(size, file, line, 0);
+}
+
 void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint)
 {
     return MyGlitchAlloc(size, hint, kGlitchInternalNew, 0);

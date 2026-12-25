@@ -33239,6 +33239,10 @@
           "address": "0x281629",
           "kind": "code"
         },
+        "_Z13MyGlitchAllocjN6glitch6memory13E_MEMORY_HINTEPKci": {
+          "kind": "code",
+          "address": "0x281649"
+        },
         "_Z11GlitchAllocjN6glitch6memory13E_MEMORY_HINTE": {
           "address": "0x281661",
           "kind": "code"
@@ -33281,11 +33285,6 @@
         }
       },
       "external_functions": {
-        "_Z13MyGlitchAllocjN6glitch6memory13E_MEMORY_HINTEPKci": {
-          "address": "0x281649",
-          "size": 24,
-          "sha256": "7002860a54ee7531327c87f449570468667a67db97a7b86f3e4d06d1dc0ef021"
-        },
         "_Z9GetMemMgrv": {
           "address": "0x28125d",
           "size": 348,
