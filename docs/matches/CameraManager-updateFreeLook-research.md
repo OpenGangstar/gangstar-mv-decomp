@@ -1,4 +1,17 @@
-# CameraManager::updateFreeLook (0x351048, 668 B), near match
+# CameraManager::updateFreeLook (0x351048, 668 B)
+
+## Update 2026-12-26: matched (r37-w7, attempt 20, the first form of round 37)
+
+The source is in `src/game/core/CameraManager.cpp`, unit `tu-camera-manager`: 668 of 668 bytes, and all 26 functions of the unit are EXACT.
+It is the form that the round 36 section calculated, compiled as written there. `getLookAxis` takes the object pointer instead of a reference to the
+camera member. Nothing is then left of the block in front of the test, so the first part of the body gets 39% of the block's frequency (1720 of 10000),
+inside the window of 1370 to 1870. This exchanges `hud` and `&axis` to retail's r8 and r7.
+
+Inferred, because nothing in retail shows them: `isOptionSet`, `testCamera`, `findLookAxis` and the struct `FreeLookOptions` with its `extern template`
+declaration. They only reproduce the branch estimates and are probably not the original spelling. The look axis text is a plain literal, which GCC puts at retail's
+address 0x5c2bac.
+
+The earlier research follows. The saved patch is in the history of `nonmatching/core/CameraManagerFreeLook.patch`.
 
 Candidate: `CameraManagerFreeLook.cpp`. It compiles to 688 B against
 retail's 668 B, with `non_reloc_diff=418`. Every call, constant and

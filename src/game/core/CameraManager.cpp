@@ -5,7 +5,7 @@
 // on one class view. Functions appear in retail address order.
 // CameraManager::update (formerly CameraManagerUpdate.cpp, profile miami_camera_manager_update_v1)
 // and AnimatableType<vector3d<float> >::update (formerly AnimatableVectorUpdate.cpp; retail WEAK,
-// emitted here for update) are absorbed. updateFreeLook is not matched yet.
+// emitted here for update) are absorbed.
 //
 // Reconstructed from Miami retail assembly. Names follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 (src/game/core/CameraManager.cpp) where an
@@ -32,6 +32,11 @@
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 void operator delete(void*) throw();
 
+extern "C" double sqrt(double value);
+extern "C" double cos(double value);
+extern "C" double sin(double value);
+extern "C" int sprintf(char* buffer, const char* format, ...);
+
 inline void* operator new(unsigned int size, const char* file, int line)
 {
     return CustomAlloc(size, file, line, 1);
@@ -50,6 +55,29 @@ public:
     vector3d operator-(const vector3d& other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(const T v) const { return vector3d(X * v, Y * v, Z * v); }
     vector3d& normalize();
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
+    T getDistanceFrom(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength();
+    }
+    vector3d crossProduct(const vector3d& other) const
+    {
+        return vector3d(-other.Y * Z + other.Z * Y,
+                        -other.Z * X + Z * other.X,
+                        Y * -other.X + other.Y * X);
+    }
+    void rotateXYBy(double degrees, const vector3d& center = vector3d(0, 0, 0))
+    {
+        degrees *= 3.14159265358979323846 / 180.0;
+        const T cs = (T)cos(degrees);
+        const T sn = (T)sin(degrees);
+        X -= center.X;
+        Y -= center.Y;
+        set((T)(X * cs - Y * sn), (T)(X * sn + Y * cs), Z);
+        X += center.X;
+        Y += center.Y;
+    }
+    vector3d& set(const T x, const T y, const T z) { X = x; Y = y; Z = z; return *this; }
 
     T X, Y, Z;
 };
@@ -162,7 +190,83 @@ public:
 
 class LevelObject {
 public:
-    unsigned char unknown0[36];
+    virtual void l0();
+    virtual void l1();
+    virtual void l2();
+    virtual void l3();
+    virtual void l4();
+    virtual void l5();
+    virtual void l6();
+    virtual void l7();
+    virtual void l8();
+    virtual void l9();
+    virtual void l10();
+    virtual void l11();
+    virtual void l12();
+    virtual void l13();
+    virtual void l14();
+    virtual void l15();
+    virtual void l16();
+    virtual void l17();
+    virtual void l18();
+    virtual void l19();
+    virtual void l20();
+    virtual void l21();
+    virtual void l22();
+    virtual vector3df getPosition() const;            // +0x5c
+    virtual void l24();
+    virtual void l25();
+    virtual void l26();
+    virtual void l27();
+    virtual void l28();
+    virtual void l29();
+    virtual void l30();
+    virtual void l31();
+    virtual void l32();
+    virtual void l33();
+    virtual void l34();
+    virtual void l35();
+    virtual void l36();
+    virtual void l37();
+    virtual void l38();
+    virtual void l39();
+    virtual void l40();
+    virtual void l41();
+    virtual void l42();
+    virtual void l43();
+    virtual void l44();
+    virtual void l45();
+    virtual void l46();
+    virtual void l47();
+    virtual void l48();
+    virtual void l49();
+    virtual void l50();
+    virtual void l51();
+    virtual void l52();
+    virtual void l53();
+    virtual void l54();
+    virtual void l55();
+    virtual void l56();
+    virtual void l57();
+    virtual void l58();
+    virtual void l59();
+    virtual void l60();
+    virtual void l61();
+    virtual void l62();
+    virtual void l63();
+    virtual void l64();
+    virtual void l65();
+    virtual void l66();
+    virtual void l67();
+    virtual void l68();
+    virtual void l69();
+    virtual void l70();
+    virtual void l71();
+    virtual void l72();
+    virtual void l73();
+    virtual void setFacing(const vector3df& facing);  // +0x128
+
+    unsigned char unknown4[32];
     unsigned char typeIndex;            // +0x24
     static signed char s_type[];
 };
@@ -217,6 +321,9 @@ public:
 class HudScreen {
 public:
     void resetTouch();
+
+    unsigned char unknown0[90];
+    bool freeLookPressed;               // +0x5a
 };
 
 class CHudManager {
@@ -405,6 +512,8 @@ public:
     static CameraManager* s_instance;
 
 private:
+    template <typename T> friend struct FreeLookOptions;
+
     ICameraSceneNode* sceneCamera;      // +0x00
     int unknown4;                       // +0x04
     Camera* currentCamera;              // +0x08
@@ -414,7 +523,7 @@ private:
     FPSCamera* fpsCamera;               // +0x18
     DebugCamera* debugCamera;           // +0x1c
     Camera* camera3;                    // +0x20
-    bool unknown24;                     // +0x24
+    bool freeLook;                      // +0x24
     bool behind;                        // +0x25: set by goBehind, cleared by goToSide
     bool unknown26;                     // +0x26
     AnimatableType<vector3df> positionTransition;   // +0x28
@@ -428,6 +537,11 @@ static const char cameraNodeName[] = "camera";
 static const float PI = 3.14159265359f;
 static const float DEGTORAD = PI / 180.0f;
 static const float RADTODEG = 180.0f / PI;
+
+static inline float toSeconds(int milliseconds)
+{
+    return milliseconds * 0.001f;
+}
 
 static inline bool IsLongPlayerTransition(LevelObject* player, const vector3df& from,
                                           const vector3df& to)
@@ -580,7 +694,7 @@ void CameraManager::goBehind(LevelObject* object)
 void CameraManager::enterMode(int newMode, LevelObject* target, float transition, int flags)
 {
     CHudManager::s_hudManager->screen->resetTouch();
-    unknown24 = false;
+    freeLook = false;
     unknown4 = newMode;
 
     vector3df position(0.0f, 0.0f, 0.0f);
@@ -647,7 +761,7 @@ CameraManager::CameraManager(float nearValue, float farValue, float fov, LevelOb
     flyingCamera = new (cameraManagerFile, 49) FlyingCamera(target);
     fpsCamera = new (cameraManagerFile, 50) FPSCamera();
     debugCamera = new (cameraManagerFile, 51) DebugCamera();
-    unknown24 = false;
+    freeLook = false;
     behind = false;
     unknown26 = false;
     positionTransition.interpolate = true;
@@ -702,11 +816,83 @@ void CameraManager::clean()
     }
 }
 
+// Inferred: nothing in retail shows these helpers. They reproduce the branch estimates behind
+// retail's block order and registers in updateFreeLook. GCC inlines them late, because they are
+// called through function pointers and declared extern, and they leave no code of their own. See
+// docs/matches/CameraManager-updateFreeLook-research.md.
+static inline bool isOptionSet(bool (*option)())
+{
+    return option();
+}
+
+template <typename T>
+struct FreeLookOptions {
+    static bool useLookAxis() { return true; }
+    static bool isActive(const Camera* current, const Camera* camera) { return current == camera; }
+
+    // The look axis, turned a quarter turn in the ground plane.
+    static void getLookAxis(const CameraManager* manager, vector3df& up, vector3df& axis)
+    {
+        if (!isOptionSet(useLookAxis))
+            return;
+        up.set(0.0f, 0.0f, 1.0f);
+        axis = manager->currentCamera->getLookAt() - manager->currentCamera->getPosition();
+        char* text = new char[100];
+        sprintf(text, "vaxis.x--%d::vaxis.y--%d::vaxis.z--%d", axis.X, axis.Y, axis.Z);
+        delete text;
+        axis.Z = 0.0f;
+        axis.normalize();
+        axis.rotateXYBy(90.0);
+        axis.normalize();
+    }
+};
+extern template struct FreeLookOptions<int>;
+
+static inline bool testCamera(bool (*test)(const Camera*, const Camera*), const Camera* current,
+                              const Camera* camera)
+{
+    return test(current, camera);
+}
+
+static inline void findLookAxis(void (*find)(const CameraManager*, vector3df&, vector3df&),
+                                const CameraManager* manager, vector3df& up, vector3df& axis)
+{
+    find(manager, up, axis);
+}
+
+// Free look: turns the look axis a quarter turn in the ground plane and feeds it to the active
+// camera. With the follow camera, the target also turns to face sideways.
+void CameraManager::updateFreeLook(int milliseconds)
+{
+    if (testCamera(FreeLookOptions<int>::isActive, currentCamera, camera3))
+        return;
+    CHudManager* hud = CHudManager::s_hudManager;
+    if (hud->screen->freeLookPressed || freeLook) {
+        vector3df up;
+        vector3df axis;
+        findLookAxis(FreeLookOptions<int>::getLookAxis, this, up, axis);
+
+        vector3df targetPosition(0.0f, 0.0f, 0.0f);
+        if (currentCamera->target)
+            targetPosition = currentCamera->target->getPosition();
+        currentCamera->updatePosition(
+            hud->screen->freeLookPressed || !freeLook ? toSeconds(milliseconds) : 0.0f, targetPosition,
+            currentCamera->getPosition().getDistanceFrom(targetPosition), up, axis, 80.0f, 45.0f);
+
+        if (currentCamera == followCamera) {
+            LevelObject* target = currentCamera->target;
+            if (target)
+                target->setFacing(vector3df(0.0f, 0.0f, 1.0f).crossProduct(currentCamera->getFacing()));
+        }
+        freeLook = false;
+    }
+}
+
 void CameraManager::update(int milliseconds)
 {
     if (!currentCamera)
         return;
-    const float elapsed = milliseconds * 0.001f;
+    const float elapsed = toSeconds(milliseconds);
     currentCamera->update(elapsed);
     if (behind && positionTransition.interpolationMode == 1
         && positionTransition.progress >= 1.0f

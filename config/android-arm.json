@@ -16787,6 +16787,10 @@
           "kind": "code",
           "address": "0x351019"
         },
+        "_ZN13CameraManager14updateFreeLookEi": {
+          "address": "0x351049",
+          "kind": "code"
+        },
         "_ZN13CameraManager6updateEi": {
           "kind": "code",
           "address": "0x3512e5"
@@ -16848,11 +16852,6 @@
           "address": "0x36f58d",
           "size": 54,
           "sha256": "07a9a30bd2525cf2be1daea6989543508d3e5be3418ce2d4cf047799f7cceb7b"
-        },
-        "_ZN13CameraManager14updateFreeLookEi": {
-          "address": "0x351049",
-          "size": 668,
-          "sha256": "02374bad937597bc735a3a74deda11f9a8e27bc79def03292d2099ec892e8449"
         },
         "_ZN13VehicleCameraC1EP11LevelObject": {
           "address": "0x3547b5",
@@ -16987,6 +16986,35 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "_Znaj": {
+          "address": "0x2816c9",
+          "size": 8,
+          "sha256": "ee6d43856618000e9916b1bea3361cad28e5de9385d6c88717121bd21a18f095"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
         }
       },
       "external_globals": {
@@ -17013,6 +17041,11 @@
           "address": "0x5c2ba4",
           "size": 8,
           "sha256": "e0984f12bf45b64d99289553c3222c19cbc9049780e89ff767e3b1b5a33e1d66"
+        },
+        ".rodata.str1.4": {
+          "address": "0x5c2bac",
+          "size": 40,
+          "sha256": "7744ba45f339c7851a4f3e77b8e5b666ecf826a38f8d49529a237a4de09f58f2"
         }
       },
       "jump_tables": {
