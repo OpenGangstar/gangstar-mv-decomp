@@ -28719,6 +28719,10 @@
         "_ZN16PhysicAttributes21UpdateEdgesCollisionsEi": {
           "kind": "code",
           "address": "0x2ad245"
+        },
+        "_ZN16PhysicAttributes16GetNextRandomPosEiiN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x2b0ab1"
         }
       },
       "verification_mode": "miami_tu_v1",

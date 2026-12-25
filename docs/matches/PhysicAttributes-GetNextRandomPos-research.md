@@ -1,5 +1,35 @@
 # PhysicAttributes::GetNextRandomPos research
 
+## Update 2026-12-25: matched
+
+0x2b0ab0, 1,874 bytes, exact in `tu-physic-attributes` together with every other function of the unit. 27 attempts, six of them in round 35
+(r35-w6, attempts 22 to 27).
+
+| Attempt | Change | Size | Bytes different |
+|---|---|---|---|
+| 22 | Form 21 with the wrong-way tests of the second loop written directly, each with its own `continue`, and a repeated `if (next == previous) continue;` behind them | 1878 | 228 |
+| 23 | As 22, `chosen` used on in place of the local `edge` | 1886 | 1194 |
+| 24 | As 22, the triangle of the turn-round branch from `info.pathSurface / 3`, not from `oldSurface / 3` | 1874 | 39 |
+| 25 | As 24, the new surface in an `int` before it is stored, and `pathSurface + pathEdge` in the return | 1874 | 9 |
+| 26 | As 25, the repeated test in front of the two wrong-way tests | 1874 | 0 |
+| 27 | As 26, `getLaneCount` and `limitLane` as free functions in place of members of `PhysicInfo` | 1874 | 0, unit exact |
+
+What each step settled:
+
+- **The registers r8, r9 and sl.** Round 32 had calculated that the second loop must be left with 37.2 to 39.1 percent. Three tests of 28 percent, each with its own `continue`,
+  give 37.3. The listing shows only two. The third is a test that is already known to be false; a pass behind the profile removes it. **This repeated test
+  is inferred**: it leaves no code, and nothing but the block frequencies shows it.
+- **Its place.** When a redundant test is removed, its block is merged with the next one, which loses its lower frequency. Behind the two real tests this made
+  `chosen = i` too frequent (1269 in place of 914). In front of them the frequency is right. `mode` is then sorted before `chosen` when the stack
+  slots are given out, so the triangle shares a slot with `mode`, as in retail.
+- **The block at +0x64a.** `edge + 1` is the first operand of the comparison and was expanded before the division in the second operand. With the same
+  expression in the condition and in the branch, the division has two uses and is a statement of its own in front of the comparison.
+- **The constant 0x1fff.** Stored directly, the expression is computed in 16 bits and the constant is loaded before the link. Through an `int` the link comes first.
+- **The order of the last sum.** The surface has to be read first, so that the edge has the higher version and becomes the first operand.
+- **`CollisionMesh::intersectLine`.** The two member functions in `PhysicInfo` changed 109 bytes of it by their declarations alone. As free functions they do not.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes16GetNextRandomPosEiiN6glitch4core8vector3dIfEE` (0x2b0ab0, 1,874 bytes).
 No credit. The edge scans and the lane arithmetic are adapted from gangstar-wch
