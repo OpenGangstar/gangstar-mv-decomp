@@ -75162,6 +75162,10 @@
           "kind": "code",
           "address": "0x30f611"
         },
+        "_ZN9Character13setAnimation2EifbiiPFbPS_N16AnimationManager4ClipEE": {
+          "address": "0x30f829",
+          "kind": "code"
+        },
         "_ZN7Vehicle10clearChaseEv": {
           "kind": "code",
           "address": "0x30f925"
@@ -75880,6 +75884,11 @@
           "address": "0x32fdc5",
           "size": 32,
           "sha256": "13aa88e55694868f4ba2c866fa4e89be6ef4858d11ae5fc574ccef97df263144"
+        },
+        "_ZN16AnimationManager16canBeInterruptedEi": {
+          "address": "0x32ffad",
+          "size": 32,
+          "sha256": "3bde6655681762c41f1443d15508d9f33fd807122fbc908d0f04ffa2089629e7"
         },
         "_ZN16AnimationManager22getAnimationDescriptorEi": {
           "address": "0x32fd59",

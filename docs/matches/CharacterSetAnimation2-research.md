@@ -1,4 +1,25 @@
-# Character::setAnimation2(int, float, bool, int, int, callback) (0x30f828, 252 B) - nonmatching
+# Character::setAnimation2 (0x30f828) research
+
+## Update 2026-12-25: matched
+
+Unit `tu-character`, 252 bytes, exact (round 31, r31-w2, 4 attempts in this visit, at least 15 in total). The patches and the source named below were removed; they are in the history.
+`canInterruptCurrentClip()` is an inferred inline helper, retail has no symbol for it.
+
+1. A `switch` on the first `isSubAnimation()` result: 252 / 252, 84 differing bytes. The compare becomes `cmp r0, #1` and the case moves out of line.
+2. Helper with a cinematic early return and fully nested `if`s, each with its own `return false`: 156 differing bytes, but only registers; the block order is retail's. A condition
+   `!ended && (full || !can)` stores a value first, and the join of that value keeps the second `isSubAnimation()` block at 1759. With separate returns it gets 2055, over the limit of 2000
+   (20% of the entry) for the second round of bb-reorder, and the blocks come out in retail's order.
+3. The same helper with the cinematic test inverted: same bytes as 2.
+4. Matched: the cinematic test is in `setAnimation2()` and sets `canPlay` in an `if` / `else`; the helper has only the clip tests.
+
+Why 4 differs from 2: the join of the result is jump threaded in `vrp1`, and all of its incoming edges are threaded. GCC then reuses the join block for the target of its FIRST incoming edge
+and gives the other target a copy. The copy gets the sum of the incoming frequencies, the reused block does not. In forms 2 and 3 the first edge was the cinematic one (play), so the block with
+the final call had 5742, `speed` fell behind `this + 0x2c` and the two changed registers. In form 4 the first edge is a `return false`, so the play block is the copy and gets 7711.
+The order of the edges comes from the `else` block that only sets the constant: it is removed as a forwarder, which moves its edge to the end of the list.
+
+## Earlier notes
+
+Character::setAnimation2(int, float, bool, int, int, callback) (0x30f828, 252 B) - nonmatching
 
 Source: `CharacterSetAnimation2.cpp`. Externals: AnimationManager getInstance/getAnimation/
 getAnimationDescriptor/isSubAnimation/isFullAnimation/canBeInterrupted, ScriptManager getInstance/

@@ -269,7 +269,7 @@ are in `Character.cpp`, and the 260 functions selected before kept their bytes.
 
 The names "Bip01-node", "shadow-node" and "root-node" are now named arrays of this unit, so `loadAnimationFiles` waits
 only for `bindAnimation`. The declarations of these functions in the older patches must be left out.
-`setAnimation2` (0x30f828) was not compiled; see `../CharacterSetAnimation2.md`.
+`setAnimation2` (0x30f828) was not compiled; see `docs/matches/CharacterSetAnimation2-research.md`.
 
 ## Round 25: approved extra attempts (r25-x1)
 
@@ -280,7 +280,7 @@ borderline snippets) matched and are in `Character.cpp`. Their hunks are gone fr
 
 - `moveTo`: `hasFlag(0x400)` instead of the written-out flag test puts the `Stop()` block first, as in retail.
 - `bindAnimation`: the child loop written in the function itself, not in an inline helper, gives retail's operand order.
-- `setAnimation2` (0x30f828) did not match: 248 / 252. See `../CharacterSetAnimation2.md`.
+- `setAnimation2` (0x30f828) did not match: 248 / 252 (matched in round 31). See `docs/matches/CharacterSetAnimation2-research.md`.
 
 `Character.cpp` now has the named array `kHeadNodeName` and `bindAnimation`, the last known things that `loadAnimationFiles` waited for.
 It was not compiled in this round.

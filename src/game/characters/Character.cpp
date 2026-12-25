@@ -2950,6 +2950,7 @@ public:
     static bool onAnimationEnd(Character* character, AnimationManager::Clip clip);
     void collisionWithVehicle(Vehicle* other, vector3df velocity);
     void useWeapon(bool held);
+    bool canInterruptCurrentClip() const;
     LevelObject* lastVictim() const { return m_lastVehicle; }
     LevelObject* lastAttacker() const { return target; }
     bool canBurst() const;
@@ -8838,6 +8839,44 @@ bool Character::setAnimation(int anim, float speed, bool loop, int blendIn, int 
     else
         m_nextAnimation.anim = -1;
     return setAnimationClip(m_currentClip, blendOut);
+}
+
+// Inferred helper: retail has it inline in setAnimation2(), without a symbol. The name is a guess.
+inline bool Character::canInterruptCurrentClip() const
+{
+    if (AnimationManager::isSubAnimation(m_currentClip.clipId)) {
+        if (!isSubAnimationEnded()) {
+            if (AnimationManager::isFullAnimation(m_mainClip.clipId))
+                return false;
+            if (!AnimationManager::canBeInterrupted(m_subClip.requestedAnim))
+                return false;
+        }
+    }
+    return AnimationManager::isSubAnimation(m_currentClip.clipId) || isMainAnimationEnded()
+        || AnimationManager::canBeInterrupted(m_mainClip.requestedAnim);
+}
+
+bool Character::setAnimation2(int anim, float speed, bool loop, int blendIn, int blendOut,
+    AnimationEndCallback callback)
+{
+    if (m_resetBlendOut) {
+        m_mainClip.blendOut = 125;
+        m_resetBlendOut = false;
+    }
+    m_currentClip.requestedAnim = anim;
+    if (anim < 0)
+        return setAnimation(anim, speed, loop, blendIn, blendOut, callback);
+
+    m_currentClip.clipId = AnimationManager::getInstance()->getAnimation(animationSet, anim);
+    const AnimationDescriptor__f33* descriptor = AnimationManager::getAnimationDescriptor(m_currentClip.clipId);
+    bool canPlay;
+    if (!ScriptManager::getInstance()->isInCinematic())
+        canPlay = canInterruptCurrentClip();
+    else
+        canPlay = true;
+    if (!canPlay)
+        return false;
+    return setAnimation(descriptor->anim, speed, descriptor->loop, descriptor->blendIn, blendOut, callback);
 }
 
 void Character::teleportTo(const LevelObject* object)
