@@ -1,8 +1,59 @@
 # MenuManager::setText(eText, const char*, int*) research
 
+## Update 2026-12-25 (r31-w5): retail `.rodata` reproduced, one verifier rule is missing
+
+`MenuManagerSetText-attempt13-ready.patch` replaces the attempt 13 patch. It holds the source and the config rows of `tu-menu-manager`.
+The body of the function is unchanged, so this visit used no attempt (13 in total).
+
+Measured at object level, with no credit:
+
+- `setText` and every other selection have no difference outside relocated words.
+- The object has one `.rodata` section of 372 bytes, as retail has at 0x5c2ebc. Bytes 92 to 371 (the three GLOBAL constants and the three
+  vehicle tables) equal retail. The 23 jump table words address the same offsets of the function as in retail.
+- `tryunit` refuses the unit with `generic GOT: .rodata: a named part has the name of a retail global`. The checks after that one have not
+  run on this form.
+
+### Why the constants came after the tables
+
+GCC keeps two blocks for the plain `.rodata` section. `hash_section` hashes an unnamed section by its flags, and the first
+`switch_to_section` (for the jump table) sets SECTION_DECLARED, so later objects go into a second block. The constants are in one block and
+the vehicle tables, placed by the static initializer, in the other. The order in the output is the slot order of the hash table, and it
+changes each time the table grows. It therefore depends on the number of data sections in the unit, not on the definition order. Compiled
+with 65, 60, 55, 50 and 48 named sections the tables come first, with 46, 45 and 44 the constants come first, with 42 to 37 the tables
+come first again. Each `section(".rodata._ZL...")` string array counts.
+
+The patch reaches 44 sections. `getTextWidth`, `showTexts`, `hideTexts`, `hideDialogArrow` and `showDialogArrow` move behind the two
+`setText` functions, in reverse address order. GCC then emits their strings before those of `setText`, as retail does. "textWidth", "Texts",
+"dialogArrow" and the first 18 text names are plain literals in one `.rodata.str1.4` row from 0x5c3060. The other seven keep their arrays.
+
+### Rule that is needed
+
+A part of a shared plain `.rodata` entry in `jump_tables` with `"kind": "global"`:
+`{"offset", "size", "object": "<symbol>", "kind": "global"}`, for a file-scope constant with external linkage. Uncredited.
+
+Accept it only when all of this holds:
+
+- Compiled: a GLOBAL OBJECT with default visibility, exactly that name, offset and size, in the one plain `.rodata` section, and listed in
+  `extra_definitions`. No relocation lies in it.
+- Retail: `.symtab` and `.dynsym` both hold exactly that name as a GLOBAL OBJECT at section start plus offset, with the same size. The
+  one to one check of all objects in the span stays.
+- Owner: a GLOBAL symbol has no `.symtab` file group. The proof is its place. The entry must hold a LOCAL part before the constant (a
+  jump table of a selected function, whose start is a `$d` of the unit's TU) and a LOCAL object part of the unit's TU after it, and the
+  whole span must lie in one `config/tu-data.tsv` run of the TU. The linker places an input section whole, so nothing else can be between.
+- The section hash covers the constants, as today.
+
+Retail evidence: `$d` at 0x5c2ebc and the LOCAL objects at 0x5c2f40, 0x5c2f64 and 0x5c2fe8 are in file group 14740 (MenuManager.cpp). The
+GLOBAL symbols `s_GlypOptimizerDataCount` (0x5c2f18, 4), `s_WeaponShopDataCount` (0x5c2f1c, 4) and `s_cheatActivationSequence` (0x5c2f20, 32)
+fill the 40 bytes between without a gap and are in both symbol tables. The TU run is 0x5c2ebc to 0x5c3688.
+
+It must still refuse: a WEAK or hidden symbol, a constant at the start or end of the section (no LOCAL neighbour on that side), a name that
+retail does not have or has at another address or size, a `named` part with a global's name, a LOCAL compiled object under a global's name,
+a GOTOFF literal that addresses a global part (under `-fPIC` GCC reaches a GLOBAL object through the GOT), a relocation inside the part,
+nonzero gaps, and any credit for these bytes.
+
 ## Update 2026-12-25: all bytes match, the verifier refuses the unit (r30-w7, attempt 13)
 
-`MenuManagerSetText-attempt13-exact.patch` (applies to `src/game/ui/MenuManager.cpp`, replaces the attempt 12 patch) compiles to 1132 of 1132
+`MenuManagerSetText-attempt13-exact.patch` (now part of the `-ready` patch; applied to `src/game/ui/MenuManager.cpp`, replaces the attempt 12 patch) compiles to 1132 of 1132
 bytes with no difference outside relocated words. All call targets, literals and the 23 entries of the jump table were read back from retail
 and agree. The other selected functions of the unit keep their bytes.
 
