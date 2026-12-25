@@ -1,4 +1,23 @@
-# CustomSkyBoxSceneNode::setTex (0x2dd155, 364 B)
+# CustomSkyBoxSceneNode::setTex (0x2dd154, 364 B): matched
+
+## Update 2026-12-25: matched (r31-w6, attempts 15 and 16)
+
+The function is now in `src/game/rendering/CustomSkyBoxSceneNode.cpp` and selected in `tu-custom-sky-box-scene-node`.
+
+- The three wrap setters are one function of the engine, `ITexture::setWrap(E_TEXTURE_CLAMP)`. Retail has a clone of it at 0x4cc0f0 (`.clone.1`,
+  CSkyBoxSceneNode.cpp), with the value 2 folded in.
+- The cause was the estimate of the two reset blocks, not the frequency of the main path. Inlined early, the value is the constant 0 when the branches
+  are estimated, and `x != 0` has no prediction (50%). If `setWrap` is still a call at that point, its own estimate of `field != wrap` (72%) stays. The two
+  blocks then run at 2199 instead of 1527, and the texture pointer outweighs the flags word.
+- `-finline-limit=72` allows 35 statements in a function that is inlined before the estimate. Attempt 15 (three plain updates) counts 30 and is inlined
+  early: 364 bytes, 41 different. Attempt 16 updates the word in two steps and masks the value, which makes 36. The function is then inlined
+  at the end, as a function with a single caller, and leaves no symbol. All 364 bytes agree.
+- The two steps and the mask are inferred. Any body of 36 or more counted statements with the same result would do.
+- `__builtin_expect` in the texture pointer's destructor is not needed.
+
+The standalone source of the earlier attempts was removed; the history below refers to it.
+
+## Earlier research
 
 Source: `CustomSkyBoxSetTex.cpp`. Externals:
 - std::operator==(string, const char*) and string::_M_assign

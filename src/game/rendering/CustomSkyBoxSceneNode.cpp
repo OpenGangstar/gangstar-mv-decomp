@@ -25,6 +25,7 @@ extern "C" double cos(double value);
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+extern "C" unsigned int strlen(const char* string) __attribute__((pure));
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 
 inline void* operator new(unsigned int, void* place)
@@ -86,6 +87,26 @@ struct ShortString {
     char* finish;
     CharAllocatorProxy endOfStorage;
 };
+
+namespace std {
+template <class T> class allocator;
+
+template <>
+class basic_string<char, char_traits<char>, allocator<char> > : public ShortString {
+public:
+    basic_string& operator=(const char* text)
+    {
+        _M_assign(text, text + strlen(text));
+        return *this;
+    }
+    void _M_assign(const char* first, const char* last);
+};
+
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
+
+template <typename C, typename T, typename A>
+bool operator==(const basic_string<C, T, A>& left, const C* right);
+}
 
 namespace glitch {
 // onDelete is inline in the engine headers; retail keeps its WEAK copy
@@ -263,9 +284,20 @@ static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
 
 namespace boost {
 template <class T> class intrusive_ptr;
+
+template <bool B, class T = void>
+struct enable_if_c {
+    typedef T type;
+};
+template <class T>
+struct enable_if_c<false, T> {};
+template <class Condition, class T = void>
+struct enable_if : public enable_if_c<Condition::value, T> {};
 }
 
 namespace glitch {
+template <class T> class ISharedMemoryBlockHeader;
+
 namespace video {
 struct SColor {
     SColor() {}
@@ -277,9 +309,79 @@ struct SColor {
     unsigned char alpha;
 };
 
-class CMaterial {
+enum E_SHADER_PARAMETER_TYPE {
+    ESPT_TEXTURE = 2,
+    ESPT_COLOR_5 = 5,
+    ESPT_COLOR_6 = 6,
+    ESPT_FLOAT_10 = 10
+};
+
+class CMaterialRenderer {
 public:
-    int referenceCount;
+    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
+};
+
+namespace detail {
+template <class T>
+struct SIsValidSetMaterialParamaterOverload {
+    static const bool value = true;
+};
+
+template <class Material, class Header>
+class IMaterialParameters {
+public:
+    template <class T>
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
+    setParameter(unsigned short id, unsigned int index, const T& value);
+};
+}
+
+class CMaterial
+    : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
+public:
+    CMaterialRenderer* getMaterialRenderer() const { return renderer; }
+
+    int referenceCount;               // +0
+    CMaterialRenderer* renderer;      // +4
+};
+
+enum E_TEXTURE_CLAMP { ETC_REPEAT = 0 };
+
+class ITexture : public IReferenceCounted {
+public:
+    // Sets the three wrap modes; each change marks its own dirty bit. The third test reads the
+    // second field, as in the engine's own copy of this function (retail 0x4cc0f0).
+    // The updates in two steps and the mask on the value are inferred: they leave no code, but
+    // retail's register choice in setTex needs a function that is too large to be inlined
+    // before the branches are estimated.
+    void setWrap(E_TEXTURE_CLAMP wrap)
+    {
+        if (((samplerState >> 18) & 7) != static_cast<unsigned int>(wrap)) {
+            samplerState &= ~(7u << 18);
+            samplerState |= (wrap & 7) << 18;
+            dirty |= 0x10;
+        }
+        if (((samplerState >> 21) & 7) != static_cast<unsigned int>(wrap)) {
+            samplerState &= ~(7u << 21);
+            samplerState |= (wrap & 7) << 21;
+            dirty |= 0x20;
+        }
+        if (((samplerState >> 21) & 7) != static_cast<unsigned int>(wrap)) {
+            samplerState &= ~(7u << 24);
+            samplerState |= (wrap & 7) << 24;
+            dirty |= 0x40;
+        }
+    }
+
+    unsigned char unknown8[0x3c - 8];
+    unsigned int samplerState;        // +0x3c
+    unsigned int unknown40;
+    unsigned short dirty;             // +0x44
+};
+
+class CTextureManager {
+public:
+    boost::intrusive_ptr<ITexture> getTexture(const char* name, const char* path);
 };
 
 enum E_MATERIAL_TYPE { EMT_TYPE_8 = 8 };
@@ -423,6 +525,8 @@ public:
 
     unsigned char unknown4[0x88 - 4];
     unsigned int options;             // +0x88
+    unsigned char unknown8c[0xe0 - 0x8c];
+    CTextureManager* textureManager;  // +0xe0
 };
 }
 
@@ -925,7 +1029,9 @@ public:
     virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
     virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
     virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
-    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot32(); 
+    virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index);   // slot 33
+    virtual void slot34(); virtual void slot35();
     virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
     virtual void slot40(); virtual void slot41(); virtual void slot42(); virtual void slot43();
     virtual void slot44(); virtual void slot45(); virtual void slot46(); virtual void slot47();
@@ -1087,7 +1193,7 @@ public:
     float unknown568;                                               // +0x568
     float unknown56c;                                               // +0x56c
     bool nightState;                                                // +0x570
-    ShortString textureName;                                        // +0x574
+    std::string textureName;                                        // +0x574
 };
 
 const glitch::core::aabbox3d<float>& CustomSkyBoxSceneNode::getBoundingBox() const
@@ -1136,6 +1242,37 @@ bool CustomSkyBoxSceneNode::onRegisterSceneNode()
     sceneManager->registerNodeForRendering(this, boost::intrusive_ptr<glitch::video::CMaterial>(), 0,
                                            glitch::scene::ESNRP_SKY_BOX, 0, 0x7fffffff);
     return true;
+}
+
+// Gives the city silhouette another texture: keeps the name, takes the material of the city
+// mesh and sets its two colours, the texture and a factor of one half. Nothing happens when
+// there is no city mesh or the name is unchanged.
+void CustomSkyBoxSceneNode::setTex(const char* name)
+{
+    using namespace glitch;
+    if (!cityNode)
+        return;
+    if (textureName == name)
+        return;
+
+    textureName = name;
+    boost::intrusive_ptr<video::ITexture> texture =
+        Application::GetInstance()->getVideoDriver()->textureManager->getTexture(name, 0);
+    nightMaterial = cityNode->getMaterial(0);
+
+    nightMaterial->setParameter(
+        nightMaterial->getMaterialRenderer()->getParameterID(video::ESPT_COLOR_6, 0), 0,
+        video::SColor(255, 255, 255, 255));
+    nightMaterial->setParameter(
+        nightMaterial->getMaterialRenderer()->getParameterID(video::ESPT_COLOR_5, 0), 0,
+        video::SColor(128, 128, 128, 255));
+
+    unsigned short textureId = nightMaterial->getMaterialRenderer()->getParameterID(video::ESPT_TEXTURE, 0);
+    unsigned short floatId = nightMaterial->getMaterialRenderer()->getParameterID(video::ESPT_FLOAT_10, 0);
+    nightMaterial->setParameter(textureId, 0, texture);
+    nightMaterial->setParameter(floatId, 0, 0.5f);
+
+    texture->setWrap(video::ETC_REPEAT);
 }
 
 // Creates the billboard of the sun or the moon, hidden, in rendering layer 100. It comes first
