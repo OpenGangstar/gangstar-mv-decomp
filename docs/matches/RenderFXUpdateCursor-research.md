@@ -1,13 +1,48 @@
-# RenderFX::UpdateCursor (nonmatching)
+# RenderFX::UpdateCursor
+
+## Update 2026-12-26 (r44-w6): matched
+
+The function (0x3b403c, 2392 bytes) is selected in `tu-menufx` and exact in the linked unit, with attempt 48 (6 in this visit).
+The rest of this file is the history of the earlier attempts; the saved source and patches it names have been removed and
+are in the history of this branch, last in commit 8fbb9c2e.
+
+| Attempt | Change | Size | Aligned rows that differ | Differing bytes outside relocations |
+| ---: | --- | ---: | ---: | ---: |
+| 43 | `pressed`, `released` and `moved` as joined conditions with plain operands; early return for a missing context in the guard | 2408 | 452 | 1823 |
+| 44 | 43 with the operands read through the inline `isDown()` | 2392 | 75 | 1153 |
+| 45 | 44 with locals `x` and `y`, `second` read first in the event 10 test, first matrix from a helper by value | 2352 | 523 | 1868 |
+| 46 | 45 without the helper, rows of `matrix` as structs | 2392 | 41 | 1123 |
+| 47 | 46 with a plain `inverse` instead of placement new, event 10 test as `second != first` | 2392 | 41 | 1123 |
+| 48 | 47 with the scales read back from the identity matrix | 2392 | 32 | 0 |
+
+The 32 rows of attempt 48 are relocated fields and literal pool words, which the object comparison does not resolve. The first
+build of 46 stopped at a declaration error (`UpdateInput` indexes the matrix too) and is not counted separately.
+
+- **Button flags.** With plain operands GCC joins `a && b` into `&` and the branches are lost. Through an inline function they stay,
+  and the false block of `pressed` is threaded in `vrp1` and `dom1`. This gives the block frequencies that the two `released`
+  blocks and the merged `add_ref` calls need. The early return for the context raises the frequency of the path after it.
+- **Slots of x and y.** Both have the same frequency, so the lower pseudo register gets the first slot. `x` is declared before `y`.
+- **First matrix.** With `float m_[2][3]` the alias information of each access names the local variable, and the stores are scheduled
+  differently. With an array of row structs the base is unknown, as retail's order needs, and 1.0 is still folded.
+- **Event 10 test.** GCC orders the operands of `first != second` by the numbers of its temporaries. In attempt 47 PRE gave
+  `second` 642 and `first` 646, in attempt 48 `first` 262 and `second` 638, and only the second order gives retail's compare.
+- **Placement new for `inverse`** has no effect any more: 46 and 47 have the same differing bytes. It was removed.
+
+Inferred, because retail shows only their effect: `CursorReference`, `trace`, `CursorTrace` and `testCursor`, `isDown`, the row
+struct of `matrix`, the `|` in the hover test, and the two scales read from the matrix. The last one is the weakest: it was
+chosen only for the numbering of the temporaries, and the original source most likely had another cause for it. No attempt was
+left to test whether the older ones (`CursorReference`, the trace helpers, the `|`) are still needed.
+
+## Earlier attempts
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
-- Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
+- Source (removed after the match): `RenderFXUpdateCursor.cpp`, a fragment for `src/game/rendering/menufx.cpp`.
 - Attempts: 42 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5, 2, 6 and 6 on 2026-12-26). Parked. Start from attempt 42
-  ([patch](RenderFXUpdateCursor-attempt42.patch)) and read "Round 43". The older saved forms are attempt 34
-  ([patch](RenderFXUpdateCursor-attempt34.patch)), attempt 14
-  ([patch](RenderFXUpdateCursor-attempt14.patch)), attempt 21 ([patch](RenderFXUpdateCursor-attempt21.patch)) and attempt 27
-  ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. The start of round 42 was attempt 29
-  ([patch](RenderFXUpdateCursor-attempt29.patch)), which has the bytes of 27 and keeps `UpdateInput` exact.
+  (`RenderFXUpdateCursor-attempt42.patch`) and read "Round 43". The older saved forms are attempt 34
+  (`RenderFXUpdateCursor-attempt34.patch`), attempt 14
+  (`RenderFXUpdateCursor-attempt14.patch`), attempt 21 (`RenderFXUpdateCursor-attempt21.patch`) and attempt 27
+  (`RenderFXUpdateCursor-attempt27.patch`), all against `menufx.cpp` with the matched `UpdateInput`. The start of round 42 was attempt 29
+  (`RenderFXUpdateCursor-attempt29.patch`), which has the bytes of 27 and keeps `UpdateInput` exact.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 
