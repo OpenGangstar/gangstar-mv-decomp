@@ -1,11 +1,11 @@
 # Car::UpdatePhysic(float) near miss
 
 - Symbol: `_ZN3Car12UpdatePhysicEf`, retail 0x33b540 (Thumb), 7012 bytes.
-- Source: `CarUpdatePhysic.cpp`, the complete `tu-car` unit with form 5. It is not selected in the unit.
-- Result: 7008 bytes. Forms 1 to 4 were measured with one diff script and form 5 with another, which also counts
+- Source: `CarUpdatePhysic.cpp`, the complete `tu-car` unit with form 10 (see round 32 at the end). It is not selected in the unit.
+- Result of form 10: 7004 bytes, 70 differing lines. Form 5 had 7008 bytes in its older unit. Forms 1 to 4 were measured with one diff script and form 5 with another, which also counts
   indirect calls and literals and therefore gives lower values. By the second script form 4 has a ratio of 0.9734 and
   form 5 has 0.9738 (2897 of 2976 lines equal).
-- Attempts: 5 of 6. Sizes and ratios: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
+- Attempts: 12 in total. Sizes and ratios of forms 1 to 5: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
 - In form 5 the object code of every other function in the unit is identical to form 4. Form 5 was not linked.
 
 This note also holds the rules that `BoatUpdatePhysic.md` and `MotoUpdatePhysic.md` refer to.
@@ -110,3 +110,28 @@ Two ideas from other vehicles were checked without an attempt and do not apply:
   0 to about 8300 extra declarations in front of the unit all give 7004 bytes and the same 85 lines.
 - Boat needed a load of `body` in front of the drag test (`BoatUpdatePhysic.md`, form 13), because its zero drag was compiled as two blocks. In Car the
   retail code has no such load, both tests (0x424, 0x436) branch to one zero block at 0x43c, and our code from 0x41e to 0x43e is already equal.
+
+## Round 32 (2026-12-25, r32-w10): forms 10 to 12, 12 attempts in total
+
+`CarUpdatePhysic.cpp` is now form 10. The counts are differing instruction lines of the script of round 31. The form 7 build gives 80 again.
+
+| Form | Change against form 7 | Size | Lines |
+| --- | --- | ---: | ---: |
+| 10 | `const bool dragging = field1a9 && speed > 0.5f; if (!dragging)` for the drag condition | 7004 | 70 |
+| 11 | The condition as an inline helper: `if (!enabled) return false; return speed > 0.5f;` | 7020 | 232 |
+| 12 | The same helper with two early returns and `return true` | 7012 | 110 |
+
+- **Point 1, half solved.** The named bool changes the frequencies in front of 0x1318. In form 10 the `_accelerateVelocity` block has the retail place.
+  The `Stop(); field225 = false` block (frequency 130) is still behind the driving block (131). New in form 10: the block at 0x129c
+  (frequency 147) and another block of 147 are exchanged. Form 11 has these two right.
+- **Point 2.** The contact block (0x626 to 0x636) is completely right in form 10. Open: 0x6cc, 0x6de, 0x14ea, 0x1530 and 0x1770.
+- **Point 3, cause confirmed.** The slots are filled first-fit in order of the reference frequency. `drag.y` has 161 and `rearImpulse.y` 187. In form 11 the drag
+  arm has frequency 450, `drag.y` has 230, and every use of the slots 0x10 and 0x18 is as in retail. The other lines of form 11 come from the
+  drag arm, which now stands inline at 0x43c, because 450 is the limit of the first round of block reordering. Retail has it out of line at 0x1198.
+  So the drag arm needs a frequency from about 304 to 449. The threaded bool gives 225 and the helper of form 11 gives 450.
+- Form 12 does not reach that range, since early returns in an inline helper leave both tests at 50 percent. Its by-value argument also loads
+  `speed` in front of the first test. The size of 7012 is an accident.
+
+Every other function of the unit has the same bytes with form 10 as with form 7.
+
+Next: a drag condition with about 34 to 49 percent for the drag arm, for example one of the two tests above 60 percent.
