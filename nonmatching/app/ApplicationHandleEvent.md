@@ -31,3 +31,10 @@ the call in it. In the simulator every value from 36% to 49.5% gives retail's or
 unchanged. 39% is what GCC computes when the other edge is also predicted as an early return. That would be the case in a small
 function `return visible && !locked;` that GCC inlines only after its profile pass. The simulated frequencies after such an inlining did not give
 retail's order, so this is not a proposal.
+
+## Visit r29-w6, 2026-12-25 (no attempt used, total stays at 9)
+
+The note and the retail code were read again. No natural source form is known that gives the branch after
+`isMinimapVisible()` 36% to 49.5%. By the predictor table a user `goto` on the "not visible" side would combine to about
+49% (0.29 with 0.70), and an early return on that side to 39%. Neither is supported by other code of the unit, so
+nothing was compiled.
