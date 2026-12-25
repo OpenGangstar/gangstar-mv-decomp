@@ -195,7 +195,10 @@ public:
 struct filter {
     int type;                     // +0: 0 = drop shadow, 2 = glow
     unsigned char color[4];       // +4: r, g, b, a
-    int unknown8[9];
+    int unknown8[6];
+    float blurX;                  // +32
+    float blurY;                  // +36
+    int unknown40;
 };
 
 // The filter array is never expanded in this file: retail calls resize and reserve.
@@ -251,6 +254,7 @@ public:
     tu_string(const tu_string& other);
     tu_string(const char* text, int length);
     void operator=(const char* text);
+    tu_string& operator=(const tu_string& other);
     ~tu_string()
     {
         if (m_heap.m_all_ones == -1)
@@ -534,7 +538,9 @@ public:
 
     unsigned char unknown0[148];
     RenderFX* m_renderFX;  // +0x94
-    unsigned char unknown152[72];
+    unsigned char unknown152[20];
+    player_context* m_context;  // +0xac
+    unsigned char unknown176[48];
 };
 
 class character_def {
@@ -2129,6 +2135,109 @@ void RenderFX::ClearFonts(gameswf::player_context* context)
 RenderFX::~RenderFX()
 {
     Unload();
+}
+
+namespace gameswf {
+// One rasterised character. Its texture reference is dropped inline.
+struct glyph {
+    glyph() : m_advance(512.0f), m_resource(0), m_data(0), m_scale(-1), m_flag(false) {}
+    ~glyph()
+    {
+        if (m_resource)
+            m_resource->drop_ref();
+    }
+    float m_advance;            // +0
+    ref_counted* m_resource;    // +4
+    rect m_bounds;              // +8
+    void* m_data;               // +24
+    unsigned short m_size;      // +28
+    short m_scale;              // +30
+    unsigned short m_code;      // +32
+    bool m_flag;                // +34
+};
+
+class font {
+public:
+    font(player* owner);
+    bool get_glyph(glyph* result, unsigned short code, int size) const;
+    void set_bold(bool value) { m_bold = value; }
+    void set_italic(bool value) { m_italic = value; }
+    void set_name(const tu_string& name) { m_name = name; }
+
+private:
+    unsigned char m_unknown0[48];
+    tu_string m_name;            // +48
+    unsigned char m_unknown68[8];
+    bool m_italic;               // +76
+    bool m_bold;                 // +77
+    unsigned char m_unknown78[58];
+};
+
+class glyph_texture_cache {
+public:
+    struct filter_info {
+        unsigned char blur;
+        unsigned char blurX;
+        unsigned char blurY;
+    };
+    bool get_glyph_region(unsigned short code, void* data, int size, filter_info& info, rect& bounds);
+
+    unsigned char unknown0[52];
+    ref_counted* entity;         // +52
+};
+
+class bitmap_glyph_texture_cache {
+public:
+    bool get_glyph_region(unsigned short code, void* data, int size, rect& bounds);
+};
+}
+
+// Rasterises every code into the glyph caches. Outline glyphs keep the filter's blur with the texture region.
+int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontName, int size,
+                            bool bold, bool italic, const gameswf::filter* filter)
+{
+    gameswf::player* owner = player.get();
+    gameswf::smart_ptr<gameswf::font> font(new (swf::MemHintDefault) gameswf::font(owner));
+    font->set_bold(bold);
+    font->set_italic(italic);
+    font->set_name(gameswf::tu_string(fontName));
+    gameswf::player_context* context = player->m_context;
+    int index = 0;
+    for (; index < count; ++index) {
+        gameswf::glyph glyph;
+        glyph.m_size = size;
+        glyph.m_code = glyphs[index];
+        if (font->get_glyph(&glyph, glyph.m_code, size)) {
+            const bool missing = !context->m_glyph_provider->cache && !context->m_bitmap_glyph_provider->cache;
+            if (missing)
+                continue;
+            gameswf::rect bounds;
+            gameswf::glyph_texture_cache* outlines =
+                reinterpret_cast<gameswf::glyph_texture_cache*>(context->m_glyph_provider->cache);
+            if (glyph.m_resource == outlines->entity) {
+                gameswf::glyph_texture_cache::filter_info info;
+                info.blur = 0;
+                info.blurX = 0;
+                info.blurY = 0;
+                if (filter) {
+                    if (filter->type == 2) {
+                        info.blur = filter->blurX > filter->blurY
+                            ? static_cast<unsigned char>(static_cast<unsigned int>(filter->blurX))
+                            : static_cast<unsigned char>(static_cast<unsigned int>(filter->blurY));
+                    } else if (static_cast<unsigned int>(filter->type) <= 1) {
+                        info.blurX = static_cast<unsigned int>(filter->blurX);
+                        info.blurY = static_cast<unsigned int>(filter->blurY);
+                    }
+                }
+                reinterpret_cast<gameswf::glyph_texture_cache*>(context->m_glyph_provider->cache)
+                    ->get_glyph_region(glyph.m_code, glyph.m_data, glyph.m_size, info, bounds);
+            } else {
+                reinterpret_cast<gameswf::bitmap_glyph_texture_cache*>(context->m_bitmap_glyph_provider->cache)
+                    ->get_glyph_region(glyph.m_code, glyph.m_data, glyph.m_size, bounds);
+            }
+        }
+    }
+    return index;
 }
 
 int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size, bool bold,

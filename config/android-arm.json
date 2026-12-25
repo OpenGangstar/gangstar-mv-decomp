@@ -34352,6 +34352,10 @@
           "kind": "code",
           "address": "0x3b2c25"
         },
+        "_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPKN7gameswf6filterE": {
+          "kind": "code",
+          "address": "0x3b2cc1"
+        },
         "_ZN8RenderFX13PreloadGlyphsEPKcS1_ibbPKN7gameswf6filterE": {
           "address": "0x3b2ea1",
           "kind": "code"
@@ -34842,11 +34846,6 @@
           "size": 204,
           "sha256": "0b674b7f8c463ccce2f47d6f2e30b15c37df259fca1d30c9fa8f657040e1f4ac"
         },
-        "_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPKN7gameswf6filterE": {
-          "address": "0x3b2cc1",
-          "size": 480,
-          "sha256": "80f04ad0e46257e1f017c3ef10176d24cb82414ea016f1b1cceacd723783c29e"
-        },
         "_ZNK7gameswf11ref_counted7add_refEv": {
           "address": "0x37b229",
           "size": 8,
@@ -35120,6 +35119,43 @@
           "size": 12,
           "sha256": "799184bb903b1d495c5ea0a81e87df9d6cfdc61f9b52fb329f101f8bd8506525",
           "plt_got": "0x673d4c"
+        },
+        "_ZN7gameswf19glyph_texture_cache16get_glyph_regionEtPviRNS0_11filter_infoERNS_4rectE": {
+          "address": "0x3cee41",
+          "size": 224,
+          "sha256": "8c3890df7100d9d972620ea2c5d656ae586f4648a6ff2d2a24e989199e0fdb45"
+        },
+        "_ZN7gameswf26bitmap_glyph_texture_cache16get_glyph_regionEtPviRNS_4rectE": {
+          "address": "0x3c4d55",
+          "size": 172,
+          "sha256": "c770d169e51fb57d0aab9fa4424324b2087ad0b8adea0cf47305e61e64916bac"
+        },
+        "_ZN7gameswf4fontC1EPNS_6playerE": {
+          "address": "0x3cd05d",
+          "size": 120,
+          "sha256": "e02dc0b9d663ec99dcdc61a7b3831717508b2ba90e9755252423d4fe78732518"
+        },
+        "_ZN7gameswf9tu_stringaSERKS0_": {
+          "address": "0x377ce9",
+          "size": 192,
+          "sha256": "501e052d457694964916c1d4066f58b91867ee0b9469848754fe5a91b7b7e94b"
+        },
+        "_ZNK7gameswf4font9get_glyphEPNS_5glyphEti": {
+          "address": "0x3cd669",
+          "size": 444,
+          "sha256": "fb8fba53f0afb9f9cd84958ae36896c3eedf2f87621f8e42e517f7dcf24f6d20"
+        },
+        "__aeabi_f2uiz": {
+          "address": "0x376e2c",
+          "size": 84,
+          "sha256": "1bfbab489e0e7b2166376f736f04f891a50f7bf04191cfb8731e5294b752d66f",
+          "mode": "arm"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
         }
       },
       "external_globals": {

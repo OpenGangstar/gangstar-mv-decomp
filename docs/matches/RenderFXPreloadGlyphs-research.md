@@ -1,5 +1,20 @@
 # RenderFX::PreloadGlyphs(unsigned short*, int, ...) (0x3b2cc0, 480 B), nonmatching
 
+
+## Update 2026-12-25 (r30-w6): matched
+
+`RenderFX::PreloadGlyphs(unsigned short*, int, ...)` is in `src/game/rendering/menufx.cpp` and is byte-equal (480 bytes); the
+whole unit is exact. Attempt 9 matched, 9 in total.
+
+Three things changed together against attempt 7, so they were not proved one by one:
+
+- `if (font->get_glyph(...)) { ... }` around the body instead of one joined `continue` condition;
+- `const bool missing = !outlineCache && !bitmapCache; if (missing) continue;`. The flag is folded by jump threading, but the
+  copied blocks keep other frequencies than a direct test. This is the same effect as `isSprite` in `RenderFX::SetFocus`;
+- the glow blur casts in both arms: `x > y ? (unsigned char)(unsigned int)x : (unsigned char)(unsigned int)y`.
+
+The form comes from the matched iPad version of the function in West Coast Hustle. The text below is the earlier history.
+
 Source: `RenderFXPreloadGlyphs.cpp`, adapted from WCH menufx.cpp. Flag:
 `-fstack-protector`. The harness was not run.
 
