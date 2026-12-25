@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 60ff68e2..6508cb75 100644
+index 24e2f3ab..7a1bb6f7 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -2679,24 +2679,13 @@ static inline BroadPhasePairs* managedPairs()
+@@ -2786,50 +2786,97 @@ static inline BroadPhasePairs* managedPairs()
  // Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
  // of the unit, because it is the key function whose vtable retail keeps between those of
  // DestructionListener and ContactListener.
@@ -16,44 +16,78 @@ index 60ff68e2..6508cb75 100644
 -            || (first->filter.categoryBits & second->filter.maskBits) == 0)
 -        && first->filter.groupIndex != 999 && second->filter.groupIndex != 999)
 -        return false;
--
++// Artificial: stands for an object whose constructor makes no code. Its label keeps the frequency of the block behind the filter test.
++struct EmptyScope {
++    EmptyScope() {}
++};
+ 
 -    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
 -    if (!info1)
 -        return true;
 -    PhysicsBodyData* info2 = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData());
 -    if (!info2)
--        return true;
-+// Artificial: stands for an object whose constructor makes no code. Its label keeps the frequency of the block behind the filter test.
-+struct EmptyScope {
-+    EmptyScope() {}
++// Inferred helper. Each arrangement has its own copy, which GCC inlines after the branch estimates.
++template <int Side> struct PairTest {
++    static bool isCharacterAndVehicle(const PhysicsBodyData* first, const PhysicsBodyData* second)
++    {
++        if (!GameObjectManager::isCharacter(first->owner))
++            return false;
++        if (!GameObjectManager::isVehicle(second->owner))
++            return false;
+         return true;
++    }
 +};
++extern template struct PairTest<1>;
++extern template struct PairTest<2>;
  
 +static bool ignoresOwner(PhysicsBodyData* info1, PhysicsBodyData* info2)
 +{
      if (info1->owner && info2->owner) {
          Character* character = 0;
          Vehicle* vehicle = 0;
-@@ -2709,19 +2698,53 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+-        if (GameObjectManager::isCharacter(info1->owner) && GameObjectManager::isVehicle(info2->owner)) {
++        if (PairTest<1>::isCharacterAndVehicle(info1, info2)) {
+             character = static_cast<Character*>(info1->owner);
+             vehicle = reinterpret_cast<Vehicle*>(info2->owner);
+-        } else if (GameObjectManager::isCharacter(info2->owner) && GameObjectManager::isVehicle(info1->owner)) {
++        } else if (PairTest<2>::isCharacterAndVehicle(info2, info1)) {
+             character = static_cast<Character*>(info2->owner);
+             vehicle = reinterpret_cast<Vehicle*>(info1->owner);
          }
          if (character && vehicle) {
              if (reinterpret_cast<Vehicle*>(character->getVehicle()) == vehicle && (character->movementFlags & 0x20))
 -                return false;
-+                return true;
-             if (vehicle->m_collision && !vehicle->driver && character->usesEnterFlags
-                 && (!character->enterFlags[0] || !character->enterFlags[1]
-                     || !character->enterFlags[2] || !character->enterFlags[3]))
+-            if (vehicle->m_collision && !vehicle->driver && character->usesEnterFlags
+-                && (!character->enterFlags[0] || !character->enterFlags[1]
+-                    || !character->enterFlags[2] || !character->enterFlags[3]))
 -                return false;
 +                return true;
++            if (vehicle->m_collision && !vehicle->driver) {
++                // Artificial, as in the two carrier tests below: no code, only the estimate of a branch to a call.
++                __builtin_prefetch(character);
++                if (character->usesEnterFlags
++                    && (!character->enterFlags[0] || !character->enterFlags[1]
++                        || !character->enterFlags[2] || !character->enterFlags[3]))
++                    return true;
++            }
          }
          LevelObject* owner1 = info1->owner;
          LevelObject* owner2 = info2->owner;
-         if (LevelObject::s_type[owner1->objectType] == 19 && owner1->carrier && owner1->carrier == owner2)
+-        if (LevelObject::s_type[owner1->objectType] == 19 && owner1->carrier && owner1->carrier == owner2)
 -            return false;
-+            return true;
-         if (LevelObject::s_type[owner2->objectType] == 19 && owner2->carrier && owner2->carrier == owner1)
+-        if (LevelObject::s_type[owner2->objectType] == 19 && owner2->carrier && owner2->carrier == owner1)
 -            return false;
-+            return true;
-     }
++        if (LevelObject::s_type[owner1->objectType] == 19) {
++            __builtin_prefetch(owner1);
++            if (owner1->carrier && owner1->carrier == owner2)
++                return true;
++        }
++        if (LevelObject::s_type[owner2->objectType] == 19) {
++            __builtin_prefetch(owner2);
++            if (owner2->carrier && owner2->carrier == owner1)
++                return true;
++        }
++    }
 +    return false;
 +}
 +
@@ -74,8 +108,8 @@ index 60ff68e2..6508cb75 100644
 +    if (!collide) {
 +        __builtin_prefetch(first + 1);
 +        return false;
-+    }
-+
+     }
+ 
 +    EmptyScope scope;
 +    __builtin_prefetch(first);
 +    PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
@@ -88,6 +122,23 @@ index 60ff68e2..6508cb75 100644
 +
 +    if (ignoresOwner(info1, info2))
 +        return false;
- 
++
      bool ignored = false;
      float low1, high1, low2, high2;
+     if (info1->owner) {
+@@ -2857,9 +2904,13 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+     bool overlap = low1 < high2 && high1 > low2;
+ 
+     intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+-    const bool sensor = ((first->IsSensor() && info1->owner) || (second->IsSensor() && info2->owner))
++    // Artificial: the two prefetches make no code and only set the branch estimates that retail's order needs.
++    const bool sensor = ((first->IsSensor() && (info1->owner || (__builtin_prefetch(info1), false)))
++            || ((second->IsSensor() || (__builtin_prefetch(info2), false)) && info2->owner))
+         && (!first->IsSensor() || first->GetType() != 0) && (!second->IsSensor() || second->GetType() != 0);
+-    if (!sensor && (!info1->owner || !info2->owner)) {
++    // Inferred: one joined flag gives the static part the 29 percent of a branch to a call.
++    const bool isStatic = !sensor && (!info1->owner || !info2->owner);
++    if (isStatic) {
+         b2AABB bounds;
+         first->ComputeAABB(&bounds, first->GetBody()->GetXForm());
+         const float left1 = bounds.lowerBound.x * 100.0f - 10.0f;
