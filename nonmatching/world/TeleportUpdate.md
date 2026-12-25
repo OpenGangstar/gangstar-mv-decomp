@@ -42,3 +42,23 @@ The saved patch was rebuilt unchanged (600 of 600 bytes). Only two cold blocks a
 two is more frequent. The timer block needs a probability of about 39% instead of 29%, or the enabling block must fall to
 1130 or less. No source form that does this was found, so there is no proposal. The gate globals
 `s_teleportGateOpen`, `s_teleportGateTimer` and `s_teleportGateTime` are used only by this function.
+
+## Round 29 (r29-w8): two attempts, eight in total
+
+| Form | Result |
+| --- | --- |
+| `if (!gate) gate = false; else if (elapsed >= time) gate = false;` | block order as retail; the store of 0 differs (596 bytes) |
+| the gate test in a static function `if (!gate) return false; return elapsed < time;` | same bytes as the saved patch (600) |
+
+The saved patch stays the best form. What the prediction dumps showed:
+
+- The 39% for the timer block comes from two heuristics together. The call heuristic gives the open gate 29%. If the closed gate leads to a
+  block that goes straight to the return block and does not stand directly before it, the early return heuristic (39%) lowers that
+  edge as well, and the open gate gets exactly 39%. The first form shows that this alone moves the two blocks to retail's places.
+- In the first form there are two stores of 0. On the path with the closed gate cse knows that the loaded value is 0 and stores that register, and the
+  other path keeps the address in r4. Retail loads the address again and sets a new 0, so its source has one store reached from both tests.
+- The static function gets 39% in its own body, but the early inliner puts it into Update before the profile pass, because it is called once
+  and is small enough. The prediction is then made again in Update with 29%.
+
+Next step: one shared store of 0 that is followed by other code before the end of the function at the time of the profile pass, or a larger
+static function (above the automatic inline limit), which is inlined only after the profile pass.
