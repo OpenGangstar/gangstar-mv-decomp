@@ -1,6 +1,22 @@
-# MenuManager::_drawMap (nonmatching)
+# MenuManager::_drawMap research
 
-Source: [MenuManagerDrawMap-attempt13.patch](MenuManagerDrawMap-attempt13.patch), against `src/game/ui/MenuManager_Map.cpp`.
+## Update 2026-12-25: matched (r31-w4)
+
+All 588 bytes at 0x357dd8 match in `src/game/ui/MenuManager_Map.cpp`, unit `tu-menu-manager-map`, with unchanged unit flags. It took 15
+attempts in total, one of them in this round.
+
+Attempt 15 is attempt 14 (the wanted-level and item tests as two separate `continue`) with a different `isInWindow`. The window test is now
+two inline bool helpers, one for each corner of the window: `isPastTopLeft(x, y) && isBeforeBottomRight(x, y)`. Each helper joins its two
+comparisons into one bool, so GCC predicts 50% again at each join and the later tests lose less frequency. The three tests after the first one and
+the icon block change from 105, 53, 26 and 13 to 105, 53, 53 and 26 (divided by ten). That is enough to correct the r6/r7 exchange and the three
+stack slots of attempt 14. The conditions below, which were fitted to earlier attempts, were therefore too strict: the sum of the four
+values is 237, not above 501.
+
+`updateMarkers` uses the same `isInWindow` and stays exact with it. The split and the names of the two helpers are inferred.
+
+The sections below are the older research. The patch of attempt 13 was removed with this match.
+
+Source: `MenuManagerDrawMap-attempt13.patch`, against `src/game/ui/MenuManager_Map.cpp`.
 
 | Symbol | Address | Size | Best result |
 | --- | --- | --- | --- |

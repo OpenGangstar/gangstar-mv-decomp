@@ -34182,6 +34182,10 @@
           "kind": "code",
           "address": "0x357b91"
         },
+        "_ZNK11MenuManager8_drawMapEv": {
+          "kind": "code",
+          "address": "0x357dd9"
+        },
         "_ZN11MenuManager10cleanupMapEv": {
           "kind": "code",
           "address": "0x358025"
@@ -34343,6 +34347,41 @@
           "address": "0x36329d",
           "size": 140,
           "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
+        },
+        "_ZN10AnimObject11SetPositionEfff": {
+          "address": "0x3630d9",
+          "size": 8,
+          "sha256": "a473d9c951212606a5e9f1c3f785012666faff11b355d1d29ce798823260f1dc"
+        },
+        "_ZN10AnimObject4DrawEv": {
+          "address": "0x363201",
+          "size": 84,
+          "sha256": "e497b14a6df7f7473bd74257d5a53257d4486a4d8dc3416c3192c974ee9c544e"
+        },
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
+        },
+        "_ZN18WantedLevelManager11getInstanceEv": {
+          "address": "0x28861d",
+          "size": 56,
+          "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
+        },
+        "_ZNK12TargetMarker4drawEv": {
+          "address": "0x2bf211",
+          "size": 848,
+          "sha256": "c62631f0e97f22cf2da2e80c345950a15aeb461da5df003efc23bc52ac6f59f3"
+        },
+        "_ZNK4Item8unlockedEv": {
+          "address": "0x321fc9",
+          "size": 18,
+          "sha256": "2d8a54fda5b92f6c22d75a9a0282a998f550ad33ca4a1bf97645a9c612b2c763"
+        },
+        "_ZNK4Shop8unlockedEv": {
+          "address": "0x32b8fd",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
         }
       },
       "external_globals": {
@@ -34354,6 +34393,12 @@
         },
         "_ZN11CHudManager12s_hudManagerE": {
           "got_slot": "0x67702c"
+        },
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
+        },
+        "_ZN3Map12s_iPadOffSetE": {
+          "got_slot": "0x6751dc"
         }
       },
       "static_initializer": {
