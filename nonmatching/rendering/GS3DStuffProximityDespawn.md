@@ -1,6 +1,6 @@
 # GS3DStuff::checkForDespawn (0x291dec) and checkVehicleProximity (0x29033c), nonmatching
 
-Sources: `GS3DStuffProximityDespawn.cpp`, with the class view in
+Sources: `GS3DStuffProximityDespawn.cpp` (checkForDespawn) and `GS3DStuffCheckVehicleProximity.patch`, with the class view in
 `GS3DStuffOpenBodiesView.cpp`. Measured inside `tu-gs3dstuff`.
 
 ## checkForDespawn, retail 956 B, 6 attempts (limit reached)
@@ -224,3 +224,28 @@ What the attempts prove about the source: the range test is one joined value, th
 The order of `cmp size, i` also depends on freed names and is right in attempts 18 to 20.
 
 Next: a form that keeps the joined range test and has one joined condition or one assertion fewer elsewhere, for example in the first cover test. Do not change the loop.
+
+## checkForDespawn, round 33 (2026-12-25, r33-w7): six forms, 23 attempts in total, parked
+
+The kept form is attempt 23 in `GS3DStuffProximityDespawn.cpp`: 956 of 956 bytes, **50 differing bytes** in the small file. The flags and the 0x810 mask now have retail's r3 and r2.
+Called functions compared with retail (attempt 5, the same calls): 41 of 41. All forms were compiled in the small file.
+
+| Attempt | First flag test | Driver tests | Size | Differing bytes | Result |
+| --- | --- | --- | ---: | ---: | --- |
+| 18 | `bool marked = (m_flags & 0x80) != 0; if (!marked && (m_flags & 0x810)) marked = true; if (marked)` | `isDriverNeeded` | 956 | 601 | **both register pairs are retail's**; the block that returns the object stands directly after the flag tests |
+| 19 | as 18, second test `getFlags(0x810) > 0` | `isDriverNeeded` | 952 | 683 | the body has frequency 3898, below the second test (5000), so the second test moves out of line |
+| 20 | as 19, with the second test in a nested `if` | `isDriverNeeded` | 952 | 700 | flag tests right; the return block comes too late |
+| 21 | as 20, `int marked`, `if (marked > 0)` | `isDriverNeeded` | 956 | 666 | return block right; the block for type 8 comes too early |
+| 22 | as 19, `int marked`, `if (marked > 0)` | `isDriverNeeded` | 956 | 666 | the same bytes as 21, but the body keeps 6334 |
+| 23 (kept) | as 22 | in place, as in attempt 5 | 956 | 50 | block order right; only the GOT offsets of `s_type` and `s_player` are swapped (r6/r7) |
+
+New facts from the dumps:
+- A `marked` variable that also feeds the join (`marked` stays, or becomes 1) is used twice. GCC therefore does not fold it into the first jump, and `ifcombine` cannot merge the two
+  masks into 0x890. The first test then has 50 percent, which gives the flags r3. The estimates 28 and 29 percent are gone.
+- The second test must have more than 50 percent, otherwise block reordering starts the next trace with the return block. `> 0` on an int gives 73.
+- The body needs a frequency of at least 5794 (its edge to the vehicle test must reach 5000), otherwise the block for type 8 gets a higher priority. `marked > 0` gives 6334.
+- What is left: the block that computes the distance must be colder than the test for type 18 (503 now, attempt 23 has 655), but it must also be reached before the block for type 8.
+  Block reordering does that when the distance block has at least 500, or when the edge into it is stronger than the edge into the `isInAVehicle` block (434 now).
+  `isDriverNeeded` makes it 237 with an edge of 376: the registers are right and the order is wrong.
+- With a body of about 8050 (first test 50 percent, second 61, no joined value) and one more early return among the driver tests, both conditions hold (about 560 against 640). That needs a first block of the body
+  without a call that counts for the estimate. No form for this is known.
