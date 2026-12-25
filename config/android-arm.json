@@ -28832,6 +28832,10 @@
           "kind": "code",
           "address": "0x2a69c5"
         },
+        "_ZN21ManagedBroadPhasePair15isIntersectingZEv": {
+          "kind": "code",
+          "address": "0x2a6fc5"
+        },
         "_ZN16PhysicAttributesC2EiP6b2Bodyb": {
           "kind": "code",
           "address": "0x2a7e61"
@@ -29124,11 +29128,6 @@
           "address": "0x29d775",
           "size": 52,
           "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
-        },
-        "_ZN21ManagedBroadPhasePair15isIntersectingZEv": {
-          "address": "0x2a6fc5",
-          "size": 472,
-          "sha256": "8534cf599b7244831eae64d85f5ffeea9fbcfa2752d08bf76cc9578e713a09ea"
         },
         "_ZN23CappingCollisionManager7arrangeEP7b2ShapeS1_": {
           "address": "0x2a6795",
@@ -30050,16 +30049,13 @@
       },
       "open_extras": {
         "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_": [
-          "_ZN21ManagedBroadPhasePair15isIntersectingZEv",
           "_ZNK7Vehicle9isOnWaterEv",
           "_ZNSt4listI21ManagedBroadPhasePair13GameAllocatorIS0_EE6insertEN9stlp_priv14_List_iteratorIS0_St16_Nonconst_traitsIS0_EEERKS0_"
         ],
         "_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv": [
           "_ZN17GameObjectManager12isProjectileEPK11LevelObject",
-          "_ZN21ManagedBroadPhasePair15isIntersectingZEv",
           "_ZN7Vehicle8getWheelEi",
           "_ZN9GS3DStuff10s_vehiclesE",
-          "_ZN9GS3DStuff16s_batchSceneNodeE",
           "_ZNK6glitch4core6detail12CMatrix4BaseIfE6mult34ERKS3_RS3_",
           "_ZNK6glitch5scene10CBatchMesh16getSegmentCenterEPv",
           "_ZNK6glitch5scene10ISceneNode9getParentEv",

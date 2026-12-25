@@ -2695,6 +2695,65 @@ float ManagedBroadPhasePair::PointCollisionDistance(vector3df point)
     return normal.dotProduct(point - center);
 }
 
+// Inferred only from the branch estimates that retail's block order needs; retail holds no code for
+// it. The empty event is a call until late inlining removes it.
+template <typename T>
+struct PhysicTrace {
+    static void event() {}
+};
+extern template struct PhysicTrace<int>;
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+// Inferred helper. Its two false returns and the test of its result stay separate until GCC threads
+// the jumps, which leaves the block behind the test with the frequency of the first one; retail's
+// registers in isIntersectingZ need that. The name is ours.
+static inline bool isWaterSegment(const SSegmentExt* segment)
+{
+    if (!segment)
+        return false;
+    if (segment->type == 10)
+        return true;
+    return false;
+}
+
+// Height test of a pair. A pair with flagB, or whose first shape belongs to a batch segment
+// of type 10, compares the two boxes; the others also test the owner's position, moved by
+// the margin, against the first shape's surface.
+bool ManagedBroadPhasePair::isIntersectingZ()
+{
+    const PhysicsBodyData* data1 = static_cast<const PhysicsBodyData*>(shapeA->GetBody()->GetUserData());
+    const PhysicsBodyData* data2 = static_cast<const PhysicsBodyData*>(shapeB->GetBody()->GetUserData());
+    float margin = GameObjectManager::isVehicle(data2->owner) ? 30.0f : 40.0f;
+    SSegmentExt* segment = 0;
+    if (data1->segmentIndex != -1)
+        segment = GS3DStuff::s_batchSceneNode->mesh->getExt(data1->segmentIndex);
+    if (!flagB && !isWaterSegment(segment)) {
+        const vector3df position = data2->owner->getPosition();
+        const float minHeight = data2->owner->physics->m_minHeight;
+        const float maxHeight = data2->owner->physics->m_maxHeight;
+        if (!flagC) {
+            if (boxA.MinEdge.Z < minHeight + 30.0f || boxA.MinEdge.Z + margin > boxB.MaxEdge.Z)
+                return false;
+            trace(PhysicTrace<int>::event);
+            const float height = boxB.MaxEdge.Z - boxB.MinEdge.Z - margin;
+            return !(PointCollisionDistance(position + vector3df(0.0f, 0.0f, height)) <= 0.0f);
+        }
+        if (boxA.MaxEdge.Z > maxHeight || boxA.MaxEdge.Z - margin < boxB.MinEdge.Z)
+            return false;
+        trace(PhysicTrace<int>::event);
+        return !(PointCollisionDistance(position + vector3df(0.0f, 0.0f, margin)) >= 0.0f);
+    }
+    if (!(boxA.MinEdge.Z <= boxB.MaxEdge.Z))
+        return false;
+    const float top = boxA.MaxEdge.Z;
+    if (GameObjectManager::isVehicle(data2->owner))
+        margin = boxB.MinEdge.Z < 1500.0f ? 0.0f : margin + 20.0f;
+    return boxB.MinEdge.Z <= top - margin;
+}
+
 // A pooled instance returns its pool id, destroys the twelve bodies of every info with their
 // user data and frees the info array.
 // The early return makes the compiler emit the member destructors once for each way out.
@@ -4389,20 +4448,10 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
 template <class T> static inline const T& max_(const T& a, const T& b) { return a > b ? a : b; }
 
 // Inferred only from the branch estimates that retail's block order needs; retail holds no code for
-// either. The end label of the empty constructor keeps a call out of the block in front of it, and
-// the empty event is a call until late inlining removes it.
+// it. The end label of the empty constructor keeps a call out of the block in front of it.
 struct PhysicScope {
     PhysicScope() {}
 };
-template <typename T>
-struct PhysicTrace {
-    static void event() {}
-};
-extern template struct PhysicTrace<int>;
-static inline void trace(void (*event)())
-{
-    event();
-}
 
 // Inferred helper: the comparison of an int with zero makes the flat case the likely one.
 static inline int isFlat(const PhysicInfo& info)
