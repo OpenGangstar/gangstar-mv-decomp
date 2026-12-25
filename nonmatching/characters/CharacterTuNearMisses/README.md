@@ -11,7 +11,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 588 / 588 | 23, see round 34 (r34-w2) | 24 |
-| `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see rounds 32 and 33 | 12 |
+| `pollForCover()` | 0x311734 | 2616 / 2616 | 442, see round 34 | 18 |
 
 ## Remaining differences
 
@@ -23,8 +23,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   the closest vehicle in sl and spills the offset of `tagger` (0x114); ours spills the closest vehicle.
   The code after the loop differs as a result. Two inline type queries are needed to avoid a range check.
 - `canMoveInCover`: matched in round 29, see `docs/matches/Character-canMoveInCover-research.md`. Leave its declarations out of `declarations-6.patch`.
-- `roundCorner`: comparing with `vector3df()` through an inline `operator==` and using the shared vector
-  operators gives the same bytes as `../CharacterRoundCorner.cpp`. That is its fifth attempt.
+- `roundCorner`: matched in round 34, see `docs/matches/Character-roundCorner-research.md`.
 - `collisionWithVehicle`: matched in round 29, see `docs/matches/CharacterCollisionWithVehicle-research.md`. Leave its declarations out of the patches.
 - `updatePhysic`: matched in round 29, see `docs/matches/CharacterUpdatePhysic-research.md`. Leave its declarations out of the patches.
 - `onAnimationEnd`: matched in round 31, see `docs/matches/CharacterOnAnimationEnd-research.md`.
@@ -392,3 +391,37 @@ What the dumps show:
 
 Next form (not compiled): form 24 with all four first tests in one inline helper that has a separate `return false` for each and `return true` at the end. The type test block should become the copy with the sum (128).
 Check first in the optimized dump that the block with `closest = car` stays near 0. If it has about 2100 again, the rejected path needs one single edge into the joined test.
+
+### `pollForCover` (6 attempts, total 18, parked: retail's size, nearly all instructions)
+
+The saved source now holds attempt 18: 2616 / 2616, 442 differing bytes. With r4 and r5 exchanged, 1091 of 1171 instructions agree in order (attempt 9: 899 of 1171). Attempt 15 has fewer differing
+bytes (342), but its block order is wrong. The saved form of attempt 9 was rebuilt unchanged first. `toVector3d`, `getShapeInfo`, the flag `usable` and the early `state` are inferred.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 13 | 9 with the nested character test, `b2Vec2 half; half = ...`, the scaled normal of the debug line inside the constructor, and the code for `bestShape` in a member `setCover` | 2620 | 1945 |
+| 14 | 9 with the nested character test and the `half` of 13, the end of the debug line written per component, and edge, normal, point as the order of the best values | 2608 | 1115 |
+| 15 | 14 with an inline `toVector3d(normal)` for the debug line and the two results, and `outward` through `cross(1.0f, half)` | 2616 | 342 |
+| 16 | 15 with `if (count > 1 && bestShape)`, and `side = second - first; half(0.5f * side.x, 0.5f * side.y); outward(-half.y, half.x)` | 2616 | 1975 |
+| 17 | 16 with the whole search in an inline member that returns 0 or 2 | 400 | not inlined |
+| 18 (saved) | 16 with `int state = 0;`, the test of `bestShape` inside `if (count > 1)`, and `if (state == 0) resetCover();` after it | 2616 | 442 |
+
+Solved, seen in the listing:
+
+- The debug line needs `point + toVector3d(normal) * 100.0f`, with an inline function in place of a constructor call. Then there is no block boundary in the expression.
+- The polygon code needs a default constructed `side` that is assigned afterwards (both coordinates of the second corner are then read first), and an explicit constructor for `half` (this gives the order of the operands).
+- The second `isDebuggingCover()` test at the query box now stands after the reset blocks. `resetCover()` has 37 in form 18 instead of 21; it must have more than 35.
+
+Frequencies that retail needs (of 10000, from the slot table of the allocator and the block order simulator):
+
+- T, the block behind `if (bestShape)`: 78 to 89. Forms 9 to 15 have 116, form 16 has 68 and form 18 has 85. The spill slots follow from it: the shape (81) before the offset of `gDebugPlayerCover` (78), then the y of the best point (77).
+- In form 18 the x of the best point and both parts of the best normal have the same weight (57), and the lower pseudo number wins. The numbers run against the order of the declarations. Retail has the point
+  first, so **`bestPoint` should be declared after `bestNormal`**. This is not compiled.
+- H, the block of the height test: 2580 to 2720. Below that the shapes pointer (514) ranks above the values of the height test (H / 5). Above it the block of the vehicle speed test (+0x9ea in retail, after the polygon code) has more than
+  the block of `m_type == 1` with T = 85, and comes too early, as in form 18.
+- The uses of `this` weigh 4157 in form 18 and must weigh less than 4000. With H = C / 2 this gives C (the `isCovered()` test) between about 5160 and 5440, or 0.521 to 0.55 of the loop body (now 0.593 = 0.85 * 0.698).
+  Products of known estimates in that range: 0.85 * 0.85 * 0.73, 0.73 * 0.73, 0.85 * 0.899 * 0.698 and 0.698 * 0.784 (0.899 and 0.784 are the pointer estimate with the early return estimate). No source form for one of these is known.
+
+Left over besides these: the two slots of the hit position (28 and 44) are exchanged, and some reload registers, which probably follow from r4 and r5.
+
+Next form: form 18 with `bestPoint` declared after `bestNormal`, together with a form of the tests of the body and the info that gives one of the products above.
