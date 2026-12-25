@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 28 attempts. The saved source is attempt 28, to be compiled with `-finline-limit=186`; see the section of round 35 at the end.
+Status: nonmatching, 33 attempts. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
 
 | attempt | size | frame | instruction ratio | change |
 |---|---|---|---|---|
@@ -342,3 +342,39 @@ Form 28 was rebuilt unchanged with dumps: 4800 of 4840 bytes. 81 percent of the 
   the order of the PHIs in that loop header must differ.
 
 Next: a form in which other variables, or `d` in another way, pass through the header of the j loop. No such form is suggested by the listing, so no attempt was used. The limit 186 was not questioned again.
+
+## Round 38 (2026-12-26, r38-w2): attempts 29 to 33, thirty-three in total, parked
+
+Attempt 28 was rebuilt unchanged first (4800 bytes, the same object as before). All forms use `-finline-limit=186`. The differing bytes are counted by position without the relocated ones. The
+ratio compares the disassembly aligned by instruction, first with registers and then with registers masked; it is not the ratio of the earlier sections. The last column counts the aligned
+lines that differ in the same two ways.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 28 | rebuilt | 4800 | 2302 | 0.813 / 0.944 | 481 / 205 |
+| 29 (saved) | attempt 28 with the search as `for (unsigned int k = 0;; ++k) { if (k >= merged.size()) break; if (merged[k] == i) { isMerged = true; break; } }` | 4800 | 1506 | 0.837 / 0.954 | 420 / 164 |
+| 30 | attempt 28 with `while (k < merged.size() && merged[k] != i) ++k; if (k < merged.size()) continue;` | 4848 | 3107 | 0.500 / 0.845 | 1424 / 568 |
+| 31 | attempt 30 with the size and the list in locals before the loop | 4816 | 2518 | 0.606 / 0.852 | 1074 / 538 |
+| 32 (patch) | attempt 28 with `for (unsigned int k = 0; k < merged.size(); ++k) if (merged[k] == i) goto nextTriangle;` and the label at the end of the outer loop's body | 4818 | 2403 | 0.807 / 0.874 | 632 / 494 |
+| 33 | attempt 32 with `MappedPositions::operator[]` returning the vector by value | 4818 | 2550 | 0.769 / 0.850 | 730 / 587 |
+
+What the dumps show:
+
+- The register rotation at the start of the function follows the order of the blocks in the insn chain, because reload takes its scratch registers in turn. The search for `i` in `merged`
+  decides that order. In attempt 28 the edge of a hit is the first one at the join behind the search. vrp1 threads both edges, keeps the original block for the first edge, and puts the code
+  that follows the search in a copy at the end of the chain. Retail has that code inside the chain.
+- Retail needs three things together: the test at the bottom of the search loop, the copies of the peeled first round at the end of the chain, and the code behind the search inside the chain.
+  Attempt 29 gives only the third. Attempt 32 has no join and gives all three: 0x0 to 0x520 equal retail with the stack slots, except that 0x43a and 0x43e use r3 for r1.
+- A `&&` in the condition of the search becomes a temporary with an estimate of 50 percent. That makes the search loop cold (attempts 30 and 31).
+- In attempt 32 the triangle branch is laid out inline at 0x55a and not at the end of the function. The block behind the search has the frequency 450 in place of 440, and the head of the
+  triangle branch then ties at 4 with the exit of the j loop. The block order simulator reproduces attempts 29 and 32 exactly. In it, a frequency of 3 for the head of the triangle branch, or of 5
+  for the exit of the j loop, gives retail's order there. Joining the two angle tests of the triangle in one condition does not, by simulation.
+- The operand order of the corner comparisons depends on the SSA versions that the sra pass gives to the members of `b` and `c` in the header of the j loop. The lower version comes first. Retail
+  needs a version below those of the corners (about 1030 to 1140) for `b.X`, and higher ones for the other five members. In attempt 32 they are b.X 1347, b.Y 6, b.Z 261, c.X 4, c.Y 1353 and
+  c.Z 1350, so four of the six are wrong. The pass takes released versions, first for `merged` (13), then for `b` (9) and `c` (9), and the ch pass released most of them from the loop headers. In the
+  list of attempt 32 no order of declaration of `merged`, `b` and `c` gives all six.
+- Attempt 33 was meant to leave `normal` out of the memory partition, which would release more versions. The alias dump shows that the partition takes all 17 symbols in one step in both forms,
+  so the number of loads does not matter here.
+
+Next step: start from attempt 32, since its first part is retail's. Look for a form of the triangle branch or of the end of the j loop that breaks the tie of the two frequencies, and measure
+the comparisons again after that. One attempt of this visit was left unused, because no form was justified.
