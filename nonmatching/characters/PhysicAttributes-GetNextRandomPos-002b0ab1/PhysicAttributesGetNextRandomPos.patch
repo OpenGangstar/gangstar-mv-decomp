@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 9579b91f..18fe52e1 100644
+index 9579b91f..f602292c 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -1302,8 +1302,17 @@ public:
@@ -60,7 +60,7 @@ index 9579b91f..18fe52e1 100644
          m_infos[slot].position = m_infos[source].position;
          m_infos[slot].minHeight = m_infos[source].minHeight;
          m_infos[slot].maxHeight = m_infos[source].maxHeight;
-@@ -3519,6 +3529,165 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -3519,6 +3529,166 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  
@@ -188,7 +188,8 @@ index 9579b91f..18fe52e1 100644
 +        const unsigned int oldSurface = info.pathSurface;
 +        const unsigned short oldRegion = info.pathRegion;
 +        const unsigned short triangle = info.pathSurface / 3;
-+        info.pathSurface = (s_neighbors[oldRegion][edge][triangle] & 0x1fff) * 3;
++        const int nextSurface = (s_neighbors[oldRegion][edge][triangle] & 0x1fff) * 3;
++        info.pathSurface = nextSurface;
 +        info.pathRegion = s_neighbors[oldRegion][edge][triangle] >> 13;
 +        const unsigned short nextTriangle = info.pathSurface / 3;
 +        for (int j = 0; j < 3; ++j) {
@@ -219,14 +220,14 @@ index 9579b91f..18fe52e1 100644
 +        - vertexPosition(info.pathRegion, info.pathEdge + info.pathSurface);
 +    const int lanes = info.getLaneCount();
 +    info.limitLane(lanes);
-+    return vertexPosition(info.pathRegion, info.pathEdge + info.pathSurface)
++    return vertexPosition(info.pathRegion, info.pathSurface + info.pathEdge)
 +        + direction * (info.lane * 2.0f - 1.0f) / (lanes * 2.0f);
 +}
 +
  // Walks the heightmap from the current triangle along the vertical plane through the
  // segment. Returns the hit distance as a fraction of the segment length, or 1.
  float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
-@@ -3536,9 +3705,9 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
+@@ -3536,9 +3706,9 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
      info.vertex0 = m_infos->vertex0;
      info.vertex1 = m_infos->vertex1;
      info.vertex2 = m_infos->vertex2;
