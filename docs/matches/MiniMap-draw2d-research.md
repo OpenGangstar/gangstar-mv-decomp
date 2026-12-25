@@ -1,5 +1,29 @@
 # MiniMap::draw2d (Miami 0x2bc800, 1340 B): nonmatching
 
+## Update 2026-12-25: matched
+
+The function (1340 bytes) and its thunk (20 bytes) are byte-exact in `src/game/hud/MiniMap.cpp` (unit `tu-mini-map`), after 3 more
+attempts (10 in all). The class view of `MiniMap.cpp` now calls the word at +104 `iconSize` and the word at +144 `northFrame`.
+
+| Form | Change against attempt 7 | Size | Result |
+|---|---|---:|---|
+| 8 | `left` and `top` worked out before `clip` is written; `position2d()` sets both members to zero | 1340 | 9 bytes: only `border` in r5 instead of r7 |
+| 9 | `offset.X` stored before `offset.Y` | 1340 | exact, as its own file |
+| 10 | folded into the unit, with the unit's list and class names | 1340 | exact |
+
+What decided it:
+
+- Both causes given under "Round 24" below were right. The zero stores of the default constructors are deleted late, after the constant zero
+  has become shared with the last argument of `PaintFrame`. So the zero is live in r4 while `border` is, and `border` cannot take r4.
+- `offset.X` is stored first in the source although retail stores `offset.Y` first. The second scheduler exchanges
+  the two stores, because the register of `offset.Y` is used again soon after. With the source in retail's order the two values
+  live for different times and the allocator hands out r5 and r7 the other way round.
+
+`rotateQuarterTurn` still stands in for retail's local `rotateXYBy(...).clone.0` (0x2bc044, 104 bytes). Its bytes are
+checked as a local extra and earn no credit.
+
+The history below is unchanged.
+
 Also covers the thunk `_ZThn4_NK7MiniMap6draw2dEv` at 0x2bc7ec (20 B), which the
 compiler emits with the member and which cannot be credited before it.
 

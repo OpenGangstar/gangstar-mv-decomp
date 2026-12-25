@@ -7,8 +7,16 @@
 // in this TU, called by the constructors. The tracking-list members, the destructors and the
 // constructors follow; the STLport list shapes are those of EventManager.cpp.
 //
-// Not matched yet: _calculateXYOffset and draw2d (see
-// nonmatching/hud). Class views are partial: offsets are those of the retail accesses.
+// The shape of draw2d follows gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/hud/MiniMap.cpp. See src/game/hud/WCH-LICENSE.txt.
+//
+// Not matched yet: _calculateXYOffset (see nonmatching/hud). Class views are partial:
+// offsets are those of the retail accesses.
+
+extern "C" double sqrt(double);
+extern "C" double sin(double);
+extern "C" double cos(double);
+extern "C" float acosf(float);
 
 void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
@@ -16,9 +24,64 @@ void CustomFree(void* pointer, int category);
 
 namespace glitch {
 namespace core {
-template <class T> struct vector3d {
+template <class T>
+struct vector3d {
+    vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d& operator=(const vector3d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    void set(T x, T y, T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
+    vector3d& normalize();
+    T dotProduct(const vector3d& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
+    void rotateXYBy(double degrees, const vector3d& center);
+
     T X, Y, Z;
+};
+
+template <class T>
+void vector3d<T>::rotateXYBy(double degrees, const vector3d<T>& center)
+{
+    degrees *= 3.14159265358979323846 / 180.0;
+    const T cs = (T)cos(degrees);
+    const T sn = (T)sin(degrees);
+    X -= center.X;
+    Y -= center.Y;
+    set((T)(X * cs - Y * sn), (T)(X * sn + Y * cs), Z);
+    X += center.X;
+    Y += center.Y;
+}
+
+template <class T>
+struct position2d {
+    position2d() : X(0), Y(0) {}
+    position2d(T x, T y) : X(x), Y(y) {}
+    position2d(const position2d& other) : X(other.X), Y(other.Y) {}
+    position2d& operator=(const position2d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+
+    T X, Y;
+};
+
+template <class T>
+struct rect {
+    position2d<T> UpperLeftCorner;
+    position2d<T> LowerRightCorner;
 };
 } // namespace core
 
@@ -191,7 +254,35 @@ enum Type { MiniMap = 9 };
 }
 }
 
-class ASprite;
+typedef glitch::core::vector3d<float> Vector3;
+typedef glitch::core::position2d<int> Point;
+typedef glitch::core::rect<int> ClipRect;
+
+// Sprite tables are unaligned, so their halfwords are read bytewise.
+struct SpriteFrame {
+    unsigned char unknown0[20];
+    short firstFModule;  // +20
+} __attribute__((packed));
+
+struct SpriteFModule {
+    unsigned short module;  // +0
+    short x;                // +2
+    short y;                // +4
+} __attribute__((packed));
+
+struct SpriteModule {
+    unsigned char unknown0[6];
+    short width;   // +6
+    short height;  // +8
+} __attribute__((packed));
+
+class ASprite {
+public:
+    void PaintFrame(int frame, int x, int y, int flags) const;
+    const SpriteFrame* GetFrame(int frame) const;
+    const SpriteFModule* GetFModule(int fmodule) const;
+    const SpriteModule* GetModule(int module) const;
+};
 
 class AnimObject {
 public:
@@ -199,6 +290,8 @@ public:
     ~AnimObject();
     void SetAnim(int animation);
     void UpdateFrame(float elapsed);
+    void SetPosition(float x, float y, float z);
+    void Draw();
 
     unsigned char unknown0[40];
     ASprite* sprite;  // +40
@@ -229,10 +322,10 @@ public:
     virtual void unknownSlot20();
     virtual void unknownSlot21();
     virtual void unknownSlot22();
-    virtual void unknownSlot23();
+    virtual Vector3 GetPosition() const;   // slot 23
     virtual void unknownSlot24();
     virtual void unknownSlot25();
-    virtual void unknownSlot26();
+    virtual Vector3 GetFront() const;      // slot 26
     virtual void unknownSlot27();
     virtual void unknownSlot28();
     virtual void unknownSlot29();
@@ -244,6 +337,7 @@ public:
     virtual float getSpeed() const;        // slot 35 (+140)
 
     int getMapIcon() const;
+    bool isType(int type) const { return s_type[typeId] == type; }
 
     unsigned char unknown4[12];
     glitch::scene::ISceneNode* sceneNode;  // +16
@@ -255,9 +349,53 @@ public:
     static signed char s_type[];
 };
 
+class Item : public LevelObject {
+public:
+    bool unlocked() const;
+};
+
 class GameObjectManager {
 public:
     static bool isVehicle(const LevelObject* object);
+    static bool isHelicopter(LevelObject* object);
+};
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+    int getWantedLevel() const { return wantedLevel; }
+
+private:
+    unsigned char unknown0[4];
+    int wantedLevel;  // +4
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    const Vector3& getLookAt() const;
+    const Vector3& getPosition() const;
+};
+
+struct MapImage {
+    unsigned char unknown0[36];
+    int width;   // +36
+    int height;  // +40
+};
+
+class Map {
+public:
+    static Map* getInstance();
+    void draw();
+
+    MapImage* image;    // +0
+    float rotation;     // +4
+    float scale;        // +8
+    float positionX;    // +12, fraction of the map
+    float positionY;    // +16
+    Point offset;       // +20
+    ClipRect clip;      // +28
+    glitch::core::rect<float> bounds;  // +44, in world units
 };
 
 class TargetMarker {
@@ -273,8 +411,8 @@ public:
         return &map;
     }
     void init(ASprite* sprite, int markerFrame, int targetFrame);
+    void draw() const;
 
-private:
     ASprite* sprite;   // +0
     int markerFrame;   // +4
     int targetFrame;   // +8
@@ -365,7 +503,7 @@ struct TrackedObject {
 
 class MiniMap : public VirtualButton {
 public:
-    MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, int mapId);
+    MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, int northFrame);
 
     // The key function: this file emits the vtable.
     virtual void update(double elapsed);
@@ -378,6 +516,8 @@ public:
     void registerForMapTracking(LevelObject* object, bool animated);
 
 private:
+    Point _calculateXYOffset(const Vector3& position, const ClipRect& clip, bool north, bool special) const;
+
     typedef std::list<TrackedObject, GameAllocator<TrackedObject> > TrackedObjectList;
 
     TrackedObjectList trackedObjects;  // +92
@@ -392,7 +532,7 @@ private:
     float maximumSpeed;                // +132
     float minimumScale;                // +136
     float maximumScale;                // +140
-    int mapId;                         // +144
+    int northFrame;                    // +144
 };
 
 // Zooms the map with the speed of the followed object and advances the animated icons.
@@ -487,10 +627,10 @@ MiniMap::~MiniMap()
 }
 
 // Pulls the touch region in by the icon size on every side.
-MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, int mapId)
+MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, int northFrame)
     : VirtualButton(sprite, frame, EvVButton::ButtonType::MiniMap, true), followedObject(0), iconSize(4),
       scale(1.0f), unknown112(0), unknown116(0), unknown120(0), unknown124(0), minimumSpeed(20.0f),
-      maximumSpeed(100.0f), minimumScale(0.9f), maximumScale(1.5f), mapId(mapId)
+      maximumSpeed(100.0f), minimumScale(0.9f), maximumScale(1.5f), northFrame(northFrame)
 {
     TargetMarker::getInstance()->init(sprite, markerFrame, targetFrame);
     const float margin = static_cast<float>(iconSize);
@@ -500,4 +640,124 @@ MiniMap::MiniMap(ASprite* sprite, int frame, int markerFrame, int targetFrame, i
     touchRegion.UpperLeftCorner = inset;
     touchRegion.LowerRightCorner.X = lowerRight.X - margin;
     touchRegion.LowerRightCorner.Y = lowerRight.Y - margin;
+}
+
+// Retail calls GCC's constant-propagated clone of rotateXYBy, shared with
+// _calculateXYOffset. That member is not defined here yet, so GCC would inline the only
+// remaining call; this out-of-line function stands for the clone and compiles to its bytes.
+static __attribute__((noinline)) void rotateQuarterTurn(Vector3& vector, const Vector3& center)
+{
+    vector.rotateXYBy(90.0, center);
+}
+
+static inline float clampCosine(float value)
+{
+    const float lower = value < -1.0f ? -1.0f : value;
+    return lower < 1.0f ? lower : 1.0f;
+}
+
+// Draws the map around the followed object, the north marker, the icons of the tracked
+// objects and the marker that shows where the followed object faces.
+void MiniMap::draw2d() const
+{
+    if (!followedObject)
+        return;
+    if (!(flags & 1))
+        return;
+    {
+        const float worldX = followedObject->GetPosition().X;
+        const float worldY = followedObject->GetPosition().Y;
+        const glitch::core::rect<float> bounds = Map::getInstance()->bounds;
+        const glitch::core::position2d<float> mapPosition(
+            (worldX - bounds.UpperLeftCorner.X) / (bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X),
+            (-worldY - bounds.UpperLeftCorner.Y) / (bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y));
+        const MapImage* image = Map::getInstance()->image;
+        const Point pixel(static_cast<int>(mapPosition.X * image->width),
+                          static_cast<int>(mapPosition.Y * image->height));
+
+        Vector3 direction = CameraManager::getInstance()->getLookAt();
+        const Vector3 cameraPosition = CameraManager::getInstance()->getPosition();
+        direction.X -= cameraPosition.X;
+        direction.Y -= cameraPosition.Y;
+        direction.Z = 0.0f;
+        direction.normalize();
+        float rotation = acosf(clampCosine(direction.dotProduct(Vector3(0.0f, 1.0f, 0.0f))));
+        if (!(direction.X > 0.0f))
+            rotation = -rotation;
+        Map::getInstance()->rotation = rotation;
+        Map* positionMap = Map::getInstance();
+        positionMap->positionX = mapPosition.X;
+        positionMap->positionY = mapPosition.Y;
+        Map::getInstance()->scale = scale;
+
+        const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
+        const SpriteFModule* fmodule = sprite->GetFModule(spriteFrame->firstFModule);
+        const SpriteModule* module = sprite->GetModule(fmodule->module);
+        const int x = fmodule->x;
+        const int y = fmodule->y;
+        const int width = module->width;
+        const int height = module->height;
+        const int left = pixel.X - (width >> 1);
+        const int top = pixel.Y - (height >> 1);
+        ClipRect clip;
+        clip.UpperLeftCorner.X = left + iconSize;
+        clip.UpperLeftCorner.Y = top + iconSize;
+        clip.LowerRightCorner.X = width - iconSize + left;
+        clip.LowerRightCorner.Y = height - iconSize + top;
+        const Point pixelOffset(x + iconSize, y + iconSize);
+        Map* offsetMap = Map::getInstance();
+        offsetMap->offset.X = pixelOffset.X;
+        offsetMap->offset.Y = pixelOffset.Y;
+        Map::getInstance()->clip = clip;
+        Map::getInstance()->draw();
+        sprite->PaintFrame(frame, 0, 0, 0);
+
+        Point offset = _calculateXYOffset(Vector3(0.0f, 1.0f, 0.0f), clip, true, false);
+        sprite->PaintFrame(northFrame, offset.X, offset.Y, 0);
+
+        for (TrackedObjectList::const_iterator it = trackedObjects.begin(); it != trackedObjects.end(); ++it) {
+            LevelObject* object = (*it).object;
+            if (object->isType(21))
+                continue;
+            if (object->isType(22))
+                continue;
+            bool special = false;
+            if (object->isType(24)) {
+                if (object->state == 5) {
+                    if (WantedLevelManager::getInstance()->getWantedLevel() <= 0)
+                        continue;
+                    if (!static_cast<Item*>(object)->unlocked())
+                        continue;
+                    special = true;
+                }
+            }
+            if (!object->sceneNode && GameObjectManager::isVehicle(object))
+                continue;
+            offset = _calculateXYOffset(object->GetPosition(), clip, false, special);
+            if (offset.X > 0 && offset.Y > 0) {
+                AnimObject* marker = (*it).icon;
+                marker->SetPosition(offset.X, offset.Y, 0.0f);
+                marker->Draw();
+            }
+        }
+
+        Vector3 heading;
+        if (GameObjectManager::isHelicopter(followedObject))
+            heading = direction;
+        else
+            heading = followedObject->GetFront();
+        heading.normalize();
+        float angle = acosf(clampCosine(direction.dotProduct(heading) / (direction.getLength() * heading.getLength())));
+        Vector3 rotated = direction;
+        rotateQuarterTurn(rotated, Vector3());
+        if (rotated.dotProduct(heading) > 0.0f)
+            angle = -angle;
+
+        const Point center(width / 2 + x, height / 2 + y);
+        TargetMarker::getInstance()->depth = angle;
+        TargetMarker* marker = TargetMarker::getInstance();
+        marker->offsetX = center.X;
+        marker->offsetY = center.Y;
+        TargetMarker::getInstance()->draw();
+    }
 }
