@@ -1,5 +1,33 @@
 # Boat::UpdatePhysic(float) near miss
 
+## Update 2026-12-25: form 7 and the cause of the block positions
+
+`BoatUpdatePhysic.cpp` now holds form 7: 6296 bytes against 6280, 2421 instructions line up (form 6: 2409, by the same script,
+which counts literal offsets as differences). Attempts: 1 this visit, 7 in total. The text below describes form 6.
+
+Form 7 combines three changes that Helicopter and Car had shown:
+
+- A local copy of `propellerState`, `state == 1 || state == 3`, and the inline helper `getPropellerRatio(float&)` with a `switch`.
+  The propeller block has the retail operand order and position.
+- `if (speed < maximum) force = driveForce; else force = b2Vec2(0.0f, 0.0f);` in the body.
+- `SetLinearVelocity(push + motion)` in the cliff loop. The stack slot is 0x10 as in retail. The operands of both sums are still exchanged.
+
+### Cause of point 1 (block positions)
+
+The four groups have a common cause, read from the dump of the block reordering pass (193r). Retail continues after the
+`isCurrentPlayer()` test (0x3f2) with the friction arm of other drivers (0x3fc), the test of `field1a9`, the zero arm of the
+drag and the code after it. The player's arm (0x6e0) comes later and has its own copy of the `field1a9` test. In our build it is
+the other way round: the arm of other drivers has frequency 314 of 900, below the 450 that round 1 requires, and the
+player's arm has 586.
+
+Retail therefore needs at least 450 for the arm of other drivers. With 628 for `driver != 0` the test
+`!driver->isCurrentPlayer()` has to be predicted at 72 percent or more, not at 50. `MotoUpdatePhysic.md` reaches the same number for
+its friction. A call that is still not inlined at profile time and stands only in the player's arm would give 71 percent on that
+test and would also raise `driver != 0` to 85 percent, about 543 in total. This is a calculation; no source for such a call is known
+and nothing was compiled for it. A result here should apply to Moto as well.
+
+Other open points: the operand order in the contact block (0x868, 0x874), in the cliff loop (0x918, 0x91e, 0x92a), and the load at 0x1036.
+
 - Symbol: `_ZN4Boat12UpdatePhysicEf`, retail 0x337f40 (Thumb), 6280 bytes.
 - Source: `BoatUpdatePhysic.cpp`, the complete `tu-boat` unit with form 6. It is not selected in the unit.
 - Result: 6296 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.9130
