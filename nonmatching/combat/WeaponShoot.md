@@ -1,5 +1,27 @@
 # Weapon::shoot(Character*, bool) (0x2c707c, 752 B) - nonmatching (4 bytes left, register pair)
 
+## Update 2026-12-25 (r31-w6, attempts 13 to 15)
+
+The best form is still the saved patch (752 bytes, 4 different). Total attempts: 15, 3 on this visit. The other three were not used: no form is justified.
+
+- Attempt 13: the whole branch for types 12 and 13 in an inline member, unit with `-finline-limit=72` (the 57 selected functions stay the same with that flag). 468
+  bytes: the member stays a call, because GCC 4.4 does not inline a large COMDAT function even with a single caller.
+- Attempt 14: the same helper as a `static` function, normal flags. 752 bytes, 15 different. It is inlined before the profile, so the delay test keeps 29%, and
+  its temporaries come after those of the default branch in the frame.
+- Attempt 15: the whole type chain in a `static bool fire(...)`, the plain code around it (no `dry` flag, one shared test of `dryShotPending`). 756 bytes, 543 different.
+  This helper is inlined after the profile. The delay test gets 39% and the shot block 55, as wanted. But the entry gets 39%, so the edge to the type 8 test has 2623 and
+  the type 8 block moves. All temporaries are in the opposite order in the frame.
+
+What this shows:
+
+- Retail's temporaries are in source order. A helper that is inlined late reverses them, so the shots themselves stand in `shoot`. Only a helper without
+  temporaries in memory can be inlined late.
+- The remaining candidates are shot block frequencies from a delay test of 61% (call and direct return on the failing side). That needs the dry sound in a helper that is
+  still a call when the profile is made. The early inliner takes a helper of n statements with k callers when k * (n - 14) <= n (14 = 12 for the call plus 2
+  arguments). The dry sound has n = 17, so it would need 6 callers, or 29 statements with two callers. Retail has no other caller in this unit.
+- The order of the two allocnos follows the order of the two subtractions, so the tie cannot be broken by numbering. The conflict counts (14 and 13) come from the
+  values that are live across the calls and agree with retail's code.
+
 ## Update 2026-12-25 (r30-w2, attempt 12)
 
 The best form is still the saved patch (752 bytes, 4 different). Total attempts: 12, 1 on this visit.
