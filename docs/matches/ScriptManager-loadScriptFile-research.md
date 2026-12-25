@@ -1,6 +1,29 @@
-# ScriptManager::loadScriptFile (0x30a2d8, 528 B): nonmatching
+# ScriptManager::loadScriptFile
 
-Source: `ScriptManagerLoadScriptFile.cpp`, an excerpt for
+## Update 2026-12-25: matched (r36-w7, attempt 12)
+
+`_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE` (0x30a2d8, 528 bytes) is exact in `src/game/scripting/ScriptManager.cpp`, unit `tu-script-manager`.
+
+The instructions were right since attempt 11. Only the order of four spill slots differed, and that order follows the summed block frequencies. Three branch
+estimates had to change at once. The replay of the slot order gave these windows, and one form was compiled for them:
+
+| Estimate | Before | Needed | Source |
+| --- | --- | --- | --- |
+| stream test passes | 78.4% | 89.9% gives a window for the next row | a call in the failure arm cancels the call estimate: pointer (85%) and early return (61%) |
+| allocation block, behind the likely capacity test | 100% | 51.8 to 57.1% | a second test `level > 0` whose value is constant: 73% and a call, 52.5% |
+| read of the command id | 100% | 67 to 70% | a redundant null test around the read: pointer and call, 69.8% |
+
+All three are gone in the final code. The constant and the empty function are members of a struct template with an `extern template` declaration. They are called through a function
+pointer parameter of an inline helper, so they stay calls until GCC has estimated the branches, and no symbol is left in the object.
+
+**Inferred source.** The three tests, `ScriptLoadOptions`, `getLevel` and `report` are inferred from the frequencies alone. Retail contains no trace of them. The original
+source probably had something with similar estimates, but its spelling is unknown and may be quite different.
+
+Everything below is the research before the match.
+
+## Research before the match (0x30a2d8, 528 B)
+
+Source: `ScriptManagerLoadScriptFile.cpp` (removed after the match), an excerpt for
 `src/game/scripting/ScriptManager.cpp` (unit `tu-script-manager` flags). The object is 528 B,
 as in retail. Only the numbers of four spill slots differ (nine instructions):
 

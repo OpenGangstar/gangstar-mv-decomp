@@ -9364,6 +9364,10 @@
           "kind": "code",
           "address": "0x308ef1"
         },
+        "_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE": {
+          "kind": "code",
+          "address": "0x30a2d9"
+        },
         "_ZN13ScriptManager11loadScriptsEv": {
           "kind": "code",
           "address": "0x30a4e9"
@@ -9675,11 +9679,6 @@
           "size": 524,
           "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
         },
-        "_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE": {
-          "address": "0x30a2d9",
-          "size": 528,
-          "sha256": "257591bfd4bb16aa218bdbdf26c7cbcde322606ecd3ab0ab4e94fb92ea75b860"
-        },
         "_ZN13VirtualButtonC1EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
           "address": "0x2bfb99",
           "size": 208,
@@ -9869,6 +9868,11 @@
           "address": "0x2e7b01",
           "size": 64,
           "sha256": "9cb35c60f7dada721626cd21a91e2e5051255959efd7f119ebf69bd86ee5d2ff"
+        },
+        "_ZN6ScriptC1EiNS_5eTypeE": {
+          "address": "0x2e80e5",
+          "size": 84,
+          "sha256": "5e1c3d43d097fa9bd4f8083b49a33fb8a2869dffb42b926f08743928207a6ac6"
         },
         "_ZN6ScriptD1Ev": {
           "address": "0x2e8075",
@@ -10136,6 +10140,11 @@
           "size": 12,
           "sha256": "6a3c77464c6becdca66d49f0e8d44b89bb14a474beb8d17962e3032a69f32efd",
           "plt_got": "0x673be4"
+        },
+        "_ZN6Script10addCommandEP14IScriptCommand": {
+          "address": "0x2e7a6d",
+          "size": 22,
+          "sha256": "5d3272a9dab65da0f530534e24b3c502dd200f6418d9abee2b5d759eb43540ac"
         }
       },
       "external_globals": {
