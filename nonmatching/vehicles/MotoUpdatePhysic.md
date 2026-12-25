@@ -4,7 +4,7 @@
 - Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 15 (see Round 35). It is not selected in the unit.
 - Result of form 15: 8248 bytes, 236 differing lines (see Round 35). Result of form 3: 8240 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.8838
   (3015 of 3407 retail instructions line up with exactly equal operands).
-- Attempts: 17 (see Rounds 33 to 35). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
+- Attempts: 21 (see Rounds 33 to 36). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
   with another script, by which form 3 has 0.8687: form 4 has 8232 bytes and 0.8698, form 5 has 8240 bytes and 0.8670.
   Neither is a real improvement, so form 3 is kept.
 - With the added types every selected function of `tu-moto` still matched at object level. No linked check was made.
@@ -243,3 +243,54 @@ Only then continue with points 2 and 3; both need a source change that is still 
 
 Tools checked: threaded `bool` conditions (used), constructor labels (used), late inlined helpers (point 2), a never written static (forms 16 and 17),
 names released early (point 3), `controlMode` helpers at all places (form 14, worse).
+
+## Round 36 (2026-12-25, r36-w4): forms 18 to 21, 21 attempts in total
+
+Form 15 was rebuilt unchanged with dumps (8248 of 8260 bytes, 236 differing lines, all 505 call targets agree with retail) and stays the saved form.
+No other form has fewer lines without an invented static. Lines are comparable with the table of Round 35.
+
+| Form | Change to form 15 | Bytes | Lines | Priority of `drag.x` |
+|---|---|---:|---:|---|
+| 18 | `standing` and `getHandbrake()` (below); `else if (this)` for the drag arm | 8280 | 307 | 94, fp |
+| 19 | `standing` and `getHandbrake()`; `!s_dragMarker \|\| resting` (a static pointer to an object) for the drag | 8276 | 303 | 94, fp |
+| 20 | only `standing` and `getHandbrake()` | 8260 | 252 | 95, fp |
+| 21 | Form 20 with `getMaterial()`, `isOnWater()` and `isCliff()` in place of all direct uses of `material` | 8260 | 258 | 95, fp |
+
+`standing` is `const bool standing = !engineOn || !(speed > 0.5f);` for the burnout resistance. `getHandbrake()` is an inferred inline member
+`if (flags & 2) return controlMode == 1; return 0;` that returns an `int`; the rear skid test uses `getHandbrake() > 0`.
+
+### Settled in this round
+
+- Point 2 of Round 35: with `getHandbrake() > 0` at the rear test only, the blocks around 0x1266, 0x12d6 and 0x12f0 are as in retail. The helper is
+  inferred. At 0x1cde the branch is still inverted. With `standing` the zero block of the resistance (0x1e16) has the right place;
+  retail has the literal of the next block after the branch, ours before it.
+- Form 20 has the retail size, but only by accident. It has more differing lines than form 15, although more blocks are in place, because more stack slots are displaced by 4. If the stack offsets are
+  ignored, the counts are 92 for form 15 and 110 for form 20. Take the two changes over once `drag.x` is right.
+- The frequency of the zero arm of the drag is bounded too. By the block order simulator retail's order needs 412 to 451 for it. Form 19 has 518, which moves the zero arm in
+  front of 0xca8 and the contact block at 0x1030 behind 0x1092. Every condition that lowers the arm (450) raises the zero arm, so the range
+  "360 to 419" that the cost alone allows is **excluded**, and with it every extra test in front of the drag, static or not.
+
+### What `drag.x` needs
+
+The allocator divides the cost by the number of remaining conflicts. With A, S and Z for the frequencies of the arm, the scaling and the zero arm
+divided by 10, the cost of `drag.x` is `8 * (3A + 2S + 2Z + 6)`. The second Z comes from the first CSE pass, which turns `drag.y = 0.0f` into `drag.y = drag.x`.
+In form 15 this is 2200. With 24 conflicts that is 91, and `normal.Z` has 90, so `normal.Z` is given up first and `drag.x` gets fp. One of these is missing:
+
+1. a probability of 40 to 43 percent for `length != 0.0f` with the arm at 450 (S 18 or 19). An early return gives 39 percent, which is 175 and below the
+   180 that keeps the scaling inline;
+2. one more pseudo that conflicts with `drag.x` but not with `normal.Z` (2200 / 25 = 88);
+3. a zero for `drag.x` and `drag.y` that is a pseudo of its own (cost 1840, priority below 80). Retail's `movs r7, #0` and two stores at 0xcce fit that as well.
+
+No natural source for any of the three is known.
+
+### Operand order of the sums (0x5d6, 0x1054, 0x1092)
+
+Form 21 changes the released names as calculated, but not far enough: `current` gets 1830 and 1831 and `linearFactor` has 1560. Retail's order fits
+if about 25 more names are released after the contact block than in form 21 (read from the list, not compiled). This is worth an attempt only after `drag.x` is right.
+
+### Next
+
+Find a source for one of the three conditions above, and calculate the priority before compiling. Then add `standing` and `getHandbrake()`, and last the names.
+
+Tools checked: `this` test and static for the arm (forms 18 and 19, zero arm too large; both give the same arm, 382), early returns (39 percent, scaling not inline by calculation), a late inlined helper that returns
+a `b2Vec2` (excluded in Round 34), constructor labels (used; no constructor stands between the calculation of `drag.x` and its uses), accessors (form 21, names only).
