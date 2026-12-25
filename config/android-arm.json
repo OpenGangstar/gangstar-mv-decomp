@@ -65154,6 +65154,10 @@
           "kind": "code",
           "address": "0x2c97a9"
         },
+        "_ZN15BehaviorManager4loadEPKc": {
+          "kind": "code",
+          "address": "0x2c97f9"
+        },
         "_ZN15BehaviorManager5setupEv": {
           "kind": "code",
           "address": "0x2c998d"
@@ -65196,15 +65200,15 @@
           "size": 34,
           "sha256": "bd62de353186ccbb2b5359a39e6a7e6578d496bae52a34b241d1ae70342bfe05"
         },
-        "_ZN15BehaviorManager4loadEPKc": {
-          "address": "0x2c97f9",
-          "size": 404,
-          "sha256": "52d159b737253c369c63de53ae459bb216c0b67046e953fdc318febf54fe7420"
-        },
         "_ZN8Behavior14resolveScriptsEv": {
           "address": "0x2c8941",
           "size": 120,
           "sha256": "3bb1387ec238d4249833a0050a50cacc7439ed56f4683f570b3db3345188e0b6"
+        },
+        "_ZN8Behavior15resolveChildrenEv": {
+          "address": "0x2c89b9",
+          "size": 92,
+          "sha256": "1bc593c8e35d27dd638117d9bb9fa3e1af46eb22cbacf1bca5d72e208f25e3ef"
         },
         "_ZN8BehaviorC1ERKN4Data8BehaviorE": {
           "address": "0x2c8a15",
@@ -65220,11 +65224,35 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
         }
       },
       "external_globals": {
+        "_ZN14FileSystemBase16s_fileSystemBaseE": {
+          "got_slot": "0x674634"
+        },
         "_ZN15BehaviorManager10s_instanceE": {
           "got_slot": "0x67654c"
+        },
+        "_ZN15BehaviorManager3DIEE": {
+          "got_slot": "0x6745cc"
+        },
+        "_ZN15BehaviorManager6NOPATHE": {
+          "got_slot": "0x675d6c"
+        },
+        "_ZN15BehaviorManager6PLAYERE": {
+          "got_slot": "0x675c50"
+        },
+        "_ZN15BehaviorManager8CIVILIANE": {
+          "got_slot": "0x674368"
+        },
+        "_ZN15BehaviorManager8SHUTDOWNE": {
+          "got_slot": "0x674098"
         },
         "_ZTVN4Data13BehaviorChildE": {
           "got_slot": "0x674dc8"
@@ -65237,26 +65265,25 @@
         }
       },
       "local_rodata": {
+        ".rodata._ZL11kPlayerName": {
+          "address": "0x5b7d1c",
+          "size": 8,
+          "sha256": "3c1ee15fe35dab9921fd6bdea95a50fe4baac6315cac6772b935b56e537d699e",
+          "merged_foreign": true
+        },
         ".rodata.str1.4": {
           "address": "0x5ba800",
-          "size": 84,
-          "sha256": "32c4c351a7eabe334a11ec601aa41f461010e2360e355de87ca09b1474a9b819"
-        },
-        ".rodata._ZL11kSourceFile": {
-          "address": "0x5ba854",
-          "size": 64,
-          "sha256": "22158eff0aa2140d13eba67548bdb004218789797f64944ed2ac4e7a4451f329",
-          "merged_foreign": true
-        },
-        ".rodata._ZL14kBehaviorsFile": {
-          "address": "0x5ba8c4",
-          "size": 24,
-          "sha256": "9d68ad52a62d770d93a1be8d9da35a8d9ff9049caeca874607c1e083e32a8151",
-          "merged_foreign": true
+          "size": 220,
+          "sha256": "7f12ff1e4d8664fc6471fa4d85aafd9f59bdbbe52c4521017eb6ea306dae6407"
         }
       },
       "extra_definitions": [
         "_ZN15BehaviorManager10s_instanceE",
+        "_ZN15BehaviorManager3DIEE",
+        "_ZN15BehaviorManager6NOPATHE",
+        "_ZN15BehaviorManager6PLAYERE",
+        "_ZN15BehaviorManager8CIVILIANE",
+        "_ZN15BehaviorManager8SHUTDOWNE",
         "_ZTVN4Data13BehaviorChildE",
         "_ZTVN4Data8BehaviorE",
         "_ZTVN4Data9IBehaviorE"

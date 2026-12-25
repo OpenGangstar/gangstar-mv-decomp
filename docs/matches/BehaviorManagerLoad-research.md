@@ -1,6 +1,22 @@
-# BehaviorManager::load (0x2c97f8, 404 B): nonmatching (register allocation)
+# BehaviorManager::load (0x2c97f8, 404 B)
 
-Source: [BehaviorManagerLoad.cpp](BehaviorManagerLoad.cpp), a drop-in for
+## Update 2026-12-25 (r34-w5): matched
+
+Matched in `src/game/ai/BehaviorManager.cpp` with form 8, the eighth attempt. Only the allocation of the table stands under `if (count)`. Both loops follow it at the
+function level. All earlier forms had the loops inside the `if`.
+
+The code is the same shape in both cases, because GCC knows that both loops are empty when `count` is 0 and threads that path directly to `close`. The profile is
+estimated before that. With the loops outside the test their blocks keep the weight of a loop that is always reached, 2.5 times more than under a test with 39 percent. The name
+then costs 21368 (priority 2374) and the GOT base 19672 (1788), so the name is coloured first and takes r7, as in retail. This is the first of the three explanations that round 32 listed.
+
+The strings are now plain literals: retail 0x5ba800 to 0x5ba8db is the pool of this file. "Player" stays a named array, because the retail linker merged it into the
+literals at 0x5b7d1c.
+
+The text below is the history before the match. It refers to the removed source `nonmatching/ai/BehaviorManagerLoad.cpp`.
+
+## Before the match: register allocation
+
+Source: `BehaviorManagerLoad.cpp`, a drop-in for
 `src/game/ai/BehaviorManager.cpp`, compiled with the unit's flags.
 
 Result: 396 of 404 bytes. Control flow, calls, constants and strings match.

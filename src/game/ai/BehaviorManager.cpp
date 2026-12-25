@@ -7,8 +7,8 @@
 // loadBehavior() reads one 56-byte Data::Behavior record from the stream
 // into a stack copy and builds the runtime Behavior from it. Behaviors are
 // deleted through their virtual deleting destructor (slot 6).
-// The two strings are not adjacent in retail, so each is a named array
-// (one section each). The Data records are header-inline (WEAK in retail).
+// load() reads the behaviour table and remembers the five named behaviours.
+// The Data records are header-inline (WEAK in retail).
 // Their destructors must test every buffer before delete[]: the number of
 // freed SSA names decides whether GCC keeps the array loop's own variable.
 // The unit also carries glitch::ps::vHalf from the particle headers.
@@ -70,8 +70,26 @@ template <class T> inline void ReadField(IStreamBase* stream, T& value)
 
 #define BEHAVIOR_READ_FILE "..\\..\\..\\project_vs2008/..\\data\\build_data\\pydata/strct/Behavior_pystruct_read.h"
 
-static const char kSourceFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\AI\\BehaviorManager.cpp";
-static const char kBehaviorsFile[] = "./Behaviors_pyarray.bin";
+#define BEHAVIOR_MANAGER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\AI\\BehaviorManager.cpp"
+
+// The retail linker merged this string into another file's literals.
+static const char kPlayerName[] = "Player";
+
+extern "C" int strcmp(const char* first, const char* second);
+
+class FileSystemBase {
+public:
+    static FileSystemBase* s_fileSystemBase;
+
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void close(IFileStream*& stream);           // +20
+    virtual void unknownSlot6();
+    virtual IFileStream* open(const char* filename);    // +28
+};
 
 namespace glitch {
 namespace core {
@@ -251,8 +269,10 @@ public:
     virtual void unknown4();
     virtual ~Behavior();    // +20 complete, +24 deleting
     void resolveScripts();
+    void resolveChildren();
 
-    unsigned char unobserved4[60];
+    unsigned char unobserved4[56];
+    const char* name;           // +0x3c
 };
 
 class BehaviorManager {
@@ -265,11 +285,16 @@ public:
     static void tearDown();
     Behavior* getBehavior(int index) const;
     void unload();
-    void load(const char* file);
+    bool load(const char* file);
     Behavior* loadBehavior(IFileStream* stream);
     void resolveScripts();
 
     static BehaviorManager* s_instance;
+    static Behavior* PLAYER;
+    static Behavior* CIVILIAN;
+    static Behavior* NOPATH;
+    static Behavior* DIE;
+    static Behavior* SHUTDOWN;
 
 private:
     int count;              // +0x00
@@ -277,6 +302,11 @@ private:
 };
 
 BehaviorManager* BehaviorManager::s_instance;
+Behavior* BehaviorManager::PLAYER;
+Behavior* BehaviorManager::CIVILIAN;
+Behavior* BehaviorManager::NOPATH;
+Behavior* BehaviorManager::DIE;
+Behavior* BehaviorManager::SHUTDOWN;
 
 BehaviorManager::BehaviorManager()
 {
@@ -324,15 +354,43 @@ Behavior* BehaviorManager::loadBehavior(IFileStream* stream)
 {
     Data::Behavior data;
     data.read(stream);
-    return new (CustomAlloc(sizeof(Behavior), kSourceFile, 121, 1)) Behavior(data);
+    return new (CustomAlloc(sizeof(Behavior), BEHAVIOR_MANAGER_FILE, 121, 1)) Behavior(data);
+}
+
+// The loops stand outside the test of count. GCC sends the empty case past both, but keeps the weight that it
+// estimated for the loops, and that weight decides the register of the GOT base.
+bool BehaviorManager::load(const char* file)
+{
+    FileSystemBase* fileSystem = FileSystemBase::s_fileSystemBase;
+    IFileStream* stream = fileSystem->open(file);
+    ReadField(stream, count);
+    if (count)
+        behaviors = static_cast<Behavior**>(CustomAlloc(count * sizeof(Behavior*), BEHAVIOR_MANAGER_FILE, 70, 2));
+    for (int i = 0; i < count; ++i) {
+        behaviors[i] = loadBehavior(stream);
+        if (strcmp(behaviors[i]->name, kPlayerName) == 0)
+            PLAYER = behaviors[i];
+        else if (strcmp(behaviors[i]->name, "Civilian") == 0)
+            CIVILIAN = behaviors[i];
+        else if (strcmp(behaviors[i]->name, "Agressive_noPath") == 0)
+            NOPATH = behaviors[i];
+        else if (strcmp(behaviors[i]->name, "Die") == 0)
+            DIE = behaviors[i];
+        else if (strcmp(behaviors[i]->name, "Shutdown") == 0)
+            SHUTDOWN = behaviors[i];
+    }
+    for (int i = 0; i < count; ++i)
+        behaviors[i]->resolveChildren();
+    fileSystem->close(stream);
+    return true;
 }
 
 void BehaviorManager::setup()
 {
     if (s_instance)
         return;
-    s_instance = new (CustomAlloc(sizeof(BehaviorManager), kSourceFile, 43, 1)) BehaviorManager();
-    s_instance->load(kBehaviorsFile);
+    s_instance = new (CustomAlloc(sizeof(BehaviorManager), BEHAVIOR_MANAGER_FILE, 43, 1)) BehaviorManager();
+    s_instance->load("./Behaviors_pyarray.bin");
 }
 
 void BehaviorManager::resolveScripts()
