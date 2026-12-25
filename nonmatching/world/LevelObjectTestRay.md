@@ -15,9 +15,67 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
-## Update 2026-12-26 (r42-w2): from the top down, attempts 32 to 37, parked
+## Update 2026-12-26 (r43-w1): order of the arms and block order, attempts 38 to 43, parked
 
-Total attempts: 37. **The saved source is now attempt 34** (7896 bytes). All six allowed attempts were used. The forms were compared with retail from the
+Total attempts: 43. **The saved source is now attempt 43** (7888 bytes). All six allowed attempts were used and none matches. It was chosen for its block
+order and for the registers at the beginning, not for its totals: forms 38 and 41 have better totals.
+
+| Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal |
+| --- | --- | --- | --- | --- | --- | --- |
+| 34 | former saved form | 7896 | 2878 | 1252 | 2478 | 335 of 598 |
+| 38 | 34 with the segment arm in front of the TestPoint arm in the source, reached with `goto` | 7892 | 2886 | 1143 | 2565 | 365 of 603 |
+| 39 | 38 without `goto`: `if (!TestPoint(p1) \|\| !TestPoint(p2)) {segment} else {trace; inside}`; loop tail `if (all three == 1.0f) continue; return false;` | 7884 | 2756 | 1304 | 2436 | 297 of 559 |
+| 40 | 39 with a second unused `b2Vec2` in front of `xf`, and the sensor test nested | 7896 | 2766 | 1235 | 2597 | 463 of 576 |
+| 41 | 40 with `trace` in the arm that accepts `closest > fraction` | 7896 | 2766 | 1226 | 2605 | 471 of 576 |
+| 42 | 41 with the joined sensor test again; body test around the vehicle test, the vehicle arm ending in `continue`, `trace` behind it | 7888 | 2649 | 1516 | 2433 | 392 of 529 |
+| 43 | 42 with the vehicle condition of 39. Saved here. | 7888 | 2764 | 1174 | 2585 | 430 of 562 |
+
+The columns are measured as in the next section. A block that only stands in another place counts as different in all of them.
+
+### Settled
+
+These points come from the listing and the dumps, not from a match.
+
+- **The segment arm stands before the TestPoint arm in the source.** This was the "extra reload" before +0x9bc. Reload hands out registers in source order, so
+  the segment arm must start with the rotation that the `moving` test leaves. From 38 on the registers there are retail's.
+- **The capsule arithmetic at +0x694 is no separate cause.** It was only the rotation; from 38 on it has retail's instructions and registers.
+- **The joined TestPoint test gives retail's block order from +0xc1e.** The segment arm needs 71 percent and the TestPoint arm 29. In 39 and 43 the simulated order equals
+  retail's from the `moving` test through the back-hit arm, the second TestPoint, the circle case and the first polygon blocks up to about +0x1130.
+- **The loop tail `continue; return false;`** gives the outer loop the exit estimate that the slots of `inverse`, `radius`, `useHeightMap` and the loop constants need.
+- **The segment block needs a frequency of about 414.** In 39 the threaded copy of the test merges with the block of the TestSegment calls, which then
+  keeps 85. An unused local in front of `xf` keeps the two apart, and 40 to 43 have the right value.
+- **The sensor test is joined** (`IsSensor() && info->owner`). The nested form of 40 and 41 shifts the reload registers at +0x54e and loses two
+  instructions there. Its better slots come from scaling the whole loop body by 1.15, which happens to correct the capsule code too.
+- **The arm that accepts `closest > fraction` is rare.** With 75 to 100 instead of 129, the slots 164, 168 and 172 are right.
+
+### Slot model
+
+The number of right slots was predicted before forms 41, 42 and 43 were compiled (28, 25 and 18 of 35) and came out so; for 40 it was 29 and came out as 26. For form 43 the model gives 32 of 35 with one more change:
+
+- The capsule code behind the loop needs 201 to 208 and has 178, a factor of 1.13 to 1.17. The code of the other shape types then needs about 0.8 to 0.95 of
+  its value, and the accepting arm about 100. 1.18 is already too much, so the 1.21 of form 42 cannot fit.
+- That means a vehicle condition that is true in 56 to 58 percent of the cases. The joined test gives 50. An estimate of 57.5 percent (0.15 + 0.85 * 0.5) would fit
+  both values, but no source is known that gives it with the null body leaving the loop.
+- The body is tested a second time in retail (+0xdf6), so the `else if (shapes[i]->GetBody())` stays. Form 42 lost that block.
+
+### Still different
+
+1. The factor of the capsule code above. It accounts for the slots 92 to 152 in form 43.
+2. `slopedIsTop` and `maxTop` (64 and 68). They weigh 162 and 163, so one reference more or less decides.
+3. Reload rotation from the polygon case on. The first block with other registers is the TestSegment call at +0xf1c. The circle case (+0xe0e), the `++i` block (+0x50c) and the code
+   behind the loop (+0x7b8) follow it in source order.
+4. In the polygon case retail keeps `info->low` in r5 (+0xf44) and the pointer that `std::max` returns in sl. Here `info->low` is on the stack and the pointer is in r5. This is
+   an allocation difference and probably the cause of point 3.
+5. Block order behind about +0x1130: the blocks of the `sloped` tests and the late cap blocks.
+
+### Next step
+
+Start with point 4: find what makes `info->low` more important than the `std::max` pointer in the polygon case. It is a local cause and does not depend on the frequency of
+the capsule code. Then look for a vehicle condition with 56 to 58 percent. Do not repeat nested body tests (35, 36, 37, 42).
+
+## Update 2026-12-26 (r42-w2): from the top down, attempts 32 to 37, parked (older)
+
+Total attempts: 37. The saved source was attempt 34 then (7896 bytes). All six allowed attempts were used. The forms were compared with retail from the
 start of the function down, and each step kept the earlier ones only where the beginning agreed better.
 
 | Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal |
@@ -25,7 +83,7 @@ start of the function down, and each step kept the earlier ones only where the b
 | 26 | former saved form | 7908 | 2835 | 1370 | 2392 | 270 of 588 |
 | 32 | nested `continue` tests of form 30, on form 26; `Vector3 step; step = direction;`; `if (!frontHit && !backHit) continue;`; joined vehicle test in the mesh arm with a plain `else` for the box; no inner `if (backHit)` | 7904 | 2870 | 1266 | 2474 | 334 of 593 |
 | 33 | 32 with new declaration order of the loop variables, nested `!frontHit` tests, nested mesh tests with `goto tested` | 7908 | 2791 | 1389 | 2394 | 307 of 579 |
-| 34 | 33 with the joined mesh test of 32 again and `if (frontHit \|\| backHit) {...} else continue;`. Saved here. | 7896 | 2878 | 1252 | 2478 | 335 of 598 |
+| 34 | 33 with the joined mesh test of 32 again and `if (frontHit \|\| backHit) {...} else continue;`. Saved then. | 7896 | 2878 | 1252 | 2478 | 335 of 598 |
 | 35 | 34 with the two height tests of the moving arm as one conditional expression, nested vehicle test ending in `continue`, no `trace` in the back-hit arm | 7908 | 2607 | 1805 | 2179 | 244 of 538 |
 | 36 | 34 with `trace` in the rejecting arms of the height tests and of the segment test and at the start of the TestPoint arm, none in the back-hit arm | 7904 | 2791 | 1425 | 2374 | 270 of 581 |
 | 37 | 34 with a nested body test around the joined vehicle test, the vehicle arm ending in `continue`, and `trace` behind it | 7896 | 2769 | 1492 | 2348 | 301 of 568 |

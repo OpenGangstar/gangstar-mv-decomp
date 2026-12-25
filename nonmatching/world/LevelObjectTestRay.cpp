@@ -3,8 +3,8 @@
 // src/game/world/WCH-LICENSE.txt).
 // Fragment: it was compiled inside src/game/world/LevelObject.cpp, directly before
 // LevelObject::grabSceneNode, with the view changes listed in the note.
-// This is attempt 34. RayTrace/trace and the unused b2Vec2 are inferred from branch estimates and
-// block splits only; see the note.
+// This is attempt 43. RayTrace/trace and the unused b2Vec2 locals are inferred from branch estimates
+// and block splits only; see the note.
 
 // ---------------------------------------------------------------------------
 // Views used by TestRay only. Box2D 2.0 types are partial ABI views; offsets are those of
@@ -365,56 +365,11 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             }
 
             if (!moving) {
-            if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p1)) {
-                if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p2)) {
-                float low, high;
-                if (info->owner) {
-                    const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
-                    low = box.MinEdge.Z;
-                    high = box.MaxEdge.Z;
-                } else {
-                    low = info->low;
-                    high = info->high;
-                }
-                if (step.Z > 0.0f) {
-                    if (position.Z + step.Z < low || high < position.Z)
-                        continue;
-                    if (low == kNoLow || high == kNoHigh) {
-                        if (!PhysicAttributes::IntersectRayCapping(
-                                position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
-                                &fraction, hitPoint, &normal))
-                            continue;
-                    } else {
-                        trace(RayTrace<int>::event);
-                        if (low < position.Z)
-                            fraction = 0.0f;
-                        else
-                            fraction = (low - position.Z) / step.Z;
-                        normal = Vector3(0.0f, 0.0f, -1.0f);
-                    }
-                } else {
-                    if (position.Z < low || position.Z + step.Z > high)
-                        continue;
-                    if (low == kNoLow || high == kNoHigh) {
-                        if (!PhysicAttributes::IntersectRayCapping(
-                                position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
-                                &fraction, hitPoint, &normal))
-                            continue;
-                    } else {
-                        trace(RayTrace<int>::event);
-                        if (high > position.Z)
-                            fraction = 0.0f;
-                        else
-                            fraction = (high - position.Z) / step.Z;
-                        normal = Vector3(0.0f, 0.0f, 1.0f);
-                    }
-                }
-                goto tested;
-                }
-            }
-            {
+            if (!shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p1)
+                || !shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p2)) {
+                b2Vec2 unusedStart;  // inferred: keeps the frequency of this block
                 const b2XForm& xf = shapes[i]->GetBody()->xf;
-                b2Vec2 unused;
+                b2Vec2 unused;  // inferred: block split
                 const bool frontHit = shapes[i]->TestSegment(xf, &fraction,
                                                              &frontNormal, segment, 1.0f);
                 const bool backHit = shapes[i]->TestSegment(shapes[i]->GetBody()->xf,
@@ -567,8 +522,53 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     continue;
                 }
             }
-        tested:
+            else {
+                trace(RayTrace<int>::event);
+                float low, high;
+                if (info->owner) {
+                    const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
+                    low = box.MinEdge.Z;
+                    high = box.MaxEdge.Z;
+                } else {
+                    low = info->low;
+                    high = info->high;
+                }
+                if (step.Z > 0.0f) {
+                    if (position.Z + step.Z < low || high < position.Z)
+                        continue;
+                    if (low == kNoLow || high == kNoHigh) {
+                        if (!PhysicAttributes::IntersectRayCapping(
+                                position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
+                                &fraction, hitPoint, &normal))
+                            continue;
+                    } else {
+                        trace(RayTrace<int>::event);
+                        if (low < position.Z)
+                            fraction = 0.0f;
+                        else
+                            fraction = (low - position.Z) / step.Z;
+                        normal = Vector3(0.0f, 0.0f, -1.0f);
+                    }
+                } else {
+                    if (position.Z < low || position.Z + step.Z > high)
+                        continue;
+                    if (low == kNoLow || high == kNoHigh) {
+                        if (!PhysicAttributes::IntersectRayCapping(
+                                position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
+                                &fraction, hitPoint, &normal))
+                            continue;
+                    } else {
+                        trace(RayTrace<int>::event);
+                        if (high > position.Z)
+                            fraction = 0.0f;
+                        else
+                            fraction = (high - position.Z) / step.Z;
+                        normal = Vector3(0.0f, 0.0f, 1.0f);
+                    }
+                }
+            }
             if (closest > fraction) {
+                trace(RayTrace<int>::event);
                 closest = fraction;
                 closestNormal = normal;
                 if (hitShape)
@@ -812,8 +812,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     *hitShape = slopedShape;
             }
         }
-        if (ground != 1.0f || closest != 1.0f || sloped != 1.0f)
-            return false;
+        if (ground == 1.0f && closest == 1.0f && sloped == 1.0f)
+            continue;
+        return false;
     }
     return true;
 }
