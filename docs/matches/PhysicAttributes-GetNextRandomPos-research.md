@@ -27,6 +27,8 @@ What each step settled:
 - **The constant 0x1fff.** Stored directly, the expression is computed in 16 bits and the constant is loaded before the link. Through an `int` the link comes first.
 - **The order of the last sum.** The surface has to be read first, so that the edge has the higher version and becomes the first operand.
 - **`CollisionMesh::intersectLine`.** The two member functions in `PhysicInfo` changed 109 bytes of it by their declarations alone. As free functions they do not.
+  Three more builds with the text of attempt 26 tested only the place of declarations and are not in the table: the declarations without the function (`intersectLine` still changes),
+  `limitLane` defined outside the class (one byte of `CappingCollisionManager::pairExist` changes instead) and the helpers moved up in the file (`intersectLine` still changes).
 
 The text below is the earlier history. The inactive source it mentions was removed.
 
