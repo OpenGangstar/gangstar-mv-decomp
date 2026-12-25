@@ -4227,6 +4227,10 @@
           "kind": "code",
           "address": "0x336991"
         },
+        "_ZN4Boat17_updateWaterSoundEv": {
+          "kind": "code",
+          "address": "0x3369c5"
+        },
         "_ZN4BoatD1Ev": {
           "kind": "code",
           "address": "0x336b95"
@@ -4598,11 +4602,6 @@
           "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
           "plt_got": "0x674038"
         },
-        "_ZN4Boat17_updateWaterSoundEv": {
-          "address": "0x3369c5",
-          "size": 464,
-          "sha256": "8de47a7c21a496d5b92f7ac03da75f4e06b4c1001c037ffd5ac4f5db2aa6c8bc"
-        },
         "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
           "address": "0x2a8979",
           "size": 584,
@@ -4757,6 +4756,21 @@
           "address": "0x34f1e9",
           "size": 564,
           "sha256": "9bfb0358b7eb3b09b7645b6134f04cffc5465756eee2a184198c1c85a5d213f2"
+        },
+        "_ZN12SoundManager8setPitchEiif": {
+          "address": "0x36ea75",
+          "size": 68,
+          "sha256": "fa6cc26a4a68cc632d9d9d5909acf1cf1ab4552b5969563debeb372d1bc46686"
+        },
+        "_ZN12SoundManager9setVolumeEiif": {
+          "address": "0x36e429",
+          "size": 72,
+          "sha256": "503648d21b74e0da0d7f565c6349c4358492e0a344ca2dec3e23212568e188c7"
+        },
+        "_ZNK12SoundManager12getSfxVolumeEv": {
+          "address": "0x36e495",
+          "size": 36,
+          "sha256": "d5a39247ac86e586a92d942eea0ad5e20da5c77d36b1fb805799d3cd7e8616f6"
         }
       },
       "external_globals": {

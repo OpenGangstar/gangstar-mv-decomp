@@ -1058,6 +1058,16 @@ public:
     static void stopSoundCallback(int, int);
     static void setPitchCallback(int, int, float);
     static void setVolumeCallback(int, int, float);
+    float getSfxVolume() const;
+    void setVolume(int id, int handle, float volume);
+    void setPitch(int id, int handle, float pitch);
+    int play(int id, bool loop, int fadeMs, bool restricted)
+    {
+        positionalOverride = true;
+        const int handle = playEx(id, 0, loop, 1.0f, fadeMs, restricted, 1.0f, 0);
+        positionalOverride = false;
+        return handle;
+    }
 
     unsigned char unknown0[0x22c];
     int radioStation;           // +0x22c
@@ -1948,6 +1958,9 @@ public:
     Boat();
     void initDynamicHeight();
     void _updateWaterSound();
+    // Inferred helper: with the comparison written out in _updateWaterSound, GCC emits its
+    // operands in the opposite order from retail.
+    bool isDrivenByPlayer() const { return getDriver() == Player::s_player; }
     void getPropellerRatio(float& ratio) const
     {
         switch (propellerState) {
@@ -1976,7 +1989,7 @@ public:
     float propellerMaxSpeed;                        // +0x444
     int propellerState;                             // +0x448
     float propellerSpeed;                           // +0x44c
-    int field450;                                   // +0x450
+    int waterSound;                                 // +0x450, handle of sound 1639 or -1
     int copPool;                                    // +0x454
     float field458;                                 // +0x458
 };
@@ -2563,7 +2576,7 @@ Boat::Boat()
     propellerMaxSpeed = 0.03f;
     propellerState = 0;
     propellerSpeed = 0.0f;
-    field450 = -1;
+    waterSound = -1;
     isPlayerVehicle = false;
     wheelCount = 4;
     wheels = new (CustomAlloc(wheelCount * sizeof(VehicleWheel),
@@ -2575,6 +2588,38 @@ Boat::Boat()
 
 Boat::~Boat()
 {
+}
+
+// Loops the water sound while the player drives this boat faster than 2 on water. Volume and
+// pitch follow the speed.
+void Boat::_updateWaterSound()
+{
+    SoundManager* sound = SoundManager::getInstance();
+    const unsigned short material = physics->material->type;
+    const int water = PhysicAttributes::MATERIAL_TYPE_WATER;
+    const float height = GetPosition().Z;
+    if (speed > 2.0f && isDrivenByPlayer() && material == water && height < 0.0f) {
+        const float excess = speed - 2.0f;
+        float volume = excess * 0.0625f;
+        // Written out: glitch::core::clamp gives the same code except for the operand order of
+        // the product with getSfxVolume() below.
+        volume = volume < 0.0f ? 0.0f : volume;
+        volume = volume < 1.0f ? volume : 1.0f;
+        float pitch;
+        if (volume == 1.0f)
+            pitch = 1.1f;
+        else if (volume < 0.5f)
+            pitch = excess * 0.3f * 0.125f + 0.7f;
+        else
+            pitch = (excess - 8.0f) * (1.1f - 1.0f) * 0.125f + 1.0f;
+        if (waterSound == -1)
+            waterSound = SoundManager::getInstance()->play(1639, true, 0, true);
+        sound->setVolume(1639, waterSound, volume * sound->getSfxVolume());
+        sound->setPitch(1639, waterSound, pitch);
+    } else if (waterSound != -1) {
+        sound->stop(1639, waterSound, 0.0f);
+        waterSound = -1;
+    }
 }
 
 void Boat::WarmUp()

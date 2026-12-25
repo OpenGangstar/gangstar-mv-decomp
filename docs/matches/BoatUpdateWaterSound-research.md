@@ -1,4 +1,30 @@
-# Boat::_updateWaterSound near miss
+# Boat::_updateWaterSound
+
+## Update 2026-12-26 (round 44, r44-w4): matched
+
+`Boat::_updateWaterSound` (0x3369c4, 464 bytes) is exact in `tu-boat`; the source is in `src/game/vehicles/Boat.cpp`. 5 attempts in this visit (forms 13 to 17), 17 forms in total.
+
+| Form | Change | Size | Result |
+|---|---|---:|---|
+| 13 | form 12 with the gate as one condition, as calculated in round 42 | 460 | volume in r8, handle in r6, as calculated; reload registers one step off, operands of the last product exchanged |
+| 14 | form 13 with the glitch clamp (`min_(max_(value, low), high)`) instead of the flag `full` | 460 | only the operand order of `volume * getSfxVolume()` differs |
+| 15 | the clamp as two ternaries on `volume` | 464 | 0 bytes differ outside relocations (scratch file) |
+| 16 | form 15 in the unit, `getDriver() == Player::s_player` written in the gate | 464 | first difference at +0x64: `cmp r3, r1`, retail `cmp r1, r3` |
+| 17 | the same comparison in the one-line helper `isDrivenByPlayer()` | 464 | exact, whole unit |
+
+What solved it:
+
+- **The gate.** With the helper call inside one `&&` condition, GCC keeps the result in a flag. The body keeps the frequency 5000 while its first block falls to 350.
+  With these frequencies a plain clamp in sequence no longer leaves 0 for the `== 1.0f` block. All calculations of rounds 29 to 41 that excluded the sequence assumed a nested gate.
+- **The reload registers.** Form 13 emitted the block that sets 1.0 and 1.1 too early in the insn chain. Retail's registers need it behind the other block that sets 1.1; form 14 gives retail's registers.
+- **The operand order.** The front end puts a plain variable last in a product with a call. Retail has the volume first. With the ternaries the PHI of the volume has a lower SSA version (4)
+  than the call result (49), and the product is turned round when the copy is propagated. With the clamp helper the PHI has version 60 and the call result 41.
+
+The flag `full`, the negated tests, the two-return helper and the local `sinking` of form 12 are not needed and are not in the source. Only the helper `isDrivenByPlayer` is inferred; it is marked in the source.
+
+The older notes follow. `BoatWaterSound.cpp` was removed with the match; its last version is in commit e181e5c0.
+
+## First note
 
 - Symbol: `_ZN4Boat17_updateWaterSoundEv`, retail 0x3369c4, 464 bytes.
 - Best form: `BoatWaterSound.cpp`, about 78 normalized lines of difference.
