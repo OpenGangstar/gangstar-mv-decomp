@@ -1,6 +1,5 @@
-// Inactive body of GS3DStuff::checkForDespawn. The newest form of
-// GS3DStuff::checkVehicleProximity is GS3DStuffCheckVehicleProximity.patch.
-// The class view they need is in GS3DStuffOpenBodiesView.cpp.
+// Inactive body of GS3DStuff::checkForDespawn.
+// The class view it needs is in GS3DStuffOpenBodiesView.cpp.
 
 // Despawns a spawned object that has left its spawn circle, unless the player
 // still needs it. Returns the object that follows a despawned one.

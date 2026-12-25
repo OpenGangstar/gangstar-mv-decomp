@@ -59908,6 +59908,10 @@
           "address": "0x2901fd",
           "kind": "code"
         },
+        "_ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7Vehicle13GameAllocatorIS2_EE": {
+          "kind": "code",
+          "address": "0x29033d"
+        },
         "_ZN9GS3DStuff6wakeupEPK12StateMachine": {
           "kind": "code",
           "address": "0x2906b9"
@@ -61074,11 +61078,6 @@
           "size": 956,
           "sha256": "f0d9878ac6b6f957601a5d12be0a397d9e360f99de26734d1ad4062dbad16835"
         },
-        "_ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7Vehicle13GameAllocatorIS2_EE": {
-          "address": "0x29033d",
-          "size": 892,
-          "sha256": "b409fd51a5a2bf8b2abd6ebc95f4fd09c24023c05baa38bd8659ac0ec1c27156"
-        },
         "_ZN9HudScreen16setupScreenZonesEv": {
           "address": "0x2bd589",
           "size": 372,
@@ -61552,6 +61551,36 @@
           "address": "0x2947e9",
           "size": 396,
           "sha256": "4734f3e678944e34ad2a8cfad649fb31d46e1867b0b0d4ed3aa29d937139ae8d"
+        },
+        "_ZN11CHudManager10notNearCarEv": {
+          "address": "0x2b67e5",
+          "size": 24,
+          "sha256": "40e03228bb520ed575563fc188448a7f623649bf84d2e1787e8473c3cf25c5ae"
+        },
+        "_ZN11CHudManager12notNearCoverEv": {
+          "address": "0x2b67b5",
+          "size": 24,
+          "sha256": "ac0c7ac31c060a035c5290a97b0081e008744cdf91e460d2a6cf3c3db1a0dc25"
+        },
+        "_ZN11CHudManager7nearCarEv": {
+          "address": "0x2b67fd",
+          "size": 24,
+          "sha256": "764b6d6eb610644af5c74fd9ae8eafffd1e10dcb5268b88cb4328b0aa73535ba"
+        },
+        "_ZN11CHudManager9nearCoverEv": {
+          "address": "0x2b67cd",
+          "size": 24,
+          "sha256": "de1239a888a0719dddb6f6846eecc81733abb0aa2d0113df193329e1e64b9131"
+        },
+        "_ZN7Vehicle12canBeEnteredEP9Character": {
+          "address": "0x346aa9",
+          "size": 108,
+          "sha256": "b63835e18d214d486d4f58b5e995d3e3dea563a472ee06bb2faa666e09ce2109"
+        },
+        "_ZNK11CHudManager10isNearShopEv": {
+          "address": "0x2b6769",
+          "size": 28,
+          "sha256": "631bdd42b41f7e0d1c6f994f20b233ba33ab0128d18972acf06878b4443158a3"
         }
       },
       "external_globals": {
