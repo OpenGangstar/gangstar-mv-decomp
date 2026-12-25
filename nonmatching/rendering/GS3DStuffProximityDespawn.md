@@ -178,3 +178,17 @@ All forms were compiled in a small file with the unit's `vector3d` and the flags
 - A static helper with one or two callers is inlined before the profile pass (attempts 9 and 10).
 
 Next: the block structure of attempt 13 with a lower weight for `vehicle` (its use in the first `isDoorClear` call has frequency 2616, the blocks after it 660 to 990). The vehicle then goes to the stack as in retail.
+
+## checkForDespawn, round 32 (2026-12-25, r32-w5): one form, 17 attempts in total, parked
+
+Attempt 17, in a small file (attempt 5 gives its known 956 bytes with 55 different there), with `isDriverNeeded` from round 30:
+`hasFlag(0x80) || (!s_keepTemporary && isTemporary(object) > 0)`. `s_keepTemporary` is a static flag that is never written, so GCC removes the test, but only
+after the branch estimates. `isTemporary` returns int. 912 bytes, 662 differing; not kept.
+
+- The flag does what it should: the first test keeps 28 percent and the block of the second one falls from 7200 to 3600.
+- The comparison with zero is folded before the estimates here, so the second test has 50 percent instead of the 63 that the comparison would give together with the call and return estimates.
+- The body of the function falls to 1800, `player` takes r6, and the offset of `s_type` goes to r8. So a lower frequency for the second test alone is not
+  the answer: the body must stay as warm as in attempt 10.
+
+After jump threading the second test of a joined value has (joined - first) / (1 - first). With 28 percent for the first test and 39 for the joined value
+that is the 15 percent of attempt 10. A second test above 50 percent needs a joined value above 64.
