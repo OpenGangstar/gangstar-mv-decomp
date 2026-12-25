@@ -8,7 +8,7 @@ int SpawnPoint::_getCopMetatype(int wantedLevel) const
     int result = -1;
     switch (wantedLevel) {
     case 3: {
-        const int kind = s_metatypesSpawnCst[metatype]->kind;
+        const int kind = s_metatypesSpawnCst[spawnGroup]->kind;
         if (kind == 8)
             result = glitch::os::Randomizer::rand() & 1 ? 0x5a : 0xc4;
         else if (kind == 3)
@@ -18,7 +18,7 @@ int SpawnPoint::_getCopMetatype(int wantedLevel) const
         break;
     }
     case 4: {
-        const int kind = s_metatypesSpawnCst[metatype]->kind;
+        const int kind = s_metatypesSpawnCst[spawnGroup]->kind;
         if (kind == 8)
             result = 0x5b;
         else if (kind == 3)
@@ -28,7 +28,7 @@ int SpawnPoint::_getCopMetatype(int wantedLevel) const
         break;
     }
     case 5: {
-        const int kind = s_metatypesSpawnCst[metatype]->kind;
+        const int kind = s_metatypesSpawnCst[spawnGroup]->kind;
         if (kind == 8)
             result = 0xbe;
         else if (kind == 3)
@@ -38,7 +38,7 @@ int SpawnPoint::_getCopMetatype(int wantedLevel) const
         break;
     }
     default: {
-        const int kind = s_metatypesSpawnCst[metatype]->kind;
+        const int kind = s_metatypesSpawnCst[spawnGroup]->kind;
         if (kind == 8)
             result = glitch::os::Randomizer::rand() & 1 ? 0x5a : 0xc4;
         else if (kind == 3)

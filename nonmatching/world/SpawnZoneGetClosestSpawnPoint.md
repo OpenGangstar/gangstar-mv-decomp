@@ -172,3 +172,21 @@ With r as the share of N that reaches the block updating `best`, U = 0.5335 F r.
 F is 719 now. A `bool` helper for both kind tests gives 782 by calculation, which misses the second row by 16. A helper that returns the point or null gives 773 (85 percent) or 849 (93.3).
 849 fits the first row, but then p1 must be 0.70 to 0.76, and the tests in such a helper get 50, 61 or, with a null return, a much higher value. So none of the known estimates
 satisfies all conditions, and no form was compiled. Next step: a form in which the two kind tests together pass 56 to 71 percent, with the object distance in a `bool` helper.
+
+## Round 36 (r36-w5): saved form adapted to today's unit, no new form, 10 in total
+
+`SpawnZoneGetClosestSpawnPoint.patch` replaces the separate source file. It applies to today's `src/game/world/SpawnPoint.cpp` and gives 600 of 600 bytes with 33 differing
+(before: 604 and 337). The function itself is unchanged. The records are read as `zone->roadBlocks.start[j]`, without a reference to the list, and the local vector is
+`GameVectorBase<SpawnZone*>`, whose destructor is inline as in retail.
+
+What differs is what the table at the top shows: the slots of six spilled values, the operand order of three comparisons (`type`, and twice `pointCount`), and a few reload registers.
+
+Tools of ROUND36.md and the findings of this round:
+
+- A statement that keeps the block of a PHI copy alive until GCC leaves SSA form (this matched `Character::getClosestVehicleFrom`) does not help. The block that updates `best` has
+  2396 of 10000. What is left of the loop end after all other edges are subtracted is 2398, so the block has the same frequency either way. Retail needs 3940 to 4510 with today's F.
+- With F at 7189, the block that calls `hasCloseNeighbors` has 3836. That is already below the 3940 that its successor needs. So F or the `distance < bestDistance` test has to rise first. The object-distance tests
+  alone can never be enough.
+- A joined bool for `!best || distance < bestDistance` is tested at 50 percent, which lowers that block to 3595.
+
+No form was justified. Next step as in round 35.
