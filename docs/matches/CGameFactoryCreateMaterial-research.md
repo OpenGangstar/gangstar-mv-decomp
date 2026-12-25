@@ -1,6 +1,41 @@
 # CGameFactory::createMaterial (0x2daeec, 1064 bytes)
 
-`CGameFactoryCreateMaterial.patch` applies to `src/game/rendering/CGameFactory.cpp` and
+## Update 2026-12-25: matched
+
+`CGameFactory::createMaterial` (0x2daeec, 1064 bytes) is exact in `tu-cgame-factory`, together with every other selected
+function of the unit. It took 17 forms in all, four of them in this visit (round 34). The rest of this file is the older history;
+its patch is no longer kept.
+
+Forms of this visit, on the file and flags of the older patch (lines as counted in round 33):
+
+| # | Change against form 10 | Size | Lines |
+| --- | --- | ---: | ---: |
+| 14 | Two locals in `size()`, `finish - begin()` in `find`, `if (transparent) continue;`, `extern template` for `intrusive_ptr<ITexture>` | 1080 | 244 |
+| 15 | Form 13 with `do ... while (++i < 3)` and the null check of form 16 | 1068 | 135 |
+| 16 | Form 10 with the two locals, `finish - begin()` in `find` and a null check in front of `setParameter` | 1060 | 19 |
+| 17 | As 16, with the texture pointer in a named local in the second loop | 1064 | 0 |
+
+What decided it:
+
+- `checkedPointer(...)` in `setParamIfPresent` returns its argument and leaves no instruction, but it ends the block in front of the
+  `setParameter` call. The parameter-id tests then have 72 instead of 51 percent. The address of `result` costs 2296 instead of 2104 and
+  keeps fp against the pointer into the name list (2208), while the search loop keeps the weight 729 that puts the texture name before the index.
+  The helper is inferred: only the registers show it. The exact `setParamIfPresent<SColor>` keeps its bytes.
+- Form 16 differed only in sl and r8 inside the search loop. The texture pointer, the index and the byte offset have the same cost there, so
+  their pseudo numbers decide. A compiler temporary gets a higher number than a named local, so the texture has to be a named local.
+- The operand order of the empty test follows from the two locals in `size()`, as round 33 predicted.
+
+Unit:
+
+- `-fstack-protector` and `-finline-limit=72` are new flags of the unit. Retail calls `__stack_chk_fail` here. Without the limit the
+  function has 1388 bytes. All other functions of the unit are exact with both flags.
+- `std::map::operator[]`, written as in STLport, gives retail's 220-byte clone at 0x2dae10. It is a verified local extra without credit.
+- The definition stands behind `CGameFactory::createMaterialRenderer`. Elsewhere "fog+lighting" comes first in the string pool.
+- `setParamIfPresent<SColor>` has its real caller now and is no longer `kept_weak`.
+
+## Older history
+
+`CGameFactoryCreateMaterial.patch` applied to `src/game/rendering/CGameFactory.cpp` and
 `config/android-arm.json` at 15108916 (`git apply`). It adds the function to
 `tu-cgame-factory` with the flags `-fstack-protector` and `-finline-limit=72`. Object-level
 result (`tryunit --measure`): 1068 bytes against 1064, 138 differing instructions in an
