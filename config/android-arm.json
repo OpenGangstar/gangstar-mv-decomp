@@ -4250,6 +4250,10 @@
           "kind": "code",
           "address": "0x33768d"
         },
+        "_ZN4Boat12UpdatePhysicEf": {
+          "kind": "code",
+          "address": "0x337f41"
+        },
         "_ZN4Boat12CreateWheelsEP13Box2DUserInfo": {
           "kind": "code",
           "address": "0x3397c9"
@@ -4689,6 +4693,61 @@
           "address": "0x346e8d",
           "size": 260,
           "sha256": "a5ec79190925cca6df072b26e0fd2abccda9a5cab919320f02558180275cc387"
+        },
+        "_ZN16PhysicAttributes13GetHeightFromEifRKN6glitch4core8vector3dIfEEi": {
+          "address": "0x2aed11",
+          "size": 340,
+          "sha256": "cf5ef48edbd76205e4320fd97c28fc53bbc1f08cfed1315e27675d6e1368aade"
+        },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "address": "0x2aea35",
+          "size": 732,
+          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
+        },
+        "_ZNK7Vehicle19_accelerateVelocityEffff": {
+          "address": "0x3469a1",
+          "size": 100,
+          "sha256": "e165ef642307b6d1217ae9c320cdfb094e28ebbfdfe846d65164a17a9f589920"
+        },
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
+        "cosf": {
+          "address": "0x27ebf8",
+          "size": 12,
+          "sha256": "b177a72642c0b9f64235e9d98aebab117c8d7c029e9ca18964ab4c2105e4f2ca",
+          "plt_got": "0x673e48"
+        },
+        "powf": {
+          "address": "0x27ef94",
+          "size": 12,
+          "sha256": "e2a208aeeaab9133753ea324619e0e495181460a9e51f736ec96c7de114d1874",
+          "plt_got": "0x673f7c"
+        },
+        "sinf": {
+          "address": "0x27ef1c",
+          "size": 12,
+          "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
+          "plt_got": "0x673f54"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
+        },
+        "_ZN6Player12jumpFinishedEv": {
+          "address": "0x328131",
+          "size": 52,
+          "sha256": "eb2f38628473a737c31b44c5318b7cc0763aa1787fd3dc2bf0bf0b401ff17c03"
+        },
+        "_ZN7Vehicle12HandleLightsEf": {
+          "address": "0x34f1e9",
+          "size": 564,
+          "sha256": "9bfb0358b7eb3b09b7645b6134f04cffc5465756eee2a184198c1c85a5d213f2"
         }
       },
       "external_globals": {
@@ -4712,6 +4771,9 @@
         },
         "_ZN16PhysicAttributes19MATERIAL_TYPE_WATERE": {
           "got_slot": "0x676f2c"
+        },
+        "_ZN16PhysicAttributes19MATERIAL_TYPE_CLIFFE": {
+          "got_slot": "0x677044"
         }
       },
       "local_rodata": {
