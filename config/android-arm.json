@@ -1487,7 +1487,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-finline-limit=160"
       ],
       "symbols": {
         "_ZN7Vehicle21loadExtraNodeElementsEv": {
@@ -2003,6 +2004,11 @@
           "address": "0x3492cd",
           "binding": "local"
         },
+        "_ZN12SoundManager6play3DEiRKN6glitch4core8vector3dIfEEbbi.clone.1": {
+          "kind": "code",
+          "address": "0x349455",
+          "binding": "local"
+        },
         "_ZNK7Vehicle12getDoorFrontEi": {
           "kind": "code",
           "address": "0x349485"
@@ -2241,18 +2247,6 @@
         }
       },
       "verification_mode": "miami_tu_v1",
-      "local_extras": {
-        "_ZN12SoundManager6play3DEiRKN6glitch4core8vector3dIfEEbbi.clone.0": {
-          "retail_name": "_ZN12SoundManager6play3DEiRKN6glitch4core8vector3dIfEEbbi.clone.1",
-          "address": "0x349455",
-          "size": 46,
-          "padding": "c046",
-          "verified": {
-            "sha256": "4707ceea4f41e6adc20c330d496acc4574cae00e346719d89853c239a18ad345",
-            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-          }
-        }
-      },
       "external_functions": {
         "_ZN11CHudManager10pokeCarBarEb": {
           "address": "0x2b5b71",
