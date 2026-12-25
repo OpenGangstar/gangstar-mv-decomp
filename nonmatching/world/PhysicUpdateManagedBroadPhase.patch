@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 0cd393bd..51fd2b3d 100644
+index 5f86cbd7..ad79d7d8 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -3661,11 +3661,63 @@ template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
+@@ -3712,11 +3712,63 @@ template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
  }
  extern template SSegmentExt* segmentOf(b2PolygonShape* shape);
  
@@ -70,7 +70,7 @@ index 0cd393bd..51fd2b3d 100644
  }
  
  // True if two boxes overlap in X and Y.
-@@ -3697,12 +3749,14 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3748,12 +3800,14 @@ void PhysicAttributes::UpdateManagedBroadPhase()
          PhysicsBodyData* info = static_cast<PhysicsBodyData*>(pair.shapeB->GetBody()->GetUserData());
          SSegmentExt* segment = segmentOf(pair.shapeA);
          if (!pair.flagB) {
@@ -88,7 +88,7 @@ index 0cd393bd..51fd2b3d 100644
                      info->owner->physics->m_minHeight = info->owner->getPosition().Z;
                      info->owner->physics->m_up = pair.GetStaticCollisionNormal();
                  } else if (!pair.flagC && pair.boxA.MinEdge.Z < info->owner->physics->m_maxHeight
-@@ -3711,6 +3765,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3762,6 +3816,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                          || distance + (pair.boxB.MaxEdge.Z - pair.boxB.MinEdge.Z) - margin <= 0.0f)) {
                      info->owner->physics->m_maxHeight = info->owner->getPosition().Z - distance;
                  }
@@ -96,7 +96,7 @@ index 0cd393bd..51fd2b3d 100644
              }
          }
          const int count = info->owner->physics->GetPhysicInfoCount();
-@@ -3723,7 +3778,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3774,7 +3829,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
              PhysicInfo* infos = info->owner->physics->m_infos;
              if (!pair.shapeA->TestPoint(pair.shapeA->GetBody()->GetXForm(), b2Vec2(point.X, point.Y)))
                  continue;
@@ -105,7 +105,7 @@ index 0cd393bd..51fd2b3d 100644
              if (!water) {
                  const float height = pair.flagB ? pair.boxA.MaxEdge.Z : pair.getGroundHeight(point);
                  PhysicInfo& slot = infos[i];
-@@ -3732,14 +3787,14 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3783,19 +3838,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                      if (height > slot.minHeight
                          && height < (GameObjectManager::isVehicle(info->owner)
                                           ? point.Z * 100.0f + 100.0f
@@ -127,8 +127,16 @@ index 0cd393bd..51fd2b3d 100644
 +                              || GameObjectManager::isProjectile(info->owner)) {
                          const b2PolygonShape* ground = reinterpret_cast<const b2PolygonShape*>(pair.shapeA);
                          const b2Vec2& origin = ground->body->xf.position;
-                         const b2Vec2 corner0(origin.x + ground->getVertices()[0].x, origin.y + ground->getVertices()[0].y);
-@@ -3753,15 +3808,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+-                        const b2Vec2 corner0(origin.x + ground->getVertices()[0].x, origin.y + ground->getVertices()[0].y);
+-                        const b2Vec2 corner1(origin.x + ground->getVertices()[1].x, origin.y + ground->getVertices()[1].y);
+-                        const b2Vec2 corner2(origin.x + ground->getVertices()[2].x, origin.y + ground->getVertices()[2].y);
++                        const b2Vec2 corner0 = origin + ground->getVertices()[0];
++                        const b2Vec2 corner1 = origin + ground->getVertices()[1];
++                        const b2Vec2 corner2 = origin + ground->getVertices()[2];
+                         slot.planeNormal = vector3df(corner0.x, corner0.y, heights->first);
+                         slot.vector176 = vector3df(corner1.x, corner1.y, heights->second);
+                         slot.vector188 = vector3df(corner2.x, corner2.y, heights->third);
+@@ -3804,15 +3859,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                          slot.normal = pair.GetStaticCollisionNormal();
                          info->owner->physics->m_minHeight = slot.minHeight;
                          info->owner->physics->m_up = slot.normal;
@@ -155,7 +163,7 @@ index 0cd393bd..51fd2b3d 100644
                          const signed char type = LevelObject::s_type[info->owner->objectType];
                          if (type == 5)
                              slot.maxHeight = height - reinterpret_cast<Vehicle*>(info->owner)->m_roofHeight;
-@@ -3769,25 +3828,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3820,25 +3879,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                              slot.maxHeight = height - (-point.Z * 100.0f + pair.boxB.MaxEdge.Z + (type == 6 ? 0.0f : 15.0f));
                          slot.offset = pair.GetStaticCollisionNormal();
                          info->owner->physics->m_maxHeight = height;
@@ -185,7 +193,7 @@ index 0cd393bd..51fd2b3d 100644
          Vehicle* vehicle = GS3DStuff::s_vehicles[i];
          LevelObject* object = reinterpret_cast<LevelObject*>(vehicle);
          if (!object->physics)
-@@ -3809,7 +3862,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3860,7 +3913,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
  
      for (BroadPhasePairs::iterator it = managedPairs()->begin(); it != managedPairs()->end(); ++it) {
          SSegmentExt* segment = segmentOf(it->shapeA);
@@ -194,7 +202,7 @@ index 0cd393bd..51fd2b3d 100644
          if (!it->flagA) {
              if (intersecting) {
                  s_world->Refilter(it->shapeA);
-@@ -3856,18 +3909,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
+@@ -3907,18 +3960,7 @@ void PhysicAttributes::UpdateManagedBroadPhase()
                  if (!player->usesEnterFlags || player->enterFlags[0]
                      || player->m_roofVehicle != vehicle)
                      continue;
