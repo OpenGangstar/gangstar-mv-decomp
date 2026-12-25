@@ -864,6 +864,11 @@ struct b2Vec2 {
     float y;
 };
 
+struct b2Mat22 {
+    b2Vec2 col1;
+    b2Vec2 col2;
+};
+
 struct b2MassData {
     float mass;    // +0
     b2Vec2 center; // +4
@@ -904,7 +909,8 @@ public:
     unsigned short m_flags;           // +0x00
     unsigned char unknown2[2];
     b2Vec2 position;                  // +0x04
-    unsigned char unknown0c[0x38 - 0x0c];
+    b2Mat22 R;                        // +0x0c
+    unsigned char unknown1c[0x38 - 0x1c];
     float m_angle;                    // +0x38
     unsigned char unknown3c[4];
     b2Vec2 linearVelocity;            // +0x40
@@ -3379,6 +3385,66 @@ void Vehicle::setFireSwitch(bool enabled)
 {
     fireSwitch = enabled;
     fireStartTime = fireTime = Application::GetInstance()->device->timer->getTime();
+}
+
+struct b2CollisionShapeView : b2Shape {
+    unsigned char unknown28[0x58 - 0x28];
+    b2Vec2 vertices[4];                 // +0x58
+};
+
+inline void subtractVector(Vector3& target, const Vector3& value)
+{
+    target.X -= value.X;
+    target.Y -= value.Y;
+    target.Z -= value.Z;
+}
+
+inline void addVector(Vector3& target, const Vector3& value)
+{
+    target.X += value.X;
+    target.Y += value.Y;
+    target.Z += value.Z;
+}
+
+inline void multiplyVector(b2Vec2& v, float a)
+{
+    v.x *= a;
+    v.y *= a;
+}
+
+void Vehicle::getCollisionRect(Vector3* corners, float margin)
+{
+    if (!isEnabled())
+        return;
+
+    b2Vec2 points[4];
+    for (b2Shape* shape = body->shapeList; shape; shape = shape->next) {
+        const b2CollisionShapeView* polygon = static_cast<const b2CollisionShapeView*>(shape);
+        for (int i = 0; i < 4; ++i) {
+            float x = polygon->vertices[i].x * body->R.col1.x + polygon->vertices[i].y * body->R.col2.x;
+            float y = polygon->vertices[i].x * body->R.col1.y + polygon->vertices[i].y * body->R.col2.y;
+            const float positionX = body->position.x;
+            y += body->position.y;
+            x += positionX;
+            points[i] = b2Vec2(x, y);
+            multiplyVector(points[i], 100.0f);
+        }
+    }
+    corners[0] = Vector3(points[0].x, points[0].y, 0.0f);
+    corners[1] = Vector3(points[1].x, points[1].y, 0.0f);
+    corners[2] = Vector3(points[2].x, points[2].y, 0.0f);
+    corners[3] = Vector3(points[3].x, points[3].y, 0.0f);
+
+    Vector3 right = LevelObject::GetRight();
+    Vector3 front = LevelObject::GetFront();
+    addVector(corners[0], front * margin * 3.0f);
+    addVector(corners[0], right * margin);
+    addVector(corners[1], front * margin * 3.0f);
+    subtractVector(corners[1], right * margin);
+    subtractVector(corners[2], front * margin * 3.0f);
+    subtractVector(corners[2], right * margin);
+    subtractVector(corners[3], front * margin * 3.0f);
+    addVector(corners[3], right * margin);
 }
 
 void Vehicle::debug(glitch::video::IVideoDriver*)

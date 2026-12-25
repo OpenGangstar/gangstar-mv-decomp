@@ -2211,6 +2211,10 @@
           "kind": "code",
           "address": "0x3473c5"
         },
+        "_ZN7Vehicle16getCollisionRectEPN6glitch4core8vector3dIfEEf": {
+          "kind": "code",
+          "address": "0x347f25"
+        },
         "_ZN7Vehicle16_updateNPCEngineERKN6glitch4core8vector3dIfEEi": {
           "kind": "code",
           "address": "0x34c549"
@@ -2651,11 +2655,6 @@
           "size": 1216,
           "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
         },
-        "_ZN7Vehicle16getCollisionRectEPN6glitch4core8vector3dIfEEf": {
-          "address": "0x347f25",
-          "size": 692,
-          "sha256": "cf945b512aadd0a3c320755ded41ad52c8000dc591c30dce4cef24fd4a3d7a2d"
-        },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
           "size": 204,
@@ -3093,6 +3092,16 @@
           "address": "0x32313d",
           "size": 248,
           "sha256": "5a2810c5cbe3f7c2c0a38f62b4ae05cb120f521164f1f79943e45501ad83f314"
+        },
+        "_ZNK11LevelObject8GetFrontEv": {
+          "address": "0x29f835",
+          "size": 38,
+          "sha256": "724004dc6156f59da4e11818893ec5bc8087ad13bda6e38c623761745f270bad"
+        },
+        "_ZNK11LevelObject8GetRightEv": {
+          "address": "0x29f80d",
+          "size": 38,
+          "sha256": "eca0be0a0e56655c5eddaf807e287b34957fdd6a3655e1615e3e0a11ba0e4482"
         }
       },
       "external_globals": {
@@ -3586,7 +3595,7 @@
             ]
           ]
         },
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.173": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.176": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3594,7 +3603,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.173"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.176"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",

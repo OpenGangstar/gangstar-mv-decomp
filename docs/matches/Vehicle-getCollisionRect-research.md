@@ -1,5 +1,25 @@
 # Vehicle::getCollisionRect research
 
+## Update 2026-12-25: matched
+
+The function is byte-exact in `src/game/vehicles/Vehicle.cpp` (unit `tu-vehicle`), after 4 more attempts (10 in all).
+
+| Form | Change | Size | Result |
+|---|---|---:|---|
+| 7 | the exact West Coast Hustle form (without its angle store and unused reads) with this unit's real classes | 692 | everything after the loop exact; loop order wrong |
+| 8 | `x` and `y` as two locals that are updated in place | 700 | rotation order right; both products worked out before the stores |
+| 9 | rotation columns as members of `b2Body`; the point is stored and then scaled in place | 692 | 4 bytes: the two position components loaded in the wrong order |
+| 10 | `position.x` read into a local before `y` is updated | 692 | exact |
+
+What decided it:
+
+- GCC does not substitute a value into the statement that redefines the same variable. With `y += ...` and `x += ...`
+  the rotated values are therefore worked out first, as in retail.
+- Loop-invariant loads are moved before the loop in the order of their first use, and only when the member is read
+  directly. The rotation columns read through pointer arithmetic were moved by another pass, in another order.
+
+The history below is unchanged.
+
 Inactive source for `_ZN7Vehicle16getCollisionRectEPN6glitch4core8vector3dIfEEf`,
 Miami retail Thumb `0x347f25`, 692 bytes. Adapted from WCH Vehicle.cpp. Not
 verified; no credit. Standard Thumb flags. External bindings: `__aeabi_fmul`,
