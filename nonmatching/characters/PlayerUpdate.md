@@ -439,3 +439,43 @@ The blocks of the sprint hint were added up once more. `showSprint` has 23 and `
 the paths that VRP threads to it. If every failing test were threaded, the paths would bring about 1230, so the two blocks can reach about 1880 at most.
 The GOT offset needs about 2480. No spelling of this one condition can therefore put the offset first, whatever the estimates of its parts are.
 The remaining explanation is the one of round 31, a colder second half, for which no form is known that keeps the block order.
+
+## Round 34 (2026-12-25, r34-w5): six forms, 14 attempts in total, parked
+
+`src/game/characters/Player.cpp` now holds form 14: 1740 of 1740 bytes, 248 differing bytes with relocations unmasked (299 with form 7), 22 listing lines (49 with form 7). `now` is spilled and `step` is in fp, as in retail.
+The only difference left is that the GOT offset of `s_hudManager` and `application` have each other's register (offset r9 and `application` sl; retail sl and r9). The other functions of the unit stay exact.
+
+| Form | Change to form 7 | Size | Lines |
+| --- | --- | ---: | ---: |
+| 9 | player test as `const int current = isCurrentPlayer(); if (current > 0)`; everything from the health tweak on under a test of a never written static | 1728 | 188 |
+| 10 | sprint hint with one negated getter for each of 0x455 and 0x456 | 1728 | 63 |
+| 11 | `bool canMove() const { if (unknown669) return false; return isFree(); }` in both conditions | 1720 | 250 |
+| 12 | `bool canMove() const { if (!unknown669 && isFree()) return true; return false; }` in the sprint hint | 1744 | 70 |
+| 13 | `bool canSprint() { return !unknown669 && isFree() && !unknown6f4 && !isCovered(); }` and `isSprinting()` | 1740 | 49 |
+| 14 | `bool canMove() { return !unknown669 && isFree() && !unknown6f4; }`, then `!isCovered() && isSprinting()` | 1740 | 22 |
+
+### Corrections of the earlier analysis
+
+- **The second half is not colder.** Form 9 made it colder and got all four registers right, but blocks moved. A simulation of block reordering with the frequencies of both halves as free
+  values gives retail's order only when both are at 71% of the entry block, which is what a plain `if (isCurrentPlayer())` gives.
+- **The needed weight is much smaller than rounds 31 to 33 say.** The priority in the dump is the cost divided by (conflicts with values not yet removed + 1). It is computed again after each removal. The order was
+  repeated with a script from the conflict lists of the dump, and it gives the real order of form 7. The GOT offset needs a cost of 3440, form 7 has 3240 and form 14 has 3320. With the shop block at 1250 the frequencies of the
+  `hideSprint` and `showSprint` blocks must add up to about 1525. They were 1408 in form 7 and are 1458 in form 14.
+- So the spelling of the sprint condition can do it after all.
+
+### How the condition sets the two frequencies (dumps of forms 7 and 9 to 14)
+
+- Each inline helper that returns a condition adds a test of its result, which GCC estimates at 50% whatever the real chance is. The first VRP pass threads the failing paths and adds their
+  frequencies to the `hideSprint` block. A helper whose true chance is far below 50% therefore adds the most.
+- The sum counts the copies made for each helper only when the empty "false" block in front of the outer test has been removed before. The second merge-phi pass
+  does this for some blocks and not for others. With two predecessors, one of them the other result, it stayed in this function (form 13: 938 in place of 1518).
+- If all paths into a test are threaded, the original block is used for the result of its first predecessor. When that is the false result (form 11), its frequency is lost.
+- `!flag` in a const member stays `eors` and a test, because the member has the type `const bool`. In a member that is not const it becomes a plain compare with 0. Retail has `eors` for 0x455 and 0x456 and
+  plain compares for 0x669 and 0x6f4, so `isFree()` is const and a helper that holds the other two is not.
+- Block order also needs a suitable rounding: with the 0x71c test at 91 (its successors at 45 and 46) the 0x71c successor moves to the end. This excludes a helper of only 0x669 and `isFree()`.
+
+### Next step
+
+Try `if (!unknown669 && canSprint() && isSprinting())` with `bool canSprint() { return isFree() && !unknown6f4 && !isCovered(); }`, not const. By the rules above the two blocks get 1517 and 157 if both empty
+blocks are removed, which is enough, and the simulated block order is retail's. If the merge-phi pass keeps one of them, the sum is about 1518 (just too little after rounding) or 1251, and the form fails.
+Checked and not useful here: never written statics and `> 0` on the player test (form 9, wrong block order), early return in the helper (form 11), constructor labels and arguments by value (no such object).

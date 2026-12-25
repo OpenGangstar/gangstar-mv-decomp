@@ -289,3 +289,52 @@ the PHI is `prephitmp`. In the `uncprop` dump the load has the PHI's variable. S
 pass that renames SSA copies (inferred from the pass order, its own dump was not made). That pass merges a temporary with a PHI, but not two user
 variables. Checked and not applicable: a removed test, an int from a bool call, late helpers and constructor labels, because they change the
 blocks and not the variables. A user local for the load and an inline getter were tried in earlier rounds.
+
+## UpdateCheckpoint: round 34 (r34-w4), attempts 15 and 16, parked, 16 in total
+
+Form 9 was rebuilt unchanged with dumps first (648 bytes, 292 differing). `ScriptCommandsOpen.patch` still holds form 9, which has the fewest
+differing bytes. `UpdateCheckpointForm16.patch` applies to the unit without any other patch and holds attempt 16.
+
+| Attempt | Change | Size | Differing bytes | Result |
+|---:|---|---:|---:|---|
+| 15 | the whole decision (metatype cases, reach tests, wanted level) in one `extern template` helper with early returns; `isSet`, the `stopsPlayer` copy, the upper level first | 428 | 218 | the helper is too large and stays a call |
+| 16 | 15 with the helper as an ordinary `static` function that is called once | 652 | 352 (194 lines, form 9 has 202) | the helper is inlined after the estimates; `Stop()`, the clearing block, the `!complete` block and the metatype cases are in retail's order |
+
+What this settles:
+
+- A `static` function with one caller is inlined after the branch estimates. This is the "larger reach helper" that round 33 was looking for:
+  its early returns give 61% for `inside`, `hurdling`, `climbing` and `!complete`.
+- The simulator (`bbro_fixed.py`) reproduces the order of form 16 exactly. Two changes of its estimates give retail's order completely
+  (42 of 42 neighbours): the shared `text = -1` block needs a frequency of at least 2000 (ours has 1200), and the test of the lower level
+  must go on with at most about 45% (or its target needs 90 instead of 76).
+- The reason for the 1200: GCC builds the block for `text = -1` when it leaves SSA form. Conditional edges with the same assignment
+  share one new block, and that block gets no frequency at all. The three failing reach tests are such edges. Only the two arms "not allowed,
+  not inside" of the metatype cases count (600 each). So retail either has more weight in these two arms (the product of "not allowed" and
+  "not inside" at least 42%, ours has 25%), or only one conditional edge, which would then keep its frequency.
+
+Checked against the tools: a joined condition for the three reach tests gives one edge, but GCC merges `hurdling == 0 && climbing == 0` into one
+`orr`, which retail does not have. `x > 0` on the vehicle test shifts weight between the two cases and leaves the sum at 1200. An early return in the cases lowers
+"not allowed" to 39%. Empty or equal `case` labels would leave a compare or lower the share of the arms. A redundant test does not
+help, because the block does not exist before the end of the tree passes. Four attempts are unused.
+
+Also open in form 16: the comparison of radius and distance has its operands exchanged (`__aeabi_fcmplt` instead of `__aeabi_fcmpgt`), because the distance is a
+parameter of the helper. Computing `inside` in the caller, as in form 9, should cure that. `isSet` tests `complete` before the result, form 11 has the right order.
+
+Next step: a natural form of the two metatype cases in which "not allowed" and "not inside" together get at least 42%, on top of form 16.
+
+## ActorDriveBad::update: round 34 (r34-w4), no form compiled, 7 in total
+
+Rebuilt unchanged with dumps: 880 of 884 bytes, 560 differing; all 65 call targets agree with retail. Aligned with retail, only the two known copies
+(0x22 and 0x148) and the offsets after them differ. New from the dumps:
+
+- `target` has exactly two PHIs made by PRE, and retail has the additional copy at exactly these two. So there is one cause: retail's PHI
+  variable is never joined with the variable of the load in front of it. In our build the pass `copyrename4` joins them (`D.39048_13`
+  becomes `prephitmp_13`).
+- For the first copy the dominator pass does not put `vehicle` into the PHI in our build: it only uses equalities known in the whole predecessor block,
+  and the edge has no block of its own. This corrects the guess of round 29. The value `vehicle` in retail can come from RTL, once the variables are apart.
+- `copyrename` refuses to join only two user variables that are not from inline functions, two parameters, or incompatible types. Both
+  loads and both PHIs come from the same member, so their types are the same.
+
+Checked against the tools: late helpers, inline getters and constructor labels give variables from inline functions, which are joined; redundant tests, `case`
+labels, `> 0` tests and early returns change only blocks and frequencies; class arguments by value do not occur; an accessor's
+result is a temporary, which is joined as well. A plain user local disappears before `copyrename4` (attempt 7).

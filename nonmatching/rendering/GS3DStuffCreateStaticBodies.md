@@ -131,3 +131,37 @@ redundancy elimination, for example a different object behind the array. Do not 
 The unit has changed again with the match of `GS3DStuff::load`, which brings its own views of `CBatchMesh` and `intrusive_ptr`. The patch was already not applying cleanly
 before that (see round 32). The match also showed that a test through boost's member pointer conversion counts as 28 percent instead of 15, which may
 help wherever a pointer test has to weigh something in between.
+
+## Round 34 (2026-12-25, r34-w8): attempts 14 and 15, 15 in total, parked
+
+`GS3DStuffCreateStaticBodies.patch` is attempt 4 again, merged with the unit in which `load`, `checkVehicleProximity` and `checkForDespawn` are
+matched. It applies to today's source and gives the known 1456 bytes with 673 differing; all other selections of the unit stay exact.
+
+Both attempts put a test around code of attempt 4 that GCC folds away after the profile pass, to see how the allocation reacts when that code gets
+colder. They are measurements, not proposed source.
+
+| Attempt | Form | Size | Differing bytes | `count == 4` | Guarded code | Polygon arm |
+|---|---|---|---|---|---|---|
+| 14 | `if (buffer.get() && count > 0)` from the declaration of `corner` to the end | 1432 | 933 | 1990 | 995 | 497 |
+| 15 | `if (count > 0)` around the whole body of `count == 4` | 1400 | 874 | 262 | 262 | 131 |
+
+| Object | Retail | Attempt 4 | Attempt 14 | Attempt 15 |
+|---|---|---|---|---|
+| `data` | fp | spilled (599) | r9 (676) | r8 (820) |
+| address of `turn` | spilled | fp (1141) | spilled (547) | fp (138) |
+| address of `corner` | sl | r8 (1722) | sl (974) | sl |
+| `buffer` | r9 | sl (1469) | r7 | r9 (166) |
+| frame | 260 | 268 | 260 | 260 |
+
+- Attempt 14 is the first form in which `data` has a high register, the address of `turn` is spilled and the address of `corner` stays in sl, all three as in retail. The
+  priority of the `turn` address counts the constructor loop of `corners` (6368 of its 17120 in attempt 4), so the loop has to be colder as
+  well. This answers the question of round 33: the bound does not need a register of its own.
+- `buffer` is outside the guarded code there and becomes too important (r7). So the whole body has to be colder, not a part of it. Attempt 15 does that but
+  goes too far.
+- An estimate from the costs of attempts 4 and 10 says that `data` lands between the two addresses when the body of `count == 4` has a frequency of
+  about 800 to 1200 and the polygon arm half of it, as the `||` gives. With the estimates 28 (comparison), 29 (call) and 39 percent it would be 920;
+  now the last one is 61 (early return), which gives 1990.
+- In retail 0.0f has r5, the GOT pointer r6 and `body` r7. None of the 15 forms has that order, so the frequency is not the only open point.
+
+Next: a natural form in which the early return estimate goes against `count == 4`, or in which the body is reached through one more test with about 50 percent
+that is folded later. Without one, more spellings of the circle test are not worth an attempt.

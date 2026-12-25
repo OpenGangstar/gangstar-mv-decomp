@@ -1,6 +1,6 @@
 // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
 // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
-// candidate (attempt 12) added.
+// candidate (attempt 22) added.
 //
 // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
 // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
@@ -820,12 +820,12 @@ inline const T& min(const T& a, const T& b)
 // copies move its 9 data bytes only.
 struct SCollisionVertexIndex {
     SCollisionVertexIndex(unsigned short a, unsigned short b, unsigned short c, unsigned short d, bool up)
-        : facesUp(up)
     {
         indices[0] = a;
         indices[1] = b;
         indices[2] = c;
         indices[3] = d;
+        facesUp = up;
     }
     ~SCollisionVertexIndex() {}
     unsigned short indices[4];                 // +0
@@ -1301,36 +1301,35 @@ void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompi
                         point = p;
                     }
                 }
-                if (other == 0xffff)
-                    continue;
-
-                // Barycentric coordinates of the corner: the quad is convex when exactly one
-                // of them is negative.
-                const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
-                const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * scale;
-                const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * scale;
-                const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * scale;
-                if (wa < -0.01f) {
-                    if (wb < 0.01f || wc < 0.01f)
-                        continue;
-                    id = ic;
-                    d = c;
-                    ic = other;
-                    c = point;
-                } else if (wb < -0.01f) {
-                    if (wa < 0.01f || wc < 0.01f)
-                        continue;
-                    id = other;
-                    d = point;
-                } else if (wc < -0.01f) {
-                    if (wb < 0.01f || wa < 0.01f)
-                        continue;
-                    id = ic;
-                    d = c;
-                    ic = ib;
-                    c = b;
-                    ib = other;
-                    b = point;
+                if (other != 0xffff) {
+                    // Barycentric coordinates of the corner: the quad is convex when exactly one
+                    // of them is negative.
+                    const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
+                    const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * scale;
+                    const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * scale;
+                    const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * scale;
+                    if (wa < -0.01f) {
+                        if (!(wb < 0.01f || wc < 0.01f)) {
+                            id = ic;
+                            d = c;
+                            ic = other;
+                            c = point;
+                        }
+                    } else if (wb < -0.01f) {
+                        if (!(wa < 0.01f || wc < 0.01f)) {
+                            id = other;
+                            d = point;
+                        }
+                    } else if (wc < -0.01f) {
+                        if (!(wb < 0.01f || wa < 0.01f)) {
+                            id = ic;
+                            d = c;
+                            ic = ib;
+                            c = b;
+                            ib = other;
+                            b = point;
+                        }
+                    }
                 }
                 if (id != 0xffff)
                     break;

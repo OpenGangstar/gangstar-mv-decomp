@@ -1,5 +1,23 @@
 # CharacterSFXManager::triggerAnimationMapSound (0x36cd08, 160 B)
 
+## Update 2026-12-25: matched (r34-w5, attempts 10 to 12, 12 in total)
+
+`tu-character-sfx-manager`, all 17 functions EXACT with `tryunit`. The older sections below are history; the sources they name are in Git history.
+
+| Attempt | Forward loop | Result |
+| --- | --- | --- |
+| 10 | `int entered` set to 1 in both hit cases, then `if (entered > 0)` | 160 bytes, 7 instructions, the bytes of attempt 7 |
+| 11 | `if (previousFrame >= frame) { const bool starting = previousFrame == 0 && frame == 0; if (!starting) continue; }`, then the compare with `currentFrame` | 160 bytes, one compare differs (operand order at +0x34) |
+| 12 | as 11, with `bool starting = false; if (...) starting = true;` | exact |
+
+- Retail's register order needs the compare with `currentFrame` to weigh about 75 percent of the loop body instead of 62.5 percent (the sums of round 29).
+- In attempt 11 the flag covers only the start condition. The compare has two incoming edges at the time of the estimates, 50 percent straight from the first test and
+  half of the other 50 percent through the flag, so 75 percent. Jump threading removes the flag, and the block keeps its frequency because it cannot merge with the old test block.
+- In attempt 10 the flag covers the whole condition. The compare gets 73 percent at first, but the threaded test block has the frequency of its first incoming
+  edge (50 percent) and takes the compare in when the two are merged.
+- The `const bool` form makes one SSA name more than the plain flag. The copy of the backward loop's first round takes its names from the released ones, and with the extra name the
+  copied trigger frame gets a lower version than `currentFrame`, which swaps that compare.
+
 Symbol: `_ZNK19CharacterSFXManager24triggerAnimationMapSoundEP9Characteriiib`. Status: nonmatching after 6 attempts (got-tools-v3.1, GCC 4.4.0, standard Miami GOT flags).
 
 The best source is `CharacterSFXManagerAnimationMap.cpp`. It is the same size as retail (160/160 B) with 112 non-relocation byte differences. The semantics, the GOT use (`gPhonePerf` +3) and the prologue match retail. The entry block matches up to the `wrapped` test.

@@ -111,3 +111,19 @@ known between `dom1` and `dom2`, with a frequency of about 26 on the path of the
 - Redundant tests and different test order do not change when the constants become known.
 
 Next step: a nested clamp in which a constant temporary is stored in the join block.
+
+## Round 34 (r34-w4, 2026-12-25): no form compiled
+
+Form 5 was rebuilt unchanged with dumps: 468/464 bytes, 138 different, and all call targets agree with retail. Every float test in the profile dump is at 50 percent; GCC first stores
+the result of a soft-float compare in a bool, so the heuristic for compares with 0 and 1 does not apply either.
+
+A second way to get the late constants was worked out from the pass order (not compiled). If `volume` is still a memory variable until the PRE pass, with one store in each of three arms
+(0, the plain value, 1), then neither `vrp1` nor `dom1` sees the constants, PRE makes one PHI of the three, and `dom2` threads 0 and 1. The path of the plain value then keeps 26.
+The three stores must go straight to the join: with `volume = min_(volume, 1.0f)` in the `else` arm there are two joins, and the constant 1 is not threaded.
+What is missing is a reason for `volume` to stay in memory. An address passed to an inline function does not do it, because the pass that runs right after late inlining turns
+the variable into a register again. A struct does not do it either, because scalar replacement runs directly before `dom1`. Only an address in a PHI (as in `min_` and `max_`) survives,
+and no natural statement with such an address was found.
+
+Other tools checked: redundant tests and helpers that are inlined late move the share of the plain value only through the probability of `volume < 1`, which must be above 50 percent;
+an early return gives 39 percent there. The registers follow from the frequency.
+Attempts of this visit: none.

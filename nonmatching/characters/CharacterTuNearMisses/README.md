@@ -10,8 +10,8 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 584 / 588 | 257, see round 33 (r33-w2) | 18 |
-| `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see rounds 32 and 33 | 12 |
+| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 588 / 588 | 23, see round 34 (r34-w2) | 24 |
+| `pollForCover()` | 0x311734 | 2616 / 2616 | 442, see round 34 | 18 |
 
 ## Remaining differences
 
@@ -23,8 +23,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   the closest vehicle in sl and spills the offset of `tagger` (0x114); ours spills the closest vehicle.
   The code after the loop differs as a result. Two inline type queries are needed to avoid a range check.
 - `canMoveInCover`: matched in round 29, see `docs/matches/Character-canMoveInCover-research.md`. Leave its declarations out of `declarations-6.patch`.
-- `roundCorner`: comparing with `vector3df()` through an inline `operator==` and using the shared vector
-  operators gives the same bytes as `../CharacterRoundCorner.cpp`. That is its fifth attempt.
+- `roundCorner`: matched in round 34, see `docs/matches/Character-roundCorner-research.md`.
 - `collisionWithVehicle`: matched in round 29, see `docs/matches/CharacterCollisionWithVehicle-research.md`. Leave its declarations out of the patches.
 - `updatePhysic`: matched in round 29, see `docs/matches/CharacterUpdatePhysic-research.md`. Leave its declarations out of the patches.
 - `onAnimationEnd`: matched in round 31, see `docs/matches/CharacterOnAnimationEnd-research.md`.
@@ -359,3 +358,70 @@ The saved form was rebuilt with dumps: 2620 / 2616, 1068 differing, and all 102 
 - The nested character test, which is needed for the debug blocks, raises the later blocks a little and so does not lower the sum.
 
 No single known form reaches the range, so nothing was compiled.
+
+## Round 34 (r34-w2)
+
+### `getClosestVehicleFrom` (6 attempts, total 24, parked: retail's size and block order, 23 bytes left)
+
+`getClosestVehicleFrom.patch` now holds attempt 24 and applies to `Character.cpp` directly: 588 / 588, 23 bytes differ. Its call targets agree with retail. Form 18 was
+rebuilt unchanged first (584, 257). The helpers `mayTakePoliceVehicle` and `isUnusedOrOwn` are inferred, like `getType()`, `isLastVehicle()` and the local `driver`.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 19 | 18 with the police test as `if (!isCop(this) || isCop(car)) {distance block}` | 596 | 451 |
+| 20 | 18 with that test in a helper: `if (!isCop(this)) return true; return isCop(car);` | 596 | 450 |
+| 21 | 18 with `vector3df offset; offset = ...;` in front of the distance, to hide the call from the call estimate | 584 | 257 (identical bytes) |
+| 22 | 18 with the helper as `if (isCop(this)) { if (isCop(car)) {} else return false; } return true;` | 588 | 32 |
+| 23 | 22 with the first conditions as `if (dead or ...) continue;` and separate tests of `isCop(this)` and `ignoreOwn` | 604 | 440 |
+| 24 | 22 with `(!m_body or last)` as a helper with `return false` first, and separate tests of `isCop(this)` and `ignoreOwn` | 588 | 23 |
+
+What the dumps show:
+
+- **The `isCop` branch is solved.** A joined test that is threaded keeps its old block for the target of the first incoming edge, with that edge's frequency only. The other target gets a copy
+  with the sum. With `return false` first, the distance block gets the sum (402, or 342 with separate tests). Forms 19 and 20 give it 68 and 136, too low for retail's registers. Form 21 fails because the
+  constructor's label is the first thing in its block after dead code removal, so the call is still visible.
+- **Slot of `ignoreOwn`** (sp+40): the spilled values lie in order of falling frequency from sp+40 on. The two temporaries of the distance (3 references each) must stay below `ignoreOwn`, so the
+  distance block needs about 360 or less. Separate tests of `isCop(this)` and `ignoreOwn` give 342.
+- **Left over: the block of the first type test** (0x30ce5e). Its frequency decides the slot of the `s_type` offset. Retail has it at sp+52, between the temporaries and the `s_player` offset, so the
+  block needs about 80 to 200. It has 59 in form 22 (slot too high), 230 in form 24 (slot too low) and 128 in form 23.
+- **Reload registers** at 0x30ce88 to 0x30cf32 and 0x30cfde: retail's rotation is one step ahead there. The type test block uses three reload registers, so it probably stands at the end of the
+  instruction chain in retail, as a copy made by jump threading. Form 23 has that.
+- **Why form 23 fails:** the leftover block for the rejected vehicles keeps an outgoing probability of 0. The block that GCC splits off for `closest = car` then gets the missing 2116,
+  and `closest` takes r5 instead of sl. The other registers follow from that.
+
+Next form (not compiled): form 24 with all four first tests in one inline helper that has a separate `return false` for each and `return true` at the end. The type test block should become the copy with the sum (128).
+Check first in the optimized dump that the block with `closest = car` stays near 0. If it has about 2100 again, the rejected path needs one single edge into the joined test.
+
+### `pollForCover` (6 attempts, total 18, parked: retail's size, nearly all instructions)
+
+The saved source now holds attempt 18: 2616 / 2616, 442 differing bytes. With r4 and r5 exchanged, 1091 of 1171 instructions agree in order (attempt 9: 899 of 1171). Attempt 15 has fewer differing
+bytes (342), but its block order is wrong. The saved form of attempt 9 was rebuilt unchanged first. `toVector3d`, `getShapeInfo`, the flag `usable` and the early `state` are inferred.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 13 | 9 with the nested character test, `b2Vec2 half; half = ...`, the scaled normal of the debug line inside the constructor, and the code for `bestShape` in a member `setCover` | 2620 | 1945 |
+| 14 | 9 with the nested character test and the `half` of 13, the end of the debug line written per component, and edge, normal, point as the order of the best values | 2608 | 1115 |
+| 15 | 14 with an inline `toVector3d(normal)` for the debug line and the two results, and `outward` through `cross(1.0f, half)` | 2616 | 342 |
+| 16 | 15 with `if (count > 1 && bestShape)`, and `side = second - first; half(0.5f * side.x, 0.5f * side.y); outward(-half.y, half.x)` | 2616 | 1975 |
+| 17 | 16 with the whole search in an inline member that returns 0 or 2 | 400 | not inlined |
+| 18 (saved) | 16 with `int state = 0;`, the test of `bestShape` inside `if (count > 1)`, and `if (state == 0) resetCover();` after it | 2616 | 442 |
+
+Solved, seen in the listing:
+
+- The debug line needs `point + toVector3d(normal) * 100.0f`, with an inline function in place of a constructor call. Then there is no block boundary in the expression.
+- The polygon code needs a default constructed `side` that is assigned afterwards (both coordinates of the second corner are then read first), and an explicit constructor for `half` (this gives the order of the operands).
+- The second `isDebuggingCover()` test at the query box now stands after the reset blocks. `resetCover()` has 37 in form 18 instead of 21; it must have more than 35.
+
+Frequencies that retail needs (of 10000, from the slot table of the allocator and the block order simulator):
+
+- T, the block behind `if (bestShape)`: 78 to 89. Forms 9 to 15 have 116, form 16 has 68 and form 18 has 85. The spill slots follow from it: the shape (81) before the offset of `gDebugPlayerCover` (78), then the y of the best point (77).
+- In form 18 the x of the best point and both parts of the best normal have the same weight (57), and the lower pseudo number wins. The numbers run against the order of the declarations. Retail has the point
+  first, so **`bestPoint` should be declared after `bestNormal`**. This is not compiled.
+- H, the block of the height test: 2580 to 2720. Below that the shapes pointer (514) ranks above the values of the height test (H / 5). Above it the block of the vehicle speed test (+0x9ea in retail, after the polygon code) has more than
+  the block of `m_type == 1` with T = 85, and comes too early, as in form 18.
+- The uses of `this` weigh 4157 in form 18 and must weigh less than 4000. With H = C / 2 this gives C (the `isCovered()` test) between about 5160 and 5440, or 0.521 to 0.55 of the loop body (now 0.593 = 0.85 * 0.698).
+  Products of known estimates in that range: 0.85 * 0.85 * 0.73, 0.73 * 0.73, 0.85 * 0.899 * 0.698 and 0.698 * 0.784 (0.899 and 0.784 are the pointer estimate with the early return estimate). No source form for one of these is known.
+
+Left over besides these: the two slots of the hit position (28 and 44) are exchanged, and some reload registers, which probably follow from r4 and r5.
+
+Next form: form 18 with `bestPoint` declared after `bestNormal`, together with a form of the tests of the body and the info that gives one of the products above.

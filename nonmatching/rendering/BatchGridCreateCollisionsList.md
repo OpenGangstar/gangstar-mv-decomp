@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 16 attempts. The saved source is attempt 12; see the section of round 33 at the end.
+Status: nonmatching, 22 attempts. The saved source is attempt 22; see the section of round 34 at the end.
 
 | attempt | size | frame | instruction ratio | change |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ quad checks, as `break` does in attempts 2 and 4.
 ## For other functions of this unit
 
 - This function inlines `IBuffer::unmap` twice, so it is a second user of the kind that
-  BatchGridUpdateBillboards.md asks for.
+  docs/matches/UpdateBillboards-research.md asks for.
 - It owns `countcol`, which CreateCollisionCallbackWithSleep (0x2d65f4) needs in the unit's
   .bss before its own static.
 
@@ -86,7 +86,7 @@ branches inside the function.
 Still 4 of 6 attempts. No form was found that keeps the `break` and stops DOM from threading the outer test, so
 nothing was compiled for this function.
 
-- As the second user of `IBuffer::unmap` it confirms the cause named in BatchGridUpdateBillboards.md.
+- As the second user of `IBuffer::unmap` it confirms the cause named in docs/matches/UpdateBillboards-research.md.
 - The static initializer (0x2d41ac) and the matched functions need this function at retail's size (4840 bytes) before
   `countcol` can stand in the unit's `.bss`. See BatchGridStaticInitializer.md.
 
@@ -212,3 +212,75 @@ in 28 percent of the cases together with a test of `id` at 50 percent would fit.
 spelling that was probed (direct, inline helper, member function, bool, int, short), so no source for these two numbers is known.
 
 Next step: find what gives `other == 0xffff` and `id == 0xffff` these estimates. One attempt of this visit was left unused, because no form was justified.
+
+## Round 34 (2026-12-25, r34-w1): attempts 17 to 22, twenty-two in total, parked
+
+The saved source is now attempt 22. Flags and counting are those of round 33. Attempt 12 was rebuilt with dumps first (4824 bytes, 3844 differ, 0.776 / 0.679).
+The byte counts by position say little here, because one block that stands elsewhere shifts everything behind it; the ratios and the block order are the better measure.
+
+| Attempt | Form | Size | Differing bytes | Ratios |
+|---|---|---|---|---|
+| 17 | attempt 12 with `facesUp` stored last in the constructor of `SCollisionVertexIndex`, nested ifs in place of the `continue`s, `while (id == 0xffff && j < count)`, `if (id == 0xffff) ++j;` | 4772 | 4593 | 0.448 / 0.591 |
+| 18 | attempt 17 with `bool isFound` outside the loop, `while (!isFound && j < count)`, `if (id != 0xffff) isFound = true; else ++j;` | 4892 | 4375 | 0.429 / 0.589 |
+| 19 | attempt 12 with `facesUp` last and `bool isFound = false; if (id != 0xffff) isFound = true; if (isFound) break;` at the end of the loop | 4840 | 4292 | 0.739 / 0.681 |
+| 20 | `for` with nested ifs, `isFound` set inside `if (other != 0xffff)`, `if (isFound) break;` reached in every round | 4864 | 4309 | 0.743 / 0.603 |
+| 21 | attempt 20 with `isFound = false` in explicit `else` arms, so that the found edge comes first at the join | 4864 | 4319 | 0.699 / 0.643 |
+| 22 | nested ifs without a flag, `if (id != 0xffff) break;` as the last statement, reached in every round | 4868 | 4336 | 0.854 / 0.718 |
+
+The two differences in the call targets are explained:
+
+- Retail has two `memcpy` calls and the saved form had one, because retail stores `facesUp` after the four indices. With `facesUp` stored first, the ends of the two arms
+  (`true` and `false`) were identical and the compiler merged them. With `facesUp` last, both calls are there (358 calls in retail and in ours).
+- The other name is only that of our stand-in. `insertVertexIndexOverflow` stands for retail's local clone
+  `_ZNSt6vectorI21SCollisionVertexIndex13GameAllocatorIS0_EE22_M_insert_overflow_auxEPS0_RKS0_RKSt12__false_typejb.clone.21` (0x2cf859, 196 bytes).
+  A match has to map it as a local extra.
+
+Confirmed causes:
+
+- The estimate for leaving the loop is 9 percent divided by the number of exits. Retail's header frequency needs both exits to be reached in every round. The `continue`s of
+  attempt 12 went around the second exit and gave 137. This was the open question of round 33; `other == 0xffff` and `id == 0xffff` need no unusual estimates.
+- A flag is wrong: its test is threaded completely in vrp1, which leaves the latch (attempt 20) or the found path (attempt 21) with the wrong frequency.
+- In attempt 22 the inner loop, the quad branch and the angle loop have retail's block order.
+
+What still differs:
+
+- One block stands in the wrong place, and it moves the tail. Retail has the block at 0x2d1b66 (from the test `i < count - 1` to the test of `ib`, `ic` and `ia` for their minimum and
+  maximum) end with a jump to 0x2d26f8. Ours falls through, and the whole triangle branch follows it. The block order simulator (exact on attempts 20 to 22) gives retail's order
+  in all 87 neighbouring pairs that were checked when that block has frequency 0, the exit from the latch 4 and the block at 0x2d26f8 4. Attempt 22 has 4, 4 and 8. The 8 arises
+  when vrp2 threads the join of the test `id != 0xffff` behind the loop. In all dumps looked at (attempts 12 and 19 to 22), the block that is kept there has the frequency of the
+  first edge into the join, which is the edge from `i < count - 1` (8). The exit from the latch has 4. That the first edge decides is an observation, not read from the compiler's source.
+- `j` is stored too early. Retail stores `i + 1` at 0x2d1bce, after `center` and directly before `j < count`. Ours stores it before `i < count - 1`.
+- Registers and stack slots differ, and the order in which the variables of the outer loop are set to zero differs (0x2d169a to 0x2d16a6).
+
+Next step: `int j;` without a value before the test `i < count - 1`, and `for (j = i + 1; j < count; ++j)` behind `center`. The place of the store in retail supports this directly. Then look
+at the order of the edges into the join of `id != 0xffff`: the exit from the loop has to come before the edge from `i < count - 1`.
+
+### Use as an open extra
+
+Attempt 19 is kept as `BatchGridCreateCollisionsList-form19.patch`, a change to the saved source. It is further from retail than attempt 22, but it has exactly retail's size (4840 bytes) and puts
+`countcol` at offset 4 of the section anchor. As an open extra of `tu-batch-grid` it could unblock updateBillboards (0x2d1084), CreateCollisionCallbackWithSleep (0x2d65f4) and the static initializer
+(0x2d41ac). This was not tried in round 34: the six attempts were used, and compiling an earlier form again counts as one. The size has to be checked again
+in today's unit, whose class views differ from those of the copy.
+
+## Open extra in `tu-batch-grid` (r34-w1, 2026-12-25): no attempt, still twenty-two in total
+
+Form 19 now stands in `src/game/rendering/CCustomBatchGridSceneNode.cpp` at the function's retail place, as an open extra. It does not match and earns no credit. The saved source
+in this folder is still attempt 22, which is the start for further work on the function itself.
+
+In today's unit form 19 has 4832 bytes instead of 4840. The final GIMPLE is the same as in the old copy; two values change places between r8 and sl. The RTL pass
+gcse1 walks its expression table in the order of the hash buckets, and `i + 1` now comes before `ivtmp + 6`. The bucket contains the register number, and the number of
+`ivtmp` is 7 lower than in the old copy, because ivopts reserves registers for each multiplication cost that it looks up for the first time, and other functions of the
+unit now do that first. A register number at least 5 higher restores the old order.
+
+Two compiles were made that only try to restore the size, of the six allowed:
+
+| Compile | Change to form 19 | Size |
+|---|---|---|
+| 1 | the four `getLength()` calls written out as `sqrt` of `getLengthSQ()` | 4832 |
+| 2 | one variable `value` for `side`, `scale` and `angle`, and one `k` for both loops (compile 1 undone) | 4840 |
+
+In compile 2 each reuse of a variable gives one more register with a number below that of `ivtmp`, five in all. The two shared variables are not derived from
+the listing. Do not take them as evidence for the retail source.
+
+Of the bindings that it uses, only `__aeabi_uidiv`, `__aeabi_f2d`,
+`__aeabi_d2f`, `__aeabi_fcmpgt`, `memmove`, `sqrt` and `sqrtf` have no proven user in the unit; they are listed in `open_extras`.

@@ -105,3 +105,23 @@ Round 32, 2026-12-25 (r32-w1): the saved form was rebuilt with the profile dump,
 total). In units of the first body block (3898) the condition for retail's register choice is `dot1 + dot3 + 2 * area > 2`. Ours is about
 1.97. All terms are fixed ratios of that block, so changing its frequency does not help. Only a lower chance of returning at the
 three dot product tests does: about 37 percent instead of 39, by a rough estimate. The known estimates give 39 (early return) or 29 (call). No form is known.
+
+## Round 34, 2026-12-25: one attempt, 12 in total, parked
+
+The saved form 11 was rebuilt unchanged with dumps in the present unit (it goes directly before
+`ContactListener::Add`): 1020 bytes, 227 marked lines in the aligned listing.
+
+- 12: form 11 with `vector3d::crossProduct` written with a named result, as round 21 proposed: the same bytes as form 11.
+  The late inlining has no effect here, so this proposal is closed.
+
+The allocator dump confirms the choice of rounds 29 and 32 (9336 / 15 against 12368 / 20) and shows a second way to the retail
+result besides the frequencies: the number of conflicts. One more pseudo that lives across both values gives 583 against
+589, and one conflict less for the components of p0 gives 651; both are retail's order. A conflict less for p0 follows if the
+last component of the two edges (cost 7128, 9 conflicts left, priority 792) is pushed before it, which needs 12 conflicts. The operand order
+of the cross product, of the squared length and of the edges already agrees with retail, so none of these can be changed.
+
+With the early-return estimate (39 percent) at all three dot product tests, the condition needs a chance of less than 46 percent for the
+test of the third vertex; the block order needs about 64. One of the tests at 29 percent would be enough. No source form is known for that.
+
+Tools checked: aligned listing, call targets, profile dump, allocator dump. Next step: a form with one more value that lives from the
+index loads to the area test without a stack slot of its own.

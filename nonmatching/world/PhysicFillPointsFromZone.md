@@ -1,5 +1,8 @@
 # PhysicAttributes::FillPointsFromZone research
 
+**Current state (round 34, 2026-12-25, 20 attempts in total):** the saved source is attempt 17: 932 bytes as in retail, 46
+different with relocation fields masked (attempt 10: 160 by the same count). See "Round 34" at the end.
+
 Inactive source for
 `_ZN16PhysicAttributes18FillPointsFromZoneEiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EE`
 (0x2aff18, 932 bytes). No credit. Uses the class views of PhysicAttributes.cpp.
@@ -150,3 +153,43 @@ A different order of the functions in the file does not settle this by itself.
 
 So the order should come right when ContactListener::Add and the other missing functions are in the unit. This is derived from the model
 and was not compiled. FillPointsFromZone cannot be matched before UpdateManagedBroadPhase or Persist.
+
+## Round 34 (r34-w7): attempts 15 to 20, 20 in total, parked at the limit of the visit
+
+The saved form 10 was rebuilt unchanged in the unit together with the saved forms of `UpdateManagedBroadPhase` and
+`ContactListener::Add`, with the real function statics in place of the `zone*Reserved` placeholders. The place of the statics is
+then right: `numContacts` is at anchor + 36 and the first guard at + 40, as in retail. This settles the open question of the rounds 29 to 31.
+"Different" counts bytes with relocation fields masked; "lines" are the marked lines of the aligned listing.
+
+| Attempt | Change against form 10 | Different | Lines |
+|---|---|---|---|
+| 10, rebuilt | | 160 | 153 |
+| 15 | the clamp written as `value > high ? high : (value < low ? low : value)` | 160 | 153 |
+| 16 | the clamp takes the high limit before the low one | 160 | 153 |
+| 17 (**kept**) | the start value set by `X = Y = Z = W = value` in a constructor | 46 | 79 |
+| 18 | a constructor that sets W, X, Y, Z in this order | 47 | 85 |
+| 19 | form 10 with a memberwise `quaternion::operator=` (X, Y, Z, W) | 214 | 285 |
+| 20 | form 10 with the returned rotation in a local before the assignment | 154 | 151 |
+
+Causes, confirmed by the listings and dumps:
+
+- **Most of the 160 bytes had one cause.** Retail keeps `rotation.W` in r6. The reload pass then does not use r6 as a
+  spill register, and its rotation (r1, r2, r3, r7) gives nearly all other registers. In form 10 W is in r0 and r6 joins the rotation.
+- W gets r6 when it is the last component that is loaded from the returned rotation, because the base register r6 ends there.
+  Scalar replacement copies the components in the reverse order of their first access in the function. Setting W first therefore gives the load order
+  X, Y, Z, W.
+- The earlier difference in the order of the zone limits was a consequence of the same register, not of the clamp: it is gone in form 17 with
+  the old clamp. The live range shrinking pass (`128t.lrs`) runs on this loop and moves the high limit to its first use in every form.
+- Retail's registers are X r3, Y ip, Z r0, W r6, and the zero is made in r3, so X is set first there. Form 17 has X r0, Y r2, Z ip, W r6 and the
+  zero in r6. Form 19 has X r3, Y ip, W r6 and the zero in r3, all as in retail, and only Z in r2 instead of r0.
+- The order of the stores into `info.rotation` in retail is that of form 10 (default copy), the order of the loads is that of form 19
+  (memberwise). So the two copies are probably not written in the same way.
+
+Remaining in form 17: the registers of X, Y and Z with the stores that follow from them, and fp and r9 exchanged between the index table and the
+position table (13e, 146, 170, 19e).
+
+Next step: a form that sets X, Y, Z, W in this order, loads the returned rotation as X, Y, Z, W and copies `info.rotation` with the default copy, for
+example the memberwise copy only for the returned value. Then the two table registers.
+
+Landing: `numContacts` needs `UpdateManagedBroadPhase` or `ContactListener::Persist` in the unit. Under the open extra rule
+(docs/BUILDING.md) one of them can be compiled uncredited, but only at its retail size (2788 or 6116 bytes; the saved forms have 2844 and 6108).

@@ -2,9 +2,7 @@
 // Reconstructed from Miami retail assembly (retail path sources/Utils). The
 // class views are partial: only the fields and virtual slots that the matched
 // functions use. Field names are inferred from use.
-// Not matched yet: CGameFactory::createMaterial.
-// setParamIfPresent<SColor> (called by the unmatched
-// CGameFactory::createMaterial) is kept_weak. The two factory D1s are
+// Every game function of the file is matched. The two factory D1s are
 // uncredited foreign COMDATs (retail keeps those in Application.cpp), and the
 // D2s, absent from retail, are discarded; `used` on the inline destructors
 // keeps the D2s in the form that the harness discards.
@@ -29,11 +27,130 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 extern "C" char* strstr(const char* text, const char* pattern);
 
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
+void GlitchFree(void* pointer);
 
 inline void* operator new(unsigned int size, const char* source, int line, int category)
 {
     return CustomAlloc(size, source, line, category);
 }
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT {
+    EMH_DEFAULT
+};
+}
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {};
+}
+}
+
+// The parts of STLport that the material map and the texture names use.
+namespace stlp_priv {
+template <class Traits> struct _Eq_traits {};
+}
+
+namespace std {
+template <class T> struct char_traits {};
+template <class T> struct less {};
+template <class T> class allocator {};
+
+template <class A, class B> struct pair {
+    typedef A first_type;
+
+    pair(const A& first, const B& second) : first(first), second(second) {}
+    ~pair();
+
+    A first;
+    B second;
+};
+
+template <class First, class Second, class Predicate>
+First search(First first, First last, Second patternFirst, Second patternLast, Predicate predicate);
+
+template <class C, class Traits, class Alloc>
+class basic_string {
+public:
+    static const unsigned int npos = ~0u;
+
+    basic_string(const C* text)
+    {
+        endOfStorage = buffer.staticBuffer + 16;
+        finish = buffer.staticBuffer;
+        _M_range_initialize(text, text + __builtin_strlen(text));
+    }
+
+    basic_string(const basic_string& other)
+    {
+        endOfStorage = buffer.staticBuffer + 16;
+        finish = buffer.staticBuffer;
+        _M_range_initialize(other.begin(), other.finish);
+    }
+
+    ~basic_string()
+    {
+        if (endOfStorage != buffer.staticBuffer + 16 && buffer.start != 0)
+            GlitchFree(buffer.start);
+    }
+
+    basic_string& operator=(const basic_string& other)
+    {
+        if (&other != this)
+            _M_assign(other.begin(), other.finish);
+        return *this;
+    }
+
+    basic_string& operator=(const C* text)
+    {
+        _M_assign(text, text + __builtin_strlen(text));
+        return *this;
+    }
+
+    const C* begin() const
+    {
+        return endOfStorage == buffer.staticBuffer + 16 ? buffer.staticBuffer : buffer.start;
+    }
+
+    unsigned int size() const
+    {
+        C* last = finish;
+        const C* first = begin();
+        return last - first;
+    }
+
+    unsigned int find(const C* text, unsigned int position = 0) const
+    {
+        return find(text, position, __builtin_strlen(text));
+    }
+
+    unsigned int find(const C* text, unsigned int position, unsigned int count) const
+    {
+        const unsigned int length = finish - begin();
+        if (position >= length || position + count > length)
+            return npos;
+        const C* result = search(begin() + position, static_cast<const C*>(finish), text, text + count,
+                                 stlp_priv::_Eq_traits<Traits>());
+        return result != finish ? result - begin() : npos;
+    }
+
+private:
+    void _M_range_initialize(const C* first, const C* last);
+    basic_string& _M_assign(const C* first, const C* last);
+
+    union {
+        C* start;
+        C staticBuffer[16];
+    } buffer;         // +0
+    C* finish;        // +16
+    C* endOfStorage;  // +20
+};
+
+template <class C, class Traits, class Alloc>
+bool operator<(const basic_string<C, Traits, Alloc>& left, const basic_string<C, Traits, Alloc>& right);
+}
+
+typedef std::basic_string<char, std::char_traits<char>,
+                          glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > MaterialName;
 
 namespace boost {
 template <bool B, class T = void>
@@ -47,6 +164,7 @@ struct enable_if : public enable_if_c<Cond::value, T> {
 template <class T>
 class intrusive_ptr {
 public:
+    intrusive_ptr() : px(0) {}
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
     {
         if (px)
@@ -75,6 +193,10 @@ public:
     }
     T* operator->() const { return px; }
     T* get() const { return px; }
+
+    // boost's safe bool.
+    typedef T* intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
 
 private:
     T* px;
@@ -119,13 +241,21 @@ class IVideoDriver;
 class CMaterialVertexAttributeMap;
 
 class ITexture : public IReferenceCounted {
+public:
+    const MaterialName& getName() const { return name; }
+
+private:
+    int unknown8;
+    MaterialName name; // +0x0c
 };
 
 enum E_SHADER_PARAMETER_TYPE {
+    ESPT_TEXTURE = 2,
     ESPT_COLOR_5 = 5,
     ESPT_COLOR_6 = 6,
     ESPT_COLOR_7 = 7,
-    ESPT_COLOR_8 = 8
+    ESPT_COLOR_8 = 8,
+    ESPT_FLOAT_10 = 10
 };
 
 struct SColor {
@@ -171,9 +301,20 @@ inline void intrusive_ptr_add_ref(CMaterialRenderer* renderer)
     ++renderer->referenceCount;
 }
 
-void intrusive_ptr_add_ref(CMaterial* material);
+inline void intrusive_ptr_add_ref(CMaterial* material)
+{
+    ++material->referenceCount;
+}
 void intrusive_ptr_release(CMaterial* material);
 }
+}
+
+// Emitted by another translation unit.
+namespace boost {
+template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+}
+
+namespace glitch {
 
 namespace scene {
 class IMesh : public IReferenceCounted {
@@ -527,10 +668,181 @@ glitch::scene::ISceneNode* CLightFactory::createScene(const glitch::collada::CCo
     return glitch::collada::CColladaFactory::createScene(database);
 }
 
+// The parts of STLport's map that the global material map uses.
+namespace stlp_priv {
+
+struct _Rb_tree_node_base {
+    char color;
+    _Rb_tree_node_base* parent;
+    _Rb_tree_node_base* left;
+    _Rb_tree_node_base* right;
+};
+
+template <class P> struct _Select1st {};
+template <class P> struct _MapTraitsT {};
+
+template <class Value>
+struct _Rb_tree_node : public _Rb_tree_node_base {
+    Value value; // +16
+};
+
+template <class Value> struct _ConstMapTraitsT;
+
+struct _Rb_tree_base_iterator {
+    explicit _Rb_tree_base_iterator(_Rb_tree_node_base* node) : node(node) {}
+
+    _Rb_tree_node_base* node;
+};
+
+template <class Value, class Traits>
+struct _Rb_tree_iterator : public _Rb_tree_base_iterator {
+    typedef _Rb_tree_iterator<Value, _MapTraitsT<Value> > iterator;
+    typedef _Rb_tree_iterator<Value, _ConstMapTraitsT<Value> > const_iterator;
+
+    explicit _Rb_tree_iterator(_Rb_tree_node_base* node) : _Rb_tree_base_iterator(node) {}
+    _Rb_tree_iterator(const iterator& other) : _Rb_tree_base_iterator(other.node) {}
+
+    Value& operator*() const { return static_cast<_Rb_tree_node<Value>*>(node)->value; }
+    bool operator==(const_iterator other) const { return node == other.node; }
+    bool operator!=(const_iterator other) const { return node != other.node; }
+};
+
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+class _Rb_tree {
+public:
+    typedef _Rb_tree_iterator<Value, Traits> iterator;
+
+    _Rb_tree()
+    {
+        _M_header.parent = 0;
+        _M_header.left = &_M_header;
+        _M_header.right = &_M_header;
+        _M_header.color = 0;
+        _M_node_count = 0;
+    }
+
+    void _M_erase(_Rb_tree_node_base* node);
+    iterator insert_unique(iterator position, const Value& value);
+
+    static const Key& key(_Rb_tree_node_base* node)
+    {
+        return static_cast<_Rb_tree_node<Value>*>(node)->value.first;
+    }
+
+    iterator end() { return iterator(&_M_header); }
+
+    _Rb_tree_node_base* lowerBound(const Key& wanted)
+    {
+        _Rb_tree_node_base* bound = &_M_header;
+        _Rb_tree_node_base* node = _M_header.parent;
+        while (node != 0) {
+            if (!(key(node) < wanted)) {
+                bound = node;
+                node = node->left;
+            } else {
+                node = node->right;
+            }
+        }
+        return bound;
+    }
+
+    _Rb_tree_node_base* findNode(const Key& wanted)
+    {
+        _Rb_tree_node_base* bound = &_M_header;
+        _Rb_tree_node_base* node = _M_header.parent;
+        while (node != 0) {
+            if (!(key(node) < wanted)) {
+                bound = node;
+                node = node->left;
+            } else {
+                node = node->right;
+            }
+        }
+        if (bound != &_M_header) {
+            if (wanted < key(bound))
+                bound = &_M_header;
+        }
+        return bound;
+    }
+
+    iterator find(const Key& wanted) { return iterator(findNode(wanted)); }
+
+    void clear()
+    {
+        if (_M_node_count != 0) {
+            _M_erase(_M_header.parent);
+            _M_header.left = &_M_header;
+            _M_header.parent = 0;
+            _M_header.right = &_M_header;
+            _M_node_count = 0;
+        }
+    }
+
+private:
+    _Rb_tree_node_base _M_header;   // +0
+    unsigned int _M_node_count;     // +16
+    Compare _M_key_compare;         // +20
+};
+
+}
+
+namespace std {
+template <class Key, class T, class Compare, class Alloc> class map {
+public:
+    typedef pair<const Key, T> value_type;
+
+private:
+    typedef stlp_priv::_Rb_tree<Key, Compare, value_type, stlp_priv::_Select1st<value_type>,
+                                stlp_priv::_MapTraitsT<value_type>, Alloc> _Rep_type;
+
+public:
+    typedef typename _Rep_type::iterator iterator;
+
+    map() {}
+    // Library code; the static initializer takes its address.
+    ~map();
+    void clear() { _M_t.clear(); }
+    iterator end() { return _M_t.end(); }
+    iterator find(const Key& key) { return _M_t.find(key); }
+    iterator insert(iterator position, const value_type& value)
+    {
+        return _M_t.insert_unique(position, value);
+    }
+
+    template <class K> T& operator[](const K& key)
+    {
+        iterator entry(_M_t.lowerBound(key));
+        if (entry == end() || key < (*entry).first)
+            entry = insert(entry, value_type(key, T()));
+        return (*entry).second;
+    }
+
+private:
+    _Rep_type _M_t;
+};
+}
+
+typedef std::pair<const MaterialName, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialEntry;
+typedef std::map<MaterialName, boost::intrusive_ptr<glitch::video::CMaterial>, std::less<MaterialName>,
+                 std::allocator<MaterialEntry> > MaterialMap;
+
+extern MaterialMap mapTexMat;
+
 // GCC emits the functions from here to GetFactoryFromName in the reverse order. This source order
 // gives the string literals and the two name arrays the order that they have in retail.
 
 enum { ESAMPLER_TEXTURE = 11 };
+
+// The test never fails where it is used and leaves no instruction. It keeps the setParameter call
+// out of the first block of its branch, so GCC does not predict the branch by that call. Inferred:
+// only the registers of CGameFactory::createMaterial show it.
+template <class T>
+inline T* checkedPointer(T* pointer)
+{
+    if (!pointer)
+        return 0;
+    return pointer;
+}
 
 // Builds the material with glitch's collada factory. With dynamic lights
 // enabled, switches it to the "fog+lighting" technique when the renderer has
@@ -546,7 +858,7 @@ void setParamIfPresent(boost::intrusive_ptr<glitch::video::CMaterial>& material,
 {
     unsigned short id = material->renderer->getParameterID(type, 0);
     if (id != 0xffff)
-        material->setParameter(id, 0, value);
+        checkedPointer(material.operator->())->setParameter(id, 0, value);
 }
 
 template void setParamIfPresent<glitch::video::SColor>(
@@ -662,6 +974,72 @@ boost::intrusive_ptr<glitch::video::CMaterialRenderer> CGameFactory::createMater
     }
 }
 
+static const char kNoTexture[] __attribute__((section(".rodata._ZL10kNoTexture"))) =
+    "*NOTEX*";
+
+// Materials are shared by texture name. A new material is built by glitch's collada factory;
+// unless one of its textures is a transparent one, its texture, two colours and a float
+// parameter are set, and with dynamic lights it switches to the "fog+lighting" technique.
+boost::intrusive_ptr<glitch::video::CMaterial> CGameFactory::createMaterial(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root)
+{
+    MaterialName name(kNoTexture);
+    const char* transparentNames[] = {kAlphaBlend, kGlowEffects, kWater};
+
+    for (int i = 0; i < material->getParameterCount(); ++i) {
+        glitch::collada::SEffectParameter& parameter = material->parameters[i];
+        if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
+            boost::intrusive_ptr<glitch::video::ITexture> texture((*parameter.image)->source->texture);
+            if (texture) {
+                name = texture->getName();
+                if (name.size() == 0)
+                    name = kNoTexture;
+            }
+        }
+    }
+
+    if (mapTexMat.find(name) != mapTexMat.end())
+        return mapTexMat[name];
+
+    boost::intrusive_ptr<glitch::video::CMaterial> result =
+        glitch::collada::CColladaFactory::createMaterial(database, driver, material, root);
+    bool transparent = false;
+    for (int i = 0; i < material->getParameterCount(); ++i) {
+        glitch::collada::SEffectParameter& parameter = material->parameters[i];
+        if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
+            glitch::video::ITexture* image = (*parameter.image)->source->texture;
+            boost::intrusive_ptr<glitch::video::ITexture> texture(image);
+            if (texture.get()) {
+                const MaterialName& textureName = texture->getName();
+                for (int j = 0; j < 3; ++j) {
+                    if (textureName.find(transparentNames[j]) != MaterialName::npos) {
+                        transparent = true;
+                        break;
+                    }
+                }
+            }
+            if (!transparent) {
+                setParamIfPresent(result, glitch::video::ESPT_TEXTURE, texture);
+                setParamIfPresent(result, glitch::video::ESPT_COLOR_6,
+                                  glitch::video::SColor(255, 255, 255, 255));
+                setParamIfPresent(result, glitch::video::ESPT_COLOR_5,
+                                  glitch::video::SColor(255, 255, 255, 255));
+                setParamIfPresent(result, glitch::video::ESPT_FLOAT_10, 0.5f);
+            }
+        }
+    }
+
+    if (gUseDynamicLights && !transparent) {
+        const unsigned char technique = result->renderer->getTechniqueID("fog+lighting");
+        if (technique != 0xff)
+            result->technique = technique;
+    }
+    boost::intrusive_ptr<glitch::video::CMaterial>& entry = mapTexMat[name];
+    boost::intrusive_ptr<glitch::video::CMaterial>(result).swap(entry);
+    return result;
+}
+
 // On phones that are not in low-performance mode, effects for car textures and Johnny's character
 // that bind two or three samplers get the "CarEnvMap" effect from ./car_env_mat_iphone3g.bdae
 // instead. glitch's collada factory builds every other effect.
@@ -741,94 +1119,7 @@ boost::intrusive_ptr<glitch::collada::IMesh> CLightFactory::createMorph(
     return new (gameFactorySource, 256, 1) CCarMorphingMesh(database, driver, *controller, root);
 }
 
-// map::clear() on the global material map, inlined.
-namespace glitch {
-namespace memory {
-enum E_MEMORY_HINT {
-    EMH_DEFAULT
-};
-}
-namespace core {
-template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {};
-}
-}
-
-namespace std {
-template <class T> struct char_traits {};
-template <class T> struct less {};
-template <class T> class allocator {};
-template <class A, class B> struct pair {
-    typedef A first_type;
-};
-template <class C, class Traits, class Alloc> class basic_string {};
-}
-
-namespace stlp_priv {
-
-struct _Rb_tree_node_base {
-    char color;
-    _Rb_tree_node_base* parent;
-    _Rb_tree_node_base* left;
-    _Rb_tree_node_base* right;
-};
-
-template <class P> struct _Select1st {};
-template <class P> struct _MapTraitsT {};
-
-template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
-class _Rb_tree {
-public:
-    _Rb_tree()
-    {
-        _M_header.parent = 0;
-        _M_header.left = &_M_header;
-        _M_header.right = &_M_header;
-        _M_header.color = 0;
-        _M_node_count = 0;
-    }
-    void _M_erase(_Rb_tree_node_base* node);
-
-    void clear()
-    {
-        if (_M_node_count != 0) {
-            _M_erase(_M_header.parent);
-            _M_header.left = &_M_header;
-            _M_header.parent = 0;
-            _M_header.right = &_M_header;
-            _M_node_count = 0;
-        }
-    }
-
-private:
-    _Rb_tree_node_base _M_header;   // +0
-    unsigned int _M_node_count;     // +16
-    Compare _M_key_compare;         // +20
-};
-
-}
-
-namespace std {
-template <class Key, class T, class Compare, class Alloc> class map {
-public:
-    typedef pair<const Key, T> value_type;
-
-    map() {}
-    // Library code; the static initializer takes its address.
-    ~map();
-    void clear() { _M_t.clear(); }
-
-private:
-    stlp_priv::_Rb_tree<Key, Compare, value_type, stlp_priv::_Select1st<value_type>,
-                        stlp_priv::_MapTraitsT<value_type>, Alloc> _M_t;
-};
-}
-
-typedef std::basic_string<char, std::char_traits<char>,
-                          glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > MaterialName;
-typedef std::pair<const MaterialName, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialEntry;
-typedef std::map<MaterialName, boost::intrusive_ptr<glitch::video::CMaterial>, std::less<MaterialName>,
-                 std::allocator<MaterialEntry> > MaterialMap;
-
+// The global material map.
 MaterialMap mapTexMat;
 
 void ClearMapTexMat()

@@ -1,0 +1,73 @@
+--- a/BatchGridCreateCollisionsList.cpp
++++ b/BatchGridCreateCollisionsList.cpp
+@@ -1301,37 +1301,41 @@
+                         point = p;
+                     }
+                 }
+-                if (other != 0xffff) {
+-                    // Barycentric coordinates of the corner: the quad is convex when exactly one
+-                    // of them is negative.
+-                    const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
+-                    const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * scale;
+-                    const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * scale;
+-                    const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * scale;
+-                    if (wa < -0.01f) {
+-                        if (!(wb < 0.01f || wc < 0.01f)) {
+-                            id = ic;
+-                            d = c;
+-                            ic = other;
+-                            c = point;
+-                        }
+-                    } else if (wb < -0.01f) {
+-                        if (!(wa < 0.01f || wc < 0.01f)) {
+-                            id = other;
+-                            d = point;
+-                        }
+-                    } else if (wc < -0.01f) {
+-                        if (!(wb < 0.01f || wa < 0.01f)) {
+-                            id = ic;
+-                            d = c;
+-                            ic = ib;
+-                            c = b;
+-                            ib = other;
+-                            b = point;
+-                        }
+-                    }
++                if (other == 0xffff)
++                    continue;
++
++                // Barycentric coordinates of the corner: the quad is convex when exactly one
++                // of them is negative.
++                const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
++                const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * scale;
++                const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * scale;
++                const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * scale;
++                if (wa < -0.01f) {
++                    if (wb < 0.01f || wc < 0.01f)
++                        continue;
++                    id = ic;
++                    d = c;
++                    ic = other;
++                    c = point;
++                } else if (wb < -0.01f) {
++                    if (wa < 0.01f || wc < 0.01f)
++                        continue;
++                    id = other;
++                    d = point;
++                } else if (wc < -0.01f) {
++                    if (wb < 0.01f || wa < 0.01f)
++                        continue;
++                    id = ic;
++                    d = c;
++                    ic = ib;
++                    c = b;
++                    ib = other;
++                    b = point;
+                 }
++                bool isFound = false;
+                 if (id != 0xffff)
++                    isFound = true;
++                if (isFound)
+                     break;
+             }
+         }

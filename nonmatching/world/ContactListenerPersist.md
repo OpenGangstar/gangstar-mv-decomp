@@ -1,5 +1,9 @@
 # ContactListener::Persist research
 
+**Current state (round 32, 2026-12-25, 13 attempts in total):** the patch holds attempt 13: 6108 bytes against
+6116, 4392 differing at equal offsets, 559 lines of the aligned diff against 1277 for the former best form
+(form 4). See "Round 32" at the end; the text up to there describes the older forms.
+
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN15ContactListener7PersistEPK14b2ContactPoint` (0x2aab18, 6116 bytes). No credit. The
 function is complete.
@@ -113,3 +117,55 @@ and was not compiled. FillPointsFromZone cannot be matched before UpdateManagedB
 
 The patch (same form, no attempt) was adapted to the present unit after the matches of `DestructibleInfo::update` and
 `~PhysicAttributes`; the round 30 conflicts are gone. It gives 6100 bytes against 6116, 4184 different.
+
+## Round 32 (r32-w12): six attempts, 8 to 13
+
+"Lines" are the lines of the aligned diff. The call targets agree with retail (305 calls, no different target).
+
+| Attempt | Change | Bytes | Differing | Lines |
+|---|---|---|---|---|
+| form 4, rebuilt | saved form unchanged | 6100 | 4184 | 1277 |
+| 8 | both wall conditions and the vehicle condition nested | 6176 | 4649 | 2288 |
+| 9 | walls as before with a null-safe predicate, vehicle condition nested | 6088 | 4474 | 1303 |
+| 10 | predicate with early return for null (true), collision tests nested | 6112 | 4472 | 1137 |
+| 11 | `!owner \|\| isClimbable(owner)`, predicate returns false early for null | 6108 | 4554 | 660 |
+| 12 | null flags in local variables, `Character::getBoundingBox` | 6120 | 4624 | 2576 |
+| 13 | as 11, with `Character::getBoundingBox` | 6108 | 4392 | 559 |
+
+Causes that the listings confirm:
+
+- **Vehicle part.** The tests of the shape and the vehicle stand in an outer `if`, the state of the character in an
+  inner one. The character then gets `fp` and 0.0f is loaded each time, as in retail.
+- **Vehicle collisions.** `if (!sensor && a && isVehicle(a)) { if (!sensor && b) { ... } }` in both directions. The
+  range 0x434 to 0x474 and 0x4ec to 0x534 has retail's instructions and order.
+- **Bounding box.** `getBoundingBox` is called through `Character`. GCC 4.4 uses one temporary for equal receiver
+  expressions; with the declaration in LevelObject the call overwrites the receiver of `TestRay`, which was
+  evaluated before it. An override in the class view of Character gives the second expression.
+- **Wall conditions, partly.** The type test must not get the 28 % of a comparison with a constant. When the
+  predicate returns the comparison as a value after an early return, the test gets 50 %.
+
+Remaining differences:
+
+1. The branches to 0x4c4 (second object missing or climbable). bbro must visit the block at 0x4c4 before the one at
+   0x72, but connect the block at 0x6c with 0x72. This needs equal probabilities for both edges at 0x6c, with the
+   block at 0x4c4 more frequent. In attempt 11 the edges are 1062 against 744, because the removed null test of
+   the predicate is subtracted on one side; in attempt 10 they are 875 against 1250. A call that disappears after the
+   estimates would give exactly this; small predicates are always inlined before them, up to nine callers tested.
+2. The first round-corner call, the counter increment and one `persistCollision` call (0x1068 to 0x10bc) and the first
+   rotor call (0x57e) stand at other places. Probably a consequence of 1.
+3. The spill slots 32 to 68 are exchanged, and the stores for the first ray in the vehicle part (0x2b0 to 0x2ea) have
+   another order.
+
+Falsified: null flags computed at the start (12), nested wall conditions (8).
+
+## Round 34 (r34-w7): no attempt used, 13 in total, parked
+
+Attempt 13 was rebuilt unchanged with dumps at commit `d1292551`, where the patch applies: 6108 bytes, 394 marked lines without
+the branches. It does not apply to the present source, because `ContactListener::Add` and shared class views are now in the unit.
+The first difference is still the branch at +0x5c, as described in round 32, and the spill slots 40 to 68 follow it. No new form
+of the wall condition is supported by the dumps.
+
+Two facts for the next visit: `ContactListener::Add` is matched and stands behind this function in the file, and a form of exactly 6116 bytes could
+be kept in the unit as an uncredited open extra (docs/BUILDING.md), which puts `numContacts` in its place for `FillPointsFromZone`.
+
+Tools checked: aligned listing and the block order dump. The simulator was not run again.

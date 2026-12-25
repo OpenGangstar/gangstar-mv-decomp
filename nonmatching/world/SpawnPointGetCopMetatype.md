@@ -107,3 +107,26 @@ for 0x5b and 0x5c would give 44 percent for cases 4 and 5 and also fit, but GCC 
 do not change the direct return edges. Next step: a source form that shares the random block between case 3 and the default without a constant return for 0x3d.
 
 Call targets of the saved form checked against retail on 2026-12-25: 1 of 1 agree.
+
+## Round 34 (r34-w3): saved form rebuilt with dumps, no new form, 9 in total
+
+164 of 164 bytes, 56 differ, and the call target agrees. The profile dump gives the reason for each estimate:
+
+| Test | Estimate | Made of |
+| --- | --- | --- |
+| case 3, `kind == 8` | 7.3% | opcode 28, call 29, constant return 33 |
+| cases 4 and 5, `kind == 8` | 16.1% | opcode 28, constant return 33 |
+| `kind == 3` in cases 3, 4 and 5 | 90.3% | opcode 28, negative return 96 |
+| `kind == 5`, and `kind == 3` in the default | 44.1% | opcode 28, constant return 67 |
+| default, `kind == 8` | 79.2% | opcode 28, call 29, negative return 96 |
+
+A constant that reaches the return PHI directly from a block counts against the way into that block; if it has a block of its own, it counts against the
+test itself. Worked out from this table, not compiled:
+
+- One nested `?:` per case leaves only the opcode estimate, 28% for every test. That is outside both ranges of round 33 for cases 4 and 5.
+- `kind == 5` with a separate block for `-1` gives `kind == 3` the wanted 44%, but puts the negative return on `kind == 5`, about 90%. The block
+  with 0x3b would then follow in line, and retail has it out of line.
+- One shared tail for `kind == 5` keeps the negative return estimate on all three `kind == 3` tests.
+
+Tools of ROUND34.md: helpers with one early inlining change nothing (form 9), an accessor with `> 0` does not fit a comparison with 8, 3 and 5, and the switch
+already has four edges with 25% each. A test of a static that is never written was not used. Next step as in round 33.

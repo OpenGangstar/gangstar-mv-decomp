@@ -1,5 +1,28 @@
 # PhysicAttributes::UpdateEdgesCollisions research
 
+## Update 2026-12-25: matched
+
+Matched in round 34 (r34-w6) in `src/game/world/PhysicAttributes.cpp`, unit `tu-physic-attributes`, 636 of 636 bytes, after 20 attempts (4 in this round).
+
+| Attempt | Change | Bytes different (always 636) |
+| --- | --- | ---: |
+| 17 | form 14, `vertices[edge]` in a local before the row pointer of the next region | 1 |
+| 18 | form 17 with every link, index row and record field read again in place of the locals | 1, the same bytes |
+| 19 | form 17, the row of the neighbour and the first own corner in locals before the corner loop | 1, the same bytes |
+| 20 | form 19 with `firstCorner != candidate` | 0 |
+
+- The last byte was the operand order of the first corner test. When PRE lifts the load out of the loop, the value gets a fresh SSA name (399) and `fold`
+  puts the older candidate first. Form 18 released 42 more names, but the name stayed fresh. A local in front of the loop has a name older than the
+  candidate, so the order of the source survives.
+- Attempt 16 failed because its local stood in front of the whole index expression of the neighbour. With the neighbour's row pointer in front of the local, `region * 4`
+  is computed first, and expansion moves the single-use row load back to its use, as retail has it.
+- That only the first corner has a local is inferred from the code.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
+**Current state (round 32, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 636 of 636 bytes with 49 different
+(form 8 had 624 bytes and 406 different). Read "Round 32" at the end first.
+
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes21UpdateEdgesCollisionsEi` (0x2ad244, 636 bytes). No credit. The body
 teardown is adapted from gangstar-wch 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -94,3 +117,32 @@ Next: a source form that uses the own region once more in the edge loop, or that
 
 Round 31, 2026-12-25 (r31-w1): form 8 was rebuilt in the present unit, 624 bytes and 406 different as before. No attempt used (10 in
 total); the dumps suggested no new form.
+
+## Round 32 (r32-w12): attempts 11 to 16, parked, 16 in total
+
+| Attempt | Change | Size | Bytes different |
+|---|---|---:|---:|
+| 11 | form 8, corner test as `if (a or b or c) continue; Add; break;`, and the last branch as `if (none of the vertices) { step } else finished = true;` | 636 | 435 |
+| 12 | form 8, the three corner comparisons in an inline predicate | 648 | 426 |
+| 13 | form 8 with the exchanged last branch and `int` for `region`, `previousRegion` and `nextRegion` | 636 | 51 |
+| **14** | form 13 with `unsigned int` for `link` and `next` | 636 | 49 |
+| 15 | form 14 without the local `nextIndices` | 636 | 49, the same bytes |
+| 16 | form 14 with `vertices[edge] ==` first and the own first corner in a local before the loop | 632 | 295 |
+
+Confirmed:
+
+- **The regions of the walk are `int`, like its surfaces.** With 16-bit variables the own region has too few uses in the allocator's
+  order. With `int` (and the exchanged branch) the allocation of round 30's point 1 is retail's, the third corner's address goes to r8 and
+  the `s_neighbors` value to sp+0. Attempt 13 changed both things at once. Attempt 11 shows that the exchanged branch alone does not do it.
+- The packed links are unsigned: retail shifts them with `lsrs`, attempt 13 with `asrs`.
+- The corner test must stay `if (x != a && x != b && x != c) { Add; break; }`. The other two forms put the call inside the loop.
+- A local for the own first corner is wrong: the neighbour's `region * 4` moves behind the own row.
+
+What is left, two causes:
+
+1. 0x2ad39c (`cmp r2, r0`, retail `cmp r0, r2`): as before, the SSA name of the preloaded corner (399) must lie below that of the candidate (119).
+2. 0x2ad3f0 to 0x2ad491: retail reads `vertices[edge]` before it loads the row of the next region. Ours loads the row first. The reload registers of
+   the following blocks are only shifted by this one place. The order of the operands in the source has no influence (attempt 16).
+
+Next: read `vertices[edge]` into a local before the row pointer, after the comparison with the previous triangle (not compiled).
+Call targets (`callees.py`): 11 of 11, no difference.

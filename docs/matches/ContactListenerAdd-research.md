@@ -1,5 +1,61 @@
 # ContactListener::Add research
 
+## Update 2026-12-25 (round 34): matched
+
+Form 9 below is exact in `src/game/world/PhysicAttributes.cpp` (unit `tu-physic-attributes`, 0x2b2610,
+3244 bytes), together with every other selected function of the unit. No new form was needed.
+
+The unit was blocked by the vtable order in `.data.rel.ro`. `ContactFilter::ShouldCollide` is now
+compiled in its place as an uncredited open extra (`open_extras`). Its body is not matched, but it has
+retail's size (2884 bytes) and is ContactFilter's key function, so all three vtables come out at retail's addresses. The
+vtables of ContactFilter and ContactListener are declared as `comdat_referrers`; the verifier compares their
+words with retail. They now refer to the inline destructors, so the unit's `kept_weak` list was no longer
+allowed and was removed. `CappingCollisionManager::pairExist` stays exact with the final set of declarations.
+
+The patch and the older source are in the history at commit d1292551 (nonmatching/world/).
+
+## Update 2026-12-25 (round 32): the function is exact, the unit is not
+
+The saved patch now compiles to 3244 of 3244 bytes with 0 differing bytes (relocations masked). It
+still has no credit, because the unit cannot be verified without `ContactFilter::ShouldCollide`:
+
+- `Add` is the key function of `ContactListener`, so the unit now emits that vtable. Retail has the
+  vtables of `DestructionListener`, `ContactFilter` and `ContactListener` next to each other in
+  `.data.rel.ro` (0x642e88, 0x642ea0, 0x642eb8). The one in the middle is only emitted once
+  `ShouldCollide` is defined, so `ContactListener` lands 0x18 bytes too low. The tool reports
+  "shared relro members are not at one retail base in compiled order".
+- `CappingCollisionManager::pairExist` changes by one byte with forms 9 and 10. The order of its SSA names depends on the
+  declaration numbers, which every added function shifts. Check it again in the final unit.
+- `numContacts` gets its retail place in `.bss` (0xb4024) with `Add` in the unit.
+
+The patch holds the source and the config rows. The two digests of the vtable are still zero
+in it; the tool prints the right values when the layout agrees.
+
+Attempts of this visit (5, total 10):
+
+| Form | Change | Bytes | Differing bytes |
+| --- | --- | --- | --- |
+| 6 | helper for the type test with separate returns, energy helper, `i != 5` | 3268 | 2159 |
+| 7 | `velocity.Set(x, y)` in the grenade blocks, scale evaluated first | 3248 | 750 |
+| 8 | no helpers: `getType() == 3 \|\| getType() == 5`, a separate energy test, the mesh assigned after `GetInstance()` | 3248 | 760 |
+| 9 | form 8 with the segment address written out, the scale in a local, and a reference to the slot | 3244 | 0 |
+| 10 | form 9 with two more members of `SSegmentExt` declared | 3244 | 0 |
+
+Causes, each confirmed by the form that removed it:
+
+1. A condition with inlined accessor calls is evaluated into a 0/1 value that is tested at 50%. Jump
+   threading then gives the slot entry the frequency of the first type test, and the slot body stays at 10 or
+   more, so that the products use shifts. This also gives the retail order of the cold blocks.
+2. `b2Vec2(x, y)` leaves a constructor label that hides the early return behind it. `velocity.Set(x, y)`
+   leaves none, so the exploded test gets the early return estimate as well (20.7% instead of 29%).
+   The second null block then gets the retail order.
+3. The slot search blocks must have a frequency below 20. Above that, the GOT offset and the array address
+   are coloured in the other order. The two separate 50% tests of form 8 give that.
+4. `DestructibleInfo& info = s_destructibleInfos[i]` expands the product before the array address. With
+   the array written out in each statement the address comes first and the product gets r3 instead of r2.
+
+The older sections below describe forms 1 to 5.
+
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN15ContactListener3AddEPK14b2ContactPoint` (0x2b2610, 3244 bytes). No credit. The function
 is complete: every call, field offset, constant and branch of the retail listing has a
@@ -98,3 +154,5 @@ body never gets more than the frequency of its call. No form is predicted to rea
 
 Round 31, 2026-12-25 (r31-w1): no attempt used (5 in total). The patch (same form) was adapted to the present unit, with the member names of
 the matched `DestructibleInfo::update`. It gives the same 3212 bytes with 2320 different.
+
+Call targets (round 32, `callees.py` on the saved form): 121 of 121, no difference.

@@ -119,3 +119,21 @@ The pair of 61% and 39% from round 30 was checked against the rule of GCC's earl
 only leads to the block with the return statement, and only in the function that is profiled. In the function itself the `hasSub` part does not
 lead to the return, so the prediction can only come from a helper that is inlined after the profile. Such a helper needs a second caller or a
 separate copy in the binary. Neither was found for this block. (In `Moto::UpdatePhysic` a drag helper with two calls shows exactly this effect.)
+
+## Round 34 (r34-w1, 2026-12-25): attempt 8 (8 in total), parked
+
+A helper with a real second caller was looked for in AnimatorTree.cpp. There is one candidate: `AnimatorTreeSelector::update` (0x3334c8, exact) also tests `animators[1]`, calls
+`AnimationManager::isSynchronizable` and computes `frame + start1 - start0`. No other function of the file does. A helper shared by the two would contain the plain pointer
+test, so by calculation it gets 69.8% for `animators[1]` (pointer and call heuristics), or 78.5% with an early return. The table of round 30 excludes both. `update` has nothing that
+corresponds to `hasSub`, so the helper cannot contain that test either. It was not compiled.
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 8 | form 5 with an inline helper `canSynchronize(bool first, bool second, main, sub)` with two early returns, called with `hasSub` and `animators[1] != 0` | 876/876 (with 2 bytes of padding) | 483 |
+
+Confirmed in the dumps of attempt 8: a `bool` parameter does hide the pointer heuristic (the test of `animators[1]` has 29%, the call heuristic alone). The helper is inlined
+before the profile, however, because it is small, so its early returns give no prediction and `hasSub` stays at 50%. The block of `isSynchronizable` then
+comes too late, as in form 5. The form also loads `animators[1]` before the test of `hasSub`, where retail loads it after the test (0x3335f2), so a helper that takes both values as parameters
+is excluded. `filterStart` and `mainFrame` still have each other's place. The saved source stays form 5.
+
+A form is still missing in which `animators[1]` is read inside `if (hasSub)` and its test gets 41.5% to 47.5% with `hasSub` at 50%.

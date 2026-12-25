@@ -79,6 +79,12 @@ public:
     }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
     vector3d operator*(const T v) const { return vector3d(X * v, Y * v, Z * v); }
+    void set(const T x, const T y, const T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
     vector3d operator+(const vector3d& other) const
     {
         return vector3d(X + other.X, Y + other.Y, Z + other.Z);
@@ -371,6 +377,7 @@ typedef glitch::core::vector3df Vector3;
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x_, float y_) : x(x_), y(y_) {}
+    void SetZero() { x = 0.0f; y = 0.0f; }
     void Set(float x_, float y_)
     {
         x = x_;
@@ -1144,7 +1151,6 @@ public:
 
     int getBurnoutAnimation() const;
     bool wantsBurnout() const;
-    bool isRolling() const;
     void updateRiderAnimation();
 
     static bool s_motoTutorial;
@@ -1388,14 +1394,6 @@ inline bool Moto::wantsBurnout() const
     return unknown450;
 }
 
-// Whether the bike is fast enough for the drag of the rear wheel.
-inline bool Moto::isRolling() const
-{
-    if (!engineOn)
-        return false;
-    return speed > 0.5f;
-}
-
 // Starts the rider's burnout animation, or the one that leaves it again.
 inline void Moto::updateRiderAnimation()
 {
@@ -1536,14 +1534,14 @@ void Moto::UpdatePhysic(float dt)
     }
 
     b2Vec2 drag;
-    if (isRolling()) {
+    if (!engineOn || !(speed > 0.5f)) {
+        drag.SetZero();
+    } else {
         drag = body->GetLinearVelocityFromWorldPoint(
             b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
         const float length = drag.Length();
         if (length != 0.0f)
             drag *= dragFactor / length;
-    } else {
-        drag = b2Vec2(0.0f, 0.0f);
     }
     b2Vec2 driveForce = -body->R.col2;
     driveForce *= 2.0f * brakeForce;
@@ -1600,7 +1598,7 @@ void Moto::UpdatePhysic(float dt)
                 const b2Vec2 side(direction.X, direction.Y);
                 b2Vec2 resistance;
                 if (!engineOn || !(speed > 0.5f)) {
-                    resistance = b2Vec2(0.0f, 0.0f);
+                    resistance.SetZero();
                 } else {
                     resistance = body->GetLinearVelocityFromWorldPoint(
                         b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
@@ -1616,11 +1614,14 @@ void Moto::UpdatePhysic(float dt)
                 const float speedSQ = b2Dot(current, current);
                 const float limitSQ = targetSpeed29c * targetSpeed29c;
                 if (speedSQ > limitSQ)
-                    body->SetLinearVelocity(limitSQ / speedSQ * current);
+                    body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());
                 else if (speedSQ != limitSQ) {
-                    if (!(speed < maximum))
-                        driveForce = b2Vec2(0.0f, 0.0f);
-                    body->ApplyForce(driveForce - drag, rearPoint);
+                    b2Vec2 force;
+                    if (speed < maximum)
+                        force = driveForce;
+                    else
+                        force.SetZero();
+                    body->ApplyForce(force - drag, rearPoint);
                 }
                 body->ApplyImpulse(rearImpulse, rearPoint);
                 body->ApplyImpulse(frontImpulse, frontPoint);
@@ -1640,8 +1641,8 @@ void Moto::UpdatePhysic(float dt)
                     body->SetAngularVelocity(0.0f);
                     for (int i = 0; i < wheelCount; ++i)
                         wheels[i].spin = 0.0f;
-                    velocity = Vector3(0.0f, 0.0f, 0.0f);
-                    previousVelocity = Vector3(0.0f, 0.0f, 0.0f);
+                    velocity.set(0.0f, 0.0f, 0.0f);
+                    previousVelocity.set(0.0f, 0.0f, 0.0f);
                 }
                 physics->blocked = false;
             }

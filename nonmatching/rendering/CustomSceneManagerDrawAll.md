@@ -1,21 +1,20 @@
-# CLowResCitySceneManager::drawAllWater and CCustomSceneManager::drawAll: nonmatching
+# CCustomSceneManager::drawAll (0x2d9908, 2,364 bytes): nonmatching
 
-| Function | Address | Retail | Ours (form 11) | Differing bytes |
-| --- | --- | ---: | ---: | --- |
-| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | none in form 21 (object comparison, not linked, see "Round 31") |
-| `drawAll` | 0x2d9908 | 2,364 B | 2,368 B (literal pool padding included) | 10 |
+`CLowResCitySceneManager::drawAllWater` (0x2d941c, 1,260 bytes) is matched since round 34 with form 33, see
+`docs/matches/CLowResCitySceneManager-drawAllWater-research.md`. Both functions were compiled together, so this note keeps the history of both.
 
-Attempts: 31 for each function (both were compiled together; 12 before round 30, 18 before round 31, 23 before round 32,
-25 before round 33). All results are
-unlinked object comparisons from `tryunit --measure`. Neither function is credited.
+| Form | `drawAll` | Differing bytes | Where |
+| --- | ---: | ---: | --- |
+| 11 (best) | 2,364 B (2,368 with the padding of the literal pool) | 10 | `CustomSceneManagerDrawAll.patch` |
+| 33 | 2,364 B | 964 | in the unit, as an uncredited `open_extras` entry |
+| 35 | 2,380 B | 68 | `CustomSceneManagerRenderLightNodes.patch`, applies to today's source |
+
+Attempts for `drawAll`: 35 in total. Neither form is credited.
 
 `CustomSceneManagerDrawAll.patch` holds form 11, see "Round 29". It applies to
 `src/game/rendering/CCustomSceneManager.cpp` and to the unit's flags and symbols in
-`config/android-arm.json`, as they stand at b2bdab58. The patch
-changes `-finline-limit` from 72 to 80, `-fdata-sections` to `-fno-data-sections`, and
-marks the `CLowResCitySceneManager` destructor `noinline`. With form 6 every function that
-the unit already selects still measured zero non-relocation differences; with form 11 only `setOcean` was checked. The unit was
-not linked in this state.
+`config/android-arm.json`, as they stand at b2bdab58, not to today's source. A match of `drawAll` has to keep `drawAllWater` and the
+library functions of the unit exact, so a new form should start from today's source.
 
 ## What settled the shape
 
@@ -220,7 +219,7 @@ functions (362, 572, 164 and 200 bytes, retail 354, 556, 166 and 196) still have
 
 ## Round 33 (r33-w8, 2026-12-25): forms 26 to 31, 31 attempts in total
 
-`CustomSceneManagerDrawAllWater.patch` holds form 30, the best base for linking `drawAllWater` on its own. It applies to the source at
+Form 30 was the best base for linking `drawAllWater` on its own (its patch was removed after the match). It applied to the source at
 82adaff0 and needs `-finline-limit=80` (72 today; the evidence is in rounds 21 to 31). The other two patches are unchanged. All results
 are object comparisons. Nothing was linked and neither function is credited.
 
@@ -265,13 +264,28 @@ be emitted at all (declared only and bound to retail's copy).
 - Snippet results for the two `operator<`: `boost::intrusive_ptr<video::CMaterial>` in place of the `const` pointer gives
   `STransparentNodeEntry` its 196 bytes (8 lines differ in the best form) and `SDefaultNodeEntry` 162 or 164 of 166.
 
-### Next step
+## Round 34 (r34-w8, 2026-12-25): forms 32 to 35
 
-1. Form 30 with the assignment above. Keep both `_M_erase` defined, so that the release keeps its second caller, and declare only
-   `_M_insert_overflow_aux` and `_M_fill_insert_aux` of the transparent list. Write the source path, "drawn" and
-   "Allow_ZWrite_On_Transparent" as named arrays with their own `.rodata` sections; retail has them at 0x5bb24c, 0x5bb2a0 and 0x5bb2a8.
-   Round 31 saw two instructions change places with the path as a named array, so check +0x200. This form has not been compiled.
-2. If `drawAllWater` stays exact and both `_M_erase` are exact, run `python -m tools.got_generic suggest`. List the exact library functions
-   in `library_comdats`, the clones in `local_extras` and drawAll in `open_extras`. `.bss` grows from 36 to 60 bytes, for the guard at
-   0xaa56b0 and `visibility` at 0xaa56b4.
-3. Leave the import `CMaterial::getHashCode` undeclared: only the clones use it.
+| Form | Change | `drawAll` | Differing bytes | `drawAllWater` |
+| --- | --- | ---: | ---: | --- |
+| 32 | see `docs/matches/CLowResCitySceneManager-drawAllWater-research.md` | 2,416 | 898 lines | exact |
+| 33 | the same note; this is the source of the unit | 2,364 | 964 | exact, linked |
+| 34 | 33 with the `renderList` loop and the pointer constructor of form 21, and the light part in an inline member `renderLightNodes(driver)` | 2,024 | 646 | exact |
+| 35 | as 34, `renderLightNodes(manager, driver)` as a static function | 2,380 | 68 | exact |
+
+- The 964 bytes of form 33 come from the two changes of form 26 (`if (count > 0)` around the loop, `intrusive_ptr(T*, bool)`): they only happened to give the size.
+  Without them all registers are retail's again.
+- In form 34 the helper stays out of line, because it is a COMDAT member and too large. Everything outside the light part agrees with retail apart from stack offsets
+  and the order of the two overflow blocks. So what is open lies in the light part and in the block order.
+- Form 35 has three differences left: the second size test of the light list (16 bytes at 0x8ec), the order of the overflow blocks of `sortedNodes` and `unsortedNodes`,
+  and the exchanged stack slots of the empty light entry and `white` (sp + 72 and sp + 88). The slots come from the helper; form 21 has them right.
+- The block order simulator reproduces form 35. A probability of 35 to 40 percent for the light list sort (52.5 now) removes both block differences, whatever the
+  `defaultNodes` sort has, as long as the `transparentNodes` sort keeps at least 52.5. 41.4 percent, which is what the comparison with 1 (73), the call (29) and an early
+  return (39) give together, is too much. 39 percent is the call and the early return without the comparison estimate.
+  No other single probability removes the second size test.
+
+Forms 34 and 35 cannot replace form 33 in the unit, because an open extra needs retail's size.
+`CustomSceneManagerBatching.patch` was removed: its templates are in the unit now.
+
+Next: a form of the light list sort whose test is not yet a comparison with the constant 1 when the branches are estimated. Without evidence for one, further
+spellings are not worth an attempt.

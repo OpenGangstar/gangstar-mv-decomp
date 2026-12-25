@@ -112,7 +112,7 @@ as two separate tests (`if (x) ... if (!x) ...`) is threaded to the same code bu
 
 ## Round 33 (r33-w6; 6 attempts, total 20), parked
 
-`AIControllerUpdateAttempt20.patch` is the best form now: 782 / 782 bytes, 49 differing. It applies to today's `src/game/ai/AIController.cpp`. The
+Attempt 20 was the best form of this round: 782 / 782 bytes, 49 differing (its patch was replaced by `AIControllerUpdateAttempt23.patch` in round 34). It applies to today's `src/game/ai/AIController.cpp`. The
 call targets of forms 8, 18 and 20 agree with retail (13 calls). Form 8 was rebuilt unchanged first (780 bytes, 172 differing).
 
 | Attempt | Change | Size | Differing bytes | Result |
@@ -143,3 +143,35 @@ What is left in form 20:
    forms 16 and 17, which have `next = child ? child->behavior : 0`.
 
 Next step: form 20 with the second loop of form 17 (not compiled; it should leave points 1 to 3), then a form of the last search loop with a lower estimate.
+
+## Round 34 (r34-w2; 3 attempts, total 23), parked
+
+`AIControllerUpdateAttempt23.patch` is the best form now: 782 / 782 bytes, 40 differing. It replaces the patch of attempt 20 and applies to today's
+`src/game/ai/AIController.cpp`. Its 13 call targets agree with retail. Form 20 was rebuilt unchanged first (782, 49 differing).
+
+| Attempt | Change | Size | Differing bytes | Result |
+|---|---|---|---|---|
+| 21 | form 20 with `next = child ? child->behavior : 0; ++level;` in the second loop | 782 | 42 | the registers at 0xe0 to 0xf0 are right; the compare at 0x218 is still swapped |
+| 22 | 21 with `child` declared before `running` and `level`, and the last search loop as `do ... while (--level > 0 && !child)` | 782 | 60 | 0x5c and the compare at 0x218 are right, and the `++level` block for a missing child comes before the back edge block, as in retail. Both now stand behind the blocks 0x26c to 0x27e |
+| 23 | 22 with the last loop as `for (;;) { ...; --level; if (level > 0 && !child) continue; break; }` | 782 | 40 | same code and frequencies as a plain `do ... while (level > 0 && !child)`; 0x5c is right, the compare at 0x218 is swapped again |
+
+Form 22 has only two causes left, form 23 has three. Form 22 is form 23 with the `for (;;)` loop replaced by the `do ... while (--level > 0 && !child)` above.
+
+Causes that the dumps show (no match proves them yet):
+
+- 0x5c: the copies of `level` and `child` follow the PHI order. `child` has to be declared before `level`.
+- 0x218: the header of the second drop loop and its latch are merged by crossjumping, which accepts a swapped condition, and the copy of the header
+  survives. The header compares the version of `level` made by vrp1 (228 in form 21) with a version of the count that the loop header copy takes from the
+  released names (234; the names before and after it were 148 and 216). A shift of that list by one name gives retail's order, so this is a side effect
+  of other changes and not a cause of its own.
+- Block order at 0x262 to 0x27e: retail needs back edge block < `++level` block (159) and back edge block > the exit block 0x26c and the block 0x276.
+  A plain `level > 0 && !child` gives 703 for the back edge. `--level > 0 && !child` is evaluated through a joined bool that is threaded later. That gives 85,
+  but the exit block 0x26c then has 209 (27% of 773). It has to be below 85, so `level > 0` must be estimated at about 90% or more there.
+- r5 and r6: IRA orders the two constants by reference frequency, not by cost. With the frequencies of the optimized dump divided by 10 (at least 1 each),
+  0x184 has 2303 and 0x17c has 2296 in form 21, and 2306 against 2305 in form 20. 0x17c must be equal or higher; on a tie the allocno number
+  should favour it. The differences come from the second loop (1059 against 900 or 966), the last loop (773 against 703, or 85 in form 22) and the two
+  references at 0x24c and 0x252 (82 each). Form 20 misses the tie by one unit.
+- `continue` in the last loop has no effect: the array bound of `states` gives a guess of 10 iterations, which comes before the `continue` estimate.
+
+Next step: a last loop whose level test is estimated at 90% or more while the child test is still joined and threaded (block order), then the frequency
+balance of 0x17c. Form 20's `break` for the missing child brings the balance to one unit but lowers the `++level` block to about 48.

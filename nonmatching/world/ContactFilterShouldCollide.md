@@ -2,10 +2,10 @@
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
-The saved form compiles to 2860 bytes, 1312 listing lines against 1331; 1545 lines of the
+Form 5 compiles to 2860 bytes, 1312 listing lines against 1331; 1545 lines of the
 normalised diff differ (attempt 4: 1584), mostly registers, stack slots and branch distances.
 
-## Attempts (5 of 6)
+## Attempts 1 to 5 (8 in total, see round 32)
 
 1. Whole body, filter words as direct members of b2Shape, list pointer in a local: group and
    mask were tested with one word load.
@@ -85,3 +85,77 @@ stays unused (5 of 6). Parked.
 Round 30, 2026-12-25: no attempt used (5 in total). The beginning of the retail listing was compared with the saved
 source: retail repeats the group comparison after each zero category and sets the zero result on
 each edge. No new form was justified by this, and no dumps were made.
+
+## Round 32, 2026-12-25: three attempts, 8 in total, parked
+
+The saved form 5 was first merged into the current unit and rebuilt unchanged with dumps:
+2860 bytes, 2360 differing bytes, 1425 lines in the aligned listing. The block order pass was
+replayed with a simulator that reproduces the order of our own dump, and its input frequencies
+were varied until the retail order appeared.
+
+| Total | Form | Bytes | Differing | Aligned lines |
+|---|---|---|---|---|
+| 6 | category test as one direct condition without a result variable; `if (character && vehicle)` | 2844 | 2355 | 1503 |
+| 7 | form 6 with `!hasFilter(first) \|\| !hasFilter(second)` (each `!= 0 \|\|`) | 2884 | 2372 | 1503 |
+| 8 | form 6 with `isEmptyFilter(first) \|\| isEmptyFilter(second)`, and the four heights kept in two default constructed `aabbox3df` declared after the null tests | 2848 | 2362 | 1505 |
+
+The size of form 7 equals retail by accident. Form 5 stays the saved source, because no form
+reduces the aligned difference. The following changes of form 6 are confirmed to be nearer to
+retail and belong in the next form:
+
+- The direct condition sends a zero first mask test to the group 999 test, moves the second mask
+  test out of line and moves the `overlap = 1` block out of line (retail +0x3bc).
+- `if (character && vehicle)` tests the vehicle first, as retail does at +0x232.
+
+Causes that remain, from the simulator and the dumps:
+
+- The edge from the first to the second mask test needs a probability below 50% (39% and 29%
+  both work, 50% does not).
+- The edge from the null test of the first info to the second one has to be near 78%, not 89.9%,
+  and the same holds after the second null test. 78.35% is what GCC gives for a pointer null
+  test with an early return when the following block also contains a call with side effects.
+  With these three values the simulator gives the first 49 blocks of retail in order.
+  The matched West Coast Hustle counterpart needs a `__builtin_prefetch` in these same three
+  places. So the original source very probably had calls there that were still calls when the
+  branches were predicted and that left no code. Which functions they were is not known.
+- Default constructors of `aabbox3df` are not these calls: they are inlined before the
+  prediction pass and only leave a label (form 8).
+- The zero result of the second 999 test (+0x68) is set before the compare. If-conversion does
+  that only for a block with a single predecessor, so in retail this `return false` had its own
+  block. Ours shares one block with all other `return false` statements. In generic test
+  functions a different spelling of zero (`false`, `0`, a returned variable) does not separate
+  them; a return that leaves the scope of an object with a destructor does.
+- Registers (GOT base r7 in retail) and the frame (428 against 420) follow from the
+  frequencies above and were not reached by any form.
+
+Next step: find a member or helper with side effects that is called in all three places and
+expands to nothing. Without it, another rearrangement of the conditions is not worth an attempt.
+
+Call targets (round 32, `callees.py` on the saved form): 88 of 88, no difference.
+
+## Round 34, 2026-12-25: one attempt, 9 in total, parked
+
+Form 7 of round 32 was compiled again (2884 bytes, still not matched). It now stands in
+`src/game/world/PhysicAttributes.cpp` as an uncredited open extra, because its compiled size equals
+retail and `ContactListener::Add` (matched, `docs/matches/ContactListenerAdd-research.md`) needs its
+vtable in the read-only data of the unit. **A later form that is put in the unit must compile to
+2884 bytes, or `Add` loses its verification.** The source of form 5 is in the history at `d1292551`
+(`nonmatching/world/ContactFilterShouldCollide.cpp`).
+
+Block order of the dumps of forms 5 and 7, replayed with changed branch estimates (no compile):
+
+- Retail puts the three tests of the second filter directly after those of the first. This needs the
+  separate `isEmptyFilter` tests of forms 5, 6 and 8, and an estimate of about 39% on the last test of
+  each filter. With 50%, or with the `!hasFilter || !hasFilter` test of form 7, the order leaves
+  retail at block index 3.
+- About 7000 combinations of estimates and frequencies for the first fifteen blocks, and 192
+  combinations whose frequencies add up, did not give the retail order. The best one agrees for 14
+  blocks. In all of them the first null test follows directly after the second group comparison,
+  while retail places the second mask test there. Changed estimates alone therefore do not explain
+  the order; the shape of the category test in the source is still different.
+- This is narrower than the statement of round 32 that three estimates give the first 49 blocks:
+  that result kept the inconsistent frequencies of the dump.
+
+Tools checked: aligned listing, call targets, block order simulator, tree profile dump, live range
+shrinking dump. None of them names a source form. Next step: find a category test that repeats the
+group comparison after each zero category before the block order pass, and not as a copy made by it.

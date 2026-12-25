@@ -3356,6 +3356,7 @@ public:
     void updateCoverMovementDirection(float angle);
     void checkDestination();
     void setDestinationFromAIDestination(LevelObject* destination);
+    int chooseDoor(Vehicle* car);
     void initPhysic();
     void updateCameraOffset(float amount);
     static bool onMeleeHitAnimationEnd(Character* character, AnimationManager::Clip clip);
@@ -3587,7 +3588,7 @@ public:
         struct { int destinationLimitSquared; };  // +0x53c character-members
         struct { unsigned char _pz53c[0x4]; };
     };
-    Vector3 unknown1344;  // +0x540
+    Vector3 cornerOffset;  // +0x540
     float waterLevel;  // +0x54c character-state
     union {
         struct { b2Body* body; };  // +0x550 character-collisions-splash-kick
@@ -5199,6 +5200,59 @@ glitch::core::vector3d<float> Character::GetPosition() const
         position = LevelObject::GetPosition();
     }
     return position;
+}
+
+// Inferred. The switch is never written, so GCC removes the test after the branches were estimated, and
+// retail cannot show it.
+static int s_ignoreVehicleDoors = 0;
+
+// Inferred helper: picks the door of a vehicle that the character goes to. 0 means that no door can be used.
+inline int Character::chooseDoor(Vehicle* car)
+{
+    if (doorIndex == 1)
+        return 1;
+    if (doorIndex != 2) {
+        if (!isCurrentPlayer()) {
+            if (car->m_driver) {
+                if (FactionsManager::getInstance()->isFriendly(faction, car->m_driver->faction)) {
+                    doorIndex = 2;
+                    goto chosen;
+                }
+            }
+        }
+        const int door = reinterpret_cast<int (*)(Vehicle*, const Character&)>(
+            (*reinterpret_cast<void* const* const*>(car))[59])(car, *this);  // getClosestEntryPoint()
+        doorIndex = door;
+        return door;
+    }
+chosen:
+    return doorIndex;
+}
+
+void Character::setDestinationFromAIDestination(LevelObject* object)
+{
+    if ((GameObjectManager::isVehicle(object) || GameObjectManager::isCharacter(object)) && !object->sceneNode)
+        destinationPending = false;
+    if (GameObjectManager::isVehicle(object)) {
+        Vehicle* car = static_cast<Vehicle*>(object);
+        if (s_ignoreVehicleDoors) {
+        noDoor:
+            destinationPending = false;
+            return;
+        }
+        const int door = chooseDoor(car);
+        if (!door)
+            goto noDoor;
+        const vector3df position = car->getDoorPosition(door);
+        destination = position;
+        if (position.X == -1.0f && position.Y == -1.0f && position.Z == -1.0f)
+            destinationPending = false;
+        else
+            destinationPending = true;
+    } else {
+        destination = object->GetPosition();
+        destinationPending = true;
+    }
 }
 
 void Character::teleportShapeToVehicle()
@@ -7097,6 +7151,30 @@ void Character::followWall(const vector3df& wall)
     float distance = wall.dotProduct(forward) < 0.0f ? -500.0f : 500.0f;
     setDestination(vector3df(distance * wall.X + position.X, distance * wall.Y + position.Y,
         distance * wall.Z + position.Z), 100);
+}
+
+// Inferred helper. The two results for a vector that is not zero have to be separate returns.
+inline bool isZero(const vector3df& vector)
+{
+    if (vector.X != 0.0f)
+        return false;
+    if (vector.Y == 0.0f) {
+        if (vector.Z == 0.0f)
+            return true;
+    }
+    return false;
+}
+
+void Character::roundCorner(const vector3df& corner)
+{
+    if (isZero(cornerOffset)) {
+        cornerOffset = corner;
+        return;
+    }
+    cornerOffset += corner;
+    vector3df position = GetPosition();
+    setDestination(vector3df(cornerOffset.X * 500.0f + position.X, cornerOffset.Y * 500.0f + position.Y,
+        cornerOffset.Z * 500.0f + position.Z), 100);
 }
 
 void Character::cutoffManeuver()

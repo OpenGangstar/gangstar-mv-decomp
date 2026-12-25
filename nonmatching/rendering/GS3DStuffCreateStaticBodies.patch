@@ -1,15 +1,17 @@
+diff --git a/src/game/rendering/GS3DStuff.cpp b/src/game/rendering/GS3DStuff.cpp
+index 2522ac61..5fb4f96d 100644
 --- a/src/game/rendering/GS3DStuff.cpp
 +++ b/src/game/rendering/GS3DStuff.cpp
-@@ -46,6 +46,8 @@
- void* memcpy(void*, const void*, unsigned int);
+@@ -46,6 +46,8 @@ void* memcpy(void*, const void*, unsigned int);
  void* memset(void*, int, unsigned int);
+ void* memmove(void*, const void*, unsigned int);
  void appDebugLog(const char* tag, const char* message);
 +double sin(double);
 +double cos(double);
  int nativeGetDeviceType();
  }
  extern "C" float sinf(float value);
-@@ -109,6 +111,11 @@
+@@ -129,6 +131,11 @@ public:
  private:
      T* px;
  };
@@ -21,15 +23,7 @@
  }  // namespace boost
  
  template <class T> class GameAllocator {
-@@ -181,6 +188,7 @@
-     }
-     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
-     vector3d<T>& normalize();
-+    T getLength() const;
-     T X, Y, Z;
- };
- template <class T>
-@@ -193,6 +201,7 @@
+@@ -228,6 +235,7 @@ public:
      vector3d<T> MinEdge;
      vector3d<T> MaxEdge;
  };
@@ -37,7 +31,7 @@
  template <class T> class CMatrix4 {
  public:
      CMatrix4()
-@@ -204,9 +213,52 @@
+@@ -239,9 +247,52 @@ public:
          M[15] = static_cast<T>(1);
          definitelyIdentity = true;
      }
@@ -90,7 +84,7 @@
  template <class T> class dimension2d {
  public:
      dimension2d(const T& width, const T& height) : Width(width), Height(height) {}
-@@ -334,7 +386,7 @@
+@@ -375,7 +426,7 @@ public:
      virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
      virtual void slot35(); virtual void slot36(); virtual void slot37(); virtual void slot38();
      virtual void slot39();
@@ -99,7 +93,7 @@
      virtual void slot41(); virtual void slot42();
      virtual void slot43(); virtual void slot44(); virtual void slot45();
      virtual void updateAbsolutePosition(bool recursive);  // slot 46 (+184)
-@@ -342,6 +394,7 @@
+@@ -383,6 +434,7 @@ public:
      virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
      virtual void slot52();
      virtual void setAutomaticCulling(int state);          // slot 53 (+212)
@@ -107,11 +101,10 @@
      ISceneNode* getParent() const;
      const SChildList& getChildren() const;
      ISceneNode* getSceneNodeFromUID(const char* uid);
-@@ -381,12 +434,63 @@
- class CRootSceneNode;
- class CColladaFactory;
+@@ -438,12 +490,62 @@ public:
+     void* factory;                    // +0x24
+ };
  }  // namespace collada
-+
 +namespace video {
 +class IBuffer : public IReferenceCounted {
 +public:
@@ -169,19 +162,19 @@
      virtual unsigned int getMeshBufferCount() const = 0;
 -    virtual void* getMeshBuffer(unsigned int index) const = 0;
 +    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const = 0;
-     virtual void* getMaterial(unsigned int index) const = 0;
+     virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const = 0;
      virtual void* getMaterialVertexAttributeMap(unsigned int index) const = 0;
      virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
-@@ -406,7 +510,7 @@
-     virtual ~CBatchMesh();
+@@ -467,7 +569,7 @@ public:
+     unsigned int getMaterialCount() const { return batchesEnd - batches; }
      virtual IMesh* clone() const;
      virtual unsigned int getMeshBufferCount() const;
 -    virtual void* getMeshBuffer(unsigned int index) const;
 +    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const;
-     virtual void* getMaterial(unsigned int index) const;
+     virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index) const;
      virtual void* getMaterialVertexAttributeMap(unsigned int index) const;
      virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
-@@ -950,6 +1054,10 @@
+@@ -1312,6 +1414,10 @@ static const char gs3dStuffSource[] __attribute__((section(".rodata._ZL15gs3dStu
  // Node-name fragments that SCustomBatchCompileCallback::operator() tests. In retail they
  // follow "Circle" and "circle" of the unmatched CreateStaticBodies, so they are named arrays
  // as well. The last four are merged with strings of other files.
@@ -192,18 +185,7 @@
  static const char lamppostName[]
      __attribute__((section(".rodata._ZL12lamppostName"))) = "lamppost_";
  static const char lampostName[] __attribute__((section(".rodata._ZL11lampostName"))) = "lampost_";
-@@ -1560,8 +1668,8 @@
- // A pooled Box2D body definition: the bodies built from it, the body
- // definition, and its shape definition built in place.
- struct CollisionBodyDef {
--    // Retail calls the constructor and the destructor out of line.
--    __attribute__((noinline)) CollisionBodyDef() : shape(0) {}
-+    // Retail calls the destructor out of line.
-+    CollisionBodyDef() : shape(0) {}
-     __attribute__((noinline)) ~CollisionBodyDef()
-     {
-         if (bodyDef.userData) {
-@@ -3446,7 +3554,7 @@
+@@ -4223,7 +4329,7 @@ glitch::scene::CBillboardSceneNode* SunMoonSetup(glitch::scene::CSceneManager* s
                                                   const char* texture)
  {
      using namespace glitch;
@@ -212,8 +194,8 @@
      position.normalize();
      position *= 1000.0f;
      video::IVideoDriver* driver = GetVideoDriver();
-@@ -3817,6 +3925,93 @@
-     return *reinterpret_cast<SSegmentExt**>(mesh->segments + mesh->segmentStride * index + 44);
+@@ -4757,6 +4863,93 @@ ReadFileStream& operator>>(ReadFileStream& stream, SSegmentExt& segment)
+     return stream;
  }
  
 +// Builds the body definition of a collision helper node: a four-vertex plane whose name

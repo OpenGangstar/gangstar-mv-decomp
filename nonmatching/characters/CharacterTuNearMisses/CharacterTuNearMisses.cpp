@@ -24,6 +24,11 @@ inline bool Character::canUseAsCover(const Box2DUserInfo* info, LevelObject* own
     return (owner->flags & 0x2000) != 0;
 }
 
+static inline glitch::core::vector3d<float> toVector3d(const b2Vec2& v)
+{
+    return glitch::core::vector3d<float>(v.x, v.y, 0.0f);
+}
+
 // Inferred from the block frequencies; retail has no symbol for this helper.
 static inline Box2DUserInfo* getShapeInfo(b2Shape* shape)
 {
@@ -85,6 +90,7 @@ void Character::pollForCover()
         b2Vec2 bestEdge;
         int bestIndex;
         float bestDistance = -1.0f;
+        int state = 0;
         if (count > 1) {
             for (int i = 0; i < count; ++i) {
                 b2Shape* shape = shapes[i];
@@ -128,8 +134,10 @@ void Character::pollForCover()
                                             if (!blocker)
                                                 continue;
                                             Box2DUserInfo* blockerInfo = static_cast<Box2DUserInfo*>(blocker->m_body->GetUserData());
-                                            if (blockerInfo && blockerInfo->m_owner && !GameObjectManager::isCharacter(blockerInfo->m_owner))
-                                                continue;
+                                            if (blockerInfo && blockerInfo->m_owner) {
+                                                if (!GameObjectManager::isCharacter(blockerInfo->m_owner))
+                                                    continue;
+                                            }
                                         }
                                     }
 
@@ -137,17 +145,16 @@ void Character::pollForCover()
                                     if (bestDistance < 0.0f || bestDistance > distance) {
                                         bestShape = shape;
                                         bestDistance = distance;
-                                        bestPoint = point;
-                                        bestNormal = normal;
                                         bestEdge = segment.p2;
+                                        bestNormal = normal;
+                                        bestPoint = point;
                                         bestIndex = index;
                                     }
                                     if (isDebuggingCover()) {
                                         GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
                                         GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
                                         GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
-                                        const glitch::core::vector3d<float> end
-                                            = point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 100.0f;
+                                        const glitch::core::vector3d<float> end = point + toVector3d(normal) * 100.0f;
                                         GS3DStuff::drawLine(point, end, 400.0f, SColor(255, 255, 255, 255));
                                     }
                                 }
@@ -156,59 +163,58 @@ void Character::pollForCover()
                     }
                 }
             }
-        }
-
-        int state;
-        if (bestShape) {
-            coverShape = bestShape;
-            coverEdge = bestEdge;
-            coverNormal = glitch::core::vector3d<float>(bestNormal.x, bestNormal.y, 0.0f);
-            coverDestination = bestPoint + glitch::core::vector3d<float>(bestNormal.x, bestNormal.y, 0.0f) * 30.0f;
-            if (bestShape->m_type == 0) {
-                if (coverEntered && coverDirection != -2) {
-                    unknown1036.X = bestNormal.x;
-                    unknown1036.Y = bestNormal.y;
-                    coverAngle = 0.7f;
-                    coverMovingLeft = true;
-                    coverMovingRight = false;
-                }
-                if (coverEntered && coverAnimation > 1
-                    && coverAngle >= unknown1036.X * coverNormal.X + unknown1036.Y * coverNormal.Y
-                            + unknown1036.Z * coverNormal.Z) {
-                    coverAnimation = 0;
-                    unknown1036.X = bestNormal.x;
-                    unknown1036.Y = bestNormal.y;
-                    coverAngle = 0.0f;
-                    coverMovingRight = !coverMovingRight;
-                }
-            } else if (bestShape->m_type == 1) {
-                if (coverDirection != bestIndex) {
-                    const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(bestShape);
-                    const b2Vec2 first = polygon->m_vertices[bestIndex];
-                    const b2Vec2 second = polygon->m_vertices[(bestIndex + 1) % polygon->m_vertexCount];
-                    const b2Vec2 half = 0.5f * (second - first);
-                    const b2Vec2 outward(-half.y, half.x);
-                    const b2Vec2 middle(half.x + first.x, half.y + first.y);
-                    coverEdge = outward + middle;
-                    const b2XForm& transform = bestShape->m_body->m_xf;
-                    const b2Vec2 edge = coverEdge;
-                    coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
-                                    edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
-                        + transform.position;
-                    if (coverEntered && (coverDirection != -2 || coverMovingRight)) {
-                        coverMovingLeft = false;
+            if (bestShape) {
+                coverShape = bestShape;
+                coverEdge = bestEdge;
+                coverNormal = toVector3d(bestNormal);
+                coverDestination = bestPoint + toVector3d(bestNormal) * 30.0f;
+                if (bestShape->m_type == 0) {
+                    if (coverEntered && coverDirection != -2) {
+                        unknown1036.X = bestNormal.x;
+                        unknown1036.Y = bestNormal.y;
+                        coverAngle = 0.7f;
+                        coverMovingLeft = true;
                         coverMovingRight = false;
+                    }
+                    if (coverEntered && coverAnimation > 1
+                        && coverAngle >= unknown1036.X * coverNormal.X + unknown1036.Y * coverNormal.Y
+                                + unknown1036.Z * coverNormal.Z) {
                         coverAnimation = 0;
+                        unknown1036.X = bestNormal.x;
+                        unknown1036.Y = bestNormal.y;
+                        coverAngle = 0.0f;
+                        coverMovingRight = !coverMovingRight;
+                    }
+                } else if (bestShape->m_type == 1) {
+                    if (coverDirection != bestIndex) {
+                        const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(bestShape);
+                        const b2Vec2 first = polygon->m_vertices[bestIndex];
+                        const b2Vec2 second = polygon->m_vertices[(bestIndex + 1) % polygon->m_vertexCount];
+                        b2Vec2 side;
+                        side = second - first;
+                        const b2Vec2 half(0.5f * side.x, 0.5f * side.y);
+                        const b2Vec2 outward(-half.y, half.x);
+                        const b2Vec2 middle(half.x + first.x, half.y + first.y);
+                        coverEdge = outward + middle;
+                        const b2XForm& transform = bestShape->m_body->m_xf;
+                        const b2Vec2 edge = coverEdge;
+                        coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
+                                        edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
+                            + transform.position;
+                        if (coverEntered && (coverDirection != -2 || coverMovingRight)) {
+                            coverMovingLeft = false;
+                            coverMovingRight = false;
+                            coverAnimation = 0;
+                        }
                     }
                 }
+                coverRequested = true;
+                coverDirection = bestIndex;
+                state = 2;
             }
-            coverRequested = true;
-            coverDirection = bestIndex;
-            state = 2;
-        } else {
-            resetCover();
-            state = 0;
         }
+        if (state == 0)
+            resetCover();
         if (isCurrentPlayer()) {
             switch (state) {
             case 0:

@@ -1,5 +1,6 @@
 // Inactive research source; no credit. See SpawnZoneSpawn.md.
-// Near miss for SpawnZone::spawn(const SpawnPointInfo&), retail 0x32d9c0, 908 bytes (form 23: 912).
+// Near miss for SpawnZone::spawn(const SpawnPointInfo&), retail 0x32d9c0, 908 bytes (form 26: 908, only the
+// registers of three values differ).
 // It goes into src/game/world/SpawnPoint.cpp between SpawnZone::_initRoadBlock and
 // SpawnPoint::_initRoadBlock, with these additions to that file's views:
 //   extern "C" long lrand48();
@@ -7,7 +8,8 @@
 //   GameObjectManager: static bool isCop(int metatype);
 // The unsigned copy of the metatype and the empty constructor in front of getSpawnObject are
 // inferred. They leave no instruction, but they keep the call out of the block where the police
-// tests meet, and retail's block order needs that.
+// tests meet, and retail's block order needs that. The unsigned argument of isLocked is inferred
+// as well: it changes only the SSA names, and with them the operand order of the loop compare.
 
 class AchievementManager {
 public:
@@ -17,16 +19,17 @@ public:
 };
 
 // Two parked cars have to be unlocked by an achievement.
-static inline bool isLocked(AchievementManager* achievements, int candidate)
+static inline bool isLocked(AchievementManager* achievements, unsigned int candidate)
 {
+    bool locked = false;
     if (candidate == 64) {
         if (!achievements->IsAchievementCompleted(24))
-            return true;
+            locked = true;
     } else if (candidate == 193) {
         if (!achievements->IsAchievementCompleted(25))
-            return true;
+            locked = true;
     }
-    return false;
+    return locked;
 }
 
 template <class T> static inline T min_(T a, T b) { return a < b ? a : b; }
@@ -39,8 +42,9 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
         index = info.owner->metatype;
     unsigned char metatypes[64];
     unsigned int count = s_metatypesCount[index];
-    const unsigned int candidates = min_(64u, count);
-    count = min_(candidates, 64u);
+    count = min_(64u, count);
+    const unsigned int candidates = count;
+    count = min_(count, 64u);
     memcpy(metatypes, s_spawnMetatypes[index], count);
     std::random_shuffle(metatypes, metatypes + candidates);
     Player* player = Player::s_player;

@@ -1,5 +1,22 @@
 # CCustomBatchGridSceneNode::updateBillboards (0x2d1084, 1432 B)
 
+## Update 2026-12-25: matched (r34-w1, 10 attempts in total)
+
+`CCustomBatchGridSceneNode::updateBillboards` (0x2d1084, 1432 bytes) is exact in unit `tu-batch-grid`, and the 40 functions selected before stay exact. The
+source is `src/game/rendering/CCustomBatchGridSceneNode.cpp`. The code of the function is that of attempt 9; attempt 10 is the first compile in the merged unit.
+
+The function needs a second user of `IBuffer::unmap` in the file. That is CreateCollisionsList (0x2d161c), which does not match. It stands in the unit
+as an open extra with retail's size and earns no credit (see `nonmatching/rendering/BatchGridCreateCollisionsList.md`).
+
+The unit now uses `-fno-data-sections` in place of `-fdata-sections`. The evidence from retail:
+
+- CreateCollisionsList, the static initializer and CreateCollisionCallbackWithSleep address `countcol`, `vHalf` and their `count` at offsets 4, 8 and 20 from
+  0xaa54ec, the address of the `count` of CreateCollisions. That is one section anchor for one `.bss`.
+- The vtable, the VTT and the five construction vtables stand at 0x644920 in the order and with the gaps of our single `.data.rel.ro` section.
+
+The rest of this file is the research history; statements there that the function does not match are out of date. The candidate
+source named there has been removed.
+
 Source: `BatchGridUpdateBillboards.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 24 functions stay equal at measure.
 
@@ -137,3 +154,9 @@ instead of 4840. An open extra must have retail's size, so updateBillboards cann
 4840 bytes. Next visit: no new form is needed here, only that function.
 
 Attempts so far: 9.
+
+## Round 34 (r34-w1, 2026-12-25): nothing compiled, 9 in total
+
+CreateCollisionsList does not have to match first. Its attempt 19 has exactly retail's size (4840 bytes, compiled as a copy of the unit with `-fno-data-sections`), and
+`BatchGridCreateCollisionsList-form19.patch` turns the saved source into it. An uncredited function of retail's size may stand in the unit as an open extra (docs/BUILDING.md, "Open extras").
+The next step is to put both functions into today's unit.

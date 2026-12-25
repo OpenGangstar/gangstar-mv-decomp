@@ -144,3 +144,12 @@ operand-order tools do not apply. Next step: a late helper for the kind tests th
 at least 53 percent pass the object distance.
 
 Call targets of the saved form checked against retail on 2026-12-25: 31 of 31 agree.
+
+## Round 34 (r34-w3): form 0 of round 33 rebuilt, no new form, 10 in total
+
+The saved form inside today's `SpawnPoint.cpp` gives 604 of 600 bytes with 337 differing, as in round 33, and all 31 call targets agree. The cause is
+still the frequency of the block that updates `best`, which sets the order of the spill slots.
+
+Tools of ROUND34.md: a late helper is the only one that reaches the 61% needed for the kind tests, and round 33 shows why the whole loop body cannot be that helper.
+For the object distance, two rejects with an early return let 37% through (30% where the second is cancelled) and a `bool` helper 50%; 53% are needed.
+The null-check helper found in this round applies to pointers returned by a call, which these tests do not have. No form was justified.

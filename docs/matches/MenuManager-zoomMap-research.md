@@ -1,6 +1,22 @@
-# MenuManager::_zoomMap (nonmatching)
+# MenuManager::_zoomMap
 
-Source: [MenuManagerZoomMap.cpp](MenuManagerZoomMap.cpp), the last of 6 forms.
+Update 2026-12-25: matched in `tu-menu-manager-map`, 0x358030, 928 bytes, round 34, 1 attempt in that visit (8 in total).
+
+| Form | Change to attempt 6 | Size | Differing bytes |
+|---|---|---:|---:|
+| 8 | `viewY` and `viewX` are declared directly after `extraX` and `extraY`, before the texture size is read | 928 | 0 |
+
+The window width has two uses in the trees (`width / 2` for the view centre and again for the new left edge), so it is loaded at the statement that names it.
+The rest of the view centre has one use and is expanded later, where the ratio needs it. With the early statement the width is alive together with `texture` and
+`oldZoom`, which adds two conflicts in the allocator: its priority falls from 14776/9 = 1641 to about 14776/11 = 1343, below the 1383 of the new left edge.
+The left edge then gets r6 and the width r7. The second scheduling pass moves the load back down to its old place, so the final code shows nothing of the
+early load. The notes below looked only at the cost of the width and the left edge, not at the number of conflicts.
+
+## Earlier notes (attempts 1 to 7)
+
+The source of attempt 6 is in the Git history as `nonmatching/ui/MenuManagerZoomMap.cpp`.
+
+Source: `MenuManagerZoomMap.cpp`, the last of 6 forms.
 It was compiled inside the unit `tu-menu-manager-map`
 (`src/game/ui/MenuManager_Map.cpp`, standard Thumb flags) between
 `getMapMode` and `_drawMap`'s address.

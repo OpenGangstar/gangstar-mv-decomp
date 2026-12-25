@@ -123,3 +123,31 @@ Tools checked against the first cause, each by its rule in GCC 4.4 and by the du
 - The early return estimate needs an edge to the return block, which an argument does not have.
 
 Next step: find a side effect in the speed product that is gone after the profile pass, for example a helper that is inlined late.
+
+## Round 34 (2026-12-25, r34-w5): attempts 9 to 11, 11 in total, parked
+
+`CameraManagerFreeLook.patch` (form 6) stays the saved form: 672 of 668 bytes, 121 differing instructions in an aligned listing.
+
+**Call targets.** All agree with retail. The unnamed target `0xf` that `callees.py` prints is the indirect `blx fp` at 0x3512c4 (the `setFacing` call); the script reads the register name as a number.
+
+| Form | Change against form 6 | Size | Differing instructions |
+| --- | --- | --- | --- |
+| 9 | `toSeconds` is a function template with an `extern template` declaration and is called through a function pointer parameter: `convertTime(milliseconds, toSeconds<float>)` with `static inline float convertTime(int ms, float (*convert)(int)) { return convert(ms); }` | 672 | 122 |
+| 10 | as 9, with the body nested in `if (currentCamera != camera3)` instead of the early return | 672 | 122 (bytes of form 9) |
+| 11 | as 10, with a `FunctionScope` object that has an empty inline destructor | 672 | 122 (bytes of form 9) |
+
+**The call that was missing exists now.** In form 9 the early inliner takes `convertTime`, constant propagation then turns `convert` into a direct call of `toSeconds`, and only the later inliner takes that.
+The profile pass therefore sees a call in the block with the product, estimates the key test at 29% as wanted, and no symbol is left in the object. This is a general way to get a late inlined helper of any size.
+It is inferred: nothing in retail shows it.
+
+**Why the block order is still wrong.** At the `freeLook` test both ways have 50%, and GCC then takes the way with the lower frequency, which is the zero arm. Retail's order needs the zero arm
+below 2000 of 10000, the limit of the second round, so that it cannot be taken there. Form 9 has 2307 (6498 for the enclosing block, times 0.71, times 0.5).
+The simulator, which reproduces form 9, gives retail's order for the whole function in these cases:
+
+- the enclosing block at 5634 or less with the key test at 29%. For example the camera test at 85% and the first `freeLook` test at 50% give 5482. Both tests now
+  also have the early return estimate (89.9% and 61%);
+- the key test at 39%, or at any value below 50% as long as the zero arm stays below 2000.
+
+Forms 10 and 11 were meant to remove the early return estimate. Neither does, because both tests still branch straight to the return block.
+
+Next: form 9 with something real between the end of the body and the return, or a first condition whose estimate is lower. Register differences (`milliseconds` in sl) can only be judged after that.

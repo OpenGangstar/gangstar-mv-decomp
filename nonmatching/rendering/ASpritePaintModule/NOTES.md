@@ -106,3 +106,41 @@ second call must come from an inline function of the matrix class or from a call
 Next: a form in which the copy is scalarised after the late inlining and two or three names fewer are released high, for example the two levels
 `operator*=` and `multiplyBy` of attempt 7 with a product function that takes the copy by reference. The setter form of attempt 9 is wrong: retail stores elements
 0, 10 and 5 through the index operator, as attempt 7 does.
+
+## Round 34 (2026-12-25, r34-w4): attempts 14 to 18, 18 in total, parked
+
+**Retail contains the engine's own matrix product.** The library has out-of-line copies of `glitch::core::detail::CMatrix4Base<float>::multEq` (0x3e0760,
+62 bytes) and `setbyproduct_nocheck` (0x3e02d4, 1042 bytes), both in the unit of `CTriangleSelector.cpp`. `multEq` reads: return if the other matrix is the
+identity; if this one is the identity, copy the other; otherwise make a copy `temp` of this one and return `setbyproduct_nocheck(temp, other)`.
+Earlier attempts did not have the second test. `ASprite.cpp` itself has no second function that multiplies matrices; the symbols of the unit were read again.
+
+All forms were compiled in the present `ASprite.cpp` (the draft was carried over by a three-way merge). Bytes are those outside relocations.
+
+| Attempt | Change | Size | Differing bytes | Result |
+|---:|---|---:|---:|---|
+| 14 | the engine's `multEq` and `setbyproduct_nocheck`, in the class | 1864 | 504 | the product is inlined early; frame 212, retail 220 |
+| 15 | 14 with `setbyproduct_nocheck` defined outside the class without `inline` | 1864 | 504 | identical bytes: GCC inlines the template early all the same |
+| 16 | 14 with an `extern template` declaration of `setbyproduct_nocheck`, which makes the inlining late | 1864 | 368 | frame and slots of the copy as in retail; left are the application pointer's slot and the operand order |
+| 17 | 16 with the class split into `CMatrix4Base` and `CMatrix4`, as the symbols have it | 1868 | 880 | same operand order as 16; the `bNoScale` arms change places and fp and r9 are exchanged |
+| 18 | 16 without the test "this one is the identity" | 1832 | 1154 | the elements of the global transform are spilled, as in attempts 12 and 13 |
+
+`ASpriteForm16.patch` holds attempt 16 and applies to the present source. `ASprite.cpp.patch` is still attempt 7 for commit 2915c62.
+
+What this settles:
+
+- The identity test of `multEq` is what keeps the elements of the global transform out of the frame. Attempts 12 and 13 failed because it was missing.
+- The late inlining is confirmed again. `extern template` is inferred; that the engine's copies are weak and come from another unit neither proves nor
+  excludes it. The byte count of attempt 16 is higher than that of attempt 5 because the code is shifted by two bytes in places.
+
+**What the operand order still needs.** The elements of the copy take released SSA numbers from the top of the list, in the order 15 11 7 3 14 10 6 2 13 9 5 1 12 8 4 0.
+Attempt 16 gives 40, 32, 275, 437, 5, 135, 132, 129, 126, 230, 219, 222, 211, 215, 443, 274. The elements of the global transform have 189, 192, 196, 200 (0 to 3),
+249 to 260 (4 to 7), 309 to 320 (8 to 11). Read from retail's operand order, the numbers must be: 15, 11, 7, 6, 2, 13, 9 and 1 low (below about 190),
+3 between 249 and 309, 14 between 260 and 320, 12, 8 and 4 between about 192 and 260.
+
+- The numbers 126, 129, 132, 135 are the PHIs of the references in `smaller` and `larger` (the bounds), and 5 and 437 are the clean-up PHIs of
+  `GetTexture() == texture`. The first dead code pass after VRP1 releases them. The numbers from 211 to 275 are loads of the product that are made twice.
+- Retail fits this list if one more low number is on top (all elements move by one place) and two more low numbers follow 126. That means about two more
+  dead PHIs or statements in the part before the matrix, for example two more reference PHIs, and another number in place of 437.
+
+Next step: on top of attempt 16, look for a form of the part before the matrix (clip size, texture comparison, absolute values of the destination size) that has
+two more dead reference PHIs with unchanged code. One attempt of this visit is unused, because no single form explains both differences.

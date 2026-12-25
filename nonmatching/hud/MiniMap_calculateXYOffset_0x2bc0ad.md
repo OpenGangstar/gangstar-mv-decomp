@@ -297,3 +297,21 @@ Both new forms tried to lower the false edge of `angle == 0` below 32 percent, w
 
 Forms 7 to 10 give the same differing bytes, so this route is closed with small helpers. The attempts were stopped after two for this reason.
 What is left is unchanged: the place of the tests for pi/4 and pi/2, the comparison above, and the registers and slots.
+
+## Round 34 (r34-w1, 2026-12-25): form 11, 11 attempts in total, parked
+
+Form 7 was rebuilt unchanged with dumps (1,856 bytes). The block order, the registers and the one different call target (`__aeabi_fcmpgt` for `__aeabi_fcmplt`) are as noted above.
+
+| Form | Change | Size | Result |
+| --- | --- | ---: | --- |
+| 11 | the radius from an inline function `getClipRadius(clip)`, compared directly: `if (ratio * length < getClipRadius(clip))` | 1,856 | same differences as form 7 (1,071 raw differing bytes for both) |
+
+The dumps give the cause of the swapped comparison. It reads `distance < radius` in every tree dump. At the expansion to RTL the radius has a single use in the same block, so
+GCC puts its expression `(float)(int)sqrtf(...)` directly into the comparison, and then exchanges the operands because a variable goes behind an expression. This replaces the
+explanation of round 21: it does not matter whether the distance is a member or an expression. In retail the radius must still be a variable at that point. That needs a second use of the radius
+or a block boundary between its assignment and the comparison. The listing shows no second use.
+
+Tools checked for the tests of pi/4 and pi/2: call target check, tree dumps, and the frequencies of the join (still 6160, 3080 and 1949). An inline helper with one caller is inlined before
+the estimates and changes nothing, as in forms 8 to 11.
+
+Next step: a form in which the block ends between the radius and the comparison. Such a boundary could also change the estimates.

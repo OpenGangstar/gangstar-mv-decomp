@@ -209,6 +209,12 @@ public:
         return *this;
     }
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
+    T getLength() const;
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getDistanceFromSQ(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
+    }
     vector3d<T>& normalize();
     T X, Y, Z;
 };
@@ -1351,10 +1357,15 @@ public:
     virtual void unknownVirtual18(); virtual void unknownVirtual19(); virtual void unknownVirtual20();
     virtual void unknownVirtual21(); virtual void unknownVirtual22();
     virtual glitch::core::vector3d<float> getPosition() const;       // slot 23 (+0x5c)
-    virtual void unknownVirtual24(); virtual void unknownVirtual25(); virtual void unknownVirtual26();
+    virtual void unknownVirtual24();
+    virtual glitch::core::vector3d<float> getDirection();            // slot 25 (+0x64)
+    virtual glitch::core::vector3d<float> getForward();              // slot 26 (+0x68)
     virtual void unknownVirtual27(); virtual void unknownVirtual28(); virtual void unknownVirtual29();
-    virtual void unknownVirtual30(); virtual struct b2Body* getBody() const; virtual void unknownVirtual32();
-    virtual void unknownVirtual33(); virtual void unknownVirtual34(); virtual void unknownVirtual35();
+    virtual void unknownVirtual30();
+    virtual struct b2Body* getBody() const;                          // slot 31 (+0x7c)
+    virtual void unknownVirtual32(); virtual void unknownVirtual33();
+    virtual bool isDead() const;                                     // slot 34 (+0x88)
+    virtual float getSpeed() const;                                  // slot 35 (+0x8c)
     virtual void unknownVirtual36(); virtual void unknownVirtual37(); virtual void unknownVirtual38();
     virtual const glitch::core::aabbox3d<float>& getBoundingBox();   // slot 39 (+0x9c)
     virtual void update(unsigned int dt);     // slot 40 (+0xa0)
@@ -1363,10 +1374,14 @@ public:
     virtual void unknownVirtual45(); virtual void unknownVirtual46(); virtual void unknownVirtual47();
     virtual void unknownVirtual48(); virtual void unknownVirtual49();
     virtual void debug(glitch::video::IVideoDriver* driver);  // slot 50
+    virtual void unknownVirtual51();
     int getType() const { return s_type[m_typeIndex]; }
     bool isEnabled() const;
     int GetMetatype();
     bool isVisible() const { return sceneNode && sceneNode->isVisible(); }
+    // Tests of m_flags. Character::hasFlag tests the movement flags instead.
+    int getObjectFlags(int mask) const { return m_flags & mask; }
+    bool hasObjectFlag(unsigned int mask) const { return (m_flags & mask) == mask; }
     static void freeHighlights();
     static void loadHighlights(const char* name);
     static void setup();
@@ -1375,7 +1390,8 @@ public:
     unsigned char unknown6[6];
     LevelObject* m_next;            // +12
     glitch::scene::ISceneNode* sceneNode;   // +16
-    unsigned char unknown20[8];
+    unsigned char unknown20[4];
+    class PhysicAttributes* physics;        // +24
     void* m_owner;                  // +28, name inferred; forceDespawn needs a pointer here
     unsigned char unknown32[4];
     unsigned char m_typeIndex;      // +36
@@ -1393,6 +1409,7 @@ public:
     void Clear();
     static bool isVehicle(const LevelObject* object);
     static bool isCharacter(const LevelObject* object);
+    static bool isCop(LevelObject* object);
     static GameObjectManager* s_gom;
 };
 
@@ -1491,6 +1508,11 @@ class CHudManager {
 public:
     void show();
     void showRetro(bool visible);
+    void nearCover();
+    void notNearCover();
+    void nearCar();
+    void notNearCar();
+    bool isNearShop() const;
     inline bool isAnyMessageDisplayed();
     void enable();
     void activateScreen();
@@ -1701,34 +1723,16 @@ template <class T> void DropZ(T*& node)
         node = 0;
     }
 }
-class Positioned {
-public:
-    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
-    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
-    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
-    virtual void slot20(); virtual void slot21(); virtual void slot22();
-    virtual glitch::core::vector3d<float> getPosition();   // slot 23
-    virtual void slot24();
-    virtual glitch::core::vector3d<float> getDirection();  // slot 25 (+0x64)
-    virtual glitch::core::vector3d<float> getForward();    // slot 26 (+0x68)
-    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
-    virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
-    virtual void slot35(); virtual void slot36(); virtual void slot37(); virtual void slot38();
-    virtual const glitch::core::aabbox3d<float>& getBoundingBox();   // slot 39 (+0x9c)
-};
 class CollisionMesh {
 public:
     const glitch::core::aabbox3d<float>& getAABB() const;
 };
-class Vehicle : public Positioned {
+class Character;
+class Vehicle : public LevelObject {
 public:
+    bool canBeEntered(Character* character);
     glitch::scene::ISceneNode* getMesh();
-    virtual void vehicle40(); virtual void vehicle41(); virtual void vehicle42(); virtual void
-    vehicle43(); virtual void vehicle44(); virtual void vehicle45(); virtual void vehicle46();
-    virtual void vehicle47(); virtual void vehicle48(); virtual void vehicle49(); virtual void
-    vehicle50(); virtual void vehicle51(); virtual void vehicle52(); virtual void vehicle53();
+    virtual void vehicle52(); virtual void vehicle53();
     virtual void vehicle54(); virtual void vehicle55(); virtual void vehicle56(); virtual void
     vehicle57(); virtual void vehicle58(); virtual void vehicle59(); virtual void vehicle60();
     virtual void vehicle61(); virtual void vehicle62(); virtual void vehicle63(); virtual void
@@ -1736,25 +1740,31 @@ public:
     virtual void vehicle68(); virtual void vehicle69();
     virtual void updatePostPhysics();         // slot 70 (+0x118)
     virtual void updatePostStep();            // slot 71 (+0x11c)
-    virtual void vehicle72(); virtual void vehicle73(); virtual void vehicle74(); virtual void
-    vehicle75(); virtual void vehicle76(); virtual void vehicle77(); virtual void vehicle78();
+    virtual void vehicle72(); virtual void vehicle73(); virtual void vehicle74();
+    virtual bool isDoorClear(bool leftDoor, struct b2Body* body);   // slot 75 (+0x12c)
+    virtual void vehicle76(); virtual void vehicle77(); virtual void vehicle78();
     virtual void vehicle79(); virtual void vehicle80(); virtual void vehicle81(); virtual void
     vehicle82(); virtual void vehicle83(); virtual void vehicle84(); virtual void vehicle85();
     virtual void vehicle86(); virtual void vehicle87(); virtual void vehicle88(); virtual void
     vehicle89();
     virtual void updatePrePhysics(float dt);  // slot 90 (+0x168)
-    unsigned char unknown4[0x14];
-    class PhysicAttributes* physics;          // +0x18
-    unsigned char unknown1c[0x348 - 0x1c];
+    unsigned char unknown54[0x114 - 0x54];
+    LevelObject* attached;           // +0x114
+    unsigned char unknown118[0x140 - 0x118];
+    bool flag140;                    // +0x140
+    unsigned char unknown141[0x1c9 - 0x141];
+    bool exploded;                   // +0x1c9
+    unsigned char unknown1ca[0x280 - 0x1ca];
+    Character* driver;               // +0x280
+    unsigned char unknown284[0x348 - 0x284];
     CollisionMesh collisionMesh;     // +0x348
+    unsigned char unknown349[0x3a8 - 0x349];
+    int enterDistance;               // +0x3a8
 };
-// Partial Character view: the getVehicle slot (+0x10c), the scene node and the movement
+// Partial Character view: the getVehicle slot (+0x10c) and the movement
 // flags word (+0x584) consumed by isInAVehicle.
-class Character : public Positioned {
+class Character : public LevelObject {
 public:
-    virtual void c40(); virtual void c41(); virtual void c42(); virtual void c43();
-    virtual void c44(); virtual void c45(); virtual void c46(); virtual void c47();
-    virtual void c48(); virtual void c49(); virtual void c50(); virtual void c51();
     virtual void c52(); virtual void c53(); virtual void c54(); virtual void c55();
     virtual void c56(); virtual void c57(); virtual void c58(); virtual void c59();
     virtual void c60(); virtual void c61(); virtual void c62(); virtual void c63();
@@ -1791,12 +1801,14 @@ public:
     bool isPlayer() const;
     void updateSceneNode();
     bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
+    bool isFree() const { return !flag455 && !flag456; }
 
-    unsigned char unobserved4[0x10 - 4];
-    glitch::scene::ISceneNode* sceneNode;    // +0x10
-    unsigned char unobserved14[4];
-    class PhysicAttributes* physics;         // +0x18
-    unsigned char unobserved1c[0x584 - 0x1c];
+    unsigned char unobserved54[0x455 - 0x54];
+    bool flag455;                    // +0x455, both flags are clear when the character is free
+    bool flag456;
+    unsigned char unobserved457[0x4a1 - 0x457];
+    bool flag4a1;                    // +0x4a1
+    unsigned char unobserved4a2[0x584 - 0x4a2];
     unsigned int movementFlags;      // +0x584
 };
 
@@ -1822,7 +1834,8 @@ public:
     virtual void p26(); virtual void p27();
     virtual void debug(glitch::video::IVideoDriver* driver);   // slot 28 (+0x70)
     virtual void p29(); virtual void p30(); virtual void p31(); virtual void p32();
-    virtual void p33(); virtual void p34(); virtual void p35();
+    virtual void p33(); virtual void p34();
+    virtual bool inCoverRange() const;             // slot 35 (+0x8c)
     virtual class WeaponInfos& getWeaponInfos();   // slot 36 (+0x90)
 };
 class Player : public PlayerPrimary, public Character {
@@ -1831,6 +1844,8 @@ public:
     static Player* s_player;
     static Player* s_defaultPlayer;
     using PlayerPrimary::getVehicle;
+    using PlayerPrimary::update;
+    using PlayerPrimary::debug;
     bool isRichAsCroesus() const;
     void subCash(int amount);
     // The Character base lies behind the primary base.
@@ -1841,11 +1856,13 @@ public:
     }
     bool isDriving() const { return hasFlag(0x400) && character()->getVehicle(); }
 
-    unsigned char unknown58c[0x704 - 0x58c];
-    LevelObject* stealVehicle;              // +0x704
+    unsigned char unknown58c[0x669 - 0x58c];
+    bool inCover;                           // +0x669
+    unsigned char unknown66a[0x704 - 0x66a];
+    Vehicle* stealVehicle;                  // +0x704
     LevelObject* lastUsedVehicle;           // +0x708
     unsigned char unknown70c[4];
-    LevelObject* moveTarget;                // +0x710
+    Vehicle* moveTarget;                    // +0x710
 };
 class Item : public LevelObject {
 public:
@@ -1853,6 +1870,8 @@ public:
 };
 class SpawnPoint {
 public:
+    static glitch::core::vector3d<float> s_outterCenterCiv;
+    static glitch::core::vector3d<float> s_outterCenterCar;
     static void ClearAllSpawnInstances();
     static void CreateAllSpawnInstances();
     static void UpdateSpawnCenters(unsigned int dt);
@@ -1892,6 +1911,7 @@ public:
     virtual void update(double dt);   // slot 2
     static WantedLevelManager* getInstance();
     static void CleanInstance();
+    int level;                       // +4
 };
 // Box2D 2.0 types (Box2D, Copyright (c) 2006-2007 Erin Catto, zlib licence):
 // partial Miami views.
@@ -2593,7 +2613,7 @@ public:
     static void drawBody(b2Body* body, glitch::video::SColor color);
 
     LevelObject* checkForDespawn(LevelObject* object);
-    void checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicle*> >& vehicles);
+    bool checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicle*> >& vehicles);
 
     static GameObjectManager* gom;
     static char** s_cityParts;
@@ -2917,6 +2937,68 @@ void GS3DStuff::checkPickableProximity()
     }
 }
 
+static inline bool isWithinRange(const glitch::core::vector3d<float>& offset, float range)
+{
+    return range > __builtin_fabsf(offset.X) && range > __builtin_fabsf(offset.Y)
+        && range > __builtin_fabsf(offset.Z);
+}
+
+// Forgets the vehicle in reach and tells the HUD whether the player can enter the one it already wants.
+// The helper is inferred: retail holds this code inside checkVehicleProximity.
+static inline __attribute__((always_inline)) void refreshNearCar()
+{
+    Player::s_player->stealVehicle = 0;
+    Vehicle* car = Player::s_player->stealVehicle;
+    if (!car)
+        car = Player::s_player->moveTarget;
+    if (car && car->canBeEntered(Player::s_player->character()) && Player::s_player->isFree()
+        && !ScriptManager::getInstance()->isInCinematic())
+        CHudManager::s_hudManager->nearCar();
+    else
+        CHudManager::s_hudManager->notNearCar();
+}
+
+// Finds the nearest slow vehicle with a free door in reach of the player, records it as the
+// vehicle to steal and updates the near-cover and near-car hints of the HUD.
+bool GS3DStuff::checkVehicleProximity(std::vector<Vehicle*, GameAllocator<Vehicle*> >& vehicles)
+{
+    if (Player::s_player->inCoverRange() && !Player::s_player->inCover
+        && Player::s_player->isFree())
+        CHudManager::s_hudManager->nearCover();
+    else
+        CHudManager::s_hudManager->notNearCover();
+
+    glitch::core::vector3d<float> playerPosition = Player::s_player->getPosition();
+    glitch::core::vector3d<float> nearestOffset;
+    Vehicle* nearest = 0;
+    for (int i = 0; vehicles.size() > static_cast<unsigned int>(i); ++i) {
+        glitch::core::vector3d<float> offset = vehicles[i]->getPosition() - playerPosition;
+        Vehicle* vehicle = vehicles[i];
+        const float range = vehicle->enterDistance;
+        if (!isWithinRange(offset, range))
+            continue;
+        // Nested, not `continue`: this decides which block keeps the frequency of the joined test.
+        if (!nearest || offset.getLengthSQ() < nearestOffset.getLengthSQ()) {
+            if ((vehicle->isDoorClear(true, Player::s_player->getBody())
+                    || vehicles[i]->isDoorClear(false, Player::s_player->getBody()))
+                && vehicles[i]->getSpeed() < 30.0f) {
+                nearest = vehicles[i];
+                nearestOffset = offset;
+            }
+        }
+    }
+
+    if (nearest && nearest->canBeEntered(Player::s_player) && Player::s_player->isFree()
+        && !CHudManager::s_hudManager->isNearShop()) {
+        CHudManager::s_hudManager->nearCar();
+        Player::s_player->stealVehicle = nearest;
+        return true;
+    }
+
+    refreshNearCar();
+    return false;
+}
+
 void GS3DStuff::draw2d(const StateMachine*)
 {
     if (s_streamingState)
@@ -2977,6 +3059,69 @@ void GS3DStuff::dtor(const StateMachine*)
 void GS3DStuff::unload()
 {
     SoundManager::getInstance()->stopAllSounds(0);
+}
+
+// Despawns a spawned object that has left its spawn circle, unless the player
+// still needs it. Returns the object that follows a despawned one.
+LevelObject* GS3DStuff::checkForDespawn(LevelObject* object)
+{
+    // Inferred from the branch layout: marked is an int, and both of these tests compare with zero.
+    int marked = (object->m_flags & 0x80) != 0;
+    if (!marked && object->getObjectFlags(0x810) > 0)
+        marked = 1;
+    if (marked > 0) {
+        Player* player = Player::s_player;
+        const bool cop = GameObjectManager::isCop(object);
+        if (object->getType() == 8 && !object->isDead()) {
+            const Character* character = static_cast<const Character*>(object);
+            if (character->isInAVehicle())
+                return object;
+            if (cop && WantedLevelManager::getInstance()->level > 0 && character->flag4a1) {
+                const glitch::core::vector3d<float> offset = player->getPosition() - object->getPosition();
+                if (offset.getLength() < 15000.0f)
+                    return object;
+            }
+        } else if (GameObjectManager::isVehicle(object)
+                   && !static_cast<Vehicle*>(object)->exploded) {
+            const Vehicle* vehicle = static_cast<const Vehicle*>(object);
+            const Character* driver = vehicle->driver;
+            if (driver) {
+                if (driver->m_owner && !driver->hasObjectFlag(0x800))
+                    return object;
+                if (driver->hasFlag(0x10000) && driver->sceneNode
+                    && (driver->sceneNode->flags & 1))
+                    return object;
+            }
+            const int distance = static_cast<int>(
+                object->getPosition().getDistanceFromSQ(Player::s_player->getPosition()));
+            if (vehicle->flag140 && distance > 0 && distance < 100000000)
+                return object;
+
+            const glitch::core::vector3d<float> offset = player->getPosition() - object->getPosition();
+            if (cop && vehicle->driver && offset.getLength() < 15000.0f)
+                return object;
+            if (object == player->moveTarget || object == player->stealVehicle
+                || object == player->lastUsedVehicle)
+                return object;
+            if (vehicle->attached && vehicle->attached->isEnabled()) {
+                const glitch::core::vector3d<float> attachedOffset =
+                    vehicle->attached->getPosition() - object->getPosition();
+                if (attachedOffset.getLength() < 15000.0f)
+                    return object;
+            }
+        }
+
+        const glitch::core::vector3d<float>& center = GameObjectManager::isVehicle(object)
+            ? SpawnPoint::s_outterCenterCar : SpawnPoint::s_outterCenterCiv;
+        const int distanceSquared = GameObjectManager::isVehicle(object) ? 32397042 : 9000000;
+        // Inferred from the block frequencies: the type tests follow a joined value.
+        bool outside = (object->m_flags & 0x1000) != 0;
+        if (!outside)
+            outside = object->getPosition().getDistanceFromSQ(center) >= static_cast<float>(distanceSquared);
+        if (outside || object->getType() == 18 || object->getType() == 19 || object->getType() == 20)
+            return gom->despawn(object);
+    }
+    return object;
 }
 
 void GS3DStuff::onEvent(const IEvent* event, const EventManager*)
@@ -5421,17 +5566,14 @@ int GS3DStuff::load(int step, int& percent)
         return 11;
     case 11: {
         Player* player = static_cast<Player*>(
-            reinterpret_cast<Positioned*>(ScriptManager::getInstance()->findObject(playerObjectName)));
+            reinterpret_cast<LevelObject*>(ScriptManager::getInstance()->findObject(playerObjectName)));
         player->p4();
-        reinterpret_cast<Character&>(static_cast<Positioned&>(*player)).getController()
-            ->setBehavior(BehaviorManager::PLAYER);
+        player->getController()->setBehavior(BehaviorManager::PLAYER);
         Player::s_player = player;
         Player::s_defaultPlayer = player;
         WeaponManager::s_weaponManager->unlimitedAmmo(player->getWeaponInfos(), false);
-        GameObjectManager::s_gom->AddGameObject(
-            reinterpret_cast<LevelObject*>(static_cast<Positioned*>(Player::s_player)));
-        LevelObject* followed =
-            reinterpret_cast<LevelObject*>(static_cast<Positioned*>(Player::s_player));
+        GameObjectManager::s_gom->AddGameObject(Player::s_player);
+        LevelObject* followed = Player::s_player;
         MiniMap* map = hud->miniMap;
         if (map)
             map->setFollowedObject(followed);

@@ -1,5 +1,24 @@
 # Static initializer of CCustomBatchGridSceneNode.cpp (0x2d41ac, 476 bytes)
 
+## Update 2026-12-25: matched (r34-w1, attempts 2 and 3, 3 in total)
+
+The static initializer (0x2d41ac, 476 bytes) is exact in unit `tu-batch-grid`. The source is `src/game/rendering/CCustomBatchGridSceneNode.cpp`, which now defines the file's twelve global objects
+and `vHalf`. The unit uses `-fno-data-sections`; the evidence is in `UpdateBillboards-research.md`.
+
+| Attempt | Form | Result |
+|---|---|---|
+| 2 | attempt 1 in the merged unit | 476 bytes, 4 differ: `vHalf` at offset 12 of the anchor instead of 8 |
+| 3 | CreateCollisionCallbackWithSleep defined before CreateCollisionCallback | exact |
+
+The cause is described in `CreateCollisionCallbackWithSleep-research.md`. `countcol` comes from CreateCollisionsList, an open extra without credit.
+
+The two stand-ins `initializeEmptyDequeMap` (0x2d3414, 70 bytes) and `allocateDequeNode` (0x2cf62c, 18 bytes) are verified local extras: their linked bytes equal the retail clones. They
+earn no credit. The declarations `extern template ... ::~vector()` for the four vector types are inferred: retail's initializer refers to weak copies of these destructors that other
+files own.
+
+The rest of this file is the research history; statements there that the function does not match are out of date. The candidate
+source named there has been removed.
+
 Source: `BatchGridStaticInitializer.cpp`.
 
 Status: nonmatching (the code agrees at object level; the integration is blocked). Attempts so far: 1.
@@ -53,3 +72,9 @@ When both functions have retail's size, the unit needs:
 - `external_functions` for `glf::Mutex::Mutex()`, `__aeabi_atexit`, `std::allocator<void**>::allocate` (0x2d33cc)
   and `std::__node_alloc::_M_allocate`;
 - `verified` local extras for the two stand-ins.
+
+## Round 34 (r34-w1, 2026-12-25): nothing compiled, 1 in total
+
+CreateCollisionsList does not have to match first. Its attempt 19 has exactly retail's size (4840 bytes, compiled as a copy of the unit with `-fno-data-sections`), and
+`BatchGridCreateCollisionsList-form19.patch` turns the saved source into it. An uncredited function of retail's size may stand in the unit as an open extra (docs/BUILDING.md, "Open extras").
+That gives `countcol` its place, and CreateCollisionCallbackWithSleep brings the second `count`.

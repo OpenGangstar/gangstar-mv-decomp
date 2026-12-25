@@ -111,3 +111,25 @@ disassembly without branch targets. The patch is unchanged.
 Attempt 16 is worse. It keeps case constants and their addresses in registers and stack slots across the loop, as form 8 does, the frame differs, and
 `this` leaves r7. All `do` loops tried so far (8, 12, 14 and 16) hoist too much, so the loop should be a `while` with the test at the top. The open point is the
 same as before: the block order of form 6 with `loaded` coloured before the block pointer.
+
+## Round 34 (r34-w4, 2026-12-25): no form compiled, 16 attempts in total
+
+Form 6 was rebuilt unchanged with dumps from the source as of commit 5b26397: 2640 of 2652 bytes, 1884 differing. All 98 call targets agree with retail; the only
+difference is the known local clone of `_M_insert_overflow`, which has another name in our build. The listing was read against retail from the start to the
+end of the loop's comparison tree, and the allocator's order for the loop region was read from the IRA dump.
+
+- In the loop region three values are left at the end: `loaded` (r158), `this` (r230) and the block pointer (r1077). `loaded` has the lowest priority of the three
+  (cost 29600, 3288 after division by its conflicts) and is pushed as a potential spill. The other two then go on the stack without a
+  spill, so the order of colouring is block pointer r5, `this` r7, `loaded` r6. Retail's registers (`loaded` r5, block pointer r6, `this` r7) follow if `loaded` is not
+  the one pushed as a spill. So `loaded` needs a higher priority than one of the other two, or one conflict less.
+- Retail also has the address of `next` in a stack slot (sp+24), `file` in r9 and the address of the version block in fp. Ours has `next` in r9, `file` in fp and
+  the version block in a slot. These follow from the same colouring order.
+- Retail's exit after a failed `PeekBlock` goes straight to the code behind the loop. Ours has a block with `adds r5, r6, #0` there, only because
+  `loaded` has two registers.
+
+Checked against the tools: `loaded > 0` tests and joined conditions change block frequencies, and all forms that moved the frequencies (8 to 16) lost the
+block order of form 6; the order and the number of `case` labels are fixed by the exit registers; the late and early helpers were tried in attempts 13 to 15; the search
+helper with an index and the `> 0` accessors have no place in this loop; array elements and views of an object do not concern `loaded`.
+
+Next step: a form with the block order of form 6 in which `loaded` has more weight in the loop, for example one more test of `loaded` that is removed after register
+allocation decisions are fixed, or one value less that lives across the whole loop. No natural form is known.

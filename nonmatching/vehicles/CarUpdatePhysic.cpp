@@ -92,6 +92,12 @@ public:
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    void set(const T x, const T y, const T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
     vector3d<T>& operator=(const vector3d<T>& other)
     {
         X = other.X;
@@ -437,6 +443,11 @@ struct b2Vec2 {
     {
         x = x_;
         y = y_;
+    }
+    void SetZero()
+    {
+        x = 0.0f;
+        y = 0.0f;
     }
     b2Vec2 operator-() const
     {
@@ -1533,6 +1544,12 @@ inline b2Vec2 Vehicle::getForceBelow(float maximum) const
 // Moves the car for one physics step. Adapted from West Coast Hustle's Vehicle::UpdatePhysic: wheel
 // positions, side friction of both axles with the player's drift, the driving force, steering, and the
 // ground contact and spring of every wheel.
+// Inferred and not visible in retail: a mode that is never written. The test of it leaves no code, but its
+// estimate gives the drag arm the frequency that retail's layout and stack slots need.
+static int s_dragMode = 0;
+
+static inline b2Vec2 toPlane(const Vector3& v) { return b2Vec2(v.X, v.Y); }
+
 void Car::UpdatePhysic(float dt)
 {
     if (!((wheels[0].previousHeight < 0.0f && wheels[3].previousHeight < 0.0f && wheels[1].previousHeight > 0.0f && wheels[2].previousHeight > 0.0f)
@@ -1554,6 +1571,7 @@ void Car::UpdatePhysic(float dt)
         pitch = 0.0f;
     }
 
+    b2Vec2 drag;
     b2Vec2 frontImpulse(cosf(steeringAngle), sinf(steeringAngle));
     frontImpulse = b2Mul(body->R, frontImpulse);
     b2Vec2 rearImpulse = body->R.col1;
@@ -1622,14 +1640,16 @@ void Car::UpdatePhysic(float dt)
         }
     }
 
-    b2Vec2 drag;
-    const bool dragging = field1a9 && speed > 0.5f;
-    if (!dragging) {
+    const bool resting = !field1a9 || !(speed > 0.5f);
+    if (s_dragMode == 1 || resting) {
         drag = b2Vec2(0.0f, 0.0f);
     } else {
-        drag = body->GetLinearVelocityFromWorldPoint(
-            b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
-                   (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
+        // Inferred: the label of the empty constructor keeps the threaded block apart.
+        b2Vec2 rearAxle;
+        b2Body* const chassis = body;
+        rearAxle.Set((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
+            (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f);
+        drag = chassis->GetLinearVelocityFromWorldPoint(rearAxle);
         const float length = drag.Length();
         if (length != 0.0f)
             drag *= dragFactor / length;
@@ -1696,7 +1716,7 @@ void Car::UpdatePhysic(float dt)
                     if (speed < maximum)
                         force = driveForce;
                     else
-                        force = b2Vec2(0.0f, 0.0f);
+                        force.SetZero();
                     body->ApplyForce(force - drag, rearPoint);
                 }
                 body->ApplyImpulse(rearImpulse, rearPoint);
@@ -1717,8 +1737,8 @@ void Car::UpdatePhysic(float dt)
                     body->SetAngularVelocity(0.0f);
                     for (int i = 0; i < wheelCount; ++i)
                         wheels[i].spin = 0.0f;
-                    velocity = Vector3(0.0f, 0.0f, 0.0f);
-                    previousVelocity = Vector3(0.0f, 0.0f, 0.0f);
+                    velocity.set(0.0f, 0.0f, 0.0f);
+                    previousVelocity.set(0.0f, 0.0f, 0.0f);
                 }
                 physics->blocked = false;
             }
@@ -1745,9 +1765,11 @@ void Car::UpdatePhysic(float dt)
 
     for (int i = 0; i < wheelCount; ++i) {
         const PhysicMaterial& surface = physics->getMaterial(i + 1);
+        // Inferred: declared before the test, so the constructor's label splits the loop body (see the note).
+        b2Vec2 push;
         if (surface.type == PhysicAttributes::MATERIAL_TYPE_CLIFF && wheels[i].onGround) {
-            const b2Vec2 push(surface.normal.X, surface.normal.Y);
-            const b2Vec2 motion = body->GetLinearVelocity();
+            push = toPlane(surface.normal);
+            const b2Vec2 motion(body->GetLinearVelocity().x, body->GetLinearVelocity().y);
             body->SetLinearVelocity(motion + push);
         }
     }

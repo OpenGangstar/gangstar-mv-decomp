@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..93880f11 100644
+index 462a9866..933fabb6 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -541,6 +541,76 @@ struct b2XForm {
@@ -112,7 +112,7 @@ index 462a9866..93880f11 100644
      static void operator delete(void* pointer) { Free(pointer); }
      LevelObject* owner;
 +    Box2DUserInfo(LevelObject* owner, float minimum, float maximum, float unknown12,
-+                  float unknown16, bool unknown20, int segmentIndex, float third, float fourth);
++                  float unknown16, bool unknown20, void* segmentIndex, float third, float fourth);
      unsigned char before8[8 - 4];
      float height;                   // +8
      float first;                    // +12
@@ -137,7 +137,7 @@ index 462a9866..93880f11 100644
          shape = 0;
          Application::GetInstance();
          intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
-@@ -2746,6 +2824,127 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -2746,6 +2824,129 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
@@ -166,6 +166,8 @@ index 462a9866..93880f11 100644
 +{
 +    const int count = s_cliffVertexKeyMap[vertex * 2 + 1];
 +    const unsigned short start = s_cliffVertexKeyMap[vertex * 2];
++    if (count == 0)
++        return;
 +    vector3df first, second, third, direction;
 +    b2Vec2 pointA, pointB;
 +
@@ -224,40 +226,40 @@ index 462a9866..93880f11 100644
 +            direction.normalize();
 +            const b2Vec2 delta(pointB.x - pointA.x, pointB.y - pointA.y);
 +            const float width = m_infoCount > 1 ? 300.0f : 200.0f;
-+            if (!((delta.x * delta.x + delta.y * delta.y) / 10000.0f > 0.0004f))
-+                continue;
-+            PhysicInfo& info = infos[slot];
-+            if (!(normal.dotProduct(direction) > 0.0f))
-+                continue;
++            if ((delta.x * delta.x + delta.y * delta.y) / 10000.0f > 0.0004f) {
++                PhysicInfo& info = infos[slot];
++                if (normal.dotProduct(direction) > 0.0f) {
 +
-+            b2BodyDef definition;
-+            definition.position = position;
-+            const float minimum = minReference(minReference(second.Z, first.Z), third.Z);
-+            const float maximum = maxReference(third.Z, maxReference(first.Z, second.Z));
-+            definition.userData = new (PHYSIC_ATTRIBUTES_FILE, 3508, 0)
-+                Box2DUserInfo(0, minimum, maximum, 0.0f, 0.0f, false, -1, 0.0f, 0.0f);
-+            b2Body* const created = s_world->CreateBody(&definition);
++                    b2BodyDef definition;
++                    definition.position = position;
++                    const float minimum = minReference(minReference(second.Z, first.Z), third.Z);
++                    const float maximum = maxReference(third.Z, maxReference(first.Z, second.Z));
++                    definition.userData = new (PHYSIC_ATTRIBUTES_FILE, 3508, 0)
++                        Box2DUserInfo(0, minimum, maximum, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f);
++                    b2Body* const created = s_world->CreateBody(&definition);
 +
-+            b2PolygonDef shape;
-+            shape.vertices[0].Set(0.0f, 0.0f);
-+            shape.vertices[1].Set(width * -direction.X / 100.0f, width * -direction.Y / 100.0f);
-+            shape.vertices[2].Set((delta.x - width * direction.X) / 100.0f,
-+                                       (delta.y - width * direction.Y) / 100.0f);
-+            shape.vertices[3].Set(delta.x / 100.0f, delta.y / 100.0f);
-+            shape.vertexCount = 4;
-+            shape.density = 1.0f;
-+            shape.filter.categoryBits = 0;
-+            shape.filter.maskBits = 0xffff;
-+            shape.filter.groupIndex = m_poolId + 1;
-+            created->CreateShape(&shape);
++                    b2PolygonDef shape;
++                    shape.vertices[0].Set(0.0f, 0.0f);
++                    shape.vertices[1].Set(width * -direction.X / 100.0f, width * -direction.Y / 100.0f);
++                    shape.vertices[2].Set((delta.x - width * direction.X) / 100.0f,
++                                               (delta.y - width * direction.Y) / 100.0f);
++                    shape.vertices[3].Set(delta.x / 100.0f, delta.y / 100.0f);
++                    shape.vertexCount = 4;
++                    shape.density = 1.0f;
++                    shape.filter.categoryBits = 0;
++                    shape.filter.maskBits = 0xffff;
++                    shape.filter.groupIndex = m_poolId + 1;
++                    created->CreateShape(&shape);
 +
-+            for (int b = 0; b < 12; ++b) {
-+                if (!info.bodies[b]) {
-+                    info.bodies[b] = created;
++                    for (int b = 0; b < 12; ++b) {
++                        if (!info.bodies[b]) {
++                            info.bodies[b] = created;
++                            break;
++                        }
++                    }
 +                    break;
 +                }
 +            }
-+            break;
 +        }
 +    }
 +}

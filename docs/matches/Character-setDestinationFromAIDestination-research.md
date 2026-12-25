@@ -1,4 +1,29 @@
-# Character::setDestinationFromAIDestination (`_ZN9Character31setDestinationFromAIDestinationEP11LevelObject`, 0x30dd8c, 292 B)
+# Character::setDestinationFromAIDestination
+
+Update 2026-12-25: matched in `tu-character`, 0x30dd8c, 292 bytes, round 34 (r34-w2), 6 attempts in that visit (22 in total).
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 17 | nested tests, `const int hostile = !isFriendly(...); if (hostile > 0) {} else {...}` | 296 | 234 |
+| 18 | 13 with the cases 2 and 1 exchanged, `const int friendly = ...; if (friendly == 1)`, `door && isDoorUsable(car)` | 296 | 198 |
+| 19 | 16 with the driver test in an `int` helper that is compared with 1 | 300 | 236 |
+| 20 | as 19, but written in the function itself with `else door = 2;` and `else door = 1;`, and `player > 0` | 284 | 193 |
+| 21 | helper `chooseDoor` that ends in `return doorIndex;` for the door 2, `||` conditions, one never-written static in front of it | 292 | 166 |
+| 22 | as 21, nested conditions with a `goto` to that last `return`, the failure block in front of the door choice | 292 | 0 |
+
+- **Constants 1 and 2.** Retail loads 1 in front of the compare with 1, but has one `movs r2, #2` for the path with door 2 and the friendly path. Both paths have to share one block. An empty shared
+  block is removed. With `return doorIndex;` the block holds a load. It is replaced by the constant 2 late enough for the block to stay. GCC then puts the assignment of 1 directly behind its test, and the
+  first if-conversion moves it in front of the compare.
+- **Block order.** It needs the block with the constant 2 and the door block below 2000, and the friendly block below 500 (the limits of the trace search: 20% in the second round, 5% in the third).
+  The simulator gave retail's order for form 22 before it was compiled. `||` or a helper that returns the result of the conditions gives the friendly path 71%, because the other path has a call
+  that the test guards. Nested `if` statements with a `goto` keep 50%.
+- **`strb r2`** in the failure block: the copy propagation after register allocation starts a block with the values of its predecessor only if that one was visited before. The failure block must stand before the block that
+  chooses the door, otherwise the instruction uses r0.
+- **Inferred source.** `chooseDoor` and its `goto`, the block `noDoor`, and the static `s_ignoreVehicleDoors`. The static is never written, so GCC removes its test after the branches are estimated and retail cannot
+  show it. It lowers all blocks behind it to 61%. No other form was found for that.
+- `getClosestEntryPoint()` is written as the virtual call (slot 59) at this place. As the inline member it became a real call in attempts 20 and 21, where its block was cold. The member was not tried in form 22.
+
+## Earlier notes (from the near-miss README)
 
 Status: nonmatching after 16 attempts; the best form is attempt 13 in `setDestinationFromAIDestination.patch` (round 33). GOT generic mode (got-tools-v2). Census kinds: PLT (`__aeabi_fcmpeq`).
 
@@ -28,7 +53,7 @@ Tried:
 - Explicit door scalars.
 - An if/else-if first block: same result as attempt 1.
 
-## Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
+### Round 21 diagnosis (r21-d17; only the saved form was recompiled, no attempt added)
 
 - Retail copies the position member by member (load and store alternate, with offsets from `this`), as the assignment operator of
   `vector3d<float>` does. The saved source uses a plain struct, which gives a block copy and a larger frame. It should be rebuilt with the types of `Character.cpp`.
@@ -37,7 +62,7 @@ Tried:
 
 Free recheck 2026-12-25 (not counted): `CharacterSetDestinationFromAIDestination.cpp` in today's `tu-character`: 292/292, 195 differing bytes.
 
-## Round 29 (r29-w2; 2 attempts, total 8)
+### Round 29 (r29-w2; 2 attempts, total 8)
 
 Both forms were compiled in today's `Character.cpp` with its own types (`destinationPending`, `doorIndex`, `m_driver`, `getClosestEntryPoint`). The
 saved source stays the best form (292 / 292, 195 differing).
@@ -51,7 +76,7 @@ saved source stays the best form (292 / 292, 195 differing).
   So the flow graph itself differs, probably with separate `getDoorPosition()` calls that were merged later.
 - Next: work out a form in which each door value has its own call and the shared tail is made by cross jumping. The round 7 switch (332 bytes) did not do this.
 
-## Round 30 (r30-w2): 1 attempt, total 9, parked
+### Round 30 (r30-w2): 1 attempt, total 9, parked
 
 - Attempt: an inline member `setDestinationToDoor(car, door)` (call, copy, the -1.0f test, both stores), called from four places: `== 1`, `== 2`, friendly driver, and
   chosen door. 400 / 292, 241 differing. Cross jumping merges three of the four copies. The fourth stays because GCC reuses the zero result of `isCurrentPlayer()`
@@ -66,7 +91,7 @@ saved source stays the best form (292 / 292, 195 differing).
 
 `Character::roundCorner` was read again in the same visit; no form is justified by its dumps, so nothing was compiled (5 in total).
 
-## Round 31 (r31-w2): 3 attempts, total 12, parked
+### Round 31 (r31-w2): 3 attempts, total 12, parked
 
 All forms use the types of today's `Character.cpp`. The saved source stays the best by bytes (292 / 292, 195 differing), but attempt 3 below has the closest flow graph.
 
@@ -124,11 +149,11 @@ void Character::setDestinationFromAIDestination(LevelObject* object)
 - Open: what gives the friendly result 30% or less. A call in that block that disappears later would (29%), or an early return estimate from a helper that is inlined late. A helper with one caller is inlined early,
   and no other function of the unit contains this code.
 
-## Round 32 (r32-w2, 0 attempts, total 12)
+### Round 32 (r32-w2, 0 attempts, total 12)
 
 Analysis only, nothing was compiled. An `int` that holds the friendly result and is compared with `== 1` should give the 28% estimate, but the compiler may fold it before the profile. The frequency of the door block, below 2,000 in retail, stays unexplained, so this alone would not match.
 
-## Round 33 (r33-w2): 4 attempts, total 16, parked
+### Round 33 (r33-w2): 4 attempts, total 16, parked
 
 `setDestinationFromAIDestination.patch` holds attempt 13. It applies to today's `Character.cpp` and replaces the old standalone source: 288 / 292, 182 differing. Up to the friendly test the
 instructions and registers are retail's, except that the constant 2 is loaded before its compare and not the constant 1. After that the same instructions stand in another block order. The helpers are inferred.
