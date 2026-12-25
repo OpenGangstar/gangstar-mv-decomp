@@ -170,3 +170,30 @@ No natural form with that property was found.
 
 Update 2026-12-25: `StoryWaitEscape::hasEscapedFrom` has been matched and is no longer in the patch. See
 `docs/matches/StoryWaitEscape-hasEscapedFrom-research.md`. The patch applies to the current `ScriptCommands.cpp`.
+
+## UpdateCheckpoint: attempts 6 to 8 (r30-w7, 2026-12-25), parked, 8 in total
+
+The question of the unthreaded message test has an answer now. An inlined constructor leaves a label at its end, and the label keeps
+a block boundary (first seen in `RetroEffect::draw2d`). When the last `displayOnMinimap` call is made by an inline constructor, the test
+`text != -1` is no longer in the block with the phi of `text`, and it stays one test for all five values, as in retail. The class
+(`CheckpointMarker` in the patch) is inferred from this effect only; its name and purpose are made up.
+
+| Attempt | Change | Size | Result |
+|---:|---|---:|---|
+| 6 | the constructor, the texts set in the cases 44 and 57, `return true` when `complete` is false | 656 | message block as in retail; direct edges for both `result = true` paths; the result is in r0 and `result = 1` is set again after the objective is cleared; the wanted-level block is in line |
+| 7 | 6 with `result = true` in place of `return true`, wanted-level code in the `else` | 644 | the `!complete` block in line and the result kept in one variable, as in retail; both `result = true` paths share one block that tests `complete` again |
+| 8 | 6 with `if (result & complete)` | 656 | the result is in r5 and is not set again, as in retail; the condition becomes one `tst`, retail has two compares |
+
+The patch holds attempt 7. What is left, from the dumps:
+
+- Retail has the structure of attempt 7 with separate edges from the two `result = true` places: one to the return, one to the block that clears
+  the objective. In attempt 7, VRP1 threads both edges of the `!result` test through one new block (258 of 10000), DOM1 cannot thread `complete`
+  through this block because it is known on neither side, and the empty block then stays to the end.
+- In attempt 6 DOM1 threads the edge, and DOM2 then replaces the result by the constant 1 behind `result != 0`. The phi in the clearing block
+  becomes constant, so 1 is set again. Retail keeps this phi (`subs r5, r0, #0`, no second assignment). The edge must therefore be
+  threaded in DOM2 or later, not in DOM1. This is an inference from the passes of our forms.
+- The early return in attempt 6 gives 39% to 61% for the `!complete` test and puts the wanted-level block in line. Attempt 7 gives 50%.
+- Retail keeps `complete` in fp and the distance on the stack. All three forms keep the distance in r6 and r7 and spill `complete`.
+
+Next step: a form of attempt 7 in which the shared block disappears after DOM1. Not known yet. Three of the six attempts of this visit are
+unused, because no form was justified by the dumps.

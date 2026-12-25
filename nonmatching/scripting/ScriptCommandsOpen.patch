@@ -257,7 +257,7 @@
  }
  
  void ActorDriveBad::setup()
-@@ -9992,6 +10141,75 @@
+@@ -9992,6 +10141,84 @@
      CHudManager::displayOnMinimap(object, false, true);
  }
  
@@ -265,6 +265,14 @@
 +{
 +    return LevelObject::s_type[object->typeIndex] == type;
 +}
++
++// Shows the checkpoint on the minimap. The constructor ends the block, so the message test after it stays one test.
++struct CheckpointMarker {
++    CheckpointMarker(LevelObject* object, bool visible, bool blink)
++    {
++        CHudManager::displayOnMinimap(object, visible, blink);
++    }
++};
 +
 +// Returns whether the player reached the checkpoint. With `complete` set, reaching it also
 +// completes the objective; otherwise the caller decides what happens.
@@ -283,16 +291,20 @@
 +        switch (metatype) {
 +        case 44:
 +            allowed = Player::s_player->isInAVehicle();
++            if (!allowed && inside)
++                text = 12314;
 +            break;
 +        case 57:
 +            allowed = !Player::s_player->isInAVehicle();
++            if (!allowed && inside)
++                text = 12315;
 +            break;
 +        }
-+        if (!allowed) {
-+            if (inside)
-+                text = metatype == 44 ? 12314 : 12315;
-+        } else if (inside && !Player::s_player->hurdling && !Player::s_player->climbing) {
-+            if (complete) {
++        if (allowed && inside && !Player::s_player->hurdling && !Player::s_player->climbing) {
++            if (!complete) {
++                CHudManager::displayOnMinimap(checkpoint, true, true);
++                result = true;
++            } else {
 +                int minimum = checkpoint->minimumWantedLevel;
 +                int maximum = checkpoint->maximumWantedLevel;
 +                int level = WantedLevelManager::getInstance()->level;
@@ -307,13 +319,10 @@
 +                } else {
 +                    text = minimum > level ? 12313 : maximum < level ? 12312 : -1;
 +                }
-+            } else {
-+                CHudManager::displayOnMinimap(checkpoint, true, true);
-+                result = true;
 +            }
 +        }
 +        if (!result) {
-+            CHudManager::displayOnMinimap(checkpoint, true, true);
++            CheckpointMarker marker(checkpoint, true, true);
 +            if (text != -1)
 +                ScriptManager::getInstance()->message(text);
 +        }
