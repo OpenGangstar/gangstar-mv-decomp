@@ -1,8 +1,8 @@
 # PhysicAttributes::ComputeShortestPath research
 
-**Current state (round 34, 2026-12-25, 24 attempts in total):** the patch holds attempt 24, 1,984 of 1,984 bytes with **one**
-byte different (0x2af55a, `cmp r6, r1` against retail `cmp r1, r6`). The two library clones it calls are now byte-exact and
-produced by GCC itself. Read "Round 34" at the end first.
+**Current state (round 35, 2026-12-25, 27 attempts in total):** the patch holds attempt 26, 1,984 of 1,984 bytes with **one**
+byte different (0x2af55a, `cmp r6, r1` against retail `cmp r1, r6`). The two library clones it calls are byte-exact and
+produced by GCC itself. Read "Round 35" at the end first, then "Round 34".
 
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes19ComputeShortestPathEiiN6glitch4core8vector3dIfEES3_f`
@@ -248,3 +248,46 @@ The advice of round 32 ("two or three names more or fewer") is withdrawn.
 
 `copyprop2` lists the released names with `-fdump-tree-copyprop2-all`, `vrp1` the assertions with `-fdump-tree-vrp1-all`. A new form can be
 checked against this count before it is compiled. No statement with that property was found that leaves retail's code unchanged.
+
+## Round 35 (r35-w6): attempts 25 to 27, parked, 27 in total
+
+| Form | Change | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 25 | Form 24 with `(a - b).getLengthSQ()` for `a.getDistanceFromSQ(b)`, as West Coast Hustle has it | 1,988 | 690 |
+| 26 (**kept**) | Form 24, the two-argument `AStarNode` constructor sets all nine fields, as West Coast Hustle's does | 1,984 | 1, the same byte |
+| 27 | Form 26, path walk as `do ... while (step != -1)` under `if (found != -1)` | 1,984 | 1,125 |
+
+- 25: both helpers are inlined early, so no name is added. The subtraction operator changes the prologue. Excluded.
+- 26: the seven extra stores of each search key are dead and removed by `dce1`. No instruction changes, but the key of the parent
+  search now has version 402 instead of 147. It must be above the loaded value, 406.
+- 27: the key got version 8, exactly as the list below predicts, but the loop estimate falls from 91% to 86% and most registers move.
+
+**Where the name of the key comes from (confirmed by predicting form 27).** Loop header copying (`ch`) takes the names from the top of
+the list of released names, last released first. The four destructor loops take 12, the parent search takes 1 + 8 + 4, and the key is
+**the 25th name**. At that moment the list is, from the top:
+
+1. The loop-closed copy of `found` (496), then one name for each PHI copy of the walk loop: memory symbols, `parent`, `step`.
+2. The PHI names of the main loop header: memory symbols, both keys, `open`, `found` (2).
+3. The PHI names of the edge loop header: memory symbols, the first key, `edge` (3).
+4. The copies jump threading made of group 3, then of group 2. They have the names of `vrp1`'s assertions.
+5. The copy of `retval.356`, `retval.356_8`, `found_514`, then the assertions that threading did not use, last block first.
+
+Names of the groups 2 and 3 (except 2 and 3), `found_514` and the assertions of the first two `push_back` calls are above 406; the others are below.
+With `v` separate memory symbols the groups hold v+3, v+3, v+2, v+2 and v+3 names. `v` comes from memory partitioning
+(`-fdump-tree-alias-all-details-stats-memsyms`): the limit is 500 virtual operands. Form 24 has 487 and v = 4 (`s_neighbors`, `open`,
+`current`, the partition). Form 26 has 21 more, passes the limit and has v = 3.
+
+What would give a name above 406 (checked by hand with the list, not compiled):
+
+- The block after `open.push_back(first)` holds a statement that lives until `vrp1` and leaves no code. Then the main loop needs no new preheader,
+  `vrp1` spends 6 (v = 3) or 7 (v = 4) names less, and the key gets 501 or 478. This works with both constructors and is the best lead.
+  A dead store to a local object qualifies. A scalar does not, because `ccp2` and `copyprop2` remove it.
+- With form 26, one more repeated load per destructor (four names above 456 at the end of the list). STLport's text has only the
+  three loads of `start` that the patch already has.
+- With form 26, six to nine names fewer in the groups 1 to 4, for example if neither search key were a memory symbol, or nine to twelve more.
+- With form 24, six to ten more names, as round 34 says.
+
+Tools of the round 35 list that were checked and fail here: the Derived* to Base* conversion (the vector base is at offset 0, so there is no null
+test and no PHI), a local in front of the loop (the key's load must stay in the loop), a redundant size test (`&&` or a guard in front
+of a search leaves 7 names, but no natural place for it was found that keeps the block frequencies), `else if (state == ...)` (adds 4 names
+and 2 assertions, so only 2 of the needed 6). Call targets: unchanged since round 34.
