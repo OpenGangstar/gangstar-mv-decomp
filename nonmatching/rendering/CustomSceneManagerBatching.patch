@@ -1,4 +1,5 @@
 diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCustomSceneManager.cpp
+index ca304909..122616d2 100644
 --- a/src/game/rendering/CCustomSceneManager.cpp
 +++ b/src/game/rendering/CCustomSceneManager.cpp
 @@ -18,6 +18,76 @@
@@ -78,7 +79,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  namespace glitch {
  struct SEvent;
  
-@@ -40,6 +110,11 @@
+@@ -40,6 +110,11 @@ namespace io {
  class IAttributes;
  struct SAttributeReadWriteOptions;
  class IFileSystem;
@@ -90,7 +91,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  class IReadFile;
  class IWriteFile;
  
-@@ -52,6 +127,37 @@
+@@ -52,6 +127,37 @@ public:
  }
  
  namespace video {
@@ -128,7 +129,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  class IVideoDriver {
  public:
      virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
-@@ -63,10 +169,28 @@
+@@ -63,10 +169,28 @@ public:
      virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
      virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
      virtual void setOption(unsigned int option, bool enabled);   // slot 32
@@ -142,10 +143,9 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +    virtual void slot61(); virtual void slot62();
 +    virtual void setDepthRange(float nearValue, float farValue); // slot 63
      bool getOption(unsigned int option) const { return (options & option) != 0; }
--
--    unsigned char unknown4[0x88 - 4];
 +    void deleteAllDynamicLights();
-+
+ 
+-    unsigned char unknown4[0x88 - 4];
 +    unsigned char unknown4[0x3c - 4];
 +    unsigned short maxLights;                                    // +0x3c
 +    unsigned char unknown3e[0x88 - 0x3e];
@@ -159,7 +159,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  };
  }
  namespace gui { class ICursorControl; class IGUIEnvironment; }
-@@ -79,17 +203,6 @@
+@@ -79,17 +203,6 @@ inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
  template <class T>
  inline const T clamp(const T& value, const T& low, const T& high) { return min_(max_(value, low), high); }
  
@@ -177,7 +177,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  template <typename T>
  struct dimension2d {
      dimension2d(T width, T height) : Width(width), Height(height) {}
-@@ -97,26 +210,448 @@
+@@ -97,61 +210,449 @@ struct dimension2d {
      T Height;
  };
  
@@ -223,8 +223,11 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  }
  }
  
- namespace std {
--template <class T, class Allocator>
+-// Shared header static; its dynamic initialisation is the TU's static initializer.
+-namespace glitch {
+-namespace ps {
+-static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
++namespace std {
 +struct __true_type {};
 +struct __false_type {};
 +struct random_access_iterator_tag {};
@@ -270,7 +273,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +    for (int n = last - first; n > 0; --n)
 +        *--result = *--last;
 +    return result;
-+}
+ }
 +template <class T> inline T* copy_backward(const T* first, const T* last, T* result)
 +{
 +    return __copy_backward(first, last, result);
@@ -305,13 +308,15 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +{
 +    for (; first != last; ++first)
 +        *first = value;
-+}
-+
+ }
+ 
+-// Shared header statics of gameloft::ai: the vehicle state transition tables.
+-namespace gameloft {
+-namespace ai {
 +template <class T, class Allocator = allocator<T> >
- class vector {
- public:
-     vector() : start(0), finish(0), endOfStorage(0) {}
--    ~vector();
++class vector {
++public:
++    vector() : start(0), finish(0), endOfStorage(0) {}
 +    ~vector()
 +    {
 +        _Destroy_Backward(finish, start);
@@ -320,8 +325,8 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +    }
 +    T* begin() { return start; }
 +    T* end() { return finish; }
-     unsigned int size() const { return finish - start; }
-     T& operator[](unsigned int index) { return start[index]; }
++    unsigned int size() const { return finish - start; }
++    T& operator[](unsigned int index) { return start[index]; }
 +    T& back() { return *(finish - 1); }
 +    void pop_back()
 +    {
@@ -351,8 +356,10 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +        else
 +            _M_fill_insert(finish, count - size(), value);
 +    }
-+
- private:
+ 
+-struct TransitionTable {
+-    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
++private:
 +    T* _M_erase(T* first, T* last, const __true_type&)
 +    {
 +        finish = first;
@@ -429,13 +436,17 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +                _M_insert_overflow(position, value, __false_type(), count, false);
 +        }
 +    }
-+
-     T* start;
-     T* finish;
-     T* endOfStorage;
- };
- }
  
+-    const int* transitions;
+-    int count;
++    T* start;
++    T* finish;
++    T* endOfStorage;
+ };
++}
+ 
+-static const int civ_vehicle_trans[] = {
+-    0, 2, 3, 1, 0, 1, 1, 2, 3,
 +// STLport's bit iterators and vector<bool> storage.
 +namespace stlp_priv {
 +struct _Bit_reference {
@@ -452,8 +463,11 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +
 +    unsigned int* _M_p;
 +    unsigned int _M_mask;
-+};
-+
+ };
+ 
+-static const int cop_vehicle_trans[] = {
+-    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+-    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
 +struct _Bit_iterator_base {
 +    _Bit_iterator_base(unsigned int* p, unsigned int offset) : _M_p(p), _M_offset(offset) {}
 +    void _M_bump_up()
@@ -489,8 +503,10 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +
 +    unsigned int* _M_p;
 +    unsigned int _M_offset;
-+};
-+
+ };
+ 
+-static const int scripted_vehicle_trans[] = {
+-    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
 +template <class Ref, class Ptr>
 +struct _Bit_iter : public _Bit_iterator_base {
 +    _Bit_iter() : _Bit_iterator_base(0, 0) {}
@@ -520,8 +536,11 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +        return result;
 +    }
 +    int operator-(const _Bit_iter& other) const { return _M_subtract(other); }
-+};
-+
+ };
+ 
+-static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+-static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+-static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
 +template <class InputIter, class OutputIter, class Distance>
 +OutputIter __copy(InputIter first, InputIter last, OutputIter result,
 +                  const std::random_access_iterator_tag&, Distance*);
@@ -531,12 +550,12 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +{
 +    return __copy(first, last, result, std::random_access_iterator_tag(), (int*)0);
 +}
-+
+ 
 +template <class InputIter, class OutputIter>
 +inline OutputIter copy(InputIter first, InputIter last, OutputIter result)
 +{
 +    return __copy_aux(first, last, result);
-+}
+ }
 +
 +template <class BidirectionalIter>
 +inline BidirectionalIter copy_backward(BidirectionalIter first, BidirectionalIter last, BidirectionalIter result)
@@ -571,15 +590,20 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +    iterator _M_finish;
 +    _STLP_alloc_proxy<unsigned int*, std::allocator<unsigned int> > _M_end_of_storage;
 +};
-+}
-+
-+namespace std {
+ }
+ 
+ namespace std {
+-template <class T, class Allocator>
+-class vector {
 +template <class A>
 +class vector<bool, A> : public stlp_priv::_Bvector_base<A> {
-+public:
+ public:
+-    vector() : start(0), finish(0), endOfStorage(0) {}
 +    typedef typename stlp_priv::_Bvector_base<A>::iterator iterator;
 +    vector() {}
-+    ~vector();
+     ~vector();
+-    unsigned int size() const { return finish - start; }
+-    T& operator[](unsigned int index) { return start[index]; }
 +    iterator begin() { return this->_M_start; }
 +    iterator end() { return this->_M_finish; }
 +    unsigned int size() { return (unsigned int)(end() - begin()); }
@@ -599,14 +623,21 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +        this->_M_finish = stlp_priv::copy(last, end(), first);
 +        return first;
 +    }
-+    // Only shrinking is used here.
-+    void resize(unsigned int count)
++    // Only shrinking is used here. The growing arm leaves no code, but it decides the branch
++    // estimate of the first test.
++    void resize(unsigned int count, bool value = false)
 +    {
 +        if (count < size())
 +            erase(begin() + (int)count, end());
++        else if (count > size())
++            _M_fill_insert(end(), count - size(), value);
 +    }
 +
-+private:
+ private:
+-    T* start;
+-    T* finish;
+-    T* endOfStorage;
++    void _M_fill_insert(iterator position, unsigned int count, bool value);
 +    void _M_insert_aux(iterator position, bool value)
 +    {
 +        if (this->_M_finish._M_p != this->_M_end_of_storage._M_data) {
@@ -624,13 +655,10 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +        this->_M_end_of_storage._M_data = storage + (length + 31) / 32;
 +        this->_M_start = iterator(storage, 0);
 +    }
-+};
-+}
-+
- namespace boost {
- template <class T>
- class intrusive_ptr {
-@@ -126,10 +661,32 @@
+ };
+ }
+ 
+@@ -164,11 +665,33 @@ public:
          if (px)
              intrusive_ptr_add_ref(px);
      }
@@ -650,7 +678,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
      {
          if (px != 0)
              intrusive_ptr_release(px);
-+    }
+     }
 +    intrusive_ptr& operator=(const intrusive_ptr& other)
 +    {
 +        intrusive_ptr(other).swap(*this);
@@ -661,10 +689,11 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +        T* p = px;
 +        px = other.px;
 +        other.px = p;
-     }
++    }
      T* operator->() const { return px; }
      T* get() const { return px; }
-@@ -139,6 +696,23 @@
+ private:
+@@ -177,6 +700,23 @@ private:
  }
  
  namespace glitch {
@@ -688,7 +717,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  namespace video {
  struct SRenderPass {
      int unknown0;
-@@ -158,22 +732,17 @@
+@@ -196,22 +736,17 @@ struct CMaterialRenderer {
      STechnique* techniques;      // +24
  };
  
@@ -697,12 +726,11 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  public:
      ~CMaterial();
      unsigned char getTechnique() const;
--
--    int referenceCount;          // +0
 +    unsigned int getHashCode() const;
 +    bool operator==(const CMaterial& other) const;
 +    bool operator<(const CMaterial& other) const;
-+
+ 
+-    int referenceCount;          // +0
      CMaterialRenderer* renderer; // +4
  };
  
@@ -716,14 +744,11 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  }
  
  namespace scene {
-@@ -187,12 +756,41 @@
+@@ -225,12 +760,41 @@ enum E_SCENE_NODE_TYPE { ESNT_UNKNOWN };
  enum E_SCENE_NODE_RENDER_PASS { ESNRP_NONE };
  enum EMESH_WRITER_TYPE { EMWT_NONE };
  
 -class ISceneNode : public virtual io::IAttributeExchangingObject {
--public:
--    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7(int value);
--    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
 +struct SListHook {
 +    SListHook* next;
 +    SListHook* prev;
@@ -750,7 +775,9 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +
 +// The child-list hook sits at +4, the node's own child list at +0xf0.
 +class ISceneNode : public virtual io::IAttributeExchangingObject, public SListHook {
-+public:
+ public:
+-    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7(int value);
+-    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
 +    virtual void slot4();  virtual void slot5(int value);  virtual void slot6();
 +    virtual void render(void* renderData);      // slot 7
 +    virtual int getBatchSize(void* renderData);  // slot 8, name inferred
@@ -763,11 +790,10 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
      virtual void slot20(); virtual void slot21(); virtual void slot22();
      virtual void addChild(ISceneNode* child);   // slot 23
      virtual void slot24();
-@@ -209,7 +807,16 @@
+@@ -247,8 +811,17 @@ public:
      virtual void setSlot53(int value);          // slot 53
  
      ISceneNode* getSceneNodeFromUID(const char* uid);
--};
 +    core::vector3d<float> getAbsolutePosition() const;
 +    bool isVisible() const { return (flags & 1) != 0; }
 +
@@ -775,13 +801,14 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
 +    SChildList children;                        // +0xf0
 +    unsigned char unknownfc[0x11c - 0xfc];
 +    unsigned int flags;                         // +0x11c
-+};
-+
-+inline ISceneNode* SChildIterator::operator*() const { return static_cast<ISceneNode*>(node); }
+ };
  
++inline ISceneNode* SChildIterator::operator*() const { return static_cast<ISceneNode*>(node); }
++
  class CBatchSceneNode : public ISceneNode {
  };
-@@ -245,8 +852,96 @@
+ 
+@@ -283,8 +856,96 @@ inline void intrusive_ptr_release(CBatchMesh* mesh) { mesh->drop(); }
  
  class CSceneManager : public virtual io::IAttributeExchangingObject {
  public:
@@ -880,7 +907,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
      typedef std::vector<SDefaultNodeEntry, core::SAllocator<SDefaultNodeEntry, memory::EMH_DEFAULT> >
          DefaultNodeArray;
      typedef std::vector<ISceneNode*, core::SAllocator<ISceneNode*, memory::EMH_DEFAULT> > SceneNodeArray;
-@@ -299,6 +994,89 @@
+@@ -337,6 +998,89 @@ public:
      virtual IMeshWriter* createMeshWriter(EMESH_WRITER_TYPE type);
  
      void setActiveCamera(ICameraSceneNode* camera);
@@ -970,7 +997,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  
      ISceneNode* root;                                    // +4
      unsigned char unknown8[0x14 - 8];
-@@ -307,21 +1085,44 @@
+@@ -345,21 +1089,44 @@ public:
      boost::intrusive_ptr<io::IFileSystem> fileSystem;    // +0x20
      gui::IGUIEnvironment* gui;                           // +0x24
      gui::ICursorControl* cursorControl;                  // +0x28
@@ -1020,11 +1047,13 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
  
  inline void* operator new(unsigned int size, const char* file, int line, int hint)
-@@ -331,22 +1132,45 @@
+@@ -369,24 +1136,45 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
  
  void* operator new(unsigned int size, int hint, int flags, const char* file, int line);
  
--static const char customSceneManagerSource[] =
+-// This unit is built without per-object data sections, as in retail, so the default section name of
+-// a string that has its own .rodata row is spelled out.
+-static const char customSceneManagerSource[] __attribute__((section(".rodata._ZL24customSceneManagerSource"))) =
 -    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CCustomSceneManager.cpp";
 +#define CUSTOM_SCENE_MANAGER_SOURCE \
 +    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CCustomSceneManager.cpp"
@@ -1069,7 +1098,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  
  class CLowResCitySceneManager;
  
-@@ -367,8 +1191,8 @@
+@@ -407,8 +1195,8 @@ public:
  
      CLowResCitySceneManager* lowResCity;              // +0x28c
      bool needsRegistration;                           // +0x290
@@ -1080,7 +1109,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  };
  
  class CLowResCitySceneManager : public CCustomSceneManager {
-@@ -377,16 +1201,16 @@
+@@ -417,16 +1205,16 @@ public:
                              const boost::intrusive_ptr<glitch::io::IFileSystem>& fileSystem,
                              glitch::gui::ICursorControl* cursorControl, glitch::scene::IMeshCache* meshCache,
                              glitch::gui::IGUIEnvironment* gui);
@@ -1101,7 +1130,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
      float nearPlane;                                  // +0x2b4
  };
  
-@@ -426,7 +1250,10 @@
+@@ -466,7 +1254,10 @@ public:
  };
  
  struct PhonePerformance {
@@ -1113,7 +1142,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
      int lowResFarPlane;   // +16
  };
  
-@@ -478,7 +1305,7 @@
+@@ -518,7 +1309,7 @@ CCustomSceneManager::CCustomSceneManager(glitch::video::IVideoDriver* driver,
      : glitch::scene::CSceneManager(driver, fileSystem, cursorControl, meshCache, gui)
  {
      lowResCity = 0;
@@ -1122,7 +1151,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  }
  
  CLowResCitySceneManager::CLowResCitySceneManager(glitch::video::IVideoDriver* driver,
-@@ -495,7 +1322,7 @@
+@@ -535,7 +1326,7 @@ CLowResCitySceneManager::CLowResCitySceneManager(glitch::video::IVideoDriver* dr
  CLowResCitySceneManager* CCustomSceneManager::getLowResCitySceneManager()
  {
      if (!lowResCity)
@@ -1131,7 +1160,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
              CLowResCitySceneManager(driver, fileSystem, cursorControl, meshCache, gui);
      return lowResCity;
  }
-@@ -509,12 +1336,12 @@
+@@ -549,12 +1340,12 @@ void CCustomSceneManager::setLowResCity(glitch::scene::ISceneNode* city)
  {
      if (lowResCity != 0)
          return;
@@ -1147,7 +1176,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
              CCustomBatchGridSceneNode(glitch::core::dimension2d<unsigned int>(48, 48), 2, -1, mesh);
          lowResCity->root->addChild(grid);
          grid->drop();
-@@ -554,15 +1381,6 @@
+@@ -594,15 +1385,6 @@ void CCustomSceneManager::setOcean(glitch::scene::ISceneNode* scene)
      gDrawWaterFar = false;
  }
  
@@ -1163,7 +1192,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
  // drawAllLowRes draws the low-resolution city with the source manager's active
  // camera. The camera is moved to this manager, its near plane becomes the old
  // far plane and its far plane the low-resolution one; the default node list is
-@@ -572,7 +1390,7 @@
+@@ -612,7 +1394,7 @@ __attribute__((noinline)) void renderDefaultNodeBatch(glitch::scene::CSceneManag
  void CLowResCitySceneManager::drawAllLowRes(glitch::scene::CSceneManager* source)
  {
      needsRegistration = true;
@@ -1172,7 +1201,7 @@ diff --git a/src/game/rendering/CCustomSceneManager.cpp b/src/game/rendering/CCu
      unknown289 = false;
      if (!gDisplayLowRes)
          return;
-@@ -589,20 +1407,186 @@
+@@ -629,20 +1411,186 @@ void CLowResCitySceneManager::drawAllLowRes(glitch::scene::CSceneManager* source
          camera->setNearValue(farValue);
          camera->setFarValue(nearPlane);
          camera->slot4();

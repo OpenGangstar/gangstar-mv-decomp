@@ -82,3 +82,11 @@ stores stay in source order. Only the allocation order of the width and the left
 
 The inline bool helpers that solved `updateMarkers` cannot solve this one. They change the frequency of the clamp blocks, and even with clamp
 blocks of frequency zero the width would only tie with the left edge (12448 each). No justified form was found, so none was compiled.
+
+## Round 31 (2026-12-25, r31-w4): no new attempt, still 7
+
+The remaining r6/r7 exchange is a matter of allocation priority. The width has cost 14776 (four uses of 3112 and 2328 for
+the clamps), the left edge 12448, and both have nine conflicts, so the width comes first (1641 against 1383). An exact
+tie would give retail's order, but it needs clamp uses of cost zero. Even the minimum frequency of 1 breaks the tie.
+A width that lives only inside its block, with its memory slot as equivalent, would also give the order, but it
+needs a copy into the clamps that the first CSE pass removes. No source form follows from this, so nothing was compiled.

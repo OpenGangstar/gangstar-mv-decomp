@@ -3,9 +3,9 @@
 // the draw hook of the former split unit MissionTrivial.cpp and pool work (the
 // constructors, from MissionConditionConstructors.cpp, and the destructors, from
 // MissionConditionDriveWellDestructors.cpp) on one class view. Functions appear in
-// retail address order. Not defined here yet: evaluate, the key function, so the
-// vtable stays external for now (see
-// nonmatching/missions/MissionConditionDriveWellEvaluate.md).
+// retail address order. evaluate is the key function, so the object also emits the vtable (see
+// docs/matches/MissionConditionDriveWellEvaluate-research.md). s_hudManager is a constant
+// pointer: with it GCC reads it once for the first two calls and again at the end.
 //
 // Reconstructed from Miami retail assembly; class shapes follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 src/game/missions/IMissionCondition.h and
@@ -69,27 +69,65 @@ public:
     UNOBSERVED_SLOTS10(1)
     UNOBSERVED_SLOTS10(2)
     UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31) UNOBSERVED_SLOT(32)
-    virtual int getMaxHealth() const; // +132
+    virtual int getHealth() const;    // +132
+    virtual bool isDead() const;
+    virtual float GetSpeed() const;   // +140
 };
 
 #undef UNOBSERVED_SLOTS10
 #undef UNOBSERVED_SLOT
 
 class Vehicle : public LevelObject {
+public:
+    bool isAirborne() const;
+
+    unsigned char unknown4[0x221];
+    unsigned char eventFlags; // +0x225, bit 1: collision
+    unsigned char unknown226[0x3e];
+    float skidAmount;         // +0x264
+};
+
+struct PlayerDispatch;
+
+class Player {
+public:
+    Vehicle* getVehicle();
+
+    const PlayerDispatch* dispatch;
+    static Player* s_player;
+};
+
+struct PlayerDispatch {
+    void* unknown0[17];
+    Vehicle* (*getVehicle)(Player*); // +68
+};
+
+inline Vehicle* Player::getVehicle()
+{
+    return dispatch->getVehicle(this);
+}
+
+class Gauge {
+public:
+    void setPercentage(float percentage);
 };
 
 class CHudManager {
 public:
     void showSpyGauge(bool show);
     void useSpyBGInSpyGauge();
-    void useDriveWellBGInSpyGauge();
+    bool useDriveWellBGInSpyGauge();
 
-    static CHudManager* s_hudManager;
+    unsigned char unknown0[0xb0];
+    Gauge* spyGauge; // +0xb0
+
+    static CHudManager* const s_hudManager;
 };
 
 class WantedLevelManager {
 public:
     static WantedLevelManager* getInstance();
+    int getWantedLevel() const { return wantedLevel; }
 
     int unknown00;
     int wantedLevel; // +4
@@ -112,29 +150,105 @@ public:
 
 private:
     Vehicle* vehicle;    // +4
-    int maxHealth;       // +8
+    int vehicleHealth;   // +8
     int wantedLevel;     // +0xc
-    float limit;         // +0x10
-    int unknown14;
-    int unknown18;
-    int unknown1c;
-    int unknown20;
+    float remainingScore;        // +0x10
+    float speedPenalty;          // +0x14
+    float jumpPenalty;           // +0x18
+    float driftPenalty;          // +0x1c
+    float wantedOvertimePenalty; // +0x20
 };
 
 void MissionConditionDriveWell::draw()
 {
 }
 
+bool MissionConditionDriveWell::evaluate(int elapsed)
+{
+    CHudManager::s_hudManager->useDriveWellBGInSpyGauge();
+    CHudManager::s_hudManager->showSpyGauge(vehicle == Player::s_player->getVehicle());
+
+    const int health = vehicle->getHealth();
+    if (health != vehicleHealth) {
+        if (health < vehicleHealth) {
+            const float penalty = (vehicleHealth - health) * 5;
+            if (penalty > 0.0f)
+                remainingScore -= penalty;
+        }
+        vehicleHealth = health;
+    }
+
+    if (vehicle->eventFlags & 2) {
+        vehicle->eventFlags &= ~2;
+        remainingScore -= 20.0f;
+    }
+
+    if (vehicle->GetSpeed() > 75.0f) {
+        const float penalty = (elapsed * 25) / 1000.0f;
+        if (penalty > 0.0f) {
+            speedPenalty += penalty;
+            remainingScore -= penalty;
+        }
+    } else if (speedPenalty > 0.0f) {
+        speedPenalty = 0.0f;
+    }
+
+    if (vehicle->isAirborne()) {
+        const float penalty = (elapsed * 50) / 1000.0f;
+        if (penalty > 0.0f) {
+            jumpPenalty += penalty;
+            remainingScore -= penalty;
+        }
+    } else if (jumpPenalty > 0.0f) {
+        jumpPenalty = 0.0f;
+    }
+
+    if (vehicle->skidAmount > 0.0f) {
+        const float penalty = (elapsed * 50) / 1000.0f;
+        if (penalty > 0.0f) {
+            driftPenalty += penalty;
+            remainingScore -= penalty;
+        }
+    } else if (driftPenalty > 0.0f) {
+        driftPenalty = 0.0f;
+    }
+
+    const int currentWantedLevel = WantedLevelManager::getInstance()->getWantedLevel();
+    if (currentWantedLevel) {
+        const float scaledElapsed = elapsed * 10;
+        const float penalty = scaledElapsed / 1000.0f;
+        if (penalty > 0.0f) {
+            wantedOvertimePenalty += penalty;
+            remainingScore += scaledElapsed / -1000.0f;
+        }
+    } else if (wantedOvertimePenalty > 0.0f) {
+        wantedOvertimePenalty = 0.0f;
+    }
+
+    const int previousWantedLevel = wantedLevel;
+    if (previousWantedLevel != currentWantedLevel) {
+        if (previousWantedLevel < currentWantedLevel) {
+            const float penalty = (currentWantedLevel - previousWantedLevel) * 100;
+            if (penalty > 0.0f)
+                remainingScore -= penalty;
+        }
+        wantedLevel = currentWantedLevel;
+    }
+
+    CHudManager::s_hudManager->spyGauge->setPercentage((1000.0f - remainingScore) / 1000.0f);
+    return remainingScore >= 0.0f;
+}
+
 MissionConditionDriveWell::MissionConditionDriveWell(Vehicle* vehicle)
     : vehicle(vehicle)
 {
-    maxHealth = vehicle->getMaxHealth();
+    vehicleHealth = vehicle->getHealth();
     wantedLevel = WantedLevelManager::getInstance()->wantedLevel;
-    limit = 1000.0f;
-    unknown14 = 0;
-    unknown18 = 0;
-    unknown1c = 0;
-    unknown20 = 0;
+    remainingScore = 1000.0f;
+    speedPenalty = 0.0f;
+    jumpPenalty = 0.0f;
+    driftPenalty = 0.0f;
+    wantedOvertimePenalty = 0.0f;
     CHudManager* hud = CHudManager::s_hudManager;
     hud->showSpyGauge(true);
     hud->useDriveWellBGInSpyGauge();

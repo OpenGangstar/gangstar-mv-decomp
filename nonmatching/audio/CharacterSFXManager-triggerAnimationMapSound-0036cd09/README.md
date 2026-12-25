@@ -72,3 +72,27 @@ Other estimates worked out from the dumps (index must be below the frame, 2,852 
 - `frame >= 0` instead of `frame == 0` leaves the same instruction after VRP and has a 73% estimate, but gives only 2,843 against 2,799. Not compiled.
 - With a hit estimate of 4.5%, the pair (`previousFrame == 0`, `frame == 0`) would need 61/61, 72/39 or 78/29 percent. A comparison with zero has no
   estimate, so these need a predictor that was not found.
+
+## Round 31 (2026-12-25, r31-w8): attempt 9, 9 in total, parked
+
+Attempt 9 wrote the forward loop with `continue` for both misses:
+
+```cpp
+if (previousFrame >= triggers->sounds[i] && (previousFrame != 0 || triggers->sounds[i] != 0))
+    continue;
+if (currentFrame < triggers->sounds[i])
+    continue;
+playSFX(character, triggers->soundSet);
+return;
+```
+
+172 bytes, 149 differing by position. `continue` switches off the loop exit estimate for the compare with `currentFrame`, as intended: the hit gets 20.7%
+(call 29% and early return 39%), and in the forward loop pointer, frame and index then sit in r2, r4 and r5 as in retail. But the loop is now short
+(5.7 rounds). The count loses r7 to `triggers`, and block reordering rotates the loop so that it starts at the increment. Attempt 7 stays the best form.
+
+Limits that follow, with x = chance per round that a hit leaves the loop and q = chance of the normal exit in the rest (0.045):
+
+- Retail's loop is not rotated, so the normal exit must be the more frequent one: x below about 0.043 (hit estimate below 7%, checked in the simulator).
+- With x that small, the frame needs a + c of at least 0.97 instead of 0.875 (a, c as in round 29). A higher hit estimate is therefore not the answer.
+- What is left is a higher estimate for `previousFrame == 0` and `frame == 0` (61% for both, or 73% for the first alone), or a joined
+  "entered the window" flag whose own test has at least 73%. No natural source for either was found.

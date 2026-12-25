@@ -127,3 +127,28 @@ What still differs, mostly the order of blocks:
 Next idea: a form in which the outer increment shares the value `i + 1` with `j`, and the reason for the lower
 estimate of the triangle section. The size of 4840 bytes is needed before `updateBillboards`, CreateCollisionCallbackWithSleep
 and the static initializer can be added to the unit.
+
+## Round 31 (2026-12-25, r31-w4): attempts 10 and 11, eleven in total
+
+The saved source is still attempt 9. Both forms start from it and only change the three tests of the squared side lengths.
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 10 | all three tests in an inline helper that returns one bool | 4776 | 3087 |
+| 11 | the first test alone, the last two in an inline helper that returns one bool | 4776 | 3088 |
+
+A condition joined into a bool by an inline helper raises the frequency of the code behind it (VehicleCamera::update and
+MenuManager::_drawMap were matched with such helpers). Here that is wrong, and the dumps give the reason:
+
+- PRE only inserts a value into the early `continue` blocks when an edge on which the value is already known counts as hot.
+  In attempt 9 the edges out of the loop body are cold, so the outer loop keeps one `i + 1`, and the copies in the `continue`
+  blocks come from the later RTL pass. In attempts 10 and 11 the edges are hot. PRE then creates six more uses of
+  `i + 1`, and ivopts takes a counter that starts at 1 (cost 52 against 76 for one that starts at 0). Retail keeps `i`
+  in r4, a counter that starts at 0. So the body must stay as cold as in attempt 9.
+- Retail still computes `i + 1` once before the test `i < count - 1`. In attempt 9 the sink pass moves it below the test,
+  because vrp1 has already threaded the path that skips the inner loop past the test of `id`, which removes the use of `j`
+  on that path. This suggests, without proof, that retail threads this path only in dom2 or vrp2, after the sink pass.
+  That would also give the triangle section its low estimate and its place at the end of the function.
+
+Next step: find a natural form in which vrp1 and dom1 cannot thread the test of `id` after the inner loop. One way is
+more than 15 statements between the loop and the test. Moving the four side vectors there gives only 12, so it was not compiled.

@@ -79,28 +79,53 @@ struct AnimatorNode {
     ISceneNodeAnimator* value; // +8
 };
 
+template <class It> inline void countRange(It first, It last, int& count)
+{
+    while (first != last) {
+        ++first;
+        ++count;
+    }
+}
+
 struct AnimatorList {
     AnimatorNode* next;
     AnimatorNode* prev;
 
     struct const_iterator {
+        const_iterator() {}   // user-written, as in STLport: grabSceneNode's registers depend on it
+
         const AnimatorNode* node;
         ISceneNodeAnimator* operator*() const { return node->value; }
+        bool operator==(const const_iterator& other) const { return node == other.node; }
+        bool operator!=(const const_iterator& other) const { return node != other.node; }
+        const_iterator& operator++()
+        {
+            node = node->next;
+            return *this;
+        }
     };
 
     const_iterator begin() const
     {
-        const_iterator it = { next };
+        const_iterator it;
+        it.node = next;
         return it;
     }
 
-    int getSize() const
+    bool empty() const { return next == reinterpret_cast<const AnimatorNode*>(this); }
+
+    const_iterator end() const
     {
-        int size = 0;
-        for (const AnimatorNode* node = next;
-             node != reinterpret_cast<const AnimatorNode*>(this); node = node->next)
-            ++size;
-        return size;
+        const_iterator it;
+        it.node = reinterpret_cast<const AnimatorNode*>(this);
+        return it;
+    }
+
+    unsigned int size() const
+    {
+        int count = 0;
+        countRange(begin(), end(), count);
+        return count;
     }
 };
 
@@ -246,6 +271,7 @@ public:
 class Transformation : public LevelObject {
 public:
     Transformation();
+    virtual void* grabSceneNode(int, void***);
     virtual void dropSceneNode();
     virtual ~Transformation();
     virtual unsigned short GetMatID() const;
@@ -266,6 +292,8 @@ private:
 
 class Checkpoint : public Transformation {
 public:
+    virtual void* getBoundingBox();   // key function placeholder, not defined here: this file does not
+                                      // emit the vtable, which retail has in this file
     Checkpoint();
     virtual void* grabSceneNode(int id, void*** parameters);
     virtual ~Checkpoint();
@@ -286,6 +314,20 @@ private:
     int radius;      // +0x54
     bool unknown58;  // +0x58
 };
+
+// Takes the marker's node from its pool and restarts its first animator, looping.
+void* Checkpoint::grabSceneNode(int id, void*** parameters)
+{
+    glitch::scene::ISceneNode* node =
+        static_cast<glitch::scene::ISceneNode*>(Transformation::grabSceneNode(id, parameters));
+    const glitch::scene::AnimatorList& animators = node->getAnimators();
+    if (!animators.empty() && animators.size() > 0) {
+        glitch::scene::ISceneNodeAnimator* animator = *animators.begin();
+        animator->setAnimationClip(0);
+        animator->getTimelineCtrl()->setLoop(true);
+    }
+    return node;
+}
 
 void Checkpoint::hide()
 {

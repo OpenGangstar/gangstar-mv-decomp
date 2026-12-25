@@ -52,3 +52,8 @@ Free recheck 2026-12-25 (not counted): `CharacterRoundCorner.cpp` in today's `tu
 The simulator reproduces the current file: X test 71%, Y test 50%, main path 8615. In `tu-metro` the dump shows that an
 `operator==` with `&&` is inlined early and gets 50% for X and Y, which explains why attempt 5 did not change anything useful. An
 `operator==` with one `return false` for each member would favour Z after the Y test, and retail has the main path there. No form is proposed.
+
+## Round 31 (r31-w2; no attempt used, 5 in total)
+
+A redundant test in front of the main path (folded later, so the block keeps its lower frequency) was considered, as in the exact `throwOutDriver`. One pointer test with the call estimate gives 69.8% of 8615 = 6013
+and two give about 5100, both above the 4390 needed. In front of the test the X comparison also falls back to 50%, because the call is no longer directly behind it. No form is proposed.

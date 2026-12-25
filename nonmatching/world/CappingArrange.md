@@ -66,3 +66,7 @@ not moved in front of its test (its arm has 28% here and falls through into the 
 Reading of the block reordering pass: the join gets a trace of its own, and the second segment test is an unconnected trace that ends
 with an edge to it, so it is always connected in front. Retail's order needs a trace [X, join] in which X is a block that only leads from the first test
 to the join and is empty by the time of the final code. No source form for X was found. Attempts so far: 13.
+
+Round 31, 2026-12-25 (r31-w1): form 13 was rebuilt in the present unit, 184 bytes and 67 different as before. No attempt used (13 in
+total). `PhysicAttributes::~PhysicAttributes` showed that a cleanup region with two ways out is copied for each way. That does not
+give the missing block here, because every path behind the mesh pointer leaves through a `return`, which counts as one way out.

@@ -1,15 +1,117 @@
+diff --git a/config/android-arm.json b/config/android-arm.json
+index b1e02085..cde63ad1 100644
+--- a/config/android-arm.json
++++ b/config/android-arm.json
+@@ -2149,6 +2149,10 @@
+           "kind": "code",
+           "address": "0x34d7ad"
+         },
++        "_ZN7Vehicle4LoadERKN7Structs7VehicleE": {
++          "kind": "code",
++          "address": "0x34d7e1"
++        },
+         "_ZN7VehicleD1Ev": {
+           "kind": "code",
+           "address": "0x34ddb1"
+@@ -2252,6 +2256,42 @@
+       },
+       "verification_mode": "miami_tu_v1",
+       "external_functions": {
++        "_Z11CustomAllocj": {
++          "address": "0x2816a9",
++          "size": 32,
++          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
++        },
++        "_ZN11LevelObject11GetMetatypeEv": {
++          "address": "0x2a1ca1",
++          "size": 48,
++          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
++        },
++        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
++          "address": "0x2a1ec9",
++          "size": 624,
++          "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
++        },
++        "_ZN18CarSoundParametersC1Ev": {
++          "address": "0x36a1ad",
++          "size": 2,
++          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
++        },
++        "_ZN9CarSoundsC1Ev": {
++          "address": "0x36a379",
++          "size": 26,
++          "sha256": "ab2993b15d8d72d6eadf0ccea646c0c2d11b8d2765f0ea2005932d4cdba1d749"
++        },
++        "_ZN9GS3DStuff8SetColorEPN6glitch5scene10ISceneNodeENS0_5video6SColorENS_10eColorTypeE": {
++          "address": "0x28e881",
++          "size": 6,
++          "sha256": "553e6e050e723980aecb69d0dbbe4413991c1cd57a2518135cb64c7676b309f1"
++        },
++        "__aeabi_ui2d": {
++          "address": "0x27e4f0",
++          "size": 12,
++          "sha256": "625d904792e3e9f1adc9ab7a8d7ecee28d302d82812cea68a96b5c5a86beaec1",
++          "plt_got": "0x673bf0"
++        },
+         "_ZN12b2PolygonDef8SetAsBoxEffRK6b2Vec2f": {
+           "address": "0x56a761",
+           "size": 172,
+@@ -3583,6 +3623,11 @@
+           "address": "0x5c24cc",
+           "size": 324,
+           "sha256": "0b3985d6c2cb7f0d12044574588009f0f141d30249923e876a1d4cd24bcae1fb"
++        },
++        ".rodata._ZN7Vehicle4LoadERKN7Structs7VehicleE": {
++          "address": "0x5c2610",
++          "size": 52,
++          "sha256": "6fc98066d13b8f3e54fba91c092d9bf4da2ffc348fe892568da9f085161bf398"
+         }
+       },
+       "local_data": {
+@@ -4375,11 +4420,6 @@
+           "size": 2,
+           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+         },
+-        "_ZN7Vehicle4LoadERKN7Structs7VehicleE": {
+-          "address": "0x34d7e1",
+-          "size": 1484,
+-          "sha256": "43993817d51fced54e380983c31d6c15a0b0a26c2bf2d7a370b002a1039fa453"
+-        },
+         "_ZN7Vehicle4initEv": {
+           "address": "0x34e825",
+           "size": 184,
+diff --git a/src/game/vehicles/Vehicle.cpp b/src/game/vehicles/Vehicle.cpp
+index e18d4c7e..5cad4ceb 100644
 --- a/src/game/vehicles/Vehicle.cpp
 +++ b/src/game/vehicles/Vehicle.cpp
-@@ -596,6 +596,8 @@
+@@ -587,16 +587,21 @@ class CColladaFactory;
+ 
+ class CAnimator : public scene::ISceneNodeAnimator {};
+ 
+-// The morphing mesh of the body is held by a record of the root node.
+-struct MorphingRecord {
+-    unsigned char unobserved0[8];
+-    CCarMorphingMesh* mesh;    // +0x08
++// Iterator of the root node's list of morphing meshes. The constructor is written out: inlined, it
++// ends the basic block, and the node pointer is loaded before the address of the result.
++struct MorphingMeshIterator {
++    explicit MorphingMeshIterator(const core::list_node<CCarMorphingMesh*>* node) : node(node) {}
++    CCarMorphingMesh* operator*() const { return node->value; }
++
++    const core::list_node<CCarMorphingMesh*>* node;
+ };
+ 
  class CRootSceneNode : public scene::ISceneNode {
  public:
      unsigned char unobserved120[0x164 - 0x120];
-+    CCarMorphingMesh* getMorphingMesh() const { return morphing->mesh; }
+-    MorphingRecord* morphing;  // +0x164
++    CCarMorphingMesh* getMorphingMesh() const { return *MorphingMeshIterator(morphingMeshes.begin()); }
 +
-     MorphingRecord* morphing;  // +0x164
++    core::list<CCarMorphingMesh*> morphingMeshes;  // +0x164, the body's mesh is the first
  };
  
-@@ -803,26 +805,7 @@
+ struct SMaterialImage {
+@@ -803,26 +808,20 @@ private:
  };
  } // namespace std
  
@@ -19,7 +121,8 @@
 -    const int bytes = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
 -    return bytes ? reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, bytes)) + bytes) : result;
 -}
--
++struct TrueType {};
+ 
 -template<class T> static void insertOverflow(T*& start, T*& finish, T*& endOfStorage, T* position, const T& value)
 -{
 -    const unsigned int oldSize = finish - start;
@@ -33,11 +136,22 @@
 -    finish = newFinish;
 -    endOfStorage = newStart + size;
 -}
-+struct TrueType {};
++template<class T> class GameAllocator {
++public:
++    // Written out in the source: the inlined constructor ends the basic block.
++    GameAllocator() {}
++    T* allocate(unsigned int count, unsigned int& allocated)
++    {
++        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
++        allocated = count;
++        return result;
++    }
++    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
++};
  
  template<class T> class CustomVector {
  public:
-@@ -833,7 +816,7 @@
+@@ -833,7 +832,7 @@ public:
              *finish = value;
              ++finish;
          } else {
@@ -46,7 +160,7 @@
          }
      }
      ~CustomVector()
-@@ -849,10 +832,40 @@
+@@ -849,11 +848,41 @@ public:
      }
  
  private:
@@ -56,7 +170,7 @@
      T* finish;
      T* endOfStorage;
  };
-+
+ 
 +template<class T> inline T* copyTrivial(const T* first, const T* last, T* result)
 +{
 +    const unsigned int bytes = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
@@ -72,25 +186,33 @@
 +void CustomVector<T>::insertOverflow(T* position, const T& value, const TrueType&, unsigned int fillLength, bool atEnd)
 +{
 +    const unsigned int oldSize = finish - start;
-+    const unsigned int length = oldSize + max_(oldSize, fillLength);
-+    T* newStart = static_cast<T*>(CustomAlloc(length * sizeof(T)));
++    unsigned int length = oldSize + max_(oldSize, fillLength);
++    T* newStart = GameAllocator<T>().allocate(length, length);
 +    T* newFinish = copyTrivial(start, position, newStart);
 +    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
 +        *newFinish = value;
 +    if (!atEnd)
 +        newFinish = copyTrivial(position, finish, newFinish);
-+    CustomFree(start, 0);
++    GameAllocator<T>().deallocate(start, endOfStorage - start);
 +    start = newStart;
 +    finish = newFinish;
 +    endOfStorage = newStart + length;
 +}
- 
++
  // ---------------------------------------------------------------------------
  // Box2D (partial).
-@@ -5293,6 +5306,128 @@
+ 
+@@ -5510,6 +5539,136 @@ void Vehicle::_shiftGears(unsigned int speed)
          gear = currentGear - 1;
  }
  
++static const char s_doorFrontLeftNode[] = "dummy_door_front_left-node";
++static const char s_doorFrontRightNode[] = "dummy_door_front_right-node";
++static const char s_sittingPosition0Node[] = "player_sitting_position_00-node";
++static const char s_sittingPosition1Node[] = "player_sitting_position_01-node";
++static const char s_bodySkinMorpherMesh[] = "car_body-mesh-morpher-skin";
++static const char s_shadowNode[] = "shadow-node";
++
 +// Fields of the definition record, the scene nodes of a vehicle that has no node pool, and the
 +// engine sounds.
 +void Vehicle::Load(const Structs::Vehicle& data)
@@ -166,12 +288,12 @@
 +        rightDoorAnimator->getTimelineCtrl()->setCurrentTime(rightDoorAnimator->getTimelineCtrl()->endTime);
 +        sceneNode->addAnimator(rightDoorAnimator);
 +        rightDoorAnimator->drop();
-+        leftDoorDummy = sceneNode->getSceneNodeFromUID("dummy_door_front_left-node");
-+        rightDoorDummy = sceneNode->getSceneNodeFromUID("dummy_door_front_right-node");
-+        node158 = sceneNode->getSceneNodeFromUID("player_sitting_position_00-node");
-+        node15c = sceneNode->getSceneNodeFromUID("player_sitting_position_01-node");
-+        repairMaterialNode = sceneNode->getSceneNodeFromUID("car_body-mesh-morpher-skin");
-+        enabledSceneNode = sceneNode->getSceneNodeFromUID("shadow-node");
++        leftDoorDummy = sceneNode->getSceneNodeFromUID(s_doorFrontLeftNode);
++        rightDoorDummy = sceneNode->getSceneNodeFromUID(s_doorFrontRightNode);
++        node158 = sceneNode->getSceneNodeFromUID(s_sittingPosition0Node);
++        node15c = sceneNode->getSceneNodeFromUID(s_sittingPosition1Node);
++        repairMaterialNode = sceneNode->getSceneNodeFromUID(s_bodySkinMorpherMesh);
++        enabledSceneNode = sceneNode->getSceneNodeFromUID(s_shadowNode);
 +        if (enabledSceneNode)
 +            enabledSceneNode->getFirstChild()->setRenderingLayer(1);
 +        loadExtraNodeElements();
@@ -203,6 +325,7 @@
 +        case 6: InitBoatSounds(); break;
 +        case 7: InitSpeedBoatSounds(); break;
 +        case 8: InitSwampBoatSounds(); break;
++        case 9: break;  // no sounds; the written-out case fixes the order of the calls
 +        case 10: InitV12LamborghiniSounds(); break;
 +        case 11: InitF450Sounds(); break;
 +        case 12: InitRUFSounds(); break;
@@ -216,3 +339,16 @@
  Vehicle::~Vehicle()
  {
      _cleanupSounds(true);
+@@ -5569,12 +5728,6 @@ Vehicle::~Vehicle()
+     passengers.clear();
+ }
+ 
+-static const char s_doorFrontLeftNode[] = "dummy_door_front_left-node";
+-static const char s_doorFrontRightNode[] = "dummy_door_front_right-node";
+-static const char s_sittingPosition0Node[] = "player_sitting_position_00-node";
+-static const char s_sittingPosition1Node[] = "player_sitting_position_01-node";
+-static const char s_bodySkinMorpherMesh[] = "car_body-mesh-morpher-skin";
+-static const char s_shadowNode[] = "shadow-node";
+ static const char s_smokeDummyNode[] = "dummy_p_smoke_00-node";
+ static const char s_smokeEffect[] = "./p_smoke_00.bdae";
+ static const char s_fireEffect[] = "./p_fire_00.bdae";

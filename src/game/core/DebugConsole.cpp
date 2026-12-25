@@ -18,19 +18,14 @@
 // sends the kept NPC to the player's position.
 //
 // The profile classes are inline in the header, so retail emits their members and vtables
-// WEAK here. DP_Default and DP_Bike declare their unmatched onKeyboardInput out of line: it
-// is their key function, so their vtables are not emitted here (the constructor reaches
-// them through the GOT) and their other inline members are kept with `used` (kept_weak).
-// DP_Targeting, DP_Driving and DP_Melee are complete, so their WEAK vtables are emitted and
-// declared as the COMDAT referrers of their members. The order of the switch cases follows
-// from the retail block merging and register rotation.
+// WEAK here and the vtables are declared as the COMDAT referrers of their members. The order
+// of the switch cases follows from the retail block merging and register rotation.
 //
 // The profile vector's _M_insert_overflow is a local GCC clone in retail (0x372751, 116
 // bytes); a miami_tu_v1 source may not name it, so the constructor calls a same-size
 // local stand-in mapped to it (local_extras, uncredited).
 //
-// Not reconstructed here yet: the DP_Default and DP_Bike onKeyboardInput bodies, the clone body
-// and the static initializer.
+// Not reconstructed here yet: the clone body and the static initializer.
 
 // Unnamed vtable slots that keep later ones at their retail offsets.
 #define VSLOT(n) virtual void slot##n();
@@ -94,8 +89,29 @@ struct SEvent {
 namespace core {
 template <class T> class vector3d {
 public:
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+
+    vector3d operator+(const vector3d& other) const
+    {
+        return vector3d(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+
     T X, Y, Z;
 };
+
+template <class T> class triangle3d {
+public:
+    triangle3d(const vector3d<T>& a, const vector3d<T>& b, const vector3d<T>& c)
+        : pointA(a), pointB(b), pointC(c)
+    {
+    }
+
+    vector3d<T> pointA, pointB, pointC;
+};
+class quaternion;
 
 template <class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
 template <class T> inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
@@ -104,12 +120,88 @@ template <class T> inline const T clamp(const T& value, const T& low, const T& h
     return min_(max_(value, low), high);
 }
 }
+class IReferenceCounted {
+public:
+    virtual void unknown00();
+    virtual ~IReferenceCounted();
+
+    void grab() const { ++referenceCount; }
+    void drop() const;
+
+    mutable int referenceCount;             // +0x04
+};
+inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { object->grab(); }
+inline void intrusive_ptr_release(const IReferenceCounted* object) { object->drop(); }
+namespace video {
+class CVertexStreams {
+public:
+    mutable int referenceCount;             // +0x00
+};
+inline void intrusive_ptr_add_ref(const CVertexStreams* streams) { ++streams->referenceCount; }
+}
+}
+
+namespace boost {
+template <class T> class intrusive_ptr {
+public:
+    intrusive_ptr(T* object) : px(object)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template <class U> intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+
+    T* get() const { return px; }
+    T* operator->() const { return px; }
+
+private:
+    T* px;
+};
+// Matched in another unit; its deleter is not needed here.
+template <> intrusive_ptr<const glitch::video::CVertexStreams>::~intrusive_ptr();
+}
+
+namespace glitch {
 namespace scene {
+class IMeshBuffer : public IReferenceCounted {
+public:
+    boost::intrusive_ptr<const video::CVertexStreams> getVertexStreams() const { return streams; }
+
+    boost::intrusive_ptr<const video::CVertexStreams> streams;  // +0x08
+};
+class IMesh : public IReferenceCounted {
+public:
+    VSLOT(3)
+    virtual int getMeshBufferCount() const;                                     // +0x10
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const;  // +0x14
+};
 class ISceneNode {
 public:
     VSLOT(0) VSLOT(1) VSLOT(2) VSLOT(3) VSLOT(4) VSLOT(5) VSLOT(6) VSLOT(7) VSLOT(8) VSLOT(9)
     VSLOT(10) VSLOT(11) VSLOT(12) VSLOT(13) VSLOT(14) VSLOT(15) VSLOT(16) VSLOT(17)
     virtual void setVisible(bool visible);  // +0x48
+    VSLOT(19) VSLOT(20)
+    virtual int getMaterialCount();         // +0x54
+    VSLOT(22) VSLOT(23) VSLOT(24) VSLOT(25) VSLOT(26) VSLOT(27) VSLOT(28) VSLOT(29) VSLOT(30)
+    VSLOT(31) VSLOT(32) VSLOT(33) VSLOT(34) VSLOT(35) VSLOT(36) VSLOT(37) VSLOT(38) VSLOT(39)
+    VSLOT(40) VSLOT(41) VSLOT(42) VSLOT(43) VSLOT(44) VSLOT(45) VSLOT(46) VSLOT(47) VSLOT(48)
+    VSLOT(49) VSLOT(50) VSLOT(51) VSLOT(52) VSLOT(53) VSLOT(54) VSLOT(55) VSLOT(56) VSLOT(57)
+    VSLOT(58) VSLOT(59) VSLOT(60) VSLOT(61)
+    virtual boost::intrusive_ptr<IMesh> getMesh() const;    // +0xf8
 
     bool isVisible() const { return flags & 1; }
 
@@ -135,6 +227,7 @@ class LevelObject;
 class CControlManager {
 public:
     LevelObject* getTarget() const;
+    void setTarget(LevelObject* target);
 };
 
 class Application {
@@ -161,11 +254,22 @@ class CHudManager {
 public:
     static CHudManager* s_hudManager;
 
+    bool isVisible() const;
+    void show();
+    void hide();
+    bool isCoverButtonActive() const;
+    bool isVehicleButtonActive() const;
+
     unsigned char unobserved0[0x90];
     HudScreen* screen;          // +0x90
 };
 
 typedef glitch::core::vector3d<float> MeleeVector;
+
+class PhysicAttributes {
+public:
+    void Init(unsigned short material, unsigned short triangle, const MeleeVector& position);
+};
 
 // LevelObject virtual prefix through GetPosition (slots 0-23), from
 // src/game/core/FollowCameraUpdate.cpp.
@@ -194,15 +298,32 @@ public:
     virtual unsigned short GetMatID() const;
     virtual unsigned short GetTriID() const;
     virtual MeleeVector GetPosition() const;    // +0x5c
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual MeleeVector GetRight() const;
+    virtual MeleeVector GetFront() const;       // +0x68
+    virtual void SetPosition(const MeleeVector& position);
+    virtual void SetRotation(const MeleeVector& rotation);
+    virtual void SetRotation(const glitch::core::quaternion& rotation);     // +0x74
+    VSLOT10(3) VSLOT(40) VSLOT(41)
+    virtual void enable();                      // +0xa8
+    virtual void disable();                     // +0xac
+
+    bool isEnabled() const;
+
+    static signed char s_type[];
 
     unsigned short flags;                       // +0x04
     unsigned char unknown6[16 - 6];
     glitch::scene::ISceneNode* node;            // +0x10
+    int unknown14;
+    PhysicAttributes* physics;                  // +0x18
+    unsigned char unknown1c[0x24 - 0x1c];
+    unsigned char objectType;                   // +0x24, index into s_type
 };
 
 class Character : public LevelObject {
 public:
-    VSLOT(24) VSLOT(25) VSLOT(26) VSLOT(27) VSLOT(28) VSLOT(29) VSLOT10(3) VSLOT10(4) VSLOT10(5)
+    VSLOT(44) VSLOT(45) VSLOT(46) VSLOT(47) VSLOT(48) VSLOT(49) VSLOT10(5)
     VSLOT10(6) VSLOT10(7) VSLOT10(8) VSLOT(90) VSLOT(91) VSLOT(92) VSLOT(93) VSLOT(94) VSLOT(95)
     VSLOT(96) VSLOT(97)
     virtual void playAnimation(int animation, float speed, int unknown0, int unknown1, int unknown2,
@@ -212,6 +333,12 @@ public:
     void aim(float x, float y);
     void rotate(float x, float y);
     void drawWeapon();
+    void lean(int animation, float horizontal, float vertical);
+    void elevate(float height);
+    bool isInAVehicle() const;
+    bool isLocked() const;
+    void meleeAttack();
+    void useWeapon(bool force);
 };
 
 class IMapTrackable {
@@ -238,7 +365,9 @@ public:
             flags &= ~2;
     }
 
-    unsigned char unknown14[0x38c - 0x14];
+    unsigned char unknown28[0x344 - 0x28];
+    glitch::scene::ISceneNode* body;            // +0x344
+    unsigned char unknown348[0x38c - 0x348];
     CCarMorphingMesh* morphingMesh;             // +0x38c
     unsigned char unknown390[0x39c - 0x390];
     int unknown39c;                             // +0x39c
@@ -248,6 +377,8 @@ public:
     float throttle;                             // +0x3dc
     float steering;                             // +0x3e0
     float steeringTime;                         // +0x3e4
+    unsigned char unknown3e8[0x450 - 0x3e8];
+    bool unknown450;                            // +0x450
 };
 
 struct Camera {
@@ -258,21 +389,74 @@ struct Camera {
 class CameraManager {
 public:
     static CameraManager* getInstance();
+    void zoom(float distance);
+    void enterMode(int mode, LevelObject* target, float time, int unknown);
+    LevelObject* getTarget() const;
+    void setTarget(LevelObject* target);
 
     unsigned char unknown0[16];
     Camera* camera;                             // +0x10
 };
 
+class WeaponInfos;
+
+class WeaponManager {
+public:
+    static WeaponManager* s_weaponManager;
+
+    void unlockAllWeapons(WeaponInfos& infos);
+    void unlimitedAmmo(WeaponInfos& infos, bool unlimited);
+};
+
+class Weapon {
+public:
+    bool isMelee() const;
+};
+
+class ScriptManager {
+public:
+    static LevelObject* findObject(const char* name);
+};
+
 class Player : public IMapTrackable, public Character {
 public:
-    VSLOT(1) VSLOT(2) VSLOT(3) VSLOT(4) VSLOT(5) VSLOT(6) VSLOT(7) VSLOT(8) VSLOT(9)
-    VSLOT(10) VSLOT(11) VSLOT(12) VSLOT(13) VSLOT(14) VSLOT(15) VSLOT(16)
-    virtual Vehicle* getVehicle();              // +0x44
+    VSLOT(1) VSLOT(2) VSLOT(3) VSLOT(4)
+    virtual bool isInSnipingHUD();              // +0x14
+    VSLOT(6) VSLOT(7) VSLOT(8) VSLOT(9)
+    virtual void move(float angle, float speed);    // +0x28
+    VSLOT(11) VSLOT(12) VSLOT(13) VSLOT(14) VSLOT(15) VSLOT(16)
+    virtual Vehicle* getVehicle() const;        // +0x44
+    virtual Weapon* getWeapon() const;          // +0x48
+    VSLOT(19) VSLOT10(2) VSLOT(30)
+    virtual void toggleInCover();               // +0x7c
+    VSLOT(32) VSLOT(33) VSLOT(34) VSLOT(35)
+    virtual WeaponInfos& getWeaponInfos() const;    // +0x90
+
+    void toggleCoverControl();
+    void richAsCroesus(bool rich);
+    void addCash(int amount, int unknown);
+    void initDriving(bool unknown);
+
+    Vehicle* getNearVehicle() const { return unknown704 ? unknown704 : unknown710; }
 
     static Player* s_player;
 
-    unsigned char unknown18[0x44c - 0x18];
+    unsigned char unknown2c[0x3b0 - 0x2c];
+    float unknown3b0;                           // +0x3b0
+    unsigned char unknown3b4[0x44c - 0x3b4];
     float unknown44c;                           // +0x44c
+    unsigned char unknown450[0x498 - 0x450];
+    bool unknown498;                            // +0x498
+    unsigned char unknown499[0x650 - 0x499];
+    LevelObject* unknown650;                    // +0x650
+    unsigned char unknown654[0x66a - 0x654];
+    bool unknown66a;                            // +0x66a
+    unsigned char unknown66b[0x704 - 0x66b];
+    Vehicle* unknown704;                        // +0x704
+    unsigned char unknown708[0x710 - 0x708];
+    Vehicle* unknown710;                        // +0x710
+    unsigned char unknown714[0x716 - 0x714];
+    bool unknown716;                            // +0x716
 };
 
 class SpawnPoint {
@@ -294,11 +478,289 @@ public:
     const char* name;           // +0x08
 };
 
+// STLport's 24-byte string: the first word is the heap pointer unless the text fits in the
+// 16-byte buffer that overlays it.
+struct DebugString {
+    const char* c_str() const { return endOfStorage == buffer + 16 ? buffer : start; }
+
+    union {
+        char* start;
+        char buffer[16];
+    };
+    char* finish;                               // +0x10
+    char* endOfStorage;                         // +0x14
+};
+
+extern DebugString gDebugActorWithName;
+extern int gDebugMetatype;
+static bool screenshotMode;
+
 class DP_Default : public DebugProfile {
 public:
     DP_Default() : DebugProfile("Default") {}
-    virtual void showHelp() __attribute__((used)) { DebugProfile::showHelp(); }
-    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input);
+    virtual void showHelp() { DebugProfile::showHelp(); }
+    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input)
+    {
+        static float zoom = 50.0f;
+        static float moveSpeed = 1.0f;
+        static bool isMovingLeftward;
+        static bool isMovingRightard;
+        static bool isMovingBackward;
+        static bool isMovingForeward;
+
+        DebugProfile::onKeyboardInput(input);
+        Player* player = Player::s_player;
+        if (!player)
+            return;
+        bool released = !input.PressedDown;
+        switch (input.Key) {
+        // Inferred: retail has no code for an empty case. GCC gives retail's block order only if a case below '0'
+        // equals the default. Its key value is not known.
+        case 0:
+            break;
+        case 'J':
+            // The repeated test of player is inferred; it changes the block order and leaves no code.
+            if (player) {
+                // The triangle and the counts are computed and dropped.
+                glitch::core::triangle3d<float> triangle(player->GetPosition(), player->GetPosition(),
+                                                         player->GetPosition());
+                if (player->getNearVehicle() && player->getNearVehicle()->body) {
+                    glitch::scene::ISceneNode* body = player->getNearVehicle()->body;
+                    body->getMaterialCount();
+                    body->getMesh()->getMeshBufferCount();
+                    boost::intrusive_ptr<const glitch::scene::IMeshBuffer> buffer = body->getMesh()->getMeshBuffer(0);
+                    buffer->getVertexStreams();
+                }
+            }
+            break;
+        case 'W':
+            if (player->getVehicle())
+                break;
+            if (released) {
+                isMovingForeward = false;
+                if (!isMovingBackward && !isMovingRightard && !isMovingLeftward)
+                    Player::s_player->move(0.0f, 0.0f);
+            } else {
+                float angle = 0.0f;
+                if (isMovingRightard)
+                    angle -= 45.0f;
+                else if (isMovingLeftward)
+                    angle += 45.0f;
+                Player::s_player->move(angle, moveSpeed);
+                isMovingForeward = true;
+            }
+            break;
+        case 'A':
+            if (player->getVehicle())
+                break;
+            if (released) {
+                isMovingLeftward = false;
+                // Inferred: the test of isMovingLeftward is redundant and folded. Retail's branch after the
+                // isMovingRightard test shows that another test followed it.
+                if (!isMovingForeward && !isMovingBackward && !isMovingRightard && !isMovingLeftward)
+                    Player::s_player->move(0.0f, 0.0f);
+            } else {
+                float angle = 1.57079637f;
+                if (isMovingForeward)
+                    angle -= 45.0f;
+                else if (isMovingBackward)
+                    angle += 45.0f;
+                Player::s_player->move(angle, moveSpeed);
+                isMovingLeftward = true;
+            }
+            break;
+        case 'D':
+            if (player->getVehicle())
+                break;
+            if (released) {
+                isMovingRightard = false;
+                if (!isMovingForeward && !isMovingBackward && !isMovingLeftward)
+                    Player::s_player->move(0.0f, 0.0f);
+            } else {
+                float angle = -1.57079637f;
+                if (isMovingForeward)
+                    angle += 45.0f;
+                else if (isMovingBackward)
+                    angle -= 45.0f;
+                Player::s_player->move(angle, moveSpeed);
+                isMovingRightard = true;
+            }
+            break;
+        case 'S':
+            if (player->getVehicle())
+                break;
+            if (released) {
+                isMovingBackward = false;
+                if (!isMovingForeward && !isMovingRightard && !isMovingLeftward)
+                    Player::s_player->move(0.0f, 0.0f);
+            } else {
+                float angle = 3.14159274f;
+                if (isMovingRightard)
+                    angle += 45.0f;
+                else if (isMovingLeftward)
+                    angle -= 45.0f;
+                Player::s_player->move(angle, moveSpeed);
+                isMovingBackward = true;
+            }
+            break;
+        case 'E':
+            if (released && !player->isInAVehicle())
+                Player::s_player->unknown66a = true;
+            break;
+        case 'F':
+            if (player->getWeapon()->isMelee() && released)
+                Player::s_player->meleeAttack();
+            else
+                Player::s_player->useWeapon(false);
+            break;
+        case 'Q':
+            if (released && !player->isInAVehicle() && CHudManager::s_hudManager->isVehicleButtonActive())
+                Player::s_player->initDriving(true);
+            break;
+        case 'R':
+            if (released && !player->isInAVehicle() && CHudManager::s_hudManager->isCoverButtonActive())
+                Player::s_player->toggleInCover();
+            break;
+        case '3':
+            if (released)
+                CameraManager::getInstance()->enterMode(5, Player::s_player, 0.0f, 0);
+            break;
+        case '4':
+            if (released)
+                CameraManager::getInstance()->enterMode(0, Player::s_player, 0.0f, 0);
+            break;
+        case '5':
+            if (released) {
+                LevelObject* object = ScriptManager::findObject(gDebugActorWithName.c_str());
+                if (object) {
+                    if (object->isEnabled())
+                        object->disable();
+                    object->enable();
+                    object->SetRotation(Player::s_player->GetRotation());
+                    object->SetPosition(Player::s_player->GetPosition() + Player::s_player->GetFront() * 100.0f);
+                    object->physics->Init(Player::s_player->GetMatID(), Player::s_player->GetTriID(),
+                                          object->GetPosition());
+                }
+            }
+            break;
+        case '6':
+            if (released && !player->isLocked())
+                Player::s_player->unknown66a = true;
+            break;
+        case '0':
+            if (released) {
+                CHudManager* hud = CHudManager::s_hudManager;
+                if (!hud->isVisible()) {
+                    screenshotMode = false;
+                    hud->show();
+                } else {
+                    screenshotMode = true;
+                    hud->hide();
+                }
+            }
+            break;
+        case 'B':
+            if (released)
+                player->toggleCoverControl();
+            break;
+        case 'G':
+            if (released) {
+                player->unknown716 = true;
+                WeaponManager* weapons = WeaponManager::s_weaponManager;
+                weapons->unlockAllWeapons(Player::s_player->getWeaponInfos());
+                weapons->unlimitedAmmo(Player::s_player->getWeaponInfos(), true);
+                Player::s_player->richAsCroesus(true);
+            }
+            break;
+        case 'L':
+            if (released && gDebugMetatype > 0)
+                SpawnPoint::spawn(gDebugMetatype);
+            break;
+        case 'M':
+            if (released)
+                player->addCash(5000, 3000);
+            break;
+        case 'P':
+            if (released) {
+                if (Application::GetInstance()->controlManager->getTarget() == Player::s_player) {
+                    LevelObject* target = Player::s_player->unknown650;
+                    if (target && LevelObject::s_type[target->objectType] == 8)
+                        Application::GetInstance()->controlManager->setTarget(target);
+                } else {
+                    Application::GetInstance()->controlManager->setTarget(Player::s_player);
+                }
+            }
+            break;
+        case 'O':
+            if (released) {
+                if (CameraManager::getInstance()->getTarget() == Player::s_player) {
+                    if (Player::s_player->unknown650)
+                        CameraManager::getInstance()->setTarget(Player::s_player->unknown650);
+                } else {
+                    CameraManager::getInstance()->setTarget(Player::s_player);
+                }
+            }
+            break;
+        case 'T':
+            if (released)
+                SpawnPoint::spawn(242);
+            break;
+        case '`':
+            if (released)
+                player->unknown498 = !player->unknown498;
+            break;
+        case 'U':
+            if (released)
+                SpawnPoint::spawn(74);
+            break;
+        case 'Y':
+            if (released)
+                SpawnPoint::spawn(5);
+            break;
+        case 'X':
+            player->elevate(10.0f);
+            break;
+        case 'C':
+            player->elevate(-10.0f);
+            break;
+        case 'm':
+            if (player->isInSnipingHUD()) {
+                zoom += 1.0f;
+                if (zoom > 50.0f)
+                    zoom = 50.0f;
+                CameraManager::getInstance()->zoom(zoom);
+            } else {
+                Player::s_player->unknown3b0 -= 0.01f;
+            }
+            break;
+        case 'k':
+            if (player->isInSnipingHUD()) {
+                zoom -= 1.0f;
+                if (zoom < 6.0f)
+                    zoom = 6.0f;
+                CameraManager::getInstance()->zoom(zoom);
+            } else {
+                Player::s_player->unknown3b0 += 0.01f;
+            }
+            break;
+        case 'o':
+            if (player->isInSnipingHUD()) {
+                zoom = 50.0f;
+                CameraManager::getInstance()->zoom(zoom);
+            } else {
+                Player::s_player->unknown3b0 = 1.0f;
+            }
+            break;
+        case 'j':
+            if (player->isInSnipingHUD()) {
+                zoom = 6.0f;
+                CameraManager::getInstance()->zoom(zoom);
+            } else {
+                Player::s_player->unknown3b0 = 15.0f;
+            }
+            break;
+        }
+    }
 };
 
 class DP_Targeting : public DebugProfile {
@@ -403,8 +865,61 @@ public:
 class DP_Bike : public DebugProfile {
 public:
     DP_Bike() : DebugProfile("Bike"), index(-1) {}
-    virtual void showHelp() __attribute__((used)) { DebugProfile::showHelp(); }
-    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input);
+    virtual void showHelp() { DebugProfile::showHelp(); }
+    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input)
+    {
+        static float v;
+        static float h;
+
+        DebugProfile::onKeyboardInput(input);
+        bool released = !input.PressedDown;
+        switch (input.Key) {
+        case 'h':
+            v += 0.05f;
+            if (v > 1.0f)
+                v = 1.0f;
+            Player::s_player->unknown44c = v;
+            break;
+        // Cases '3' and '4' do the same, and GCC merges them. They are two cases because the merged block is
+        // about twice as frequent as the others in retail's block order.
+        case '3':
+            if (released)
+                SpawnPoint::spawn(75);
+            break;
+        case '4':
+            if (released)
+                SpawnPoint::spawn(75);
+            break;
+        // Inferred: retail has no code for an empty case. GCC gives retail's block order only if a case here
+        // equals the default. Its key value is a guess.
+        case '5':
+            break;
+        case 'B':
+            if (input.PressedDown)
+                Player::s_player->getVehicle()->unknown450 = !Player::s_player->getVehicle()->unknown450;
+            break;
+        case 'b':
+            v -= 0.05f;
+            if (v < -1.0f)
+                v = -1.0f;
+            Player::s_player->unknown44c = v;
+            break;
+        case '1':
+            if (released)
+                SpawnPoint::spawn(66);
+            break;
+        case '2':
+            if (released)
+                SpawnPoint::spawn(137);
+            break;
+        case 'e':
+            Player::s_player->playAnimation(156, 1.0f, 0, 6, 125, 0);
+            v = 0;
+            h = 0;
+            Player::s_player->lean(156, v, h);
+            break;
+        }
+    }
 
     int index;                  // +0x0c
 };

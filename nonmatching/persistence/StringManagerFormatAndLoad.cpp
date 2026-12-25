@@ -7,7 +7,7 @@
 // StringManagerIsURL.cpp, StringManagerConstructors.cpp and
 // StringManagerDestructors.cpp on one class view. Functions appear in retail address
 // order. ~StringManager is the key function, so the StringManager vtable is emitted
-// here, as in retail. This copy also has formatAmount (nonmatching, 472 of 452 bytes)
+// here, as in retail. This copy also has formatAmount (nonmatching, 452 of 452 bytes, 36 differ)
 // and loadPackSheet (all 986 bytes equal). It needs -fno-data-sections and
 // -fstack-protector on top of the flags of tu-string-manager. See
 // StringManagerFormatAndLoad.md.
@@ -349,10 +349,7 @@ const char* StringManager::formatAmount(int amount, bool html, bool currency) co
             const int quotient = remaining / 10;
             *output++ = remaining - quotient * 10 + '0';
             ++digits;
-            remaining = quotient;
-            if (!quotient)
-                break;
-            if (digits == 3) {
+            if (digits == 3 && quotient) {
                 switch (currentPack) {
                 case 4:
                     if (html) {
@@ -360,6 +357,10 @@ const char* StringManager::formatAmount(int amount, bool html, bool currency) co
                         output += nbspSize;
                     } else
                         *output++ = ' ';
+                    break;
+                case 0:
+                case 5:
+                    *output++ = ',';
                     break;
                 case 2:
                     *output++ = '.';
@@ -374,27 +375,24 @@ const char* StringManager::formatAmount(int amount, bool html, bool currency) co
                             *output++ = ' ';
                     }
                     break;
-                case 0:
-                case 5:
-                    *output++ = ',';
-                    break;
                 default:
                     *output++ = ',';
                     break;
                 }
                 digits = 0;
             }
+            remaining = quotient;
         }
     }
     if (currency) {
-        switch (currentPack) {
-        case 0:
-        case 3:
+        if (currentPack == 0)
             *output++ = '$';
-            break;
-        }
-        *output = 0;
-        strRev(szBuffer);
+        else if (currentPack == 3)
+            *output++ = '$';
+    }
+    *output = 0;
+    strRev(szBuffer);
+    if (currency) {
         switch (currentPack) {
         case 4:
             strcat(szBuffer, " $");
@@ -405,9 +403,6 @@ const char* StringManager::formatAmount(int amount, bool html, bool currency) co
             strcat(szBuffer, html ? "&nbsp;$" : " $");
             break;
         }
-    } else {
-        *output = currency;
-        strRev(szBuffer);
     }
     return szBuffer;
 }

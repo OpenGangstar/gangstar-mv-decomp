@@ -95,3 +95,6 @@ the energy test halves them to 12 and 9, and the slot body gets 6 and 5. Reasone
 writing the slot body inside the search loop removes the threaded test, but each round then leaves the loop
 with only 4.5 %, so the body gets about 2. A helper called for both shapes does not help either, because an inlined
 body never gets more than the frequency of its call. No form is predicted to reach the required 10.
+
+Round 31, 2026-12-25 (r31-w1): no attempt used (5 in total). The patch (same form) was adapted to the present unit, with the member names of
+the matched `DestructibleInfo::update`. It gives the same 3212 bytes with 2320 different.

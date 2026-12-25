@@ -136,8 +136,8 @@ void Boat::_updateWaterSound()
         && material == water && verticalSpeed < 0.0f)
     {
         const float excess = speed - 2.0f;
-        float volume = excess * 0.0625f;
-        volume = volume < 0.0f ? 0.0f : (volume < 1.0f ? volume : 1.0f);
+        const float level = excess * 0.0625f;
+        float volume = level < 0.0f ? 0.0f : (level < 1.0f ? level : 1.0f);
         // This second clamp is an experiment, not decoded behaviour (see the note, form 2 of round 29).
         volume = volume < 1.0f ? volume : 1.0f;
         float pitch;

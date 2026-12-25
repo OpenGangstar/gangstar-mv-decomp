@@ -49,3 +49,30 @@ simple sources. With a clamp in sequence both tests are predicted at 50 percent,
 probabilities, everything that is not the constant 0 goes to the constant 1. The share of the plain value is `105 * p - 52`, where p is the
 probability of `volume < 1`. So p must be above 0.5. An early return in a `min` helper that is inlined late gives 0.39 for the retail
 comparison `a < b ? a : b`, which is the wrong direction. The registers also stay unexplained. Attempts in total: unchanged.
+
+## Round 31 (r31-w8, 2026-12-25): 3 attempts, parked
+
+`BoatWaterSound.cpp` now holds form 5, which has the fewest differing lines; form 2 is described in the round 29 table. "Lines" counts the lines of a labelled listing that differ; form 2 has 72.
+
+| Form | Change to form 2 | Size | Differing bytes | Lines |
+|---|---|---:|---:|---:|
+| 3 | nested clamp, then `if (volume < 0.0f) volume = 0.0f;` in place of the second clamp | 460 | 181 | 90 |
+| 4 | nested clamp, `if (volume == 1.0f) pitch = 1.1f; if (volume < 1.0f) { the two other pitches }` | 444 | 184 | 78 |
+| 5 | the unclamped value in its own local: `const float level = excess * 0.0625f; float volume = level < 0.0f ? ...`, then the second clamp | 468 | 138 | 41 |
+
+How the tests are threaded (from the dumps of `vrp1`, `dom1`, `vrp2` and `dom2`):
+
+- One pass threads a constant through one test. Constants that go to the same side of a test share one copy of the block and meet
+  in one PHI, which stops all later threading of both. That is what happens in form 3: 0 and 1 are both not below 0, and the test for 1.0 stays on both paths.
+- Retail needs the constant 1 alone to be threaded in `dom1`, and the constant 0 to be threaded through the test for 1.0 only in `dom2`, the last pass.
+  `dom1` leaves the 0 alone when it reaches the test through two joins. A clamp in sequence gives these two joins after `vrp1`, the nested clamp does not.
+- The block of the test has 105 at the start. `dom1` subtracts the path of the constant 1 and `dom2` subtracts 53 for the constant 0. In a sequence the first
+  number is 52, because `vrp1` leaves all of the remaining probability on that side, and the result is 0. In form 2 it is 26 for the real path plus 26 for a
+  dead edge of the second clamp. A result of 26 needs a second test that separates 0 from 1 and has no constant on the side that is dead for the plain value.
+- In form 4 the first test is removed early, because `pitch` has no other value on the other path.
+
+Registers: the priority of a pseudo is its spill cost divided by its remaining conflicts. In form 2 these are `volume` 384/9, the member offset 336/9,
+the handle 272/10 and `excess` 192/9, so `volume` is served first and gets r5. In form 5 the clamped value is a pseudo of its own, and the handle (r6),
+the offset (r5), the pitch (sl) and the clamped volume (r8) are all as in retail. Only the unclamped value (r5, retail r8) and `excess` (r6, retail r5)
+are wrong. So the priority of `volume` in retail is below that of the handle. A separate local does not explain why the unclamped value is in r8
+too, since r6 is free at that point.

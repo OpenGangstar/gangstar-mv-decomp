@@ -68,3 +68,10 @@ effects. In every form so far that block is the empty preheader of the pool loop
 limited. Retail also enters the loop at the size computation, so a loop that calls `malloc` first is ruled out. What remains is a
 helper around the pool loop that the early inliner declines, which needs a second caller that has not been found. The last attempt
 is kept for that.
+
+## Round 31 (r31-w6): read again, no form compiled, still 5 of 6
+
+`vHalf`'s initializer (0x2816d0) can only be linked when GetMemMgr is in the unit, because its section anchor counts the guard and `sMemMgr`. It stays open with this function.
+One more way for a helper to stay a call until the branch estimates are made is now proved (`docs/matches/CustomSkyBoxSetTex-research.md`): an inline member whose
+size is above the single-function limit when the early inliner sees it, called with a constant argument, so that the constant pass makes a local copy that is inlined later. For the pool loop this
+would need about 450 counted statements at this unit's flags, so it does not apply here.

@@ -7,7 +7,7 @@ from West Coast Hustle's menufx.cpp; Miami also skips the click animation while 
 | --- | --- | --- | --- |
 | `_ZN8RenderFX11UpdateInputEii` | 0x3b3cf4 | 840 | 840 B, 21 differing bytes outside relocations |
 
-Thirteen attempts in all; see rounds 29 and 30 at the end for the present state. The text up to there describes the older plain
+Sixteen attempts in all; see rounds 29 to 31 at the end for the present state. The text up to there describes the older plain
 variable form (attempts 1 to 6). The control flow, the block order and nearly all registers equal retail.
 Three differences remain, and the first shifts the code after it by a few bytes:
 
@@ -102,3 +102,29 @@ So retail's source takes the address of a local very early in the function, or i
 bool names before the origin matrix. Two more bools after the origin (for example `isInputEnabled()`, which `SetFocus`
 uses) would give the eleven. No construct for the early address is known, so no further form was compiled.
 The frequency tie for the weight slots is also still open.
+
+## Round 31 (r31-w8, 2026-12-25): attempts 14 to 16, parked
+
+The saved source is still attempt 13 (21 bytes). All three forms start from it, with the fields `{character, distance}` and `isInputEnabled()` in the last test.
+
+| Attempt | Further changes | Size | Differing | Names released by `forwprop1` |
+| --- | --- | --- | --- | --- |
+| 14 | `fabsf` through an inline function | 836 | 161 | 12 |
+| 15 | locals for the two pointers taken from `controllers[index]` and tested, `if (event.consumed) return;`, `(buttons & 4) \|\| (buttons & 8)` | 840 | 354 | 9 |
+| 16 | as 15, with `const bool` locals for `buttons & 4` and `buttons & 8` | 856 | 504 | 11 |
+
+What the dumps show:
+
+- A condition that contains a call (`get()`, `size()`) is first stored in a bool, which is one released name. A test of a local pointer has none.
+  The early return for the consumed event has none either, while `if (!event.consumed)` has one. Attempt 15 keeps retail's
+  block order, so these changes are free to use. It differs only in the order of the values of the loop and in what follows from it, and in the weight slots.
+- `isInputEnabled()` gives three names, not one. They come from the inliner and are higher than the name of the address of `storage` (166 against 164 in
+  attempt 16), so `up.distance` gets a higher version than `right.distance`. Retail needs the opposite. The inline
+  function is therefore not the source of the missing names unless something else is released after it.
+- The front end joins `(buttons & 4) || (buttons & 8)` to `buttons & 12` at once, with no name. With two bool locals the two tests stay apart,
+  which retail excludes.
+- The inline function around `fabsf` adds no name.
+
+The eleven names are thus possible in this way: at most three before the origin matrix (the addresses of `first`, `fourth` and `m_name`, as in attempt 15),
+at least three between the matrix and the computation of `probe.distance` (two are known: the weight test and `i < size()`), and at least two after it with versions
+below the address of `storage`. The sources of the others are not known.

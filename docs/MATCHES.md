@@ -897,7 +897,8 @@ dependency pins and remaining type limitations. Only the 472 selected game
 bytes earn credit; dependencies, external context and separate data earn zero.
 Root regression and publication results are recorded when executed.
 
-The related 1,004-byte `VehicleCamera::update` remains nonmatching after
+The related 1,004-byte `VehicleCamera::update` has matched since 2026-12-25
+(unit `tu-vehicle-camera`). At the time of this entry it was nonmatching after
 three distinct candidates. Its best original normal-linked comparison has
 159 differing bytes and scores 94.85648%; its stack frame is 228 bytes
 instead of retail's 220. Actual object schedules identify different double

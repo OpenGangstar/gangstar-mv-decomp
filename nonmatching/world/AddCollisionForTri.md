@@ -96,3 +96,7 @@ the register condition and the block order together, so no sixth form was compil
 Next: find a form that sends slightly more flow to the area test, or that lowers only the
 frequency of the first body block. The early-return share of the three dot product tests is the
 largest term.
+
+Round 31, 2026-12-25 (r31-w1): the saved form was rebuilt with the profile dump, 1020 bytes and 408 different as before. No attempt
+used (11 in total). The findings of this round (order of the successor edges, explicit `return true` and `return false`) do not
+change the frequency of the area test, which needs about 3015 instead of 2971.

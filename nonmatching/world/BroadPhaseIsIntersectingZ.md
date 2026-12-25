@@ -95,3 +95,23 @@ growth over all callers in the file, less the size of the function, is positive.
 and 9). It would fail with more callers, so the helper is probably also used in functions of this file that are not matched yet.
 
 Next: look for the same `+ 0.0f, + 0.0f, + z` sum in UpdateManagedBroadPhase, ContactListener::Add and Persist. Attempts so far: 10.
+
+## Round 31 (r31-w1): attempts 11 and 12, the idea of a helper shared with Persist is ruled out
+
+Both forms were compiled together with the saved body of ContactListener::Persist, merged into the present source (it still gives 6100
+bytes and 4184 different). Persist uses the box extent six times and the sum `position + vector3df(0, 0, z)` fourteen times. The saved form stays
+attempt 8 (464 bytes, 177 different).
+
+- Attempt 11: attempt 10 (`boxB.getExtent().Z - margin`) with the callers of Persist present: 476 bytes, 318 different, as without
+  them. `getExtent` is still inlined early.
+- Attempt 12: the sum in a function `raised(position, height)`, used by both arms and by Persist (16 callers): 472 bytes, 282 different,
+  the layout of attempts 7 and 9. It is inlined early too.
+
+Cause: the early inliner compares sizes per call. It refuses only if the body is larger than the call that it replaces ("code size would grow by N
+insns"); for these two functions the growth is zero, so the number of callers does not matter. The smallest functions of
+this file that it refuses are `crossProduct` (1), `GetHeightmapPosition` (2) and `packedVertex` (2). The function that retail has here must
+therefore do more than three sums, for example the sum and the call of `PointCollisionDistance`, and must have more than the two callers
+seen here, because attempt 9 with two callers was accepted.
+
+Next: none of the saved bodies of UpdateManagedBroadPhase and ShouldCollide moves the point before `PointCollisionDistance`, so no
+further caller is known. Attempts so far: 12 (2 in this visit).

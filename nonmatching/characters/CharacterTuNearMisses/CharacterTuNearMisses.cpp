@@ -39,407 +39,7 @@ Vehicle* Character::getClosestVehicleFrom(bool ignoreOwn) const
     return closest;
 }
 
-// 0x318930, 1380 bytes (retail 1384)
-bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip)
-{
-    bool result = false;
-    switch (clip.requestedAnim) {
-    default:
-        if (AnimationManager::getInstance()->getAnimation(character->animationSet, 0x4b) == clip.clipId) {
-            character->unknown1452 = 0;
-            character->unknown1449 = false;
-            character->fallen = false;
-            character->m_flinchVariant = -1;
-            character->lastCombatTime = 0;
-            character->aiming = false;
-            if (character->isCurrentPlayer()) {
-                if (character->movementFlags & 0x40000) {
-                    character->movementFlags &= ~0x40000u;
-                    CameraManager::getInstance()->enterMode(0, Player::s_player, 0.3f, 0);
-                }
-                Application::GetInstance()->controls->unlock();
-            }
-            if (!character->isInDeepWater())
-                result = character->setAnimation2(83, 1.0f, false, 6, 125, 0);
-            else
-                result = character->setAnimation2(134, 1.0f, false, 6, 125, 0);
-        }
-        break;
-    case 0x5e:
-        character->applyDamage(character->maxHealth, 6, 0);
-        character->die(false, true);
-        // fall through
-    case 0x5f:
-    case 0x60:
-        character->state__f62 = FALL_NONE;
-        if (character->isCurrentPlayer())
-            Application::GetInstance()->controls->unlock();
-        break;
-    case 0x1a:
-    case 0x1b:
-    case 0x1c:
-    case 0x1d:
-    case 0x1e:
-        character->unknown1380 = 0;
-        character->fallDown();
-        break;
-    case 0x22:
-    case 0x23:
-    case 0x24:
-        character->coverRight = false;
-        character->coverPeekLeft = false;
-        character->coverPeekRight = false;
-        character->unknown1778 = true;
-        break;
-    case 0x25:
-        character->unknown1447 = false;
-        character->fallen = false;
-        break;
-    case 0x48:
-        character->movementFlags &= ~0x2000u;
-        character->movementFlags |= 0x4000;
-        break;
-    case 0x49:
-        character->setAnimation2(-1, 1.0f, false, 6, 125, 0);
-        break;
-    case 0x4a:
-    case 0x59:
-        if (character->movementFlags & 0x2000) {
-            character->movementFlags &= ~0x2000u;
-            character->movementFlags |= 0x4000;
-        }
-        break;
-    case 0x5c:
-    case 0x5d:
-        character->state__f62 = FALL_FREE;
-        character->unknown1117 = true;
-        break;
-    case 0x93:
-        if (character->GetPosition().Z - character->waterLevel < 300.0f) {
-            if (!character->hasFlag(0x80000) && !character->hasFlag(0x100000)) {
-                character->fallDown();
-            } else {
-                if (character->hasFlag(0x100000))
-                    character->state__f62 = FALL_FREE;
-                character->movementFlags &= ~0x180000u;
-                result = character->setAnimation2(83, 1.0f, false, 6, 125, 0);
-                character->unknown1452 = 0;
-                character->unknown1449 = false;
-                character->fallen = false;
-                if (character->isCurrentPlayer())
-                    Application::GetInstance()->controls->unlock();
-            }
-        } else {
-            character->state__f62 = FALL_FREE;
-            character->movementFlags |= 8;
-        }
-        character->movementFlags &= ~0x20u;
-        character->seatedInVehicle = false;
-        break;
-    case 0x94:
-        character->seatedInVehicle = true;
-        break;
-    case 0x97:
-    case 0x98:
-        character->seatedInVehicle = false;
-        break;
-    case 0x9c:
-    case 0x9d:
-    case 0x9f:
-        if (character->getVehicle() && character->getVehicle()->hasDoors()
-            && character->getVehicle()->isDoorClosed(true) && !character->getVehicle()->isDoorOpening(true)
-            && character->getVehicle()->isDoorClosed(false) && !character->getVehicle()->isDoorOpening(false))
-            character->hide();
-        break;
-    case 0x85:
-    case 0x86:
-        if (character->hasFlag(8)) {
-            if (character->isCurrentPlayer()) {
-                character->resetCollisions();
-                Application::GetInstance()->controls->unlock();
-            }
-            character->movementFlags &= ~8u;
-        }
-        break;
-    case 0x91:
-    case 0x92:
-        character->finishThrownOutOfVehicle();
-        break;
-    case 0x79:
-        if (character->getWeapon()) {
-            if (!character->isCurrentPlayer() && character->getWeapon()->getClip() > 0)
-                character->removeSubAnimation(125);
-            character->getWeapon()->reload((WeaponInfos*)character->getWeaponInfos());
-            if ((character->isCurrentPlayer() && character->getWeapon()->getWeaponType() == 14)
-                || (character->isCurrentPlayer() && character->getWeapon()->getWeaponType() == 15))
-                character->useWeapon(false);
-            else if (character->getWeapon()->getWeaponType() == 11)
-                character->getWeapon()->reloadRocket((WeaponInfos*)character->getWeaponInfos());
-            else if (character->getWeapon() && character->getWeapon()->getWeaponType() == 12)
-                character->getWeapon()->reloadGrenade((WeaponInfos*)character->getWeaponInfos());
-            else if (character->getWeapon() && character->getWeapon()->getWeaponType() == 13)
-                character->getWeapon()->reloadMolotov((WeaponInfos*)character->getWeaponInfos());
-            character->aiming = false;
-            character->weaponRaised = false;
-            character->lastCombatTime = Application::GetInstance()->subsystem->timer->getTime();
-        }
-        break;
-    }
-    return result;
-}
-
-// 0x31d630, 1412 bytes (retail 1420)
-void Character::setProperty(int property, int value)
-{
-    Character* driver;
-    switch (property) {
-    case 0xa0:
-        unknown1445 = value;
-        break;
-    case 0x9f:
-        unknown1444 = value;
-        break;
-    case 0x90:
-        if (aiGetVehicle())
-            aiGetVehicle()->setProperty(0x90, value);
-        break;
-    case 0x85:
-        if (value)
-            unknown1380 = 7;
-        else
-            unknown1380 = 0;
-        break;
-    case 0x7c:
-        b1149 = value;
-        break;
-    case 0x7a:
-        setTaggedVehicle(getClosestVehicleFrom(false));
-        aiSetVehicle(taggedVehicle);
-        if (taggedVehicle->m_driver)
-            taggedVehicle->m_driver->b1105 = true;
-        break;
-    case 0x76:
-        if (value)
-            movementFlags |= 0x800000;
-        else
-            movementFlags &= ~0x800000u;
-        break;
-    case 0x75:
-        if (value)
-            movementFlags |= 0x200000;
-        else
-            movementFlags &= ~0x200000u;
-        break;
-    case 0x73:
-        if (value)
-            intentions |= 0x100;
-        else
-            intentions &= ~0x100;
-        break;
-    case 0x74:
-        if (value)
-            movementFlags |= 0x400000;
-        else
-            movementFlags &= ~0x400000u;
-        break;
-    case 0x72:
-        unknown1152 = value ? 2 : 0;
-        coverCrouched = false;
-        break;
-    case 0x71:
-        unknown1152 = value ? 1 : 0;
-        coverCrouched = true;
-        break;
-    case 0x70:
-        if (value)
-            intentions |= 0x80;
-        else
-            intentions &= ~0x80;
-        break;
-    case 0x6f:
-        if (value) {
-            intentions |= 0x40;
-            unknown1118 = true;
-        } else {
-            intentions &= ~0x40;
-        }
-        break;
-    case 0x6c:
-        if (value)
-            intentions |= 8;
-        else
-            intentions &= ~8;
-        break;
-    case 0x6b:
-        if (value)
-            intentions |= 4;
-        else
-            intentions &= ~4;
-        break;
-    case 0x67:
-        if (!value) {
-            target = 0;
-            aiTarget = 0;
-        }
-        break;
-    case 0x6a:
-        if (value)
-            intentions |= 2;
-        else
-            intentions &= ~2;
-        break;
-    case 0x63:
-        unknown1195 = value;
-        break;
-    case 0x62:
-        maneuver = value ? 6 : (maneuver == 6 ? 0 : maneuver);
-        break;
-    case 0x61:
-        maneuver = value ? 4 : (maneuver == 4 ? 0 : maneuver);
-        break;
-    case 0x60:
-        maneuver = value ? 1 : (maneuver == 1 ? 0 : maneuver);
-        break;
-    case 0x5f:
-        maneuver = value ? 5 : (maneuver == 5 ? 0 : maneuver);
-        break;
-    case 0x5e:
-        maneuver = value ? 3 - (glitch::os::Randomizer::rand() & 1)
-                         : (maneuver == 2 || maneuver == 3 ? 0 : maneuver);
-        break;
-    case 0x5c:
-        isShutDown = value;
-        break;
-    case 0x5b:
-        setDriveRecklessly(value);
-        break;
-    case 0x57:
-        crashSide = 2;
-        break;
-    case 0x55:
-        if (vehicle)
-            vehicle->physics->planes->unknown88 = value;
-        break;
-    case 0x54:
-        resetProgression();
-        break;
-    case 0x53:
-        if (value)
-            unknown40 |= 0x40;
-        else
-            unknown40 &= ~0x40;
-        break;
-    case 0x50:
-        destinationPending = value;
-        break;
-    case 0x43:
-        aiming = value;
-        weaponRaised = false;
-        break;
-    case 0x3e:
-        if (value)
-            movementFlags |= 1;
-        else
-            movementFlags &= ~1u;
-        break;
-    case 0x3d:
-        lastCombatTime = Application::GetInstance()->subsystem->timer->getTime();
-        break;
-    case 0x38:
-        if (value) {
-            fallDown();
-        } else {
-            unknown1452 = 0;
-            unknown1449 = false;
-        }
-        break;
-    case 0x37:
-        knockedOut = value;
-        break;
-    case 0x2e:
-        if (value) {
-            if (isSeatedInVehicle())
-                movementFlags |= 0x800000;
-        } else {
-            movementFlags &= ~0x800000u;
-        }
-        break;
-    case 0x4e:
-        unknown1119 = value;
-        break;
-    case 0x4c:
-        if (value)
-            intentions |= 0x20;
-        else
-            intentions &= ~0x20;
-        break;
-    case 0x4b:
-        if (value)
-            intentions |= 0x10;
-        else
-            intentions &= ~0x10;
-        break;
-    case 0x46:
-        if (vehicle)
-            vehicle->setProperty(0x46, value);
-        break;
-    case 0x23:
-        if (value)
-            movementFlags |= 0x20000;
-        else
-            movementFlags &= ~0x20000u;
-        break;
-    case 0x1b:
-        unknown1186 = value;
-        break;
-    case 0xd:
-        unknown1424 = value;
-        break;
-    case 0xc:
-        unknown1420 = value;
-        break;
-    case 8:
-        if (value == 1) {
-            if (!static_cast<const Character*>(this)->isDriving() && target && GameObjectManager::isCharacter(target)
-                && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving()) {
-                doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
-                break;
-            }
-        }
-        if (value == 1 || static_cast<const Character*>(this)->isDriving())
-            doorIndex = 1;
-        else if ((hasFlag(0x2000000) && getVehicle()) || value == 2)
-            doorIndex = 2;
-        else if (value == 3 || aiGetVehicle())
-            doorIndex = static_cast<Vehicle*>(aiGetVehicle())->getClosestEntryPoint(*this);
-        else
-            doorIndex = 0;
-        break;
-    case 5:
-        unknown1106 = value;
-        break;
-    case 3:
-        unknown1118 = value;
-        b1105 = value;
-        break;
-    case 1:
-        health = value;
-        break;
-    case 0x2d:
-        if (value)
-            stoppedDriving = true;
-        else
-            stoppedDriving = false;
-        if (!value)
-            resetCollisions();
-        break;
-    case 0x33:
-        fallen = value;
-        break;
-    }
-}
-
-// 0x31783c, 1444 bytes. Uses position2d, line3d and ISceneCollisionManager from Character.cpp.
+/// 0x31783c, 1444 bytes. Uses position2d, line3d and ISceneCollisionManager from Character.cpp.
 // 0x314b58, 332 bytes. Uses the AllInOne classes of Character.cpp.
 // Returns an unused scene of a definition, or creates another one.
 static inline AllInOneInfo* getFreeAllInOne(int index)
@@ -498,6 +98,7 @@ inline int Character::isWatchedCharacterAttackingEnemy() const
 }
 
 // 0x31a81c, 6392 bytes
+// The tests of `this` in cases 22, 57 and 123 and in hasVisibleGun() are inferred: GCC removes them, but they set the block frequencies.
 int Character::getProperty(int property) const
 {
     int value;
@@ -553,7 +154,7 @@ int Character::getProperty(int property) const
         value = hasGun();
         break;
     case 18:
-        value = getWeapon() && getWeapon()->isGun() && getWeapon()->isVisible();
+        value = hasVisibleGun();
         break;
     case 19:
         value = getWeapon()
@@ -566,10 +167,10 @@ int Character::getProperty(int property) const
         value = getWeapon()->hasAmmo((WeaponInfos*)getWeaponInfos());
         break;
     case 22:
-        value = getWeapon()
+        value = getWeapon() && this
             && (firesInBursts()
                     ? canBurst()
-                    : (getWeapon()->isProjectile() ? getWeapon()->isReady(unknown1732 * 0.25f)
+                    : this && (getWeapon()->isProjectile() ? getWeapon()->isReady(unknown1732 * 0.25f)
                                                    : getWeapon()->isGun() && getWeapon()->isReady(unknown1732)));
         break;
     case 23:
@@ -705,11 +306,12 @@ int Character::getProperty(int property) const
         break;
     case 57:
         value = target
+            && (this && (this && (this
             && ((GameObjectManager::isCharacter(target) && static_cast<Character*>(target)->unknown1452)
                 || GameObjectManager::isCritter(target))
             && (!static_cast<Character*>(target)->isCurrentPlayer()
                 || (CHudManager::s_hudManager->isInWalkHud()
-                    && !Application::GetInstance()->controls->isInTransition()));
+                    && !Application::GetInstance()->controls->isInTransition())))));
         break;
     case 58:
         value = onFire;
@@ -888,9 +490,9 @@ int Character::getProperty(int property) const
         value = target ? getClosestVehicleFrom(false) != 0 : taggedVehicle != 0;
         break;
     case 123:
-        value = target && GameObjectManager::isCharacter(target)
+        value = target && (this && GameObjectManager::isCharacter(target)
             && static_cast<const Character*>(static_cast<Character*>(target))->isDriving()
-            && static_cast<Character*>(target)->hasFinishedEnteringVehicle();
+            && static_cast<Character*>(target)->hasFinishedEnteringVehicle());
         break;
     case 124:
         value = b1149;

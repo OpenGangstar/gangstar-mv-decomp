@@ -93,3 +93,23 @@ not a pointer test in the front end. Then look at the tail separately.
 
 Round 30, 2026-12-25: no attempt used (7 in total) and nothing rebuilt. The function stays blocked by the place of
 `numContacts` in .bss, and the patch conflicts with three class views of today's source.
+
+## Round 31 (r31-w1): the place of `numContacts`, no attempt used
+
+A different order of the functions in the file does not settle this by itself.
+
+- GCC gives a static its place in `.bss` when the first function that uses it is written out. In the present unit no function uses
+  `numContacts`; only UpdateManagedBroadPhase and ContactListener::Persist do in retail. Until one of these two is matched the variable is
+  only kept by its `used` attribute and stands behind the others, and the statics of FillPointsFromZone come 4 bytes too early.
+- Retail's place needs this order of output: the static initializer and LoadArrays, then UpdateManagedBroadPhase or Persist, then
+  FillPointsFromZone. This is the order of the addresses in retail.
+- The order of output is the reversed postorder of the call graph. A small model of it, fed with `-fdump-ipa-cgraph`, gives the section order of our
+  object exactly. Functions without calls keep their source order. Functions that call external functions are ordered by the time at which the
+  external function first appeared, and the bodies are read from the last function in the file to the first. The last functions of the
+  file therefore decide. In retail that is ContactListener::Add (0x2b2610), which calls many of the common external functions.
+
+So the order should come right when ContactListener::Add and the other missing functions are in the unit. This is derived from the model
+and was not compiled. FillPointsFromZone cannot be matched before UpdateManagedBroadPhase or Persist.
+
+The patch (same form, no attempt) was adapted to the present unit after the matches of `DestructibleInfo::update` and
+`~PhysicAttributes`; the round 30 conflicts are gone. It gives 6100 bytes against 6116, 4184 different.

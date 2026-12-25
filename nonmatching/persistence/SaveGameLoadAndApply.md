@@ -12,7 +12,7 @@ credit is claimed.
 to the current file as it is. Merge the declarations first. The unit now has `-finline-limit=72`,
 and `SampleAndSave` is exact with it.
 
-Attempts: 12 (6 before round 29, 6 in round 29, see the end).
+Attempts: 15 (6 before round 29, 6 in round 29, 3 in round 31, see the end).
 
 What agrees with retail in the sixth form:
 - the stack frame, all block, iterator and tag slots;
@@ -79,3 +79,18 @@ What the dumps show:
   lower frequency. In form 6 the exit block has a stale high frequency, which gives retail's order.
 
 Next visit: the loop needs the block order of form 6 and the priorities of form 8. No form with both is known.
+
+## Round 31 (r31-w4): three new forms, 15 attempts in total
+
+The forms join the loop's conditions into one bool through an inline helper, which solved VehicleCamera::update and
+MenuManager::_drawMap. None is better here, so the patch is unchanged.
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 13 | `while (nextBlock(loaded, next))`, where the helper returns `loaded && PeekBlock(next)`; `goto` for ENDX | 2620/2652 | 1958 |
+| 14 | `do { if (!PeekBlock(next)) break; ... } while (canContinue(loaded, finished));` | 2608/2652 | 1986 |
+| 15 | `while (canContinue(loaded, finished) && PeekBlock(next))` | 2628/2652 | 1935 |
+
+- Attempt 13 has the size and the number of differing bytes of form 11.
+- Attempts 14 and 15 move more blocks than form 6. In a comparison by blocks form 6 differs in 78 rows, attempt 15 in 193 and attempt 14 in 302.
+- To compile the patch, apply its source part to `SaveGame.cpp` as of commit 5b26397.

@@ -79,3 +79,12 @@ late would give the position branch 20.7 % and remove only about 185. No form wa
 
 The saved form was rebuilt unchanged with dumps. A helper for the place comparison that is inlined late would leave `this` with about 2,110 weighted references
 against 1,980 for the GOT pointer, which is still the wrong order. Attempts: 5, unchanged.
+
+## Round 31 (r31-w6): sixth form, 6 in total, parked
+
+Form 6: the position arm written first and ended with `goto next`, `++place` after it. 1384 bytes, the same as form 3. The idea was the predictor for `goto`
+(70 percent not taken), which with the call heuristic would give 14.9 percent. The dumps show no predictor statement at all: this GCC 4.4.0 C++ front end emits
+none for `goto` or `continue`. So neither can move a branch estimate, here or in any other function.
+
+The first test after the loop also counts. `this` weighs about 165 less if the path test there is estimated at 45 percent and not at 85. A late-inlined comparison
+helper (20.7 percent, 185 less) together with such a test would be just enough. No source for the second estimate is known.

@@ -148,3 +148,22 @@ Remaining differences, starting at 0x2af42c:
 
 Next: explain the order of the stores of the new node, with the constructor's use for the start node
 (which agrees) as a check. No form was compiled for it.
+
+## Round 31, 2026-12-25 (attempt 13, parked, 13 in total)
+
+- 13: `found = -1` and `step = -1` set before the key is built, and the parent key read from `closed[step]`. This explains the odd
+  `closed[-1]` of retail as an ordinary mistake (the result variable is reset before its old value is used). The object code is the
+  same as form 12: 1,992 bytes, 893 different. It is the more natural source and should be kept in the next form.
+
+Cause of the first difference (0x2af42c), from the `loop2_invariant` dump of form 12: the pass hoists eight invariants out of the edge
+loop. The eighth and last is the zero for the fields at +16 and +18 of the new node. It is then spilled and comes back
+through reload in r0 and r2. In retail this zero is a pseudo of the block in r3, so retail hoists only seven. The pass
+stops when `registers used in the loop + hoisted registers` reaches its limit. One more register that the edge loop uses and
+does not set would therefore give retail's code there. Ours uses these: `mode`, `mode * 4`, the address of `target`, the address of
+`current`, the address of `open`, the GOT base, the GOT offsets of `s_neighbors` and `m_AStarStatusIncrement`, and the two loop counters.
+
+The last two differences (the compare in the parent search and the finish pointer in the first destructor) both depend on the order of
+SSA versions. In `dom2` the finish pointer survives in the PHI only if its version is higher than that of the start pointer.
+
+Next: find a natural use of a further outside value in the edge loop.
+The patch (form 12) was adapted to the unit after the destructor match and gives the same 1992 bytes with 893 different.

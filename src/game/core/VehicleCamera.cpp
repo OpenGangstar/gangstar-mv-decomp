@@ -12,7 +12,6 @@
 // Camera's 11-slot vtable has no destructor (Camera's destructor is not virtual, so
 // there is no D0). VehicleCamera declares its overrides in slot order; init, the first,
 // is the key function, so _ZTV13VehicleCamera is emitted here (an uncredited extra).
-// update is the unmatched slot 2 and stays undefined.
 //
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // Altered excerpts of Irrlicht 1.4.2 vector3d.h and quaternion.h: partial interfaces only.
@@ -43,6 +42,7 @@ public:
     vector3d operator+(const vector3d& other) const { return vector3d(X+other.X, Y+other.Y, Z+other.Z); }
     vector3d operator-(const vector3d& other) const { return vector3d(X-other.X, Y-other.Y, Z-other.Z); }
     vector3d& normalize();
+    void rotateXYBy(double, const vector3d&);
     T dotProduct(const vector3d& other) const { return X*other.X + Y*other.Y + Z*other.Z; }
     // Modified-fork/native-expression reconstruction retained from pinned WCH.
     vector3d crossProduct(const vector3d& other) const
@@ -107,7 +107,7 @@ typedef glitch::core::vector3d<float> CameraVector;
 
 extern "C" float acosf(float);
 
-// Primary virtual prefix through GetFront, proven from the complete Vehicle table.
+// Primary virtual prefix through getSpeed, proven from the complete Vehicle table.
 // Uncalled return declarations remain provisional; consumed getters return a 12-byte value.
 class LevelObject {
 public:
@@ -137,6 +137,15 @@ public:
     virtual const glitch::core::quaternion& GetRotation() const;
     virtual CameraVector GetRight() const;
     virtual CameraVector GetFront() const;
+    virtual void SetPosition(const CameraVector&);
+    virtual void SetRotation(const CameraVector&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;
     unsigned int unobserved4[3];
     glitch::scene::ISceneNode* sceneNode; // 16; getter bodies independently dereference it.
 };
@@ -144,6 +153,7 @@ public:
 class Vehicle : public LevelObject {
 public:
     void onCameraEnter();
+    int getVelDirec();
 };
 
 // Each signed camera parameter is an independently observed scalar address.
@@ -290,6 +300,60 @@ void VehicleCamera::goToSide(bool left)
         * static_cast<float>(cameraParameter(target, 948));
     backOffset.Z = static_cast<float>(-cameraParameter(target, 952));
     setPosition(target->GetPosition() - backOffset);
+}
+
+// Inferred helper: retail's block order and registers need the two null checks to
+// reach the guard as one joined result. The name is not from retail.
+static inline bool hasSceneNode(const LevelObject* object)
+{
+    return object && object->sceneNode;
+}
+
+// Follows the vehicle: the distance changes with the acceleration, the view swings
+// behind a reversing or advancing vehicle, and the height keeps its last change.
+void VehicleCamera::update(float elapsed)
+{
+    if (!hasSceneNode(target))
+        return;
+    const float heightDelta = position.Z - previousHeight;
+    position.Z = target->GetPosition().Z;
+    const int velocityDirection = static_cast<Vehicle*>(target)->getVelDirec();
+    const float speed = target->getSpeed();
+    const float acceleration = speed - previousSpeed;
+    const CameraVector facing = getFacing();
+    const CameraVector right = target->GetRight();
+    const float frontDot = facing.dotProduct(right);
+    const CameraVector facingAgain = getFacing();
+    const CameraVector frontAxis = target->GetFront();
+    const float sideDot = facingAgain.dotProduct(frontAxis);
+    CameraVector direction = (position - target->GetPosition()).normalize();
+    if (frontDot < -0.9 && frontDot > -1.0f)
+        distance += static_cast<float>(cameraParameter(target, 948))
+            * (acceleration / 1000.0f) * elapsed;
+    else if (frontDot > 0.9 && frontDot < 1.0f)
+        distance += static_cast<float>(cameraParameter(target, 944))
+            * (acceleration / -1000.0f) * elapsed;
+    previousSpeed = speed;
+    if (distance < static_cast<float>(cameraParameter(target, 944)))
+        distance = static_cast<float>(cameraParameter(target, 944));
+    if (static_cast<float>(cameraParameter(target, 948)) < distance)
+        distance = static_cast<float>(cameraParameter(target, 948));
+    if (frontDot < -0.5f && velocityDirection == 3) {
+        const float angle = speed * 1.5f * elapsed * (sideDot > 0.0f ? 1.0f : -1.0f);
+        direction.rotateXYBy(-angle, CameraVector(0.0f, 0.0f, 0.0f));
+    } else if (frontDot > 0.5f && velocityDirection == 1) {
+        direction.rotateXYBy(speed * 1.5f * elapsed * (sideDot > 0.0f ? 1.0f : -1.0f),
+            CameraVector(0.0f, 0.0f, 0.0f));
+    }
+    const CameraVector front = target->GetFront();
+    lookOffset = front * static_cast<float>(cameraParameter(target, 960));
+    lookOffset.Z = static_cast<float>(cameraParameter(target, 956));
+    setLookAt(target->GetPosition() + lookOffset);
+    previousHeight = target->GetPosition().Z;
+    backOffset = direction * distance;
+    backOffset.Z = static_cast<float>(cameraParameter(target, 952));
+    setPosition(target->GetPosition() + backOffset);
+    position.Z = previousHeight + heightDelta;
 }
 
 void VehicleCamera::init(LevelObject* owner, int)

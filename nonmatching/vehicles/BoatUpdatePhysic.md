@@ -1,5 +1,45 @@
 # Boat::UpdatePhysic(float) near miss
 
+## Update 2026-12-25 (r31-w8): form 13, 6280 of 6280 bytes, 12 differing
+
+`BoatUpdatePhysic.cpp` now holds form 13. All blocks are at retail's places. Attempts: 6 in this visit, 13 in total. Parked at the limit of the visit.
+
+| Form | Change | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 8 | form 7 with the matrix part of `b2Math.h` in front, as in Helicopter | 6296 | 3730 (form 7: 3775) |
+| 9 | 8 with `glitch::core::clamp(1.2f, 0.01f, 2.0f)` in the player's friction arm | 6272 | 4291 |
+| 10 | 8 with `const bool otherDriver = driver && !driver->isCurrentPlayer();` | 6296 | 3730, same code as 8 |
+| 11 | 8 with `playerDriven = driver ? driver->isCurrentPlayer() : true`, `if (!playerDriven)` | 6320 | 4080 |
+| 12 | 11 with the arms exchanged, `if (playerDriven)` | 6312 | 4096 |
+| 13 | 8 with `b2Body* const hull = body;` in front of the drag test, used in the computing arm | 6280 | 12 |
+
+### Cause of the block positions (confirmed by form 13)
+
+The probability of `isCurrentPlayer()` was not the cause. The 72 percent of the text below is not needed: 50 percent is right.
+The zero drag was compiled as two blocks, because partial redundancy elimination put a load of `body` on the edge from the speed test but not on the
+edge from the `field1a9` test. With a load of `body` in front of the test, both edges have the value, the two zero blocks are equal and
+are merged, and the merged block has frequency 675 instead of 450. The block order then follows. Retail shows the load: `ldr r5, [r4, r6]` at 0x492,
+before the test of `field1a9`, on the path after the call. The pointer `hull` is inferred; the real source may use another expression that reads `body` there.
+The same drag statement is in Car and Moto, so this should be tried there first.
+
+### What is left (12 bytes, operand order only)
+
+- 0x868 and 0x874: `linearFactor * current`, retail has the velocity first.
+- 0x918 to 0x92c: `push + motion`, retail has the motion first.
+
+GCC puts the operand with the lower SSA version first. Now `linearFactor` is 1397 and `current.x/.y` are 1562/1564, `push.x/.y` are 565/566 and
+`motion.x/.y` 1554/1330. The names of `current` and `motion` come from scalar replacement (`esra`), which takes released names from a stack.
+`ccp1` pushes 64 names, mostly addresses of locals such as `&force`, and `forwprop1` pushes the negated bools on top.
+In the stack of form 13 (index 0 is the first name `ccp1` removes) `current.y/.x` get entries 34 and 33, and `motion.y/.x` get 28 and 27.
+The order of retail needs `current` below 1397 and `motion` below 565 at the same time. With the present stack that is true only if the
+position is 11 entries higher: 45/44 (673, 674) and 39/38 (545, 532). So about eleven fewer names must be taken before the contact block, or eleven more
+released on top.
+
+Next step: `SetZero()` for the zero drag and the zero force (as in Helicopter form 12), which removes temporaries and their scalars. Read the count from
+`-fdump-tree-ccp1-details` and `-fdump-tree-esra`. This was not compiled.
+
+The older notes follow.
+
 ## Update 2026-12-25: form 7 and the cause of the block positions
 
 `BoatUpdatePhysic.cpp` now holds form 7: 6296 bytes against 6280, 2421 instructions line up (form 6: 2409, by the same script,

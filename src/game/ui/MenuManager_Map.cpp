@@ -248,6 +248,8 @@ class TargetMarker {
 public:
     static TargetMarker* getInstance();
 
+    void draw() const;
+
     unsigned char unknown0[12];
     float angle;  // +12
     union {
@@ -272,6 +274,7 @@ struct ScaledSize {
 class Map {
 public:
     static Map* getInstance();
+    static int s_iPadOffSet;
 
     void getScaledSize(ScaledSize& size) const
     {
@@ -361,11 +364,72 @@ public:
     static Player* s_player;
 };
 
-class LevelObject;
+// A level object as the map draws it.
+class LevelObject {
+public:
+    static signed char s_type[];
+
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual glitch::core::vector3d<float> GetPosition() const;  // +92
+
+    unsigned char unknown4[12];
+    void* driver;              // +16
+    unsigned char unknown20[16];
+    unsigned char typeIndex;   // +36
+    unsigned char unknown37[43];
+    int itemType;              // +80
+};
+
+class Shop : public LevelObject {
+public:
+    bool unlocked() const;
+};
+
+class Item : public LevelObject {
+public:
+    bool unlocked() const;
+};
+
+class GameObjectManager {
+public:
+    static bool isVehicle(const LevelObject* object);
+};
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+
+    void* unknown0;
+    int wantedLevel;  // +4
+};
 
 class AnimObject {
 public:
+    void SetPosition(float x, float y, float z);
     void UpdateFrame(float elapsed);
+    void Draw();
 };
 
 // An object shown on the map, its icon and whether the icon is animated.
@@ -472,9 +536,13 @@ public:
     int getMapMode() const;
     void cleanupMap();
     void initMap();
+    void _drawMap() const;
     void updateMarkers(int elapsed);
-    // Whether a point of the scaled map lies in the visible window.
-    bool isInWindow(int x, int y) const { return x >= left && y >= top && x <= right && y <= bottom; }
+    // Whether a point of the scaled map lies in the visible window. _drawMap needs one joined
+    // test per corner; the split and the two helper names are inferred.
+    bool isInWindow(int x, int y) const { return isPastTopLeft(x, y) && isBeforeBottomRight(x, y); }
+    bool isPastTopLeft(int x, int y) const { return x >= left && y >= top; }
+    bool isBeforeBottomRight(int x, int y) const { return x <= right && y <= bottom; }
     void updateMap();
 
 private:
@@ -597,6 +665,60 @@ void MenuManager::_positionMapOnPoint(glitch::core::vector2d<float>& point)
     map->top = top;
     map->right = right;
     map->bottom = bottom;
+}
+
+// Draws the icon of every shown object inside the window, then the target marker. The icons move
+// left by the scaled iPad offset.
+void MenuManager::_drawMap() const
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0;
+    float scaleY = 0;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    const Map* map = Map::getInstance();
+    const float minX = map->minX;
+    const float minY = map->minY;
+    const float maxX = map->maxX;
+    const float maxY = map->maxY;
+    ScaledSize size;
+    Map::getInstance()->getScaledSize(size);
+
+    MiniMap* minimap = CHudManager::s_hudManager->minimap;
+    for (TrackedObjectList::iterator it = minimap->trackedObjects.begin();
+         it != minimap->trackedObjects.end(); ++it) {
+        LevelObject* object = (*it).object;
+        switch (LevelObject::s_type[object->typeIndex]) {
+        case 21:
+            if (!static_cast<Shop*>(object)->unlocked())
+                continue;
+            break;
+        case 24:
+            if (object->itemType == 5) {
+                if (WantedLevelManager::getInstance()->wantedLevel <= 0)
+                    continue;
+                if (!static_cast<Item*>(object)->unlocked())
+                    continue;
+            }
+            break;
+        }
+        if (!object->driver && GameObjectManager::isVehicle(object))
+            continue;
+
+        const glitch::core::vector3d<float> position = object->GetPosition();
+        const float positionY = position.Y;
+        const int x = static_cast<int>(size.width * ((position.X - minX) / (maxX - minX)));
+        const int y = static_cast<int>(size.height * ((-positionY - minY) / (maxY - minY)));
+        if (isInWindow(x, y)) {
+            AnimObject* icon = (*it).icon;
+            icon->SetPosition(offsetX - left + x - Map::s_iPadOffSet / scaleX, y - top, 0);
+            if (LevelObject::s_type[object->typeIndex] != 22)
+                icon->Draw();
+        }
+    }
+
+    TargetMarker* target = TargetMarker::getInstance();
+    target->x = static_cast<int>(target->x - Map::s_iPadOffSet / scaleX);
+    TargetMarker::getInstance()->draw();
 }
 
 void MenuManager::cleanupMap() { TargetMarker::getInstance()->enabled = true; }

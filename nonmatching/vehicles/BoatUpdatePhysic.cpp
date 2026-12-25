@@ -499,6 +499,7 @@ private:
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x_, float y_) : x(x_), y(y_) {}
+    void SetZero() { x = 0.0f; y = 0.0f; }
     void Set(float x_, float y_)
     {
         x = x_;
@@ -560,15 +561,80 @@ inline b2Vec2 b2Cross(float s, const b2Vec2& a)
 }
 
 struct b2Mat22 {
+    b2Mat22() {}
+    b2Mat22(const b2Vec2& c1, const b2Vec2& c2) : col1(c1), col2(c2) {}
+    b2Mat22(float a11, float a12, float a21, float a22) : col1(a11, a21), col2(a12, a22) {}
+    explicit b2Mat22(float angle) { Set(angle); }
+    void Set(const b2Vec2& c1, const b2Vec2& c2) { col1 = c1; col2 = c2; }
+    void Set(float angle)
+    {
+        const float c = cosf(angle);
+        const float s = sinf(angle);
+        col1.x = c; col2.x = -s;
+        col1.y = s; col2.y = c;
+    }
+    void SetIdentity()
+    {
+        col1.x = 1.0f; col2.x = 0.0f;
+        col1.y = 0.0f; col2.y = 1.0f;
+    }
+    void SetZero()
+    {
+        col1.x = 0.0f; col2.x = 0.0f;
+        col1.y = 0.0f; col2.y = 0.0f;
+    }
+    b2Mat22 Invert() const
+    {
+        const float a = col1.x, b = col2.x, c = col1.y, d = col2.y;
+        b2Mat22 B;
+        float det = a * d - b * c;
+        det = 1.0f / det;
+        B.col1.x = det * d; B.col2.x = -det * b;
+        B.col1.y = -det * c; B.col2.y = det * a;
+        return B;
+    }
+
     b2Vec2 col1;
     b2Vec2 col2;
 };
+
+struct b2XForm {
+    b2XForm() {}
+    b2XForm(const b2Vec2& position_, const b2Mat22& R_) : position(position_), R(R_) {}
+    void SetIdentity() { position.SetZero(); R.SetIdentity(); }
+
+    b2Vec2 position;
+    b2Mat22 R;
+};
+
 inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
 {
     b2Vec2 u;
     u.Set(A.col1.x * v.x + A.col2.x * v.y, A.col1.y * v.x + A.col2.y * v.y);
     return u;
 }
+inline b2Vec2 b2MulT(const b2Mat22& A, const b2Vec2& v)
+{
+    b2Vec2 u;
+    u.Set(b2Dot(v, A.col1), b2Dot(v, A.col2));
+    return u;
+}
+inline b2Mat22 b2Mul(const b2Mat22& A, const b2Mat22& B)
+{
+    b2Mat22 C;
+    C.Set(b2Mul(A, B.col1), b2Mul(A, B.col2));
+    return C;
+}
+inline b2Mat22 b2MulT(const b2Mat22& A, const b2Mat22& B)
+{
+    const b2Vec2 c1(b2Dot(A.col1, B.col1), b2Dot(A.col2, B.col1));
+    const b2Vec2 c2(b2Dot(A.col1, B.col2), b2Dot(A.col2, B.col2));
+    b2Mat22 C;
+    C.Set(c1, c2);
+    return C;
+}
+inline b2Vec2 b2Mul(const b2XForm& T, const b2Vec2& v) { return T.position + b2Mul(T.R, v); }
+inline b2Vec2 b2MulT(const b2XForm& T, const b2Vec2& v) { return b2MulT(T.R, v - T.position); }
 
 struct b2MassData {
     float mass;    // +0
@@ -1977,10 +2043,12 @@ void Boat::UpdatePhysic(float dt)
     }
 
     b2Vec2 drag;
+    // Inferred: retail loads the body before the test, so both ways to the zero drag share one block.
+    b2Body* const hull = body;
     if (!field1a9 || !(speed > 0.5f)) {
         drag = b2Vec2(0.0f, 0.0f);
     } else {
-        drag = body->GetLinearVelocityFromWorldPoint(
+        drag = hull->GetLinearVelocityFromWorldPoint(
             b2Vec2((wheels[2].position.X + wheels[3].position.X) * 0.5f / 100.0f,
                    (wheels[2].position.Y + wheels[3].position.Y) * 0.5f / 100.0f));
         const float length = drag.Length();

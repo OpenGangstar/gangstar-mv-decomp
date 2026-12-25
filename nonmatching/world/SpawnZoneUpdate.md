@@ -69,3 +69,10 @@ An object of the whole function with an empty destructor, which matched `SpawnZo
 heuristic. Here that leaves 28% for `kind == 17`, further from the needed 50% to 61%. By the heuristics of GCC 4.4 the opcode heuristic can
 only be outweighed when the arm that leaves the function has a call when branches are predicted: with the call alone 48.8%, with the early
 return as well 59.8%. Retail has no code left from such a call. No form was justified.
+
+## Round 31 (r31-w5): no form compiled, 7 in total
+
+A test with five small functions shows that `goto`, `return` and leaving a `do ... while (0)` with `break` all get the same prediction in GCC 4.4.0:
+the opcode heuristic with the early return, 62.2% for `kind != 17`. The C++ front end adds no prediction for `goto`, so a jump to the end does not
+give the needed 50% to 61% for `kind == 17`. A stored bool with a second use would give 61%, but every second use that was considered leaves
+a test or a register that retail does not have.

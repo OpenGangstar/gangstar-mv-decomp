@@ -120,6 +120,11 @@ void* CustomAlloc(unsigned int size, const char* source, int line, int category)
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int flags);
 
+inline void* operator new(unsigned int size, const char* source, int line, int category)
+{
+    return CustomAlloc(size, source, line, category);
+}
+
 inline void* operator new[](unsigned int size, const char* source, int line, int category)
 {
     return CustomAlloc(size, source, line, category);
@@ -274,9 +279,11 @@ extern int Sound_Lengths[];
 extern int SOUND_STARTED_TIME[];
 extern const char* playlists[];
 
-// Strings that retail keeps at separate places of this file's .rodata. The
-// playlist names stay literals: they form the file's one literal pool.
-static const char kSourcePath[] = "..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\SoundManager.cpp";
+// The path of this file as retail passes it to CustomAlloc. It is a literal: with the playlist
+// names it forms the file's one literal pool.
+#define SOURCE_PATH "..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\SoundManager.cpp"
+
+// Strings that retail keeps at separate places of this file's .rodata.
 static const char kGameloftTag[] = "----Gameloft----";
 static const char kStopRadioMessage[] = "-----stopRadio------";
 static const char kStopRadioFormat[] = "stopRadio :%d %d %d ";
@@ -337,6 +344,8 @@ class CSound {
 public:
     enum { Finished = 4 };
 
+    CSound();
+
     virtual void slot00();
     virtual void slot01();
     virtual void slot02();
@@ -350,6 +359,11 @@ public:
     virtual void setVelocity(const glitch::core::vector3d<float>& velocity);   // +0x28
 
     int GetStatus();
+    void Init(vox::DataHandle data, const char* name);
+
+    unsigned char unobserved4[85];
+    bool finished;                          // +89
+    unsigned char unobserved90[38];         // 128 bytes in all
 };
 
 typedef CSound* SoundChannels[4];
@@ -520,6 +534,7 @@ public:
     void lastRadioStation();
     void nextRadioStation();
     vox::DataHandle _getDataHandle(int id, bool preload);
+    int _getReadySound(int id);
     int getNumberOfPlayingSounds();
     void update(double dt);
     void setListenerPos(const glitch::core::vector3d<float>& position, const glitch::core::vector3d<float>& at,
@@ -554,8 +569,8 @@ private:
     vox::DataHandle* dataHandles;           // +24
     SoundChannels* channels;                // +28
     LowFpsMusic* lowFpsMusic;               // +32
-    int unknown24;                          // +36
-    unsigned char unknown028[552 - 40];
+    int freeSoundCount;                     // +36
+    CSound* freeSounds[128];                // +40
     int bigSound;                           // +552
     int radioStation;                       // +556
     unsigned int flags;                     // +560: 1 radio, 2 initialised, 16 cutscene, 32 playlist
@@ -1058,6 +1073,25 @@ void SoundManager::nextRadioStation()
     }
 }
 
+// Not in address order: GCC compiles the later of two unrelated functions first, and in retail's literal pool the source path
+// used by _getReadySound comes before these playlist names.
+void SoundManager::getPlaylistName(int index, char* name) const
+{
+    if (index < -1) {
+        strcpy(name, "GANGSTAR_NONE");
+    } else if (index == -1) {
+        strcpy(name, "GANGSTAR_ALL_SONGS");
+    } else {
+        const char* playlist = playlists[index];
+        if (strlen(playlist) > 127) {
+            memcpy(name, playlist, 127);
+            name[127] = 0;
+        } else {
+            strcpy(name, playlist);
+        }
+    }
+}
+
 vox::DataHandle SoundManager::_getDataHandle(int id, bool preload)
 {
     int resId = _getResId(id);
@@ -1086,6 +1120,47 @@ vox::DataHandle SoundManager::_getDataHandle(int id, bool preload)
     if (soundInfos[id].loaded)
         return soundInfos[id].handle;
     return vox::VoxUtils::LoadDataSourceFromFile(name, 1, group);
+}
+
+// Rotates through the four channels of a sound. An empty channel gets a CSound from the free list or a new one; a finished
+// one is stopped and reused.
+int SoundManager::_getReadySound(int id)
+{
+    int channel;
+    CSound* sound;
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        soundInfos[id].channel++;
+        if (soundInfos[id].channel > 3)
+            soundInfos[id].channel = 0;
+        channel = soundInfos[id].channel;
+        sound = channels[id][channel];
+        // One assignment per case: "!sound || sound->finished" gives the same tests in another block order.
+        bool ready;
+        if (!sound)
+            ready = true;
+        else if (sound->finished)
+            ready = true;
+        else
+            ready = false;
+        if (ready)
+            goto found;
+    }
+    return -1;
+
+found:
+    if (sound) {
+        sound->Stop(0);
+    } else {
+        vox::VoxEngine::GetVoxEngine();
+        vox::DataHandle handle = _getDataHandle(id, false);
+        if (freeSoundCount != 0)
+            sound = freeSounds[--freeSoundCount];
+        else
+            sound = new (SOURCE_PATH, 8675, 1) CSound();
+        sound->Init(handle, FileManager::s_mgr->_GetDvdName(id));
+        channels[id][channel] = sound;
+    }
+    return channel;
 }
 
 int SoundManager::getNumberOfPlayingSounds()
@@ -1141,23 +1216,6 @@ void SoundManager::setListenerPos(const glitch::core::vector3d<float>& position,
     vox::VoxEngine* engine = vox::VoxEngine::GetVoxEngine();
     engine->Set3DListenerPosition(position.X, position.Y, position.Z);
     engine->Set3DListenerOrientation(at.X, at.Y, at.Z, up.X, up.Y, up.Z);
-}
-
-void SoundManager::getPlaylistName(int index, char* name) const
-{
-    if (index < -1) {
-        strcpy(name, "GANGSTAR_NONE");
-    } else if (index == -1) {
-        strcpy(name, "GANGSTAR_ALL_SONGS");
-    } else {
-        const char* playlist = playlists[index];
-        if (strlen(playlist) > 127) {
-            memcpy(name, playlist, 127);
-            name[127] = 0;
-        } else {
-            strcpy(name, playlist);
-        }
-    }
 }
 
 void SoundManager::stopAllMusic()
@@ -1348,7 +1406,7 @@ SoundManager::SoundManager()
       playlist(-2),
       frequencyReset(s_playFreqs[0] + s_playFreqs[1] + s_playFreqs[2]),
       frequenciesRemaining(frequencyReset),
-      frequencies(new (kSourcePath, 7146, 2) int[frequencyReset]),
+      frequencies(new (SOURCE_PATH, 7146, 2) int[frequencyReset]),
       previousJingle(false),
       soundCount(0),
       resourceIdBase(-1),
@@ -1356,11 +1414,11 @@ SoundManager::SoundManager()
       unknown27d(false)
 {
     _resetFrequencies();
-    unknown24 = 0;
+    freeSoundCount = 0;
     soundCount = FileManager::s_mgr->_GetResIdsFromDvdFolder(kRootFolder, 0, 0);
-    dataHandles = new (kSourcePath, 7163, 2) vox::DataHandle[soundCount];
-    channels = new (kSourcePath, 7164, 2) SoundChannels[soundCount];
-    soundInfos = new (kSourcePath, 7166, 2) SoundInfo[soundCount];
+    dataHandles = new (SOURCE_PATH, 7163, 2) vox::DataHandle[soundCount];
+    channels = new (SOURCE_PATH, 7164, 2) SoundChannels[soundCount];
+    soundInfos = new (SOURCE_PATH, 7166, 2) SoundInfo[soundCount];
 
     std::vector<int, GameAllocator<int> > ids;
     ids.resize(soundCount);

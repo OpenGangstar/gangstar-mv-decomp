@@ -60,3 +60,10 @@ So the capacity branch must stay at 50 percent or more, the stream test too, and
 loop body. With both tests near 50 percent (0.5 x 0.5 x 11 x 0.91 = 2.5) all three hold. The current estimates are 78.4 percent
 (pointer, call and early return) for the stream and 52.5 percent (opcode and call) for the capacity. What would weaken the first
 one without turning it around is not known.
+
+## Round 31 (r31-w6): no form compiled, 11 in total
+
+Both branches must be at least 50 percent, because retail keeps both bodies in line, and their product must be about 0.25 or less. So each has to be
+almost exactly 50 percent. The pointer heuristic alone gives the stream test 85 percent, and neither a call in both arms nor a missing early return
+brings it below 60. The stream result would therefore have to reach the test as something other than a pointer when GCC estimates it.
+A helper that is inlined later and returns `bool` has only the call and the early return left, which is 39 percent and moves the body. No form was justified.

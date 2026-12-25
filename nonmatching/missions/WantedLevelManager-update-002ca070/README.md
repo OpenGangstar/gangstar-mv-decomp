@@ -92,3 +92,7 @@ layouts of the conditions. Only these small sets give retail's order:
 So retail most likely has small inline functions in these places that GCC inlines only after the profile, which needs a body larger than the
 call and more than one caller. The WCH version has no such helper, and the Miami binary has no symbol for one. No form was justified by that
 alone. Attempts: 7 in total.
+
+## Round 31 (r31-w5): read again, no form compiled, 7 in total
+
+The sets of calls found in round 30 need small functions that are inlined after the profile pass. No evidence for them was found.

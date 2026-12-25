@@ -15,6 +15,23 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-25 (r31-w5): attempt 15, parked
+
+Total attempts: 15. The saved source is still attempt 14, which was rebuilt unchanged (7912 bytes, not counted). The numbers come from a third
+script that compares the instruction names only, so they cannot be compared with the tables below.
+
+| Form | Bytes | Differing bytes | Ratio | Any order | Change |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 14 | 7912 | 5359 | 0.842 | 2782 of 3374 | Base. |
+| 15 | 7920 | 5044 | 0.828 | 2788 of 3374 | `useMesh && info->owner && isVehicle(...)` as three nested `if` statements, with a `goto` to the closest test behind the mesh code. |
+
+Form 15 raises the box code from about 131 to 217 of 10000 and the back-hit block from 66 to 109. Retail's order needs the back-hit block above the second
+TestPoint block, which has 119. So the direction is right, but the change is too small and the block order does not improve.
+
+What the frequencies say now: the hit test leaves 262 of 350 (`frontHit || backHit` with two times 50 percent), and the mesh code takes 46 of these. The box code
+needs about 240, so the mesh code may take at most 9 percent instead of 17.5, or `frontHit` must be predicted at less than 45 percent.
+Falling back to the box code when the vehicle has no collision mesh would add only 7.
+
 ## Update 2026-12-25 (r30-w7): attempts 13 and 14, parked
 
 Total attempts: 14. The saved source is now attempt 14: 7912 bytes against 7908.

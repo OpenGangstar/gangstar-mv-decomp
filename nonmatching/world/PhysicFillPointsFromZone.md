@@ -133,3 +133,20 @@ The saved form was rebuilt unchanged in the present unit: 932 bytes, 177 differe
 Blocker for landing: GCC places the function's statics in .bss when the first function that uses them is compiled. `numContacts` follows them
 in our object and precedes them in retail, so all their offsets are 4 too small. No function in the unit refers to `numContacts`; its retail users are
 UpdateManagedBroadPhase and ContactListener::Persist, which are compiled earlier. One of them has to be matched first. Attempts so far: 14.
+
+## Round 31 (r31-w1): the place of `numContacts`, no attempt used
+
+A different order of the functions in the file does not settle this by itself.
+
+- GCC gives a static its place in `.bss` when the first function that uses it is written out. In the present unit no function uses
+  `numContacts`; only UpdateManagedBroadPhase and ContactListener::Persist do in retail. Until one of these two is matched the variable is
+  only kept by its `used` attribute and stands behind the others, and the statics of FillPointsFromZone come 4 bytes too early.
+- Retail's place needs this order of output: the static initializer and LoadArrays, then UpdateManagedBroadPhase or Persist, then
+  FillPointsFromZone. This is the order of the addresses in retail.
+- The order of output is the reversed postorder of the call graph. A small model of it, fed with `-fdump-ipa-cgraph`, gives the section order of our
+  object exactly. Functions without calls keep their source order. Functions that call external functions are ordered by the time at which the
+  external function first appeared, and the bodies are read from the last function in the file to the first. The last functions of the
+  file therefore decide. In retail that is ContactListener::Add (0x2b2610), which calls many of the common external functions.
+
+So the order should come right when ContactListener::Add and the other missing functions are in the unit. This is derived from the model
+and was not compiled. FillPointsFromZone cannot be matched before UpdateManagedBroadPhase or Persist.

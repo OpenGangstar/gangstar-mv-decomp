@@ -95,3 +95,11 @@ It does not for H 70%, 71% or 85% with any p from 29% to 47.5%, nor for p = 29% 
 tests with the early return heuristic, and the second one with the call heuristic as well, but without the pointer heuristic. That is
 the profile of a separate function that takes `hasSub` as a `bool`, returns early for both tests and is inlined after the profile. This is a
 calculation; no such form was compiled, because no natural form was found that hides the pointer test.
+
+## Round 31 (r31-w8, 2026-12-25): no new attempt, 7 in total
+
+One more source of the probability p was calculated, not compiled: `const bool playing = hasSub && animators[1];` in front of the test, so that the
+path with `hasSub` false is threaded through the test of `playing` after the profile. Threading takes that path off the untaken side only, so the
+rest has p = p0 / H, with p0 the prediction of the test itself. The call heuristic gives p0 = 29%. With H = 50% that is 58%, with H = 61% it is 47.5% and with
+H = 71% it is 40.8%. None of these pairs is in the table above. A p of 41.5 to 47.5% with H = 50% needs p0 between 20.8 and 23.8%, which no known
+heuristic gives here. No further form was found.

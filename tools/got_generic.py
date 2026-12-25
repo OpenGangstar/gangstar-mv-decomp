@@ -278,13 +278,19 @@ def validate_retail_local_extras(retail, spec):
 def unit_globals_of(spec):
     """got-tools-v3.6 unit_global rows: {name: (span section, offset, size)} for every
     `[offset, size, name, "global"]` row of a bss local_data span: a retail global OBJECT the unit
-    defines inside its anchored block, uncredited."""
+    defines inside its anchored block, uncredited. got-tools-v3.7.19: also every part with kind "global" of
+    a shared plain `.rodata` jump_tables entry."""
     out = {}
     for section, entry in spec.get("local_data", {}).items():
         for row in entry.get("objects", ()) if isinstance(entry, dict) else ():
             if isinstance(row, list) and len(row) == 4 and row[3] == "global":
                 require(row[2] not in out, f"{row[2]}: unit_global declared twice")
                 out[row[2]] = (section, row[0], row[1])
+    shared = spec.get("jump_tables", {}).get(".rodata") if isinstance(spec.get("jump_tables"), dict) else None
+    for part in shared.get("parts", ()) if isinstance(shared, dict) else ():
+        if isinstance(part, dict) and part.get("kind") == "global":
+            require(part["object"] not in out, f"{part['object']}: unit_global declared twice")
+            out[part["object"]] = (".rodata", part["offset"], part["size"])
     return out
 
 
@@ -294,8 +300,10 @@ def validate_unit_globals(spec, root=ROOT):
              | set(spec.get("local_extras", {})) | set(spec.get("section_companions", ())))
     for name, (section, offset, size) in unit_globals_of(spec).items():
         row = rows.get(name)
-        entry = spec["local_data"][section]
-        require(row is not None and row[4] == 1 and row[5] == 0 and row[3] in (1, 2) and name not in taken
+        constant = section not in spec.get("local_data", {})  # v3.7.19: a part of the shared .rodata
+        entry = spec["jump_tables" if constant else "local_data"][section]
+        require(row is not None and row[4] == 1 and row[5] == 0 and row[3] in ((1,) if constant else (1, 2))
+                and not (constant and row[6]) and name not in taken
                 and int(row[1], 16) == int(entry["address"], 16) + offset and row[2] == size,
                 f"{name}: unit_global must be a default-visibility retail global OBJECT at exactly the row's "
                 "address and size")
@@ -1189,7 +1197,10 @@ def shared_rodata_parts(spec, entry):
     CSWTCH.N)]}, in offset order, 4-aligned, tiling the section with gaps under 4 bytes.
     got-tools-v3.7.15: {"offset", "size", "object", "kind"} is a file-scope or function-local
     constant that retail's symbol table names: kind "named" with its exact symbol name, or "C.N"
-    with `_ZZ<f>E`, as in local_objects."""
+    with `_ZZ<f>E`, as in local_objects.
+    got-tools-v3.7.19: kind "global" is a file-scope constant that retail exports under exactly that
+    name. It has no .symtab file group, so its place proves its owner: a part that is known to be the
+    unit's own (a jump table, a named or a C.N part) must lie on each side of it."""
     require(spec.get("verification_mode") == TU_MODE and NO_DATA_SECTIONS in spec.get("flags", ())
             and isinstance(entry, dict) and set(entry) == {"address", "size", "sha256", "parts"}
             and type(entry["size"]) is int and entry["size"] > 0
@@ -1206,14 +1217,18 @@ def shared_rodata_parts(spec, entry):
                 and type(part["offset"]) is int and type(part["size"]) is int and part["size"] > 0
                 and part["offset"] % 4 == 0 and 0 <= part["offset"] - cursor < 4
                 and (kind == "function" or listed or re.fullmatch(r"CSWTCH\.\d+", str(part["object"])) is not None)
-                and (not listed or (kind == "object" and part["kind"] in ("named", "C.N")
-                                    and object_row_ok((part["offset"], part["size"], part["object"], part["kind"]))))
+                and (not listed or (kind == "object" and part["kind"] in ("named", "C.N", "global")
+                                    and object_row_ok((part["offset"], part["size"], part["object"],
+                                                       "named" if part["kind"] == "global" else part["kind"]))))
                 and (kind == "object" or (part["size"] % 4 == 0 and part["function"] in spec["symbols"]))
                 and isinstance(part[kind], str) and NAME.fullmatch(part[kind]) is not None,
                 f".rodata: part {part!r} must be a 4-aligned jump table (of a selected function, 4n bytes) or "
                 "object, in offset order")
         cursor = part["offset"] + part["size"]
     require(0 <= entry["size"] - cursor < 4, ".rodata: the parts do not tile the shared section")
+    own = [p["offset"] for p in entry["parts"] if "function" in p or p.get("kind") in ("named", "C.N")]
+    require(all(own and own[0] < p["offset"] < own[-1] for p in entry["parts"] if p.get("kind") == "global"),
+            ".rodata: a global part needs a jump table, named or C.N part of the unit on each side")
     return entry["parts"]
 
 
@@ -1226,11 +1241,16 @@ def shared_part_key(part, stem=False):
 
 
 def shared_symbol_key(symbol, start=0, stem=False):
-    """shared_part_key of the part that *symbol*, an ELF object of the section at *start*, can be."""
+    """shared_part_key of the part that *symbol*, an ELF object of the section at *start*, can be. The kind
+    of a plainly named object follows its binding: LOCAL is "named", GLOBAL with default visibility is
+    "global" (v3.7.19), and anything else, such as WEAK, is no part."""
     head, key = (symbol.st_value - start, symbol.st_size), generated_name_key(symbol.name)
     if key == ("CSWTCH",):
         return head + (generated_stem(symbol.name) if stem else symbol.name, "CSWTCH")
-    return head + (key if key is not None else (symbol.name, "named"))
+    if key is None:
+        kind = {0: "named", 1: "global"}.get(symbol.st_bind)
+        return head + (symbol.name, kind if kind != "global" or (symbol.st_other & 3) == 0 else None)
+    return head + key
 
 
 def check_jump_words(compiled, label, section, lo, hi, owner_index, function, sites, table):
@@ -1267,7 +1287,10 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table, sinit=None):
     got-tools-v3.7.15: a part with a kind is a compiled LOCAL object of that name (or `C.N` prefix),
     offset and size. A GOTOFF literal may address any byte inside it, because GCC reaches objects
     from shared section anchors; for the same reason it needs no reference of its own. The static
-    initializer (*sinit*) may address only such parts."""
+    initializer (*sinit*) may address only such parts.
+    got-tools-v3.7.19: a "global" part is a compiled GLOBAL OBJECT of that name, offset and size. GCC
+    reaches it through the GOT under -fPIC, so a selected function or the static initializer may refer
+    to it by a GOT literal, and no GOTOFF literal may address any byte of it."""
     matches = [s for s in compiled.sections if s.name == ".rodata"]
     require(len(matches) == 1 and matches[0].sh_type == SHT_PROGBITS and matches[0].is_alloc
             and not matches[0].is_exec and not matches[0].sh_flags & 1 and matches[0].sh_size == entry["size"],
@@ -1279,13 +1302,15 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table, sinit=None):
     objects = [shared_part_key(p) for p in parts if "object" in p]
     members = [s for s in table if s.st_shndx == section.index]
     for s in members:
-        require(s.st_bind == 0 and (s.st_type == 3 or (s.st_type == 0 and (s.name == "$d" or s.name.startswith(".L")
-                                                                           or (MAPPING_SYMBOL.fullmatch(s.name)
-                                                                               and s.name.startswith("$d"))))
-                                    or (s.st_type == 1 and shared_symbol_key(s) in objects)),
+        key = shared_symbol_key(s)
+        require((s.st_bind == 0 and (s.st_type == 3 or (s.st_type == 0 and (s.name == "$d" or s.name.startswith(".L")
+                                                                            or (MAPPING_SYMBOL.fullmatch(s.name)
+                                                                                and s.name.startswith("$d"))))))
+                or (s.st_type == 1 and (s.st_bind == 0 or key[3] == "global") and key in objects),
                 f".rodata: shared jump table section holds an undeclared symbol {s.name}")
     found = sorted(shared_symbol_key(s) for s in members if s.st_type == 1)
-    require(found == objects, ".rodata: a declared shared object is not a compiled LOCAL object at its offset")
+    require(found == objects, ".rodata: a declared shared object is not a compiled LOCAL object at its offset "
+                              "(or GLOBAL, for a global part)")
     sites = [r for r in relocations(compiled) if r.type_id and r.target_section == section.index]
     data = compiled.data[section.sh_offset:section.sh_offset + section.sh_size]
     covered, cursor = set(), 0
@@ -1304,7 +1329,8 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table, sinit=None):
         cursor = hi
     require(all(r.location in covered for r in sites), ".rodata: a relocation lies outside the shared jump tables")
     starts = {p["offset"]: p for p in parts}
-    named = [p for p in parts if "kind" in p]
+    named = [p for p in parts if p.get("kind") in ("named", "C.N")]
+    exported = [p for p in parts if p.get("kind") == "global"]
     labels = {s.st_value for s in members if s.name.startswith(".L")}
     referenced = {}
     by_section = {index: s for index, s in owners.values()}
@@ -1315,12 +1341,17 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table, sinit=None):
                 and table[site.symbol_index].st_shndx == section.index):
             continue
         function = by_section.get(site.target_section)
+        if (site.type_id == R_ARM_GOT_BREL and function is not None
+                and shared_symbol_key(table[site.symbol_index])[3] == "global"):
+            continue  # v3.7.19: analyze_object requires the external_globals entry with its retail GOT slot
         require(site.type_id == R_ARM_GOTOFF32 and function is not None,
                 ".rodata: the shared section is referenced other than by a GOTOFF literal of a selected function")
         body = symbol_bytes(compiled, function)
         literal = site.location - (function.st_value & ~1)
         require(0 <= literal and literal + 4 <= len(body), ".rodata: a GOTOFF literal lies outside its function")
         offset = table[site.symbol_index].st_value + struct.unpack_from("<i", body, literal)[0]
+        require(not any(p["offset"] <= offset < p["offset"] + p["size"] for p in exported),
+                f".rodata: GOTOFF from {function.name}+{literal:#x} addresses a global part")
         if any(p["offset"] <= offset < p["offset"] + p["size"] for p in named):
             continue
         require(sinit is None or site.target_section != sinit["index"],
@@ -1354,18 +1385,30 @@ def validate_retail_jump_table(retail, spec, name, entry):
     # offsets, of the declared size, with the same GCC-generated stem (the numbers differ).
     # v3.7.15: one to one, so the retail symbol table proves the extent of every object part. The
     # named and C.N ones also lie in the .symtab file group of the unit's TU.
+    # v3.7.19: a global part is a GLOBAL object of exactly that name, once in .symtab and once in .dynsym.
+    exported = [key for key in objects if key[3] == "global"]
     require(all(s.name == "$d" or (MAPPING_SYMBOL.fullmatch(s.name) and s.name.startswith("$d"))
                 or (s.table == ".symtab" and s.st_bind == 0 and s.st_type == 1
-                    and shared_symbol_key(s, start, stem=True) in objects) for s in inside),
+                    and shared_symbol_key(s, start, stem=True) in objects)
+                or (s.table in (".symtab", ".dynsym") and s.st_bind == 1 and s.st_type == 1
+                    and shared_symbol_key(s, start) in exported) for s in inside),
             f"{name}: retail jump table span holds named symbols")
-    require(sorted(shared_symbol_key(s, start, stem=True) for s in inside if s.st_type == 1) == objects,
+    require(sorted(shared_symbol_key(s, start, stem=True) for s in inside
+                   if s.st_type == 1 and s.table == ".symtab") == objects,
             f"{name}: retail has no object at a declared part, or two")
+    require(sorted(shared_symbol_key(s, start) for s in inside if s.st_type == 1 and s.table == ".dynsym") == exported,
+            f"{name}: a global part is not exported exactly once by retail")
     if objects:
         from .tu_rules import unit_tu
         groups = {id(s): group for s, group in file_groups(retail)}
         require(all(groups.get(id(s)) == unit_tu(spec) for s in inside
-                    if s.st_type == 1 and generated_name_key(s.name) != ("CSWTCH",)),
+                    if s.st_type == 1 and s.st_bind == 0 and generated_name_key(s.name) != ("CSWTCH",)),
                 f"{name}: a named or C.N part is not a retail object of the unit's TU")
+        # The jump table on one side of a global part has no name. The `$d` of the section start, which the
+        # assembler of the unit's object wrote, places it in the TU.
+        require(not exported or any(s.name == "$d" and s.table == ".symtab" and s.st_value == start
+                                    and groups.get(id(s)) == unit_tu(spec) for s in inside),
+                f"{name}: a section with a global part does not start at a $d of the unit's TU")
     if name == ".rodata":
         for part in entry["parts"]:
             if "function" in part:
@@ -3261,7 +3304,8 @@ def uncredited_objects(spec):
         for part in entry.get("parts", ()):
             if "object" in part:
                 rows.append({"span": name, "address": hex(int(entry["address"], 16) + part["offset"]),
-                             "size": part["size"], "name": generated_stem(part["object"]), "binding": "local",
+                             "size": part["size"], "name": generated_stem(part["object"]),
+                             "binding": "global" if part.get("kind") == "global" else "local",
                              "kind": part.get("kind", "generated"), "credit": 0})
     return rows
 

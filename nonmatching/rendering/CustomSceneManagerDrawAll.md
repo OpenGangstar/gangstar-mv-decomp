@@ -2,10 +2,10 @@
 
 | Function | Address | Retail | Ours (form 11) | Differing bytes |
 | --- | --- | ---: | ---: | --- |
-| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | 125 (85 in form 18, see "Round 30") |
+| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | none in form 21 (object comparison, not linked, see "Round 31") |
 | `drawAll` | 0x2d9908 | 2,364 B | 2,368 B (literal pool padding included) | 10 |
 
-Attempts: 18 for each function (both were compiled together; 12 before round 30). All results are
+Attempts: 23 for each function (both were compiled together; 12 before round 30, 18 before round 31). All results are
 unlinked object comparisons from `tryunit --measure`. Neither function is credited.
 
 `CustomSceneManagerDrawAll.patch` holds form 11, see "Round 29". It applies to
@@ -146,3 +146,41 @@ flags and symbols of `CustomSceneManagerDrawAll.patch`. Form 11 stays the best o
 
 Next visit: the overflow probability of the `waterNodes` push (6.72% here, 8.8% to 9.6% needed) is the only open point of
 `drawAllWater`. Correct the comparison functions and the template first, since both functions depend on the call counts in the unit.
+
+## Round 31 (r31-w7): drawAllWater exact as an object, 23 attempts in total
+
+`CustomSceneManagerBatching.patch` now holds form 21. It applies to today's source file and needs `-finline-limit=80` in the unit (72 today). In that
+state all 1,260 bytes of `drawAllWater` agree with retail, relocated fields left out. It is **not matched**: it was not selected or linked, and
+no credit is claimed.
+
+| Attempt | Change | `drawAllWater` | `drawAll` |
+| --- | --- | --- | --- |
+| 19 | form 11 with nested `if`s in place of `needsRegistration && size() > 1` | 1,260, 34 lines | 2,364, the same 4 lines as form 11 |
+| 20 | form 19 with an inline `sortNodes(nodes)` at all five sorts | 1,260, 34 lines | 2,372, 50 lines (the two flagged sorts move out of line) |
+| 21 | form 18 with an `else if (count > size())` arm in `vector<bool>::resize` | **1,260, exact** | 2,380, 12 lines (as form 18) |
+| 22 | form 21 with `sortNodes(nodes, changed)` | exact | 2,316, 53 lines (two helpers stay out of line) |
+| 23 | form 21 with `intrusive_ptr()` for the null material and `if (count) do ... while` in `renderList` | exact | 2,412, 591 lines |
+
+Lines are differing instructions of the disassembly compare.
+
+Cause in `drawAllWater`: the overflow block (427) did not have to become more frequent. The block of the inlined `vector<bool>::resize` had to become
+rarer, from 559 to 416 to 427. A `resize` that only shrinks gets the call estimate and the early return estimate together (39%, 559). With the
+growing arm that STLport's `resize` has, the first test does not lead straight to the return, so only the call estimate is left (29%, 416). The
+arm folds away after inlining because the new size is 0.
+
+What stands between form 21 and a match in the unit:
+
+- `drawAllWater` needs `drawAll` in the same source: without it GCC inlines more and gives 1,986 bytes. An open extra must have its retail
+  size, and `drawAll` has 2,380 of 2,364 bytes in this form.
+- The two `renderListAutoBatching` clones (770/762 and 768/764 bytes) and four library functions of the entry vectors (362/354, 572/556, 164/166,
+  200/196) do not have their retail sizes, so they cannot be placed as extras either.
+- With the string as the named array of today's source instead of a literal, two instructions of `drawAllWater` change places (0x200). The patch uses the literal.
+
+`drawAll`, from the simulator on form 21 (it reproduces the layout of ours): retail's order needs the first overflow block to be a little rarer than
+the last one, and no copy of the light list test. One single probability gives both: the light list `heapsort` at 34 to 40% (52.5% now). 39% is what the call and the
+early return estimates give in an inline helper whose test has no constant (as in `resize` above), but a helper with one caller is inlined before the
+profile, so it cannot show there. Two other sets also fit: 69.8% for the `usedLightNode` test together with a guard of 53 to 72% for the
+`renderList` loops (91% now), and 29 to 30% for the first test of `driver` (21.6% now, that is, without the early return estimate) with a light list sort at 63.3%.
+Form 23 tried the second set. The null pointer's constructor leaves a label in front of the call, so that test stays at 85%, and the `do` loop is compiled differently.
+
+Next visit: give the clones and the four library functions their retail sizes first. Then `drawAll` is the last obstacle for both functions.
