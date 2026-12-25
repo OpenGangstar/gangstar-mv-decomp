@@ -1,4 +1,34 @@
-# CLightFactory::createGeometry (0x2db38c, 540 B), nonmatching
+# CLightFactory::createGeometry (0x2db38c, 540 bytes)
+
+## Update 2026-12-25: matched
+
+All 540 bytes match, and the whole unit `tu-cgame-factory` is exact. The function is in
+`src/game/rendering/CGameFactory.cpp`. It took 12 attempts in total, 6 of them in this visit.
+
+Forms compiled in this visit (size against 540, differing bytes):
+
+7. `SMapBuffer` and stream models from exact units, x and y copied as floats: 544, 386.
+8. Named `SVertexStreamData`, y read first: 544, 386. All long-lived registers were right.
+9. `vector2d` with a user copy constructor, `typeSize` as unsigned char: 544, 388.
+10. Destination evaluated first, `typeSize` as unsigned int, `vertexCount > vertex`: 548, 40.
+11. Unsigned `vertexCount` with a signed cast in the loop test: 548, 40.
+12. The source mapping as an object with an `unmap()` that clears its pointer: 540, exact.
+
+What decided it:
+
+- Forms 10 and 11 differed only in the operand order of the loop test and in the reload register of
+  `meshBuffer.px` on the last two edges. That register is given out in turn, so the two reload
+  blocks could not be merged, which cost 8 bytes with the pool padding.
+- Form 12 changed two things at once: the source mapping became the scoped object, and the loop
+  test went back to a signed local count with `vertex < vertexCount`. The two effects were not
+  separated.
+- The element type is a `vector2d<float>` with a user copy constructor, read through a
+  `getElement` accessor that takes the data pointer and the index.
+
+The names `SMapVertexStream`, `SMapBuffer`, `getElement` and the slot names are inferred, not
+recovered from retail.
+
+## History before the match
 
 Source: `LightFactoryCreateGeometry.cpp`, with the IBuffer/CVertexStreams
 models from CustomSkyBoxNightState. Not run through the harness.

@@ -2,7 +2,7 @@
 // Reconstructed from Miami retail assembly (retail path sources/Utils). The
 // class views are partial: only the fields and virtual slots that the matched
 // functions use. Field names are inferred from use.
-// Not matched yet: CGameFactory::createMaterial and CLightFactory::createGeometry.
+// Not matched yet: CGameFactory::createMaterial.
 // setParamIfPresent<SColor> (called by the unmatched
 // CGameFactory::createMaterial) is kept_weak. The two factory D1s are
 // uncredited foreign COMDATs (retail keeps those in Application.cpp), and the
@@ -62,7 +62,19 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* temporary = px;
+        px = other.px;
+        other.px = temporary;
+    }
     T* operator->() const { return px; }
+    T* get() const { return px; }
 
 private:
     T* px;
@@ -168,7 +180,7 @@ class IMesh : public IReferenceCounted {
 public:
     virtual IMesh* clone() const = 0;
     virtual unsigned getMeshBufferCount() const = 0;
-    virtual IMeshBuffer* getMeshBuffer(unsigned index) const = 0;
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned index) const = 0;
     virtual const boost::intrusive_ptr<video::CMaterial>& getMaterial(unsigned index) const = 0;
     virtual const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>&
         getMaterialVertexAttributeMap(unsigned index) const = 0;
@@ -194,7 +206,10 @@ struct SLibraryAnimationClips;
 struct SLight;
 class SEffectList;
 struct SInstanceMaterial;
-struct SGeometry;
+struct SGeometry {
+    const char* id;   // +0
+    const char* name; // +4
+};
 struct SNode;
 struct SCamera;
 struct SInstanceModularSkin;
@@ -291,7 +306,7 @@ public:
     virtual ~CMorphingMesh();
     virtual scene::IMesh* clone() const;
     virtual unsigned getMeshBufferCount() const;
-    virtual scene::IMeshBuffer* getMeshBuffer(unsigned index) const;
+    virtual boost::intrusive_ptr<scene::IMeshBuffer> getMeshBuffer(unsigned index) const;
     virtual const boost::intrusive_ptr<video::CMaterial>& getMaterial(unsigned index) const;
     virtual const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>&
         getMaterialVertexAttributeMap(unsigned index) const;
@@ -340,8 +355,9 @@ public:
     virtual int getVertexBufferConfig(const CColladaDatabase& database, SGeometry* geometry);
     virtual int getIndexBufferConfig(const CColladaDatabase& database, SGeometry* geometry);
     virtual bool isSharingMeshBuffers(const CColladaDatabase& database, SGeometry* geometry);
-    virtual void* createGeometry(const CColladaDatabase& database, video::IVideoDriver* driver,
-                                 SGeometry* geometry);
+    virtual boost::intrusive_ptr<IMesh> createGeometry(const CColladaDatabase& database,
+                                                       video::IVideoDriver* driver,
+                                                       SGeometry* geometry);
     virtual boost::intrusive_ptr<IMesh> createMorph(const CColladaDatabase& database,
                                                     video::IVideoDriver* driver,
                                                     SController* controller, CRootSceneNode* root);
@@ -441,9 +457,9 @@ public:
     virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(
         const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
         glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root);
-    virtual void* createGeometry(const glitch::collada::CColladaDatabase& database,
-                                 glitch::video::IVideoDriver* driver,
-                                 glitch::collada::SGeometry* geometry);
+    virtual boost::intrusive_ptr<glitch::collada::IMesh> createGeometry(
+        const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+        glitch::collada::SGeometry* geometry);
     virtual boost::intrusive_ptr<glitch::collada::IMesh> createMorph(
         const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
         glitch::collada::SController* controller, glitch::collada::CRootSceneNode* root);
@@ -818,4 +834,213 @@ MaterialMap mapTexMat;
 void ClearMapTexMat()
 {
     mapTexMat.clear();
+}
+
+// The vertex stream and buffer views below are partial. Slot numbers and field names are inferred
+// from use; setStream and unmap are inline here.
+namespace glitch {
+namespace core {
+template<class T> class vector2d {
+public:
+    vector2d(T x, T y) : X(x), Y(y) {}
+    vector2d(const vector2d& other) : X(other.X), Y(other.Y) {}
+    vector2d& operator=(const vector2d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    T X, Y;
+};
+typedef vector2d<float> vector2df;
+}
+namespace video {
+enum E_BUFFER_MAP_ACCESS { EBMA_READ = 3, EBMA_WRITE = 4 };
+class IBuffer : public IReferenceCounted {
+public:
+    virtual void slot3(); virtual void slot4(); virtual void slot5();
+    virtual void slot6(); virtual void slot7(); virtual void slot8();
+    virtual void commitMapped();   // +36
+    void* map(E_BUFFER_MAP_ACCESS access);
+    void reset(unsigned int size, void* data, bool own);
+    void unmap()
+    {
+        unsigned int count = mapState & 0x1f;
+        if (count > 1) {
+            mapState = (mapState & ~0x1f) | (count - 1);
+            return;
+        }
+        if (flags22 & 0x20)
+            commitMapped();
+        mapState = 0;
+    }
+    unsigned char unknown8[0x16 - 8];
+    unsigned char flags22;    // +0x16
+    unsigned char mapState;   // +0x17: low 5 bits = map count
+};
+
+template<E_BUFFER_MAP_ACCESS Access>
+class SMapBuffer {
+public:
+    explicit SMapBuffer(const boost::intrusive_ptr<IBuffer>& buffer)
+        : Buffer(buffer), Data(buffer->map(Access))
+    {
+    }
+    ~SMapBuffer()
+    {
+        if (Data)
+            Buffer->unmap();
+    }
+    void* get() const { return Data; }
+
+private:
+    boost::intrusive_ptr<IBuffer> Buffer;
+    void* Data;
+};
+
+namespace detail {
+struct SVertexAttributeTypeInspection {
+    static const unsigned char ValueTypeSize[];
+};
+}
+
+struct SVertexStream {
+    template<class T> const T& getElement(const void* data, unsigned int index) const
+    {
+        return *reinterpret_cast<const T*>(static_cast<const char*>(data) + index * stride);
+    }
+
+    boost::intrusive_ptr<IBuffer> buffer;   // +0
+    unsigned int offset;                    // +4
+    unsigned short unknown8;
+    unsigned short valueType;               // +0xa
+    unsigned short componentCount;          // +0xc
+    unsigned short stride;                  // +0xe
+};
+
+// Maps the data of one vertex stream. unmap() can end the mapping before the end of the scope.
+template<E_BUFFER_MAP_ACCESS Access>
+class SMapVertexStream {
+public:
+    explicit SMapVertexStream(const SVertexStream* stream)
+        : Stream(stream), Data(static_cast<unsigned char*>(stream->buffer->map(Access)) + stream->offset)
+    {
+    }
+    ~SMapVertexStream() { unmap(); }
+    void unmap()
+    {
+        if (Data) {
+            Stream->buffer->unmap();
+            Data = 0;
+        }
+    }
+    const void* get() const { return Data; }
+
+private:
+    const SVertexStream* Stream;
+    unsigned char* Data;
+};
+
+struct SVertexStreamData {
+    SVertexStreamData(const boost::intrusive_ptr<IBuffer>& buffer, unsigned int offset,
+                      unsigned int valueType, unsigned short componentCount,
+                      unsigned short stride)
+        : buffer(buffer), offset(offset), valueType(valueType),
+          componentCount(componentCount), stride(stride)
+    {
+    }
+    boost::intrusive_ptr<IBuffer> buffer;
+    unsigned int offset;
+    unsigned int valueType;
+    unsigned short componentCount;
+    unsigned short stride;
+};
+
+class CVertexStreams {
+public:
+    void updateHomogeneityInternal(bool force);
+    void setStream(unsigned int index, const SVertexStreamData& data)
+    {
+        SVertexStream& stream = getStreams()[index];
+        stream.buffer = data.buffer;
+        stream.offset = data.offset;
+        stream.valueType = data.valueType;
+        stream.componentCount = data.componentCount;
+        stream.stride = data.stride;
+        updateHomogeneityInternal(false);
+    }
+    int referenceCount;           // +0
+    unsigned int unknown4;
+    unsigned int vertexCount;     // +8
+    unsigned char streamCount;    // +0xc
+    unsigned char unknownD[0x14 - 0xd];
+
+    // The streams are stored behind the object.
+    SVertexStream* getStreams() { return reinterpret_cast<SVertexStream*>(this + 1); }
+};
+
+class IVideoDriver {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21();
+    virtual boost::intrusive_ptr<IBuffer> createBuffer(int type, int usage, unsigned int size,
+                                                       void* data, bool own);   // +88
+};
+}
+
+namespace scene {
+class IMeshBuffer : public IReferenceCounted {
+public:
+    video::CVertexStreams* getVertexStreams() const { return vertexStreams; }
+private:
+    video::CVertexStreams* vertexStreams;   // +8
+};
+}
+}
+
+glitch::video::IVideoDriver* GetVideoDriver();
+
+static const char kCarBody[] __attribute__((section(".rodata._ZL8kCarBody"))) =
+    "car_body";
+
+// Geometry whose name contains "car_body" gets its own copy of vertex stream 1 of mesh buffer 0:
+// the first two floats of each vertex, packed in a new driver buffer.
+boost::intrusive_ptr<glitch::collada::IMesh> CLightFactory::createGeometry(
+    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
+    glitch::collada::SGeometry* geometry)
+{
+    using namespace glitch::video;
+    boost::intrusive_ptr<glitch::collada::IMesh> mesh =
+        glitch::collada::CColladaFactory::createGeometry(database, driver, geometry);
+    if (strstr(geometry->name, kCarBody)) {
+        boost::intrusive_ptr<glitch::scene::IMeshBuffer> meshBuffer = mesh->getMeshBuffer(0);
+        glitch::scene::IMeshBuffer* const buffer = meshBuffer.get();
+        CVertexStreams* streams = buffer->getVertexStreams();
+        if (streams->streamCount > 1) {
+            SVertexStream* stream = &streams->getStreams()[1];
+            const int vertexCount = streams->vertexCount;
+            const unsigned short valueType = stream->valueType;
+            const unsigned int typeSize =
+                detail::SVertexAttributeTypeInspection::ValueTypeSize[valueType];
+            const unsigned short componentCount = stream->componentCount;
+            const unsigned int size = vertexCount * componentCount * typeSize;
+            const unsigned int stride = componentCount * typeSize;
+            SMapVertexStream<EBMA_READ> source(stream);
+            boost::intrusive_ptr<IBuffer> copy = GetVideoDriver()->createBuffer(0, 0, 0, 0, true);
+            copy->reset(size, CustomAlloc(size, gameFactorySource, 304, 2), true);
+            SMapBuffer<EBMA_WRITE> mapping(copy);
+            glitch::core::vector2df* destination = static_cast<glitch::core::vector2df*>(mapping.get());
+            for (int vertex = 0; vertex < vertexCount; ++vertex)
+                destination[vertex] =
+                    glitch::core::vector2df(stream->getElement<glitch::core::vector2df>(source.get(), vertex));
+            source.unmap();
+            const SVertexStreamData data(copy, 0, valueType, componentCount, stride);
+            buffer->getVertexStreams()->setStream(1, data);
+        }
+    }
+    return mesh;
 }

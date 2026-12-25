@@ -70221,6 +70221,10 @@
         "_ZN16CCarMorphingMeshD0Ev": {
           "kind": "code",
           "address": "0x2db365"
+        },
+        "_ZN13CLightFactory14createGeometryERKN6glitch7collada16CColladaDatabaseEPNS0_5video12IVideoDriverEPNS1_9SGeometryE": {
+          "kind": "code",
+          "address": "0x2db38d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -70348,6 +70352,31 @@
           "address": "0x47536d",
           "size": 40,
           "sha256": "db89015ba6f5eb19f8bf350c714b8e28691212003a8d93e8a344799440f3e7a1"
+        },
+        "_Z14GetVideoDriverv": {
+          "address": "0x28241d",
+          "size": 20,
+          "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
+        },
+        "_ZN6glitch5video14CVertexStreams25updateHomogeneityInternalEb": {
+          "address": "0x42ac29",
+          "size": 60,
+          "sha256": "e8ca20801e96fb2cc46b9baa4d568a90ca7d59a727b0d788913668e500f8a351"
+        },
+        "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
+          "address": "0x42b531",
+          "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802",
+          "size": 118
+        },
+        "_ZN6glitch5video7IBuffer5resetEjPvb": {
+          "address": "0x42b6e9",
+          "size": 190,
+          "sha256": "2131821e0340cb269e9c70beb086c04dac73b0d0bd230f85a830c64f4fa3a3ca"
+        },
+        "_ZN6glitch7collada15CColladaFactory14createGeometryERKNS0_16CColladaDatabaseEPNS_5video12IVideoDriverEPNS0_9SGeometryE": {
+          "address": "0x483471",
+          "size": 164,
+          "sha256": "f341d3fe2b380f4bd9ec8aef4e22e191b524aa4f4df4f6d89ae84c010d2c3e0f"
         }
       },
       "external_globals": {
@@ -70375,11 +70404,14 @@
         "gUseDynamicLights": {
           "got_slot": "0x6746b4"
         },
+        "g_isLoadingBatch": {
+          "got_slot": "0x674754"
+        },
         "mapTexMat": {
           "got_slot": "0x675740"
         },
-        "g_isLoadingBatch": {
-          "got_slot": "0x674754"
+        "_ZN6glitch5video6detail30SVertexAttributeTypeInspection13ValueTypeSizeE": {
+          "got_slot": "0x674880"
         }
       },
       "local_rodata": {
@@ -70464,6 +70496,12 @@
           "address": "0x5bb36c",
           "size": 12,
           "sha256": "f3065badb8f509c357c58d369d31f25238ad06fb2b7df902630be62ac82b8906",
+          "merged_foreign": true
+        },
+        ".rodata._ZL8kCarBody": {
+          "address": "0x5bb38c",
+          "size": 12,
+          "sha256": "a94e88cc4e8779c6d9293b3501c556ded46488f65a22892f97ee79182a3bef57",
           "merged_foreign": true
         }
       },
