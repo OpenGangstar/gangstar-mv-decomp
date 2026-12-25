@@ -34716,6 +34716,11 @@
         "_Z9GetMemMgrv": {
           "kind": "code",
           "address": "0x28125d"
+        },
+        "_GLOBAL__I_.._sources_Utils_memory.cpp": {
+          "kind": "code",
+          "address": "0x2816d1",
+          "binding": "local"
         }
       },
       "external_functions": {
