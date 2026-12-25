@@ -679,3 +679,58 @@ What is left in attempt 65:
 Inferred statements in the patch: the helper `isThinQuad`, the local `primitives`, the use of `quad.d` for the corner of the other triangle, and the earlier inferences of attempt 59. No retail symbol shows them. The natural replacement for the empty call of attempt 64 is the helper.
 
 Next step: start from attempt 65 and look for a natural form that takes 20 more names before `c`, or releases 20 fewer above `sideAB` in the list of pass 065. Three of the six attempts of this visit were left unused, because no further form was supported by the dumps.
+
+## Round 47 (2026-12-26, r47-w1): attempts 68 and 69, no match, parked
+
+Both forms were compiled in the scratch copy with the limit 186. The columns are those of round 45. No linked run was made and the unit in `src` is unchanged. The saved form is still attempt 65.
+
+| attempt | change to attempt 65 | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 65 | rebuilt unchanged (three times, with more dumps), identical object, no new attempt | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 68 | `isThinQuad(const SCollisionQuad& quad)`, which computes the four sides itself; no sides in front of the test of `quad.d.index` | 4826 | 2380 | 0.797 / 0.877 | 691 / 477 |
+| 69 | `quad` declared once in front of the loop over `i`, with `quad.d.index = 0xffff;` in each round | 4812 | 2915 | 0.562 / 0.699 | 1492 / 1157 |
+
+The block order simulator was run on the dumps of attempt 65 before both compiles, and it reproduces the order of all three forms from their own dumps. It did not predict the orders of 68 and 69 in advance.
+
+**Ruled out.** Attempt 68: the triangle branch moves inline to 0x55a again, which fits a join that is threaded before the late passes. The sides have to stand in front of the test, also when the quad is in memory.
+Attempt 69: the three coordinates of `quad.d` stay alive around the outer loop and get two more PHIs each. `c` starts 6 names further down and not 9, and the code of the outer loop no longer agrees with retail. `quad` belongs inside the loop over `i`.
+
+**The count for attempt 65.** Pass 065 releases these names, newest first. Place 0 is the newest.
+
+| places | number | released by |
+|---|---|---|
+| 0 to 2 | 3 | copies in the growth of `merged` |
+| 3 to 14 | 12 | stores to `sideDA`, `sideCD`, `sideBC`, `sideAB` |
+| 15 to 23 | 9 | stores of the transformed `r`, `q`, `p` |
+| 24 to 32 | 9 | zero stores of the constructors of `r`, `q`, `p` |
+| 33 to 49 | 17 | PHIs with constant arguments that jump threading leaves: 1 from `isThinQuad`, 5 from each of the three corner conditions, 1 `isMerged` |
+| 50 | 1 | `k` of the search in `merged` |
+| 51 to 57 | 7 | memory PHIs of the four sides and `r`, `q`, `p` at the head of the outer loop |
+| 58 to 64 | 7 | the same seven at the join of all `continue`s |
+| 65 to 68 | 4 | `isThinQuad`, the growth of `merged`, the loop that clears `sides` (2) |
+| 69 to 71 | 3 | memory PHIs of `r`, `q`, `p` behind the search loop |
+| 72 to 86 | 15 | the original PHIs of the three corner conditions, all with low numbers |
+
+Between that and the start of `c`, pass 070 takes 22 names (10 for copied statements, 12 for PHIs) and gives 9 back, 8 older names lie on top of the list, and pass 073 takes 13 for `merged` and 16 for `d`. So `c` starts at place 34. The 20 names of round 46 mean place 54, the PHI of `sideAB`.
+
+**What follows from the count (calculation, not proved by a compile):**
+
+- The first PHI of `b.X` is taken 18 places behind the start of `c`, now at place 52. It must be a low number. Places 51 to 71 are always high, so the start has to move at least 20 places down, or 2 up, to `k`.
+- The assertions of vrp1 only give the numbers at places 33 to 49. More or fewer of them at the end of the function (the destructor of the mapped buffer, the `push_back` calls, the minimum and maximum) cannot repair `b.X` alone. Moving 2 places up would also need about 15 fewer low names from the end of the function.
+  This closes the lead of the unmapping code for forms with the sides in memory.
+- With the start at place 54 the conditions on `c.X`, `c.Y` and `c.Z` hold because exactly seven variables in memory have PHIs at the outer loop: the four sides and `p`, `q`, `r`. Variants with fewer of them, for example only two or three sides passed by reference, meet the conditions at no start within 3 places.
+- Seven variables with 12 + 18 dead stores need 20 more names taken in front of `c`. Leaving out the 9 zero stores leaves 11, and leaving out the 12 stores of the sides leaves 8. Leaving out both is one too many.
+- Subtraction with operators, by components or with `set` stores each side three times in every case, so it changes nothing in these counts. The same holds for a length by `getLength` or by `sqrtf` of a product. Copying a corner as a struct or member by member only changes names that pass 073 takes after its PHIs.
+  Indices kept outside the corner struct meet the conditions at no start position.
+- A flag or a bool helper that jump threading resolves releases one more name each and moves `c` the wrong way.
+
+These points were calculated from the lists of attempt 65 and not compiled. A change of the source can also change the numbers themselves.
+
+**Neighbours.** The matched `AddCollisionForTri` in PhysicAttributes.cpp uses named `const` copies of the positions, `p1 - p0` with operators, `crossProduct`, `getLengthSQ() * 0.5f` and `normalize()`, as this function does already. It has no counterpart of the search over other triangles or of the angle test. `vector3d(NoInit)` exists in
+PhysicAttributes.cpp and SpawnPoint.cpp only as an inference, so it is no evidence for `p`, `q` and `r` without zero stores.
+
+**The address of `lengths`** is still at sp+20. Round 46 derives this from the second PHI of `c.Y`, which has to be higher than the first. No form with the right start of `c` exists yet, so it is not tested whether sp+52 follows.
+
+Four of the six attempts of this visit were left unused: no natural form was found whose count gives 20.
+
+Next step: keep attempt 65 and look for more names taken in front of `c`, not for fewer released ones. Candidates have to be values in memory until pass 073 with PHIs in the search loop, or statements in a loop head that pass 070 copies. Count them with the table above before compiling.
