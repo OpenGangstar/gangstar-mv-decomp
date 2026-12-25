@@ -1,9 +1,8 @@
 # ContactListener::Persist research
 
-**Current state (round 37, 2026-12-26, 20 attempts in total):** two patches, each against the present source of the unit.
-`ContactListenerPersist.patch` holds attempt 13 (6108 bytes against 6116, 4392 differing). `ContactListenerPersist-order.patch` holds attempt 20: it has
-retail's code up to +0x2b0 and by the simulator retail's block order in the whole function, but one helper is not inlined, so it has 5972 bytes.
-Continue from attempt 20. See "Round 37" at the end; the text up to there describes the older forms.
+**Current state (round 38, 2026-12-26, 26 attempts in total):** `ContactListenerPersist.patch` holds attempt 26, against the present source of the unit:
+6116 bytes, the size of retail, 170 bytes different, block order equal to retail's. Attempts 13 and 20, which earlier rounds saved as patches, are in the history at
+`23b6a73a`. See "Round 38" at the end; the text up to there describes the older forms.
 
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN15ContactListener7PersistEPK14b2ContactPoint` (0x2aab18, 6116 bytes). No credit. The
@@ -249,3 +248,50 @@ argument, which leaves a growth of 1; the hurdling flag (+0x455) as a second arg
 with this function in the unit, as noted in round 35.
 
 Tools checked: aligned listing, call targets of attempt 13 (305 of 305), profile, vrp1, dom1, dom2, inline and block order dumps, simulator.
+
+## Round 38 (r38-w6): attempts 21 to 26, 26 in total, parked at the limit of the visit
+
+Attempt 20 was rebuilt unchanged first (5972 bytes, 3481 different). Its helper `trace` is now called `contactTrace`, because the unit has a `trace` of its own.
+
+| Attempt | Change | Bytes | Different |
+|---|---|---|---|
+| 21 | `canPlayerClimb<Side>(object)`, a template with one caller per instance, water test inside | 6116 | 1982 |
+| 22 | as 21, early return and an object with an empty constructor (`ContactScope`) in front of the `movementFlags` test | 6116 | 577 |
+| 23 | as 22, `mesh` declared behind `distance` and `hit` | 6116 | 581 |
+| 24 | as 23, `lift` declared before `limit`; the shape type tested in a nested `if` through `isPolygon` (two returns) | 6132 | 3389 |
+| 25 | as 24, the type also tested in the `&&` chain, as before | 6132 | 3380 |
+| 26 (**patch**) | as 25, the type in the chain read by `contactShapeType`, which contains an empty call | 6116 | 170 |
+
+Two instances of a template have one caller each, so GCC inlines them after the prediction also at cold calls. That solved the helper of round 37.
+
+**Block frequencies of the wall bodies, confirmed by attempt 26.** The spill slots are given out by the summed frequency of the values, so retail's slots show the
+frequencies. The slot simulator reproduces all 185 slots of attempt 23 exactly. Scaled to 10000, by offset of the block in retail, both walls alike:
+
+| Block | Attempt 23 | Attempt 26 | Retail needs |
+|---|---|---|---|
+| shape type test | 105 | 61 | 50 to 59 |
+| camera direction | 29 | 17 | below 20 |
+| facing test | 105 | 53 | as in 26 |
+| thickness | 53 | 27 | below 30 |
+| first `TestRay` | 91 | 45 | 40 to 49 |
+| last climbing `TestRay` | 20 | 10 | below 20 |
+
+So one more test with 50 percent stood in front of the wall body when the branches were predicted, and it left no code. The repeated type test and the empty call are
+artificial; they only give these estimates. The last row also explains the use of fp at 0x117a to 0x11f6.
+
+Remaining differences of attempt 26:
+
+1. **Slots 32, 36 and 44** are exchanged in a cycle, in many places of the wall bodies. In the simulator, a frequency of 50 to 59 for the type test block of both walls,
+   instead of 61, gives retail's three slots and changes no others. 53 is half of 105, so the extra test probably belongs between the height test and the type test.
+2. **0x2b0 to 0x334** (the first `mesh->intersectLine`): the registers are retail's since attempt 23, but the second scheduler orders the instructions differently. Retail
+   issues the address `vehicle + 840` and the load of `from.Y` first and the stores to `distance` and `hit` late. A simulation of the scheduler gives our order apart from three
+   loads in front of the call. The scheduler makes a barrier of the memory access that fills its list of 32; in our form that is the store of `forward.end.Y`. Other statement orders and other
+   places for the barrier were searched (random search and about 27000 fixed orders) and did not give retail's order. The cause is open.
+3. The operands at 0x826, 0x82a, 0xd6e and 0xd72, two slots exchanged; not examined.
+
+Adding this function to the unit changes bytes of `GetRandomDestination` (same size), and earlier rounds report the same for `CollisionMesh::intersectLine`. Check the
+whole unit before it is put in the source.
+
+Next step: a wall condition whose extra test comes before the type test (item 1), then item 2.
+
+Tools checked: aligned listing, profile, optimized, allocation, scheduler and block order dumps, simulators for block order, spill slots, colouring priority and scheduling.
