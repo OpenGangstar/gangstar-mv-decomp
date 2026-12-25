@@ -15,9 +15,47 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
-## Update 2026-12-26 (r44-w1): branch estimates and the loop tail, attempts 44 to 49, parked
+## Update 2026-12-26 (r45-w2): loop tail, filter test and slot weights, attempts 50 to 52, parked
 
-Total attempts: 49. **The saved source is now attempt 49** (7912 bytes; retail has 7908). All six allowed attempts were used and none matches. Attempt 49 has the best
+Total attempts: 52. **The saved source is now attempt 52** (7920 bytes; retail has 7908). Three of six allowed attempts were used; for the rest no justified form was left. None matches.
+
+| Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal | Slots right |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 49 | former saved form | 7912 | 3052 | 719 | 2854 | 500 of 637 | 24 of 36 |
+| 50 | 49 with the plain loop tail `if (ground == 1.0f && closest == 1.0f && sloped == 1.0f) continue;`, the filter test as two nested `continue` statements with `trace` in front of the second (`maskBits == 0`), and without the `trace` behind `intersectLine` | 7916 | 2960 | 758 | 2793 | 501 of 614 | 30 of 36 |
+| 51 | 50 with a complete copy of the `sloped` update in each polygon arm, and `slopedNormal` declared before `closestNormal` | 7948 | 2932 | 816 | 2742 | 473 of 612 | 26 of 36 |
+| 52 | 50 with `trace` in a third arm (`else`) of the `info->low` / `info->high` tests at the loop head, and `trace` at the head of the `else` arm of `ground > closest`. Saved here. | 7920 | 3050 | 702 | 2879 | 524 of 637 | 32 of 36 |
+
+Attempt 52 is two instructions behind 49 in "equal", and better in the last four columns. All `trace` calls are inferred, the three new ones too.
+
+### Settled
+
+- **The loop tail is the plain one.** This replaces the point "the loop tail tests `moving` before `ground`" of the next section. Retail's code at +0x15f8 to +0x1600 (branch, branch, reload of 1.0f,
+  jump to +0x1116) and the default edge of the obstacle switch to the `ground == 1.0f` test at +0x1116 come only from the tail without `moving`. Its entry frequency is 44, not 43.
+- **Entry frequency 44 needs the shape loop about 4 to 5 percent more frequent.** The model reaches this if the last filter test (`maskBits == 0`) has 29 instead of 50 percent.
+  Predicted, then confirmed by 50: slots 96 to 104, 120/124 and 148/152 became right together. The `trace` that gives the estimate is inferred; only the estimate is supported.
+- The polygon arms share one `sloped` update in the source. With two copies cross-jumping does not merge them (51).
+
+### Still different
+
+1. `minBottom` (88) against two pseudos at 80 and 84. Its weight must be between 96 and 102. It is 91 without the third arm at the loop head and 125 with it. The model has all
+   three right if the arm `info->high == kNoHigh` has about 53 to 57 percent (71 now), or if the assignment to `minBottom` has 15 percent in 52. No source is known for either value.
+2. The Z part of `slopedNormal` (184, here 192), and with it the exchange of the two normals (108 and 176 to 192). Unchanged: `closestNormal` has weight 21 and `slopedNormal` 13. The
+   declaration order only selects which part shares the zero pseudo: with `slopedNormal` first it is the Z part of `slopedNormal`, in retail the X part of `closestNormal`.
+3. The second arm of `ground > closest` (+0x108e). In the model it stands in its place if `ground > sloped` has 71 percent while `ground > closest` has 50, or if the `moving` test behind
+   the loop has 48.8 percent. The first moves the back-hit blocks away, the second the blocks of the bounds code. With 71 percent for `ground > closest` (52) the back-hit blocks are right and this arm is not.
+4. The blocks at +0xfd4, +0x125e, +0x1282, +0x13e4 and +0x1564, and small blocks behind +0x1b00.
+
+A search over all single estimates and over 32742 pairs outside the shape loop on form 50 brought at most five further blocks into place.
+
+### Next step
+
+Find one source change that gives the loop head arm `info->high == kNoHigh` 53 to 57 percent. It should replace the `trace` in the third arm, which overshoots. Then point 3, starting from
+the combinations named there. Do not compile the two-copy form again.
+
+## Update 2026-12-26 (r44-w1): branch estimates and the loop tail, attempts 44 to 49, parked (older)
+
+Total attempts: 49. The saved source was attempt 49 then (7912 bytes; retail has 7908). All six allowed attempts were used and none matches. Attempt 49 has the best
 value in every column except the size, where 44 is exact.
 
 | Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal | Slots right |

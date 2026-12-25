@@ -3,7 +3,7 @@
 // src/game/world/WCH-LICENSE.txt).
 // Fragment: it was compiled inside src/game/world/LevelObject.cpp, directly before
 // LevelObject::grabSceneNode, with the view changes listed in the note.
-// This is attempt 49. RayTrace/trace and the unused b2Vec2 locals are inferred from branch estimates
+// This is attempt 52. RayTrace/trace and the unused b2Vec2 locals are inferred from branch estimates
 // and block splits only; see the note.
 
 // ---------------------------------------------------------------------------
@@ -341,10 +341,14 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     }
                 }
             }
-            if (shapes[i]->filter.categoryBits == 0
-                && (shapes[i]->filter.groupIndex != physics->index + 1
-                    || shapes[i]->filter.maskBits == 0))
-                continue;
+            if (shapes[i]->filter.categoryBits == 0) {
+                if (shapes[i]->filter.groupIndex != physics->index + 1)
+                    continue;
+                if (shapes[i]->filter.maskBits == 0) {
+                    trace(RayTrace<int>::event);
+                    continue;
+                }
+            }
             if (shapes[i]->IsSensor() && info->owner)
                 continue;
 
@@ -362,6 +366,8 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     minBottom = bottom;
                 if (slopedIsTop && sloped != 1.0f && (step * sloped + position).Z < bottom)
                     sloped = 1.0f;
+            } else {
+                trace(RayTrace<int>::event);
             }
 
             if (!moving) {
@@ -381,7 +387,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         glitch::core::line3d<float> line(position, position + step);
                         Vector3 point;
                         if (vehicle->collisionMesh.intersectLine(line, fraction, point)) {
-                            trace(RayTrace<int>::event);
                             fraction = (point - position).getLength() / line.getLength();
                             if (!(closest > fraction))
                                 continue;
@@ -840,16 +845,19 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     if (hitShape)
                         *hitShape = slopedShape;
                 }
-            } else if (ground > sloped) {
-                if (hitPoint)
-                    *hitPoint = step * sloped + position;
-                if (hitNormal)
-                    *hitNormal = slopedNormal;
-                if (hitShape)
-                    *hitShape = slopedShape;
+            } else {
+                trace(RayTrace<int>::event);
+                if (ground > sloped) {
+                    if (hitPoint)
+                        *hitPoint = step * sloped + position;
+                    if (hitNormal)
+                        *hitNormal = slopedNormal;
+                    if (hitShape)
+                        *hitShape = slopedShape;
+                }
             }
         }
-        if ((moving || ground == 1.0f) && closest == 1.0f && sloped == 1.0f)
+        if (ground == 1.0f && closest == 1.0f && sloped == 1.0f)
             continue;
         return false;
     }
