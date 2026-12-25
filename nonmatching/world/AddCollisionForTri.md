@@ -154,3 +154,17 @@ two callers of the accessor with the cliff row use `packedVertex` in that build.
 The three components of p0 are pushed with the priorities 650 (Z), 687 (Y) and 727 (X), and the Y component of the second edge with 792 right after them, as in
 round 35. That component is born and dies at the same instructions in retail as in ours, so its two missing conflicts cannot come from the order of the
 arithmetic. They need another value that is alive at the same time and that leaves no instruction. None was found.
+
+## Round 37, 2026-12-26 (r37-w1): rebuilt with dumps, no attempt used (15 in total), parked
+
+The saved source was rebuilt in the present unit, which now has the corrected accessor: 1020 bytes, 381 different, 119 marked lines, no other function changed. This is form 13. The spill
+priorities are the ones of round 35.
+
+The empty late inlined event call that matched the clamped `GetHeight` in this round was checked by hand calculation, because round 34 asked for a test at 29 percent. Two conditions now bound the
+frequency of the area test, as a share of the first body block (ours 2971 of 3898, 0.76):
+
+- the Y component of the second edge is spilled before p0 only below about 0.564;
+- the offset of the second index stays spilled only above about 0.555.
+
+Events behind the dot product tests raise the chance of returning from 39 to 61 percent. Even at all three tests the share stays at about 0.66 or more. Events in the returning arms move it the other way. So
+the device does not reach this window and was not compiled. The next step of round 36 stands. Attempts so far: 15.
