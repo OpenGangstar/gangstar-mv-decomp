@@ -44671,6 +44671,10 @@
           "kind": "code",
           "address": "0x32acc4"
         },
+        "_ZN6Player6UpdateEi": {
+          "kind": "code",
+          "address": "0x32acd9"
+        },
         "_ZN6Player11initDrivingEb": {
           "kind": "code",
           "address": "0x32aa05"
@@ -45946,9 +45950,6 @@
           "got_slot": "0x6751d4"
         }
       },
-      "kept_weak": [
-        "_ZN6Player8SetSpeedEv"
-      ],
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5bdf38",
@@ -45996,7 +45997,6 @@
         "_ZN10b2ShapeDefD1Ev",
         "_ZN11b2CircleDefD0Ev",
         "_ZN11b2CircleDefD1Ev",
-        "_ZN6Player6UpdateEi",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef",
         "_ZTV13IMapTrackable",
@@ -46071,33 +46071,6 @@
             ]
           ]
         }
-      },
-      "open_extras": {
-        "_ZN6Player6UpdateEi": [
-          "_ZN11CHudManager10hideSprintEb",
-          "_ZN11CHudManager10showSprintEv",
-          "_ZN11CHudManager11notNearShopEv",
-          "_ZN11CHudManager8nearShopEv",
-          "_ZN11MenuManager11getInstanceEv",
-          "_ZN11MenuManager7setTextENS_5eTextEiPi",
-          "_ZN15CControlManager14isInTransitionEv",
-          "_ZN15CControlManager6updateEv",
-          "_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE",
-          "_ZN17GameObjectManager6isMotoEP11LevelObject",
-          "_ZN18AchievementManager17recordTimeInCoverEi",
-          "_ZN18AchievementManager17recordWantedLevelEi",
-          "_ZN6Player18s_collectibleTimerE",
-          "_ZN9Character25teleportToNearestTriangleEt",
-          "_ZN9Character6UpdateEi",
-          "_ZNK11CHudManager10isNearShopEv",
-          "_ZNK7Vehicle11isHiVehicleEv",
-          "_ZNK7Vehicle12isLowVehicleEv",
-          "_ZNK7Vehicle20isCompletelyGroundedEv",
-          "__aeabi_d2f",
-          "g_tweakPlayerHealth",
-          "g_tweakedPlayerHealth",
-          "sqrt"
-        ]
       }
     },
     "tu-level-object": {
