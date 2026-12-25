@@ -1,4 +1,21 @@
-# GS3DStuff::PrintNodeProperties (0x29697c, 400 B), nonmatching
+# GS3DStuff::PrintNodeProperties (0x29697c, 400 bytes): research history
+
+## Update 2026-12-25: matched (attempt 37, 2 attempts in this visit, r31-w3)
+
+The type test is written the other way round: `if (type != A && type != B && type != C && type != D) { trace; count = 0; } else { count = 1; }`.
+The rest is the saved body, on the unit's own `std::string` view. The exact source is in `src/game/rendering/GS3DStuff.cpp`.
+
+Why it works. A condition that contains calls goes through a temporary bool, and vrp1 later threads the jumps over the block that tests
+it. If all incoming edges are threaded, the target of the *first* incoming edge keeps the original block and the other targets get
+new blocks at the end of the function. The original block then gets the frequency of one single edge, a new block gets the sum of its edges.
+With `a || b || c || d` the first edge is one of the four "known type" edges, so the block with `count = 1` got 225 instead of 813. That made
+`count` too cheap (cost 8240). With the negated `&&` form the single edge to the trace comes first, the four others are summed, and the cost of
+`count` is 8720, inside the window that round 30 had computed (8590 to 9080).
+
+Attempt 36 tested the cost alone: an else-if chain with `count = 1` in each arm also gives 838 + 62 and retail's sl and r9, but it puts the
+`count = 0` block before the `count = 1` block, so the scratch registers rotate differently (18 bytes).
+
+The older text below is kept as it was. The two files it names were removed; they are in Git history.
 
 Source: `GS3DStuffPrintNodeProperties.cpp`, measured inside `tu-gs3dstuff`
 with the unit's flags. 6 attempts in all, so the limit is reached.

@@ -58350,6 +58350,10 @@
           "address": "0x296141",
           "kind": "code"
         },
+        "_ZN9GS3DStuff19PrintNodePropertiesEPN6glitch5scene10ISceneNodeEbi": {
+          "kind": "code",
+          "address": "0x29697d"
+        },
         "_ZN27SCustomBatchCompileCallbackclEPN6glitch5scene10CBatchMeshEPvRKNS1_12SCompileInfoE": {
           "kind": "code",
           "address": "0x296b0d"
@@ -59008,6 +59012,11 @@
           "address": "0x2961ed",
           "size": 140,
           "sha256": "69b9d31070241b638ca8a334ea7eef94b8677b04d0c1eac63dfab5829e992010"
+        },
+        "_ZNSs9_M_appendEPKcS0_": {
+          "address": "0x28a655",
+          "size": 344,
+          "sha256": "ac0743c1d96dec83f953788cc28c517ba7154f5055355bc6cbc871ef2e9b70c4"
         },
         "_ZNSs9_M_assignEPKcS0_": {
           "address": "0x28aa8d",
@@ -59784,6 +59793,11 @@
           "address": "0x5b85a8",
           "size": 8,
           "sha256": "87a5952b73c666a19ef401c8b1cb04610d4503905fe51d4654c27cf3c378e38a"
+        },
+        ".rodata._ZL11indentation": {
+          "address": "0x5b8518",
+          "size": 4,
+          "sha256": "3cdfacb4ab36f9c01288942b0c2e4bda347ca99cdccdaa2a9c9a2cc004ad86f0"
         },
         ".rodata._ZL11lampostName": {
           "address": "0x5b8528",

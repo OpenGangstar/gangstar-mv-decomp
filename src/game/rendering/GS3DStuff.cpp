@@ -1109,6 +1109,7 @@ static const char swimmingName[] __attribute__((section(".rodata._ZL12swimmingNa
 static const char propName[] __attribute__((section(".rodata._ZL8propName"))) = "prop";
 static const char coverName[] __attribute__((section(".rodata._ZL9coverName"))) = "Cover";
 static const char meshName[] __attribute__((section(".rodata._ZL8meshName"))) = "mesh";
+static const char indentation[] __attribute__((section(".rodata._ZL11indentation"))) = "  ";
 static const char meshSuffix[] __attribute__((section(".rodata._ZL10meshSuffix"))) = "-mesh";
 
 class LevelObject {
@@ -2222,6 +2223,7 @@ public:
     static void draw3dAABB(const glitch::core::aabbox3d<float>& box, glitch::video::SColor color);
     static void drawAABB(const b2AABB& aabb, glitch::video::SColor color);
     static void drawShape(b2Shape* shape, glitch::video::SColor color);
+    static int PrintNodeProperties(glitch::scene::ISceneNode* node, bool recursive, int depth);
     static void drawCircle(const glitch::core::vector3d<float>& center, float radius,
                            unsigned int segments, const glitch::video::SColor& color);
     static void drawBody(b2Body* body, glitch::video::SColor color);
@@ -2335,6 +2337,8 @@ public:
     basic_string(const basic_string& other);
     ~basic_string() {}
     basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
+    basic_string& operator+=(const C* text) { return _M_append(text, text + strlen(text)); }
+    basic_string& _M_append(const C* first, const C* last);
 
 private:
     static void _M_construct_null(C* position) { *position = C(); }
@@ -4247,6 +4251,40 @@ void CCustomBatchMeshExt::loadSegmentExtraData(void* data, glitch::io::IReadFile
 }
 
 // The extension pointer that CBatchMeshExt keeps behind each segment.
+// Inferred: release builds drop the debug output, but retail still evaluates the arguments.
+inline void traceNodeType(unsigned int, unsigned int, unsigned int, unsigned int) {}
+
+// Counts the scene nodes of four known types in a subtree.
+int GS3DStuff::PrintNodeProperties(glitch::scene::ISceneNode* node, bool recursive, int depth)
+{
+    int count;
+    if (node->getType() != 0x79746d65 && node->getType() != 0x796d6d64
+        && node->getType() != 0x6e656164 && node->getType() != 0x72676d73) {
+        traceNodeType(node->getType() & 0xff, (node->getType() >> 8) & 0xff,
+                      (node->getType() >> 16) & 0xff, node->getType() >> 24);
+        count = 0;
+    } else {
+        count = 1;
+    }
+
+    if (node->getChildren().begin() == node->getChildren().end()
+        && node->getType() != glitch::scene::ESNT_COLLADA_MESH
+        && node->getType() != glitch::scene::ESNT_COLLADA_SKINNED) {
+        traceNodeType(node->getType() & 0xff, (node->getType() >> 8) & 0xff,
+                      (node->getType() >> 16) & 0xff, node->getType() >> 24);
+    }
+
+    std::string indent;
+    for (int i = 0; i < depth; ++i)
+        indent += indentation;
+
+    if (recursive) {
+        for (glitch::scene::SChildIterator it = node->children.begin(); it != node->children.end(); ++it)
+            count += PrintNodeProperties(*it, true, depth + 1);
+    }
+    return count;
+}
+
 static inline SSegmentExt*& segmentExtension(glitch::scene::CBatchMesh* mesh, int index)
 {
     return *reinterpret_cast<SSegmentExt**>(mesh->segments + mesh->segmentStride * index + 44);
