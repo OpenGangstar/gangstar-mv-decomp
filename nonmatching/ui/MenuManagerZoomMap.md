@@ -90,3 +90,9 @@ the clamps), the left edge 12448, and both have nine conflicts, so the width com
 tie would give retail's order, but it needs clamp uses of cost zero. Even the minimum frequency of 1 breaks the tie.
 A width that lives only inside its block, with its memory slot as equivalent, would also give the order, but it
 needs a copy into the clamps that the first CSE pass removes. No source form follows from this, so nothing was compiled.
+
+## Round 32 (r32-w8, 2026-12-25): no form compiled, 7 attempts in total
+
+Retail's rescale code was read again. It loads the width into r7, keeps the half width and then the new left edge in r6, and uses the width
+from r7 in both clamps. The top and height follow the same pattern with r5, r9 and sl. The cause is still the one recorded above: the width
+(cost 14776) must be allocated after the new left edge (12448), with 9 conflicts each. No source form follows from that.

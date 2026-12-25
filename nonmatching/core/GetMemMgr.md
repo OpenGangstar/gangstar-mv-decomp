@@ -75,3 +75,31 @@ is kept for that.
 One more way for a helper to stay a call until the branch estimates are made is now proved (`docs/matches/CustomSkyBoxSetTex-research.md`): an inline member whose
 size is above the single-function limit when the early inliner sees it, called with a constant argument, so that the constant pass makes a local copy that is inlined later. For the pool loop this
 would need about 450 counted statements at this unit's flags, so it does not apply here.
+
+## Round 32 (r32-w8, 2026-12-25): forms 6 and 7, 7 attempts in total
+
+Both forms start from `GetMemMgrTranslationUnit.cpp` in `tu-memory` with `-fno-data-sections`. Neither is better, so the saved source is
+unchanged. It was rebuilt first without a change: 352/348 bytes, 229 differing bytes.
+
+| Attempt | Form | Size | Differing bytes |
+|---|---|---|---|
+| 6 | the pool loop in an inline member `ReserveArenas()`, constructor `if (g_useDlMalloc) ReserveArenas();` | 356/348 | 240 |
+| 7 | as 6, with an inferred scope object (empty destructor) around the call | 356/348 | 240, the same as form 6 |
+
+This corrects an earlier statement. Inside memory.cpp the helper does stay a call until the branch estimates are made: it has 78 counted
+statements, which is too large for the early inliner. No second caller is needed for that. The small constructor that remains is taken by
+the early inliner instead, and this changes two other estimates:
+
+| | Saved form | Forms 6 and 7 |
+|---|---|---|
+| `__cxa_guard_acquire` test, towards the constructor | 39% (call and early return) | 61% (early return only) |
+| `if (g_useDlMalloc)`, towards the loop | 61% (early return only) | 29% (call only) |
+| frequency of the constructor | 1519 | 2378 |
+| frequency of the loop | 6620 | 4925 |
+
+The profile dump of form 7 shows 39% for the test in the constructor's own body, which is the number the earlier rounds asked for. It is
+lost because GetMemMgr uses the early inlined copy, where the constructor's return is no longer an early return.
+
+Next step: a form in which the constructor and the helper are both still calls when the branches are predicted. That gives 1519 and about
+4230. The constructor without the loop must then be too large for the early inliner, and no evidence for more statements in it is
+known. The static initializer (0x2816d0) still waits for this function; it was not attempted.
