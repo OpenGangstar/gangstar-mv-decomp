@@ -1,3 +1,18 @@
+# MissionConditionStayWithin::evaluate research
+
+## Update 2026-12-25: matched (r30-w7, attempt 7)
+
+`src/game/missions/MissionConditionStayWithin.cpp`, unit `tu-mission-condition-stay-within`, 560 of 560 bytes, linked and exact. The unit
+now has `-fstack-protector`; its other functions keep their bytes.
+
+The condition `s_type[type] == 9 || sceneNode` is one inline function returning `bool`. Its result is tested a second time, and that test
+gets the call prediction (29%), because the block behind it calls `isInAVehicle`. Jump threading removes the test, but the blocks of the
+distance calculation keep the low frequency (2900 instead of 8706 of 10000). The position pointers and differences then have a lower
+priority than `elapsed` (464 and less; `elapsed` has 1200 when it is pushed), so `elapsed` is allocated first and gets r8.
+The older notes below looked for a higher cost of `elapsed`. The other values had to become cheaper instead.
+
+The source file it refers to was removed after the match.
+
 # MissionConditionStayWithin::evaluate(int) (0x2e6c9c, 560 B) - nonmatching (register allocation)
 
 miami_got_generic_v1 candidate, with `-fstack-protector`. The size matches (560 B). There are 21
