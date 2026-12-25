@@ -2,7 +2,7 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 16 (6 in the first visit, 6 and 4 on 2026-12-25). Parked. The best form is attempt 14, saved as
+- Attempts: 20 (6 in the first visit, 6, 4 and 4 on 2026-12-25). Parked. The best form is attempt 14, saved as
   [RenderFXUpdateCursor-attempt14.patch](RenderFXUpdateCursor-attempt14.patch) against `menufx.cpp` with the matched `UpdateInput`.
 - The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
@@ -169,3 +169,33 @@ The profile dump shows why no form is justified for the two estimates that are s
 - The two results of `SpawnZone::spawn` in this round were checked. A `while` that runs once only removes the early-return estimate, which the nested guard has removed already.
   A label or a statement in front of a call only removes a call estimate, and here one would have to be added.
 - The SSA name and stack slot findings do not apply yet. The slots of x, y and the last cursor follow the use frequencies, which depend on the two estimates above.
+
+## Round 36 (r36-w7): attempts 17 to 20, parked, 20 in total
+
+All four forms start from form 14 (2424 bytes, 1807 differing bytes, 928 of 1101 retail instructions aligned by opcode). They use an empty
+function that is declared `extern template` and called through a function pointer parameter. GCC counts it as a call when it estimates the
+branches and inlines it afterwards, so it leaves no code. It is inferred from the estimates only. None of the forms is better than form 14, so the patch stays.
+
+| # | Change | Size | Differing bytes | Aligned by opcode |
+| --- | --- | ---: | ---: | ---: |
+| 17 | Early return for `enabled` with an empty call behind it (way on 39 percent), empty calls in the nonzero-buttons arm, the equal-y arm and at `released = true` | 2364 | 1954 | 721 |
+| 18 | As 17 with the zero-buttons arm first and a nested test of `context` | 2412 | 1858 | 761 |
+| 19 | Arms of 18, guard of 17, empty call in the `inputBehavior & 4` arm of the target choice | 2368 | 1897 | 710 |
+| 20 | Joined guard of form 14 with an empty call before `fourth.get()`, arms of 19, empty call in the `inputBehavior & 1` arm | 2416 | 1858 | 905 |
+
+What the forms show:
+
+- **Registers.** The early return for `enabled` puts `this` in r5 and the GOT pointer in r4 (17, 18, 19), retail has them the other way round. The joined guard keeps the
+  retail registers (14, 20). This confirms the result of attempt 15.
+- **Cold `released = 0` block.** With the zero-buttons arm written first the block is directly in front of the join and is not moved in front of the comparison.
+  Attempt 18 has it as a separate cold block, as retail does.
+- **Frequency after the guard.** 927 in 17 and 19, 1303 in 18, 2378 in 14 and 20. The two forms with 927 also have a smaller frame (0x2c4 in 17, retail 0x2cc) and the cursor in r8.
+- **Test of `enabled`.** In the simulation of block reordering the way on must have about 34 to 45 percent. 29 percent, which an empty call in a joined guard would give, places the
+  two blocks of the index choice in front of the test of `context`. 50 percent places the return block too late. 39 percent needs an early return, and that loses the registers.
+- **Duplicated `inputBehavior & 4` test.** Retail has this test behind both button arms. With the graph of attempt 20 a grid and a random search over the other estimates
+  gave no order with both copies in the retail places.
+
+Tools checked against the open estimates: the late inlined call (39 percent through call and early return, 29 percent alone, both described above), a redundant test that is removed late (`enabled`
+is a byte that is compared with zero, so the pointer estimate does not apply), and a named `bool` condition (form 14 has one already, it leaves the first test at 50 percent).
+
+Next: a source of 34 to 45 percent for the test of `enabled` inside the joined guard, without an early return. No known estimate gives it. Do not compile the forms in the tables again.
