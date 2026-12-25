@@ -942,6 +942,7 @@ public:
                           const gameswf::as_value* arguments, int count);
     void SendEvent(Event& event);
     bool isInputEnabled() const { return !(inputBehavior & 0x40); }
+    void UpdateInput(int buttons, int index);
     void SetFocus(gameswf::character* character, int index);
     void SetFocus(const char* characterName, int index);
     void ResetFocus(int index);
@@ -1276,6 +1277,7 @@ static const char focusOutAnimation[] = "focus_out";
 static const char hideAnimation[] = "hide";
 static const char showAnimation[] = "show";
 static const char focusInAnimation[] = "focus_in";
+static const char clickedAnimation[] = "clicked";
 static const char sendEventFocusIn[] = "on_focus_in";
 static const char sendEventFocusOut[] = "on_focus_out";
 static const char sendEventClicked[] = "on_clicked";
@@ -2610,6 +2612,119 @@ void MenuFX::SetFocusDefault()
 void RenderFX::SetFocus(const char* characterName, int index)
 {
     SetFocus(Find(characterName), index);
+}
+
+// The nearest button found so far in one direction.
+struct NearestCharacter {
+    float distance;
+    gameswf::character* character;
+};
+
+// Reports the pressed buttons to the listener, moves the focus to the nearest button in the
+// pressed direction (the other axis weighs ten times more), and starts the click animation.
+void RenderFX::UpdateInput(int buttons, int index)
+{
+    gameswf::character* focused = controllers[index].first.get();
+    if (!focused)
+        return;
+    gameswf::smart_ptr<gameswf::character> current(focused);
+    if (!buttons)
+        return;
+    gameswf::character* clicked = controllers[index].fourth.get();
+    if (clicked)
+        return;
+
+    Event event;
+    event.payload.y = 0.0f;
+    event.payload.x = 0.0f;
+    event.payload.z = 0.0f;
+    event.payload.unknown24 = 0;
+    event.character = current.get();
+    event.type = 3;
+    event.characterName = current->m_name.c_str();
+    event.characterPath[0] = 0;
+    event.consumed = false;
+    event.payload.unknown28 = buttons;
+    event.payload.controller = index;
+    SendEvent(event);
+    if (event.consumed)
+        return;
+
+    float weightX, weightY;
+    float originX, originY;
+    // Built in place, as in GetLocalPosition: the order of the loads below depends on it.
+    unsigned int storage[6];
+    const gameswf::matrix& world = *new (storage) gameswf::matrix(current->get_world_matrix());
+    originX = world.m_[0][2];
+    originY = world.m_[1][2];
+    const bool horizontal = (buttons & 12) != 0;
+    weightX = horizontal ? 1.0f : 10.0f;
+    weightY = ((buttons & 1) || (buttons & 2)) ? 1.0f : 10.0f;
+    const gameswf::array<gameswf::character*>& candidates = FindCharacters(context, widgetButtonPrefix, 3);
+    // The order of these four decides their stack slots.
+    NearestCharacter up = {2147483648.0f, 0};
+    NearestCharacter down = {2147483648.0f, 0};
+    NearestCharacter right = {2147483648.0f, 0};
+    NearestCharacter left = {2147483648.0f, 0};
+    for (int i = 0; i < candidates.size(); ++i) {
+        gameswf::character* candidate = candidates.m_buffer[i];
+        gameswf::matrix matrix = candidate->get_world_matrix();
+        const float dx = (matrix.m_[0][2] - originX) * weightX;
+        const float dy = (matrix.m_[1][2] - originY) * weightY;
+        const float distance = dx * dx + dy * dy;
+        if (dy < 0.0f && __builtin_fabsf(dy) > 0.0f && distance < up.distance) {
+            up.distance = distance;
+            up.character = candidate;
+        }
+        if (dy > 0.0f && __builtin_fabsf(dy) > 0.0f && distance < down.distance) {
+            down.distance = distance;
+            down.character = candidate;
+        }
+        if (dx < 0.0f && __builtin_fabsf(dx) > 0.0f && distance < left.distance) {
+            left.distance = distance;
+            left.character = candidate;
+        }
+        if (dx > 0.0f && __builtin_fabsf(dx) > 0.0f && distance < right.distance) {
+            right.distance = distance;
+            right.character = candidate;
+        }
+    }
+
+    // Inferred: the pressed directions are kept in named bools. They leave no code, but the SSA names
+    // they release order the variables of the loop above.
+    bool pressedUp = (buttons & 1) != 0;
+    if (pressedUp) {
+        if (up.character) {
+            SetFocus(up.character, index);
+            return;
+        }
+    }
+    bool pressedDown = (buttons & 2) != 0;
+    if (pressedDown) {
+        if (down.character) {
+            SetFocus(down.character, index);
+            return;
+        }
+    }
+    bool pressedLeft = (buttons & 4) != 0;
+    if (pressedLeft) {
+        if (left.character) {
+            SetFocus(left.character, index);
+            return;
+        }
+    }
+    bool pressedRight = (buttons & 8) != 0;
+    if (pressedRight) {
+        if (right.character) {
+            SetFocus(right.character, index);
+            return;
+        }
+    }
+    bool pressedAction = (buttons & 16) != 0;
+    if (pressedAction && listener && !(inputBehavior & 0x40)) {
+        PlayAnim(current.get(), clickedAnimation, 0);
+        controllers[index].fourth.set_ref(current.get());
+    }
 }
 
 // Advances the root movie and, unless input is disabled (bit 0x40), sends a "clicked"

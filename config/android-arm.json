@@ -35318,6 +35318,10 @@
           "address": "0x3b3cdd",
           "kind": "code"
         },
+        "_ZN8RenderFX11UpdateInputEii": {
+          "address": "0x3b3cf5",
+          "kind": "code"
+        },
         "_ZN8RenderFX6UpdateEib": {
           "kind": "code",
           "address": "0x3b4995"
@@ -36208,6 +36212,11 @@
           "address": "0x5c81a4",
           "size": 12,
           "sha256": "3d08da985220747de9e6f3e4678346fa7d0c318551160bdae275d63ccf801d16"
+        },
+        ".rodata._ZL16clickedAnimation": {
+          "address": "0x5c81b0",
+          "size": 8,
+          "sha256": "117bb4a88bd5ce0c96fba1037e04ee239505b25cb9e8a6483be23670d7362cb1"
         },
         ".rodata._ZL13showAnimation": {
           "address": "0x5c4b44",
