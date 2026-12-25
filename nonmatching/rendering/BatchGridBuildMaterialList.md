@@ -98,3 +98,29 @@ frequencies before it as in attempt 8 (60, 31, 22, 16). A joined test as in atte
 threaded edge (8) and kept the 11 of the rest of the body; an inlined constructor before it would cause that. No source for either was found.
 
 Attempts so far: 14.
+
+## Round 31 (r31-w4, attempts 15 to 19, parked)
+
+The source stays attempt 8. "Extern" means `extern template class boost::intrusive_ptr<ITexture>`; the helper is an inline function
+`addMaterial(index, material, materials, found)` with everything behind `if (material)`.
+
+| Attempt | Change | Size | Differing | Name block, body, equal edge |
+| --- | --- | ---: | ---: | --- |
+| 15 | Extern, `if (!texture) continue;` | 860 | 681 | 27, 14, 14 |
+| 16 | Extern, helper with `if (!texture) return;`, inlined late | 852 | 651 | 21, 13, 8 |
+| 17 | Helper with nested `if`s, inlined late | 824 | 627 | 18, 9, 9 |
+| 18 | Extern, helper forced inline, `return` for the atlas name | 848 | 646 | 19, 14, 5 |
+| 19 | Extern, helper forced inline, `if (!texture) return;` | 820 | 630 | 19, 10, 9 |
+
+- With an external destructor an early exit from the texture's scope gets its own copy of the destructor call. The call heuristic then
+  agrees with the 72 percent of the test, which gives 86 percent. In a plain `continue` the same happens to the test of the material, because the copy also skips
+  the material's cleanup. In the helper it does not.
+- A late-inlined helper brings the early return heuristic (61 percent) into its tests: attempt 16 has 80 percent for the parameter and 61 for the name.
+- Attempts 16 and 18 have the frequencies that the last section asks for (the equal edge below 10, the body above it), and PRE does not keep the texture
+  pointer. The slots and registers still rotate from 0x5a on. So the PRE of the texture pointer is not the cause of the rotation, or not the only one.
+  In both the body has 13 or 14, which makes the append loop hot.
+
+Next step: find in the allocator dump why the address of the list and `x` change places when the body goes from 8 to 10 or more. Until that is known, more
+probability forms are not worth compiling.
+
+Attempts so far: 19.
