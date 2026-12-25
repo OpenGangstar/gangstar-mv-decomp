@@ -25,11 +25,9 @@
 // Class view: offsets are those of the retail loads and stores; gaps are unobserved
 // padding. Only consumed members are declared; no complete object size is claimed.
 // Application derives from glf::App (20 primary vtable slots, in retail
-// _ZTV11Application order) and from glitch::IEventReceiver at +0x17998. HandleEvent is
-// declared first among Application's virtuals and is not defined here, so this file
-// does not emit _ZTV11Application. glitch::IEventReceiver likewise declares an
-// undefined key function after its three retail slots, so its vtable and inline
-// destructors stay external, as the old per-function unit referenced them.
+// _ZTV11Application order) and from glitch::IEventReceiver at +0x17998. This file emits
+// _ZTV11Application and, as in retail, the weak vtable and destructors of
+// glitch::IEventReceiver.
 //
 // Retail compiled this file without -fdata-sections: _Update addresses its two guarded
 // statics and their guards from one .bss anchor. String literals that retail keeps at
@@ -600,8 +598,6 @@ class IEventReceiver {
 public:
     virtual ~IEventReceiver() {}
     virtual bool onEvent(const SEvent& event) = 0;
-    // Not a retail slot: an undefined key function that keeps the vtable external.
-    virtual void keyFunction();
 };
 
 namespace os {
@@ -752,7 +748,10 @@ public:
     unsigned int flags;                     // +116
 };
 
-enum E_ORIENTATION {};
+enum E_ORIENTATION {
+    ORIENTATION_90 = 1,
+    ORIENTATION_270 = 3
+};
 
 struct ScreenSize {
     int Width;
@@ -1173,26 +1172,26 @@ class App {
 public:
     enum CreationFlag {};
 
-    // Virtual slots in retail _ZTV11Application order; unnamed slots are placeholders.
+    // Virtual slots in retail _ZTV11Application order. The return types of the members that
+    // this file does not call are not known.
     App(CreationFlag flag);
     virtual void Init(CreationSettings& settings);      // +0x00
-    virtual void slot01();
-    virtual void slot02();
+    virtual void Deinit();
+    virtual void Run();
     virtual void Destroy();                             // +0x0c
-    virtual void slot04();
+    virtual void HandleEvent(Event event, void* data);
     virtual void Update();                              // +0x14
-    virtual void slot06();
+    virtual void QueryInfo(const char* name, char* buffer, unsigned int& size);
     virtual void BeginProfilerEvent(const char* name);  // +0x1c
     virtual void EndProfilerEvent();                    // +0x20
-    virtual void slot09();
+    virtual void PauseInt();
     virtual void DeviceKeyPress(int key);               // +0x28
     virtual void IntterruptPause();                     // +0x2c
     virtual void ResumeFromInterrupt();                 // +0x30
     virtual void InternalInterrupt(bool resume);        // +0x34
-    virtual void slot14();
+    virtual void AntiPause();
     virtual void SetOrientation(Orientation orientation); // +0x3c
     virtual ~App();                                     // +0x40, +0x44
-    virtual void HandleEvent(Event event, const void* data); // +0x48
 
     InputManager* GetInputMgr();
     void EnableProfilerEvents(bool enable);
@@ -1321,6 +1320,7 @@ private:
 class GSInGameMenu : public StateBase {
 public:
     GSInGameMenu();
+    static void switchFadein(bool fade);
 
 private:
     unsigned char storage[20];
@@ -1442,6 +1442,7 @@ public:
     bool isInGameMenu() const;
     void pop(bool animate);
     void popTo(const char* name, bool animate, bool unknown);
+    void popAll(bool animate);
     void push(const char* name, bool animate);
     void setup();
     void enableAsianFont(bool enable);
@@ -1527,6 +1528,7 @@ class ScriptManager {
 public:
     static ScriptManager* getInstance();
     bool isSkipButtonVisible() const;
+    bool isInCinematic() const;
     LevelObject* getFirstAvailableCheckpoint() const;
     Vehicle* getVehicleToSteal() const;
     void reachRunningCommand(int command);
@@ -1576,7 +1578,9 @@ public:
     static void setPerformanceType(const char* renderer);
     static void loadPerformanceProfile(const char* path);
     static void flushBufferedLines();
+    static void SetCurrentOrientation(glitch::video::E_ORIENTATION orientation);
 
+    static bool b_isAutoOri;
     static int s_perfConfig;
     static int s_orientation;
 };
@@ -1712,7 +1716,7 @@ public:
     virtual void slot02();
     virtual void slot03();
     virtual void slot04();
-    virtual void slot05();
+    virtual bool isInSnipingHUD();          // +0x14
     virtual void slot06();
     virtual void slot07();
     virtual void Stop();                    // +0x20
@@ -2139,8 +2143,7 @@ void AppList<T>::sort(Compare compare)
 class Application : public glf::App, public glitch::IEventReceiver {
 public:
     Application();
-    // Declared first and not defined here: HandleEvent is the key function.
-    virtual void HandleEvent(glf::Event event, const void* data);
+    virtual bool HandleEvent(glf::Event event, const void* data); // +0x48
     virtual void Init(glf::CreationSettings& settings);
     virtual void Destroy();
     virtual void Update();
@@ -2193,6 +2196,7 @@ public:
     static int g_sleepTimer;
     static bool s_isInIGMFirst;
     static bool s_inInterrupt;
+    static bool s_isInLoadingAll;
 
     AppList<IUpdatable*> updatables;                    // +0x1799c
     AppList<IDrawable*> sceneDrawables;                 // +0x179a4
@@ -2741,6 +2745,7 @@ void Application::ExitApplication()
 
 extern Application* gApplication;
 extern bool bNoScale;
+extern bool gAfterPostPostInit;
 
 Application::Application()
     : glf::App(static_cast<glf::App::CreationFlag>(0))
@@ -2768,6 +2773,68 @@ void Application::RegisterForDrawingInScene(IDrawable* drawable)
 {
     if (drawable)
         sceneDrawables.push_back(drawable);
+}
+
+// Reacts to application events: 3 and 4 are orientation changes, 8 restarts the sleep timer and 9 is
+// the loss of focus, which pauses a running game into the in-game menu.
+bool Application::HandleEvent(glf::Event event, const void* data)
+{
+    switch (static_cast<unsigned int>(event) & 0xffffff) {
+    case 3:
+        ScriptManager::getInstance()->isInCinematic();
+        if (!gAfterPostPostInit) {
+            if (GS3DStuff::b_isAutoOri)
+                GS3DStuff::SetCurrentOrientation(glitch::video::ORIENTATION_270);
+        } else if (GS3DStuff::b_isAutoOri) {
+            GS3DStuff::SetCurrentOrientation(glitch::video::ORIENTATION_270);
+            if (MenuManager::getInstance()->isInGameMenu() && s_isInIGMFirst)
+                showStatusBar(GS3DStuff::s_orientation == 3);
+        }
+        break;
+    case 4:
+        ScriptManager::getInstance()->isInCinematic();
+        if (!gAfterPostPostInit) {
+            if (GS3DStuff::b_isAutoOri)
+                GS3DStuff::SetCurrentOrientation(glitch::video::ORIENTATION_90);
+        } else if (GS3DStuff::b_isAutoOri) {
+            GS3DStuff::SetCurrentOrientation(glitch::video::ORIENTATION_90);
+            if (MenuManager::getInstance()->isInGameMenu() && s_isInIGMFirst)
+                showStatusBar(GS3DStuff::s_orientation == 3);
+        }
+        break;
+    case 8:
+        g_sleepTimer = 0;
+        break;
+    case 9:
+        if (gAfterPostPostInit) {
+            CHudManager* hud = CHudManager::s_hudManager;
+            if ((hud->isMinimapVisible() && !hud->isLocked()) || (Player::s_player && Player::s_player->isInSnipingHUD())) {
+                SoundManager::getInstance()->pauseAllSounds();
+                GSInGameMenu::switchFadein(false);
+                StateMachine::getInstance()->pushState<GSInGameMenu>();
+            } else if (!StateMachine::s_isInMainMenu && MenuManager::getInstance()->isInGameMenu()
+                       && !s_isInIGMFirst) {
+                SoundManager::getInstance()->pauseAllSounds();
+                GSInGameMenu::switchFadein(true);
+                MenuManager::getInstance()->popAll(false);
+                StateMachine::getInstance()->pushState<GSInGameMenu>();
+            }
+            if (s_isInLoadingAll) {
+                s_inInterrupt = true;
+                g_sleepTimer = 0;
+                gIsSuspended = true;
+            } else {
+                s_inInterrupt = true;
+                g_sleepTimer = 1;
+            }
+        } else {
+            s_inInterrupt = true;
+            g_sleepTimer = 0;
+            gIsSuspended = true;
+        }
+        break;
+    }
+    return false;
 }
 
 // Handles Android-internal interruptions: resumes the low-FPS music or pauses into the

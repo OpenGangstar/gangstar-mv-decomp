@@ -1,4 +1,23 @@
-# Application::HandleEvent (0x286b80, 476 B): near match
+# Application::HandleEvent (0x286b80, 476 B)
+
+## Update 2026-12-25: matched (r31-w8, attempt 13)
+
+`tu-application` selects the function, and the linked bytes equal retail. Attempt 13 was the first form of this visit.
+
+The place of the `isLocked()` block did not depend on the branch in front of it, as the diagnosis below assumed, but on the frequency
+of the whole block after `if (gAfterPostPostInit)`. The simulator gives retail's order when that path has 25% to 35%.
+The earlier forms had 39%: the short arm ended in `break`, which GCC predicts as an early return (39%), and that outweighs part of the call
+estimate. If the short arm is the `else` and therefore the last block before the shared `return`, only the call estimate (29%) is left.
+
+- The source is `if (gAfterPostPostInit) { ... } else { s_inInterrupt = true; g_sleepTimer = 0; gIsSuspended = true; }`.
+- Inside, `if (s_isInLoadingAll) { ... } else { ... }`: with the new last block both arms count as early returns and are equal, so the first arm
+  in the source stays in line.
+
+`HandleEvent` returns `bool` and is a virtual that `Application` adds after the slots of `glf::App`. Defining it makes the unit emit
+`_ZTV11Application` and the weak vtable and destructors of `glitch::IEventReceiver`; all equal retail and are uncredited.
+The virtual at +0x14 of the player is `isInSnipingHUD()` (retail vtable), not `isActive()`.
+
+The older notes follow.
 
 - Flags: calibrated GCC 4.4.0 flags.
 - Size: 476/476. The harness reports `non_reloc_diff=54`, with the first difference at +0xfa.

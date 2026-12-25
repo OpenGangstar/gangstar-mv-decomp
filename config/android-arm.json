@@ -69047,6 +69047,10 @@
         "_ZN11Application23RegisterForDrawingOnHUDEP9IDrawable": {
           "address": "0x287f4d",
           "kind": "code"
+        },
+        "_ZN11Application11HandleEventEN3glf5EventEPKv": {
+          "address": "0x286b81",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -69059,6 +69063,10 @@
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "c77aecb0ff5448fd4517cb65c81043e905ef87651557370cd7e4d44c418b26c5"
         },
+        "_ZTV11Application": {
+          "sha256": "4ec56f17638c40d67c4f5b48c6f02d32aee9a507a70de0a4a95960b56fe0ee29",
+          "relocations_sha256": "5e8ac60a093e96fd5f65da6b92ef8c25c430b4dfef8a95e4647aff79fab46576"
+        },
         "_ZTV12EvMouseWheel": {
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "dd7cabd4a2eda9414b60a4dadba28e83258cc20762716a61c28790d0ec55a148"
@@ -69070,6 +69078,10 @@
         "_ZTV6IEvent": {
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "25bc198921b447ed82ef08f515fdb66fc2a4ae5cd5ab5a42022865c5a11e1ece"
+        },
+        "_ZTVN6glitch14IEventReceiverE": {
+          "sha256": "1cc845dbfe759e5bfe4a57a05a9850d76779b40062e74954aac878ed5f0e1dc3",
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
       },
       "external_functions": {
@@ -70169,6 +70181,26 @@
           "address": "0x5a6dd5",
           "size": 10,
           "sha256": "2409ba3684ceb5071ee530ee9ae2508f0cbb6e12699fbcbdba35e9539fb32580"
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "size": 34,
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
+        "_ZN9GS3DStuff21SetCurrentOrientationEN6glitch5video13E_ORIENTATIONE": {
+          "address": "0x28ff2d",
+          "size": 52,
+          "sha256": "053b56d71e302d22ee98d03d25f7c2d73884df7d0eebea7b215c70c0347f6f45"
+        },
+        "_ZN12GSInGameMenu12switchFadeinEb": {
+          "address": "0x29a551",
+          "size": 20,
+          "sha256": "11d7933714db39cf7fa2d5c743f0dc69780faf6cc290c6b0e7a85ebc17c0c76a"
+        },
+        "_ZN11MenuManager6popAllEb": {
+          "address": "0x355501",
+          "size": 64,
+          "sha256": "00660bc5613f5c5f3405ba19678e89e16591546fea1a8dd06cac793c8831ab38"
         }
       },
       "external_globals": {
@@ -70738,6 +70770,21 @@
         },
         "gApplication": {
           "got_slot": "0x67507c"
+        },
+        "_ZN9GS3DStuff11b_isAutoOriE": {
+          "got_slot": "0x676368"
+        },
+        "_ZN11Application16s_isInLoadingAllE": {
+          "got_slot": "0x676a3c"
+        },
+        "gAfterPostPostInit": {
+          "got_slot": "0x676828"
+        },
+        "_ZN11Application13s_inInterruptE": {
+          "got_slot": "0x674944"
+        },
+        "_ZN11Application14s_isInIGMFirstE": {
+          "got_slot": "0x674e24"
         }
       },
       "local_rodata": {
@@ -71939,11 +71986,15 @@
         "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderBufferEED1Ev",
         "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderTargetEED1Ev",
         "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev",
+        "_ZN6glitch14IEventReceiverD0Ev",
+        "_ZN6glitch14IEventReceiverD1Ev",
         "_ZN6glitch4core14fast_atof_moveEPKcRf",
         "_ZTV10EvKeyboard",
+        "_ZTV11Application",
         "_ZTV12EvMouseWheel",
         "_ZTV13EvMouseButton",
         "_ZTV6IEvent",
+        "_ZTVN6glitch14IEventReceiverE",
         "_ZZ26displayNumberWithHUDSpriteIfEvT_iiPKcE6frames",
         "_ZZ26displayNumberWithHUDSpriteIiEvT_iiPKcE6frames",
         "_ZZ26displayNumberWithHUDSpriteIjEvT_iiPKcE6frames",
@@ -72006,6 +72057,14 @@
         },
         "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
           "sha256": "19ed1243c2e26742f6653c550da0235a2df0a82152f054e8dc655bb117b11bca",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN6glitch14IEventReceiverD0Ev": {
+          "sha256": "c6172e48cb21c286c5de238d27c5c9b9df99cbb1c3ece1137221be285b8163d5",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN6glitch14IEventReceiverD1Ev": {
+          "sha256": "26c3f7c4d90ee7578495bb5e33b9db2778df40ab7fea34edf11db83962259507",
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         },
         "_ZN6glitch4core14fast_atof_moveEPKcRf": {
