@@ -5,9 +5,9 @@ from West Coast Hustle's menufx.cpp; Miami also skips the click animation while 
 
 | Symbol | Address | Size | Result |
 | --- | --- | --- | --- |
-| `_ZN8RenderFX11UpdateInputEii` | 0x3b3cf4 | 840 | 840 B, 29 differing bytes outside relocations |
+| `_ZN8RenderFX11UpdateInputEii` | 0x3b3cf4 | 840 | 840 B, 21 differing bytes outside relocations |
 
-Twelve attempts in all; see round 29 at the end for the present state. The text up to there describes the older plain
+Thirteen attempts in all; see rounds 29 and 30 at the end for the present state. The text up to there describes the older plain
 variable form (attempts 1 to 6). The control flow, the block order and nearly all registers equal retail.
 Three differences remain, and the first shifts the code after it by a few bytes:
 
@@ -80,3 +80,25 @@ Confirmed causes:
 Not explained: which source gives the block another frequency, and which released name puts right below down. Try next:
 combine the placement-new origin with attempt 7 (fields `{distance, character}`, probe pair), with the origins declared
 after the weights and `originY` last. That should leave the weight slots and the preheader order only.
+
+## Round 30 (r30-w6, 2026-12-25): attempt 13, parked
+
+13. Attempt 7 with the origin matrix built by placement new (`unsigned int storage[6]`), both origins declared after the
+    weights: 840 of 840 bytes, 21 differ. The saved source is now this form. The origin loads and the store of `originX` are at
+    retail's places. What is left: the slots of the two weights (6 bytes) and the PHI order of the loop (15 bytes,
+    including the operand order of the comparisons for up and left).
+
+The version stack was read from the dumps of attempt 13 (`ssa`, `ccp1`, `forwprop1`, `esra`):
+
+- `ccp1` releases, in this order, 132 (`&current`), 26 and 25 (the storage address), 140, 134 and 144. `forwprop1` then releases
+  7, 10, 13, 15, 18, 21, 36, 46 and 89: the addresses of `first`, `fourth` and `m_name`, the bools of `current.get()`, `fourth.get()`,
+  `!event.consumed`, `buttons & 1` (twice) and `i < size()`.
+- `esra` takes them last in, first out: join, then loop head, for up, down, left, right, last field first.
+
+A search over this model (added or missing names, all orders of the four directions, both field orders) gives retail's order only
+for the declaration order up, down, left, right with the fields `{character, distance}`, **eleven** names released by
+`forwprop1`, and as fifth name from `ccp1` one that is smaller than the fourth smallest of those eleven (15 at present).
+So retail's source takes the address of a local very early in the function, or it has at most three address or
+bool names before the origin matrix. Two more bools after the origin (for example `isInputEnabled()`, which `SetFocus`
+uses) would give the eleven. No construct for the early address is known, so no further form was compiled.
+The frequency tie for the weight slots is also still open.

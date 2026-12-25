@@ -32,11 +32,15 @@ void RenderFX::UpdateInput(int buttons, int index)
             event.payload.controller = index;
             SendEvent(event);
             if (!event.consumed) {
-                gameswf::matrix world = current->get_world_matrix();
-                const float originX = world.m_[0][2];
-                const float originY = world.m_[1][2];
-                const float weightX = (buttons & 12) ? 1.0f : 10.0f;
-                const float weightY = ((buttons & 1) || (buttons & 2)) ? 1.0f : 10.0f;
+                float weightX, weightY;
+                float originX, originY;
+                // Built in place, as in GetLocalPosition.
+                unsigned int storage[6];
+                const gameswf::matrix& world = *new (storage) gameswf::matrix(current->get_world_matrix());
+                originX = world.m_[0][2];
+                originY = world.m_[1][2];
+                weightX = (buttons & 12) ? 1.0f : 10.0f;
+                weightY = ((buttons & 1) || (buttons & 2)) ? 1.0f : 10.0f;
                 const gameswf::array<gameswf::character*>& candidates =
                     FindCharacters(context, widgetButtonPrefix, 3);
                 NearestCharacter up = {2147483648.0f, 0};
