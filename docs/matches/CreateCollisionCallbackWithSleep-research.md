@@ -1,4 +1,28 @@
-# CreateCollisionCallbackWithSleep (0x2d65f4, 112 B), nonmatching
+# CreateCollisionCallbackWithSleep (0x2d65f4, 112 B)
+
+## Update 2026-12-25: matched (r34-w1, attempts 5 and 6, 6 in total)
+
+`CreateCollisionCallbackWithSleep` (0x2d65f4, 112 bytes) is exact in unit `tu-batch-grid`. The source is `src/game/rendering/CCustomBatchGridSceneNode.cpp`. The unit uses `-fno-data-sections`; the
+evidence is in `UpdateBillboards-research.md`.
+
+The six bytes that differed were only the offset of `count` from the section anchor (20 in retail). They were not a call to CreateCollisionsList, which this function does not
+call.
+
+| Attempt | Form | Result |
+|---|---|---|
+| 5 | in the merged unit, defined at its retail place behind the other callbacks | 112 bytes, 6 differ: `count` comes before `vHalf` in `.bss` |
+| 6 | defined before `CreateCollisionCallback` | exact |
+
+Cause: GCC gives a local static its place in `.bss` when it expands the function. It expands in the postorder of the call graph, which starts with the newest node, and the
+inline copies made by the inliner are the newest nodes. `queue::push` goes into both callbacks with equal priority. The callback defined later is served last and
+takes over the original node; the other one gets a fresh copy and is expanded after the static initializer. In retail the `count` stands behind `vHalf`, which only the
+initializer uses, so this function was expanded last. The definition before `CreateCollisionCallback` is inferred from that; the addresses of the functions in retail are in the other
+order.
+
+`countcol` of CreateCollisionsList also has to be in `.bss`. That function does not match and stands in the unit as an open extra without credit.
+
+The rest of this file is the research history; statements there that the function does not match are out of date. The candidate
+source named there has been removed.
 
 Source: [CreateCollisionCallbackWithSleep.cpp](CreateCollisionCallbackWithSleep.cpp), built with
 `-fno-data-sections`.

@@ -63835,6 +63835,10 @@
         "_ZN25CCustomBatchGridSceneNode16updateBillboardsEv": {
           "kind": "code",
           "address": "0x2d1085"
+        },
+        "_Z32CreateCollisionCallbackWithSleepiPvS_": {
+          "kind": "code",
+          "address": "0x2d65f5"
         }
       },
       "external_functions": {
@@ -64483,7 +64487,6 @@
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD1Ev"
       ],
       "extra_definitions": [
-        "_Z32CreateCollisionCallbackWithSleepiPvS_",
         "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene10ISceneNodeE",
@@ -64657,10 +64660,6 @@
         "sha256": "d592f8d343c391ff2d44a6be57af9ceb198062f8214380271af872827d0d3c00"
       },
       "open_extras": {
-        "_Z32CreateCollisionCallbackWithSleepiPvS_": [
-          "_ZN3glf6Thread5SleepEj",
-          "g_forceStreamingSleep"
-        ],
         "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE": [
           "__aeabi_d2f",
           "__aeabi_f2d",
