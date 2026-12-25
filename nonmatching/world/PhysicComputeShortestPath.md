@@ -1,5 +1,8 @@
 # PhysicAttributes::ComputeShortestPath research
 
+**Current state (round 32, 2026-12-25, 19 attempts in total):** the patch holds attempt 19, 1,984 of 1,984 bytes with **one**
+byte different (0x2af55a, `cmp r6, r1` against retail `cmp r1, r6`). Read "Round 32" at the end first.
+
 Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes19ComputeShortestPathEiiN6glitch4core8vector3dIfEES3_f`
 (0x2af084, 1984 bytes). No credit. The function is complete: every call, field offset,
@@ -167,3 +170,40 @@ SSA versions. In `dom2` the finish pointer survives in the PHI only if its versi
 
 Next: find a natural use of a further outside value in the edge loop.
 The patch (form 12) was adapted to the unit after the destructor match and gives the same 1992 bytes with 893 different.
+
+## Round 32 (r32-w12): attempts 14 to 19, parked, 19 in total
+
+| Form | Change | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 14 | Form 13 with the new-node branch first: `if (state != m_AStarStatusIncrement + 1) { push } else { update }` | 1,984 | 53 |
+| 15 | Form 14 with `begin()`, `end()` and `erase(first, last)` in the list class | 1,984 | 53 |
+| 16 | Form 15 with the return values of `insert` and `erase` | 1,984 | 53 |
+| 17 | Form 15 with a copy constructor in `ReverseIterator` | 1,984 | 1 |
+| 18 | Form 17 with `const int state` | 1,984 | 3 |
+| 19 (**kept**) | Form 17 with `GameAllocator::deallocate` that only calls `CustomFree`, without a null test | 1,984 | 1 |
+
+Confirmed causes:
+
+- **Order of the two branches.** `loop2_invariant` looks at invariants in dominator order, which follows the source. With the
+  new-node branch first, the hoisting limit falls so that the zero of the new node stays in its block, as in retail. This replaces the
+  "one more outside value" of round 31. Block layout does not show the source order here, because the probabilities decide it.
+- **Reverse iterator with a user copy constructor.** STLport's `reverse_iterator` declares one. The class is then passed by
+  reference to a temporary, the scalar that replaces it has an unnamed variable, and `copyrename` can give the result of the
+  destructor loop the variable of the PRE temporary. `uncprop` then keeps the finish pointer on the equal edge. With a named variable
+  (`first$current`) it cannot. A generic snippet shows both results. The path length store and all reload registers followed from
+  this one place. The version-order explanation of round 31 for the finish pointer is withdrawn (a snippet refutes it).
+- `GameAllocator::deallocate` has no null test in the other matched units (Player.cpp, StateMachine.cpp, MiniMap.cpp). The test in
+  this unit was a leftover. All other functions of the unit stay exact with forms 14 to 19.
+
+The last byte: the compare in the parent search. `fold` puts the operand with the lower SSA version first. The loop compares the
+loaded value (version 394 in form 19) with the parent key, whose copy from loop header copying (`ch`) gets a reused version (166). Retail needs a
+version above that of the loaded value. The names come from the list of released versions: 167 and 166 are followed by 533, 520, 553 and 545, so two or
+three more names taken before the parent key, or two or three fewer released before it, give retail's order. The goal search has the same
+form and is already right, so its key must stay below its loaded value (360).
+
+Next: a natural change that removes or adds two or three redundant temporaries, for example `*finish = value` or
+STLport's `_Copy_Construct` in `push_back`, or `rbegin()` and `rend()` in the destructor. None of these was compiled.
+
+Call targets (`callees.py`): only the modelled helpers differ. `aStarFillInsert` (1) stands for the retail clone
+`_M_fill_insert_aux(...).clone.10` and `aStarInsertOverflow` (4) for `_M_insert_overflow_aux(...).clone.8`. A match must first decide how to
+name these two calls; the object comparison does not check them.

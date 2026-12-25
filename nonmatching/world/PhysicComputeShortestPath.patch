@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..9cf2b008 100644
+index 462a9866..c5ec7940 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -44,6 +44,8 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
@@ -27,7 +27,29 @@ index 462a9866..9cf2b008 100644
  namespace stlp_priv {
  struct _Rb_tree_node_base {
      int _M_color;
-@@ -1171,28 +1180,88 @@ public:
+@@ -414,11 +423,7 @@ public:
+ 
+ template <class T> class GameAllocator {
+ public:
+-    void deallocate(T* pointer, unsigned int)
+-    {
+-        if (pointer)
+-            CustomFree(pointer, 0);
+-    }
++    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+ };
+ 
+ namespace std {
+@@ -444,6 +449,8 @@ public:
+ template <class It> class ReverseIterator {
+ public:
+     explicit ReverseIterator(It it) : current(it) {}
++    // STLport declares the copy constructor, so iterators are passed by reference to a temporary.
++    ReverseIterator(const ReverseIterator& other) : current(other.current) {}
+     It base() const { return current; }
+     ReverseIterator& operator++()
+     {
+@@ -1171,28 +1178,94 @@ public:
      float lowSentinel;         // +204
  };
  
@@ -76,8 +98,13 @@ index 462a9866..9cf2b008 100644
 +// STLport vector<AStarNode, GameAllocator<AStarNode> > operations used by the path search.
 +class AStarList : public GameVector<AStarNode> {
 +public:
-+    AStarNode& operator[](size_t index) { return *(start + index); }
-+    const AStarNode& operator[](size_t index) const { return *(start + index); }
++    AStarNode* begin() { return start; }
++    const AStarNode* begin() const { return start; }
++    AStarNode* end() { return finish; }
++    const AStarNode* end() const { return finish; }
++    size_t size() const { return static_cast<size_t>(end() - begin()); }
++    AStarNode& operator[](size_t index) { return *(begin() + index); }
++    const AStarNode& operator[](size_t index) const { return *(begin() + index); }
 +    void push_back(const AStarNode& value)
 +    {
 +        if (finish != endOfStorage) {
@@ -99,18 +126,19 @@ index 462a9866..9cf2b008 100644
 +    void insert(AStarNode* position, const AStarNode& value) { fillInsert(position, 1, value); }
 +    void erase(AStarNode* position)
 +    {
-+        if (position + 1 != finish)
++        if (position + 1 != end())
 +            stlp_priv::__copy(position + 1, finish, position, std::random_access_iterator_tag(),
 +                              static_cast<int*>(0));
 +        --finish;
 +    }
-+    void clear()
++    void erase(AStarNode* first, AStarNode* last)
 +    {
-+        if (start == finish)
++        if (first == last)
 +            return;
-+        finish = stlp_priv::__copy(finish, finish, start, std::random_access_iterator_tag(),
++        finish = stlp_priv::__copy(last, finish, first, std::random_access_iterator_tag(),
 +                                   static_cast<int*>(0));
 +    }
++    void clear() { erase(begin(), end()); }
 +    int find(const AStarNode& key) const
 +    {
 +        for (int i = 0; static_cast<size_t>(i) < size(); ++i) {
@@ -122,7 +150,7 @@ index 462a9866..9cf2b008 100644
  };
  
  class PhysicAttributes {
-@@ -1251,6 +1320,8 @@ public:
+@@ -1251,6 +1324,8 @@ public:
                                         const vector3df& start, const vector3df& end,
                                         vector3df* point, vector3df* normal);
  
@@ -131,7 +159,7 @@ index 462a9866..9cf2b008 100644
      static void LoadArrays(const char* path);
  
      static int MATERIAL_TYPE_ROAD;
-@@ -1296,7 +1367,7 @@ public:
+@@ -1296,7 +1371,7 @@ public:
      PhysicInfo* m_infos;        // +0x30
      int m_infoCount;            // +0x34
      int m_timer;                // +0x38: also the plane ground index
@@ -140,7 +168,7 @@ index 462a9866..9cf2b008 100644
      vector3df m_pathTarget;     // +0x48
      int m_pathLength;           // +0x54
  };
-@@ -2915,6 +2986,102 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
+@@ -2915,6 +2990,100 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
      return vector3df(x, y, z);
  }
  
@@ -168,7 +196,7 @@ index 462a9866..9cf2b008 100644
 +        s_neighbors[current.region][6][static_cast<unsigned short>(current.surface / 3)] =
 +            m_AStarStatusIncrement + 2;
 +        closed.push_back(current);
-+        open.erase(open.start + index);
++        open.erase(open.begin() + index);
 +        for (int edge = 0; edge < 3; ++edge) {
 +            const unsigned short next =
 +                s_neighbors[current.region][edge][static_cast<unsigned short>(current.surface / 3)];
@@ -188,7 +216,14 @@ index 462a9866..9cf2b008 100644
 +                continue;
 +            const vector3df a = GetTriCenter(current.region, current.surface);
 +            const vector3df b = GetTriCenter(region, next);
-+            if (state == m_AStarStatusIncrement + 1) {
++            if (state != m_AStarStatusIncrement + 1) {
++                AStarNode node(next, region, current.surface, current.region,
++                               current.pathCost + a.getDistanceFromSQ(b) * s_nodeCost[mode][region],
++                               b.getDistanceFromSQ(target));
++                s_neighbors[region][6][static_cast<unsigned short>(next / 3)] =
++                    m_AStarStatusIncrement + 1;
++                open.push_back(node);
++            } else {
 +                const AStarNode key(next, region);
 +                const int i = open.find(key);
 +                const float cost = current.pathCost
@@ -199,17 +234,10 @@ index 462a9866..9cf2b008 100644
 +                    open[i].cost = cost + b.getDistanceFromSQ(target);
 +                    open[i].pathCost = cost;
 +                }
-+            } else {
-+                AStarNode node(next, region, current.surface, current.region,
-+                               current.pathCost + a.getDistanceFromSQ(b) * s_nodeCost[mode][region],
-+                               b.getDistanceFromSQ(target));
-+                s_neighbors[region][6][static_cast<unsigned short>(next / 3)] =
-+                    m_AStarStatusIncrement + 1;
-+                open.push_back(node);
 +            }
 +        }
-+        const AStarNode key(goal.surface, goal.region);
 +        found = -1;
++        const AStarNode key(goal.surface, goal.region);
 +        for (int i = 0; static_cast<size_t>(i) < open.size(); ++i) {
 +            if (open[i] == key) {
 +                found = i;
@@ -220,14 +248,12 @@ index 462a9866..9cf2b008 100644
 +    m_pathLength = 0;
 +    m_path.clear();
 +    if (found != -1) {
-+        const int previous = -1;
 +        int step = found;
 +        while (step != -1) {
 +            ++m_pathLength;
-+            m_path.insert(m_path.start, closed[step]);
-+            const AStarNode parent(closed[previous].parentSurface,
-+                                   closed[previous].parentRegion);
++            m_path.insert(m_path.begin(), closed[step]);
 +            step = -1;
++            const AStarNode parent(closed[step].parentSurface, closed[step].parentRegion);
 +            for (int i = 0; static_cast<size_t>(i) < open.size(); ++i) {
 +                if (open[i] == parent) {
 +                    step = i;
