@@ -15,6 +15,53 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r36-w7): attempts 19 to 23, parked
+
+Total attempts: 23. **The saved source is now attempt 23** (7944 bytes, 5611 differing bytes). The older sections below describe attempt 14 and earlier. `LevelObjectTestRayForm16.patch`
+applied to attempt 14 and was removed; it is in the history of this folder. Attempt 14 was rebuilt unchanged with dumps first (7912 / 5359, as noted).
+
+"Lines" counts the listing lines that differ after alignment, registers and stack offsets included. "Equal" counts aligned instructions with registers and stack offsets ignored.
+The count of differing bytes is positional and does not show the progress.
+
+| Form | Bytes | Differing bytes | Lines | Equal of 3374 | Change |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 14 | 7912 | 5359 | 2694 | 2658 | Base. |
+| 19 | 7944 | 5635 | 2165 | 2610 | Form 15 with an empty late call at the start of the front-hit arm (`frontHit` 29 percent, the "next form" of round 34). |
+| 20 | 7940 | 5668 | 2205 | 2618 | Form 15 with empty late calls in the arm that rejects the shape and in the `else` of `high < entry`. |
+| 21 | 7940 | 5658 | 2102 | 2647 | Form 20 with `backNormal` declared beside `frontNormal`. An unused `b2Vec2` keeps the block split at the start of the arm. |
+| 22 | 7944 | 5636 | 1962 | 2714 | Form 21 with empty late calls in the two arms that calculate `fraction` in the TestPoint code and in the `else` of `high < exit`. |
+| 23 | 7944 | 5611 | 1806 | 2761 | Form 22 with `if (!moving) {...} else {...}` and a `switch` on the shape type, polygon case first. Saved here. |
+
+The empty late call is `trace(RayTrace<int>::event)`: an empty function declared `extern template` and called through a function pointer parameter. GCC counts it as a call when it
+estimates the branches and inlines it afterwards. It leaves no code. It is inferred from the estimates only and is probably not the original spelling.
+
+What is settled now:
+
+- **`frontHit` is not at 29 percent.** Retail falls through from the test at +0xc1a into the front-hit arm at +0xc20, so the arm is at 50 percent or more. The conclusion of rounds 33 to 35 was wrong.
+  The back-hit block comes before the second TestPoint call because the box code is heavier (247 instead of 217). The estimate of 71 percent for the second hit test gives that. From
+  +0x9ba to +0xd5e form 20 has retail's block order.
+- **Frame.** Retail keeps `margin`, both `otherNormal`, both `destination`, `point` and `offset` in one 12-byte slot (sp+0x35c), and `line`, both `other` and `circle` in one 24-byte slot (sp+0x274).
+  `backNormal` has a slot of its own (sp+0x3c8). GCC shares slots only between scopes that do not overlap, and a partition takes over the conflicts of all its members. With `backNormal` in the
+  arm it joined the 8-byte group, `point` could not, and `line` got a separate slot. Declared beside `frontNormal` it gives the retail frame size and the retail addresses of the locals (21).
+- **Order of the arms.** Retail keeps the addresses sp+0x274, sp+0x3e0 and sp+0x35c in stack slots during the shape loop. The loop invariant pass takes invariants of equal cost in the order in which it
+  visits the blocks, and later blocks come first. These three are the first ones of the circle case. So the `moving` arm comes after the TestPoint arm in the source, and the circle case after
+  the polygon case. A `switch` also explains the single load of the type with the tests for 0 and then 1 (+0xe06, +0xf12). Form 23 confirms it: from +0xb00 to +0xbff 19 lines differ instead of 93.
+
+What is left:
+
+- Up to +0x676 only the numbers of spill slots, a few registers and the direction of some comparisons differ. Retail compares `maxTop` with `top` and `nearest` with `closest` in this order, ours the other way
+  round. GCC puts the SSA name with the lower version first. PHI results get their versions before ordinary definitions, so `nearest`, an ordinary copy, comes second in ours. Retail should compare the
+  loop value itself. Attempt 7 (a separate variable for the hit) loses the shared register, so another spelling is needed.
+- In form 23 the argument blocks of `IntersectRayCapping` are merged into one block before the reordering, which moves the tests at +0x138c in front of the second TestPoint call. A search over the estimates
+  that an empty call can give found no order closer to retail on this graph.
+- Retail places the block for `step.Z <= 0` (+0xeb8) before the polygon case (+0xf06), and the two blocks for a missing owner (+0xfd4, +0xfde) before the code after the loop. This needs a higher frequency of the TestPoint
+  code than 59 behind the second call. No source is known.
+
+Tools checked: the late inlined call (used), a redundant test that is removed late (it only lowers blocks, and the open points need a higher frequency), a named `bool` condition (the hit test and the TestPoint tests
+have no joined condition in retail).
+
+Next: find a spelling in which the closest test reads the loop value of `closest` without a copy, then look at the merged argument blocks. Do not compile the forms in the tables again.
+
 ## Update 2026-12-25 (r35-w8): attempt 18, parked
 
 Total attempts: 18. The saved source is still attempt 14, which was rebuilt unchanged with dumps (7912 / 5359, as noted). "Equal" counts instructions that agree in order with registers included;

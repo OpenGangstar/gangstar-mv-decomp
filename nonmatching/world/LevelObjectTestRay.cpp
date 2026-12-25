@@ -3,6 +3,8 @@
 // src/game/world/WCH-LICENSE.txt).
 // Fragment: it was compiled inside src/game/world/LevelObject.cpp, directly before
 // LevelObject::grabSceneNode, with the view changes listed in the note.
+// This is attempt 23. RayTrace/trace and the unused b2Vec2 are inferred from branch estimates and
+// block splits only; see the note.
 
 // ---------------------------------------------------------------------------
 // Views used by TestRay only. Box2D 2.0 types are partial ABI views; offsets are those of
@@ -193,6 +195,19 @@ public:
     virtual LevelObject* getVehicle() const;        // 67 (+0x10c)
 };
 
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches.
+template <typename T>
+struct RayTrace {
+    static void event() {}
+};
+extern template struct RayTrace<int>;
+
+static inline void trace(void (*event)())
+{
+    event();
+}
+
 static const float kNoLow = -999999.0f;
 static const float kNoHigh = 999999.0f;
 
@@ -287,6 +302,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
         float fraction = 1.0f;
         float backFraction = 1.0f;
         b2Vec2 frontNormal;
+        b2Vec2 backNormal;
         b2Segment segment;
         segment.p1.x = position.X / 100.0f;
         segment.p1.y = position.Y / 100.0f;
@@ -341,102 +357,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     sloped = 1.0f;
             }
 
-            if (moving) {
-                float low, high;
-                if (info->owner) {
-                    const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
-                    low = box.MinEdge.Z;
-                    high = box.MaxEdge.Z;
-                } else {
-                    low = info->low;
-                    high = info->high;
-                }
-                if (step.Z > 0.0f) {
-                    if (position.Z + step.Z < low || high < position.Z)
-                        continue;
-                } else {
-                    if (position.Z < low || position.Z + step.Z > high)
-                        continue;
-                }
-                if (shapes[i]->GetBody() && info->owner
-                    && GameObjectManager::isVehicle(info->owner)) {
-                    b2Body* body = shapes[i]->GetBody();
-                    b2CircleShape* front = 0;
-                    b2CircleShape* back = 0;
-                    float circleRadius;
-                    for (b2Shape* shape = body->shapeList; shape; shape = shape->GetNext()) {
-                        if (shape->GetType() == 0) {
-                            circleRadius = static_cast<b2CircleShape*>(shape)->radius;
-                            if (!front)
-                                front = static_cast<b2CircleShape*>(shape);
-                            else
-                                back = static_cast<b2CircleShape*>(shape);
-                        }
-                    }
-                    CollisionHelpers::Capsule2D other(b2Mul(body->xf, front->localPosition),
-                                                      b2Mul(body->xf, back->localPosition),
-                                                      circleRadius);
-                    float otherFraction;
-                    b2Vec2 otherNormal;
-                    if (!CollisionHelpers::intersect(other, capsule, otherFraction, fraction,
-                                                     otherNormal))
-                        continue;
-                    if (fraction < closest) {
-                        closest = fraction;
-                        capsuleObstacle = other;
-                        obstacle = &capsuleObstacle;
-                    }
-                } else if (shapes[i]->GetBody() && shapes[i]->GetType() == 0) {
-                    b2CircleShape* shape = static_cast<b2CircleShape*>(shapes[i]);
-                    CollisionHelpers::Circle2D other(b2Mul(shape->GetBody()->xf,
-                                                           shape->localPosition),
-                                                     shape->radius);
-                    b2Vec2 otherNormal;
-                    if (!CollisionHelpers::intersect(other, capsule, fraction, otherNormal))
-                        continue;
-                    if (fraction < closest) {
-                        closest = fraction;
-                        circleObstacle = other;
-                        obstacle = &circleObstacle;
-                    }
-                } else if (shapes[i]->GetBody() && shapes[i]->GetType() == 1) {
-                    if (!shapes[i]->TestSegment(shapes[i]->GetBody()->xf, &fraction, &frontNormal,
-                                                segment, 1.0f))
-                        continue;
-                    if (info->low == kNoLow) {
-                        if (step.Z * fraction + position.Z
-                            > std::min(std::min(std::min(info->first, info->second), info->third),
-                                       info->fourth))
-                            continue;
-                        if (minBottom < maxTop)
-                            continue;
-                    } else if (info->high == kNoHigh) {
-                        if (step.Z * fraction + position.Z
-                            < std::max(std::max(std::max(info->first, info->second), info->third),
-                                       info->fourth))
-                            continue;
-                        if (maxTop > minBottom)
-                            continue;
-                    } else {
-                        if (fraction < closest) {
-                            closest = fraction;
-                            polygon = shapes[i];
-                            contact = frontNormal;
-                            obstacle = 0;
-                        }
-                        continue;
-                    }
-                    if (fraction < sloped) {
-                        sloped = fraction;
-                        slopedPolygon = shapes[i];
-                        slopedIsTop = info->low == kNoLow;
-                        slopedContact = frontNormal;
-                        obstacle = 0;
-                    }
-                }
-                continue;
-            }
-
+            if (!moving) {
             const float nearest = closest;
             if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p1)) {
                 if (shapes[i]->TestPoint(shapes[i]->GetBody()->xf, segment.p2)) {
@@ -459,6 +380,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                             continue;
                     closest = fraction;
                     } else {
+                        trace(RayTrace<int>::event);
                         if (low < position.Z)
                             fraction = 0.0f;
                         else
@@ -476,6 +398,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                             continue;
                     closest = fraction;
                     } else {
+                        trace(RayTrace<int>::event);
                         if (high > position.Z)
                             fraction = 0.0f;
                         else
@@ -489,16 +412,19 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             }
             {
                 const b2XForm& xf = shapes[i]->GetBody()->xf;
-                b2Vec2 backNormal;
+                b2Vec2 unused;
                 const bool frontHit = shapes[i]->TestSegment(xf, &fraction,
                                                              &frontNormal, segment, 1.0f);
                 const bool backHit = shapes[i]->TestSegment(shapes[i]->GetBody()->xf,
                                                             &backFraction, &backNormal, reversed, 1.0f);
                 if (frontHit || backHit) {
                 } else {
+                    trace(RayTrace<int>::event);
                     continue;
                 }
-                if (useMesh && info->owner && GameObjectManager::isVehicle(info->owner)) {
+                if (useMesh) {
+                if (info->owner) {
+                if (GameObjectManager::isVehicle(info->owner)) {
                     VehicleView* vehicle = static_cast<VehicleView*>(info->owner);
                     if (vehicle->collisionMeshData) {
                         glitch::core::line3d<float> line(position, position + step);
@@ -516,7 +442,11 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     } else {
                         closest = fraction;
                     }
-                } else {
+                    goto tested;
+                }
+                }
+                }
+                {
                     float low, high;
                     if (info->owner) {
                         const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
@@ -549,7 +479,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 normal = Vector3(0.0f, 0.0f, 1.0f);
                     closest = fraction;
                             }
-                        } else if (low > entry) {
+                        } else {
+                        trace(RayTrace<int>::event);
+                        if (low > entry) {
                             if (backHit) {
                                 const float exit = (step * (1.0f - backFraction) + position).Z;
                                 if (low > exit)
@@ -612,6 +544,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         } else {
                             closest = fraction;
                         }
+                        }
                     } else if (backHit) {
                         normal = Vector3(backNormal.x, backNormal.y, 0.0f);
                         const float exit = (step * (1.0f - backFraction) + position).Z;
@@ -629,7 +562,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 normal = Vector3(0.0f, 0.0f, 1.0f);
                     closest = fraction;
                             }
-                        } else if (low == kNoLow || high == kNoHigh) {
+                        } else {
+                        trace(RayTrace<int>::event);
+                        if (low == kNoLow || high == kNoHigh) {
                             if (!PhysicAttributes::IntersectRayCapping(
                                     position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
                                     &fraction, hitPoint, &normal))
@@ -648,6 +583,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         } else {
                             closest = fraction;
                         }
+                        }
                     } else {
                         closest = fraction;
                     }
@@ -660,6 +596,107 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     *hitShape = shapes[i];
             } else {
                 closest = nearest;
+            }
+            } else {
+                float low, high;
+                if (info->owner) {
+                    const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
+                    low = box.MinEdge.Z;
+                    high = box.MaxEdge.Z;
+                } else {
+                    low = info->low;
+                    high = info->high;
+                }
+                if (step.Z > 0.0f) {
+                    if (position.Z + step.Z < low || high < position.Z)
+                        continue;
+                } else {
+                    if (position.Z < low || position.Z + step.Z > high)
+                        continue;
+                }
+                if (shapes[i]->GetBody() && info->owner
+                    && GameObjectManager::isVehicle(info->owner)) {
+                    b2Body* body = shapes[i]->GetBody();
+                    b2CircleShape* front = 0;
+                    b2CircleShape* back = 0;
+                    float circleRadius;
+                    for (b2Shape* shape = body->shapeList; shape; shape = shape->GetNext()) {
+                        if (shape->GetType() == 0) {
+                            circleRadius = static_cast<b2CircleShape*>(shape)->radius;
+                            if (!front)
+                                front = static_cast<b2CircleShape*>(shape);
+                            else
+                                back = static_cast<b2CircleShape*>(shape);
+                        }
+                    }
+                    CollisionHelpers::Capsule2D other(b2Mul(body->xf, front->localPosition),
+                                                      b2Mul(body->xf, back->localPosition),
+                                                      circleRadius);
+                    float otherFraction;
+                    b2Vec2 otherNormal;
+                    if (!CollisionHelpers::intersect(other, capsule, otherFraction, fraction,
+                                                     otherNormal))
+                        continue;
+                    if (fraction < closest) {
+                        closest = fraction;
+                        capsuleObstacle = other;
+                        obstacle = &capsuleObstacle;
+                    }
+                } else if (shapes[i]->GetBody()) {
+                    switch (shapes[i]->GetType()) {
+                    case 1: {
+                    if (!shapes[i]->TestSegment(shapes[i]->GetBody()->xf, &fraction, &frontNormal,
+                                                segment, 1.0f))
+                        continue;
+                    if (info->low == kNoLow) {
+                        if (step.Z * fraction + position.Z
+                            > std::min(std::min(std::min(info->first, info->second), info->third),
+                                       info->fourth))
+                            continue;
+                        if (minBottom < maxTop)
+                            continue;
+                    } else if (info->high == kNoHigh) {
+                        if (step.Z * fraction + position.Z
+                            < std::max(std::max(std::max(info->first, info->second), info->third),
+                                       info->fourth))
+                            continue;
+                        if (maxTop > minBottom)
+                            continue;
+                    } else {
+                        if (fraction < closest) {
+                            closest = fraction;
+                            polygon = shapes[i];
+                            contact = frontNormal;
+                            obstacle = 0;
+                        }
+                        continue;
+                    }
+                    if (fraction < sloped) {
+                        sloped = fraction;
+                        slopedPolygon = shapes[i];
+                        slopedIsTop = info->low == kNoLow;
+                        slopedContact = frontNormal;
+                        obstacle = 0;
+                    }
+                    break;
+                    }
+                    case 0: {
+                    b2CircleShape* shape = static_cast<b2CircleShape*>(shapes[i]);
+                    CollisionHelpers::Circle2D other(b2Mul(shape->GetBody()->xf,
+                                                           shape->localPosition),
+                                                     shape->radius);
+                    b2Vec2 otherNormal;
+                    if (!CollisionHelpers::intersect(other, capsule, fraction, otherNormal))
+                        continue;
+                    if (fraction < closest) {
+                        closest = fraction;
+                        circleObstacle = other;
+                        obstacle = &circleObstacle;
+                    }
+                    break;
+                    }
+                    }
+                }
             }
         }
 
