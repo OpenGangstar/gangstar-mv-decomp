@@ -27997,6 +27997,14 @@
         "_ZN16DestructibleInfo6updateEj": {
           "kind": "code",
           "address": "0x2ac54d"
+        },
+        "_ZN16PhysicAttributesD1Ev": {
+          "kind": "code",
+          "address": "0x2ac2fd"
+        },
+        "_ZN16PhysicAttributesD2Ev": {
+          "kind": "code",
+          "address": "0x2ac425"
         }
       },
       "verification_mode": "miami_tu_v1",

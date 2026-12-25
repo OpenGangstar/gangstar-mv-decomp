@@ -1171,14 +1171,6 @@ public:
     float lowSentinel;         // +204
 };
 
-// STLport vector storage of trivially copied elements.
-template <class T> struct PodVector {
-    PodVector() : start(0), finish(0), endOfStorage(0) {}
-    T* start;
-    T* finish;
-    T* endOfStorage;
-};
-
 // Path search node.
 struct AStarNode {
     AStarNode()
@@ -1197,8 +1189,15 @@ struct AStarNode {
     unsigned short unknown20;     // +20
 };
 
+// A path entry. Its empty destructor keeps the element loop of the path vector's destructor
+// (inferred: the library has no name for it).
+struct PathNode : AStarNode {
+    ~PathNode() {}
+};
+
 class PhysicAttributes {
 public:
+    ~PhysicAttributes();
     PhysicAttributes(int count, b2Body* body, bool pooled);
     // Header inline; retail keeps the WEAK copy at 0x2a2ff0 that GetPathPos calls.
     // `used` keeps GCC from inlining those calls.
@@ -1292,12 +1291,12 @@ public:
     float m_minHeight;          // +0x0c
     float m_maxHeight;          // +0x10
     vector3df m_up;             // +0x14
-    PodVector<b2Body*> m_dynamicBodies; // +0x20
+    GameVectorBase<b2Body*> m_dynamicBodies; // +0x20
     bool m_dirty;               // +0x2c
     PhysicInfo* m_infos;        // +0x30
     int m_infoCount;            // +0x34
     int m_timer;                // +0x38: also the plane ground index
-    PodVector<AStarNode> m_path; // +0x3c
+    GameVector<PathNode> m_path; // +0x3c
     vector3df m_pathTarget;     // +0x48
     int m_pathLength;           // +0x54
 };
@@ -2157,6 +2156,30 @@ float ManagedBroadPhasePair::PointCollisionDistance(vector3df point)
     }
     const vector3df normal = ab.crossProduct(ac).normalize();
     return normal.dotProduct(point - center);
+}
+
+// A pooled instance returns its pool id, destroys the twelve bodies of every info with their
+// user data and frees the info array.
+// The early return makes the compiler emit the member destructors once for each way out.
+PhysicAttributes::~PhysicAttributes()
+{
+    if (m_poolId < 0 || m_poolId >= 50)
+        return;
+    s_PoolID[m_poolId] = 0;
+    for (int i = 0; i < m_infoCount; ++i) {
+        for (int j = 0; j < 12; ++j) {
+            if (m_infos[i].bodies[j]) {
+                Box2DUserInfo* info = static_cast<Box2DUserInfo*>(m_infos[i].bodies[j]->userData);
+                if (info) {
+                    delete info;
+                    m_infos[i].bodies[j]->userData = 0;
+                }
+                s_world->DestroyBody(m_infos[i].bodies[j]);
+                m_infos[i].bodies[j] = 0;
+            }
+        }
+    }
+    cleanPhysicArray(m_infos);
 }
 
 PhysicAttributes::PhysicAttributes(int count, b2Body* body, bool pooled)

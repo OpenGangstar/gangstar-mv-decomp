@@ -1,5 +1,23 @@
 # PhysicAttributes::~PhysicAttributes research
 
+## Update 2026-12-25: matched
+
+Attempt 7 (round 31, r31-w1) matches both destructors, 296 bytes each at 0x2ac2fc (D1) and 0x2ac424 (D2), in the unit `tu-physic-attributes`.
+The only change from attempt 6 is the test of the pool id: `if (m_poolId < 0 || m_poolId >= 50) return;` in front of the body, where
+attempt 6 had the body inside the opposite condition.
+
+**Cause.** The members are destroyed in a cleanup region around the body. A `return` in the body leaves this region with a jump,
+while the end of the body falls out of it, so there are two ways out. When GCC lowers the region (`012t.eh`) it copies a small cleanup for each way out
+instead of sharing it. Both copies of the member destructors reach the register passes; cross jumping then merges their
+equal ends and leaves the two different beginnings. This is the second test of `finish` and `start` at 0x2ac402. The notes below ruled out an early `return`,
+because it is sent to a label in front of the member destructors. That was an assumption, never compiled, and it is wrong.
+
+The vectors of the two members now use the unit's `GameVectorBase` and `GameVector` in place of `PodVector`, which was removed. `PathNode`, the element
+type with an empty destructor, is inferred. GetRandomDestination, which changed by four bytes in attempt 6, stays exact in the present unit.
+Attempts: 7.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive source for `_ZN16PhysicAttributesD1Ev` (0x2ac2fc, 296 bytes) and
 `_ZN16PhysicAttributesD2Ev` (0x2ac424, 296 bytes). The bodies are identical. No credit.
 
