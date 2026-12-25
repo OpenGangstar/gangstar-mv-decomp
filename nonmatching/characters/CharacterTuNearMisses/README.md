@@ -365,3 +365,9 @@ since round 25. Its last difference was the order of seven stack slots, which de
   frequencies change: the `rotate(180, 1)` arm needs 71% or more (ours 50%, because both arms begin with a call and the two predictions cancel), and
   the block that sets `m_rotateDirection` after `unknown1660 >= 180` needs a frequency from 2000 to 3049 (ours 884), so that `if (unknown1664)` is about
   71% true and not 29%. The first would follow if the first block of the `rotate(180, 1)` arm has no call. No source reason was found for the second.
+
+### Round 30: `grabAllInOne` (r30-w2, 1 attempt, total 7, parked)
+
+- The search was written in the function itself: `info = 0`, a loop that sets `info` and breaks, then `if (!info)` with `resize`, `new` and `Construct`. 328 / 332, 199 differing
+  bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
+  The helper form stays the best one (324 / 332, 189 differing).
