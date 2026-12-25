@@ -130,3 +130,19 @@ Next step: find what lowers the flow in point 2, then points 3 to 5 in the same 
 
 Call targets (round 32, `callees.py` on the saved form): 94 in retail, 95 here. `GameObjectManager::isProjectile` is called 3 times in retail and
 4 times here. That is a duplicated block, not a wrong function.
+
+## Round 34 (r34-w7): no attempt used, 11 in total, parked
+
+Attempt 11 was rebuilt unchanged with dumps: 2844 bytes against 2788. The patch applies to commit `d1292551`, not to the present source,
+because `ContactListener::Add` and the class views it shares with this patch are now in the unit. Take only the function, its helpers and
+the views that are still missing.
+
+- **`numContacts` is in the right place** when this function is in the unit: anchor + 36, and the statics of `FillPointsFromZone` start at + 40, as
+  in retail. The function need not match for that. As an uncredited open extra (docs/BUILDING.md) it would release `FillPointsFromZone`, but the
+  rule asks for the retail size, 2788 bytes; this form is 56 bytes too long.
+- The final dump gives the edge from `TestPoint` to the segment test 50 percent (5353 to 2676), because the segment test contains no call. A call at that point
+  would give 29 percent, as point 2 of round 32 asks. The water test as a helper that is still a call when the branches are predicted would do it.
+  The present `isWater` is inlined before that pass. Its three uses here do not keep it out of line, and no larger natural body is known.
+
+Tools checked: aligned listing, call targets, block frequencies of the final dump. No form follows from them. Next step: look for the body of the water test
+in the other functions that contain it (`isIntersectingZ`, `ShouldCollide`), where the same late inlining is suspected.
