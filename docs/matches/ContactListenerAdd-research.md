@@ -1,5 +1,19 @@
 # ContactListener::Add research
 
+## Update 2026-12-25 (round 34): matched
+
+Form 9 below is exact in `src/game/world/PhysicAttributes.cpp` (unit `tu-physic-attributes`, 0x2b2610,
+3244 bytes), together with every other selected function of the unit. No new form was needed.
+
+The unit was blocked by the vtable order in `.data.rel.ro`. `ContactFilter::ShouldCollide` is now
+compiled in its place as an uncredited open extra (`open_extras`). Its body is not matched, but it has
+retail's size (2884 bytes) and is ContactFilter's key function, so all three vtables come out at retail's addresses. The
+vtables of ContactFilter and ContactListener are declared as `comdat_referrers`; the verifier compares their
+words with retail. They now refer to the inline destructors, so the unit's `kept_weak` list was no longer
+allowed and was removed. `CappingCollisionManager::pairExist` stays exact with the final set of declarations.
+
+The patch and the older source are in the history at commit d1292551 (nonmatching/world/).
+
 ## Update 2026-12-25 (round 32): the function is exact, the unit is not
 
 The saved patch now compiles to 3244 of 3244 bytes with 0 differing bytes (relocations masked). It
