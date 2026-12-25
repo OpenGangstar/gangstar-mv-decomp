@@ -63662,7 +63662,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -63831,6 +63831,10 @@
         "_ZN25CCustomBatchGridSceneNode17buildMaterialListEv": {
           "kind": "code",
           "address": "0x2d4415"
+        },
+        "_ZN25CCustomBatchGridSceneNode16updateBillboardsEv": {
+          "kind": "code",
+          "address": "0x2d1085"
         }
       },
       "external_functions": {
@@ -63844,10 +63848,20 @@
           "size": 10,
           "sha256": "d00d4124b1e706841e8cbf6b1b651fb7dd2cebf69b3fdc7247088c54d11f0def"
         },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
         "_Z11CustomAllocjPKcii": {
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
         "_ZN11SSegmentExt7RestoreEv": {
           "address": "0x28ec11",
@@ -63894,11 +63908,6 @@
           "size": 84,
           "sha256": "23033059952d262be12f52edaeb4bcc1c0ab1bb97f140dd2a43b2fa85cae1078"
         },
-        "_ZN25CCustomBatchGridSceneNode16updateBillboardsEv": {
-          "address": "0x2d1085",
-          "size": 1432,
-          "sha256": "ae5bccb42c04d4c9f3cb232474994b4b4160896876fb71d99db5e66ae2bd28f2"
-        },
         "_ZN3glf5Mutex4LockEv": {
           "address": "0x510b9d",
           "size": 10,
@@ -63909,6 +63918,16 @@
           "size": 10,
           "sha256": "8edda6caa1f55be44b38b3e2a2f1810856f2ea43f96ab132c3323b0538ca2e5e"
         },
+        "_ZN3glf5MutexC1Ev": {
+          "address": "0x510c09",
+          "size": 20,
+          "sha256": "e3a032369ad9c4757521a7b1ed8ed808021519dae52c96fdd870ea1a6a86885b"
+        },
+        "_ZN3glf6Thread5SleepEj": {
+          "address": "0x5105f9",
+          "size": 14,
+          "sha256": "93900c93f634a9201b970698dd73f1ed2c795406043ce7029549057d92fedce5"
+        },
         "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
           "address": "0x283bc5",
           "size": 36,
@@ -63918,6 +63937,11 @@
           "address": "0x567a29",
           "size": 76,
           "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
         },
         "_ZN6glitch5scene15CBatchSceneNodeD2Ev": {
           "address": "0x3f2ee1",
@@ -63938,6 +63962,11 @@
           "address": "0x2d32bd",
           "size": 192,
           "sha256": "084031a1519d8c64ceb7f744f084100d42cb3699164a6d9988fff5efe2279a3b"
+        },
+        "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
+          "address": "0x42b531",
+          "size": 118,
+          "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802"
         },
         "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
           "address": "0x56cc2d",
@@ -63984,6 +64013,11 @@
           "size": 180,
           "sha256": "4190ec613e77229d9b13e8a484239fd6cbc1ef408d51d05bc1d20fc75620bcfe"
         },
+        "_ZNSaIPPvE8allocateEjPKv": {
+          "address": "0x2d33cd",
+          "size": 72,
+          "sha256": "4bebb7ee3dd774a3d0c93674f4c0a090db8f1bae1dea6006876bab1e26dbff49"
+        },
         "_ZNSaISt4pairIiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEEE8allocateEjRj": {
           "address": "0x2d345d",
           "size": 80,
@@ -63993,6 +64027,11 @@
           "address": "0x2d35c1",
           "size": 72,
           "sha256": "031abf7b03c81a4d47970c95491715592dceb7ed5a2f7a75f967e4ee9e40a249"
+        },
+        "_ZNSt12__node_alloc11_M_allocateERj": {
+          "address": "0x5a6539",
+          "size": 8,
+          "sha256": "3bc6ddf5c36ecff60bf9a3a26371d8edb8d9e866678fd6fb176b7d0847d161ad"
         },
         "_ZNSt12__node_alloc13_M_deallocateEPvj": {
           "address": "0x5a6345",
@@ -64109,6 +64148,24 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
         "__aeabi_f2iz": {
           "address": "0x27e994",
           "size": 12,
@@ -64132,6 +64189,12 @@
           "size": 12,
           "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
           "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
         },
         "__aeabi_fcmple": {
           "address": "0x27edcc",
@@ -64175,11 +64238,29 @@
           "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
           "plt_got": "0x673d00"
         },
+        "__aeabi_uidiv": {
+          "address": "0x27f060",
+          "size": 12,
+          "sha256": "112a45851f2e6c90016c774d8f074535a0208056f36791ebccd69ff032779977",
+          "plt_got": "0x673fc0"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
+        },
         "ceilf": {
           "address": "0x27e9e8",
           "size": 12,
           "sha256": "54f7bbb35dd6149e257f2beca854acac02efa57379c70c90b76042bf4e3d043d",
           "plt_got": "0x673d98"
+        },
+        "cosf": {
+          "address": "0x27ebf8",
+          "size": 12,
+          "sha256": "b177a72642c0b9f64235e9d98aebab117c8d7c029e9ca18964ab4c2105e4f2ca",
+          "plt_got": "0x673e48"
         },
         "floorf": {
           "address": "0x27f0d8",
@@ -64187,11 +64268,41 @@
           "sha256": "21560392641a6bc53324cdff9c623ed59ad22cfc414c40e0e5deff4dec4c25d2",
           "plt_got": "0x673fe8"
         },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        },
         "memset": {
           "address": "0x27e958",
           "size": 12,
           "plt_got": "0x673d68",
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+        },
+        "sinf": {
+          "address": "0x27ef1c",
+          "size": 12,
+          "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
+          "plt_got": "0x673f54"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
         },
         "strstr": {
           "address": "0x27f00c",
@@ -64203,6 +64314,24 @@
       "external_globals": {
         "_ZN16PhysicAttributes7s_worldE": {
           "got_slot": "0x674e34"
+        },
+        "_ZN3glf5MutexD1Ev": {
+          "got_slot": "0x675c5c"
+        },
+        "_ZNSt5queueIPvSt5dequeIS0_SaIS0_EEED1Ev": {
+          "got_slot": "0x6768f4"
+        },
+        "_ZNSt6vectorIN6glitch4core10position2dIiEE13GameAllocatorIS3_EED1Ev": {
+          "got_slot": "0x675e6c"
+        },
+        "_ZNSt6vectorIN6glitch4core8vector2dIiEE13GameAllocatorIS3_EED1Ev": {
+          "got_slot": "0x674af4"
+        },
+        "_ZNSt6vectorIP14CStreamTexture13GameAllocatorIS1_EED1Ev": {
+          "got_slot": "0x6765c0"
+        },
+        "_ZNSt6vectorIPN6glitch5scene10CBatchMesh8SSegmentE13GameAllocatorIS4_EED1Ev": {
+          "got_slot": "0x67600c"
         },
         "_ZTT25CCustomBatchGridSceneNode": {
           "got_slot": "0x675418"
@@ -64225,6 +64354,15 @@
         "_ZTVN6glitch17IReferenceCountedE": {
           "got_slot": "0x675ab4"
         },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        },
+        "cellToDelete": {
+          "got_slot": "0x674604"
+        },
+        "cellToProcess": {
+          "got_slot": "0x6766d8"
+        },
         "gCollisionSegmentHandles": {
           "got_slot": "0x6764c4"
         },
@@ -64237,11 +64375,20 @@
         "g_collisionIterations": {
           "got_slot": "0x6771f4"
         },
+        "g_collisionsWaiting": {
+          "got_slot": "0x67513c"
+        },
         "g_createCollisions": {
           "got_slot": "0x675a18"
         },
+        "g_createdCollisions": {
+          "got_slot": "0x675e44"
+        },
         "g_criticalCollisions": {
           "got_slot": "0x674920"
+        },
+        "g_forceStreamingSleep": {
+          "got_slot": "0x676590"
         },
         "g_removedCollisionSegmentHandles": {
           "got_slot": "0x6742d8"
@@ -64294,6 +64441,35 @@
           "retail_name": "_ZNSt6vectorIN6glitch4core10position2dIiEE13GameAllocatorIS3_EE22_M_insert_overflow_auxEPS3_RKS3_RKSt12__false_typejb.clone.12",
           "address": "0x2cf525",
           "size": 264
+        },
+        "_ZSt23initializeEmptyDequeMapPSt5dequeIPvSaIS0_EE": {
+          "retail_name": "_ZN9stlp_priv11_Deque_baseIPvSaIS1_EE17_M_initialize_mapEj.clone.15",
+          "address": "0x2d3415",
+          "size": 70,
+          "padding": "c046",
+          "verified": {
+            "sha256": "3cfeac87031ccdba053ee9e46de6347d12f1cead05ee64f7c7439ebd62331915",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "_Z17allocateDequeNodePj": {
+          "retail_name": "_ZNSaIPvE8allocateEjPKv.clone.17",
+          "address": "0x2cf62d",
+          "size": 18,
+          "padding": "c046",
+          "verified": {
+            "sha256": "f854513dc8bb0421620d6e5df4aae678ed37f7342c8c707abdf3515f6fd01d67",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "_Z25insertVertexIndexOverflowPSt6vectorI21SCollisionVertexIndex13GameAllocatorIS0_EEPS0_RKS0_": {
+          "retail_name": "_ZNSt6vectorI21SCollisionVertexIndex13GameAllocatorIS0_EE22_M_insert_overflow_auxEPS0_RKS0_RKSt12__false_typejb.clone.21",
+          "address": "0x2cf859",
+          "size": 196,
+          "verified": {
+            "sha256": "9924b120de08abb4a1a9939fec3886bc240b8cee68dbab580a2a474486011fce",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       },
       "discarded_definitions": [
@@ -64307,6 +64483,8 @@
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD1Ev"
       ],
       "extra_definitions": [
+        "_Z32CreateCollisionCallbackWithSleepiPvS_",
+        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene10ISceneNodeE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene14IMeshSceneNodeE",
@@ -64319,6 +64497,26 @@
         "_ZTVN25CCustomBatchGridSceneNode9SToDeleteE"
       ],
       "comdat_referrers": {
+        "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE": {
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9",
+          "sha256": "3bbb322a49158e616f792afe6d48863a6ea08cb6ea6b2e0a64d8ecec6ead2133"
+        },
+        "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene10ISceneNodeE": {
+          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
+          "sha256": "e20304d074dba1a84c6f1b7c7bfa69acd729fc4fd771fef721b98a9321681af6"
+        },
+        "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene14IMeshSceneNodeE": {
+          "relocations_sha256": "e0c9fc2172fce07e728bd550b031750e9c265bb45d8a0011adc8f6363f0fb58a",
+          "sha256": "92e8d4bee760014b8180f9c1604c1338f40863c4f557df4bf9ec6c01aea61585"
+        },
+        "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene15CBatchSceneNodeE": {
+          "relocations_sha256": "d6a0e8e8362e0c1c57bd3126eb5213dcb865a1f60ebafe3c54fabc876bc48426",
+          "sha256": "b5c559a4669e8eb4b4e4185ea838e6ad8930bb101f7aef0aacf0e40ca00064d6"
+        },
+        "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene23CBatchGridSceneNodeTmplINS1_15CBatchSceneNodeENS1_10CBatchMeshEEE": {
+          "relocations_sha256": "d6a0e8e8362e0c1c57bd3126eb5213dcb865a1f60ebafe3c54fabc876bc48426",
+          "sha256": "187f0f9389b4d69c5f31b974faa44b4d4e330601292b1d8698eb3d8b253afc92"
+        },
         "_ZTT25CCustomBatchGridSceneNode": {
           "relocations_sha256": "89d6a0ec7ef114c877dc3ad5edecbe3bb01605c7d400e0bc1bb437e73806bb89",
           "sha256": "76eb476687f4b7a9c3dacd9a817944a6a1e4aa5f9c4500e036c07be0446f05a5"
@@ -64346,25 +64544,132 @@
           "size": 88,
           "sha256": "adf1613dfdbf7c1b26cc24c86b9babca1f02f4bf23f8e68a1ee5f9773ed2af1c"
         },
-        ".rodata._ZL10kAtlasName": {
+        ".rodata": {
           "address": "0x5bb04c",
           "size": 8,
           "sha256": "20561db210257458578da3bfa53e95416abbfa0fadecda5d2026d62261c17acc"
         }
       },
       "local_data": {
-        ".bss._ZZN25CCustomBatchGridSceneNode16CreateCollisionsERKN6glitch4core8vector3dIfEES5_S5_bPvPSt6vectorIP6b2Body13GameAllocatorIS9_EES5_ibE5count": {
+        ".bss": {
           "address": "0xaa54ec",
-          "size": 4,
+          "size": 380,
           "kind": "bss",
           "objects": [
             [
               0,
               4,
               "_ZZN25CCustomBatchGridSceneNode16CreateCollisionsERKN6glitch4core8vector3dIfEES5_S5_bPvPSt6vectorIP6b2Body13GameAllocatorIS9_EES5_ibE5count"
+            ],
+            [
+              4,
+              4,
+              "_ZZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEEE8countcol"
+            ],
+            [
+              8,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              20,
+              4,
+              "_ZZ32CreateCollisionCallbackWithSleepiPvS_E5count"
+            ],
+            [
+              24,
+              40,
+              "gCollisionSegmentHandles",
+              "global"
+            ],
+            [
+              64,
+              40,
+              "g_collisionsWaiting",
+              "global"
+            ],
+            [
+              104,
+              40,
+              "g_createdCollisions",
+              "global"
+            ],
+            [
+              144,
+              48,
+              "gMutexCreateCollision",
+              "global"
+            ],
+            [
+              192,
+              40,
+              "g_removedCollisionSegmentHandles",
+              "global"
+            ],
+            [
+              232,
+              48,
+              "g_MutexRemovedCollision",
+              "global"
+            ],
+            [
+              280,
+              12,
+              "cellToProcess",
+              "global"
+            ],
+            [
+              292,
+              12,
+              "cellToDelete",
+              "global"
+            ],
+            [
+              304,
+              12,
+              "segmentToProcess",
+              "global"
+            ],
+            [
+              316,
+              12,
+              "safeTextures",
+              "global"
+            ],
+            [
+              328,
+              12,
+              "newSafeCells",
+              "global"
+            ],
+            [
+              340,
+              40,
+              "g_criticalCollisions",
+              "global"
             ]
           ]
         }
+      },
+      "static_initializer": {
+        "address": "0x2d41ad",
+        "size": 476,
+        "sha256": "d592f8d343c391ff2d44a6be57af9ceb198062f8214380271af872827d0d3c00"
+      },
+      "open_extras": {
+        "_Z32CreateCollisionCallbackWithSleepiPvS_": [
+          "_ZN3glf6Thread5SleepEj",
+          "g_forceStreamingSleep"
+        ],
+        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE": [
+          "__aeabi_d2f",
+          "__aeabi_f2d",
+          "__aeabi_fcmpgt",
+          "__aeabi_uidiv",
+          "memmove",
+          "sqrt",
+          "sqrtf"
+        ]
       }
     },
     "tu-c-stream-texture-manager": {

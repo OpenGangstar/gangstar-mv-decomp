@@ -54,7 +54,7 @@ quad checks, as `break` does in attempts 2 and 4.
 ## For other functions of this unit
 
 - This function inlines `IBuffer::unmap` twice, so it is a second user of the kind that
-  BatchGridUpdateBillboards.md asks for.
+  docs/matches/UpdateBillboards-research.md asks for.
 - It owns `countcol`, which CreateCollisionCallbackWithSleep (0x2d65f4) needs in the unit's
   .bss before its own static.
 
@@ -86,7 +86,7 @@ branches inside the function.
 Still 4 of 6 attempts. No form was found that keeps the `break` and stops DOM from threading the outer test, so
 nothing was compiled for this function.
 
-- As the second user of `IBuffer::unmap` it confirms the cause named in BatchGridUpdateBillboards.md.
+- As the second user of `IBuffer::unmap` it confirms the cause named in docs/matches/UpdateBillboards-research.md.
 - The static initializer (0x2d41ac) and the matched functions need this function at retail's size (4840 bytes) before
   `countcol` can stand in the unit's `.bss`. See BatchGridStaticInitializer.md.
 
@@ -261,3 +261,26 @@ Attempt 19 is kept as `BatchGridCreateCollisionsList-form19.patch`, a change to 
 `countcol` at offset 4 of the section anchor. As an open extra of `tu-batch-grid` it could unblock updateBillboards (0x2d1084), CreateCollisionCallbackWithSleep (0x2d65f4) and the static initializer
 (0x2d41ac). This was not tried in round 34: the six attempts were used, and compiling an earlier form again counts as one. The size has to be checked again
 in today's unit, whose class views differ from those of the copy.
+
+## Open extra in `tu-batch-grid` (r34-w1, 2026-12-25): no attempt, still twenty-two in total
+
+Form 19 now stands in `src/game/rendering/CCustomBatchGridSceneNode.cpp` at the function's retail place, as an open extra. It does not match and earns no credit. The saved source
+in this folder is still attempt 22, which is the start for further work on the function itself.
+
+In today's unit form 19 has 4832 bytes instead of 4840. The final GIMPLE is the same as in the old copy; two values change places between r8 and sl. The RTL pass
+gcse1 walks its expression table in the order of the hash buckets, and `i + 1` now comes before `ivtmp + 6`. The bucket contains the register number, and the number of
+`ivtmp` is 7 lower than in the old copy, because ivopts reserves registers for each multiplication cost that it looks up for the first time, and other functions of the
+unit now do that first. A register number at least 5 higher restores the old order.
+
+Two compiles were made that only try to restore the size, of the six allowed:
+
+| Compile | Change to form 19 | Size |
+|---|---|---|
+| 1 | the four `getLength()` calls written out as `sqrt` of `getLengthSQ()` | 4832 |
+| 2 | one variable `value` for `side`, `scale` and `angle`, and one `k` for both loops (compile 1 undone) | 4840 |
+
+In compile 2 each reuse of a variable gives one more register with a number below that of `ivtmp`, five in all. The two shared variables are not derived from
+the listing. Do not take them as evidence for the retail source.
+
+Of the bindings that it uses, only `__aeabi_uidiv`, `__aeabi_f2d`,
+`__aeabi_d2f`, `__aeabi_fcmpgt`, `memmove`, `sqrt` and `sqrtf` have no proven user in the unit; they are listed in `open_extras`.

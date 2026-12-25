@@ -10,7 +10,11 @@
 //
 // The retail-WEAK copies that no matched code of this file references are selected
 // too: the IViewCallback, SToProcess and SToDelete destructors, in and out through their weak
-// vtables (declared COMDAT referrers). Their D2s are discarded. Not selected here: the large unmatched members (billboards).
+// vtables (declared COMDAT referrers). Their D2s are discarded.
+//
+// CreateCollisionsList is NOT matched and earns no credit. It stands here as an open extra, for
+// updateBillboards, CreateCollisionCallbackWithSleep and the static initializer; see the comment on it.
+// The unit has one .bss with one section anchor, as in retail, so it needs -fno-data-sections.
 //
 // onRegisterSceneNode is the key function, so this file emits the class's vtable, VTT and
 // construction vtables (uncredited; the linked vtable and VTT equal retail). They hold the weak
@@ -35,9 +39,16 @@ void operator delete(void*) throw();
 void GlitchFree(void* pointer);
 extern "C" float ceilf(float value);
 extern "C" float floorf(float value);
+extern "C" float cosf(float value);
+extern "C" float sinf(float value);
+extern "C" float acosf(float value);
+extern "C" float sqrtf(float value);
+extern "C" double sqrt(double value);
+extern "C" void* memmove(void* target, const void* source, __SIZE_TYPE__ size);
 extern "C" char* strstr(const char* text, const char* pattern);
 extern "C" void* memset(void* destination, int value, __SIZE_TYPE__ size);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
+void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 inline void* operator new(__SIZE_TYPE__ size, const char* file, int line, int category)
 {
@@ -55,10 +66,29 @@ enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
 }
 
 namespace core {
+template <class T>
+inline const T& min_(const T& a, const T& b)
+{
+    return a < b ? a : b;
+}
+
+template <class T>
+inline const T& max_(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <class T>
+inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
+
 template <typename T>
 struct vector2d {
     vector2d(T x, T y) : X(x), Y(y) {}
     vector2d(const vector2d<T>& other) : X(other.X), Y(other.Y) {}
+    T getLengthSQ() const { return X * X + Y * Y; }
     T X;
     T Y;
 };
@@ -79,6 +109,7 @@ struct dimension2d {
 
 template <typename T>
 struct vector3d {
+    vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     vector3d<T>& operator=(const vector3d<T>& other)
@@ -88,6 +119,7 @@ struct vector3d {
         Z = other.Z;
         return *this;
     }
+    bool operator==(const vector3d<T>& other) const { return X == other.X && Y == other.Y && Z == other.Z; }
     bool operator!=(const vector3d<T>& other) const { return X != other.X || Y != other.Y || Z != other.Z; }
     vector3d<T> operator+(const vector3d<T>& other) const
     {
@@ -97,6 +129,8 @@ struct vector3d {
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
+    vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     bool operator<=(const vector3d<T>& other) const
     {
         return X <= other.X && Y <= other.Y && Z <= other.Z;
@@ -105,10 +139,23 @@ struct vector3d {
     {
         return X >= other.X && Y >= other.Y && Z >= other.Z;
     }
+    T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
+    // The Miami fork's cross product operand order (see PhysicAttributes.cpp).
+    vector3d<T> crossProduct(const vector3d<T>& other) const
+    {
+        return vector3d<T>(-other.Y * Z + other.Z * Y,
+                           -other.Z * X + Z * other.X,
+                           Y * -other.X + other.Y * X);
+    }
+    vector3d<T>& normalize();
     T X;
     T Y;
     T Z;
 };
+
+typedef vector3d<float> vector3df;
 
 template <typename T>
 struct aabbox3d {
@@ -118,6 +165,7 @@ struct aabbox3d {
     {
         return MinEdge <= other.MaxEdge && MaxEdge >= other.MinEdge;
     }
+    vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
 };
@@ -165,10 +213,12 @@ class CMaterial;
 class IVideoDriver;
 
 enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
+enum E_BUFFER_MAP_ACCESS { EBMA_READ_WRITE = 5 };
 
 class IBuffer : public IReferenceCounted {
 public:
     void* map(E_BUFFER_READ_MAP_ACCESS access) const;
+    void* map(E_BUFFER_MAP_ACCESS access);
     void unmap() const
     {
         IBuffer* self = const_cast<IBuffer*>(this);
@@ -201,6 +251,26 @@ struct SVertexStream {
     unsigned int offset;                       // +4
     unsigned char unknown8[6];
     unsigned short stride;                     // +14
+
+    // The mapped vertices of a stream, for the lifetime of the object.
+    struct SMapPositions {
+        explicit SMapPositions(const SVertexStream& target)
+            : stream(&target), data(static_cast<char*>(target.buffer->map(EBMA_READ_WRITE)) + target.offset)
+        {
+        }
+        ~SMapPositions()
+        {
+            if (data)
+                stream->buffer->unmap();
+        }
+        core::vector3d<float>& operator[](unsigned int index) const
+        {
+            return *reinterpret_cast<core::vector3d<float>*>(data + index * stream->stride);
+        }
+
+        const SVertexStream* stream;
+        char* data;
+    };
 };
 
 // The stream records follow this header, the position stream first.
@@ -208,10 +278,26 @@ struct SVertexStreams {
     const SVertexStream* getPositionStream() const { return reinterpret_cast<const SVertexStream*>(this + 1); }
     unsigned char unknown0[20];
 };
+
+struct CPrimitiveStream {
+    IBuffer* indexBuffer;                      // +0
+    unsigned int indexOffset;                  // +4
+    unsigned char unknown8[4];
+    unsigned int firstVertex;                  // +12
+};
 }
 
 namespace core {
 template <typename T> class CMatrix4 {
+public:
+    void transformVect(vector3d<T>& out, const vector3d<T>& in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8] + M[12];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9] + M[13];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
+    }
+
+private:
     T M[16];
     bool definitelyIdentityMatrix;
 };
@@ -343,6 +429,11 @@ public:
         if (px)
             px->grab();
     }
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            px->grab();
+    }
     ~intrusive_ptr()
     {
         if (px)
@@ -440,6 +531,12 @@ public:
     virtual void* getMesh() const = 0;
 };
 
+// The source geometry of a compiled batch segment.
+struct SCompileInfo {
+    const video::SVertexStreams* vertexStreams;   // +0
+    const video::CPrimitiveStream* primitives;    // +4
+};
+
 class IMesh : public IReferenceCounted {
 public:
     virtual void slot3(); virtual void slot4(); virtual void slot5();                  // placeholders
@@ -463,11 +560,14 @@ public:
         int index;                             // +4
         unsigned char unknown8[4];
         core::aabbox3d<float>* bounds;         // +12
-        unsigned char unknown16[16];
+        unsigned int firstIndex;               // +16
+        unsigned int endIndex;                 // +20
+        unsigned char unknown24[8];
         bool active;                           // +32
         unsigned char unknown33[3];
         unsigned short firstVertex;            // +36
-        unsigned char unknown38[6];
+        unsigned short lastVertex;             // +38
+        unsigned char unknown40[4];
         SSegmentExt* ext;                      // +44
     };
 
@@ -490,6 +590,11 @@ public:
         // The named offset makes GCC load the segment array last, as createCollisions does.
         const int offset = (groups[range.group].firstSegment + range.index) * segmentStride;
         return reinterpret_cast<SSegment*>(segments + offset);
+    }
+
+    boost::intrusive_ptr<CMeshBuffer> getMeshBuffer(int group) const
+    {
+        return boost::intrusive_ptr<CMeshBuffer>(groups[group].meshBuffer);
     }
 
     char* segments;                            // +8
@@ -535,7 +640,7 @@ public:
                                const boost::intrusive_ptr<const video::IBuffer>&);
 
     unsigned char unknown4[0x12c - 4];
-    CBatchMesh* m_segments;                    // +0x12c
+    boost::intrusive_ptr<CBatchMesh> m_segments;   // +0x12c
     unsigned char unknown130[0x15c - 0x130];
     core::dimension2d<unsigned int> gridSize;  // +0x15c
     unsigned char unknown164[0x170 - 0x164];
@@ -594,6 +699,7 @@ public:
 
 class __node_alloc {
 public:
+    static void* _M_allocate(unsigned int& bytes);
     static void _M_deallocate(void* pointer, unsigned int bytes);
 };
 
@@ -858,6 +964,7 @@ public:
 // A deque iterator; a node holds 32 pointers.
 template <class T>
 struct _Deque_iterator {
+    _Deque_iterator() : cur(0), first(0), last(0), node(0) {}
     _Deque_iterator(const _Deque_iterator& other)
         : cur(other.cur), first(other.first), last(other.last), node(other.node) {}
     int operator-(const _Deque_iterator& other) const
@@ -877,8 +984,15 @@ struct _Deque_iterator {
     T** node;  // +12
 };
 
-template <class T, class A = allocator<T> > class deque {
+template <class T, class A = allocator<T> > class deque;
+
+// Stands in for the retail clone of _Deque_base<void*>::_M_initialize_map, GCC's IPA
+// specialisation with the element count 0 folded in.
+void initializeEmptyDequeMap(deque<void*, allocator<void*> >* values);
+
+template <class T, class A> class deque {
 public:
+    deque() : start(), finish(), map(0), mapSize(0) { initializeEmptyDequeMap(this); }
     typedef _Deque_iterator<T> iterator;
     iterator begin() const { return start; }
     iterator end() const { return finish; }
@@ -910,9 +1024,10 @@ public:
     }
     void _M_push_back_aux_v(const T& value);
 
-private:
-    iterator start;   // +0
-    iterator finish;  // +16
+    iterator start;        // +0
+    iterator finish;       // +16
+    T** map;               // +32
+    unsigned int mapSize;  // +36
 };
 
 template <class T1, class T2>
@@ -929,6 +1044,8 @@ template <class T> struct less {
 
 template <class T, class C = deque<T> > class queue {
 public:
+    queue() : c() {}
+    ~queue();
     unsigned int size() const { return c.size(); }
     T& front() { return c.front(); }
     void push(const T& value) { c.push_back(value); }
@@ -1039,6 +1156,7 @@ public:
 
 typedef std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> > TextureVector;
 typedef std::vector<glitch::core::position2d<int>, GameAllocator<glitch::core::position2d<int> > > SafeCellVector;
+typedef std::vector<glitch::core::vector2d<int>, GameAllocator<glitch::core::vector2d<int> > > CellVector;
 
 namespace std {
 template <>
@@ -1098,6 +1216,44 @@ class CStreamTextureManager {
 public:
     static CStreamTextureManager* Get();
     StreamTextureVector& getTexturesToStream();
+};
+
+// The active camera, through the application's scene manager.
+class CameraNode {
+public:
+#define SLOTS8(n) virtual void c##n##0(); virtual void c##n##1(); virtual void c##n##2(); virtual void c##n##3(); \
+    virtual void c##n##4(); virtual void c##n##5(); virtual void c##n##6(); virtual void c##n##7();
+    SLOTS8(0) SLOTS8(1) SLOTS8(2) SLOTS8(3) SLOTS8(4)
+    virtual const glitch::core::vector3d<float>& getPosition() const;   // slot 40
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47();
+    SLOTS8(6) SLOTS8(7)
+    virtual void slot64(); virtual void slot65();
+    virtual const glitch::core::vector3d<float>& getTarget() const;     // slot 66
+    virtual void slot67(); virtual void slot68(); virtual void slot69(); virtual void slot70();
+    virtual void slot71();
+    virtual float getFarValue() const;                                  // slot 72
+#undef SLOTS8
+};
+
+struct SceneManagerView {
+    unsigned char unknown0[0xe4];
+    CameraNode* activeCamera;                  // +0xe4
+};
+
+struct DeviceView {
+    unsigned char unknown0[0x1c];
+    SceneManagerView* sceneManager;            // +0x1c
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    CameraNode* getActiveCamera() const { return device->sceneManager->activeCamera; }
+
+private:
+    unsigned char unknown0[0x179bc];
+    DeviceView* device;                        // +0x179bc
 };
 
 struct b2Vec2 {
@@ -1263,6 +1419,72 @@ inline const T& min(const T& a, const T& b)
 }
 }
 
+// The vertices of one collision triangle or quad (0xFFFF for no fourth one), relative to
+// the first vertex of its segment. The declared destructor makes the class non-POD, so
+// copies move its 9 data bytes only.
+struct SCollisionVertexIndex {
+    SCollisionVertexIndex(unsigned short a, unsigned short b, unsigned short c, unsigned short d, bool up)
+    {
+        indices[0] = a;
+        indices[1] = b;
+        indices[2] = c;
+        indices[3] = d;
+        facesUp = up;
+    }
+    ~SCollisionVertexIndex() {}
+    unsigned short indices[4];                 // +0
+    bool facesUp;                              // +8
+};
+
+typedef std::vector<SCollisionVertexIndex, GameAllocator<SCollisionVertexIndex> > CollisionVertexIndexVector;
+typedef std::vector<int, GameAllocator<int> > TriangleVector;
+
+// Stands in for the retail clone of CollisionVertexIndexVector::_M_insert_overflow_aux,
+// GCC's IPA specialisation with one element at the end folded in.
+void insertVertexIndexOverflow(CollisionVertexIndexVector* list, SCollisionVertexIndex* position,
+                               const SCollisionVertexIndex& value);
+
+namespace std {
+template <>
+inline void vector<SCollisionVertexIndex, GameAllocator<SCollisionVertexIndex> >::push_back(
+    const SCollisionVertexIndex& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        new (_M_finish) SCollisionVertexIndex(value);
+        ++_M_finish;
+    } else {
+        insertVertexIndexOverflow(this, _M_finish, value);
+    }
+}
+
+inline void* copyTrivial(const void* first, const void* last, void* result)
+{
+    const unsigned int bytes = (const char*)last - (const char*)first;
+    return bytes ? (char*)memmove(result, first, bytes) + bytes : result;
+}
+
+// STLport's growth of a vector of trivial elements, by one element at the end.
+template <>
+inline void vector<int, GameAllocator<int> >::push_back(const int& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        *_M_finish = value;
+        ++_M_finish;
+    } else {
+        const unsigned int oldSize = size();
+        const unsigned int length = oldSize + max(oldSize, 1u);
+        int* newStart = static_cast<int*>(CustomAlloc(length * sizeof(int)));
+        int* newFinish = static_cast<int*>(copyTrivial(_M_start, _M_finish, newStart));
+        *newFinish = value;
+        ++newFinish;
+        CustomFree(_M_start, 0);
+        _M_start = newStart;
+        _M_finish = newFinish;
+        _M_end_of_storage = newStart + length;
+    }
+}
+}
+
 // A pooled Box2D body definition and the bodies built from it.
 struct CollisionBodyDef {
     BodyVector bodies;                         // +0
@@ -1272,11 +1494,6 @@ struct CollisionBodyDef {
 
 // The collision types 2, 3 and 5 are restored after their bodies are rebuilt; types
 // 6, 9 and 10 build one body per triangle.
-struct CollisionTriangle {
-    unsigned short indices[4];                 // the last is 0xffff for a triangle
-    bool oneSided;                             // +8
-};
-
 struct SSegmentExt {
     void Restore();
     short getType() const { return type; }
@@ -1290,7 +1507,7 @@ struct SSegmentExt {
     short type;                                // +0
     unsigned short flags;                      // +2
     CollisionBodyDef* body;                    // +4
-    std::vector<CollisionTriangle> triangles;  // +8
+    CollisionVertexIndexVector vertexIndices;  // +8
 };
 
 typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >
@@ -1323,6 +1540,7 @@ struct SSegmentRange {
 
 extern SegmentList segmentToProcess;
 extern bool g_createCollisions;
+extern bool g_forceStreamingSleep;
 extern std::queue<void*> gCollisionSegmentHandles;
 extern std::queue<void*> g_criticalCollisions;
 extern std::queue<void*> g_removedCollisionSegmentHandles;
@@ -1330,8 +1548,18 @@ extern std::queue<void*> g_removedCollisionSegmentHandles;
 namespace glf {
 class Mutex {
 public:
+    Mutex();
+    ~Mutex();
     void Lock();
     void Unlock();
+
+private:
+    unsigned char data[48];
+};
+
+class Thread {
+public:
+    static void Sleep(unsigned int milliseconds);
 };
 }
 
@@ -1481,6 +1709,9 @@ public:
     bool doStream(glitch::scene::CBatchMesh::SSegment* segment);
     bool doRelease(void* segment) const;
     void CreateCollisions(void* segment);
+    static void CreateCollisionsList(const glitch::scene::SCompileInfo& info,
+                                     glitch::scene::CBatchMesh::SSegment* segment, SSegmentExt* ext,
+                                     const glitch::core::CMatrix4<float>& transform);
     static void CreateCollisions(const glitch::core::vector3d<float>& a, const glitch::core::vector3d<float>& b,
                                  const glitch::core::vector3d<float>& c, bool oneSided, void* data,
                                  BodyVector* bodies, const glitch::core::vector3d<float>& d, int triangle,
@@ -1573,6 +1804,32 @@ inline void vector<MaterialRef>::_M_insert_overflow_aux(MaterialRef* position, c
 }
 }
 
+// The destructors of the file's vectors stay out of line: retail refers to weak copies of other files.
+extern template std::vector<glitch::core::vector2d<int>, GameAllocator<glitch::core::vector2d<int> > >::~vector();
+extern template std::vector<glitch::scene::CBatchMesh::SSegment*,
+                            GameAllocator<glitch::scene::CBatchMesh::SSegment*> >::~vector();
+extern template std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> >::~vector();
+extern template std::vector<glitch::core::position2d<int>, GameAllocator<glitch::core::position2d<int> > >::~vector();
+
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+std::queue<void*> gCollisionSegmentHandles;
+std::queue<void*> g_collisionsWaiting;
+std::queue<void*> g_createdCollisions;
+glf::Mutex gMutexCreateCollision;
+std::queue<void*> g_removedCollisionSegmentHandles;
+glf::Mutex g_MutexRemovedCollision;
+CellVector cellToProcess;
+CellVector cellToDelete;
+SegmentList segmentToProcess;
+TextureVector safeTextures;
+SafeCellVector newSafeCells;
+std::queue<void*> g_criticalCollisions;
+
 // Uncredited stand-in (local_extras) for the growth clone of newSafeCells. The retail body is not
 // reproduced.
 void insertSafeCellOverflow(glitch::core::position2d<int>*, const glitch::core::position2d<int>&, unsigned int, bool)
@@ -1607,6 +1864,32 @@ void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment
     } else {
         list->_M_fill_insert(finish, 0, value);
     }
+}
+
+void insertVertexIndexOverflow(CollisionVertexIndexVector* list, SCollisionVertexIndex* position,
+                               const SCollisionVertexIndex& value)
+{
+    const unsigned int oldSize = list->_M_finish - list->_M_start;
+    const unsigned int length = oldSize + std::max(oldSize, 1u);
+    SCollisionVertexIndex* newStart =
+        static_cast<SCollisionVertexIndex*>(CustomAlloc(length * sizeof(SCollisionVertexIndex)));
+    SCollisionVertexIndex* newFinish = newStart;
+    const SCollisionVertexIndex* source = list->_M_start;
+    for (int count = position - source; count > 0; --count) {
+        new (newFinish) SCollisionVertexIndex(*source);
+        ++source;
+        ++newFinish;
+    }
+    new (newFinish) SCollisionVertexIndex(value);
+    ++newFinish;
+    for (SCollisionVertexIndex* p = list->_M_finish; p != list->_M_start;) {
+        --p;
+        p->~SCollisionVertexIndex();
+    }
+    CustomFree(list->_M_start, 0);
+    list->_M_start = newStart;
+    list->_M_finish = newFinish;
+    list->_M_end_of_storage = newStart + length;
 }
 
 // Builds the static body of one collision triangle, or of a quad when d is not zero. The
@@ -1675,12 +1958,338 @@ void CCustomBatchGridSceneNode::CreateCollisions(const glitch::core::vector3d<fl
     bodies->push_back(body);
 }
 
+// Applies the two rows of a flat rotation and translation to a point.
+inline void transformPoint(glitch::core::vector3d<float>& point, float xx, float xy, float moveX, float yx,
+                           float yy, float moveY)
+{
+    const float x = point.X;
+    const float y = point.Y;
+    point.X = xx * x + xy * y + moveX;
+    point.Y = yx * x + yy * y + moveY;
+}
+
+// Turns each billboard of the loaded cells about the vertical axis through its centre
+// until it faces the camera direction. Billboards behind the camera or too far away, and
+// those less than 0.01 rad off, stay as they are.
+void CCustomBatchGridSceneNode::updateBillboards()
+{
+    typedef glitch::core::vector3d<float> vector3df;
+    if (!Application::GetInstance()->getActiveCamera())
+        return;
+    if (cellSegments.size() == 0)
+        return;
+
+    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(m_segments);
+    vector3df normal;
+    float c;
+    float s;
+    const vector3df position = Application::GetInstance()->getActiveCamera()->getPosition();
+    vector3df direction = Application::GetInstance()->getActiveCamera()->getTarget() - position;
+    direction.Z = 0.0f;
+    direction.normalize();
+    const float farValue = Application::GetInstance()->getActiveCamera()->getFarValue();
+    const float maxDistance = farValue * (farValue * 1.5f);
+
+    for (unsigned int i = 0; i < cellSegments.size(); ++i) {
+        for (unsigned int j = 0; j < cellSegments[i].size(); ++j) {
+            glitch::scene::CBatchMesh::SSegment* segment = cellSegments[i][j];
+            glitch::scene::CBatchMesh::SSegment* source =
+                mesh->getSourceSegment(reinterpret_cast<void*>(segment->index));
+            boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer =
+                mesh->getMeshBuffer(source->reference->ranges[source->index].group);
+            const vector3df center = segment->bounds->getCenter();
+            const unsigned short first = segment->firstVertex;
+            const unsigned short last = segment->lastVertex;
+
+            const glitch::core::vector2d<float> offset(center.X - position.X, center.Y - position.Y);
+            if (offset.getLengthSQ() >= maxDistance)
+                continue;
+            if (offset.X * direction.X + offset.Y * direction.Y < 0.0f)
+                continue;
+
+            glitch::video::SVertexStream::SMapPositions vertices(*buffer->vertexStreams->getPositionStream());
+            const vector3df a = vertices[first] - vertices[first + 1];
+            const vector3df b = vertices[first + 2] - vertices[first + 1];
+            normal = -b.crossProduct(a);
+            normal.Z = 0.0f;
+            normal.normalize();
+
+            float angle = acosf(glitch::core::clamp(direction.dotProduct(normal), -1.0f, 1.0f));
+            if (__builtin_fabsf(angle) < 0.01f)
+                continue;
+            if (-normal.Y * direction.X + normal.X * direction.Y + 0.0f * direction.Z < 0.0f)
+                angle = -angle;
+
+            c = cosf(angle);
+            s = sinf(angle);
+            const float minusS = -s;
+            const float moveX = center.X - c * center.X + s * center.Y - 0.0f * center.Z;
+            const float moveY = center.Y - s * center.X - c * center.Y - 0.0f * center.Z;
+            for (int vertex = first; vertex < last; ++vertex)
+                transformPoint(vertices[vertex], c, minusS, moveX, s, c, moveY);
+        }
+    }
+}
+
+// Keeps the index buffer of a primitive stream mapped for reading.
+class MappedIndices {
+public:
+    explicit MappedIndices(const glitch::video::CPrimitiveStream& stream)
+        : stream(stream),
+          data(reinterpret_cast<const unsigned short*>(
+              static_cast<const char*>(stream.indexBuffer->map(glitch::video::EBRMA_READ)) + stream.indexOffset))
+    {
+    }
+    ~MappedIndices()
+    {
+        if (data)
+            stream.indexBuffer->unmap();
+    }
+    const unsigned short& operator[](int index) const { return data[index]; }
+
+private:
+    const glitch::video::CPrimitiveStream& stream;
+    const unsigned short* data;
+};
+
+// Keeps the position stream of a mesh mapped for reading.
+class MappedPositions {
+public:
+    explicit MappedPositions(const glitch::video::SVertexStreams* streams)
+        : streams(streams), stream(*streams->getPositionStream()),
+          data(static_cast<const char*>(stream.buffer->map(glitch::video::EBRMA_READ)) + stream.offset)
+    {
+    }
+    ~MappedPositions()
+    {
+        if (data)
+            streams->getPositionStream()->buffer->unmap();
+    }
+    const glitch::core::vector3df& operator[](unsigned int index) const
+    {
+        return *reinterpret_cast<const glitch::core::vector3df*>(data + stream.stride * index);
+    }
+
+private:
+    const glitch::video::SVertexStreams* streams;
+    const glitch::video::SVertexStream& stream;
+    const char* data;
+};
+
+// The angle in degrees between the sides a and b of a triangle, from its squared sides.
+static inline __attribute__((always_inline)) float triangleAngle(float a, float b, float c)
+{
+    return acosf((a + b - c) / (2.0f * sqrtf(a) * sqrtf(b))) * (180.0f / 3.14159265f);
+}
+
+// Lists the collision triangles of a compiled segment. Small, thin and steep triangles are
+// left out, and two coplanar triangles with a common side that form a convex quad become
+// one quad.
+//
+// This function is NOT matched and earns no credit. It has retail's size (4840 bytes), but its code
+// differs. It stands here only for its neighbours, as an open extra (open_extras in
+// config/android-arm.json): it is the second user of IBuffer::unmap, which updateBillboards needs, and its
+// countcol fixes the .bss offsets of CreateCollisionCallbackWithSleep and of the static initializer. See
+// nonmatching/rendering/BatchGridCreateCollisionsList.md.
+void CCustomBatchGridSceneNode::CreateCollisionsList(const glitch::scene::SCompileInfo& info,
+                                                     glitch::scene::CBatchMesh::SSegment* segment,
+                                                     SSegmentExt* ext,
+                                                     const glitch::core::CMatrix4<float>& transform)
+{
+    using glitch::core::vector3df;
+    static int countcol = 0;
+
+    const MappedIndices indices(*info.primitives);
+    const MappedPositions positions(info.vertexStreams);
+    const unsigned int firstVertex = info.primitives->firstVertex;
+    const int count = segment->endIndex / 3 - segment->firstIndex / 3;
+
+    vector3df normal;
+    TriangleVector merged;
+    // One variable for all intermediate values gives this function retail's size in this unit. That is
+    // all it is for; nothing in the listing shows it.
+    float value;
+    int k;
+    for (int i = 0; i < count; ++i) {
+        bool isMerged = false;
+        for (k = 0; static_cast<unsigned int>(k) < merged.size(); ++k) {
+            if (merged[k] == i) {
+                isMerged = true;
+                break;
+            }
+        }
+        if (isMerged)
+            continue;
+
+        unsigned short ia = indices[i * 3];
+        unsigned short ib = indices[i * 3 + 1];
+        unsigned short ic = indices[i * 3 + 2];
+        unsigned short id = 0xffff;
+        vector3df a;
+        vector3df b;
+        vector3df c;
+        vector3df d;
+        transform.transformVect(a, positions[ia]);
+        transform.transformVect(b, positions[ib]);
+        transform.transformVect(c, positions[ic]);
+
+        vector3df ab = b - a;
+        vector3df ac = c - a;
+        vector3df bc = c - b;
+        normal = ab.crossProduct(ac);
+        ab.Z = 0.0f;
+        ac.Z = 0.0f;
+        bc.Z = 0.0f;
+        const float abSquare = ab.getLengthSQ();
+        const float acSquare = ac.getLengthSQ();
+        const float bcSquare = bc.getLengthSQ();
+        if (abSquare < 2500.0f || acSquare < 2500.0f || bcSquare < 2500.0f)
+            continue;
+        if (!(normal.getLengthSQ() * 0.5f > 100000000.0f))
+            continue;
+        normal.normalize();
+
+        int j = i + 1;
+        if (i < count - 1) {
+            const vector3df center((a.X + b.X + c.X) * (1.0f / 3.0f), (a.Y + b.Y + c.Y) * (1.0f / 3.0f),
+                                   (a.Z + b.Z + c.Z) * (1.0f / 3.0f));
+            for (; j < count; ++j) {
+                vector3df p;
+                vector3df q;
+                vector3df r;
+                transform.transformVect(p, positions[indices[j * 3]]);
+                transform.transformVect(q, positions[indices[j * 3 + 1]]);
+                transform.transformVect(r, positions[indices[j * 3 + 2]]);
+
+                // The corner of the other triangle that is not on the common side, when both
+                // triangles are coplanar.
+                unsigned short other = 0xffff;
+                vector3df point;
+                if ((c == r && a == p) || (c == p && a == r)) {
+                    value = (q - center).normalize().dotProduct(normal);
+                    if (value > -0.05f && value < 0.05f) {
+                        other = indices[j * 3 + 1];
+                        point = q;
+                    }
+                } else if ((a == p && b == q) || (a == q && b == p)) {
+                    value = (r - center).normalize().dotProduct(normal);
+                    if (value > -0.05f && value < 0.05f) {
+                        other = indices[j * 3 + 2];
+                        point = r;
+                    }
+                } else if ((b == q && c == r) || (b == r && c == q)) {
+                    value = (p - center).normalize().dotProduct(normal);
+                    if (value > -0.05f && value < 0.05f) {
+                        other = indices[j * 3];
+                        point = p;
+                    }
+                }
+                if (other == 0xffff)
+                    continue;
+
+                // Barycentric coordinates of the corner: the quad is convex when exactly one
+                // of them is negative.
+                value = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
+                const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * value;
+                const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * value;
+                const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * value;
+                if (wa < -0.01f) {
+                    if (wb < 0.01f || wc < 0.01f)
+                        continue;
+                    id = ic;
+                    d = c;
+                    ic = other;
+                    c = point;
+                } else if (wb < -0.01f) {
+                    if (wa < 0.01f || wc < 0.01f)
+                        continue;
+                    id = other;
+                    d = point;
+                } else if (wc < -0.01f) {
+                    if (wb < 0.01f || wa < 0.01f)
+                        continue;
+                    id = ic;
+                    d = c;
+                    ic = ib;
+                    c = b;
+                    ib = other;
+                    b = point;
+                }
+                bool isFound = false;
+                if (id != 0xffff)
+                    isFound = true;
+                if (isFound)
+                    break;
+            }
+        }
+
+        // The four sides stand before the test of id. This is inferred from the retail listing:
+        // it keeps the join from being threaded until after the tree sink pass.
+        const vector3df sideAB = b - a;
+        const vector3df sideBC = c - b;
+        const vector3df sideCD = d - c;
+        const vector3df sideDA = a - d;
+        if (id != 0xffff) {
+            merged.push_back(j);
+            vector3df sides[4];
+            float lengths[4];
+            sides[0] = sideAB;
+            sides[1] = sideBC;
+            sides[2] = sideCD;
+            sides[3] = sideDA;
+            lengths[0] = sides[0].getLength();
+            lengths[1] = sides[1].getLength();
+            lengths[2] = sides[2].getLength();
+            lengths[3] = sides[3].getLength();
+            bool isThin = false;
+            for (k = 0; k < 4; ++k) {
+                const int next = (k + 1) % 4;
+                value =
+                    acosf(sides[k].dotProduct(sides[next]) / (lengths[k] * lengths[next])) * (180.0f / 3.14159265f);
+                if (value <= 2.0f || value >= 178.0f) {
+                    isThin = true;
+                    break;
+                }
+            }
+            if (isThin)
+                continue;
+        } else {
+            const float shortest = std::min(abSquare, std::min(acSquare, bcSquare));
+            const float longest = std::max(abSquare, std::max(acSquare, bcSquare));
+            float middle;
+            if (abSquare > shortest && abSquare < longest)
+                middle = abSquare;
+            else if (bcSquare > shortest && bcSquare < longest)
+                middle = bcSquare;
+            else
+                middle = acSquare;
+            if (triangleAngle(middle, longest, shortest) <= 2.0f)
+                continue;
+            if (triangleAngle(shortest, middle, longest) >= 178.0f)
+                continue;
+        }
+
+        ia -= firstVertex;
+        ib -= firstVertex;
+        ic -= firstVertex;
+        if (id != 0xffff)
+            id -= firstVertex;
+        if (normal.Z <= -0.17364822f)
+            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, false));
+        else if (normal.Z >= 0.17364822f)
+            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, true));
+        else
+            continue;
+        ++countcol;
+    }
+}
+
 // Builds one body per collision triangle, or quad, of a segment from the vertex positions of
 // its mesh buffer.
 void CCustomBatchGridSceneNode::CreateCollisions(void* segment)
 {
     typedef glitch::core::vector3d<float> vector3df;
-    glitch::scene::CBatchMesh* mesh = m_segments;
+    glitch::scene::CBatchMesh* mesh = m_segments.get();
     SSegmentExt* collision = static_cast<glitch::scene::CCompiledBatchMesh*>(mesh)
                                  ->getCompiledSegment(reinterpret_cast<int>(segment))->ext;
     glitch::scene::CBatchMesh::SSegment* source = mesh->getSourceSegment(segment);
@@ -1696,9 +2305,9 @@ void CCustomBatchGridSceneNode::CreateCollisions(void* segment)
     const int firstVertex = source->firstVertex;
 
     // The explicit test halves the frequency of the loop, which decides the registers.
-    if (collision->triangles.size() > 0) {
-        for (int i = 0; static_cast<unsigned int>(i) < collision->triangles.size(); ++i) {
-            const CollisionTriangle& triangle = collision->triangles[i];
+    if (collision->vertexIndices.size() > 0) {
+        for (int i = 0; static_cast<unsigned int>(i) < collision->vertexIndices.size(); ++i) {
+            const SCollisionVertexIndex& triangle = collision->vertexIndices[i];
             vector3df a = *reinterpret_cast<const vector3df*>(
                 vertices + (triangle.indices[0] + firstVertex) * positions->stride);
             vector3df b = *reinterpret_cast<const vector3df*>(
@@ -1709,7 +2318,7 @@ void CCustomBatchGridSceneNode::CreateCollisions(void* segment)
             if (triangle.indices[3] != 0xffff)
                 d = *reinterpret_cast<const vector3df*>(
                     vertices + (triangle.indices[3] + firstVertex) * positions->stride);
-            CreateCollisions(a, b, c, triangle.oneSided, segment, &collision->body->bodies, d, i,
+            CreateCollisions(a, b, c, triangle.facesUp, segment, &collision->body->bodies, d, i,
                              collision->getType() == 9 || collision->getType() == 10);
         }
     }
@@ -1755,7 +2364,7 @@ void removeCollisions(CCustomBatchGridSceneNode* node, glitch::core::vector3d<fl
     for (int i = 0; static_cast<unsigned int>(i) < std::min(g_collisionIterations, count); ++i) {
         void* handle = g_removedCollisionSegmentHandles.front();
         g_removedCollisionSegmentHandles.pop();
-        glitch::scene::CBatchMesh* mesh = node->m_segments;
+        glitch::scene::CBatchMesh* mesh = node->m_segments.get();
         if (mesh->getSourceSegment(handle)->bounds->intersectsWithBox(box))
             continue;
         SSegmentExt* ext = getSegmentExt(mesh, handle);
@@ -1817,6 +2426,28 @@ void CCustomBatchGridSceneNode::setReleased(int x, int y)
 {
     released.push_back(glitch::core::position2d<int>(x, y));
     resizeSegmentsToZero(&cellSegments[y * gridSize.Width + x], 0);
+}
+
+// Stands in for the retail clone of std::allocator<void*>::allocate with one node's size
+// folded in.
+__attribute__((noinline)) void** allocateDequeNode(unsigned int* allocator)
+{
+    unsigned int bytes = 128;
+    return static_cast<void**>(std::__node_alloc::_M_allocate(bytes));
+}
+
+namespace std {
+void initializeEmptyDequeMap(deque<void*, allocator<void*> >* values)
+{
+    values->mapSize = 8;
+    values->map = reinterpret_cast<allocator<void**>*>(&values->map)->allocate(values->mapSize, 0);
+    void*** const node = values->map + (values->mapSize - 1) / 2;
+    *node = allocateDequeNode(&values->mapSize);
+    values->start.setNode(node);
+    values->finish.setNode(node);
+    values->start.cur = values->start.first;
+    values->finish.cur = values->finish.first;
+}
 }
 
 // A named array, because retail keeps this string apart from the file's other literal.
@@ -1991,6 +2622,21 @@ bool CCustomBatchGridSceneNode::doRelease(void* segment) const
         return false;
     }
     return true;
+}
+
+// Queues a segment for collision creation and, while streaming is forced to sleep, sleeps for 5 ms on
+// every third call. It is defined before CreateCollisionCallback, unlike in retail's address order. GCC
+// inlines the queue's push into the newer of the two callbacks last, and only the other one is expanded
+// after the static initializer, which gives this counter its place in .bss.
+void CreateCollisionCallbackWithSleep(int unused, void* handle, void* user)
+{
+    static int count;
+    if (__builtin_expect(g_createCollisions, 0))
+        gCollisionSegmentHandles.push(handle);
+    if (++count > 2 && __builtin_expect(g_forceStreamingSleep, 0)) {
+        count = 0;
+        glf::Thread::Sleep(5);
+    }
 }
 
 // Segment handles are queued only while collision creation is enabled.
