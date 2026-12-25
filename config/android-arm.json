@@ -48835,6 +48835,10 @@
         "_ZN31CustomSceneNodeAnimatorSnapShot22computeAnimationValuesEj": {
           "kind": "code",
           "address": "0x2dc555"
+        },
+        "_ZN26CustomSceneNodeAnimatorSet20applyAnimationValuesEj": {
+          "kind": "code",
+          "address": "0x2dc879"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -48972,6 +48976,16 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
+        },
+        "_ZN6glitch7collada21CSceneNodeAnimatorSet20applyAnimationValuesEj": {
+          "address": "0x498f71",
+          "size": 284,
+          "sha256": "b6d975c5f92ab6265ac97b6c603f7c72126a54cd10c4321250ac234e8fac558d"
+        },
+        "_ZNK6glitch7collada18SAnimationAccessor10applyValueEiPvPNS0_15animation_track15CApplicatorInfoERib": {
+          "address": "0x49d5e9",
+          "size": 56,
+          "sha256": "47edca761e4822626d7d85f3a55a6bf7816cee652eb6772b6573433a9487c9bf"
         }
       },
       "external_globals": {

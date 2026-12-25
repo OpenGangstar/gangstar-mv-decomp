@@ -1,5 +1,25 @@
 # CustomSceneNodeAnimatorSet::applyAnimationValues (0x2dc879, 294 B)
 
+## Update 2026-12-25: matched (r30-w5, attempt 10)
+
+EXACT in `tu-custom-scene-node-animator` (294 bytes). Attempts 9 and 10 of this visit:
+
+9. `if (getTargetCount() || timelineCtrl)` with +0x18 as `boost::intrusive_ptr<scene::ITimelineController>` (safe-bool
+   conversion). 290 B, the same layout as forms 7 and 8.
+10. the same members tested through an inline helper with three returns: `if (getTargetCount()) return true;
+    if (timelineCtrl) return true; return false;`. Exact.
+
+Cause: the condition ends in a join block that VRP threads completely. The join block is reused for the body, and it keeps
+the frequency of the first predecessor (in PHI order) that leads to the body. With `a || b` the two true edges share one
+block and the PHI order is controller, false, count, so the body gets the frequency of the controller edge (831), less than the
+controller block (1154). Block reordering then starts a trace at the controller block and pulls the body behind it. With a
+separate `return true` for each test the count edge comes first, the body gets 1155 against 1154, its trace starts first and
+the controller block stays alone. Its test (85% for a non-null pointer) is then inverted, which gives `bne body; b exit`.
+The PHI order was read from the dumps of form 9; the frequencies were checked with the block reordering simulator before
+form 10 was compiled.
+
+The text below is the history before the match. The saved source it names was removed.
+
 Source: `AnimatorSetApplyValues.cpp`. Externals:
 - CSceneNodeAnimatorSet::applyAnimationValues and getAnimationData
 - ISceneNodeAnimator::updateTime

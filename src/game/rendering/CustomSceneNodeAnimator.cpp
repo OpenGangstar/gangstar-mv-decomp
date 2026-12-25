@@ -24,7 +24,7 @@
 //
 // Field offsets are those of the retail loads and stores; gaps are unobserved padding.
 // SnapShot::CaptureFrame is folded in from the legacy-c pool worker.
-// Not defined here: Set::applyAnimationValues. The filter storage and its exit-time
+// The filter storage and its exit-time
 // destructor (__tcf_0) are folded in from the rendering pool worker.
 
 void* memcpy(void* destination, const void* source, unsigned int size);
@@ -203,7 +203,10 @@ public:
     virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
     virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
     virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
-    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
+    virtual void slot27();
+    virtual void setValue(void* value, void* target,
+                          animation_track::CApplicatorInfo* applicator);   // slot 28
+    virtual void slot29(); virtual void slot30();
     virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
     virtual void captureValue(void* target, unsigned char* buffer);   // slot 35
 };
@@ -249,6 +252,8 @@ struct SAnimationAccessor {
     SAnimationContext* context;
 
     void getValue(int frame, void* out, int& cache, bool looping) const;
+    void applyValue(int frame, void* target, animation_track::CApplicatorInfo* applicator,
+                    int& cache, bool looping) const;
 };
 
 struct SAnimationBinding {
@@ -278,6 +283,10 @@ struct CAnimationDatabase {
 
 class CAnimationSet : public IReferenceCounted {
 public:
+    virtual void slot3(); virtual void slot4(); virtual void slot5(); virtual void slot6();
+    virtual void slot7(); virtual void slot8();
+    virtual IAnimationTrackEx* getAnimationTrackEx(int index);   // slot 9
+
     CAnimationDatabase* getDatabase(int index);
     SAnimationBinding* getBinding(int index) const;
 };
@@ -297,6 +306,10 @@ class intrusive_ptr {
 public:
     intrusive_ptr(T* p) : px(p) { if (px) intrusive_ptr_add_ref(px); }
     ~intrusive_ptr() { if (px) intrusive_ptr_release(px); }
+
+    typedef T* intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+
 private:
     T* px;
 };
@@ -324,11 +337,21 @@ public:
 
     void* getAnimationData(int frame);
 
+    // Inferred helper: three separate returns are needed for retail's block order.
+    bool isActive()
+    {
+        if (getTargetCount())
+            return true;
+        if (timelineCtrl)
+            return true;
+        return false;
+    }
+
     unsigned char unknown8[0xc - 8];
     int loopMode;               // +0xc
     unsigned char unknown10[0x14 - 0x10];
     unsigned int duration;      // +0x14
-    int pendingTargets;         // +0x18
+    boost::intrusive_ptr<scene::ITimelineController> timelineCtrl;   // +0x18
     unsigned char unknown1c[0x24 - 0x1c];
     CAnimationSet* animationSet;   // +0x24
     union {
@@ -607,6 +630,51 @@ CustomSceneNodeAnimatorSnapShot::~CustomSceneNodeAnimatorSnapShot()
 CustomSceneNodeAnimatorSnapShot::CustomSceneNodeAnimatorSnapShot(glitch::collada::CAnimationSet* animationSet)
     : CustomSceneNodeAnimatorSet(animationSet), startValues(0), endValues(0)
 {
+}
+
+// The apply twin: runs only with bound targets or a timeline controller, writes each
+// channel default through the track and applies sampled values with the target's applicator.
+void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int time)
+{
+    if (filter().mask > 0) {
+        if (isActive()) {
+            glitch::collada::ISceneNodeAnimator::updateTime(time);
+            glitch::collada::STimeline* timeline =
+                reinterpret_cast<glitch::collada::STimeline*>(getTimelineCtrl());
+            int frame;
+            if (timeline)
+                frame = timeline->currentFrame;
+            else
+                frame = time % duration;
+            const bool looping = loopMode != 1;
+
+            glitch::collada::SAnimationContext context;
+            context.hasEntries =
+                animationSet->getDatabase(databaseIndex)->header->info->counts->entryCount != 0;
+
+            const unsigned int count = getTargetCount();
+            for (unsigned int i = 0; i < count; ++i) {
+                if (!filter().isFiltered(i)) {
+                    void* target = targets[i];
+                    if (target) {
+                        glitch::collada::SAnimationBinding* binding =
+                            animationSet->getBinding(i + bindingOffset);
+                        if (binding->channel)
+                            animationSet->getAnimationTrackEx(i)->setValue(binding->channel, target,
+                                                                           applicators[i]);
+                        if (binding->type == 2) {
+                            void* track = binding->track;
+                            const glitch::collada::SAnimationAccessor accessor(
+                                track, getAnimationData(frame), &context);
+                            accessor.applyValue(frame, target, applicators[i], caches[i], looping);
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        glitch::collada::CSceneNodeAnimatorSet::applyAnimationValues(time);
+    }
 }
 
 // Without filter entries (+0x60), defer to glitch's CSceneNodeAnimatorSet. Otherwise
