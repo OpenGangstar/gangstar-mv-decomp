@@ -15,7 +15,60 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
-## Update 2026-12-26 (r40-w4): slot model, attempts 30 and 31, parked
+## Update 2026-12-26 (r42-w2): from the top down, attempts 32 to 37, parked
+
+Total attempts: 37. **The saved source is now attempt 34** (7896 bytes). All six allowed attempts were used. The forms were compared with retail from the
+start of the function down, and each step kept the earlier ones only where the beginning agreed better.
+
+| Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26 | former saved form | 7908 | 2835 | 1370 | 2392 | 270 of 588 |
+| 32 | nested `continue` tests of form 30, on form 26; `Vector3 step; step = direction;`; `if (!frontHit && !backHit) continue;`; joined vehicle test in the mesh arm with a plain `else` for the box; no inner `if (backHit)` | 7904 | 2870 | 1266 | 2474 | 334 of 593 |
+| 33 | 32 with new declaration order of the loop variables, nested `!frontHit` tests, nested mesh tests with `goto tested` | 7908 | 2791 | 1389 | 2394 | 307 of 579 |
+| 34 | 33 with the joined mesh test of 32 again and `if (frontHit \|\| backHit) {...} else continue;`. Saved here. | 7896 | 2878 | 1252 | 2478 | 335 of 598 |
+| 35 | 34 with the two height tests of the moving arm as one conditional expression, nested vehicle test ending in `continue`, no `trace` in the back-hit arm | 7908 | 2607 | 1805 | 2179 | 244 of 538 |
+| 36 | 34 with `trace` in the rejecting arms of the height tests and of the segment test and at the start of the TestPoint arm, none in the back-hit arm | 7904 | 2791 | 1425 | 2374 | 270 of 581 |
+| 37 | 34 with a nested body test around the joined vehicle test, the vehicle arm ending in `continue`, and `trace` behind it | 7896 | 2769 | 1492 | 2348 | 301 of 568 |
+
+"Fully equal" counts aligned instructions with the same registers and stack offsets; branch targets and literal offsets are ignored. "Stack operands equal" counts, among the
+aligned instructions whose retail form has an `sp` offset, those that are fully equal. "Equal" does not compare stack offsets.
+
+### Confirmed by the listing
+
+- **`Vector3 step; step = direction;`** reproduces the prologue at +0x80. There retail forms the address of `step` before it loads `direction.X`. With
+  `Vector3 step = direction;` the load comes first.
+- **Declaration order of the loop variables**: `obstacle`, `polygon`, `slopedPolygon`, `closest`, `sloped`, `maxTop`, `minBottom`, `slopedIsTop`,
+  `slopedShape`. This gives retail's order of the initial stores at +0x480 to +0x4be and again at +0x1eb0. The slots of `slopedShape` (196) and
+  `slopedPolygon` (200) are now retail's.
+- **Nested `continue` tests at the loop head** keep retail's instructions from the start to about +0xa00, apart from slots, some reload registers and
+  the vehicle capsule arithmetic.
+- **`!frontHit`** compiles to an exclusive or with 1. Retail compares the two results directly, so the source tests them without negation.
+
+### What still differs, from the top
+
+1. Slots from the first instructions on. The first wrong pairs in retail's order are `slopedIsTop` and `maxTop` (64 and 68, frequencies 162 and 163 in
+   form 34), then `minBottom`, `low` and the address of `reversed` (88, 92, 100).
+2. The rotation of the reload registers. It parts at the start of the segment arm, +0x9bc: retail puts the address of `frontNormal` in r2 and `&segment` in r5, all
+   these forms the other way round. All reloads of the TestPoint arm in front of it agree, so retail seems to have one more reload between the end of that arm and
+   the first TestSegment call. The cause is unknown. The capsule arithmetic at +0x694 and the `++i` block at +0x50c follow from it.
+3. Block order from +0xc1e. In retail the back-hit arm (+0xcc2) follows the front-hit arm directly, then come the second TestPoint test
+   (+0xd5e), the circle case (+0xe0e) and the polygon case (+0xf1c). In form 34 the back-hit arm comes behind the circle case. Form 33 has the right place
+   for the back-hit arm, because its box arm is more frequent, but the point address then falls from slot 84 to 112.
+
+### Vehicle condition
+
+The slots fit if the capsule code is about 1.2 times as frequent as in form 34. Three forms were tried. Form 35 makes the shape type switch too frequent, so the circle case
+moves in front of the box arm. Form 36 raises the capsule code by 1.47, too much. Form 37 has about the wanted frequency, but the circle case
+moves in front of the capsule code. So none of them is the source.
+
+### Next step
+
+A search over the simulated frequencies of form 30 found one fit that is better in both measures: order 247 and slot violation 4.75, against 211 and 24.25 for
+the frequencies of form 32. It needs the box arm at 60 percent of the segment arm with the mesh code still near 50, no `trace` in the back-hit
+arm, the box code of the TestPoint arm at 0.6 of its value, the capsule code at 1.2 and the type switch at 0.8. No source is known that gives the box
+arm and the capsule code these values. The simulation predicted small gains for forms 36 and 37 that did not appear, so treat it as a hint only.
+
+## Update 2026-12-26 (r40-w4): slot model, attempts 30 and 31, parked (older)
 
 Total attempts: 31. **The saved source is still attempt 26.** Two of the six allowed attempts were used. The work stopped there because no remaining
 form improves both the slots and the block order in the simulation.

@@ -3,8 +3,8 @@
 // src/game/world/WCH-LICENSE.txt).
 // Fragment: it was compiled inside src/game/world/LevelObject.cpp, directly before
 // LevelObject::grabSceneNode, with the view changes listed in the note.
-// This is attempt 26. RayTrace/trace, the repeated backHit test and the unused b2Vec2 are inferred
-// from branch estimates and block splits only; see the note.
+// This is attempt 34. RayTrace/trace and the unused b2Vec2 are inferred from branch estimates and
+// block splits only; see the note.
 
 // ---------------------------------------------------------------------------
 // Views used by TestRay only. Box2D 2.0 types are partial ABI views; offsets are those of
@@ -227,7 +227,8 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
         GS3DStuff::draw3DLineBuffered(start, start + direction,
                                       glitch::video::SColor(0, 0, 255, 255));
 
-    Vector3 step = direction;
+    Vector3 step;
+    step = direction;
     const float length = step.getLength();
     const float inverse = 1.0f / length;
     step = direction * inverse * 2000.0f;
@@ -314,26 +315,32 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
         reversed.p2.x = segment.p1.x;
         reversed.p2.y = segment.p1.y;
 
+        Vector3 closestNormal;
+        Vector3 slopedNormal;
+        CollisionHelpers::Base2D* obstacle = 0;
+        b2Shape* polygon = 0;
+        b2Shape* slopedPolygon = 0;
         float closest = 1.0f;
         float sloped = 1.0f;
         float maxTop = kNoLow;
         float minBottom = kNoHigh;
-        Vector3 closestNormal;
-        Vector3 slopedNormal;
-        b2Shape* slopedShape = 0;
-        b2Shape* slopedPolygon = 0;
-        b2Shape* polygon = 0;
-        CollisionHelpers::Base2D* obstacle = 0;
         bool slopedIsTop = false;
+        b2Shape* slopedShape = 0;
         b2Vec2 contact;
         b2Vec2 slopedContact;
 
         for (int i = 0; i < count; ++i) {
             Box2DUserInfo* info = shapes[i]->GetBody()->userData;
-            if (info && (info->owner == this
-                         || (GameObjectManager::isCharacter(this) && info->owner
-                             && info->owner == static_cast<CharacterView*>(this)->getVehicle())))
-                continue;
+            if (info) {
+                if (info->owner == this)
+                    continue;
+                if (GameObjectManager::isCharacter(this)) {
+                    if (info->owner) {
+                        if (info->owner == static_cast<CharacterView*>(this)->getVehicle())
+                            continue;
+                    }
+                }
+            }
             if (shapes[i]->filter.categoryBits == 0
                 && (shapes[i]->filter.groupIndex != physics->index + 1
                     || shapes[i]->filter.maskBits == 0))
@@ -413,13 +420,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                 const bool backHit = shapes[i]->TestSegment(shapes[i]->GetBody()->xf,
                                                             &backFraction, &backNormal, reversed, 1.0f);
                 if (frontHit || backHit) {
-                } else {
-                    trace(RayTrace<int>::event);
-                    continue;
-                }
-                if (useMesh) {
-                if (info->owner) {
-                if (GameObjectManager::isVehicle(info->owner)) {
+                if (useMesh && info->owner && GameObjectManager::isVehicle(info->owner)) {
                     VehicleView* vehicle = static_cast<VehicleView*>(info->owner);
                     if (vehicle->collisionMeshData) {
                         glitch::core::line3d<float> line(position, position + step);
@@ -430,15 +431,9 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                                 continue;
                             if (hitPoint)
                                 *hitPoint = point;
-                        } else {
                         }
-                    } else {
                     }
-                    goto tested;
-                }
-                }
-                }
-                {
+                } else {
                     float low, high;
                     if (info->owner) {
                         const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
@@ -533,7 +528,6 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         }
                         }
                     } else if (backHit) {
-                        if (backHit) {
                         trace(RayTrace<int>::event);
                         normal = Vector3(backNormal.x, backNormal.y, 0.0f);
                         const float exit = (step * (1.0f - backFraction) + position).Z;
@@ -567,9 +561,10 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         } else {
                         }
                         }
-                        }
-                    } else {
                     }
+                }
+                } else {
+                    continue;
                 }
             }
         tested:
