@@ -48489,6 +48489,10 @@
           "kind": "code",
           "address": "0x2c81d9"
         },
+        "_ZN12AIController6updateEi": {
+          "kind": "code",
+          "address": "0x2c8241"
+        },
         "_ZN12AIController8DecisionC1Ev": {
           "kind": "code",
           "address": "0x2c8551"
@@ -48545,6 +48549,22 @@
           "size": 12,
           "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
           "plt_got": "0x673d0c"
+        },
+        "_ZNK8Behavior12resolveChildEPK11LevelObjecti": {
+          "address": "0x2c8769",
+          "size": 146,
+          "sha256": "1f4bd5ea66da883e0ee2a60fc7b8393803ebfcbfb48ffece2df6394b27b527e5"
+        },
+        "_ZNK8Behavior5Child15applyTransitionEP11LevelObject": {
+          "address": "0x2c8919",
+          "size": 40,
+          "sha256": "c7de1bb3765be99d81d81d8e9ccd9c8f4367323ad7712fc70b7e76554df6b2e4"
+        },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
         }
       },
       "static_initializer": {

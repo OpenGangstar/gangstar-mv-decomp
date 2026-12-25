@@ -1,5 +1,34 @@
 # AIController::update (nonmatching)
 
+Update 2026-12-26: matched (round 37, r37-w5, attempt 26, 26 in total). `_ZN12AIController6updateEi` (0x2c8240, 782 bytes) stands in `src/game/ai/AIController.cpp`;
+the whole unit `tu-ai-controller` is EXACT. Form 26 is form 23 with two changes, both calculated before the compile:
+
+- the missing-child arm of the second loop holds an empty late call (`if (child) next = child->behavior; else { trace(...); next = 0; }`);
+- the last search loop ends with `if (level <= 0) break; if (!child) continue; trace(...); break;`.
+
+## Causes
+
+Rounds 35 and 36 found that the block order and the r5/r6 balance contradict each other. That holds only as long as the missing-child block of the second loop (`++level`) has frequency 159.
+With F for the frequencies, two conditions are needed:
+
+- Registers: subStackIndex (0x17c) needs at least as much weight as subStacks (0x184). That is F(latch of the second loop) + F(back edge of the last loop) + 2 x F(end of the outer
+  body) >= F(head of the second loop) + F(head of the last loop). A smaller missing-child block raises the latch.
+- Order: F(second `subStackIndex` store, 26) < F(back edge of the last loop) < F(missing-child block).
+
+| Estimate | Form 23 | Form 26 | Made of |
+| --- | ---: | ---: | --- |
+| second loop, no child | 15% (159) | 6.7% (71) | pointer 15, call 29 |
+| last loop, level above 0 | 90.9%, joined | 95.5% | loop exit |
+| last loop, no child, goes on | joined | 30.2% (28) | pointer 15, call 71 on the other side |
+
+The balance goes from -7 to +2. A test whose arm is a `continue` gets no loop exit estimate, so the child test keeps the pointer estimate. The compare at 0x218 followed without a change of its own.
+The simulator reproduces form 23 only if the edge with probability 0 from the block at 0x26c to the reload behind it is added by hand; the dump parser drops it.
+
+**Inferred source.** `AIControllerTrace` with its two `trace` calls and `ResumeScope` (an empty constructor, from form 15) are inferred from the branch estimates and the block order only;
+retail holds no trace of them. The original probably had something else there that was empty in the release build.
+
+Everything below is the research before the match. Its sources and patches were removed.
+
 - Symbol: `_ZN12AIController6updateEi`
 - Address 0x2c8240, retail size 782 (0x30e). No WCH counterpart.
 - Flags: standard Thumb set (-O2 -march=armv5te -mthumb -fPIC -ffunction-sections
