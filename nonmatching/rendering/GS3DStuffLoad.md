@@ -139,3 +139,8 @@ The last attempt was not spent: no cause is known for the lower frequency of ste
   free, and so the operand order of compares.
 - Iterators whose `operator!=` is `!(a == b)` (see the notes of `PostBatchCompilationStep`).
 - `CMatrix4() : definitelyIdentityMatrix(false)`, where a matrix is built (see `docs/matches/Wheel-draw2d-research.md`).
+
+## Round 32 (2026-12-25, r32-w5): not worked on, 5 attempts in total
+
+Only a possible lead for step 12, whose entry must fall from a frequency of 174 to about 136 or less: a `static bool` that is never written is tested in the branch estimates and removed later without a trace,
+and the blocks behind the test keep the lower frequency. This was confirmed in an unrelated test program, not in this function.

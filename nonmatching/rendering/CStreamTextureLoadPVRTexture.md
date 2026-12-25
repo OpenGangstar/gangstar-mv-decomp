@@ -67,3 +67,14 @@ One more way to break the tie of the three cold blocks, by arithmetic only (not 
 pooling, the PVRTC image in the arm without, and the colour and float block after both. If the test of `gUseVRAMPooling` leaned a little towards pooling,
 the frequencies would be ordered `convert`, colour and float, PVRTC image, which is retail's order. The simulator's range of 566 to 760 for `convert` means a
 probability above 50% and up to 67% for that arm. No source with such an estimate is known.
+
+## Round 32 (2026-12-25, r32-w5), simulator only, attempts still 8
+
+The saved form was rebuilt unchanged with dumps (1380 bytes, 809 differing). The block order simulator reproduces its order.
+
+- The idea of round 30 is refuted. Giving the test of `gUseVRAMPooling` any lean towards pooling (51 to 85 percent tried) moves the whole pooled arm in front of the other one.
+- Retail's order for the whole function appears when the arm without pooling loses 1 to 10 percent of its frequency at its start, with the branch itself still at 50 percent
+  (factors 0.90, 0.95 and 0.99 tried). The code after both arms then loses half as much, so the three cold blocks are ordered pooled `convert`, colour and float, PVRTC image.
+  Factors of 0.80 and less put the pooled arm first.
+- Such a loss is what a test leaves behind that is removed after the branch estimates and whose other side leaves the function. A plain flag with an early return loses 39 percent, which is
+  too much. No natural source for a loss under 10 percent is known.
