@@ -1,5 +1,33 @@
 # CCustomBatchGridSceneNode::updateTexturePool (0x2d5f3c, 1720 B)
 
+## Update 2026-12-25: matched (r29-w5, attempts 7 to 10)
+
+Source: `src/game/rendering/CCustomBatchGridSceneNode.cpp`, unit `tu-batch-grid`.
+
+| Attempt | Change | Size | Differing bytes |
+|---|---|---|---|
+| 7 | attempt 6 with `unsigned int` counters over the visited bits | 1716 | 704 (shifted) |
+| 8 | the bit index comes from an inline function with `int` parameters | 1720 | 63 |
+| 9 | `if (texture && !texture->isStreamed())` as one condition, the test of `streamById` nested in it | 1720 | 46 |
+| 10 | `const unsigned int row = y * size.Width;` in the outer loop, no index function | 1720 | 0 |
+
+What decided each place:
+
+- Test of `size.Width` before `x = 0` (0x2d62d4). If the outer loop's body starts with a statement, the copied header of the inner
+  loop joins that block and falls through into the block with `x = 0`. If-conversion leaves that shape alone. Without the statement the copied
+  header lies behind the inner loop and branches to `x = 0`, and GCC moves the assignment above the test. The product itself leaves no
+  trace: induction variable optimisation turns it into the running sum. (Attempt 8 got the same bytes there with a second instruction in the
+  block. Its blocks were still in the other order, so the reload registers of the last loops were rotated by one.)
+- Stack slots at sp+20, sp+24 and sp+28. The slot of `newSafeCells` offers its place to spilled values in order of frequency. The parameter `streams`
+  had 79 and the address of `material` 82, so the address came first and kept `streams` out. As one condition the first two tests raise the frequency of the
+  block with `streams.push_back`, `streams` gets 106 and comes first, and `material` and `x1` go to the slot of the last loop counter.
+- The registers of the last two loops follow from the order in which reload meets the instructions, so from the block order above.
+
+Two local clones are stand-ins, as in `GS3DStuff.cpp`: `resizePositionsToZero` (body written) and `insertSafeCellOverflow` (empty, uncredited).
+`SToProcess::in` needs a hint in the iterator's step that this function must not have, so the hint moved to a step of its own.
+
+The rest of this file is the history before the match. The research source it mentions has been removed.
+
 Source: `BatchGridUpdateTexturePool.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. The unit's other 24 functions stay equal at measure.
 

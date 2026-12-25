@@ -12,7 +12,10 @@ The function is in `src/game/rendering/CCustomBatchGridSceneNode.cpp`, unit `tu-
 Each half had only one of the two properties. The iterator's copy constructor puts `visited` in r3. The hint raises the frequency of the
 two-instruction block that corrects a negative offset, and with it the priorities of the word pointer and of the offset, which then take r3
 and r2 before the sign term gets r1. Without the hint the block order is right, but these three values rotate. It is not known
-whether the original source had such a hint. All other functions of the unit stay exact with it.
+whether the original source had such a hint. All other functions of the unit that were matched then stay exact with it.
+
+Later the same day updateTexturePool was matched. It uses the same step without the hint, so the hint now sits in
+`_M_advance_hinted`, which only this function calls.
 
 With `in` defined in the class, `SToProcess` has no key function and its vtable is emitted here. Its linked bytes and relocations equal
 retail, so it is a declared COMDAT referrer like the vtable of `SToDelete`, and the destructors and `out` no longer need `kept_weak`.
