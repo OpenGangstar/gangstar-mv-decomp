@@ -1347,7 +1347,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2a9e78	248	thumb	7	51955		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a9f70	196	thumb	7	51658		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2aa034	2788	thumb	7	57207		characters		game	pending	
-0x2aab18	6116	thumb	7	52201		world		game	pending	
+0x2aab18	6116	thumb	7	52201		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2ac2fc	296	thumb	7	63317		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2ac424	296	thumb	7	72172		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2ac54c	1436	thumb	7	66376		world		game	matched	src/game/world/PhysicAttributes.cpp
@@ -1367,9 +1367,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2aff18	932	thumb	7	58185		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b02bc	1020	thumb	7	71887		characters		game	pending	
 0x2b06b8	600	thumb	7	67479		characters		game	matched	src/game/world/PhysicAttributes.cpp
-0x2b0910	416	thumb	7	48822		characters		game	pending	
+0x2b0910	416	thumb	7	48822		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b0ab0	1874	thumb	7	57825		characters		game	matched	src/game/world/PhysicAttributes.cpp
-0x2b1204	4542	thumb	7	56097		characters		game	pending	
+0x2b1204	4542	thumb	7	56097		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b23c4	588	thumb	7	70392		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b2610	3244	thumb	7	57616		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2b32bc	38	thumb	7	49905		persistence		game	matched	src/game/world/SceneNodeManager.cpp
@@ -2985,7 +2985,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2dfcfc	20	thumb	7	55962		rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x2dfd10	156	thumb	7	58531		rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x2dfdac	156	thumb	7	62416		rendering		game	matched	src/game/rendering/CStreamTexture.cpp
-0x2dfe48	1376	thumb	7	51170		rendering		game	pending	
+0x2dfe48	1376	thumb	7	51170		rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x2e03a8	26	thumb	7	62812		rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x2e03c4	30	thumb	7	63099		rendering		game	matched	src/game/rendering/CStreamTexture.cpp
 0x2e03e4	36	thumb	7	57230		libraries	stlport	stlport	excluded	
@@ -6237,7 +6237,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x311398	220	thumb	7	69518		libraries	stlport	stlport	excluded	
 0x311474	366	thumb	7	68735		characters		game	matched	src/game/characters/Character.cpp
 0x3115e4	336	thumb	7	68984		characters		game	matched	src/game/characters/Character.cpp
-0x311734	2616	thumb	7	57793		characters		game	pending	
+0x311734	2616	thumb	7	57793		characters		game	matched	src/game/characters/Character.cpp
 0x31216c	164	thumb	7	64089		characters		game	matched	src/game/characters/Character.cpp
 0x312210	36	thumb	7	56537		characters		game	matched	src/game/characters/Character.cpp
 0x312234	44	thumb	7	63038		characters		game	matched	src/game/characters/Character.cpp
@@ -7132,7 +7132,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3419b8	92	thumb	7	68480		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x341a14	8	thumb	7	46388		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x341a1c	516	thumb	7	54786		vehicles		game	matched	src/game/vehicles/Moto.cpp
-0x341c20	8260	thumb	7	62211		vehicles		game	pending	
+0x341c20	8260	thumb	7	62211		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x343c68	56	thumb	7	55605		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x343ca0	208	thumb	7	59715		vehicles		game	matched	src/game/vehicles/Moto.cpp
 0x343d70	304	thumb	7	57484		vehicles		game	matched	src/game/vehicles/Moto.cpp
