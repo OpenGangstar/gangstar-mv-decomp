@@ -7,8 +7,7 @@
 // VehicleSubclassWarmUp.cpp and VehicleExtraNodes.cpp) on one class view. Functions
 // appear in retail address order. setupRenderLayer (retail 0x339a80) stays in its own
 // unit: it matches only with -fno-tree-ch, which the other loops here reject. Not
-// selected here yet: Car::playDriveSfx, UpdatePhysic and
-// the file's static initializer.
+// selected here yet: Car::UpdatePhysic.
 //
 // Reconstructed from Miami retail assembly. Car::WarmUp, ResetBodyPosition and
 // CreateWheels adapt gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -329,6 +328,91 @@ public:
 } // namespace scene
 } // namespace glitch
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
+// Shared header statics: the gearbox profiles (engine pitch range, shift speeds and gear powers).
+namespace gameloft {
+namespace vehicle {
+namespace gear_profiles {
+
+struct GearProfile {
+    GearProfile(unsigned int gearCount, float minPitch, float maxPitch,
+                const float* shiftSpeeds, const float* gearRatios)
+        : gearCount(gearCount), minPitch(minPitch), maxPitch(maxPitch),
+          shiftPitch(minPitch + (maxPitch - minPitch) * 0.2f),
+          shiftSpeeds(shiftSpeeds), gearRatios(gearRatios) {}
+
+    unsigned int gearCount;    // +0
+    float minPitch;            // +4
+    float maxPitch;            // +8
+    float shiftPitch;          // +12
+    const float* shiftSpeeds;  // +16
+    const float* gearRatios;   // +20
+};
+
+static const float car0_gearChangeSpeeds[] = { 0.35f, 0.55f, 0.8f, 0.91f, 1.0f };
+static const float car0_gearPowers[] = { 2.2f, 1.35f, 0.9f, 0.3f, 0.15f };
+static const float car1_gearChangeSpeeds[] = { 0.4f, 0.6f, 0.8f, 0.92f, 1.0f };
+static const float car1_gearPowers[] = { 1.5f, 1.2f, 0.8f, 0.6f, 0.1f };
+static const float car2_gearChangeSpeeds[] = { 0.5f, 0.6f, 0.74f, 0.84f, 0.95f, 1.0f };
+static const float car2_gearPowers[] = { 1.5f, 1.2f, 0.7f, 0.5f, 0.2f, 0.01f };
+static const float truck1_gearChangeSpeeds[] = { 0.34f, 0.47f, 0.65f, 0.85f, 1.0f };
+static const float truck1_gearPowers[] = { 1.5f, 1.3f, 0.9f, 0.5f, 0.15f };
+static const float boat1_gearPowers[] = { 1.0f };
+static const float boat2_gearChangeSpeeds[] = { 0.34f, 0.65f, 1.0f };
+static const float boat2_gearPowers[] = { 1.5f, 1.3f, 0.9f };
+static const float bike2_gearChangeSpeeds[] = { 0.5f, 0.75f, 0.88f, 1.0f };
+static const float bike2_gearPowers[] = { 1.3f, 0.8f, 0.5f, 0.2f };
+
+static const GearProfile car0(5, 0.28f, 1.2f, car0_gearChangeSpeeds, car0_gearPowers);
+static const GearProfile car1(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers);
+static const GearProfile car2(6, 0.28f, 1.0f, car2_gearChangeSpeeds, car2_gearPowers);
+static const GearProfile truck1(5, 0.28f, 1.0f, truck1_gearChangeSpeeds, truck1_gearPowers);
+static const GearProfile boat1(1, 0.28f, 2.0f, 0, boat1_gearPowers);
+static const GearProfile boat2(3, 0.28f, 2.0f, boat2_gearChangeSpeeds, boat2_gearPowers);
+static const GearProfile bike2(4, 0.28f, 1.0f, bike2_gearChangeSpeeds, bike2_gearPowers);
+static const GearProfile profiles[] = { car0, car1, car2, truck1, boat1, boat2, bike2 };
+
+}
+}
+}
+
 typedef glitch::core::vector3df Vector3;
 
 namespace boost {
@@ -513,6 +597,23 @@ public:
     virtual void playerSlot15();
     virtual void playerSlot16();
     virtual Vehicle* getVehicle() const;                    // +0x44
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    int isSoundPlaying(int sound);
+    int playEx(int sound, const Vector3* position, bool loop, float volume, int fadeMs, bool fade,
+               float pitch, void (*callback)());
+    void stop(int sound, int handle, float fadeMs);
+    void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
+    void fireAndForget(int sound, const Vector3& position)
+    {
+        fireAndForget(sound, &position, false, 0);
+    }
+
+    unsigned char unobserved0[0x27c];
+    bool positionalOverride;                        // +0x27c
 };
 
 class Player : public PlayerBase, public Character {
@@ -877,8 +978,35 @@ public:
     void CreateBody();
     void resetPreviousPos();
     void _setYaw(float radians);
-    bool hasAWheelDown() const;
     bool isAirborne() const;
+    bool hasAWheelDown() const;
+    bool isCompletelyGrounded() const;
+    void _adjustEnginePitch(unsigned int gear);
+    // The two loop-sound helpers are inline in retail; their names are not from the game.
+    void stopSfx(int sound, bool& stopping)
+    {
+        if (!stopping) {
+            stopping = true;
+            SoundManager::getInstance()->stop(sound, -1, 500.0f);
+        }
+    }
+    void updateLoopSfx(int soundId, bool active, bool& stopping)
+    {
+        const int playing = SoundManager::getInstance()->isSoundPlaying(soundId);
+        if (!playing)
+            stopping = false;
+        if (!active) {
+            if (playing)
+                stopSfx(soundId, stopping);
+        } else if (!playing) {
+            SoundManager* sound = SoundManager::getInstance();
+            sound->positionalOverride = true;
+            sound->playEx(soundId, 0, true, 1.0f, 0, true, 1.0f, 0);
+            sound->positionalOverride = false;
+        } else if (wasAirborne) {
+            stopSfx(soundId, stopping);
+        }
+    }
     void HandleLights(float dt);
     b2Vec2 getForceBelow(float maximum) const;
     float _accelerateVelocity(float current, float target, float rate, float dt) const;
@@ -938,7 +1066,7 @@ public:
     float accelerationAmount;                       // +0x18c
     float brakeAmount;                              // +0x190
     unsigned char unobserved194[0x1a8 - 0x194];
-    bool field1a8;                                  // +0x1a8
+    bool noLandingSound;                            // +0x1a8
     bool field1a9;                                  // +0x1a9
     unsigned char unobserved1aa[0x1ac - 0x1aa];
     float targetSpeed;                              // +0x1ac
@@ -946,7 +1074,8 @@ public:
     Vector3 previousPosition;                       // +0x210
     unsigned char unobserved21c;
     bool jumping;                                   // +0x21d
-    unsigned char unobserved21e[0x225 - 0x21e];
+    unsigned char unobserved21e[0x224 - 0x21e];
+    bool wasAirborne;                               // +0x224
     union {
         bool field225;                              // +0x225
         unsigned char state225;
@@ -972,7 +1101,10 @@ public:
     unsigned char unobserved2a4[0x344 - 0x2a4];
     CollisionMeshSource* collisionSource;           // +0x344
     CollisionMesh collisionMesh;                    // +0x348
-    unsigned char unobserved34c[0x398 - 0x34c];
+    unsigned char unobserved34c[0x390 - 0x34c];
+    bool skidSoundStopping;                         // +0x390
+    bool burnoutSoundStopping;                      // +0x391
+    unsigned char unobserved392[0x398 - 0x392];
     int maxHealth;                                  // +0x398
     int health;                                     // +0x39c
     unsigned char unobserved3a0[0x3d4 - 0x3a0];
@@ -986,7 +1118,7 @@ public:
 // ---------------------------------------------------------------------------
 // Car.
 
-static const char kCarExplosionAnimation[] = "./anim_car_explode.bdae";
+static const char kCarExplosionAnimation[] __attribute__((section(".rodata._ZL22kCarExplosionAnimation"))) = "./anim_car_explode.bdae";
 
 class Car : public Vehicle {
 public:
@@ -1018,19 +1150,19 @@ public:
 };
 
 // Scene-node UIDs and pooled-effect files. Retail keeps each string in its own place.
-static const char kWheelFrontLeftNode[] = "wheel_front_left-node";
-static const char kWheelFrontRightNode[] = "wheel_front_right-node";
-static const char kWheelBackLeftNode[] = "wheel_back_left-node";
-static const char kWheelBackRightNode[] = "wheel_back_right-node";
-static const char kInteriorNode[] = "interior-node";
-static const char kRootNode[] = "root-node";
-static const char kBodyMorpherNode[] = "car_body-mesh-morpher-skin";
-static const char kCollisionMeshNode[] = "collision-mesh";
-static const char kLightSuvCopFile[] = "./light_car_suv_cop.bdae";
-static const char kLightPoliceRichFile[] = "./light_car_police_rich.bdae";
-static const char kLightSuvFbiFile[] = "./light_car_suv_fbi.bdae";
-static const char kLightBearcatFile[] = "./light_car_bearcat.bdae";
-static const char kSmokeFile[] = "./p_smoke_01.bdae";
+static const char kWheelFrontLeftNode[] __attribute__((section(".rodata._ZL19kWheelFrontLeftNode"))) = "wheel_front_left-node";
+static const char kWheelFrontRightNode[] __attribute__((section(".rodata._ZL20kWheelFrontRightNode"))) = "wheel_front_right-node";
+static const char kWheelBackLeftNode[] __attribute__((section(".rodata._ZL18kWheelBackLeftNode"))) = "wheel_back_left-node";
+static const char kWheelBackRightNode[] __attribute__((section(".rodata._ZL19kWheelBackRightNode"))) = "wheel_back_right-node";
+static const char kInteriorNode[] __attribute__((section(".rodata._ZL13kInteriorNode"))) = "interior-node";
+static const char kRootNode[] __attribute__((section(".rodata._ZL9kRootNode"))) = "root-node";
+static const char kBodyMorpherNode[] __attribute__((section(".rodata._ZL16kBodyMorpherNode"))) = "car_body-mesh-morpher-skin";
+static const char kCollisionMeshNode[] __attribute__((section(".rodata._ZL18kCollisionMeshNode"))) = "collision-mesh";
+static const char kLightSuvCopFile[] __attribute__((section(".rodata._ZL16kLightSuvCopFile"))) = "./light_car_suv_cop.bdae";
+static const char kLightPoliceRichFile[] __attribute__((section(".rodata._ZL20kLightPoliceRichFile"))) = "./light_car_police_rich.bdae";
+static const char kLightSuvFbiFile[] __attribute__((section(".rodata._ZL16kLightSuvFbiFile"))) = "./light_car_suv_fbi.bdae";
+static const char kLightBearcatFile[] __attribute__((section(".rodata._ZL17kLightBearcatFile"))) = "./light_car_bearcat.bdae";
+static const char kSmokeFile[] __attribute__((section(".rodata._ZL10kSmokeFile"))) = "./p_smoke_01.bdae";
 
 // ---------------------------------------------------------------------------
 // Definitions, in retail address order.
@@ -1102,6 +1234,25 @@ void Car::spinWheels(float dt)
         wheels[0].node->setRotation(spin);
         wheels[1].node->setRotation(spin);
     }
+}
+
+// Only for the player's car: updates the skid sound (299) and the sound for spinning rear wheels
+// (282), plays the landing sound and adjusts the engine pitch above gear 1.
+void Car::playDriveSfx(unsigned int gear)
+{
+    const bool enabled = (flags & 0x10) && getDriver() == Player::s_player;
+    if (!enabled)
+        return;
+    updateLoopSfx(299, driftAmount > 0.0f && isCompletelyGrounded(), skidSoundStopping);
+    updateLoopSfx(282, (flags & 2) && (wheels[2].onGround || wheels[3].onGround) && controlMode == 1, burnoutSoundStopping);
+    if (isAirborne() && !noLandingSound)
+        wasAirborne = true;
+    if (wasAirborne && hasAWheelDown()) {
+        wasAirborne = false;
+        SoundManager::getInstance()->fireAndForget(getSmallImpactSound(), GetPosition());
+    }
+    if (gear > 1)
+        _adjustEnginePitch(gear);
 }
 
 void Car::ResetBodyPosition()
@@ -1535,11 +1686,10 @@ void Car::UpdatePhysic(float dt)
                 }
             }
             if (physics && !physics->isBlocked()) {
-                const b2Vec2 current = body->GetLinearVelocity();
-                const float speedSQ = b2Dot(current, current);
+                const float speedSQ = b2Dot(body->GetLinearVelocity(), body->GetLinearVelocity());
                 const float limitSQ = targetSpeed29c * targetSpeed29c;
                 if (speedSQ > limitSQ)
-                    body->SetLinearVelocity(limitSQ / speedSQ * current);
+                    body->SetLinearVelocity(limitSQ / speedSQ * body->GetLinearVelocity());
                 else if (speedSQ != limitSQ) {
                     b2Vec2 force;
                     if (speed < maximum)
@@ -1597,7 +1747,7 @@ void Car::UpdatePhysic(float dt)
         if (surface.type == PhysicAttributes::MATERIAL_TYPE_CLIFF && wheels[i].onGround) {
             const b2Vec2 push(surface.normal.X, surface.normal.Y);
             const b2Vec2 motion = body->GetLinearVelocity();
-            body->SetLinearVelocity(push + motion);
+            body->SetLinearVelocity(motion + push);
         }
     }
 
@@ -1694,7 +1844,7 @@ void Car::UpdatePhysic(float dt)
     }
     if (accelerationAmount == 0.0f && brakeAmount == 0.0f && turnAmount == 0.0f)
         body->m_angularVelocity = _accelerateVelocity(body->m_angularVelocity, 0.0f, 0.2f, dt);
-    field1a8 = false;
+    noLandingSound = false;
 }
 
 void Car::CreateWheels(Box2DUserInfo*)

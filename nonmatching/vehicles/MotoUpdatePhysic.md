@@ -58,3 +58,16 @@ No form was compiled for this check, so the last attempt is still open.
 Read again without a compile. The five differences above are not all explained, so the last attempt is still open (5 of 6).
 
 Free recheck 2026-12-25 (not counted): `MotoUpdatePhysic.cpp` in today's `Moto.cpp`: 8240/8260, 5603 differing bytes.
+
+## Round 31 (2026-12-25, r31-w7): nothing compiled as a form, still 5 attempts
+
+Two ideas from other vehicles were checked against the listing and do not apply:
+
+- Helicopter became exact through declarations in front of the unit, which change the declaration numbers. With form 3 in its older unit, 0 to about 8300 extra
+  declarations all give 8240 bytes and the same 756 differing lines.
+- Boat needed a load of `body` in front of the drag test (`BoatUpdatePhysic.md`, form 13), because its zero drag was compiled as two blocks. In Moto the
+  retail code loads `body` only in the computing arm (0x39c), and both tests (0x382, 0x398) branch to one zero block at 0xcce. Ours has one zero block as
+  well (0x85c in our listing). Its position follows from point 1.
+
+`MotoUpdatePhysic.cpp` does not compile when it is merged into today's `Moto.cpp`: some declarations are doubled, and `WheelInfo` fields at 0x24, 0x28, 0x38 and 0x3c and
+`Character::currentAnimation` are missing. That merge comes first in a next visit.

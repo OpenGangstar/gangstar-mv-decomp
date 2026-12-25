@@ -1,5 +1,37 @@
 # Vehicle::Load(Structs::Vehicle const&) near miss
 
+## Update 2026-12-25 (r31-w7): form 18, one constant left
+
+Attempts: 6 in this visit (13 to 18), 18 in total. Parked at the limit of the visit. No credit is claimed.
+
+`VehicleLoad.patch` holds form 18 and all configuration rows (symbol, jump table, external functions). It applies to `b14880f1` plus the CreateBody match.
+All 1484 bytes are equal except one literal, the low word of the gravity constant at +0x338: retail 0x40000000, ours 0x3ffffffe. The
+linked check of `tu-vehicle` accepts the rest of the function's declarations and stops only there. It has not reported on the functions after Load.
+
+**Next step, not compiled.** The retail constant 0x40239d0140000000 is exactly the float 9.80665f converted to double. In `Vehicle::Load`, replace
+
+    inita4 = init98 * 9.80665016174316;
+
+by `inita4 = init98 * (double)9.80665f;` and run `tryunit.py . tu-vehicle`.
+
+| Form | Change | Size | Result |
+|---|---|---:|---|
+| 13 | form 11 with `GameAllocator` (written-out constructor, as in `Player.cpp`), and an explicit guard around the loop | 1476 | the loop is rotated, worse |
+| 14 | 13 without the guard | 1476 | order of the stores in the slow path right |
+| 15 | 14 with the sound cases in another source order | 1476 | same sound order as 14 |
+| 16 | 14 with `case 9: break;` written out | 1484 | loop, registers and sound order right |
+| 17 | 16 with the morphing mesh as the first element of a list, read through an iterator | 1484 | load order at 0x3b4 right |
+| 18 | 17 with the six node names as the named arrays that the unit already has | 1484 | same code, read-only data as declared |
+
+What each step showed:
+
+- **`case 9`.** Retail's jump table sends 9 to the code after the switch, like the default. Written out, the case is a separate edge at profile time. This changes
+  the block order (RUF last) and also gives `i = 0` in front of the loop guard with the retail registers (0x25e).
+- **Iterator.** The written-out constructor of the iterator ends the basic block, so `sceneNode` is loaded before the offset 0x164. The list at +0x164 is
+  inferred from this and from the read at +8, which is the value of a list node.
+
+The older notes follow.
+
 - Symbol: `_ZN7Vehicle4LoadERKN7Structs7VehicleE`, retail 0x34d7e0 (Thumb), 1484 bytes, unit `tu-vehicle`.
 - Source: `VehicleLoad.cpp`, form 3: 1488 bytes, 120 changed lines. `CustomVector::push_back` and
   `insertOverflow` are in `Vehicle.cpp`.

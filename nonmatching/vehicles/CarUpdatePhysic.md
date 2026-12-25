@@ -87,3 +87,26 @@ water test. It was compiled in the older unit of `CarUpdatePhysic.cpp`. Both for
 instruction lines. The only change is in the contact block: form 6 has the
 addition at 0x632 to 0x636 right, which form 5 has wrong, but the operands of the product at 0x626 to 0x62a wrong instead. The three points above are open as before, and form 5 stays the saved form.
 The SSA names do move with such edits, which confirms the cause of point 2, but not by the distance that is needed.
+
+## Round 31 (2026-12-25, r31-w7): forms 7 to 9, 9 attempts in total
+
+`CarUpdatePhysic.cpp` is now form 7 on today's `tu-car` unit. The counts are differing instruction lines of one script; form 5 merged into
+the same unit has 7004 of 7012 bytes and 85 lines.
+
+| Form | Change against form 5 | Size | Lines |
+| --- | --- | ---: | ---: |
+| 7 | the limit reads `body->GetLinearVelocity()` directly instead of the local `current`; cliff loop `motion + push` | 7004 | 80 |
+| 8 | contact block and cliff loop without named locals | 7012 | 115 |
+| 9 | limit as in form 7; cliff loop declares `motion` before `push` | 7004 | 85 |
+
+- Form 7 corrects the operand order at 0x14bc, 0x14c4 and 0x14c8. In the contact block the sum at 0x632 is now right, but the product at 0x626 and
+  0x62a is exchanged, as in form 6. `motion + push` gives the same bytes as `push + motion`.
+- Form 8 has the retail size by accident; more blocks differ. Form 9 loads the velocity before the normal, which retail does not.
+- Open: point 1 (0x1318), the slots 0x10 and 0x18, and the operand order at 0x626, 0x6cc, 0x6de, 0x14ea, 0x1530 and 0x1770.
+
+Two ideas from other vehicles were checked without an attempt and do not apply:
+
+- Helicopter became exact in its unit through declarations in front of the unit, which change the declaration numbers. Car is not sensitive to them:
+  0 to about 8300 extra declarations in front of the unit all give 7004 bytes and the same 85 lines.
+- Boat needed a load of `body` in front of the drag test (`BoatUpdatePhysic.md`, form 13), because its zero drag was compiled as two blocks. In Car the
+  retail code has no such load, both tests (0x424, 0x436) branch to one zero block at 0x43c, and our code from 0x41e to 0x43e is already equal.
