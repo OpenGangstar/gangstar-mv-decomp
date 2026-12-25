@@ -424,3 +424,13 @@ Cases 18, 57 (one test of `this`) and 123 are as described above, `firesInBursts
                 || (CHudManager::s_hudManager->isInWalkHud()
                     && !Application::GetInstance()->controls->isInTransition())));
 ```
+
+### `Update` (total still 5) and `pollForCover` (total still 6), no attempt
+
+- `Update`: the saved form was rebuilt unchanged in today's unit with dumps (3656 / 3656, 2410 differing). To apply `declarations-5.patch`, drop its `filterSpeed`, `isCop(const Character*)` and
+  `isWeaponUsableFromVehicle` lines. Compared by segments without registers, nearly all code of retail is present. The differences are the points listed above and the order of the blocks after the exit block.
+  - `coverLocked`: a folded test of `this` in front of `isReadyToShoot()` gives 50% and 69.8% instead of 29%, but the block then has about 2520, and the main path 7231. The first round of bb-reorder takes only blocks of
+    5000 or more, so it should still go on with the main path. This was worked out from the frequencies and not compiled. Either the main path is below 5000 in retail or the block is reached in another way.
+  - Fade value: retail prefers the edge for a negative value (0x319a22 block next, the test against 254 far away). The estimate for `< 0` is 27%, so the compiler must not have seen the constant 0
+    when it made the estimate. A comparison through a `const T&` would do that, because the load is only resolved later.
+- `pollForCover`: only the notes and the saved source were read. The size differs by 92 bytes and no single form explains it.
