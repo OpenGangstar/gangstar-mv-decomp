@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 67 attempts. The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 71 attempts (see the last section; attempts 68 to 71 are not better than attempt 65). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -734,3 +734,44 @@ PhysicAttributes.cpp and SpawnPoint.cpp only as an inference, so it is no eviden
 Four of the six attempts of this visit were left unused: no natural form was found whose count gives 20.
 
 Next step: keep attempt 65 and look for more names taken in front of `c`, not for fewer released ones. Candidates have to be values in memory until pass 073 with PHIs in the search loop, or statements in a loop head that pass 070 copies. Count them with the table above before compiling.
+
+## Round 47, second visit (2026-12-26, r47-w4): attempts 70 and 71, no match, parked
+
+This visit questioned the structure and not the list of released names. Attempt 65 was rebuilt unchanged with dumps first (identical object, no attempt). Both forms were compiled in the scratch copy with the limit 186. The columns are those
+of round 45. No linked run was made and the unit in `src` is unchanged. Attempt 65 stays the saved form.
+
+| attempt | change to attempt 65 | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 65 | rebuilt unchanged | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 70 | `SCollisionQuad found = quad;` behind the search loop, used from there on; no sides in front of the test of `d.index`, `isThinQuad` gets the four differences as temporaries | 4992 | 2499 | 0.592 / 0.735 | 1334 / 1054 |
+| 71 | the three comparisons of two sides in one inline helper `isSameSide(a, b, p, q)`, which returns `(a == p && b == q) \|\| (a == q && b == p)` | 4824 | 1631 | 0.836 / 0.906 | 527 / 368 |
+
+The block order simulator reproduces attempts 65, 70 and 71 from their own dumps. It was run on attempt 65 before the compiles. It did not predict the orders of 70 and 71 in advance.
+
+**What the listing says from 0x2d1c14 to 0x2d28b0, and what it rules out:**
+
+- The search computes `p`, `q` and `r`, and each of the three arms has its own difference to `center`, its own `normalize` call and its own temporary (sp+316, sp+304, sp+292). After the two tests of the side, the arm reads the index of its corner from
+  the index buffer a second time, through a pointer kept in a stack slot (sp+148, 152, 156). So the index of a corner of the other triangle is not kept in a local structure. Only the positions could be, and by calculation the list of attempt 65 with `p`, `q` and `r` as one variable has no start of `c` that meets the 13 conditions.
+- All arms then go to one comparison of that index with 0xffff (0x2d1f28). A search function that returns 0, 1, 2 or -1 would not leave this comparison behind, because the test of the result is threaded and the index itself is not tested. The corner search is therefore not a function that returns an index.
+- The two tests of the triangle branch are not the test of the quad. The quad leaves for `angle <= 2` and for `angle >= 178`. The triangle leaves only for `<= 2` with its first angle and only for `>= 178` with its second. One yes/no helper cannot serve both; at most a function that returns an angle could.
+- The three sides are compared in the pattern of one helper, `(u == s && v == t) || (u == t && v == s)` for (c, a, r, p), (a, b, p, q) and (b, c, q, r). Attempt 71 tested this.
+- Corner `a` keeps its registers and slots in the loop and behind it. `b` keeps its slots too. No statement that assigns the whole quad is visible.
+- No copy or store of retail in this range lacks a statement in attempt 65. The statements of attempt 65 without direct support in the listing are `isThinQuad`, the four named sides in front of the test, `quad.d` as the first place of the free corner, and the local `primitives`.
+
+**Attempt 70** tested whether copies of the four corners, and not the four sides, keep the join behind the search loop from being threaded. They do not have retail's effect: `i + 1` is computed separately in the two arms again (retail computes it once, before the test), the triangle branch moves inline, and the four sides are computed in front of the loop
+that clears `sides`, where retail computes them behind it. So the subtractions have to stand in front of the test of `d.index`.
+
+**Attempt 71** changes the estimates. The test of `d.index` in the loop goes from 30 to 42 (129t dump), and the first arm from 4 and 13 to 6 and 22. The third arm of the convex test is then laid out inline at 0xa72 and not at 0xfce. So the comparisons stand in the function itself, or in a helper that keeps the estimates of attempt 65.
+
+**Conditions for the next form (calculated on the list of attempt 65 only).** Let V be the variables that are in memory until pass 065 and have PHIs at the outer loop, t those that also have one behind the search loop, S their dead stores and P the PHIs with constant arguments that threading leaves (17).
+
+- `b.X` gets a low name and `b.Y` a high one only if 4 + V + 4 + t is 16 to 18. Attempt 65 has V = 7 and t = 3.
+- `c` starts at the right place when the names taken in front of it exceed those of attempt 65 by V + S + P - 34. With V = 7, S = 30 and P = 17 this is 20, as in the note above. Without the nine zero stores it is 11 (checked by script).
+- On the list of attempt 67 (sides not in memory) a solution needs four more variables in memory with about one store each, and 12 or 13 more names in front of `c`; without the zero stores 3 or 4.
+- An angle helper with three `const float&` parameters, meant to keep the operand order of the triangle branch, adds 3 variables and 5 stores. It meets the conditions at no start: 12 of 13 at a shift of 28, and without the sides in memory 12 of 13 at a shift of 12. It was not compiled.
+
+A change of the source also changes the numbers, so these are guides and no proof.
+
+Two of the six attempts of this visit were used, four were left. No other form had support in both the listing and the calculation. The unit is not exact: this function still differs in 159 lines.
+
+Next step: look for a form with the four subtractions in front of the test, the comparisons written in the function, V = 7 and fewer dead stores (S + P about 27 to 31), for example evidence in another matched function of this file for a vector that is constructed without zero stores or by a function that returns it.
