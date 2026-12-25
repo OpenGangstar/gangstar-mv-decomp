@@ -215,3 +215,33 @@ the answer. `body` must lose at least 840 of its references. The use in the retu
 `turn` then has to become less important in another way than through the frequency of the arm.
 
 Next: attempt 4 with a return value that stays a separate variable until the allocation, and fewer references to the address of `turn`.
+
+## Round 37 (2026-12-26, r37-w6): attempts 19 to 22, 22 in total, parked
+
+The saved form (attempt 4) was rebuilt unchanged with dumps: 1456 bytes, 673 differing. Attempt 22 is saved as `GS3DStuffCreateStaticBodies-attempt22.patch`; everything else in the unit is the same code as with
+attempt 4. Attempt 18 still has fewer differing lines, but attempt 22 is the better base, because r4 to r7 are now retail's.
+
+| Attempt | Form | Size | Differing bytes | Lines | Body of the first polygon loop |
+|---|---|---|---|---|---|
+| 4 (saved) | | 1456 | 673 | 271 | 3980 |
+| 19 | `CollisionBodyDef* result = 0;` assigned from `body` at the end, first polygon loop as `do ... while` | 1440 | 721 | 250 | 3980 |
+| 20 | function returns `void*` (`return body;`, `return 0;`), the `do` loop writes through a stepped pointer | 1464 | 998 | 225 | 7107 |
+| 21 | attempt 20 with a return pointer of another class (`reinterpret_cast`) and a signed index | 1456 | 898 | 234 | 7107 |
+| 22 | attempt 4 with only the return pointer of attempt 21 | 1448 | 742 | 248 | 3980 |
+
+**The low registers are solved.** The allocator removes values from the graph in the order of their priority and colours them in the opposite order; values that can always be coloured come off by weighted reference count.
+`body` only has to have a lower priority than 0.0f. It is then removed first and gets r7, after the node (r4), 0.0f (r5) and the GOT pointer (r6). This does not depend on the frequency of `count == 4`, so round 36's
+minimum of 1900 does not follow from it.
+
+- The returned value has to be a register of its own that is set before the two `drop` calls. A `result` variable of the same type is renamed to `body` by the third copy rename pass (attempt 19). With `void*` the copy moves behind the calls and
+  gets r0 (attempt 20). A pointer to another class is a real conversion, stays where the `return` stands and gets r7 as in retail (attempt 21). The type `StaticBodyDef` in the patch is only a stand-in: which class
+  retail returns is not known.
+
+**What is left is one weight.** A simulation of the allocator reproduces the spill order of attempts 4 and 22. With `count == 4` at 1990 and both arms at 995 it gives all of retail's high registers (`corner` sl, `buffer` r9, `data` fp, the address
+of `turn` spilled, zero in r8) if the body of the first polygon loop has a frequency of about 4780 to 4860 instead of 3980. The pointer into `corners` then comes before `corner` and takes r8, and the
+index `i` comes before the address of `turn`. Rounds 29 to 35 changed the arm as a whole, which cannot give this.
+
+- A `for` loop gives 4 times the frequency in front of it (80 percent, guessed from the four elements of `corners`), and so does `do ... while` (75 percent). Without the array bound the loop gets 86 percent, which is 7.1 times. About 4.8 to 4.9 times is needed.
+- The other solution of the simulation: the first loop at 1.1 to 1.2 times and the later two loops at 0.85 to 1.0 times today's frequency.
+
+Next: a natural form of the first polygon loop that is estimated at about 83 percent (tested at the top) or 79 percent (tested at the bottom), on top of attempt 22. A test that exists only for its estimate was not tried.
