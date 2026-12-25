@@ -1,10 +1,10 @@
 # Moto::UpdatePhysic(float) near miss
 
 - Symbol: `_ZN4Moto12UpdatePhysicEf`, retail 0x341c20 (Thumb), 8260 bytes.
-- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 15 (see Round 35). It is not selected in the unit.
-- Result of form 15: 8248 bytes, 236 differing lines (see Round 35). Result of form 3: 8240 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.8838
+- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 25 (see Round 37). It is not selected in the unit.
+- Result of form 25: 8262 bytes, 39 differing lines, the same number of instructions as retail (3489). Form 15: 8248 bytes, 236 lines (see Round 35). Result of form 3: 8240 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.8838
   (3015 of 3407 retail instructions line up with exactly equal operands).
-- Attempts: 21 (see Rounds 33 to 36). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
+- Attempts: 27 (see Rounds 33 to 37). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
   with another script, by which form 3 has 0.8687: form 4 has 8232 bytes and 0.8698, form 5 has 8240 bytes and 0.8670.
   Neither is a real improvement, so form 3 is kept.
 - With the added types every selected function of `tu-moto` still matched at object level. No linked check was made.
@@ -294,3 +294,62 @@ Find a source for one of the three conditions above, and calculate the priority 
 
 Tools checked: `this` test and static for the arm (forms 18 and 19, zero arm too large; both give the same arm, 382), early returns (39 percent, scaling not inline by calculation), a late inlined helper that returns
 a `b2Vec2` (excluded in Round 34), constructor labels (used; no constructor stands between the calculation of `drag.x` and its uses), accessors (form 21, names only).
+
+## Round 37 (2026-12-26, r37-w4): forms 22 to 27, 27 attempts in total
+
+`drag.x` is solved: it has stack slot 0x10, and all other stack slots are as in retail. The saved form is 25. Lines are comparable with the tables above.
+
+| Form | Change | Bytes | Lines |
+|---|---|---:|---:|
+| 22 | Form 15 with `getRearDrag(bool, const float&, float& x, float& y)` for the drag and the burnout resistance, `standing`, `getHandbrake() > 0` | 8286 | 687 |
+| 23 | The test outside; `getDrag(float, float, const float&, float&, float&)` with its `return` last | 8270 | 229 |
+| 24 | `static void getDrag(b2Body*, float, float, const float&, float& x, float& y)` with an explicit `return` in the scaling block; `rearWheel = b2Vec2(...)` | 8254 | 278 |
+| 25 | Form 24 with `dragY` declared before `dragX`, and `y` before `x` (saved) | 8262 | 39 |
+| 26 | Form 25 with the changes for the names listed below, `getHandbrake()` as one `&&` test, and a local `stop` for the zero velocity | 8254 | 260 |
+| 27 | Form 26 with the `getHandbrake()` of form 25, no `stop`, nested contact tests, references for the wheelie test | 8270 | 38 |
+
+Form 27 has one line less than form 25, but it is 10 bytes too long, because the wheel references change the wheelie test. It also has more inferred code. So form 25 is kept.
+
+### Settled in this round
+
+- Condition 1 of Round 36 was the right one, but its limit was wrong. The block order simulator keeps the scaling inline from 35 percent (157), not from 180. A helper that
+  is inlined after the profile, with an explicit `return` in the scaling block, gives 39 percent (175) and leaves both arms at 450.
+- The helper must return the two numbers through references. A returned `b2Vec2` is split too late (Round 34).
+- The call must not be in the first block of the arm, or the call estimate lowers the arm to 29 percent. The constructor label of `rearWheel` separates them.
+- The helper, the declaration order and `rearWheel` are inferred. The helper and `rearWheel` are marked in the source.
+- `playAnimation` returns `bool` (confirmed by the matched `Character.cpp`). With that declaration 0x166e is as in retail (forms 26 and 27).
+- `body->ApplyForce(driveForce, rearPoint)` in the wall block, and `force.x -= dragX; force.y -= dragY;` before the last `ApplyForce`, fit the names better than the temporaries.
+- In form 27 the operand order is right at 0x5d6, 0x5e2, 0x1078 to 0x108a and 0x1d78 to 0x1d84.
+
+### Left
+
+1. Operand order. Form 25: 0x5d6, 0x5e2, 0x1054, 0x1078 to 0x108a, 0x1d78 to 0x1d84. Form 27: only the first contact block (0x1046 and 0x1054). See "Next".
+2. 0x1092: retail loads `physics` into r2 and the static into r3, ours the other way round. Not analysed.
+3. 0x1cde: the branch of the rear skid test is inverted, because the probability of `controlMode == 1` is 100 percent after threading. Any value below 100 percent is enough, but the
+   block of the speed test must stay at 11 or below. The direct `&&` test gives it 22 (form 26), because an empty block with 22 is merged into it.
+   This corrects point 2 of Round 35: the limit is not 50 percent.
+4. 0x1e4a: the zero of the wall stop is r4 in retail and r1 with a copy (2 bytes) here. The store zero and the hoisted zero of the loop are two pseudos. The first has cost 40 in the
+   allocator and the second 8 outside the loop, so the first is served first and takes r1. Retail fits if the order is reversed or if there is only one pseudo.
+   A local `b2Vec2 stop` with `SetZero()` does not change it (form 26). No source is known.
+
+### Rules for the names
+
+- An `if` with `&&` around a call of an inline function stores its result in a `bool` first. The estimate of the arm becomes 50 percent. This moved the wheelie test in form 26.
+  For one call in a nested `if` the comparison keeps its 28 percent. One more name is released.
+- Each `getDriver()` releases one name. Each `getWheel(i)` releases one early name and two late ones.
+- For a sum of two names the library call gets the operands in the printed order only if the name of the motion is above the name of the result. Otherwise they are exchanged.
+  This was read from the eight sums of the two contact blocks in forms 25 and 27.
+
+### Next
+
+Calculated with the name lists of form 27 (no violation), not compiled. Take form 25 and
+
+- declare `virtual bool playAnimation(...)`;
+- use `driveForce` in the wall block and `force.x -= dragX; force.y -= dragY;`, but keep `wall = physics->material->normal;`;
+- write both contact tests as `if (physics->isCliff(physics->material[1])) { if (wheels[0].skidding) {` (and 2, 1), with `isCliff()` as in `Car.cpp`;
+- use `getDriver() && getDriver()->isCurrentPlayer()` for the steering, and plain `driver` for the wheelie weakening;
+- use `getWheel(0).wheelPosition - getWheel(1).wheelPosition` for `axis`, and direct `wheels[...]` in the wheelie test.
+
+This leaves points 2 to 4. Point 4 is the only one that changes the size, so it needs a source before the function can match.
+
+Tools checked: late helpers and explicit `return` (used), constructor labels (used), names (above), block order simulator (points 1 and 3), allocator priorities (point 4).

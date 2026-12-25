@@ -949,6 +949,27 @@ public:
 
     Character* getDriver() const { return driver; }
     bool isEngineKept() const { return state225 & 1; }
+    // Inferred: the handbrake as a number.
+    int getHandbrake() const
+    {
+        if (flags & 2)
+            return controlMode == 1;
+        return 0;
+    }
+    // Inferred: the drag at a point, returned through two numbers.
+    static void getDrag(b2Body* chassis, float pointX, float pointY, const float& factor, float& x, float& y)
+    {
+        b2Vec2 drag = chassis->GetLinearVelocityFromWorldPoint(b2Vec2(pointX, pointY));
+        const float length = drag.Length();
+        if (length != 0.0f) {
+            drag *= factor / length;
+            x = drag.x;
+            y = drag.y;
+            return;
+        }
+        x = drag.x;
+        y = drag.y;
+    }
     void loadExplosion(const char* animation);
     void enableBackfaceCulling(bool enabled);
     bool isAirborne() const;
@@ -1519,7 +1540,7 @@ void Moto::UpdatePhysic(float dt)
             if (rear) {
                 if (!wheels[1].touching && wheels[1].skidding
                     && ((driftAmount != 0.0f && previousDrift == 0.0f) || unknown450
-                        || ((flags & 2) && controlMode == 1) || speed >= skidSpeed)) {
+                        || getHandbrake() > 0 || speed >= skidSpeed)) {
                     wheels[1].skidNode->setVisible(true);
                     rear->setCurrentTime((int)((rear->startTime + rear->endTime) * 0.5f));
                     rear->setSpeed(1.0f);
@@ -1534,19 +1555,18 @@ void Moto::UpdatePhysic(float dt)
         }
     }
 
-    b2Vec2 drag;
+    float dragY;
+    float dragX;
     const bool resting = !engineOn || !(speed > 0.5f);
     if (resting) {
-        drag.SetZero();
+        dragX = 0.0f;
+        dragY = 0.0f;
     } else {
         // Inferred: the label of the empty constructor keeps the threaded block apart.
         b2Vec2 rearWheel;
         b2Body* const chassis = body;
-        rearWheel.Set(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f);
-        drag = chassis->GetLinearVelocityFromWorldPoint(rearWheel);
-        const float length = drag.Length();
-        if (length != 0.0f)
-            drag *= dragFactor / length;
+        rearWheel = b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f);
+        getDrag(chassis, rearWheel.x, rearWheel.y, dragFactor, dragX, dragY);
     }
     b2Vec2 driveForce = -body->R.col2;
     driveForce *= 2.0f * brakeForce;
@@ -1590,10 +1610,15 @@ void Moto::UpdatePhysic(float dt)
                         } else {
                             ratio = depth / -150.0f;
                         }
-                        drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
+                        const b2Vec2 drag = body->GetLinearVelocityFromWorldPoint(rearPoint);
+                        dragX = drag.x;
+                        dragY = drag.y;
                         const float length = drag.Length();
-                        if (length > 0.0f)
-                            drag *= ratio * dragFactor * 5.0f / length;
+                        if (length > 0.0f) {
+                            const float factor = ratio * dragFactor * 5.0f / length;
+                            dragX *= factor;
+                            dragY *= factor;
+                        }
                         maximum *= 1.0f - ratio;
                     }
                 }
@@ -1603,15 +1628,19 @@ void Moto::UpdatePhysic(float dt)
                     direction.rotateBy((turnLeft ? -90.0f : 90.0f) * turnAmount, glitch::core::vector2d<float>());
                     const b2Vec2 side(direction.X, direction.Y);
                     b2Vec2 resistance;
-                    if (!engineOn || !(speed > 0.5f)) {
-                        resistance.SetZero();
+                    const bool standing = !engineOn || !(speed > 0.5f);
+                    float y;
+                    float x;
+                    if (standing) {
+                        x = 0.0f;
+                        y = 0.0f;
                     } else {
-                        resistance = body->GetLinearVelocityFromWorldPoint(
-                            b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
-                        const float length = resistance.Length();
-                        if (length != 0.0f)
-                            resistance *= 1000.0f / length;
+                        b2Vec2 rearWheel;
+                        b2Body* const chassis = body;
+                        rearWheel = b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f);
+                        getDrag(chassis, rearWheel.x, rearWheel.y, 1000.0f, x, y);
                     }
+                    resistance.Set(x, y);
                     const b2Vec2 thrust = dt * 5000.0f * side;
                     body->ApplyForce(thrust - resistance, rearPoint);
                     driftAmount = 1.0f;
@@ -1627,7 +1656,7 @@ void Moto::UpdatePhysic(float dt)
                             force = driveForce;
                         else
                             force.SetZero();
-                        body->ApplyForce(force - drag, rearPoint);
+                        body->ApplyForce(force - b2Vec2(dragX, dragY), rearPoint);
                     }
                     body->ApplyImpulse(rearImpulse, rearPoint);
                     body->ApplyImpulse(frontImpulse, frontPoint);
