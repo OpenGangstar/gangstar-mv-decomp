@@ -15,7 +15,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
-| `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
+| `setProperty(int, int)` | 0x31d630 | 1420 / 1420 | 91, one block group | 10, three forms identical |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 9 |
@@ -371,3 +371,18 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - The search was written in the function itself: `info = 0`, a loop that sets `info` and breaks, then `if (!info)` with `resize`, `new` and `Construct`. 328 / 332, 199 differing
   bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
   The helper form stays the best one (324 / 332, 189 differing).
+
+### Round 30: `setProperty` (r30-w2, 4 attempts, total 10, parked)
+
+The saved form is now attempt 7: **1420 / 1420, 91 differing bytes**. Every block has retail's bytes; the only difference is that the four blocks of `value == 1` in case 8
+(0x4ee to 0x525 in retail) come after the `aiGetVehicle()` and `getVehicle()` groups and not before them.
+
+- 7: case 0x2d as `if (value) ... = true; else ... = false; if (!value) resetCollisions();`. This is confirmed: it gives retail's place for `resetCollisions()`. Case 8 has the
+  driver's test nested in `if (value == 1) { if (...) { ...; break; } }`, followed by `if (value == 1 || isDriving())` as before. The `doorIndex = 0` block is separate again.
+- 8: `if (value == 1) { ... else doorIndex = 1; } else if (isDriving()) doorIndex = 1; else chooseDoor(value);` with an inline member. 1412, 1208 differing. The member is
+  inlined early, so `isDriving()` keeps 39%. The end of the function is in retail's order.
+- 9: as 8 without the member and with `isDriving() || value == 1`. 1408, 1222 differing. 10: with `isDriving() && value != 1`. 1412, 1267 differing. `isDriving()` has 50% in both, but the
+  merged `doorIndex = 1` block is hotter than the other side, so it is not placed next.
+
+What retail needs in one form: `value == 1` taken with 28% (block frequency 54; form 7 has 13.7% and 26, against 36 for the `aiGetVehicle()` test), `isDriving()` at 50%, and one shared
+`doorIndex = 1` block in the source. The 28% needs a block with a call directly behind the other side of `value == 1`, or an `aiGetVehicle()` test below 26.
