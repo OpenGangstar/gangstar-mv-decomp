@@ -1,5 +1,42 @@
 # ContactListener::Persist research
 
+## Update 2026-12-26 (round 40): matched
+
+Attempt 30 is exact in `src/game/world/PhysicAttributes.cpp` (unit `tu-physic-attributes`, 0x2aab18, 6116 bytes), together with every
+other selected function of the unit. Attempts 27 to 30 were used in this visit, 30 in total.
+
+| Attempt | Change | Bytes | Different |
+|---|---|---|---|
+| 27 | lines passed as temporaries, `intersectLine(makeLine(from, to), ...)`; wall condition kept in a flag that is tested twice, without `contactShapeType` and `isPolygon` | 6116 | 8 |
+| 28 | as 27, `const b2Vec2 normal = point->normal` in front of `box`; `getHeight(box)` instead of `getExtent().Z` | 6116 | 6 |
+| 29 | as 28, the second test written as `if (!climb1) {} else {...}` | 6116 | 6 |
+| 30 | as 29, the flags are `bool` instead of `const bool` | 6116 | 0 |
+
+**Scheduling at 0x2b0 (attempt 27).** In the second scheduling pass a store to a compiler temporary through its address depends on every access to a
+spill slot; a store to a named local does not. Retail's order needs these dependences, so its lines are temporaries.
+
+**Slots 32, 36 and 44 (attempt 27).** The slot simulator needs one more test with 50 percent in front of the whole wall body. A flag that is tested twice
+gives it, and GCC removes the second test after the estimates.
+
+**Operand order of the four products of `box` (attempts 28 to 30).** The operand with the lower SSA version comes first. The early scalar
+replacement pass (`esra`) gives the members of `box` the names that `ccp1` and `forwprop1` released, in the order of that list. The needed positions
+were calculated from the `ssa`, `ccp1`, `forwprop1` and `esra` dumps:
+
+- A copied `b2Vec2` in front of `box` takes two names in each wall.
+- `getExtent()` takes three names per call for a vector of which only Z is used. The helper `getHeight` takes none.
+- Each wall must release one more name before `esra`. The negated flag does that, but only if the flag is a plain `bool`: with `const bool` the types
+  differ and `forwprop1` does not fold `!climb1` into the condition.
+
+**Neighbours.** `GetRandomDestination` changed four bytes because its locals `bestDistance` and the second `i` were on both sides of a multiple of
+127 (`DECL_UID` 14601 and 14607; 14605 = 115 * 127). The declaration of `aabbox3d::getExtent()`, which the Irrlicht header has and which nothing
+in the unit uses, moves them to 14607 and 14613. From there the numbers can fall by 2 or rise by 118 before the order changes again. Check the remainder after
+every change of declarations in front of the function. `CollisionMesh::intersectLine` stays exact with the final declarations.
+
+**Inferred.** Retail keeps no trace of the names or forms of `getHeight`, `makeLine`, `ContactTrace`, `contactTrace`, `isClimbable`, `checkedObject`, `ContactScope`,
+`canPlayerClimb`, the second test of `climb1` and `climb2`, and the override `Character::getBoundingBox`. They are marked in the source.
+
+The text below is the earlier history. The patch it mentions was removed.
+
 **Current state (round 38, 2026-12-26, 26 attempts in total):** `ContactListenerPersist.patch` holds attempt 26, against the present source of the unit:
 6116 bytes, the size of retail, 170 bytes different, block order equal to retail's. Attempts 13 and 20, which earlier rounds saved as patches, are in the history at
 `23b6a73a`. See "Round 38" at the end; the text up to there describes the older forms.
