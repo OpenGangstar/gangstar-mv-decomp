@@ -6,14 +6,13 @@ Source: `StringManagerFormatAndLoad.cpp`, on the class view of
 
 | Function | Retail | Ours | Compiles |
 | --- | ---: | ---: | ---: |
-| `formatAmount` 0x365f78 | 452 | 452 to 472 | 7 |
+| `formatAmount` 0x365f78 | 452 | 452, 36 bytes differ | 19 |
 | `loadPackSheet` 0x366594 | 986 | 986, all bytes equal | 11 |
 
-- `formatAmount`: retail keeps `amount` at sp+4 and the base of the language
-  switch in fp; ours has the two the other way round, and the currency
-  branches are laid out in another order.
-- `loadPackSheet`: all bytes equal retail since round 29, but it cannot be added to
-  `tu-string-manager` before `formatAmount` has 452 bytes (see below).
+- `formatAmount`: all instructions, registers and stack slots equal retail since round 31. Only the order of three `switch` cases
+  inside the loop differs. Read the round 31 section below; the older sections explain forms that are out of date.
+- `loadPackSheet`: all bytes equal retail since round 29, but it cannot be added to `tu-string-manager` before `formatAmount`
+  matches (see round 31).
 
 Free recheck 2026-12-25 (not counted): `formatAmount`: `StringManagerFormatAndLoad.cpp` in today's `tu-string-manager`: 472/452, 346 differing bytes.
 
@@ -52,6 +51,43 @@ The saved form was rebuilt with dumps (472 bytes, 331 differing). What the sink 
 - A nested loop over three digits does not help: both tests are in the inner loop, so the sink pass treats them as before.
 
 No form was found that follows from these points, so nothing was compiled.
+
+### Round 31 (2026-12-25, r31-w3): 6 attempts, 19 in total, parked
+
+| Form (each on top of the one before) | Size | Differing |
+| --- | ---: | ---: |
+| `do { ... if (quotient && digits == 3) {...} remaining = quotient; } while (remaining)` | 464 | 326 |
+| `if (digits == 3 && quotient)`; `if (pack == 3 \|\| pack == 0)` for the first `$` | 456 | 320 |
+| first `$` as `if (pack == 0) ... else if (pack == 3) ...`; `case 5` of the second switch apart | 464 | 371 |
+| `*output = 0; strRev(szBuffer);` once, with an `if (currency)` before and after it | 480 | 333 |
+| `while (remaining)`; `case 5` back with `case 1: case 2:` | 456 | 174 |
+| `case 0: case 5:` directly after `case 4:` (saved) | 452 | 36 |
+
+Established, each from the dumps and the result:
+
+- The counter. `digits == 3 && quotient` becomes one AND in the digit block, so the sink pass leaves `digits + 1` there. The operands of `&` and `|` are ordered by
+  SSA version, the later one first, so the *second* operand in the source is tested first: here the quotient, then the counter.
+  The loop's own test is then removed: jump threading sends the zero quotient to the exit, and cse1 knows that it is not zero on the other path.
+- The end. The two calls of `strRev` in retail are one call in the source. The second `if (currency)` is threaded, which copies the call; tree
+  jump threading copies calls too. The store of `currency` in place of 0 comes from cse, not from the source.
+- The first `$` has two equal copies, which crossjumping merges. That leaves retail's `beq; b; b` sequence at 0x3660d2.
+- `while (remaining)` gives a loop entry of about 900 of 10000 instead of 1400. That puts `amount` below the base of the switch table in the allocation,
+  so `amount` goes to sp+4 and the base to fp, as in retail.
+- The order of the cases sets the reload registers (r2 and r3 in turn). With 4 = A, 2 = B, 1/3 = C and 0/5 = D, only A D B C, A C D B, B D A C and B C D A (the
+  default last) give retail's registers.
+
+What is left: retail lays the cases out as A, B, C, we get B, C, A, and the shared blocks for the space and for `strcat` go with them. Cause: in block
+reordering the cases have frequency 910, just above the limit of round 1 (half of the entry frequency, 900). They are taken in round 1, in reverse order
+of insertion. In the forms with frequency 1000 and limit 1400 they were moved to round 2, and there the order was A, B, C. The order of the cases in the source does not
+change this, because the edges follow the values of the table.
+
+Next form to try: `case 1:` and `case 3:` as two equal blocks (A D B C1 C3, default last). Six edges instead of five give 758 per case, which is below 900,
+and crossjumping merges the copies before block reordering. Risk: the second `amount > 9999` raises the cost of `amount`; its priority is 254 against 310 for the table
+base, and by estimate it rises to 290 to 326.
+
+Correction for `loadPackSheet`: 452 bytes are not enough. The jump table of `formatAmount` (24 bytes at 0x5c4c98) is in the unit's `.rodata`, and placed sections are compared
+with retail, so an open extra with another block order is refused. `formatAmount` has to have retail's block order. The literals need care too: "en", "es", "de", "it" and
+"</font>" lie in strings of other files, so with `-fno-data-sections` they cannot be in one plain pool.
 
 ## loadPackSheet, round 29 (2026-12-25): exact in the scratch unit, waiting for formatAmount
 
