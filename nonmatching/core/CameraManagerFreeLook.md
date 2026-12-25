@@ -79,3 +79,17 @@ Open:
 - Registers: retail has `milliseconds` in sl, this form spills it. Look at it again when the block order is right.
 
 Attempts: 6.
+
+## Round 30 (r30-w8): attempts 7 and 8, parked
+
+| Form | Size | Bytes that differ | Change |
+| --- | --- | --- | --- |
+| 7 | 672 | 395 | `toSeconds` as a function template with an `extern template` declaration |
+| 8 | 676 | 394 | the whole choice `pressed or not freeLook ? seconds : 0` in a member template with an `extern template` declaration |
+
+- Both helpers are still inlined before the profile pass, although GCC may not emit them here. They call nothing and are short, and the early inliner
+  accepts such functions. The late inlining that matched Teleport::Update needs a helper that contains a call or is much longer.
+- In form 8 the simulator gives retail's block order when only the first key test is changed to 39%, with 50% for the `freeLook` test.
+- The units `tu-camera-manager`, `tu-race`, `tu-debug-console` and `tu-sound-manager` stay exact with `-finline-limit=72`; `tu-day-time` and `tu-cash` do not.
+
+Attempts: 8.
