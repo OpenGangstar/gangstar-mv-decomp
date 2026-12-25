@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -568,3 +568,37 @@ instructions. In our forms both arms load r3 first and r4 after the call, so the
 
 Next step: start from attempt 55. Find why `c.Y` and `c.Z` take released names of the triangle branch, and look for a spelling of the smallest, longest and middle side that releases fewer names there. Then compare
 the reloads of `ext` in the two `push_back` arms in the 178r.ira dump. Two of the six attempts of this visit were left unused, because no further form was supported by the dumps.
+
+## Round 44 (2026-12-26, r44-w2): attempts 58 and 59, fifty-nine in total, parked
+
+Attempt 55 was rebuilt unchanged first, with an identical object. The unit in `src` is unchanged and no linked run was made. The columns are those of round 38.
+
+| attempt | change | limit | size | differ | ratio | lines |
+|---|---|---|---|---|---|---|
+| 58 | attempt 55 with the overflow path of `push_back` as a specialization of `_M_insert_overflow_aux`, meant to be inlined late; the two angle formulas of the triangle branch written out; the four relative indices computed from one `const unsigned short offset` | 186 | 4776 | 2594 | 0.672 / 0.920 | 882 / 294 |
+| 59 (patch) | attempt 55 with the two angle formulas written out, and the destructor of the mapped position stream reading the buffer through its own accessor (`getPositionBuffer`) and not through `getPositionStream()->buffer` | 186 | 4796 | 1563 | 0.846 / 0.939 | 404 / 222 |
+
+Attempt 52 still has fewer differing lines (381 / 139) and bytes (1322). Attempt 59 is saved because more of its structure agrees. The block order simulator was run before attempt 58. It was **not** run before attempt 59; afterwards it gave the same order as for
+attempt 55. The call targets of attempt 59 agree with retail except for the known clone of the overflow helper and one `memcpy`, the shared end of the two `push_back`.
+
+**Attempt 58** failed because `push_back` stayed an out-of-line call. The early inliner takes a member function with two callers only when the total size does not grow, and here it grew. The late inliner rejects it as unlikely and growing.
+
+**Solved: the versions of `c.Y` and `c.Z`.** The names were followed pass by pass in attempt 55. Copy propagation (062) releases names. The range pass vrp1 takes them for its assertions, in the order of the versions of the asserted variables; the released names come
+with the blocks descending. The assertion names are released again and become the corner PHIs in 073. The first PHI of `c.Y` gets the name of the assertion on `i < count`, and that of `c.Z` the name of the second assertion `ext != 0`. In attempt 55 the
+`push_back` copies and the reads through the pointers of `std::min` and `std::max` supplied low names there. In attempt 59 the first PHIs are `c.X` 1139, `c.Y` 1138, `c.Z` 1156, `b.X` 9, `b.Y` 1269 and `b.Z` 1270, and the operands of the corner comparisons are in retail's order. What
+moves the list in attempt 59 is the unmapping code at the end of the function: when it does not recompute the stream address, vrp1 has other assertions on it. The two changes were not compiled separately.
+
+**The angle formulas of the triangle branch are written out in retail (from the listing).** Retail adds `middle + longest` and `shortest + middle` in source order. A helper loses that order in our forms, because its expressions are put into version order when they are folded into the caller.
+
+**What is left in attempt 59 points to one decision of the allocator.** Retail keeps the address of `lengths` at sp+52. Attempt 59 keeps it in r7 (pseudo 978 in the 178r dump, cost 160, priority 13 in the region of the search loop). The following differences agree with that: retail has the first
+parts of the sides in r7, r9 and fp, ours in r9, fp and on the stack; retail loads all three parts before the first product; the temporaries of the angle loop are in r6 and not in r8; the thin-quad block restores two registers and not four; and the slots 28 and 36 differ. The order of
+the register copies around 0xa54, 0xb92 and 0xd62 and the shared end of the two `push_back` may follow from it too. That was not tested.
+
+88 of the cost of 160 come from the loop that clears `sides`: its end pointer `&sides[4]` equals `&lengths[0]`, and gcse makes one pseudo of the two. Without that part the cost would be 72, below the temporaries of the angle loop (84), and the address would probably be spilled as in
+retail. Retail copies the address to r2 in front of the clearing loop (0xd9a and 0xd9c). That fits a separate pseudo for the end pointer, but it can also come from a move at the border of an allocator region, so this is a lead and no proof. A single copy does not
+survive the copy propagation at the end of gcse, so a source form that keeps the two apart was not found.
+
+The accessor `getPositionBuffer` is inferred: no retail symbol shows it. The angle formulas are inferred from the listing.
+
+Next step: start from attempt 59. Find why retail spills the address of `lengths`. Compare the pseudo of the end pointer of the clearing loop in 144r to 157r with a form in which `sides` is constructed differently, and look at the reload of `ext` and the slots only after that. Four of the six attempts of this visit were
+left unused, because no further form was supported by the dumps.
