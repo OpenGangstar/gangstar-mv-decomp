@@ -1,6 +1,6 @@
 # PhysicAttributes::AddCollisionShapes research
 
-Inactive patch against `src/game/world/PhysicAttributes.cpp` for
+Parked on 2026-12-25 after 12 attempts; see the return visit below. Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes18AddCollisionShapesEit` (0x2acae8, 1,884 bytes). No credit. The control
 flow and the wall polygon are adapted from gangstar-wch 69988911f45f44aa0abe5305ed57be7161e1d984,
 src/game/characters/PhysicAttributes.cpp (see src/game/world/WCH-LICENSE.txt). The Box2D
@@ -32,7 +32,7 @@ Forms 1 to 4 were standalone files, measured by a count of bytes; they are in th
 4. Minimum and maximum through helpers that return references: 1,868 bytes.
 5. In the unit's class views with the shared vertex helper and no row pointer: 1,896 bytes,
    masked similarity 0.697. The exit of the search loop is still duplicated.
-6. **Kept:** the index of the search loop as an unsigned sum, `(corner + 1) % 3` before the
+6. The index of the search loop as an unsigned sum, `(corner + 1) % 3` before the
    triangle, a reference to the record in the body scan and to the velocity: 1,884 bytes, 0.775.
 
 ## Findings
@@ -50,3 +50,48 @@ Forms 1 to 4 were standalone files, measured by a count of bytes; they are in th
   edge loop, so the blocks up to the body scan are rotated.
 
 Free recheck 2026-12-25 (not counted): `PhysicAttributesAddCollisionShapes.patch` in today's `tu-physic-attributes`: 1884/1884 bytes, 1381 differing bytes.
+
+## Return visit 2026-12-25 (6 attempts, 12 in total; parked)
+
+`PhysicAttributesAddCollisionShapes.patch` is now form 10 and applies to today's unit. The saved
+form 6, rebuilt in today's source before linking, was 1,892 bytes with 1,396 differing bytes.
+All sizes below use the same comparison.
+
+7. The scan for a body at the same place as an inline member that returns true or false, the
+   velocity copied by value, the record address between the length test and the last product, the
+   vertices set through `Set`: 1,868 bytes, 1,387 different. The velocity block has retail's
+   operand order.
+8. Form 7 with the face index `triangle / 3` computed once before the edge loop: 1,904 bytes,
+   1,058 different. The neighbour lookups take retail's shape.
+9. Form 8 with a reference to the record in the scan, and `m_infos` read before the direction is
+   turned: 1,916 bytes, 1,143 different. The value of `m_infos` from the scan now stays in a slot
+   and is used again for the record address, as in retail.
+10. **Kept:** form 9 with a pointer instead of the reference in the scan: 1,900 bytes, 1,016
+    different, frame 308 as in retail.
+11. Form 10 with the last two tests as nested `if` statements in place of `continue`: 1,876
+    bytes, 1,162 different, frame 316. The order of the blocks at the end of the function (the
+    300 width, the `m_infos` load for an empty list, the two selections) is retail's only in this
+    form.
+12. Form 11 with the two vectors of the first two tests in named locals: the same bytes as
+    form 11.
+
+### Confirmed causes
+
+- `simple_iv` does not accept a value of reference type, so with `const PhysicInfo&` the induction
+  variable pass sees only the byte offset and adds the base in every round. With a pointer the
+  record address itself becomes the variable that grows by 208, which is what retail has.
+- A `continue` after the last product gives the test 50%. Without it the test leaves the loop, and
+  the loop exit heuristic gives the body 4.5%. Only the second makes the body colder than the
+  `m_infos` load for an empty list, which decides their order at the end.
+- The comparisons of the products with zero go through a call and get no opcode prediction, with
+  or without named vectors (form 12).
+
+### What is left
+
+The difference is now almost only register allocation. Retail keeps the address of `direction` in
+fp and `m_infoCount` in r9 during the scan, and spills `this` and the address of `first`. Form 11
+gives r9 to `this` (cost 4,216, priority 200) and fp to the address of `first` (cost 4,160,
+priority 189); the address of `direction` is spilled. A form that keeps the block order of form 11
+has to raise the edge loop's frequency against the corner code, or change the number of uses of
+these addresses. A helper for the two neighbour tests (its result would be tested at 50% instead
+of 28%) was considered and not compiled, because nothing in the listing asks for it.
