@@ -710,6 +710,7 @@ public:
     void openDoor(bool left);
     void removePassenger(Character* passenger);
     void explode(bool damage, bool sound);
+    bool hasAWheelDown() const;
     VehicleWheel* getWheel(int index);
     int getWheelCount() const { return wheelCount; }
     void mobilize();
@@ -722,7 +723,11 @@ public:
     int wheelCount;                         // +132
     unsigned char unknown088[0x180 - 136];
     unsigned int vehicleFlags;              // +0x180
-    unsigned char unknown184[0x280 - 0x184];
+    unsigned char unknown184[0x225 - 0x184];
+    unsigned char crashFlags;               // +0x225, name provisional
+    unsigned char unknown226[0x264 - 0x226];
+    float slide;                            // +0x264, name provisional
+    unsigned char unknown268[0x280 - 0x268];
     Character* getDriver() const { return driver; }
 
     Character* driver;                      // +0x280
@@ -793,6 +798,8 @@ public:
     void restoreWantedLevel();
     void storeWantedLevel();
     void unlock();
+
+    int getLevel() const { return level; }
 
     int unknown00;
     int level;                              // +4
@@ -914,6 +921,11 @@ struct Radio {
     bool playing;                           // +96, name provisional
 };
 
+class Gauge {
+public:
+    void setPercentage(float percentage);
+};
+
 class CHudManager {
 public:
     static CHudManager* s_hudManager;
@@ -929,6 +941,8 @@ public:
 
     unsigned char unknown00[116];
     Radio* radio;                           // +116, name provisional
+    unsigned char unknown78[176 - 120];
+    Gauge* spyGauge;                        // +176, name provisional
 };
 
 class MenuState {
@@ -1180,7 +1194,10 @@ public:
     static bool s_useSnipingTransition;
 
     void WaitForStreaming(bool wait);
+    int getVehicleReturnStringID(Vehicle* vehicle) const;
     void message(int text);
+    void returnToVehicle(Vehicle& vehicle);
+    void returnedToVehicle(Vehicle& vehicle);
     void addRandomAnimation(Character* character, int animation, int weight);
     int areBlockingCommandsSkipped() const;
     bool canSkipDialog() const;
@@ -6911,6 +6928,124 @@ IScriptCommand* ActorGetOut::create(Script* owner)
 
 ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>(owner)
 {
+}
+
+bool ActorDriveBad::update(int elapsed)
+{
+    Vehicle* vehicle = Player::s_player->getVehicle();
+    // Inferred: `current` and `moving` are locals of their own, because retail keeps them in other registers than the
+    // pointers they start with.
+    Vehicle* current = vehicle;
+    if (!vehicle) {
+        current = target;
+    } else if (vehicle != target) {
+        target = vehicle;
+        distance = 1000.0f;
+        count = vehicle->getHealth();
+        accumulated = 0.0f;
+        previous = 0.0f;
+        wantedLevel = WantedLevelManager::getInstance()->level;
+        CHudManager::s_hudManager->showSpyGauge(true);
+        ScriptManager::getInstance()->objectiveText =
+            StoryManager::getInstance()->mission->getLastObjectiveText();
+        current = target;
+    }
+    if (!current)
+        return false;
+    CHudManager* hud = CHudManager::s_hudManager;
+    if (Player::s_player->getVehicle() != target) {
+        if (StoryManager::getInstance()->mission->getLastObjectiveText()
+            != ScriptManager::getInstance()->getVehicleReturnStringID(target)) {
+            ScriptManager::getInstance()->returnToVehicle(*target);
+            hud->showSpyGauge(false);
+        }
+        return false;
+    }
+    if (target != Player::s_player->getVehicle())
+        return false;
+    // The results of these two calls are not used in retail either.
+    StoryManager::getInstance()->mission->getLastObjectiveText();
+    ScriptManager::getInstance();
+    if (StoryManager::getInstance()->mission->getLastObjectiveText()
+        != ScriptManager::getInstance()->objectiveText) {
+        ScriptManager::getInstance()->returnedToVehicle(*target);
+        hud->showSpyGauge(true);
+        count = target->getHealth();
+    }
+    int health = target->getHealth();
+    if (health != count) {
+        if (health < count) {
+            float points = (count - health) * 5;
+            if (points > 0.0f)
+                distance -= points;
+        }
+        count = health;
+    }
+    Vehicle* crashed = target;
+    Vehicle* moving = crashed;
+    if (crashed->crashFlags & 2) {
+        crashed->crashFlags &= ~2;
+        distance -= 20.0f;
+        moving = target;
+    }
+    if (moving->getSpeed() > 75.0f) {
+        float points = (elapsed * 25) / 1000.0f;
+        if (points > 0.0f) {
+            accumulated += points;
+            distance -= points;
+        }
+    } else if (accumulated > 0.0f) {
+        accumulated = 0.0f;
+    }
+    bool airborne;
+    if (!target->hasAWheelDown()) {
+        float points = (elapsed * 50) / 1000.0f;
+        airborne = true;
+        if (points > 0.0f) {
+            previous += points;
+            distance -= points;
+        }
+    } else {
+        airborne = false;
+        if (previous > 0.0f)
+            previous = 0.0f;
+    }
+    if (target->slide > 0.0f) {
+        float points = (elapsed * 50) / 1000.0f;
+        if (points > 0.0f) {
+            slideTotal += points;
+            distance -= points;
+        }
+    } else if (slideTotal > 0.0f) {
+        slideTotal = 0.0f;
+    }
+    int level = WantedLevelManager::getInstance()->getLevel();
+    if (level != 0) {
+        float points = (elapsed * 10) / 1000.0f;
+        if (points > 0.0f) {
+            wantedTotal += points;
+            distance += (elapsed * 10) / -1000.0f;
+        }
+    } else if (wantedTotal > 0.0f) {
+        wantedTotal = 0.0f;
+    }
+    if (wantedLevel != level) {
+        if (wantedLevel < level) {
+            float points = (level - wantedLevel) * 100;
+            if (points > 0.0f)
+                distance -= points;
+        }
+        wantedLevel = level;
+    }
+    if (distance < 0.0f)
+        distance = 0.0f;
+    hud->spyGauge->setPercentage(distance / 1000.0f);
+    if ((!airborne && distance <= 0.0f) || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+        hud->showSpyGauge(false);
+        ScriptManager::getInstance()->objectiveText = -1;
+        return true;
+    }
+    return false;
 }
 
 void ActorDriveBad::setup()

@@ -93043,6 +93043,10 @@
           "kind": "code",
           "address": "0x2fd335"
         },
+        "_ZN14ScriptCommands13ActorDriveBad6updateEi": {
+          "kind": "code",
+          "address": "0x2fd3b9"
+        },
         "_ZN14ScriptCommands13ActorDriveBad5setupEv": {
           "kind": "code",
           "address": "0x2fd72d"
@@ -94669,6 +94673,11 @@
           "size": 48,
           "sha256": "9af3051218a5bb990c98029379d445ed2a3aa7c36664b54d0eb937d913ff136d"
         },
+        "_ZN13ScriptManager15returnToVehicleER7Vehicle": {
+          "address": "0x308ea9",
+          "size": 68,
+          "sha256": "929bc31615fd7b3cfc6cab8d5c42020a7a5353d18805efb2bb9908a4a210a735"
+        },
         "_ZN13ScriptManager15setAnimBarsDownEN15ECinematics_hud5EAnimE": {
           "address": "0x306d91",
           "size": 4,
@@ -94688,6 +94697,11 @@
           "address": "0x306e75",
           "size": 16,
           "sha256": "227951415142aadb64401bfa60b6a9643aa551d5fdf163c389c4acf24c3a54ef"
+        },
+        "_ZN13ScriptManager17returnedToVehicleER7Vehicle": {
+          "address": "0x308e79",
+          "size": 46,
+          "sha256": "77c90af9a5e8b490fd89ee763e51ee7383910560413dabeebbc6725eebd22548"
         },
         "_ZN13ScriptManager18addRandomAnimationEP9Characterii": {
           "address": "0x30736d",
@@ -94943,6 +94957,11 @@
           "address": "0x32bca9",
           "size": 220,
           "sha256": "56fd4bfaa00901fcf29659e01636e3bccdeae2c5428fe2cc2867133f39529274"
+        },
+        "_ZN5Gauge13setPercentageEf": {
+          "address": "0x2b9ed5",
+          "size": 36,
+          "sha256": "5825da820325428a6a544c6c74cbdf67da50d6621ea14adfffc4f0d376cb3f69"
         },
         "_ZN6Player10_SetTargetEP11LevelObjectb": {
           "address": "0x329a31",
@@ -95534,6 +95553,11 @@
           "size": 8,
           "sha256": "fe18489cd4f994d10e070a2c7cd06279b3fb295a31d5937bee77fc080b4bddb7"
         },
+        "_ZNK13ScriptManager24getVehicleReturnStringIDEP7Vehicle": {
+          "address": "0x3072e5",
+          "size": 68,
+          "sha256": "d0300dee2f1eb1e4f603692387b27e5d6edf6d21eb45227d1af6fb98321b1566"
+        },
         "_ZNK13ScriptManager26areBlockingCommandsSkippedEv": {
           "address": "0x306d4d",
           "size": 10,
@@ -95623,6 +95647,11 @@
           "address": "0x346351",
           "size": 8,
           "sha256": "87cfae860c84acdc67cbfbf58ee297a484220297bb21245c2943626a4a80fd15"
+        },
+        "_ZNK7Vehicle13hasAWheelDownEv": {
+          "address": "0x34657d",
+          "size": 48,
+          "sha256": "0846ed43bcf0ca3ab16349ea1efecb731a16ff1706309b4824c608a422d5193d"
         },
         "_ZNK7Vehicle14getOpenedDoorsEv": {
           "address": "0x346a5d",
