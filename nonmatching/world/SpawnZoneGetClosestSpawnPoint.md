@@ -107,3 +107,7 @@ The saved form has F 719, U 240, N 384, O 192 and p1 = p2 = 0.5. The chance of t
 and with 71 % both kind tests must rise to about 71 % too. No heuristic of GCC 4.4 gives that for a plain `continue`. A bool helper
 around the distance test makes it worse (29 %, the call heuristic). `if (!want && is) continue; if (want && !is) continue;` breaks the
 fourth inequality by calculation. No form is justified. Attempts: 9, none in round 29.
+
+## Round 31 (r31-w5): read again, no form compiled, 9 in total
+
+The frequencies that round 29 asks for (60 to 80 percent for the distance test) have no known source form.

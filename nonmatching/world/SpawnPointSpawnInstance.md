@@ -38,3 +38,9 @@ The random value needs 2208 more, which is one more reference in a block with a 
 probabilities before the null check found no set that keeps retail's block order and gives the test of bit 0 a higher frequency than the block
 after the null check. So the cause is an extra reference to the random value that leaves no instruction, and not a probability. No form that
 gives such a reference is known, so nothing was compiled.
+
+## Round 31 (r31-w5): no form compiled, 6 in total
+
+The West Coast Hustle version (`SpawnPoint::spawn()` in its `SpawnPoint.cpp`) was compared for the missing reference to the random value. It uses `random` in the same
+two places only, the remainder and the test of bit 0. Its `else` branch, which gives up for police models above the wanted level, is not in Miami's
+listing. No form was justified.

@@ -226,3 +226,8 @@ table offset in r6, the metatype in r7 and the distance on the stack. All forms 
 
 Next step: find a bool form in which `!result` is threaded in DOM1 and not in VRP1, so that `complete` is threaded in DOM2. Four of the six
 attempts of this visit are unused, because no such form is justified.
+
+## ActorDriveBad::update: round 31 (r31-w5), no form compiled, 7 in total
+
+The listing was compared with the saved form again. The two missing copies need the loaded `target` and the PHI of its reload in two variables, as
+round 29 says. No source form with that property is known.

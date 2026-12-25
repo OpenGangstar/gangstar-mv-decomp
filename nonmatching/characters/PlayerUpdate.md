@@ -386,3 +386,14 @@ covers the whole function, so its cost must grow by about 55 percent, or the sec
 frequency than the first half (half the frequency gives exactly retail's order). A local change of `now` or `step` cannot do this.
 Next: look for a source form that lowers the frequency of everything after `Application::GetInstance()`, for example a
 condition around the unused `isCovered()` result that later passes remove.
+
+## Round 31 (r31-w5): no form compiled, 7 in total
+
+The needed ratio can be stated more exactly. The GOT offset has two references at the frequency f of the first half (one arm of the sprint hint each) and one
+at the frequency g of the shop block. `application` has three references, one of them the call to `Application::GetInstance()` itself. With the
+divisors of the round 29 table (20 and 12) the offset comes first only if g is at most about half of f, and `application` must be loaded in the
+colder part. So whatever lowers the frequency must stand before the first `Application::GetInstance()` call. A condition around the
+unused `isCovered()` result, as proposed in round 29, stands behind that call and is too late for `application`.
+
+Every condition in the listing before that call joins again and keeps the frequency. It would have to be a test that leaves the function and that a later
+pass removes. No such test is known. The West Coast Hustle version of the function has none either.
