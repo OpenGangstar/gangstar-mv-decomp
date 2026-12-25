@@ -57,3 +57,32 @@ What is left in form 8:
   At a frequency of 26 (form 9) the offset falls behind it, but the position moves ahead.
 - Retail spills the surface and keeps the physics object in fp and the triangle in r9. Ours spills the triangle.
 - In the first clamp retail sets the loop length to 64 before the memcpy length; ours sets them the other way round and reuses the register.
+
+## Round 30 (r30-w5, 2 attempts, 12 in total)
+
+The saved source (form 8) needs three declaration changes in today's unit: `SpawnPoint::type` is `kind`, the lane count of `SpawnPointInfo` is an
+`unsigned char` at +1, and `_getCopMetatype`, `spawn`, `setSpeed`, `isCop(int)` and `spawnNPCInVehicle` are declared. It then gives 906 of 908 bytes, with 60 differing
+instruction lines. It stays the saved form.
+
+| Attempt | Form | Size | Result |
+|---|---|---|---|
+| 11 | form 8 with the police test as four separate `if` statements, each with its own `continue` | 908 | rotation in r7, position and offset 624 in sl, as in retail. Block order of the police and achievement tests is wrong |
+| 12 | form 11 with `vector3df place(noInit)` before `getSpawnObject` | 908 | same bytes as form 11 |
+
+### Register choice: solved
+
+The allocator uses frequency / 10 rounded down, with 1 as the minimum. In the priorities of form 8 rotation comes before both others only if the
+part after `if (object)` counts 3 and the vehicle part 1. So the frequency of the first must be 30 to 39 (form 8: 12, form 9: 26, form 11: 32).
+In form 11 only the surface and the triangle are left in the part after `if (object)`: retail spills the surface and keeps the triangle in r9, ours the other way round.
+
+### Block order: open
+
+The block order simulator gives form 8's order (retail's) with a probability of 15% to 39% for `level == 0`, and not with 50%. Form 11 has 50%, because both sides of
+that test begin with a call (`isCop` and `getSpawnObject`), and the two call heuristics cancel out.
+A condition with a call in `&&` or `||` always goes through a temporary bool. That gives 29%, but then the test of the bool
+sends only 29% (form 8) or 65% (form 9) of the flow to `getSpawnObject`, and the frequency is too low.
+
+Both conditions hold if the four separate tests stay and `getSpawnObject` is not in the block where they meet. `level == 0` then has 29%, and the
+frequency would be 35. An inline constructor in between (attempt 12) does not separate the blocks.
+
+Next step: find what stands between the police test and `getSpawnObject`. Then reverse the order in which the surface and the triangle are read.

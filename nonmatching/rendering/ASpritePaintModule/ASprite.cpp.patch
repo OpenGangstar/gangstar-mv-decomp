@@ -1,5 +1,5 @@
 diff --git a/src/game/rendering/ASprite.cpp b/src/game/rendering/ASprite.cpp
-index e87ca6d3..c7e81ac6 100644
+index e87ca6d3..219ade91 100644
 --- a/src/game/rendering/ASprite.cpp
 +++ b/src/game/rendering/ASprite.cpp
 @@ -21,6 +21,7 @@
@@ -217,7 +217,7 @@ index e87ca6d3..c7e81ac6 100644
      bool unknown33;                                             // +33
      int unknown36;                                              // +36
      int unknown40;                                              // +40
-@@ -492,6 +618,87 @@ void ASprite::_setPtr(unsigned char* bytes)
+@@ -492,6 +618,88 @@ void ASprite::_setPtr(unsigned char* bytes)
          data->Swap();
  }
  
@@ -295,9 +295,10 @@ index e87ca6d3..c7e81ac6 100644
 +            transform *= s_global_transform;
 +            application->device->driver->setTransform(glitch::video::ETS_WORLD, transform);
 +            glitch::video::C2DDriver* driver2d = application->device->driver2d;
++            const boost::intrusive_ptr<glitch::video::ITexture>& image = texture;
 +            const glitch::core::rect<int> destination(
 +                x, y, x + magnitude(source.getWidth()), y + magnitude(source.getHeight()));
-+            driver2d->draw2DImage(texture, destination, source, &clip, s_global_color, false);
++            driver2d->draw2DImage(image, destination, source, &clip, s_global_color, false);
 +        }
 +    }
 +}

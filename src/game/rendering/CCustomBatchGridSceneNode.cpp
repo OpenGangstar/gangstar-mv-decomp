@@ -17,9 +17,8 @@
 // destructors and the -12 thunks; nothing refers to the -24 thunks (kept_weak). The unit needs
 // -finline-limit=200, or D0 takes in D1's body instead of calling it.
 //
-// buildCollisions is here but not matched: it is an uncredited open extra. GCC inlines the
-// queue helpers of removeCollisions as retail does only when a second function uses them.
-// createCollisions calls it.
+// removeCollisions depends on buildCollisions: GCC inlines the queue helpers as retail does
+// only when a second function in the file uses them.
 //
 // The constructors call a local IPA clone of vector<bool>::push_back (value folded to
 // false); pushBackFalse stands in for it in the same way (verified equal, uncredited).
@@ -1088,6 +1087,12 @@ struct CollisionTriangle {
 struct SSegmentExt {
     void Restore();
     short getType() const { return type; }
+    // The types that get a body. An own function, tested as one value by the caller, so that GCC does not
+    // treat each comparison as an early return.
+    bool isCollision() const
+    {
+        return type == 3 || type == 1 || type == 2 || type == 5 || type == 4 || type == 6 || type == 9 || type == 10;
+    }
 
     short type;                                // +0
     unsigned short flags;                      // +2
@@ -1339,6 +1344,13 @@ void vector<SegmentList, GameAllocator<SegmentList> >::resize(unsigned int count
 // reproduced.
 void insertSafeCellOverflow(glitch::core::position2d<int>*, const glitch::core::position2d<int>&, unsigned int, bool)
 {
+}
+
+// Whether a segment needs a collision body: it has a body definition, no body yet and a type that gets one.
+bool isCollisionSegment(CCustomBatchGridSceneNode* node, void* segment)
+{
+    SSegmentExt* ext = node->m_segments->getSegment(reinterpret_cast<int>(segment))->ext;
+    return g_createCollisions && ext && ext->body && ext->body->bodies.size() == 0 && ext->isCollision();
 }
 
 bool isSegmentLoaded(CCustomBatchGridSceneNode* node, void* segment)
@@ -1619,10 +1631,28 @@ CCustomBatchGridSceneNode::CCustomBatchGridSceneNode(
     toDelete.visited = &visited;
 }
 
-bool isCollisionSegment(CCustomBatchGridSceneNode* node, void* segment);
+// Builds the body of a loaded segment that has none yet.
+static void createSegmentBody(CCustomBatchGridSceneNode* node, glitch::scene::CBatchMesh::SSegment* segment,
+                              void* handle)
+{
+    SSegmentExt* ext = node->m_segments->getSegment(reinterpret_cast<int>(handle))->ext;
+    if (ext && ext->body && ext->body->bodies.size() == 0
+        && (ext->getType() == 1 || ext->getType() == 3 || ext->getType() == 2 || ext->getType() == 5
+            || ext->getType() == 4 || ext->getType() == 6 || ext->getType() == 9 || ext->getType() == 10)) {
+        if (ext->getType() == 6 || ext->getType() == 9 || ext->getType() == 10) {
+            node->CreateCollisions(reinterpret_cast<void*>(segment->index));
+        } else if (ext->body) {
+            b2Body* body = PhysicAttributes::s_world->CreateBody(&ext->body->bodyDef);
+            body->CreateShape(ext->body->shape);
+            ext->body->bodies.push_back(body);
+            if (ext->getType() == 3 || ext->getType() == 2 || ext->getType() == 5) {
+                ext->Restore();
+                segment->active = true;
+            }
+        }
+    }
+}
 
-// NONMATCHING, uncredited (open extra; 100 linked bytes differ, same size). See
-// nonmatching/rendering/BatchGridCollisions.md.
 // Builds the bodies of the queued segments that lie inside box. Segments that are not
 // loaded yet go back to the end of the queue; limited caps the segments per call.
 void buildCollisions(CCustomBatchGridSceneNode* node, std::queue<void*>& segments,
@@ -1639,28 +1669,10 @@ void buildCollisions(CCustomBatchGridSceneNode* node, std::queue<void*>& segment
         if (!segment->bounds->intersectsWithBox(box))
             continue;
         if (isCollisionSegment(node, handle)) {
-            if (isSegmentLoaded(node, handle) && segment->bounds->intersectsWithBox(box)) {
-                SSegmentExt* ext = node->m_segments->getSegment(reinterpret_cast<int>(handle))->ext;
-                if (ext && ext->body && ext->body->bodies.size() == 0) {
-                    if (ext->getType() == 1 || ext->getType() == 3 || ext->getType() == 2
-                        || ext->getType() == 5 || ext->getType() == 4 || ext->getType() == 6
-                        || ext->getType() == 9 || ext->getType() == 10) {
-                        if (ext->getType() == 6 || ext->getType() == 9 || ext->getType() == 10) {
-                            node->CreateCollisions(reinterpret_cast<void*>(segment->index));
-                        } else if (ext->body) {
-                            b2Body* body = PhysicAttributes::s_world->CreateBody(&ext->body->bodyDef);
-                            body->CreateShape(ext->body->shape);
-                            ext->body->bodies.push_back(body);
-                            if (ext->getType() == 3 || ext->getType() == 2 || ext->getType() == 5) {
-                                ext->Restore();
-                                segment->active = true;
-                            }
-                        }
-                    }
-                }
-            } else {
+            if (!isSegmentLoaded(node, handle) || !segment->bounds->intersectsWithBox(box))
                 segments.push(handle);
-            }
+            else
+                createSegmentBody(node, segment, handle);
         }
     }
 }

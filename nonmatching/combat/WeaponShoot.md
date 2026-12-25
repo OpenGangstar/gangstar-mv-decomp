@@ -1,5 +1,23 @@
 # Weapon::shoot(Character*, bool) (0x2c707c, 752 B) - nonmatching (4 bytes left, register pair)
 
+## Update 2026-12-25 (r30-w2, attempt 12)
+
+The best form is still the saved patch (752 bytes, 4 different). Total attempts: 12, 1 on this visit.
+
+- Attempt 12: an inline member `playDryShot(shooter)` holding the test of `dryShotPending` and the sound. The delay branch calls it and returns false; the flag
+  `dry` stays for the empty clip only. 764 bytes, 354 different. The early inliner takes the helper, so the delay test keeps its 29% and the two copies of the
+  tail do not merge.
+
+Checked with the block order simulator on the dumps of the saved form (`build` files, not kept). Retail's order of all 28 blocks holds, and the shot block gets a
+frequency that puts Y after Z, for each of these pairs (delay passed / `isCurrentPlayer`): 39/71, 39/79, 61/71, 71/71, 50/50 and 29/88 percent. These do not work:
+
+- 50/71 (frequency 74) and 29/79 (48): the two priorities tie again.
+- A higher estimate for the test of types 12 and 13 (20%, 27% or 29%): that block then moves in front of type 15.
+- A lower estimate for the empty clip (20%): the type 8 block moves.
+
+The 61% case needs a call on the failing side of the delay test and a direct return there, with a helper that is still a call when the profile is made. A helper that is
+not inlined early would leave a symbol of its own, and retail has none. The next form has to change the delay test or the `isCurrentPlayer` test, not the chain.
+
 ## Update 2026-12-25 (r29-w5, attempts 7 to 11)
 
 Best form: [WeaponShoot.patch](WeaponShoot.patch), against `src/game/combat/Weapon.cpp`. It gives 752 bytes with 4 different (0x1d4, 0x1e0, 0x1ea, 0x1ec). It replaces the

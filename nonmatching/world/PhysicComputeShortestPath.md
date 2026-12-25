@@ -105,3 +105,46 @@ has 623 differing lines against 639.
   and r8), the two swapped stack slots at sp+64 and sp+68, and the place of the goal search loop.
 - Next: find why the goal search is colder in retail. The searches here are an inlined `find`
   member; a goal search written directly in the `while` body was not compiled.
+
+## Round 30, 2026-12-25 (attempts 7 to 12, parked, 12 in total)
+
+The patch in this folder is now form 12: 1,992 bytes against 1,984, 893 bytes differ before linking
+(form 6: 1,587). The aligned listing has 108 marked lines against 454. The first 0x3a8 bytes
+(prologue, start node, main loop, edge loop up to the new node) agree except for branch and literal
+offsets, and so do the instructions of the path walk except for one swapped compare.
+
+| Form | Change | Size | Differing bytes | Marked lines |
+| --- | --- | ---: | ---: | ---: |
+| 7 | Goal search written in the `while` body with `found = i; break;`; parent key built inside its search loop | 2,040 | 1,645 | 478 |
+| 8 | Both searches direct, each result in a new local `position` that starts at -1 | 1,944 | 1,572 | 437 |
+| 9 | Goal search sets `found = -1` before the loop and `found = i` in it; parent key named before its loop | 1,984 | 1,213 | 318 |
+| 10 | Form 9, walk as `do ... while (step != -1 && step != found)` under `if (found != -1)` | 2,012 | 1,557 | 347 |
+| 11 | Form 9, walk under `if (found != -1)`, still `while (step != -1)` with a `break` | 1,992 | 918 | 120 |
+| 12 | Form 11 without the local `triangle`: the division is written in each index | 1,992 | 893 | 108 |
+
+Causes seen in the dumps:
+
+- The result must be written to `found` itself. The copy from a second variable, or from an inlined
+  `find`, keeps the PHI block alive in `mergephi1`. The inner loop then predicts 10 iterations. Without
+  the copy its exits go straight to the outer header, the "loop branch" heuristic gives 14 %, and the
+  search loop moves to the end of the function as in retail. This confirms the hypothesis on the
+  frequency, but not its reason: a direct loop with a second variable (form 8) has the same profile as `find`.
+- Retail stores the parent key after the size test. The `sink` pass does that only when a failed
+  search has already been threaded to the exit. With the walk under `if (found != -1)` it is
+  (form 11), and with form 9 it is not. The two stores also bring the prologue registers in line.
+- The `&&` in form 10 became a stored bool (`subs`/`sbcs`), which retail does not have.
+- Writing the division in the index loads the region of the current node before its surface, as retail does.
+
+Remaining differences, starting at 0x2af42c:
+
+- New node in the edge loop: retail stores the zeros at +16 and +18 before the cost at +8, both from r3.
+  Here the cost and the path cost come first and the zeros use r0 and r2. These are reload registers,
+  which reload hands out in rotation, so the register differences up to the end of the edge loop and in
+  the goal key, the `m_pathLength` store and the open node branch probably follow from this one place (not proved).
+- First destructor of the open list: when the list is empty retail keeps the finish pointer, here it
+  is the start pointer (`adds r3, r0, #0`). `dom2` replaces the finish by the start on the equal edge.
+  `uncprop` undoes that only if the finish has the variable of the destructor's iterator, and here it is
+  a temporary of `pre`. The order in which `pre` inserts the two loads may decide this (not tested).
+
+Next: explain the order of the stores of the new node, with the constructor's use for the start node
+(which agrees) as a check. No form was compiled for it.

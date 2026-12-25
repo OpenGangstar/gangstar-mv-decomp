@@ -1,6 +1,8 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index 18c39fd4..ab28ada5 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -44,6 +44,8 @@
+@@ -44,6 +44,8 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
      return CustomAlloc(size, filename, line, category);
  }
  
@@ -9,22 +11,23 @@
  inline void* operator new[](unsigned int size, const char* filename, int line, int category)
  {
      return CustomAlloc(size, filename, line, category);
-@@ -318,7 +320,14 @@
+@@ -318,8 +320,15 @@ template <class T> struct less {
      bool operator()(const T& x, const T& y) const { return x < y; }
  };
  template <class T> class allocator {};
 +struct random_access_iterator_tag {};
  } // namespace std
-+
+ 
 +namespace stlp_priv {
 +template <class RandomIt, class OutputIt, class Distance>
 +OutputIt __copy(RandomIt first, RandomIt last, OutputIt result,
 +                const std::random_access_iterator_tag&, Distance*);
 +} // namespace stlp_priv
- 
++
  namespace stlp_priv {
  struct _Rb_tree_node_base {
-@@ -1033,22 +1042,88 @@
+     int _M_color;
+@@ -1033,24 +1042,90 @@ template <class T> struct PodVector {
      T* endOfStorage;
  };
  
@@ -58,8 +61,8 @@
      unsigned short unknown16;
      unsigned short unknown18;
      unsigned short unknown20;     // +20
-+};
-+
+ };
+ 
 +class AStarList;
 +// Stand-ins for the retail clones of vector<AStarNode>::_M_insert_overflow_aux (.clone.8,
 +// fill count 1) and _M_fill_insert_aux (.clone.10, count 1).
@@ -112,10 +115,12 @@
 +        }
 +        return -1;
 +    }
- };
- 
++};
++
  class PhysicAttributes {
-@@ -1106,6 +1181,8 @@
+ public:
+     PhysicAttributes(int count, b2Body* body, bool pooled);
+@@ -1106,6 +1181,8 @@ public:
                                         const vector3df& start, const vector3df& end,
                                         vector3df* point, vector3df* normal);
  
@@ -124,7 +129,7 @@
      static void LoadArrays(const char* path);
  
      static int MATERIAL_TYPE_ROAD;
-@@ -1151,7 +1228,7 @@
+@@ -1151,7 +1228,7 @@ public:
      PhysicInfo* m_infos;        // +0x30
      int m_infoCount;            // +0x34
      int m_timer;                // +0x38: also the plane ground index
@@ -133,7 +138,7 @@
      vector3df m_pathTarget;     // +0x48
      int m_pathLength;           // +0x54
  };
-@@ -2576,6 +2653,86 @@
+@@ -2618,6 +2695,102 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
      return vector3df(x, y, z);
  }
  
@@ -163,13 +168,15 @@
 +        closed.push_back(current);
 +        open.erase(open.start + index);
 +        for (int edge = 0; edge < 3; ++edge) {
-+            const unsigned short triangle = current.surface / 3;
-+            const unsigned short next = s_neighbors[current.region][edge][triangle];
-+            const unsigned short region = s_neighbors[current.region][edge + 3][triangle];
++            const unsigned short next =
++                s_neighbors[current.region][edge][static_cast<unsigned short>(current.surface / 3)];
++            const unsigned short region =
++                s_neighbors[current.region][edge + 3][static_cast<unsigned short>(current.surface / 3)];
 +            if (next == 0xffff || s_nodeCost[mode][region] == 999.0f)
 +                continue;
 +            if (mode == 1) {
-+                const int wrongWay = s_neighborsWrongWay[current.region][triangle];
++                const int wrongWay =
++                    s_neighborsWrongWay[current.region][static_cast<unsigned short>(current.surface / 3)];
 +                if ((wrongWay & 3) == edge + 1 || ((wrongWay >> 2) & 3) == edge + 1)
 +                    continue;
 +            }
@@ -200,20 +207,34 @@
 +            }
 +        }
 +        const AStarNode key(goal.surface, goal.region);
-+        found = open.find(key);
++        found = -1;
++        for (int i = 0; static_cast<size_t>(i) < open.size(); ++i) {
++            if (open[i] == key) {
++                found = i;
++                break;
++            }
++        }
 +    }
 +    m_pathLength = 0;
 +    m_path.clear();
-+    const int previous = -1;
-+    int step = found;
-+    while (step != -1) {
-+        ++m_pathLength;
-+        m_path.insert(m_path.start, closed[step]);
-+        const AStarNode parent(closed[previous].parentSurface,
-+                               closed[previous].parentRegion);
-+        step = open.find(parent);
-+        if (step == found)
-+            break;
++    if (found != -1) {
++        const int previous = -1;
++        int step = found;
++        while (step != -1) {
++            ++m_pathLength;
++            m_path.insert(m_path.start, closed[step]);
++            const AStarNode parent(closed[previous].parentSurface,
++                                   closed[previous].parentRegion);
++            step = -1;
++            for (int i = 0; static_cast<size_t>(i) < open.size(); ++i) {
++                if (open[i] == parent) {
++                    step = i;
++                    break;
++                }
++            }
++            if (step == found)
++                break;
++        }
 +    }
 +}
 +

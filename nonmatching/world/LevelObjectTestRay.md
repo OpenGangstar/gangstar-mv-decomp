@@ -15,9 +15,38 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-25 (r30-w7): attempts 13 and 14, parked
+
+Total attempts: 14. The saved source is now attempt 14: 7912 bytes against 7908.
+
+"Any order" counts the instructions in runs of 10 or more that are equal to retail at any position, with registers, stack offsets and branch
+targets ignored. The ratios here come from another script than those of the next section, so form 11 was measured again (rebuilt unchanged, not
+counted).
+
+| Form | Bytes | Ratio with registers | Ratio without registers | Change |
+| --- | ---: | ---: | ---: | --- |
+| 11 | 7896 | 0.614 | 0.751 | Base. |
+| 13 | 7904 | 0.603 | 0.762 | In the segment test arm: `const b2XForm& xf = shapes[i]->GetBody()->xf;` and then the declaration of `backNormal`. |
+| 14 | 7912 | 0.606 | 0.802 | Form 13 with the two TestPoint tests as nested `if` statements and a `goto` to the closest test. Any order: 2480 of 3410. Saved here. |
+
+This confirms the first cause named in the next section ("what is left"). The arm needs a first block without a call that keeps a live statement:
+
+- `b2Vec2() {}` leaves a label, which ends the block. With `xf` loaded before it the first block stays, and the call heuristic does not see the
+  TestSegment call. In form 9 nothing stood before the label, so that block was removed.
+- `if (a() && b())` goes through a temporary bool. With nested tests the first TestPoint gets 29 percent and the second 50 percent, and the arm
+  keeps its 350 of 10000 after jump threading. The order from the shape loop to retail offset +0xcc0 is then retail's, the mesh hit included.
+- The `goto` is a means to get the direct branches. The original spelling is not known.
+
+What is left in the block order: retail places the back-hit code (+0xcc2) and the shared IntersectRayCapping call directly after the front-hit code of the
+box test and before the second TestPoint call (+0xd5e). Ours has the second TestPoint call first. In the dump the back-hit block has 66 and the second
+TestPoint block 119, so the back-hit block needs more than 119, or the other less than 66. After that come the smaller blocks of the box
+test. The registers were not looked at.
+
+Next: find why the box code has a higher frequency in retail (`frontHit || backHit` takes 25 percent off, `useMesh && owner && isVehicle` another 50).
+
 ## Update 2026-12-25 (r29-w3): attempts 7 to 12, parked
 
-Total attempts: 12. The saved source is now attempt 11: 7896 bytes against 7908. The sections "Comparison of the
+Total attempts: 12. The saved source was then attempt 11: 7896 bytes against 7908. The sections "Comparison of the
 saved form (form 4)" and "What is still different" below describe form 4. The frame, the vertex lookup and most
 code after the shape loop are now settled.
 
@@ -31,7 +60,7 @@ difflib ratio with registers, stack offsets and branch targets ignored. Retail h
 | 8 | 7920 | 1873 | 0.756 | Each hit path loads `fraction` into `closest` itself; the old value is in `nearest`. |
 | 9 | 7924 | 1803 | 0.746 | Form 8 with `backNormal` declared in the segment test arm. |
 | 10 | 7938 | 1653 | 0.697 | Form 8 with nested TestPoint tests, a `goto` to the closest test and a `Vector3` at the head of the arm. |
-| 11 | 7896 | 1920 | 0.757 | Form 8 with the vertex index selected, not the vertex. Saved here. |
+| 11 | 7896 | 1920 | 0.757 | Form 8 with the vertex index selected, not the vertex. |
 | 12 | 7880 | 1603 | 0.672 | Form 11 with an inline `getHeightRange(info, low, high)` for the three low/high selections. |
 
 Causes confirmed by these forms:
@@ -58,7 +87,7 @@ What is left is mostly the block order in the shape loop, which the estimates de
   9). A `Vector3` whose stores are dead is removed before the profile pass, so both arms get 50 percent (form 10).
   The helper of form 12 changes the estimate of `moving` to 50 percent and makes the order worse.
 
-Next: find source in which the first block of the segment test arm has no call at the profile pass but keeps a live
+Next (done in attempts 13 and 14): find source in which the first block of the segment test arm has no call at the profile pass but keeps a live
 statement, then compare the block order again. The comparisons `fraction < sloped` in the two sloped paths should
 also be checked, since retail calls `fcmplt(fraction, sloped)`.
 

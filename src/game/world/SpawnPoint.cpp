@@ -514,6 +514,28 @@ public:
     virtual void slot40(); virtual void slot41(); virtual void slot42(); virtual void slot43();
     virtual void slot44();
     virtual void deactivate();                                     // +180
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void slot53();
+    virtual void slot54();
+    virtual void slot55();
+    virtual void slot56();
+    virtual void slot57();
+    virtual void slot58();
+    virtual void slot59();
+    virtual void slot60();
+    virtual void slot61();
+    virtual void slot62();
+    virtual void slot63();
+    virtual void slot64();
+    virtual void slot65();
+    virtual void slot66();
+    virtual int isSpawnCounted();                                  // +268
 
     int GetMetatype();
     int getFrameActions() const;
@@ -547,6 +569,10 @@ public:
     ISpawnSceneNode* node;          // +624
     unsigned char unknown628[12];
     LevelObject* driver;            // +640
+    unsigned char unknown644[768];
+    unsigned int unknown1412;       // +1412
+
+    bool hasFlags(unsigned int mask) const { return (unknown1412 & mask) == mask; }
 };
 
 class GameObjectManager {
@@ -560,6 +586,9 @@ public:
     static bool isCop(LevelObject* object);
     static bool isVehicle(const LevelObject* object);
     LevelObject* GetFirst(int kind);
+
+    unsigned char unknown0[1044];
+    int* typeCounts; // +1044
 
     static GameObjectManager* s_gom;
 };
@@ -823,6 +852,7 @@ public:
     void _initRoadBlock(const SpawnPointInfo& info, int index);
     bool hasCloseNeighbors(const SpawnPointInfo& info) const;
     bool canSpawn(const SpawnPointInfo& info) const;
+    bool HasFreeSlot() const;
 
     static bool s_spawnEnabled;
 
@@ -839,7 +869,10 @@ private:
 
 // Low-performance phones swap up to 14 metatypes for cheaper variants.
 struct PhonePerf {
-    char unknown0[40];
+    char unknown0[28];
+    int maxSpawnPointType3;  // +28
+    int maxSpawnPointType8;  // +32
+    int maxSpawnPointType17; // +36
     bool swapMetatypes; // +40
 };
 
@@ -849,6 +882,14 @@ struct MetatypeSwapEntry {
 };
 
 extern PhonePerf gPhonePerf;
+
+class DayTime {
+public:
+    int unknown0;
+    int period; // +4
+
+    static DayTime s_dayTime;
+};
 extern MetatypeSwapEntry gMetatypeSwaps[14];
 
 int GetMetatype(int metatype)
@@ -1110,6 +1151,62 @@ bool SpawnZone::canSpawn(const SpawnPointInfo& info) const
         }
     }
     return true;
+}
+
+// Inferred: an object of the whole function whose destructor does nothing. It leaves no code, but
+// it separates the last statement from the return, as retail's branch probabilities show.
+struct FunctionScope {
+    ~FunctionScope() {}
+};
+
+// Reports whether the zone may spawn one more object of its kind.
+bool SpawnZone::HasFreeSlot() const
+{
+    FunctionScope scope;
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    const SpawnConstants* constants = s_metatypesSpawnCst[spawnGroup];
+    const int kind = constants->kind;
+    const int* counts = gom->typeCounts;
+    const int count3 = counts[3];
+    const int count17 = counts[17];
+    const int count16 = counts[16];
+    const int count8 = counts[8];
+    int current = counts[kind];
+
+    const int zoneLimit = DayTime::s_dayTime.period == 3 ? unknown140 : unknown136;
+    int maxCount = constants->unknown4;
+    if (zoneLimit >= 0)
+        maxCount = zoneLimit;
+    if (SpawnPoint::kind == 3) {
+        maxCount = zoneLimit >= 0 ? zoneLimit : 4;
+        if (maxCount > gPhonePerf.maxSpawnPointType3)
+            maxCount = gPhonePerf.maxSpawnPointType3;
+    }
+    if (SpawnPoint::kind == 17) {
+        maxCount = zoneLimit >= 0 ? zoneLimit : 4;
+        if (maxCount > gPhonePerf.maxSpawnPointType17)
+            maxCount = gPhonePerf.maxSpawnPointType17;
+    }
+    if (SpawnPoint::kind == 8) {
+        maxCount = zoneLimit >= 0 ? zoneLimit : 4;
+        if (maxCount > gPhonePerf.maxSpawnPointType8)
+            maxCount = gPhonePerf.maxSpawnPointType8;
+    }
+
+    bool hasSlot;
+    if (kind == 16) {
+        hasSlot = maxCount > current;
+    } else {
+        int counted = 0;
+        for (LevelObject* object = gom->GetFirst(0); object; object = object->next) {
+            if (object->getKind() == 8 && object->hasFlags(0x400))
+                counted += object->isSpawnCounted() != 0;
+        }
+        if (kind == 8)
+            current -= counted;
+        hasSlot = current < maxCount && count17 + count3 + count16 + count8 - counted < 8;
+    }
+    return hasSlot;
 }
 
 // Reports whether an active object other than type 9, the given object and the ignored
@@ -1398,8 +1495,13 @@ void SpawnPoint::_initRoadBlock()
     car->name = 0;
 }
 
-// Registers a spawn point, first reserving room for 2000. The registers of two values differ from
-// retail (nonmatching/world/SpawnPointAdd.md), so it is an uncredited open extra.
+// Keeps the copy a call until GCC has set the branch probabilities, as retail's code shows; it is
+// inlined into SpawnPoint::add afterwards. Retail has the same member of the visible point vector
+// out of line (0x32cda0).
+extern template SpawnPoint** std::vector<SpawnPoint*, GameAllocator<SpawnPoint*> >::_M_allocate_and_copy(
+    unsigned int count, SpawnPoint** first, SpawnPoint** last);
+
+// Registers a spawn point, first reserving room for 2000.
 void SpawnPoint::add(SpawnPoint* point)
 {
     s_spawnPoints.reserve(2000);

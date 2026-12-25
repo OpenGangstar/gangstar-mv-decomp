@@ -91,3 +91,47 @@ each edge into it from the three range tests and from the distance test has less
 function entry. Ours have 50 percent, because every `&&` with calls becomes a joined value. The register swaps in the loop
 (r7/r8, fp/r9) and the 20 missing bytes come from the missing copy. Next: a form in which these four tests are predicted true with
 more than 60 percent.
+
+## checkForDespawn, round 30 (2026-12-25, r30-w4): five forms, 14 attempts in total, parked
+
+All forms were compiled in a small file with the unit's `vector3d`; attempt 5 gives the known 956 bytes with 55 different there.
+In all four the two driver tests stand in an inline helper that starts with `if (!driver) return false;`:
+
+```cpp
+static inline bool isDriverNeeded(const Character* driver)
+{
+    if (!driver)
+        return false;
+    if (driver->m_mayhemDisabled && !driver->hasFlag(0x800))
+        return true;
+    return driver->hasMovementFlag(0x10000) && driver->m_sceneNode && (driver->m_sceneNode->flags11c & 1);
+}
+```
+
+This is the missing early return: the GOT offsets of `LevelObject::s_type` and `Player::s_player` get retail's r6 and r7 in attempts 10 and 13.
+
+| Attempt | First flag test | Size | Differing bytes | Result |
+| --- | --- | --- | --- | --- |
+| 10 | inline helper: `if (hasFlag(0x80)) return true; return (m_flags & 0x810) != 0;` | 956 | 444 | only two things left: flags and mask are swapped (r2/r3), and the block that returns the object stands 76 bytes too early, directly after the guard |
+| 11 | as 10 with `m_flags & 0x80` | 952 | 683 | flags and mask right, the second flag test moves out of line (first test 50 percent) |
+| 12 | `hasFlag(0x80) \|\| isTemporary()` with two `hasFlag` tests | 918 | 572 | the two tests are not merged into 0x810 |
+| 13 | `const bool marked` as in attempt 5 | 956 | 671 | the block for type 8 moves in front of the vehicle block |
+
+What is needed for the first test: the jump to the body with 33 to 50 percent, and the second test must go to the body with more than 50
+percent. Attempt 10 has 28 percent (opcode estimate) and 15 percent. The opcode estimate (28) together with a call in the block of the second
+test (71) would give 48.8, but every small helper is inlined before the estimates are made, so the call is not there. No form for
+this is known.
+
+Attempt 14: the test `hasFlag(0x80) || hasAnyFlag(0x810)` in place, where `hasAnyFlag` is an inline member template with an
+`extern template` declaration, so that it is still a call when the branches are estimated. 952 bytes, 705 differing. The first test
+has 28 percent and the second one 50: GCC finds that the member has no side effects, and such a call does not count
+for the call estimate.
+
+## checkVehicleProximity, round 30 (2026-12-25, r30-w4): one form, 8 attempts in total, parked
+
+Attempt 8: attempt 7 with two nested conditions, range and distance outside, door and speed inside. 896 bytes, 189 marked lines against 131
+of attempt 7. The outer test is now followed by a block with calls, so it is predicted true with less than 50 percent. The loop is
+rotated and the inner part moves out of line. The kept form stays attempt 7 (872 bytes).
+
+The tests need a prediction above 60 percent for the true edge. Every natural form tried gives 50 percent (joined value) or
+less (the call estimate).

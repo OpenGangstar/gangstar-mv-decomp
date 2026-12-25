@@ -79,3 +79,7 @@ What the dumps show:
 
 Next: a form with these frequencies that reads the member in the silent test and gives `playing` a higher priority than
 `channel`. Attempts: 12.
+
+## Round 30 (r30-w3): no new attempt
+
+The register question is the same as in UpdateOnEngineSounds; see the numbers in its README. No form was compiled.

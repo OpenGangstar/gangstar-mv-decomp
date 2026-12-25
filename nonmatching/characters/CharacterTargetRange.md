@@ -26,3 +26,15 @@ trace of its own and both sides of `dot < -1.0f` (1136 each) are tied afterwards
 
 Nesting everything in `if (target)` gives 69.8% * 29% = 2024, just above the limit, so it does not help. 85% needs a `target` test without
 the call heuristic and without an early return. No source form is known for either; nothing was compiled. The clamp itself is right.
+
+## Round 30 (r30-w2): one attempt, 27 in total, parked
+
+Attempt: `bool within = false; if (target) { vector3df direction; direction = target->GetPosition() - GetPosition(); ... } return within;`. 348 / 336 with 222 differing bytes. The default
+constructor of `vector3df` clears the vector, and retail has no such stores. The other result is useful: with a body frequency of 3503 the split at
+`dot < -1.0f` is 1752 to 1751, and the clamp is then in retail's order. So the order needs only an odd body frequency (or one below 2000), and the clamp itself is
+right. The saved form has 2272.
+
+- 85% * 29% gives 2465 and 69.8% * 29% gives 2025, both odd. Both need the target test without the early return heuristic.
+- That heuristic applies to every edge that goes directly to the return block, also when the function ends with `return within;`. Nesting the body in
+  `if (target)` therefore does not remove it, and it also appears on the length test (39%), which breaks the registers.
+- 39% for the target test (no pointer heuristic) is not an option: the `return 0` block would follow the first block.

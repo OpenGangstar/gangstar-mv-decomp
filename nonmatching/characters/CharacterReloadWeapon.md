@@ -64,3 +64,8 @@ and two attempts remain. West Coast Hustle has only `Weapon::reload(bool)`.
 The simulator reproduces the saved form's order. Nothing new was found; four attempts are used, three of them with identical bytes.
 
 Free recheck 2026-12-25 (not counted): `CharacterReloadWeapon.cpp` in today's `tu-character`: 572/576, 259 differing bytes.
+
+## Round 30 (r30-w2, no attempt used)
+
+Read again after the findings of the round. In the merged unit too, both branches in front of the `isInAVehicle()` test lead straight to the return, so its frequency stays below
+1727. No form is justified by the dumps; nothing was compiled.

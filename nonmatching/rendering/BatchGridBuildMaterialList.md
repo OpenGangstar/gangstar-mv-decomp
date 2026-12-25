@@ -73,3 +73,28 @@ reallocating append must stay below 10, so the wanted range is about 10 to 13. C
 (the guarded block must then not begin with a call), or more than 0.62 for the strcmp test. `texture.get()` alone gives 9.4 and is not enough.
 
 Attempts so far: 9.
+
+## Round 30 (r30-w3, attempts 10 to 14, parked)
+
+The source stays attempt 8. All forms start from it; sizes are of 840, the second number is the count of differing bytes outside relocations.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 10 | All four tests as guards with `continue` | 840 | 275 |
+| 11 | `intrusive_ptr<ITexture>` as `extern template`, `continue` only for the name test | 872 | 538 |
+| 12 | The same `extern template`, `continue` for the material, parameter and texture tests, nested name test | 840 | 278 |
+| 13 | `if (texture.get() && strcmp(...) != 0)` | 840 | 278 |
+| 14 | `if (material && material->renderer->getParameterID(...) != 0xffff)` as one condition | 840 | 278 |
+
+- Attempts 12, 13 and 14 solve the multiplication: the block then has frequency 10 or 11 and GCC emits shift, add, shift.
+- They all bring one new difference, and the slots sp+8 to sp+20 rotate because of it. PRE now keeps the texture pointer over the name test
+  ("Found partial redundancy for {component_ref px,texture}"), where retail loads it again at 0x2a4. In attempts 8 and 9 the edge for equal names
+  has frequency 8 and PRE inserts nothing. In 12 to 14 that edge has frequency 10 or 11. This fits PRE leaving cold edges alone, but only these forms support it.
+- `continue` is predicted at 50 percent and does not raise the guarded code. Its empty block hides a destructor call from the call heuristic. A single
+  `continue` in a scope merges with the cleanup and the call heuristic does apply (attempt 11: 71 percent for the name test).
+
+If the PRE explanation holds, retail has at least 10 on the edge for different names and less than 10 on the other. The name test is then predicted above 60 percent, with the
+frequencies before it as in attempt 8 (60, 31, 22, 16). A joined test as in attempt 9 would also do, if the block with the multiplication were not merged with the
+threaded edge (8) and kept the 11 of the rest of the body; an inlined constructor before it would cause that. No source for either was found.
+
+Attempts so far: 14.

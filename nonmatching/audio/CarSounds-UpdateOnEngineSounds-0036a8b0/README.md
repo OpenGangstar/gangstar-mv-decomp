@@ -96,3 +96,12 @@ What the dumps show:
 
 Not tried because the numbers above rule it out: `if (playing)` first, then `if (!playing)`. The same operand-order finding applies to
 UpdateOffEngineSounds.
+
+## Round 30 (r30-w3): no new attempt
+
+The saved form was rebuilt with dumps to see what would let `playing` keep fp. In units of allocator frequency the loop body has 588, the stop
+block 189, the two setter calls together about 250 to 356 and the last test of `playing` 147. `channel` therefore weighs 1615 to 1721 and `playing` 1323.
+With 15 and 14 as divisors, `channel` would have to fall below about 1417. That leaves 241 for the stop block and both setters
+together, while the stop block alone has 189. A changed estimate of these blocks cannot give that and keep
+retail's block order. What is still open is a reason for `playing` to have a further reference of at least 184, or two conflicts fewer. No
+source form for either was found, so nothing was compiled.

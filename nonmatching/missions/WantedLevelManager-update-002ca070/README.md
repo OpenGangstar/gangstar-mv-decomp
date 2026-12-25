@@ -77,3 +77,18 @@ The smallest solutions change two:
 A clear request of 21% means a call in that arm when branches are predicted (39% and 29% combined), for example a helper with several
 callers that ends the escape. No evidence for such a helper was found. A named bool for `level > 0 && !escaping` was simulated as well and
 does not reach the order with plausible numbers.
+
+## Round 30 (r30-w5): attempt 7
+
+The saved form with an object of the whole function that has an empty destructor (this matched `SpawnZone::HasFreeSlot` and
+`NPC::debug`) gives identical bytes: with explicit returns the branch probabilities do not change.
+
+All 512 combinations of "this block starts with a call when branches are predicted" were run through the block order simulator, for both
+layouts of the conditions. Only these small sets give retail's order:
+
+- the clear request block and the `minimumLevel` test (both layouts);
+- `minimumLevel == 0` in the same `&&`, with a call in the `!escaping` test and one in the block that starts the escape.
+
+So retail most likely has small inline functions in these places that GCC inlines only after the profile, which needs a body larger than the
+call and more than one caller. The WCH version has no such helper, and the Miami binary has no symbol for one. No form was justified by that
+alone. Attempts: 7 in total.

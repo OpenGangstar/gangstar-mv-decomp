@@ -70,3 +70,34 @@ What is left:
    Retail therefore has a partial redundancy elimination there that ours does not get.
 3. r5 and r6 are exchanged, probably as a result of point 2 (one use of the 0x17c constant differs).
 4. `count > level` in the second drop loop has its operands the other way round.
+
+## Round 30 (r30-w5; 6 attempts, total 14)
+
+All forms start from `AIControllerUpdateAttempt8.patch`, which stays the saved form. None of the new ones is better as a whole.
+
+| Attempt | Change | Size | Differing instructions |
+|---|---|---|---|
+| 8 (rebuilt, not counted) | | 780 | 72 |
+| 9 | copy loop as `for (level = count; level > 0; --level)` on `states[level - 1]`, `break` on a failed `canExit()` | 770 | 71 |
+| 10 | copy loop as `for (int i = count - 1; i >= 0; --i)`, with `level = i` after a successful `canExit()` | 770 | 68 |
+| 11 | form 10 with `--i, --level` in the loop header | 774 | 70 |
+| 12 | form 9, `if (next && level != 0)` after the loop, and an inline `isRunning(next)` with `return other == behavior` | 796 | 82 |
+| 13 | form 10, and `isRunning(next)` with separate `return true` and `return false` | 816 | 269 |
+| 14 | form 10, and both loops that leave behaviors in one inline member `leaveStates(level)` | 810 | 208 |
+
+Causes of the points above:
+
+1. Exit of the copy loop. Value range propagation threads a failed `canExit()` past `level != 0` because the test `level > 0` tells it the range of the level.
+   A signed `i >= 0` on `i = level - 1` tells it nothing about `level`. Form 10 therefore has the join of retail, with the zero block behind it. But retail
+   tests `level > 0` in the code and keeps the old level in sp+4, and form 10 tests `i`. A form is needed that has the test on the level and still gives no range.
+   In form 12 `next` is not known to be nonzero there, so its test stays.
+2. The missing load merge at the last `++subStackIndex`. Partial redundancy elimination does merge it in form 13, and does not in forms 8 to 12. The dumps
+   differ in one relevant point: the edge from the `level <= 0` block has frequency 8 in forms 8 to 12 and 13 in form 13. That agrees with a limit of 10
+   (10000 / 1000), below which GCC treats an edge as cold. The block before the last search loop has frequency 96 now and needs at least 121.
+3. r5 and r6 are right in form 14, so they do follow from the frequencies.
+
+Forms 13 (frequency 164) and 14 (833, because the helper is inlined after the profile) go too far: block reordering then moves the root test and
+the end of the outer loop. Retail should lie between 121 and 164 for that block. In terms of the present graph, the branch to the first
+leaving loop (`next != current`, 85% now) would have to be between about 50% and 67%.
+
+Next step: find a natural form for point 2 in that window first, then the copy loop.

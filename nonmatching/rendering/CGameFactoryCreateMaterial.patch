@@ -1,5 +1,3 @@
-diff --git a/config/android-arm.json b/config/android-arm.json
-index bdbdb88c..b60a0663 100644
 --- a/config/android-arm.json
 +++ b/config/android-arm.json
 @@ -70263,7 +70263,9 @@
@@ -24,8 +22,6 @@ index bdbdb88c..b60a0663 100644
          }
        },
        "verification_mode": "miami_tu_v1",
-diff --git a/src/game/rendering/CGameFactory.cpp b/src/game/rendering/CGameFactory.cpp
-index eef9035f..1a598ad0 100644
 --- a/src/game/rendering/CGameFactory.cpp
 +++ b/src/game/rendering/CGameFactory.cpp
 @@ -14,12 +14,124 @@
@@ -153,7 +149,7 @@ index eef9035f..1a598ad0 100644
  namespace boost {
  template <bool B, class T = void>
  struct enable_if_c {
-@@ -32,18 +144,39 @@ struct enable_if : public enable_if_c<Cond::value, T> {
+@@ -32,18 +144,40 @@
  template <class T>
  class intrusive_ptr {
  public:
@@ -187,13 +183,14 @@ index eef9035f..1a598ad0 100644
      T* operator->() const { return px; }
  
 +    // boost's safe bool.
++    T* get() const { return px; }
 +    typedef T* intrusive_ptr::*unspecified_bool_type;
 +    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
 +
  private:
      T* px;
  };
-@@ -87,13 +220,21 @@ class IVideoDriver;
+@@ -87,13 +221,21 @@
  class CMaterialVertexAttributeMap;
  
  class ITexture : public IReferenceCounted {
@@ -216,7 +213,7 @@ index eef9035f..1a598ad0 100644
  };
  
  struct SColor {
-@@ -133,10 +274,21 @@ public:
+@@ -133,10 +275,21 @@
      unsigned char technique;     // +8
  };
  
@@ -239,7 +236,7 @@ index eef9035f..1a598ad0 100644
  namespace scene {
  class IMesh : public IReferenceCounted {
  public:
-@@ -281,6 +433,9 @@ class CGameFactory : public glitch::collada::CColladaFactory {
+@@ -281,6 +434,9 @@
  public:
      virtual __attribute__((used)) ~CGameFactory() {}
      virtual void createMaterialRenderer();
@@ -249,7 +246,7 @@ index eef9035f..1a598ad0 100644
  };
  
  class CLightFactory : public glitch::collada::CColladaFactory {
-@@ -455,26 +610,6 @@ boost::intrusive_ptr<CCarMorphingMesh> CLightFactory::createMorph(
+@@ -455,26 +611,6 @@
      return new (gameFactorySource, 256, 1) CCarMorphingMesh(database, driver, *controller, root);
  }
  
@@ -276,7 +273,7 @@ index eef9035f..1a598ad0 100644
  namespace stlp_priv {
  
  struct _Rb_tree_node_base {
-@@ -487,10 +622,83 @@ struct _Rb_tree_node_base {
+@@ -487,10 +623,83 @@
  template <class P> struct _Select1st {};
  template <class P> struct _MapTraitsT {};
  
@@ -360,7 +357,7 @@ index eef9035f..1a598ad0 100644
  
      void clear()
      {
-@@ -510,8 +718,6 @@ private:
+@@ -510,8 +719,6 @@
  
  }
  
@@ -369,7 +366,7 @@ index eef9035f..1a598ad0 100644
  typedef std::pair<const MaterialName, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialEntry;
  typedef stlp_priv::_Rb_tree<MaterialName, std::less<MaterialName>, MaterialEntry,
                              stlp_priv::_Select1st<MaterialEntry>, stlp_priv::_MapTraitsT<MaterialEntry>,
-@@ -523,3 +729,83 @@ void ClearMapTexMat()
+@@ -523,3 +730,85 @@
  {
      mapTexMat.clear();
  }
@@ -395,6 +392,15 @@ index eef9035f..1a598ad0 100644
 +// Materials are shared by texture name. A new material is built by glitch's collada factory;
 +// unless one of its textures is a transparent one, its texture, two colours and a float
 +// parameter are set, and with dynamic lights it switches to the "fog+lighting" technique.
++static inline bool containsAny(const MaterialName& name, const char* const (&words)[3])
++{
++    for (int i = 0; i < 3; ++i) {
++        if (name.find(words[i]) != MaterialName::npos)
++            return true;
++    }
++    return false;
++}
++
 +boost::intrusive_ptr<glitch::video::CMaterial> CGameFactory::createMaterial(
 +    const glitch::collada::CColladaDatabase& database, glitch::video::IVideoDriver* driver,
 +    glitch::collada::SMaterial* material, glitch::collada::CRootSceneNode* root)
@@ -424,15 +430,8 @@ index eef9035f..1a598ad0 100644
 +        glitch::collada::SEffectParameter& parameter = material->parameters[i];
 +        if (parameter.type == ESAMPLER_TEXTURE && *parameter.image) {
 +            boost::intrusive_ptr<glitch::video::ITexture> texture((*parameter.image)->source->texture);
-+            if (texture) {
-+                const MaterialName& textureName = texture->getName();
-+                for (int j = 0; j < 3; ++j) {
-+                    if (textureName.find(transparentNames[j]) != MaterialName::npos) {
-+                        transparent = true;
-+                        break;
-+                    }
-+                }
-+            }
++            if (texture.get() && containsAny(texture->getName(), transparentNames))
++                transparent = true;
 +            if (!transparent) {
 +                setParamIfPresent(result, glitch::video::ESPT_TEXTURE, texture);
 +                setParamIfPresent(result, glitch::video::ESPT_COLOR_6,

@@ -2,7 +2,7 @@
 // (STT_FILE #16903), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
 // former EventManagerDestructor.cpp and EventManagerQueues.cpp units, EventManager::_trace from
 // EventAccessors.cpp and EventManager::raise(const IEvent*) from ScriptStateForwarders.cpp.
-// Functions appear in retail address order; updateEvents is not matched yet.
+// Functions appear in retail address order.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/scripting/EventManager.cpp:15,17. See src/game/world/WCH-LICENSE.txt. Partial Miami
@@ -342,9 +342,143 @@ class EventManager;
 
 class IEvent {
 public:
-    virtual ~IEvent();
+    enum { MouseButton = 2, MouseWheel = 3 };
+
+    explicit IEvent(int eventID) : eventID(eventID) {}
+    virtual ~IEvent() {}
     virtual int getEventID() const;                                          // +8
+
+private:
+    int eventID;                            // +4
 };
+
+class EvMouseButton : public IEvent {
+public:
+    EvMouseButton(int button, bool pressed, short x, short y)
+        : IEvent(MouseButton), button(button), pressed(pressed), x(x), y(y)
+    {
+    }
+
+    int button;                             // +8
+    bool pressed;                           // +12
+    short x;                                // +14
+    short y;                                // +16
+};
+
+class EvMouseWheel : public IEvent {
+public:
+    explicit EvMouseWheel(int delta) : IEvent(MouseWheel), delta(delta) {}
+
+    int delta;                              // +8
+};
+
+namespace glitch {
+struct SEvent {
+    struct SKeyInput {
+        int Char;                           // +0
+        int Key;                            // +4
+        bool PressedDown;                   // +8
+        bool Shift;                         // +9
+        bool Control;                       // +10
+    };
+};
+}
+
+class DebugConsole {
+public:
+    static DebugConsole* getInstance();
+    void onKeyboardEvent(glitch::SEvent::SKeyInput input);
+};
+
+// Retail shares these strings with Application.cpp, so each names its own section.
+static const char kInputDeviceMessage[]
+    __attribute__((section(".rodata._ZL19kInputDeviceMessage"), aligned(4))) = "%s(%d): %s - %s";
+static const char kInputDeviceHeader[]
+    __attribute__((section(".rodata._ZL18kInputDeviceHeader"), aligned(4))) =
+    "..\\..\\..\\project_vs2008/..\\lib\\glf\\include/glf/input/inputDevice.h";
+static const char kInputDeviceCheck[]
+    __attribute__((section(".rodata._ZL17kInputDeviceCheck"), aligned(4))) = "idx >= mNum";
+
+// The static local `sCheck` of InputPrimitiveArray<Cursor>::operator[]. The library keeps the copy
+// from Application.cpp, so this file only declares it.
+extern "C" bool _ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck;
+
+namespace glf {
+
+class Console {
+public:
+    static void Println(const char* format, ...);
+};
+
+// glf::SmplButton. SmplButton::UpdateFrame (0x511df4) shows the bit fields.
+struct SmplButton {
+    bool IsDown() const { return isDown; }
+    bool WasDown() const { return wasDown; }
+
+    unsigned short value;                   // +0
+    unsigned short isDown : 1;              // +2
+    unsigned short wasDown : 1;
+    unsigned short isRepeating : 1;
+    unsigned short frames : 13;
+};
+
+struct Cursor {
+    unsigned char unobserved00[6];
+    short x;                                // +6
+    short y;                                // +8
+};
+
+class InputDevice {
+public:
+    template<class T> struct InputPrimitiveArray {
+        // Reports the first out-of-range index, then clamps it.
+        T& operator[](unsigned int idx)
+        {
+            bool& sCheck = _ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck;
+            if (idx >= mNum && !sCheck) {
+                Console::Println(kInputDeviceMessage, kInputDeviceHeader, 258, __FUNCTION__, kInputDeviceCheck);
+                sCheck = true;
+            }
+            if (idx > mNum)
+                idx = mNum;
+            return mData[idx];
+        }
+
+        unsigned int mNum;                  // +0
+        T* mData;                           // +4
+    };
+};
+
+// The library holds the copy from Application.cpp.
+extern template Cursor& InputDevice::InputPrimitiveArray<Cursor>::operator[](unsigned int);
+
+class Keyboard : public InputDevice {
+public:
+    // glf key codes used by the game.
+    enum Code { KeyA = 10, KeyF1 = 40, KeyF12 = 51, KeyNumpad0 = 56, KeyNumpad9 = 65 };
+
+    unsigned char unobserved00[0x58];
+    SmplButton keys[96];                    // +0x58, up to the mouse that follows
+    const SmplButton& GetKey(int k) const { return keys[k]; }
+};
+
+class Mouse : public InputDevice {
+public:
+    unsigned char unobserved00[0x14];
+    InputPrimitiveArray<Cursor> cursors;    // +0x14
+    unsigned char unobserved1c[0x60 - 0x1c];
+    SmplButton left;                        // +0x60
+    SmplButton wheelDown;                   // +0x64
+    SmplButton wheelUp;                     // +0x68
+};
+
+class InputManager {
+public:
+    Keyboard& GetKeyboard(unsigned int index);
+    Mouse& GetMouse(unsigned int index);
+};
+
+} // namespace glf
 
 class IEventReceiver {
 public:
@@ -376,6 +510,7 @@ public:
     bool attach(int eventID, IEventReceiver* receiver);
     void raise(const IEvent& event);
     void raise(const IEvent* event);
+    void updateEvents(glf::InputManager& inputManager);
     void refresh();
 
 private:
@@ -513,3 +648,87 @@ EventManager::~EventManager()
 }
 
 EventManager* EventManager::s_eventManager = EventManager::setup();
+
+// Polls the glf devices: mouse events go to the receivers, key events to the debug console.
+void EventManager::updateEvents(glf::InputManager& inputManager)
+{
+    glf::Keyboard& keyboard = inputManager.GetKeyboard(0);
+    glf::Mouse& mouse = inputManager.GetMouse(0);
+    DebugConsole* console = DebugConsole::getInstance();
+
+    if (mouse.wheelUp.IsDown() && !mouse.wheelUp.WasDown())
+        raise(EvMouseWheel(1));
+    else if (mouse.wheelDown.IsDown() && !mouse.wheelDown.WasDown())
+        raise(EvMouseWheel(-1));
+
+    short x = mouse.cursors[0].x;
+    short y = mouse.cursors[0].y;
+    if (mouse.left.IsDown() && !mouse.left.WasDown())
+        raise(EvMouseButton(1, true, x, y));
+
+    glitch::SEvent::SKeyInput input;
+    for (int i = glf::Keyboard::KeyF1; i < glf::Keyboard::KeyF12; ++i) {
+        const glf::SmplButton& key = keyboard.GetKey(i);
+        bool pressed = key.IsDown();
+        input.Char = 0;
+        input.Key = i - glf::Keyboard::KeyF1 + 0x70;
+        input.Control = false;
+        input.Shift = false;
+        if (pressed || key.WasDown()) {
+            input.PressedDown = pressed;
+            console->onKeyboardEvent(input);
+        }
+    }
+    for (int i = glf::Keyboard::KeyNumpad0; i < glf::Keyboard::KeyNumpad9; ++i) {
+        const glf::SmplButton& key = keyboard.GetKey(i);
+        bool pressed = key.IsDown();
+        input.Char = i - glf::Keyboard::KeyNumpad0 + '0';
+        input.Key = i - glf::Keyboard::KeyNumpad0 + 0x60;
+        input.Control = false;
+        input.Shift = false;
+        if (pressed || key.WasDown()) {
+            input.PressedDown = pressed;
+            console->onKeyboardEvent(input);
+        }
+    }
+    for (int i = '0'; i < '9'; ++i) {
+        const glf::SmplButton& key = keyboard.GetKey(i - '0');
+        bool pressed = key.IsDown();
+        input.Char = i;
+        input.Key = i;
+        input.Control = false;
+        input.Shift = false;
+        if (pressed || key.WasDown()) {
+            input.PressedDown = pressed;
+            console->onKeyboardEvent(input);
+        }
+    }
+    for (int i = glf::Keyboard::KeyA; i < glf::Keyboard::KeyA + 'z' - 'a'; ++i) {
+        const glf::SmplButton& key = keyboard.GetKey(i);
+        bool pressed = key.IsDown();
+        input.Char = i - glf::Keyboard::KeyA + 'a';
+        input.Key = i - glf::Keyboard::KeyA + 'A';
+        input.Control = false;
+        input.Shift = false;
+        if (pressed || key.WasDown()) {
+            input.PressedDown = pressed;
+            console->onKeyboardEvent(input);
+        }
+    }
+    int keys[8][2] = {
+        {69, 106}, {68, 111}, {67, 109}, {66, 107}, // numpad * / - +
+        {39, 37}, {37, 39}, {38, 40}, {36, 38},     // left, right, down, up
+    };
+    for (int i = 0; i < 8; ++i) {
+        const glf::SmplButton& key = keyboard.GetKey(keys[i][0]);
+        bool pressed = key.IsDown();
+        input.Char = 0;
+        input.Key = keys[i][1];
+        input.Control = false;
+        input.Shift = false;
+        if (pressed || key.WasDown()) {
+            input.PressedDown = pressed;
+            console->onKeyboardEvent(input);
+        }
+    }
+}

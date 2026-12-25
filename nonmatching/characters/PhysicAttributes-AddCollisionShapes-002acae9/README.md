@@ -95,3 +95,11 @@ priority 189); the address of `direction` is spilled. A form that keeps the bloc
 has to raise the edge loop's frequency against the corner code, or change the number of uses of
 these addresses. A helper for the two neighbour tests (its result would be tested at 50% instead
 of 28%) was considered and not compiled, because nothing in the listing asks for it.
+
+## Round 30, 2026-12-25 (1 attempt used, 13 in total; parked)
+
+The saved form 10 was rebuilt unchanged: 1,900 bytes, 1,016 different. Form 11 was then compiled again
+with dumps, which repeated a form already in the list above; it is counted as an attempt and gave the
+same 1,876 bytes with 1,162 different. The dumps confirm the cause already recorded: the edge loop has frequency
+10,000 only in the body scan, and the corner code uses the address of `direction` too rarely for it
+to win fp. Forms 10 and 11 both show 568 marked lines against retail. No new form follows from the dumps.

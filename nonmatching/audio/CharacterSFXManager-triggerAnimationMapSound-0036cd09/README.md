@@ -59,3 +59,16 @@ pointer > frame > index. Ours has a = 0.25, c = 0.625, h = 0.045 (loop exit esti
 index 2.99. With the same a and c, h must be between 0.107 and 0.16. With the same h, the first test (`previousFrame < frame`) must be
 true for 85 to 90 percent. The loop exit estimate overrides all others on the hit edge, so no return, call or constant heuristic can raise h
 as long as the hit leaves the loop, and an integer comparison of two variables has no estimate of its own. No form was compiled.
+
+## Round 30 (2026-12-25, r30-w2): attempt 8, 8 in total, parked
+
+Attempt 7 stays the best form (7 instructions). Attempt 8 put the forward test into an inline function taking the trigger frame by value: 172 bytes, 153 different.
+The early inliner takes the helper, the front end joins `previousFrame == 0 && frame == 0` into `(previousFrame | frame) == 0`, and jump threading then
+sends half of the hits out of the loop, so the frequencies of the loop end drop to 62%. With a reference parameter the two zero tests would stay separate, but
+the pointer would still come after the trigger frame (2.78 against 2.88 per iteration), so that form was not compiled.
+
+Other estimates worked out from the dumps (index must be below the frame, 2,852 against 2,744 in units of the block frequency divided by 10):
+
+- `frame >= 0` instead of `frame == 0` leaves the same instruction after VRP and has a 73% estimate, but gives only 2,843 against 2,799. Not compiled.
+- With a hit estimate of 4.5%, the pair (`previousFrame == 0`, `frame == 0`) would need 61/61, 72/39 or 78/29 percent. A comparison with zero has no
+  estimate, so these need a predictor that was not found.

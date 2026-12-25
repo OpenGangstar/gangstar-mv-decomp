@@ -4,7 +4,7 @@
 // CashSetColor.cpp, CashGetColor.cpp, CashAlign.cpp, HudElementStructors.cpp and
 // CashCtor.cpp, and the unintegrated legacy-b unit CashUpdate.cpp, on one class view.
 // Functions appear in retail address order.
-// Not reconstructed here yet: updateCounter and drawCash (near matches under nonmatching/).
+// Not reconstructed here yet: updateCounter (near match under nonmatching/hud/).
 // The file also emits the draw2d non-virtual thunk, which is still verified in the legacy
 // unit cash-draw2d-thunk.
 //
@@ -14,6 +14,8 @@
 // values as arguments and uses fixed frames 65/76/77 with no icon; setColor switches to
 // the other two money palettes. draw2d is declared first, so it is Cash's key function
 // and this file emits the vtable; the constructors and destructors reach _ZTV4Cash through the GOT.
+
+extern "C" unsigned int strlen(const char* text);
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -44,10 +46,20 @@ public:
     }
 };
 
+class StringManager {
+public:
+    const char* formatAmount(int amount, bool showSign, bool showCurrency) const;
+};
+
 class Application {
 public:
     static Application* GetInstance();
     void GetScreenDimensions(int& width, int& height) const;
+    StringManager* GetStringManager() { return stringManager; }
+
+private:
+    unsigned char beforeStrings[0x179e0];
+    StringManager* stringManager; // +0x179e0
 };
 
 class Player {
@@ -297,6 +309,55 @@ Cash::Cash(ASprite* sprite, int x, int y, int a, int b, int c)
     unknown56 = a;
     unknown60 = b;
     unknown52 = c;
+}
+
+// Turns the formatted amount into a list of glyph frames, then paints it from x, or up to x when
+// the amount is right-aligned. A missing glyph moves x by 8 pixels.
+void Cash::drawCash(int amount, int& x, int y) const
+{
+    const signed char* text = reinterpret_cast<const signed char*>(
+        Application::GetInstance()->GetStringManager()->formatAmount(amount, false, true));
+    int length = strlen(reinterpret_cast<const char*>(text));
+    int frames[32];
+    int frameCount = 0;
+    int extraWidth = 0;
+
+    for (int i = 0; i < length; ++i) {
+        frames[frameCount] = -1;
+        if (static_cast<unsigned char>(text[i] - '0') <= 9) {
+            frames[frameCount++] = this->frame + (text[i] - '0');
+        } else {
+            switch (text[i]) {
+            case '$':
+                frames[frameCount++] = signFrame;
+                extraWidth += sprite->GetFrameWidth(signFrame);
+                break;
+            case ',':
+                frames[frameCount++] = commaFrame;
+                extraWidth += sprite->GetFrameWidth(commaFrame);
+                break;
+            case '.':
+                frames[frameCount++] = periodFrame;
+                extraWidth += sprite->GetFrameWidth(periodFrame);
+                break;
+            case ' ':
+                frames[frameCount++] = -1;
+                extraWidth += 8;
+                break;
+            }
+        }
+    }
+
+    if (!reinterpret_cast<const bool&>(alignment))
+        x -= extraWidth;
+    for (int i = 0; i < frameCount; ++i) {
+        if (frames[i] != -1) {
+            sprite->PaintFrame(frames[i], x, y, 0);
+            x += sprite->GetFrameWidth(frames[i]);
+        } else {
+            x += 8;
+        }
+    }
 }
 
 void Cash::draw2d() const

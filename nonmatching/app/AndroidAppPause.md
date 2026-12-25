@@ -56,3 +56,16 @@ not be spent on a guess. Attempts: 5, unchanged.
 Read again under the stop rule; nothing was compiled for this function and nothing was added to the analysis. Attempts: 5, unchanged.
 
 Free recheck 2026-12-25 (not counted): AndroidAppPause.cpp in today's tu-android-app: 148/148, 36 differing bytes.
+
+## Round 30 (r30-w8): saved form rebuilt with the profile dump, no new form compiled
+
+The proposal in the appResume note (plain comparisons, no stored `bool`) is what the saved form already does, so there was nothing new to compile. A local
+copy of `ResumeCount`, the other change that matched appResume, joins `count > 1 || resumes > 0` into one test. The estimates below then give the type 2
+block 9188 * 19.9% = 1828, still under the 2000 it needs.
+
+- The estimate of the `type == 2` test is 19.9%, combined from 28% (comparison with a constant), 61% (early return) and 29% (call).
+- The test is reached with at most 10000, so that estimate can give at most 1990. No arrangement of plain `if`s around the same test is enough.
+- The test needs between 27.8% and 33.3% (when reached with 7200). Of the combinations of GCC's heuristics only the comparison alone (28%) fits, which means
+  that the type 2 block neither calls directly nor goes straight to the return when the estimates are made.
+
+Attempts: 0 in this visit, 5 in total.

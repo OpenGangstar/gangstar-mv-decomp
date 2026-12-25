@@ -60,3 +60,10 @@ the TGA branch cannot start with a call at that point. In form 8 each helper has
 
 A form is still needed that has the helper in the pooled path inlined late, the test in the TGA branch written directly, and a call in the
 first block of the path without pooling. A second user of the helper elsewhere in the unit would do it. None is known. Attempts: 8.
+
+## Round 30 (r30-w6), reading only, attempts still 8
+
+One more way to break the tie of the three cold blocks, by arithmetic only (not simulated, not compiled): the pooled `convert` block is in the arm with
+pooling, the PVRTC image in the arm without, and the colour and float block after both. If the test of `gUseVRAMPooling` leaned a little towards pooling,
+the frequencies would be ordered `convert`, colour and float, PVRTC image, which is retail's order. The simulator's range of 566 to 760 for `convert` means a
+probability above 50% and up to 67% for that arm. No source with such an estimate is known.

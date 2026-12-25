@@ -93,3 +93,13 @@ although retail has the block out of line. Nested tests or a switch give p = 0.2
 are therefore not the cause. What is left is the number of conflicts: about 33 instead of 28 for `velocityDirection`, or
 at most 19 instead of 23 for `sideDot`. Also open is why retail puts the block that stores the lower limit before the
 `frontDot < 1.0f` test. No form predicts either, so the last attempt is still unused.
+
+## Round 30 (r30-w6): attempt 6, parked
+
+Attempt 6 is `VehicleCameraUpdate.cpp` with the two rotation conditions in inline bool helpers (`isBackingUp(direction, dot)` and
+`isDrivingForward(direction, dot)`): 1004 bytes, 436 different, worse. The helper splits each condition into branches with 28% for the integer test,
+so the rotation blocks fall to 986 and 493 and `sideDot` becomes cheaper still. In the saved form the condition stays one value
+(`velocityDirection == 3 & frontDot < -0.5f`) and has 50%, which is closer to what retail needs.
+
+The control flow of the saved form was compared with retail block by block. It is the same, except that retail puts the block that stores the
+lower limit before the second acceleration block. Attempts so far: 6.

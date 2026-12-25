@@ -78,3 +78,19 @@ path. That needs an even F/10 (F = 2722, 2900 or 3505 would do; ours is 3054).
 - `skyNode` as an intrusive_ptr would change the first estimate, but the exact constructor stores it as a raw pointer.
 - Attempt 6 changed two things at once: separate returns and `__builtin_expect` in the destructor. The final
   `bne; b` at 0x14c is only a far branch, so the hint may not be needed. This does not touch F.
+
+## Round 30 (r30-w6, 2026-12-25): attempts 12 to 14, parked
+
+All three add an inferred object for the whole function with an empty inline destructor (`FunctionScope`), which elsewhere removed the
+early-return estimate. The saved source stays the best form.
+
+| # | Form | Size | Differing | Main path frequency F |
+| --- | --- | ---: | ---: | ---: |
+| 12 | saved form plus the object | 364 | 13 | 3054, as before |
+| 13 | one condition `skyNode && !(textureName == name)` plus the object | 364 | 253 | 3898; the epilogue moves to the end |
+| 14 | nested `if` statements plus the object | 364 | 13 | 3054, as before |
+
+The object leaves no trace here: the edges of both early tests still lead straight to the return block and keep the early-return estimate. In
+attempt 13 the condition contains a call, so it becomes a joined bool; the first test then has 69.8% and the second 50%, but the test of the bool
+gets 39% of 10000. If both nested tests lost the early-return estimate, F would be about 2025, which has the even F/10 that retail needs.
+Attempts so far: 14.

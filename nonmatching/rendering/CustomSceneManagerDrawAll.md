@@ -2,10 +2,10 @@
 
 | Function | Address | Retail | Ours (form 11) | Differing bytes |
 | --- | --- | ---: | ---: | --- |
-| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | 125 |
+| `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | 125 (85 in form 18, see "Round 30") |
 | `drawAll` | 0x2d9908 | 2,364 B | 2,368 B (literal pool padding included) | 10 |
 
-Attempts: 12 for each function (both were compiled together; 6 before round 29). All results are
+Attempts: 18 for each function (both were compiled together; 12 before round 30). All results are
 unlinked object comparisons from `tryunit --measure`. Neither function is credited.
 
 `CustomSceneManagerDrawAll.patch` holds form 11, see "Round 29". It applies to
@@ -113,3 +113,36 @@ Form 11 is saved.
 Next visit: these numbers depend on how often the inline functions are used in the unit, so the stand-ins matter. Reconstruct
 `renderListAutoBatching<STransparentNodeEntry>.clone.6` (0x2d9120, 764 bytes) and the `SDefaultNodeEntry` instance first. Retail's
 `pop_back` destroys the last entry there (0x2d93a4); the `pop_back` in the patch only moves the end pointer.
+
+## Round 30 (r30-w4): the real templates instead of the stand-ins, 18 attempts in total
+
+`renderListAutoBatching` is now a real template in the unit. GCC specialises it by itself into one `.clone` for each entry type (the
+render pass and the clear flag are constants), and `resize(0, Entry())` becomes a clone with the size folded, as in retail. The bodies of
+the vector functions, `heapsort`, `heapsink` and the entry comparisons are real too. All forms start from form 11.
+
+| Attempt | Change | `drawAllWater` | `drawAll` | `setOcean` |
+| --- | --- | --- | --- | --- |
+| 13 | template instead of the stand-ins | 1,264, 1,007 | 2,380, 74 | 176/180, 101 |
+| 14 | as 13, real library bodies, `operator=` with a temporary and `swap` | the same | the same | the same |
+| 15 | as 14, `operator=` that calls the release itself | 1,264, 1,000 | 2,380, 74 | the same |
+| (14) | rebuilt with the declaration of the batch interface corrected (three virtual slots were missing) | 1,260, 467 | 2,380, 64 | exact |
+| 16 | as the corrected 14 with `-finline-limit=72` | 1,536 | 3,216 | not listed |
+| 17 | as the corrected 14, entry comparisons copy `other.material` before the layer test, conversion constructor | 1,260, 85 | 2,380, 64 | exact |
+| 18 | as 17, vector functions split into the helpers of STLport | 1,260, 85 | 2,380, 64 | exact |
+
+The results of 13 to 15 include the declaration error, so they say nothing about the release. The corrected build of 14 is the same form
+and is not counted. Form 18 is saved as `CustomSceneManagerBatching.patch`; it applies to the source file at b2bdab58 and needs the
+flags and symbols of `CustomSceneManagerDrawAll.patch`. Form 11 stays the best one for `drawAll`.
+
+- `drawAllWater` has one difference left in form 18: the block that calls the `waterNodes` overflow stands at 0x448, retail has it at
+  0x3fe, in front of the `resize` block. The two release blocks are right now.
+- `drawAll` keeps the second test of the light list (16 bytes) and the exchanged order of the two overflow calls.
+- `_M_insert_overflow_aux` for `STransparentNodeEntry` (0x2d7ebc, 416 bytes) agrees with retail apart from the relocated bytes. So do
+  the `fill_insert_aux` and overflow functions of the three plain entry types and `heapsink`/`heapsort` for `SDefaultNodeEntry`.
+  The entry comparisons are 164/166 and 200/196 bytes. They were not selected in the configuration.
+- `renderListAutoBatching` is 768/764 bytes for `STransparentNodeEntry` and 770/762 for `SDefaultNodeEntry`. Retail keeps `nodes`
+  in r6 throughout and has a frame of 84 bytes with two unused slots; ours moves `nodes` to r7 in the loop and has 76. Seven forms of the
+  template were compiled. Bool values set by `if` statements and one `else if` chain with two `setOption(0x100, false)` calls came closest.
+
+Next visit: the overflow probability of the `waterNodes` push (6.72% here, 8.8% to 9.6% needed) is the only open point of
+`drawAllWater`. Correct the comparison functions and the template first, since both functions depend on the call counts in the unit.

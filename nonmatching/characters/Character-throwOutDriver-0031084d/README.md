@@ -42,3 +42,7 @@ One idea, not compiled because no natural source for it was found: the call heur
 leaves a label that ends its block (see `Map::draw` and `Character::getCoverPoint`), so a local object with an empty constructor at the start of a
 branch would hide the call behind it. That would give the 90% and 50% that the round 21 calculation asks for. It explains the first block
 (`immobilize()`) if the function declares a vector there, but nothing similar is known for the police block.
+
+## Round 30 (r30-w2, no attempt used)
+
+The block graph was read again. The 10% for the second null test and the 50% for the police block still have no natural source, so nothing was compiled (total 7).

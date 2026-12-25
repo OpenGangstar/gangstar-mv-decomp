@@ -14,12 +14,10 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
-| `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
-| `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
-| `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
-| `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
+| `onAnimationEnd(Character*, Clip)` | 0x318930 | 1384 / 1384 | 99, order of two blocks | 13, three forms identical |
+| `setProperty(int, int)` | 0x31d630 | 1420 / 1420 | 91, one block group | 10, three forms identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
-| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 9 |
+| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 10 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
 | `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 
@@ -44,16 +42,8 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   places the remaining tests directly after the switch dispatch. Ours does the opposite, which moves
   the shared blocks. Marking `isDriving()` likely gives 1404 bytes and another wrong order.
 - `getAttackableTarget`: matched in round 29, see `docs/matches/CharacterGetAttackableTarget-research.md`. Leave its declarations out of the patches.
-- `aim(bool)`: block order only. In the test of `stateFlags & 1` retail keeps the `rotate(180, 1)`
-  block inline and places the timer block last; ours does the opposite, which also moves the clamp
-  blocks. Assigning `turning` from the whole condition gives retail's `tst r3, r6` and its registers.
-  Writing the test as `!(stateFlags & 1)` with the two blocks exchanged did not change that (round 21).
-- `meleeHit`: two differences. Retail places the `weaponType == 1` block after the `isLocked` test
-  and ours before it, and retail holds `meleeHits` in r0 and `meleeCombo + 1` in r2 where ours
-  swaps the two. The layout dump suggests that retail gives the weapon test a block frequency near
-  2900 of 10000 (ours 2378), so an earlier branch probably has another predicted probability. The
-  velocity store matches: `const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);` as a
-  separate statement, with an implicit `b2Vec2` copy in `SetLinearVelocity`.
+- `aim`: matched in round 30, see `docs/matches/CharacterAimBool-research.md`. Leave its declarations out of the patches.
+- `meleeHit`: matched in round 30, see `docs/matches/CharacterMeleeHit-research.md`. Leave its declarations out of the patches.
 - `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
   offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
   and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
@@ -236,10 +226,6 @@ Findings:
 - `useWeapon`: GCC puts the older SSA name first. `x = -right.X` before the sum makes the read of `right.X` older than the product. With the sum computed
   first, a snippet gives retail's load position and operand order exactly. Form proposed (high).
 - `calculateRotation`: see `../Character-calculateRotation-00313661/README.md`. Form proposed (medium).
-- `aim`: both arms of `stateFlags & 1` have 50%; on a tie the false arm stays in line (snippet). Form with the arms exchanged proposed (medium).
-- `meleeHit`: the order of the cold blocks fits retail if the `!isInMeleeRange()` block has more than 44% (ours 39%: 587 against 666 for the
-  `weaponType == 1` block). Without the `return` in that block (an `if / else`) it gets 50% and all five blocks are in retail's order by calculation.
-  The exchange of r0 and r2 for `meleeHits` and `meleeCombo + 1` is not explained, so this is an idea, not a proposal.
 - `setProperty`, case 8: `isDriving()` gives 39% to `doorIndex = 1` and 61% to the other tests. Retail needs the first at 50% or more. Why the
   other tests follow the switch dispatch directly in retail is open.
 - `onAnimationEnd`: retail loads the flags again only in the arm that stores the state (partial redundancy elimination), so in the original the
@@ -269,7 +255,6 @@ Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and 
 |---|---|---|---|---|
 | `bindAnimation(AnimationInfo&, ISceneNode*, bool)` | 0x311134 | 328 / 328 | 1 | 7 |
 | `isTargetInRange(float, float)` | 0x3145c8 | 336 / 336 | 53 | 26, snippets included |
-| `aim(bool)` | 0x31783c | 1448 / 1444 | 513, block order | 7 (9 with 2 borderline snippets) |
 | `moveTo(vector3d)` | 0x31c45c | 184 / 184 | 28, block order | at least 15, snippets included |
 
 - `bindAnimation`: the loop header is no longer copied. Only the operand order of the loop test at +0x62 differs:
@@ -277,8 +262,6 @@ Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and 
   where the loop is written in the function itself and not in an inline helper.
 - `isTargetInRange`: the registers now agree (r5, r6). Only the clamp differs, from +0xf6. Retail places the test against
   1.0 after the return and keeps `= -1.0f` in line. `glitch::core::clamp` still gives the opposite here.
-- `aim`: exchanging the two blocks and negating the test did not put the `rotate(180, 1)` block in line. The timer block
-  is still at +0x31a, and the size is still 1448.
 - `moveTo`: the vehicle test now has retail's `cmp r0, #0; beq; movs r0, #0; b`, and the argument is right. The block that
   calls `Stop()` and returns true follows the vehicle block at +0xa0, where retail has it first, at +0x8c.
 
@@ -304,7 +287,7 @@ only for `bindAnimation`. The declarations of these functions in the older patch
 The user allowed one extra compile for each listed function. Three functions of this file were compiled together, once.
 `moveTo` (0x31c45c, 184 B, attempts so far: at least 16) and `bindAnimation` (0x311134, 328 B, attempts so far: 8, 10 with 2
 borderline snippets) matched and are in `Character.cpp`. Their hunks are gone from `round21-misses.patch`, which now holds only
-`aim` and `isTargetInRange`. The 264 functions selected before kept their bytes.
+`isTargetInRange` (`aim` matched in round 30). The 264 functions selected before kept their bytes.
 
 - `moveTo`: `hasFlag(0x400)` instead of the written-out flag test puts the `Stop()` block first, as in retail.
 - `bindAnimation`: the child loop written in the function itself, not in an inline helper, gives retail's operand order.
@@ -332,12 +315,10 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
 - Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.
 - Free recheck 2026-12-25 (not counted): `setProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1412/1420, 1237 differing bytes.
-- Free recheck 2026-12-25 (not counted): `meleeHit`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 840/840, 42 differing bytes.
 - Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 6384/6392, 1139 differing bytes.
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
 - Free recheck 2026-12-25 (not counted): `Update`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 3656/3656, 2410 differing bytes.
-- Free recheck 2026-12-25 (not counted): `aim(bool)`: `round21-misses.patch` in today's `tu-character`: 1448/1444, 513 differing bytes.
 
 ## Round 29 (r29-w2)
 
@@ -365,23 +346,58 @@ since round 25. Its last difference was the order of seven stack slots, which de
   Allocation: our search loop has frequency 3035 against 307 before and 157 after it (loop exit heuristic, 4.5%). The vector start is used in the loop, so it gets r1, the GOT offset r0, and
   `index * 2` ip. Retail has `index * 2` in r0, the offset in r8 and the start in ip, so there the loop must weigh less compared with the blocks around it. It
   also ranks the count above the info pointer. No form that predicts this was found. Not compiled: a search in the function that sets `info` and breaks, followed by `if (!info)`.
-- `meleeHit` (0x31704c), attempts 1 and 2 of 6 in this visit (8 in total), both 840 / 840 with 42 differing bytes, the same bytes as the saved form:
-  the range test as `if / else` with the woosh first, and with the woosh block last plus an inline member for `isCurrentMainAnimation(103) && !isMainAnimationEnded()`.
-  - Correction: an `if / else` does not give the woosh block 50%. It keeps the early return heuristic (39%) as long as it goes to the return block and is not
-    the last block of the function. With the woosh block last it gets 50% (frequency 753).
-  - Both remaining differences have one cause: the block with the `meleeHits > 0` test is too hot. It has frequency 3333, because after the threading of the
-    animation test it is merged into an empty block with that frequency. The simulator gives retail's complete block order for 500 to 1950 (with the woosh block last).
-    The register exchange needs less than 1493: the combo value (two references at 1736) must be coloured before the address and the value of `meleeHits`
-    (two references in that block and one at 486 each). So retail's block has a low left-over frequency from a value test that was threaded in more than one step,
-    as in `parkVehicle`. Next: a form of the animation test with two nested value tests. It is not known which inline members the original had there.
-    `meleeKick` has the same first part, but its bytes do not depend on this.
 
-### Round 29: `onAnimationEnd` and `aim` (0 attempts, only dumps and the block order simulation)
+### Round 29: `onAnimationEnd` (0 attempts, only dumps and the block order simulation)
 
 - `onAnimationEnd` (total still 11): the saved form in today's unit gives 1380/1384, 252 differing. The PRE dump has the flags load of the join in `ANTIC_IN`, and its
   translated value is available on the edge without the store, so the load is partially redundant, but GCC 4.4.0 inserts nothing in the arm with `state__f62 = 2`.
   Retail does have that insertion. The flag tests already have the `hasFlag` form. No form follows from this, so nothing was compiled.
-- `aim` (total still 7, or 9 with the borderline snippets): the saved form gives 1448/1444, 508 differing. The simulation reproduces our block order, and gives retail's order when two
-  frequencies change: the `rotate(180, 1)` arm needs 71% or more (ours 50%, because both arms begin with a call and the two predictions cancel), and
-  the block that sets `m_rotateDirection` after `unknown1660 >= 180` needs a frequency from 2000 to 3049 (ours 884), so that `if (unknown1664)` is about
-  71% true and not 29%. The first would follow if the first block of the `rotate(180, 1)` arm has no call. No source reason was found for the second.
+
+### Round 30: `grabAllInOne` (r30-w2, 1 attempt, total 7, parked)
+
+- The search was written in the function itself: `info = 0`, a loop that sets `info` and breaks, then `if (!info)` with `resize`, `new` and `Construct`. 328 / 332, 199 differing
+  bytes. The loop keeps frequency 3035 against about 300 around it (both exits get the 4.5% loop exit estimate), so the vector start still takes a low register.
+  The helper form stays the best one (324 / 332, 189 differing).
+
+### Round 30: `setProperty` (r30-w2, 4 attempts, total 10, parked)
+
+The saved form is now attempt 7: **1420 / 1420, 91 differing bytes**. Every block has retail's bytes; the only difference is that the four blocks of `value == 1` in case 8
+(0x4ee to 0x525 in retail) come after the `aiGetVehicle()` and `getVehicle()` groups and not before them.
+
+- 7: case 0x2d as `if (value) ... = true; else ... = false; if (!value) resetCollisions();`. This is confirmed: it gives retail's place for `resetCollisions()`. Case 8 has the
+  driver's test nested in `if (value == 1) { if (...) { ...; break; } }`, followed by `if (value == 1 || isDriving())` as before. The `doorIndex = 0` block is separate again.
+- 8: `if (value == 1) { ... else doorIndex = 1; } else if (isDriving()) doorIndex = 1; else chooseDoor(value);` with an inline member. 1412, 1208 differing. The member is
+  inlined early, so `isDriving()` keeps 39%. The end of the function is in retail's order.
+- 9: as 8 without the member and with `isDriving() || value == 1`. 1408, 1222 differing. 10: with `isDriving() && value != 1`. 1412, 1267 differing. `isDriving()` has 50% in both, but the
+  merged `doorIndex = 1` block is hotter than the other side, so it is not placed next.
+
+What retail needs in one form: `value == 1` taken with 28% (block frequency 54; form 7 has 13.7% and 26, against 36 for the `aiGetVehicle()` test), `isDriving()` at 50%, and one shared
+`doorIndex = 1` block in the source. The 28% needs a block with a call directly behind the other side of `value == 1`, or an `aiGetVehicle()` test below 26.
+
+### Round 30: `onAnimationEnd` (r30-w2, 2 attempts, total 13, parked)
+
+- 12, now the saved form: **1384 / 1384, 99 differing bytes** (before: 1380, 252). Case 0x93 tests `if (!hasFlag(0x80000) && !hasFlag(0x100000)) fallDown(); else { ... }`. The insertion of the
+  flags load that earlier rounds looked for then happens, and the store of `FALL_FREE` is out of line as in retail. Only the order of two tail blocks is left: retail has the
+  `FALL_FREE` block (+0x4b4) before the `setAnimation2(134)` block (+0x4c0), ours has them the other way round.
+  Their frequencies are 58 (588 * 50% * 71% * 28%) and 59 (588 * 19.9% * 50%), so the order hangs on rounding. Retail needs 59 to 64 for the first or 33 to 58 for the second.
+- 13: cases 0x97 and 0x98 with separate, equal bodies, to change the weight of each case. 1384, 748 differing. The two are merged after the estimate and the merged block gets twice
+  the weight, so it is placed first. Retail's jump table has 16 targets besides the default and none that goes directly to the return, so the number of 17 targets is right.
+- Next idea: 72% and not 71% for the branch into the `else` part (59.3), or an estimate below 50% for the deep water test. No source form for either is known.
+
+### Round 30: `getProperty` (r30-w2, 1 attempt, total 10, parked)
+
+- 10: case 22 as one inline `bool` member with one `return` for each arm (`if (!getWeapon()) return false; if (firesInBursts()) return canBurst(); ...`). 6392 / 6392, 628 differing
+  (saved form: 627), again with every instruction present. The first `getWeapon()` test gets 78.3% (early return estimate, because the edge goes directly to the join), the `firesInBursts()` and
+  `isProjectile()` tests stay at 50%, and the `isGun()` block gets 13. It needs at least 15 there and 33 for the zero block.
+- Simulation, refined: retail's whole order also follows when the third test of cases 18 and 123 has 9 and that of cases 30, 44 and 104 has 13 (9 is 45 * 20.7%), or 13 and 18 (45 * 39%).
+  The second tests must keep 45: with 50 (78.3%) in these cases the order gets worse (222 of 308 blocks), so an `if (a && b && c) value = 1; else value = 0;` form is ruled out.
+  In case 22 one change is enough if the `isGun()` block has about 19 or more, because its failing edge then also raises the zero block to 33.
+- The early return estimate applies only to an edge that goes directly to the join, not to an arm that computes the result with a call.
+
+### Round 30: `getClosestVehicleFrom`, `Update` and `pollForCover` (r30-w2, 0 attempts)
+
+- `getClosestVehicleFrom` (total still 6): the saved form was rebuilt unchanged (600 / 588, 441 differing). `if (closest)` after the loop is estimated at 78.3% (pointer test, call and early return
+  together) and has 86% (705 of 819) after the threading of the path without any object. For retail's return directly after the loop it must be about 45% or less before the threading. 39% would do
+  (call and early return without the pointer estimate), but retail compares the vehicle itself with 0, so a separate flag does not fit. No form follows.
+- `Update` (total still 5): only the saved source and the notes were read. At least six separate block or register differences are left. The `coverLocked` arm keeps 29% as `&&` and as nested tests.
+- `pollForCover` (total still 6): not opened beyond the notes.

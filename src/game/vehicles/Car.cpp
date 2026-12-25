@@ -7,7 +7,7 @@
 // VehicleSubclassWarmUp.cpp and VehicleExtraNodes.cpp) on one class view. Functions
 // appear in retail address order. setupRenderLayer (retail 0x339a80) stays in its own
 // unit: it matches only with -fno-tree-ch, which the other loops here reject. Not
-// selected here yet: Car::playDriveSfx and UpdatePhysic.
+// selected here yet: Car::UpdatePhysic.
 //
 // Reconstructed from Miami retail assembly. Car::WarmUp, ResetBodyPosition and
 // CreateWheels adapt gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -482,6 +482,23 @@ public:
     virtual void playerBaseVirtual();
 };
 
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    int isSoundPlaying(int sound);
+    int playEx(int sound, const Vector3* position, bool loop, float volume, int fadeMs, bool fade,
+               float pitch, void (*callback)());
+    void stop(int sound, int handle, float fadeMs);
+    void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
+    void fireAndForget(int sound, const Vector3& position)
+    {
+        fireAndForget(sound, &position, false, 0);
+    }
+
+    unsigned char unobserved0[0x27c];
+    bool positionalOverride;                        // +0x27c
+};
+
 class Player : public PlayerBase, public Character {
 public:
     static Player* s_player;
@@ -819,6 +836,35 @@ public:
     void CreateBody();
     void resetPreviousPos();
     void _setYaw(float radians);
+    bool isAirborne() const;
+    bool hasAWheelDown() const;
+    bool isCompletelyGrounded() const;
+    void _adjustEnginePitch(unsigned int gear);
+    // The two loop-sound helpers are inline in retail; their names are not from the game.
+    void stopSfx(int sound, bool& stopping)
+    {
+        if (!stopping) {
+            stopping = true;
+            SoundManager::getInstance()->stop(sound, -1, 500.0f);
+        }
+    }
+    void updateLoopSfx(int soundId, bool active, bool& stopping)
+    {
+        const int playing = SoundManager::getInstance()->isSoundPlaying(soundId);
+        if (!playing)
+            stopping = false;
+        if (!active) {
+            if (playing)
+                stopSfx(soundId, stopping);
+        } else if (!playing) {
+            SoundManager* sound = SoundManager::getInstance();
+            sound->positionalOverride = true;
+            sound->playEx(soundId, 0, true, 1.0f, 0, true, 1.0f, 0);
+            sound->positionalOverride = false;
+        } else if (wasAirborne) {
+            stopSfx(soundId, stopping);
+        }
+    }
 
     static const int s_smallImpactSounds[3];
     static const int s_mediumImpactSounds[3];
@@ -856,11 +902,15 @@ public:
     float turnAmount;                               // +0x178
     unsigned char unobserved17c[0x180 - 0x17c];
     unsigned int flags;                             // +0x180
-    unsigned char unobserved184[0x210 - 0x184];
+    unsigned char unobserved184[0x1a8 - 0x184];
+    bool noLandingSound;                            // +0x1a8
+    unsigned char unobserved1a9[0x210 - 0x1a9];
     Vector3 previousPosition;                       // +0x210
     unsigned char unobserved21c;
     bool jumping;                                   // +0x21d
-    unsigned char unobserved21e[0x238 - 0x21e];
+    unsigned char unobserved21e[0x224 - 0x21e];
+    bool wasAirborne;                               // +0x224
+    unsigned char unobserved225[0x238 - 0x225];
     Vector3 bodyOffset;                             // +0x238
     Vector3 transformedOffset;                      // +0x244
     b2Body* body;                                   // +0x250
@@ -878,7 +928,10 @@ public:
     unsigned char unobserved28c[0x344 - 0x28c];
     CollisionMeshSource* collisionSource;           // +0x344
     CollisionMesh collisionMesh;                    // +0x348
-    unsigned char unobserved34c[0x3d8 - 0x34c];
+    unsigned char unobserved34c[0x390 - 0x34c];
+    bool skidSoundStopping;                         // +0x390
+    bool burnoutSoundStopping;                      // +0x391
+    unsigned char unobserved392[0x3d8 - 0x392];
     float spinAngle;                                // +0x3d8
     unsigned char unobserved3dc[0x3fc - 0x3dc];
     float resetDistance;                            // +0x3fc
@@ -1004,6 +1057,25 @@ void Car::spinWheels(float dt)
         wheels[0].node->setRotation(spin);
         wheels[1].node->setRotation(spin);
     }
+}
+
+// Only for the player's car: updates the skid sound (299) and the sound for spinning rear wheels
+// (282), plays the landing sound and adjusts the engine pitch above gear 1.
+void Car::playDriveSfx(unsigned int gear)
+{
+    const bool enabled = (flags & 0x10) && getDriver() == Player::s_player;
+    if (!enabled)
+        return;
+    updateLoopSfx(299, driftAmount > 0.0f && isCompletelyGrounded(), skidSoundStopping);
+    updateLoopSfx(282, (flags & 2) && (wheels[2].onGround || wheels[3].onGround) && controlMode == 1, burnoutSoundStopping);
+    if (isAirborne() && !noLandingSound)
+        wasAirborne = true;
+    if (wasAirborne && hasAWheelDown()) {
+        wasAirborne = false;
+        SoundManager::getInstance()->fireAndForget(getSmallImpactSound(), GetPosition());
+    }
+    if (gear > 1)
+        _adjustEnginePitch(gear);
 }
 
 void Car::ResetBodyPosition()

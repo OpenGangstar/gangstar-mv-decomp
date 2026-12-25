@@ -2,7 +2,7 @@
 
 - Symbol: `_ZN7Vehicle9collisionEN6glitch4core8vector3dIfEEiPS_`, retail 0x34cba0 (Thumb), 1222 bytes, unit
   `tu-vehicle`.
-- Source: `VehicleCollision.cpp`, form 8: 1222 bytes, 128 different. Attempts: 8. No credit is claimed.
+- Source: `VehicleCollision.cpp`, form 8: 1222 bytes, 128 different. Attempts: 10. No credit is claimed.
 
 ## Remaining differences
 
@@ -65,3 +65,21 @@ What is left has two causes, both block frequencies:
 Ideas for a next visit, not compiled: the vehicle of the player in a local before the test of `pokeCarBar` removes the flag of that
 condition and raises the block (about +130 of the +246 reference units that are needed). Alone it does not turn the order. An `attachedBody` test
 that is not predicted as a pointer test gives the speed test 150, but makes the GOT base cheaper.
+
+## Round 30 (r30-w7, 2026-12-25): 2 attempts, total 10, parked
+
+| Form | Change (from form 8) | Size | Result |
+|---|---|---:|---|
+| 9 | vehicle of the player in a local before the test of `pokeCarBar` | 1218 | GOT base in r5 and offset in r7 as in retail, but the `pokeCarBar` block (3244) is placed in line, and `cmp r4, r0` is turned round |
+| 10 | everything after `force > 10` nested instead of the early return | 1222 | frame 0x4c instead of 0x5c, because the two `front` vectors share a slot; same block frequencies |
+
+Form 8 stays the saved form. Form 10 shows that the early return is right. Read from the dumps:
+
+- Without the local, the condition of `pokeCarBar` contains a call and is evaluated into a flag that is tested again. When the retest is
+  threaded, the copy of the block takes the frequency of the first incoming edge only: 1657 (`flags & 0x1000`) for `pokeCarBar`, 255
+  (`driver == player`) for the speed test. The sum of all edges is not used.
+- Without the flag, the block gets the sum (3244), which is enough for the register order. The two `impactFlags` blocks
+  then drop to 327 each. That is below the 5% limit of block reordering, so the trace stops and `pokeCarBar` moves in line. Retail
+  therefore needs both: `impactFlags |= 1` at 500 or more, and about 2,460 more frequency units on GOT references.
+- For the speed test, the edge `driver == player` must be below 227. A `damage <= 15` test without the call prediction (50% instead of
+  29%) would give 180 and leaves the GOT cost nearly unchanged; no source form for that is known.

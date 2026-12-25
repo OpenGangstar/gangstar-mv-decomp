@@ -5,7 +5,6 @@
 // address order.
 //
 // The constructors are folded in from the misc-2 pool worker.
-// Not selected here: Update.
 //
 // The teleport list is an STLport vector. Its resize, _M_insert_overflow and
 // _M_fill_insert_aux are only ever called on s_teleports, so GCC specialises each into
@@ -31,9 +30,20 @@ public:
         return vector3d(X - other.X, Y - other.Y, Z - other.Z);
     }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    int getDistanceFromSQ(const vector3d& other) const
+    {
+        return static_cast<int>((*this - other).getLengthSQ());
+    }
     T X, Y, Z;
 };
+class quaternion;
 } // namespace core
+namespace scene {
+class ISceneNode;
+}
+namespace video {
+class IVideoDriver;
+}
 } // namespace glitch
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
@@ -182,7 +192,7 @@ public:
     virtual void slot20();
     virtual void slot21();
     virtual void slot22();
-    virtual void slot23();
+    virtual void slot23(void* node);
     virtual void addChild(void* node);
 };
 
@@ -191,9 +201,19 @@ struct SceneManagerHolder {
     SceneRoot* root; // +4
 };
 
+class Clock {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual unsigned int getTime();
+};
+
 struct GameScene {
     char unknown0[28];
     SceneManagerHolder* holder; // +28
+    Clock* clock;               // +32
 };
 
 class Application {
@@ -204,51 +224,60 @@ public:
     GameScene* scene; // +0x179bc
 };
 
+// The virtual functions are those of the retail vtable, in its order.
 class LevelObject {
 public:
-    virtual ~LevelObject();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual glitch::core::vector3d<float> getPosition() const; // +92
-    virtual void slot24();
-    virtual void slot25();
-    virtual void slot26();
-    virtual void slot27();
-    virtual void slot28();
-    virtual void slot29();
-    virtual void slot30();
-    virtual void slot31();
-    virtual void slot32();
-    virtual void slot33();
-    virtual void slot34();
-    virtual void slot35();
-    virtual void slot36();
-    virtual void slot37();
-    virtual void slot38();
-    virtual void slot39();
-    virtual void slot40();
-    virtual void slot41();
-    virtual void slot42(); // +168
-    virtual void slot43(); // +172
+    virtual void* grabSceneNode(int id, void*** parameters);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int id, glitch::scene::ISceneNode* node, int count, void** parameters);
+    virtual ~LevelObject(); // +12
+    virtual void aiSetSource(LevelObject* object);
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject* object);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject* object);
+    virtual LevelObject* aiGetTarget() const; // +40
+    virtual void aiSetVehicle(LevelObject* object);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int property) const;
+    virtual void setProperty(int property, int value);
+    virtual glitch::core::vector3d<float> getTargetingOffset() const; // +60
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int type);
+    virtual int getSpawnType(); // +80
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual glitch::core::vector3d<float> GetPosition() const; // +92
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const; // +100
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float>& position);
+    virtual void SetRotation(const glitch::core::vector3d<float>& rotation);
+    virtual void SetRotation(const glitch::core::quaternion& rotation);
+    virtual void moveTo(LevelObject* object); // +120
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const; // +140
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual glitch::scene::ISceneNode* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int elapsed); // +160
+    virtual void Stop();
+    virtual void enable();
+    virtual void disable();
+    virtual void init();
+    virtual void clean(); // +180
+    virtual int applyDamage(int amount, int type, LevelObject* source);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver* driver); // +200
+    virtual void playSFX(int id);
 
     unsigned short flags;  // +4
     char unknown6[10];
@@ -257,10 +286,32 @@ public:
     const char* name;      // +28
 };
 
-class Checkpoint : public LevelObject {
+class Transformation : public LevelObject {
+public:
+    virtual void dropSceneNode();
+    virtual ~Transformation();
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual glitch::core::vector3d<float> GetPosition() const;
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual glitch::core::vector3d<float> GetRight() const;
+    virtual glitch::core::vector3d<float> GetFront() const;
+    virtual void SetPosition(const glitch::core::vector3d<float>& position);
+    virtual void SetRotation(const glitch::core::vector3d<float>& rotation);
+    virtual void SetRotation(const glitch::core::quaternion& rotation);
+};
+
+class Checkpoint : public Transformation {
 public:
     Checkpoint();
+    virtual void* grabSceneNode(int id, void*** parameters);
     virtual ~Checkpoint();
+    virtual void SetPosition(const glitch::core::vector3d<float>& position);
+    virtual bool isDead() const;
+    virtual void Update(int elapsed);
+    virtual void enable();
+    virtual void show(); // +208
+    virtual void hide();
     void Load(const Structs::Checkpoint& data);
 
     char unknown32[44];
@@ -424,13 +475,70 @@ void vector<T, A>::_M_fill_insert_aux(T* position, unsigned int count, const T& 
 } // namespace std
 
 class Teleport;
+
+class Script {
+public:
+    enum eType { TYPE_0 };
+    void run();
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    Script* getScript(int id, Script::eType type) const;
+};
+
+class Character : public LevelObject {
+public:
+    bool isInAVehicle() const;
+
+    char unknown32[0x584 - 32];
+    unsigned int state;                 // +0x584, bit 16 blocks teleports
+    char unknown588[0x724 - 0x588];
+    Teleport* teleport;                 // +0x724, the destination
+};
+
+class IMapTrackable {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+};
+
+class Player : public IMapTrackable, public Character {
+public:
+    static Player* s_player;
+};
+
+extern bool s_teleportGateOpen;
+extern unsigned int s_teleportTimer;
+extern unsigned int s_teleportTime;
+
+// The gate stays open for s_teleportTime after a teleport. The explicit instantiation
+// declaration keeps this a call until the branches have been estimated.
+template <class Scene> struct TeleportGate {
+    static bool isOpen();
+};
+template <class Scene> inline bool TeleportGate<Scene>::isOpen()
+{
+    if (!s_teleportGateOpen)
+        return false;
+    return Application::GetInstance()->scene->clock->getTime() - s_teleportTimer < s_teleportTime;
+}
+extern template bool TeleportGate<GameScene>::isOpen();
+
 std::vector<Teleport*, GameAllocator<Teleport*> > s_teleports;
 
 class Teleport : public Checkpoint {
 public:
     Teleport();
-    // Update is defined in this file but not reconstructed; declared first, it is the
-    // key function and keeps the Teleport vtable out of this file.
+    // The key function: this file emits the Teleport vtable.
     virtual void Update(int time);
     virtual ~Teleport();
 
@@ -472,7 +580,7 @@ int Teleport::getId()
 // is registered for minimap tracking.
 void Teleport::unlock()
 {
-    glitch::core::vector3d<float> position = getPosition();
+    glitch::core::vector3d<float> position = GetPosition();
     const glitch::core::vector3d<float>& cameraPosition =
         CameraManager::getInstance()->camera->getAbsolutePosition();
     if ((position - cameraPosition).getLengthSQ() > 100000000.0f) {
@@ -480,7 +588,7 @@ void Teleport::unlock()
         GameObjectManager::s_gom->Remove(this);
         GameObjectManager::s_gom->Add(this, 1);
     } else {
-        slot42();
+        enable();
     }
     MiniMap* miniMap = CHudManager::s_hudManager->miniMap;
     if (miniMap)
@@ -493,7 +601,7 @@ void Teleport::lock()
     MiniMap* miniMap = CHudManager::s_hudManager->miniMap;
     if (miniMap)
         miniMap->deregisterForMapTracking(this);
-    slot43();
+    disable();
 }
 
 // Pairs teleports whose names have the same length and share all but the last two or three
@@ -515,6 +623,47 @@ void Teleport::PairUpTeleports()
                 teleport->partner = candidate;
         }
     }
+}
+
+// Attaches the scene node while the camera is within 5000 units. A player on foot who
+// comes within the radius is sent to the partner, which stays disabled until they leave it.
+void Teleport::Update(int time)
+{
+    const float cameraDistance =
+        (GetPosition() - CameraManager::getInstance()->camera->getAbsolutePosition()).getLengthSQ();
+    if (!(flags & 2)) {
+        if (__builtin_expect(cameraDistance <= 25000000.0f, 1)) {
+            flags |= 2;
+            Application::GetInstance()->scene->holder->root->slot23(sceneNode);
+        }
+    } else if (__builtin_expect(cameraDistance > 25000000.0f, 1)) {
+        flags &= ~2;
+        Application::GetInstance()->scene->holder->root->addChild(sceneNode);
+    }
+    if (!(flags & 2))
+        return;
+
+    Checkpoint::Update(time);
+    const int distance = Player::s_player->GetPosition().getDistanceFromSQ(GetPosition());
+    if (flags & 2) {
+        const int radius = target;
+        if (distance > 0 && radius * radius > distance) {
+            partner->enabled = false;
+            if (enabled && !Player::s_player->isInAVehicle() && static_cast<int>(Player::s_player->state << 15) >= 0) {
+                s_teleportGateOpen = true;
+                s_teleportTimer = Application::GetInstance()->scene->clock->getTime();
+                enabled = false;
+                static_cast<IMapTrackable*>(Player::s_player)->slot8();
+                Player::s_player->teleport = partner;
+                ScriptManager::getInstance()->getScript(106, Script::TYPE_0)->run();
+                static_cast<IMapTrackable*>(Player::s_player)->slot8();
+            }
+        } else {
+            enabled = true;
+        }
+    }
+    if (!TeleportGate<GameScene>::isOpen())
+        s_teleportGateOpen = false;
 }
 
 // Loads the checkpoint data and target, registers with the minimap and attaches the

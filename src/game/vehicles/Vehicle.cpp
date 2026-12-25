@@ -1320,6 +1320,7 @@ class Lock {
 public:
     static Lock* getInstance();
     void setTarget(LevelObject* object);
+    void animate();
 
     unsigned char unobserved0[4];
     LevelObject* target;        // +0x04
@@ -1500,7 +1501,7 @@ public:
     virtual void disable();
     virtual void init();                                                  // 44 (+0xb0)
     virtual void clean();                                                 // 45
-    virtual void applyDamage(int, int, LevelObject*);
+    virtual bool applyDamage(int, int, LevelObject*);
     virtual void setAnimation(int, int, bool, int, bool);
     virtual void setAnimation(int, float, bool, int, int);
     virtual void setNextAnimation(int, int, bool, int, bool);
@@ -1644,7 +1645,7 @@ public:
     virtual void setProperty(int, int);
     virtual void show(bool);
     virtual void hide();
-    virtual void applyDamage(int, int, LevelObject*);
+    virtual bool applyDamage(int, int, LevelObject*);
     virtual void startDriving();
     virtual Vehicle* getVehicle() const;                // 17 (+0x44)
     virtual void p18();
@@ -1729,7 +1730,7 @@ public:
     virtual void* getBoundingBox();
     virtual void Update(int);
     virtual void disable();
-    virtual void applyDamage(int, int, LevelObject*);
+    virtual bool applyDamage(int, int, LevelObject*);
     virtual void WarmUp();
     virtual void OnSpawn();
     virtual void OnDespawn();
@@ -5067,6 +5068,42 @@ void Vehicle::_updateNPCEngine(const Vector3& position, int elapsed)
             engineHandle2 = -1;
         }
     }
+}
+
+// The driver and the passengers take every hit. The vehicle itself only loses health when its driver
+// (or the empty vehicle) can be damaged, or when the player drives it.
+bool Vehicle::applyDamage(int amount, int type, LevelObject* source)
+{
+    if (isDead())
+        return false;
+    if (source && GameObjectManager::isCharacter(source) && driver
+        && FactionsManager::getInstance()->isFriendly(driver->faction, static_cast<Character*>(source)->faction))
+        return false;
+    if (driver) {
+        driver->applyDamage(0, type, source);
+        if (driver->isCurrentPlayer()) {
+            CHudManager::s_hudManager->pokeCarBar(false);
+            AchievementManager::s_achievementManager->recordDamage(amount);
+        }
+    }
+    if (!passengers.empty()) {
+        for (int i = 0; static_cast<unsigned int>(i) < passengers.size(); i++) {
+            if (passengers[i])
+                passengers[i]->applyDamage(0, type, source);
+        }
+    }
+    if ((driver ? driver->flags4 & 4 : flags4 & 4) || Player::GetPlayer() == driver) {
+        health -= amount;
+        if (this == Lock::getInstance()->target)
+            Lock::getInstance()->animate();
+    }
+    if (health <= 0 && Player::GetPlayer() == source && !attachedBody) {
+        if (GameObjectManager::isCop(this))
+            WantedLevelManager::getInstance()->incrementMayhemPoints(2);
+        else
+            WantedLevelManager::getInstance()->incrementMayhemPoints(1);
+    }
+    return true;
 }
 
 int Vehicle::getVelDirec()

@@ -73,3 +73,12 @@ Numbers from the IRA dump, for the next try. One reference in the main block cos
 - a fifth reference to the left edge that leaves no instruction behind.
 
 Attempts so far: 7.
+
+## Round 30 (r30-w6), no new attempt, still 7
+
+The saved form was rebuilt unchanged with IRA and scheduler dumps. Confirmed: the exchanged stores of the left clamp (+0x31e) follow from the register
+exchange. The next block starts by writing r6, so the scheduler issues the store that reads r6 first; with the width in r7, as in retail, the
+stores stay in source order. Only the allocation order of the width and the left edge is open.
+
+The inline bool helpers that solved `updateMarkers` cannot solve this one. They change the frequency of the clamp blocks, and even with clamp
+blocks of frequency zero the width would only tie with the left edge (12448 each). No justified form was found, so none was compiled.

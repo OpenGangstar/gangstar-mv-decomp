@@ -99,3 +99,27 @@ label. The label is there whether the destructor is inlined early or late.
 
 Next: a form that changes the cost of `count` or of the text end without a guard. The destructor and string-view
 variants are exhausted.
+
+## Round 30 (2026-12-25, 3 attempts, total 35): parked
+
+The saved body was rebuilt unchanged on today's unit: 400/400, 6 bytes. New forms, each a change of the saved body:
+
+| Attempt | Form | Result |
+| --- | --- | --- |
+| 33 | `"  "` as a literal, not the named array | 400/400, the same 6 bytes |
+| 34 | `if (!recursive) return count;` before the child loop | 400/400, the same 6 bytes; the test still has no prediction (50 %) |
+| 35 | the indentation loop in an inline helper that starts with `if (depth <= 0) return;` | 400/400, 103 bytes; the guard is predicted at 81 % (positive opcode and early return), `count` goes to r7 as in attempt 29 |
+
+What `pri` in the IRA dump is: cost / (conflicts left + 1), where the conflicts include five hard registers. The lowest is pushed first and
+coloured last. This gives exact conditions, better than the window of 720 to 825 named above:
+
+- At the moment `count` is pushed (633 = 8240 / 13) the text end stands at 7928 / 12 = 660, because the two conflict with each other.
+  Retail needs the text end to go first and `count` next. So `count` needs a cost between about 8590 and 9080 where it now has 8240.
+- One reference costs 8 times the frequency of its block (of 1000). The child loop holds 7280 of the 8240, the rest is the two assignments
+  and the return. One more reference at the frequency of the function's main path (+720), or two at half of it, would be right.
+- By the frequency of the child loop alone, `if (recursive)` would need between 52.5 % and 55.5 %. The 61 % of an early return is too much:
+  `count` would then pass `depth` as well.
+- By the depth loop alone, its body would have to run between 4 % and 11 % less often. A guard of 73 % or 81 % is far too strong.
+
+Next: a form with one more use or definition of `count` on the main path that leaves no instruction, for example a copy that the
+register allocator removes. Guards of the depth loop and early returns are exhausted.

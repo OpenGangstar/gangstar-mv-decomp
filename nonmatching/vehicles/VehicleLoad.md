@@ -55,3 +55,31 @@ previous diagnosis says, but the slow path of `push_back`:
   A next visit needs evidence for a reason why the original kept the call, for example a second caller in the unit. Load is the only
   function of the retail unit with this growth code (the next one is in `DebugCamera::updateTouchInputs`).
 - `i = 0` stands before the guard in retail and behind it here.
+
+## Attempts 7 to 12 (r30-w7, 2026-12-25): parked, 12 in total
+
+The unit now has `-finline-limit=160` (see `docs/matches/Vehicle-updateNPCEngine-research.md`). That solves the main part of difference 1. The
+best form is attempt 11, saved as `VehicleLoad.patch` against `Vehicle.cpp`. `VehicleLoad.cpp` is the older form 3.
+
+| Attempt | Change | Size | Result |
+|---:|---|---:|---|
+| 7 | growth as a static template function on the vector, with count and `atEnd` | 1484 | growth still inlined early, loop rotated |
+| 8 | growth as an ordinary member with a `__true_type` parameter, as in `Metro.cpp` | 1484 | same bytes as 7 |
+| 9 | 8 with `-finline-limit=72` | 1476 | loop not rotated, slow path out of line as in retail; the memmove block is at the end of the function |
+| 10 | 8 with `-finline-limit=160` | 1476 | same bytes as 9 |
+| 11 | 10 with `extern template` on the copy helper, and an accessor for the morphing record | 1476 | the memmove block is behind the `max` block as in retail; the accessor changes nothing |
+| 12 | 11 with the allocator of `Player.cpp` (`GameAllocator() {}` written out) and `CustomVector<int>& values = customVector;` before the loop | 1476 | `stm r6!` before `CustomFree` and the finish pointer stored before the start pointer, as in retail; the reference stays in a register, which is wrong |
+
+What is left after attempt 11, with the allocator of attempt 12:
+
+- `i = 0` before the guard. This is an if-conversion (RTL pass ce1, "IF-CASE-2"), which moves the single instruction of the block `i = 0` above the
+  test. It is possible only if the copied loop header does not fall through into that block. In our build the header is placed directly before
+  the loop. The loop passes create the block before the loop again several times (profile, vrp1), and its place alternates: behind
+  `Init4CylNaSounds()`, then behind `InitRUFSounds()`. If the first of these blocks survived until the header is copied (ch), the header
+  would stay behind `Init4CylNaSounds()` and the if-conversion should apply. That needs a statement before the loop that lives until vrp1 and leaves no
+  code. This is a reading of the dumps and not proved. The reference of attempt 12 does live that long, but it never disappears.
+- The registers of the three vector offsets and the order of the load of `sceneNode` and the offset 0x164 (difference 2) probably follow
+  from the reload order after `i = 0`. Not proved.
+- Difference 3, the order of the V12 and RUF blocks, was not looked at again. The comparison of attempts 7 to 12 does not show call targets in retail.
+
+Next step: attempt 11 with the allocator of attempt 12 and without the reference, then a form that keeps the block before the loop.

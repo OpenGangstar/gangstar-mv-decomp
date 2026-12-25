@@ -2856,6 +2856,8 @@ public:
     void startGrenadeTimer();
     void stopShootSound();
     int getRange() const;
+    int getAngle() const;
+    int getDamage() const;
     bool isTwoHanded() const;
     bool isDouble() const;
     void show();
@@ -3289,6 +3291,7 @@ public:
     virtual ~Character();
     void meleeAttack();
     void meleeKick();
+    void meleeHit();
     int meleeChance() const
         {
             if (meleeCombo <= 0)
@@ -6365,6 +6368,95 @@ void Character::aim(float first, float second)
     }
 }
 
+bool Character::aim(bool force)
+{
+    bool turning = false;
+    if (isCurrentSubAnimation(121))
+        return turning;
+
+    Vector3 delta;
+    glitch::core::position2d<int> center;
+    if (target) {
+        delta = target->GetPosition() - GetPosition();
+        if (GameObjectManager::isCritter(target))
+            delta.Z -= 500.0f;
+    } else if (isCurrentPlayer()) {
+        center = glitch::core::position2d<int>(0, 0);
+        Application::GetInstance()->getScreenCenter(center);
+        delta = Application::GetInstance()->sceneHolder->scene->collisionManager->getRayFromScreenCoordinates(
+                    center, CameraManager::getInstance()->camera).end - GetPosition();
+    }
+
+    Vector3 direction(delta.X, delta.Y, 0.0f);
+    direction.normalize();
+    const glitch::core::CMatrix4<float>& transform = mountNode->getAbsoluteTransformation();
+    const Vector3 forward(transform.M[4], transform.M[5], transform.M[6]);
+    const float facing = (-forward).dotProduct(direction);
+    const float facingAngle = acosf(glitch::core::clamp(facing, -1.0f, 1.0f)) * 57.295776f;
+    float horizontal = (90.0f - facingAngle) / 90.0f;
+    const float front = glitch::core::clamp(GetFront().dotProduct(direction), -1.0f, 1.0f);
+    const float right = glitch::core::clamp(GetRight().dotProduct(direction), -1.0f, 1.0f);
+    const float frontAngle = acosf(front);
+    const float rightAngle = acosf(right);
+
+    if (!unknown1664) {
+        const float sideAngle = rightAngle * 57.295776f;
+        const float side = (90.0f - sideAngle) / 90.0f;
+        if (side < -1.0f || side > 1.0f || frontAngle * 57.295776f > 95.0f) {
+            turning = true;
+            if (force) {
+                if (stateFlags & 1) {
+                    m_rotateDirection = !m_rotateDirection;
+                    rotate(180.0f, 1.0f);
+                    horizontal = -horizontal;
+                } else {
+                    unknown1664 = Application::GetInstance()->subsystem->timer->getTime();
+                    unknown1656 = horizontal < 0.0f;
+                    unknown1660 = 0.0f;
+                }
+                turning = false;
+            }
+        }
+    }
+    if (unknown1664) {
+        const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+        const unsigned int elapsed = now - unknown1664;
+        unknown1664 = now;
+        float step = elapsed * 0.36f;
+        unknown1660 += step;
+        if (unknown1660 >= 180.0f) {
+            m_rotateDirection = !m_rotateDirection;
+            unknown1664 = 0;
+        } else {
+            if (unknown1656)
+                step = -step;
+            rotate(step, 1.0f);
+        }
+        turning = false;
+    }
+
+    delta.normalize();
+    const glitch::core::CMatrix4<float>& orientation = m_node->getAbsoluteTransformation();
+    const float upAngle = acosf(delta.X * orientation.M[8] + delta.Y * orientation.M[9] + delta.Z * orientation.M[10])
+        * 57.295776f;
+    float vertical;
+    if (target)
+        vertical = (90.0f - upAngle) / 45.0f;
+    else if (isCurrentPlayer())
+        vertical = (98.0f - upAngle) / 22.0f;
+
+    if (!isInAVehicle()) {
+        aim(horizontal, vertical);
+    } else {
+        const Vector3 toTarget = (target->GetPosition() - GetPosition()).normalize();
+        const float angle = acosf(toTarget.dotProduct(GetFront())) * 57.295776f;
+        const Vector3 heading = GetFront();
+        aim(angle, -toTarget.X * heading.Y + toTarget.Y * heading.X);
+    }
+    turnPending = turning && !unknown1664;
+    return turning;
+}
+
 void Character::stopDriving()
 {
     dispatch__f40()->setVehicle(this, vehicle__f40);
@@ -6619,6 +6711,65 @@ void Character::meleeKick()
         break;
     }
     target->applyDamage(10, 1, this);
+}
+
+void Character::meleeHit()
+{
+    if (isMeleeBlocked() || (isCurrentPlayer() && Application::GetInstance()->controls->isLocked())) {
+        meleeHits = 0;
+        meleeCombo = -1;
+        meleeChained = false;
+        return;
+    }
+    if (!isCurrentMainAnimation(103) || isMainAnimationEnded()) {
+        if (meleeHits > 0 && meleeCombo == -1) {
+            meleeCombo = 0;
+            meleeHits--;
+        }
+        if (getWeapon()->getWeaponType() != 1)
+            AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 13);
+        else
+            AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 110);
+        if (AnimationManager::getInstance()->getAnimation(animationSet, 103) <= 0)
+            return;
+
+        m_flinchVariant = -1;
+        setAnimation2(103, 1.0f, false, 1, 125, onMeleeHitAnimationEnd);
+        lastCombatTime = currentTime() + 2000;
+        if (isInMeleeRange()) {
+            CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+            CharacterSFXManager::getInstance()->playMeleeAttackSFX(this, meleeCombo);
+            turnToward(target->GetPosition(), false);
+            if (isCurrentPlayer()) {
+                const Vector3 position = GetPosition();
+                const Vector3 targetPosition = target->GetPosition();
+                Vector3 away = position - targetPosition;
+                away.normalize();
+                const Vector3 front = GetFront();
+                const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);
+                collisionBody->SetLinearVelocity(velocity);
+            }
+            if (meleeCombo == 2 && getWeapon()->getWeaponType() == 2) {
+                AOEDamage(this, GetPosition(), GetFront(), getWeapon()->getRange(), getWeapon()->getAngle(),
+                    getWeapon()->getDamage() * 2);
+                return;
+            }
+            if (GameObjectManager::isCharacter(target)) {
+                Character* victim = static_cast<Character*>(target);
+                if (!victim->meleeOpponent
+                    && (!victim->isCurrentPlayer() || (!(victim->stateFlags & 1) && !victim->hasAttacked(500)))) {
+                    victim->b1105 = true;
+                    victim->m_flinchVariant = meleeCombo;
+                    if (!victim->isCurrentPlayer())
+                        victim->turnToward(GetPosition(), false);
+                }
+            }
+            const int damage = getWeapon()->getDamage() * (meleeCombo == 2 ? 2 : 1);
+            target->applyDamage(damage, 1, this);
+        } else {
+            CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+        }
+    }
 }
 
 void Character::lowerWeapon(bool resetCombat)

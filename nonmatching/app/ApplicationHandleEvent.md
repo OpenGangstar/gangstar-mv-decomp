@@ -38,3 +38,13 @@ The note and the retail code were read again. No natural source form is known th
 `isMinimapVisible()` 36% to 49.5%. By the predictor table a user `goto` on the "not visible" side would combine to about
 49% (0.29 with 0.70), and an early return on that side to 39%. Neither is supported by other code of the unit, so
 nothing was compiled.
+
+## Round 30 (r30-w8): one attempt, 10 in total, parked
+
+With the present flags of `tu-application` GCC no longer inlines `rotateTo()`, which explains the 320 bytes. Attempt 10 writes the rotation
+code out in cases 3 and 4 instead of calling the helper: 476 of 476 bytes with the unit's own flags, and the same 54 bytes differ as before.
+So the unit's flags fit the function. Only the place of the `isLocked()` block is left. An early return in a small helper does not
+help: such a helper is inlined early, and the prediction is removed before the caller's own profile pass.
+
+Attempts 11 and 12 (same visit): the minimap condition in an inline helper with separate `return true` and `return false`, and the whole pause condition
+(minimap or active player) in such a helper. Both give the bytes of attempt 10. With three different forms and one result the function is parked at 12 attempts.

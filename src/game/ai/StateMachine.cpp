@@ -16,8 +16,7 @@
 // - The destructor only releases the state vector's storage.
 // The interface destructors are inline, so this file emits the WEAK IUpdatable,
 // IDrawable and ISleepable vtables and destructors that retail keeps from it.
-// _pushState() is not defined here; its near match and the inlined STLport growth path are in
-// nonmatching/ai/StateMachineWakeupPushState.cpp: see nonmatching/ai/StateMachineWakeupPushState.md.
+// _pushState() has STLport's vector growth path inlined.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -32,6 +31,8 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
+extern "C" void* memmove(void*, const void*, unsigned int);
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int category);
 void ResumeStateFromInterrupt();
 
@@ -77,24 +78,70 @@ public:
     virtual void wakeup() = 0;
 };
 
-// STLport vector<StateBase*> storage (+0x0c first, +0x10 last, +0x14 limit).
-struct StateStack {
-    StateBase** first;
-    StateBase** last;
-    StateBase** limit;
+// STLport 5.1 vector excerpts, as in src/game/world/Metro.cpp.
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
 
-    ~StateStack()
+template<class T> inline T* __ucopy_trivial(const T* first, const T* last, T* result)
+{
+    const unsigned int count = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return count == 0 ? result
+        : reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, count)) + count);
+}
+
+template<class T> class GameAllocator {
+public:
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
+        allocated = count;
+        return result;
+    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+};
+
+template<class T> struct GameVector {
+    T* first;
+    T* last;
+    T* limit;
+
+    ~GameVector()
     {
         if (first)
             CustomFree(first, 0);
     }
 
-    StateBase** begin() const { return first; }
-    StateBase** end() const { return last; }
+    T* begin() const { return first; }
+    T* end() const { return last; }
     unsigned int size() const { return last - first; }
-    StateBase* back() const { return last[-1]; }
-    StateBase* operator[](unsigned int n) const { return first[n]; }
+    T back() const { return last[-1]; }
+    T operator[](unsigned int n) const { return first[n]; }
+
+    void growAtEnd(const T& value, unsigned int fillLength);
 };
+
+template<class T>
+inline void GameVector<T>::growAtEnd(const T& value, unsigned int fillLength)
+{
+    // Read here, not passed in: retail loads it after fillLength is stored.
+    T* const position = last;
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = GameAllocator<T>().allocate(length, length);
+    T* newFinish = __ucopy_trivial(first, position, newStart);
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    GameAllocator<T>().deallocate(first, limit - first);
+    first = newStart;
+    last = newFinish;
+    limit = newStart + length;
+}
+
+// STLport vector<StateBase*> storage (+0x0c first, +0x10 last, +0x14 limit).
+typedef GameVector<StateBase*> StateStack;
+
+// The explicit instantiation declaration keeps GCC from inlining the growth path early, so it is still a
+// call when the branches of _pushState() are estimated (as in src/game/characters/Character.cpp).
+extern template void GameVector<StateBase*>::growAtEnd(StateBase* const& value, unsigned int fillLength);
 
 class StateMachine : public IUpdatable, public IDrawable, public ISleepable {
 public:
@@ -202,6 +249,20 @@ void StateMachine::popState()
         if (states.size()) states.back()->resume(this);
         if (interrupt) ResumeStateFromInterrupt();
     }
+}
+
+void StateMachine::_pushState(StateBase* value)
+{
+    if (states.size())
+        states.back()->pause(this);
+    // vector::push_back, written out.
+    if (states.last != states.limit) {
+        *states.last = value;
+        ++states.last;
+    } else {
+        states.growAtEnd(value, 1);
+    }
+    states.back()->ctor(this);
 }
 
 void StateMachine::_switchState(StateBase* value)

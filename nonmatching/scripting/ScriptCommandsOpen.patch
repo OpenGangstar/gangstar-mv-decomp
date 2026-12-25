@@ -65,7 +65,7 @@
      VehicleWheel* getWheel(int index);
      int getWheelCount() const { return wheelCount; }
      void mobilize();
-@@ -716,12 +724,18 @@
+@@ -716,7 +724,11 @@
      int wheelCount;                         // +132
      unsigned char unknown088[0x180 - 136];
      unsigned int vehicleFlags;              // +0x180
@@ -78,14 +78,7 @@
      Character* getDriver() const { return driver; }
  
      Character* driver;                      // +0x280
-     unsigned char unknown284[0x29c - 0x284];
-     float targetSpeed;                      // +0x29c
-+    unsigned char unknown2a0[0x385 - 0x2a0];
-+    bool sunk;                              // +0x385, name provisional
- };
- 
- class AIController {
-@@ -785,6 +799,8 @@
+@@ -787,6 +799,8 @@
      void restoreWantedLevel();
      void storeWantedLevel();
      void unlock();
@@ -94,7 +87,7 @@
  
      int unknown00;
      int level;                              // +4
-@@ -906,6 +922,11 @@
+@@ -908,6 +922,11 @@
      bool playing;                           // +96, name provisional
  };
  
@@ -106,7 +99,7 @@
  class CHudManager {
  public:
      static CHudManager* s_hudManager;
-@@ -921,6 +942,8 @@
+@@ -923,6 +942,8 @@
  
      unsigned char unknown00[116];
      Radio* radio;                           // +116, name provisional
@@ -115,7 +108,7 @@
  };
  
  class MenuState {
-@@ -1140,6 +1163,22 @@
+@@ -1142,6 +1163,22 @@
  enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
  }
  
@@ -138,7 +131,7 @@
  class ScriptManager {
  public:
      enum State {
-@@ -1156,6 +1195,10 @@
+@@ -1158,6 +1195,10 @@
      static bool s_useSnipingTransition;
  
      void WaitForStreaming(bool wait);
@@ -149,7 +142,7 @@
      void addRandomAnimation(Character* character, int animation, int weight);
      int areBlockingCommandsSkipped() const;
      bool canSkipDialog() const;
-@@ -6886,6 +6929,114 @@
+@@ -6888,6 +6929,114 @@
  
  ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>(owner)
  {
@@ -264,37 +257,22 @@
  }
  
  void ActorDriveBad::setup()
-@@ -9847,6 +9998,20 @@
- {
+@@ -9992,6 +10141,84 @@
+     CHudManager::displayOnMinimap(object, false, true);
  }
  
-+bool StoryWaitEscape::hasEscapedFrom(const LevelObject& object, int distance) const
-+{
-+    Player* player = Player::s_player;
-+    Vector3 offset = (player->isInAVehicle() ? player->getVehicle()->GetPosition() : player->GetPosition())
-+        - object.GetPosition();
-+    if (GameObjectManager::isVehicle(&object)) {
-+        if (static_cast<const Vehicle&>(object).sunk)
-+            return true;
-+    } else if (object.isDead()) {
-+        return true;
-+    }
-+    return static_cast<float>(distance * distance) < offset.getLengthSQ();
-+}
-+
- void StoryWaitEscape::setup()
- {
- }
-@@ -9971,6 +10136,75 @@
-     Player::s_player->teleportTo(object);
-     ScriptManager::getInstance()->objectiveText = -1;
-     CHudManager::displayOnMinimap(object, false, true);
-+}
-+
 +inline bool isType(const LevelObject* object, LevelObject::Type type)
 +{
 +    return LevelObject::s_type[object->typeIndex] == type;
 +}
++
++// Shows the checkpoint on the minimap. The constructor ends the block, so the message test after it stays one test.
++struct CheckpointMarker {
++    CheckpointMarker(LevelObject* object, bool visible, bool blink)
++    {
++        CHudManager::displayOnMinimap(object, visible, blink);
++    }
++};
 +
 +// Returns whether the player reached the checkpoint. With `complete` set, reaching it also
 +// completes the objective; otherwise the caller decides what happens.
@@ -313,16 +291,20 @@
 +        switch (metatype) {
 +        case 44:
 +            allowed = Player::s_player->isInAVehicle();
++            if (!allowed && inside)
++                text = 12314;
 +            break;
 +        case 57:
 +            allowed = !Player::s_player->isInAVehicle();
++            if (!allowed && inside)
++                text = 12315;
 +            break;
 +        }
-+        if (!allowed) {
-+            if (inside)
-+                text = metatype == 44 ? 12314 : 12315;
-+        } else if (inside && !Player::s_player->hurdling && !Player::s_player->climbing) {
-+            if (complete) {
++        if (allowed && inside && !Player::s_player->hurdling && !Player::s_player->climbing) {
++            if (!complete) {
++                CHudManager::displayOnMinimap(checkpoint, true, true);
++                result = true;
++            } else {
 +                int minimum = checkpoint->minimumWantedLevel;
 +                int maximum = checkpoint->maximumWantedLevel;
 +                int level = WantedLevelManager::getInstance()->level;
@@ -337,13 +319,10 @@
 +                } else {
 +                    text = minimum > level ? 12313 : maximum < level ? 12312 : -1;
 +                }
-+            } else {
-+                CHudManager::displayOnMinimap(checkpoint, true, true);
-+                result = true;
 +            }
 +        }
 +        if (!result) {
-+            CHudManager::displayOnMinimap(checkpoint, true, true);
++            CheckpointMarker marker(checkpoint, true, true);
 +            if (text != -1)
 +                ScriptManager::getInstance()->message(text);
 +        }
@@ -358,6 +337,8 @@
 +        Player::s_player->unknown700 = 0;
 +    }
 +    return result;
- }
- 
++}
++
  bool StoryWaitCheckpoint::update(int elapsed)
+ {
+     return UpdateCheckpoint(reinterpret_cast<Checkpoint*>(script->target), true);

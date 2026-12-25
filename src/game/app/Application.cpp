@@ -61,6 +61,8 @@ void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 void CustomFree(void* pointer, int flags);
 
+inline void* operator new(unsigned int, void* place) { return place; }
+
 inline void* operator new(unsigned int size, const char* filename, int line, int category)
 {
     return CustomAlloc(size, filename, line, category);
@@ -195,6 +197,7 @@ static const char rendererMBX[] STRING_SECTION(_ZL11rendererMBX) = "PowerVR MBX"
 static const char rendererSGX[] STRING_SECTION(_ZL11rendererSGX) = "PowerVR SGX";
 static const char kApplicationSource[] STRING_SECTION(_ZL18kApplicationSource) =
     "..\\..\\..\\project_vs2008/..\\sources\\Core\\Application.cpp";
+static const char kListSort[] STRING_SECTION(_ZL9kListSort) = "list::sort";
 static const char kStateMachineHeader[] STRING_SECTION(_ZL19kStateMachineHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
 static const char kInterruptPause1[] STRING_SECTION(_ZL16kInterruptPause1) = "---------------IntterruptPause 1";
@@ -344,6 +347,7 @@ private:
 typedef basic_string<char> string;
 template <class C, class Traits, class Alloc>
 bool operator==(const basic_string<C, Traits, Alloc>& text, const C* other);
+void __stl_throw_overflow_error(const char* message) __attribute__((noreturn));
 template <class T> struct less;
 template <class T1, class T2> struct pair;
 }
@@ -1891,6 +1895,26 @@ struct ListIterator {
     bool operator!=(const ListIterator& other) const { return !(*this == other); }
 };
 
+// STLport's const_iterator, the by-value operand of its iterator comparisons.
+struct ConstListIterator {
+    ListNodeBase* node;
+
+    template <class T>
+    ConstListIterator(const ListIterator<T>& other) : node(other.node) {}
+};
+
+template <class T>
+inline bool sameNode(const ListIterator<T>& left, ConstListIterator right)
+{
+    return left.node == right.node;
+}
+
+template <class T>
+inline bool differentNode(const ListIterator<T>& left, ConstListIterator right)
+{
+    return left.node != right.node;
+}
+
 template <class T>
 class AppList {
 public:
@@ -1923,6 +1947,62 @@ public:
         return ListIterator<T>(next);
     }
 
+    AppList(const AppList& other)
+    {
+        node.next = &node;
+        node.prev = &node;
+        insert(begin(), other.node.next, const_cast<ListNodeBase*>(&other.node));
+    }
+
+    void insert(ListIterator<T> position, const T& value)
+    {
+        ListNode<T>* added = static_cast<ListNode<T>*>(CustomAlloc(sizeof(ListNode<T>)));
+        added->value = value;
+        ListNodeBase* next = position.node;
+        ListNodeBase* previous = next->prev;
+        added->next = next;
+        added->prev = previous;
+        previous->next = added;
+        next->prev = added;
+    }
+
+    void insert(ListIterator<T> position, ListNodeBase* first, ListNodeBase* last)
+    {
+        ListIterator<T> current(first);
+        for (; current.node != last; ++current)
+            insert(position, static_cast<ListNode<T>*>(current.node)->value);
+    }
+
+    bool empty() const { return node.next == &node; }
+
+    // Moves one element of another list in front of `position`.
+    void splice(ListIterator<T> position, AppList&, ListIterator<T> element)
+    {
+        ListIterator<T> next = element;
+        ++next;
+        if (sameNode(position, element) || sameNode(position, next))
+            return;
+        transfer(position.node, element.node, next.node);
+    }
+
+    void swap(AppList& other)
+    {
+        if (other.empty()) {
+            if (empty())
+                return;
+            other.takeAll(*this);
+        } else if (empty()) {
+            takeAll(other);
+        } else {
+            swapValues(node, other.node);
+            swapValues(node.prev->next, other.node.prev->next);
+            swapValues(node.next->prev, other.node.next->prev);
+        }
+    }
+
+    template <class Compare>
+    void sort(Compare compare);
+
     void clear()
     {
         ListNodeBase* end = &node;
@@ -1936,8 +2016,125 @@ public:
         node.prev = end;
     }
 
+    static void transfer(ListNodeBase* position, ListNodeBase* first, ListNodeBase* last)
+    {
+        if (position != last) {
+            last->prev->next = position;
+            first->prev->next = last;
+            position->prev->next = first;
+            ListNodeBase* previous = position->prev;
+            position->prev = last->prev;
+            last->prev = first->prev;
+            first->prev = previous;
+        }
+    }
+
     ListNodeBase node;
+
+private:
+    template <class U>
+    static void swapValues(U& left, U& right)
+    {
+        U saved = left;
+        left = right;
+        right = saved;
+    }
+
+    // Moves the nodes of a non-empty list into this empty one.
+    void takeAll(AppList& other)
+    {
+        node.next = other.node.next;
+        node.next->prev = &node;
+        node.prev = other.node.prev;
+        node.prev->next = &node;
+        other.node.next = &other.node;
+        other.node.prev = &other.node;
+    }
 };
+
+// STLport's fixed array of copy-constructed elements in raw character storage.
+template <class T, int Count>
+class CopyArray {
+public:
+    explicit CopyArray(const T& value)
+    {
+        for (int i = 0; i < Count; ++i)
+            new (reinterpret_cast<T*>(storage + i * sizeof(T))) T(value);
+    }
+
+    ~CopyArray()
+    {
+        T* last = reinterpret_cast<T*>(storage + Count * sizeof(T));
+        for (T* element = reinterpret_cast<T*>(storage); element != last; ++element)
+            element->~T();
+    }
+
+    T& operator[](unsigned int index) { return *reinterpret_cast<T*>(storage + index * sizeof(T)); }
+
+private:
+    char storage[Count * sizeof(T)];
+};
+
+// STLport's list merge: moves the nodes of `other` into `list`, both sorted.
+template <class T, class Compare>
+void mergeLists(AppList<T>& list, AppList<T>& other, Compare compare)
+{
+    ListIterator<T> first1 = list.begin();
+    ListIterator<T> last1 = list.end();
+    ListIterator<T> first2 = other.begin();
+    ListIterator<T> last2 = other.end();
+    while (differentNode(first1, last1) && differentNode(first2, last2)) {
+        if (compare(*first2, *first1)) {
+            ListIterator<T> next = first2;
+            ++next;
+            AppList<T>::transfer(first1.node, first2.node, next.node);
+            first2 = next;
+        } else {
+            ++first1;
+        }
+    }
+    if (differentNode(first2, last2))
+        AppList<T>::transfer(last1.node, first2.node, last2.node);
+}
+
+// STLport's list merge sort: up to 64 sorted runs, run i holding 2^i elements. `list` has at
+// least two elements.
+template <class T, class Compare>
+void sortList(AppList<T>& list, Compare compare)
+{
+    AppList<T> carry;
+    const int runs = 64;
+    CopyArray<AppList<T>, runs> counter(carry);
+    int fill = 0;
+    while (!list.empty()) {
+        carry.splice(carry.begin(), list, list.begin());
+        int i = 0;
+        while (i < fill && !counter[i].empty()) {
+            mergeLists(counter[i], carry, compare);
+            carry.swap(counter[i++]);
+        }
+        carry.swap(counter[i]);
+        if (i == fill) {
+            ++fill;
+            if (fill >= runs)
+                std::__stl_throw_overflow_error(kListSort);
+        }
+    }
+
+    for (int i = 1; i < fill; ++i)
+        mergeLists(counter[i], counter[i - 1], compare);
+    list.swap(counter[fill - 1]);
+}
+
+template <class T>
+template <class Compare>
+void AppList<T>::sort(Compare compare)
+{
+    // Nothing to do for a list of length 0 or 1.
+    if (node.next == &node || node.next->next == &node)
+        return;
+    sortList(*this, compare);
+}
 
 class Application : public glf::App, public glitch::IEventReceiver {
 public:
@@ -1984,6 +2181,7 @@ public:
     void SetDrawAll(bool drawAll);
     void RegisterForUpdate(IUpdatable* updatable);
     void RegisterForIrrlichtEvents(glitch::IEventReceiver* receiver);
+    void RegisterForDrawingOnHUD(IDrawable* drawable);
     void RegisterForDrawingInScene(IDrawable* drawable);
     void UnRegisterForIrrlichtEvents(glitch::IEventReceiver* receiver);
     void UnRegisterForDrawingOnHUD(IDrawable* drawable);
@@ -3079,6 +3277,15 @@ void buildBatchMesh()
     glitch::io::IWriteFile* file = device->fileSystem->createAndWriteFile(g_batchFileName, false);
     static_cast<CCustomBatchMeshExt*>(mesh.get())->write(file, driver, 0, true, true);
     file->drop();
+}
+
+// The HUD list stays sorted by drawing layer.
+void Application::RegisterForDrawingOnHUD(IDrawable* drawable)
+{
+    if (drawable) {
+        hudDrawables.insert(hudDrawables.end(), drawable);
+        hudDrawables.sort(&IDrawable::comp);
+    }
 }
 
 Application::~Application()

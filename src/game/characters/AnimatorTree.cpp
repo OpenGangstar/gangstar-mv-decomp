@@ -167,9 +167,10 @@ class CustomSceneNodeAnimatorSet : public glitch::collada::CSceneNodeAnimatorSet
                                    public CustomSceneNodeAnimatorFilter {
 };
 
-class CustomSceneNodeAnimatorSnapShot : public glitch::collada::ISceneNodeAnimator {
+class CustomSceneNodeAnimatorSnapShot : public CustomSceneNodeAnimatorSet {
 public:
     void GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other);
+    void PrepareForCapture(glitch::scene::ISceneNode* node);
 };
 
 // STLport vector storage. push_back takes the overflow path through
@@ -272,6 +273,7 @@ private:
 class SceneAnimationSet {
 public:
     CustomSceneNodeAnimatorSet* createSceneNodeAnimatorSet();
+    CustomSceneNodeAnimatorSnapShot* createSceneNodeAnimatorSnapShot();
     BlendingBuffer* getBlendingBuffer(int depth, glitch::collada::CSceneNodeAnimatorBlender* blender);
 };
 
@@ -364,6 +366,11 @@ public:
 
 class AnimatorTreeNodeSnapShot : public TypedAnimatorTreeNode<CustomSceneNodeAnimatorSnapShot> {
 public:
+    AnimatorTreeNodeSnapShot(glitch::scene::ISceneNode* node, SceneAnimationSet* set, int)
+    {
+        animator = set->createSceneNodeAnimatorSnapShot();
+        animator->PrepareForCapture(node);
+    }
     virtual ~AnimatorTreeNodeSnapShot() {}
 };
 
@@ -377,7 +384,7 @@ public:
 
 template<class A, class B> class AnimatorTreeNodeBlender : public TypedAnimatorTreeNode<CustomSceneNodeAnimatorBlender> {
 public:
-    __attribute__((noinline)) AnimatorTreeNodeBlender(glitch::scene::ISceneNode* node, SceneAnimationSet* set, int depth)
+    AnimatorTreeNodeBlender(glitch::scene::ISceneNode* node, SceneAnimationSet* set, int depth)
         : first(node, set, depth + 1), second(node, set, depth + 1)
     {
         animator = new (ANIMATOR_TREE_FILE, 78, 1) CustomSceneNodeAnimatorBlender();
@@ -400,17 +407,9 @@ private:
 typedef AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet> BlenderSetSet;
 typedef AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSet> BlenderSetSetSet;
 typedef AnimatorTreeNodeBlender<AnimatorTreeNodeSet, BlenderSetSetSet> BlenderSetNested;
-
-// createTrees, the only caller of the outer constructors, is not matched yet;
-// these explicit instantiations emit the blender classes. Retail inlines the
-// constructors of the snapshot blenders, so only their destructors (and through
-// them the vtables) are instantiated.
-template class AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet>;
-template class AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSet>;
-template class AnimatorTreeNodeBlender<AnimatorTreeNodeSet, BlenderSetSetSet>;
-template AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSnapShot>::~AnimatorTreeNodeBlender();
-template AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSnapShot>::~AnimatorTreeNodeBlender();
-template AnimatorTreeNodeBlender<BlenderSetNested, AnimatorTreeNodeSnapShot>::~AnimatorTreeNodeBlender();
+typedef AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSnapShot> BlenderSetSnapShot;
+typedef AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSnapShot> BlenderSetSetSnapShot;
+typedef AnimatorTreeNodeBlender<BlenderSetNested, AnimatorTreeNodeSnapShot> BlenderNestedSnapShot;
 
 // selectTree's view of a tree: (id, animator) pairs laid over the nested nodes.
 struct TreeNode {
@@ -440,6 +439,7 @@ public:
     void setBlend9Weights(int base, float x, float y);
     void setBlend2Weights(int clip, float x, float y);
     void setBlend2_5Weights(int clip, float amount, float direction);
+    void createTrees(glitch::scene::ISceneNode* node, SceneAnimationSet* set, bool blend, bool snapShot);
     void selectTree(bool sub, bool keepState);
     bool update(int elapsed, int animation, int other);
 
@@ -818,6 +818,30 @@ bool AnimatorTreeSelector::update(int elapsed, int animation, int other)
     node->weights[0] = 1.0f - weight;
     mixer->weights[1] = weight;
     return true;
+}
+
+#define ANIMATOR_TREE_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\AnimatorTree.cpp"
+void AnimatorTreeSelector::createTrees(glitch::scene::ISceneNode* node, SceneAnimationSet* set, bool blend,
+                                       bool snapShot)
+{
+    if (!trees[0])
+        trees[0] = new (ANIMATOR_TREE_SOURCE, 81, 1) AnimatorTreeNodeSet(node, set, 0);
+    if (blend) {
+        if (!trees[2])
+            trees[2] = new (ANIMATOR_TREE_SOURCE, 87, 1) BlenderSetSet(node, set, 0);
+        if (!trees[4])
+            trees[4] = new (ANIMATOR_TREE_SOURCE, 91, 1) BlenderSetNested(node, set, 0);
+    }
+    if (snapShot) {
+        if (!trees[1])
+            trees[1] = new (ANIMATOR_TREE_SOURCE, 98, 1) BlenderSetSnapShot(node, set, 0);
+        if (blend) {
+            if (!trees[3])
+                trees[3] = new (ANIMATOR_TREE_SOURCE, 104, 1) BlenderSetSetSnapShot(node, set, 0);
+            if (!trees[5])
+                trees[5] = new (ANIMATOR_TREE_SOURCE, 108, 1) BlenderNestedSnapShot(node, set, 0);
+        }
+    }
 }
 
 // STLport vector<T*>::_M_insert_overflow for trivially copyable elements. Every

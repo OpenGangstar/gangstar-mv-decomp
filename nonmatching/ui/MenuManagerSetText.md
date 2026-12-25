@@ -1,5 +1,30 @@
 # MenuManager::setText(eText, const char*, int*) research
 
+## Update 2026-12-25: all bytes match, the verifier refuses the unit (r30-w7, attempt 13)
+
+`MenuManagerSetText-attempt13-exact.patch` (applies to `src/game/ui/MenuManager.cpp`, replaces the attempt 12 patch) compiles to 1132 of 1132
+bytes with no difference outside relocated words. All call targets, literals and the 23 entries of the jump table were read back from retail
+and agree. The other selected functions of the unit keep their bytes.
+
+The change against attempt 12: `isDialog` is an `int`, not a `bool`, and the condition is `height != 0 || isDialog`. Both operands are then
+comparisons, so the front end joins them into one test. The first block keeps the frequency 1357, and `isDialog` has two uses and keeps its
+50% branch. A `bool` operand is not a comparison, and the two tests stay apart (attempts 11 and 12).
+
+It is not integrated and has no credit. The unit is built with `-fno-data-sections`, so the jump table of `setText` goes to the plain
+`.rodata` section, together with the three `*_vehicle_trans` tables. Retail has 40 bytes of other objects between the two, at 0x5c2f18:
+the GLOBAL constants `s_GlypOptimizerDataCount` (14), `s_WeaponShopDataCount` (12) and `s_cheatActivationSequence` (8 ints).
+What was tried:
+
+- The three constants defined in the unit: the section has retail's 372 bytes, but the constants come after the tables, and
+  `jump_tables` refuses a named part that is a retail global.
+- Each vehicle table in its own `.rodata.<symbol>` section: the static initializer then no longer reaches them from one anchor and
+  has another size. One shared section for the three is refused, because such a section must hold one object.
+- `-fdata-sections`: eleven other functions change (`getInstance`, `setup`, `tearDown` and others), which confirms `-fno-data-sections`.
+
+Next step: a verifier rule for GLOBAL constants inside a shared `.rodata` section, and a source order that places them before the tables.
+The strings already have named arrays in the patch. New rows needed: `set_double` 0x3a5811 (34 bytes), 25 string rows from 0x5c309c to
+0x5c32d0 (`_y` is at 0x5c30dc), and the jump table at 0x5c2ebc (92 bytes). Attempts: 13 in total, 1 in this round.
+
 Symbol `_ZN11MenuManager7setTextENS_5eTextEPKcPi`, Miami retail Thumb
 `0x354e09`, 1,132 bytes. The function uses GOT/PC-relative literals and a
 stack guard, so it was measured only with `tryunit.py --measure`. These are

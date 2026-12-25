@@ -62,3 +62,10 @@ the GOT base in r6 and the point in r7; this form has r5, r4, r7 and r6.
 A comparison that is stored in a bool with two uses is not folded into the branch, and has no opcode heuristic (this matched
 AmbulanceSideMission::pickUp). With the early return it would give 61% here. No second use of `kind == 17` is visible in
 retail's code, so this was not compiled.
+
+## Round 30 (r30-w5): nothing compiled, still 7 in total
+
+An object of the whole function with an empty destructor, which matched `SpawnZone::HasFreeSlot` and `NPC::debug`, only removes the early return
+heuristic. Here that leaves 28% for `kind == 17`, further from the needed 50% to 61%. By the heuristics of GCC 4.4 the opcode heuristic can
+only be outweighed when the arm that leaves the function has a call when branches are predicted: with the call alone 48.8%, with the early
+return as well 59.8%. Retail has no code left from such a call. No form was justified.

@@ -116,7 +116,9 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
         break;
     case 0x93:
         if (character->GetPosition().Z - character->waterLevel < 300.0f) {
-            if (character->hasFlag(0x80000) || character->hasFlag(0x100000)) {
+            if (!character->hasFlag(0x80000) && !character->hasFlag(0x100000)) {
+                character->fallDown();
+            } else {
                 if (character->hasFlag(0x100000))
                     character->state__f62 = FALL_FREE;
                 character->movementFlags &= ~0x180000u;
@@ -126,8 +128,6 @@ bool Character::onAnimationEnd(Character* character, AnimationManager::Clip clip
                 character->fallen = false;
                 if (character->isCurrentPlayer())
                     Application::GetInstance()->controls->unlock();
-            } else {
-                character->fallDown();
             }
         } else {
             character->state__f62 = FALL_FREE;
@@ -399,11 +399,14 @@ void Character::setProperty(int property, int value)
         unknown1420 = value;
         break;
     case 8:
-        if (value == 1 && !static_cast<const Character*>(this)->isDriving() && target
-            && GameObjectManager::isCharacter(target)
-            && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving())
-            doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
-        else if (value == 1 || static_cast<const Character*>(this)->isDriving())
+        if (value == 1) {
+            if (!static_cast<const Character*>(this)->isDriving() && target && GameObjectManager::isCharacter(target)
+                && static_cast<const Character*>(driver = static_cast<Character*>(target))->isDriving()) {
+                doorIndex = driver->getVehicle()->getClosestEntryPoint(*this);
+                break;
+            }
+        }
+        if (value == 1 || static_cast<const Character*>(this)->isDriving())
             doorIndex = 1;
         else if ((hasFlag(0x2000000) && getVehicle()) || value == 2)
             doorIndex = 2;
@@ -423,12 +426,12 @@ void Character::setProperty(int property, int value)
         health = value;
         break;
     case 0x2d:
-        if (value) {
+        if (value)
             stoppedDriving = true;
-        } else {
+        else
             stoppedDriving = false;
+        if (!value)
             resetCollisions();
-        }
         break;
     case 0x33:
         fallen = value;
@@ -437,155 +440,6 @@ void Character::setProperty(int property, int value)
 }
 
 // 0x31783c, 1444 bytes. Uses position2d, line3d and ISceneCollisionManager from Character.cpp.
-bool Character::aim(bool force)
-{
-    bool turning = false;
-    if (isCurrentSubAnimation(121))
-        return turning;
-
-    Vector3 delta;
-    glitch::core::position2d<int> center;
-    if (target) {
-        delta = target->GetPosition() - GetPosition();
-        if (GameObjectManager::isCritter(target))
-            delta.Z -= 500.0f;
-    } else if (isCurrentPlayer()) {
-        center = glitch::core::position2d<int>(0, 0);
-        Application::GetInstance()->getScreenCenter(center);
-        delta = Application::GetInstance()->sceneHolder->scene->collisionManager->getRayFromScreenCoordinates(
-                    center, CameraManager::getInstance()->camera).end - GetPosition();
-    }
-
-    Vector3 direction(delta.X, delta.Y, 0.0f);
-    direction.normalize();
-    const glitch::core::CMatrix4<float>& transform = mountNode->getAbsoluteTransformation();
-    const Vector3 forward(transform.M[4], transform.M[5], transform.M[6]);
-    const float facing = (-forward).dotProduct(direction);
-    const float facingAngle = acosf(glitch::core::clamp(facing, -1.0f, 1.0f)) * 57.295776f;
-    float horizontal = (90.0f - facingAngle) / 90.0f;
-    const float front = glitch::core::clamp(GetFront().dotProduct(direction), -1.0f, 1.0f);
-    const float right = glitch::core::clamp(GetRight().dotProduct(direction), -1.0f, 1.0f);
-    const float frontAngle = acosf(front);
-    const float rightAngle = acosf(right);
-
-    if (!unknown1664) {
-        const float sideAngle = rightAngle * 57.295776f;
-        const float side = (90.0f - sideAngle) / 90.0f;
-        turning = side < -1.0f || side > 1.0f || frontAngle * 57.295776f > 95.0f;
-        if (turning && force) {
-            if (stateFlags & 1) {
-                m_rotateDirection = !m_rotateDirection;
-                rotate(180.0f, 1.0f);
-                horizontal = -horizontal;
-            } else {
-                unknown1664 = Application::GetInstance()->subsystem->timer->getTime();
-                unknown1656 = horizontal < 0.0f;
-                unknown1660 = 0.0f;
-            }
-            turning = false;
-        }
-    }
-    if (unknown1664) {
-        const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
-        const unsigned int elapsed = now - unknown1664;
-        unknown1664 = now;
-        float step = elapsed * 0.36f;
-        unknown1660 += step;
-        if (unknown1660 >= 180.0f) {
-            m_rotateDirection = !m_rotateDirection;
-            unknown1664 = 0;
-        } else {
-            if (unknown1656)
-                step = -step;
-            rotate(step, 1.0f);
-        }
-        turning = false;
-    }
-
-    delta.normalize();
-    const glitch::core::CMatrix4<float>& orientation = m_node->getAbsoluteTransformation();
-    const float upAngle = acosf(delta.X * orientation.M[8] + delta.Y * orientation.M[9] + delta.Z * orientation.M[10])
-        * 57.295776f;
-    float vertical;
-    if (target)
-        vertical = (90.0f - upAngle) / 45.0f;
-    else if (isCurrentPlayer())
-        vertical = (98.0f - upAngle) / 22.0f;
-
-    if (!isInAVehicle()) {
-        aim(horizontal, vertical);
-    } else {
-        const Vector3 toTarget = (target->GetPosition() - GetPosition()).normalize();
-        const float angle = acosf(toTarget.dotProduct(GetFront())) * 57.295776f;
-        const Vector3 heading = GetFront();
-        aim(angle, -toTarget.X * heading.Y + toTarget.Y * heading.X);
-    }
-    turnPending = turning && !unknown1664;
-    return turning;
-}
-
-// 0x31704c, 840 bytes.
-void Character::meleeHit()
-{
-    if (isMeleeBlocked() || (isCurrentPlayer() && Application::GetInstance()->controls->isLocked())) {
-        meleeHits = 0;
-        meleeCombo = -1;
-        meleeChained = false;
-        return;
-    }
-    if (isCurrentMainAnimation(103) && !isMainAnimationEnded())
-        return;
-
-    if (meleeHits > 0 && meleeCombo == -1) {
-        meleeCombo = 0;
-        meleeHits--;
-    }
-    if (getWeapon()->getWeaponType() != 1)
-        AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 13);
-    else
-        AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 110);
-    if (AnimationManager::getInstance()->getAnimation(animationSet, 103) <= 0)
-        return;
-
-    m_flinchVariant = -1;
-    setAnimation2(103, 1.0f, false, 1, 125, onMeleeHitAnimationEnd);
-    lastCombatTime = currentTime() + 2000;
-    if (!isInMeleeRange()) {
-        CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
-        return;
-    }
-
-    CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
-    CharacterSFXManager::getInstance()->playMeleeAttackSFX(this, meleeCombo);
-    turnToward(target->GetPosition(), false);
-    if (isCurrentPlayer()) {
-        const Vector3 position = GetPosition();
-        const Vector3 targetPosition = target->GetPosition();
-        Vector3 away = position - targetPosition;
-        away.normalize();
-        const Vector3 front = GetFront();
-        const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);
-        collisionBody->SetLinearVelocity(velocity);
-    }
-    if (meleeCombo == 2 && getWeapon()->getWeaponType() == 2) {
-        AOEDamage(this, GetPosition(), GetFront(), getWeapon()->getRange(), getWeapon()->getAngle(),
-            getWeapon()->getDamage() * 2);
-        return;
-    }
-    if (GameObjectManager::isCharacter(target)) {
-        Character* victim = static_cast<Character*>(target);
-        if (!victim->meleeOpponent
-            && (!victim->isCurrentPlayer() || (!(victim->stateFlags & 1) && !victim->hasAttacked(500)))) {
-            victim->b1105 = true;
-            victim->m_flinchVariant = meleeCombo;
-            if (!victim->isCurrentPlayer())
-                victim->turnToward(GetPosition(), false);
-        }
-    }
-    const int damage = getWeapon()->getDamage() * (meleeCombo == 2 ? 2 : 1);
-    target->applyDamage(damage, 1, this);
-}
-
 // 0x314b58, 332 bytes. Uses the AllInOne classes of Character.cpp.
 // Returns an unused scene of a definition, or creates another one.
 static inline AllInOneInfo* getFreeAllInOne(int index)

@@ -4,10 +4,7 @@
 // NPCUpdate.cpp, NPCLoad.cpp, NPCDestructors.cpp, NPCNotifyAttacked.cpp,
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
-// closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
-// onEvent and die.
-// NPC::onEvent differs in one branch sense (nonmatching/ai/NPCOnEvent.md); it is an uncredited
-// open extra, because its IEventReceiver thunk matches.
+// closed warmup-family profile.
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
@@ -876,7 +873,15 @@ public:
     bool isEnabled() const;
     void showHighlight(int mode);
     int GetMetatype();
-    bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }
+    // Three separate returns: retail's block order in NPC::onEvent depends on them.
+    bool isVisible() const
+    {
+        if (!sceneNode)
+            return false;
+        if (sceneNode->flags & 1)
+            return true;
+        return false;
+    }
 
     static unsigned char s_nodePoolID[256];
     static signed char s_type[];
@@ -1313,12 +1318,65 @@ void NPC::die(bool instant, bool drop)
 
 // An attack on a friendly NPC within range alerts this one, which adopts the attacker. Its type
 // is 19, the id of EvNPCAttacked.
+// Inferred: an object of the whole function whose destructor does nothing. It leaves no code, but
+// it separates the call of the base class from the return, as retail's register choice shows.
+struct DebugScope {
+    ~DebugScope() {}
+};
+
+// Debug overlays: the attack ranges and the guard zone with its view cone.
+void NPC::debug(glitch::video::IVideoDriver* driver)
+{
+    DebugScope scope;
+    if (gDebugNPCAttackRange) {
+        GS3DStuff::drawCircle(GetPosition(), 300.0f, 360, glitch::video::SColor(255, 255, 255, 255));
+        if (getWeapon()) {
+            GS3DStuff::drawCircle(GetPosition(), getWeapon()->getRange() * attackRange, 360,
+                                  glitch::video::SColor(255, 255, 0, 0));
+            GS3DStuff::drawCircle(GetPosition(), getWeapon()->getRange(), 360,
+                                  glitch::video::SColor(255, 255, 0, 0));
+        }
+    }
+    if (gDebugGuard && guardRadius > 0.0f && !isDead()) {
+        {
+            Vector3 center = getGuardZoneCenter();
+            center.Z += 100.0f;
+            GS3DStuff::drawCircle(center, guardRadius, 360, glitch::video::SColor(255, 255, 255, 255));
+            Vector3 edge = center - glitch::core::quaternion(transformation.GetRotation())
+                * Vector3(0.0f, guardRadius, 0.0f);
+            GS3DStuff::draw3DLineBuffered(center, edge, glitch::video::SColor(255, 255, 255, 255));
+        }
+        {
+            glitch::video::SColor color(255, 255, 255, 255);
+            if (attacker) {
+                color.g = 0;
+                color.r = 0;
+            }
+            Vector3 position = GetPosition();
+            position.Z += 100.0f;
+            const Vector3& front = GetFront();
+            float range = getWeapon()->getRange();
+            Vector3 end(position.X + front.X * range, position.Y + front.Y * range, position.Z);
+            Vector3 side = end;
+            side.rotateXYBy(guardAngle, position);
+            GS3DStuff::draw3DLineBuffered(position, side, color);
+            Vector3 otherSide = end;
+            otherSide.rotateXYBy(-guardAngle, position);
+            GS3DStuff::draw3DLineBuffered(position, otherSide, color);
+            GS3DStuff::drawCircle(GetPosition(), guardRange, 360, color);
+        }
+    }
+    Character::debug(driver);
+}
+
 void NPC::onEvent(const IEvent* event, const EventManager*)
 {
     if (!(flags4 & 1))
         return;
-    if (!(isVisible() || isInAVehicle()))
-        return;
+    if (!isVisible()) {
+        if (!isInAVehicle())
+            return;
+    }
     if (event->getEventID() != 19)
         return;
     if (!FactionsManager::getInstance()->isActive(faction))

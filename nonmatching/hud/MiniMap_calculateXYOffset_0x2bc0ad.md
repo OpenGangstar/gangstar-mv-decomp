@@ -241,3 +241,26 @@ Free recheck 2026-12-25 (not counted): MiniMap_calculateXYOffset_0x2bc0ad.cpp in
 
 Round 29 (r29-w6): nothing compiled. The one attempt left would have to settle the block frequencies, the exchanged registers of self and result and
 the rotation clone together, and no form that does was found. Still 5 of 6.
+
+## Round 30 (r30-w3): two forms inside the real unit, now 7 attempts
+
+`MiniMap_calculateXYOffset-merge.patch` holds form 7 as a change to `src/game/hud/MiniMap.cpp`. It is the best starting point, although C2 has fewer differing bytes.
+
+| Form | Change | Size | Differing outside relocations |
+| --- | --- | ---: | ---: |
+| 6 | Function placed before `draw2d`, both call the real `rotateXYBy(90.0, ...)`, `Vector3 offset;` and then its members | 1,860 | 1,126 |
+| 7 | The same with `dx` and `dy` first and `const Vector3 offset(dx, dy, 0)` | 1,856 | 621 |
+
+- **The rotation clone is solved.** With both callers in the file GCC makes `rotateXYBy(...).clone.0` itself, with the unit's plain flags. The stand-in
+  `rotateQuarterTurn` can go, and `draw2d` keeps its 1340 bytes without a difference outside relocations.
+- Form 6 confirms how to hide a call from the call heuristic: an inlined constructor ends the block (constructors return `this` on ARM and leave a label), so a call
+  behind it does not count. `!north` got 71 percent. This moves the displacement block ahead of the `north` arm, which retail does not have, so `north` stays at 50 percent.
+- What is left in form 7 is the place of the tests for pi/4 and pi/2, plus the exchanged registers of self and result and the slots.
+
+### The frequency that retail needs
+
+Block 33 joins both arms with 6160 of 10000 and tests `angle == 0`. Its false edge now gets 3080, which starts the pi/4 test in round 2 of the block reordering. The
+displacement block has 1949 and comes in round 3. If the false edge had less than 32 percent, both would start in round 3. The displacement block would
+then come first, because its edge weighs 1949 against 1786 (at 29 percent), and that is retail's order. The call heuristic gives 29 percent, if the block with the pi/4 test
+began with a call that is inlined only after the profile. No such call is known, for example in the comparison or the constant. Other values for `north` and
+`length == 0` were calculated and do not give the order.

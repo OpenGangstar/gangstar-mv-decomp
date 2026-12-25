@@ -1,29 +1,11 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 6f16828e..002a6fa5 100644
+index 18c39fd4..e16476ad 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -496,6 +496,7 @@ class b2World {
- public:
-     b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
-     ~b2World();
-+    void DestroyBody(b2Body* body);
-     void SetContactListener(b2ContactListener* listener);
-     void SetContactFilter(b2ContactFilter* filter);
-     void SetDestructionListener(b2DestructionListener* listener);
-@@ -658,6 +659,9 @@ private:
- // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
- // a flat ground piece), the four corner heights and the batch segment it came from.
- struct Box2DUserInfo {
-+    ~Box2DUserInfo();
-+    static void Free(void* memory);
-+    static void operator delete(void* memory) { Free(memory); }
-     LevelObject* owner;
-     unsigned char before8[8 - 4];
-     float height;                   // +8
-@@ -1720,6 +1724,94 @@ float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehic
+@@ -2379,6 +2379,93 @@ float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehic
+     return -999999.0f;
+ }
  
- // Copies one 208-byte record between attribute sets, refreshes its edge collisions, and
- // copies the shared header fields at +0xc..+0x1c.
 +// Rebuilds the cliff collision bodies around the triangle of one record: its own corners, the
 +// outer corner of each neighbour, then the triangle fan around each corner.
 +void PhysicAttributes::UpdateEdgesCollisions(int slot)
@@ -60,12 +42,11 @@ index 6f16828e..002a6fa5 100644
 +        if (surface == kNoSurface)
 +            continue;
 +        unsigned short region = link >> 13;
-+        const unsigned short* const own = s_heightmapIndex[ownRegion];
-+        const unsigned short* const adjacent = s_heightmapIndex[region];
 +        for (int k = 0; k < 3; ++k) {
-+            const unsigned short candidate = adjacent[surface + k];
-+            if (own[ownSurface] != candidate && own[ownSurface + 1] != candidate
-+                && own[ownSurface + 2] != candidate) {
++            const unsigned short candidate = s_heightmapIndex[region][surface + k];
++            if (candidate != s_heightmapIndex[ownRegion][ownSurface]
++                && candidate != s_heightmapIndex[ownRegion][ownSurface + 1]
++                && candidate != s_heightmapIndex[ownRegion][ownSurface + 2]) {
 +                AddCollisionShapes(slot, candidate);
 +                break;
 +            }
@@ -112,6 +93,6 @@ index 6f16828e..002a6fa5 100644
 +    }
 +}
 +
+ // Copies one 208-byte record between attribute sets, refreshes its edge collisions, and
+ // copies the shared header fields at +0xc..+0x1c.
  void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex)
- {
-     const PhysicInfo& source = other.m_infos[sourceIndex];

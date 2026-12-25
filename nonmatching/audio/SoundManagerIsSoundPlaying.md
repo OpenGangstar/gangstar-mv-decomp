@@ -57,3 +57,11 @@ Free recheck 2026-12-25 (not counted), `SoundManager::isSoundPlaying` (0x36ee80)
   float. Neither applies here.
 
 Attempts: 1 in this visit, 11 in total.
+
+## Round 30 (r30-w8): two attempts, 13 in total, parked
+
+- `if (length <= 0) return gUseSounds && nativeIsMediaPlaying(sound);`, that is the one-argument overload written in place: 88 of 88 bytes, 56 differ. The tree
+  passes prove that the second test of `gUseSounds` is always true and remove it, so the zero block still has one predecessor at `ce2`.
+- `if (nativeIsMediaPlaying(sound)) return true; return false;`: same bytes. The tree passes turn it into the returned value itself.
+
+A second edge into the zero block that exists only until `ce2` therefore cannot come from a repeated condition or from a normalised call result.

@@ -44,3 +44,9 @@ total, with every removal order for up to five and a sample above that. None giv
 in a wider model need a case between '2' and '3', which cannot exist. No proposal.
 
 Free recheck 2026-12-25 (not counted): `DPBikeKeyboard.cpp` in today's `tu-debug-console`: 304/304, 74 differing bytes.
+
+## Round 30 (r30-w8): saved form rebuilt unchanged with dumps, no new form compiled
+
+Attempts stay at 6. In the simulator the seven case blocks got every combination of the frequencies 1250, 1249 and 1248. Only one of the 2187 gives retail's
+order: 1249 for '1', 1248 for '2' and 101, 1250 for the others. Other estimates for the tests inside the cases (10%, 29%, 39%, 50%, 71%) change
+nothing. So retail's order is a tie, or nearly one, and no source form follows from it.

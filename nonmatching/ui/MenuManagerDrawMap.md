@@ -1,10 +1,10 @@
 # MenuManager::_drawMap (nonmatching)
 
-Source: [MenuManagerDrawMap.cpp](MenuManagerDrawMap.cpp).
+Source: [MenuManagerDrawMap-attempt13.patch](MenuManagerDrawMap-attempt13.patch), against `src/game/ui/MenuManager_Map.cpp`.
 
 | Symbol | Address | Size | Best result |
 | --- | --- | --- | --- |
-| `_ZNK11MenuManager8_drawMapEv` | 0x357dd8 | 588 | 588 B; `non_reloc_diff` 42; every instruction present, registers and one compare differ |
+| `_ZNK11MenuManager8_drawMapEv` | 0x357dd8 | 588 | 588 B; 18 bytes differ; every instruction present, one register pair and three slots differ |
 
 Written for the unit `tu-menu-manager-map` (`src/game/ui/MenuManager_Map.cpp`,
 standard Thumb flags).
@@ -80,3 +80,31 @@ What the dumps show: early inlining gives the end address a new, high SSA versio
 replacement, and takes the version that forwprop released last. That is 17 in every form, the result of the first call of the loop test. So
 neither the iterator class nor a named end iterator changes the order. The end address must be a plain pointer computed in the function itself (a
 version from the first SSA pass), or the last released version must be one of the inlined ones. Neither was tried. Attempts so far: 9.
+
+## Round 30 (r30-w6, 2026-12-25): attempts 10 to 14, parked
+
+All on the classes that the matched `updateMarkers` added to the unit (`TrackedObjectList`, `getScaledSize`, `isInWindow`). The
+old separate source was replaced by the patch of attempt 13.
+
+| # | Form | Size | Differing | What is left |
+| --- | --- | ---: | ---: | --- |
+| 10 | unit classes, `if (isInWindow(x, y))` | 588 | 40 | the three exchanges; `cmp end, it` is now right |
+| 11 | plain `&&` window test | 592 | 290 | as 10, and the icon block goes to the end |
+| 12 | 10 with the vehicle test in a nested `if` | 588 | 66 | `this`/position right, the callee-saved registers and slots of others move |
+| 13 | 10 with the type and vehicle filter in an inline `isShownOnMap` with early returns | 588 | 18 | r9/sl exchanged; slots 32, 36 and 40 rotated |
+| 14 | 10 with the wanted-level and item tests as two separate `continue` | 588 | 29 | r6/r7 exchanged; the same three slots |
+
+`cmp end, it` is solved: with the iterator class of the unit the end address has the lower SSA version. Everything else
+follows from block frequencies. X is the frequency of the block that calls `GetPosition`, F, F2 and F3 those of the three following window
+tests and M that of the icon block (all divided by ten; GCC's entry frequency is 90). The numbers of attempts 10 to 14 fit these conditions, which retail
+has to meet together:
+
+- `this` before the position address (r6/r7): F + F2 + F3 + M above about 2X - 905;
+- `left` and the scaled width before the GOT base (sl/r9): X at least about 672 (703 in attempt 14 is enough, 586 is not);
+- position Y group above the list end (sp+4/sp+8): 1.15X + 4.4F above 1090;
+- iPad offset above the height and maxY (sp+32/36/40): F below 90 + M;
+- the top and height group between maxX and minY: 4F + M below 90 + X, and F above 90.
+
+Together: X near 700, and F, F2, F3 and M all between about 105 and 155. The window tests must therefore pass with
+a high estimate each, while every form so far gives 50% per test. `__builtin_expect` on the whole condition changes only the last
+block. Next: a source form that gives each window test about 90%, with the separate item tests of attempt 14. Attempts so far: 14.

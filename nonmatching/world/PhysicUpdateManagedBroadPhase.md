@@ -57,3 +57,9 @@ Free recheck 2026-12-25 (not counted): `PhysicUpdateManagedBroadPhase.cpp` in to
 
 Round 29, 2026-12-25: not compiled (0 new attempts, 6 in total). The place of `numContacts` still depends on
 the order of the definitions in the unit, and no form is predicted to explain the 907 lines. Parked.
+
+Round 30, 2026-12-25: no attempt used (6 in total). The saved form was merged into today's source in a scratch
+copy and rebuilt unchanged: 2828 bytes, 2263 differing. Retail has 50 % at the null check of the erase edge. Ours
+gets the 29 % call prediction there, because the small `segmentOf` helper is inlined early and leaves a
+block with a call as the first one after the test. The function is also blocked by the place of
+`numContacts` in .bss (retail anchor + 36). No form follows from the dumps.

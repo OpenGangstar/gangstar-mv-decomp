@@ -63,7 +63,7 @@ and the drag as a zero-initialised vector with a single `if`.
 
 ## Idea from Helicopter::UpdatePhysic (not compiled, the limit is reached)
 
-The propeller block has the shape that `HelicopterUpdatePhysic.md` explains under "The block position": retail tests state 3
+The propeller block has the shape that `docs/matches/HelicopterUpdatePhysic-research.md` explains under "The block position": retail tests state 3
 before state 1 and multiplies the field by the ratio. Form 6 reads the member in both tests and picks the ratio in a conditional
 expression. In Helicopter the following source gave the retail test order, operand order and block frequencies:
 a local copy of the state, `state == 1 || state == 3`, and a `switch` on the state in an inline helper with a `float&` result.
@@ -79,3 +79,9 @@ belongs to the code after it. No cause was found, and the function was not analy
 and Moto, so a result there should be tried here first.
 
 Free recheck 2026-12-25 (not counted): `BoatUpdatePhysic.cpp` in today's `tu-boat`: 6296/6280, 3775 differing bytes.
+
+## Round 30 (r30-w3): nothing compiled, still 7 attempts
+
+Read against the listing only. Point 1 still needs a call that is not yet inlined at profile time in the player's friction arm and none that counts in the other arm.
+`MiniMap::_calculateXYOffset` form 6 showed one way to get such an imbalance: a call behind an inlined constructor does not count, because the constructor
+ends the block. Both friction arms here differ only in the factor (0.5 and 1.2), so there is no evidence for a constructor or a call in just one of them.

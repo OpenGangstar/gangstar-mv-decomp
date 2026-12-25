@@ -15,6 +15,8 @@
 // from the particle headers, which leads the unit's .bss block.
 // Partial Miami ABI views; field names are placeholders.
 
+inline void* operator new(unsigned int, void* position) { return position; }
+
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 void* CustomAlloc(unsigned int size);
@@ -62,10 +64,32 @@ class GameAllocator {};
 
 namespace std {
 struct __true_type {};
+struct __false_type {};
 struct random_access_iterator_tag {};
 }
 
 namespace stlp_priv {
+inline void* __copy_trivial(const void* first, const void* last, void* result)
+{
+    const unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    return bytes ? static_cast<char*>(memmove(result, first, bytes)) + bytes : result;
+}
+
+template <typename It, typename Out>
+inline Out __copy_ptrs(It first, It last, Out result, const std::__true_type&)
+{
+    return static_cast<Out>(__copy_trivial(first, last, result));
+}
+
+template <typename T>
+inline void _Destroy(T*) {}
+
+template <typename T, typename V>
+inline void _Copy_Construct(T* position, const V& value)
+{
+    new (position) T(value);
+}
+
 template <typename It, typename T>
 It __find(It first, It last, const T& value, const std::random_access_iterator_tag&);
 }
@@ -87,7 +111,7 @@ public:
     }
     unsigned int size() const { return _M_finish - _M_start; }
     unsigned int capacity() const { return _M_end_of_storage - _M_start; }
-    T& operator[](unsigned int index) { return _M_start[index]; }
+    T& operator[](unsigned int index) { return *(begin() + index); }
 
     void _M_set(T* start, T* finish, T* end)
     {
@@ -106,23 +130,22 @@ public:
     void push_back(const T& value)
     {
         if (_M_finish != _M_end_of_storage) {
-            *_M_finish = value;
+            stlp_priv::_Copy_Construct(_M_finish, value);
             ++_M_finish;
         } else {
             _M_insert_overflow(_M_finish, value, __true_type(), 1, true);
         }
     }
 
-    void erase(T* position)
+    T* _M_erase(T* position, const __false_type&)
     {
-        T* next = position + 1;
-        if (next != _M_finish) {
-            const int bytes = reinterpret_cast<char*>(_M_finish) - reinterpret_cast<char*>(next);
-            if (bytes)
-                memmove(position, next, bytes);
-        }
+        if (position + 1 != end())
+            stlp_priv::__copy_ptrs(position + 1, _M_finish, position, __true_type());
         --_M_finish;
+        stlp_priv::_Destroy(_M_finish);
+        return position;
     }
+    T* erase(T* position) { return _M_erase(position, __false_type()); }
 
     T* _M_start;
     T* _M_finish;
@@ -249,7 +272,7 @@ void CStreamTextureManager::Update(int elapsed)
                     CStreamTexture* texture = m_toStream[i];
                     if (!texture->isStreamed()) {
                         m_current = texture;
-                        if (texture->Start())
+                        if (m_current->Start())
                             break;
                         CStreamTexture** it = std::find(m_toStream.begin(), m_toStream.end(), m_current);
                         if (it != m_toStream.end())
