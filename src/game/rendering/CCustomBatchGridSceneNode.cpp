@@ -35,6 +35,7 @@ void operator delete(void*) throw();
 void GlitchFree(void* pointer);
 extern "C" float ceilf(float value);
 extern "C" float floorf(float value);
+extern "C" char* strstr(const char* text, const char* pattern);
 extern "C" void* memset(void* destination, int value, __SIZE_TYPE__ size);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
@@ -153,11 +154,14 @@ extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttribut
 }
 }
 
-namespace video {
-class CMaterial {
+template <class T>
+class ISharedMemoryBlockHeader {
 public:
     int referenceCount;
 };
+
+namespace video {
+class CMaterial;
 class IVideoDriver;
 
 enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
@@ -229,32 +233,109 @@ public:
 }
 
 namespace boost {
-inline void intrusive_ptr_add_ref(glitch::video::CMaterial* material)
-{
-    ++material->referenceCount;
-}
+template <class Condition, class T> struct enable_if { typedef T type; };
 
-template <class T> class intrusive_ptr { T* px; };
-
-// Retail calls the destructor of this one out of line (weak copy elsewhere).
-template <> class intrusive_ptr<glitch::video::CMaterial> {
-    typedef intrusive_ptr this_type;
-
+template <class T>
+class intrusive_ptr {
 public:
-    typedef glitch::video::CMaterial* this_type::*unspecified_bool_type;
+    intrusive_ptr() : px(0) {}
+    intrusive_ptr(T* pointer) : px(pointer)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
     {
         if (px)
             intrusive_ptr_add_ref(px);
     }
-    ~intrusive_ptr();
-    operator unspecified_bool_type() const { return px == 0 ? 0 : &this_type::px; }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* temp = px;
+        px = other.px;
+        other.px = temp;
+    }
+    T* operator->() const { return px; }
+    T* get() const { return px; }
+    typedef T* intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
 
 private:
-    glitch::video::CMaterial* px;
+    T* px;
+};
+}
+
+namespace glitch {
+inline void intrusive_ptr_add_ref(IReferenceCounted* object) { ++object->referenceCount; }
+inline void intrusive_ptr_release(IReferenceCounted* object) { object->drop(); }
+
+namespace video {
+enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2 };
+
+class CMaterialRenderer {
+public:
+    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
 };
 
-// Only this one is created and destroyed in this file.
+// A texture name: STLport's short string, whose end-of-storage pointer marks the static
+// buffer. Its instantiation is external, as in STLport, so GCC inlines c_str() late.
+template <class Char>
+struct STextureName {
+    const Char* c_str() const { return endOfStorage != buffer + 16 ? start : buffer; }
+    union {
+        Char* start;
+        Char buffer[16];
+    };
+    Char* finish;
+    Char* endOfStorage;
+};
+extern template struct STextureName<char>;
+
+class ITexture : public IReferenceCounted {
+public:
+    unsigned char unknown8[4];
+    STextureName<char> name;                         // +12
+};
+
+namespace detail {
+template <class T> struct SIsValidSetMaterialParamaterOverload {};
+
+template <class Material, class Header>
+class IMaterialParameters : public Header {
+public:
+    template <class T>
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
+    getParameter(unsigned short id, unsigned int index, T& value) const;
+};
+}
+
+class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
+public:
+    CMaterialRenderer* renderer;               // +4
+};
+
+inline void intrusive_ptr_add_ref(CMaterial* material) { ++material->referenceCount; }
+void intrusive_ptr_release(CMaterial* material);
+}
+}
+
+namespace boost {
+// The material handle's destructor is the out-of-line retail copy.
+template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+}
+
+namespace boost {
+// The mesh buffer handle takes the engine's inline grab().
 template <> class intrusive_ptr<glitch::scene::CMeshBuffer> {
 public:
     intrusive_ptr(glitch::scene::CMeshBuffer* p) : px(p)
@@ -359,7 +440,13 @@ public:
     virtual void* getMesh() const = 0;
 };
 
-class CBatchMesh {
+class IMesh : public IReferenceCounted {
+public:
+    virtual void slot3(); virtual void slot4(); virtual void slot5();                  // placeholders
+    virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index);   // slot 6
+};
+
+class CBatchMesh : public IMesh {
 public:
     struct SRange {
         int group;
@@ -405,7 +492,6 @@ public:
         return reinterpret_cast<SSegment*>(segments + offset);
     }
 
-    unsigned char unknown0[8];
     char* segments;                            // +8
     unsigned char unknown12[8];
     SRange* ranges;                            // +20
@@ -503,6 +589,7 @@ template <typename T>
 class allocator {
 public:
     T* allocate(unsigned int count, const void* hint);
+    T* allocate(unsigned int count, unsigned int& allocated);
 };
 
 class __node_alloc {
@@ -715,6 +802,13 @@ public:
     void _M_insert_overflow(T* position, const T& value, const __true_type&,
                             unsigned int count, bool atEnd);
     void _M_fill_insert(T* position, unsigned int count, const T& value);
+    void _M_clear_after_move();
+    void _M_set(T* start, T* finish, T* end)
+    {
+        _M_start = start;
+        _M_finish = finish;
+        _M_end_of_storage = end;
+    }
 
     T* _M_start;
     T* _M_finish;
@@ -821,7 +915,17 @@ private:
     iterator finish;  // +16
 };
 
-template <class T1, class T2> struct pair { T1 first; T2 second; };
+template <class T1, class T2>
+struct pair {
+    pair(const T1& a, const T2& b) : first(a), second(b) {}
+    pair(const pair& other) : first(other.first), second(other.second) {}
+    T1 first;
+    T2 second;
+};
+
+template <class T> struct less {
+    bool operator()(const T& a, const T& b) const { return a < b; }
+};
 
 template <class T, class C = deque<T> > class queue {
 public:
@@ -836,6 +940,95 @@ private:
 }
 
 template <class T> class GameAllocator {};
+
+namespace stlp_priv {
+struct _Rb_tree_node_base {
+    bool _M_color;
+    _Rb_tree_node_base* _M_parent;
+    _Rb_tree_node_base* _M_left;
+    _Rb_tree_node_base* _M_right;
+};
+
+template <class Value>
+struct _Rb_tree_node : public _Rb_tree_node_base {
+    Value _M_value_field;
+};
+
+template <class Pair> struct _Select1st {};
+template <class Value> struct _MapTraitsT {};
+
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+class _Rb_tree {
+public:
+    typedef _Rb_tree_node_base* _Base_ptr;
+    _Rb_tree()
+    {
+        _M_header._M_parent = 0;
+        _M_header._M_color = false;
+        _M_header._M_left = &_M_header;
+        _M_header._M_right = &_M_header;
+        _M_node_count = 0;
+    }
+    ~_Rb_tree() { clear(); }
+    void clear()
+    {
+        if (_M_node_count != 0) {
+            _M_erase(_M_header._M_parent);
+            _M_header._M_left = &_M_header;
+            _M_header._M_parent = 0;
+            _M_header._M_right = &_M_header;
+            _M_node_count = 0;
+        }
+    }
+    static const Key& _S_key(_Base_ptr node)
+    {
+        return static_cast<_Rb_tree_node<Value>*>(node)->_M_value_field.first;
+    }
+    _Base_ptr _M_find(const Key& key)
+    {
+        _Base_ptr result = &_M_header;
+        _Base_ptr node = _M_header._M_parent;
+        while (node != 0) {
+            if (!_M_key_compare(_S_key(node), key)) {
+                result = node;
+                node = node->_M_left;
+            } else {
+                node = node->_M_right;
+            }
+        }
+        if (result != &_M_header) {
+            if (_M_key_compare(key, _S_key(result)))
+                result = &_M_header;
+        }
+        return result;
+    }
+    void _M_erase(_Base_ptr node);
+
+    _Rb_tree_node_base _M_header;
+    unsigned int _M_node_count;
+    Compare _M_key_compare;
+};
+}
+
+namespace std {
+template <class Key, class T, class Compare = less<Key>, class Alloc = allocator<pair<const Key, T> > >
+class map {
+public:
+    typedef pair<const Key, T> value_type;
+    struct iterator {
+        explicit iterator(stlp_priv::_Rb_tree_node_base* node) : _M_node(node) {}
+        bool operator==(const iterator& other) const { return _M_node == other._M_node; }
+        stlp_priv::_Rb_tree_node_base* _M_node;
+    };
+    iterator find(const Key& key) { return iterator(_M_t._M_find(key)); }
+    iterator end() { return iterator(&_M_t._M_header); }
+    template <class K> T& operator[](const K& key);
+
+private:
+    stlp_priv::_Rb_tree<Key, Compare, value_type, stlp_priv::_Select1st<value_type>,
+                        stlp_priv::_MapTraitsT<value_type>, Alloc> _M_t;
+};
+}
 
 class CStreamTexture {
 public:
@@ -1153,7 +1346,8 @@ void pushBackFalse(std::vector<bool>* bits);
 void DestroyCollisionCallback(int unused, void* handle, void* user);
 
 // The materials of a cell, by pool material id.
-typedef std::pair<int, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialRef;
+typedef boost::intrusive_ptr<glitch::video::CMaterial> MaterialPtr;
+typedef std::pair<int, MaterialPtr> MaterialRef;
 typedef std::vector<MaterialRef> MaterialRefVector;
 
 class CCustomBatchGridSceneNode;
@@ -1172,6 +1366,10 @@ template <>
 vector<SegmentList, GameAllocator<SegmentList> >::~vector();
 template <>
 vector<MaterialRefVector>::~vector();
+template <>
+vector<MaterialRef>::~vector();
+template <>
+MaterialRef* allocator<MaterialRef>::allocate(unsigned int count, unsigned int& allocated);
 }
 
 // onRegisterSceneNode is the key function, so this file emits the vtable, the VTT and the
@@ -1277,6 +1475,7 @@ public:
     bool IsAllDoneLoading();
     virtual void onRegisterSceneNode();
     void updateBillboards();
+    void buildMaterialList();
     void setLoaded(int x, int y);
     void setReleased(int x, int y);
     bool doStream(glitch::scene::CBatchMesh::SSegment* segment);
@@ -1338,6 +1537,40 @@ template <>
 void vector<SegmentList, GameAllocator<SegmentList> >::push_back(const SegmentList& value);
 template <>
 void vector<SegmentList, GameAllocator<SegmentList> >::resize(unsigned int count, const SegmentList& value);
+template <>
+void vector<MaterialRefVector>::push_back(const MaterialRefVector& value);
+
+// The reallocating append. Declaring the instantiation external keeps GCC from folding
+// it into push_back early, as if it had other callers.
+template <class T>
+inline void insertOverflow(vector<T>& list, T* position, const T& value, unsigned int count)
+{
+    const unsigned int size = list.size();
+    unsigned int length = size + max(size, count);
+    T* start = static_cast<allocator<T>&>(
+                   reinterpret_cast<stlp_priv::_STLP_alloc_proxy<T*, allocator<T> >&>(list._M_end_of_storage))
+                   .allocate(length, length);
+    T* finish = start;
+    T* from = list._M_start;
+    for (int left = position - from; left > 0; --left) {
+        new (finish) T(*from);
+        ++from;
+        ++finish;
+    }
+    new (finish) T(value);
+    ++finish;
+    list._M_clear_after_move();
+    list._M_set(start, finish, start + length);
+}
+extern template void insertOverflow(vector<MaterialRef>& list, MaterialRef* position,
+                                    const MaterialRef& value, unsigned int count);
+
+template <>
+inline void vector<MaterialRef>::_M_insert_overflow_aux(MaterialRef* position, const MaterialRef& value,
+                                                          const __false_type&, unsigned int count, bool atEnd)
+{
+    insertOverflow(*this, position, value, count);
+}
 }
 
 // Uncredited stand-in (local_extras) for the growth clone of newSafeCells. The retail body is not
@@ -1584,6 +1817,44 @@ void CCustomBatchGridSceneNode::setReleased(int x, int y)
 {
     released.push_back(glitch::core::position2d<int>(x, y));
     resizeSegmentsToZero(&cellSegments[y * gridSize.Width + x], 0);
+}
+
+// A named array, because retail keeps this string apart from the file's other literal.
+static const char kAtlasName[] = "atlas";
+
+// Lists the materials of each cell by material index, once per cell. Only materials whose
+// first texture has "atlas" in its name are listed.
+void CCustomBatchGridSceneNode::buildMaterialList()
+{
+    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(m_segments);
+    for (unsigned int y = 0; y < gridSize.Height; ++y) {
+        for (unsigned int x = 0; x < gridSize.Width; ++x) {
+            MaterialRefVector list;
+            materials.push_back(list);
+            std::map<int, MaterialPtr> found;
+            const SegmentList& cell = reinterpret_cast<SegmentList*>(gridCells)[x * gridSize.Height + y];
+            const SSegmentRange range(cell);
+            for (glitch::scene::CBatchMesh::SSegment** it = range.first; it != range.last; ++it) {
+                glitch::scene::CBatchMesh::SSegment* segment =
+                    mesh->getSourceSegment(reinterpret_cast<void*>((*it)->index));
+                int index = segment->reference->ranges[segment->index].group;
+                if (found.find(index) == found.end()) {
+                    MaterialPtr material = mesh->getMaterial(index);
+                    if (material) {
+                        if (material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0) != 0xffff) {
+                            boost::intrusive_ptr<glitch::video::ITexture> texture;
+                            material->getParameter(
+                                material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, texture);
+                            if (texture && strstr(texture->name.c_str(), kAtlasName)) {
+                                materials[materials.size() - 1].push_back(MaterialRef(index, material));
+                                found[index] = material;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 void pushBackFalse(std::vector<bool>* bits)

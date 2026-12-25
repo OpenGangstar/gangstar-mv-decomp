@@ -63093,6 +63093,10 @@
         "_ZN25CCustomBatchGridSceneNode17updateTexturePoolEPKN6glitch5scene12SViewFrustumERNS0_4core8vector3dIfEEfffRSt6vectorIP14CStreamTexture13GameAllocatorISB_EESF_": {
           "kind": "code",
           "address": "0x2d5f3d"
+        },
+        "_ZN25CCustomBatchGridSceneNode17buildMaterialListEv": {
+          "kind": "code",
+          "address": "0x2d4415"
         }
       },
       "external_functions": {
@@ -63221,15 +63225,35 @@
           "size": 168,
           "sha256": "b1f735ab0f92d96fdc08592c4b52507f018f49f494f381d540bc4cf3138ce6d6"
         },
+        "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEENS_10_Select1stISB_EENS_11_MapTraitsTISB_EESaISB_EE8_M_eraseEPNS_18_Rb_tree_node_baseE": {
+          "address": "0x2d39ed",
+          "size": 40,
+          "sha256": "b2e9f87494d4daf1182ba630c569156ec86d1a81b8b0c5671cb4c9add7f07f1e"
+        },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
         },
+        "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
+          "address": "0x439319",
+          "size": 52,
+          "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
+        },
+        "_ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12getParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRSE_": {
+          "address": "0x437ee1",
+          "size": 78,
+          "sha256": "81536834d2188e135905d734d41e89d1425355def55935a363973c17a47056fb"
+        },
         "_ZNK6glitch5video7IBuffer3mapENS0_24E_BUFFER_READ_MAP_ACCESSE": {
           "address": "0x42b5c5",
           "size": 180,
           "sha256": "4190ec613e77229d9b13e8a484239fd6cbc1ef408d51d05bc1d20fc75620bcfe"
+        },
+        "_ZNSaISt4pairIiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEEE8allocateEjRj": {
+          "address": "0x2d345d",
+          "size": 80,
+          "sha256": "8e9d6c97b96550a1561f91b3bcb2249848d0b12a619f5d5f9324a0b9603ed16a"
         },
         "_ZNSaIjE8allocateEjPKv": {
           "address": "0x2d35c1",
@@ -63240,6 +63264,11 @@
           "address": "0x5a6345",
           "size": 8,
           "sha256": "7b3b192fa9bfa522c953c346d84662551b4e8abd1d5bf3b9101712a4797e5286"
+        },
+        "_ZNSt3mapIiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEESt4lessIiESaISt4pairIKiS5_EEEixIiEERS5_RKT_": {
+          "address": "0x2d3985",
+          "size": 104,
+          "sha256": "2bbc4c16a5b61cac819cf63a297cb28e0b28494b17a564533fcc065fc0899cb3"
         },
         "_ZNSt5dequeIPvSaIS0_EE18_M_push_back_aux_vERKS0_": {
           "address": "0x2d5241",
@@ -63311,10 +63340,25 @@
           "size": 48,
           "sha256": "c403ab6ebff3cf633f2f3872a7718bb520e86f21775293f0f0f8f110d508a60b"
         },
+        "_ZNSt6vectorIS_ISt4pairIiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEESaIS7_EESaIS9_EE9push_backERKS9_": {
+          "address": "0x2d43c5",
+          "size": 78,
+          "sha256": "4d21e62d592e35b6b4db1210ff5967b8b97baaa83d8a376aee405ab149c139a2"
+        },
         "_ZNSt6vectorIS_ISt4pairIiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEESaIS7_EESaIS9_EED1Ev": {
           "address": "0x2d47e9",
           "size": 72,
           "sha256": "cfcb81e4574a181f09f1bf2b94a7b5e08e384b488f7189405d24a6fcc353c61a"
+        },
+        "_ZNSt6vectorISt4pairIiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEESaIS7_EE19_M_clear_after_moveEv": {
+          "address": "0x2d3e95",
+          "size": 58,
+          "sha256": "10339ecf0133bb105a2d1c7898d6f354d1fe7f7719fd63f274b63ea12d0d85ff"
+        },
+        "_ZNSt6vectorISt4pairIiN5boost13intrusive_ptrIN6glitch5video9CMaterialEEEESaIS7_EED1Ev": {
+          "address": "0x2d4389",
+          "size": 60,
+          "sha256": "475b8c3d15d11a6cd045dafd5890b29c6d4ee95109e450983f2c0def8cb24928"
         },
         "_ZNSt6vectorIbSaIbEEixEj": {
           "address": "0x2cfbd5",
@@ -63414,6 +63458,12 @@
           "size": 12,
           "plt_got": "0x673d68",
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
         }
       },
       "external_globals": {
@@ -63561,6 +63611,11 @@
           "address": "0x5bafa0",
           "size": 88,
           "sha256": "adf1613dfdbf7c1b26cc24c86b9babca1f02f4bf23f8e68a1ee5f9773ed2af1c"
+        },
+        ".rodata._ZL10kAtlasName": {
+          "address": "0x5bb04c",
+          "size": 8,
+          "sha256": "20561db210257458578da3bfa53e95416abbfa0fadecda5d2026d62261c17acc"
         }
       },
       "local_data": {
