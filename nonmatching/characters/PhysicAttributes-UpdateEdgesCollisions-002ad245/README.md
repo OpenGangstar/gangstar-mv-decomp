@@ -67,3 +67,27 @@ still compiles there unchanged and gives the same 624 bytes, 418 of them differe
 - The first corner test compares the preloaded corner first in retail, so its SSA name comes earlier than the candidate's.
 
 Next: look for a source difference that lowers the weight of the `s_neighbors` value over the corner loop. Attempts so far: 7.
+
+## Round 30 (r30-w1): attempts 8 to 10, structure solved, registers left
+
+The patch is now attempt 8, made against the present unit. Attempt 7 rebuilt unchanged: 624 bytes, 418 different.
+
+| Attempt | Change | Size | Bytes different |
+|---|---|---|---|
+| **8** | the corner loop reads `s_heightmapIndex[region][surface + k]` and `s_heightmapIndex[ownRegion][ownSurface + 0, 1, 2]` directly, without row pointers | 624 | 406 |
+| 9 | as 8, with `previousSurface` and `previousRegion` initialised at the top and used in place of the two own values | 620 | 404, but the values share one register with the walk, which retail does not do |
+| 10 | as 8, link and next as `unsigned int`, the corner loop reads `current.region` and `current.surface` | 624 | 406, the same bytes as 8 |
+
+With attempt 8 every block has retail's operations in retail's order: the own row is read before the neighbour's row, and the address of the second corner is added
+as in retail. The missing 12 bytes are register copies. Two things are left:
+
+1. Allocation in the loop over the three edges. Taken from the callee-saved registers, retail's order is surface r4, `region * 4` r5, `s_neighbors` r6, own region r7,
+   row r8. Ours is surface r4, `s_neighbors` r5, `region * 4` r6, row r7, own region r8. In the allocator dump the
+   spill priorities are 20 (surface), 14 (`s_neighbors`), 13 (`region * 4`), 3 (own region) and 3 (row). So `s_neighbors` and `region * 4` are nearly equal,
+   and the own region has to rise above the row and the corner addresses. The second corner's address then goes to ip and the third one's to r8 as in retail,
+   and the reload of their addresses pushes `s_neighbors` out of r6 to sp+0.
+2. The first corner test. All three tests are built with the own corner first. In ours copy propagation puts the value preloaded by the redundancy pass
+   into the first test, and that name (393) is newer than the candidate (119), so the operands are exchanged. In retail that name must be a recycled one below the
+   candidate's. No name is free at that point in attempts 8 and 10.
+
+Next: a source form that uses the own region once more in the edge loop, or that releases at least 14 names after the loop header copy. Attempts so far: 10.
