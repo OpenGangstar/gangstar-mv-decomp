@@ -98,3 +98,38 @@ The flow was calculated for the open block order. With plain nested tests about 
 - Two separate `police &&` tests let only about 56% through.
 
 No form satisfies both conditions, so none was compiled. West Coast Hustle has no counterpart of this overload.
+
+## Round 32 (r32-w4): six attempts, 18 in total, best form 17
+
+Form 8 was rebuilt unchanged in today's unit first (906 of 908, 524 non-relocation bytes differ; not an attempt). The byte counts below are
+mostly shifted branches, so the text describes what differs once branch offsets are ignored.
+
+| Attempt | Form | Size | Differing bytes (no relocations) | Result |
+|---|---|---|---|---|
+| 13 | `object = 0` before the loop, loop condition `!object && i < candidates`, spawning after the loop | 996 | 673 | the loop condition is merged into one value; the register choices after the loop are retail's |
+| 14 | form 8 with `if (object) break;` and the spawning in `if (object)` after the loop | 906 | 469 | the loop agrees; `place` and the rotation change places |
+| 15 | form 8 with `if (!object) continue;`, police test as a bool with `< 50` | 942 | 749 | the body gets a frequency of 363 and moves into the loop |
+| 16 | form 14 with the police test of form 15 and without the branch hint on `kind == 3` | 906 | 454 | `place` in r4, rotation in r7, last police branch as in retail |
+| 17 (kept) | form 16 with the loop length from the first clamp, the memcpy length from the second, and the police test as `const int allowed; if (allowed > 0)` | 910 | 365 | both clamps and the spilled surface agree |
+| 18 | form 16 with the new clamps and `if (i < candidates)` after the loop, `object` not initialised | 920 | 381 | the test after the loop is not removed; the car block moves out of line |
+
+### Confirmed
+
+- The spawning part stands after the loop. This replaces the round 30 target of 30 to 39 for its frequency, and the hint on `kind == 3` is not needed.
+- Constants of a PHI leave SSA in the reverse order of the PHIs. Retail sets the loop length first, so it comes from the first clamp.
+- Surface or triangle: both cost 16 times the frequency (in thousandths), and their priorities are cost / 18 and cost / 17, rounded down.
+  At 18 both give 16 and the wrong one is spilled. At 19 they differ and the surface is spilled, as in retail.
+
+### Left in form 17
+
+1. The `IsAchievementCompleted(24)` block stands behind the last-vehicle block, in retail before it. The simulator gives retail's order for an
+   entry frequency up to 503 of 10000; form 17 has 507, form 16 has 498.
+2. Reload registers in the spawning part are rotated. Retail's first reload there is r2, which follows the r1 of the police test. So the first
+   block of that part stands in its natural place. In form 17 it is the copy that jump threading made, at the end of the block chain. GCC keeps
+   the copy because it has the PHI of `object`.
+3. In the block for a list of exactly 64 entries retail sets r9 before r4.
+
+### Next step
+
+Find a form with the spawning part after the loop in which the threaded block has no PHI (as with the second null check in `SpawnPoint::spawn()`),
+an entry frequency of at most 503, and a body frequency that is not between 180 and 189.
