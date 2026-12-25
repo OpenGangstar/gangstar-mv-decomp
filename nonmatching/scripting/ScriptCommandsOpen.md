@@ -280,3 +280,12 @@ stack) were not studied separately, because the weights behind them change with 
 
 Next step: form 11 with the `stopsPlayer` copy, the range helper of form 14, and a reach helper that is large enough to stay a call until the
 estimate. No natural helper of that size was found, so the two remaining attempts of this visit were not used.
+
+## ActorDriveBad::update: round 33 (r33-w6), no form compiled, 7 in total
+
+The saved form was rebuilt unchanged with dumps: 880 of 884 bytes, 560 differing, and the call targets agree with retail (65 calls). Only the two missing copies
+are left. In the PRE dump the load in the first condition is still a temporary of its own (`D.39048_13`), while the reloads on the other edges are `pretmp` values and
+the PHI is `prephitmp`. In the `uncprop` dump the load has the PHI's variable. So the merge happens between these two passes, which points to the
+pass that renames SSA copies (inferred from the pass order, its own dump was not made). That pass merges a temporary with a PHI, but not two user
+variables. Checked and not applicable: a removed test, an int from a bool call, late helpers and constructor labels, because they change the
+blocks and not the variables. A user local for the load and an inline getter were tried in earlier rounds.
