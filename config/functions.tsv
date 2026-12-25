@@ -36,7 +36,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x28111c	180	thumb	7	50834		core		game	matched	src/game/core/memory.cpp
 0x2811d0	50	thumb	7	64013		core		game	matched	src/game/core/memory.cpp
 0x281204	88	thumb	7	67475		libraries	glf	glf	excluded	
-0x28125c	348	thumb	7	58804		core		game	pending	
+0x28125c	348	thumb	7	58804		core		game	matched	src/game/core/memory.cpp
 0x2813b8	96	thumb	7	53957		core		game	matched	src/game/core/memory.cpp
 0x281418	10	thumb	7	51052		core		game	matched	src/game/core/memory.cpp
 0x281424	10	thumb	7	54215		core		game	matched	src/game/core/memory.cpp
@@ -68,7 +68,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x281698	16	thumb	7	52283		core		game	matched	src/game/core/memory.cpp
 0x2816a8	32	thumb	7	54172		core		game	matched	src/game/core/memory.cpp
 0x2816c8	8	thumb	7	51093		core		game	matched	src/game/core/memory.cpp
-0x2816d0	84	thumb	7	168	109	core		game	pending	
+0x2816d0	84	thumb	7	168	109	core		game	matched	src/game/core/memory.cpp
 0x281724	8	thumb	7	62723		core		game	matched	src/game/core/memory.cpp
 0x28172c	8	thumb	7	60350		core		game	matched	src/game/core/memory.cpp
 0x281734	148	thumb	7	58147		core		game	matched	src/game/core/memory.cpp
@@ -848,7 +848,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29756c	100	thumb	7	1457	1076	libraries	stlport	stlport	excluded	
 0x2975d0	284	thumb	7	64640		libraries	glitch	glitch	excluded	
 0x2976ec	856	thumb	7	59020		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
-0x297a44	5176	thumb	7	69173		rendering		game	pending	
+0x297a44	5176	thumb	7	69173		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x298e7c	28	thumb	7	46093		ui		game	matched	src/game/ui/GSBlockingTutorial.cpp
 0x298e98	28	thumb	7	47728		ui		game	matched	src/game/ui/GSBlockingTutorial.cpp
 0x298eb4	24	thumb	7	61153		ui		game	matched	src/game/ui/GSBlockingTutorial.cpp
@@ -2673,7 +2673,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2d41ac	476	thumb	7	5240	5060	rendering		game	pending	
 0x2d4388	60	thumb	7	53650		libraries	stlport	stlport	excluded	
 0x2d43c4	78	thumb	7	67033		libraries	stlport	stlport	excluded	
-0x2d4414	840	thumb	7	67319		rendering		game	pending	
+0x2d4414	840	thumb	7	67319		rendering		game	matched	src/game/rendering/CCustomBatchGridSceneNode.cpp
 0x2d475c	56	thumb	7	71074		libraries	stlport	stlport	excluded	
 0x2d4794	70	thumb	7	63496		libraries	stlport	stlport	excluded	
 0x2d47dc	12	thumb	7	67398		libraries	stlport	stlport	excluded	
@@ -3157,7 +3157,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e4db0	240	thumb	7	60096		missions		game	matched	src/game/missions/Mission.cpp
 0x2e4ea0	100	thumb	7	68374		missions		game	matched	src/game/missions/Mission.cpp
 0x2e4f04	84	thumb	7	47691		missions		game	matched	src/game/missions/Mission.cpp
-0x2e4f58	648	thumb	7	66626		missions		game	pending	
+0x2e4f58	648	thumb	7	66626		missions		game	matched	src/game/missions/Mission.cpp
 0x2e51e0	100	thumb	7	69725		missions		game	matched	src/game/missions/Mission.cpp
 0x2e5244	16	thumb	7	72130		missions		game	matched	src/game/missions/Mission.cpp
 0x2e5254	72	thumb	7	60337		missions		game	matched	src/game/missions/Mission.cpp
@@ -6278,7 +6278,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3148a8	38	thumb	7	55471		libraries	stlport	stlport	excluded	
 0x3148d0	288	thumb	7	55163		world		game	matched	src/game/characters/Character.cpp
 0x3149f0	360	thumb	7	69724		world		game	matched	src/game/characters/Character.cpp
-0x314b58	332	thumb	7	61087		world		game	pending	
+0x314b58	332	thumb	7	61087		world		game	matched	src/game/characters/Character.cpp
 0x314ca4	536	thumb	7	60003		characters		game	matched	src/game/characters/Character.cpp
 0x314ebc	772	thumb	7	50339		characters		game	matched	src/game/characters/Character.cpp
 0x3151c0	98	thumb	7	71845		characters		game	matched	src/game/characters/Character.cpp
@@ -7321,7 +7321,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x34c4ac	152	thumb	7	49912		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34c548	1208	thumb	7	46185		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34ca00	416	thumb	7	55441		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x34cba0	1222	thumb	7	62335		vehicles		game	pending	
+0x34cba0	1222	thumb	7	62335		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34d068	204	thumb	7	63893		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34d134	236	thumb	7	55074		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34d220	664	thumb	7	59378		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
@@ -8655,7 +8655,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3726c4	140	thumb	7	67704		ai		game	matched	src/game/core/DebugConsole.cpp
 0x372750	116	thumb	7	16990	16947	libraries	stlport	stlport	excluded	
 0x3727c4	2	thumb	7	16993	16947	libraries	stlport	stlport	excluded	
-0x3727c8	196	thumb	7	16995	16947	core		game	pending	
+0x3727c8	196	thumb	7	16995	16947	core		game	matched	src/game/core/DebugConsole.cpp
 0x37288c	368	thumb	7	53489		core		game	matched	src/game/core/DebugConsole.cpp
 0x3729fc	368	thumb	7	51350		core		game	matched	src/game/core/DebugConsole.cpp
 0x372b6c	44	thumb	7	47215		core		game	matched	src/game/core/DebugConsole.cpp
@@ -8673,7 +8673,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x372c2c	8	thumb	7	67777		app		game	matched	src/game/app/Android_app.cpp
 0x372c34	80	thumb	7	53619		app		game	matched	src/game/app/Android_app.cpp
 0x372c84	248	thumb	7	58294		app		game	matched	src/game/app/Android_app.cpp
-0x372d7c	148	thumb	7	68971		app		game	pending	
+0x372d7c	148	thumb	7	68971		app		game	matched	src/game/app/Android_app.cpp
 0x372e10	48	thumb	7	50604		app		game	matched	src/game/app/Android_app.cpp
 0x372e40	192	thumb	7	56700		app		game	matched	src/game/app/Android_app.cpp
 0x372f00	124	thumb	7	47914		app		game	matched	src/game/app/Android_app.cpp
