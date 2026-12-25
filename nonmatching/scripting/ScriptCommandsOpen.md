@@ -31,7 +31,7 @@ the first compare.
 
 Four more forms of ActorDriveBad::update were compiled (six in all, so the limit is reached). An
 inline `int getLevel() const { return level; }` on WantedLevelManager, used for the local `level`, gives
-the retail operand order of `wantedLevel < level` and is not in the patch yet. The other two places did
+the retail operand order of `wantedLevel < level`; it is in the patch since round 29. The other two places did
 not change with user locals for `target`, with `target` as `LevelObject*` and casts, or with an inline
 getter for `target` (which also turns the operands of a compare that was right). The dumps
 show why the copies are missing: GCC gives the loaded `target` and the PRE phi of its reload one
@@ -76,7 +76,7 @@ allows named objects as parts of a shared `.rodata`.
 |---|---|---|
 | UpdateCheckpoint | 5 of 6 | the five forms listed above; the ledger had no row |
 | StoryWaitEscape::hasEscapedFrom | 6 of 6 | five in StoryWaitEscapeHasEscapedFrom.md, and the `Vector3` form in the patch |
-| ActorDriveBad::update | 6 of 6 | see above |
+| ActorDriveBad::update | 7 | see above, and round 29 at the end |
 | Dialog::update | at least 5 | not established |
 
 No new form was compiled for the functions whose count is not established or is at the limit.
@@ -155,3 +155,18 @@ Update 2026-12-25: `ActorSetWeapon::setWeapon` and `Dialog::update` have been ma
 
 Update 2026-12-25: `RaceStart::update` has been matched and is no longer in the patch. See
 `docs/matches/RaceStart-update-research.md`.
+
+## ActorDriveBad::update: round 29 (r29-w7), 7 attempts in total
+
+One form was compiled: the `getLevel()` getter together with a separate user local for each of the four loads (`last`, `car`,
+`crashed`, `moving`). It has 880 bytes against 884, with 560 differing bytes, all of them from the two missing copies (0x22 and
+0x148) and the offsets after them. The operand order of `wantedLevel < level` is right. The patch has the getter without the
+locals. That combination was compiled in an earlier round, but not again after this edit.
+
+Why the locals do not help, from the dumps: PRE gives `car` and `moving` the value of its own phi, and these two variables are
+then propagated away. In the `uncprop` dump the phi has the variable of its remaining user argument (`last`, `crashed`), so the load
+and the phi are one variable again. Retail takes `vehicle` as the phi argument on the equal edge. A likely reason, not checked in a
+dump: the dominator pass puts `vehicle` there, and `uncprop` undoes it only when the old argument has the same variable as the phi.
+Separate variables would then explain both missing copies. The variables stay apart only when their types are
+incompatible or when both are user variables, so the phi would have to be tied to another user variable, for example through a later merge.
+No natural form with that property was found.

@@ -12,7 +12,7 @@ credit is claimed.
 to the current file as it is. Merge the declarations first. The unit now has `-finline-limit=72`,
 and `SampleAndSave` is exact with it.
 
-Attempts: 11 (6 before round 29, 5 in round 29, see the end).
+Attempts: 12 (6 before round 29, 6 in round 29, see the end).
 
 What agrees with retail in the sixth form:
 - the stack frame, all block, iterator and tag slots;
@@ -51,7 +51,7 @@ extra, as in `tu-achievements`.
 
 Free recheck 2026-12-25 (not counted): `SaveGameLoadAndApply.patch` in today's `SaveGame.cpp`: 2640/2652, 1884 differing bytes.
 
-## Round 29 (r29-w7): five new forms, 11 attempts in total
+## Round 29 (r29-w7): six new forms, 12 attempts in total
 
 All forms start from form 6. None is better, so the patch is unchanged.
 
@@ -62,10 +62,11 @@ All forms start from form 6. None is better, so the patch is unchanged.
 | 9 | `while (loaded && !finished) { if (!PeekBlock(next)) break; ... }`, bool returns | 2568/2652 | 1910 |
 | 10 | `while (!finished && PeekBlock(next)) { ... if (!loaded) break; }`, bool returns | 2580/2652 | 1950 |
 | 11 | `while (loaded && PeekBlock(next))`, `goto` for ENDX, `int` returns | 2620/2652 | 1958 |
+| 12 | as 8, with `int` returns | 2600/2652 | 1973 |
 
 What the dumps show:
 
-- The `int` returns do not change the code of form 6. `loaded` is one pseudo register up to the allocator there. The two copies
+- The `int` returns do not change the size or the number of differing bytes of forms 6 and 8. `loaded` is one pseudo register up to the allocator there. The two copies
   (r5 outside, r6 inside) come from the allocator, which colours the loop as its own region. Outside the loop it already gives
   retail's registers: `loaded` r5, block pointer r6, `this` r7. Inside the loop `loaded` is pushed as a potential spill
   (priority 3288), so the block pointer is coloured first and takes r5.
@@ -77,5 +78,4 @@ What the dumps show:
 - In forms 10 and 11 the exit block comes directly after PeekBlock. Both edges have 50% there, and GCC takes the target with the
   lower frequency. In form 6 the exit block has a stale high frequency, which gives retail's order.
 
-Next visit: the loop needs the block order of form 6 and the priorities of form 8. Form 8 with `int` returns has not been
-compiled.
+Next visit: the loop needs the block order of form 6 and the priorities of form 8. No form with both is known.

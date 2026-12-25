@@ -85,7 +85,16 @@
  };
  
  class AIController {
-@@ -906,6 +920,11 @@
+@@ -785,6 +799,8 @@
+     void restoreWantedLevel();
+     void storeWantedLevel();
+     void unlock();
++
++    int getLevel() const { return level; }
+ 
+     int unknown00;
+     int level;                              // +4
+@@ -906,6 +922,11 @@
      bool playing;                           // +96, name provisional
  };
  
@@ -97,7 +106,7 @@
  class CHudManager {
  public:
      static CHudManager* s_hudManager;
-@@ -921,6 +940,8 @@
+@@ -921,6 +942,8 @@
  
      unsigned char unknown00[116];
      Radio* radio;                           // +116, name provisional
@@ -106,7 +115,7 @@
  };
  
  class MenuState {
-@@ -1140,6 +1161,22 @@
+@@ -1140,6 +1163,22 @@
  enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
  }
  
@@ -129,7 +138,7 @@
  class ScriptManager {
  public:
      enum State {
-@@ -1156,6 +1193,10 @@
+@@ -1156,6 +1195,10 @@
      static bool s_useSnipingTransition;
  
      void WaitForStreaming(bool wait);
@@ -140,7 +149,7 @@
      void addRandomAnimation(Character* character, int animation, int weight);
      int areBlockingCommandsSkipped() const;
      bool canSkipDialog() const;
-@@ -6886,6 +6927,114 @@
+@@ -6886,6 +6929,114 @@
  
  ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>(owner)
  {
@@ -225,7 +234,7 @@
 +    } else if (slideTotal > 0.0f) {
 +        slideTotal = 0.0f;
 +    }
-+    int level = WantedLevelManager::getInstance()->level;
++    int level = WantedLevelManager::getInstance()->getLevel();
 +    if (level != 0) {
 +        float points = (elapsed * 10) / 1000.0f;
 +        if (points > 0.0f) {
@@ -255,7 +264,7 @@
  }
  
  void ActorDriveBad::setup()
-@@ -9847,6 +9996,20 @@
+@@ -9847,6 +9998,20 @@
  {
  }
  
@@ -276,7 +285,7 @@
  void StoryWaitEscape::setup()
  {
  }
-@@ -9971,6 +10134,75 @@
+@@ -9971,6 +10136,75 @@
      Player::s_player->teleportTo(object);
      ScriptManager::getInstance()->objectiveText = -1;
      CHudManager::displayOnMinimap(object, false, true);
