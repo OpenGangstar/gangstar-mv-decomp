@@ -76,3 +76,34 @@ shared return. In attempt 10 each has its own return and its own register.
 
 Next (not compiled): the body of attempt 10 inside the nested `if`s of attempt 9. Needed is a main path that is preferred over the shared return
 at the test of the result, without a rise of its frequency. Attempts so far: 12.
+
+## Round 30 (r30-w1): attempts 13 to 16, one block out of place
+
+The saved source is now attempt 14: 728 bytes against 732, 115 different. Every instruction, register and stack slot agrees with retail
+except for one block of four bytes (`mov r4, sl; b`, 0x2c4). Retail has it at the very end, behind the arithmetic; ours has it at 0x15e. The other
+differing bytes are branch and literal pool distances that follow from it (two short branches at 0xf0 and 0x106 become `bne` over `b`).
+
+| Attempt | Form | Bytes | Different |
+|---|---|---|---|
+| 13 | attempt 10, but one `current` pointer for both records and one shared return for both empty cases, inside the first test, reached by `goto` from the second | 728 | 121 |
+| **14** | the same with the shared return inside the second test and the `goto` in the first | 728 | 115 |
+| 15 | as 14, the `maxHeight` test in an inline bool helper: operands of two compares exchanged, same block order | 728 | 117 |
+| 16 | as 14, the plane test written as three comparisons instead of `operator!=`: other block order | 748 | 440 |
+
+**Why the shared return works.** The early-return prediction (61% against) applies to every edge into a block that only leads to the return block, unless that
+block stands directly in front of it. With nested `if`s the shared return stands there, so the test of the result was 50 to 50 (attempts 8 and 9).
+Inside one of the tests it is predicted on both edges. An `||` condition goes through a bool temporary first, and its second operand
+stays at 50 to 50. The difference between 13 and 14 is only the turn in which reload hands out r2 and r3.
+
+**What the last block needs (derived from the bbro dump).** Cold blocks are laid out in the order in which their traces are found. In ours the block has frequency
+2844, the arithmetic 948, so the block comes first. The arithmetic would be found first if the test of `unknown200` ended a trace in the second round. That
+needs at least 2000 for that test, so a main path of at least 4000 (ours 3792), with the arithmetic itself still below 2000. The main path is
+0.62 (surface test: early return, unequal constant, call) times 0.61 (result test). Without the call heuristic on the surface test it would be 0.80 times 0.61 =
+4885, which fits. The heuristic cancels out if the shared return block also contains a call when the probabilities are set, for example a small function that is
+inlined later. That function was not found; a getter that returns the position by value is inlined early (checked with an unrelated snippet).
+
+The sister game's matched version of this function (gangstar-wch, `PhysicAttributes::GetHeight(const vector3d&, int, bool)`) has `__builtin_expect` on the
+same surface test, so the test is also more probable there than the plain source gives. By the same calculation it would give 0.99 times 0.61, which also fits. It was
+not compiled here, because no Miami note establishes `__builtin_expect` for this function.
+
+Attempts so far: 16 (4 in this visit).

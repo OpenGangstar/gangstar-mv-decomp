@@ -1,6 +1,5 @@
-// Inactive research source; see PhysicGetHeightClamped.md. Uses the class views of
+// Inactive research source (attempt 14); see PhysicGetHeightClamped.md. Uses the class views of
 // src/game/world/PhysicAttributes.cpp plus the vector operator listed in the note.
-
 
 template <class T> static inline const T& max_(const T& a, const T& b) { return a > b ? a : b; }
 
@@ -13,14 +12,18 @@ float PhysicAttributes::GetHeight(const vector3df& position, float range, int sl
     if (m_infos[slot].position.Z == 999999.0f)
         m_infos[slot].position = position;
     m_infos[slot].active = false;
-    if (m_infos[slot].surface == kNoSurface)
-        return m_infos[slot].position.Z;
+    PhysicInfo* current = &m_infos[slot];
+    float height;
+    if (current->surface == kNoSurface)
+        goto unchanged;
     s_currentUsed += 4;
-    float height = GetHeight(slot, position, true, exact);
-    PhysicInfo& current = m_infos[slot];
-    if (height == 999999.0f)
-        return current.position.Z;
-    current.position = position;
+    height = GetHeight(slot, position, true, exact);
+    current = &m_infos[slot];
+    if (height == 999999.0f) {
+    unchanged:
+        return current->position.Z;
+    }
+    current->position = position;
     const PhysicInfo& info = m_infos[slot];
     if (info.planeNormal != vector3df(0.0f, 0.0f, 0.0f)) {
         float ground;
