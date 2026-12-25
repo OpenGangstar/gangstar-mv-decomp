@@ -1,5 +1,41 @@
 # RenderFX::UpdateCursor
 
+## Update 2026-12-26 (r45-w7): artificial source removed, still exact
+
+Five changed forms were compiled, with dumps, and compared with the matched object section by section. The landed form is C4. The linked unit
+`tu-menufx` is exact with it (136 symbols).
+
+| Form | Change to the matched source | Result |
+| --- | --- | --- |
+| C1 | Guard as two late helpers without `trace` (`isActive` calls `canTakeInput`), literal scales | block order of the guard wrong, 2412 bytes; event 10 compare turned round |
+| C2 | No `testCursor`, literal scales, `smart_ptr` for `CursorReference` (its destructor reads the pointer into a local) | `UpdateCursor` exact, `UpdateInput` changed |
+| C3 | No `testCursor`, literal scales, `CursorReference` kept | only the event 10 compare is turned round |
+| C4 | As C2 with the unchanged `smart_ptr`; the reference in `UpdateInput` is a `smart_ptr<const character>` | whole unit exact |
+| C5 | As C4, `matrix` as `float m_[2][3]`, `\|\|` in the hover test | only `UpdateCursor` changed, 2396 bytes, both changes visible |
+
+Removed:
+
+- **`testCursor`.** `isActive` contains a call and its template is `extern`, so GCC inlines it late without the function pointer.
+- **The scales read from the matrix.** They only added two released SSA names (44 and 45) in front of the ones that PRE takes for `second` and `first`.
+  With `smart_ptr` the late inlined destructors give such names too, `second` gets 634 and `first` 427 (C4), and the literals 1.0f are exact.
+- **`CursorReference`.** `UpdateCursor` is exact with the ordinary `smart_ptr<character>`. The cause was only in `UpdateInput`: the early inliner
+  adds 2 instructions for each destructor call in the unit and saves about 14 for the function itself. `~Controller` has 5 calls, `UpdateInput` 2 and `UpdateCursor` 4,
+  which is too many. `UpdateInput` now has its own instantiation, `smart_ptr<const character>`. This is inferred too, but it needs no class of its own.
+
+Still needed:
+
+- **`trace` and `CursorTrace`.** The block simulator gives retail's order only if the way on after the test of `enabled` has 39 to 49 percent
+  (29, 50, 55, 61 and 71 percent fail, with several estimates for the later tests). One `if` in the function gives 50 percent, and so does an ordinary inline member,
+  because GCC inlines it before it estimates the branches (seen in C1, where both helpers were inlined early). An early return alone gives 61 and
+  a call alone 29. Only both together, in a helper that is inlined late, give 39. A second helper in place of the empty `trace` is too small to be inlined late.
+- **`|` in the hover test.** With `||` a third test of `ignoresHover` stays (`cmp r1, #0`), as in form 32. Without the second use of `ignoresHover` the inverted bit is folded (form 31, not repeated).
+- **Rows of `matrix` as structs.** With `float[2][3]` the loads and stores of the first matrix and of `inverse` are scheduled differently
+  (+0x9a to +0xa0, +0xb4, +0xe8, +0x122, +0x484, +0x4b8). No other function of the unit depends on it.
+- **`isDown`.** Not tested again.
+
+A lead that was not followed: retail probably had `smart_ptr<character>` in `UpdateInput` as well. Then its destructor is inlined late there, the frequencies rise
+(the block with the weights has 278 instead of 195), and the named bools of the matched `UpdateInput`, which are inferred, may be the wrong model.
+
 ## Update 2026-12-26 (r44-w6): matched
 
 The function (0x3b403c, 2392 bytes) is selected in `tu-menufx` and exact in the linked unit, with attempt 48 (6 in this visit).

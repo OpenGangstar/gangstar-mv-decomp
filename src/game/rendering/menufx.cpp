@@ -2648,7 +2648,9 @@ void RenderFX::UpdateInput(int buttons, int index)
     gameswf::character* focused = controllers[index].first.get();
     if (!focused)
         return;
-    gameswf::smart_ptr<gameswf::character> current(focused);
+    // Inferred: the const. It gives this reference an instantiation of its own. With smart_ptr<character> GCC counts its
+    // destructor calls together with those of UpdateCursor and ~Controller, and no longer inlines the destructor here in the early pass.
+    gameswf::smart_ptr<const gameswf::character> current(focused);
     if (!buttons)
         return;
     gameswf::character* clicked = controllers[index].fourth.get();
@@ -2660,9 +2662,9 @@ void RenderFX::UpdateInput(int buttons, int index)
     event.payload.x = 0.0f;
     event.payload.z = 0.0f;
     event.payload.unknown24 = 0;
-    event.character = current.get();
+    event.character = focused;
     event.type = 3;
-    event.characterName = current->m_name.c_str();
+    event.characterName = focused->m_name.c_str();
     event.characterPath[0] = 0;
     event.consumed = false;
     event.payload.unknown28 = buttons;
@@ -2675,7 +2677,7 @@ void RenderFX::UpdateInput(int buttons, int index)
     float originX, originY;
     // Built in place, as in GetLocalPosition: the order of the loads below depends on it.
     unsigned int storage[6];
-    const gameswf::matrix& world = *new (storage) gameswf::matrix(current->get_world_matrix());
+    const gameswf::matrix& world = *new (storage) gameswf::matrix(focused->get_world_matrix());
     originX = world.m_[0].v[2];
     originY = world.m_[1].v[2];
     const bool horizontal = (buttons & 12) != 0;
@@ -2743,32 +2745,10 @@ void RenderFX::UpdateInput(int buttons, int index)
     }
     bool pressedAction = (buttons & 16) != 0;
     if (pressedAction && listener && !(inputBehavior & 0x40)) {
-        PlayAnim(current.get(), clickedAnimation, 0);
-        controllers[index].fourth.set_ref(current.get());
+        PlayAnim(focused, clickedAnimation, 0);
+        controllers[index].fourth.set_ref(focused);
     }
 }
-
-// Inferred: the references of UpdateCursor have a type of their own. With smart_ptr<character> GCC counts their
-// destructor calls together with those of UpdateInput, and no longer inlines the destructor there in the early pass.
-template <class T>
-class CursorReference {
-public:
-    CursorReference(T* value) : m_ptr(value)
-    {
-        if (m_ptr)
-            ((const gameswf::ref_counted*)m_ptr)->add_ref();
-    }
-    ~CursorReference()
-    {
-        if (m_ptr)
-            ((gameswf::ref_counted*)m_ptr)->drop_ref();
-    }
-    T* get() const { return m_ptr; }
-    T* operator->() const { return m_ptr; }
-
-private:
-    T* m_ptr;
-};
 
 // Starts a cursor event for a character with an empty payload.
 static inline void beginEvent(RenderFX::Event& event, gameswf::character* character, unsigned int type)
@@ -2785,7 +2765,7 @@ static inline void beginEvent(RenderFX::Event& event, gameswf::character* charac
     event.consumed = false;
 }
 
-// Inferred: trace, CursorTrace and testCursor. They follow only from the branch estimates that retail's block order needs; retail holds no
+// Inferred: trace and CursorTrace. They follow only from the branch estimates that retail's block order needs; retail holds no
 // trace of these names. GCC inlines the empty function after it has estimated the branches,
 // so a call leaves no code but makes its branch less likely.
 static inline void trace(void (*event)())
@@ -2809,11 +2789,6 @@ struct CursorTrace {
     }
 };
 extern template struct CursorTrace<int>;
-
-static inline bool testCursor(bool (*test)(const RenderFX*, int), const RenderFX* movie, int index)
-{
-    return test(movie, index);
-}
 
 // Inferred: with plain operands GCC joins the three button flags of UpdateCursor without branches.
 static inline bool isDown(int buttons)
@@ -2845,26 +2820,22 @@ void RenderFX::UpdateCursor(Cursor& cursor, int index)
     if (controllers[index].third.get()) {
         gameswf::matrix matrix;
         matrix.concatenate_translation(x * 20.0f, y * 20.0f);
-        // Inferred: both scales are the 1.0 of the identity matrix, and GCC folds them to that constant.
-        // With literals the calls are the same, but the event 10 test below compares its operands the
-        // other way round, because GCC 4.4 orders them by the numbers of its temporaries. This form was
-        // chosen for that effect only and is no evidence of the original source.
-        matrix.set_scale_rotation(matrix.m_[0].v[0], matrix.m_[1].v[1], cursor.rotation);
+        matrix.set_scale_rotation(1.0f, 1.0f, cursor.rotation);
         controllers[index].third->set_matrix(matrix);
     }
 
-    if (testCursor(CursorTrace<int>::isActive, this, index)) {
+    if (CursorTrace<int>::isActive(this, index)) {
         root->notify_mouse_state(static_cast<int>(x), static_cast<int>(y), 0);
 
         const bool pressed = isDown(cursor.buttons) && !isDown(lastButtons);
         const bool released = !isDown(cursor.buttons) && isDown(lastButtons);
         const bool moved = isDown(cursor.buttons) && (cursor.x != lastX || cursor.y != lastY);
 
-        CursorReference<gameswf::character> target((inputBehavior & 4)
-            ? CursorReference<gameswf::character>(root->m_flash_root)
-            : CursorReference<gameswf::character>(context));
-        CursorReference<gameswf::character> hit(target->get_topmost_mouse_entity(x * 20.0f, y * 20.0f));
-        CursorReference<gameswf::character> previous(controllers[index].first.get());
+        gameswf::smart_ptr<gameswf::character> target((inputBehavior & 4)
+            ? gameswf::smart_ptr<gameswf::character>(root->m_flash_root)
+            : gameswf::smart_ptr<gameswf::character>(context));
+        gameswf::smart_ptr<gameswf::character> hit(target->get_topmost_mouse_entity(x * 20.0f, y * 20.0f));
+        gameswf::smart_ptr<gameswf::character> previous(controllers[index].first.get());
 
         if (!controllers[index].fifth.get()) {
             const int behavior = inputBehavior;
@@ -2938,7 +2909,7 @@ void RenderFX::UpdateCursor(Cursor& cursor, int index)
         }
         controllers[index].second.set_ref(hit.get());
 
-        CursorReference<gameswf::character> focus(controllers[index].first.get());
+        gameswf::smart_ptr<gameswf::character> focus(controllers[index].first.get());
         if (focus.get() && CanHandleMouseEvent(focus.get())) {
             const gameswf::point input(x * 20.0f, y * 20.0f);
             gameswf::point point;
