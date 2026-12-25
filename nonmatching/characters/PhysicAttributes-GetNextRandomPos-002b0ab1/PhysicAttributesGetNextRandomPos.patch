@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..a053bff2 100644
+index 9579b91f..18fe52e1 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -1156,8 +1156,17 @@ public:
+@@ -1302,8 +1302,17 @@ public:
      bool active;               // +52
      vector3df position;        // +56: Z (+64) is the 999999 height sentinel
      vector3df lastPosition;    // +68
@@ -22,7 +22,7 @@ index 462a9866..a053bff2 100644
      b2Body* bodies[12];        // +92
      bool onGround;             // +140
      bool wasOnGround;          // +141
-@@ -1242,6 +1251,7 @@ public:
+@@ -1388,6 +1397,7 @@ public:
      void SetHeightAttributes(const vector3df& position, PhysicInfo& info);
      float GetHeight(const vector3df& position, float range, int slot, bool exact);
      float GetHeightFrom(int source, float range, const vector3df& position, int slot);
@@ -30,7 +30,7 @@ index 462a9866..a053bff2 100644
      void AddDynamicCollisionShapes(unsigned short key);
      void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
                              unsigned short a, unsigned short b, unsigned short c);
-@@ -1805,11 +1815,11 @@ inline void PhysicInfo::Reset(b2World* world)
+@@ -1952,11 +1962,11 @@ inline void PhysicInfo::Reset(b2World* world)
      normal = vector3df(0, 0, 0);
      active = false;
      lastPosition = vector3df(0, 0, 0);
@@ -47,7 +47,7 @@ index 462a9866..a053bff2 100644
      onGround = true;
      wasOnGround = true;
      minHeight = -999999.0f;
-@@ -2872,9 +2882,9 @@ float PhysicAttributes::GetHeightFrom(int source, float range, const vector3df&
+@@ -3339,9 +3349,9 @@ float PhysicAttributes::GetHeightFrom(int source, float range, const vector3df&
          m_infos[slot].vertex0 = m_infos[source].vertex0;
          m_infos[slot].vertex1 = m_infos[source].vertex1;
          m_infos[slot].vertex2 = m_infos[source].vertex2;
@@ -60,7 +60,7 @@ index 462a9866..a053bff2 100644
          m_infos[slot].position = m_infos[source].position;
          m_infos[slot].minHeight = m_infos[source].minHeight;
          m_infos[slot].maxHeight = m_infos[source].maxHeight;
-@@ -3052,6 +3062,168 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -3519,6 +3529,165 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  
@@ -90,14 +90,6 @@ index 462a9866..a053bff2 100644
 +    if (((flags >> 2) & 3) == edge + 1)
 +        return true;
 +    return false;
-+}
-+
-+// The same test with the edge number evaluated before the table load.
-+static inline bool isWrongWayAt(int edge, unsigned char* const* table, unsigned int region, unsigned int triangle)
-+{
-+    if (edge + 1 == (table[region][triangle] & 3))
-+        return true;
-+    return edge + 1 == ((table[region][triangle] >> 2) & 3);
 +}
 +
 +// Next waypoint of a walker (mode 0) or a vehicle (mode 1). The record keeps the triangle and the
@@ -166,7 +158,12 @@ index 462a9866..a053bff2 100644
 +            continue;
 +        }
 +        if (mode == 1) {
-+            if (isWrongWayAt(i, s_neighborsWrongWay, info.pathRegion, triangle))
++            if (i + 1 == (s_neighborsWrongWay[info.pathRegion][triangle] & 3))
++                continue;
++            if (i + 1 == ((s_neighborsWrongWay[info.pathRegion][triangle] >> 2) & 3))
++                continue;
++            // Inferred: the repeated test leaves no code, but it sets retail's block frequencies.
++            if (next == previous)
 +                continue;
 +        }
 +        chosen = i;
@@ -190,7 +187,7 @@ index 462a9866..a053bff2 100644
 +            == ((s_neighborsWrongWay[info.pathRegion][(unsigned short)(info.pathSurface / 3)] >> 4) & 3)) {
 +        const unsigned int oldSurface = info.pathSurface;
 +        const unsigned short oldRegion = info.pathRegion;
-+        const unsigned short triangle = oldSurface / 3;
++        const unsigned short triangle = info.pathSurface / 3;
 +        info.pathSurface = (s_neighbors[oldRegion][edge][triangle] & 0x1fff) * 3;
 +        info.pathRegion = s_neighbors[oldRegion][edge][triangle] >> 13;
 +        const unsigned short nextTriangle = info.pathSurface / 3;
@@ -229,7 +226,7 @@ index 462a9866..a053bff2 100644
  // Walks the heightmap from the current triangle along the vertical plane through the
  // segment. Returns the hit distance as a fraction of the segment length, or 1.
  float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
-@@ -3069,9 +3241,9 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
+@@ -3536,9 +3705,9 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
      info.vertex0 = m_infos->vertex0;
      info.vertex1 = m_infos->vertex1;
      info.vertex2 = m_infos->vertex2;
