@@ -113,3 +113,49 @@ the entry block (250 each) and one in the PVRTC block. Form 13 shows that changi
 the flag is possible for this file. It is no help for this function as long as `setDataDirty` is one inline member, because it is then too large.
 
 Next step: look for a form with one more use of `s_fileBuffer` in the pooled arm that disappears after register allocation. One attempt of this visit was not used.
+
+## Round 34 (2026-12-25, r34-w5): forms 14 to 16, 16 attempts in total, parked
+
+Form 10 was rebuilt unchanged with dumps and stays the best form (1380/1376, 115 of 625 lines differ in the aligned listing). Its 46 call targets agree
+with retail (`callees.py`).
+
+| Attempt | Form | Size | Aligned lines that differ | Result |
+|---|---|---|---|---|
+| 14 | no impossible test; `SColor white;` with an empty constructor declared before `file->drop()`, filled by an inline `set()` | 1364 | 395 | the label of the constructor does not change an estimate; the colour block and the GOT base move |
+| 15 | no impossible test; `int ready = 0; if (!busy && position++ >= delay) ready = 1; if (ready <= 0) {early return}` | 1368 | 461 | the early return has 36.7% in place of 61%; the pooled arm comes first |
+| 16 | as 15, but `int ready = 1; if (busy \|\| position++ < delay) ready = 0;` | 1368 | 446 | the same estimates and block order as 15; the entry test has retail's direction |
+
+What the IRA dump of form 10 shows. This is more exact than the table of round 33. The priority is the cost divided by the number of
+conflicts, and the value pushed last gets r7:
+
+| Value | Cost | Divisor | Priority |
+|---|---|---|---|
+| value of `gUseVRAMPooling` | 4432 | 9 | 492 |
+| address of `s_fileBuffer` in the PVRTC and ATC blocks | 4368 | 10 | 436 |
+| GOT offset of `gUsePvrtc` | 4656 | 11 | 423 |
+| GOT offset of `s_fileBuffer` | 5024 | 13 | 386 |
+
+Two independent conditions follow for retail's registers:
+
+1. The value of `gUseVRAMPooling` must fall below the address of `s_fileBuffer` (436). Either the PVRTC block becomes about 14% more frequent relative to
+   the block with the test, or the value gets two more conflicts (4432 / 11 = 403; one more gives 443, which is not enough).
+2. The GOT offset of `s_fileBuffer` must rise above that of `gUsePvrtc`. Form 13 fulfils this one (424 against 388), but not the first.
+
+Forms 15 and 16 were meant to change the first condition from the entry test. They scale the test block and the PVRTC block together (3898 to 4235 and 543
+to 614 before the entry is rescaled), so that ratio cannot be changed there. The entry condition is ruled out as the cause.
+
+Tools of the round 34 list that were checked against these two conditions:
+
+- entry condition (flags, joined `int`, `||` against `&&`, early return): scales both blocks alike, see above;
+- constructor labels: form 14, no effect on the estimates;
+- a different estimate for `gUseVRAMPooling`: excluded by the simulator in round 32, because it moves the whole pooled arm;
+- a higher estimate for `gUsePvrtc`: the PVRTC block would exceed the pooled `convert` block (565) and lose retail's cold order, unless `convert` rises too;
+- helpers inlined late: forms 7, 11 and 12;
+- redundant tests: forms 9, 10 and 13 set the order, not the registers;
+- case labels, index helpers, loop forms and `> 0` tests on an accessor: these places have none, the tests are on global `bool` values.
+
+Smaller differences that are separate from the two conditions: the operand order of the width and height bytes in the ATC block (0x4f4), the registers of the face and
+level counts in `setDataDirty` (0x3f2), one store order (0x39c), and the argument setup of the TGA `convert` call (0xa4 to 0xcc).
+
+Next step: find a source that raises the PVRTC block and the pooled `convert` block together by at least 14%, that is, an estimate of 33% or more in place of 29% for both
+`gUsePvrtc` tests, or a form that keeps two more values alive together with the value of `gUseVRAMPooling`.
