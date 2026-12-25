@@ -46828,6 +46828,10 @@
           "address": "0x2b98dd",
           "binding": "local"
         },
+        "_ZN4Cash13updateCounterEd": {
+          "kind": "code",
+          "address": "0x2b98f9"
+        },
         "_ZN4Cash6updateEd": {
           "kind": "code",
           "address": "0x2b9aad"
@@ -46898,11 +46902,6 @@
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
-        "_ZN4Cash13updateCounterEd": {
-          "address": "0x2b98f9",
-          "size": 436,
-          "sha256": "4c31ed3a935634b01adfb43c58b36fc8fd036b6c89acddb85c0625adb4db0218"
-        },
         "_ZNK10HudElement10resetAlphaEv": {
           "address": "0x2ba909",
           "size": 24,
@@ -46938,6 +46937,30 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_d2iz": {
+          "address": "0x27ee44",
+          "size": 12,
+          "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
+          "plt_got": "0x673f0c"
+        },
+        "__aeabi_ddiv": {
+          "address": "0x27e868",
+          "size": 12,
+          "sha256": "d796f0499948db2754f419330a345235615453057adbb0cddb84d83a335c541d",
+          "plt_got": "0x673d18"
+        },
+        "__aeabi_i2d": {
+          "address": "0x27f150",
+          "size": 12,
+          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
+          "plt_got": "0x674010"
+        },
+        "__aeabi_ui2d": {
+          "address": "0x27e4f0",
+          "size": 12,
+          "sha256": "625d904792e3e9f1adc9ab7a8d7ecee28d302d82812cea68a96b5c5a86beaec1",
+          "plt_got": "0x673bf0"
+        },
         "strlen": {
           "address": "0x27e490",
           "size": 12,
@@ -46946,6 +46969,9 @@
         }
       },
       "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
         },

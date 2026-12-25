@@ -1,4 +1,17 @@
-# Cash::updateCounter (nonmatching)
+# Cash::updateCounter (0x2b98f8, 436 bytes): research history
+
+## Update 2026-12-25: matched (attempt 9, r31-w3)
+
+`CHudManager::s_hudManager` is declared `static CHudManager* const`, and both `getColor` calls name it directly; the local `hud` of
+form 8 is gone. Everything else is form 8. The exact source is in `src/game/ui/Cash.cpp`, unit `tu-cash`.
+
+The rounds 24 to 30 excluded a constant pointer because retail loads the manager four times. That does not follow. The tree passes and
+gcse leave the loads alone, and only cse1 merges loads from read-only memory across a call, and only inside one extended
+basic block. The two `getColor` calls are in one such block; the other loads each follow a join. The load of the GOT slot, which is
+read-only in every form, is repeated at the same four places. The read-only load also costs the manager's register less, which
+settles the tie with the constant 184 the way retail has it.
+
+The older text below is kept as it was. The patch and the early-return source it names were removed; they are in Git history.
 
 - Symbol: `_ZN4Cash13updateCounterEd`, 0x2b98f8 (Thumb 0x2b98f9), 436 bytes. Uses the usual Thumb GOT flags (`gs-menu-state-dtors`).
 - Literal 0x74c is the `Player::money` offset. 0xbb8, 0x1194 and 0x5dc are the times 3000, 4500 and 1500, not GOT slots.
