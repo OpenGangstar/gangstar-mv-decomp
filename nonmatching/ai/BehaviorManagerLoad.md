@@ -28,3 +28,10 @@ In the allocator dump the GOT base (r156) has cost 13924 inside the first loop, 
 loop weigh 7094 (address of "Player") plus 6873 (the five stores, at 50% each), against 13745 for the uses of the name, which are cheap moves. The base would
 lose r7 only if each store had less than about 25%, but then the block order would change, because retail has the second store inline after its
 test, which needs 50%. So the cause is not in the branch probabilities. Nothing else was found.
+
+## Round 31 (r31-w4): reading only, no new form compiled (total still 6)
+
+The joined-condition helpers that matched other functions this round do not apply. Exactly one of the five stores runs for a known name, so their
+weights add up to nearly the loop frequency however the tests are predicted. The weight of the GOT base therefore hardly changes with the branch
+probabilities, and retail's block order still needs about 50% on the first two tests. The cause must lie in the weight of the name or in the way
+the allocator orders the two, and no source form for that was found.
