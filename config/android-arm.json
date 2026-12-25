@@ -72493,6 +72493,10 @@
           "kind": "code",
           "address": "0x315f1d"
         },
+        "_ZN9Character20collisionWithVehicleEP7VehicleN6glitch4core8vector3dIfEE": {
+          "address": "0x315f95",
+          "kind": "code"
+        },
         "_ZN9Character20setRandomDestinationEv": {
           "kind": "code",
           "address": "0x316359"
@@ -72932,6 +72936,11 @@
           "size": 60,
           "sha256": "b966287b45183fdce8f468580ffc958eb75eebc55ed2716ad29afefd881bdc57"
         },
+        "_ZN15CControlManager4lockEv": {
+          "address": "0x2c1121",
+          "size": 6,
+          "sha256": "b39fa8dd891d38293a6df9490a74944f5f976d110a67e7d5f6c7b9a7dff1a03d"
+        },
         "_ZN15FactionsManager10isFriendlyEii": {
           "address": "0x321d89",
           "size": 40,
@@ -73087,6 +73096,11 @@
           "size": 164,
           "sha256": "48a77b9d1f486aef86b5aaa5b4c2f300839cd85a569def24ace6b35e0a1db038"
         },
+        "_ZN18AchievementManager16recordRanOverPedEv": {
+          "address": "0x2cd4c5",
+          "size": 12,
+          "sha256": "98103f33a46cb8613261762026a44fe3ff5ef5841dc21f28a73e43841935e3c2"
+        },
         "_ZN18AchievementManager17recordFallToDeathEv": {
           "address": "0x2cd5c9",
           "size": 12,
@@ -73131,6 +73145,11 @@
           "address": "0x32a88d",
           "size": 188,
           "sha256": "2fc81a2c35366ed35c19c6b00f289c7be8ea2c3181e2d4261e9bb4e122de52b7"
+        },
+        "_ZN6Player14onObjectKilledEP11LevelObject": {
+          "address": "0x32a70d",
+          "size": 148,
+          "sha256": "53c7443148a329fdb5c50773fdf705b35fae6de2cd9c692e02833d924a9782e2"
         },
         "_ZN6Weapon14stopShootSoundEv": {
           "address": "0x2c6d59",
