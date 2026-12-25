@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 462a9866..4ce73d30 100644
+index 9579b91f..0d19b94b 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -470,6 +470,17 @@ public:
+@@ -472,6 +472,17 @@ public:
          if (start != 0)
              this->deallocate(start, endOfStorage - start);
      }
@@ -20,15 +20,15 @@ index 462a9866..4ce73d30 100644
      T* start;
      T* finish;
      T* endOfStorage;
-@@ -556,6 +567,7 @@ struct PhysicsBodyData {
+@@ -564,6 +575,7 @@ class b2Shape;
  class b2Body {
  public:
      void* GetUserData() const { return userData; }
 +    void SetUserData(void* data) { userData = data; }
      const b2XForm& GetXForm() const { return xf; }
-     void* vtable;
-     b2XForm xf;                     // +0x04
-@@ -1243,6 +1255,7 @@ public:
+     const b2Vec2& GetPosition() const { return xf.position; }
+     b2Vec2 GetLinearVelocity() const { return linearVelocity; }
+@@ -1389,6 +1401,7 @@ public:
      float GetHeight(const vector3df& position, float range, int slot, bool exact);
      float GetHeightFrom(int source, float range, const vector3df& position, int slot);
      void AddDynamicCollisionShapes(unsigned short key);
@@ -36,7 +36,7 @@ index 462a9866..4ce73d30 100644
      void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
                              unsigned short a, unsigned short b, unsigned short c);
      float IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
-@@ -3052,6 +3065,44 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+@@ -3519,6 +3532,44 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
      }
  }
  

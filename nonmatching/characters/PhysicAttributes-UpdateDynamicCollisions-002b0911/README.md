@@ -133,3 +133,20 @@ third corner (r6), counter (ip). In retail the counter gets r1. That happens if 
 the two copies of it around the call can be removed after reload, so retail need not have a second value for the call; the reading of rounds 31 and 32 is too narrow.
 The vertex is taken first because it also conflicts with r0. Next: a form in which the counter has as few free registers as the vertex, or the vertex as many as
 the counter. Attempts so far: 18.
+
+## Round 35 (r35-w6): attempt 19, parked, 19 in total
+
+Attempt 16 was rebuilt with dumps: 420 bytes, 80 different. The patch no longer applied to the unit and was adapted (same source, same result).
+
+- Attempt 19: as 16, but the index of the corner is a variable of the outer block and the call reads the table again with it: 416 bytes, 57 different, the
+  same differences as attempts 11 and 13. The second read is replaced by the loaded value, the counter gets ip as before, and
+  the shift is expanded at its use again.
+
+The sort that decides the order of the allocnos compares the number of available registers first and the frequency second. The vertex has one register less than the
+counter, because the call loads `this` into r0 while the vertex still waits for r1. No use of the counter can give it the same
+conflict: it is dead when the call is set up. So the call's argument must be a pseudo register of its own.
+One way that was not tried, because no natural source for it is known: a second read of the table after the loop that the tree passes do not recognise as the same
+value and that the RTL pass `cse1` turns into a copy.
+
+Tools of the round 35 list that were checked: they change block frequencies, inlining or SSA names. The difference left does not depend on any of these: the
+first criterion of the sort is the register count. By-value arguments and helpers for the call are removed by copy propagation before expansion.
