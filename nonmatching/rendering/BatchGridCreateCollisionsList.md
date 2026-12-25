@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 71 attempts (see the last section; attempts 68 to 71 are not better than attempt 65). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 77 attempts (see the last section; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -831,3 +831,56 @@ Two of the six attempts of this visit were used, seventy-three in total. The oth
 
 Next step: do not vary the construction of `p`, `q`, `r` or of the sides any more, and keep `transformVect(out, in)` with six calls. Look for a natural reason for a join at the end of the three arms (12 names; needed are 11 without zero stores, 12 with one more resolved flag, 20 with zero stores),
 or for another variable with PHIs in the search loop that is split before `quad.c`.
+
+## Round 49 (2026-12-26, r49-w1): attempts 74 to 77, no match, parked
+
+This visit asked whether 20 more released names in front of `quad.c` (11 without the zero stores of `p`, `q` and `r`) complete the function, and whether a join at the end of each of the three arms can supply them. Attempt 65 was rebuilt unchanged with dumps first (identical object, no attempt).
+All forms were compiled in the scratch copy with the limit 186. The unit in `src` is unchanged and no linked run was made. Attempt 65 stays the saved form.
+
+**Attempts 75, 76 and 77 are diagnostics and not candidates.** They add `^ x ^ x` pairs to the end test of the loop over `merged`. These cancel out and have no support in the listing. Their only purpose was to put a chosen number of names in front of `quad.c`. Do not move them to `src`, also not as steering source.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 65 | rebuilt unchanged | 4804 | 1531 | 0.936 / 0.980 | 159 / 72 |
+| 74 | attempt 73 with `int k` in the search loop, and in each arm a local `corner = 0xffff` that is set in the `if` and stored in `quad.d.index` behind it | 4908 | 2334 | 0.687 / 0.923 | 886 / 270 |
+| 75 | diagnostic: attempt 65 with twenty `^ k` in the loop test | 4840 | 2638 | 0.808 / 0.964 | 493 / 137 |
+| 76 | diagnostic: attempt 73 with `int k` and eight XORs with conversions | 4816 | 1488 | 0.936 / 0.978 | 165 / 82 |
+| 77 | diagnostic: attempt 76 with `unsigned int k` | 4812 | 1359 | 0.950 / 0.981 | 136 / 72 |
+
+The size of attempt 75 equals retail's by accident; its code is further away.
+
+**Predicted and actual.** V, S and P are the counts of round 47.
+
+| attempt | V, S, P | predicted | actual |
+|---|---|---|---|
+| 74 | 7, 21, 17 | `c` starts 10 names later, retail's block order holds if the failing edges are threaded past the test of `d.index` | The names were as predicted. The edges are not threaded, so the code prediction was wrong. |
+| 75 | 7, 30, 17 | `c` starts 20 names later and all 13 conditions hold | Wrong. Pass 070 did not copy the loop header (the 20 XORs appear once behind it, not twice), so its names were not taken. Four conditions fail. The likely reason is GCC's limit on the size of a copied header. |
+| 76 | 7, 21, 17 | `c` starts 11 names later and all 13 conditions hold | Wrong by a few names. The condition `L.Y>H.Y` fails. |
+| 77 | 7, 21, 17 | the same as 76, corrected for `int k` | Right: the names of `c` and `b` are the calculated ones, shifted by 12 because the numbering changed, and all 13 conditions hold. The code still does not match. |
+
+Block order: a simulation before the compile was made for attempt 74 only, with changed frequencies on the graph of attempt 65. For 75 to 77 none was made in advance; it was only assumed that the graph stays that of the base. The simulator reproduces the real order of all four forms from their own dumps.
+
+**The 13 conditions are necessary at best, and not sufficient.** This is the main result. Attempt 77 meets every one of them with the names read from its own dump of pass 073, yet 136 lines differ (72 when registers and slots are masked, as many as in attempt 65).
+A natural form that reaches 11 or 20 names would therefore not have to match either. The following stays different in 77:
+
+- The copies at 0xa40 to 0xa78, 0xb78 to 0xba4 and 0xd62 to 0xd8e still have other registers and another order.
+- `sl` and `r8` are exchanged at 0x5e6 and 0x10d8, as in attempt 65.
+- The store order of the shorts at 0x1064 is unchanged.
+- The ends of the two `push_back` for `vertexIndices` are still merged. Retail keeps the second one at 0x1230 to 0x1256.
+- The overflow path still calls the stand-in helper in place of retail's clone.
+
+One limit of this result: 77 has no zero stores for `p`, `q` and `r`, and its additions could disturb something else. It does not show that the target of 20 names with the zero stores is wrong, because attempt 75 missed that target.
+
+**The join at the end of the arms is closed for values stored there.** 063t (mergephi2) is the last pass that merges such blocks. By that point the join has to hold a statement, or a PHI result with several uses, to survive. End labels of inlined functions and constructors do not keep it, so `quad.setCorner(...)`, `break` and `continue` add nothing (from the pass order and the dumps, not compiled).
+If the join survives with a PHI of `d.index`, it stays in the code: in attempt 74 the test of `d.index` in 129t still has the three joins as predecessors. Retail goes from a failed coplanarity test straight to the latch at 0x2d2192.
+A dead statement at the join, removed by 065, would cost one released name and leave three per arm. It was not compiled.
+
+Other forms were judged by calculation only:
+
+- Three sequential `if (!found && ...)` are at least one name short by a hand count and raise the arm frequencies as attempt 71 did.
+- A corner struct returned by value from a helper breaks the condition on V + t or orders the temporaries behind `b`.
+- For the member order, only `c` before `b` with Z, Y, X, index meets the conditions at 20 and at 11 in a natural way.
+
+Four of the six attempts of this visit were used, seventy-seven in total. The unit is not exact: this function still differs in 159 lines in the saved form.
+
+Next step: do not search for more names as a goal of its own. First explain a difference that is the same in attempts 65 and 77, for example the exchange of `sl` and `r8` at 0x5e6, from the allocator's dump (178r.ira), and derive further conditions from it. Extend the 13 conditions so that they reject attempt 77 before they are used to screen another form.
