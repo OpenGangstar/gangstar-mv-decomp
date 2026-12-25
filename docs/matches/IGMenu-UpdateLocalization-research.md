@@ -1,5 +1,22 @@
 # Widgets::IGMenu::UpdateLocalization research
 
+## Update 2026-12-25: matched
+
+The function is byte-exact in `src/game/ui/menus/MenuWidget.cpp` (unit `tu-menu-widget`), after 1 more attempt (7 in all).
+The body is the saved form without a change. Only the place of the definition in the file matters.
+
+- In the loop, `this` and the GOT base have the same allocation cost, so the register allocator takes the one with the
+  lower pseudo register number first. Retail needs `this` to have the lower number.
+- The induction variable pass (`ivopts`) works out its symbol costs once per translation unit, in the first function with
+  a loop that is compiled. This creates the GOT register before the body is expanded. At its address order,
+  `IGMenu::UpdateLocalization` was that first function: GOT register 135, `this` 185. In all other functions of the unit
+  `this` comes first.
+- Within a group of functions GCC 4.4 compiles in reverse order of definition. With the definition before that of
+  `MapLegend::UpdateLocalization`, that function is the first one and stays exact, and this one becomes exact.
+- The definition is therefore not at retail address order in the source. The comment there gives the reason.
+
+The history below is unchanged.
+
 Inactive source for `_ZN7Widgets6IGMenu18UpdateLocalizationEv` (0x35f3a5, 260 bytes). No credit.
 
 Build: generic GOT mode (`miami_got_generic_v1`), with `-fstack-protector` and `-fno-rtti`.

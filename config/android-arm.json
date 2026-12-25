@@ -14046,6 +14046,10 @@
           "address": "0x35e285",
           "binding": "local"
         },
+        "_ZN7Widgets6IGMenu18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x35f3a5"
+        },
         "_ZN7Widgets7Mission18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x36181d"
@@ -15805,6 +15809,16 @@
           "address": "0x5c4c48",
           "size": 8,
           "sha256": "fde546f4fb90e942a835952c267f8b5cdebc8a2f5d3625ef7eb83c7337920693"
+        },
+        ".rodata._ZL15igMenuTitleText": {
+          "address": "0x5c357c",
+          "size": 28,
+          "sha256": "39e63c7117ebdff5219a785862393e0c1b2c1034e025ab1e01d446776cd9743e"
+        },
+        ".rodata._ZL22igMenuButtonTextFormat": {
+          "address": "0x5c3fa0",
+          "size": 44,
+          "sha256": "22fe3e76a763a9438f6b7b9575d74a4249fd56b0c3906237f2fba03aa2095d61"
         }
       },
       "tu": {
