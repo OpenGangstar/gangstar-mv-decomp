@@ -393,3 +393,11 @@ What retail needs in one form: `value == 1` taken with 28% (block frequency 54; 
   The second tests must keep 45: with 50 (78.3%) in these cases the order gets worse (222 of 308 blocks), so an `if (a && b && c) value = 1; else value = 0;` form is ruled out.
   In case 22 one change is enough if the `isGun()` block has about 19 or more, because its failing edge then also raises the zero block to 33.
 - The early return estimate applies only to an edge that goes directly to the join, not to an arm that computes the result with a call.
+
+### Round 30: `getClosestVehicleFrom`, `Update` and `pollForCover` (r30-w2, 0 attempts)
+
+- `getClosestVehicleFrom` (total still 6): the saved form was rebuilt unchanged (600 / 588, 441 differing). `if (closest)` after the loop is estimated at 78.3% (pointer test, call and early return
+  together) and has 86% (705 of 819) after the threading of the path without any object. For retail's return directly after the loop it must be about 45% or less before the threading. 39% would do
+  (call and early return without the pointer estimate), but retail compares the vehicle itself with 0, so a separate flag does not fit. No form follows.
+- `Update` (total still 5): only the saved source and the notes were read. At least six separate block or register differences are left. The `coverLocked` arm keeps 29% as `&&` and as nested tests.
+- `pollForCover` (total still 6): not opened beyond the notes.
