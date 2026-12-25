@@ -112,7 +112,7 @@ as two separate tests (`if (x) ... if (!x) ...`) is threaded to the same code bu
 
 ## Round 33 (r33-w6; 6 attempts, total 20), parked
 
-`AIControllerUpdateAttempt20.patch` is the best form now: 782 / 782 bytes, 49 differing. It applies to today's `src/game/ai/AIController.cpp`. The
+Attempt 20 was the best form of this round: 782 / 782 bytes, 49 differing (its patch was replaced by `AIControllerUpdateAttempt23.patch` in round 34). It applies to today's `src/game/ai/AIController.cpp`. The
 call targets of forms 8, 18 and 20 agree with retail (13 calls). Form 8 was rebuilt unchanged first (780 bytes, 172 differing).
 
 | Attempt | Change | Size | Differing bytes | Result |
