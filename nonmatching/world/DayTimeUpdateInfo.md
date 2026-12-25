@@ -1,7 +1,6 @@
 # DayTime::UpdateInfo() (0x320318, 2332 B) - nonmatching (operand order of four float products)
 
-Unit `tu-day-time`, its flags unchanged, measured with `tryunit --measure`. Six forms were compiled, which is
-the limit. The last form has retail's size (2332 B), stack frame, block order, calls, literals and
+Unit `tu-day-time`, its flags unchanged, measured with `tryunit --measure`. Eight forms were compiled. The last form has retail's size (2332 B), stack frame, block order, calls, literals and
 registers. The only difference is the operand order of four `__aeabi_fmul` calls when the light colours are
 scaled (`m` is `g_globalMult * g_diffMult` or `g_globalMult * g_ambMult`):
 
@@ -41,16 +40,16 @@ Findings that hold in the last form:
 Not tried: scaling the colours without the `light` and `color` copies, a member `setDiffuse`, or another
 order of the colour operators.
 
-The diff applies to `src/game/world/DayTime.cpp`:
+The diff applies to `src/game/world/DayTime.cpp` as of 2026-12-25 (round 29, form 6 carried over to the current unit: 2332 bytes, only the operands of the four products differ):
 
 ```diff
 diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 --- a/src/game/world/DayTime.cpp
 +++ b/src/game/world/DayTime.cpp
-@@ -12,11 +12,56 @@
- // object size is claimed.
+@@ -12,6 +12,23 @@
  
  extern "C" int sprintf(char* buffer, const char* format, ...);
+ extern "C" char* strstr(const char* haystack, const char* needle);
 +extern "C" void* memset(void* destination, int value, unsigned int size);
 +
 +namespace boost {
@@ -58,31 +57,27 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +template <class T> struct enable_if_c<false, T> {};
 +template <class Cond, class T> struct enable_if : enable_if_c<Cond::value, T> {};
 +}  // namespace boost
- 
- namespace glitch {
++
++namespace glitch {
 +namespace os {
 +class Timer {
 +public:
 +    static unsigned int getTime();
 +};
 +}  // namespace os
- namespace memory {
- extern void* Matrix4Pool;
- }
-+namespace core {
++}
++
+ 
+ namespace glitch {
+ namespace core {
+@@ -43,6 +60,28 @@ struct vector3d {
+     T Z;
+ };
+ 
 +template <class T> struct vector2d {
 +    vector2d(T x, T y) : X(x), Y(y) {}
 +    T X;
 +    T Y;
-+};
-+
-+template <class T> class vector3d {
-+public:
-+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-+    vector3d<T>& normalize();
-+    T X;
-+    T Y;
-+    T Z;
 +};
 +
 +template <class T> class CMatrix4 {
@@ -100,11 +95,11 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    T M[16];
 +    bool definitelyIdentity;  // +64
 +};
-+}  // namespace core
- namespace video {
- // glitch::video::SColor interpolates byte 3 (alpha) first, then bytes 0..2.
- struct SColor {
-@@ -31,6 +76,9 @@ struct SColor {
++
+ template <typename T>
+ struct dimension2d {
+     dimension2d(T width, T height) : Width(width), Height(height) {}
+@@ -112,6 +151,9 @@ struct SColor {
  
  struct SColorf {
      SColorf() : r(0.0f), g(0.0f), b(0.0f), a(1.0f) {}
@@ -114,7 +109,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
      float r;
      float g;
      float b;
-@@ -41,7 +89,7 @@ class CLight {
+@@ -122,7 +164,7 @@ class CLight {
  public:
      ~CLight()
      {
@@ -123,7 +118,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
              void* block = matrix;
              *(void**)block = memory::Matrix4Pool;
              memory::Matrix4Pool = block;
-@@ -49,25 +97,156 @@ public:
+@@ -130,22 +172,119 @@ public:
          matrix = 0;
      }
      int referenceCount;
@@ -184,8 +179,6 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
  }  // namespace video
  
  namespace scene {
-+class CSceneManager;
-+
 +class ITimelineController {
 +public:
 +    virtual void slot0();
@@ -244,50 +237,29 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    AnimatorNode* first;
 +};
 +
- class ISceneNode {
+ // Links of the intrusive child list; a node's own hook follows its vtable pointer.
+ struct SceneNodeListHook {
+     SceneNodeListHook* next;
+@@ -171,8 +310,8 @@ public:
+     virtual void slot11();
+     virtual void slot12();
+     virtual void slot13();
+-    virtual void slot14();
+-    virtual void slot15();
++    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;  // +0x38
++    virtual void setAbsoluteTransformation(core::CMatrix4<float>& matrix);    // +0x3c
+     virtual void slot16();
+     virtual void slot17();
+     virtual void setVisible(bool visible);        // +0x48
+@@ -226,6 +365,7 @@ public:
+ class ISceneNode : public ISceneNodeBase, public SceneNodeListHook {
  public:
-+    virtual void slot0();
-+    virtual void slot1();
-+    virtual void slot2();
-+    virtual void slot3();
-+    virtual void slot4();
-+    virtual void slot5();
-+    virtual void slot6();
-+    virtual void slot7();
-+    virtual void slot8();
-+    virtual void slot9();
-+    virtual void slot10();
-+    virtual void slot11();
-+    virtual void slot12();
-+    virtual void slot13();
-+    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;  // slot 14
-+    virtual void setAbsoluteTransformation(core::CMatrix4<float>& matrix);    // slot 15
-+    virtual void slot16();
-+    virtual void slot17();
-+    virtual void setVisible(bool visible);                                    // slot 18
-+
      ISceneNode* getSceneNodeFromUID(const char* uid);
 +    const AnimatorList& getAnimators() const;
-+    ISceneNode* getParent() const;
-+    core::vector3d<float> getAbsolutePosition() const;
-+};
-+
-+class IBillboardPrimary {
-+public:
-+    virtual void primarySlot0();
-+};
-+
-+// The billboard keeps its ISceneNode base at +4.
-+class CBillboardSceneNode : public IBillboardPrimary, public ISceneNode {
- };
- }  // namespace scene
- }  // namespace glitch
-@@ -116,23 +295,73 @@ struct Calendar {
+     ISceneNode* getParent() const;
+     core::vector3d<float> getAbsolutePosition() const;
  
- class LightSceneNode : public glitch::scene::ISceneNode {
- public:
--    char unknown0[304];
-+    char unknown4[300];
+@@ -306,19 +446,69 @@ public:
      glitch::video::CLight* light;  // +304
  };
  
@@ -321,8 +293,10 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +public:
 +    void retroEffect(float intensity);
 +    static CHudManager* s_hudManager;
-+};
-+
+ };
+ 
+-class IVideoDriver;
+-IVideoDriver* GetVideoDriver();
 +class Device {
 +public:
 +    glitch::scene::CSceneManager* getSceneManager() const { return sceneManager; }
@@ -330,10 +304,8 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +private:
 +    char unknown0[28];
 +    glitch::scene::CSceneManager* sceneManager;  // +28
- };
- 
--class IVideoDriver;
--IVideoDriver* GetVideoDriver();
++};
++
 +class Application {
 +public:
 +    static Application* GetInstance();
@@ -359,7 +331,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
  
  class Tweak {
  public:
-@@ -142,7 +371,7 @@ public:
+@@ -328,7 +518,7 @@ public:
  // gDayStateInfos holds 12-byte records; +8 points at the duration.
  struct DayStateInfo {
      const char* name;
@@ -368,7 +340,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
      int* duration;  // +8
  };
  
-@@ -216,10 +445,19 @@ public:
+@@ -402,6 +592,7 @@ public:
      void stateChange();
      void setAmbientLightName(const char* name);
      void adjustTime();
@@ -376,19 +348,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
      void UpdateInfo();
  
      static DayTime s_dayTime;
-     static float StartTime;
-+    static int DawnStart;
-+    static int DawnDuration;
-+    static int DayStart;
-+    static int DayDuration;
-+    static int DuskStart;
-+    static int DuskDuration;
-+    static int NightStart;
-+    static int NightDuration;
- 
- private:
-     int state;                              // +4
-@@ -459,3 +697,188 @@ void DayTime::update(double dt)
+@@ -721,3 +912,188 @@ void DayTime::update(double dt)
          ambientBlendTime = (int)(ambientBlendTime - dt);
      UpdateInfo();
  }
@@ -581,7 +541,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 
 ## Round 21 (r21-d20)
 
-The patch applies to the version of the unit in commit 7e972f4d. The saved form still compiles to 2332 of 2332 bytes, and the operands of four
+(This was measured with the version of the unit in commit 7e972f4d.) The saved form still compiles to 2332 of 2332 bytes, and the operands of four
 products differ. The dumps show the cause: copy propagation puts the lower SSA number first when it replaces an operand.
 
 | Product | Here | Retail needs |
@@ -596,3 +556,28 @@ The form must create the scalars of `light` and `color` in another order or numb
 the first idea to try. Its result cannot be predicted from the dumps. Attempts: 6, unchanged.
 
 Free recheck 2026-12-25 (not counted): the diff in this note (form 6) in today's `tu-day-time`: 2320/2332 bytes, 841 differing bytes.
+
+## Round 29 (r29-w5, attempts 7 and 8, parked)
+
+| Form | Size | Change |
+| --- | --- | --- |
+| 7 | 2332 | Boost's constructor `intrusive_ptr(T* p, bool add_ref = true)` with `px != 0 && add_ref` |
+| 8 | 2332 | `CLight` with a reference count base and `grab()` |
+
+Both give the bytes of form 6. Reason: GCC cleans an inline function before it inlines it, so temporaries inside the callee never reach this function.
+Only names at the call boundary do (arguments, the returned value).
+
+The mechanism is now known in full. Early scalar replacement takes SSA numbers from a stack of released ones. First it numbers the PHI nodes of `color`
+in the order a, b, g, r, then the scalars in dominator order: `diffuse` a, b, g, r, then `light` a, b, g, r. In form 6 the stack holds, in the order of use:
+
+    175 174 92 | 361 271 272 262 263 240 248 359 358 333 222 332 353 186 352 351 344 342 | new numbers
+
+- The first three come from forwprop: the two string temporaries of `directName` and the `!gUseCustomLights` temporary. The rest come from ccp, the last statement of the
+  function first: `&SColor(255, ...)`, two each for `moonGlow` and `sunGlow`, the bases of `ambientLightNode` and `direct`, `&color`, `&matrix`, `&matrix.M[0]`, the base of `used`.
+- Ambient: the scale has number 239. The PHI nodes need b and g above it and r below it. Now b = 174, g = 92, r = 361, the exact opposite.
+  Three more forwprop releases after `directName` in block order would do it, if the ones for b and g have numbers above 239. Then r gets 175.
+  Numbers above 239 belong to code after the ambient product (the `setVisible` calls, the sun and moon glow tests, the sky colours) or to values an inlined function returns.
+- Diffuse: PRE replaces the three loads of `finalColor` by new names. Red and blue are above the scale's 215 as in retail. Green gets 268 and needs a number below
+  215. The number used just before it is 69, so a shift by one place is enough.
+
+So retail has a few more temporaries that forwprop removes, late in the function. What they are is not known. Attempts: 8.
