@@ -1,4 +1,23 @@
-# Player::Respawn() (0x329aa8, 728 B) - nonmatching (loop rotation and block placement)
+# Player::Respawn research
+
+## Update 2026-12-25: matched (r30-w7, attempts 10 to 12)
+
+`src/game/characters/Player.cpp`, unit `tu-player`: `_ZN6Player7RespawnEv` 0x329aa8 (728 bytes), linked and exact.
+
+| Attempt | Form | Size | Differing lines |
+|---|---|---:|---|
+| 10 | form 8 with the member at +0x1c as a pointer (`attachedBody`), still in a helper that returns the joined value | 720 | the first loop test is not copied before the loop |
+| 11 | plain `object && object->attachedBody` with the pointer member | 728 | 8, order of two statement pairs |
+| 12 | `nearestDistance` declared before `nearest`, and `nearest` assigned first in the loop | 728 | exact |
+
+Cause: the member at +0x1c is a pointer, not an integer. Both parts of the loop condition then get the pointer heuristic (85% each), the body
+is less frequent than with one joined test, and block order and allocation are retail's. No helper is needed.
+
+`Player::Update` is an open extra of the unit. `CameraManager::updateUpVector` and `WantedLevelManager::forceWantedLevel` are no longer on
+its list, because Respawn uses them too.
+
+The patch and the source file that the older notes name were removed after the match.
+
 
 miami_got_generic_v1 candidate. The size matches (728 B). There are 175 non-relocation byte
 differences, from two causes:

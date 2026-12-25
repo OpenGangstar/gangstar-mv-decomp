@@ -43190,6 +43190,10 @@
           "kind": "code",
           "address": "0x329a31"
         },
+        "_ZN6Player7RespawnEv": {
+          "kind": "code",
+          "address": "0x329aa9"
+        },
         "_ZN6Player19InstantLeaveVehicleEv": {
           "address": "0x329d81",
           "kind": "code"
@@ -43350,6 +43354,46 @@
         "file_symbol_index": 12779
       },
       "external_functions": {
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        },
+        "_ZN12SoundManager9stopRadioEv": {
+          "address": "0x36e9e5",
+          "size": 144,
+          "sha256": "c013b43303d9df48a427817884fcd03d6b5052808cb758f77a688ec277696d70"
+        },
+        "_ZN17GameObjectManager13getObjectListEi": {
+          "address": "0x29d919",
+          "size": 28,
+          "sha256": "0632e836dfca8a6b38aeba1008b61948c1e5014ebefbf39199a579da57e668f0"
+        },
+        "_ZN7Vehicle9setDriverEP9Character": {
+          "address": "0x346699",
+          "size": 8,
+          "sha256": "5103f3bcd06b58f1d367f8a5464070b73829704006633edff32f18f044a9488f"
+        },
+        "_ZN9Character4initEv": {
+          "address": "0x3102e9",
+          "size": 760,
+          "sha256": "b68c7bc4f1943b1d68eae7a8fe1600cb340786b01e4f22331f600607703e6f69"
+        },
+        "_ZNK11CHudManager10isInFlyHudEv": {
+          "address": "0x2b5811",
+          "size": 12,
+          "sha256": "c07e02e1ffc145913f5d708e43bafcb12f981632af176a5f20dfffef9ba60860"
+        },
+        "_ZNK11CHudManager12isInDriveHudEv": {
+          "address": "0x2b5805",
+          "size": 12,
+          "sha256": "447ef4387bc2bb8d6502d668795c534c035127d9360fc0ac9228475d97e553cc"
+        },
+        "_ZNK14GameObjectList8GetFirstEv": {
+          "address": "0x29d4cd",
+          "size": 4,
+          "sha256": "a78fc9996461c9de89dede305a4ebaddf18e69f73df2a59a239610bf4bdef4cd"
+        },
         "_Z10CustomFreePvi": {
           "address": "0x2813b9",
           "size": 96,
@@ -44692,14 +44736,12 @@
           "_ZN11CHudManager8nearShopEv",
           "_ZN11MenuManager11getInstanceEv",
           "_ZN11MenuManager7setTextENS_5eTextEiPi",
-          "_ZN13CameraManager14updateUpVectorEf",
           "_ZN15CControlManager14isInTransitionEv",
           "_ZN15CControlManager6updateEv",
           "_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE",
           "_ZN17GameObjectManager6isMotoEP11LevelObject",
           "_ZN18AchievementManager17recordTimeInCoverEi",
           "_ZN18AchievementManager17recordWantedLevelEi",
-          "_ZN18WantedLevelManager16forceWantedLevelEi",
           "_ZN6Player18s_collectibleTimerE",
           "_ZN9Character25teleportToNearestTriangleEt",
           "_ZN9Character6UpdateEi",

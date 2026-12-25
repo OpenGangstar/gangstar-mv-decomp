@@ -3,7 +3,7 @@
 // per-function units (PlayerCashAndStatus.cpp ... PlayerWeaponsAndDisable.cpp, the Player
 // halves of CharacterPhysicTargetCar.cpp and CharacterVisibility.cpp, and the unintegrated
 // legacy-b Player units) on one class view. Functions appear in retail address order.
-// Not reconstructed here yet: the constructors, Update, debug, Respawn,
+// Not reconstructed here yet: the constructors, Update, debug,
 // the context and weapon switches and the other open functions.
 //
 // Reconstructed from Miami retail assembly. The LevelObject and ISceneNode declarations
@@ -621,13 +621,15 @@ public:
     void showCash(bool visible);
     bool isInSniperHud() const;
     bool isInCameraHud() const;
+    bool isInDriveHud() const;
+    bool isInFlyHud() const;
     void hideSprint(bool);
     void showSprint();
     bool isNearShop() const;
     void nearShop();
     void notNearShop();
 
-    static CHudManager* s_hudManager;
+    static CHudManager* const s_hudManager;
 
     unsigned char unobserved0[0x74];
     HudWidget* radio;                               // +0x74
@@ -652,7 +654,7 @@ public:
     void recordWantedLevel(int level);
     void recordTimeInCover(int minutes);
 
-    static AchievementManager* s_achievementManager;
+    static AchievementManager* const s_achievementManager;
 };
 
 class CControlManager {
@@ -705,6 +707,11 @@ public:
     void StartAmbientSound();
 };
 
+class GameObjectList {
+public:
+    LevelObject* GetFirst() const;
+};
+
 class GameObjectManager {
 public:
     virtual void slot0();
@@ -718,6 +725,7 @@ public:
     static bool isCop(const Character* character);
     static bool isCop(LevelObject* object);
     static bool isCritter(LevelObject* object);
+    GameObjectList* getObjectList(int list);
     void AddGameObjectOfType(int type);
     void RemoveGameObjectOfType(int type);
 
@@ -751,6 +759,7 @@ public:
 class SoundManager {
 public:
     static SoundManager* getInstance();
+    void stopRadio();
     void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
 };
 
@@ -852,6 +861,7 @@ public:
     virtual void debug(glitch::video::IVideoDriver*);                     // 50
     virtual void playSFX(int);                                            // 51 (+0xcc)
 
+    int GetMetatype();
     bool isEnabled() const;
     bool isVisibleOnScreen();
     bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
@@ -860,11 +870,12 @@ public:
     static signed char s_type[];
 
     unsigned short flags4;                          // +0x04
-    unsigned char unobserved6[0x10 - 0x06];
+    unsigned char unobserved6[0x0c - 0x06];
+    LevelObject* next;                              // +0x0c, next object of the same list
     glitch::scene::ISceneNode* sceneNode;           // +0x10
     unsigned char unobserved14[0x18 - 0x14];
     PhysicAttributes* physics;                      // +0x18
-    int mayhemDisabled;                             // +0x1c
+    void* attachedBody;                             // +0x1c, only tested against null
     unsigned char unobserved20[0x24 - 0x20];
     unsigned char objectType;                       // +0x24, index into s_type
     unsigned char unobserved25[0x2c - 0x25];
@@ -979,7 +990,7 @@ public:
     virtual void damageArmor(int);
     virtual void debug(glitch::video::IVideoDriver*);
     virtual void onEvent(const IEvent*, const EventManager*);             // 90
-    virtual void* getAIController() const;
+    virtual AIController* getAIController() const;
     virtual bool hasGun() const;
     virtual bool isInSnipingHUD();
     virtual void AOEDamage(LevelObject*, Vector3, Vector3, float, float, int);
@@ -1045,7 +1056,9 @@ public:
     bool flag47d;                                   // +0x47d, set for every Player
     unsigned char unobserved47e[0x484 - 0x47e];
     int coverObject;                                // +0x484
-    unsigned char unobserved488[0x4e8 - 0x488];
+    unsigned char unobserved488[0x4c4 - 0x488];
+    glitch::scene::ISceneNode* marker;              // +0x4c4
+    unsigned char unobserved4c8[0x4e8 - 0x4c8];
     AIController* aiController;                     // +0x4e8
     int loaded4ec;                                  // +0x4ec
     LevelObject* aiTarget;                          // +0x4f0
@@ -1177,6 +1190,7 @@ public:
     bool getHasBeenStolen();
     void setHasBeenStolen();
     void resetPreviousPos();
+    void setDriver(Character* character);
     void addPassenger(Character* passenger);
     glitch::scene::ISceneNode* getNearestDoorDummy(Vector3 position);
     bool isLeftDoor(const glitch::scene::ISceneNode* door) const;
@@ -1287,6 +1301,7 @@ public:
     void SetSpeed();
     void ResetPlayerTest(bool);
     void switchContext(eContext context, bool save);
+    void Respawn();
     void stopDriving(bool exitImmediately);
     void initDriving(bool value);
     void InstantLeaveVehicle();
@@ -2338,6 +2353,67 @@ void Player::_SetTarget(LevelObject* newTarget, bool)
     Lock::getInstance()->setTarget(target);
 }
 
+// Resets the player and moves it to the nearest respawn point (metatype 183).
+void Player::Respawn()
+{
+    Character::init();
+    getAIController()->setBehavior(BehaviorManager::PLAYER);
+    setAnimation2(83, 1.0f, false, 6, 125, 0);
+    setAnimation2(91, 1.0f, false, 0, 0, 0);
+    pendingAnimation = -1;
+    CControlManager* controls = Application::GetInstance()->controlManager;
+    movementFlags = 0;
+    if (!unknown749)
+        unknown750 = unknown749;
+    else
+        unknown750 = false;
+    _SetTarget(0, false);
+    unknown5a6 = false;
+    WantedLevelManager::getInstance()->forceWantedLevel(0);
+    health = getMaxHealth();
+    reparentToWorld();
+    if (vehicle) {
+        controls->exitVehicle(true);
+        if (CHudManager::s_hudManager->speedometer)
+            CHudManager::s_hudManager->speedometer->owner = this;
+        vehicle->setDriver(0);
+        setVehicle(0);
+        lastUsedVehicle = 0;
+        ResetPlayerTest(false);
+        EnvZoneMgr::Get()->StartAmbientSound();
+    }
+    SoundManager::getInstance()->stopRadio();
+
+    float nearestDistance = -1.0f;
+    LevelObject* nearest = 0;
+    for (LevelObject* object = GameObjectManager::s_gom->getObjectList(2)->GetFirst(); object && object->attachedBody;
+         object = object->next) {
+        if (object->GetMetatype() == 183) {
+            const float distance = GetPosition().getDistanceFromSQ(object->GetPosition());
+            if (!nearest || distance < nearestDistance) {
+                nearest = object;
+                nearestDistance = distance;
+            }
+        }
+    }
+    if (nearest)
+        teleportTo(nearest);
+
+    getWeapon()->show();
+    controls->unlock();
+    clearPhotoTargets();
+    flag47d = true;
+    if (marker)
+        marker->setVisible(false);
+    CHudManager* hud = CHudManager::s_hudManager;
+    hud->activateScreen();
+    CameraManager::getInstance()->updateUpVector(0.0f);
+    if (hud->isInDriveHud() || hud->isInFlyHud())
+        Application::GetInstance()->controlManager->exitVehicle(false);
+    else if (hud->isInSniperHud() || hud->isInCameraHud())
+        Application::GetInstance()->controlManager->exitSniping(false, true);
+}
+
 namespace {
 // CharacterVehicle.cpp has the same helper; the shifts stay separate so that GCC keeps them.
 inline unsigned int withMovementMode(unsigned int flags, unsigned int mode)
@@ -2478,7 +2554,7 @@ void Player::onObjectKilled(LevelObject* object)
     if (LevelObject::s_type[object->objectType] == 8) {
         if (!(object->flags4 & 0x80))
             return;
-        if (mayhemDisabled)
+        if (attachedBody)
             return;
         if (GameObjectManager::isCop((const Character*)object))
             WantedLevelManager::getInstance()->incrementMayhemPoints(9);
@@ -2487,7 +2563,7 @@ void Player::onObjectKilled(LevelObject* object)
     } else if (GameObjectManager::isVehicle(object)) {
         if (__builtin_expect(!(object->flags4 & 0x80), 1))
             return;
-        if (mayhemDisabled)
+        if (attachedBody)
             return;
         if (GameObjectManager::isCop(object))
             WantedLevelManager::getInstance()->incrementMayhemPoints(2);
