@@ -1,5 +1,26 @@
 # DestructibleInfo::update research
 
+## Update 2026-12-25: matched
+
+Byte-exact (1436 bytes) in `src/game/world/PhysicAttributes.cpp` without hints, attempt 14 (3 in round 31).
+
+12. `y` declared before `x` and `const float z` named after both: 4 bytes differ. The slot order follows the pseudo numbers as
+    predicted: named locals in reverse order of declaration.
+13. `rise` set to 0.04 and changed under its own test, `x` and `y` loaded before a second test: 101 bytes differ. The other arm was
+    copied, and `y` was not substituted into `y *= 3.0f`.
+14. **Match:** `const float rise = ext->type == 2 ? 0.08f : 0.04f;` as a test of its own, before the if/else that sets `x` and `y`.
+
+**Cause of the last 4 bytes.** Reload hands out r1, r2 and r3 in rotation in the order of the instruction chain. Retail loads
+`push.X` and `push.Y` through r2 and r3, which fits only if that arm stands at the very end of the chain. Jump threading puts its
+copies there. With two tests of the same condition, the join block between them holds only the PHI of `rise`. The path of the first
+predecessor (type 2) keeps the original block and the other path gets the copy. A block with a PHI is no forwarder, so the arm that
+follows is merged into the copy and moves to the end with it.
+
+The function stands before `Clean` in the source file. At its retail address order, before `SetPhysicInfo`, the unit no longer
+matches (`CollisionMesh::intersectLine` changes its registers).
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Inactive patch for `_ZN16DestructibleInfo6updateEj` (0x2ac54c, 1436 bytes). No credit.
 Uses the class views of PhysicAttributes.cpp.
 

@@ -27993,6 +27993,10 @@
         "_Z20intersectRayTriangleRKN6glitch4core8vector3dIfEES4_PS3_RfRS2_": {
           "kind": "code",
           "address": "0x2a8dc9"
+        },
+        "_ZN16DestructibleInfo6updateEj": {
+          "kind": "code",
+          "address": "0x2ac54d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -28339,6 +28343,36 @@
           "address": "0x56cb61",
           "size": 204,
           "sha256": "935c66a2a467bcd081f19939c0e6988c28749c0298a4932591b9af404ed3ecc7"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN6glitch5scene13CSceneManager23notifyVisibilityChangedEv": {
+          "address": "0x3daa61",
+          "size": 12,
+          "sha256": "c517a56b50081e3f23d981a39c05ed2a61b305148d2d0e1d854c5b0870104f7f"
+        },
+        "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
+          "address": "0x42b531",
+          "size": 118,
+          "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802"
+        },
+        "_ZN7b2World8RefilterEP7b2Shape": {
+          "address": "0x56c9b5",
+          "size": 24,
+          "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "_ZNK6glitch5video7IBuffer3mapENS0_24E_BUFFER_READ_MAP_ACCESSE": {
+          "address": "0x42b5c5",
+          "size": 180,
+          "sha256": "4190ec613e77229d9b13e8a484239fd6cbc1ef408d51d05bc1d20fc75620bcfe"
         }
       },
       "external_globals": {

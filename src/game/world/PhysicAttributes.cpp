@@ -79,6 +79,8 @@ public:
     {
         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
     }
+    vector3d<T>& operator+=(const vector3d<T>& o) { X += o.X; Y += o.Y; Z += o.Z; return *this; }
+    vector3d<T>& operator-=(const vector3d<T>& o) { X -= o.X; Y -= o.Y; Z -= o.Z; return *this; }
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
     vector3d<T> operator/(T scale) const { T i = (T)1.0 / scale; return vector3d<T>(X * i, Y * i, Z * i); }
@@ -109,6 +111,8 @@ public:
     quaternion& set(float x, float y, float z);
     quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
     void toEulerDegree(vector3d<float>& euler) const;
+    quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+    vector3d<float> operator*(const vector3d<float>& v) const;
     float X, Y, Z, W;
 };
 
@@ -142,6 +146,12 @@ template <class T> struct line3d {
 template <class T> struct aabbox3d {
     aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
     aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
+    void translate(const vector3d<T>& offset)
+    {
+        MinEdge += offset;
+        MaxEdge += offset;
+    }
+    vector3d<T> getCenter() const { return (MinEdge + MaxEdge) * 0.5f; }
     void addInternalPoint(const vector3d<T>& p) { addInternalPoint(p.X, p.Y, p.Z); }
     void addInternalPoint(T x, T y, T z)
     {
@@ -549,7 +559,9 @@ public:
     const b2XForm& GetXForm() const { return xf; }
     void* vtable;
     b2XForm xf;                     // +0x04
-    unsigned char unknown28[144 - 28];
+    unsigned char unknown28[64 - 28];
+    float linearVelocityX, linearVelocityY; // +0x40
+    unsigned char unknown72[144 - 72];
     void* userData;                 // +0x90
 };
 
@@ -564,7 +576,16 @@ public:
     int type;                       // +0x04, 0 = circle
     b2Shape* next;
     b2Body* body;                   // +0x0c
-    unsigned char unknown16[24];
+    void SetFilter(unsigned short category, unsigned short mask, short group)
+    {
+        groupIndex = group;
+        categoryBits = category;
+        maskBits = mask;
+    }
+    unsigned char unknown16[18];
+    unsigned short categoryBits;    // +0x22
+    unsigned short maskBits;        // +0x24
+    short groupIndex;               // +0x26
     bool isSensor;                  // +0x28
 };
 
@@ -610,6 +631,7 @@ public:
     void SetPositionCorrection(bool flag) { m_positionCorrection = flag; }
     void SetContinuousPhysics(bool flag) { m_continuousPhysics = flag; }
     void DestroyBody(b2Body* body);
+    void Refilter(b2Shape* shape);
     b2Body* GetGroundBody() { return m_groundBody; }
     unsigned char unknown0[0x19254];
     b2Body* m_groundBody;                    // 0x19254
@@ -699,11 +721,110 @@ public:
     short type; // +0
 };
 
+namespace glitch {
+namespace video {
+enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 5 };
+enum E_BUFFER_READ_MAP_ACCESS { EBRMA_READ = 1 };
+
+// Only the map state and the slot that commits a written mapping are used.
+class IBuffer {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void commitMapped(); // slot 9
+    const void* map(E_BUFFER_READ_MAP_ACCESS access) const;
+    void* map(E_BUFFER_MAP_ACCESS access);
+    void unmap()
+    {
+        unsigned int count = mapState & 0x1f;
+        if (count > 1) {
+            mapState = (mapState & ~0x1f) | (count - 1);
+            return;
+        }
+        if (flags22 & 0x20)
+            commitMapped();
+        mapState = 0;
+    }
+    unsigned char unknown4[18];
+    unsigned char flags22;  // +22
+    unsigned char mapState; // +23: the low five bits count the mappings
+};
+
+struct SBufferStream {
+    IBuffer* buffer;       // +0
+    unsigned int offset;   // +4
+};
+
+struct SBatchVertexStream : SBufferStream {
+    unsigned char unknown8[6];
+    unsigned short stride; // +14
+};
+
+// The streams follow the header; the first one holds the positions.
+struct CBatchVertexStreams {
+    SBatchVertexStream* begin() { return reinterpret_cast<SBatchVertexStream*>(this + 1); }
+    unsigned char unknown0[20];
+};
+} // namespace video
+} // namespace glitch
+
+class MeshBuffer : public glitch::IReferenceCounted {
+public:
+    glitch::video::CBatchVertexStreams* streams; // +8
+    glitch::video::SBufferStream indices;   // +12
+};
+
+// One merged piece of a batch buffer.
+struct BatchSegmentRef {
+    int buffer;
+    int index;
+};
+
+struct BatchSegment {
+    BatchSegmentRef** refs;     // +0
+    int refIndex;               // +4
+    int unknown8;
+    aabbox3df* box;             // +12
+    unsigned char unknown16[16];
+    bool visible;               // +32
+    unsigned char unknown33[3];
+    unsigned short firstVertex; // +36
+    unsigned short endVertex;   // +38
+};
+
+struct BatchBuffer {
+    MeshBuffer* buffer;          // +0
+    unsigned char unknown4[8];
+    unsigned short firstSegment; // +12
+    unsigned char unknown14[6];
+};
+
 class BatchMesh : public glitch::IReferenceCounted {
 public:
     char* segments; // +8
-    char unknown12[100];
+    char unknown12[8];
+    BatchSegmentRef* refs; // +20
+    char unknown24[8];
+    BatchBuffer* buffers; // +32
+    char unknown36[76];
     int segmentStride; // +112
+    BatchSegment* getSegment(int index) const
+    {
+        const BatchSegmentRef& ref = refs[index];
+        return reinterpret_cast<BatchSegment*>(
+            segments + (buffers[ref.buffer].firstSegment + ref.index) * segmentStride);
+    }
+    MeshBuffer* getMeshBuffer(const BatchSegment* segment) const
+    {
+        return buffers[(*segment->refs)[segment->refIndex].buffer].buffer;
+    }
     SSegmentExt* getExt(int index) const
     {
         return *reinterpret_cast<SSegmentExt**>(segments + segmentStride * index + 44);
@@ -712,6 +833,28 @@ public:
 
 template <class T> class intrusive_ptr {
 public:
+    intrusive_ptr() : p(0) {}
+    intrusive_ptr(T* pointer) : p(pointer)
+    {
+        if (p)
+            p->grab();
+    }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    intrusive_ptr& operator=(T* pointer)
+    {
+        intrusive_ptr(pointer).swap(*this);
+        return *this;
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* const old = p;
+        p = other.p;
+        other.p = old;
+    }
     intrusive_ptr(const intrusive_ptr& other) : p(other.p)
     {
         if (p)
@@ -746,11 +889,14 @@ public:
     void Deinit();
     void Hit();
 
-    int unknown0;                 // +0
+    void update(unsigned int elapsed);
+
+    b2Shape* staticShape;         // +0
     b2Shape* shape;               // +4
-    int unknown8[2];
-    vector3df unknown16;          // +16
-    vector3df unknown28;          // +28
+    float velocityX;              // +8
+    float velocityY;              // +12
+    vector3df push;               // +16
+    vector3df movement;           // +28
     int segmentIndex;             // +40
     vector3df points[200];        // +44
     int count;                    // +0x98c
@@ -1171,8 +1317,19 @@ public:
     virtual ReadFile* open(const char* path); // slot 3
 };
 
+namespace glitch {
+namespace scene {
+class CSceneManager {
+public:
+    void notifyVisibilityChanged();
+};
+}
+}
+
 struct Device {
-    unsigned char unknown0[52];
+    unsigned char unknown0[28];
+    glitch::scene::CSceneManager* sceneManager; // +28
+    unsigned char unknown32[52 - 32];
     FileSystem* fileSystem; // +52
 };
 
@@ -1343,13 +1500,13 @@ float ManagedBroadPhasePair::getGroundHeight(const vector3df& point)
 
 void DestructibleInfo::Init()
 {
-    unknown0 = 0;
+    staticShape = 0;
     shape = 0;
     segmentIndex = -1;
     count = 0;
 }
 
-DestructibleInfo::DestructibleInfo() : unknown0(0), shape(0), segmentIndex(-1), count(0)
+DestructibleInfo::DestructibleInfo() : staticShape(0), shape(0), segmentIndex(-1), count(0)
 {
     Init();
 }
@@ -1926,9 +2083,9 @@ void DestructionListener::SayGoodbye(b2Shape* shape)
             DestructibleInfo& info = PhysicAttributes::s_destructibleInfos[i];
             info.count = 0;
             info.segmentIndex = -1;
-            info.unknown28.X = 0.0f;
-            info.unknown28.Y = 0.0f;
-            info.unknown28.Z = 0.0f;
+            info.movement.X = 0.0f;
+            info.movement.Y = 0.0f;
+            info.movement.Z = 0.0f;
             info.shape = 0;
             break;
         }
@@ -2124,6 +2281,123 @@ void PhysicAttributes::LoadArrays(const char* path)
     s_nodeCost[1][MATERIAL_TYPE_DEATH_WATER] = 999.0f;
     if (block)
         EndBlock(block);
+}
+
+// Maps a buffer stream and releases the mapping at the end of its scope.
+template <class T> class StreamMapping {
+public:
+    StreamMapping() : data(0), stream(0) {}
+    ~StreamMapping()
+    {
+        if (data)
+            stream->buffer->unmap();
+    }
+    template <class Access> void map(const glitch::video::SBufferStream& source, Access access)
+    {
+        data = reinterpret_cast<T*>((char*)source.buffer->map(access) + source.offset);
+        stream = &source;
+    }
+    T* get() const { return data; }
+private:
+    T* data;
+    const glitch::video::SBufferStream* stream;
+};
+
+static inline vector3df& streamVertex(char* vertices, const glitch::video::SBatchVertexStream& stream,
+                                      unsigned int index)
+{
+    return *reinterpret_cast<vector3df*>(vertices + stream.stride * index);
+}
+
+// Starts the fall of a hit segment (its shapes stop colliding and its vertices are saved),
+// then moves and turns the vertices until the time is over and restores them hidden.
+void DestructibleInfo::update(unsigned int elapsed)
+{
+    if (shape) {
+        staticShape->SetFilter(0, 0, 0);
+        PhysicAttributes::s_world->Refilter(staticShape);
+        b2Body* body = shape->GetBody();
+        body->linearVelocityX = velocityX;
+        body->linearVelocityY = velocityY;
+        shape = 0;
+        Application::GetInstance();
+        intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+        const BatchSegment* segment = mesh->getSegment(segmentIndex);
+        intrusive_ptr<MeshBuffer> buffer = mesh->getMeshBuffer(segment);
+        StreamMapping<const unsigned short> indices;
+        StreamMapping<char> mapped;
+        const unsigned short first = segment->firstVertex;
+        const unsigned short end = segment->endVertex;
+        indices.map(buffer->indices, glitch::video::EBRMA_READ);
+        glitch::video::CBatchVertexStreams* streams = buffer->streams;
+        glitch::video::SBatchVertexStream& stream = *streams->begin();
+        mapped.map(stream, glitch::video::EBMA_WRITE);
+        char* const vertices = mapped.get();
+        int saved = 0;
+        for (int i = first; i < end; ++i)
+            points[saved++] = streamVertex(vertices, stream, i);
+    }
+    if (segmentIndex == -1)
+        return;
+    intrusive_ptr<BatchMesh> mesh;
+    intrusive_ptr<MeshBuffer> buffer;
+    StreamMapping<const unsigned short> indices;
+    StreamMapping<char> mapped;
+    Application::GetInstance();
+    mesh = GS3DStuff::s_batchMesh;
+    const int extOffset = mesh->segmentStride * segmentIndex;
+    const SSegmentExt* ext = *reinterpret_cast<SSegmentExt**>(mesh->segments + extOffset + 44);
+    BatchSegment* segment = mesh->getSegment(segmentIndex);
+    buffer = mesh->getMeshBuffer(segment);
+    const unsigned short first = segment->firstVertex;
+    const unsigned short end = segment->endVertex;
+    indices.map(buffer->indices, glitch::video::EBRMA_READ);
+    glitch::video::CBatchVertexStreams* streams = buffer->streams;
+    glitch::video::SBatchVertexStream& stream = *streams->begin();
+    mapped.map(stream, glitch::video::EBMA_WRITE);
+    char* const vertices = mapped.get();
+    if (count > 0) {
+        aabbox3df* box = segment->box;
+        // Its own test: the threaded copy of the next test holds the assignments of the other arm.
+        const float rise = ext->type == 2 ? 0.08f : 0.04f;
+        float y;
+        float x;
+        if (ext->type == 2) {
+            x = push.X * 3.0f;
+            y = push.Y * 3.0f;
+        } else {
+            x = push.X;
+            y = push.Y;
+        }
+        const float time = (float)elapsed;
+        const float z = rise * time * (absoluteValue(velocityY) + absoluteValue(velocityX));
+        const vector3df offset(x, y, z);
+        box->translate(offset);
+        movement += offset;
+        vector3df axis(-velocityY, velocityX, 0.0f);
+        axis.normalize();
+        glitch::core::quaternion rotation;
+        rotation.fromAngleAxis((ext->type == 2 ? 0.0043633231f : 0.0087266462f) * time, axis);
+        int i = first;
+        for (int turned = 0; first + turned < end; ++turned, ++i) {
+            streamVertex(vertices, stream, i) += offset - box->getCenter();
+            streamVertex(vertices, stream, i) = rotation * streamVertex(vertices, stream, i);
+            streamVertex(vertices, stream, i) += box->getCenter();
+        }
+        count -= elapsed;
+    } else {
+        int saved = 0;
+        for (int i = first; i < end; ++i)
+            streamVertex(vertices, stream, i) = points[saved++];
+        aabbox3df* box = segment->box;
+        box->MinEdge -= movement;
+        box->MaxEdge -= movement;
+        segment->visible = false;
+        Application::GetInstance()->device->sceneManager->notifyVisibilityChanged();
+        count = 0;
+        segmentIndex = -1;
+        movement = vector3df(0.0f, 0.0f, 0.0f);
+    }
 }
 
 // Iterates a stored mesh-buffer count instead of the heightmap node, keeps four neighbour
