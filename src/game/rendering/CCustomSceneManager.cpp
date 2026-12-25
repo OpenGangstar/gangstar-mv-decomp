@@ -659,9 +659,9 @@ namespace boost {
 template <class T>
 class intrusive_ptr {
 public:
-    intrusive_ptr(T* p, bool addRef = true) : px(p)
+    intrusive_ptr(T* p) : px(p)
     {
-        if (px != 0 && addRef)
+        if (px)
             intrusive_ptr_add_ref(px);
     }
     template <class U>
@@ -991,13 +991,11 @@ public:
         const unsigned int count = nodes.size();
         nodes.push_back(Entry());
         setNextNode(nodes[0].node, nodes[0].renderData);
-        if (count > 0) {
-            for (unsigned int i = 0; i < count;) {
-                ++i;
-                setNextNode(nodes[i].node, nodes[i].renderData);
-                if (!cull || !previousNode.node || !isCulled(previousNode.node))
-                    previousNode.node->render(previousNode.renderData);
-            }
+        for (unsigned int i = 0; i < count;) {
+            ++i;
+            setNextNode(nodes[i].node, nodes[i].renderData);
+            if (!cull || !previousNode.node || !isCulled(previousNode.node))
+                previousNode.node->render(previousNode.renderData);
         }
         setNextNode(nodes.back().node, nodes.back().renderData);
         if (clear)
@@ -1491,12 +1489,22 @@ void CLowResCitySceneManager::drawAllWater(glitch::scene::CSceneManager* source,
     clearDeletionList();
 }
 
+// Sorts a draw list that holds more than the given number of entries. Inferred: retail's block order in
+// drawAll needs the estimate of a helper that is inlined after the branches have been predicted.
+template <class Entry>
+inline void sortNodes(std::vector<Entry, glitch::core::SAllocator<Entry, glitch::memory::EMH_DEFAULT> >& nodes,
+                      unsigned int sortedCount)
+{
+    if (nodes.size() > sortedCount)
+        glitch::core::heapsort(&nodes[0], nodes.size());
+}
+extern template void sortNodes(glitch::scene::CSceneManager::DistanceNodeArray& nodes, unsigned int sortedCount);
+
 // drawAll draws the frame: it re-registers the nodes when the camera has moved
 // more than ten units, when the registration delay has run out or when a flag
 // asks for it, then draws the unsorted nodes, lights, sky box, solid nodes, the
 // low-resolution city with its water, the sorted nodes, the near water and the
 // transparent nodes. The depth range is split between city and distance.
-// Not matched: only the size equals retail (nonmatching/rendering/CustomSceneManagerDrawAll.md).
 void CCustomSceneManager::drawAll(glitch::scene::ISceneNode* root)
 {
     glitch::video::IVideoDriver* driver = this->driver;
@@ -1550,8 +1558,7 @@ void CCustomSceneManager::drawAll(glitch::scene::ISceneNode* root)
     if (g_useLightings && GS3DStuff::usedLightNode) {
         registerNodeForRendering(GS3DStuff::usedLightNode, boost::intrusive_ptr<glitch::video::CMaterial>(0), 0,
                                  static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(1), 0, 0);
-        if (lightNodes.size() > 1)
-            glitch::core::heapsort(&lightNodes[0], lightNodes.size());
+        sortNodes(lightNodes, 1);
         lightNodes.resize(glitch::core::min_(static_cast<unsigned int>(driver->maxLights), lightNodes.size()),
                           SDistanceNodeEntry());
         renderList(1, lightNodes, false, false);

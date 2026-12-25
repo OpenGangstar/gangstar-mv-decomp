@@ -76342,6 +76342,10 @@
           "kind": "code",
           "address": "0x2d941d"
         },
+        "_ZN19CCustomSceneManager7drawAllEPN6glitch5scene10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x2d9909"
+        },
         "_ZTv0_n24_N19CCustomSceneManagerD0Ev": {
           "kind": "code",
           "address": "0x2da249"
@@ -76700,7 +76704,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN19CCustomSceneManager7drawAllEPN6glitch5scene10ISceneNodeE",
         "_ZN6glitch2io26IAttributeExchangingObject21deserializeAttributesEPNS0_11IAttributesEPNS0_26SAttributeReadWriteOptionsE",
         "_ZN6glitch2io26IAttributeExchangingObjectD0Ev",
         "_ZN6glitch2io26IAttributeExchangingObjectD1Ev",
@@ -76856,7 +76859,7 @@
           "address": "0x2d9121",
           "size": 764
         },
-        "_ZNSt6vectorIN6glitch5scene13CSceneManager21STransparentNodeEntryENS0_4core10SAllocatorIS3_LNS0_6memory13E_MEMORY_HINTE0EEEE6resizeEjRKS3_.clone.4": {
+        "_ZNSt6vectorIN6glitch5scene13CSceneManager21STransparentNodeEntryENS0_4core10SAllocatorIS3_LNS0_6memory13E_MEMORY_HINTE0EEEE6resizeEjRKS3_.clone.3": {
           "retail_name": "_ZNSt6vectorIN6glitch5scene13CSceneManager21STransparentNodeEntryENS0_4core10SAllocatorIS3_LNS0_6memory13E_MEMORY_HINTE0EEEE6resizeEjRKS3_.clone.3",
           "address": "0x2d90ed",
           "size": 52,
@@ -76971,30 +76974,6 @@
           "sha256": "111e6b8f190dfc793a9709128566a0c49d16997e945fcb8561a75c998d62cb2d",
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         }
-      },
-      "open_extras": {
-        "_ZN19CCustomSceneManager7drawAllEPN6glitch5scene10ISceneNodeE": [
-          ".rodata._ZL14drawnAttribute",
-          ".rodata._ZL15zWriteAttribute",
-          "_ZN13CameraManager11getInstanceEv",
-          "_ZN6glitch2io11CAttributes12setAttributeEPKci",
-          "_ZN6glitch2io11CAttributes7getBoolEPKc",
-          "_ZN6glitch5video12IVideoDriver22deleteAllDynamicLightsEv",
-          "_ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE12setParameterINS0_7SColorfEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_",
-          "_ZN9GS3DStuff13usedLightNodeE",
-          "_ZN9GS3DStuff9getSkyBoxEv",
-          "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv",
-          "__aeabi_d2f",
-          "__aeabi_f2d",
-          "__aeabi_f2iz",
-          "gDrawWaterNear",
-          "gRegisterSceneNodeResetDelay",
-          "g_farZVal",
-          "g_midZVal",
-          "g_nearZVal",
-          "g_useLightings",
-          "sqrt"
-        ]
       }
     },
     "tu-character": {

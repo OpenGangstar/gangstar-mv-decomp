@@ -1,4 +1,35 @@
-# CCustomSceneManager::drawAll (0x2d9908, 2,364 bytes): nonmatching
+# CCustomSceneManager::drawAll (0x2d9908, 2,364 bytes)
+
+## Update 2026-12-25: matched (r35-w5, form 36, 36 attempts in total, 1 in this visit)
+
+`tu-ccustom-scene-manager` is EXACT with `drawAll` selected; all 2,364 linked bytes agree with retail. The function no longer stands in the unit as an open extra.
+
+Form 36 is form 35 without its light helper: the light part is back in the function, and only the sort of the light list goes through a helper.
+
+```cpp
+template <class Entry>
+inline void sortNodes(std::vector<Entry, ...>& nodes, unsigned int sortedCount)
+{
+    if (nodes.size() > sortedCount)
+        glitch::core::heapsort(&nodes[0], nodes.size());
+}
+extern template void sortNodes(glitch::scene::CSceneManager::DistanceNodeArray& nodes, unsigned int sortedCount);
+...
+sortNodes(lightNodes, 1);
+```
+
+Why this gives retail's order:
+
+- The sort block needs a probability of 34 to 40 percent. The call (29) and the early return (61 for the sort) give 39 together. The third estimate, 73 for "greater than 1", has to be absent.
+- `extern template` keeps the helper a call until the branches have been predicted. At that time the count is a parameter and not the constant 1, so the 73 percent do not apply. The constant is
+  filled in when the helper is inlined later, so the code is a plain comparison with 1.
+- `renderList` has its loop without the `count > 0` test, and `intrusive_ptr(T*)` has no second parameter. Both were in form 35.
+- The empty light entry and `white` have retail's stack slots again, because the helper holds no temporaries.
+
+The helper and its parameter are inferred. Nothing in retail's code shows them; the evidence is only the block order. The other sorts of the unit are written out and stay exact that way.
+The two `renderListAutoBatching` clones remain uncredited local extras. The `resize` clone of the transparent list now gets retail's own number (`.clone.3`) from GCC.
+
+The patches named below were removed after the match. Everything below is the history of the unmatched forms.
 
 `CLowResCitySceneManager::drawAllWater` (0x2d941c, 1,260 bytes) is matched since round 34 with form 33, see
 `docs/matches/CLowResCitySceneManager-drawAllWater-research.md`. Both functions were compiled together, so this note keeps the history of both.
