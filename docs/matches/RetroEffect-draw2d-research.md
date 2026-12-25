@@ -1,4 +1,29 @@
-# RetroEffect::draw2d (nonmatching)
+# RetroEffect::draw2d research
+
+## Update 2026-12-25: matched, with its thunk (r30-w7, attempts 9 to 12)
+
+`src/game/rendering/RetroEffect.cpp`, unit `tu-retro-effect`: draw2d 0x2bd2c8 (592 bytes) and `_ZThn4_NK11RetroEffect6draw2dEv` 0x2bd2b4
+(20 bytes), linked and exact. The unit now has `-finline-limit=60`; its other functions keep their bytes. The local clone of
+`setMaterial` (0x2bd294) is a verified local extra without credit.
+
+| # | Form | Size | Result |
+| --- | --- | ---: | --- |
+| 9 | the area copied by value, four `int` locals, rectangle after the test | 564 | the loop is unrolled |
+| 10 | two `position2d<int>` corners before the test, `rect(upperLeft, lowerRight)` after it | 592 | registers right, two store orders wrong |
+| 11 | the same, `position2d` with a written copy constructor | 592 | two stores swapped |
+| 12 | the same, the source rectangle a named variable | 592 | exact |
+
+Causes:
+
+- An inlined constructor leaves a label at its end, and the label keeps a block boundary for the whole tree optimisation. Before the test the
+  boundary stops DOM1 from threading the first iteration (the test is no longer in the block with the loop's PHI). A store is not needed, as the
+  section of round 29 assumed. After the test the boundary hides the call from the call heuristic, so the drawing path gets 73%.
+- The implicit copy of `position2d` is split from the last member to the first; the written copy constructor stores X first.
+- GCC instantiates the stack address of a named variable, but not that of an unnamed temporary from an inlined constructor. The
+  scheduler therefore cannot tell stores into a temporary from spill slots, and they get one more dependent. With a named variable the stores
+  tie and keep their source order.
+
+The source file that the older notes name was removed after the match.
 
 Source: [RetroEffectDraw2d.cpp](RetroEffectDraw2d.cpp), the whole `tu-retro-effect` source with draw2d added.
 

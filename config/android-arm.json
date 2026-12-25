@@ -17518,7 +17518,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-finline-limit=60"
       ],
       "symbols": {
         "_ZThn4_NK11RetroEffect15getDrawingLayerEv": {
@@ -17561,6 +17562,14 @@
         "_ZN11RetroEffectC2Ev": {
           "kind": "code",
           "address": "0x2bd185"
+        },
+        "_ZThn4_NK11RetroEffect6draw2dEv": {
+          "kind": "code",
+          "address": "0x2bd2b4"
+        },
+        "_ZNK11RetroEffect6draw2dEv": {
+          "kind": "code",
+          "address": "0x2bd2c9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -17580,6 +17589,11 @@
           "size": 48,
           "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
         },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
         "_ZN5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEED1Ev": {
           "address": "0x283ac1",
           "size": 36,
@@ -17590,6 +17604,11 @@
           "size": 36,
           "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
         },
+        "_ZN6glitch5video12IVideoDriver11setMaterialERKN5boost13intrusive_ptrINS0_9CMaterialEEEhPKNS3_INS0_19CVertexAttributeMapEEE": {
+          "address": "0x465db5",
+          "size": 440,
+          "sha256": "de79e2b33a46caf16b4e9c2553641548c92d5747fa775fc402d3b46996bc5a80"
+        },
         "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
           "address": "0x448bdd",
           "size": 264,
@@ -17599,6 +17618,11 @@
           "address": "0x437e5d",
           "size": 130,
           "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
+        },
+        "_ZN6glitch5video9C2DDriver15draw2DRectangleERKNS_4core4rectIiEES6_PKNS0_6SColorEPS5_": {
+          "address": "0x467e01",
+          "size": 20,
+          "sha256": "bd8a1b1de2c667f4d483be988a2ec148adf8e00a4f719169f08418a64ba383b8"
         },
         "_ZN6glitch5video9CMaterial8allocateERKN5boost13intrusive_ptrINS0_17CMaterialRendererEEEPKch": {
           "address": "0x437301",
@@ -17615,6 +17639,11 @@
           "size": 104,
           "sha256": "a278e3f5b50f73a43a59508d2622ab5410cb3f1366a0003af449347c14d8cc75"
         },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
+        },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
           "size": 36,
@@ -17625,6 +17654,11 @@
           "size": 52,
           "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
         },
+        "_ZNK6glitch5video9CMaterial12getTechniqueEv": {
+          "address": "0x4336a1",
+          "size": 52,
+          "sha256": "44ef12a106aea715ef916dcd0e914ef803670992abf0f250e4003923be6ed6f4"
+        },
         "_ZNK6glitch7collada16CColladaDatabase15constructEffectEPNS_5video12IVideoDriverEPKcPNS0_14CRootSceneNodeE": {
           "address": "0x47536d",
           "size": 40,
@@ -17634,6 +17668,42 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_f2uiz": {
+          "address": "0x376e2c",
+          "size": 84,
+          "sha256": "1bfbab489e0e7b2166376f736f04f891a50f7bf04191cfb8731e5294b752d66f",
+          "mode": "arm"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
         }
       },
       "external_globals": {
@@ -17643,8 +17713,17 @@
         "_ZTV11RetroEffect": {
           "got_slot": "0x674d60"
         },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
+        },
         "gRetroEffectTexName": {
           "got_slot": "0x6742f4"
+        },
+        "gTopBottomRatio": {
+          "got_slot": "0x6762c4"
+        },
+        "gTweakEnableRetroEffect": {
+          "got_slot": "0x676b2c"
         }
       },
       "extra_definitions": [
@@ -17679,6 +17758,17 @@
         "address": "0x2bcfb5",
         "size": 28,
         "sha256": "cca7463906049006b4a16bd30d130240c37d073b6a65cc8f1c621e6ed7771490"
+      },
+      "local_extras": {
+        "_ZN6glitch5video12IVideoDriver11setMaterialERKN5boost13intrusive_ptrINS0_9CMaterialEEEPKNS3_INS0_19CVertexAttributeMapEEE.clone.0": {
+          "retail_name": "_ZN6glitch5video12IVideoDriver11setMaterialERKN5boost13intrusive_ptrINS0_9CMaterialEEEPKNS3_INS0_19CVertexAttributeMapEEE.clone.0",
+          "address": "0x2bd295",
+          "size": 32,
+          "verified": {
+            "sha256": "cfd66293244824c1b1a811b67a1ebc279e868f1b9c7ea8768bc04b9fbe70f4b2",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        }
       }
     },
     "tu-achievements": {
