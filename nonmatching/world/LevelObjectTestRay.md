@@ -15,6 +15,25 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-25 (r35-w8): attempt 18, parked
+
+Total attempts: 18. The saved source is still attempt 14, which was rebuilt unchanged with dumps (7912 / 5359, as noted). "Equal" counts instructions that agree in order with registers included;
+it is another script again, so compare it only within this table.
+
+| Form | Bytes | Differing bytes | Equal of 3410 | Change |
+| --- | ---: | ---: | ---: | --- |
+| 14 | 7912 | 5359 | 2075 | Base. |
+| 18 | 8044 | 5673 | 2101 | Form 15 with the whole front-hit arm in an inferred file-static function `clipFrontHit` that returns false where the arm has `continue`. |
+
+The idea was the "next form" below: a helper that is inlined after the branch estimates, so that `frontHit` gets the 29 percent of a call. It does not work here. A static function with one caller is inlined
+before the estimates when its body is below `max-inline-insns-auto`, and this arm is below it. Only a larger one is left for the later inliner (seen in `Character::pollForCover`, form 23, where the `einline2` dump says
+"limit reached"). `frontHit` keeps 50 percent: box code 217, front-hit block 108, back-hit block 54 after its test.
+
+A larger helper would have to contain both arms. Then the call stands in front of the test of `frontHit` and gives it no estimate, and the box code itself would get the 29 percent, which is the wrong direction.
+So no helper gives `frontHit` 29 percent, and the estimate has to come from something else.
+
+Next: the frequencies that retail needs are unchanged (front-hit block 50 to 60, back-hit block more than 119). Look for another source of a low `frontHit` that does not depend on a call.
+
 ## Update 2026-12-25 (r34-w2): attempt 17, parked
 
 Total attempts: 17. The saved source is still attempt 14. Forms 14 and 16 were rebuilt unchanged with dumps (7912 / 5359 and 7928 / 5613, as noted). "Equal" counts the instructions that agree in

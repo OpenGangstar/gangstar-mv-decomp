@@ -483,7 +483,8 @@ with the two registers exchanged, 1114 of 1171 instructions agree in order, agai
 
 Forms 22 and 23 answer the question about the frequencies:
 
-- **A file-static function with one caller is inlined at any size**, where an `inline` member is not (forms 17 and 19). It is inlined after the branch estimates, so its early returns count: each test in front of a `return`
+- **A file-static function with one caller is inlined at any size**, where an `inline` member is not (forms 17 and 19). If its body is above the limit `max-inline-insns-auto`
+  ("limit reached" in the `einline2` dump), this happens after the branch estimates, so its early returns count (a smaller one is inlined before them, see `LevelObject::TestRay`, form 18): each test in front of a `return`
   is combined with 61% for not returning. That gives 0.899 for the body, 0.61 for the sensor flag and 0.783 for the info.
 - In form 23 C is 4252 and H is 0.899 * 0.61 * 0.783 * 0.61 of the loop body = 2594. Both agree with what retail needs (H 2580 to 2720, C low enough for `this`). This was calculated before the compile.
 - One thing breaks the block order: the block that loads `m_owner` has 2126. The simulator gives the block order of form 21 again as soon as it has less than 2000, with nothing else changed. The block is reached from the

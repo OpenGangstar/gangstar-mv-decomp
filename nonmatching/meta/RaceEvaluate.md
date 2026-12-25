@@ -152,3 +152,18 @@ Tools checked: static that is never written (attempt 10); joined flag (the final
 block (same sum); redundant tests (attempt 9); late inlining (185 less from the arm, no third caller known).
 
 Next step: a form that lowers the arm of the first loop to 1380 to 1550 (185 less) together with a factor of about 0.85 behind the text, for example one pointer test that is removed later. Both bounds of this note then hold.
+
+## Round 35 (2026-12-25, r35-w8): no form compiled, 10 in total, parked
+
+The saved form (form 3) was rebuilt unchanged with dumps and `-fstack-protector`: 1384 bytes, 48 differing, only r5 and r6 exchanged.
+
+Two more ways to take the missing 318 weighted references from `this` were calculated:
+
+- **A higher estimate for `playerRank <= 0`** (13.1 percent: comparison with zero together with the call in the next block). Without the call estimate it would be 27 percent. The final block would lose only about 26
+  weighted references. The code behind the test would run twice as often, and there `this` has about 177 references against about 98 of the GOT pointer. The balance becomes worse by about 50.
+- **A lower estimate for the path test** between 0.65 and 0.85. The `currentCheckpoint` test, `++playerRank` and `playerRank <= 0` lose about 120, but the final block gains about 30, and `++playerRank` reaches its lower bound of 500 at 0.65.
+  The result is about 90 less. Together with the late comparison helper (185 less) that is 275, still short of 318.
+
+A static function with one caller is only inlined after the estimates when it is large (`LevelObjectTestRay.md`, form 18). A comparison helper is too small for that, so the 185 of the late helper have no known source either.
+
+Next step: unchanged.
