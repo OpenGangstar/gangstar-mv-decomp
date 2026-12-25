@@ -121,3 +121,15 @@ in the unit yet, so the offsets may only agree once one of them is matched. Not 
 Next: find what orders the rotation components after scalar replacement, and which corner value
 order gives retail's slots together with the index-first helper. Form 10 with only the high-first
 clamp has not been compiled.
+
+## Round 30 (r30-w1): attempt 14, not better
+
+The saved form was rebuilt unchanged in the present unit: 932 bytes, 177 different (the four statics replace the `zone*Reserved` placeholders).
+
+- 14: the saved form with the high-first clamp and memberwise `quaternion` copy members: 932 bytes, 231 different. The zone
+  limits are loaded in retail's order (+0x222, +0x224), but the registers move. The memberwise copy changes the exact
+  `GetRotationFromTri` (492 bytes against 480), so retail's `quaternion` has the compiler's own copy members. Do not use them again.
+
+Blocker for landing: GCC places the function's statics in .bss when the first function that uses them is compiled. `numContacts` follows them
+in our object and precedes them in retail, so all their offsets are 4 too small. No function in the unit refers to `numContacts`; its retail users are
+UpdateManagedBroadPhase and ContactListener::Persist, which are compiled earlier. One of them has to be matched first. Attempts so far: 14.
