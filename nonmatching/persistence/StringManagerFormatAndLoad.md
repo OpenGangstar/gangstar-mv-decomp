@@ -40,6 +40,19 @@ its only use is the `== 3` test in the next block. The missing form must keep a 
 that is not threaded at that moment. Retail also puts the `$` store directly after its first test, and the original `amount` on the stack
 with the switch table base in fp; the allocation should follow from the loop form.
 
+### Round 30 (2026-12-25, r30-w3): no new attempt, still 13 in total
+
+The saved form was rebuilt with dumps (472 bytes, 331 differing). What the sink pass allows narrows the search for the counter:
+
+- It leaves `digits + 1` in the digit block only when a use sits there, or when the value goes into a PHI on an edge that starts in that
+  block. A test at the top of the loop would give such a PHI, but dom1 threads the entry edge (`digits` is 0) through the test and turns the
+  loop round, after which the test follows the digit block again. The form has to survive dom1 and lose the test at the entry later.
+- `if (quotient && digits == 3)` with two local variables becomes one AND in the first block. Expand splits it into retail's two tests, with the
+  increment before both. But then the false edge does not know whether the quotient is 0, and the loop test stays. Retail has no such test.
+- A nested loop over three digits does not help: both tests are in the inner loop, so the sink pass treats them as before.
+
+No form was found that follows from these points, so nothing was compiled.
+
 ## loadPackSheet, round 29 (2026-12-25): exact in the scratch unit, waiting for formatAmount
 
 5 attempts in this visit, 11 in total. The form in `StringManagerFormatAndLoad.cpp` gives 986 of 986 bytes with no difference outside relocations.
