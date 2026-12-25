@@ -15,6 +15,66 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r40-w4): slot model, attempts 30 and 31, parked
+
+Total attempts: 31. **The saved source is still attempt 26.** Two of the six allowed attempts were used. The work stopped there because no remaining
+form improves both the slots and the block order in the simulation.
+
+### Stack slot model
+
+The model reproduces all 140 spilled values and all 53 slots of forms 26 and 30, with no wrong slot:
+
+1. The frequency of a spilled value is the sum over its references of `max(1, block frequency / 10)`.
+2. The values are sorted by frequency, highest first; equal frequencies go by the lower register number. Each takes the first slot whose compressed live
+   ranges do not conflict.
+3. The slots are sorted by the summed frequency of their values. Slot `k` lies at `24 + 4 * k`, minus 4 for each earlier slot whose value lives in
+   the incoming argument area (`hitPoint`, `freePoint`, `hitShape`, `hitNormal`).
+
+### What the retail slots need
+
+Retail's slot order was turned into inequalities between block frequencies (block numbers of the 192r.dce dump of form 26). These are fits, not proofs:
+
+| Code | Form 26 | Retail needs about |
+| --- | --- | --- |
+| Everything behind the three `continue` tests at the loop head | 1411 | 2010 (factor 1.43 to 1.51) |
+| Vehicle capsule block 203 | 125 | 200 or more, so another factor 1.12 to 1.22 |
+| Mesh blocks 101 and 103 | 52 and 44 | 110 to 180, near half of the segment arm |
+| Box height selection 111 | 247 | 130 to 180 |
+| Accept arm of the `closest` test 180 | | at most 50 to 60 |
+| Back-hit body 160 and the code behind the TestPoint tests 73 | | twice form 26 |
+| Entry block against outer loop | 20 | 30 to 49 |
+
+The factor 1.43 has a natural source. The first `continue` test contains calls, so as one `||` expression it becomes a bool that is predicted at 50
+percent. As fully nested `if` statements each test is a direct branch and 7053 of 9900 survive instead of 4950. The other rows have no source that
+the dumps justify, apart from inferred `trace` calls.
+
+### Attempts
+
+| Attempt | Change from attempt 26 | Size | Equal of 3369 | Different lines | Stack operands equal |
+| --- | --- | --- | --- | --- | --- |
+| 26 | base | 7908 | 2835 | 1370 | 291 of 588 |
+| 30 | first `continue` test as nested `if` statements; joined `if (TestPoint(p1) && TestPoint(p2))`; redundant inner `if (backHit)` removed; `trace` in the accept arm of `closest > fraction`, behind the polygon `TestSegment` test and in the `else` of `info->low == kNoLow` | 7900 | 2752 | 1461 | 357 of 558 |
+| 31 | as 30, without the nested `continue` test and without the two polygon `trace` calls | 7968 | 2395 | 3102 | 34 of 507 |
+
+"Stack operands equal" counts, among the aligned instructions with an `sp` operand, those with the same operand.
+
+- Attempt 30 confirms the slot half of the model: the slot violation falls from 53 to 38 and more stack operands agree. The block order gets worse
+  (score 221 of 303, form 26 has 234 of 305). The model had promised 248, so its prediction of the order across a source change is not reliable. It is
+  exact only on the dumps of the form itself.
+- Attempt 31 was predicted from the dumps of form 26 as slightly better in both (order 242, slot violation 50). It is much worse, because the
+  allocation changes: 107 values live in memory instead of 94, `count` gets r11 and `low` is spilled. The simulation of form 26 keeps the set of spilled
+  values fixed and cannot see this. Attempt 27, also with the joined test and without the nested `continue` test, lost ground in the same way (2402
+  equal). Attempt 30 has the joined test together with the nested one and keeps the allocation of form 26.
+
+On the dumps of attempt 30, 500-step random searches over the branch probabilities reached order 246 and slot violation 18, but only with
+several changes at once that have no known source: `isVehicle` at 61 percent, the first TestPoint test at 15 percent, the `useMesh` test at 71 percent
+and the owner test in front of `isVehicle` at 85 percent. No combination tested from the levers with a known source raised the order above 221.
+
+### Next step
+
+Look for a natural form of the vehicle condition `GetBody() && owner && isVehicle(owner)` that gives about 85 and 61 percent, starting from attempt
+30. Any new form should keep the nested `continue` test if the TestPoint tests are joined. A model of which values are spilled is missing.
+
 ## Update 2026-12-26 (r38-w3): attempts 27 to 29, parked
 
 Total attempts: 29. **The saved source is still attempt 26**, which was rebuilt unchanged with dumps first (7908 bytes, 2835 of 3369 aligned
