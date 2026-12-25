@@ -6387,7 +6387,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -6485,6 +6485,14 @@
         "_ZN14CStreamTexture15setPoolMaterialEPN6glitch5video9CMaterialE": {
           "kind": "code",
           "address": "0x2e04ed"
+        },
+        "_ZN14CStreamTextureC1EPN6glitch7collada8CResFileERKSbIcSt11char_traitsIcENS0_4core10SAllocatorIcLNS0_6memory13E_MEMORY_HINTE0EEEEPNS0_2io9IReadFileEPNS0_5video15CTextureManagerEPNS1_6SImageEPKc": {
+          "kind": "code",
+          "address": "0x2e0829"
+        },
+        "_ZN14CStreamTextureC2EPN6glitch7collada8CResFileERKSbIcSt11char_traitsIcENS0_4core10SAllocatorIcLNS0_6memory13E_MEMORY_HINTE0EEEEPNS0_2io9IReadFileEPNS0_5video15CTextureManagerEPNS1_6SImageEPKc": {
+          "kind": "code",
+          "address": "0x2e0e1d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -6523,6 +6531,11 @@
           "size": 84,
           "sha256": "23033059952d262be12f52edaeb4bcc1c0ab1bb97f140dd2a43b2fa85cae1078"
         },
+        "_ZN3glf9VJoinPathEPcjjz": {
+          "address": "0x514025",
+          "size": 24,
+          "sha256": "71643ad6ff6e12a1aa0f1c7e1062416144d8195cc0fd8d1685f6f906a5257999"
+        },
         "_ZN5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEED1Ev": {
           "address": "0x283ac1",
           "size": 36,
@@ -6543,10 +6556,25 @@
           "size": 38,
           "sha256": "fc1b93d44c5d1bb0e785c5c534139033c467e8e78929679790e4637aa6b02377"
         },
+        "_ZN6glitch5video15CTextureManager10addTextureEPKcRKN5boost13intrusive_ptrINS0_6CImageEEEb": {
+          "address": "0x4486e9",
+          "size": 212,
+          "sha256": "a4d9a52a68ceaf7cc7f998e83265930066b7b683b18244a4b1cd08229b08f0fe"
+        },
         "_ZN6glitch5video15CTextureManager13removeTextureEPNS0_8ITextureE": {
           "address": "0x2bac79",
           "size": 116,
           "sha256": "6ac049e6d9dfc7ad806beec9ee0a0c3339c190843a657e8f7725822d07f0c0a5"
+        },
+        "_ZN6glitch5video15CTextureManager18setTextureFileNameEtPKc": {
+          "address": "0x2dfb4d",
+          "size": 72,
+          "sha256": "68611c9f0310d8e58c9020f33e7c48c4b410039edded3cf9932419d2ce8b2e18"
+        },
+        "_ZN6glitch5video6CImageC1ENS0_14E_PIXEL_FORMATERKNS_4core11dimension2dIiEEPvjjbb": {
+          "address": "0x4578dd",
+          "size": 248,
+          "sha256": "c036871449e4298575519c62a99a1bc9f75ddb63c6c8e7739fc7057236bed7b0"
         },
         "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
           "address": "0x437e5d",
@@ -6573,6 +6601,11 @@
           "size": 856,
           "sha256": "f4878447f56c93bd3dc12485919bd3ad4255d37996878261e694ebb1f972a826"
         },
+        "_ZN9stlp_priv12_String_baseIcSaIcEE17_M_allocate_blockEj": {
+          "address": "0x289b39",
+          "size": 68,
+          "sha256": "51a65a11136d127ea70796a5009a859a6b691ec870e5b389c2733f21b62ad129"
+        },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
           "size": 36,
@@ -6592,6 +6625,11 @@
           "address": "0x4336a1",
           "size": 52,
           "sha256": "44ef12a106aea715ef916dcd0e914ef803670992abf0f250e4003923be6ed6f4"
+        },
+        "_ZNSs9_M_assignEPKcS0_": {
+          "address": "0x28aa8d",
+          "size": 168,
+          "sha256": "36b3fca8c0abc6e675dcc5d09f99210ebe00ec3b238b997f83b9fe9310f1b85d"
         },
         "_ZNSsC1EPKcRKSaIcE": {
           "address": "0x28a0c1",
@@ -6619,11 +6657,47 @@
           "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
           "plt_got": "0x673d0c"
         },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
         "__stack_chk_fail": {
           "address": "0x27e850",
           "size": 12,
           "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
           "plt_got": "0x673d10"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "plt_got": "0x673d68",
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
+        },
+        "sscanf": {
+          "address": "0x27e7c0",
+          "size": 12,
+          "sha256": "558410d97844f60e34bd2faaf277701e2d8deca846bb321647d916be5dcbbcb5",
+          "plt_got": "0x673ce0"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         },
         "strstr": {
           "address": "0x27f00c",
@@ -6678,8 +6752,14 @@
         "g_buffer": {
           "got_slot": "0x676f98"
         },
+        "g_texLODBias": {
+          "got_slot": "0x6747c0"
+        },
         "s_ActiveCount": {
           "got_slot": "0x675c90"
+        },
+        "s_bufferSize": {
+          "got_slot": "0x67718c"
         },
         "s_fileBuffer": {
           "got_slot": "0x6766b4"
@@ -6709,6 +6789,57 @@
           "address": "0x5bb5ac",
           "size": 76,
           "sha256": "ca126b7df504234126e54d8ecc076c6ec8f2d23bce9b1d62ba6e0dc915386bcb"
+        },
+        ".rodata._ZL11atlasPrefix": {
+          "address": "0x5bb04c",
+          "size": 8,
+          "sha256": "20561db210257458578da3bfa53e95416abbfa0fadecda5d2026d62261c17acc",
+          "merged_foreign": true
+        },
+        ".rodata._ZL11alphaPrefix": {
+          "address": "0x5bb644",
+          "size": 8,
+          "sha256": "3a3340515bf9b6a41e020cb51a524f55cf2bf3c7dc268bfc1bbc5127c3cdf01e"
+        },
+        ".rodata._ZL11atlasFormat": {
+          "address": "0x5bb64c",
+          "size": 16,
+          "sha256": "df6289787ac8014fb07c72e4627845b6128cb7adbfcc9cd63b8b6fe7f02b0b33"
+        },
+        ".rodata._ZL13dayPathFormat": {
+          "address": "0x5bb65c",
+          "size": 8,
+          "sha256": "eadc0bde6ceac603313325a65fd7b3ba34ec4fa8952c46607c5ad2cc53c7f2fe"
+        },
+        ".rodata._ZL20alphaNightPathFormat": {
+          "address": "0x5bb664",
+          "size": 20,
+          "sha256": "6186976c531193ba24acc3fc6f6706ae08bbee9e8621f79faa9393fd74beda55"
+        },
+        ".rodata._ZL12rawDirectory": {
+          "address": "0x5bb688",
+          "size": 12,
+          "sha256": "68f11b7ee6df8cf79f1faff2adcc4054ca988ccb5bd8c8d5382a8833bc3433a2"
+        },
+        ".rodata._ZL15nightPathFormat": {
+          "address": "0x5bb678",
+          "size": 16,
+          "sha256": "81b69a3679dc6ee008242940cd3f8d95b47b1da3d8bd9cc8a81bc3e5740f4488"
+        },
+        ".rodata": {
+          "address": "0x5bb59c",
+          "size": 16,
+          "sha256": "2131de35f551e921b3285f6f7293ac43d9818eba5b19432ec2c9ecd9b06eec9c",
+          "local_objects": [
+            [
+              0,
+              8
+            ],
+            [
+              8,
+              8
+            ]
+          ]
         }
       },
       "static_initializer": {
@@ -6717,27 +6848,97 @@
         "sha256": "21b3d906005d5fc1b34bb452e537f8e8ddb95cc0519a32627cb186d9d7184de1"
       },
       "local_data": {
-        ".bss._ZN6glitch2psL5vHalfE": {
+        ".bss": {
           "address": "0xaa575c",
-          "size": 12,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
               0,
               12,
               "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              4,
+              "s_bufferSize",
+              "global"
+            ],
+            [
+              16,
+              4,
+              "g_buffer",
+              "global"
+            ],
+            [
+              20,
+              4,
+              "g_temp",
+              "global"
+            ],
+            [
+              24,
+              4,
+              "s_fileBufferSize",
+              "global"
+            ],
+            [
+              28,
+              4,
+              "s_fileBuffer",
+              "global"
+            ],
+            [
+              32,
+              1,
+              "gUsePvrtc",
+              "global"
+            ],
+            [
+              33,
+              1,
+              "gUseVRAMPooling",
+              "global"
+            ],
+            [
+              34,
+              1,
+              "gCopyDayMaterial",
+              "global"
+            ],
+            [
+              35,
+              1,
+              "gTextureStreamBusy",
+              "global"
+            ],
+            [
+              36,
+              12,
+              "gStreamedTextures",
+              "global"
             ]
           ]
         }
       },
       "extra_definitions": [
-        "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev",
-        "gStreamedTextures"
+        "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev"
       ],
       "library_comdats": {
         "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev": {
           "sha256": "a17dc28b0141e728e7dd8ee7821557e81dc0bf275f30cbbff5b3a80597b0cbc2",
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "local_extras": {
+        "_ZL20growStreamedTexturesPP14CStreamTextureRKS0_": {
+          "retail_name": "_ZNSt6vectorIP14CStreamTextureSaIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.0",
+          "address": "0x2e0459",
+          "size": 148,
+          "verified": {
+            "sha256": "30bcbdb28e3c6b9ab3ad0852e87f1264a723e5ab8b63f33a5b8fe6267d28656d",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       }
     },

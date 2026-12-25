@@ -21,8 +21,7 @@ unit's second user is the destructor of `std::vector<CStreamTexture*>` (0x2e03e4
 The vector's destructor is library code. It is declared in `library_comdats` and gets no credit. The three strings are named arrays,
 because GCC writes them in another order than retail; `alpha_atlas` is shared with an earlier unit's string.
 
-The source of the earlier near misses is removed. The patches of the constructors in `nonmatching/rendering/` still use the former
-`StlAllocator` and have to be adapted to `std::allocator` and `std::__node_alloc`. Everything below is history.
+The source of the earlier near misses is removed. Everything below is history.
 
 Source: `CStreamTextureSetPoolMaterial.cpp`, the whole `tu-cstream-texture`
 source with setPoolMaterial added. The unit needs `-fstack-protector` for it; no size or byte difference was

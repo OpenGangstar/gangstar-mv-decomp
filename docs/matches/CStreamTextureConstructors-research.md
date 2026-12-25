@@ -1,7 +1,25 @@
-# CStreamTexture constructors (nonmatching)
+# CStreamTexture constructors (0x2e0828 and 0x2e0e1c, 1524 B each)
 
-Source: [CStreamTextureConstructors.cpp](CStreamTextureConstructors.cpp), the whole `tu-cstream-texture` source
-with the constructor added. The unit needs `-fstack-protector` for it; the unit's other functions still measured
+## Update 2026-12-25: matched (r29-w5, attempts 9 to 11)
+
+`CStreamTexture::CStreamTexture` C1 (0x2e0828) and C2 (0x2e0e1c), 1524 bytes each, are in `src/game/rendering/CStreamTexture.cpp`, unit
+`tu-cstream-texture`. The whole unit is EXACT (24 functions). The local clone of `_M_insert_overflow` (0x2e0458, 148 bytes, STLport code) is a
+`verified` local extra and gets no credit.
+
+- Attempt 9: the constructors of attempt 8 on the unit as it is since setPoolMaterial was matched, with its STLport classes (`std::allocator<T>::deallocate` and
+  `std::__node_alloc::deallocate`). C1 is equal, and GCC now compiles C1 before C2. The order of compilation comes from the call graph nodes of the late inline copies of
+  `string::operator=(const char*)`. With the real STLport classes they are inlined in the order C1, C1, C2, C2, and the newest copy belongs to C2. C2 still differs in 26
+  bytes, all from the format table.
+- Attempt 10: the unit with `-fno-data-sections`. The named strings then share a section and an anchor, which retail does not have (1528 bytes).
+- Attempt 11: the same with a section of its own for each named string, as in Application.cpp and Moto.cpp. Both constructors are equal.
+
+The evidence for `-fno-data-sections` is C2's access to its ATC format table: retail reaches it at offset 8 from C1's table, through one section anchor. The unit's variables then
+form one `.bss` section of 48 bytes at 0xaa575c. The file defines them in that order. `g_temp` (0xaa5770) is not used by a function of this file; its type is assumed to be `int`.
+
+The patches and the source of the earlier forms are removed. Everything below is history.
+
+
+The source was the whole `tu-cstream-texture` source with the constructor added (removed, see the file history). The unit needs `-fstack-protector` for it; the unit's other functions still measured
 without a difference.
 
 | Symbol | Address | Size | Result (`tryunit --measure`) |
