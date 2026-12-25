@@ -1,7 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 45, 2026-12-26, 40 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 40: 2856 bytes against 2884, 630 marked lines (476 with masked registers and slots) against
-680 (511) for attempt 35. The first 295 instructions (+0x0 to +0x25c) are retail's when registers and stack slots are masked. See "Round 45" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 46, 2026-12-26, 45 attempts in total; none of 41 to 45 is better than 40):** `ContactFilterShouldCollide.patch` holds attempt 40: 2856 bytes against 2884, 630 marked lines (476 with masked registers and slots) against
+680 (511) for attempt 35. The first 295 instructions (+0x0 to +0x25c) are retail's when registers and stack slots are masked. See "Round 45" and "Round 46" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -425,3 +425,44 @@ The old patch was made against an older version of the file. The new one is merg
 
 Tools checked: call targets (88 of 88), aligned and structural listing, block order simulator, allocation and reload dumps. One of the six attempts of the visit is unused, because no further form is predicted by the dumps.
 Next step: simulate the reload sequence for point 2, starting from the graph of attempt 40, then the spill order for point 4.
+
+## Round 46, 2026-12-26 (r46-w2): attempts 41 to 45, parked
+
+Attempt 40 was rebuilt with dumps from the current file plus the patch: 2856 bytes, 630 / 476 / 410, as recorded. The simulator gives its real order. The columns are those of round 45.
+
+| Total | Form (each one is attempt 40 with the change named here) | Bytes | Marked, exact | Marked, masked | Structural |
+|---|---|---|---|---|---|
+| 41 | helpers `isCarriedBy` and `blocksEntry` (one joined expression) instead of the two carrier prefetches and the vehicle prefetch | 2872 | 937 | 808 | 459 |
+| 42 | helper `canBeEntered` with separate returns instead of the vehicle prefetch; and `goto done` instead of the `found` flag in both search loops | 2876 | 1207 | 1078 | 668 |
+| 43 | the two type tests of `PairTest` as `if (a && b) { ...; return true; } return false;`; and a helper `hasCollision` with a null test (vehicle prefetch kept) | 2860 | 1172 | 1035 | 587 |
+| 44 | the two type tests as `if (!a \|\| !b) return false;` | 2844 | 1165 | 1006 | 578 |
+| 45 | the first type test as an early return, the second as `if (b) { ...; return true; } return false;` | 2856 | 630 | 476 | 410 |
+
+Attempt 45 gives the same object file as attempt 40. Attempts 42 and 43 each changed two things, so their totals say nothing about one change alone. The patch stays at attempt 40.
+
+**What the forms showed.**
+
+- `isCarriedBy` is inlined before the estimates are made. Its test gets 28 percent instead of the 14 percent that is needed, so it cannot replace the carrier prefetches. Enter flags in a returned expression become values with `eors`.
+- A helper that is inlined late can replace the vehicle prefetch: both tests keep 85/15 with `canBeEntered` if the enter flags stay outside as statements. It was only compiled together with the `goto`, so it should be tried alone. It does not change the
+  registers of the two failing blocks (r3, r0 and r1, with r2, r3 behind them).
+- A null test in front of `m_collision` (attempt 43) does not give the missing reload either.
+- Joined type tests (43 and 44) give the second call 29 percent instead of 39. The second test of the first arrangement then moves from +0x218 to about +0x356. Retail needs the 39 percent of two early returns.
+
+**Reload rotation around +0x26e (from the dumps and retail's registers; no match proves it).**
+
+- The blocks that read both owners again are made by RTL gcse, each behind its source block in the insn chain. Low spill registers rotate through r0 to r3. Registers that the insn sets or uses are skipped, and an insn that reloads ip starts again at r0.
+- Retail has r1 in the second `isVehicle` block (+0x630). That follows if the block at +0xd2 is not behind the `isCharacter` test but near the end of the chain, where jump threading in vrp1 puts its copies. In attempt 40 this join is threaded only in dom1.
+- Attempt 43 agrees: there the failing block is at the end of the chain (block 193), and the second `isVehicle` block has r1, then r2, r3 and r0, as retail. It loses the 39 percent, however. So the form that is needed has the estimates of 40 and the copy of 43.
+- One further step (r1) is missing between the failing block of `m_collision` and the load of `driver`. Its reload left no code. No source form is known.
+
+**The `flagC` arms.** With 5 and 11 instead of 6 and 12 for the arm and the block in front, the simulator gives the same order on the graph of attempt 40. Scaling all blocks behind the filter test by 0.94 to 1.05 does not change it either. So this
+point does not explain any of the remaining order differences of attempt 40. The swapped blocks at +0x27a and +0x280 do follow from a difference of 1 in one frequency (651 and 649 instead of 650 and 650).
+
+**The frame.** The last bound of the second box (r191 in the allocation dump, cost 640, priority 9) is spilled because the addresses of the first vector box are coloured earlier and take r9: r777 (second half, cost 1232, priority 68) and r780 (first
+half, cost 224, priority 11). In retail the bound has r9 and the box address of the second half is spilled to [sp, #0x30]. That pushes the `flying` byte onto the stack and accounts for the 8 bytes. So the box address of the second half
+must become cheaper than the bound, or the bound must not conflict with it. No form was compiled for this.
+
+Artificial source in the patch: unchanged from round 45. src is unchanged and keeps form 7.
+
+Tools checked: aligned and structural listing, block order simulator, reload sequence per block, allocation dump. The call targets are those of round 45 (88 of 88); they were not compared again. One attempt of the visit is unused, because no further
+form is predicted. Next step: `canBeEntered` alone; then a form of `PairTest` with two early returns whose zero results are constants already in vrp1; then the box address of the second half.
