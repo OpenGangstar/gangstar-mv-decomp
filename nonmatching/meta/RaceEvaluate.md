@@ -74,3 +74,8 @@ No form that predicts retail in every point was found, so the sixth attempt is u
 
 `this` must lose about 320 of its 2,300 weighted references to get retail's register. A helper with an early return that is inlined
 late would give the position branch 20.7 % and remove only about 185. No form was found, so the last attempt was not used.
+
+## Round 30 (r30-w8): read again, no form compiled
+
+The saved form was rebuilt unchanged with dumps. A helper for the place comparison that is inlined late would leave `this` with about 2,110 weighted references
+against 1,980 for the GOT pointer, which is still the wrong order. Attempts: 5, unchanged.
