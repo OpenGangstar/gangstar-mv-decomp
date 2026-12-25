@@ -1,7 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 43, 2026-12-26, 35 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 35: 2860 bytes against 2884, 680 marked lines (511 with masked registers and slots) against
-1238 (1076) for attempt 29. The code from the start to +0x5a and most of the first 0x258 bytes has retail's instructions. See "Round 43" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 45, 2026-12-26, 40 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 40: 2856 bytes against 2884, 630 marked lines (476 with masked registers and slots) against
+680 (511) for attempt 35. The first 295 instructions (+0x0 to +0x25c) are retail's when registers and stack slots are masked. See "Round 45" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -382,3 +382,46 @@ The simulator `bbro_fixed.py` drops edges that the dump prints without a percent
 
 Tools checked: call targets (88 of 88, no difference), aligned listing, profile dump, block order simulator, allocation and reload dump. All six attempts of the visit are used. Next step: find the reloads that vanish in front of
 +0x5a and between +0x64 and +0x98, because the registers and the merged blocks depend on them. Then point 2, then point 3.
+
+## Round 45, 2026-12-26 (r45-w4): attempts 36 to 40, parked
+
+The dumps of attempt 35 from round 43 were used again without a rebuild. All rows come from the same script. The last column is a second script that aligns by structure and masks registers and slots.
+
+| Total | Form | Bytes | Marked, exact | Marked, masked | Structural |
+|---|---|---|---|---|---|
+| 35 | saved form of round 43 | 2860 | 680 | 511 | 388 |
+| 36 | the filter test as an inline helper `filtersMatch` with a bool result, joined with the two tests of group 999 in one flag; no prefetch and no empty object at the top | 2860 | 788 | 574 | 428 |
+| 37 | as 36 with the empty object, `prefetch(first)` and `prefetch(first + 1)` | 2860 | 668 | 511 | 388 |
+| 38 | as 37 without the empty object | 2860 | 671 | 521 | 390 |
+| 39 | as 38; the sensor and static tests as one condition, without the two flags and without the sensor prefetch | 2860 | 651 | 494 | 430 |
+| 40 (**patch**) | as 39 with the prefetch in front of the second sensor test | 2856 | 630 | 476 | 410 |
+
+By the structural count attempts 35 and 37 are better than 40, because blocks from about +0x25e on stand in another order in 39 and 40. The patch holds 40 for its lower exact and masked counts and its more natural source.
+
+**Confirmed causes.**
+
+- Registers at +0x5a (point 1 of round 43): the first test of group 999 has to stand at the end of the insn chain before the blocks are reordered. The bool helper gives a flag, the jumps are threaded, and the copy for "false" is made at the
+  end and joined with the first group test. Reload then gives r6 and r0 as retail. The prefetch in front of the second mask test is no longer needed.
+- Registers at +0x94: an allocation order, not the rotation. The block that reads the second info object needs more than twice the frequency of the first body block. Without the empty object that is the case, so the object is not needed.
+- `prefetch(first + 1)` in the failing return is still needed: it keeps that zero result apart from the others (+0x66). `prefetch(first)` gives the body its 61 percent.
+- The flags `sensor` and `isStatic` are not needed. The natural joined condition gives a lower count.
+- Reload hands out spill registers in the order r0, r1, r2, r3, r6. An insn that reloads ip starts the rotation again at r0. Live registers and outputs are left out.
+
+**What is left.**
+
+1. Block order. From +0x25e retail has a short forward branch to a failing block, ours has a branch around a jump to a block at the end. The small blocks at +0x27a and +0x280 are swapped: two equal frequencies (650 in the dump of attempt 38) in the
+   simulator, where a difference of 1 decides. Several other blocks from +0x48e on also stand elsewhere.
+2. The failing blocks of `m_collision` and `driver` (+0x26e). Retail's two blocks both have the registers r3 and r0, so they are merged. Ours differ by one step. Retail therefore has one more reload (r1) between the first block and the load of
+   `driver`, or the block at +0xd2 stands elsewhere in the chain. No source form is known for either.
+3. +0x1b2: retail loads the first owner with r1, ours with r0 (the same rotation, one step).
+4. The frame. Retail keeps the last bound of the second box in r9 and the `flying` values in stack bytes, and has separate slots for `floating` and `flying` per half. The cause is not known. In the allocation dump the
+   eight bounds have equal costs, so the order of the spill candidates decides.
+5. The `flagC` arms (5 and 6 against 6 and 6) were not examined.
+
+Artificial source in the patch: the prefetches (`first + 1`, `first`, `info1`, in front of the second sensor test, `vehicle`, the two carrier tests, the two margin arms) and the test of the template argument `Side`. Inferred: the helpers
+`filtersMatch`, `PairTest`, `setsHeightLimit` and `ignoresOwner`. Gone since attempt 35: the prefetch at the mask test, the empty object, and the flags `sensor` and `isStatic`.
+
+The old patch was made against an older version of the file. The new one is merged onto the current file, and the rebuild of the merged file gave the same listing as attempt 40.
+
+Tools checked: call targets (88 of 88), aligned and structural listing, block order simulator, allocation and reload dumps. One of the six attempts of the visit is unused, because no further form is predicted by the dumps.
+Next step: simulate the reload sequence for point 2, starting from the graph of attempt 40, then the spill order for point 4.

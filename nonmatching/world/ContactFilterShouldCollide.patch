@@ -1,16 +1,11 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 0cd393bd..89f5e7a2 100644
+index 5f86cbd7..0ca5b162 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -2845,49 +2845,108 @@ static inline BroadPhasePairs* managedPairs()
+@@ -2896,49 +2896,106 @@ static inline BroadPhasePairs* managedPairs()
  // Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
  // of the unit, because it is the key function whose vtable retail keeps between those of
  // DestructionListener and ContactListener.
-+// Artificial: stands for an object whose constructor makes no code. Its label keeps the frequency of the block behind the filter test.
-+struct EmptyScope {
-+    EmptyScope() {}
-+};
-+
 +// Inferred helper. Each arrangement has its own copy, which GCC inlines after the branch estimates.
 +template <int Side> struct PairTest {
 +    static bool getCharacterAndVehicle(const PhysicsBodyData* first, const PhysicsBodyData* second,
@@ -77,6 +72,13 @@ index 0cd393bd..89f5e7a2 100644
 +    return false;
 +}
 +
++static inline bool filtersMatch(const b2FilterData& first, const b2FilterData& second)
++{
++    if ((first.categoryBits == 0 || second.categoryBits == 0) && first.groupIndex == second.groupIndex)
++        return true;
++    return (first.maskBits & second.categoryBits) != 0 && (first.categoryBits & second.maskBits) != 0;
++}
++
  bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
  {
 -    if (!hasFilter(first->filter) || !hasFilter(second->filter))
@@ -91,18 +93,14 @@ index 0cd393bd..89f5e7a2 100644
 -        && ((first->filter.maskBits & second->filter.categoryBits) == 0
 -            || (first->filter.categoryBits & second->filter.maskBits) == 0)
 -        && first->filter.groupIndex != 999 && second->filter.groupIndex != 999)
-+    // Artificial: the two prefetches make no code. They stand for calls that vanish after the branches are
-+    // predicted, as in the matched West Coast Hustle function. Which calls these were is not known.
-+    const bool collide = ((filter1.categoryBits == 0 || filter2.categoryBits == 0) && filter1.groupIndex == filter2.groupIndex)
-+        || ((filter1.maskBits & filter2.categoryBits) != 0
-+            && (__builtin_prefetch(&filter2), (filter1.categoryBits & filter2.maskBits) != 0))
-+        || filter1.groupIndex == 999 || filter2.groupIndex == 999;
++    const bool collide = filtersMatch(filter1, filter2) || filter1.groupIndex == 999 || filter2.groupIndex == 999;
 +    if (!collide) {
++        // Artificial: keeps the zero result of this return apart from the other ones.
 +        __builtin_prefetch(first + 1);
          return false;
 +    }
  
-+    EmptyScope scope;
++    // Artificial, like the one behind the first null test: no code, only the branch estimates of retail's order.
 +    __builtin_prefetch(first);
      PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
      if (!info1)
@@ -142,23 +140,21 @@ index 0cd393bd..89f5e7a2 100644
  
      bool ignored = false;
      float low1, high1, low2, high2;
-@@ -2916,9 +2975,13 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -2967,9 +3024,10 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
      bool overlap = low1 < high2 && high1 > low2;
  
      intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
 -    const bool sensor = ((first->IsSensor() && info1->owner) || (second->IsSensor() && info2->owner))
-+    // Artificial: the prefetch makes no code and only sets the branch estimate that retail's order needs.
-+    const bool sensor = ((first->IsSensor() && info1->owner)
-+            || (__builtin_prefetch(info2), second->IsSensor() && info2->owner))
-         && (!first->IsSensor() || first->GetType() != 0) && (!second->IsSensor() || second->GetType() != 0);
+-        && (!first->IsSensor() || first->GetType() != 0) && (!second->IsSensor() || second->GetType() != 0);
 -    if (!sensor && (!info1->owner || !info2->owner)) {
-+    // Inferred: one joined flag gives the static part the 29 percent of a branch to a call.
-+    const bool isStatic = !sensor && (!info1->owner || !info2->owner);
-+    if (isStatic) {
++    // Artificial: the prefetch makes no code and only sets the branch estimate that retail's order needs.
++    if (!(((first->IsSensor() && info1->owner) || (__builtin_prefetch(info2), second->IsSensor() && info2->owner))
++            && (!first->IsSensor() || first->GetType() != 0) && (!second->IsSensor() || second->GetType() != 0))
++        && (!info1->owner || !info2->owner)) {
          b2AABB bounds;
          first->ComputeAABB(&bounds, first->GetBody()->GetXForm());
          const float left1 = bounds.lowerBound.x * 100.0f - 10.0f;
-@@ -2952,9 +3015,16 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -3003,9 +3061,16 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
                                         overlap, !(low1 == -999999.0f) && !(high1 == 999999.0f), low1 == -999999.0f);
              const int index = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData())->segmentIndex;
              SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
@@ -177,7 +173,7 @@ index 0cd393bd..89f5e7a2 100644
                  if (pair.flagC && pair.boxA.MaxEdge.Z > info2->owner->physics->m_minHeight
                      && info2->owner->getPosition().Z - distance > info2->owner->physics->m_minHeight
                      && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || margin + distance >= 0.0f)) {
-@@ -2993,9 +3063,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -3044,9 +3109,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
                                         overlap, !(low2 == -999999.0f) && !(high2 == 999999.0f), low2 == -999999.0f);
              const int index = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData())->segmentIndex;
              SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
