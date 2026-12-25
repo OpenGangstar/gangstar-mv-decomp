@@ -8,7 +8,7 @@ Inactive source for
   const vector3df&, bool, void*, std::vector<b2Body*, GameAllocator<b2Body*> >*,
   const vector3df&, int, bool)`
 
-Measured diff: 1020 code bytes against 1018, 501 normalized lines. The frame size, the call
+Measured diff of form 6 (the kept form is now attempt 11, see Round 29): 1020 code bytes against 1018, 501 normalized lines. The frame size, the call
 sequence and the operand order agree. The differences are the register and spill slot
 choice from the first instruction on, and the placement of three blocks: retail moves the
 CreateCollisions call and the last comparison of the second vertex test out of line, and
@@ -50,3 +50,49 @@ The edge to CreateCollisions is at 39% because the early-return heuristic (61%) 
 early return it would be 29%, below the third that keeps the block in line. What removes the early return in retail is not known.
 Retail also has the third vertex test in line and the second one out of line, which needs different frequencies for the two. One
 possibility is that retail tests the first vertex again and GCC threads that test, but this was not shown. Attempts: 6 of 6.
+
+## Round 29 (r29-w1, attempts 7 to 11; 11 counted in total, one of this visit unused)
+
+The saved source is attempt 11: **1020 bytes as in retail, 408 differing bytes** (relocation
+targets masked, literal pool words not). Block order, frame size, call order and operand order
+equal retail. All remaining differences follow from one register choice, described below.
+
+- 7: a CollisionMesh::Triangle for the three indices, conditions written directly: 992 bytes. The
+  front end does not merge `x == a || x == b` when x is a struct field, so retail has scalars.
+  The user destructor does not remove the early-return prediction in a void function.
+- 8: scalar indices, `isWallCandidate` with `&&`, `isFlat` taking the normal by value and
+  normalizing it: 1026 bytes, 628 different, **block order equals retail**.
+- 9: `offset` declared before `wall`, normalize called in the function: 1028 bytes. The
+  stores of `offset` now stand after those of `wall`, as in retail, but the call heuristic
+  moves the tail out of line, because the call is in the block directly after the area test.
+- 10: 8 with `offset` before `wall`: 1024 bytes, 591 different. The tail has retail's order.
+- 11 (**kept**): 10 with `if (surface == kNoSurface) return false; return region != ...;` in
+  `isWallCandidate`.
+
+Causes confirmed by the dumps:
+
+- The third vertex test moves out of line when its conditions are written directly in the `if`.
+  An inlined bool helper leaves a merge block at 50 percent; written directly, the path past the
+  test gets 64 percent and wins over the block with the last comparison.
+- The validity helper must reach its caller through a merge block. Both plain early returns
+  give the body a frequency of 4978, which gives the wrong block order. With `&&` in the helper
+  jump threading leaves 5184 on the first body block; with the early return in the helper it
+  stays at 3898. That moved a, b and normal into r9, r7 and r8, as in retail.
+- The zero stores of `offset` are sunk to their first use, the normalize call. The slot order
+  shows that `offset` is declared before the copy of the normal. The copy constructor's label
+  keeps the call out of the block after the area test.
+
+## The remaining difference
+
+The offset of the second index, `(surface + 1) * 2`, gets sl in our build; retail spills it and
+gives sl to p0.Z. IRA picks the lowest `cost / (conflicts + 6)` to spill. When it chooses p0.Z
+that is 9336 / 15 = 622 for the offset against 12368 / 20 = 618 for the three components of p0.
+Retail needs the opposite order, a difference below one percent. The cost of p0 is
+8 * (2 * bb4 + dot1 + dot3 + 2 * area) in units of frequency / 10, so the area block would need
+about 3015 instead of 2971, or the first body block at most about 3850 with the other blocks
+unchanged. A model of both passes was run over the likely prediction values. None of them met
+the register condition and the block order together, so no sixth form was compiled.
+
+Next: find a form that sends slightly more flow to the area test, or that lowers only the
+frequency of the first body block. The early-return share of the three dot product tests is the
+largest term.
