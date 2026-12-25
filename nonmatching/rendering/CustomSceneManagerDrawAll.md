@@ -5,7 +5,7 @@
 | `drawAllWater` | 0x2d941c | 1,260 B | 1,260 B | 575 of 594 |
 | `drawAll` | 0x2d9908 | 2,364 B | 2,380 B | 1,067 of 1,071 |
 
-Attempts: 6 of 6 for each function (both were compiled together). All results are
+Attempts: 8 for each function (both were compiled together; 6 before round 29). All results are
 unlinked object comparisons from `tryunit --measure`. Neither function is credited.
 
 `CustomSceneManagerDrawAll.patch` holds form 6. It applies to
@@ -79,3 +79,25 @@ on both functions with other probabilities.
 - The exchanged stack slots in `drawAll` (0x9c and 0x94) are not explained.
 
 Two differences are open, so there is no proposal. No new form was compiled (6 of 6 used).
+
+## Round 29 (r29-w7): the release with `delete`, 8 attempts in total
+
+Both forms are form 6 (patch applied to its own base source, limit 80) with another release. They gave identical bytes in these
+two functions, and neither is better than form 6, so the patch is unchanged.
+
+| Attempt | `intrusive_ptr_release(CMaterial*)` | `drawAllWater` | `drawAll` | `setOcean` |
+| --- | --- | --- | --- | --- |
+| 7 | plain inline, no expectation, `delete material` | 1,252/1,260, 694 bytes differ | 2,360/2,364, 1,202 bytes differ | not measured |
+| 8 | as 7, with the `delete` in an inline helper `destroyMaterial(material)` | the same | the same | 176/180, 21 bytes differ |
+
+- The release block becomes the fallthrough in both functions. The null check of `delete` hides the calls from the test
+  `count == 0`, so that test keeps only the early return heuristic (61%). With the explicit destructor call it has the call
+  heuristic too (39%).
+- GCC inlines the helper of attempt 8 before the prediction, so it changes nothing. Even when kept apart until later, its null check would
+  have 78.3% (pointer, early return and call together) and not 85%. That gives a block frequency of about 246, below the
+  261 to 286 that `drawAllWater` needs. The product 0.39 x 0.85 needs a null check without other heuristics.
+- With `delete`, the exchanged stack slots (0x9c and 0x94) in `drawAll` stay, and so does the late `waterNodes` overflow block in
+  `drawAllWater`. Their cause is elsewhere.
+- Retail has its own `glitch::intrusive_ptr_release(const ISharedMemoryBlockHeader<CMaterial>*)` at 0x3db42c (26 bytes). It
+  calls the `CMaterial` destructor and `operator delete` directly, without a null check. The real release therefore takes
+  the header class, not `CMaterial*`. A form with that template has not been compiled.
