@@ -151,3 +151,36 @@ The simulator, which reproduces form 9, gives retail's order for the whole funct
 Forms 10 and 11 were meant to remove the early return estimate. Neither does, because both tests still branch straight to the return block.
 
 Next: form 9 with something real between the end of the body and the return, or a first condition whose estimate is lower. Register differences (`milliseconds` in sl) can only be judged after that.
+
+## Round 35 (2026-12-25, r35-w4): attempts 12 and 13, 13 in total, parked
+
+`CameraManagerFreeLook.patch` now holds form 12. It has retail's block order for the first time: 672 of 668 bytes, 102 differing lines in the
+aligned listing (form 6: 121). What is left is the choice of registers and its consequences (one more spill of `milliseconds`).
+Form 6 was rebuilt unchanged with dumps first. The simulator reproduces the block order of forms 6, 12 and 13.
+
+| Form | Change against form 6 | Size | Lines |
+| --- | --- | --- | --- |
+| 12 | the camera test in an inline member with two returns: `bool isCamera3Active() const { if (currentCamera == camera3) return true; return false; }` | 672 | 102, block order right |
+| 13 | form 12, `vector3df up(0, 0, 1)`, and both key conditions in plain `static` functions with one caller each | 676 | 114, block order wrong |
+
+**No call in the speed product is needed.** Earlier notes looked for a 29% estimate on the second key test. That test may stay at 50/50 when the frequency of the
+body is between 4000 and 5000 of 10000 (or between 1000 and 2000). In form 12 the result of the helper is tested separately. It gets only the early return estimate (61%) and not
+the 85% for pointers, so the body has 0.61 * 0.7231 = 4411. The helper is inferred.
+
+**Form 13.** The two static functions were taken by the early inliner, so their own estimates (39% for each early return, seen in their profile dumps) were lost.
+A plain static function with one caller is therefore not a way to late inlining in this unit.
+
+**What the registers need.** The order in which IRA removes the values was replayed from the dump of form 12; the replay gives the real order and registers. High registers are handed out in the
+order r8, sl, r9, fp. Retail's registers are r5 GOT and `&targetPosition`, r6 zero and camera, r7 `&axis`, r8 `hud`, sl `milliseconds`, r9 and fp the two camera vectors. The replay gives exactly this set
+only when the first part of the body (from `up` to the test of `target`, one block in RTL) is much colder than the rest:
+
+- rest / first part between about 3.43 and 3.74, with the rest at 4400 or more. Examples that give all ten registers: 1350 and 4800 with `hud` loaded at 6100; 1720 and 6000 with
+  `hud` at 8500; 1830 and 6400 with `hud` at 8986;
+- with one uniform frequency for the body no value gives retail's registers.
+
+A block after a joined and threaded condition gets such a lower frequency: in form 13 the first part has 3050 and the rest 3721, because the original test block goes to the target of the first incoming
+edge with only that edge's frequency. So the first condition is probably joined into a bool in retail (an inline accessor inside `||`), with a small first edge of about 0.17 to 0.21 of the
+frequency in front of it. The simulator accepts a cold first part together with 50/50 for the second key condition.
+
+Next: find a spelling of the first condition with these two values. Checked on paper and rejected: accessor in `||` with 50% for both tests behind the camera test (ratio 2.44), and the whole
+condition including the camera test joined with 50% for both tests (ratio 2.87). Estimates of 29% on both tests in front of the join would fit (0.71 * 0.29 = 0.206).
