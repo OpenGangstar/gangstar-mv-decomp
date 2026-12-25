@@ -1,0 +1,33 @@
+--- a/src/game/scripting/ScriptCommands.cpp
++++ b/src/game/scripting/ScriptCommands.cpp
+@@ -10160,6 +10160,12 @@
+     ~FunctionScope() {}
+ };
+ 
++// Inferred: as int comparisons the two flags are joined in one condition, which expand splits into two jumps again.
++static inline bool isSet(int first, int second)
++{
++    return first != 0 && second != 0;
++}
++
+ // Returns whether the player reached the checkpoint. With `complete` set, reaching it also
+ // completes the objective; otherwise the caller decides what happens.
+ bool UpdateCheckpoint(Checkpoint* checkpoint, bool complete)
+@@ -10169,7 +10175,7 @@
+     if (Player::s_player->isInAVehicle())
+         object = Player::s_player->getVehicle();
+     float distance = (object->GetPosition() - checkpoint->GetPosition()).getLength();
+-    int result = 0;
++    bool result = false;
+     if (!isType(checkpoint, LevelObject::TYPE_SHOP)) {
+         int metatype = checkpoint->GetMetatype();
+         bool inside = checkpoint->radius > distance;
+@@ -10218,7 +10224,7 @@
+         shop->unlock();
+         result = shop->triggered();
+     }
+-    if (result && complete) {
++    if (isSet(result, complete)) {
+         ScriptManager::getInstance()->objectiveText = -1;
+         Player::s_player->unknown710 = 0;
+         Player::s_player->unknown700 = 0;

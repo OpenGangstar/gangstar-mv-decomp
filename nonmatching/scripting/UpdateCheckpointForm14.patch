@@ -1,0 +1,103 @@
+--- a/src/game/scripting/ScriptCommands.cpp
++++ b/src/game/scripting/ScriptCommands.cpp
+@@ -10157,9 +10157,38 @@
+ // Inferred: an object of the whole function whose destructor does nothing. It leaves no code, but
+ // it separates the last statement from the return, as retail's branch probabilities show.
+ struct FunctionScope {
++    FunctionScope() {}
+     ~FunctionScope() {}
+ };
+ 
++// Inferred: as int comparisons the two flags are joined in one condition, which expand splits into two jumps again.
++static inline bool isSet(int first, int second)
++{
++    return first != 0 && second != 0;
++}
++
++// Inferred: a template that stays a call until the branches are estimated. Its early returns keep each
++// test likely, as retail's block order shows; it is inlined afterwards.
++template <class T>
++inline bool canReachCheckpoint(const T* player, bool inside)
++{
++    if (!inside)
++        return false;
++    if (player->hurdling)
++        return false;
++    if (player->climbing)
++        return false;
++    return true;
++}
++
++extern template bool canReachCheckpoint<Player>(const Player*, bool);
++
++// Inferred, like CheckpointMarker: whether the wanted level lies in the checkpoint's range (-1 is no limit).
++static inline bool isLevelInRange(int level, int minimum, int maximum)
++{
++    return (maximum == -1 || maximum >= level) && (minimum == -1 || minimum <= level);
++}
++
+ // Returns whether the player reached the checkpoint. With `complete` set, reaching it also
+ // completes the objective; otherwise the caller decides what happens.
+ bool UpdateCheckpoint(Checkpoint* checkpoint, bool complete)
+@@ -10169,35 +10198,41 @@
+     if (Player::s_player->isInAVehicle())
+         object = Player::s_player->getVehicle();
+     float distance = (object->GetPosition() - checkpoint->GetPosition()).getLength();
+-    int result = 0;
++    bool result = false;
+     if (!isType(checkpoint, LevelObject::TYPE_SHOP)) {
+         int metatype = checkpoint->GetMetatype();
+         bool inside = checkpoint->radius > distance;
+-        bool allowed = true;
+         int text = -1;
+         switch (metatype) {
+         case 44:
+-            allowed = Player::s_player->isInAVehicle();
+-            if (!allowed && inside)
+-                text = 12314;
++            if (!Player::s_player->isInAVehicle()) {
++                if (inside)
++                    text = 12314;
++                inside = false;
++            }
+             break;
+-        case 57:
+-            allowed = !Player::s_player->isInAVehicle();
+-            if (!allowed && inside)
++        case 57: {
++            const bool onFoot = !Player::s_player->isInAVehicle();
++            if (!onFoot && inside)
+                 text = 12315;
++            if (!onFoot)
++                inside = false;
+             break;
+         }
+-        if (allowed && inside && !Player::s_player->hurdling && !Player::s_player->climbing) {
++        }
++        if (canReachCheckpoint(Player::s_player, inside)) {
+             if (!complete) {
++                FunctionScope arm;
+                 CHudManager::displayOnMinimap(checkpoint, true, true);
+                 return true;
+             } else {
+                 int minimum = checkpoint->minimumWantedLevel;
+                 int maximum = checkpoint->maximumWantedLevel;
+                 int level = WantedLevelManager::getInstance()->level;
+-                if ((maximum == -1 || maximum >= level) && (minimum == -1 || minimum <= level)) {
++                if (isLevelInRange(level, minimum, maximum)) {
+                     CHudManager::displayOnMinimap(checkpoint, false, true);
+-                    if (checkpoint->stopsPlayer)
++                    const int stopsPlayer = checkpoint->stopsPlayer;
++                    if (stopsPlayer > 0)
+                         Player::s_player->Stop();
+                     if (!isType(checkpoint, LevelObject::TYPE_SHOP) && !isType(checkpoint, LevelObject::TYPE_CHECKPOINT))
+                         checkpoint->disable();
+@@ -10218,7 +10253,7 @@
+         shop->unlock();
+         result = shop->triggered();
+     }
+-    if (result && complete) {
++    if (isSet(result, complete)) {
+         ScriptManager::getInstance()->objectiveText = -1;
+         Player::s_player->unknown710 = 0;
+         Player::s_player->unknown700 = 0;
