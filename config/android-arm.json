@@ -2125,6 +2125,10 @@
           "kind": "code",
           "address": "0x34ca01"
         },
+        "_ZN7Vehicle9collisionEN6glitch4core8vector3dIfEEiPS_": {
+          "kind": "code",
+          "address": "0x34cba1"
+        },
         "_ZN7Vehicle11getVelDirecEv": {
           "address": "0x34d069",
           "kind": "code"
@@ -3194,6 +3198,11 @@
           "address": "0x29f80d",
           "size": 38,
           "sha256": "eca0be0a0e56655c5eddaf807e287b34957fdd6a3655e1615e3e0a11ba0e4482"
+        },
+        "_ZN9Character15onVehicleBumpedEv": {
+          "address": "0x30d5fd",
+          "size": 10,
+          "sha256": "4db48c3842fdc8616188b3ff63e2e887b09f7fab18dca5a481d113abd4ca4580"
         }
       },
       "external_globals": {
