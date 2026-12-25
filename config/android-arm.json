@@ -22252,6 +22252,10 @@
         "_ZN6Weapon6reloadEP11WeaponInfos": {
           "kind": "code",
           "address": "0x2c5a89"
+        },
+        "_ZN6Weapon14playShootSoundEP9Character": {
+          "kind": "code",
+          "address": "0x2c6085"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -22310,6 +22314,11 @@
           "size": 60,
           "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
         },
+        "_ZN12SoundManager12setSourcePosEiiRKN6glitch4core8vector3dIfEE": {
+          "address": "0x36e525",
+          "size": 72,
+          "sha256": "6b70b31736dd85a8646845ba3aceb769b5beb5dad48e5e0695e56bc9a401bcd2"
+        },
         "_ZN12SoundManager13fireAndForgetEiPKN6glitch4core8vector3dIfEEbi": {
           "address": "0x36e92d",
           "size": 40,
@@ -22319,6 +22328,11 @@
           "address": "0x36f651",
           "size": 216,
           "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
+        },
+        "_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE": {
+          "address": "0x370559",
+          "size": 680,
+          "sha256": "d893605701dd875846a8564be9d8258cd771ac1ad0d37b984dc1e6482686f588"
         },
         "_ZN13CLightFactory11getInstanceEv": {
           "address": "0x285821",
@@ -22334,6 +22348,11 @@
           "address": "0x2c7915",
           "size": 24,
           "sha256": "0afd70a42e25e137dba77ad1d19acc928b78dd424de0e8521106cd44d6a567e3"
+        },
+        "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
+          "address": "0x2c792d",
+          "size": 38,
+          "sha256": "1b589f06a906e17a330349241e59d93d38c9a9343f167f0e55f99089f3ffbd2c"
         },
         "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
           "address": "0x29d841",
@@ -22374,11 +22393,6 @@
           "address": "0x2c5235",
           "size": 700,
           "sha256": "6b88de3aab5f86d587bee2134747bf4fa92f7a4439e68d9d00353eddc836a35e"
-        },
-        "_ZN6Weapon14playShootSoundEP9Character": {
-          "address": "0x2c6085",
-          "size": 664,
-          "sha256": "d954ff7d97ee265e9ff4a376ea7f84ec73aea680f120fca72bb30ab8684c93a7"
         },
         "_ZN6glitch4core8vector3dIfE9normalizeEv": {
           "address": "0x28fe79",
@@ -22607,11 +22621,6 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
-        },
-        "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
-          "address": "0x2c792d",
-          "size": 38,
-          "sha256": "1b589f06a906e17a330349241e59d93d38c9a9343f167f0e55f99089f3ffbd2c"
         }
       },
       "external_globals": {
@@ -22665,29 +22674,34 @@
       },
       "jump_tables": {
         ".rodata": {
-          "address": "0x5ba474",
-          "size": 288,
-          "sha256": "3a6979acb191ece7f42d251122e2fb11777d024ead4b0fc52f6e6695e8672845",
+          "address": "0x5ba440",
+          "size": 340,
+          "sha256": "d65433773f311c9dfdcd1fea316183acaedc9c2de18b742c3ed992a61dafb518",
           "parts": [
             {
               "offset": 0,
+              "size": 52,
+              "function": "_ZN6Weapon14playShootSoundEP9Character"
+            },
+            {
+              "offset": 52,
               "size": 48,
               "function": "_ZN6Weapon15playReloadSoundEP9Character"
             },
             {
-              "offset": 48,
+              "offset": 100,
               "size": 36,
               "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
               "kind": "named"
             },
             {
-              "offset": 84,
+              "offset": 136,
               "size": 132,
               "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
               "kind": "named"
             },
             {
-              "offset": 216,
+              "offset": 268,
               "size": 72,
               "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
               "kind": "named"
