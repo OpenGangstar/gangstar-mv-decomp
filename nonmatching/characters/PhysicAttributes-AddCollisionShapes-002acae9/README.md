@@ -316,3 +316,56 @@ The number of steps was chosen by calculation and then corrected once (12, then 
 Look for ordinary source that is evaluated again and removed by the compiler (repeated member reads, further inlined helpers, vector copies), worth about 28 names, without
 changing the code of form 32. Count the names per pass in the `-vops` dumps before compiling. Invented arithmetic as in form 31 would be a last resort, and marked as inferred. The slot order has to be
 looked at separately; form 31 did not correct it. One attempt of the visit was not used because no form with evidence was at hand.
+
+## Round 44, 2026-12-26 (r44-w3): three attempts, 33 to 35 (35 in total); parked
+
+The saved patch stays form 32. Rebuilt first with `-vops` dumps it gave the recorded result (1,884 bytes, 1,135 different, 767 of the same shape).
+All forms were measured on the object file of the whole unit, not linked. No match, no credit.
+
+| Form | Change | Bytes | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 33 | form 32; `start` as `int`, a local `indices` for the index row of the search loop, both triangle edges declared with the other vectors in front of the loop, `pointA` and `pointB` as `glitch::core::vector2d<float>` with a constructor that clears them, body velocity read twice | 1,884 | 1,113 | 760 |
+| 34 | form 33 without `indices` and without the edges in front; the normal from an inlined helper `triangleNormal(first, second, third)` | 1,876 | 1,286 | 698 |
+| 35 | form 33 without `indices`; `s_cliffTriMap[start + t]` and `info->bodies[b]` read again at each use, `pointB - pointA` written out in the last two vertices | 1,884 | 1,115 | 765 |
+
+None of them moves the triangle to r7 and the position base to r8. Forms 33 and 35 have fewer differing bytes than form 32, but fewer instructions of
+retail's shape and no solved cause, so they are not saved.
+
+### What decides the tie, step by step
+
+- The pairs (`pointA.x`, `first.X`) and (`pointA.x`, `second.X`) have the same cost, 97. The version of the PHI that PRE makes for `first.X` in the edge loop is
+  therefore compared with the version of the load of `second.X` (460 in form 32, 459 to 489 in the others). PRE makes that PHI
+  late, so it is a new and highest name unless a released name is left for it. Retail needs a low name for `first.X` and a high or new
+  name for `first.Y`, which PRE makes two names later.
+- PRE takes names in a fixed order: one for each store (70), 57 representatives, then the names of the
+  loads moved in front of the search loop (11 with the conversion of `start`, 10 without), then two for each component of `first`. In form 32 the PHI of
+  `first.X` is the 29th name after the released ones run out, in form 33 the 7th, in form 34 the 27th, in form 35 the 20th.
+- Released names come back last in, first out, so the last ones that PRE gets are those that `fre1` and `copyprop2` released first. Enough names
+  are not sufficient: the list decides whether a certain surplus gives a low name for X and a high one for Y. The list can be read from the "Created
+  SSA_NAME representative" lines of `088t.pre`, from the end.
+- Names that disappear before the late inlining (pass 041) do not count. Extra vectors that are split in the early SRA pass, and copies of
+  plain locals, give nothing. What counts: repeated memory reads in the function body (removed by `fre1`), and stores to vectors that stay in memory
+  until the late SRA pass (`pointA`, `pointB` and the two edges: one name for each cleared component).
+
+### Findings
+
+- **Memory partitions.** The dump `058t.alias` prints a limit of 500 virtual operands. In forms 32, 33 and 35, `second` is a partition of its own as long as
+  the total stays below that limit (466 and 481 in forms 32 and 33). In form 35 the total with `second` apart would be about 506, `second` joins the common
+  partition, and about 12 names are lost. An indirect read costs about five operands, a direct read one. Reading `info->bodies[b]` again is
+  therefore a bad source of names. This explains why form 35 gains less than it adds.
+- The local `indices` gives 13 names or so, the most of all single changes, but it is refuted. Retail's literal pool has
+  `MATERIAL_TYPE_CLIFF` in front of `s_heightmapIndex`, as in form 32. With the local the two are exchanged, because both loads are expanded
+  inside one address expression. The loads in front of the search loop are therefore probably moved there by PRE from inside the loop, as in form 32.
+- The normal must be computed in the function itself. The helper of form 34 changes the code of the three vertices and gives no names.
+- The search loop does not end with a value known to be 3 before PRE: PRE would then insert the two remainders on one edge only,
+  and retail computes them behind the join.
+- Clearing constructors for `pointA`, `pointB` and the edges, and `start` as `int`, do not change the size, and they fit the West Coast Hustle source
+  (two-dimensional vectors, vectors in front of the loop). Nothing in retail proves them.
+
+### Next step
+
+From form 35 without the repeated `info->bodies[b]`, about 10 more names are missing, with a total of virtual operands that must stay at or
+below 500 (estimate: 496). A calculation of the remaining ordinary repeated reads (body position written out where it is used, velocity) gives about 5, so
+no form was compiled for it. Look for a cause that gives names without memory reads: another vector that stays in memory until the late SRA pass,
+or a different source of the late inlined edge code. The other way, a higher version for the load of `second.X`, needs that load to be created by the late SRA pass or by PRE,
+and no source for it is known. Slots were not looked at in this round.
