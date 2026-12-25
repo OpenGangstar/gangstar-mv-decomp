@@ -67842,6 +67842,10 @@
         "_ZN11Application16UpdateAfterMovieEv": {
           "kind": "code",
           "address": "0x28dc29"
+        },
+        "_ZN11Application23RegisterForDrawingOnHUDEP9IDrawable": {
+          "address": "0x287f4d",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -68959,6 +68963,11 @@
           "address": "0x51581d",
           "size": 244,
           "sha256": "1a78df4e6f89cee5addfcf4a6c068ddb2a8bbce9fc017a76a1067da1cb40bc5d"
+        },
+        "_ZSt26__stl_throw_overflow_errorPKc": {
+          "address": "0x5a6dd5",
+          "size": 10,
+          "sha256": "2409ba3684ceb5071ee530ee9ae2508f0cbb6e12699fbcbdba35e9539fb32580"
         }
       },
       "external_globals": {
@@ -70263,6 +70272,11 @@
           "address": "0x5b7f9c",
           "size": 8,
           "sha256": "4ea7a4f38b530f7cafd8ca50f411f9e10e6f1b69a4da6a309433d8faa6bce165"
+        },
+        ".rodata._ZL9kListSort": {
+          "address": "0x5b78a8",
+          "size": 12,
+          "sha256": "0f80487f0209f78a2335b0e47754f546240f3902d4e5e9c86816281cfdd9fb8e"
         }
       },
       "local_data": {
@@ -70744,6 +70758,15 @@
           "size": 76,
           "verified": {
             "sha256": "f7ca6c9ec50ada168cc084bec49334b8a719aca0da6b1517d81827619d084129",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "_Z10mergeListsIP9IDrawablePFbS1_S1_EEvR7AppListIT_ES7_T0_.clone.2": {
+          "retail_name": "_ZN9stlp_priv8_S_mergeIP9IDrawable13GameAllocatorIS2_EPFbS2_S2_EEEvRSt4listIT_T0_ESB_T1_.clone.15",
+          "address": "0x285ca1",
+          "size": 104,
+          "verified": {
+            "sha256": "e54470beb9db13a1161918ba54fe855bf4a895cc096c0799e09a01bc90ea93cf",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         }

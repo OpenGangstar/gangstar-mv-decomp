@@ -1,4 +1,27 @@
-# Application::RegisterForDrawingOnHUD (0x287f4c, 744 bytes): near miss
+# Application::RegisterForDrawingOnHUD (0x287f4c, 744 bytes)
+
+## Update 2026-12-25 (r30-w8): matched
+
+`src/game/app/Application.cpp`, unit `tu-application`, form 12 (12 attempts in total, 4 in this visit).
+
+| Form | Change against form 8 | Size | Bytes that differ |
+|---|---|---:|---:|
+| 9 | the "length 0 or 1" test compares the node pointers directly (`next == &node` or `next->next == &node`); `swap` tests `!other.empty()` first | 744 | 81 |
+| 10 | as 9, `swap` in the order `other.empty()`, `empty()`, full swap, with `return` for two empty lists | 744 | 62 |
+| 11 | as 10, `swap` only calls a private member with the body, `sortList` declared `inline` | 744 | 62 |
+| 12 | as 10, the "length 0 or 1" test stands in the member `sort()`, in front of the call of `sortList()` | 744 | 0 |
+
+- The iterator helpers made the length test one `bool` value, which GCC predicted once, at 61%. With the plain pointer
+  comparisons the blocks of the two swaps inside the loop move to their retail places, and the return block is no longer counted twice.
+- The last difference was the order of the blocks at +0x28c and +0x2a4 of the final swap. The block order simulator gives retail's
+  order when the function is entered 22 or 23 times (frequency units) for 14 runs of the main loop; form 10 had 19. In form 12 the
+  second test guards a call, so the call predictor lowers its probability to 78% and the entry frequency is 22.
+- So in the source the test and the sort loop are in two functions, and the second one is not yet inlined when GCC estimates the profile.
+
+The list functions are a local reconstruction of STLport's `list`. `mergeLists` stands for STLport's `_S_merge`; its clone equals the
+retail clone at 0x285ca0 (104 bytes), is listed under `local_extras` with its digest, and gets no credit.
+
+The history below is from before the match. The candidate files it names were removed (see Git history).
 
 `ApplicationRegisterForDrawingOnHUD.patch` applies to `src/game/app/Application.cpp` and
 `config/android-arm.json` at 7b5f2ee2 (`git apply`). It adds the function to
