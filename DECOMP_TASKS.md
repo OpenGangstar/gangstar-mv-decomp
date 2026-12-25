@@ -3285,3 +3285,9 @@ The repository reaches 7,973/8,016 functions and 833,452/915,850 code bytes.
 [tu-batch-33.md](docs/matches/tu-batch-33.md) adds 4 functions (12,990 bytes)
 from the seventh return visit to the parked near misses.
 The repository reaches 7,977/8,016 functions and 846,442/915,850 code bytes.
+
+### TU rollout batch 34
+
+[tu-batch-34.md](docs/matches/tu-batch-34.md) adds 10 functions (10,460 bytes)
+from the eighth return visit to the parked near misses.
+The repository reaches 7,987/8,016 functions and 856,902/915,850 code bytes.
