@@ -50,3 +50,50 @@ from the listing.
   not change the operands, which follow the SSA names.
 - The side offset uses a byte pointer cast. That is a device to order the operands, not evidence
   of the original source, and in the walker's `else` branch it did not change the operand order.
+
+## Round 29 (attempts 7 to 10; 10 in total, two of this visit unused)
+
+The patch now holds form 10 and applies to the present source. Form 5 merged into that source and
+rebuilt unchanged gives 1866 bytes, 1442 of them different (literal pool words included).
+
+7. Vertices read through a `HeightmapVertex` reference, plain `s_neighbors[region][side][triangle]`
+   without the byte pointer cast, the intersection test of form 6: 1890 bytes, 1435 different.
+8. As 7, `info.pathSurface + (info.pathEdge + 1) % 3` for the far vertex and `lanes == 0`: 1874
+   bytes, 1383 different.
+9. As 8, `const int side`, the second neighbour read with `info.pathEdge` and an unsigned shift,
+   an inline helper with an early return for the lane count, another one for the smaller distance:
+   1870 bytes, 859 different.
+10. **Kept:** as 9 without the distance helper, the lane helper with the table read inside, and the
+   wrong-way helpers with two return statements: 1870 bytes, 858 different.
+
+Causes that these forms confirmed:
+
+- Partial redundancy elimination does not carry a pointer over the lane clamp if the source casts
+  the vertex to `const short*`, because `&vertex->x` is an address expression. With a reference to
+  the struct it carries the loads, and the final sum is computed and stored X, Y, Z as in retail.
+- The reassociation pass puts the operand with the higher SSA version first when the ranks are
+  equal. The surface index must therefore be read before the edge at the first use. This gives
+  `edge + surface` in both base vertices and the load order after the timer store.
+- In the branch for a known edge both row offsets are formed at their use, after the division.
+  That needs two conversions that value numbering keeps apart: an `int` local in the first
+  statement and the `unsigned short` member in the second. The bytes from +0x2e to +0x70 agree
+  apart from register names.
+- `lanes == 0` has no opcode prediction (comparisons with 0 are skipped), so it gets 50 percent and
+  the block `lanes = 1` is placed inline. `lanes < 1` gets 27 percent and the block comes too late.
+
+What is left is block order, and with it the registers. The block reordering simulator reproduces
+all forms. It gives retail's order exactly if two values change:
+
+- the block `lanes = 1` (entered from a block of frequency 1281) needs a probability between about
+  32 and 47 percent; 39 percent, an early return in a helper that is inlined late, would fit, but
+  the helpers of forms 9 and 10 are inlined early and give 50;
+- the update of the best edge needs more than 50 percent, or its test needs a frequency of at most
+  402 (it has 420) while the first loop keeps 452.
+
+Lowering the overall ratio by dropping the early return prediction at the top does not work: the
+block that returns the position would then move forward. The lane shift should be written as
+`(flags & 0xc0) >> 6` without a helper that returns int early; form 8 has retail's logical shift
+and operand order there, forms 9 and 10 do not have the operand order.
+
+Next: a lane helper that the early inliner refuses, together with a source form that makes the
+update likelier.
