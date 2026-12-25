@@ -75,3 +75,15 @@ Round 32, 2026-12-25 (r32-w1): form 13 was rebuilt again with dumps, 184 bytes a
 simulator puts the blocks 19 and 14, 15 the other way round than the compiler here, so its results for this function are only a guide. An empty block that is
 kept by a constructor label was considered for the missing block. It was rejected without a compile, on the assumption that such a block is gone before
 the blocks are reordered; this was not checked in a dump.
+
+## Round 34 (r34-w6): rebuilt with dumps, no attempt used (13 in total)
+
+Form 13 was rebuilt in the present unit: 184 bytes, 67 different, as before. The details of the `bbro` dump settle two open points:
+
+- The block reordering pass starts with a clean-up of its own. It deletes the two blocks that are empty by then (`deleting block 9`, `deleting block 23`), so an empty
+  block in front of the join cannot survive until the traces are built. This confirms the assumption of round 32.
+- The trace that ends with the second segment test always comes directly in front of the join. If the join's trace is handled first, it pulls that trace in as its best
+  predecessor. If the other trace is handled first, it takes the join as its successor, unless a separate null return with a higher probability is free. Neither gives
+  retail's order. The missing block must therefore contain instructions while the blocks are ordered and lose them in the clean-up behind it, where equal tails are merged.
+
+Next: a form in which the first shape's arm has a tail of its own that is equal to another block, so that it is merged after the reordering.
