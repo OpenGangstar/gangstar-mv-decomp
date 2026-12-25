@@ -13,8 +13,8 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
-| `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
-| `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
+| `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | 189, registers | 7 |
+| `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see round 32 (r32-w9) | 12 |
 
 ## Remaining differences
 
@@ -287,3 +287,49 @@ The saved form (600 / 588, 441 differing) is still the best one by bytes. `getCl
 
 - `grabAllInOne`: only the retail listing and the notes were read again. No source form that gives retail's register order was found.
 - `pollForCover`: not opened in this round.
+
+## Round 32, second visit (r32-w9)
+
+### `pollForCover` (6 attempts, total 12, parked)
+
+The saved source and `declarations-4.patch` now hold attempt 9. It is 2620 / 2616 bytes with 1068 differing, and 860 of 1197 retail
+instructions have a counterpart in order (before: 2708, 1733 and 756). The helper `getShapeInfo` and the flag `usable` are inferred source.
+In all six forms `getCoverPoint` still differs by 3 bytes because of the declarations of the patch. The cause is not known and has to be found before a match can count.
+
+| Attempt | Form | Size | Differing | Equal instructions |
+|---|---|---|---|---|
+| 7 | info, covered, height and mesh tests in one inline `canUseAsCover(info)` with early returns; `>` and `<` for the height; `body != shape->m_body` | 2704 | 2062 | 559 |
+| 8 | sensor test in `getShapeInfo`, `info && (covered or not active)`, height test in the function, `usable` flag, joined segment tests, joined ray test | 2616 | 1528 | 726 |
+| 9 (saved) | as 8, with `if (!info) continue;`, `getSegment` returning 0 for index -1, `getType()`, and the nested ray test of the older form | 2620 | 1068 | 860 |
+| 10 | as 9, with a direct sensor test and an inline `getCoverInfo` that returns the info or 0 | 2604 | 2013 | 611 |
+| 11 | as 9, with `body != shape->GetBody() && !shape->IsSensor()`, `info && (...)`, and the character test of the ray result nested | 2712 | 1364 | 815 |
+| 12 | as 9, with a redundant second `info` test, the nested character test, and the reset written in the else branch | 2624 | 2038 | 674 |
+
+Causes, from the dumps. The names stand for frequencies of 10000: C is the block of the first `isCovered()` call in the loop, H is the block of the height test.
+
+- Confirmed: a condition that contains a call (also an inline accessor) goes through a joined bool. The block behind it gets half of the frequency of the place where the
+  whole condition starts, whatever the single tests give. This sets H: 4207 in attempt 8, 2938 in 9, 2475 in 11.
+- Confirmed: retail spills `count` and keeps the shapes pointer in fp because the values of the height and mesh part rank above both. That happens in attempt 9 (H = 2938).
+  With H = 2475 the shapes pointer (priority 625) ranks above the mesh pointer (514) and takes r9. With H = 3576 or 4207 the shapes pointer is spilled as well. From the costs, H must be at least about 2640.
+- Confirmed: `this` is in r5 and `i` first in r4 only if the uses of `this` weigh less than those of `i` (4000). The sum is 4136 in attempt 9 (r4, the largest remaining difference), 3899 in 10,
+  3406 in 11 (both r5) and 4323 in 12 (r4). It is close to 1375 + C/5 + 0.52 H.
+- So the next form needs H between about 2640 and 3500 and a sum below 4000. With H = 2938 that means C below about 5400 (attempt 9 has 5876). No source form that gives this pair is known.
+- Confirmed: the character test of the ray result must be nested (`if (blockerInfo && blockerInfo->m_owner) { if (!isCharacter(...)) continue; }`). It makes the second `isCurrentPlayer()` of the debug test
+  weigh more than the `isVehicle()` for other characters (128 against 125), and those blocks then have retail's order (attempts 11 and 12). Attempt 9 does not have it (142 against 149). Add it to the next form.
+- Confirmed: `getCoverInfo` in attempt 10 makes the owner rank above the info, so the two exchange r4 and sl. A helper that returns the info after the covered test is wrong.
+- Not solved: the second `isDebuggingCover()` test at the query box must come after the reset blocks. The simulator gives that order if `if (bestShape)` has 69.8% and not 85%. The idea that the call of
+  `resetCover()` causes the 85% is refuted: attempt 12 has the reset in the function and still 85%. The stack slots of the best point and the best normal (72 to 88) may have the same cause. That is not tested.
+- Not solved: retail reads the counter of the mesh through r0 (`mov r0, r9; ldr r3, [r0, #4]`), ours through r3; the hit position has its two stack slots (28 and 44) exchanged; the polygon case computes its vertex addresses differently.
+
+A redundant second pointer test does not leave the first one alone: in attempt 12 the first `info` test went from 69.8% to 85%.
+
+### `grabAllInOne` (0 attempts, total 7, parked)
+
+The saved form was rebuilt unchanged with dumps: 324 / 332, 189 differing, 84 of 156 instructions equal, the same block order. Ours colours the info first (r5), then the count (r6), later the start
+of the vector (r1), the GOT offset (r0) and the doubled index (ip). Retail's code follows if the allocator gives the doubled index r0, the offset r1 and the start ip. Reload then needs a low
+register for the start inside the loop, takes r1 from the offset and moves the offset to r8. Two conditions follow:
+
+- The start must weigh less than about 75, so the copied first round and the loop body together may have at most about 150 of 10000. Ours have 293 and 3035.
+- The count must rank above the info. It does (407 against about 285) if the loop body has almost no weight, while the block with the increment and the compare keeps about 3178.
+
+So the loop body must have a stale, almost empty frequency. No source form that gives this was found, and nothing was compiled.

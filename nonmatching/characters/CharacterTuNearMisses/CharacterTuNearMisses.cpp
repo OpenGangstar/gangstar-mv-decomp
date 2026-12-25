@@ -82,15 +82,9 @@ inline bool Character::canUseAsCover(const Box2DUserInfo* info, LevelObject* own
 {
     Application::GetInstance();
     boost::intrusive_ptr<BatchMesh> mesh(GS3DStuff::s_batchMesh);
-    if (info->segmentIndex != -1) {
-        const SSegmentExt* segment = mesh->getSegment(info->segmentIndex);
-        if (segment) {
-            if (segment->type == 5)
-                return true;
-            if (segment->type == 4)
-                return true;
-        }
-    }
+    const SSegmentExt* segment = mesh->getSegment(info->segmentIndex);
+    if (segment && (segment->getType() == 5 || segment->getType() == 4))
+        return true;
     if (!owner)
         return false;
     if (isCurrentPlayer()) {
@@ -101,6 +95,14 @@ inline bool Character::canUseAsCover(const Box2DUserInfo* info, LevelObject* own
     if (GameObjectManager::isVehicle(owner))
         return false;
     return (owner->flags & 0x2000) != 0;
+}
+
+// Inferred from the block frequencies; retail has no symbol for this helper.
+static inline Box2DUserInfo* getShapeInfo(b2Shape* shape)
+{
+    if (shape->m_isSensor)
+        return 0;
+    return static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
 }
 
 inline void Character::resetCover()
@@ -159,13 +161,18 @@ void Character::pollForCover()
         if (count > 1) {
             for (int i = 0; i < count; ++i) {
                 b2Shape* shape = shapes[i];
-                if (shape->m_body != body && !shape->m_isSensor) {
-                    Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
-                    if (info && (isCovered() || !info->active)) {
+                if (body != shape->m_body) {
+                    Box2DUserInfo* info = getShapeInfo(shape);
+                    if (!info)
+                        continue;
+                    if (isCovered() || !info->active) {
                         LevelObject* owner = info->m_owner;
                         const float height = owner ? owner->GetPosition().Z : info->bottom;
-                        if (GetPosition().Z <= height + 50.0f && GetPosition().Z >= height - 50.0f) {
-                            if (canUseAsCover(info, owner)) {
+                        {
+                            bool usable = false;
+                            if (!(GetPosition().Z > height + 50.0f || GetPosition().Z < height - 50.0f))
+                                usable = canUseAsCover(info, owner);
+                            if (usable) {
 
                                 b2Segment segment;
                                 const bool targeted = !isCurrentPlayer() && target && !isCovered();
@@ -200,8 +207,7 @@ void Character::pollForCover()
                                     }
 
                                     const float distance = (point - GetPosition()).getLengthSQ();
-                                    const bool closer = bestDistance < 0.0f || bestDistance > distance;
-                                    if (closer) {
+                                    if (bestDistance < 0.0f || bestDistance > distance) {
                                         bestShape = shape;
                                         bestDistance = distance;
                                         bestPoint = point;
