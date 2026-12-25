@@ -469,6 +469,57 @@ public:
     static unsigned char** s_neighborsWrongWay;
 };
 
+class IObjectAnimator {
+public:
+    virtual void a0();
+    virtual void a1();
+    virtual void a2();
+    virtual void a3();
+    virtual void a4();
+    virtual void a5();
+    virtual void a6();
+    virtual void a7();
+    virtual void a8();
+    virtual void a9();
+    virtual void a10();
+    virtual void a11();
+    virtual void a12();
+    virtual void a13();
+    virtual void a14();
+    virtual void a15();
+    virtual void a16();
+    virtual void a17();
+    virtual void a18();
+    virtual void a19();
+    virtual void a20();
+    virtual void a21();
+    virtual void a22();
+    virtual void a23();
+    virtual void a24();
+    virtual void a25();
+    virtual void a26();
+    virtual void a27();
+    virtual void a28();
+    virtual void a29();
+    virtual void a30();
+    virtual void a31();
+    virtual void a32();
+    virtual void a33();
+    virtual void a34();
+    virtual void a35();
+    virtual void a36();
+    virtual void a37();
+    virtual void a38();
+    virtual void a39();
+    virtual void a40();
+    virtual void a41();
+    virtual void a42();
+    virtual void a43();
+    virtual void a44();
+    virtual void a45();
+    virtual void setEnabled(bool enabled);                         // +184
+};
+
 class LevelObject {
 public:
     virtual void slot0();
@@ -557,7 +608,7 @@ public:
     unsigned short flags;           // +4
     unsigned char unknown6[6];
     LevelObject* next;              // +12
-    void* animator;                 // +16
+    IObjectAnimator* animator;      // +16
     unsigned char unknown20[4];
     PhysicAttributes* physics;      // +24
     char* name;                     // +28
@@ -575,6 +626,7 @@ public:
     bool hasFlags(unsigned int mask) const { return (unknown1412 & mask) == mask; }
 };
 
+class Vehicle;
 class GameObjectManager {
 public:
     void AddGameObjectOfType(int type);
@@ -585,6 +637,7 @@ public:
     void Add(LevelObject* object, int list);
     static bool isCop(LevelObject* object);
     static bool isVehicle(const LevelObject* object);
+    void spawnNPCInVehicle(Vehicle* vehicle, int metatype);
     LevelObject* GetFirst(int kind);
 
     unsigned char unknown0[1044];
@@ -596,6 +649,7 @@ public:
 class Vehicle : public LevelObject {
 public:
     static float getSpawnInitialSpeed(int lanes);
+    void setSpeed();
 };
 
 // The player's first base has its own vtable; the level object follows it.
@@ -786,6 +840,8 @@ public:
     }
     void resetSpawnTime(int minimum, int maximum);
     void _initRoadBlock();
+    void spawn();
+    int _getCopMetatype(int level) const;
     bool hasCloseNeighbors(const LevelObject* object) const;
     static void add(SpawnPoint* point);
     static LevelObject* getSpawnObject(int metatype);
@@ -1508,6 +1564,57 @@ void SpawnPoint::add(SpawnPoint* point)
 {
     s_spawnPoints.reserve(2000);
     s_spawnPoints.push_back(point);
+}
+
+// Spawns one object of the point's metatype list, sometimes a police model while the wanted
+// level allows more, or a road block at wanted level 5. Vehicles get a speed and a driver.
+void SpawnPoint::spawn()
+{
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    const int random = glitch::os::Randomizer::rand();
+    int candidate = s_spawnMetatypes[spawnGroup][random % s_metatypesCount[spawnGroup]];
+    const int level = WantedLevelManager::getInstance()->getLevel();
+    if (s_metatypesSpawnCst[spawnGroup]->kind == 16) {
+        if (level == 5) {
+            _initRoadBlock();
+            return;
+        }
+    }
+    if (s_spawnedCops < level && (random & 1)) {
+        const int cop = _getCopMetatype(level);
+        if (cop >= 0)
+            candidate = cop;
+    }
+    LevelObject* object = getSpawnObject(candidate);
+    if (!object)
+        return;
+    // The second null check is inferred. It leaves no instruction, but the block frequencies
+    // behind the first check only agree with the retail registers with a second one here.
+    if (object) {
+        gom->AddGameObjectOfType(s_metatypesSpawnCst[spawnGroup]->kind);
+        object->setType(s_metatypesSpawnCst[spawnGroup]->kind);
+        object->activate();
+        glitch::core::quaternion turn = rotation;
+        object->setRotation(turn);
+        vector3df place(position);
+        object->setPosition(place);
+        PhysicAttributes* physics = object->physics;
+        physics->Init(materialId, triangleId, object->getPosition());
+        object->setPosition(place);
+        if (GameObjectManager::isVehicle(object)) {
+            object->node->setRotation(turn);
+            object->node->setPosition(object->getPosition());
+            if (s_metatypesSpawnCst[spawnGroup]->kind != 17) {
+                static_cast<Vehicle*>(object)->setSpeed();
+                object->animator->setEnabled(true);
+                GameObjectManager::s_gom->spawnNPCInVehicle(static_cast<Vehicle*>(object), -1);
+            }
+        }
+        object->GetMetatype();
+        if (object->name)
+            delete[] object->name;
+        object->name = 0;
+    }
 }
 
 SpawnPoint::SpawnPoint()

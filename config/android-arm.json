@@ -5058,6 +5058,10 @@
           "kind": "code",
           "address": "0x32dd4d"
         },
+        "_ZN10SpawnPoint5spawnEv": {
+          "kind": "code",
+          "address": "0x32dfe1"
+        },
         "_ZN10SpawnPointC2Ev": {
           "kind": "code",
           "address": "0x32e25d"
@@ -5466,6 +5470,21 @@
           "address": "0x32d9c1",
           "size": 908,
           "sha256": "1cfe6a58a5c4a5320804ac4fca1da225c78d2f971f357d5de94f5a5b1826e49e"
+        },
+        "_ZNK10SpawnPoint15_getCopMetatypeEi": {
+          "address": "0x32c569",
+          "size": 164,
+          "sha256": "4a91e680621d152faa6133b1921359f217fa1d3d8bfb69295cc9fa0f7c6afd56"
+        },
+        "_ZN17GameObjectManager17spawnNPCInVehicleEP7Vehiclei": {
+          "address": "0x29f28d",
+          "size": 180,
+          "sha256": "73c31634fd8b02757ecb0d14b2563d6081b05c184b6a0f3e2b844e0fcf0d3e3b"
+        },
+        "_ZN7Vehicle8setSpeedEv": {
+          "address": "0x347989",
+          "size": 980,
+          "sha256": "a1f4643d7ed92bd3379d7d5895ea584b9bd492768171ad1a974255b794b8c6bb"
         }
       },
       "external_globals": {

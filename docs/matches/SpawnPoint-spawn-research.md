@@ -1,4 +1,22 @@
-# SpawnPoint::spawn() (nonmatching)
+# SpawnPoint::spawn()
+
+## Update 2026-12-25 (r32-w4): matched
+
+468 of 468 bytes in tu-spawn-point, with two attempts this visit and eight in total. The source is in `src/game/world/SpawnPoint.cpp`.
+
+The missing piece was the frequency of the block after the null check, not an extra reference to the random value:
+
+- The profile pass estimates the block frequencies before value-range propagation removes redundant tests. When a removed test
+  stood in front of a block, the block keeps the lower frequency that the test gave it.
+- A second null check of `object` behind the early return is such a test. It leaves no instruction. The body drops from 763 to
+  685 of 1000, so the GOT offset of `s_metatypesSpawnCst` falls behind the random value in the allocator, and all registers agree.
+- The second null check is inferred from this effect only. Its exact spelling in the original is not known.
+
+Forms compiled this visit:
+
+7. `if (candidate < 0) return;` before `getSpawnObject`: also removed later, body at 483 of 1000, 472 bytes, 229 differing. The
+   random value and the GOT offset are right, but the body is now too cold and `object` loses r4.
+8. **Matched:** `if (!object) return; if (object) { ... }`.
 
 - Symbol: `_ZN10SpawnPoint5spawnEv`, retail 0x32dfe0, 468 bytes, area world. No credit.
 - Six attempts, the limit. The last three were compiled inside tu-spawn-point.
