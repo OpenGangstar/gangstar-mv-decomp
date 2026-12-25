@@ -1,4 +1,25 @@
-# ScriptManager::setState (0x307c60, 676 B): nonmatching
+# ScriptManager::setState (0x307c60, 676 B): research record
+
+Update 2026-12-25: matched in `src/game/scripting/ScriptManager.cpp` (round 30, attempt 12 in total; 13 is the same form with another
+argument type, and that one is in the source).
+
+The last difference was the order of case 0 and case 3/6, a tie that GCC breaks by the order of the edges that leave the table jump. The form
+proposed in round 29 gives retail's order. It has three parts:
+
+- the default label stands first and has a statement of its own that disappears after inlining;
+- cases 2 and 5 have an explicit `break`, so the edge to the end of the switch exists without the default edge;
+- case 3 has a statement that disappears too, and falls through to case 6.
+
+The first control-flow cleanup removes the empty default block. Its edge is a duplicate then, and GCC fills the gap in the edge list with
+the last edge, the one of case 6. Case 3 is merged with it afterwards, so case 3/6 stands before case 0.
+
+What is proved and what is not: the bytes are exact with this form, and without the two vanishing statements they were not in any of the
+earlier forms. What the statements were is not known. The source writes them as `traceState(state)`, an empty inline function, which stands
+for a debug trace that the release build drops. The name, the argument and the kind of statement are inferred.
+
+The jump table (28 bytes) is at 0x5bc84c, directly in front of the unit's transition tables.
+
+# Earlier notes (the source file they name was removed)
 
 Source: `ScriptManagerSetState.cpp`, an excerpt for `src/game/scripting/ScriptManager.cpp`
 (unit `tu-script-manager` flags). The object is 676 B, as in retail, and every block has the
