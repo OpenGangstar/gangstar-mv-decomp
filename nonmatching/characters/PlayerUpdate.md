@@ -429,3 +429,13 @@ of it. No form with both is known. The restriction to 40% comes from the reorder
 The later round 32 finding (`const int x = boolCall(); if (x > 0)` gives 86.9% instead of 71%) was checked as well, on paper only. With one
 `if (current > 0)` both halves change together, so the order of the GOT offset and `application` stays. With the split of form 8 and `> 0` in both tests,
 the second half gets about 63% and `application` stays in front. With `> 0` in the first test only, the second half stays at 39%, below the 40% limit.
+
+
+## Round 33 (2026-12-25, r33-w6): no form compiled, 8 attempts in total, parked
+
+The current body was rebuilt unchanged with dumps: 1740 bytes, 67 differing. All 68 call targets agree with retail.
+
+The blocks of the sprint hint were added up once more. `showSprint` has 23 and `hideSprint` 1385 of the surrounding 1250: 625 from its own estimate and 760 from
+the paths that VRP threads to it. If every failing test were threaded, the paths would bring about 1230, so the two blocks can reach about 1880 at most.
+The GOT offset needs about 2480. No spelling of this one condition can therefore put the offset first, whatever the estimates of its parts are.
+The remaining explanation is the one of round 31, a colder second half, for which no form is known that keeps the block order.
