@@ -205,3 +205,36 @@ values that are live there are needed later, and `info` dies at the triangle loa
 
 Next step: look for a source form with a call heuristic on the null test of `getVehicle()` (30 percent), and recalculate the entry frequency with the simulator before
 a form is compiled.
+
+## Round 35 (r35-w2): six attempts, 32 in total, form 26 stays the saved source
+
+Form 26 was rebuilt unchanged first (908 of 908, 18 bytes, 11 lines). Form 32 is kept as `SpawnZoneSpawn-form32.patch` against the saved source.
+
+| Attempt | Form | Size | Bytes (no relocations) | Result |
+|---|---|---|---|---|
+| 27 | form 26 with `object` declared before the loop, `if (object) break;`, and all spawning after the loop in `if (object)` | 912 | 397 | all registers of the spawning part are retail's; two pairs of stack slots are exchanged; two blocks move behind the body |
+| 28 | type count, `setType`, position and the moving-car block stay in the loop and set `spawned`; the rest follows after the loop in `if (spawned)` | 906 | 199 | block order and all stack slots are retail's; `info.rotation` and the address of the temporary exchange r7 and r10 |
+| 29 | form 28 with a `switch` in the lock test, `locked` assigned from the call, and a `FunctionScope` object | 922 | 383 | the test after the loop still gets 39 percent; the lock test is longer |
+| 30 | form 29 without the scope object, `if (!...) locked = true;`, and `while (spawned) {... break;}` | 910 | 359 | 29 percent (call heuristic only), spawning part 75 |
+| 31 | form 30 with the lock test in `isLocked(int)` and a named reference to the rotation in front of the constructor label | 916 | 663 | 50 percent, but the reference's block is merged with the head of the spawning part, which then has frequency 35 |
+| 32 | form 30 with `break` in place of `return` after `_initRoadBlock` | 910 | 356 | 29 percent of 481, spawning part 139; physics object, surface and triangle are in retail's places (fp, stack, r9) |
+
+### Confirmed
+
+- The divisors in "Left in form 26" are 19, 19 and 18, not 18, 18 and 17.
+- The push order of the register allocator can be calculated. An allocno can be removed when its remaining conflicts plus twice its conflicting hard registers
+  plus one are at most 13. Otherwise the one with the lowest `cost / (remaining + 1)` is pushed, then the lowest cost, then the lowest number.
+  This reproduces the order in the dumps of forms 26, 27, 28 and 30. For form 32 it gave the right order for physics object, surface and triangle beforehand.
+- The stack slots need the summed frequency of `info` below that of the stack guard (three times the entry frequency). The entry frequency is 487 with
+  form 26's lock test and 522 with the `switch`.
+- The two heuristics on the test after the loop are early return (61 percent) and call (29 percent). `if` has both (39 percent), `while` only the second.
+
+### Left in form 32
+
+- r7 and r10 are exchanged between `info.rotation` and the address of the temporary, and the code that follows from it. The rotation is pushed too early because
+  the scene-node offset costs 256 (vehicle block 70). With a vehicle block of 60 to 69, which means a spawning part of 130 to 138 instead of 139,
+  the calculated order is retail's.
+- `cmp r7, #0` and `beq` after the lock test are extra. `isLocked` as in form 26, with an unsigned parameter, does not have them.
+
+Next step: form 32 with the `switch` inside `isLocked(unsigned int)`, and one change that lowers the frequency at the join after the loop from 481 to at most 477.
+The `while` that runs once is inferred from the probabilities only.

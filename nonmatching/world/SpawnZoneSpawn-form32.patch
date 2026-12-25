@@ -1,0 +1,100 @@
+diff --git a/nonmatching/world/SpawnZoneSpawn.cpp b/nonmatching/world/SpawnZoneSpawn.cpp
+index d8596223..2e3e1126 100644
+--- a/nonmatching/world/SpawnZoneSpawn.cpp
++++ b/nonmatching/world/SpawnZoneSpawn.cpp
+@@ -18,20 +18,6 @@ public:
+     static AchievementManager* s_achievementManager;
+ };
+ 
+-// Two parked cars have to be unlocked by an achievement.
+-static inline bool isLocked(AchievementManager* achievements, unsigned int candidate)
+-{
+-    bool locked = false;
+-    if (candidate == 64) {
+-        if (!achievements->IsAchievementCompleted(24))
+-            locked = true;
+-    } else if (candidate == 193) {
+-        if (!achievements->IsAchievementCompleted(25))
+-            locked = true;
+-    }
+-    return locked;
+-}
+-
+ template <class T> static inline T min_(T a, T b) { return a < b ? a : b; }
+ 
+ void SpawnZone::spawn(const SpawnPointInfo& info)
+@@ -55,11 +41,14 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
+     // Branch hint: an empty metatype list is the cold path.
+     if (__builtin_expect(candidates != 0, 1)) {
+     AchievementManager* achievements = AchievementManager::s_achievementManager;
++    LevelObject* object = 0;
++    vector3df place(glitch::core::noInit);
++    bool spawned = false;
+     for (unsigned int i = 0; i < candidates; ++i) {
+         int candidate = ::GetMetatype(metatypes[i]);
+         if (SpawnPoint::kind == 16) {
+             _initRoadBlock(info, candidate);
+-            return;
++            break;
+         }
+         if (playerMetatype == candidate)
+             continue;
+@@ -76,10 +65,22 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
+             continue;
+         if (level <= 4 && (candidate == 190 || candidate == 191))
+             continue;
++        bool locked = false;
+         if (SpawnPoint::kind == 17) {
+-            if (isLocked(achievements, candidate))
+-                return;
++            // Two parked cars have to be unlocked by an achievement.
++            switch (candidate) {
++            case 64:
++                if (!achievements->IsAchievementCompleted(24))
++                    locked = true;
++                break;
++            case 193:
++                if (!achievements->IsAchievementCompleted(25))
++                    locked = true;
++                break;
++            }
+         }
++        if (locked)
++            return;
+         if (level == 0) {
+             if (GameObjectManager::isCop(candidate)) {
+                 if (s_spawnedCops)
+@@ -89,8 +90,8 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
+             }
+         }
+         const unsigned int metatype = candidate;
+-        vector3df place(glitch::core::noInit);
+-        LevelObject* object = getSpawnObject(metatype);
++        vector3df target(glitch::core::noInit);
++        object = getSpawnObject(metatype);
+         if (object) {
+         gom->AddGameObjectOfType(SpawnPoint::kind);
+         object->setType(SpawnPoint::kind);
+@@ -100,6 +101,12 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
+             place = GetMovingCarPos(info, (float)(glitch::os::Randomizer::rand() % 100),
+                                     glitch::os::Randomizer::rand() % info.laneCount);
+         }
++        spawned = true;
++        break;
++        }
++    }
++    while (spawned) {
++        vector3df origin(glitch::core::noInit);
+         object->setRotation(info.rotation);
+         object->setPosition(place);
+         object->activate();
+@@ -123,8 +130,7 @@ void SpawnZone::spawn(const SpawnPointInfo& info)
+         if (object->name)
+             delete[] object->name;
+         object->name = 0;
+-        return;
+-        }
++        break;
+     }
+     }
+ }
