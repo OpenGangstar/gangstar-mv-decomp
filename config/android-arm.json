@@ -63839,6 +63839,11 @@
         "_Z32CreateCollisionCallbackWithSleepiPvS_": {
           "kind": "code",
           "address": "0x2d65f5"
+        },
+        "_GLOBAL__I_.._sources_Game_GLitchExtensions_CCustomBatchGridSceneNode.cpp": {
+          "kind": "code",
+          "address": "0x2d41ad",
+          "binding": "local"
         }
       },
       "external_functions": {
