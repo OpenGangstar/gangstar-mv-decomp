@@ -105,3 +105,14 @@ Calculated and rejected, all with the sums of round 29:
 - An inline test with early `return false` gives `previousFrame == 0` and `frame == 0` the 61% that round 30 asked for. But the result is a flag again, and
   jump threading then sends the hits out of the loop as in attempt 8.
 - `!play` in the loop condition: the end of the loop becomes too rare (about 0.69).
+
+## Round 33 (2026-12-25, r33-w1): no new attempt, 9 in total, parked
+
+Attempt 7 was rebuilt with profile, IRA and final scheduling dumps. The only cause is still the order in which IRA colours the index and the trigger frame.
+One more combination was calculated: `frame >= 0` in place of `frame == 0` together with an exit estimate of 9 percent for the hit and for the normal end. That
+gives pointer 2.952, frame 2.933, index 2.909, which is retail's order, and the loop would not be rotated. But GCC divides the 9 percent by the number of
+exits, so a loop with these two exits gets 4.5 percent for each, and then the index stays above the frame. No source was found that gives 9 percent to both.
+
+Tools of ROUND33.md that were checked against this cause: a redundant test (none is implied by the loop's values, so it would leave code), split or joined
+`if` and `||` (the conditions contain no call and fold into the same flow), `continue` (attempt 9), a late or reference inline helper (attempt 8 and the sums of round 30),
+early return (part of attempt 9), named `bool` (rejected in round 32). The switch, constructor and operand order tools do not apply here.
