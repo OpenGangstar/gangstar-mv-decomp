@@ -114,8 +114,10 @@ All were compiled as a separate file with the flags of `tu-mission`. The saved s
   and the integer `skipped` are inferred; retail does not prove any of them.
 - **What is left.** Form 13 has the cases in the order 5, 4, 3, 2, 1, retail has 5, 1, 3, 2, 4. All case bodies have the same frequency, so the state of the heap in the block
   reordering pass decides.
-- **The condition for retail's order.** The simulator reproduces form 13 exactly. It gives retail's order for the whole function, without one difference, when the block with the
+- **The condition for retail's order.** The simulator reproduces form 13 exactly. It gives retail's order for all case bodies when the block with the
   range check is as frequent as the entry (no loss before the switch) and the block at 0x1a is colder than about 45 percent of the entry (from about 38 percent up).
+  The only blocks still out of place are then the
+  redraw block at 0x1f0 and the three blocks at 0x204, which have the same frequency; a redraw block that is slightly more frequent settles that too.
   With equal branch probabilities `bb-reorder.c` prefers the successor with the lower frequency, so the tail then follows the range check by itself. The earlier
   statement that the range check has to be colder than the entry is therefore only one of two ways, and not retail's.
 - Next: a source reason why the tail loses about 55 percent of its frequency. A plain `if (flag) return;` after the switch leaves about 56 percent of the entry, which is too much. A
