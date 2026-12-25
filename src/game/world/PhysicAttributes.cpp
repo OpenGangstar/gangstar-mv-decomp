@@ -4671,6 +4671,65 @@ glitch::core::quaternion GetRotationFromTri(int region, int triangle)
     return result;
 }
 
+// Batch grid scene node; only the member used here.
+class CCustomBatchGridSceneNode {
+public:
+    static void CreateCollisions(const vector3df& a, const vector3df& b, const vector3df& c, bool facesUp,
+                                 void* segment, std::vector<b2Body*, GameAllocator<b2Body*> >* bodies,
+                                 const vector3df& offset, int index, bool flag);
+};
+
+// Whether a neighbouring triangle exists and is not part of a cliff itself.
+static inline bool isWallCandidate(unsigned short region, unsigned short surface)
+{
+    if (surface == kNoSurface)
+        return false;
+    return region != PhysicAttributes::MATERIAL_TYPE_CLIFF;
+}
+
+// Creates the wall collision of a triangle that shares an edge with the cliff triangle
+// (a, b, c), unless its third vertex lies on the side the cliff normal points to, it is
+// too small or it is too flat.
+void PhysicAttributes::AddCollisionForTri(unsigned short region, unsigned short surface,
+                                          vector3df normal, unsigned short a, unsigned short b,
+                                          unsigned short c)
+{
+    if (!isWallCandidate(region, surface))
+        return;
+    const unsigned short i0 = s_heightmapIndex[region][surface];
+    const unsigned short i1 = s_heightmapIndex[region][surface + 1];
+    const unsigned short i2 = s_heightmapIndex[region][surface + 2];
+    const vector3df p0 = GetHeightmapPosition(region, surface);
+    const vector3df p1 = GetHeightmapPosition(region, surface + 1);
+    const vector3df p2 = GetHeightmapPosition(region, surface + 2);
+    if ((i0 == a || i0 == b || i0 == c)
+        && (i1 == a || i1 == b || i1 == c)) {
+        if ((p2 - p0).dotProduct(normal) >= 0.0f)
+            return;
+        if (i2 == a || i2 == b || i2 == c) {
+            if ((p1 - p2).dotProduct(normal) >= 0.0f)
+                return;
+            if ((i1 == a || i1 == b || i1 == c)
+                && (i2 == a || i2 == b || i2 == c)) {
+                if ((p0 - p1).dotProduct(normal) >= 0.0f)
+                    return;
+            }
+        }
+    }
+    const vector3df edge1 = p1 - p0;
+    const vector3df edge2 = p2 - p0;
+    const vector3df offset(0.0f, 0.0f, 0.0f);
+    vector3df wall = edge1.crossProduct(edge2);
+    if (!(wall.getLengthSQ() * 0.5f > 100000000.0f))
+        return;
+    wall.normalize();
+    if (wall.Z <= -0.173648223f || !(wall.Z >= 0.173648223f))
+        return;
+    CCustomBatchGridSceneNode::CreateCollisions(
+        p0, p1, p2, true, reinterpret_cast<void*>(-1),
+        reinterpret_cast<std::vector<b2Body*, GameAllocator<b2Body*> >*>(&m_dynamicBodies), offset, -1, false);
+}
+
 // Adds the collision triangles next to the cliff triangles registered under a vertex key.
 void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
 {

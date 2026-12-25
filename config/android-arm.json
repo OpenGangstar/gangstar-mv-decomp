@@ -29013,6 +29013,10 @@
         "_ZN15ContactListener7PersistEPK14b2ContactPoint": {
           "kind": "code",
           "address": "0x2aab19"
+        },
+        "_ZN16PhysicAttributes18AddCollisionForTriEttN6glitch4core8vector3dIfEEttt": {
+          "kind": "code",
+          "address": "0x2b02bd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -29091,11 +29095,6 @@
           "size": 84,
           "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
         },
-        "_ZN16PhysicAttributes18AddCollisionForTriEttN6glitch4core8vector3dIfEEttt": {
-          "address": "0x2b02bd",
-          "size": 1020,
-          "sha256": "043bb798905543967e80f3dc55e8fbf5a5962a28f1bb07f652115de33131f525"
-        },
         "_ZN16PhysicAttributes18AddCollisionShapesEit": {
           "address": "0x2acae9",
           "size": 1884,
@@ -29135,6 +29134,11 @@
           "address": "0x2a6795",
           "size": 188,
           "sha256": "4335ad43fb03d576a627ba1985be0371b8f7f096b39e231073937013416f50c8"
+        },
+        "_ZN25CCustomBatchGridSceneNode16CreateCollisionsERKN6glitch4core8vector3dIfEES5_S5_bPvPSt6vectorIP6b2Body13GameAllocatorIS9_EES5_ib": {
+          "address": "0x2d094d",
+          "size": 1100,
+          "sha256": "411fc3d5e2de1f613f073d61e7b715f25b1c345583e9870b2e95b50162afaa90"
         },
         "_ZN5boost13intrusive_ptrIKN6glitch5video14CVertexStreamsEED1Ev": {
           "address": "0x28fbed",
