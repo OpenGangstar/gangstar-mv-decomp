@@ -63,7 +63,7 @@ and the drag as a zero-initialised vector with a single `if`.
 
 ## Idea from Helicopter::UpdatePhysic (not compiled, the limit is reached)
 
-The propeller block has the shape that `HelicopterUpdatePhysic.md` explains under "The block position": retail tests state 3
+The propeller block has the shape that `docs/matches/HelicopterUpdatePhysic-research.md` explains under "The block position": retail tests state 3
 before state 1 and multiplies the field by the ratio. Form 6 reads the member in both tests and picks the ratio in a conditional
 expression. In Helicopter the following source gave the retail test order, operand order and block frequencies:
 a local copy of the state, `state == 1 || state == 3`, and a `switch` on the state in an inline helper with a `float&` result.

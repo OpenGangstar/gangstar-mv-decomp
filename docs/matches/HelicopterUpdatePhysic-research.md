@@ -1,4 +1,19 @@
-# Helicopter::UpdatePhysic(float) near miss
+# Helicopter::UpdatePhysic(float) research
+
+## Update 2026-12-25: matched (form 13)
+
+All 4240 bytes match in `tu-helicopter`, linked at 0x33eeb4. The function text is form 12, unchanged. The only addition is the matrix
+part of Box2D's `b2Math.h` in front of it (`b2Mat22`, `b2XForm`, `b2Mul`, `b2MulT`), which nothing in the file calls.
+
+Cause of the last two operand orders, from the `ssa` dumps with uids: GCC inserts the PHI nodes in the order of its hash table of referenced
+variables, which has 509 slots and is indexed by DECL_UID. The order therefore starts at the first uid above a multiple of 509. In the merged unit
+4581 (9 * 509) fell between the climb and the friction variables. In the older unit the break fell between two temporaries of the wheel loop. PHI
+order gives the SSA versions, and these give the operand order. The older state needs 262 to 381 more declarations (or 128 to 246 fewer). The
+Box2D part adds about 350. The full `b2Math.h` with `b2Vec3` would add 516, which is one full turn and changes nothing.
+
+The rule for other functions: if a body is exact in one state of a unit and not in another, compare the uids (`-fdump-tree-ssa-uid`) modulo 509.
+
+The earlier notes follow. The source and patch files they name were removed because the unit holds the body now.
 
 ## Update 2026-12-25: byte-exact body, not yet in the unit
 
