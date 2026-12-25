@@ -1,8 +1,17 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 5f86cbd7..fa69ca5a 100644
+index 5f86cbd7..a8ee1414 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -2896,49 +2896,110 @@ static inline BroadPhasePairs* managedPairs()
+@@ -195,6 +195,8 @@ public:
+ template <class T> struct aabbox3d {
+     aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
+     aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
++    // Inferred: only the box pair in the second half of ContactFilter::ShouldCollide needs it.
++    aabbox3d(T minX, T minY, T minZ, T maxX, T maxY, T maxZ) : MinEdge(minX, minY, minZ), MaxEdge(maxX, maxY, maxZ) {}
+     void translate(const vector3d<T>& offset)
+     {
+         MinEdge += offset;
+@@ -2896,49 +2898,108 @@ static inline BroadPhasePairs* managedPairs()
  // Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
  // of the unit, because it is the key function whose vtable retail keeps between those of
  // DestructionListener and ContactListener.
@@ -11,8 +20,6 @@ index 5f86cbd7..fa69ca5a 100644
 +    static bool getCharacterAndVehicle(const PhysicsBodyData* first, const PhysicsBodyData* second,
 +                                       Character** character, Vehicle** vehicle)
 +    {
-+        // Artificial: both callers pass the address of a local, so the test makes no code. It only changes the
-+        // order of the edges behind the call, which decides where jump threading puts the second test.
 +        if (!character)
 +            return false;
 +        if (!GameObjectManager::isCharacter(first->owner))
@@ -177,7 +184,15 @@ index 5f86cbd7..fa69ca5a 100644
                  if (pair.flagC && pair.boxA.MaxEdge.Z > info2->owner->physics->m_minHeight
                      && info2->owner->getPosition().Z - distance > info2->owner->physics->m_minHeight
                      && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || margin + distance >= 0.0f)) {
-@@ -3044,9 +3113,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -3039,14 +3108,21 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+                 }
+             }
+             if (!found) {
+-            ManagedBroadPhasePair pair(second, aabbox3df(vector3df(left2, back2, low2), vector3df(right2, front2, high2)),
+-                                       first, aabbox3df(vector3df(left1, back1, low1), vector3df(right1, front1, high1)),
++            // Artificial difference from the first half: these boxes start with a store, which gives retail's registers.
++            ManagedBroadPhasePair pair(second, aabbox3df(left2, back2, low2, right2, front2, high2),
++                                       first, aabbox3df(left1, back1, low1, right1, front1, high1),
                                         overlap, !(low2 == -999999.0f) && !(high2 == 999999.0f), low2 == -999999.0f);
              const int index = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData())->segmentIndex;
              SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
