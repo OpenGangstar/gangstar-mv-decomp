@@ -65,3 +65,28 @@ frequencies in retail. Block placement and the choice between the character and 
 conditions (an inline helper for "no owner or type 26" is untested).
 
 Free recheck 2026-12-25 (not counted): `ContactListenerPersist.patch` in today's `tu-physic-attributes`: 6100/6116 bytes, 4184 differing bytes.
+
+## Round 29 (attempt 7; 7 counted in total, five of this visit unused)
+
+Form 4 was merged into the present source and rebuilt unchanged: 6100 bytes, 4184 different, as
+before. The patch no longer applies directly. Three class views conflict: keep the b2Vec2
+operators next to b2Mul, move the contact state fields at +0x3d4 into a separate view derived
+from LevelObject, and give b2PolygonShape 12 unnamed bytes before the box.
+
+- 7: the inline helper named in the last hypothesis (no owner, or type 26) for both wall
+  conditions: 6076 bytes, 4219 different, masked similarity 0.818 against 0.824 for form 4 by the
+  same measure. Rejected; the patch keeps form 4.
+
+With form 4 the code from the start to about +0x1000 has the same order as retail apart from
+the blocks at +0x7a and +0x584. The large moves are all in the tail from +0x1068: the counter
+increment, the vehicle collision calls and the bodies of the vehicle part.
+
+About +0x7a: the block that tests the type of `first` comes right after the null test in ours,
+because the null test goes to it with 72 percent. In retail this block belongs to the chain that
+starts at the out-of-line part of the first condition (+0x4c4, +0x4cc, +0x4d8, +0x4da). That chain
+is only placed first if its start is more frequent than the block of the null test. In form 4
+the two frequencies are 970 and 1530. In attempt 7 the first is still 970, because the threaded
+edge keeps the 15 percent of the null pointer test, so a helper cannot give this.
+
+Next: find what makes `second == 0` more likely than 15 percent, for example a condition that is
+not a pointer test in the front end. Then look at the tail separately.
