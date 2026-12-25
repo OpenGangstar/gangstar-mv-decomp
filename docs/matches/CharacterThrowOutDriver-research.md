@@ -1,4 +1,23 @@
-# Character::throwOutDriver(bool) — nonmatching
+# Character::throwOutDriver(bool) (0x31084c) research
+
+## Update 2026-12-25: matched
+
+Unit `tu-character`, 436 bytes, exact (round 31, r31-w2, 5 attempts in this visit, 12 in total; the last build only declared `isCop(const Character*)`).
+The standalone source was removed. It had the wrong target animation in the `!left` path: retail calls `switchAnimation(set, 160, vehicleSet, 161)`.
+
+The block order needs three redundant null tests. They are inferred; GCC removes them, and they probably come from inline helpers of the original:
+
+- `if (vehicle) vehicle->immobilize();` after the two null tests. The block behind the second test then has no call of its own, so that test gets 89.9% and the main path 8075.
+- `if (driver)` in front of `incrementMayhemPoints(7)`. The police block gets 50% (2019) and stays in line. `driver` is dereferenced before, so VRP removes the test.
+- `this &&` in front of `hasDoors()`. The `!left` path gets 71%, and its first block comes directly after the `left` test.
+
+Attempts: 1. empty scope objects at the start of the two blocks (444 / 436, no effect: an empty constructor leaves no block); 2. the first two null tests (432 / 436, only the two animation paths change
+places); 3. `driver &&` in front of `hasDoors()` (444 / 436, right order, but the test stays, because the dereference of `driver` is conditional); 4. `!left &&` instead (436 / 436, 24 differing:
+`isSeatedInVehicle()` block at 482 behind the 606 of the flag block); 5. `this &&`: matched.
+
+## Earlier notes
+
+Character::throwOutDriver(bool) — nonmatching
 
 - Target: `_ZN9Character14throwOutDriverEb`, Miami Thumb 0x31084d, 436 bytes.
 - Source: `CharacterThrowOutDriver.cpp` (reconstructed from Miami retail assembly; WCH has only the native label).

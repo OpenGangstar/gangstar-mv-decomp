@@ -174,7 +174,7 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
 - `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted); matched in round 25.
 - `aiSetDestination`: 280 / 280, 107 differing (placement of the isDriving block).
 - `parkVehicle`: 200 / 200, 10 differing.
-- `throwOutDriver`: 432 / 436, 330 differing. Retail places the path for `!left` first.
+- `throwOutDriver` (matched in round 31, see `docs/matches/CharacterThrowOutDriver-research.md`): 432 / 436, 330 differing. Retail places the path for `!left` first.
   Four forms were compiled, plus a small test file with three variants of its branch shape, so the
   attempt limit is used up. The block that raises the wanted level is inline in retail, which needs a
   higher predicted probability than a plain `if` gives. A late-inlined helper that ends with that `if`

@@ -75246,6 +75246,10 @@
           "address": "0x310785",
           "kind": "code"
         },
+        "_ZN9Character14throwOutDriverEb": {
+          "address": "0x31084d",
+          "kind": "code"
+        },
         "_ZN9Character25openVehicleDoorFromInsideEb": {
           "address": "0x310a01",
           "kind": "code"
@@ -75989,6 +75993,11 @@
           "size": 22,
           "sha256": "e59794b4926f65457264f5b693c8c3c9723a22a58f0c153e80f141057fdca0c3"
         },
+        "_ZN17GameObjectManager5isCopEPK9Character": {
+          "address": "0x29e599",
+          "size": 22,
+          "sha256": "0ffd9c5006ab509c2cebac111b5c1c74e0de32257c2b24e95b54bf59726a199e"
+        },
         "_ZN17GameObjectManager6isBoatEP11LevelObject": {
           "address": "0x29e51d",
           "size": 22,
@@ -76033,6 +76042,16 @@
           "address": "0x2cd605",
           "size": 12,
           "sha256": "738c7bdebff29f6d6659440ce84514239a080c8019645433663ee8c59f197cc4"
+        },
+        "_ZN18WantedLevelManager11getInstanceEv": {
+          "address": "0x28861d",
+          "size": 56,
+          "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
+        },
+        "_ZN18WantedLevelManager21incrementMayhemPointsEi": {
+          "address": "0x2c9fa1",
+          "size": 208,
+          "sha256": "70ba72f09948efc2678ae7622a60f6c98b88c91d320a43667672f838157329a5"
         },
         "_ZN19CharacterSFXManagerC1Ev": {
           "address": "0x36c711",
@@ -76178,6 +76197,11 @@
           "address": "0x345b15",
           "size": 84,
           "sha256": "f456c6a7cd36929e4e3531a93c71de495b7a29ac6367b4dd3bd7ead69df12597"
+        },
+        "_ZN7Vehicle18openDoorFromInsideEb": {
+          "address": "0x34c419",
+          "size": 148,
+          "sha256": "c4792c3d4dda8857de24e5d2ae742bb5c4360400423b6d76b7d8474772890efc"
         },
         "_ZN7Vehicle20getSpawnInitialSpeedEi": {
           "address": "0x3464dd",
@@ -76333,6 +76357,11 @@
           "address": "0x32fe01",
           "size": 8,
           "sha256": "00f24e2434ca7cc379938b1d9e61cbd43d5a40d843fa4b0ab432237bb0ad3428"
+        },
+        "_ZNK16AnimationManager15getAnimationSetEi": {
+          "address": "0x32fde5",
+          "size": 28,
+          "sha256": "9946733be9e2aa82743865e62f1bade3d75449ad8d1a38363d369f0901b2e3ea"
         },
         "_ZNK16AnimationManager15switchAnimationERN4Data12AnimationSetEiRKS1_i": {
           "address": "0x32fe39",

@@ -3827,6 +3827,7 @@ public:
     static bool isCharacter(const LevelObject* object);
     void Add(LevelObject* object, int list);
     static bool isCop(LevelObject* object);
+    static bool isCop(const Character* character);
 };
 
 namespace glitch {
@@ -4841,6 +4842,51 @@ void Character::openVehicleDoor(bool left)
         dispatch__f5()->setAnimation2(this, 32, 1.0f, false, 6, 125, 0);
         vehicle->openDoor(false);
     }
+}
+
+// Throws the driver out of the vehicle that this character is about to take.
+void Character::throwOutDriver(bool left)
+{
+    if (!vehicle || !vehicle->m_driver)
+        return;
+
+    // Inferred: the three null tests marked here are redundant. GCC removes them, but retail's block order needs them.
+    // They probably come from inline helpers.
+    if (vehicle)
+        vehicle->immobilize();
+    Character* driver = vehicle->m_driver;
+    physics->SetPhysicInfo(*vehicle->physics, 0, 0);
+    if (!driver->isCurrentPlayer()) {
+        if (!driver->m_collisionBody__f8)
+            driver->objectFlags |= 0x80;
+        driver->aiSetTarget(this);
+        if (GameObjectManager::isCop(driver)) {
+            if (driver)  // inferred
+                WantedLevelManager::getInstance()->incrementMayhemPoints(7);
+        }
+    }
+
+    AnimationManager* manager = AnimationManager::getInstance();
+    manager->getDrivingAnimList(*this, *vehicle);
+    if (left) {
+        manager->switchAnimation(animationSet, 160, manager->getAnimationSet(vehicle->m_animationSetId), 160);
+        if (AnimationManager::getInstance()->getAnimation(animationSet, 160) > 0)
+            setAnimation2(160, 1.0f, false, 6, 125, 0);
+        driver->doorIndex = 1;
+    } else if (this && vehicle->hasDoors() && isSeatedInVehicle()) {  // inferred: the test of `this`
+        vehicle->openDoorFromInside(true);
+    } else {
+        manager->switchAnimation(animationSet, 160, manager->getAnimationSet(vehicle->m_animationSetId), 161);
+        if (AnimationManager::getInstance()->getAnimation(animationSet, 161) > 0)
+            setAnimation2(161, 1.0f, false, 6, 125, 0);
+        driver->doorIndex = 2;
+    }
+
+    driver->movementFlags |= 0x40000000;
+    if (GameObjectManager::isCop(this))
+        driver->movementFlags |= 0x40000;
+    driver->aiSetVehicle(vehicle);
+    playSound(16);
 }
 
 void BloodSplashAnimCallback(glitch::scene::ITimelineController*, void* data)
