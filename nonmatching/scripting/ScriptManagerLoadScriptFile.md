@@ -41,3 +41,22 @@ offset to be at least as frequent as the string while the first six keep their o
 the `count > 0` branch would give the ratio, but not the scale: the inner loop would have to run about 7.8 times
 instead of 11. No natural form that gives both was found. IRA itself spills all ten values, so a second spill
 round is not the explanation.
+
+## Round 29 (2026-12-25): 2 more attempts, 11 in total by the forms listed here, parked
+
+The first section lists nine compiled forms (the saved one, five with the same bytes and three worse).
+
+| Form | Result |
+| --- | --- |
+| `if (!valid) break;` at the top of the loop body instead of `&& valid` in the condition | 532 bytes; `&commandCount` moves up in the slot order, the loop weight stays |
+| `bool valid = scriptCapacity[type] > 0; if (valid) {` | 528 bytes, wrong block order |
+
+The second form is informative. `valid` has another use, so the comparison is not folded into the branch when GCC estimates it, and only
+the call heuristic is left: 29 percent instead of 52.5. The slot frequencies become 14 (GOT offset), 14 (string), 12 (`&commandCount`) and
+9 (`&commandCount + 3`), which is retail's order for these four. Two things go wrong: the branch is now unlikely, so its body moves
+behind the function's end, and `type + 188` (29) falls behind the GOT pointer (30).
+
+So the capacity branch must stay at 50 percent or more, the stream test too, and the entry must still weigh about 0.4 of the
+loop body. With both tests near 50 percent (0.5 x 0.5 x 11 x 0.91 = 2.5) all three hold. The current estimates are 78.4 percent
+(pointer, call and early return) for the stream and 52.5 percent (opcode and call) for the capacity. What would weaken the first
+one without turning it around is not known.
