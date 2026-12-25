@@ -1143,6 +1143,8 @@ public:
     virtual void Load(const Structs::Moto& data);
 
     int getBurnoutAnimation() const;
+    bool wantsBurnout() const;
+    bool isRolling() const;
     void updateRiderAnimation();
 
     static bool s_motoTutorial;
@@ -1168,6 +1170,13 @@ public:
 };
 
 void operator delete(void*) throw();
+
+// Limits a value and returns a reference to the value or to the limit, unlike glitch::core::clamp.
+template<class T>
+inline const T& limit(const T& value, const T& low, const T& high)
+{
+    return value < low ? low : value < high ? value : high;
+}
 
 // Every call passes layer 151, so GCC folds it into a clone (0x344098).
 static void setupRenderLayer(glitch::scene::ISceneNode* node, int layer)
@@ -1371,10 +1380,26 @@ static inline float steeringCurve(float amount)
     return powf(amount, 1.618034f);
 }
 
+// Whether the rider shows the burnout animation.
+inline bool Moto::wantsBurnout() const
+{
+    if (driver->leanSpeed < 0.0f && controlMode == 0)
+        return true;
+    return unknown450;
+}
+
+// Whether the bike is fast enough for the drag of the rear wheel.
+inline bool Moto::isRolling() const
+{
+    if (!engineOn)
+        return false;
+    return speed > 0.5f;
+}
+
 // Starts the rider's burnout animation, or the one that leaves it again.
 inline void Moto::updateRiderAnimation()
 {
-    if ((driver->leanSpeed < 0.0f && controlMode == 0) || unknown450) {
+    if (wantsBurnout()) {
         if (!driver->animator.isCurrentMainAnimation(23))
             driver->playAnimation(getBurnoutAnimation(), 1.0f, 0, 6, 125, 0);
     } else if (driver->animator.isCurrentMainAnimation(23)) {
@@ -1404,7 +1429,8 @@ void Moto::UpdatePhysic(float dt)
         updateRiderAnimation();
         if (driver->leanSpeed < 0.0f && accelerationAmount > 0.0f && controlMode == 0)
             unknown450 = true;
-        if (driver->leanSpeed >= 0.0f || accelerationAmount == 0.0f)
+        const bool released = driver->leanSpeed >= 0.0f || accelerationAmount == 0.0f;
+        if (released)
             unknown450 = false;
     } else {
         accelerationAmount = 0.0f;
@@ -1418,8 +1444,9 @@ void Moto::UpdatePhysic(float dt)
         body->WakeUp();
         if (!joint) {
             b2RevoluteJointDef definition;
-            definition.Initialize(body, PhysicAttributes::s_groundBody,
-                b2Vec2(wheels[0].node->getAbsolutePosition().X / 100.0f, wheels[0].node->getAbsolutePosition().Y / 100.0f));
+            const b2Vec2 anchor(wheels[0].node->getAbsolutePosition().X / 100.0f,
+                wheels[0].node->getAbsolutePosition().Y / 100.0f);
+            definition.Initialize(body, PhysicAttributes::s_groundBody, anchor);
             joint = PhysicAttributes::s_world->CreateJoint(&definition);
         }
     } else {
@@ -1448,8 +1475,8 @@ void Moto::UpdatePhysic(float dt)
     if (driver) {
         if (driver->isCurrentPlayer()) {
             // The player's bike drifts when the side force of the rear wheel exceeds the threshold.
-            const float weight = mass;
             const float grip = skidThreshold;
+            const float weight = mass;
             const float threshold = grip * 175000.0f;
             const float inverse = 1000.0f / weight;
             const float energy = inverse * b2Dot(rearImpulse, rearImpulse);
@@ -1509,7 +1536,7 @@ void Moto::UpdatePhysic(float dt)
     }
 
     b2Vec2 drag;
-    if (engineOn && speed > 0.5f) {
+    if (isRolling()) {
         drag = body->GetLinearVelocityFromWorldPoint(
             b2Vec2(wheels[1].wheelPosition.X / 100.0f, wheels[1].wheelPosition.Y / 100.0f));
         const float length = drag.Length();
@@ -1681,10 +1708,8 @@ void Moto::UpdatePhysic(float dt)
         const float acceleration
             = ((velocity - previousVelocity) * 1000.0f / (float)GS3DStuff::s_dt).dotProduct(front);
         m_x428 += acceleration * 0.1f * 120.0f;
-        m_x428 += acceleration
-            * (acceleration < 0.0f ? glitch::core::min_(glitch::core::max_(-lean, 0.0f), 1.0f)
-                                   : glitch::core::min_(glitch::core::max_(lean, 0.0f), 1.0f))
-            * 180.0f;
+        const float& effort = acceleration < 0.0f ? limit(-lean, 0.0f, 1.0f) : limit(lean, 0.0f, 1.0f);
+        m_x428 += acceleration * effort * 180.0f;
         m_x428 += velocity.dotProduct(front) * lean * 55.0f;
     }
 
