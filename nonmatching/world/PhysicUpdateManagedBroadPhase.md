@@ -1,9 +1,9 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
-**Current state (round 45, 2026-12-26, 47 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
+**Current state (round 46, 2026-12-26, 51 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
 2788 bytes as in retail, 2086 differing, 285 marked lines. **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its verification.**
-`PhysicUpdateManagedBroadPhase.patch` is attempt 47, on top of the present unit: 2808 bytes, 1537 raw bytes differing, 142 marked lines (73 with registers masked). See "Round 45" at the end; the
-sections before it describe the older forms.
+`PhysicUpdateManagedBroadPhase.patch` is attempt 49, on top of the present unit: 2808 bytes, 1501 raw bytes differing, 124 marked lines (58 with registers masked). See "Round 46" at the end; the
+sections before it describe the older forms, and round 46 corrects two statements of round 45.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
@@ -469,3 +469,48 @@ margin to 49 to 62. Both can be checked in the simulator. Two attempts stay unus
 
 Tools checked: aligned listing, call counts (94 and 94), profile, optimized, block order and allocation dumps, block order simulator (`bbro_zero.py`; its order equals the compiled one for attempt 39). `PairTrace`,
 `marginOf`, `updateWaterLevel`, `updateRoofHeight`, `isWaterSegment` and the repeated `flagB` tests are inferred.
+
+## Round 46, 2026-12-26 (r46-w4): four of six attempts, 51 in total, parked
+
+Attempt 47 was not rebuilt; its dumps of round 45 were still there and its source was the same. The marked lines are counted as in round 40.
+
+| Total | Form | Bytes | Raw bytes differing | Marked, exact | Marked, masked |
+|---|---|---|---|---|---|
+| 48 | as 47, without `updateWaterLevel`; the result of the water test in a flag set behind `TestPoint`; the water part as an own `if (flag)` with `const bool character`, the vehicle arm as `if (!character && ...)` | 2796 | 2317 | 277 | 146 |
+| 49 (**patch**) | as 48; the ground part tests its own `const bool water`, the water part tests a second flag `inWater` | 2808 | 1501 | 124 | 58 |
+| 50 | as 49; one condition `!pair.flagB && !isWaterSegment(segment)` in the first part of the pair loop instead of two nested `if`s | 2802 | 2534 | 278 | 220 |
+| 51 | as 49; no repeated `flagB` test in the first part, and `if (pair.flagC) { if (...) } else if (...)` there | 2788 | 2541 | 260 | 197 |
+
+What these forms show (none of it is proved by a match):
+
+1. **The water arms are solved.** From 0x3ce to 0x44e attempt 49 agrees with retail in order, slots (0xa0 and 0x94) and registers. Two things were needed:
+   - `if (character) {...} if (!character && ...) {...}` instead of an `else`. The second arm is then a join and gets no call estimate, so "is a character" has 29 percent. The statement of round 45 that
+     39 percent is needed was wrong: any value below about 47 percent works if `isInWater` is more frequent than `getGroundHeight`.
+   - The water test behind the `if` of `TestPoint` instead of behind a `continue`. `isInWater` and `isVehicle` then have 450 against 388 for `getGroundHeight`, and the tie is gone.
+2. **Which pass threads the second water test matters.** With one flag for both tests (attempt 48) vrp1 threads both tests in one pass, and the copied `isCharacter` block keeps the estimated edge frequency (1338). The
+   water part then moves in front of the ground store. With `const bool water` tested as `!water` and a second flag (attempt 49) the second test is threaded later and the block has 637, as retail's order needs.
+3. **The repeated `flagB` test must be an `if` of its own.** In one condition with the water test (attempt 50) the block behind it falls to frequency 0 instead of 20, and the 30 of the margin moves.
+4. **The ceiling part tests `flagC` again.** An `else` without the second test (attempt 51) puts the ground part of the first section in front, which retail does not do. The size of 2788 is a coincidence.
+5. **The margin register, corrected.** The allocation dump shows the order r8, r10, r9, r11. The first value that is coloured gets r10, so retail coloured the pointer to the temporary (0xdc) before the margin. The pointer
+   has three references and the margin five, and every block below frequency 20 counts as 1. The pointer therefore comes first only if its block (behind `MinEdge.Z < m_maxHeight`) has a frequency of 20 or more, while
+   the blocks of the margin stay below 20. Here it has 4 (attempt 49), 8 (attempt 50) and 11 (attempt 51). This is calculated from the dumps; no form has reached it. The 49 to 62 of round 45 for the block
+   behind the margin come from the block order alone and are not enough for the register: with the present estimates about 190 is needed there. No set of estimates was found that gives both.
+
+Simulator, with the water values of attempt 49. Two places of the block order are left, both around the block at 0xa9e. The full order appears for example with 60 for the block behind the margin and 20 in front of it, 29
+percent for the margin of 30 (or 55, 11 and 50 percent), one of the two tests behind `flagC` at 50 percent, 71 percent for the test behind `Max - margin < Min`, and in the ceiling branch 21 percent both for `height < maxHeight`
+and for one of the two owner tests. The simulator did not foresee the leftover of 0 in attempt 50, because the frequencies left by threading are an input and were estimated wrongly.
+
+Refilter loop, from the allocation dump: the constants 0x90, 1 and 0x40 keep the register of the outer region (r7, r11, r6), while the constant 300 and the two table offsets are coloured again inside the loop. The difference
+is probably that the first three are set by one instruction and so count as equivalent to a constant; 300 is built with two. If 0x90 were coloured again in the loop, the table would come first and take r7, and 0x90 would get
+r8, as in retail. So retail's 0x90 probably had no constant equivalence. This is a hypothesis; no source form for it is known, and none was tried.
+
+Car roof part: retail colours the info array before the slot count. In the dump the array has cost 288 (priority 26) and the count 336 (priority 33). The array has only one use, the store of the height, so that block would need
+a frequency of about 11 instead of 1. The pointer comparison and the call together give 7 percent for the whole block in front of it. No form was tried.
+
+Remaining differences of attempt 49: the margin (r9 in retail, r10 here, 0xd2 to 0x13e), the refilter loop (0x55c to 0x6bc), the car roof part (0x80e to 0xa78) and the block at 0xa9e.
+
+Next step: a source form for the refilter loop in which 0x90 is not a plain constant for the allocator, and one that makes the store of the car height more frequent. Two attempts of the visit stay unused, because no form is
+predicted to remove a remaining difference.
+
+Tools checked: aligned listing, call targets (94 of 94 for attempt 49; not run for the others), profile, block order, vrp1 and allocation dumps, block order simulator (`bbro_zero.py`). No linked run was made, because no form
+matches. `PairTrace`, `marginOf`, `updateRoofHeight`, `isWaterSegment`, the repeated `flagB` tests, `inWater` and `character` are inferred.
