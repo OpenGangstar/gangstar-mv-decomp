@@ -110,3 +110,6 @@ A different order of the functions in the file does not settle this by itself.
 
 So the order should come right when ContactListener::Add and the other missing functions are in the unit. This is derived from the model
 and was not compiled. FillPointsFromZone cannot be matched before UpdateManagedBroadPhase or Persist.
+
+The patch (same form, no attempt) was adapted to the present unit after the matches of `DestructibleInfo::update` and
+`~PhysicAttributes`; the round 30 conflicts are gone. It gives 6100 bytes against 6116, 4184 different.

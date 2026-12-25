@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index b5bef85b..232fa437 100644
+index 462a9866..6bd4e905 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -32,6 +32,8 @@
@@ -11,16 +11,16 @@ index b5bef85b..232fa437 100644
  extern "C" double sqrt(double x);
  
  typedef unsigned int size_t;
-@@ -408,6 +410,8 @@ public:
- struct b2Vec2 {
+@@ -514,6 +516,8 @@ struct b2Vec2 {
      b2Vec2() {}
      b2Vec2(float x, float y) : x(x), y(y) {}
+     void Set(float x_, float y_) { x = x_; y = y_; }
 +    float LengthSquared() const { return x * x + y * y; }
 +    float Length() const { return sqrtf(x * x + y * y); }
      float x, y;
  };
  
-@@ -432,13 +436,26 @@ struct PhysicsBodyData {
+@@ -553,15 +557,26 @@ struct PhysicsBodyData {
      int segmentIndex;               // +24, -1 without a batch segment
  };
  
@@ -37,8 +37,9 @@ index b5bef85b..232fa437 100644
 +    float GetMass() const { return mass; }
      void* vtable;
      b2XForm xf;                     // +0x04
--    unsigned char unknown28[144 - 28];
-+    unsigned char unknown28[64 - 28];
+     unsigned char unknown28[64 - 28];
+-    float linearVelocityX, linearVelocityY; // +0x40
+-    unsigned char unknown72[144 - 72];
 +    b2Vec2 linearVelocity;          // +0x40
 +    unsigned char unknown72[100 - 72];
 +    b2Shape* shapeList;             // +0x64
@@ -48,7 +49,7 @@ index b5bef85b..232fa437 100644
      void* userData;                 // +0x90
  };
  
-@@ -450,16 +467,22 @@ public:
+@@ -573,6 +588,7 @@ public:
      int GetType() const { return type; }
      b2Body* GetBody() const { return body; }
      bool IsSensor() const { return isSensor; }
@@ -56,13 +57,18 @@ index b5bef85b..232fa437 100644
      int type;                       // +0x04, 0 = circle
      b2Shape* next;
      b2Body* body;                   // +0x0c
--    unsigned char unknown16[24];
+@@ -582,7 +598,9 @@ public:
+         categoryBits = category;
+         maskBits = mask;
+     }
+-    unsigned char unknown16[18];
 +    unsigned char unknown16[12];
 +    float restitution;              // +0x1c
-+    unsigned char unknown32[8];
-     bool isSensor;                  // +0x28
- };
- 
++    unsigned char unknown32[2];
+     unsigned short categoryBits;    // +0x22
+     unsigned short maskBits;        // +0x24
+     short groupIndex;               // +0x26
+@@ -592,6 +610,9 @@ public:
  struct b2ContactPoint {
      b2Shape* shape1;
      b2Shape* shape2;
@@ -72,7 +78,7 @@ index b5bef85b..232fa437 100644
  };
  
  struct b2ContactResult;
-@@ -511,6 +534,13 @@ public:
+@@ -646,6 +667,13 @@ public:
  
  class LevelObject {
  public:
@@ -86,7 +92,7 @@ index b5bef85b..232fa437 100644
      virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
      virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
      virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-@@ -519,26 +549,121 @@ public:
+@@ -654,16 +682,62 @@ public:
      virtual void v20(); virtual void v21(); virtual void v22();
      virtual vector3df getPosition();                // +0x5c
      virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
@@ -103,6 +109,8 @@ index b5bef85b..232fa437 100644
      PhysicAttributes* physics;      // +0x18
 -    unsigned char unknown1c[0x2a4 - 0x1c];
 -    int sensorContactCount;         // +0x2a4 (vehicles)
+-    // Contact state of characters. The physics code reaches it through the base pointer.
+-    unsigned char unknown2a8[0x3d4 - 0x2a8];
 +    unsigned char unknown1c[0x24 - 0x1c];
 +    unsigned char objectType;       // +0x24
 +    unsigned char unknown25[0x34 - 0x25];
@@ -144,6 +152,17 @@ index b5bef85b..232fa437 100644
 +    void* m_collision;              // +0x344
 +    unsigned char collisionMesh[0x3a4 - 0x348]; // +0x348
 +    int explosionTimer;             // +0x3a4
++};
++
++// Contact state of characters. The physics code reaches it through the base pointer.
++class ContactStateView : public LevelObject {
++public:
++    unsigned char unknown34[0x3d4 - 0x34];
+     bool contactFlag3d4;            // +0x3d4
+     unsigned char unknown3d5[2];
+     bool contactFlag3d7;            // +0x3d7
+@@ -677,18 +751,73 @@ public:
+     int contactTarget;              // +0x42c
  };
  
 -class Helicopter : public LevelObject {
@@ -212,41 +231,22 @@ index b5bef85b..232fa437 100644
 +    static bool isCop(LevelObject* object);
  };
  
- // Box2D callback adapters. The first declared virtual of each is not defined here, so
-@@ -610,8 +735,9 @@ public:
++// Box2D callback adapters. The first declared virtual of each is not defined here, so
++
+ // Box2D callback adapters. The first declared virtual of the contact listener and filter is not
+ // defined here, so this file emits only the vtable of DestructionListener; `used` emits the inline
+ // destructors, which retail keeps as WEAK copies here (kept_weak). Each inlines its Box2D base destructor, so only the
+@@ -893,8 +1022,7 @@ public:
  
- extern bool gDebugCollision;
- 
--// Two cleared words at +0/+4, two vectors at +16, the segment index at +40, a table of
--// 200 vectors and its cleared count at +0x98c.
-+// Record of the last hit on a destructible batch segment: the two shapes, the velocity of
-+// the hitting body, the scaled hit direction and a timer. A slot is free while its segment
-+// index is -1.
- class DestructibleInfo {
- public:
-     DestructibleInfo();
-@@ -619,15 +745,14 @@ public:
-     void Init();
-     void Deinit();
-     void Hit();
--private:
--    int unknown0;                 // +0
--    int unknown4;                 // +4
--    int unknown8[2];
--    vector3df unknown16;          // +16
-+    b2Shape* shape;               // +0, the segment's shape
-+    b2Shape* otherShape;          // +4
+     b2Shape* staticShape;         // +0
+     b2Shape* shape;               // +4
+-    float velocityX;              // +8
+-    float velocityY;              // +12
 +    b2Vec2 velocity;              // +8
-+    vector3df direction;          // +16
-     vector3df unknown28;          // +28
+     vector3df push;               // +16
+     vector3df movement;           // +28
      int segmentIndex;             // +40
-     vector3df points[200];        // +44
--    int count;                    // +0x98c
-+    int timer;                    // +0x98c
- };
- 
- struct ManagedPairList {
-@@ -728,13 +853,6 @@ private:
+@@ -1120,13 +1248,6 @@ private:
      aabbox3df box;                       // +0x24
  };
  
@@ -260,7 +260,7 @@ index b5bef85b..232fa437 100644
  struct HeightmapVertex {
      short x, y, z;
  };
-@@ -915,6 +1033,7 @@ struct Device {
+@@ -1335,6 +1456,7 @@ struct Device {
  class Application {
  public:
      static Application* GetInstance();
@@ -268,25 +268,7 @@ index b5bef85b..232fa437 100644
      unsigned char unknown0[0x179bc];
      Device* device; // +0x179bc
  };
-@@ -1053,13 +1172,13 @@ bool ManagedBroadPhasePair::isIntersecting2D()
- 
- void DestructibleInfo::Init()
- {
--    unknown0 = 0;
--    unknown4 = 0;
-+    shape = 0;
-+    otherShape = 0;
-     segmentIndex = -1;
--    count = 0;
-+    timer = 0;
- }
- 
--DestructibleInfo::DestructibleInfo() : unknown0(0), unknown4(0), segmentIndex(-1), count(0)
-+DestructibleInfo::DestructibleInfo() : shape(0), otherShape(0), segmentIndex(-1), timer(0)
- {
-     Init();
- }
-@@ -1304,13 +1423,13 @@ void ContactListener::Remove(const b2ContactPoint* point)
+@@ -1934,13 +2056,13 @@ void ContactListener::Remove(const b2ContactPoint* point)
      if (point->shape1->IsSensor() && first && GameObjectManager::isVehicle(first) && second) {
          if (!point->shape2->IsSensor()
              && (GameObjectManager::isVehicle(second) || GameObjectManager::isCharacter(second)))
@@ -302,7 +284,55 @@ index b5bef85b..232fa437 100644
      }
  }
  
-@@ -1637,7 +1756,7 @@ bool CollisionMesh::intersectLine(const line3df& line, float& outT, vector3df& o
+@@ -2058,14 +2180,14 @@ void DestructionListener::SayGoodbye(b2Shape* shape)
+                 LevelObject* object = *owner;
+                 if (object) {
+                     if (GameObjectManager::isCharacter(object)) {
+-                        object->contactFlag3d4 = false;
+-                        object->contactFlag3d7 = true;
+-                        object->contactFlag3d8 = false;
+-                        object->contactFlag3d9 = false;
+-                        object->contactState = 4;
+-                        object->contactIndex = -1;
+-                        object->contactAmount = 0.0f;
+-                        object->contactTarget = 0;
++                        static_cast<ContactStateView*>(object)->contactFlag3d4 = false;
++                        static_cast<ContactStateView*>(object)->contactFlag3d7 = true;
++                        static_cast<ContactStateView*>(object)->contactFlag3d8 = false;
++                        static_cast<ContactStateView*>(object)->contactFlag3d9 = false;
++                        static_cast<ContactStateView*>(object)->contactState = 4;
++                        static_cast<ContactStateView*>(object)->contactIndex = -1;
++                        static_cast<ContactStateView*>(object)->contactAmount = 0.0f;
++                        static_cast<ContactStateView*>(object)->contactTarget = 0;
+                     }
+                     if (object->physics)
+                         object->physics->ClearBroadPhasePairs();
+@@ -2340,8 +2462,8 @@ void DestructibleInfo::update(unsigned int elapsed)
+         staticShape->SetFilter(0, 0, 0);
+         PhysicAttributes::s_world->Refilter(staticShape);
+         b2Body* body = shape->GetBody();
+-        body->linearVelocityX = velocityX;
+-        body->linearVelocityY = velocityY;
++        body->linearVelocity.x = velocity.x;
++        body->linearVelocity.y = velocity.y;
+         shape = 0;
+         Application::GetInstance();
+         intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+@@ -2393,11 +2515,11 @@ void DestructibleInfo::update(unsigned int elapsed)
+             y = push.Y;
+         }
+         const float time = (float)elapsed;
+-        const float z = rise * time * (absoluteValue(velocityY) + absoluteValue(velocityX));
++        const float z = rise * time * (absoluteValue(velocity.y) + absoluteValue(velocity.x));
+         const vector3df offset(x, y, z);
+         box->translate(offset);
+         movement += offset;
+-        vector3df axis(-velocityY, velocityX, 0.0f);
++        vector3df axis(-velocity.y, velocity.x, 0.0f);
+         axis.normalize();
+         glitch::core::quaternion rotation;
+         rotation.fromAngleAxis((ext->type == 2 ? 0.0043633231f : 0.0087266462f) * time, axis);
+@@ -2655,7 +2777,7 @@ bool CollisionMesh::intersectLine(const line3df& line, float& outT, vector3df& o
  float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom)
  {
      if (vehicle->m_collision) {
@@ -311,7 +341,7 @@ index b5bef85b..232fa437 100644
          const aabbox3df& box = mesh->getAABB();
          const float minY = box.MinEdge.Y;
          const float maxY = box.MaxEdge.Y;
-@@ -1897,3 +2016,272 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
+@@ -3080,3 +3202,272 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
      }
      return 1.0f;
  }
@@ -534,18 +564,18 @@ index b5bef85b..232fa437 100644
 +                        break;
 +                }
 +                if (i < 5) {
-+                    PhysicAttributes::s_destructibleInfos[i].shape = point->shape1;
-+                    PhysicAttributes::s_destructibleInfos[i].otherShape = point->shape2;
++                    PhysicAttributes::s_destructibleInfos[i].staticShape = point->shape1;
++                    PhysicAttributes::s_destructibleInfos[i].shape = point->shape2;
 +                    const b2Body* own = point->shape1->GetBody();
 +                    const b2Body* other = point->shape2->GetBody();
 +                    const float x = (own->GetPosition().x - other->GetPosition().x) * 100.0f;
 +                    const float y = (own->GetPosition().y - other->GetPosition().y) * 100.0f;
 +                    PhysicAttributes::s_destructibleInfos[i].velocity = other->GetLinearVelocity();
-+                    PhysicAttributes::s_destructibleInfos[i].direction =
++                    PhysicAttributes::s_destructibleInfos[i].push =
 +                        vector3df(x, y, 50.0f).normalize()
 +                        * PhysicAttributes::s_destructibleInfos[i].velocity.Length();
 +                    PhysicAttributes::s_destructibleInfos[i].segmentIndex = firstData->segmentIndex;
-+                    PhysicAttributes::s_destructibleInfos[i].timer = 2000;
++                    PhysicAttributes::s_destructibleInfos[i].count = 2000;
 +                    PhysicAttributes::s_destructibleInfos[i].Hit();
 +                }
 +            }
@@ -566,18 +596,18 @@ index b5bef85b..232fa437 100644
 +                        break;
 +                }
 +                if (i < 5) {
-+                    PhysicAttributes::s_destructibleInfos[i].shape = point->shape2;
-+                    PhysicAttributes::s_destructibleInfos[i].otherShape = point->shape1;
++                    PhysicAttributes::s_destructibleInfos[i].staticShape = point->shape2;
++                    PhysicAttributes::s_destructibleInfos[i].shape = point->shape1;
 +                    const b2Body* own = point->shape2->GetBody();
 +                    const b2Body* other = point->shape1->GetBody();
 +                    const float x = (own->GetPosition().x - other->GetPosition().x) * 100.0f;
 +                    const float y = (own->GetPosition().y - other->GetPosition().y) * 100.0f;
 +                    PhysicAttributes::s_destructibleInfos[i].velocity = other->GetLinearVelocity();
-+                    PhysicAttributes::s_destructibleInfos[i].direction =
++                    PhysicAttributes::s_destructibleInfos[i].push =
 +                        vector3df(x, y, 50.0f).normalize()
 +                        * PhysicAttributes::s_destructibleInfos[i].velocity.Length();
 +                    PhysicAttributes::s_destructibleInfos[i].segmentIndex = secondData->segmentIndex;
-+                    PhysicAttributes::s_destructibleInfos[i].timer = 2000;
++                    PhysicAttributes::s_destructibleInfos[i].count = 2000;
 +                    PhysicAttributes::s_destructibleInfos[i].Hit();
 +                }
 +            }
