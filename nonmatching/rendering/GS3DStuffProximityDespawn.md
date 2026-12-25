@@ -249,3 +249,9 @@ New facts from the dumps:
   `isDriverNeeded` makes it 237 with an edge of 376: the registers are right and the order is wrong.
 - With a body of about 8050 (first test 50 percent, second 61, no joined value) and one more early return among the driver tests, both conditions hold (about 560 against 640). That needs a first block of the body
   without a call that counts for the estimate. No form for this is known.
+
+## Base of the saved patch (2026-12-25)
+
+`GS3DStuffCheckVehicleProximity.patch` applies to `src/game/rendering/GS3DStuff.cpp` of commit 8cbb2cdf. It no longer applies after the match of
+`GS3DStuff::load`: that change adds `value80` to `LevelObject`, declares slot 36 of `PlayerPrimary` and uses `Positioned` in `load`, while the patch
+replaces `Positioned` by `LevelObject` and needs its size of 40 bytes. Merge the two views first; that is a declaration change.

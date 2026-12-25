@@ -127,3 +127,7 @@ From the dumps:
 
 Next: look for a form of the `corners` array or its constructor whose loop bound is not the address of `turn` at the time of the partial
 redundancy elimination, for example a different object behind the array. Do not vary the circle test again on its own.
+
+The unit has changed again with the match of `GS3DStuff::load`, which brings its own views of `CBatchMesh` and `intrusive_ptr`. The patch was already not applying cleanly
+before that (see round 32). The match also showed that a test through boost's member pointer conversion counts as 28 percent instead of 15, which may
+help wherever a pointer test has to weigh something in between.
