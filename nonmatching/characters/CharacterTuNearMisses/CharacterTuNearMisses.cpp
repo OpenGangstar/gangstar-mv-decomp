@@ -1260,72 +1260,68 @@ void Character::pollForCover()
         if (count > 1) {
             for (int i = 0; i < count; ++i) {
                 b2Shape* shape = shapes[i];
-                if (shape->m_body == body || shape->m_isSensor)
-                    continue;
-                Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
-                if (!info)
-                    continue;
-                if (!isCovered()) {
-                    if (info->active)
-                        continue;
-                }
-                LevelObject* owner = info->m_owner;
-                const float height = owner ? owner->GetPosition().Z : info->bottom;
-                if (GetPosition().Z > height + 50.0f || GetPosition().Z < height - 50.0f)
-                    continue;
-                if (!canUseAsCover(info, owner))
-                    continue;
+                if (shape->m_body != body && !shape->m_isSensor) {
+                    Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
+                    if (info && (isCovered() || !info->active)) {
+                        LevelObject* owner = info->m_owner;
+                        const float height = owner ? owner->GetPosition().Z : info->bottom;
+                        if (GetPosition().Z <= height + 50.0f && GetPosition().Z >= height - 50.0f) {
+                            if (canUseAsCover(info, owner)) {
 
-                b2Segment segment;
-                const bool targeted = !isCurrentPlayer() && target && !isCovered();
-                if (targeted)
-                    segment.p1 = target->getBody()->m_xf.position;
-                else
-                    segment.p1 = body->m_xf.position;
-                bool entered = false;
-                if (coverEntered) {
-                    segment.p2 = coverEdge;
-                    entered = coverEntered;
-                }
-                float fraction;
-                b2Vec2 normal;
-                const int index = getCoverPoint(shape, fraction, normal, segment, entered, targeted);
-                if (index == -1)
-                    continue;
+                                b2Segment segment;
+                                const bool targeted = !isCurrentPlayer() && target && !isCovered();
+                                if (targeted)
+                                    segment.p1 = target->getBody()->m_xf.position;
+                                else
+                                    segment.p1 = body->m_xf.position;
+                                bool entered = false;
+                                if (coverEntered) {
+                                    segment.p2 = coverEdge;
+                                    entered = coverEntered;
+                                }
+                                float fraction;
+                                b2Vec2 normal;
+                                const int index = getCoverPoint(shape, fraction, normal, segment, entered, targeted);
+                                if (index != -1) {
 
-                const b2Vec2 hit = b2Vec2((1.0f - fraction) * segment.p1.x, (1.0f - fraction) * segment.p1.y)
-                    + b2Vec2(fraction * segment.p2.x, fraction * segment.p2.y);
-                const glitch::core::vector3d<float> point = glitch::core::vector3d<float>(hit.x, hit.y, 0.0f) * 100.0f;
-                if (!isCovered()) {
-                    b2Shape* blocker;
-                    if (!TestRay(point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 30.0f
-                                + glitch::core::vector3d<float>(0.0f, 0.0f, GetPosition().Z + 50.0f),
-                            glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f), false, false, false, 0, 0, &blocker, 0)) {
-                        if (!blocker)
-                            continue;
-                        Box2DUserInfo* blockerInfo = static_cast<Box2DUserInfo*>(blocker->m_body->GetUserData());
-                        if (blockerInfo && blockerInfo->m_owner && !GameObjectManager::isCharacter(blockerInfo->m_owner))
-                            continue;
+                                    const b2Vec2 hit = b2Vec2((1.0f - fraction) * segment.p1.x, (1.0f - fraction) * segment.p1.y)
+                                        + b2Vec2(fraction * segment.p2.x, fraction * segment.p2.y);
+                                    const glitch::core::vector3d<float> point = glitch::core::vector3d<float>(hit.x, hit.y, 0.0f) * 100.0f;
+                                    if (!isCovered()) {
+                                        b2Shape* blocker;
+                                        if (!TestRay(point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 30.0f
+                                                    + glitch::core::vector3d<float>(0.0f, 0.0f, GetPosition().Z + 50.0f),
+                                                glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f), false, false, false, 0, 0, &blocker, 0)) {
+                                            if (!blocker)
+                                                continue;
+                                            Box2DUserInfo* blockerInfo = static_cast<Box2DUserInfo*>(blocker->m_body->GetUserData());
+                                            if (blockerInfo && blockerInfo->m_owner && !GameObjectManager::isCharacter(blockerInfo->m_owner))
+                                                continue;
+                                        }
+                                    }
+
+                                    const float distance = (point - GetPosition()).getLengthSQ();
+                                    const bool closer = bestDistance < 0.0f || bestDistance > distance;
+                                    if (closer) {
+                                        bestShape = shape;
+                                        bestDistance = distance;
+                                        bestPoint = point;
+                                        bestNormal = normal;
+                                        bestEdge = segment.p2;
+                                        bestIndex = index;
+                                    }
+                                    if (isDebuggingCover()) {
+                                        GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
+                                        GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
+                                        GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
+                                        const glitch::core::vector3d<float> end
+                                            = point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 100.0f;
+                                        GS3DStuff::drawLine(point, end, 400.0f, SColor(255, 255, 255, 255));
+                                    }
+                                }
+                            }
+                        }
                     }
-                }
-
-                const float distance = (point - GetPosition()).getLengthSQ();
-                const bool closer = bestDistance < 0.0f || bestDistance > distance;
-                if (closer) {
-                    bestShape = shape;
-                    bestDistance = distance;
-                    bestPoint = point;
-                    bestNormal = normal;
-                    bestEdge = segment.p2;
-                    bestIndex = index;
-                }
-                if (isDebuggingCover()) {
-                    GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
-                    GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
-                    GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
-                    const glitch::core::vector3d<float> end
-                        = point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 100.0f;
-                    GS3DStuff::drawLine(point, end, 400.0f, SColor(255, 255, 255, 255));
                 }
             }
         }

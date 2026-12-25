@@ -20,7 +20,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 8 |
-| `pollForCover()` | 0x311734 | 2696 / 2616 | register allocation, block order | 5 |
+| `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
 | `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 
 ## Remaining differences
@@ -113,7 +113,13 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   - Testing `info->active` in a nested `if` raises the frequency of the code after it from 0.50 to 0.75 of the test.
     The remaining low value comes from the call heuristic (29%) on the height test and on the result of `canUseAsCover`.
   - The helper form of `canUseAsCover` is closer than the same code written in the loop.
-  Next idea: find a form of the height test that does not get the call heuristic. One attempt is left.
+  Update 2026-12-25 (attempt 6, saved): the five `continue` tests of the loop became nested positive `if` blocks, the idea
+  that had matched `collisionWithVehicle`. 2708/2616 with 1733 differing bytes, against 2696/2616 and 2049 before.
+  756 of 1197 retail instructions now have a counterpart in order. The size is 92 bytes too large, so this is
+  not the whole cause. To apply the patch to today's unit: keep one `b2Segment`, one `getCoverPoint` and one
+  `canMoveInCover` declaration, put the unit's own `operator+` and `operator-` for `b2Vec2` before their first use, and add
+  the `GS3DStuff` part by hand. In that copy `getCoverPoint` changed by 3 bytes; which of these edits causes it was not tested.
+  Next idea: compare the loop's stack slots again on the new form, above all the slot of the shape count (sp+0x20).
 - `Update`: the size and the stack frame are the same as in retail, and about 90% of the instruction sequence
   agrees when registers are ignored. The preserved source is the third of five forms.
   What still differs:
