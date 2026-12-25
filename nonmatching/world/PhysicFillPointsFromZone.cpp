@@ -1,6 +1,7 @@
-// Inactive research source (attempt 10); no credit. See PhysicFillPointsFromZone.md.
+// Inactive research source (attempt 17); no credit. See PhysicFillPointsFromZone.md.
 // Uses the class views of src/game/world/PhysicAttributes.cpp. The unit also needs a
-// quaternion constructor taking X, Y, Z and W, a declared std::vector<T, A>::push_back and
+// quaternion constructor `explicit quaternion(float value) { X = Y = Z = W = value; }` (inferred,
+// only the order of the stores is supported by the listing), a declared std::vector<T, A>::push_back and
 // the member declaration; the zone*Reserved placeholders are replaced by the real statics.
 
 // One spawn position taken from a triangle of the navigation heightmap.
@@ -66,7 +67,7 @@ void PhysicAttributes::FillPointsFromZone(int type, const aabbox3df& zone,
             inside &= zone.MinEdge.Y <= center.Y && zone.MaxEdge.Y >= center.Y;
             inside &= zone.MinEdge.Z <= height && zone.MaxEdge.Z >= height;
             if (inside) {
-                glitch::core::quaternion rotation(0.0f, 0.0f, 0.0f, 0.0f);
+                glitch::core::quaternion rotation(0.0f);
                 if (material == MATERIAL_TYPE_ROAD)
                     rotation = GetRotationFromTri(material, i);
                 ++found;
