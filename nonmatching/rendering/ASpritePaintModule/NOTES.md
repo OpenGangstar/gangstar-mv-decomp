@@ -171,7 +171,7 @@ Inferred, with no proof in the binary: the inline texture test, `margin`, `GetGl
 
 Retail needs element 7 below 207, 14 above 275 and 1 below 204. **If exactly one more low number is on top, all 16 elements fit.** `dce1` releases the four dead addresses `&bounds.left` and so on, and
 `phiopt1` uses up exactly four numbers. So one more definition that is dead only after `vrp1`, anywhere behind the bounds, leaves one of these low numbers over. The other ways to the same result are
-that the identity flag of the copied matrix comes last (it would have to be accessed before the elements), or one scalar less in front of it. Two more are too many, because element 3 must stay above 264.
+that the identity flag of the copied matrix comes last (it would have to be accessed before the elements), or that the texture temporary is renamed after the copied matrix (the renaming walks the dominator tree, so this depends on the order of the sons of the `gUseDraw2dOptim` block). Two more are too many, because element 3 must stay above 264.
 
 Checked without a compile: reading the texture pointer of the temporary only once gives two more, not one; two more `ABS_EXPR` conversions in `phiopt1` use up 297 and 300; a statement next to the bool PHI
 gives two more. No natural statement that gives exactly one is known.
