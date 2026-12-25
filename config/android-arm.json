@@ -52540,6 +52540,10 @@
         "_ZN3NPC3dieEbb": {
           "kind": "code",
           "address": "0x3260a1"
+        },
+        "_ZN3NPC7onEventEPK6IEventPK12EventManager": {
+          "kind": "code",
+          "address": "0x325d5d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -53009,7 +53013,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN3NPC7onEventEPK6IEventPK12EventManager",
         "_ZTV13EvNPCAttacked",
         "_ZTV3NPC"
       ],
@@ -53046,14 +53049,6 @@
             ]
           ]
         }
-      },
-      "open_extras": {
-        "_ZN3NPC7onEventEPK6IEventPK12EventManager": [
-          "_ZN15FactionsManager15s_factionStatusE",
-          "_ZNK9Character12isInAVehicleEv",
-          "__aeabi_fcmpge",
-          "__aeabi_i2f"
-        ]
       }
     },
     "tu-custom-sky-box-scene-node": {

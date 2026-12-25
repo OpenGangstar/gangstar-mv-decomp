@@ -4,10 +4,8 @@
 // NPCUpdate.cpp, NPCLoad.cpp, NPCDestructors.cpp, NPCNotifyAttacked.cpp,
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
-// closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
-// onEvent and die.
-// NPC::onEvent differs in one branch sense (nonmatching/ai/NPCOnEvent.md); it is an uncredited
-// open extra, because its IEventReceiver thunk matches.
+// closed warmup-family profile. Not selected here yet: NPC::debug
+// (nonmatching/ai/NPCDebug.md).
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
@@ -876,7 +874,15 @@ public:
     bool isEnabled() const;
     void showHighlight(int mode);
     int GetMetatype();
-    bool isVisible() const { return sceneNode && (sceneNode->flags & 1); }
+    // Three separate returns: retail's block order in NPC::onEvent depends on them.
+    bool isVisible() const
+    {
+        if (!sceneNode)
+            return false;
+        if (sceneNode->flags & 1)
+            return true;
+        return false;
+    }
 
     static unsigned char s_nodePoolID[256];
     static signed char s_type[];
@@ -1317,8 +1323,10 @@ void NPC::onEvent(const IEvent* event, const EventManager*)
 {
     if (!(flags4 & 1))
         return;
-    if (!(isVisible() || isInAVehicle()))
-        return;
+    if (!isVisible()) {
+        if (!isInAVehicle())
+            return;
+    }
     if (event->getEventID() != 19)
         return;
     if (!FactionsManager::getInstance()->isActive(faction))

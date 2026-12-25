@@ -1,5 +1,29 @@
 # NPC::onEvent (0x325d5c, 320 bytes): nonmatching
 
+## Update 2026-12-25: matched (r30-w5, 3 attempts in this visit)
+
+EXACT in `tu-npc` (320 bytes); the function is now a selection instead of an open extra. The 30 forms of misc-2 are listed below.
+
+The source has two parts that belong together:
+
+- `if (!isVisible()) { if (!isInAVehicle()) return; }`: nested tests, so no temporary is made for a joined condition, and the
+  early return gives the exit after `isInAVehicle` 39%. A conditional jump with neither target next is inverted below 50%, which
+  gives retail's `bne getEventID; b return`.
+- `isVisible()` with three returns: `if (!sceneNode) return false; if (sceneNode->flags & 1) return true; return false;`. The
+  block that joins its results is threaded completely. The block that tests `isInAVehicle` then keeps the frequency of the first
+  predecessor, the null test (915), where `sceneNode && (sceneNode->flags & 1)` gives the sum (3507). At 915 the edge to the
+  `getEventID` block is below the limit for copying a block, so no copy is made. This is the "much colder" block that the
+  round 19 note asked for.
+
+Forms compiled in this visit:
+
+1. One helper with three returns for the whole condition: 332 B. The branch is right, but the `getEventID` block is copied.
+2. Nested tests, `isVisible()` with `if (!(flags & 1)) return false; return true;`: 316 B. Both edges of the flag test have 50%,
+   and the first one listed decides which block follows. Here that is `isInAVehicle`.
+3. Nested tests with the flag test the other way round: exact.
+
+The text below is the history before the match.
+
 Source: `src/game/ai/NPC.cpp`, where the function is an uncredited open extra of `tu-npc`. Its thunk
 `_ZThn976_N3NPC7onEventEPK6IEventPK12EventManager` (0x325d48, 20 bytes) is exact and selected.
 
