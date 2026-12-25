@@ -1,5 +1,5 @@
 // Class-view additions for the open bodies in GS3DStuffProximityDespawn.cpp,
-// GS3DStuffDrawShape.cpp (and CreateMaterialRenderer, now matched), relative to
+// (drawShape and CreateMaterialRenderer are matched now), relative to
 // src/game/rendering/GS3DStuff.cpp at commit 05cce812. Each group lists the lines
 // added near the line named above it, so this is a reference, not a compilable unit.
 

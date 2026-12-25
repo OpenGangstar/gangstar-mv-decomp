@@ -57852,6 +57852,10 @@
         "_ZN9GS3DStuff6updateEP12StateMachine": {
           "kind": "code",
           "address": "0x293cbd"
+        },
+        "_ZN9GS3DStuff9drawShapeEP7b2ShapeN6glitch5video6SColorE": {
+          "kind": "code",
+          "address": "0x2933c9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -58359,11 +58363,6 @@
           "address": "0x36b339",
           "size": 32,
           "sha256": "8d9dd9c9de5a1aed225670a8e89126b1e4c080e4b5ef7c7e31c06bd5129db41b"
-        },
-        "_ZN9GS3DStuff9drawShapeEP7b2ShapeN6glitch5video6SColorE": {
-          "address": "0x2933c9",
-          "size": 1080,
-          "sha256": "076ac6175ae6460586944d33ac92b4f0f9acf522fb1f9aa0a104085a27fa041a"
         },
         "_ZN9ResStreamC1EPKci": {
           "address": "0x369ef5",

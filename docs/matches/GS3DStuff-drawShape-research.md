@@ -1,4 +1,23 @@
-# GS3DStuff::drawShape (0x2933c8, 1080 B), nonmatching
+# GS3DStuff::drawShape (0x2933c8, 1080 B): research record
+
+Update 2026-12-25: matched in `src/game/rendering/GS3DStuff.cpp` (round 30, attempt 14 in total, the third of this round).
+
+The last difference was the operand order of the two additions of the body position in the vertex loop. GCC puts the operand with the
+lower SSA version first, so the two loads of the position need higher versions than the rotated coordinates (72 and 79). In the matching
+form the outer position is two plain floats, `positionX` and `positionY`, and the polygon arm reads `body->GetPosition()` once into a
+local `b2Vec2` and copies its members. The scalars of that local vector are made by the early SRA pass, after the names of the loop, and get 88 and 106.
+FRE then uses them in place of the two floats, and y is loaded before x, as in retail.
+
+| Attempt | Size | Change | Result |
+| --- | --- | --- | --- |
+| 12 | 1092 | the axis ends through `b2Vec2 operator+` | worse; the operator is inlined early, so `position` is split at the same time as before |
+| 13 | 1080 | two floats, `GetPosition()` called for each | x is right, y still gets a recycled lower version (65), because the scalar of the first copy is unused and removed |
+| 14 | 1080 | two floats, one local vector | exact |
+
+Declaration order: the new declarations changed the order of two initial moves in `GS3DStuff::TestSegment` (11 bytes), which
+depends on declaration numbers. `b2CircleShape` therefore stands directly before `drawShape`.
+
+# Earlier notes (the source file they name was removed)
 
 Source: `GS3DStuffDrawShape.cpp`, with the class view in
 `GS3DStuffOpenBodiesView.cpp`. Measured inside the source of `tu-gs3dstuff`,
