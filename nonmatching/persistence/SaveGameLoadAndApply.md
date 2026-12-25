@@ -12,7 +12,8 @@ credit is claimed.
 to the current file as it is. Merge the declarations first. The unit now has `-finline-limit=72`,
 and `SampleAndSave` is exact with it.
 
-Attempts: 15 (6 before round 29, 6 in round 29, 3 in round 31, see the end).
+Attempts: 22 in total. **The patch now holds attempt 19: 2652 of 2652 bytes, 180 differing.** Only two statements are still wrong and the
+next form is written out in the section of round 35 at the end. The figures above and the text below up to that section describe older forms.
 
 What agrees with retail in the sixth form:
 - the stack frame, all block, iterator and tag slots;
@@ -133,3 +134,43 @@ helper with an index and the `> 0` accessors have no place in this loop; array e
 
 Next step: a form with the block order of form 6 in which `loaded` has more weight in the loop, for example one more test of `loaded` that is removed after register
 allocation decisions are fixed, or one value less that lives across the whole loop. No natural form is known.
+
+## Round 35 (r35-w3, 2026-12-25): attempts 17 to 22, right size, parked at the limit of the visit
+
+Form 6 was rebuilt unchanged with dumps first (2640 bytes, 1884 differing). All forms use the source as of commit 5b26397.
+
+| Attempt | Form | Size | Differing bytes | Differing rows |
+|---|---|---|---|---|
+| 17 | form 6 with `while (!finished && loaded && PeekBlock(next))` | 2660/2652 | 1837 | 212 (form 6: 881) |
+| 18 | form 6 with `finished = true` also in the `default` case | 2660/2652 | 1837 | 212 |
+| 19 (in the patch) | 17 with `PeekBlock` and `ReadBlock` returning `int` | **2652/2652** | **180** | 151, nearly all literal pool rows without relocation |
+| 20 | 19 with `clear()` calling `erase(begin(), end())`, `erase` using `std::copy`; inline `Player::setArmor` | 2448/2652 | 1617 | 880; `clear` stays a call |
+| 21 | 20 with `erase` calling `__copy` directly | 2448/2652 | 1617 | 880; `clear` stays a call |
+| 22 | 21 with `clear` and `erase` `always_inline` | 2628/2652 | 1653 | 743 |
+
+What this settles:
+
+- The test order `!finished && loaded` gives `loaded` one register (r5) in the whole function and the block pointer r6, as in retail. This was the open
+  point of all earlier rounds.
+- With `bool` results GCC knows that `loaded` is 1 on the way out through `ENDX` and sets the constant again. With `int` results it keeps the value, and retail does as well.
+  So `int` is inferred from the code of this function; the return type is not part of the mangled name.
+- All 98 call targets of attempt 19 agree; the only difference is the name of the local clone of `_M_insert_overflow`.
+
+What is left in attempt 19, apart from pool rows:
+
+1. Case `ARMR` (0x632 to 0x640). Retail reads `Player::s_player` once and the value before the store. An inline `setArmor(int amount) { armor = 0; addArmor(amount); }` on
+   `Player` has that evaluation order. Its tree in attempt 22 has the single read; the code around it was not compared, because attempt 22 moves other blocks.
+2. The stack slots of the first and third iterator given to `__copy` are exchanged, in `CCOL` (sp+160 and sp+176) and in `BCOL` (sp+136 and sp+152). The dumps give the rule: the slots follow the numbers of the
+   temporaries, and each level of inlining reverses them. With one level (`std::copy` in the function itself, attempt 19) the first argument has the lowest slot. With two levels it has the
+   highest, as in retail. The separate `clear` functions of attempts 20 (two levels) and 21 (one level) show both cases.
+3. Attempt 22 has two levels and retail's slots, but there `end()` goes straight into `__copy` and becomes a copy of the whole structure (`D.4800 = finish`), which reads `finish` again. Through
+   `std::copy` the parts are copied one by one, as in retail.
+
+Next step, not compiled because the six attempts of the visit are used: attempt 19 with `setArmor` as above, and with `std::copy` kept but one more inline level around it, on the vector class:
+
+```cpp
+__attribute__((always_inline)) void clear() { finish = std::copy(end(), end(), begin()); }
+```
+
+and `s_carCollectibleSwitch.clear();` and `s_boatCollectibleSwitch.clear();` in the two cases. `std::copy` in the patch already has `always_inline`. Without the attribute GCC keeps
+`clear` as a call. After that the declarations have to be merged with today's `SaveGame.cpp`, and the clone of `_M_insert_overflow` (0x2cbf64) has to be verified as a local extra.
