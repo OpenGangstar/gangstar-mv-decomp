@@ -21707,6 +21707,10 @@
           "kind": "code",
           "address": "0x2e4f05"
         },
+        "_ZN7Mission6updateEi": {
+          "kind": "code",
+          "address": "0x2e4f59"
+        },
         "_ZN7Mission7messageEi": {
           "kind": "code",
           "address": "0x2e51e1"
@@ -22044,6 +22048,46 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "_ZN11Application10SetDrawAllEb": {
+          "address": "0x283741",
+          "size": 8,
+          "sha256": "acc736cef2322197b2933bc0289a9446b76445b622fec93c76bcc07f9dfc8345"
+        },
+        "_ZN11CHudManager14activateScreenEv": {
+          "address": "0x2b5835",
+          "size": 12,
+          "sha256": "ca7b16aac0dc0188d9712d95713526ae53f376887883355c4368eb2c5a739b91"
+        },
+        "_ZN11CHudManager4showEv": {
+          "address": "0x2b56cd",
+          "size": 40,
+          "sha256": "3da2fb285b506117f5c158fd5293fc3c45d941f766f6897ae48aede8837b42f8"
+        },
+        "_ZN11CHudManager6unlockEv": {
+          "address": "0x2b574d",
+          "size": 8,
+          "sha256": "360ddab9441c1a21405a638f9c8c746b8a13145665736d453f05bb209216fe1d"
+        },
+        "_ZN11MenuManager16hideChapterIntroEv": {
+          "address": "0x354ac1",
+          "size": 52,
+          "sha256": "f33f3389f79842d20845656322fcc692a2e54e6093699474217a5a2418754d27"
+        },
+        "_ZN13ScriptManager16checkScreenPressEv": {
+          "address": "0x307b89",
+          "size": 84,
+          "sha256": "86aa5b89919d54116cef23bbd4023073363f8d08787c54dca2bee715820cff64"
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "size": 34,
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
+        "_ZNK13ScriptManager26areBlockingCommandsSkippedEv": {
+          "address": "0x306d4d",
+          "size": 10,
+          "sha256": "6df6a909c227ffd61c3709f5f32b4fee93982b275c3eee1d05c781c947916cf4"
         }
       },
       "external_globals": {
@@ -22112,6 +22156,20 @@
         "_ZTV7Mission": {
           "sha256": "ecf20d73b5649133f744e239430473aa8f36a42dcec97054965e10cbaf677512",
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
+      },
+      "jump_tables": {
+        ".rodata": {
+          "address": "0x5bbbb8",
+          "size": 24,
+          "sha256": "9c9d5f9c0448c6ca451a6e5b404030d689b48afd80006bc9527886d2476f281e",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 24,
+              "function": "_ZN7Mission6updateEi"
+            }
+          ]
         }
       }
     },

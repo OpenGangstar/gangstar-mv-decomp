@@ -1,4 +1,21 @@
-# Mission::update(int) (0x2e4f58, 648 B) - nonmatching
+# Mission::update
+
+Update 2026-12-25: matched in `tu-mission`, 0x2e4f58, 648 bytes, round 33, 2 attempts in that visit (15 in total).
+
+| Form | Change | Size | Differing bytes | Result |
+|---|---|---:|---:|---|
+| 14 | form 13 without `s_updatePaused`; instead `if (s_textTraceLevel > 0) { setTextToPrint(currentMessage); return; }` after the switch | 644 | 392 | the early return estimate also applies, so the tail keeps 58.6 percent; 47.6 was calculated without it |
+| 15 | the same test as the first one inside `isTextOver()`, with `return false` | 648 | 0 | the tail keeps 47.5 percent, which is retail's order |
+
+- The simulator (`bbro.py` on the dumps of form 13) gives retail's order of all blocks when nothing is lost before the switch and the block at 0x1a has between
+  38 and 45 percent of the frequency of the entry. The path through `fail()` already takes 8 percent, so the test in front of it must keep 41 to 48 percent.
+- A `> 0` test (73 percent) on a path that contains a call (29 percent) gives 52.5 percent for that path. A `return` directly in `update()` adds the early return estimate.
+  Inside the helper the path only sets the result, so that estimate does not apply.
+- **Inferred source:** the static level `s_textTraceLevel` is never written. GCC removes the test and the call after the branches were estimated, and the object code has no trace
+  of either. Retail proves only the block frequencies, not this statement. The helper `isTextOver()` and the integer `skipped` in case 2 are inferred too.
+- `s_hudManager` is a constant pointer, as in `Mission::start` and `Mission::end`.
+
+## Earlier notes
 
 miami_got_generic_v1 candidate (got-tools v3.5.1). Unit flags as `side-mission-manager-update`.
 The census row lists GOTOFF-rodata, RELATIVE-named and a jump table. The tools no longer block on
@@ -29,7 +46,7 @@ Attempts (5):
 None changed the dispatch/tail inversion. The next step is to find the source shape that makes
 GCC 4.4's bb-reorder choose the tail as the hot fall-through.
 
-## Analysis without a new form (still 5 of 6 attempts)
+### Analysis without a new form (still 5 of 6 attempts)
 
 The draft was recompiled unchanged with `-fdump-rtl-bbro-details`.
 
@@ -52,7 +69,7 @@ belong in the next form once one is found:
 `got_generic suggest` only works once the layout matches. With mismatched layout it maps a relocation onto the
 wrong retail instruction ("0x2e4f84: not a Thumb BL/BLX").
 
-## Round 21 (r21-d3): cause of the remaining difference
+### Round 21 (r21-d3): cause of the remaining difference
 
 No changed form was compiled. The attempt count stays at 5.
 
@@ -60,7 +77,7 @@ A model of the GCC 4.4 block reordering reproduces all 19 traces of the saved fo
 
 Free recheck 2026-12-25 (not counted): `MissionUpdate.cpp` in today's `Mission.cpp`: 652/648, 402 differing bytes.
 
-## Round 29 (2026-12-25, no attempt used, total 5): parked
+### Round 29 (2026-12-25, no attempt used, total 5): parked
 
 `static CHudManager* const s_hudManager` is now proven for this unit: `Mission::end` and `Mission::start` match only with
 the const declaration. It also explains the load at 0x2e5140. PRE may move a load from const memory over calls, so it
@@ -71,14 +88,14 @@ Retail's branch needs an edge to the dispatch below the threshold of `bbro`, whi
 Frequencies that join again after `if (timer > 0)` do not lower it. Next: a source reason for an earlier exit, or for a branch predictor on the range
 check of the switch.
 
-## Round 30 (r30-w3): nothing compiled, still 5 attempts
+### Round 30 (r30-w3): nothing compiled, still 5 attempts
 
 A switch in an inline function that GCC inlines after the profile pass was calculated as a way below one half. The frequencies are scaled
 with truncation, so an entry of 10000 gives 9999 for the switch block, and its half is rounded back to 5000, which is exactly the threshold. It does not help.
 The range check itself gets no predictor at expand, because the RTL heuristics only look at comparisons with 0, 1 and -1. Retail's order therefore
 still needs a real loss of frequency before the switch, and no source for one was found.
 
-## Round 31 (2026-12-25, r31-w7): attempts 6 to 8, 8 in total, parked
+### Round 31 (2026-12-25, r31-w7): attempts 6 to 8, 8 in total, parked
 
 All three were compiled as a separate file with the flags of `tu-mission` and today's compiler setup. The saved source is unchanged.
 
@@ -97,7 +114,7 @@ All three were compiled as a separate file with the flags of `tu-mission` and to
 - **The call at the end.** Retail prefers `setTextToPrint(-1)` over the return at 0x2a. With `goto clearText` the call has 36.65 percent, from the opcode heuristic (27) and
   the early return heuristic (61). Without the opcode heuristic it would be 61.
 
-## Round 32 (2026-12-25, r32-w5): attempts 9 to 13, 13 in total, parked
+### Round 32 (2026-12-25, r32-w5): attempts 9 to 13, 13 in total, parked
 
 All were compiled as a separate file with the flags of `tu-mission`. The saved source is now form 13.
 
