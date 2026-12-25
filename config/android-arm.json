@@ -73419,6 +73419,10 @@
           "address": "0x316d71",
           "kind": "code"
         },
+        "_ZN9Character8meleeHitEv": {
+          "address": "0x31704d",
+          "kind": "code"
+        },
         "_ZN9Character11lowerWeaponEb": {
           "kind": "code",
           "address": "0x317395"
@@ -74370,6 +74374,11 @@
           "size": 16,
           "sha256": "b17bd29e30d607e1c1be24cd6b348762902d4ab8e4834fbc3e2bf78f6091e900"
         },
+        "_ZNK6Weapon8getAngleEv": {
+          "address": "0x2c5531",
+          "size": 4,
+          "sha256": "97bdcda9d6e6e1c4943bcf058b23a0b5ad57b1c47186b0ac9988ff4924b5bb70"
+        },
         "_ZNK6Weapon8getRangeEv": {
           "address": "0x2c5539",
           "size": 4,
@@ -74379,6 +74388,11 @@
           "address": "0x2c5581",
           "size": 8,
           "sha256": "648acde023894bb2fcb6d426b87ffd87654be1e760432bb51541e97d0e3130a5"
+        },
+        "_ZNK6Weapon9getDamageEv": {
+          "address": "0x2c5549",
+          "size": 4,
+          "sha256": "fccf64e8565a3412ce65b52bdc3db58cd292dc3712585ef6ee47440e0d1d9ab0"
         },
         "_ZNK6Weapon9isGrenadeEv": {
           "address": "0x2c5601",
@@ -74944,6 +74958,9 @@
         },
         "_ZN9Character18s_smallWaterSplashE": {
           "got_slot": "0x674a5c"
+        },
+        "_ZN9Character22onMeleeHitAnimationEndEPS_N16AnimationManager4ClipE": {
+          "got_slot": "0x676a34"
         },
         "_ZN9Character25onMeleeFlinchAnimationEndEPS_N16AnimationManager4ClipE": {
           "got_slot": "0x675e68"

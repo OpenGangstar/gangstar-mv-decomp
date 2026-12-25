@@ -2856,6 +2856,8 @@ public:
     void startGrenadeTimer();
     void stopShootSound();
     int getRange() const;
+    int getAngle() const;
+    int getDamage() const;
     bool isTwoHanded() const;
     bool isDouble() const;
     void show();
@@ -3289,6 +3291,7 @@ public:
     virtual ~Character();
     void meleeAttack();
     void meleeKick();
+    void meleeHit();
     int meleeChance() const
         {
             if (meleeCombo <= 0)
@@ -6619,6 +6622,65 @@ void Character::meleeKick()
         break;
     }
     target->applyDamage(10, 1, this);
+}
+
+void Character::meleeHit()
+{
+    if (isMeleeBlocked() || (isCurrentPlayer() && Application::GetInstance()->controls->isLocked())) {
+        meleeHits = 0;
+        meleeCombo = -1;
+        meleeChained = false;
+        return;
+    }
+    if (!isCurrentMainAnimation(103) || isMainAnimationEnded()) {
+        if (meleeHits > 0 && meleeCombo == -1) {
+            meleeCombo = 0;
+            meleeHits--;
+        }
+        if (getWeapon()->getWeaponType() != 1)
+            AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 13);
+        else
+            AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 110);
+        if (AnimationManager::getInstance()->getAnimation(animationSet, 103) <= 0)
+            return;
+
+        m_flinchVariant = -1;
+        setAnimation2(103, 1.0f, false, 1, 125, onMeleeHitAnimationEnd);
+        lastCombatTime = currentTime() + 2000;
+        if (isInMeleeRange()) {
+            CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+            CharacterSFXManager::getInstance()->playMeleeAttackSFX(this, meleeCombo);
+            turnToward(target->GetPosition(), false);
+            if (isCurrentPlayer()) {
+                const Vector3 position = GetPosition();
+                const Vector3 targetPosition = target->GetPosition();
+                Vector3 away = position - targetPosition;
+                away.normalize();
+                const Vector3 front = GetFront();
+                const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);
+                collisionBody->SetLinearVelocity(velocity);
+            }
+            if (meleeCombo == 2 && getWeapon()->getWeaponType() == 2) {
+                AOEDamage(this, GetPosition(), GetFront(), getWeapon()->getRange(), getWeapon()->getAngle(),
+                    getWeapon()->getDamage() * 2);
+                return;
+            }
+            if (GameObjectManager::isCharacter(target)) {
+                Character* victim = static_cast<Character*>(target);
+                if (!victim->meleeOpponent
+                    && (!victim->isCurrentPlayer() || (!(victim->stateFlags & 1) && !victim->hasAttacked(500)))) {
+                    victim->b1105 = true;
+                    victim->m_flinchVariant = meleeCombo;
+                    if (!victim->isCurrentPlayer())
+                        victim->turnToward(GetPosition(), false);
+                }
+            }
+            const int damage = getWeapon()->getDamage() * (meleeCombo == 2 ? 2 : 1);
+            target->applyDamage(damage, 1, this);
+        } else {
+            CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+        }
+    }
 }
 
 void Character::lowerWeapon(bool resetCombat)

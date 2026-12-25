@@ -17,7 +17,6 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
 | `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
-| `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 9 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
@@ -48,12 +47,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   block inline and places the timer block last; ours does the opposite, which also moves the clamp
   blocks. Assigning `turning` from the whole condition gives retail's `tst r3, r6` and its registers.
   Writing the test as `!(stateFlags & 1)` with the two blocks exchanged did not change that (round 21).
-- `meleeHit`: two differences. Retail places the `weaponType == 1` block after the `isLocked` test
-  and ours before it, and retail holds `meleeHits` in r0 and `meleeCombo + 1` in r2 where ours
-  swaps the two. The layout dump suggests that retail gives the weapon test a block frequency near
-  2900 of 10000 (ours 2378), so an earlier branch probably has another predicted probability. The
-  velocity store matches: `const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);` as a
-  separate statement, with an implicit `b2Vec2` copy in `SetLinearVelocity`.
+- `meleeHit`: matched in round 30, see `docs/matches/CharacterMeleeHit-research.md`. Leave its declarations out of the patches.
 - `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
   offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
   and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
@@ -237,9 +231,6 @@ Findings:
   first, a snippet gives retail's load position and operand order exactly. Form proposed (high).
 - `calculateRotation`: see `../Character-calculateRotation-00313661/README.md`. Form proposed (medium).
 - `aim`: both arms of `stateFlags & 1` have 50%; on a tie the false arm stays in line (snippet). Form with the arms exchanged proposed (medium).
-- `meleeHit`: the order of the cold blocks fits retail if the `!isInMeleeRange()` block has more than 44% (ours 39%: 587 against 666 for the
-  `weaponType == 1` block). Without the `return` in that block (an `if / else`) it gets 50% and all five blocks are in retail's order by calculation.
-  The exchange of r0 and r2 for `meleeHits` and `meleeCombo + 1` is not explained, so this is an idea, not a proposal.
 - `setProperty`, case 8: `isDriving()` gives 39% to `doorIndex = 1` and 61% to the other tests. Retail needs the first at 50% or more. Why the
   other tests follow the switch dispatch directly in retail is open.
 - `onAnimationEnd`: retail loads the flags again only in the arm that stores the state (partial redundancy elimination), so in the original the
@@ -332,7 +323,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
 - Free recheck 2026-12-25 (not counted): `getClosestVehicleFrom`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 600/588, 441 differing bytes.
 - Free recheck 2026-12-25 (not counted): `onAnimationEnd`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1380/1384, 252 differing bytes.
 - Free recheck 2026-12-25 (not counted): `setProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 1412/1420, 1237 differing bytes.
-- Free recheck 2026-12-25 (not counted): `meleeHit`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 840/840, 42 differing bytes.
 - Free recheck 2026-12-25 (not counted): `grabAllInOne`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 324/332, 189 differing bytes.
 - Free recheck 2026-12-25 (not counted): `getProperty`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 6384/6392, 1139 differing bytes.
 - Free recheck 2026-12-25 (not counted): `pollForCover`: `CharacterTuNearMisses.cpp` in today's `tu-character`: 2696/2616, 2049 differing bytes.
@@ -365,16 +355,6 @@ since round 25. Its last difference was the order of seven stack slots, which de
   Allocation: our search loop has frequency 3035 against 307 before and 157 after it (loop exit heuristic, 4.5%). The vector start is used in the loop, so it gets r1, the GOT offset r0, and
   `index * 2` ip. Retail has `index * 2` in r0, the offset in r8 and the start in ip, so there the loop must weigh less compared with the blocks around it. It
   also ranks the count above the info pointer. No form that predicts this was found. Not compiled: a search in the function that sets `info` and breaks, followed by `if (!info)`.
-- `meleeHit` (0x31704c), attempts 1 and 2 of 6 in this visit (8 in total), both 840 / 840 with 42 differing bytes, the same bytes as the saved form:
-  the range test as `if / else` with the woosh first, and with the woosh block last plus an inline member for `isCurrentMainAnimation(103) && !isMainAnimationEnded()`.
-  - Correction: an `if / else` does not give the woosh block 50%. It keeps the early return heuristic (39%) as long as it goes to the return block and is not
-    the last block of the function. With the woosh block last it gets 50% (frequency 753).
-  - Both remaining differences have one cause: the block with the `meleeHits > 0` test is too hot. It has frequency 3333, because after the threading of the
-    animation test it is merged into an empty block with that frequency. The simulator gives retail's complete block order for 500 to 1950 (with the woosh block last).
-    The register exchange needs less than 1493: the combo value (two references at 1736) must be coloured before the address and the value of `meleeHits`
-    (two references in that block and one at 486 each). So retail's block has a low left-over frequency from a value test that was threaded in more than one step,
-    as in `parkVehicle`. Next: a form of the animation test with two nested value tests. It is not known which inline members the original had there.
-    `meleeKick` has the same first part, but its bytes do not depend on this.
 
 ### Round 29: `onAnimationEnd` and `aim` (0 attempts, only dumps and the block order simulation)
 
