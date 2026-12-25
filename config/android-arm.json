@@ -73443,6 +73443,10 @@
           "address": "0x3177a1",
           "kind": "code"
         },
+        "_ZN9Character3aimEb": {
+          "address": "0x31783d",
+          "kind": "code"
+        },
         "_ZN9Character5shootEb": {
           "kind": "code",
           "address": "0x317de1"
