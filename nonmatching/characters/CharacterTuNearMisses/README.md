@@ -10,8 +10,8 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 588 / 588 | 23, see round 34 (r34-w2) | 24 |
-| `pollForCover()` | 0x311734 | 2616 / 2616 | 442, see round 34 | 18 |
+| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 588 / 588 | 23, see rounds 34 and 35 | 26 |
+| `pollForCover()` | 0x311734 | 2616 / 2616 | 507 (form 18: 442), see round 35 | 21 |
 
 ## Remaining differences
 
@@ -459,3 +459,24 @@ Two shapes satisfy all of this. No source form is known for either:
    so the block must hold a statement that disappears only after the accepting block has been removed.
 
 Not possible: the first two tests as a joined test of their own (1718, and the loop end is still about 135 short).
+
+### `pollForCover` (3 attempts, total 21, parked: every stack slot is retail's)
+
+Form 18 was rebuilt unchanged first (2616, 442). The saved source now holds form 21. It has more differing bytes than form 18 (507), but only because more of them follow from the exchange of r4 and r5:
+with the two registers exchanged, 1114 of 1171 instructions agree in order, against 1091 in form 18.
+
+| Attempt | Change | Size | Differing |
+| --- | --- | ---: | ---: |
+| 19 | 18 with the body of the search loop in an inline member with early returns | 1404 | not inlined, like 17 |
+| 20 | 18 with `bestPoint` declared after `bestNormal` (then `bestEdge`) | 2616 | 534 (1098 of 1171) |
+| 21 (saved) | 18 with the order `bestEdge`, `bestNormal`, `bestPoint` | 2616 | 507 (1114 of 1171) |
+
+- **The order of the declarations is solved.** It decides two things: the pseudo numbers of the scalar parts (the last declaration gets the lowest ones), and the order in which the names released before `vrp1` are used
+  again for the new PHI nodes. The second one decides which of x and y gets `0.0` first in front of the loop. That one has the higher weight and the lower stack slot. In form 20 this was x, in retail and in form 21 it is y.
+  With the new order the slots 28 and 44 of the hit position and the operand order in `coverDestination` are right as well.
+- Left over: r4 and r5 (`this` weighs 4157 and must weigh less than 4000), the place of the vehicle speed test (+0x9ea in retail, +0x8d4 here), and reload registers at +0x254 to +0x2b0, +0x4e2 to +0x504 and +0x79c to +0x810.
+- The bounds of round 34 for C (0.521 to 0.55 of the loop body) and H (2580 to 2720) were checked again against the listing. The tests before `isCovered()` are the body, the sensor flag and the info, and nothing else.
+  The sensor flag is compared with 0, so it gets no estimate. With the body at 85%, the rest has to give 0.613 to 0.647. The estimate of a joined info test is 69.8% (or 59.6% with an early return), and none of the usual ones fits.
+  A block that is reached by both sides of an `||` has 75%, and 0.85 * 0.75 * 0.85 = 0.542 would fit, but no such condition is visible in the listing.
+
+Next step: a source for that 0.75, or another estimate for the info test. The order of the declarations and the slots need no more work.
