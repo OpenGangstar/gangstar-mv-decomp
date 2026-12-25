@@ -1,6 +1,9 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
+**Current state (round 41, 2026-12-26, 22 attempts in total):** the patch holds form 20, 1,888 bytes with 945 different, frame 308 as in
+retail. See "Round 41" at the end; it corrects the explanation given in rounds 34 to 37.
+
+**Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
 different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
 allocation. See "Round 32" at the end.
 
@@ -179,3 +182,43 @@ found no change of frequencies that gives retail's allocation, so it was not com
 The patch applies to the present unit by itself and gives 1,872 bytes, 1,327 different, 559 marked lines, 87 of 87 calls; no other function of the unit changes. The 1,880 bytes of round 37 were not seen again.
 The new finding of this round (the allocator breaks a cycle of moves at a loop entry at the highest pseudo register number, see `UpdateDynamicCollisions`) can explain single moves, but not the
 choice of `fp` and `r9` for a whole region, which follows from costs. The open point of round 35 stands: `this` and the address of `first` need fewer uses.
+
+## Round 41, 2026-12-26 (r41-w3): six attempts, 17 to 22 (22 in total); parked
+
+`PhysicAttributesAddCollisionShapes.patch` is now form 20 and applies to the present unit with `git apply`. Form 14, rebuilt
+in this round for comparison, has 1,872 bytes with 1,327 different.
+
+| Form | Change | Bytes | Different |
+| --- | --- | --- | --- |
+| 17 | form 14; direction, points and neighbour test in an inline helper that takes the edge by `const int&`, with edge 1 first and a returned comparison | 1,896 | 1,237 |
+| 18 | form 17; both arms with `if (...) return false;` | 1,888 | 1,146 |
+| 19 | form 18; nested position comparisons in `HasBodyAt`, `delta` declared before `m_infos` is read and set by member | 1,904 | 1,253 |
+| 20 (**kept**) | form 18; the body scan written in the loop, left with `goto nextEdge` | 1,888 | 945 |
+| 21 | form 20; nested position comparisons | 1,884 | 1,250 |
+| 22 | form 20 without the helper: the switch in the loop, `edge = 2;` in place of the last `break` | 1,872 | 1,285 |
+
+The helper and its name are inferred. The first version of form 20 was refused by the compiler (the jump crossed initializations);
+it produced no code and is not counted. `goto nextEdge` is also how the West Coast Hustle source leaves this scan.
+
+### Findings
+
+- This corrects rounds 34 to 37: frequencies do explain the allocation. GCC recognised the edge loop of the earlier forms as a
+  loop of two rounds. The order of retail's spill slots (`first` at 32, GOT at 40, `this` at 48, `third` at 52, `second` at 56)
+  asks for an edge loop several times hotter against the triangle loop. A counter whose address is taken (forms 17 to 21),
+  or whose latch value comes through a PHI (form 22), prevents the recognition.
+- In forms 20 and 21 the address of `direction` gets a register. In form 21 `this`, the address of `first` and the GOT are all spilled as in
+  retail. The address of `direction` then gets r9 and `m_infoCount` fp; retail has them the other way round, because there
+  `m_infoCount` is coloured first. The priorities in form 21 are 100 for `m_infoCount` (cost 1,312) and 118 for the address (cost 1,416).
+- Form 21 has the wrong block order: the match of the second comparison has 3 percent, so the scan goes on in line. Retail falls through to
+  the edge latch, as form 20 does, where `&&` leaves that comparison at 50 percent after jump threading.
+- In form 20 `this` (cost 2,352) and the address of `direction` (2,192) are above `m_infoCount` (1,680), because the edge loop header (661) is
+  twice as frequent as the entry to the scan (331). The entry is fixed by the scan itself.
+
+### Next step
+
+Keep the scan of form 20. From the costs of forms 18 to 22, retail needs an edge loop header of about 1.2 times the entry to the
+scan: a neighbour test that lets about 80 to 87 percent through, against 50 percent for the tested helper result and 72 percent for the
+test in the loop (form 22). It also needs a triangle loop of at most about a tenth of the edge loop header, against about a quarter in form 20, so the two facing
+tests must skip less often than 50 percent each. These figures are estimates, not measured forms. An early return combined with the comparison gives 80 percent,
+which suggests that the neighbour test returns from an inlined function. The corner code also adds `triangle + corner` in retail
+and the reverse in all these forms.

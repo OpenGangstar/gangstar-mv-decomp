@@ -1,6 +1,8 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index eb097b80..cc5c4ec4 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -561,6 +561,36 @@
+@@ -655,6 +655,36 @@ struct b2XForm {
      float R[4];
  };
  
@@ -37,7 +39,7 @@
  struct b2Joint;
  struct b2ContactResult;
  
-@@ -583,6 +613,7 @@
+@@ -677,6 +707,7 @@ public:
      const b2XForm& GetXForm() const { return xf; }
      const b2Vec2& GetPosition() const { return xf.position; }
      b2Vec2 GetLinearVelocity() const { return linearVelocity; }
@@ -45,12 +47,10 @@
      void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
      b2Shape* GetShapeList() const { return shapeList; }
      float GetMass() const { return mass; }
-@@ -602,6 +633,41 @@
-     unsigned short categoryBits;
-     unsigned short maskBits;
+@@ -698,6 +729,41 @@ struct b2FilterData {
      short groupIndex;
-+};
-+
+ };
+ 
 +struct b2ShapeDef {
 +    b2ShapeDef()
 +    {
@@ -84,10 +84,12 @@
 +    virtual void keyFunction();     // placeholder, defined elsewhere
 +    b2Vec2 vertices[4];             // +32
 +    int vertexCount;                // +64
- };
- 
++};
++
  class b2Shape {
-@@ -668,6 +734,7 @@
+ public:
+     virtual bool TestPoint(const b2XForm& xf, const b2Vec2& p) const;
+@@ -762,6 +828,7 @@ class b2World {
  public:
      b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
      ~b2World();
@@ -95,7 +97,7 @@
      void SetContactListener(b2ContactListener* listener);
      void SetContactFilter(b2ContactFilter* filter);
      void SetDestructionListener(b2DestructionListener* listener);
-@@ -1147,6 +1214,8 @@
+@@ -1241,6 +1308,8 @@ private:
  // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
  // a flat ground piece), the four corner heights and the batch segment it came from.
  struct Box2DUserInfo {
@@ -104,7 +106,7 @@
      ~Box2DUserInfo();
      static void Free(void* pointer);
      static void operator delete(void* pointer) { Free(pointer); }
-@@ -1459,7 +1528,8 @@
+@@ -1688,7 +1757,8 @@ public:
      static void UpdateManagedBroadPhase();
      static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
      void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
@@ -114,7 +116,7 @@
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -3574,6 +3644,129 @@
+@@ -3805,6 +3875,151 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
@@ -136,6 +138,32 @@
 +        }
 +    }
 +    return false;
++}
++
++// Reads edge `edge` of a cliff triangle; false when the triangle behind it is part of a cliff too.
++static inline bool getCliffEdge(const int& edge, const vector3df& first, const vector3df& second,
++                                const vector3df& third, int corner, unsigned short face,
++                                vector3df& direction, b2Vec2& pointA, b2Vec2& pointB)
++{
++    switch (edge) {
++    case 1:
++        direction = third - first;
++        pointA = b2Vec2(first.X, first.Y);
++        pointB = b2Vec2(third.X, third.Y);
++        if (PhysicAttributes::MATERIAL_TYPE_CLIFF
++            == static_cast<unsigned int>(PhysicAttributes::s_neighbors[PhysicAttributes::MATERIAL_TYPE_CLIFF][(corner + 2) % 3][face]) >> 13)
++            return false;
++        break;
++    default:
++        direction = first - second;
++        pointA = b2Vec2(second.X, second.Y);
++        pointB = b2Vec2(first.X, first.Y);
++        if (PhysicAttributes::MATERIAL_TYPE_CLIFF
++            == static_cast<unsigned int>(PhysicAttributes::s_neighbors[PhysicAttributes::MATERIAL_TYPE_CLIFF][corner][face]) >> 13)
++            return false;
++        break;
++    }
++    return true;
 +}
 +
 +// Adds a wall polygon for the cliff edges that meet in `vertex` and face the body of `slot`.
@@ -175,29 +203,23 @@
 +
 +        const unsigned short face = triangle / 3;
 +        for (int edge = 0; edge < 2; ++edge) {
-+            switch (edge) {
-+            case 0:
-+                direction = first - second;
-+                pointA = b2Vec2(second.X, second.Y);
-+                pointB = b2Vec2(first.X, first.Y);
-+                if (MATERIAL_TYPE_CLIFF
-+                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][corner][face]) >> 13)
-+                    continue;
-+                break;
-+            case 1:
-+                direction = third - first;
-+                pointA = b2Vec2(first.X, first.Y);
-+                pointB = b2Vec2(third.X, third.Y);
-+                if (MATERIAL_TYPE_CLIFF
-+                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][(corner + 2) % 3][face]) >> 13)
-+                    continue;
-+                break;
-+            }
-+
-+            const b2Vec2 position(pointA.x / 100.0f, pointA.y / 100.0f);
-+            if (HasBodyAt(position))
++            if (!getCliffEdge(edge, first, second, third, corner, face, direction, pointA, pointB))
 +                continue;
 +
++            const b2Vec2 position(pointA.x / 100.0f, pointA.y / 100.0f);
++            for (int i = 0; i < m_infoCount; ++i) {
++                const PhysicInfo* const info = &m_infos[i];
++                for (int b = 0; b < 12; ++b) {
++                    const b2Body* body = info->bodies[b];
++                    if (!body)
++                        break;
++                    if (position.x == body->GetXForm().position.x
++                        && position.y == body->GetXForm().position.y)
++                        goto nextEdge;
++                }
++            }
++
++            {
 +            PhysicInfo* const infos = m_infos;
 +            direction = vector3df(-direction.Y, direction.X, 0.0f);
 +            direction.normalize();
@@ -237,6 +259,8 @@
 +                    break;
 +                }
 +            }
++            }
++        nextEdge:;
 +        }
 +    }
 +}
