@@ -131,3 +131,24 @@ Tools of round 33 checked against this:
 - Switch cases, constructor labels, class arguments by value and constant tables: nothing in the function corresponds to them. The unit flags are supported by the other functions.
 
 Next step: a source for a path test of about 50 percent after the loop, together with a comparison helper that is inlined late. Without both, no form is worth a compile.
+
+## Round 34 (2026-12-25, r34-w2): attempt 10, 10 in total, parked
+
+The saved form (form 3) was rebuilt unchanged with dumps and `-fstack-protector`: 1384 bytes, 48 differing, only r5 and r6 exchanged.
+
+Attempt 10 is form 3 with an inferred static that is never written, `if (s_evaluationDisabled) return false;`, between the text and the path test. Result: 1384 bytes, 52 differing. The test leaves no code. It
+lowers every block behind it to 61%, so `this` loses about 364 weighted references.
+
+- **r5 and r6 are retail's in the whole function.** So the arm in the first loop does not have to change, and 0x59c keeps its place.
+- What differs now: the block `++playerRank; state = 3` stands after the block for an empty first loop (0x2e75cc), r4 and r7 are exchanged between the text and the end of the distance test (the address of `s_player` against the
+  constant 0x5f0), and r9 and fp in the distance block. The last two follow from the lower frequencies behind the test.
+- The simulator reproduces form 3. It gives retail's block order only when the `++playerRank` block has a frequency of 500 or more (683 in form 3, 417 here) and the final `playerRank = 0; state = 3` block has about 1000 or more
+  (375 is too low).
+- `this` needs about 318 less. The blocks behind the text hold about 850: 212 for the `currentCheckpoint` test, 205 for `++playerRank`, 95 for `playerRank <= 0`, 338 for the final block. With the lower bound of
+  500 a common factor for all of them can be 0.73 at the least, which removes about 230. A test before the final block or before the vehicle test, on top of that, comes close to 318 only with two or three such statics. That is not a
+  plausible source, so no such form was compiled.
+
+Tools checked: static that is never written (attempt 10); joined flag (the final block then keeps only the frequency of its first incoming edge, 375 or less, below the bound); early returns and separate copies of the final
+block (same sum); redundant tests (attempt 9); late inlining (185 less from the arm, no third caller known).
+
+Next step: a form that lowers the arm of the first loop to 1380 to 1550 (185 less) together with a factor of about 0.85 behind the text, for example one pointer test that is removed later. Both bounds of this note then hold.
