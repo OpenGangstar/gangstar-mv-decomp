@@ -192,3 +192,35 @@ after the branch estimates. `isTemporary` returns int. 912 bytes, 662 differing;
 
 After jump threading the second test of a joined value has (joined - first) / (1 - first). With 28 percent for the first test and 39 for the joined value
 that is the 15 percent of attempt 10. A second test above 50 percent needs a joined value above 64.
+
+## checkVehicleProximity, round 33 (2026-12-25, r33-w7): six forms, 20 attempts in total, parked
+
+The kept form is attempt 19 in `GS3DStuffCheckVehicleProximity.patch` (a patch for `src/game/rendering/GS3DStuff.cpp`, with all declarations): 892 of 892 bytes,
+**10 differing bytes**. The version in `GS3DStuffProximityDespawn.cpp` is obsolete. The patch leaves every other selected function of the unit unchanged.
+Called functions compared with retail: 29 of 29, no difference.
+
+| Attempt | Form | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 15 | attempt 13, but `if (!nearest \|\| closer) { if (doors && speed) ... }` nested instead of `continue` | 892 | 29 |
+| 16 | the end of the function in place: `car = stealVehicle; if (!car) car = moveTarget; if (car && ...) nearCar(); else notNearCar();` | 888 | 242 |
+| 17 | and one joined condition `nearest && canBeEntered && isFree && !isNearShop()` | 892 | 14 |
+| 18 | the end in a `static inline` helper; GCC inlines it only at the "called once" stage, so its arms stand in another order | 892 | 101 |
+| 19 (kept) | the same helper with `always_inline` | 892 | 10 |
+| 20 | attempt 19 with three `continue` tests, one for each axis, instead of one joined range test | 904 | 663 |
+
+**What is left** is one swap: the previous nearest offset has X at sp+16 and Y at sp+20 in retail, and the other way round in ours (0x6c, 0x6e, 0x148, 0x152,
+0x206, 0x208, 0x210, 0x218, 0x288, 0x28c). Slots are given in the order of the SSA versions of the loop PHIs. Loop header copying makes these PHIs from
+the list of freed names, last freed first. Attempt 19 gives X 261 and Y 269; retail needs X above Y.
+
+How the list comes about (read from the dumps with virtual operands):
+- VRP frees the names of its assertions in block order: `s_player` in block 2 (235), in block 3 (269), before the loop (259), then `i` (261).
+- Dead code removal then frees 17 names of joined conditions, two for each condition whose jump was threaded.
+- Header copying takes 17 names before it reaches X, then takes one for `i` and one for Y. X therefore gets 261, `i` 259 and Y 269.
+- With one or two names fewer in between, X gets 259 or 269 and Y gets 235 or the name below it, which is the retail order. A joined condition without calls between its
+  tests that is left out does exactly this: attempt 20 has X 274 and Y 240.
+- But attempt 20 also loses the high frequency that the joined range test leaves on the distance test (3868, now 967), and the loop registers change.
+
+What the attempts prove about the source: the range test is one joined value, the `nearest || closer` test is a nested `if`, and both tests at the end are single conditions.
+The order of `cmp size, i` also depends on freed names and is right in attempts 18 to 20.
+
+Next: a form that keeps the joined range test and has one joined condition or one assertion fewer elsewhere, for example in the first cover test. Do not change the loop.
