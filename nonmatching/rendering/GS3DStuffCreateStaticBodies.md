@@ -312,3 +312,39 @@ What is left in attempt 27:
 - Some stack slots (sp + 40, 60, 64, 68), the scratch register at 0xee, and the place of one store at 0x214 in the circle arm.
 
 Next: attempt 27 with a source in which the pseudo of `body` belongs to the named variable `body` or to a declaration older than the mesh buffer temporary, for example with a constructor that is inlined early. The dump `134r.expand` shows the number and the name.
+
+## Round 42 (2026-12-26, r42-w7): attempts 29 to 34, 34 in total, parked
+
+Attempt 27 was rebuilt unchanged with dumps first. Attempt 34 is saved as `GS3DStuffCreateStaticBodies-attempt34.patch` and is the best base now. The columns are those of Round 41; four of the
+differing lines in every row are only words of the literal pool that wait for relocation.
+
+| Attempt | Form | Lines |
+|---|---|---:|
+| 27 | rebuilt unchanged | 92 |
+| 29 | attempt 27, with the allocation of the body definition first and a placement construction after it | 56 |
+| 30 | attempt 29, both later loops as `do ... while (++i < count)` | 265 |
+| 31 | attempt 29, only the swapped loop as `do ... while`, with `last = count - 1` in front | 246 |
+| 32 | attempt 29, the corners handed over as an array reference, and explicit stores of 0.0f to the circle position, y before x | 244 |
+| 33 | attempt 29 with the array reference; the test for the fourth corner is made inside `selectSwappedCorner` | 54 |
+| 34 | attempt 33, the swapped loop as `do ... while` over a pointer of a second polygon type (saved) | 42 |
+
+From attempt 29 on the code has the size of retail (it ends at 0x5be) and 652 listed lines against 653.
+
+What was settled:
+
+- **`body` in r9 in both later loops.** With the allocation and the construction in two statements the pseudo belongs to the named variable, gets a higher number than the one of `buffer`, and `buffer` is spilled as in retail. This confirms the next step of Round 41.
+- **0x530.** Retail loads with `ldr r2, [r3, r7]`. The parameter has to be a reference to the array; a pointer gives an addition and a load with offset 0.
+- **Stack slots 60, 64 and 68.** The slots are sorted by the summed frequency of their pseudos. The address of the corners had 469 and needs more than 479. In attempt 34 the entry block of the swapped loop is warmer (746 in place of 597), the sum is 484, and all three slots agree.
+  A plain `do ... while` loses the block in front of the loop, and the entry falls to 125 (attempts 30 and 31). The pointer conversion in attempt 34 keeps the block.
+
+Inferred, not decoded: the second polygon type `SwappedPolygonDef` in attempt 34 exists only for that conversion. The items named at the end of the Round 41 list (`plain`, `3 % count`, `2 % count`) are still in the patch too.
+
+What is left in attempt 34:
+
+- Swapped loop: retail has the polygon pointer in r4, `corner` in r5 and the index in r6; ours has r6, r4 and r5. The index and the pointer have the same spill cost, so the order of their allocno numbers decides. Retail needs the index to be pushed first.
+  The three instructions in front of the loop (0x500 to 0x51c) follow from this.
+- 0xee to 0x114: the scratch registers are one step off (retail r1, r2, r3; ours r0, r1, r2). Retail has one more reload somewhere before 0xee.
+- 0x214: retail stores y (`[r4, #36]`) before x (`[r4, #32]`) in the circle definition. Both stores have the same priority in the second scheduling pass, so the order of the instructions before it decides. Explicit stores after the construction (attempt 32) do not give the order.
+  They also change the allocation of the whole function.
+
+Next: attempt 34 with an index of the swapped loop that costs slightly less than the pointer, or that has a lower pseudo number.
