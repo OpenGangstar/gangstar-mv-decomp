@@ -244,3 +244,10 @@ Tools checked: call targets (88 of 88 in attempt 18), aligned listing, profile d
 not name a source form for points 1 and 2. The sixth attempt stays unused, because no form was predicted to change them.
 
 Next step: start from the patch and replay the blocks after +0x3f0 in the simulator in the same way. Then look for the source of point 1.
+
+## Round 38, 2026-12-26 (r38-w6): no attempt, 20 in total
+
+Only the open form in the unit was measured, inside objects built for `ContactListener::Persist`: 2884 bytes, 2372 different, as before. The patch was not rebuilt.
+
+Two methods from that function may help here. Retail's spill slots can be turned into block frequencies with a simulator, which could explain the frame of 428 bytes, and an object with
+an empty constructor in front of a block keeps the block's frequency from the prediction. See round 38 in `ContactListenerPersist.md`.
