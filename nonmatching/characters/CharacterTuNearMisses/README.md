@@ -11,7 +11,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 584 / 588 | 257, see round 33 (r33-w2) | 18 |
-| `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see round 32 (r32-w9) | 12 |
+| `pollForCover()` | 0x311734 | 2620 / 2616 | 1068, see rounds 32 and 33 | 12 |
 
 ## Remaining differences
 
@@ -150,7 +150,7 @@ The user allowed one extra compile for each of ten functions of this file. `drop
 `round21-misses.patch`; `init` has matched since (round 22), and the patch now holds the remaining four and applies to the round 22 version. All ten were compiled together in one
 object with the flags of `tu-character`; the 254 other selected functions kept their bytes.
 Since then `Character.cpp` has the scene node iterator, `SceneAnimationSet` and the other declarations of
-`declarations-2.patch` in part, so leave those out of the older patches.
+the former `declarations-2.patch` (removed in round 33) in part, so leave those out of the older patches.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts so far |
 |---|---|---|---|---|
@@ -342,3 +342,20 @@ What was found:
 Next form (not compiled): attempt 18 with the police test as the joined condition `if (!GameObjectManager::isCop(this) || GameObjectManager::isCop(static_cast<LevelObject*>(car)))` around
 the distance block. It should keep the 71% and test the second call in retail's direction. Check that the distance block keeps more than about 215: below that the 0x114 offset
 takes fp from the position address. If it does not, write the same test as an inline helper with `if (!isCop(self)) return true; return isCop(car);`.
+
+### `pollForCover` (0 attempts, total 12, parked)
+
+The saved form was rebuilt with dumps: 2620 / 2616, 1068 differing, and all 102 call targets agree with retail's.
+
+- `declarations-4.patch` was written again for today's `Character.cpp`. With it all other functions of the unit keep their bytes. The 3 bytes in `getCoverPoint` that differed before are gone, so this no longer stands in the way of a match.
+- Everything between 0x1a0 and 0x2c0 is retail's code apart from the registers of `this` and `i` (r4 and r5 exchanged) and one reload register for the counter of the mesh.
+- With today's numbers the loop starts at 9900. The body test passes 85% (8415), and the `info` test passes 69.8%, because its other side calls `isCovered()`. That gives C = 5876 and H = C / 2 = 2938. For a sum of the uses of `this` below 4000 with H above 2640,
+  the `info` test has to pass about 63 to 66%.
+- Checked against the estimates that are known:
+  - A static level that is never written in front of the height test (47.5%) gives H = 2791 and a sum of about 4060, still too high.
+  - The same as a comparison with a constant (72 or 73%) in place of one of the two pointer estimates gives C = 4975 to 6143, never the needed 5280 to 5580.
+  - `info` tested without a call behind it (85%) gives 7153. The body test with the call behind it and `info` at 85% gives 5877, the same as now.
+  - A late inlined helper with an early return (61%) gives C = 5133 and H below 2640.
+- The nested character test, which is needed for the debug blocks, raises the later blocks a little and so does not lower the sum.
+
+No single known form reaches the range, so nothing was compiled.
