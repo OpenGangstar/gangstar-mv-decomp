@@ -372,3 +372,16 @@ missing after the message call because the constructor ends the block.
 
 Next step: form 20 with the shop arm last, `complete` by reference but copied to a local bool at the start of the helper (so that `!complete` stays a plain test), the message
 call without its constructor if the display arm can reach 4000 otherwise, and a bool `inside` whose test in the cases is not lowered by the early return. No form for the last point is known.
+
+## ActorDriveBad::update: round 35 (r35-w3), no form compiled, 7 in total
+
+The saved form was rebuilt unchanged with dumps: 880 of 884 bytes, 560 differing, 65 of 65 call targets agree. The cause is the one of rounds 33 and 34 (the load and the PHI of
+its reload are one variable after `copyrename4`). Two details were added by reading:
+
+- In retail both copies stand in the block in front of the branch (0x22 before the compare, 0x148 before the test), although they are needed only on the edge to the join. This fits a copy on that
+  edge that a later RTL pass moves up. It is inferred, and it agrees with one common cause for both places.
+- The reads of the vtable pointer and the base conversion of `target` are member accesses (`target->D.3319`) and not conversions, so splitting the class views (for example `getSpeed` in a base class) gives
+  no second variable. The PRE dump already has `getSpeed` in `LevelObject`.
+
+Checked against the tools of this round: an inline constructor that ends a block, the order of loop conditions, `int` in place of `bool` results, and the inline level of temporaries. None of
+them separates the two variables. Next step: as in round 34.

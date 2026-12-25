@@ -127,3 +127,9 @@ and no natural statement with such an address was found.
 Other tools checked: redundant tests and helpers that are inlined late move the share of the plain value only through the probability of `volume < 1`, which must be above 50 percent;
 an early return gives 39 percent there. The registers follow from the frequency.
 Attempts of this visit: none.
+
+## Round 35 (r35-w3, 2026-12-25): no form compiled
+
+Form 5 was rebuilt unchanged: 468/464 bytes, 138 different, and all 23 call targets agree with retail. The two causes of rounds 32 to 34 stand: the frequency of the
+`== 1.0f` block (0 here, about 26 needed) and the registers that follow from it. Checked against the tools of this round: an inline constructor can only hide a call from the estimates, and no
+estimate here depends on a call; the function has no loop and no `bool` result to change. No form was justified. Attempts in total: unchanged (6 forms).
