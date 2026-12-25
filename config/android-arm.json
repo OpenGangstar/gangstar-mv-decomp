@@ -28727,6 +28727,10 @@
         "_ZN16PhysicAttributes18FillPointsFromZoneEiRKN6glitch4core8aabbox3dIfEERSt6vectorI14SpawnPointInfo13GameAllocatorIS7_EE": {
           "kind": "code",
           "address": "0x2aff19"
+        },
+        "_ZN16PhysicAttributes19ComputeShortestPathEiiN6glitch4core8vector3dIfEES3_f": {
+          "kind": "code",
+          "address": "0x2af085"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -28744,6 +28748,11 @@
           "address": "0x281735",
           "size": 148,
           "sha256": "351e9d4a2c85dd5aba9085140c90c4b9fd56374e272c8a50c44c6d24dcfaa475"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
         },
         "_Z11CustomAllocjPKcii": {
           "address": "0x281521",
@@ -28949,6 +28958,16 @@
           "address": "0x29275d",
           "size": 280,
           "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
+        },
+        "_ZN9stlp_priv15__copy_backwardIP9AStarNodeS2_iEET0_T_S4_S3_RKSt26random_access_iterator_tagPT1_": {
+          "address": "0x2a5561",
+          "size": 80,
+          "sha256": "5b7cb83d534f2a5f92bb1daab12fa650537a39f7365b924b375c82aaf4e6c13f"
+        },
+        "_ZN9stlp_priv6__copyIP9AStarNodeS2_iEET0_T_S4_S3_RKSt26random_access_iterator_tagPT1_": {
+          "address": "0x2a5509",
+          "size": 88,
+          "sha256": "02493bb982ee3139a9031710c45a7b59d8ef6b1bfe8bc85104fd9b44cefe5b69"
         },
         "_ZN9stlp_priv8_Rb_treeISt4pairIP7b2ShapeS3_ESt4lessIS4_ES1_IKS4_S4_ENS_10_Select1stIS8_EENS_11_MapTraitsTIS8_EESaIS8_EE12erase_uniqueERS7_": {
           "address": "0x2a5e55",
@@ -29303,6 +29322,9 @@
         "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE": {
           "got_slot": "0x6756b4"
         },
+        "_ZN16PhysicAttributes22m_AStarStatusIncrementE": {
+          "got_slot": "0x6757b8"
+        },
         "_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE": {
           "got_slot": "0x6771fc"
         },
@@ -29626,6 +29648,24 @@
           "size": 40,
           "verified": {
             "sha256": "25540ba6c3575472bcdaa3437e3b8e0518ee927be773d54562ed8ae020740c45",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "_ZN9AStarList18_M_fill_insert_auxEP9AStarNodejRKS0_RKSt12__false_type.clone.3": {
+          "retail_name": "_ZNSt6vectorI9AStarNode13GameAllocatorIS0_EE18_M_fill_insert_auxEPS0_jRKS0_RKSt12__false_type.clone.10",
+          "address": "0x2a6621",
+          "size": 316,
+          "verified": {
+            "sha256": "d76e529d29e42e1ff3f9d408b2146505475d6b9d8ec123ce4687ff6608fc6d06",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "_ZN9AStarList22_M_insert_overflow_auxEP9AStarNodeRKS0_RKSt12__false_typejb.clone.2": {
+          "retail_name": "_ZNSt6vectorI9AStarNode13GameAllocatorIS0_EE22_M_insert_overflow_auxEPS0_RKS0_RKSt12__false_typejb.clone.8",
+          "address": "0x2a6049",
+          "size": 296,
+          "verified": {
+            "sha256": "b03cc51dbc2d6c2220d1ed81419d4aeff41d30086b10d4f1326077a7f6e12806",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         }

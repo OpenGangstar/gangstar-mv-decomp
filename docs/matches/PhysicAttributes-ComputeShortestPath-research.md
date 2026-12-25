@@ -1,5 +1,22 @@
 # PhysicAttributes::ComputeShortestPath research
 
+## Update 2026-12-25: matched
+
+Exact in `tu-physic-attributes`: `_ZN16PhysicAttributes19ComputeShortestPathEiiN6glitch4core8vector3dIfEES3_f` (0x2af084, 1984 bytes),
+form 28 (first attempt of round 36, 28 in total). GCC's two specialised growth functions are bound as `verified` local extras
+(retail `.clone.8` at 0x2a6048 and `.clone.10` at 0x2a6620). They are library code and earn no credit.
+
+The last change: form 24 (the two-argument `AStarNode` constructor sets only the triangle and the region), and the search for the parent
+node reads `open.size()` once into `count` instead of in its loop condition. The load was moved out of the loop anyway, so no
+instruction changes. But the condition is copied by loop header copying (`070t.ch`), and each statement of the copy takes one released
+SSA name. With the size in front of the loop the copy takes seven names less, the parent key becomes the 18th name from the list
+instead of the 25th, and that is 531. It is above the loaded value (406), so `fold` writes `loaded == key` as retail has it. The result was
+predicted from the saved `ch` dump of form 24. With form 26, whose list is shorter at the front, the 18th name would be 148 and the order would stay wrong.
+
+That retail's source has this local is an inference from the operand order; no other trace of it exists.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 **Current state (round 35, 2026-12-25, 27 attempts in total):** the patch holds attempt 26, 1,984 of 1,984 bytes with **one**
 byte different (0x2af55a, `cmp r6, r1` against retail `cmp r1, r6`). The two library clones it calls are byte-exact and
 produced by GCC itself. Read "Round 35" at the end first, then "Round 34".

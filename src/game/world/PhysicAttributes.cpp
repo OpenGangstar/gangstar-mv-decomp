@@ -39,12 +39,15 @@ extern "C" double sqrt(double x);
 typedef unsigned int size_t;
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int hint);
 
 inline void* operator new(unsigned int size, const char* filename, int line, int category)
 {
     return CustomAlloc(size, filename, line, category);
 }
+
+inline void* operator new(unsigned int, void* place) { return place; }
 
 inline void* operator new[](unsigned int size, const char* filename, int line, int category)
 {
@@ -345,7 +348,17 @@ template <class T> struct less {
     bool operator()(const T& x, const T& y) const { return x < y; }
 };
 template <class T> class allocator {};
+struct random_access_iterator_tag {};
 } // namespace std
+
+namespace stlp_priv {
+template <class RandomIt, class OutputIt, class Distance>
+OutputIt __copy(RandomIt first, RandomIt last, OutputIt result,
+                const std::random_access_iterator_tag&, Distance*);
+template <class RandomIt, class BidirectionalIt, class Distance>
+BidirectionalIt __copy_backward(RandomIt first, RandomIt last, BidirectionalIt result,
+                                const std::random_access_iterator_tag&, Distance*);
+} // namespace stlp_priv
 
 namespace stlp_priv {
 struct _Rb_tree_node_base {
@@ -431,11 +444,7 @@ public:
 
 template <class T> class GameAllocator {
 public:
-    void deallocate(T* pointer, unsigned int)
-    {
-        if (pointer)
-            CustomFree(pointer, 0);
-    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
 };
 
 namespace std {
@@ -462,6 +471,8 @@ public:
 template <class It> class ReverseIterator {
 public:
     explicit ReverseIterator(It it) : current(it) {}
+    // STLport declares the copy constructor, so iterators are passed by reference to a temporary.
+    ReverseIterator(const ReverseIterator& other) : current(other.current) {}
     It base() const { return current; }
     ReverseIterator& operator++()
     {
@@ -479,8 +490,63 @@ template <class T> inline void destroyRange(ReverseIterator<T*> first, ReverseIt
     }
 }
 
+// STLport's construction helpers, with the call levels of the library.
+namespace stlp_std {
+template <class T> inline T* valueType(T*) { return 0; }
+template <class T> inline T* valueType(const ReverseIterator<T*>&) { return 0; }
+template <class T> inline bool notEqual(T* a, T* b) { return a != b; }
+template <class It> inline bool notEqual(const ReverseIterator<It>& a, const ReverseIterator<It>& b)
+{
+    return a.base() != b.base();
+}
+template <class T> inline T* address(T* it) { return it; }
+template <class T> inline T* address(const ReverseIterator<T*>& it)
+{
+    T* element = it.base();
+    return --element;
+}
+template <class T> inline void _Copy_Construct(T* place, const T& value) { new (place) T(value); }
+template <class T> inline void _Destroy(T* pointer) { pointer->~T(); }
+template <class T> inline T* __ucopy(T* first, T* last, T* result)
+{
+    T* cur = result;
+    for (int n = last - first; n > 0; --n) {
+        _Copy_Construct(cur, *first);
+        ++first;
+        ++cur;
+    }
+    return cur;
+}
+template <class T> inline T* __uninitialized_fill_n(T* first, size_t count, const T& value)
+{
+    T* const last = first + count;
+    for (int n = last - first; n > 0; --n, ++first)
+        _Copy_Construct(first, value);
+    return last;
+}
+template <class T> inline void fill(T* first, T* last, const T& value)
+{
+    for (; first != last; ++first)
+        *first = value;
+}
+template <class T> inline const T& max(const T& a, const T& b) { return a < b ? b : a; }
+template <class It, class T> inline void __destroy_range_aux(It first, It last, T*)
+{
+    for (; notEqual(first, last); ++first)
+        _Destroy(address(first));
+}
+template <class It, class T> inline void __destroy_range(It first, It last, T* type)
+{
+    __destroy_range_aux(first, last, type);
+}
+template <class It> inline void _Destroy_Range(It first, It last)
+{
+    __destroy_range(first, last, valueType(first));
+}
+} // namespace stlp_std
+
 // STLport vector<T, GameAllocator<T> > with the members this file uses.
-template <class T> class GameVectorBase : private GameAllocator<T> {
+template <class T> class GameVectorBase : public GameAllocator<T> {
 public:
     GameVectorBase() : start(0), finish(0), endOfStorage(0) {}
     ~GameVectorBase()
@@ -1384,28 +1450,117 @@ public:
     float lowSentinel;         // +204
 };
 
-// Path search node.
+// Path search node. Nodes are compared by triangle and region only.
 struct AStarNode {
     AStarNode()
         : surface(0xffff), region(0xffff), parentSurface(0xffff), parentRegion(0xffff), cost(0.0f),
           pathCost(0.0f), unknown16(0), unknown18(0), unknown20(0xffff)
     {
     }
+    AStarNode(unsigned short surface, unsigned short region)
+        : surface(surface), region(region) {}
+    AStarNode(unsigned short surface, unsigned short region, unsigned short parentSurface,
+              unsigned short parentRegion, float pathCost, float heuristic)
+        : surface(surface), region(region), parentSurface(parentSurface),
+          parentRegion(parentRegion), cost(pathCost + heuristic), pathCost(pathCost),
+          unknown16(0), unknown18(0), unknown20(0xffff) {}
+    ~AStarNode() {}
+    bool operator==(const AStarNode& other) const
+    {
+        return surface == other.surface && region == other.region;
+    }
     unsigned short surface;       // +0
     unsigned short region;        // +2
     unsigned short parentSurface; // +4
     unsigned short parentRegion;  // +6
-    float cost;                   // +8: path cost plus the estimate
+    float cost;                   // +8, path cost plus squared distance to the target
     float pathCost;               // +12
     unsigned short unknown16;
     unsigned short unknown18;
     unsigned short unknown20;     // +20
 };
 
-// A path entry. Its empty destructor keeps the element loop of the path vector's destructor
-// (inferred: the library has no name for it).
-struct PathNode : AStarNode {
-    ~PathNode() {}
+// STLport vector<AStarNode, GameAllocator<AStarNode> > operations used by the path search.
+class AStarList : public GameVectorBase<AStarNode> {
+public:
+    typedef ReverseIterator<AStarNode*> reverse_iterator;
+    ~AStarList() { stlp_std::_Destroy_Range(rbegin(), rend()); }
+    reverse_iterator rbegin() { return reverse_iterator(end()); }
+    reverse_iterator rend() { return reverse_iterator(begin()); }
+    AStarNode* begin() { return start; }
+    const AStarNode* begin() const { return start; }
+    AStarNode* end() { return finish; }
+    const AStarNode* end() const { return finish; }
+    size_t size() const { return static_cast<size_t>(end() - begin()); }
+    AStarNode& operator[](size_t index) { return *(begin() + index); }
+    const AStarNode& operator[](size_t index) const { return *(begin() + index); }
+    void push_back(const AStarNode& value)
+    {
+        if (finish != endOfStorage) {
+            stlp_std::_Copy_Construct(finish, value);
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, std::__false_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(AStarNode* position, const AStarNode& value, const std::__false_type&,
+                            size_t fillLength, bool atEnd = false)
+    {
+        _M_insert_overflow_aux(position, value, std::__false_type(), fillLength, atEnd);
+    }
+    void _M_clear_after_move()
+    {
+        stlp_std::_Destroy_Range(rbegin(), rend());
+        this->deallocate(start, endOfStorage - start);
+    }
+    // GCC specialises the next two for a count of 1, as retail's build did.
+    void _M_insert_overflow_aux(AStarNode* position, const AStarNode& value,
+                                const std::__false_type&, size_t fillLength, bool atEnd);
+    void _M_fill_insert_aux(AStarNode* position, size_t count, const AStarNode& value,
+                            const std::__false_type&);
+    bool _M_is_inside(const AStarNode& value) const { return &value >= start && &value < finish; }
+    void fillInsert(AStarNode* position, size_t count, const AStarNode& value)
+    {
+        if (count != 0) {
+            if (static_cast<size_t>(endOfStorage - finish) >= count)
+                _M_fill_insert_aux(position, count, value, std::__false_type());
+            else
+                _M_insert_overflow(position, value, std::__false_type(), count);
+        }
+    }
+    AStarNode* insert(AStarNode* position, const AStarNode& value)
+    {
+        const size_t index = position - begin();
+        fillInsert(position, 1, value);
+        return begin() + index;
+    }
+    void erase(AStarNode* position)
+    {
+        if (position + 1 != end())
+            stlp_priv::__copy(position + 1, finish, position, std::random_access_iterator_tag(),
+                              static_cast<int*>(0));
+        --finish;
+        stlp_std::_Destroy(finish);
+    }
+    AStarNode* erase(AStarNode* first, AStarNode* last)
+    {
+        if (first == last)
+            return first;
+        AStarNode* const newFinish = stlp_priv::__copy(
+            last, finish, first, std::random_access_iterator_tag(), static_cast<int*>(0));
+        stlp_std::_Destroy_Range(newFinish, finish);
+        finish = newFinish;
+        return first;
+    }
+    void clear() { erase(begin(), end()); }
+    int find(const AStarNode& key) const
+    {
+        for (int i = 0; static_cast<size_t>(i) < size(); ++i) {
+            if ((*this)[i] == key)
+                return i;
+        }
+        return -1;
+    }
 };
 
 // One spawn position taken from a triangle of the navigation heightmap.
@@ -1424,6 +1579,52 @@ struct SpawnPointInfo {
     void* owner;                       // +36
     void* link;                        // +40
 };
+
+inline void AStarList::_M_insert_overflow_aux(AStarNode* position, const AStarNode& value,
+                                              const std::__false_type&, size_t fillLength,
+                                              bool atEnd)
+{
+    const size_t oldSize = size();
+    const size_t length = oldSize + stlp_std::max(oldSize, fillLength);
+    AStarNode* const newStart = static_cast<AStarNode*>(CustomAlloc(length * sizeof(AStarNode)));
+    AStarNode* newFinish = stlp_std::__ucopy(start, position, newStart);
+    if (fillLength == 1) {
+        stlp_std::_Copy_Construct(newFinish, value);
+        ++newFinish;
+    } else {
+        newFinish = stlp_std::__uninitialized_fill_n(newFinish, fillLength, value);
+    }
+    if (!atEnd)
+        newFinish = stlp_std::__ucopy(position, finish, newFinish);
+    _M_clear_after_move();
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
+
+inline void AStarList::_M_fill_insert_aux(AStarNode* position, size_t count, const AStarNode& value,
+                                          const std::__false_type&)
+{
+    if (_M_is_inside(value)) {
+        AStarNode copy = value;
+        _M_fill_insert_aux(position, count, copy, std::__false_type());
+        return;
+    }
+    AStarNode* const oldFinish = finish;
+    const size_t elementsAfter = oldFinish - position;
+    if (elementsAfter > count) {
+        stlp_std::__ucopy(finish - count, finish, finish);
+        finish += count;
+        stlp_priv::__copy_backward(position, oldFinish - count, oldFinish,
+                                   std::random_access_iterator_tag(), static_cast<int*>(0));
+        stlp_std::fill(position, position + count, value);
+    } else {
+        finish = stlp_std::__uninitialized_fill_n(finish, count - elementsAfter, value);
+        stlp_std::__ucopy(position, oldFinish, finish);
+        finish += elementsAfter;
+        stlp_std::fill(position, oldFinish, value);
+    }
+}
 
 class PhysicAttributes {
 public:
@@ -1485,6 +1686,8 @@ public:
                                        const vector3df& start, const vector3df& end,
                                        vector3df* point, vector3df* normal);
 
+    void ComputeShortestPath(int slot, int mode, vector3df source, vector3df target, float unused);
+
     static void LoadArrays(const char* path);
 
     static int MATERIAL_TYPE_ROAD;
@@ -1530,7 +1733,7 @@ public:
     PhysicInfo* m_infos;        // +0x30
     int m_infoCount;            // +0x34
     int m_timer;                // +0x38: also the plane ground index
-    GameVector<PathNode> m_path; // +0x3c
+    AStarList m_path;            // +0x3c
     vector3df m_pathTarget;     // +0x48
     int m_pathLength;           // +0x54
 };
@@ -3741,6 +3944,101 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
     const float z = ((float)a.z + (float)b.z + (float)c.z) * (1.0f / 3.0f);
     const float x = ((float)(a.x * 4) + (float)(b.x * 4) + (float)(c.x * 4)) * (1.0f / 3.0f);
     return vector3df(x, y, z);
+}
+
+// A* search over the triangle neighbour tables from the triangle of `slot` to that of a default
+// PhysicInfo. The retail code reads neighbour tables 3 to 6, which LoadArrays never fills, looks
+// the target up in the open list, and follows the parent of closed[-1].
+void PhysicAttributes::ComputeShortestPath(int slot, int mode, vector3df source, vector3df target,
+                                           float)
+{
+    AStarList closed;
+    AStarList open;
+    PhysicInfo goal;
+    m_AStarStatusIncrement += 3;
+    if (m_infos[slot].surface == 0xffff)
+        return;
+    m_pathTarget = target;
+    AStarNode first(m_infos[slot].surface, m_infos[slot].region, 0xffff, 0xffff, 0.0f,
+                    source.getDistanceFromSQ(target));
+    open.push_back(first);
+    int found = -1;
+    while (found == -1 && open.size() != 0) {
+        int index;
+        AStarNode current = FindLowerCostNode(
+            reinterpret_cast<std::vector<AStarNode, GameAllocator<AStarNode> >*>(&open), &index);
+        s_neighbors[current.region][6][static_cast<unsigned short>(current.surface / 3)] =
+            m_AStarStatusIncrement + 2;
+        closed.push_back(current);
+        open.erase(open.begin() + index);
+        for (int edge = 0; edge < 3; ++edge) {
+            const unsigned short next =
+                s_neighbors[current.region][edge][static_cast<unsigned short>(current.surface / 3)];
+            const unsigned short region =
+                s_neighbors[current.region][edge + 3][static_cast<unsigned short>(current.surface / 3)];
+            if (next == 0xffff || s_nodeCost[mode][region] == 999.0f)
+                continue;
+            if (mode == 1) {
+                const int wrongWay =
+                    s_neighborsWrongWay[current.region][static_cast<unsigned short>(current.surface / 3)];
+                if ((wrongWay & 3) == edge + 1 || ((wrongWay >> 2) & 3) == edge + 1)
+                    continue;
+            }
+            const unsigned short state =
+                s_neighbors[region][6][static_cast<unsigned short>(next / 3)];
+            if (state == m_AStarStatusIncrement + 2)
+                continue;
+            const vector3df a = GetTriCenter(current.region, current.surface);
+            const vector3df b = GetTriCenter(region, next);
+            if (state != m_AStarStatusIncrement + 1) {
+                AStarNode node(next, region, current.surface, current.region,
+                               current.pathCost + a.getDistanceFromSQ(b) * s_nodeCost[mode][region],
+                               b.getDistanceFromSQ(target));
+                s_neighbors[region][6][static_cast<unsigned short>(next / 3)] =
+                    m_AStarStatusIncrement + 1;
+                open.push_back(node);
+            } else {
+                const AStarNode key(next, region);
+                const int i = open.find(key);
+                const float cost = current.pathCost
+                    + a.getDistanceFromSQ(b) * s_nodeCost[mode][region];
+                if (open[i].pathCost > cost) {
+                    open[i].parentSurface = current.surface;
+                    open[i].parentRegion = current.region;
+                    open[i].cost = cost + b.getDistanceFromSQ(target);
+                    open[i].pathCost = cost;
+                }
+            }
+        }
+        found = -1;
+        const AStarNode key(goal.surface, goal.region);
+        for (int i = 0; static_cast<size_t>(i) < open.size(); ++i) {
+            if (open[i] == key) {
+                found = i;
+                break;
+            }
+        }
+    }
+    m_pathLength = 0;
+    m_path.clear();
+    if (found != -1) {
+        int step = found;
+        while (step != -1) {
+            ++m_pathLength;
+            m_path.insert(m_path.begin(), closed[step]);
+            step = -1;
+            const AStarNode parent(closed[step].parentSurface, closed[step].parentRegion);
+            const size_t count = open.size();
+            for (int i = 0; static_cast<size_t>(i) < count; ++i) {
+                if (open[i] == parent) {
+                    step = i;
+                    break;
+                }
+            }
+            if (step == found)
+                break;
+        }
+    }
 }
 
 // Walks the triangles of one navigation material from a random start and returns the first
