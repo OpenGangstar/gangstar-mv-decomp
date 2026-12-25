@@ -1,5 +1,9 @@
 # PhysicAttributes::AddCollisionShapes research
 
+**Current state (round 32, 2026-12-25, 15 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,330
+different. It has retail's call targets and retail's blocks in retail's order; what differs is register
+allocation. See "Round 32" at the end.
+
 Parked on 2026-12-25 after 12 attempts; see the return visit below. Inactive patch against `src/game/world/PhysicAttributes.cpp` for
 `_ZN16PhysicAttributes18AddCollisionShapesEit` (0x2acae8, 1,884 bytes). No credit. The control
 flow and the wall polygon are adapted from gangstar-wch 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -105,3 +109,22 @@ same 1,876 bytes with 1,162 different. The dumps confirm the cause already recor
 to win fp. Forms 10 and 11 both show 568 marked lines against retail. No new form follows from the dumps.
 
 Round 31, 2026-12-25 (r31-w1): no attempt used (13 in total). The patch (form 10) was adapted to the present unit: 1,900 bytes, 1,017 different.
+
+## Round 32 (r32-w12): two attempts, 14 and 15
+
+The call targets of form 10 were compared with retail (`callees.py`). One differs: retail constructs `Box2DUserInfo`
+through `_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff`, the patch used a version with an `int` as seventh
+parameter. The class view now has `void*`, as in Character.cpp and Player.cpp, and the call passes
+`reinterpret_cast<void*>(-1)`. The older counts of differing bytes could not show this.
+
+- 14 (**kept**): form 11 (last two tests nested) with the right constructor and `if (count == 0) return;` before the
+  vectors: 1,872 bytes, 1,330 different, 577 marked lines, frame 316. Retail sets the four vectors to zero only after the
+  test of `count`; the forms without the guard clear `direction` before it. Every block has its counterpart in retail,
+  in the same order. The higher count of bytes than form 10 (1,017) comes from the shift by 12 bytes.
+- 15: form 14 with both facing tests in one `||` condition: 1,900 bytes, 1,254 different, 597 lines. Rejected: the operands of the
+  velocity product are exchanged against retail, and the allocation does not change.
+
+What is left: retail gives `fp` to the address of `direction` and keeps `this` and the address of `first` on the
+stack. In form 14 the priorities are 203 for `this` (cost 4,272), 189 for the address of `first` (4,160) and 165 for the
+address of `direction` (3,808). The code that sets the corners must become 10 to 20 percent less frequent against the
+edge loop. The estimates to look at are the two facing tests (50 percent each) and the 66.7 percent of the edge loop.
