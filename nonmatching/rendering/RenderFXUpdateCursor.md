@@ -2,8 +2,9 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 36 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5, 2 and 6 on 2026-12-26). Parked. Start from attempt 34
-  ([patch](RenderFXUpdateCursor-attempt34.patch)) and read "Round 42". The saved forms are attempt 14
+- Attempts: 42 (6 in the first visit, 6, 4 and 4 on 2026-12-25, 3, 5, 2, 6 and 6 on 2026-12-26). Parked. Start from attempt 42
+  ([patch](RenderFXUpdateCursor-attempt42.patch)) and read "Round 43". The older saved forms are attempt 34
+  ([patch](RenderFXUpdateCursor-attempt34.patch)), attempt 14
   ([patch](RenderFXUpdateCursor-attempt14.patch)), attempt 21 ([patch](RenderFXUpdateCursor-attempt21.patch)) and attempt 27
   ([patch](RenderFXUpdateCursor-attempt27.patch)), all against `menufx.cpp` with the matched `UpdateInput`. The start of round 42 was attempt 29
   ([patch](RenderFXUpdateCursor-attempt29.patch)), which has the bytes of 27 and keeps `UpdateInput` exact.
@@ -411,3 +412,46 @@ Tools checked: reload turns (used), jump threading and VRP (used for the hover b
 late helper and named bools (27, 28, 30, 31, fail for the hover bit), phi conversion (36: turns `released` into a value, retail has a branch).
 
 Next step: from form 34, find a source for the button code in which the test of `lastButtons` stays in front of the `pressed` arm, keeps its branch, and gets the lower frequency through a second, threaded test of `cursor.buttons`. Then compare the turns before the block order. Do not compile forms 1 to 36 again.
+
+## Round 43 (2026-12-26, r43-w3): forms 37 to 42, parked, 42 in total
+
+| # | Change | Size | Bytes | Lines | `UpdateInput` |
+| --- | --- | ---: | ---: | ---: | --- |
+| 37 | As 34, an always-true late helper around the `lastButtons` test, both local matrices built with placement new in `unsigned int storage[6]` | 2364 | 1859 | 549 | exact |
+| 38 | As 36, the same helper and `trace` calls in both arms, `moved = !released && buttons && (x or y changed)` | 2400 | 1827 | 356 | exact |
+| 39 | As 38, an always-false late helper as third term of the x/y condition, matrix constructor that writes the ones as `unsigned int` through a pointer | 2408 | 1866 | 435 | exact |
+| 40 | As 39 with the normal matrix constructor | 2388 | 1673 | 180 | exact |
+| 41 | As 40, the constructor of both matrices writes `m_[1][1]` through a flat view (`elements`, `float values[6]`) | 2408 | 1828 | 136 | exact |
+| 42 | As 41, all inline reads and writes of the two matrices go through the flat view | 2408 | 1825 | 134 | exact |
+
+"Exact" is again the object-level comparison of the unit without the static initializer. No `tryunit` or linked check was made for these forms.
+Form 42 is the saved patch and has the fewest differing lines. Form 40 has the fewest differing bytes. To get 40 from the patch, use `matrix matrix;`, `matrix inverse;`,
+`concatenate_translation` and `transform` in place of `matrix(true)`, `inverse(true)`, `translate_flat` and `transform_flat`.
+
+**Block order: solved for the first 32 blocks, with artificial source.** The simulator gives retail's order in forms 39 to 42, and retail has a branch on `lastButtons` in front of the `pressed` arm, as these forms do. The conditions of round 42 were too narrow. The corrected ones, from the simulator:
+
+- both edges out of the `lastButtons` test below 500. Its frequency may be far below 690; it is 345 in forms 38 to 42;
+- the block with `moved = 0` at 1000 or more. It is 173 in form 37, which fails. It is 1826 to 1932 in forms 38 to 42;
+- the block with `moved = 1` at about 500 or more. In form 38 it has 446 and the order breaks off after it; 510 is enough in the simulator. The third term in form 39 raises it to 552;
+- the frequency of the block with the `notify_mouse_state` call does not matter between 1163 and 2378.
+
+`!released` in front of `moved` keeps the branch on `lastButtons`: `released`, `pressed` and `moved = 0` then meet in one join, so phi conversion cannot turn `released` into a value as in form 36.
+The helpers `isEnabled` (always true) and `isIdle` (always false) are not evidence of retail source. They only set frequencies. Equal halves of a plain `if`/`else` give 1189 for both arms and cannot satisfy the first condition.
+
+When jump threading redirects all edges into a join, the block that is left keeps the frequency of its first incoming edge. This is read from forms 34, 36 and 37 and not proved by a match.
+
+**The load of x at +0xa0: cause found.** The pass after reload reuses r6 for x if the store to `m_[1][1]` has a known variable, because it then cannot overlap the spill slot. Forms 37, 39, 41 and 42 write it through a pointer or a view, and x is loaded again as in retail. Form 41 also has retail's store order in the constructor of `inverse`.
+Each form fails in another place:
+
+- 37 (placement new): the zeros of the first matrix are forwarded as constants, where retail loads them (+0xb4). The dead store pass can do this because the pointer has one definition. With a plain variable the address is shared with the other objects in the slot and has several definitions, and the loads stay.
+  For `inverse`, form 37 has the same instructions as retail apart from the stack slots, including the order of the store to the slot of the first result (sp+48 in retail) and the load at +0x4b8. So that matrix is probably reached through a pointer in retail;
+- 41 and 42 (view): `m_[1][1]` is no longer known to be 1.0, so there is one load and one multiplication more at +0xfa. Retail folds it. In form 42 the constructor writes through a pointer and the later reads became `VIEW_CONVERT_EXPR` of the variable, so value numbering does not connect them.
+
+**Reload turns: still open.** The extra load in 41 and 42 moves all turns behind it, so `lastButtons` is in r0 there. Form 40 has no extra load: the `& 0x20` test is in r1 as in retail, but `lastButtons` is in r2 where retail has r3. One reload is missing between these two points, as in round 42.
+Not proved, but possible: a compare with a register that holds 0 and is simplified after reload, or a copy that shares the slot of `lastButtons`.
+
+**Also different in form 42:** the slots of x and y are swapped (24 and 20, retail 20 and 24); the `released = 1` block and the block with `released = 0` for equal x and y sit at +0x66a and +0x698 (retail +0x610 and +0x660); a compare at +0x434 that retail has at +0x6d4.
+
+Inferred source added in form 42: `isEnabled`, `isIdle`, the additional `trace` calls, `!released` in `moved`, and the flat view with `matrix(bool)`, `translate_flat` and `transform_flat`. All of it was written to steer the compiler.
+
+Next step: take form 40 as the base for the turns. Use placement new for `inverse` only, as in form 37. For the first matrix find a form in which the ones are folded, the zeros are loaded and the store to `m_[1][1]` has no known variable. The missing turn in front of `lastButtons` is a separate problem and decides most of the rest. Do not compile forms 1 to 42 again.
