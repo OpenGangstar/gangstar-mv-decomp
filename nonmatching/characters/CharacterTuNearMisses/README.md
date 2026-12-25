@@ -19,7 +19,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 7 |
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
-| `getProperty(int) const` | 0x31a81c | 6384 / 6392 | order of 5 tail blocks | 6 |
+| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 8 |
 | `pollForCover()` | 0x311734 | 2696 / 2616 | register allocation, block order | 5 |
 | `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 
@@ -78,8 +78,24 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   - Casting `LevelObject*` directly to `const Character*` selects the non-const `isDriving()`. Case 30
     needs the cast through `Character*`.
   - Calling `currentTime()` here exceeds the inline growth limit of the unit and breaks `meleeKick`.
-  Next idea: extend the heap simulation to the tail blocks and look for the one edge that differs. The
-  zero block of case 22 is the first candidate.
+  Update 2026-12-25 (2 new attempts, 8 in total): 6392/6392, 627 differing bytes, and all 2742 instructions
+  have a counterpart; only the place of four block groups differs. `declarations-3.patch` still applies to
+  today's unit after dropping its `hasAmmo`, `isUnderVehicle` and `canMoveInCover` lines, which the unit now has.
+  - Confirmed cause of the 8 missing bytes: case 171 must not be the last case of the source. GCC 4.4 gives
+    the early return prediction (39%) to every edge into a block that leads to the return, except when that
+    block is the last one of the function. With case 171 last, its first test had 71/29; with any one-block
+    case after it (case 167 in the saved form) it has 61/39, and its tests move to the retail place.
+  - Attempt 7: that order, and case 22 as nested `if`/`else` statements with `value = 0` in the last `else`:
+    6392/6392, 579 bytes, but wrong code. Case 22 then shares the common zero block, where retail has its own.
+  - Attempt 8 (saved): that order with case 22 as before.
+  - The simulation of the older form (attempt 6), changed by hand, gives
+    the full retail order of all 308 blocks when these frequencies also change. The zero block of case 22 needs 33 to 40 (ours 19).
+    Also, the second `isGun()` block of case 22 needs at least 14 (ours 11), or the PRE block of case 57
+    needs 7 to 10 (ours 13). Last, the third tests of cases 30, 104 and 44 must have a higher frequency than those of
+    cases 18 and 123. Examples: 18 for cases 30 and 104 with 13 for the rest, or 13 for cases 30, 44 and
+    104 with 9 for cases 18 and 123. In our form all five have 13. No source form for this was found yet.
+  Next idea: a form of cases 30 and 104 in which the `isCharacter` test gets 39% instead of 29%, and a form of
+  case 22 in which the first `getWeapon()` test gets about 49% instead of 70%.
 - `pollForCover`: all calls, constants, stack slots and field accesses have a counterpart in retail. Ignoring
   registers, about 80% of the instruction sequence is the same. Retail keeps the shape count of the query in
   the stack slot sp+0x20 and uses r9 for short-lived values in the loop. Ours keeps the count in a high register

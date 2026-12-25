@@ -709,7 +709,7 @@ int Character::getProperty(int property) const
         value = getWeapon() && (getWeapon()->isGun() || getWeapon()->isProjectile()) && getWeapon()->getClip() == 0;
         break;
     case 21:
-        value = getWeapon()->hasAmmo(static_cast<WeaponInfos*>(const_cast<void*>(getWeaponInfos())));
+        value = getWeapon()->hasAmmo((WeaponInfos*)getWeaponInfos());
         break;
     case 22:
         value = getWeapon()
@@ -1160,9 +1160,6 @@ int Character::getProperty(int property) const
                     : (GetPosition() - unknown1264->GetPosition()).getLengthSQ() <= 40000.0f)
             : 0;
         break;
-    case 167:
-        value = target != 0;
-        break;
     case 168:
         value = fightAllowed && (!ScriptManager::getInstance()->isInCinematic() || unknown1118);
         break;
@@ -1174,6 +1171,9 @@ int Character::getProperty(int property) const
         break;
     case 171:
         value = !getProperty(110) || !getProperty(17) || getProperty(71) || getProperty(76);
+        break;
+    case 167:
+        value = target != 0;
         break;
     }
     return value;
