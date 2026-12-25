@@ -1,7 +1,7 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 41, 2026-12-26, 22 attempts in total):** the patch holds form 20, 1,888 bytes with 945 different, frame 308 as in
-retail. See "Round 41" at the end; it corrects the explanation given in rounds 34 to 37.
+**Current state (round 42, 2026-12-26, 27 attempts in total):** the patch holds form 27, 1,884 bytes as in retail with 1,135 different,
+frame 308 and 835 instructions as in retail. See "Round 42" at the end.
 
 **Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
 different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
@@ -222,3 +222,50 @@ test in the loop (form 22). It also needs a triangle loop of at most about a ten
 tests must skip less often than 50 percent each. These figures are estimates, not measured forms. An early return combined with the comparison gives 80 percent,
 which suggests that the neighbour test returns from an inlined function. The corner code also adds `triangle + corner` in retail
 and the reverse in all these forms.
+
+## Round 42, 2026-12-26 (r42-w4): five attempts, 23 to 27 (27 in total); parked
+
+`PhysicAttributesAddCollisionShapes.patch` is now form 27 and applies to the present unit with `git apply`. Form 20, rebuilt first, gave 1,888 bytes
+with 945 different, as recorded.
+
+"Same shape" counts the instructions that agree with retail in the aligned listing when register numbers and stack offsets are masked; retail has 835.
+
+| Form | Change | Bytes | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 23 | form 22 (switch in the loop, `edge = 2;` for the last `break`), the scan left through a `found` flag | 1,876 | 1,176 | 744 |
+| 24 | neighbour tests in the loop, helper for the geometry only, a real `break` after the body is created, `found` flag | 1,876 | 1,370 | 718 |
+| 25 | form 24, helper `static` without `inline` | 1,876 | 1,370 | 718 |
+| 26 | helper that returns an int compared with 1, `found` flag, real `break` | 1,872 | 1,091 | 692 |
+| 27 (**kept**) | form 20 with the `found` flag in place of `goto nextEdge` | 1,884 | 1,135 | 767 |
+
+Form 27 has more differing bytes than form 20 (945) but is kept: it has retail's size, instruction count, frame and block order, and 767
+instructions of the same shape against 693. The helper, its name and the flag are inferred. `HasBodyAt` was no longer used and is gone from the patch.
+In the present unit the other functions keep their code, and 87 of 87 call targets agree.
+
+### Findings
+
+- The `found` flag gives retail's registers in the edge loop: `m_infoCount` in r9 and the address of `direction` in fp, with `this`, the addresses of
+  `first`, `second` and `third`, and the GOT on the stack. With the `goto` the entry to the scan is too frequent, so `m_infoCount` cannot win r9. This
+  answers the open point of rounds 34 to 41.
+- Forms 24 and 25: the small helper is inlined early, GCC sees the edge loop as a loop of two rounds again and estimates it at 66.7 percent.
+- Form 23: with `edge = 2;` the address of the record moves into the block that creates the body. Retail leaves the loop with a real `break`.
+- Form 26: the entry to the edge loop has frequency 9. Below 10 PRE does not insert the reloads at the edge latch, and the block order changes.
+
+### What is left
+
+Registers and spill slots of the triangle loop, and the instruction order that follows from them. Retail has the triangle in r7, the corner in r5 and the CLIFF
+position base in r8; form 27 has r8, r7 and r6. Three pairs of slots are close to a tie: the edge counter and the address of `first` (97 each), `this` (51)
+against `second` and `third` (52), and the normal (12) against the corner indices (13). Retail also adds `triangle + corner` for the first
+vertex; form 27 adds them the other way round.
+
+A cost model of the slot order (estimates, not compiled forms) accepts a tested bool helper only when the block after the scan has a frequency near 109, 129 or
+higher; form 27 has 121. The spellings of the scan that were modelled (flag in the inner loop condition, in the outer one, or in both) give 74 to 127 and none fits with
+the bool helper. The sixth attempt was therefore not used.
+
+Tools checked: aligned listing, call targets, frequencies, allocator dump, a simulation of the allocator's order for the function level (117 of 117 for form 20), a block
+order simulation (agrees for forms 23 and 26).
+
+### Next step
+
+Keep form 27. Look for a spelling of the scan or of the two facing tests that changes the edge loop header (242) by one or two percent, and check it with the slot
+order before compiling. A simulation of the triangle loop's colouring does not exist yet and would show whether the same change also gives r7, r5 and r8.

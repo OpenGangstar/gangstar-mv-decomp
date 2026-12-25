@@ -1,9 +1,9 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index eb097b80..cc5c4ec4 100644
+index 24e2f3ab..ea7a2640 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -655,6 +655,36 @@ struct b2XForm {
-     float R[4];
+@@ -693,6 +693,36 @@ struct b2XForm {
+     b2Mat22 R;
  };
  
 +struct b2MassData {
@@ -39,7 +39,7 @@ index eb097b80..cc5c4ec4 100644
  struct b2Joint;
  struct b2ContactResult;
  
-@@ -677,6 +707,7 @@ public:
+@@ -716,6 +746,7 @@ public:
      const b2XForm& GetXForm() const { return xf; }
      const b2Vec2& GetPosition() const { return xf.position; }
      b2Vec2 GetLinearVelocity() const { return linearVelocity; }
@@ -47,7 +47,7 @@ index eb097b80..cc5c4ec4 100644
      void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
      b2Shape* GetShapeList() const { return shapeList; }
      float GetMass() const { return mass; }
-@@ -698,6 +729,41 @@ struct b2FilterData {
+@@ -737,6 +768,41 @@ struct b2FilterData {
      short groupIndex;
  };
  
@@ -89,7 +89,7 @@ index eb097b80..cc5c4ec4 100644
  class b2Shape {
  public:
      virtual bool TestPoint(const b2XForm& xf, const b2Vec2& p) const;
-@@ -762,6 +828,7 @@ class b2World {
+@@ -801,6 +867,7 @@ class b2World {
  public:
      b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
      ~b2World();
@@ -97,7 +97,7 @@ index eb097b80..cc5c4ec4 100644
      void SetContactListener(b2ContactListener* listener);
      void SetContactFilter(b2ContactFilter* filter);
      void SetDestructionListener(b2DestructionListener* listener);
-@@ -1241,6 +1308,8 @@ private:
+@@ -1319,6 +1386,8 @@ private:
  // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
  // a flat ground piece), the four corner heights and the batch segment it came from.
  struct Box2DUserInfo {
@@ -106,39 +106,21 @@ index eb097b80..cc5c4ec4 100644
      ~Box2DUserInfo();
      static void Free(void* pointer);
      static void operator delete(void* pointer) { Free(pointer); }
-@@ -1688,7 +1757,8 @@ public:
+@@ -1767,7 +1836,7 @@ public:
      static void UpdateManagedBroadPhase();
      static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
      void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
 -    void AddCollisionShapes(int index, unsigned short neighbor);
 +    void AddCollisionShapes(int slot, unsigned short vertex);
-+    bool HasBodyAt(const b2Vec2& position) const;
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -3805,6 +3875,151 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -4217,6 +4286,140 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
 +static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
 +static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
-+
-+// Whether one of the collision bodies stands at `position`.
-+inline bool PhysicAttributes::HasBodyAt(const b2Vec2& position) const
-+{
-+    for (int i = 0; i < m_infoCount; ++i) {
-+        const PhysicInfo* const info = &m_infos[i];
-+        for (int b = 0; b < 12; ++b) {
-+            const b2Body* body = info->bodies[b];
-+            if (!body)
-+                break;
-+            if (position.x == body->GetXForm().position.x
-+                && position.y == body->GetXForm().position.y)
-+                return true;
-+        }
-+    }
-+    return false;
-+}
 +
 +// Reads edge `edge` of a cliff triangle; false when the triangle behind it is part of a cliff too.
 +static inline bool getCliffEdge(const int& edge, const vector3df& first, const vector3df& second,
@@ -207,6 +189,7 @@ index eb097b80..cc5c4ec4 100644
 +                continue;
 +
 +            const b2Vec2 position(pointA.x / 100.0f, pointA.y / 100.0f);
++            bool found = false;
 +            for (int i = 0; i < m_infoCount; ++i) {
 +                const PhysicInfo* const info = &m_infos[i];
 +                for (int b = 0; b < 12; ++b) {
@@ -214,10 +197,16 @@ index eb097b80..cc5c4ec4 100644
 +                    if (!body)
 +                        break;
 +                    if (position.x == body->GetXForm().position.x
-+                        && position.y == body->GetXForm().position.y)
-+                        goto nextEdge;
++                        && position.y == body->GetXForm().position.y) {
++                        found = true;
++                        break;
++                    }
 +                }
++                if (found)
++                    break;
 +            }
++            if (found)
++                continue;
 +
 +            {
 +            PhysicInfo* const infos = m_infos;
@@ -260,7 +249,6 @@ index eb097b80..cc5c4ec4 100644
 +                }
 +            }
 +            }
-+        nextEdge:;
 +        }
 +    }
 +}
