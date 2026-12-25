@@ -1,11 +1,11 @@
 # Car::UpdatePhysic(float) near miss
 
 - Symbol: `_ZN3Car12UpdatePhysicEf`, retail 0x33b540 (Thumb), 7012 bytes.
-- Source: `CarUpdatePhysic.cpp`, the complete `tu-car` unit with form 10 (see round 32 at the end). It is not selected in the unit.
-- Result of form 10: 7004 bytes, 70 differing lines. Form 5 had 7008 bytes in its older unit. Forms 1 to 4 were measured with one diff script and form 5 with another, which also counts
+- Source: `CarUpdatePhysic.cpp`, the complete `tu-car` unit with form 23 (see round 34 at the end). It is not selected in the unit.
+- Result of form 23: 7012 bytes, 10 differing instructions. Form 10 had 7004 bytes and 70 differing lines. Form 5 had 7008 bytes in its older unit. Forms 1 to 4 were measured with one diff script and form 5 with another, which also counts
   indirect calls and literals and therefore gives lower values. By the second script form 4 has a ratio of 0.9734 and
   form 5 has 0.9738 (2897 of 2976 lines equal).
-- Attempts: 18 in total (forms 13 to 18 in round 33 at the end). Sizes and ratios of forms 1 to 5: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
+- Attempts: 24 in total (forms 19 to 24 in round 34 at the end). Sizes and ratios of forms 1 to 5: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
 - In form 5 the object code of every other function in the unit is identical to form 4. Form 5 was not linked.
 
 This note also holds the rules that `BoatUpdatePhysic.md` and `MotoUpdatePhysic.md` refer to.
@@ -177,3 +177,55 @@ if (s_dragMode == 1 || resting) {              // static int s_dragMode = 0;
 ```
 
 Next: form 17 with a label at the start of the arm that needs no copy of `drag`, for example a default constructed local that receives only the rear axle's position. If the slots are right there, points 1 and 2 are the only ones left.
+
+## Round 34 (2026-12-25, r34-w5): forms 19 to 24, 24 attempts in total, parked
+
+`CarUpdatePhysic.cpp` is now form 23. It has retail's 7012 bytes without the padding behind the last literal, every block stands at its retail place, and 10 instructions differ. All 432 call
+targets agree, and every other function of the unit has the same code as with form 10. The counts below are lines of the script of this round, by which form 10 has 71; padding and
+literals are counted too.
+
+| Form | Change | Lines |
+| --- | --- | ---: |
+| 19 | form 10 with the condition of form 17; the drag arm starts with a default constructed `b2Vec2 rearAxle` that receives only the axle position | 57 |
+| 20 | 19, `body` read into a local before the axle position; cliff loop with `push` from an inline conversion and `motion(velocity.x, velocity.y)` | 33 |
+| 21 | 20, `drag` declared before `frontImpulse`; `velocity.set(0, 0, 0)` and `previousVelocity.set(0, 0, 0)` | 28 |
+| 22 | 21, `force.SetZero()`; the contact count as `if (onGround) ++contacts; else if (height < 0) ++contacts;` | 21 |
+| 23 | 21, `force.SetZero()`; `b2Vec2 push;` declared before the test in the cliff loop | 11 |
+| 24 | 19 with `drag` first and `body` first, a local `current` in the wall block, `slot` and `push` declared before `surface`, `VehicleWheel& wheel` in the slope loop | 199 |
+
+Solved in this round:
+
+- **Drag arm and slots 0x10 / 0x18** (point 3): forms 19 and 20.
+- **`rearImpulse.x` at 0x14ea and 0x1530**: form 21. See the list of names below.
+- **`Stop(); field225 = false` at 0x1332** (point 1): forms 22 and 23. GCC's frequency calculation was repeated with its own 32-bit arithmetic; it gives all block frequencies up to rounding of the
+  printed probabilities. The block has 130.49999982 and is rounded to 130. Retail's order needs either 131 here or 130 for the driving block. A split of the first block in the cliff loop
+  gives 130.50000048. The earlier statement that extra fallthrough blocks have no effect is true for all other places that were tried.
+  The `else if` of form 22 gives 130.50000012, but the second arm becomes a set-condition sequence, which retail does not have.
+
+What still differs in form 23:
+
+1. 0x626 and 0x62a: `linearFactor * current.y`, retail has the factor first. `current.y` needs a name above that of `linearFactor` (about 1525) while `current.x` stays below it.
+2. 0x6ca and 0x6e0: `push.x` is in slot 8, retail has 0x10. Slots of equal frequency go by register number, and register numbers go down as declaration numbers go up. `push.x` must
+   therefore be read in the body itself (as in form 10) and `motion` must be a vector split by `esra`. Then `motion.x` and `motion.y` need names below those of the normal (about 707) for the operand order.
+3. 0x68a, 0x68c, 0x698, 0x69a: the start values and steps of the two offsets 208 and 72 in the cliff loop are exchanged. This comes from the label in the middle of the first block: with it the optimizer
+   sees the offset 72 first. The label must stand before the product with 208, but not at the start of the block.
+4. 0x1770 and 0x1774: `motion.Y * wall.Y`. A local vector for the velocity (form 24) corrects this order, but loads y before x and exchanges the slots 0x10 and 0x14. It is refuted.
+
+### The list of names, exactly
+
+`esra` takes released names in a fixed order. This was read from the dumps of forms 19 to 24, and it predicted the effect of forms 21 and 24 (24 with an error of one):
+
+- First the PHI results, grouped by scalar in declaration order (y before x) and by block inside a group. So `drag`, declared first, moves `rearImpulse` by its six names.
+- Then the definitions in dominator order. The arms of the water drag come after the wall block.
+- The list starts with the names `forwprop1` releases, from the end of the function to its start: one for each `!flag` test, each `a > b` in a loop condition, each member passed by reference, and three for
+  each call of `GetLinearVelocity()`. Behind them come the names `ccp1` releases (71 in form 19), also from the end to the start: one for each address of a local passed by reference, one for each unused
+  copy of `this->body`, and four for each `wheels[i].spin += x` in the slope loop.
+
+For point 1 the contact block needs a position 1, 4 or 6 names earlier than in form 23. For points 1 and 2 together the contact block needs (high, low) and, six places behind it,
+`motion` needs two names below 707. In form 19 this is true 16 and 21 places behind the present position of the contact block. Form 24 reached 17.
+
+Tools of the round 34 list: the never written static (form 17) and constructor labels were used; late helpers, `case` labels, accessors compared with zero and early returns do not apply to the
+remaining points, because all blocks are in place and only names, slots and the order of two induction variables differ.
+
+Next steps: form 23 with one more released name in or before the cliff loop for point 1 (for example one more member passed by reference there). For points 2 and 3 the reference `wheel` of form 24 is not usable
+as it stands, because the loop counter of the cliff loop then no longer stays in a register; test `slot` and `wheel` separately.
