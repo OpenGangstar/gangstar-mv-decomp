@@ -385,3 +385,53 @@ its reload are one variable after `copyrename4`). Two details were added by read
 
 Checked against the tools of this round: an inline constructor that ends a block, the order of loop conditions, `int` in place of `bool` results, and the inline level of temporaries. None of
 them separates the two variables. Next step: as in round 34.
+
+## UpdateCheckpoint: round 36 (r36-w1), attempts 23 to 27, parked, 27 in total
+
+Form 20 was rebuilt unchanged with dumps first (632 bytes, 342 differing, 28 of 28 call targets agree). `UpdateCheckpointForm27.patch` applies to the unit without any other
+patch and holds attempt 27, now the best form. "Rows" is the number of unequal rows after aligning the instructions, with literal-pool rows left out for the last form.
+
+| Attempt | Change | Size | Bytes | Result |
+|---:|---|---:|---:|---|
+| 23 | 20 with the shop arm last, `bool inside`, `const bool& completes` copied to `const bool complete`, an empty constructor before the texts and the message | 672 | 352 | `movs r3, #0` and both zero extensions as in retail; the const copy still makes GCC compute `!complete` as a value; the display arm reaches only 1844 of the 2000 it needs |
+| 24 | 23 with a plain `bool` copy, no return in the metatype cases (`text != -1` is tested after the switch), and an int result compared with 1 | 648 | 194 | `!complete` is a plain test; the return block comes too early, because the test of `inside` has 1199 |
+| 25 | 24 with one joined condition for the four failing reach tests | 648 | 277 | the test of `inside` has 4798, but the block of `text = -1` only 171 |
+| 26 | 25 with `text = -1` in the block of `!inside` | 648 | 277 | same bytes as 25: the assignment is propagated away |
+| 27 | 23 with the plain copy of 24, the int result of 24, and a third constant (2) returned by the two metatype cases | 648 | **194** | **block order, size and all instructions are retail's except the points below**; 28 of 28 call targets agree |
+
+What is left in form 27:
+
+1. Retail clears the result again after the message call (`movs r5, #0` at 0x180). In form 27 the second clear exists until reload; `postreload` removes it, because the
+   label in front of the message block is gone by then and r5 is known to be 0.
+2. The rotation of r2 and r3 is one step off from 0x172 on (`adds r2, r7, #1` in retail, r3 in ours). That is the scratch register of the `text != -1` test. The last correct step is the
+   load for `Stop()` at 0x17e.
+
+Both can have one cause (inferred, not shown): retail has one more reload between the success arm and the text test, in code that disappears after reload, and the label of the message block
+is still used when `postreload` runs. That is also the case if the second if-conversion (`ce2`) does not move the first clear in front of the branch and only `ce3` does.
+Form 17 was rebuilt unchanged for comparison and loses the second clear in the same way, so the sentence in round 35 that its display block makes GCC set the result twice in the output is wrong.
+
+What this settles (dumps and simulator):
+
+- A `const bool` copy or reference keeps `!complete` as a computed value (`forwprop1` does not fold it into the condition). A plain `bool` copy is folded.
+- An int result compared with 1 gives the success arm 28%, so the display arm has 5183. With the call heuristic (51%) the message arm gets 2655, above the 2000 it needs.
+- The early-return estimate (39%) does not apply to a branch whose path returns a constant other than 0 and 1. GCC predicts that path as taken (67%). A separate
+  "refused" constant for the two metatype cases is the form that was missing for the last point of round 35.
+- `vrp1` gives the shared failure block its full frequency only if the returned level-range value is still a variable there. If it is an int that is itself 0 or 1 by threading (forms 24 to 26), most of
+  that frequency is subtracted.
+- The simulator predicted the order of every form correctly once the estimates were known.
+
+The names `CHECKPOINT_MISSED`, `CHECKPOINT_REACHED` and `CHECKPOINT_REFUSED`, the helper and the constructors are inferred from code generation only.
+
+Next step: form 27 plus a construct between the success arm and the `text != -1` test that needs one reload (r3) and leaves no instruction, or one that gives the block of the first clear a
+second predecessor or a second instruction until `ce2`. One attempt of round 36 is unused, because no form with that property is known.
+
+## ActorDriveBad::update: round 36 (r36-w1), attempt 8, parked, 8 in total
+
+The saved form was rebuilt unchanged as part of the forms above: 880 of 884 bytes, 560 differing, 65 of 65 call targets agree. The cause is unchanged.
+
+Attempt 8 gives the two loads in front of the PHIs a different type: `const Vehicle* last = target;` before the first compare and `const Vehicle* crashed = target;` before the
+crash-flag test. The result is byte for byte the same as before (880, 560 differing). In the PRE dump the load is `const Vehicle*` and the PHI is `Vehicle*`, but `copyrename4` still
+joins them (`last_445`, `crashed_443`). A `const` on the pointed-to type therefore does not make the types incompatible for that pass. The load always has the type of the
+member, so no natural difference in type is left.
+
+Next step: only a form in which the PHI is tied to another user variable, as in round 34. None is known.
