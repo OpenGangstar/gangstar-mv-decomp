@@ -1,6 +1,26 @@
 # SpawnZone::spawn(const SpawnPointInfo&) research
 
-Inactive source for `_ZN9SpawnZone5spawnERK14SpawnPointInfo` (0x32d9c0, 904 bytes). No credit.
+Update 2026-12-25: matched (round 36, r36-w5, attempt 33 in total, the first of this visit). `_ZN9SpawnZone5spawnERK14SpawnPointInfo`
+(0x32d9c0, 908 bytes) stands in `src/game/world/SpawnPoint.cpp`; the whole unit `tu-spawn-point` is EXACT. The text below is history.
+
+Form 33 is form 32 with two changes, both calculated before the compile:
+
+- The lock test is a `switch` inside `isLocked(unsigned int)`, called behind `if (kind == 17)`, with `if (locked) return;` after it. `isLocked` is still
+  a call when the branches are predicted, so `kind == 17` gets 13.7 percent (opcode and call) and the two achievement blocks 84 each. With the `switch`
+  in place (form 32) they got about 170. The edge from an achievement block to the level test was then above a tenth of the entry frequency, and block
+  reordering copied that test behind it. That was the extra `cmp r7, #0; beq`; the type of the parameter was not the cause.
+- `if (level == 0 && isCop(candidate))` instead of two nested tests. The joined condition contains a call, goes through a temporary bool and is tested
+  at 50 percent. `getSpawnObject` falls from 1599 to 1025 of 10000, the join behind the loop from 481 to 468, the spawning part from 139 to 136
+  and the vehicle block from 70 to 68. The scene-node offset then costs less than the rotation, as retail's r7 and sl need.
+  The level test keeps its 29 percent, so the block order does not change.
+
+The entry frequency is 509. The block order simulator accepts it because the achievement blocks (84) are now heavier than the null vehicle block (76).
+
+Inferred, without a trace in the code: the `while` that runs once, the unsigned copy of the metatype and the empty constructors `target` and `origin`.
+
+## History
+
+Inactive source for `_ZN9SpawnZone5spawnERK14SpawnPointInfo` (0x32d9c0). No credit at that time.
 Measured in the `tu-spawn-point` unit with `-fstack-protector`.
 
 Kept source: 906 bytes against 904, 51 normalized lines. Block order, calls, the stack frame and the

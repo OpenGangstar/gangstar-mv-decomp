@@ -5130,6 +5130,10 @@
           "kind": "code",
           "address": "0x32d881"
         },
+        "_ZN9SpawnZone5spawnERK14SpawnPointInfo": {
+          "kind": "code",
+          "address": "0x32d9c1"
+        },
         "_ZN10SpawnPoint14_initRoadBlockEv": {
           "kind": "code",
           "address": "0x32dd4d"
@@ -5542,11 +5546,6 @@
           "size": 112,
           "sha256": "61cc172127e5340bf37b48b97adcbfbccf3091dea786d987f32942747d39ff29"
         },
-        "_ZN9SpawnZone5spawnERK14SpawnPointInfo": {
-          "address": "0x32d9c1",
-          "size": 908,
-          "sha256": "1cfe6a58a5c4a5320804ac4fca1da225c78d2f971f357d5de94f5a5b1826e49e"
-        },
         "_ZNK10SpawnPoint15_getCopMetatypeEi": {
           "address": "0x32c569",
           "size": 164,
@@ -5561,6 +5560,33 @@
           "address": "0x347989",
           "size": 980,
           "sha256": "a1f4643d7ed92bd3379d7d5895ea584b9bd492768171ad1a974255b794b8c6bb"
+        },
+        "_ZN17GameObjectManager5isCopEi": {
+          "address": "0x29d7a9",
+          "size": 50,
+          "sha256": "f6a173dd6439ec6b1bc6cf691e8e648c417cc2b4d4f137bb45b16a2a90732182"
+        },
+        "_ZN18AchievementManager22IsAchievementCompletedEi": {
+          "address": "0x2cccfd",
+          "size": 36,
+          "sha256": "893097b8cd851d711d78fe036948b8ce91ee691b8cfef753c4e2a0c26c50ca9c"
+        },
+        "_ZSt14random_shuffleIPhEvT_S1_": {
+          "address": "0x32c60d",
+          "size": 48,
+          "sha256": "5f76524c77cafe89fbbdac9898870f5be4b8c1fd74b68287375a114fc9bbad24"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+          "plt_got": "0x674038"
         }
       },
       "external_globals": {
@@ -5689,6 +5715,12 @@
         },
         "g_printSpawnInfo": {
           "got_slot": "0x6759e0"
+        },
+        "_ZN18AchievementManager20s_achievementManagerE": {
+          "got_slot": "0x6744d8"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "extra_definitions": [

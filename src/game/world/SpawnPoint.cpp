@@ -15,6 +15,7 @@ extern "C" float sqrtf(float value);
 
 extern "C" double sqrt(double value);
 
+extern "C" long lrand48();
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
@@ -636,6 +637,7 @@ public:
     void RemoveGameObjectOfType(int type);
     void Add(LevelObject* object, int list);
     static bool isCop(LevelObject* object);
+    static bool isCop(int metatype);
     static bool isVehicle(const LevelObject* object);
     void spawnNPCInVehicle(Vehicle* vehicle, int metatype);
     LevelObject* GetFirst(int kind);
@@ -774,6 +776,7 @@ struct SpawnPointInfo {
     }
 
     unsigned char surface;              // +0
+    unsigned char laneCount;            // +1
     unsigned short triangle;            // +2
     short linkedId;                     // +4
     vector3df position;                 // +8
@@ -1490,6 +1493,139 @@ void SpawnZone::_initRoadBlock(const SpawnPointInfo& info, int index)
         delete[] object->name;
     object->name = 0;
     object->placed = true;
+}
+
+class AchievementManager {
+public:
+    bool IsAchievementCompleted(int achievement);
+
+    static AchievementManager* s_achievementManager;
+};
+
+// Two parked cars have to be unlocked by an achievement.
+static inline bool isLocked(AchievementManager* achievements, unsigned int candidate)
+{
+    bool locked = false;
+    switch (candidate) {
+    case 64:
+        if (!achievements->IsAchievementCompleted(24))
+            locked = true;
+        break;
+    case 193:
+        if (!achievements->IsAchievementCompleted(25))
+            locked = true;
+        break;
+    }
+    return locked;
+}
+
+template <class T> static inline T min_(T a, T b) { return a < b ? a : b; }
+
+// Picks a metatype from the zone's shuffled list, skipping those that the wanted level, the police
+// quota or a missing achievement rules out, and places one object of it at the point.
+// Inferred from retail's block order and registers, without a trace in its code: the loop that
+// runs once around the placing part, the unsigned copy of the metatype and the two empty
+// constructors `target` and `origin`.
+void SpawnZone::spawn(const SpawnPointInfo& info)
+{
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    int index = spawnGroup;
+    if (SpawnPoint::kind == 16 || SpawnPoint::kind == 17 || SpawnPoint::kind == 5)
+        index = info.owner->metatype;
+    unsigned char metatypes[64];
+    unsigned int count = s_metatypesCount[index];
+    count = min_(64u, count);
+    const unsigned int candidates = count;
+    count = min_(count, 64u);
+    memcpy(metatypes, s_spawnMetatypes[index], count);
+    std::random_shuffle(metatypes, metatypes + candidates);
+    Player* player = Player::s_player;
+    Vehicle* vehicle = player->getVehicle();
+    if (!vehicle)
+        vehicle = *reinterpret_cast<Vehicle**>(reinterpret_cast<char*>(player) + 1800);
+    const int playerMetatype = vehicle ? vehicle->GetMetatype() : -1;
+    // Branch hint: an empty metatype list is the cold path.
+    if (__builtin_expect(candidates != 0, 1)) {
+        AchievementManager* achievements = AchievementManager::s_achievementManager;
+        LevelObject* object = 0;
+        vector3df place(glitch::core::noInit);
+        bool spawned = false;
+        for (unsigned int i = 0; i < candidates; ++i) {
+            int candidate = ::GetMetatype(metatypes[i]);
+            if (SpawnPoint::kind == 16) {
+                _initRoadBlock(info, candidate);
+                break;
+            }
+            if (playerMetatype == candidate)
+                continue;
+            const int level = WantedLevelManager::getInstance()->getLevel();
+            const int spawnKind = s_metatypesSpawnCst[spawnGroup]->kind;
+            if (s_spawnedCops < level && (spawnKind == 8 || spawnKind == 3 || spawnKind == 5) && (i & 1)) {
+                const int cop = _getCopMetatype(level);
+                if (cop >= 0)
+                    candidate = cop;
+            }
+            if (candidate == 61 && level <= 2)
+                continue;
+            if (level <= 3 && (candidate == 91 || candidate == 92))
+                continue;
+            if (level <= 4 && (candidate == 190 || candidate == 191))
+                continue;
+            bool locked = false;
+            if (SpawnPoint::kind == 17)
+                locked = isLocked(achievements, candidate);
+            if (locked)
+                return;
+            if (level == 0 && GameObjectManager::isCop(candidate)) {
+                if (s_spawnedCops)
+                    continue;
+                if (lrand48() % 100 >= 50)
+                    continue;
+            }
+            const unsigned int metatype = candidate;
+            vector3df target(glitch::core::noInit);
+            object = getSpawnObject(metatype);
+            if (object) {
+                gom->AddGameObjectOfType(SpawnPoint::kind);
+                object->setType(SpawnPoint::kind);
+                place = info.position;
+                // Branch hint: retail keeps the moving-car block inline.
+                if (__builtin_expect(SpawnPoint::kind == 3, 1)) {
+                    place = GetMovingCarPos(info, (float)(glitch::os::Randomizer::rand() % 100),
+                                            glitch::os::Randomizer::rand() % info.laneCount);
+                }
+                spawned = true;
+                break;
+            }
+        }
+        while (spawned) {
+            vector3df origin(glitch::core::noInit);
+            object->setRotation(info.rotation);
+            object->setPosition(place);
+            object->activate();
+            object->setRotation(info.rotation);
+            object->setPosition(place);
+            PhysicAttributes* physics = object->physics;
+            physics->Init(info.surface, info.triangle, object->getPosition());
+            object->setPosition(place);
+            if (GameObjectManager::isVehicle(object)) {
+                if (object->node) {
+                    object->node->setRotation(info.rotation);
+                    object->node->setPosition(place);
+                }
+                if (s_metatypesSpawnCst[spawnGroup]->kind != 17) {
+                    static_cast<Vehicle*>(object)->setSpeed();
+                    object->animator->setEnabled(true);
+                    GameObjectManager::s_gom->spawnNPCInVehicle(static_cast<Vehicle*>(object), -1);
+                }
+            }
+            object->GetMetatype();
+            if (object->name)
+                delete[] object->name;
+            object->name = 0;
+            break;
+        }
+    }
 }
 
 // Places two pooled road-block cars (metatype 61) across the spawn point:
