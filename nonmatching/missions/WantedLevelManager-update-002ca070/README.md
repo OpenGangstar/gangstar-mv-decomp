@@ -123,3 +123,13 @@ numbers, gives the real order of all three forms below, so its earlier results f
   comes first, so there the value of `hud` probably has a later pseudo register than the constant. No source form for that was found.
 - Tools checked: early returns (no effect), a shared member function (not inlined), a joined condition (attempt 9).
   Late inlined helpers would fit the simulator, but nothing in the binary shows one.
+
+## Round 34 (r34-w1, 2026-12-25): no new attempt, 9 in total
+
+The listing and the notes were read again; nothing was compiled. No form was justified:
+
+- Block order: a flag, a joined condition, explicit returns and a member function were tried in earlier rounds. The simulator still asks for two or more changed estimates,
+  and the listing shows no second copy of code that would point to a shared helper.
+- Exchange of r8 and sl: GCC numbers all variables of the source before the constants that appear at the expansion, so any local `hud` comes before the constant 188. For retail's order the
+  kept pointer would have to be made by a later pass. Reading `s_hudManager` twice does not give that, because the byte store in between forces a reload. This is reasoning from
+  the pass order; it was not tested.
