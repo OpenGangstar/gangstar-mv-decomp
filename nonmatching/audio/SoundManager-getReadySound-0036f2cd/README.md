@@ -106,3 +106,25 @@ Ours starts the creation path after r7 and gets r0, r2, r3, r0. Retail has r2, r
 if the loop latch comes before the creation path at that point; in ours the latch block follows it. Look for a source order that
 puts the latch first, for example the creation code in a branch that is laid out after the loop. The second value (r0) is not
 explained by this alone.
+
+## Round 30 (r30-w8): three attempts (attempts so far: 16), round29.patch still the best form
+
+`round29.patch` was rebased on the unit that now holds `playEx`; same bytes for this function (276 of 276, 76 at other offsets than retail's because of the
+shifted instructions). All forms below have 276 bytes.
+
+| Form | Differing bytes | Result |
+|---|---|---|
+| `goto found` in a `do`/`while (++attempt != 4)` loop | 80 | `id` and `id * 16` exchanged as in the other `do` form, same scratch registers |
+| `for` loop with `const bool busy = sound && !sound->finished; if (!busy) goto found;` | 118 | the latch now lies before the creation path at reload, but also before `Stop` in the final layout |
+| the same, `Stop` and its return in the loop, the creation after it | 118 | same bytes |
+
+- Why the latch moved behind the creation path in the older forms: vrp1 threads the jumps through the test of the flag. The block keeps its place only for the
+  path of its *first* predecessor, the other path gets a copy at the end of the function. With `ready` the first predecessor is the ready path, with
+  `busy` it is the busy one. This controls block order in other loops with a stored condition too.
+- The proposal of round 29 (latch before the creation path) is **wrong**: the scratch registers of the creation path did not change, and in the latch
+  r0 and r7 were exchanged against retail.
+- Reload takes the scratch registers in rotation from the set {r0, r2, r3, r7}. Retail's sequence is r2 (first handle), r0 (path), r2 (handle copy), r0
+  (file manager), then r7 and r0 in the latch. That is a rotation over r0, r2 and r7 without r3, with the latch *after* the creation path as in
+  `round29.patch`. In ours r3 is in the set because the two handle addresses (insns 60 and 96) and the path take it as their first choice.
+- So look for a form in which the two handle addresses need no reload, for example because each is first computed into a temporary (r2) and then copied into r9
+  and fp, or in which r3 is occupied there.
