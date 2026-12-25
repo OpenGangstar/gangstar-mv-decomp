@@ -34440,6 +34440,10 @@
           "kind": "code",
           "address": "0x3b3a71"
         },
+        "_ZN8RenderFX8SetFocusEPN7gameswf9characterEi": {
+          "kind": "code",
+          "address": "0x3b3b1d"
+        },
         "_ZN8RenderFX10ResetFocusEi": {
           "address": "0x3b3c81",
           "kind": "code"
@@ -34842,11 +34846,6 @@
           "address": "0x3b2cc1",
           "size": 480,
           "sha256": "80f04ad0e46257e1f017c3ef10176d24cb82414ea016f1b1cceacd723783c29e"
-        },
-        "_ZN8RenderFX8SetFocusEPN7gameswf9characterEi": {
-          "address": "0x3b3b1d",
-          "size": 356,
-          "sha256": "36fb4d91b8845718015bf5626ea44201b4af8b2d91aa5d2f8913e4d9c7bc064a"
         },
         "_ZNK7gameswf11ref_counted7add_refEv": {
           "address": "0x37b229",

@@ -260,7 +260,9 @@ public:
     int size() const { return m_heap.m_all_ones != -1 ? m_local.m_size - 1 : m_heap.m_size - 1; }
     const char* c_str() const
     {
-        return m_heap.m_all_ones == -1 ? m_heap.m_buffer : m_local.m_buffer;
+        if (m_heap.m_all_ones != -1)
+            return m_local.m_buffer;
+        return m_heap.m_buffer;
     }
     void resize(int new_size);
     void invalidate_hash() { m_hash = 0xffffff; }
@@ -933,6 +935,7 @@ public:
     void InvokeASCallback(const char* name, const char* function,
                           const gameswf::as_value* arguments, int count);
     void SendEvent(Event& event);
+    bool isInputEnabled() const { return !(inputBehavior & 0x40); }
     void SetFocus(gameswf::character* character, int index);
     void SetFocus(const char* characterName, int index);
     void ResetFocus(int index);
@@ -2384,6 +2387,59 @@ bool RenderFX::InvokeASCallback(gameswf::character* character, const char* name,
                          argumentCount);
     reinterpret_cast<gameswf::ref_counted*>(character)->drop_ref();
     return true;
+}
+
+// Whether there is a character and it is a sprite.
+static inline bool isSprite(gameswf::character* character)
+{
+    return character && character->is(2);
+}
+
+// Moves a controller's focus. The old sprite hears "focus out" and the new one "focus in" unless input
+// is disabled (bit 0x40). A character that cannot handle the event does not keep the focus.
+void RenderFX::SetFocus(gameswf::character* character, int index)
+{
+    Event event;
+    gameswf::character* previous = controllers[index].first.get();
+    if (previous == character)
+        return;
+    if (isInputEnabled() && isSprite(previous) && previous->m_enabled) {
+        PlayAnim(previous, focusOutAnimation, 0);
+        event.payload.y = 0.0f;
+        event.payload.x = 0.0f;
+        event.payload.z = 0.0f;
+        event.payload.unknown24 = 0;
+        event.type = 1;
+        event.character = previous;
+        event.characterName = previous->m_name.c_str();
+        event.characterPath[0] = 0;
+        event.payload.unknown28 = 0;
+        event.consumed = false;
+        event.payload.controller = index;
+        SendEvent(event);
+    }
+    controllers[index].first.set_ref(character);
+    if (!isInputEnabled())
+        return;
+    if (!character)
+        return;
+    event.payload.y = 0.0f;
+    event.payload.x = 0.0f;
+    event.payload.z = 0.0f;
+    event.payload.unknown24 = 0;
+    event.type = 0;
+    event.character = character;
+    event.characterName = character->m_name.c_str();
+    event.characterPath[0] = 0;
+    event.payload.unknown28 = 0;
+    event.consumed = false;
+    event.payload.controller = index;
+    if (listener->CanHandleEvent(event)) {
+        PlayAnim(character, focusInAnimation, 0);
+        SendEvent(event);
+    } else {
+        controllers[index].first.set_ref(0);
+    }
 }
 
 // Notifies the listener and, unless the event was consumed, forwards it to ActionScript.

@@ -1,5 +1,28 @@
 # RenderFX::SetFocus(character*, int) research
 
+
+## Update 2026-12-25 (r30-w6): matched
+
+`RenderFX::SetFocus(character*, int)` is in `src/game/rendering/menufx.cpp` and is byte-equal (356 bytes); the whole
+unit is exact. It took attempts 13 to 17, 17 in total.
+
+| # | Change against attempt 11 | Size | Differing bytes |
+| --- | --- | ---: | ---: |
+| 13 | the first condition in `const bool notify` | 356 | 14, same code as 11 |
+| 14 | the focus-out part in a static helper with early returns | 360 | 245, registers as in 11 and the body goes to the end |
+| 15 | `sprite = castToSprite(previous)`, then `if (sprite && sprite->m_enabled)` | 360 | 221, registers right, block order wrong |
+| 16 | `isInputEnabled() && castToSprite(previous) && previous->m_enabled` | 356 | 25, registers and block order right |
+| 17 | `isInputEnabled() && isSprite(previous) && previous->m_enabled` | 356 | 0 |
+
+Cause: IRA pushes the allocno with the smallest cost per conflict first. `index` had 37200 and `previous` 37024 with the same
+number of conflicts, so 176 units (22 of frequency) decided the swap. The inline helper `isSprite` (null test and class
+test in one bool) joins the null path before the class test. Jump threading then removes the join but leaves the event
+block with frequency 1123 instead of 785, `previous` gets 38112 and is coloured first. The cast in attempt 16 has the
+same effect, but it leaves the enabled test out of line until block reordering, so reload cannot reuse r1.
+
+The match also confirms the `c_str()` form `if (m_all_ones != -1) return local; return heap;` for this unit: all other
+functions stay equal with it. The text below is the earlier history.
+
 Inactive source for `_ZN8RenderFX8SetFocusEPN7gameswf9characterEi`
 (0x3b3b1d, 356 bytes). GOT mode `miami_got_generic_v1`, using the RECIPE.md
 flags plus `-fstack-protector`. No credit. Adapted from WCH menufx.cpp.
