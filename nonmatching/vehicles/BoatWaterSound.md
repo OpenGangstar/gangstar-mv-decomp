@@ -52,13 +52,13 @@ comparison `a < b ? a : b`, which is the wrong direction. The registers also sta
 
 ## Round 31 (r31-w8, 2026-12-25): 3 attempts, parked
 
-`BoatWaterSound.cpp` is unchanged (form 2). "Lines" counts the lines of a labelled listing that differ; form 2 has 203.
+`BoatWaterSound.cpp` now holds form 5, which has the fewest differing lines; form 2 is described in the round 29 table. "Lines" counts the lines of a labelled listing that differ; form 2 has 72.
 
 | Form | Change to form 2 | Size | Differing bytes | Lines |
 |---|---|---:|---:|---:|
-| 3 | nested clamp, then `if (volume < 0.0f) volume = 0.0f;` in place of the second clamp | 460 | 181 | 201 |
-| 4 | nested clamp, `if (volume == 1.0f) pitch = 1.1f; if (volume < 1.0f) { the two other pitches }` | 444 | 184 | 193 |
-| 5 | the unclamped value in its own local: `const float level = excess * 0.0625f; float volume = level < 0.0f ? ...`, then the second clamp | 468 | 138 | 206 |
+| 3 | nested clamp, then `if (volume < 0.0f) volume = 0.0f;` in place of the second clamp | 460 | 181 | 90 |
+| 4 | nested clamp, `if (volume == 1.0f) pitch = 1.1f; if (volume < 1.0f) { the two other pitches }` | 444 | 184 | 78 |
+| 5 | the unclamped value in its own local: `const float level = excess * 0.0625f; float volume = level < 0.0f ? ...`, then the second clamp | 468 | 138 | 41 |
 
 How the tests are threaded (from the dumps of `vrp1`, `dom1`, `vrp2` and `dom2`):
 
