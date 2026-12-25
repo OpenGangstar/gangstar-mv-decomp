@@ -137,3 +137,37 @@ comes too late, as in form 5. The form also loads `animators[1]` before the test
 is excluded. `filterStart` and `mainFrame` still have each other's place. The saved source stays form 5.
 
 A form is still missing in which `animators[1]` is read inside `if (hasSub)` and its test gets 41.5% to 47.5% with `hasSub` at 50%.
+
+## Round 35 (r35-w4, 2026-12-25): attempts 9 to 11 (11 in total), parked
+
+Form 5 was rebuilt with dumps in `tu-animator-tree`: 874/876, 434 differing bytes, 92 lines in the aligned listing. The call targets are right (12 and 12), and the simulator gives its real order.
+The saved source is now form 11.
+
+| Attempt | Form | Size | Differing bytes | Lines |
+|---|---|---|---|---|
+| 9 | form 5 with `subFrame = 0` declared after the weights; the first clip test stored in a `bool`; `const bool playing = hasSub && animators[1];` in front of the two tests | 872/876 | 714 | 134 |
+| 10 | as 9, with the first clip test in an inline member with three early `return false`, and `hasSub && hasAnimator(1)` with an inline accessor | 880/876 | 720 | 122 |
+| 11 | form 5 with only `subFrame = 0` declared after the four weights | 874/876 | 422 | 84 |
+
+**Confirmed.** `subFrame` is declared after the weights. This gives retail's order of the constants in the default block (0x3335fa).
+
+**The exchange of fp and [sp].** The decision falls at one step of the allocator, between `mainFrame` (20000 / 17 = 1176) and `filterStart` (20424 / 18 = 1134). The lower value loses
+its register. Form 10 shows it from the other side: there the block that sets `mainFrame` to 0 has the frequency 1500 instead of 9310, `mainFrame` gets 625, and `filterStart` stays in fp as in retail.
+Form 10 then puts `mainFrame` at [sp, #4] and `blend2` at [sp, #0], and retail has them the other way round. The slots go by frequency, so retail's `mainFrame` stays above
+`blend2` (2350). That leaves `filterStart`: it needs a little more, about 21200 instead of 20424. By calculation this happens when the block `if (hasSub && sub->clip >= 0)` is entered with 3060 to 3400 of 10000
+instead of 2624. The block order allows that for 61% (`hasSub`) and 52.5% (`clip >= 0`), or for 50% and 61% to 65%. Round 29 said that this cannot be enough alone; at the deciding step it is.
+
+**The block of `isSynchronizable`.** Edge and block frequency were varied separately. Retail's order needs 37% to 50% for `animators[1]` and a frequency of 2000 to 2600 for the block, with 50% to 85% for `hasSub`.
+An even split (50%, block 2500) is therefore enough. The older range of 41.5% to 47.5% came from a calculation in which the block inside had another frequency. So the test needs a `bool` without the pointer
+heuristic and a call that the profile pass does not see in the next block. Form 6 had that, but its extra pointer test took the frequency down to about 1745 (0.698 * 2500), below the limit.
+
+- Form 9: the joined flag hides the call, but `animators[1]` is then tested as a pointer (85%).
+- Form 10: GCC folds the accessor into the pointer test again, because its result is used once. Same 85%.
+- A `bool` used twice keeps its own test (form 5), but then the call is visible (29%).
+
+Both facts fit 61% for `hasSub` in both places, the value of an early return in a function that is inlined after the profile.
+
+Other tools checked: redundant test (removed before the profile when both arms are equal), `if (!x)` followed by `if (x)` (needs different values in the arms; retail has one default block), constructor labels
+(no object here), a switch (none in retail), an index helper (no loop).
+
+Next: a form in which a `bool` for `animators[1]` has two uses and its first test does not lead directly to the call.

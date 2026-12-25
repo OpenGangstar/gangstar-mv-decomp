@@ -142,11 +142,11 @@ void AnimatorTreeSelector::switchAnimation(int filterStart, AnimationManager::Cl
         mainFrame = animators[0]->getControl()->frame;
 
     bool hasSub = sub != 0;
-    int subFrame = 0;
     float weight0 = 0.5f;
     float weight1 = 0.5f;
     float weight2 = 0.5f;
     float weight3 = 0.5f;
+    int subFrame = 0;
     if (hasSub) {
         const bool playing = animators[1] != 0;
         if (playing && AnimationManager::isSynchronizable(main->syncGroup, sub->syncGroup)) {
