@@ -1,10 +1,10 @@
 # Moto::UpdatePhysic(float) near miss
 
 - Symbol: `_ZN4Moto12UpdatePhysicEf`, retail 0x341c20 (Thumb), 8260 bytes.
-- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 7 (see Round 33). It is not selected in the unit.
+- Source: `MotoUpdatePhysic.cpp`, the complete `tu-moto` unit with form 13 (see Round 34). It is not selected in the unit.
 - Result: 8240 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.8838
   (3015 of 3407 retail instructions line up with exactly equal operands).
-- Attempts: 11 (see Round 33). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
+- Attempts: 13 (see Rounds 33 and 34). First five: Sizes and exact ratios: 8240 / 0.8754, 8240 / 0.8747, 8240 / 0.8838. Forms 4 and 5 were measured
   with another script, by which form 3 has 0.8687: form 4 has 8232 bytes and 0.8698, form 5 has 8240 bytes and 0.8670.
   Neither is a real improvement, so form 3 is kept.
 - With the added types every selected function of `tu-moto` still matched at object level. No linked check was made.
@@ -147,3 +147,45 @@ The simulator `bbro.py` mapped blocks wrongly in this function: the pass numbers
 real order of Moto and Boat. The earlier simulated numbers in this note should not be used.
 
 Tools checked: joined conditions and late inlined helpers (used above), SSA name reuse (point 5, no form found), and profile probabilities (points 1 to 4).
+
+## Round 34 (2026-12-25, r34-w3): forms 12 and 13, 13 attempts in total
+
+`MotoUpdatePhysic.cpp` now holds form 13. Lines are counted here by a sequence alignment of the two listings, so they are not
+comparable with the table of Round 33; form 7 is given in both.
+
+| Form | Change | Bytes | Differing lines |
+|---|---|---|---|
+| 7 | rebuilt unchanged with dumps | 8264 | 373 |
+| 12 | Form 7 with `getRearDrag(const float&)` for the drag and the burnout resistance, and the spellings of the matched Boat (`force` with `SetZero()`, a second `GetLinearVelocity()`, `set()`) | 8300 | 544 |
+| 13 | Form 7 with Boat's drag statement `if (!engineOn \|\| !(speed > 0.5f)) drag.SetZero(); else { ... }` and the same spellings | 8280 | 287 |
+
+All 505 call targets of form 7 agree with retail.
+
+### Cause of "Open 1"
+
+Read from the dumps of forms 7, 12 and 13. The wheel loop stores `wheel->groundHeight`, clamps `wheel->height` and later tests
+`wheel->groundHeight + 1.0f`. Retail and form 7 load the field again for the test. Form 12 keeps the stored value in a register,
+which moves `dt` from sb to fp and changes the registers of the loop.
+
+- The lookup in PRE walks back over stores with the same base pointer and stops at any other store. In form 7 the store of
+  `-suspensionDown` to the temporary of `clamp` is such a store, so the load stays.
+- In form 12 the helper is inlined after the early scalar replacement. `drag` and `resistance` are then split by the late pass
+  (073t.sra), which rebuilds the alias information. The temporary no longer has its address taken and becomes a register, and the walk reaches
+  the store of `groundHeight`.
+- Every helper that returns a `b2Vec2` and is inlined after the profile has this effect. Retail loads the field again, so such a helper is
+  unlikely in retail, although it gives the right block frequencies for the drag.
+
+### Differences left in form 13
+
+1. The scaling `drag *= dragFactor / length` stands at 0x115a, retail 0x450. Its block has frequency 112 of 900. The second round of
+   the block reordering takes blocks from 180 on. `drag.x` has slot 0x10 as in retail, `drag.y` 0x1c instead of 0x14.
+2. The lean part (0x13d6 to 0x15ec), the skid node (0x1266, 0x12d6) and the operand order of the sums (0x5d6, 0x1054): Open 2 to 5
+   of Round 33 are unchanged.
+
+### Next
+
+A drag condition that gives the arm 360 to 449 of 900 without a late inlined helper that returns a `b2Vec2`. The compare of `engineOn` must stay plain;
+`if (!engineOn) return false;` in a helper compiles to an exclusive or. Then the lean part, where the `m_x444` arm must be the unlikely one.
+
+Tools checked: helpers inlined after the profile (excluded above), probabilities (the named range), SSA name order (point 2, no form found), and
+the spellings of the matched Boat (used in form 13).
