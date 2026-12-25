@@ -36,6 +36,10 @@ Nothing in the binary shows these; they are marked in the source:
 - the return type `StaticBodyDef`;
 - the second constructor `b2CircleDef(float)`, used by the stream operator of `CollisionBodyDef`, and its place behind this function.
 
+One simpler spelling was compiled after the match: the exact source without `SwappedPolygonDef`, with the stores through `polygon`. It gives 1480 bytes and 115 differing lines (loop registers and
+the slots sp + 24 and 28 exchanged), so the conversion stays. Not compiled, because the calculation already excludes them: the corner choice as plain `if` statements (28 percent), a comparison inside
+`selectSwappedCorner` instead of `third` (20 percent), and a `for` loop for the swapped arm (exchanges the names of `i`, attempt 39).
+
 `b2Vec2::Set` and `ReverseIterator::base` are removed from the unit's views. `Set` had one caller, which uses `SetZero` now, and `base` had none.
 
 # Earlier notes
