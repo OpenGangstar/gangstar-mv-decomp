@@ -17,7 +17,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1384 / 1384 | 99, order of two blocks | 13, three forms identical |
 | `setProperty(int, int)` | 0x31d630 | 1420 / 1420 | 91, one block group | 10, three forms identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
-| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 9 |
+| `getProperty(int) const` | 0x31a81c | 6392 / 6392 | order of 4 tail block groups | 10 |
 | `pollForCover()` | 0x311734 | 2708 / 2616 | register allocation, block order | 6 |
 | `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 
@@ -383,3 +383,13 @@ What retail needs in one form: `value == 1` taken with 28% (block frequency 54; 
 - 13: cases 0x97 and 0x98 with separate, equal bodies, to change the weight of each case. 1384, 748 differing. The two are merged after the estimate and the merged block gets twice
   the weight, so it is placed first. Retail's jump table has 16 targets besides the default and none that goes directly to the return, so the number of 17 targets is right.
 - Next idea: 72% and not 71% for the branch into the `else` part (59.3), or an estimate below 50% for the deep water test. No source form for either is known.
+
+### Round 30: `getProperty` (r30-w2, 1 attempt, total 10, parked)
+
+- 10: case 22 as one inline `bool` member with one `return` for each arm (`if (!getWeapon()) return false; if (firesInBursts()) return canBurst(); ...`). 6392 / 6392, 628 differing
+  (saved form: 627), again with every instruction present. The first `getWeapon()` test gets 78.3% (early return estimate, because the edge goes directly to the join), the `firesInBursts()` and
+  `isProjectile()` tests stay at 50%, and the `isGun()` block gets 13. It needs at least 15 there and 33 for the zero block.
+- Simulation, refined: retail's whole order also follows when the third test of cases 18 and 123 has 9 and that of cases 30, 44 and 104 has 13 (9 is 45 * 20.7%), or 13 and 18 (45 * 39%).
+  The second tests must keep 45: with 50 (78.3%) in these cases the order gets worse (222 of 308 blocks), so an `if (a && b && c) value = 1; else value = 0;` form is ruled out.
+  In case 22 one change is enough if the `isGun()` block has about 19 or more, because its failing edge then also raises the zero block to 33.
+- The early return estimate applies only to an edge that goes directly to the join, not to an arm that computes the result with a call.
