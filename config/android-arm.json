@@ -63180,6 +63180,10 @@
           "kind": "code",
           "address": "0x355639"
         },
+        "_ZN11MenuManager6updateEP12StateMachine": {
+          "kind": "code",
+          "address": "0x355725"
+        },
         "_ZN11MenuManagerC1Ev": {
           "kind": "code",
           "address": "0x355dc5"
@@ -64187,6 +64191,21 @@
         },
         "_ZN14FileSystemBase16s_fileSystemBaseE": {
           "got_slot": "0x674634"
+        },
+        "_ZN11MenuManager12s_canReleaseE": {
+          "got_slot": "0x674198"
+        },
+        "_ZN11MenuManager13s_screenWidthE": {
+          "got_slot": "0x676270"
+        },
+        "_ZN11MenuManager13s_swipeActionE": {
+          "got_slot": "0x675c28"
+        },
+        "_ZN11MenuManager14s_screenHeightE": {
+          "got_slot": "0x675720"
+        },
+        "_ZN11MenuManager16s_waitForReleaseE": {
+          "got_slot": "0x6746e4"
         }
       },
       "local_rodata": {
@@ -64582,7 +64601,6 @@
         "sha256": "46b8ac889700b4c19856a64a6c8f42b50b1d63f4d960fe90374e31c18266d08c"
       },
       "extra_definitions": [
-        "_ZN11MenuManager6updateEP12StateMachine",
         "_ZTV11MenuManager",
         "_ZTV8MyMenuFX"
       ],
@@ -64606,27 +64624,6 @@
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         }
-      },
-      "open_extras": {
-        "_ZN11MenuManager6updateEP12StateMachine": [
-          ".rodata._ZL27optionGameSettingsStateName",
-          "_ZN10MenuWidget11GetListenerEv",
-          "_ZN11MenuManager25s_cheatActivationSequenceE",
-          "_ZN11MenuManager7initMapEv",
-          "_ZN15TouchScreenBase17s_touchScreenBaseE",
-          "_ZN15TouchScreenBase5clearEv",
-          "_ZN3Map15getGMapInstanceEv",
-          "_ZN5Menus18OptionGameSettings7RefreshEv",
-          "_ZN7Widgets6Arrows14SetCurrentPageEb",
-          "_ZNK12StateMachine12getTimeStampEv",
-          "_ZNK15TouchScreenBase14getTouchIDListEPlj",
-          "_ZNK7Widgets8Tutorial15IsCursorPressedEv",
-          "__aeabi_dadd",
-          "__aeabi_fdiv",
-          "__aeabi_fmul",
-          "__aeabi_i2f",
-          "gTempCursorID"
-        ]
       }
     },
     "tu-animator-tree": {

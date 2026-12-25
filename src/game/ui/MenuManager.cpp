@@ -1586,6 +1586,7 @@ public:
     bool isClearingFocus() const;
     MyMenuFX* getMenuFX();
     int getDepth() const;
+    int getTouchCount() const { return touchCount; }
     int isInGameMenu() const;
     int consumedCursors() const;
     void consumeCursor();
@@ -2711,9 +2712,8 @@ glitch::io::CGlfReadFile* fs_open_func(const char* name, const char*)
 // last, in reverse, so that .bss starts with their statics in retail order.
 MenuState* MenuManager::getState(const char* name) const { return menuFX->GetState(name); }
 
-// NONMATCHING, uncredited (open extra; 16 bytes differ, same size). It has to be here: it is the
-// only function that places s_cheatActivationZonesReference at its retail offset in .bss. See
-// nonmatching/ui/MenuManagerBssBlock.md.
+// It has to be in this file: it is the only function that places s_cheatActivationZonesReference
+// at its retail offset in .bss.
 void MenuManager::update(StateMachine* machine)
 {
     if (s_screenWidth != Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth()
@@ -2733,7 +2733,7 @@ void MenuManager::update(StateMachine* machine)
             cursors[i].pressed = 0;
 
         long ids[MAX_TOUCHES];
-        int count = touch->getTouchIDList(ids, MAX_TOUCHES);
+        unsigned int count = touch->getTouchIDList(ids, MAX_TOUCHES);
         if (isCheatsUnlockAllowed() && !cheatsUnlocked && count != 0) {
             const float width = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth();
             const float height = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getHeight();
@@ -2763,9 +2763,9 @@ void MenuManager::update(StateMachine* machine)
             }
         }
 
-        for (unsigned int i = 0; i < static_cast<unsigned int>(count); ++i) {
+        for (unsigned int i = 0; i < count; ++i) {
             int slot;
-            for (slot = 0; slot < touchCount; ++slot) {
+            for (slot = 0; slot < getTouchCount(); ++slot) {
                 if (touchIds[slot] == -1 || touchIds[slot] == ids[i])
                     break;
             }
@@ -2792,11 +2792,10 @@ void MenuManager::update(StateMachine* machine)
             }
         }
 
-        // Retail keeps both calls; their results are unused.
-        Application::GetInstance();
-        Application::GetInstance();
-        const unsigned int pressedCount = count;
-        if (pressedCount == 0) {
+        // Retail keeps only the two calls; the sizes are unused.
+        const int width = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth();
+        const int height = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getHeight();
+        if (count == 0) {
             if (s_swipeAction)
                 s_swipeAction = false;
             if (s_swipeCycles > 0 && s_swipeCycles < 30
@@ -2814,7 +2813,7 @@ void MenuManager::update(StateMachine* machine)
                 }
             }
             resetSwipe();
-        } else if (pressedCount > 1) {
+        } else if (count > 1) {
             if (s_swipeAction)
                 s_swipeAction = false;
             resetSwipe();

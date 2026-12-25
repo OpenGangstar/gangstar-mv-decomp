@@ -1,4 +1,17 @@
-# MenuManager.cpp and its anchored .bss block (0xaa7f3c, 0xaac B)
+# MenuManager::update and the anchored .bss block (0xaa7f3c, 0xaac B)
+
+Update 2026-12-25 (r29-w3): `MenuManager::update` matched, 1628 bytes, at its place in `src/game/ui/MenuManager.cpp`. It is selected now (87 selected
+functions exact) and the `open_extras` entry is gone. Attempts 8 to 11 in this round, 11 in total. The text further down describes the state before.
+
+8. `unsigned int count` with `i < count`, `count == 0` and `count > 1` (the older form 4): the loop preheader is exact, only `cmp r2, r8; bhi` is reversed.
+   The bound is a PHI that the PRE pass makes in the preheader. It gets the fifth name from the list of released SSA names, and that is 118, the
+   dead copy of `touchCount` in the slot search. The incremented index is 173, so the operands are exchanged.
+9. `getTouchCount()` as an inline member in the slot search. The dead copy now has a number from the inliner (338), the bound is right. But
+   `touchIds[slot] == ids[i]` is reversed, because the header copy of `ids[i]` gets 103 in place of 201.
+10. Form 8 with the state name as a string literal: the same bytes as form 8, because `s_cheatActivationSequence` keeps the second memory partition.
+11. Form 9, and the two `GetInstance` calls after the loop are the rest of an unused width and height
+    (`...->getViewPort().getWidth()` and `getHeight()`), as at the start of the function. Their dead loads release more names, `ids[i]` gets 213
+    and the bound 350: exact.
 
 `src/game/ui/MenuManager.cpp` (unit `tu-menu-manager`) is the complete translation unit for this block.
 Only `MenuManager::update` in it does not match. The unit compiles it as an uncredited open extra
