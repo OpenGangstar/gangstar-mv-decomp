@@ -1,5 +1,25 @@
 # PhysicAttributes::UpdateDynamicCollisions (`_ZN16PhysicAttributes23UpdateDynamicCollisionsEv`, 0x2b0910, 416 B)
 
+## Update 2026-12-26: matched
+
+`PhysicAttributes::UpdateDynamicCollisions` (0x2b0910, 416 bytes) is exact in the linked `tu-physic-attributes` unit. The source is attempt 24 unchanged; no attempt was used
+in round 41 (25 in total).
+
+**Why `GetNextRandomPos` changed.** When GCC builds SSA form it inserts the PHI nodes in the order of a hash table that is indexed by the declaration number (`DECL_UID`) modulo a prime. For
+`GetNextRandomPos` the prime is 509 (267 declarations). In its second loop `wrapped`, `chosen` and `i` have consecutive numbers. The order of the PHIs of `wrapped` and `i` decides which of the two
+is set first at the loop entry, and retail has `wrapped` first. That order is lost only when the number of `i` modulo 509 is 0 or 1, because `i` then moves to the start of the table and `wrapped` stays at its end.
+
+| Source | Number of `i` | modulo 509 | `GetNextRandomPos` |
+|---|---|---|---|
+| before this match | 14035 | 292 | exact |
+| attempt 24 | 14252 | 0 | 4 bytes different |
+| attempt 24 with `empty()` | 14264 | 12 | exact |
+
+The landed file declares STLport's `bool empty() const` in the vector class view, next to the other members that this function needs. It is not called. Any other change of the number of declarations in
+front of `GetNextRandomPos` by two or more would do the same. If a later change of the file moves the `movs r5, #0` at +0xd8 again, look at this number first (`-fdump-tree-ssa-uid`).
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 Status: nonmatching after 6 attempts (round 6, worker audio). Unit `physic-attributes-update-dynamic-collisions`, GOT generic mode (got-tools-v2).
 
 Best result: sizes equal at 416 B, 76 non-reloc diffs.
