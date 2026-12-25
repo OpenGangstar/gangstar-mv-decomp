@@ -37,3 +37,30 @@ enough (1160 against 1175). So look for a form in which more values start or end
 into `areas`. No such form is known yet, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): `nonmatching/rendering/RetroEffectDraw2d.cpp` in today's `tu-retro-effect`: 608/592, 388 differing bytes. The unit's flags were used, not the saved form's `-finline-limit=60`.
+
+## Round 29 (r29-w8): two attempts, eight in total
+
+| Form | Size | Result |
+| --- | --- | --- |
+| `const rect<float> areas[3] = { rect(...), ... }` | 588 | the twelve float stores now ascend by offset, as in retail; registers as before |
+| the same, four `int` locals and the destination rectangle built after `if (i < 2) continue;` | 564 | driver in r7 as in retail, but the loop is unrolled completely |
+
+The first form is the saved source now. It must be built with `-finline-limit=60`, like the earlier one.
+
+Causes confirmed from the dumps:
+
+- Three assignments copy each temporary rectangle member by member from the last to the first (`optimized` dump: `areas[0].LowerRightCorner.Y`
+  first). Retail stores in ascending order, which the array initializer gives because the constructors work in place.
+- The destination rectangle has to be stored before the test. Without a store in the loop header, the first iteration is threaded away,
+  the loop runs once, and `cunroll` removes it.
+- Allocation. The dumped priority is the memory cost divided by the number of remaining conflicts plus one. The driver has 12928/11, the
+  address of `areas` 13920/9. The section of round 21 asks for more values that live across the stores into `areas`. That cannot work alone,
+  because the driver lives there too and gets the same extra conflicts. The driver needs a higher cost. Its cost is 9280 plus
+  16 times the scaled frequency of the drawing block (228 here, with 52.5% for `i == 2`). With equal conflicts the
+  frequency has to be above 290, that is, more than 67% for the drawing path. The test now combines "opcode positive" (27% for the
+  skip) with the call heuristic (71%). In the second form an inlined constructor stands between the test and the first call, so the call heuristic
+  does not apply, the drawing path gets 73%, and the driver does get r7.
+
+Next step: a form that stores the destination rectangle before the test and still has an inlined function with a remaining
+statement between the test and the first `Application::GetInstance()`. No natural form of that kind is known yet.
+The thunk 0x2bd2b4 stays blocked by this function.

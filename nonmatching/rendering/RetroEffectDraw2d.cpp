@@ -423,10 +423,11 @@ void RetroEffect::draw2d() const
             { bands[1], bands[2], bands[2], bands[1] },
         };
         const int band = static_cast<int>(static_cast<float>(height) * (gTopBottomRatio / 100.0f));
-        glitch::core::rect<float> areas[3];
-        areas[0] = glitch::core::rect<float>(0.0f, 0.0f, width, band);
-        areas[1] = glitch::core::rect<float>(0.0f, band, width, height - band);
-        areas[2] = glitch::core::rect<float>(0.0f, height - band, width, height);
+        const glitch::core::rect<float> areas[3] = {
+            glitch::core::rect<float>(0.0f, 0.0f, width, band),
+            glitch::core::rect<float>(0.0f, band, width, height - band),
+            glitch::core::rect<float>(0.0f, height - band, width, height),
+        };
 
         driver->setMaterial(material);
         for (int i = 0; i < 3; ++i) {
