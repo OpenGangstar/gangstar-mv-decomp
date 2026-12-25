@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 24e2f3ab..ca6621fa 100644
+index 5f86cbd7..6183d53d 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -693,6 +693,36 @@ struct b2XForm {
@@ -115,7 +115,7 @@ index 24e2f3ab..ca6621fa 100644
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -4217,6 +4286,147 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -4327,6 +4396,151 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
@@ -131,7 +131,7 @@ index 24e2f3ab..ca6621fa 100644
 +
 +// Reads edge `edge` of a cliff triangle; false when the triangle behind it is part of a cliff too.
 +static inline bool getCliffEdge(const int& edge, const vector3df& first, const vector3df& second,
-+                                const vector3df& third, int corner, unsigned short face,
++                                const vector3df& third, const int& corner, const unsigned short& face,
 +                                vector3df& direction, b2Vec2& pointA, b2Vec2& pointB)
 +{
 +    switch (edge) {
@@ -159,22 +159,23 @@ index 24e2f3ab..ca6621fa 100644
 +void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
 +{
 +    const int count = s_cliffVertexKeyMap[vertex * 2 + 1];
-+    const unsigned short start = s_cliffVertexKeyMap[vertex * 2];
++    const int start = s_cliffVertexKeyMap[vertex * 2];
 +    if (count == 0)
 +        return;
 +    vector3df first, second, third, direction;
 +    b2Vec2 pointA, pointB;
 +
 +    for (int t = 0; t < count; ++t) {
-+        const unsigned short triangle = s_cliffTriMap[start + t];
-+        if (triangle == 0xffff)
++        if (s_cliffTriMap[start + t] == 0xffff)
 +            continue;
++        const unsigned short triangle = s_cliffTriMap[start + t];
 +
-+        int corner;
-+        for (corner = 0; corner < 3; ++corner) {
-+            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle + corner] == vertex)
++        int k;
++        for (k = 0; k < 3; ++k) {
++            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle + k] == vertex)
 +                break;
 +        }
++        const int corner = k;
 +
 +        first = cornerPosition(MATERIAL_TYPE_CLIFF, triangle, corner);
 +        second = packedVertex(MATERIAL_TYPE_CLIFF, (corner + 1) % 3 + triangle);
@@ -186,7 +187,8 @@ index 24e2f3ab..ca6621fa 100644
 +            continue;
 +        if (m_body) {
 +            const b2Vec2 velocity = m_body->GetLinearVelocity();
-+            if (normal.dotProduct(vector3df(velocity.x, velocity.y, 0.0f)) > 0.0f)
++            const float velocityY = velocity.y;
++            if (normal.dotProduct(vector3df(velocity.x, velocityY, 0.0f)) > 0.0f)
 +                continue;
 +        }
 +
@@ -199,7 +201,8 @@ index 24e2f3ab..ca6621fa 100644
 +            bool found = false;
 +            for (int i = 0; i < m_infoCount; ++i) {
 +                const PhysicInfo* const info = &m_infos[i];
-+                for (int b = 0; b < 12; ++b) {
++                int b = 0;
++                do {
 +                    const b2Body* body = info->bodies[b];
 +                    if (!body)
 +                        break;
@@ -208,7 +211,7 @@ index 24e2f3ab..ca6621fa 100644
 +                        found = true;
 +                        break;
 +                    }
-+                }
++                } while (++b < 12);
 +                if (found)
 +                    break;
 +            }
@@ -219,14 +222,15 @@ index 24e2f3ab..ca6621fa 100644
 +            PhysicInfo* const infos = m_infos;
 +            direction = vector3df(-direction.Y, direction.X, 0.0f);
 +            direction.normalize();
-+            const b2Vec2 delta(pointB.x - pointA.x, pointB.y - pointA.y);
++            const float deltaX = pointB.x - pointA.x;
++            const float deltaY = pointB.y - pointA.y;
 +            const float width = m_infoCount > 1 ? 300.0f : 200.0f;
-+            if ((delta.x * delta.x + delta.y * delta.y) / 10000.0f > 0.0004f) {
++            if ((deltaX * deltaX + deltaY * deltaY) / 10000.0f > 0.0004f) {
 +                PhysicInfo& info = infos[slot];
 +                if (normal.dotProduct(direction) > 0.0f) {
 +
 +                    b2BodyDef definition;
-+                    definition.position = position;
++                    definition.position = b2Vec2(pointA.x / 100.0f, pointA.y / 100.0f);
 +                    const float minimum = minReference(minReference(second.Z, first.Z), third.Z);
 +                    const float maximum = maxReference(third.Z, maxReference(first.Z, second.Z));
 +                    definition.userData = new (PHYSIC_ATTRIBUTES_FILE, 3508, 0)
@@ -236,9 +240,9 @@ index 24e2f3ab..ca6621fa 100644
 +                    b2PolygonDef shape;
 +                    shape.vertices[0].Set(0.0f, 0.0f);
 +                    shape.vertices[1].Set(width * -direction.X / 100.0f, width * -direction.Y / 100.0f);
-+                    shape.vertices[2].Set((delta.x - width * direction.X) / 100.0f,
-+                                               (delta.y - width * direction.Y) / 100.0f);
-+                    shape.vertices[3].Set(delta.x / 100.0f, delta.y / 100.0f);
++                    shape.vertices[2].Set(((pointB.x - pointA.x) - width * direction.X) / 100.0f,
++                                               ((pointB.y - pointA.y) - width * direction.Y) / 100.0f);
++                    shape.vertices[3].Set((pointB.x - pointA.x) / 100.0f, (pointB.y - pointA.y) / 100.0f);
 +                    shape.vertexCount = 4;
 +                    shape.density = 1.0f;
 +                    shape.filter.categoryBits = 0;
