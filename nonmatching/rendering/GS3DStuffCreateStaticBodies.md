@@ -186,3 +186,32 @@ Consequences:
 - Of the known estimates (10, 28, 29, 39, 61 percent) only two combinations lie in the range of 800 to 1200: 10 percent alone (1000), and 28, 29 and 39 together (920).
 
 Next step: none with a natural form. Before another attempt, look for a source of the order 0.0f in r5, GOT pointer in r6 and `body` in r7, which no form has had and which does not depend on the frequency.
+
+## Round 36 (2026-12-25, r36-w6): attempts 17 and 18, 18 in total, parked
+
+`GS3DStuffCreateStaticBodies.patch` (attempt 4) still applies and was rebuilt unchanged with dumps (1456 bytes, 673 differing). Attempt 18 is kept next to it as
+`GS3DStuffCreateStaticBodies-attempt18.patch`: more bytes differ because parts of the code are shifted by four bytes, but more instructions agree.
+
+| Attempt | Form | Size | Differing bytes | Lines | `count == 4` |
+|---|---|---|---|---|---|
+| 4 (saved) | | 1456 | 673 | 271 | 1990 |
+| 17 | the body of `count == 4` in a static function with one caller. It is above `max-inline-insns-auto` and is inlined after the branch estimates | 1456 | 664 | 265 | 1990 |
+| 18 | attempt 4 with `FunctionScope scope;` (empty destructor), `return body;` inside the arm and `return 0;` at the end | 1456 | 811 | 219 | 1371 |
+
+- Attempt 18 removes the early return estimate, so 28 and 29 percent give 13.7. The frame is then 260 bytes as in retail, most stack slots agree, and `data` has a high register (r9, retail fp). The address of `turn` is still in fp, where retail
+  spills it. Its priority is 784, against 649 for `data`.
+- Attempt 17 gives 1990 again, because the edge from the test straight to the return keeps its estimate, whatever the arm contains.
+
+**The order 0.0f, GOT pointer, body is now explained.** The allocator colours these values by their weighted reference count, the highest first, starting with r5:
+
+| Value | Attempt 4 (1990) | Attempt 18 (1371) |
+|---|---:|---:|
+| `body` | 5274 | 4253 |
+| 0.0f | 4581 | 3155 |
+| GOT pointer | 4435 | 4299 |
+
+Retail's order (0.0f, GOT pointer, `body`) needs 0.0f above the GOT pointer, which takes a frequency of at least about 1900 for `count == 4`. So the arm should stay at 1990, and the estimate of round 34 (800 to 1200) is not
+the answer. `body` must lose at least 840 of its references. The use in the return counts 1000 and the initial 0 counts 801, so in retail the returned value is probably a variable of its own that ends up in the same register. The address of
+`turn` then has to become less important in another way than through the frequency of the arm.
+
+Next: attempt 4 with a return value that stays a separate variable until the allocation, and fewer references to the address of `turn`.

@@ -327,3 +327,18 @@ What still differs in attempt 28:
 Next step: keep attempt 28 with a limit of about 170 and look at the SSA versions of `b`, `c` and `point` in dom1, since they decide the order of the corner comparisons and, through the register
 numbers, probably the rest. The versions change with every temporary of the inlined helpers, so check `transformVect`, `crossProduct`, `getLength` and `operator==` against views that are proven in other
 units before the function's own statements are varied again.
+
+## Round 36 (2026-12-25, r36-w6): nothing new compiled, 28 attempts in total, parked
+
+Form 28 was rebuilt unchanged with dumps: 4800 of 4840 bytes. 81 percent of the instructions agree exactly, 86 percent without the stack offsets and 94 percent without the register names.
+
+- **The 40 missing bytes have no cause of their own.** They are one `continue` block (retail 0x4c2 to 0x4ce) and the end of the second `push_back` (retail 0x1238 to 0x1258). Ours merges both with equal code elsewhere, because the
+  registers happen to agree. This follows from the reload registers, which are one step off from retail 0xb8 on.
+- In the loop over the angles retail keeps the address of `lengths` at sp+52 and a separate copy of the index at sp+0. Ours has the address in r5 and spills another value.
+- **The operand order of the comparisons comes from the reuse of SSA names.** `b` and `c` are split into scalars in the late SRA pass (073). Their names in the loop header, the latch and the exit come from the list of released names, the last
+  released first. They are handed out in the order b.Z, b.Y, b.X, c.Z, c.Y, c.X. A comparison puts the lower name first. In form 28 b.Z, b.Y and c.X get low names in the header. Retail's comparisons need a low name for b.X and high ones (above those of
+  `r`, 1113 to 1139) for the other five.
+- The low names were released by the loop header copying pass (070): the PHIs of the j loop for the three indices, the three parts of `d`, and j itself. A shift of the list by any number of names does not give retail's pattern, so the number or
+  the order of the PHIs in that loop header must differ.
+
+Next: a form in which other variables, or `d` in another way, pass through the header of the j loop. No such form is suggested by the listing, so no attempt was used. The limit 186 was not questioned again.
