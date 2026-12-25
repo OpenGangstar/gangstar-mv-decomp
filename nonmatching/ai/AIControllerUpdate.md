@@ -101,3 +101,10 @@ the end of the outer loop. Retail should lie between 121 and 164 for that block.
 leaving loop (`next != current`, 85% now) would have to be between about 50% and 67%.
 
 Next step: find a natural form for point 2 in that window first, then the copy loop.
+
+## Round 32 (2026-12-25, r32-w6): no new attempt, 14 in total, parked
+
+Form 8 was rebuilt unchanged with dumps (780 / 782, 172 bytes differ). The block before the last search loop has frequency 96 and the branch `next != current` 85%, as
+noted above. No form with a reason for another estimate was found, so nothing was compiled. One technique that is new and not tried here: a condition written
+as two separate tests (`if (x) ... if (!x) ...`) is threaded to the same code but changes the block frequencies (see
+`docs/matches/CarSounds-UpdateOnEngineSounds-research.md`).

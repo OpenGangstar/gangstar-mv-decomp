@@ -96,3 +96,12 @@ Limits that follow, with x = chance per round that a hit leaves the loop and q =
 - With x that small, the frame needs a + c of at least 0.97 instead of 0.875 (a, c as in round 29). A higher hit estimate is therefore not the answer.
 - What is left is a higher estimate for `previousFrame == 0` and `frame == 0` (61% for both, or 73% for the first alone), or a joined
   "entered the window" flag whose own test has at least 73%. No natural source for either was found.
+
+## Round 32 (2026-12-25, r32-w6): no new attempt, 9 in total, parked
+
+Calculated and rejected, all with the sums of round 29:
+
+- A joined "entered the window" flag: its own test has 50%, so a + c is about 0.75 to 0.8.
+- An inline test with early `return false` gives `previousFrame == 0` and `frame == 0` the 61% that round 30 asked for. But the result is a flag again, and
+  jump threading then sends the hits out of the loop as in attempt 8.
+- `!play` in the loop condition: the end of the loop becomes too rare (about 0.69).
