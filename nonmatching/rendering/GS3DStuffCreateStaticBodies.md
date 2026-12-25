@@ -100,3 +100,30 @@ Next: find a form in which the circle arm uses that address less or in which `co
 
 `GS3DStuffCreateStaticBodies.patch` still applies to the unit except for the hunk that removes `noinline` from `CollisionBodyDef()`,
 where the constructor is already changed in the unit.
+
+## Round 33 (2026-12-25, r33-w7): 3 attempts used, 13 in total, parked
+
+The kept form is still attempt 4. Its call targets agree with retail (62 of 62). The only clone is the empty vector constructor at 0x2914c4.
+
+| Attempt | Form | Size | Differing bytes | Polygon arm |
+|---|---|---|---|---|
+| 11 | named pointer for the two `strstr` calls | 1440 | 704 | 298 |
+| 12 | a `b2ShapeType` variable, set by the name tests and tested again by both arms | 1448 | 664 | 194 |
+| 13 | attempt 10 rebuilt unchanged, only to read its dumps | 1464 | 749 | 537 |
+
+Attempt 11 was a mistake: it repeats the form of attempt 6 and gives the same size and count. Attempt 13 brought no new form, but rebuilding a
+form that is not the saved one counts. The byte count of attempt 12 is not an improvement, because its size is further from retail. In both 11 and 12 the
+address of `turn` takes sl and the address of `corner` is spilled, which is the wrong way round.
+
+From the dumps:
+
+- Part of the weight of the `turn` address does not come from the arms at all. The end of the `corners` constructor loop is the same address
+  (frame - 120). Partial redundancy elimination joins the two, and copy propagation then replaces the loop's own bound (reg 133 in attempt 10) by the shared
+  register (reg 503). So the compare in the loop, with a frequency of 7960, counts for it.
+- A linear estimate from attempts 4 and 6 leaves a cost of about 11400 for that register with both arms at zero, while `data` costs 9592 in total. If the
+  estimate holds, no arm frequency can put `turn` behind `data`. This is an estimate, not a measurement.
+- Retail spills the address before the loop (`str r1, [sp, #24]`) and copies it to r2 for the compare. This fits either a separate
+  register for the bound or a different choice for the loop region.
+
+Next: look for a form of the `corners` array or its constructor whose loop bound is not the address of `turn` at the time of the partial
+redundancy elimination, for example a different object behind the array. Do not vary the circle test again on its own.
