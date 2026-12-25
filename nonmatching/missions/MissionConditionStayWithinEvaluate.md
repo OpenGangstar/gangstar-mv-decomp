@@ -28,3 +28,14 @@ Allocation order in the ira dump: the position pointers (priorities 1546 and 139
 dx (870) sl and dy (803) r9, and `elapsed` (500, cost 12000) comes near the end and gets fp. In retail `elapsed` has
 r8, so it was allocated before all of them. Its priority would have to be about three times as high. The five forms
 in this note do not change it. There is no proposal.
+
+## Round 29 (r29-w3, 2026-12-25): attempt 6 of 6
+
+The saved form needs `-fstack-protector`, which `tu-mission-condition-stay-within` does not have (492 bytes without it, 560 with it).
+
+6. One `vector3df offset` set in both arms, with one shared `getLengthSQ()`: 584 bytes. The z difference then needs a high register,
+   and retail has it in r6. So retail has the whole calculation in both arms, and only the jump pass after reload joins the ends.
+
+Numbers for the next idea: `elapsed` costs 12000 and conflicts with 23 other values that are left when spill candidates are chosen, priority 500. It is pushed
+before the values at 574 (seconds) and 626 (minutes). To pass them and the first distance values (632) it needs a conflict count of 18 or less, or a
+cost of about 15200. Attempts: 6 in total, 1 in this round.

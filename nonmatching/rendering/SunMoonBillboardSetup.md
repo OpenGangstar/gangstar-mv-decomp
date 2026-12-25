@@ -53,3 +53,19 @@ sched2 table the X store has priority 143, while Y, Z and `mov sl, r2` have 144.
 behind the stores. No declaration or source form was found that gives both. There is no proposal.
 
 Free recheck 2026-12-25 (not counted): the body already in the unit in today's `tu-custom-sky-box-scene-node`: 324/324 bytes, 19 differing bytes.
+
+## Return visit 2026-12-25 (r29-w3): narrower cause, no new form (attempts so far: 6)
+
+The priorities come out right if each vector store has a dependence on a dimension store (output dependence, cost 0, so
+priority 144). The order Y, Z, X, `mov sl, r2` then follows from the number of forward dependences (X, Y and Z would
+have more than `mov sl, r2`), with the source order as the last tie break. Our dump has no such dependences: both
+temporaries are known declarations (MEM_EXPR), so the alias check separates them. In retail one of them was probably
+written through a pointer that GCC did not turn back into the declaration. This is an inference from the dump, not
+proved. Plain constructors always fold, and no natural source form that prevents it was found.
+
+Proposal, not compiled (the function was already parked when this was found): `RenderFX::ForceTexturesToVRAM` matched the
+same day with the same symptom. There one object is built with placement new in a plain word array. Here the
+`dimension2d` temporary would be the one: `unsigned int storage[2]; new (storage) dimension2d<float>(1024.0f, 1024.0f)`.
+Its `Height` store goes through a register, so it may overlap X (`sp`) and Y and Z (register), and its `Width` store
+(`sp`) may overlap Y and Z but not X. This gives X the priority 144 that retail needs. See
+`docs/matches/RenderFX-ForceTexturesToVRAM-research.md`.

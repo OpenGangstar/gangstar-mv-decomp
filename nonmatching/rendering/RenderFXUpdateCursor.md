@@ -2,7 +2,9 @@
 
 - Symbol: `_ZN8RenderFX12UpdateCursorERNS_6CursorEi`, retail 0x3b403c, 2392 bytes.
 - Source: [RenderFXUpdateCursor.cpp](RenderFXUpdateCursor.cpp), a fragment for `src/game/rendering/menufx.cpp`.
-- Attempts: 6 of 6. This source is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
+- Attempts: 12 (6 in the first visit, 6 on 2026-12-25). Parked. The best form is attempt 10, saved as
+  [RenderFXUpdateCursor-attempt10.patch](RenderFXUpdateCursor-attempt10.patch) against today's `menufx.cpp`.
+- The fragment is form 6: 2428 bytes, `non_reloc_diff=1822` (`tryunit --measure`). Most of that
   count comes from block placement; the operations and the calls follow retail.
 
 Class changes the fragment needs in menufx.cpp:
@@ -41,3 +43,42 @@ Open:
 - The stack slots of x and y are swapped.
 - Retail places the pressed arm's `ResetFocus` inline and lets the last arm jump to it; GCC keeps the last arm's copy here.
 - Form 3 is the only one that places the roll-over and drag-out events at the end, as retail does.
+
+## Update 2026-12-25 (r29-w3): attempts 7 to 12, parked
+
+The measure below is a listing diff that aligns equal instructions, so it is not comparable with the
+`non_reloc_diff` column above. "Differing" counts listing lines, "equal" counts aligned equal instructions.
+
+| # | Change | Size | Differing | Equal |
+| --- | --- | ---: | ---: | ---: |
+| 7 | One `smart_ptr` built from a pointer ternary, hover test accumulated in one bool | 2408 | 927 | 501 |
+| 8 | `character` derives from a real polymorphic `ref_counted`, two constructors in the ternary, split guard, `bool active` in the press arm | 2408 | 1207 | 390 |
+| 9 | As 8 with one joined guard, `released = true; if (lastButtons == 0) released = false;` | 2424 | 993 | 459 |
+| 10 | Three `const bool` flag expressions, guard in two statements, `float y, x;` | 2412 | 837 | 513 |
+| 11 | As 10 with the flags set in one `if (!cursor.buttons)` | 2424 | 905 | 468 |
+| 12 | As 11 with an inline `isEnabled()` accessor in the first guard | 2416 | 954 | 486 |
+
+Causes confirmed from the dumps (none is proved by a match):
+
+- **Two copies of `target`.** With a view where `character` does not derive from `ref_counted`, the cast on the
+  null edge folds to constant 0 and two copies stay. With a real base class ({vptr, reference count at +4, proxy at
+  +8}) GCC keeps the conversion as an address of the base, copy propagation removes the second copy, and `target`
+  has one stack slot (sp+16) as in retail. Keep this base class in later forms.
+- **Slots of x and y.** Attempts 11 and 12, which declare `float y, x;` and assign x first, have the retail
+  slots (x at sp+20, y at sp+24). Attempt 10 has the same declarations but y is still at sp+28.
+- **Press arm.** The null test of `hit` must be near 50 percent. `bool active = hit.get() != 0;` followed by
+  `if (inputBehavior & 1) active = true;` gives that.
+
+Still different: the block order after the guard, the registers of `this` (r9 in retail) and of the index offset
+(fp), and the flags. Retail sets the flags with branches in the buttons-down arm and copies the `inputBehavior & 4`
+test into both arms. It places the cold blocks 0x1d0, 0x1d6 and 0x1dc before the buttons-down arm. Attempt 10
+computes the flags without branches, so its lower count is not evidence for its flag source.
+
+A simulation of the block reordering pass on the dumps gives nearly the whole retail order when the frequency after
+the guard is about 1000 to 1250, the press, move-x and zero-buttons tests lean 71 percent to one side, and the second
+copy of the `inputBehavior & 4` test exists before the pass. With all of these tests at 50 percent no frequency
+gives that order. The simulation is only a guide.
+
+Next: find source that creates the second `inputBehavior & 4` test before block reordering (for example the
+`target` choice written in both arms, or a threaded flag), then check the estimates of the three tests. Do not
+compile the forms in the tables again.

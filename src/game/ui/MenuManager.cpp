@@ -21,6 +21,10 @@ typedef __builtin_va_list va_list;
 
 extern "C" int sprintf(char* destination, const char* format, ...);
 extern "C" int strcmp(const char* left, const char* right);
+extern "C" char* strcpy(char* destination, const char* source);
+struct FILE_;
+extern "C" FILE_* fopen(const char* path, const char* mode);
+extern "C" int fclose(FILE_* file);
 extern "C" void* memset(void*, int, __SIZE_TYPE__);
 extern "C" __SIZE_TYPE__ strlen(const char* text);
 extern "C" const char* strstr(const char* text, const char* pattern);
@@ -556,6 +560,38 @@ public:
     virtual void slot6();
     virtual void slot7();
     virtual bool get_member(const tu_string& name, as_value* value); // +32
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual int get_play_state() const; // +152
+
+    bool get_visible() const { return visible; }
 
     void set_visible(bool value) { visible = value; }
 
@@ -574,6 +610,7 @@ struct weak_proxy {
         if (pointer)
             free_internal(pointer, 0);
     }
+    void add_ref() { ++refCount; }
     void drop_ref()
     {
         if (--refCount == 0)
@@ -581,21 +618,42 @@ struct weak_proxy {
     }
 };
 
-// As in menufx.cpp: a dead object drops the proxy and reads as null.
+template <class T> class smart_ptr {
+public:
+    void operator=(T* value)
+    {
+        if (value != m_ptr) {
+            if (m_ptr)
+                m_ptr->drop_ref();
+            m_ptr = value;
+            if (m_ptr)
+                m_ptr->add_ref();
+        }
+    }
+    T* operator->() const { return m_ptr; }
+
+private:
+    T* m_ptr;
+};
+
+// A dead object drops the proxy and reads as null.
 template <class T> struct weak_ptr {
+    void check_proxy()
+    {
+        if (m_ptr) {
+            if (!m_proxy->alive) {
+                m_proxy = 0;
+                m_ptr = 0;
+            }
+        }
+    }
     T* get_ptr()
     {
-        T* result = m_ptr;
-        if (result && __builtin_expect(!m_proxy->alive, 0)) {
-            m_proxy->drop_ref();
-            m_proxy = 0;
-            m_ptr = 0;
-            result = 0;
-        }
-        return result;
+        check_proxy();
+        return m_ptr;
     }
 
-    weak_proxy* m_proxy;
+    smart_ptr<weak_proxy> m_proxy;
     T* m_ptr;
 };
 
@@ -741,6 +799,7 @@ struct CarRental {
 class StringManager {
 public:
     const char* getString(int id) const;
+    const char* getFontName() const;
 
     static const char* LANGUAGES[];
 
@@ -941,9 +1000,11 @@ public:
     virtual void UpdateLocalization(); // +24
     bool IsVisible() const;
     MenuWidgetListener* GetListener();
+    gameswf::character* character() const { return m_character; }
 
 private:
-    unsigned char unknown4[16];
+    gameswf::character* m_character; // +4
+    unsigned char unknown8[12];
 };
 
 // Class sizes are the retail allocation sizes.
@@ -1525,6 +1586,7 @@ public:
     bool isClearingFocus() const;
     MyMenuFX* getMenuFX();
     int getDepth() const;
+    int getTouchCount() const { return touchCount; }
     int isInGameMenu() const;
     int consumedCursors() const;
     void consumeCursor();
@@ -1578,7 +1640,7 @@ public:
 
     MenuWidget* getWidgetByIndex(int index) const
     {
-        return index < widgets.size() ? widgets.m_buffer[index] : 0;
+        return index >= 0 && index < widgets.size() ? widgets.m_buffer[index] : 0;
     }
 
     friend void chapterIntroEndCallback(const gameswf::fn_call&);
@@ -2009,6 +2071,83 @@ void MenuManager::topSetVisible(bool visible)
         menuFX->GetCurrentState()->getCharacter()->set_visible(visible);
 }
 
+class FileSystemBase {
+public:
+    static FileSystemBase* s_fileSystemBase;
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual const char* getResourcesPath();   // slot 3
+};
+
+// The glyph provider's option byte, reached through the movie root's player.
+struct GlyphProviderView {
+    unsigned char unknown0[8];
+    bool option;                              // +8
+};
+
+struct GlyphContextView {
+    unsigned char unknown0[12];
+    GlyphProviderView* provider;              // +12
+};
+
+struct GlyphPlayerView {
+    unsigned char unknown0[172];
+    GlyphContextView* context;                // +172
+};
+
+struct RootPlayerView {
+    unsigned char unknown0[200];
+    gameswf::weak_ptr<GlyphPlayerView> player; // +200
+};
+
+static const char requestedFontFormat[]
+    __attribute__((section(".rodata._ZL19requestedFontFormat"))) = "%s%s.ttf";
+static const char fontAllName[]
+    __attribute__((section(".rodata._ZL11fontAllName"))) = "fontall";
+static const char fontAllPath[]
+    __attribute__((section(".rodata._ZL11fontAllPath"))) = "./fontall.ttf";
+static const char readBinaryMode[]
+    __attribute__((section(".rodata._ZL14readBinaryMode"))) = "rb";
+// Two names joined: the comma between them is missing in retail.
+static const char documentsFontAllPath[]
+    __attribute__((section(".rodata._ZL20documentsFontAllPath"))) = "../Documents/fontall.ttf" "../../Documents/fontall.ttf";
+static const char fontFileFormat[]
+    __attribute__((section(".rodata._ZL14fontFileFormat"))) = "%s%s";
+
+// gameswf font callback. "fontall" is the first fontall.ttf that opens; every other name is
+// the string manager's font in the resources folder.
+bool get_fontfile(const char* name, bool, bool, char* destination, int)
+{
+    char lowerName[256];
+    strcpy(lowerName, name);
+    const char* resourcesPath = FileSystemBase::s_fileSystemBase->getResourcesPath();
+    sprintf(destination, requestedFontFormat, resourcesPath, StrToLower(lowerName));
+    RootPlayerView* root = reinterpret_cast<RootPlayerView*>(
+        MenuManager::getInstance()->getMenuFX()->GetRoot());
+
+    if (strcmp(name, fontAllName) == 0) {
+        if (root)
+            root->player.get_ptr()->context->provider->option = false;
+        const char* fontAllPaths[] = {fontAllPath, documentsFontAllPath};
+        for (int i = 0; i < 2; ++i) {
+            FILE_* file = fopen(fontAllPaths[i], readBinaryMode);
+            if (file) {
+                fclose(file);
+                strcpy(destination, fontAllPaths[i]);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    if (root)
+        root->player.get_ptr()->context->provider->option = true;
+    sprintf(destination, fontFileFormat, resourcesPath,
+            Application::GetInstance()->GetStringManager()->getFontName());
+    return true;
+}
+
 const char* MenuManager::GetCurrentStateName() const
 {
     if (!menuFX->GetCurrentState())
@@ -2118,6 +2257,25 @@ void MenuManager::updateLocalization()
         setText(slot, -1, 0);
         setText(slot, previousId, 0);
     }
+}
+
+// Hides the clip of every hidden widget that has stopped on its last frame. Returns whether
+// no widget is showing.
+bool MenuManager::updateWidgetVisibility()
+{
+    bool allHidden = true;
+    for (int index = 0; index < 35; ++index) {
+        MenuWidget* widget = getWidgetByIndex(index);
+        if (widget->IsVisible()) {
+            allHidden = false;
+        } else if (widget->character()->get_visible()) {
+            if (widget->character()->get_play_state() == 1)
+                widget->character()->set_visible(false);
+            else
+                allHidden = false;
+        }
+    }
+    return allHidden;
 }
 
 // Miami enables RenderFX text buffering, skips drawing while a pending
@@ -2554,9 +2712,8 @@ glitch::io::CGlfReadFile* fs_open_func(const char* name, const char*)
 // last, in reverse, so that .bss starts with their statics in retail order.
 MenuState* MenuManager::getState(const char* name) const { return menuFX->GetState(name); }
 
-// NONMATCHING, uncredited (open extra; 16 bytes differ, same size). It has to be here: it is the
-// only function that places s_cheatActivationZonesReference at its retail offset in .bss. See
-// nonmatching/ui/MenuManagerBssBlock.md.
+// It has to be in this file: it is the only function that places s_cheatActivationZonesReference
+// at its retail offset in .bss.
 void MenuManager::update(StateMachine* machine)
 {
     if (s_screenWidth != Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth()
@@ -2576,7 +2733,7 @@ void MenuManager::update(StateMachine* machine)
             cursors[i].pressed = 0;
 
         long ids[MAX_TOUCHES];
-        int count = touch->getTouchIDList(ids, MAX_TOUCHES);
+        unsigned int count = touch->getTouchIDList(ids, MAX_TOUCHES);
         if (isCheatsUnlockAllowed() && !cheatsUnlocked && count != 0) {
             const float width = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth();
             const float height = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getHeight();
@@ -2606,9 +2763,9 @@ void MenuManager::update(StateMachine* machine)
             }
         }
 
-        for (unsigned int i = 0; i < static_cast<unsigned int>(count); ++i) {
+        for (unsigned int i = 0; i < count; ++i) {
             int slot;
-            for (slot = 0; slot < touchCount; ++slot) {
+            for (slot = 0; slot < getTouchCount(); ++slot) {
                 if (touchIds[slot] == -1 || touchIds[slot] == ids[i])
                     break;
             }
@@ -2635,11 +2792,10 @@ void MenuManager::update(StateMachine* machine)
             }
         }
 
-        // Retail keeps both calls; their results are unused.
-        Application::GetInstance();
-        Application::GetInstance();
-        const unsigned int pressedCount = count;
-        if (pressedCount == 0) {
+        // Retail keeps only the two calls; the sizes are unused.
+        const int width = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth();
+        const int height = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getHeight();
+        if (count == 0) {
             if (s_swipeAction)
                 s_swipeAction = false;
             if (s_swipeCycles > 0 && s_swipeCycles < 30
@@ -2657,7 +2813,7 @@ void MenuManager::update(StateMachine* machine)
                 }
             }
             resetSwipe();
-        } else if (pressedCount > 1) {
+        } else if (count > 1) {
             if (s_swipeAction)
                 s_swipeAction = false;
             resetSwipe();

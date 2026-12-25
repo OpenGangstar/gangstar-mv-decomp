@@ -4,17 +4,16 @@
 // CashSetColor.cpp, CashGetColor.cpp, CashAlign.cpp, HudElementStructors.cpp and
 // CashCtor.cpp, and the unintegrated legacy-b unit CashUpdate.cpp, on one class view.
 // Functions appear in retail address order.
-// Not reconstructed here yet: updateCounter, drawCash and draw2d (near matches under
-// nonmatching/ui/). The draw2d non-virtual thunk is emitted only
-// with draw2d, so it stays verified in the legacy unit cash-draw2d-thunk.
+// Not reconstructed here yet: updateCounter and drawCash (near matches under nonmatching/).
+// The file also emits the draw2d non-virtual thunk, which is still verified in the legacy
+// unit cash-draw2d-thunk.
 //
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h and src/game/ui/Cash.cpp. See src/game/world/WCH-LICENSE.txt.
 // Miami's HUD cash element starts from HUD frame 66, takes its position and three layout
 // values as arguments and uses fixed frames 65/76/77 with no icon; setColor switches to
-// the other two money palettes. draw2d, not defined in this unit, is declared first so
-// that it is Cash's key function: this file emits no vtable, and the constructors and
-// destructors reach _ZTV4Cash through the GOT.
+// the other two money palettes. draw2d is declared first, so it is Cash's key function
+// and this file emits the vtable; the constructors and destructors reach _ZTV4Cash through the GOT.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -29,7 +28,21 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
-class ASprite;
+struct FrameRect {
+    int left;
+    int right;
+};
+
+class ASprite {
+public:
+    const FrameRect* GetFrameBoundingRect(int frame) const;
+    void PaintFrame(int frame, int x, int y, int flags) const;
+
+    int GetFrameWidth(int frame) const
+    {
+        return GetFrameBoundingRect(frame)->right - GetFrameBoundingRect(frame)->left;
+    }
+};
 
 class Application {
 public:
@@ -100,7 +113,7 @@ public:
     virtual void show();
     virtual bool isVisible() const;
     virtual bool isBlinking() const;
-    virtual HudTouchRegion getTouchRegion() const;
+    virtual HudTouchRegion getTouchRegion();
     virtual void reset();
     virtual void setHand(bool hand);
     virtual void processTouch(long touch);
@@ -110,6 +123,9 @@ public:
     virtual void draw() const;
     virtual void draw2d() const;
     virtual int getDrawingLayer() const;
+
+    void setAlpha() const;
+    void resetAlpha() const;
 
 protected:
     unsigned int flags;          // +12
@@ -126,6 +142,9 @@ protected:
     unsigned char unobserved68[20];
 
 };
+
+// Side of the position on which the amount is drawn (one byte).
+enum E_CASH_ALIGN { ECA_RIGHT = 0, ECA_LEFT = 1 };
 
 class Cash : public HudElement {
 public:
@@ -146,9 +165,25 @@ public:
     void drawCash(int value, int& x, int y) const;
 
 private:
-    void align(bool left)
+    // Paints the icon and moves x past it, to the left or to the right.
+    void drawIcon(int& x, E_CASH_ALIGN side) const
     {
-        alignedLeft = left;
+        if (iconFrame != -1) {
+            if (side == ECA_LEFT) {
+                sprite->PaintFrame(iconFrame, x, positionY, 0);
+                x = sprite->GetFrameWidth(iconFrame) + (x + 1);
+            } else {
+                // Negated before the addition: retail adds left - right.
+                const int offset = -sprite->GetFrameWidth(iconFrame);
+                x = x + 1 + offset;
+                sprite->PaintFrame(iconFrame, x, positionY, 0);
+            }
+        }
+    }
+
+    void align(E_CASH_ALIGN side)
+    {
+        alignment = side;
         int width;
         int height;
         Application::GetInstance()->GetScreenDimensions(width, height);
@@ -163,7 +198,7 @@ private:
     int iconFrame;          // +104
     int positionX;          // +108
     int positionY;          // +112
-    bool alignedLeft;       // +116
+    E_CASH_ALIGN alignment; // +116
     bool animating;         // +117
     unsigned char unknown118[140 - 118];
     bool dirty;             // +140
@@ -234,12 +269,12 @@ void Cash::update(double elapsed)
 
 void Cash::AlignRight()
 {
-    align(false);
+    align(ECA_RIGHT);
 }
 
 void Cash::AlignLeft()
 {
-    align(true);
+    align(ECA_LEFT);
 }
 
 Cash::~Cash()
@@ -255,11 +290,28 @@ Cash::Cash(ASprite* sprite, int x, int y, int a, int b, int c)
       iconFrame(-1),
       positionX(x),
       positionY(y),
-      alignedLeft(true),
+      alignment(ECA_LEFT),
       animating(false),
       dirty(false)
 {
     unknown56 = a;
     unknown60 = b;
     unknown52 = c;
+}
+
+void Cash::draw2d() const
+{
+    const bool visible = Player::s_player && (flags & 1);
+    if (!visible)
+        return;
+    setAlpha();
+    int x = positionX;
+    if (alignment == ECA_RIGHT) {
+        drawCash(cash, x, positionY);
+        drawIcon(x, ECA_RIGHT);
+    } else {
+        drawIcon(x, ECA_LEFT);
+        drawCash(cash, x, positionY);
+    }
+    resetAlpha();
 }

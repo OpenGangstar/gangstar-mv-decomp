@@ -5,9 +5,10 @@ from West Coast Hustle's menufx.cpp; Miami also skips the click animation while 
 
 | Symbol | Address | Size | Result |
 | --- | --- | --- | --- |
-| `_ZN8RenderFX11UpdateInputEii` | 0x3b3cf4 | 840 | 840 B, `non_reloc_diff=423` (`tryunit --measure`) |
+| `_ZN8RenderFX11UpdateInputEii` | 0x3b3cf4 | 840 | 840 B, 29 differing bytes outside relocations |
 
-Six attempts, so the limit is reached. The control flow, the block order and nearly all registers equal retail.
+Twelve attempts in all; see round 29 at the end for the present state. The text up to there describes the older plain
+variable form (attempts 1 to 6). The control flow, the block order and nearly all registers equal retail.
 Three differences remain, and the first shifts the code after it by a few bytes:
 
 - The loop preheader sets the four pointers before the four distances; retail sets the distances first.
@@ -45,3 +46,37 @@ Next step if more attempts are allowed: declare the variables in retail's order 
 `originY` stay unexplained, so there is no proposal.
 
 Free recheck 2026-12-25 (not counted): RenderFXUpdateInput.cpp in today's tu-menufx: 840/840, 423 differing bytes.
+
+## Round 29 (r29-w3, 2026-12-25): six more attempts, twelve in total, parked
+
+The saved source is now attempt 7: 840 of 840 bytes, 29 bytes differ outside relocations (the old form has 369 by the
+same count). The byte counts in this section compare position by position and leave out calls and literal words.
+
+| Attempt | Form | Size | Differing |
+| --- | --- | --- | --- |
+| 7 | `{distance, character}` pair for all four directions and for the probe | 840 | 29 |
+| 8 | West Coast Hustle's order: pairs for left and right only, all variables declared first | 840 | 370 |
+| 9 | 7 with the fields swapped (`{character, distance}`), a union for the origin matrix, inline flag helper | 836 | 161 |
+| 10 | 9 with plain `distance` and `candidate`, the origin matrix built by placement new, `buttons && !fourth` | 812 | 527 |
+| 11 | 10 with early returns for `current` and `buttons`, and `const bool disabled` for the 0x40 test | 836 | 146 |
+| 12 | 11 with `character` assigned before `distance`, `if (current.get())` around the body | 840 | 307 |
+
+Confirmed causes:
+
+- **Origin load at +0xc8.** Retail stores `originX` to its slot before it loads `originY`. The load must have a true
+  dependence on the store, so the matrix has no usable MEM_EXPR. Placement new in `unsigned int storage[6]` gives
+  exactly retail's order (attempts 10 and 11); a union does not. It is the construct of `GetLocalPosition`.
+- **Order of the stores before the loop.** It is the reverse of the PHI order, and after loop header copying the PHI
+  order is the order of the SSA versions. With pairs, `esra` creates the names and takes released versions from a stack:
+  `ccp1` pushes the names that hold the address of a local, then `forwprop1` pushes bools and member addresses. Two
+  names are taken for each scalar (join, then loop head), in the order up, down, left, right, last field first. The same
+  versions decide the operand order of the four distance comparisons.
+- Retail needs these versions at the loop head: distances left < down < 57 < up < right; characters right < down < up <
+  left. Attempt 11 has all of these except one: right (26) must be below down (15).
+- **Slots of the weights.** Spill slots are sorted by frequency, then by pseudo number. `weightX` has 204 and `weightY`
+  203, because 93+93 and 46+139 round differently when they are divided by ten. Retail needs a tie, so its block with
+  the weights does not have frequency 185. An early return for `current` does not change this number.
+
+Not explained: which source gives the block another frequency, and which released name puts right below down. Try next:
+combine the placement-new origin with attempt 7 (fields `{distance, character}`, probe pair), with the origins declared
+after the weights and `originY` last. That should leave the weight slots and the preheader order only.

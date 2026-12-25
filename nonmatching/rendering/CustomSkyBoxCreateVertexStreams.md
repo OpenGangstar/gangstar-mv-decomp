@@ -1,6 +1,6 @@
 # createVertexStreams (0x2de524, 548 B), nonmatching
 
-Source: `CustomSkyBoxCreateVertexStreams.cpp`. The local
+Source: `CustomSkyBoxCreateVertexStreams-attempt12.patch` (apply with `git apply -p0` to `src/game/rendering/CustomSkyBoxSceneNode.cpp`). The local
 `setStream...clone.3` (0x2dd2c1, 58 B) is an external function. The
 harness was not run.
 
@@ -39,3 +39,32 @@ not narrowed to the unsigned short of the field. Low-confidence idea: a named `c
 `switch (static_cast<int>(attribute))`, with the layout read through an accessor that returns a reference.
 
 Free recheck 2026-12-25 (not counted): `CustomSkyBoxCreateVertexStreams.cpp` in today's `tu-custom-sky-box-scene-node`: 560/548 bytes, 464 differing bytes.
+
+## Round 29 (2026-12-25, r29-w3): attempts 7 to 12, parked
+
+All three causes of the diagnosis are confirmed, and most of the function now has retail's shape. Attempts in total: 12.
+
+- 7 (492 bytes, standalone): `const unsigned int attribute = ...; switch (static_cast<int>(attribute))` gives retail's signed switch.
+  forwprop drops one value-preserving cast in front of a `switch`, but not two casts in two statements. Confirmed.
+- 8 (552 bytes, in the unit from here on): `SMapBuffer<EBMA_WRITE>` as in `BulletTraceManager.cpp`, with the unit's own `IBuffer::unmap`.
+  The unit compiles with `-finline-limit=72`, so an inline function may have at most 36 instructions. Alone, `unmap` is expanded early into the
+  destructor, which then has 46. In the unit `unmap` has many callers, stays separate until later, and both are expanded as in retail.
+  `isDirty()` and `isShadowed()` as functions give the two separate bit tests of the refresh. The part from the map call to the end now
+  agrees except for register names.
+- 9 (552 bytes): `getStreams()` returns `reinterpret_cast<SVertexStream*>(this + 1)`, the streams lie behind the object. Now the stream address
+  is `object + 20 + i * 16` as in retail. With an array member forwprop forms `&streams[i]`, and ivopts turns this into `(i + 1) * 16 + 4`.
+- 10 (552 bytes): `setStream` takes the index and computes the address itself (after the data object is built, as in retail), and `CustomAlloc` is
+  called in its own statement, before `buffer->px` is read. Everything behind the loop agrees except for register names.
+- 11 (552 bytes): `getStreamCount()` returns `unsigned char`, which gives retail's operand order `count > i`. An `int` index for
+  `setStream` changes nothing, the casts are folded.
+- 12 (540 bytes): the attribute is read as an array element, so `i * 16` is not shared between this read and the four stream addresses.
+  ivopts then has four uses of `i * 16` and keeps the counters `i` and `i * 16`, as in retail. Before, the sets {i, i * 16} and {i, pointer}
+  both cost 16, and the pointer won.
+
+Remaining cause: retail reads the attribute at `object + i * 16 + 28`, with the object pointer itself as the base (`mov fp, r0`).
+Attempt 12 uses `object + 20` as the base, an additional value that also costs a register, so the spills differ.
+
+Next form (not compiled): read the attribute through an array member of the object, `layout->streams[i].attribute` with
+`const CVertexStreams* layout = streams.get()` and `SVertexStream streams[1]` at +0x14, while `getStreams()` used by `setStream` stays a computed
+address (`reinterpret_cast<SVertexStream*>(reinterpret_cast<char*>(this) + 20)`). The local function `setStream...clone.3` (0x2dd2c1, 58 bytes)
+can be written as in `src/game/world/Trail.cpp` (`setStreamUnforced`).

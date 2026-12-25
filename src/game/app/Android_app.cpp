@@ -4,7 +4,7 @@
 // AndroidAccelerometerBridge.cpp, and appTrackBall, JniGetSoundFielName and appInit
 // from AndroidPlatformStubs.cpp and AndroidJniForwarders.cpp) and pool work
 // (InitGL, from AndroidPlatformGLInfo.cpp) into one file. Functions appear in retail
-// address order. Not defined here yet: appResume and appPause.
+// address order. Not defined here yet: appPause.
 //
 // Reconstructed from Miami retail assembly. The app callbacks set the global flags
 // read by the main loop, forward key, touch and accelerometer input, and set the
@@ -43,8 +43,28 @@ void AndroidUpdate();
 void IGPupdate();
 void Androidmain();
 
+extern bool m_bPauseApp;
+extern int ResumeCount;
+extern int m_timerForResume;
+void ResumeFromInt();
+void OnInternalInterrupt(bool internal);
+
+// Log tags. Retail keeps both in the string pools of other files.
+static const char logTag[] __attribute__((section(".rodata._ZL6logTag"))) = "GameLoft";
+static const char internalLogTag[] __attribute__((section(".rodata._ZL14internalLogTag"))) = "Gameloft";
+
+// The strings of appResume lie in the pool range of DebugConsole.cpp, before those of appPause.
+static const char resumeMessage[]
+    __attribute__((section(".rodata._ZL13resumeMessage"))) = "appResume";
+static const char resumeFromInterruptMessage[]
+    __attribute__((section(".rodata._ZL26resumeFromInterruptMessage"))) = "--- APPRESUME ---";
+static const char internalResumeFormat[]
+    __attribute__((section(".rodata._ZL20internalResumeFormat"))) = "appResume internal ResumeCount:%d";
+
 extern "C" {
 
+int sprintf(char* buffer, const char* format, ...);
+void appDebugLog(const char* tag, const char* format, ...);
 int nativeGetDeviceSoundType();
 void nativeExit();
 void nativeLoadMovie(const char* name);
@@ -100,6 +120,37 @@ void appKeyPressed(int key)
     if (!KepPressed)
         DeviceKeyPress(key);
     KepPressed = true;
+}
+
+// Java activity callback. Type 1 is a resume of the activity, type 2 one after an interrupt inside the game.
+void appResume(int type, int count)
+{
+    appDebugLog(logTag, resumeMessage);
+    if (nativeGetDeviceSoundType() == 0 || nativeGetDeviceSoundType() == 1)
+        gUseSounds = false;
+    else
+        gUseSounds = true;
+
+    if (count == 1 && type == 2) {
+        if (ResumeCount > 0)
+            OnInternalInterrupt(true);
+    } else if (type == 1) {
+        int resumes = ResumeCount;
+        if (count > 1 || resumes > 0) {
+            appDebugLog(logTag, resumeFromInterruptMessage);
+            ResumeFromInt();
+        }
+        ResumeCount++;
+        m_bPauseApp = false;
+        m_timerForResume = 3;
+    } else if (type == 2) {
+        char* text = new char[100];
+        sprintf(text, internalResumeFormat, ResumeCount);
+        appDebugLog(internalLogTag, text);
+        delete text;
+        if (ResumeCount > 0)
+            OnInternalInterrupt(false);
+    }
 }
 
 void appOnTouch(int action, int x, int y, int, int count, int, int, int id)

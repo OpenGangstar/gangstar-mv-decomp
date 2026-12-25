@@ -31,6 +31,11 @@ int sprintf(char* buffer, const char* format, ...);
 int printf(const char* format, ...);
 int puts(const char* text);
 char* strstr(const char* haystack, const char* needle);
+char* strcat(char* text, const char* addition);
+void* memset(void* destination, int value, unsigned int size);
+char* strchr(const char* text, int character);
+char* strrchr(const char* text, int character);
+int strncmp(const char* left, const char* right, unsigned int count);
 int strcmp(const char* first, const char* second);
 struct FILE_ {
     unsigned char storage[84];
@@ -154,8 +159,11 @@ public:
         int old_size = m_size;
         for (int i = new_size; i < old_size; i++)
             (m_buffer + i)->~T();
-        if (new_size != 0 && new_size > m_buffer_size)
+        if (new_size == 0) {
+            // Nothing to allocate.
+        } else if (new_size > m_buffer_size) {
             reserve(new_size + (new_size >> 1));
+        }
         for (int i = old_size; i < new_size; i++)
             new (m_buffer + i) T();
         m_size = new_size;
@@ -248,6 +256,8 @@ public:
         if (m_heap.m_all_ones == -1)
             free_internal(m_heap.m_buffer, m_heap.m_capacity);
     }
+    // Length without the terminator.
+    int size() const { return m_heap.m_all_ones != -1 ? m_local.m_size - 1 : m_heap.m_size - 1; }
     const char* c_str() const
     {
         return m_heap.m_all_ones == -1 ? m_heap.m_buffer : m_local.m_buffer;
@@ -278,8 +288,27 @@ public:
     hash() : m_table(0) {}
     ~hash() { clear(); }
     void clear();
+    int find_index(const K& key) const;
+    bool get(const K& key, V* value) const
+    {
+        const int index = find_index(key);
+        if (index >= 0) {
+            if (value)
+                *value = (reinterpret_cast<const entry*>(static_cast<const int*>(m_table) + 2) + index)->second;
+            return true;
+        }
+        return false;
+    }
+    void add(const K& key, const V& value);
 
 private:
+    struct entry {
+        int next_in_chain;
+        unsigned int hash_value;
+        K first;
+        V second;
+    };
+
     void* m_table;
 };
 
@@ -319,7 +348,10 @@ template <class T>
 struct weak_ptr {
     void operator=(T* object);
 
-    T* get_ptr()
+    T* get_ptr() const;
+    // Expanded queries. One method per release and per group of callers: whether GCC expands a query
+    // before or after its branch estimates depends on the number of callers in this file.
+    T* get_ptr_reset()
     {
         if (m_ptr && !m_proxy.m_ptr->alive) {
             m_proxy = 0;
@@ -336,8 +368,38 @@ struct weak_ptr {
         return m_ptr;
     }
 
+    T* operator->()
+    {
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
+        }
+        return m_ptr;
+    }
+    T* get_ptr_kept()
+    {
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
+        }
+        return m_ptr;
+    }
+    template <class S>
+    S* get_ptr_reset_as() { return static_cast<S*>(get_ptr_reset()); }
+    template <class S>
+    S* get_ptr_inline_as() { return static_cast<S*>(operator->()); }
+
     smart_ptr_proxy m_proxy;
     T* m_ptr;
+};
+
+struct rgba {
+    rgba() : m_r(255), m_g(255), m_b(255), m_a(255) {}
+
+    unsigned char m_r;
+    unsigned char m_g;
+    unsigned char m_b;
+    unsigned char m_a;
 };
 
 struct rect {
@@ -497,14 +559,16 @@ public:
     virtual void slot7();  virtual void slot8();  virtual void slot9();  virtual void slot10();
     virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14();
     virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
-    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual void slot19(); virtual void slot20(); virtual void slot21();
+    virtual as_environment* get_environment();            // slot 22
     virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
     virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
     virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
     virtual void slot35(); virtual void slot36();
     virtual void set_play_state(int state);               // slot 37
     virtual int get_play_state();                         // slot 38
-    virtual void slot39(); virtual void slot40(); virtual void slot41(); virtual void slot42();
+    virtual bool goto_labeled_frame(const tu_string& label); // slot 39
+    virtual void slot40(); virtual void slot41(); virtual void slot42();
     virtual void replace_me(character_def* definition);   // slot 43
     virtual void slot44(); virtual void slot45(); virtual void slot46(); virtual void slot47();
     virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
@@ -537,8 +601,16 @@ public:
     effect* m_effect;              // +0x60
     unsigned char unknown64[0xab - 0x64];
     bool m_visible;                // +0xab
-    unsigned char unknownAC[0xfa - 0xac];
+    unsigned char unknownAC[0xb8 - 0xac];
+    array<character*> m_children;  // +0xb8, sprites only
+    unsigned char unknownC8[0xfa - 0xc8];
     bool m_enabled;                // +0xfa
+};
+
+tu_string call_method(as_environment* environment, as_object* object, const char* name, const as_value* arguments,
+                      int argumentCount);
+
+class sprite_character : public character {
 };
 
 class edit_text_character : public character {
@@ -546,9 +618,20 @@ public:
     void set_text_value(const tu_string& text, bool html);
 };
 
+class bitmap_info {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void layout();   // slot 2
+    virtual void unload();   // slot 3
+};
+
 class texture_cache {
 public:
     void reset();
+
+    unsigned char unknown0[52];
+    bitmap_info* m_bitmap;   // +0x34
 };
 
 struct glyph_provider {
@@ -601,7 +684,9 @@ public:
     virtual void slot17(); virtual void slot18(); virtual void slot19(); virtual void slot20();
     virtual void slot21(); virtual void slot22(); virtual void slot23(); virtual void slot24();
     virtual void slot25(); virtual void slot26(); virtual void slot27(); virtual void slot28();
-    virtual void slot29(); virtual void slot30(); virtual void slot31(); virtual void slot32();
+    virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void draw_bitmap(const matrix& m, bitmap_info* bitmap, const rect& coords,
+                             const rect& uv_coords, rgba color);  // slot 32
     virtual void set_antialiased(bool enable);            // slot 33
     virtual void slot34(); virtual void slot35(); virtual void slot36(); virtual void slot37();
     virtual void slot38(); virtual void slot39();
@@ -727,7 +812,7 @@ public:
         ~SearchIndex() { Clear(); }
         void Clear();
         void Init(RenderFX& owner);
-        Entry* Find(const char* name);
+        gameswf::character* Find(const char* name);
 
     private:
         gameswf::hash<gameswf::tu_string, gameswf::array<Entry>*,
@@ -799,6 +884,7 @@ public:
     const gameswf::array<gameswf::character*>& FindCharacters(
         gameswf::character* parent, const char* name, int flags);
     static void UnloadTextures(gameswf::player_context* context);
+    static void ForceTexturesToVRAM(bool draw, gameswf::player_context* context);
     static void InitializeGlyphTextureCache(int width, int height);
     void TraceHierarchy(gameswf::character* character, int flags, int depth);
     void DBG_TraceContextInformation(gameswf::character* character);
@@ -842,7 +928,7 @@ public:
     bool PlayAnim(const char* characterName, const char* label, int flags);
     void SetEnabled(gameswf::character* character, bool enabled);
     void SetEnabled(const char* characterName, bool enabled);
-    void InvokeASCallback(gameswf::character* character, const char* name,
+    bool InvokeASCallback(gameswf::character* character, const char* name,
                           const gameswf::as_value* arguments = 0, int argumentCount = 0);
     void InvokeASCallback(const char* name, const char* function,
                           const gameswf::as_value* arguments, int count);
@@ -850,6 +936,8 @@ public:
     void SetFocus(gameswf::character* character, int index);
     void SetFocus(const char* characterName, int index);
     void ResetFocus(int index);
+    // Not the same as a plain bit test for the branch estimates: the comparison with a constant counts too.
+    bool hasInputBehavior(int flag) const { return (inputBehavior & flag) == flag; }
     SearchIndex* GetSearchIndex();
     void SetTexture(const char* name, glitch::video::ITexture* texture, bool useBounds);
 
@@ -887,6 +975,7 @@ public:
     virtual void SwitchMenu(const char* name);
     virtual void PopMenu();
 
+    State* topState() const { return stateStack[stateStack.size() - 1]; }
     State* GetCurrentState();
     bool IsStateInStack(State* state);
     State* GetState(const char* name);
@@ -1077,17 +1166,9 @@ inline float finiteColor(float value)
 }
 
 // Movie definition view: bitmap list at +0x9c; the root keeps its definition at +0xc.
-class BitmapUnload {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void unload();   // slot 3
-};
-
 struct MovieDefinitionView {
     unsigned char unknown0[0x9c];
-    gameswf::array<BitmapUnload*> bitmaps;   // +0x9c
+    gameswf::array<gameswf::bitmap_info*> bitmaps;   // +0x9c
 };
 
 struct RootDefinitionView {
@@ -1158,6 +1239,12 @@ public:
     bool m_enabled;               // +250
 };
 
+// Display list of a sprite (character class 2).
+struct SpriteListView {
+    unsigned char unknown0[0xb8];
+    gameswf::array<gameswf::character*> children;  // +0xb8
+};
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -1177,6 +1264,9 @@ static const char emptyText[] = "";
 static const char disabledAnimation[] = "disabled";
 static const char activateAnimation[] = "activated";
 static const char focusOutAnimation[] = "focus_out";
+static const char hideAnimation[] = "hide";
+static const char showAnimation[] = "show";
+static const char focusInAnimation[] = "focus_in";
 static const char sendEventFocusIn[] = "on_focus_in";
 static const char sendEventFocusOut[] = "on_focus_out";
 static const char sendEventClicked[] = "on_clicked";
@@ -1394,12 +1484,81 @@ MenuFX::MenuFX()
     SetEventListener(this);
 }
 
+// Searches one level of the queue. An entry whose name is the first part of its path either ends the
+// search or passes the rest of the path to its children; other entries pass on the whole path.
+gameswf::character* RenderFX::DepthSearch(int depth)
+{
+    int begin = depthSearch.depthStarts[depth];
+    int end = depth + 1 < depthSearch.depthStarts.size() ? depthSearch.depthStarts[depth + 1]
+                                                         : depthSearch.entries.size();
+    depthSearch.depthStarts.push_back_construct(depthSearch.entries.size());
+
+    // Children of one sprite share their path, so its first separator is kept.
+    const char* lastPath = 0;
+    const char* lastSeparator = 0;
+    for (int i = begin; i < end; ++i) {
+        DepthSearchEntry& entry = depthSearch.entries[i];
+        const char* path = entry.path;
+        if (!path)
+            return 0;
+        const char* separator = lastSeparator;
+        if (path != lastPath) {
+            lastSeparator = separator = strchr(path, '.');
+            if (!separator)
+                lastSeparator = separator = path + strlen(path);
+        }
+        lastPath = path;
+
+        gameswf::character* character = entry.character;
+        int length = separator - path;
+        const char* childPath = path;
+        if (length == character->m_name.size()
+            && strncmp(character->m_name.c_str(), path, length) == 0) {
+            if (*separator == 0)
+                return character;
+            childPath = separator + 1;
+        }
+
+        if (character->is(2)) {
+            const gameswf::array<gameswf::character*>& children =
+                reinterpret_cast<SpriteListView*>(character)->children;
+            for (int j = 0; j < children.size(); ++j)
+                depthSearch.entries.push_back_construct(DepthSearchEntry(children[j], childPath));
+        }
+    }
+
+    if (depthSearch.depthStarts[depthSearch.depthStarts.size() - 1] == depthSearch.entries.size())
+        return 0;
+    return DepthSearch(depth + 1);
+}
+
 gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)
 {
     if (!parent || !name)
         return 0;
     depthSearch.Init(parent, name);
     return DepthSearch(0);
+}
+
+// Collects a character and its descendants. Search flags: 1 skips hidden characters, 2 skips disabled
+// sprites, 4 skips characters without a name.
+void RenderFX::CollectCharacters(gameswf::character* character, const char* name, int flags)
+{
+    bool visible = !(flags & 1) || character->m_visible;
+    if (character->is(2) && (flags & 2) && !character->m_enabled)
+        visible = false;
+    if (!visible)
+        return;
+
+    if (!name || strstr(character->m_name.c_str(), name)) {
+        if (!(flags & 4) || character->m_name.size() != 0)
+            characters.push_back_construct(character);
+    }
+
+    if (character->is(2)) {
+        for (int i = 0; i < character->m_children.size(); ++i)
+            CollectCharacters(character->m_children[i], name, flags);
+    }
 }
 
 const gameswf::array<gameswf::character*>& RenderFX::FindCharacters(
@@ -1798,6 +1957,47 @@ void RenderFX::SetAlpha(const char* characterName, float alpha)
     }
 }
 
+// Lays out the glyph caches and every movie's bitmaps, and draws each bitmap once with an
+// empty rectangle so that the driver uploads it.
+void RenderFX::ForceTexturesToVRAM(bool draw, gameswf::player_context* context)
+{
+    gameswf::rect bounds;
+    bounds.m_x_min = 0.0f;
+    bounds.m_y_min = 0.0f;
+    bounds.m_x_max = 0.0f;
+    bounds.m_y_max = 0.0f;
+    gameswf::rect uv;
+    uv.m_x_min = 0.0f;
+    uv.m_y_min = 0.0f;
+    uv.m_x_max = 1.0f;
+    uv.m_y_max = 1.0f;
+    gameswf::rgba color;
+    // Built in place, as in GetLocalPosition: the order of the stores above depends on it.
+    unsigned int matrixStorage[6];
+    gameswf::matrix& matrix = *new (matrixStorage) gameswf::matrix;
+
+    if (!context)
+        context = s_default_context;
+    if (gameswf::texture_cache* cache = context->m_glyph_provider->cache)
+        cache->m_bitmap->layout();
+    if (gameswf::texture_cache* cache = context->m_bitmap_glyph_provider->cache)
+        cache->m_bitmap->layout();
+    for (int i = 0; i < context->m_players.size(); ++i) {
+        gameswf::player* player = context->m_players[i];
+        if (draw)
+            player->get_root()->begin_display();
+        MovieDefinitionView* definition =
+            reinterpret_cast<RootDefinitionView*>(player->get_root())->definition;
+        for (int j = 0; j < definition->bitmaps.size(); ++j) {
+            definition->bitmaps[j]->layout();
+            if (draw)
+                gameswf::s_render_handler->draw_bitmap(matrix, definition->bitmaps[j], bounds, uv, color);
+        }
+        if (draw)
+            player->get_root()->end_display();
+    }
+}
+
 // The character's placement matrix is replaced by a pure translation (in twips) that
 // takes over the scale and rotation of the old one.
 void RenderFX::SetPosition(gameswf::character* character, int x, int y)
@@ -1965,6 +2165,47 @@ int RenderFX::PreloadGlyphs(gameswf::character* character)
     return 1;
 }
 
+// One indexed character with its dotted path from the root.
+class RenderFX::SearchIndex::Entry {
+public:
+    gameswf::character* character;
+    char path[256];
+};
+
+gameswf::character* RenderFX::SearchIndex::Find(const char* name)
+{
+    char component[128];
+    const int nameLength = strlen(name);
+    const char* const nameEnd = name + nameLength;
+    const char* suffix = strrchr(name, '.');
+    suffix = suffix ? suffix + 1 : name;
+    gameswf::tu_string key(suffix, nameEnd - suffix);
+    gameswf::array<Entry>* candidates;
+    if (!entries.get(key, &candidates))
+        return 0;
+    for (int i = 0; i < candidates->size(); ++i) {
+        Entry& entry = (*candidates)[i];
+        const char* remainingPath = entry.path;
+        const char* part = name;
+        for (;;) {
+            const char* end = strchr(part, '.');
+            if (!end)
+                end = nameEnd;
+            const int length = end - part;
+            memcpy(component, part, length);
+            component[length] = 0;
+            const char* match = strstr(remainingPath, component);
+            if (!match)
+                break;
+            remainingPath = match + length;
+            part += length + 1;
+            if (*remainingPath == 0)
+                return entry.character;
+        }
+    }
+    return 0;
+}
+
 void RenderFX::SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value)
 {
     gameswf::tu_string variableName(variable);
@@ -2041,6 +2282,19 @@ void RenderFX::Load(const char* name, gameswf::player_context* context)
     SetContext(reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot);
 }
 
+// Jumps a sprite to a frame label and, if the label exists, plays or stops it there.
+bool RenderFX::GotoFrame(gameswf::character* character, const char* label, bool play)
+{
+    if (!character)
+        return false;
+    gameswf::character* sprite = character->is(2) ? character : 0;
+    if (sprite && sprite->goto_labeled_frame(label)) {
+        sprite->set_play_state(!play);
+        return true;
+    }
+    return false;
+}
+
 bool RenderFX::PlayAnim(gameswf::character* character, const char* label, int)
 {
     return GotoFrame(character, label, true);
@@ -2108,6 +2362,28 @@ void MenuFX::Unload()
 
 MenuFX::~MenuFX()
 {
+}
+
+// Calls an ActionScript method in the environment of a sprite. For other characters the parent has to be a sprite.
+bool RenderFX::InvokeASCallback(gameswf::character* character, const char* name,
+                                const gameswf::as_value* arguments, int argumentCount)
+{
+    if (!character)
+        return false;
+    gameswf::character* sprite = character;
+    if (!character->is(2)) {
+        bool valid = character->m_parent.get_ptr() != 0;
+        if (valid)
+            valid = character->m_parent.get_ptr()->is(2);
+        sprite = valid ? character->m_parent.get_ptr() : 0;
+    }
+    if (!sprite)
+        return false;
+    reinterpret_cast<gameswf::ref_counted*>(character)->add_ref();
+    gameswf::call_method(sprite->get_environment(), reinterpret_cast<gameswf::as_object*>(character), name, arguments,
+                         argumentCount);
+    reinterpret_cast<gameswf::ref_counted*>(character)->drop_ref();
+    return true;
 }
 
 // Notifies the listener and, unless the event was consumed, forwards it to ActionScript.
@@ -2205,6 +2481,34 @@ void RenderFX::InvokeASCallback(const char* name, const char* function, const ga
     InvokeASCallback(Find(name), function, arguments, count);
 }
 
+// Updates the menu on top of the stack and the background of the others. A closed menu whose animation has
+// ended is hidden, unless a controller still holds a pressed character.
+void MenuFX::Update(int elapsed, bool render)
+{
+    RenderFX::Update(elapsed, render);
+    if (stateStack.size() > 0)
+        stateStack[stateStack.size() - 1]->Update(elapsed);
+    for (int index = stateStack.size() - 2; index >= 0; --index) {
+        if (stateStack[index]->firstCharacter->m_visible)
+            stateStack[index]->UpdateBackground(elapsed);
+    }
+    for (int index = 0; index < registeredStates.size(); ++index) {
+        State* state = registeredStates[index];
+        if (state->status != 2 || state->firstCharacter.get_ptr_kept()->get_play_state() != 1 ||
+            !registeredStates[index]->firstCharacter.get_ptr_reset()->m_visible)
+            continue;
+        bool pressed = false;
+        for (int controller = 0; controller < 4; ++controller) {
+            if (controllers[controller].fourth.get()) {
+                pressed = true;
+                break;
+            }
+        }
+        if (!pressed)
+            registeredStates[index]->firstCharacter.get_ptr_kept()->m_visible = false;
+    }
+}
+
 static void fscommand_callback_handler(gameswf::character* movie, const char* command, const char* arguments)
 {
     movie->m_player.get_ptr_inline()->m_renderFX->FSCommand(command, arguments);
@@ -2235,6 +2539,44 @@ void MenuFX::OnEvent(Event& event)
 {
     if (stateStack.m_size > 0)
         GetStateHandler(event.character)->OnEvent(event);
+}
+
+// Files every named character under its name, with the dotted path from the root.
+void RenderFX::SearchIndex::Init(RenderFX& owner)
+{
+    Clear();
+    const gameswf::array<gameswf::character*>& characters = owner.FindCharacters(owner.context, 0, 4);
+    for (int i = 0; i < characters.size(); ++i) {
+        gameswf::character* character = characters[i];
+        if (character->m_name.size() > 0) {
+            gameswf::array<Entry>* list = 0;
+            const int index = entries.find_index(character->m_name);
+            if (index >= 0) {
+                list = reinterpret_cast<SearchHash&>(entries).entry(index).second;
+            } else {
+                list = new (swf::MemHintDefault) gameswf::array<Entry>();
+                entries.add(character->m_name, list);
+            }
+            Entry entry;
+            memset(&entry, 0, sizeof(entry));
+            entry.character = character;
+            const char* parts[32];
+            int count = 0;
+            while (character) {
+                if (*character->m_name.c_str())
+                    parts[count++] = character->m_name.c_str();
+                character = character->m_parent.get_ptr_inline();
+            }
+            entry.path[0] = 0;
+            while (count > 0) {
+                --count;
+                strcat(entry.path, parts[count]);
+                if (count > 0)
+                    strcat(entry.path, ".");
+            }
+            list->push_back_construct(entry);
+        }
+    }
 }
 
 RenderFX::SearchIndex* RenderFX::GetSearchIndex()
@@ -2282,6 +2624,47 @@ void MenuFX::RegisterStates(State** states, int count)
     }
 }
 
+// Bit 8 of the input behavior word follows the menu change with the sprites' enabled flags,
+// bit 0x40 skips the menu animations. Retail tests the next menu's sprite before it disables
+// the current one.
+void MenuFX::SetMenu(const char* name, bool push)
+{
+    State* next = GetState(name);
+    if (!next)
+        return;
+
+    if (stateStack.size() > 0) {
+        State* current = topState();
+        current->LostFocus();
+        if (!push)
+            current->Hide();
+        if (!(inputBehavior & 0x40)) {
+            if (push && PlayAnim(current->firstCharacter.get_ptr(), focusOutAnimation, 0))
+                current->status = 4;
+            else if (PlayAnim(current->firstCharacter.get_ptr(), hideAnimation, 0))
+                current->status = 2;
+        }
+        current->secondCharacter = controllers[0].first.get();
+        if ((inputBehavior & 8) && next->firstCharacter->is(2))
+            current->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = false;
+    }
+
+    if (!push)
+        stateStack.resize(stateStack.size() - 1);
+    stateStack.push_back(next);
+    next->firstCharacter->m_visible = true;
+    if ((inputBehavior & 8) && next->firstCharacter.get_ptr_reset()->is(2))
+        next->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = true;
+    SetContext(next->firstCharacter.operator->());
+    if (!(inputBehavior & 0x40))
+        PlayAnim(next->firstCharacter.get_ptr_reset(), showAnimation, 0);
+    if (hasInputBehavior(1))
+        SetFocusDefault();
+    next->Show();
+    next->GotFocus();
+    next->status = 1;
+}
+
 void MenuFX::SwitchMenu(const char* name) { SetMenu(name, false); }
 
 void MenuFX::PushMenu(const char* name) { SetMenu(name, true); }
@@ -2305,11 +2688,43 @@ void RenderFX::SetTexture(const char* name, glitch::video::ITexture* texture, bo
         gameswf::matrix inverse;
         inverse.set_inverse(character->get_matrix());
         inverse.transform(&bound);
-        gameswf::player* owner = character->m_player.get_ptr();
+        gameswf::player* owner = character->m_player.get_ptr_reset();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, &bound);
     } else {
         gameswf::player* owner = character->m_player.get_ptr_inline();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, 0);
     }
     character->replace_me(replacement);
+}
+
+// Closes the menu on top of the stack and returns to the one below it. Bits of the input behavior word:
+// 8 follows the change with the sprites' enabled flags, 0x40 skips the menu animations, 1 sets the focus.
+void MenuFX::PopMenu()
+{
+    topState()->LostFocus();
+    topState()->Hide();
+    if (!(inputBehavior & 0x40))
+        PlayAnim(topState()->firstCharacter.operator->(), hideAnimation, 0);
+    topState()->status = 2;
+    if ((inputBehavior & 8) && topState()->firstCharacter->is(2))
+        topState()->firstCharacter.get_ptr_inline_as<gameswf::sprite_character>()->m_enabled = false;
+
+    SetContext(reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot);
+    stateStack.resize(stateStack.size() - 1);
+    if (stateStack.size() > 0) {
+        topState()->firstCharacter->m_visible = true;
+        if ((inputBehavior & 8) && topState()->firstCharacter.get_ptr_reset()->is(2))
+            topState()->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = true;
+        SetContext(topState()->firstCharacter.operator->());
+        if (!(inputBehavior & 0x40)) {
+            if (!PlayAnim(topState()->firstCharacter.get_ptr_reset(), focusInAnimation, 0))
+                PlayAnim(topState()->firstCharacter.get_ptr(), showAnimation, 0);
+        }
+        if ((inputBehavior & 1) && topState()->secondCharacter.get_ptr_reset()) {
+            ResetFocus(0);
+            SetFocus(topState()->secondCharacter.get_ptr_reset(), 0);
+        }
+        topState()->GotFocus();
+        topState()->status = 3;
+    }
 }

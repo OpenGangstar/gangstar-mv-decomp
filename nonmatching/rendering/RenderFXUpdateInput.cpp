@@ -3,6 +3,12 @@
 //   class gameswf::character: const matrix& get_world_matrix() const;
 //   class RenderFX:           void UpdateInput(int buttons, int index);
 
+// The nearest button found so far in one direction.
+struct NearestCharacter {
+    float distance;
+    gameswf::character* character;
+};
+
 // Reports the pressed buttons to the listener, moves the focus to the nearest button in the
 // pressed direction (the other axis weighs ten times more), and starts the click animation.
 void RenderFX::UpdateInput(int buttons, int index)
@@ -33,59 +39,48 @@ void RenderFX::UpdateInput(int buttons, int index)
                 const float weightY = ((buttons & 1) || (buttons & 2)) ? 1.0f : 10.0f;
                 const gameswf::array<gameswf::character*>& candidates =
                     FindCharacters(context, widgetButtonPrefix, 3);
-                gameswf::character* up = 0;
-                gameswf::character* down = 0;
-                gameswf::character* left = 0;
-                gameswf::character* right = 0;
-                float upDistance = 2147483648.0f;
-                float downDistance = 2147483648.0f;
-                float leftDistance = 2147483648.0f;
-                float rightDistance = 2147483648.0f;
+                NearestCharacter up = {2147483648.0f, 0};
+                NearestCharacter down = {2147483648.0f, 0};
+                NearestCharacter left = {2147483648.0f, 0};
+                NearestCharacter right = {2147483648.0f, 0};
                 for (int i = 0; i < candidates.size(); ++i) {
-                    gameswf::character* candidate = candidates.m_buffer[i];
-                    gameswf::matrix matrix = candidate->get_world_matrix();
+                    NearestCharacter probe;
+                    probe.character = candidates.m_buffer[i];
+                    gameswf::matrix matrix = probe.character->get_world_matrix();
                     const float dx = (matrix.m_[0][2] - originX) * weightX;
                     const float dy = (matrix.m_[1][2] - originY) * weightY;
-                    const float distance = dx * dx + dy * dy;
-                    if (dy < 0.0f && __builtin_fabsf(dy) > 0.0f && distance < upDistance) {
-                        upDistance = distance;
-                        up = candidate;
-                    }
-                    if (dy > 0.0f && __builtin_fabsf(dy) > 0.0f && downDistance > distance) {
-                        downDistance = distance;
-                        down = candidate;
-                    }
-                    if (dx < 0.0f && __builtin_fabsf(dx) > 0.0f && leftDistance > distance) {
-                        leftDistance = distance;
-                        left = candidate;
-                    }
-                    if (dx > 0.0f && __builtin_fabsf(dx) > 0.0f && distance < rightDistance) {
-                        rightDistance = distance;
-                        right = candidate;
-                    }
+                    probe.distance = dx * dx + dy * dy;
+                    if (dy < 0.0f && __builtin_fabsf(dy) > 0.0f && probe.distance < up.distance)
+                        up = probe;
+                    if (dy > 0.0f && __builtin_fabsf(dy) > 0.0f && probe.distance < down.distance)
+                        down = probe;
+                    if (dx < 0.0f && __builtin_fabsf(dx) > 0.0f && probe.distance < left.distance)
+                        left = probe;
+                    if (dx > 0.0f && __builtin_fabsf(dx) > 0.0f && probe.distance < right.distance)
+                        right = probe;
                 }
 
                 if (buttons & 1) {
-                    if (up) {
-                        SetFocus(up, index);
+                    if (up.character) {
+                        SetFocus(up.character, index);
                         return;
                     }
                 }
                 if (buttons & 2) {
-                    if (down) {
-                        SetFocus(down, index);
+                    if (down.character) {
+                        SetFocus(down.character, index);
                         return;
                     }
                 }
                 if (buttons & 4) {
-                    if (left) {
-                        SetFocus(left, index);
+                    if (left.character) {
+                        SetFocus(left.character, index);
                         return;
                     }
                 }
                 if (buttons & 8) {
-                    if (right) {
-                        SetFocus(right, index);
+                    if (right.character) {
+                        SetFocus(right.character, index);
                         return;
                     }
                 }

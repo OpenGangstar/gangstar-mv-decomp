@@ -78,3 +78,33 @@ form with the same reloads.
   per-case result copies.
 
 Free recheck 2026-12-25 (not counted), `MenuManager::setText` (0x354e08): `MenuManagerSetText.cpp` in today's `tu-menu-manager`: 1192/1132, 809 differing bytes.
+
+## Round 29 (r29-w3, 2026-12-25): attempts 7 to 12, 12 in total
+
+The unit `tu-menu-manager` now has the needed classes (`tu_string`, `as_value`, `character`, `setMenuFXText`), so all forms were compiled in
+its source with its own flags, no `-fno-tree-pre`. The best source is `MenuManagerSetText-attempt12.patch` (applies to
+`src/game/ui/MenuManager.cpp`).
+
+| # | Change | Size | Result |
+|---|---|---:|---|
+| 7 | Real classes, two flags `wantsHeight` and `isDialog`, null test again inside the first `if` | 1208 | PRE puts a reload in every case |
+| 8 | `clip` variable, `default: return false` | 1144 | no reload in the cases, one common reload as in retail |
+| 9 | `if (!visible && text) ++; else if (visible && !text) --;` | 1140 | first 0x9a bytes and the null path exact, except one swapped pair |
+| 10 | `if (height != 0 \|\| slot == CutsceneDialog)`, `int y` variable | 1132 | all exact except the place of the dialog block |
+| 11 | `if (height \|\| isDialog)` | 1136 | second test out of place, two registers exchanged |
+| 12 | `const bool needsHeight = wantsHeight \|\| isDialog; if (needsHeight)` (saved) | 1128 | block order right, allocation of three values differs |
+
+Confirmed causes:
+
+- PRE inserted the reload in every case because the `default` edge of the switch went to the join with the value known. With
+  `default: return false` no edge has it, so PRE does nothing. `-fno-tree-pre` is not needed and was wrong.
+- The reloads after the counter need the `clip` variable: its value is a PHI, so `textClips[slot]` is not available behind the counter.
+- Retail's null path stores the text register as `visible`. For this the join must be copied twice, each copy with one predecessor: DOM1
+  threads the `--` path and DOM2 the other one. Only the order `!visible && text` first, `visible && !text` second gives this.
+- Attempt 10 differs only because `isDialog` has one use before prediction. It is replaced by `slot == 2`, and that comparison gets 28%.
+  The simulator gives retail's order with 50% on that branch.
+- Attempt 12 has the 50%, but threading leaves the block with `"textHeight"` with frequency 1170 (1357 in attempt 10). The clip pointer then has
+  priority 401, below `isDialog` with 460, and loses r7. With 1357 it has 498 and wins.
+
+Next: a condition that keeps the first block at 1357, as the merged comparison of attempt 10 does, while `isDialog` has two uses before prediction.
+Attempts: 12 in total, 6 in this round.

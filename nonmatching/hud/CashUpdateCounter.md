@@ -65,3 +65,10 @@ pushed first: a lower allocno number, a lower cost or one more conflict.
 
 A constant `s_hudManager` pointer would lower the cost of `hud`, but retail loads the pointer again each time, so it is not constant.
 No source form was found that breaks the tie the other way. No proposal.
+
+## Round 29 (r29-w3, 2026-12-25): no new attempt; attempts so far: 8
+
+Form 8 was rebuilt in the present unit (with draw2d in it, class fields adjusted): 436/436, the same 4 bytes differ, and the ira dump has the same tie:
+`hud` (r133, a27) and the constant 184 (r218, a26), both cost 3792 and 12 conflicts. The constant always gets the lower number, because the scan runs
+backwards and meets the index of the address before its base. So the numbers cannot change while retail's `[hud, 184]` address stays; only a
+lower cost or one more conflict for `hud` can. No form for that was found.

@@ -15,6 +15,56 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-25 (r29-w3): attempts 7 to 12, parked
+
+Total attempts: 12. The saved source is now attempt 11: 7896 bytes against 7908. The sections "Comparison of the
+saved form (form 4)" and "What is still different" below describe form 4. The frame, the vertex lookup and most
+code after the shape loop are now settled.
+
+"Equal" counts equal instructions in an aligned listing diff, with registers and offsets included. "Ratio" is the
+difflib ratio with registers, stack offsets and branch targets ignored. Retail has 3410 listing lines.
+
+| Form | Bytes | Equal | Ratio | Change |
+| --- | ---: | ---: | ---: | --- |
+| 4 | 7972 | 1045 | 0.651 | Rebuilt unchanged as the base (not counted). |
+| 7 | 8136 | 1142 | 0.639 | Each hit path loads `fraction` into a separate local `hit`. |
+| 8 | 7920 | 1873 | 0.756 | Each hit path loads `fraction` into `closest` itself; the old value is in `nearest`. |
+| 9 | 7924 | 1803 | 0.746 | Form 8 with `backNormal` declared in the segment test arm. |
+| 10 | 7938 | 1653 | 0.697 | Form 8 with nested TestPoint tests, a `goto` to the closest test and a `Vector3` at the head of the arm. |
+| 11 | 7896 | 1920 | 0.757 | Form 8 with the vertex index selected, not the vertex. Saved here. |
+| 12 | 7880 | 1603 | 0.672 | Form 11 with an inline `getHeightRange(info, low, high)` for the three low/high selections. |
+
+Causes confirmed by these forms:
+
+- **Frame and loop registers.** Retail loads `fraction` for the closest test in the predecessor blocks. That value
+  and the next value of `closest` share one register (r5) and are live while `info` (r4) is used. The next value of
+  `sloped` then takes sl, `count` goes to the stack, and `shape` can be reloaded from memory. In form 4 the test has one shared load, `count`
+  takes fp and the frame is 8 bytes larger. Form 8 gives the retail loop latch and the retail frame size.
+  The two values share a register only if they belong to one source variable, which is why form 7 does not work. The
+  spelling with `nearest` is a guess; the original source may reach the same effect in another way.
+- **Vertex lookup.** `vertices[(flags & 0x80) ? edge : (edge + 1) % count]` gives the retail code: the index is
+  scaled before the bit 7 branch and the base is added after the join. A run of 358 instructions from +0x170a is
+  equal with registers ignored.
+
+What is left is mostly the block order in the shape loop, which the estimates decide:
+
+- The merged `TestPoint && TestPoint` condition gives the segment test arm only 29 percent, because GCC predicts a
+  successor block that contains a call as unlikely. Jump threading later corrects the frequency of the first
+  block of the arm (350) but not of the blocks after it.
+- A simulation of the block reordering pass gives nearly the retail order when those later blocks get the matching
+  frequency (first TestPoint 29 percent true, second 50 percent, with direct branches). It does not place the mesh hit block
+  (0x2a06f8) before the null owner block (0x2a07f0), as retail does.
+- Refuted ways to get there: an empty constructor at the head of the arm leaves the call in the first block (form
+  9). A `Vector3` whose stores are dead is removed before the profile pass, so both arms get 50 percent (form 10).
+  The helper of form 12 changes the estimate of `moving` to 50 percent and makes the order worse.
+
+Next: find source in which the first block of the segment test arm has no call at the profile pass but keeps a live
+statement, then compare the block order again. The comparisons `fraction < sloped` in the two sloped paths should
+also be checked, since retail calls `fcmplt(fraction, sloped)`.
+
+The first hunk of the view changes below only edits a comment and no longer applies to today's `LevelObject.cpp`.
+The other hunks apply with offsets.
+
 ## Comparison of the saved form (form 4)
 
 | Measurement | Ours | Retail |
@@ -53,7 +103,7 @@ end) have the retail structure, apart from register choice, 8-byte frame shifts 
    before the bit 7 branch, keeps the `(edge + 1) % vertexCount` arm inline and adds the base after
    the join. Ours places the modulo arm out of line and adds the base in both arms.
 
-## Attempts (6, the limit)
+## Attempts 1 to 6
 
 The three ratios are difflib ratios of the instruction list against retail: with stack offsets
 ignored, with registers and stack offsets ignored, and over calls, compares and branches only.

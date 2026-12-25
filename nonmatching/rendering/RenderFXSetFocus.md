@@ -51,3 +51,28 @@ with several callers. No complete source form follows from this yet, so there
 is no proposal.
 
 Free recheck 2026-12-25 (not counted): RenderFXSetFocus.cpp in today's tu-menufx: 356/356, 250 differing bytes.
+
+## Round 29 (r29-w3, 2026-12-25): attempts 7 to 12
+
+All in today's `src/game/rendering/menufx.cpp`, without `__builtin_expect`. Best form: attempt 11,
+`RenderFXSetFocus-attempt11.patch`, 356/356, 13 instructions differ, only by one swap: `index` is in r8 and `previous` in sl,
+retail has them the other way round. Block order, reloads and store order are retail's.
+
+7. Both conditions plain, the first one nested: 360. `!(flags & 0x40) && character` has no side effects and becomes one `&`
+   condition with 29% or 61%. In the second one the reassociation pass puts `character != 0` first (rank 5 against 3).
+8. A getter `isInputEnabled()` in both conditions: 352. The first condition is now right: it becomes a 0/1 value, jump
+   threading leaves the event block with 785 against 2606 for the block after the name test, so the heap arm stays in line.
+   The second heap arm is in line too, retail has it at the end.
+9. The second condition as two early returns: 352, block order right.
+10. `event.character` stored after `event.type`: 352, store order right in both blocks.
+11. `c_str()` as `if (m_all_ones != -1) return local; return heap;`: 356. The heap arm keeps a label, so the reload does not reuse
+    r1. This changed the accessor of the whole unit; the other functions were not compared.
+12. The first condition in a member `bool canLoseFocus(previous) const`: same code as 11. It is expanded early.
+
+What remains, in numbers: IRA gives `previous` the priority 37024 / 11 = 3365 and `index` 37200 / 10 = 3720. Retail needs `previous` first.
+A reference costs 8 times its frequency divided by 10. If the test of attempt 12 is expanded late, its early returns have 61%,
+the blocks up to the event run at about 5481, 4926, 3005 and 1500 to 1833, and `previous` gets about 4000. The simulator keeps
+retail's order with these values. Next: a form of `canLoseFocus` that the early inliner leaves alone (explicit
+`return false` statements, or a second caller), then a check of the whole unit with the changed `c_str()`.
+
+Attempts: 12 in total, 6 in this round.

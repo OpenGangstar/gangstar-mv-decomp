@@ -57,3 +57,19 @@ Next step if a further attempt is allowed: the unchanged body inside `menufx.cpp
 leave the 13 slot instructions only. Attempts: 6, unchanged; only the saved form was compiled.
 
 Free recheck 2026-12-25 (not counted): RenderFXPreloadGlyphs.cpp in today's tu-menufx: 480/480, 24 differing bytes.
+
+## Return visit 2026-12-25 (r29-w3): two attempts, parked (total 8)
+
+7. The body inside `menufx.cpp` on the unit's string, smart pointer and filter classes, with `glyph`, `font`, the caches and
+   a player view added in front of it: 480/480, the same 24 bytes. The string destructor is inlined late there as round
+   21 predicted (free block 179), but the order does not change: the blurY block starts right after the end of the glow
+   block's trace, which gives it precedence.
+8. The same with `switch (filter->type)`: 484 bytes, the shadow case moves into the main path. Not a switch.
+
+Corrected numbers. The stack slots go from the highest address to the lowest in order of rising frequency (guard offset
+270, filter about 450, bounds 535, GOT base 630, filter_info address about 705, 16-bit size 991; the earlier 270 and 451
+were wrong). These are read from the allocator's cost table, not from a slot dump. Retail needs
+`535 < filter_info address < 630`. With the equality branch at p and the main path at m of its present frequency, that
+is about `0.22 < p * m < 0.27`, against 0.302 now. The glow block then has at most 286, and to keep one trace with the
+blurX block (threshold 180) the blurX side needs at least 63%, against 50% now. So two estimates must change: the
+blur comparison (63 to 72%) and either the equality or the `get_glyph` test. No source form was found that predicts both.
