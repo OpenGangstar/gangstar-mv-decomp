@@ -168,3 +168,40 @@ agree with retail (27 of 27, `callees.py`).
 4. Two extra bytes each for two branches, probably a consequence of the literal pool position.
 
 Next step: item 1 and item 2 can be calculated from the `vrp1` and `ira` dumps before a form is compiled.
+
+## Round 34 (r34-w3): two attempts, 26 in total, best form 26 (now the saved source)
+
+Form 23 was rebuilt unchanged first (912 of 908, 27 lines).
+
+| Attempt | Form | Size | Bytes (no relocations) | Lines that really differ | Result |
+|---|---|---|---|---|---|
+| 25 | form 23, `isLocked` with one `bool locked` and one `return`; loop length read from `count` after the first clamp, `count = min_(count, 64u)` for memcpy | 918 | 662 | 45 | the two achievement branches are retail's; the raw count is merged with the loop length |
+| 26 (kept) | form 25 with an unsigned `candidate` parameter in `isLocked` | 908 | 18 | 11 | everything except one register choice is retail's |
+
+### Confirmed
+
+- Items 1, 3 and 4 of the round 33 list are solved.
+- Item 4 was not the literal pool. When neither successor follows, GCC makes the likelier edge the taken one. Retail takes `beq` to the exit, so a failed
+  achievement test has at least 50 percent there. A `return true` in the helper gets 39 percent; an assignment has no heuristic and gets 50.
+- Item 1: `vrp1` gives the loop length a new SSA name from the list of freed names, last freed first. The freed names are those of the range assertions, in block order.
+  The new name is the 13th one taken. In forms 23 and 25 this is an assertion about `candidate`, which has a low, recycled number. With the unsigned parameter
+  the assertions of the lock test on `candidate` disappear, because the converted copy is dead afterwards, and the 13th name is one of `level` with a number above 400.
+- Item 3: the loop length has to be a version of the same variable as the raw count. `uncprop` then puts the name back into both PHIs. The memcpy length is merged
+  with the raw count only if its version is lower than that of the loop length, so the new name of item 1 solves this too.
+
+### Left in form 26
+
+Only item 2. Physics object, surface and triangle are in r9, fp and the stack; retail has fp, the stack and r9. The three costs are 48 (3 per reference).
+The allocator divides by the number of remaining conflicts plus one, which is 18, 18 and 17. These numbers follow from retail's code, because all
+values that are live there are needed later, and `info` dies at the triangle load. All three results are 2, and the triangle has the lowest allocno number and is spilled.
+
+- The number follows the reverse order of the uses in the argument registers, so names or declarations of locals cannot change it.
+- One conflict less for all three would exchange fp and r9 (triangle and physics object would tie after the surface).
+- 16 f / 17 and 16 f / 18 give different integers for f from 10 to 17 and for 19, but not for 1 to 9. So the block frequency should be 100 to 179.
+- With the present probabilities the simulator accepts at most 70 to 79 for the block order. With a higher frequency these all have to hold at once: last-vehicle
+  block about 30 percent (now 15), `kind == 17` and `candidate == 64` about 28 percent each (now 13.7), exit after a failed achievement test 61 percent or more,
+  `kind == 3` at least 50 percent, spawning part 100 to 120, entry frequency about 480. The entry frequency rises with every added exit, so
+  no source form is known that gives all of them.
+
+Next step: look for a source form with a call heuristic on the null test of `getVehicle()` (30 percent), and recalculate the entry frequency with the simulator before
+a form is compiled.
