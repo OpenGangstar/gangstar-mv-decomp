@@ -50,3 +50,17 @@ function. Its frequency is that of the loop exit, because GCC merges the two blo
 entered: 0.91 of the entry in form 26 (loop estimate) and 0.77 in form 27 (pointer comparison 85 percent). A test in front of the loop
 with an estimate of 50 or 39 percent would settle it. No natural form with such a test is known: every test of the list is a pointer
 comparison.
+
+## Round 30 (2026-12-25, r30-w4): three forms, 30 attempts in total, parked
+
+The idea came from other matches of the round: a template member with an `extern template` declaration can stay a call until the branches are
+estimated, and the call would then weaken the test in front of the loop. It does not work here. All three forms give 58 bytes with only the
+r4/r5 swap (7 differing bytes in the object comparison, the same as form 27).
+
+28. The list as a class template with `extern template struct List<...>`, `if (animators.size() > 0)`. Both comparisons agree with
+    retail without the `empty()` test of form 27.
+29. As 28, with the declaration only for `size()`.
+30. As 29, with `!animators.empty() &&` and a `distance` that takes its iterators by reference, as in STLport.
+
+`size()` is still inlined before the estimates in all of them, probably because it is smaller than the cost of a call. The guarded block stays at 819, with the entry at
+900 (28, 29) or 1059 (30).
