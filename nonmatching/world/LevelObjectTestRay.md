@@ -15,6 +15,28 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-25 (r34-w2): attempt 17, parked
+
+Total attempts: 17. The saved source is still attempt 14. Forms 14 and 16 were rebuilt unchanged with dumps (7912 / 5359 and 7928 / 5613, as noted). "Equal" counts the instructions that agree in
+order with registers, stack offsets, literals and branch targets ignored; it is a new script, so compare it only within this table.
+
+| Form | Bytes | Differing bytes | Equal of 3410 | Change |
+| --- | ---: | ---: | ---: | --- |
+| 14 | 7912 | 5359 | 2806 | Base. |
+| 16 | 7928 | 5613 | 2822 | See below. |
+| 17 | 7948 | 5583 | 2769 | Form 15 with two inferred inline helpers: `toVector3(frontNormal)` for the two normals, and `getRayPoint(position, step, fraction)` for the six entry and exit points. |
+
+Attempt 17 is the "next form" of the section below: a helper at the start of the front-hit arm, so that `frontHit` gets the 29 percent call estimate. It does not work, because `getRayPoint` is small enough
+to be inlined before the profile pass even with six callers. `frontHit` keeps 50 percent (108 of 217). A helper must be clearly larger than that to be inlined late.
+
+- Up to about +0x1080 forms 14 to 17 have nearly all of retail's instructions in retail's order. The differences are in the small blocks of the box test (+0x1080 to +0x1632), where the block order is wrong, and in the registers.
+- The block order simulator reproduces form 17 except for two exit blocks, so it can be used here to test frequencies before a compile.
+- Tools checked: static that is never written (it lowers all blocks behind it in the same way, so it cannot raise the back-hit block above the second TestPoint block), a joined test in a helper with
+  separate returns (the box code would get the 175 of the first incoming edge instead of 262, which is the wrong direction), and late inlining (above).
+
+Next: simulate `frontHit` at 29 percent on the dump of form 17 and compare the simulated order with retail block by block. Only if that agrees, look for a larger helper, for example one that also
+contains the test against `low` and `high`.
+
 ## Update 2026-12-25 (r33-w6): attempt 16, parked
 
 Total attempts: 16. The saved source is still attempt 14, which was rebuilt unchanged with dumps (7912 bytes, 5359 differing). `LevelObjectTestRayForm16.patch` changes it
