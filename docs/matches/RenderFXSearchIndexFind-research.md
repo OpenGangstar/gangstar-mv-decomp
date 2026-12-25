@@ -1,5 +1,13 @@
 # RenderFX::SearchIndex::Find research
 
+Update 2026-12-25 (round 29, r29-w3): matched, 304 of 304 bytes, in `src/game/rendering/menufx.cpp` (unit `tu-menufx`).
+Six attempts in total, one in this round.
+
+The step `part += length + 1` stands before the test of the remaining path. When the branches are estimated, that test then
+leads straight to the loop header, so GCC does not treat it as a loop exit with 4.5%. The early return heuristic gives 14%,
+the inner loop falls from 10000 against 4712 outside to 7036 against 10000 outside, and the values used outside the loops are
+coloured first, as in retail. The sink pass moves the step behind the test again, so the code is in retail's order.
+
 Inactive source for `_ZN8RenderFX11SearchIndex4FindEPKc` (0x3b314d, 304
 bytes). GOT mode `miami_got_generic_v1`, using the RECIPE.md flags plus
 `-fstack-protector` and `-fsigned-char`. No credit. Adapted from WCH menufx.cpp.

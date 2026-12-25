@@ -34,6 +34,7 @@ char* strstr(const char* haystack, const char* needle);
 char* strcat(char* text, const char* addition);
 void* memset(void* destination, int value, unsigned int size);
 char* strchr(const char* text, int character);
+char* strrchr(const char* text, int character);
 int strncmp(const char* left, const char* right, unsigned int count);
 int strcmp(const char* first, const char* second);
 struct FILE_ {
@@ -288,9 +289,26 @@ public:
     ~hash() { clear(); }
     void clear();
     int find_index(const K& key) const;
+    bool get(const K& key, V* value) const
+    {
+        const int index = find_index(key);
+        if (index >= 0) {
+            if (value)
+                *value = (reinterpret_cast<const entry*>(static_cast<const int*>(m_table) + 2) + index)->second;
+            return true;
+        }
+        return false;
+    }
     void add(const K& key, const V& value);
 
 private:
+    struct entry {
+        int next_in_chain;
+        unsigned int hash_value;
+        K first;
+        V second;
+    };
+
     void* m_table;
 };
 
@@ -794,7 +812,7 @@ public:
         ~SearchIndex() { Clear(); }
         void Clear();
         void Init(RenderFX& owner);
-        Entry* Find(const char* name);
+        gameswf::character* Find(const char* name);
 
     private:
         gameswf::hash<gameswf::tu_string, gameswf::array<Entry>*,
@@ -2147,6 +2165,47 @@ int RenderFX::PreloadGlyphs(gameswf::character* character)
     return 1;
 }
 
+// One indexed character with its dotted path from the root.
+class RenderFX::SearchIndex::Entry {
+public:
+    gameswf::character* character;
+    char path[256];
+};
+
+gameswf::character* RenderFX::SearchIndex::Find(const char* name)
+{
+    char component[128];
+    const int nameLength = strlen(name);
+    const char* const nameEnd = name + nameLength;
+    const char* suffix = strrchr(name, '.');
+    suffix = suffix ? suffix + 1 : name;
+    gameswf::tu_string key(suffix, nameEnd - suffix);
+    gameswf::array<Entry>* candidates;
+    if (!entries.get(key, &candidates))
+        return 0;
+    for (int i = 0; i < candidates->size(); ++i) {
+        Entry& entry = (*candidates)[i];
+        const char* remainingPath = entry.path;
+        const char* part = name;
+        for (;;) {
+            const char* end = strchr(part, '.');
+            if (!end)
+                end = nameEnd;
+            const int length = end - part;
+            memcpy(component, part, length);
+            component[length] = 0;
+            const char* match = strstr(remainingPath, component);
+            if (!match)
+                break;
+            remainingPath = match + length;
+            part += length + 1;
+            if (*remainingPath == 0)
+                return entry.character;
+        }
+    }
+    return 0;
+}
+
 void RenderFX::SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value)
 {
     gameswf::tu_string variableName(variable);
@@ -2481,13 +2540,6 @@ void MenuFX::OnEvent(Event& event)
     if (stateStack.m_size > 0)
         GetStateHandler(event.character)->OnEvent(event);
 }
-
-// One indexed character with its dotted path from the root.
-class RenderFX::SearchIndex::Entry {
-public:
-    gameswf::character* character;
-    char path[256];
-};
 
 // Files every named character under its name, with the dotted path from the root.
 void RenderFX::SearchIndex::Init(RenderFX& owner)

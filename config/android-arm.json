@@ -34331,6 +34331,10 @@
           "kind": "code",
           "address": "0x3b2f59"
         },
+        "_ZN8RenderFX11SearchIndex4FindEPKc": {
+          "kind": "code",
+          "address": "0x3b314d"
+        },
         "_ZN8RenderFX16SetLocalVariableEPKcS1_RN7gameswf8as_valueE": {
           "kind": "code",
           "address": "0x3b327d"
@@ -35082,6 +35086,12 @@
           "address": "0x3be319",
           "size": 332,
           "sha256": "701d26d76e8aad8fb54d8e34131b5a2a4b0cc32e3e82de4452a1007c307bfa6a"
+        },
+        "strrchr": {
+          "address": "0x27e904",
+          "size": 12,
+          "sha256": "799184bb903b1d495c5ea0a81e87df9d6cfdc61f9b52fb329f101f8bd8506525",
+          "plt_got": "0x673d4c"
         }
       },
       "external_globals": {
