@@ -78,3 +78,15 @@ What is left in form 6, with numbers from the IRA dump:
   not account for it, unless `result` is used in a warmer block as well (for example 72% instead of 51% for the
   test of the parameter id).
 - The operand order of the empty test, without the pointer heuristic.
+
+## Round 31 (r31-w7, no new attempt, 8 in total)
+
+Attempt 6 was rebuilt unchanged on the file of the patch: 1068 of 1064 bytes, 137 differing lines by another script. In retail the texture name
+is in r4 and the pointer into the list of names in r5 (0x210 to 0x288); ours has them exchanged. From the frequencies of the block reordering dump:
+
+- One pass of the inner loop leads to the next with 0.955 * 0.651 = 0.62, so its first block has 599 for 276 entries. To raise the name by 1.34 to about 1.45, the last
+  test of the loop has to go round with 69 to 71 percent instead of 65.
+- The texture instance of `setParamIfPresent` is entered with 51 percent (NE heuristic and call heuristic together). With a constructor in front of
+  the call, which ends the block, only the NE heuristic would count (72 percent) and `result` would become a little more expensive, as the round 30 note asks.
+
+These are calculations. Neither source was found or compiled, and the operand order of the empty test stays open as a third, independent point.
