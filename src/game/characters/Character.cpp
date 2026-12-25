@@ -575,6 +575,7 @@ const float PI = 3.14159265359f;
 }
 }
 extern bool gDebugPathFinding;
+extern bool gDebugPlayerCover;
 extern bool gDebugCharacter;
 extern bool gDebugNPCCover;
 static const char kLeftHandWeaponNode[] = "l_h_weapon-node";
@@ -2836,6 +2837,18 @@ inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
     return a.x * b.x + a.y * b.y;
 }
 
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x + b.x, a.y + b.y);
+    return v;
+}
+
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    return b2Vec2(a.x - b.x, a.y - b.y);
+}
+
 struct b2Segment {
     b2Vec2 p1, p2;
 };
@@ -2856,7 +2869,9 @@ public:
     float m_angle;  // +0x38 character-set-position
     unsigned char _g40[0x4];
     b2Vec2 linearVelocity;  // +0x40 character-body
-    unsigned char _g64[0x1c];
+    unsigned char _g58[0x10];
+    b2World* m_world;  // +0x58
+    unsigned char _g64[0x8];
     b2Shape* m_shapeList;  // +0x64 character-collisions-splash-kick
     unsigned char _g90[0x28];
     union {
@@ -3370,6 +3385,8 @@ public:
     void moveCovered(float x, float y);
     static int getCoverPoint(b2Shape* shape, float& fraction, b2Vec2& point, b2Segment& segment, bool side, bool);
     bool canMoveInCover(bool left) const;
+    bool canUseAsCover(const Box2DUserInfo* info, LevelObject* owner) const;
+    void resetCover();
     void showBloodPuddle(const glitch::core::vector3d<float>& position, bool idleDeath);
     void removeBloodPuddle();
     bool getNextWaypoint(glitch::core::vector3d<float>& out);
@@ -3418,8 +3435,9 @@ public:
     Vector3 movementNormal;  // +0x400 character-update-cover-movement-direction
     Vector3 unknown1036;  // +0x40c
     Vector3 cameraDirection;  // +0x418 character-update-cover-movement-direction
-    unsigned char _g42c[0x8];
+    b2Vec2 coverEdge;  // +0x424
     union {
+        struct { b2Shape* coverShape; };  // +0x42c
         struct { CoverInfo* cover; };  // +0x42c character-take-cover
         struct { CoverNode* m_coverNode; };  // +0x42c character-leave-cover
         struct { b2PolygonShape* m_coverShape; };  // +0x42c character-move-covered
@@ -4152,17 +4170,22 @@ public:
         struct { unsigned char _p236[0x2]; b2FilterData__f47 m_filter__f47; };  // +0x22 character-visibility
         struct { unsigned char _pz20[0x8]; };
     };
+    bool m_isSensor;  // +0x28
 };
 
 class b2PolygonShape : public b2Shape {
 public:
-    unsigned char _g28[0x10];
+    unsigned char _g28[0xc];
     b2OBB m_obb;  // +0x38 character-move-covered
+    b2Vec2 m_vertices[4];  // +0x58
+    b2Vec2 m_normals[4];
+    b2Vec2 m_coreVertices[4];
+    int m_vertexCount;  // +0xb8
 };
 
 class b2CircleShape : public b2Shape {
 public:
-    unsigned char _g28[0x8];
+    unsigned char _g28[0x4];
     b2Vec2 m_localPosition;  // +0x30
 };
 
@@ -4249,11 +4272,12 @@ public:
     static void Free(void* pointer);
     Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
     LevelObject* m_owner;  // +0x0 character-aoe-damage
-    unsigned char _g8[0x4];
+    float bottom;  // +0x4
     float height;  // +0x8 character-climb
     unsigned char _g14[0x8];
     bool active;  // +0x14
-    unsigned char _end[0xf];
+    int segmentIndex;  // +0x18
+    unsigned char _end[0x8];
 };
 
 class CControlManager {
@@ -4381,8 +4405,57 @@ public:
 }
 }
 
+// A segment of the level mesh. Types 4 and 5 can be used as cover.
+struct SSegmentExt {
+    int getType() const { return type; }
+    short type;
+};
+
+class BatchMesh {
+public:
+    void grab() { ++referenceCount; }
+    void drop() const { reinterpret_cast<const glitch::IReferenceCounted*>(this)->drop(); }
+    const SSegmentExt* getSegment(int index) const
+    {
+        if (index == -1)
+            return 0;
+        return *reinterpret_cast<SSegmentExt**>(segments + segmentStride * index + 44);
+    }
+
+    void* dispatch;
+    int referenceCount;
+    char* segments;  // +0x8
+    unsigned char unknown12[100];
+    int segmentStride;  // +0x70
+};
+
+namespace boost {
+template<class T> class intrusive_ptr {
+public:
+    intrusive_ptr(const intrusive_ptr& other) : p(other.p)
+    {
+        if (p)
+            p->grab();
+    }
+    ~intrusive_ptr()
+    {
+        if (p)
+            p->drop();
+    }
+    T* operator->() const { return p; }
+
+private:
+    T* p;
+};
+}
+
 class GS3DStuff {
 public:
+    static boost::intrusive_ptr<BatchMesh> s_batchMesh;
+    static void drawAABB(const b2AABB& aabb, glitch::video::SColor color);
+    static void drawPoint(glitch::core::vector3d<float> point, float height, float size, glitch::video::SColor color);
+    static void drawLine(glitch::core::vector3d<float> from, glitch::core::vector3d<float> to, float height,
+        glitch::video::SColor color);
     static void* FindAMesh(glitch::scene::ISceneNode* node);
     static unsigned int s_dt;
     static void draw3DLineBuffered(const Vector3& origin, const Vector3& endpoint, glitch::video::SColor color);
@@ -8709,18 +8782,6 @@ void Character::rotate(float angle, float)
     }
 }
 
-inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
-{
-    b2Vec2 v;
-    v.Set(a.x + b.x, a.y + b.y);
-    return v;
-}
-
-inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
-{
-    return b2Vec2(a.x - b.x, a.y - b.y);
-}
-
 inline b2Vec2 b2Mul(const b2XForm& T, const b2Vec2& v)
 {
     return T.position + b2Mul(T.R, v);
@@ -8801,6 +8862,280 @@ bool Character::canMoveInCover(bool left) const
         GS3DStuff::drawSegment(segment, 400.0f, color);
     }
     return result != -1;
+}
+
+// Inlined into pollForCover. The tests are retail's; the helper's name is inferred.
+inline bool Character::canUseAsCover(const Box2DUserInfo* info, LevelObject* owner) const
+{
+    Application::GetInstance();
+    boost::intrusive_ptr<BatchMesh> mesh(GS3DStuff::s_batchMesh);
+    const SSegmentExt* segment = mesh->getSegment(info->segmentIndex);
+    if (segment && (segment->getType() == 5 || segment->getType() == 4))
+        return true;
+    if (!owner)
+        return false;
+    if (isCurrentPlayer()) {
+        if (GameObjectManager::isVehicle(owner) && (owner->isDead() || owner->getSpeed() > 1.0f))
+            return false;
+        return (owner->flags & 0x2000) != 0;
+    }
+    if (GameObjectManager::isVehicle(owner))
+        return false;
+    return (owner->flags & 0x2000) != 0;
+}
+
+// Inferred: a separate function gives retail's evaluation order in the debug line of pollForCover.
+static inline glitch::core::vector3d<float> toVector3d(const b2Vec2& v)
+{
+    return glitch::core::vector3d<float>(v.x, v.y, 0.0f);
+}
+
+// Inferred only from the branch estimates that retail's block order needs; retail holds no
+// trace of these names. GCC inlines the empty function after it has estimated the branches,
+// so a call leaves no code but changes the estimate of the branches around it. pollForCover
+// uses it four times.
+template <typename T>
+struct CharacterTrace {
+    static void event() {}
+};
+extern template struct CharacterTrace<int>;
+
+static inline void trace(void (*event)())
+{
+    event();
+}
+
+// Inlined into pollForCover. The statements are retail's; the helper's name is inferred.
+inline void Character::resetCover()
+{
+    if (coverEntered && cover)
+        cover->slot->marker->active = false;
+    coverEntered = false;
+    coverMoving = true;
+    coverMovingLeft = false;
+    coverMovingRight = false;
+    coverAnimation = 4;
+    coverDirection = -1;
+    coverAngle = 0.0f;
+    cover = 0;
+}
+
+// The statements are retail's. The split into these two functions, their names and the struct Edge are
+// inferred from the block frequencies and registers. GCC inlines a member of an extern template after the
+// branch estimates, so the tests that lead to the end of the function count as early returns.
+template <typename T>
+struct CharacterCover {
+    struct Edge {
+        int index;
+    };
+
+    static void setEdge(Character* self, b2Shape* shape, const b2Vec2& first, const b2Vec2& second)
+    {
+        b2Vec2 side;
+        side = second - first;
+        const b2Vec2 half(0.5f * side.x, 0.5f * side.y);
+        const b2Vec2 outward(-half.y, half.x);
+        const b2Vec2 middle(half.x + first.x, half.y + first.y);
+        self->coverEdge = outward + middle;
+        const b2XForm& transform = shape->m_body->m_xf;
+        const b2Vec2 edge = self->coverEdge;
+        self->coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
+                        edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
+            + transform.position;
+    }
+
+    static void applyCover(Character* self, b2Shape* bestShape, float pointX, float pointY, float pointZ,
+        float normalX, float normalY, Edge edge)
+    {
+        self->coverDestination = glitch::core::vector3d<float>(pointX, pointY, pointZ)
+            + glitch::core::vector3d<float>(normalX, normalY, 0.0f) * 30.0f;
+        if (bestShape->m_type == 0) {
+            if (self->coverEntered && self->coverDirection != -2) {
+                self->unknown1036.X = normalX;
+                self->unknown1036.Y = normalY;
+                self->coverAngle = 0.7f;
+                self->coverMovingLeft = true;
+                self->coverMovingRight = false;
+            }
+            if (self->coverEntered && self->coverAnimation > 1
+                && self->coverAngle >= self->unknown1036.X * self->coverNormal.X + self->unknown1036.Y * self->coverNormal.Y
+                        + self->unknown1036.Z * self->coverNormal.Z) {
+                self->coverAnimation = 0;
+                self->unknown1036.X = normalX;
+                self->unknown1036.Y = normalY;
+                self->coverAngle = 0.0f;
+                self->coverMovingRight = !self->coverMovingRight;
+            }
+        } else if (bestShape->m_type == 1) {
+            if (self->coverDirection != edge.index) {
+                const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(bestShape);
+                const b2Vec2 first = polygon->m_vertices[edge.index];
+                const b2Vec2 second = polygon->m_vertices[(edge.index + 1) % polygon->m_vertexCount];
+                setEdge(self, bestShape, first, second);
+                if (self->coverEntered && (self->coverDirection != -2 || self->coverMovingRight)) {
+                    self->coverMovingLeft = false;
+                    self->coverMovingRight = false;
+                    self->coverAnimation = 0;
+                }
+                trace(CharacterTrace<int>::event); // Inferred.
+            }
+        }
+        self->coverRequested = true;
+        self->coverDirection = edge.index;
+    }
+};
+extern template struct CharacterCover<int>;
+
+void Character::pollForCover()
+{
+    using glitch::video::SColor;
+
+    if (!isCurrentPlayer() && isCovered()) {
+        if (unknown1152 && !canMoveInCover(unknown1152 == 1))
+            unknown1152 = 0;
+        if (gDebugNPCCover) {
+            SColor color(255, 255, 255, 255);
+            GS3DStuff::drawShape(coverShape, color);
+            const b2Vec2 position = body->m_xf.position;
+            const b2Vec2 normal(coverNormal.X, coverNormal.Y);
+            const b2Vec2 behind = position - normal;
+            const b2Vec2 side(-normal.y, normal.x);
+            b2Segment segment;
+            segment.p1 = position - side;
+            segment.p2 = behind - side;
+            GS3DStuff::drawSegment(segment, 400.0f, color);
+            segment.p1 = segment.p1 + side;
+            segment.p2 = segment.p2 + side;
+            GS3DStuff::drawSegment(segment, 400.0f, color);
+        }
+    } else if (body) {
+        const b2Vec2 position = body->m_xf.position;
+        b2AABB aabb;
+        aabb.lowerBound.Set(position.x - 3.5f, position.y - 3.5f);
+        aabb.upperBound.Set(position.x + 3.5f, position.y + 3.5f);
+        if ((gDebugPlayerCover && isCurrentPlayer()) || (gDebugNPCCover && !isCurrentPlayer()))
+            GS3DStuff::drawAABB(aabb, SColor(255, 147, 20, 255));
+
+        b2Shape* shapes[100];
+        const int count = body->m_world->Query(aabb, shapes, 100);
+        b2Vec2 bestEdge;
+        b2Vec2 bestNormal;
+        float bestDistance = -1.0f;
+        b2Shape* bestShape = 0;
+        glitch::core::vector3d<float> bestPoint(0.0f, 0.0f, 0.0f);
+        int state = 0;
+        int bestIndex;
+        if (count > 1) {
+            for (int i = 0; i < count; ++i) {
+                b2Shape* shape = shapes[i];
+                if (body != shape->m_body) {
+                    if (shape->m_isSensor) {
+                        trace(CharacterTrace<int>::event); // Inferred.
+                        continue;
+                    }
+                    Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
+                    if (!info)
+                        continue;
+                    if (isCovered() || !info->active) {
+                        LevelObject* owner = info->m_owner;
+                        const float height = owner ? owner->GetPosition().Z : info->bottom;
+                        {
+                            bool usable = false;
+                            bool near;
+                            if (GetPosition().Z > height + 50.0f)
+                                near = false;
+                            else if (GetPosition().Z < height - 50.0f)
+                                near = false;
+                            else
+                                near = true;
+                            if (near)
+                                usable = canUseAsCover(info, owner);
+                            if (usable) {
+                                b2Segment segment;
+                                const bool targeted = !isCurrentPlayer() && target && !isCovered();
+                                if (targeted)
+                                    segment.p1 = target->getBody()->m_xf.position;
+                                else
+                                    segment.p1 = body->m_xf.position;
+                                bool entered = false;
+                                if (coverEntered) {
+                                    segment.p2 = coverEdge;
+                                    entered = coverEntered;
+                                }
+                                float fraction;
+                                b2Vec2 normal;
+                                const int index = getCoverPoint(shape, fraction, normal, segment, entered, targeted);
+                                if (index != -1) {
+                                    const b2Vec2 hit = b2Vec2((1.0f - fraction) * segment.p1.x, (1.0f - fraction) * segment.p1.y)
+                                        + b2Vec2(fraction * segment.p2.x, fraction * segment.p2.y);
+                                    const glitch::core::vector3d<float> point = glitch::core::vector3d<float>(hit.x, hit.y, 0.0f) * 100.0f;
+                                    if (!isCovered()) {
+                                        b2Shape* blocker;
+                                        if (!TestRay(point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 30.0f
+                                                    + glitch::core::vector3d<float>(0.0f, 0.0f, GetPosition().Z + 50.0f),
+                                                glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f), false, false, false, 0, 0, &blocker, 0)) {
+                                            if (!blocker)
+                                                continue;
+                                            Box2DUserInfo* blockerInfo = static_cast<Box2DUserInfo*>(blocker->m_body->GetUserData());
+                                            if (blockerInfo && blockerInfo->m_owner) {
+                                                if (!GameObjectManager::isCharacter(blockerInfo->m_owner))
+                                                    continue;
+                                            }
+                                        }
+                                    }
+
+                                    const float distance = (point - GetPosition()).getLengthSQ();
+                                    if (bestDistance < 0.0f || bestDistance > distance) {
+                                        bestShape = shape;
+                                        bestDistance = distance;
+                                        bestEdge = segment.p2;
+                                        bestNormal = normal;
+                                        bestPoint = point;
+                                        bestIndex = index;
+                                    }
+                                    if ((gDebugPlayerCover && isCurrentPlayer()) || (gDebugNPCCover && !isCurrentPlayer())) {
+                                        GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
+                                        GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
+                                        GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
+                                        const glitch::core::vector3d<float> end = point + toVector3d(normal) * 100.0f;
+                                        GS3DStuff::drawLine(point, end, 400.0f, SColor(255, 255, 255, 255));
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        trace(CharacterTrace<int>::event); // Inferred.
+                    }
+                }
+            }
+            if (bestShape) {
+                coverShape = bestShape;
+                coverEdge = bestEdge;
+                const float normalX = bestNormal.x;
+                const float normalY = bestNormal.y;
+                coverNormal.set(normalX, normalY, 0.0f);
+                const float pointX = bestPoint.X;
+                CharacterCover<int>::Edge edge;
+                edge.index = bestIndex;
+                CharacterCover<int>::applyCover(this, bestShape, pointX, bestPoint.Y, bestPoint.Z, normalX, normalY, edge);
+                state = 2;
+            } else {
+                trace(CharacterTrace<int>::event); // Inferred.
+            }
+        }
+        if (state == 0)
+            resetCover();
+        if (isCurrentPlayer()) {
+            switch (state) {
+            case 0:
+                leaveCover();
+                break;
+            case 2:
+                takeCover();
+                break;
+            }
+        }
+    }
 }
 
 void Character::aiSetDestination(LevelObject* object)

@@ -1,4 +1,37 @@
-# Character.cpp near misses measured in the merged translation unit
+# Character::pollForCover()
+
+## Update 2026-12-26: matched (round 39, r39-w3, attempts 37 to 39, 39 in total)
+
+`_ZN9Character12pollForCoverEv` (0x311734, 2616 bytes) stands in `src/game/characters/Character.cpp`. The whole unit `tu-character` is
+EXACT in a linked run, with no change to the unit's flags. The saved sources and patches of the earlier forms were removed; they are in the
+history before this commit. The rest of this file is the old note of the directory `nonmatching/characters/CharacterTuNearMisses`, which also
+covers other functions of the unit. They are all matched.
+
+| Attempt | Change | Size | Differing | Equal instructions of 1171 |
+| --- | --- | ---: | ---: | ---: |
+| 37 | 36 with the reset test of the polygon arm in a named `const bool restart` | 2616 | 203 | 1160 |
+| 38 | 37 with `m_type` read once into a local `type` | 2616 | 217 | 1146 |
+| 39 | 36 with a fourth empty `trace` call behind the `if` that resets the two flags | 2616 | 0 | 1171 |
+
+- The branch at +0xa0e needs 50% on its edge to the end of the helper. The early return estimate (39%) applies when the failed test leads straight to the
+  return block and that block is not the next one. The call puts another block in between while the branches are estimated.
+- Attempt 37 is a natural form that gives the same frequencies and the right branch. Its joined flag releases one more SSA name, so the y of the first corner
+  gets a recycled low version (461 instead of 837) in the late `sra` pass. The operands of `half.y + first.y` are then exchanged, and
+  r7 and sl with them. Attempt 38 was meant to release one name less. It does not: the `vrp1` pass always empties the list of free names before it adds
+  its assertions, so names released earlier do not count, and two stack slots were exchanged as well.
+- Another natural form was excluded without a compile: the polygon arm in front of the circle arm. The last reload before the end of the
+  helper would then be in the circle arm and use r1. The next one, at +0x1c2, would take r2, which is free there. Retail has r0, which follows from
+  r3 in the polygon arm.
+
+**What is natural and what is inferred.** The statements, tests, constants and field accesses are retail's. Retail holds no evidence for the following parts, which are
+marked in the source:
+
+- `CharacterTrace` with four `trace` calls of an empty function (behind the sensor test, in the else arm of the cover test, in the else arm of `if (bestShape)`, and behind the
+  reset of the polygon arm). They leave no code and only steer the branch estimates.
+- The extern template `CharacterCover` with `applyCover`, `setEdge` and the struct `Edge`: the code behind `if (bestShape)` as functions that GCC inlines late.
+- The names and the split of the inline helpers `canUseAsCover`, `resetCover` and `toVector3d`.
+
+## Character.cpp near misses measured in the merged translation unit
 
 These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
@@ -10,7 +43,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
-| `pollForCover()` | 0x311734 | 2612 / 2616 | 38, see round 38 | 36 |
+| `pollForCover()` | 0x311734 | 2612 / 2616 | 38, see round 38 (matched in round 39) | 36 |
 
 ## Remaining differences
 
