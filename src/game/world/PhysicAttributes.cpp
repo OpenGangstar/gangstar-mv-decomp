@@ -3051,6 +3051,98 @@ float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehic
     return -999999.0f;
 }
 
+// Rebuilds the cliff collision bodies around the triangle of one record: its own corners, the
+// outer corner of each neighbour, then the triangle fan around each corner.
+void PhysicAttributes::UpdateEdgesCollisions(int slot)
+{
+    PhysicInfo& current = m_infos[slot];
+    if (!current.onGround)
+        return;
+    for (int i = 0; i < 12; ++i) {
+        if (current.bodies[i]) {
+            if (current.bodies[i]->userData) {
+                delete static_cast<Box2DUserInfo*>(current.bodies[i]->userData);
+                current.bodies[i]->userData = 0;
+            }
+            s_world->DestroyBody(current.bodies[i]);
+            current.bodies[i] = 0;
+        }
+    }
+
+    const unsigned short* const indices = s_heightmapIndex[current.region];
+    unsigned short vertices[3];
+    vertices[0] = indices[current.surface];
+    vertices[1] = indices[current.surface + 1];
+    vertices[2] = indices[current.surface + 2];
+    AddCollisionShapes(slot, vertices[0]);
+    AddCollisionShapes(slot, vertices[1]);
+    AddCollisionShapes(slot, vertices[2]);
+
+    for (int edge = 0; edge < 3; ++edge) {
+        const unsigned short ownSurface = current.surface;
+        const unsigned short ownRegion = current.region;
+        const unsigned short index = ownSurface / 3;
+        const unsigned int link = s_neighbors[ownRegion][edge][index];
+        int surface = (link & 0x1fff) * 3;
+        if (surface == kNoSurface)
+            continue;
+        int region = link >> 13;
+        const unsigned short* const neighborIndices = s_heightmapIndex[region];
+        // Inferred: only the first own corner has a local. Retail loads it once in front of the
+        // loop, and the operand order of its test needs a name older than the candidate's.
+        const unsigned short firstCorner = s_heightmapIndex[ownRegion][ownSurface];
+        for (int k = 0; k < 3; ++k) {
+            const unsigned short candidate = neighborIndices[surface + k];
+            if (firstCorner != candidate
+                && candidate != s_heightmapIndex[ownRegion][ownSurface + 1]
+                && candidate != s_heightmapIndex[ownRegion][ownSurface + 2]) {
+                AddCollisionShapes(slot, candidate);
+                break;
+            }
+        }
+
+        int previousSurface = ownSurface;
+        int previousRegion = ownRegion;
+        unsigned short** neighbors = s_neighbors[region];
+        bool finished = false;
+        while (!finished) {
+            for (int j = 0; j < 3; ++j) {
+                const unsigned int next = neighbors[j][surface / 3];
+                const int nextSurface = (next & 0x1fff) * 3;
+                if (nextSurface == kNoSurface) {
+                    finished = true;
+                    break;
+                }
+                const int nextRegion = next >> 13;
+                if (previousRegion == nextRegion && previousSurface == nextSurface)
+                    continue;
+                const unsigned short corner = vertices[edge];
+                const unsigned short* const nextIndices = s_heightmapIndex[nextRegion];
+                for (int k = 0; k < 3; ++k) {
+                    if (nextIndices[nextSurface + k] == corner) {
+                        const unsigned short candidate = nextIndices[nextSurface + (k + 2) % 3];
+                        if (candidate != vertices[0] && candidate != vertices[1]
+                            && candidate != vertices[2]) {
+                            AddCollisionShapes(slot, candidate);
+                            previousRegion = region;
+                            region = nextRegion;
+                            neighbors = s_neighbors[nextRegion];
+                            previousSurface = surface;
+                            surface = nextSurface;
+                            j = 0;
+                        } else {
+                            finished = true;
+                        }
+                        break;
+                    }
+                }
+                if (finished)
+                    break;
+            }
+        }
+    }
+}
+
 // Copies one 208-byte record between attribute sets, refreshes its edge collisions, and
 // copies the shared header fields at +0xc..+0x1c.
 void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex)

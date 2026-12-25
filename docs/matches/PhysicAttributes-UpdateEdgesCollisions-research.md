@@ -1,5 +1,25 @@
 # PhysicAttributes::UpdateEdgesCollisions research
 
+## Update 2026-12-25: matched
+
+Matched in round 34 (r34-w6) in `src/game/world/PhysicAttributes.cpp`, unit `tu-physic-attributes`, 636 of 636 bytes, after 20 attempts (4 in this round).
+
+| Attempt | Change | Bytes different (always 636) |
+| --- | --- | ---: |
+| 17 | form 14, `vertices[edge]` in a local before the row pointer of the next region | 1 |
+| 18 | form 17 with every link, index row and record field read again in place of the locals | 1, the same bytes |
+| 19 | form 17, the row of the neighbour and the first own corner in locals before the corner loop | 1, the same bytes |
+| 20 | form 19 with `firstCorner != candidate` | 0 |
+
+- The last byte was the operand order of the first corner test. When PRE lifts the load out of the loop, the value gets a fresh SSA name (399) and `fold`
+  puts the older candidate first. Form 18 released 42 more names, but the name stayed fresh. A local in front of the loop has a name older than the
+  candidate, so the order of the source survives.
+- Attempt 16 failed because its local stood in front of the whole index expression of the neighbour. With the neighbour's row pointer in front of the local, `region * 4`
+  is computed first, and expansion moves the single-use row load back to its use, as retail has it.
+- That only the first corner has a local is inferred from the code.
+
+The text below is the earlier history. The inactive source it mentions was removed.
+
 **Current state (round 32, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 636 of 636 bytes with 49 different
 (form 8 had 624 bytes and 406 different). Read "Round 32" at the end first.
 
