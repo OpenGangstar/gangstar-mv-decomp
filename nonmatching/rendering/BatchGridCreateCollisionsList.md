@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 86 forms and 89 attempts (three rebuilds of earlier forms count too). The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 90 forms and 93 attempts (three rebuilds of earlier forms count too). See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -1057,3 +1057,103 @@ In attempt 86 that order is `ic`, `ib`, `id`, then the positions of `d`, `c` and
 Inferred in attempt 86: the struct `SCollisionQuad`, its member order and its constructor, the variable `index`, `isThinQuad`, the local `primitives`, the counter in both arms, `getPositionBuffer` and the four sides in front of the test. No retail symbol shows them.
 
 Next step, not compiled: from attempt 86, find a form in which the address of `j` is not taken, for example a list of another integer type. By the model this gives `finish` a low version and corrects 0xd80. Simulate the list with the order of names given above before the compile. After that, look for a member order of `SCollisionQuad` that corrects the four comparisons.
+
+## Round 53 (2026-12-26, r53-w1): attempts 87 to 90, no match, parked
+
+### Attempt 87, prediction written before the compile
+
+Change against attempt 86: `merged` is a list of `unsigned int`, so `push_back(j)` takes the address of a converted copy and `j` stays an ordinary SSA variable. Nothing in retail shows the
+element type: the search loads whole words and compares for equality only, and the unit has no out-of-line clone of the growth function for this vector. So it is an inference.
+Because `j` then has a PHI at the join behind the search loop from 025t on, the join is no longer removed as an empty block by the inliner's cleanup, and its predecessors keep the order they have
+in 013t (this is what broke attempt 84). By hand simulation of `remove_forwarder_block`, `for (j = i + 1; j < count; ++j)` together with an else arm that sets `j = 0` gives loop exit, header test,
+`break`, as in attempt 86.
+
+- Names: `finish` at the outer loop header takes the old name of `j`, now a low one from 025t (below 100). `end_of_storage` stays near 411. So 0xd80 is right. The other names of the list keep their
+  place, with small shifts of their numbers.
+- The 18 places: the eight of attempt 86 and 0xd80, nine in all.
+- Block order: that of attempt 86.
+
+Result: as predicted for `finish` (version 7, `end_of_storage` 409), the place 0xd80 and the block order; the size is 4840. Not predicted: one released name fewer in the rest of dead stores (9 instead of 10),
+which moves the corners by one place. `c.Y` and `c.Z` then get low names, and 0x83e, 0xa88, 0xc56 and 0xd0a turn round.
+
+### Attempt 88, prediction written before the compile
+
+The names of attempt 87 for 073t were put into a list, and the creation order of the scalar elements was read from the dumps: the late scalar replacement makes them in the order in which the blocks of the
+chain touch them, and hands out the names in the reverse order. The constructor that runs first after the search in `merged` is an exception. Its block is a copy of the jump threading of vrp1 and stands at
+the end of the chain, so its elements are created by their next use.
+A script tried all orders of the members, with the index in front of or behind the position, set in the constructor or not, on the list of attempt 87 and on a list for a separate free corner `other`
+(three high names more at the head of the names of vrp1). Of the forms with the member order a, b, c, d none has all twelve comparisons. The order d, a, b, c of corner structs (position, then index, index set to
+0xffff in the constructor) together with a separate `other` has them all, for a rest of 8 and of 9 names and for three variants of the list.
+
+- Names: `b.X` low at the loop header, `b.Y`, `b.Z` and all of `c` above 1070. The condition that the latch value of `c.Y` lies above its header value fails.
+- The 18 places: 0x82e, 0x83e, 0xa7c, 0xa88, 0xaea, 0xbea, 0xbf6, 0xc1a, 0xc26, 0xc4a, 0xc56, 0xd0a, 0xd80, perhaps 0x1200. Wrong: 0xb78, 0x1182, 0x5e6, 0x12ae.
+- Block order: that of attempt 87. No edited graph was simulated, because the change does not touch a branch.
+
+Result: 4848 bytes, 1537 differ, 182 / 52 lines. The block order is as predicted and `sl`/`r8` at 0x5e6 became right by itself. Eleven of the twelve comparison places have the predicted order of the values. `b.Z` got 748 and
+is wrong, because the names of vrp1 begin with one more low name (222) than in the assumed list. In 87 and 88 the two frames differ only by the exchange of sp+32 and sp+36 in most places.
+In both, the search in `merged` has its two operands exchanged at 0xac, because the comparison is made in `unsigned int`; retail compares as `int`.
+
+### Attempt 89, prediction written before the compile
+
+With the list of attempt 88 no order of the members meets all conditions unless `c` is created before `b`, which no natural declaration gives. On the list of attempt 82 the natural order does: the positions a, b, c in
+front of the indices in one struct, `d` separate, if the rest of dead stores has 4 names (6 in attempt 82). One name less comes from the ordinary `j` (as in attempt 87), and one more is taken by the loop header copy (070t)
+if the search counter is `int k`, because `k < merged.size()` then has a conversion in the copied header. So: attempt 82 with these three changes, and the element of `merged` compared as `int`.
+
+- Names (header, `d` test, latch, exit): ic 1418 1419 1420 1421; ib 1422 1497 1386 7; cZ 1307 760 257 453; cY 1298 1331 1330 1329; cX 1328 1152 1175 1150; bZ 1203 1201 272 1162; bY 1163 264 1164 1165; bX 279 754 1166 1167.
+  All conditions hold except the one for the index of `c`.
+- `finish` low (a name of `j`), `end_of_storage` about 407.
+- The 18 places: the fourteen of attempt 82 and 0xd80; 0xb78 perhaps. Wrong: 0x5e6, 0x12ae.
+- Block order: that of attempt 82.
+
+Result: 4836 bytes, 1558 differ, 177 / 87 lines. The names of `b` and `c` are the predicted places of the list, and all conditions hold except the one for the index of `c`. Fourteen of the 18 places are right, the same ones as in attempt 82;
+the block order is as predicted (the simulator gives the same order for 82 and 89). The slots of the corners behind the loop (0xd90 to 0xff8) are now all as in retail. Wrong prediction: 0xd80. The scalars of `d` stand in front of `j` in the list, so `finish` gets the old name of
+`d.index` (805) and not that of `j`.
+
+### Attempt 90, prediction written before the compile
+
+Two independent changes to attempt 89, whose effects are at different places.
+
+1. `SCollisionCorner` has the position in front of the index. The early scalar replacement then makes X the first scalar of `d`, and `finish` gets its low name (33 in attempt 89), so 0xd80 is right.
+2. `SCollisionTriangle` gets a constructor that takes the three indices, which stand in front of the positions. The three stores then belong to the block behind the search in `merged`, which the jump threading puts at the end of the chain.
+   The index elements are therefore created by their next use, the first convex arm, and there the index of `c` comes before that of `b`. In the list `ib` takes 1410 to 1413 and `ic` 1414, 1489, 1378, 7. The latch value of the index of `c` is then below its
+   header value, as retail's slot sp+4 behind the loop requires.
+
+- The other names stay. All conditions hold. The 18 places: all except 0x5e6 and 0x12ae, 0xb78 perhaps.
+- Block order: that of attempt 89.
+
+Result: 4836 bytes, 2906 differ, 344 / 136 lines. Worse than attempt 89, and most of the prediction was wrong.
+
+- 0xd80 is not right. The first released scalar of `d` gets 804 whichever member it is, so the order of the members in `SCollisionCorner` does not matter for this place.
+- The indices got the predicted names (`ib` 1410 to 1413, `ic` 1414, 1489, 1378, 7), but the slot behind the loop is still not sp+4.
+- The names of vrp1 changed their order, which was not predicted. `b.Z` got 229 at the loop header, and 0xb02, 0xc0e, 0xc3e and 0xcfa turned round. The slots sp+36 and sp+40 are exchanged globally, and the place 0x1182 is lost.
+- The block order is not that of attempt 89: the call of the comparison at 0x42e and its neighbours stand in another place than in retail.
+- Two changes were made together, so it is not known which of them caused these losses. Calling them independent was a mistake.
+
+### Summary of round 53
+
+| attempt | size | differ | lines full / masked | places right of 18 | saved | change |
+|---|---|---|---|---|---|---|
+| 87 | 4840 | 1139 | 153 / 56 | see text | `-form87.patch` | attempt 86, `merged` as `unsigned int`, ordinary `j` |
+| 88 | 4848 | 1537 | 182 / 52 | see text | `-form88.patch` | attempt 87, corners d, a, b, c with the position first, separate `other` |
+| 89 | 4836 | 1558 | 177 / 87 | 14 | `-form89.patch` | attempt 82, the change of 87, positions in front of the indices, `int k` |
+| 90 | 4836 | 2906 | 344 / 136 | 10 | no | attempt 89, position first in the corner, constructor for the three indices |
+
+All forms are scratch compiles with the limit 186. No linked run was made, `src` is unchanged, and the unit is not exact. In 87 and 88 the place 0xd80 has retail's operand order but another register, and in 88 many places
+differ only by the exchanged slots sp+32 and sp+36, so an automatic count of the places would be too low there. The call targets of attempt 89 agree with retail except for the known clone of the overflow helper.
+
+**Supported by the dumps**
+
+- `merged` with an element type that needs a conversion from `int` keeps `j` out of memory from the start. With the whole quad in one local (87, 88), `finish` gets the low name of `j`, and 0xd80 has retail's order.
+- With a separate `d` (89, 90) the scalars of `d` stand in the list before `j`. `finish` then gets 805 or 804 against 412 for `end_of_storage`, and 0xd80 is wrong.
+- The model of the list gives the names of `b` and `c` when the list itself is known. It does not predict the order of the names that vrp1 releases. This is why the predictions of 88 and 90 failed.
+
+**Open conflict.** 0xd80 wants no scalars of `d` in front of `j`, while the corner comparisons and the slots behind the loop want a separate `d`. No form with both was found.
+
+**Inferred statements in the saved forms.** Nothing in retail shows the element type `unsigned int` of `merged`, the arm `else { j = 0; }`, the cast of `merged[k]` to `int` (89), or the order of the members in the corner structs.
+
+**Not reached.** Step 3, the subtractions at 0x1200, the exchanged slots and the `memmove` block at 0x12ae, was not worked on. `sl`/`r8` at 0x5e6 became right in attempt 88 only, and the cause was not examined.
+
+**Next step.** First derive the release order of the names of vrp1 (`064t`) from the dumps of 82 and 87 to 90, so that the list can be calculated before a compile. Then look for a form in which `d` is separate for the late scalar
+replacement (073t) but has no scalars in the early one (033t), and test one change at a time.
+
+Four of the six attempts of this visit were used, ninety-three in total. The other two were left, because the list of vrp1 cannot be predicted yet and no further form had support.
