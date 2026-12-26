@@ -1,7 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 48, 2026-12-26, 54 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 53: 2872 bytes against 2884, 441 marked lines (358 with masked registers and slots, 287 structural) against
-616 (464, 406) for attempt 49. The frame has retail's 428 bytes. The first 295 instructions (+0x0 to +0x25c) are retail's. Most of the remaining marked lines are block order. See "Round 45" to "Round 48" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 49, 2026-12-26, 60 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 60: 2876 bytes against 2884, 348 marked lines (265 with masked registers and slots, 193 structural) against
+441 (358, 287) for attempt 53. The frame has retail's 428 bytes. The first 295 instructions (+0x0 to +0x25c) are retail's. Most of the remaining marked lines are block order. See "Round 45" to "Round 49" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -545,3 +545,40 @@ That the two halves are written differently is artificial. Any other source in w
 Artificial source in the patch: that of round 47, and the difference between the two halves. Shared declaration: `aabbox3d` gets the constructor from six floats, only in the patch. src is unchanged and keeps form 7.
 Tools checked: call targets (88 of 88 in attempt 53), aligned and structural listing, block order simulator (it gives the real order of attempts 52 and 53, except for the numbers of the copied blocks), reload and allocation dumps, stack slot listing. The simulator explains only the order, and the dumps show no source for the
 missing turn. Three attempts of the visit are unused, because no further form is predicted. Next step: a search loop whose box block is a copy with frequency 229 or less (point 2), then the estimates of the enter flag tests (point 3).
+
+## Round 49, 2026-12-26 (r49-w3): six attempts, 60 in total, parked
+
+Attempt 53 was first rebuilt unchanged with dumps and gave the same listing. Each attempt was simulated before it was compiled.
+
+| Total | Form | Bytes | Marked, exact | Marked, masked | Structural |
+|---|---|---|---|---|---|
+| 55 | attempt 53; everything behind the null tests moved to a static function | 2852 | 591 | 454 | 411 |
+| 56 | attempt 53; the null tests as nested `if`s, a prefetch and `return true` at the end | 2872 | 441 | 358 | 287 |
+| 57 | as 56, the driver tested as an integer, a prefetch in front of `usesEnterFlags` | 2880 | 458 | 344 | 340 |
+| 58 | as 56, a helper `EnterTest<1>::isEntering` (member of an `extern template` class) with two early returns instead of the vehicle prefetch | 2896 | 442 | 334 | 292 |
+| 59 | as 58, the end of the helper as `if (...) return true; return false;` | 2900 | 445 | 335 | 293 |
+| 60 (**patch**) | as 56, `setsHeightLimit` returns an int that is compared with 1, and an unused vector with an empty constructor in front of the calls | 2876 | **348** | **265** | **193** |
+
+Predicted against actual:
+
+- 55 and 56: the predicted estimates of the null tests (85 and 70 percent) came out. 55 also changed the numbering of the temporaries and spilled a bound. 56 keeps the counts of 53; only the order of some late blocks differs.
+- 57: 29 percent was predicted for the empty driver, 7 came out. The compiler removes the cast to int, so the pointer estimate stays and is combined with the call estimate.
+- 58 and 59: the predicted estimates came out (`m_collision` 90 percent, empty driver 22 percent, block of the `usesEnterFlags` test 87). But the flag tests of the helper are compiled with an exclusive or (`eors` with 1), which is not in retail. The cause was not examined.
+- 60: 28 percent was predicted for the height test, 13.7 came out. The empty constructor does not hide the calls: the call estimate (29) is still combined with that of the comparison (28).
+  The listing is nearer to retail all the same. The simulator does not give retail's order for 13.7 percent, so this estimate is probably not the original one. The unused vector had no visible effect on the estimate; the form was not compiled without it.
+
+Findings from the simulator (block numbers of attempt 53). None of them is proved by a match:
+
+- The block at +0x48c (point 2 of round 48) is not a separate cause. Retail merges it with the failing block behind `isOnWater`, which raises its frequency from 230 to 246, above the 235 of the box block. The merge needs equal reload registers, so it depends on the missing reload turn (point 1).
+- With retail's merges put into the graph, three values are enough for retail's complete order:
+  - null tests at 85 and 70 percent (attempts 55 and 56 reach this);
+  - the block of the `usesEnterFlags` test between about 75 and 110, if that test passes at 50 percent. At 61 percent 90 was too low and 113 enough with the `m_collision` estimate of 53. With the estimates of attempt 59 (90 and 22 percent) the order is right at both 50 and 61 percent;
+  - the height test at about 28 percent. 27, 25, 20 and 13.7 fail, and 29 fails as well.
+- The missing reload turn (r1) in front of the load of `driver` (+0x260) does not follow from the first two hints: it is still missing in all six attempts. Its source is unknown. Without it the merges of the failing blocks do not happen.
+
+Artificial source in the patch: that of round 48, the nested null tests with the prefetch at the end, the comparison with 1 and the unused vector. The nested blocks are not indented, to keep the difference small. The comment text of the patch was changed after the compile, without changing the number of lines; the patch itself was not compiled again.
+Inferred shared declaration, unchanged since round 48: the constructor of `aabbox3d` from six floats, only in the patch. src is unchanged and keeps form 7.
+Tools checked: aligned and structural listing, block order simulator, profile, reload and block order dumps.
+
+Next step, both untested: (a) attempt 60 with a height test of 28 percent. The block behind the test must not contain a call when the branches are estimated; an inlined constructor that really stores something (`aabbox3d()`, see attempt 8) may leave the needed label.
+(b) attempt 60 with the helper of attempt 59 and its flag test written as `!(a && b && c && d)`, to avoid the exclusive or. After both, only the reload turn should be left.
