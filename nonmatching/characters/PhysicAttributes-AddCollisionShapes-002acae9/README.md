@@ -2735,3 +2735,92 @@ Next visit:
 - Do not repeat: a bool PHI at the triangle test or at a neighbour test (118, 110), `normal` in front (119), any set of empty calls on the scans of 121.1 and 126.7 (complete with the whole slot order).
 - The target is the table of windows above. The nearest is 0.7 percent: four calls (`else` arm of the body test, neighbour test of arm 1, arm of 200, behind the length test) on a scan entered with 125.2 to 125.8, or 123.5 to 125.8 if `found` is declared in front of the loop over the records and tested again behind it; that row also has the last two blocks right (creation 0.83). Equivalent on form 100's scan: the two pass shares of the neighbour tests adding up to 1.60 to 1.70 (now 1.583 or 1.726), or the arms of the edge loop below 79.5 with one neighbour call. What is not enumerated: an inner loop left with 13.4 to 13.66 percent per turn (a count that the loop pass estimates differently from 1/12 and 1/13, for example a bound that is not the literal 12), and unequal arms of the `switch`.
 - Tools: `python build/r73/calls4.py [max bad] [max calls]` (`SCANS=0,1`), `python build/r73/slots73.py r100` (slot sums of a dump), `python build/r73/sweep.py`, `python build/r73/allscans.py`, `python build/r73/swindow.py`. They read `build/r41/r100` (kept).
+
+## Round 74 (r74-w1): unequal arms through a range rewrite, pass shares of 80 percent, the count of the inner loop
+
+Three leads of the coordinator, all calculated on form 100's graph with the whole slot order before any compile. Scripts of this round are in `build/r74` (not committed): `arms.py` (`build/r73/calls4.py` with the share of arm 1 at the test of `edge` free, `PSW`, and more estimates for one neighbour test, `NBSET`), `win1.py` (one estimate varied at a time around the nearest rows), outputs `a73.out`, `a27.out`, `late.out`, `p80.out`, `win1.out`. One snippet that only measures GCC was used (`build/r74/sn/a.cpp`, no statement of this function).
+
+### (a) Unequal arms with the test of `edge` in another spelling
+
+- Source of GCC 4.4.0 (`tree-vrp.c`, `simplify_cond_using_ranges`, `test_for_singularity`) and the snippet agree: with the range 0 to 1, `edge > 0` (and `edge >= 1`, which the front end folds to it) becomes `edge == 1`, one `cmp #1` per entry of the loop body, and the profile pass has seen "opcode values positive" 73 percent for the arm of edge 1. `edge <= 0` and `edge < 1` become `edge == 0` (the range is cut to the single value 0 before the inverted test is tried), so they give `cmp #0`, not retail's `cmp #1` (read from the source, not compiled). `edge == 0` and `!edge` have no estimate and `cmp #0`. `edge == 1` and `edge != 1` have 28 to 72 with arm 0 heavy.
+- The comparison is not threaded for the entry of the loop (the snippet tests `cmp #1` on every pass), as with the `switch`.
+- A fact that the model did not hold: in form 100 the `switch` reaches the block order pass with 29 percent for arm 1 and 71 for arm 0 (the jump has no probability at expand and gets the RTL guess), while the frequencies of the arms are 88 and 88. That is what lays arm 0 directly behind the test (retail 0x30e, 0x32a). An `if` keeps the tree's probability: 73 percent for arm 1 puts arm 1 behind the test (seen in the snippet: the arm of `e > 0` in line, the other arm at the end).
+- `PSW=0.73 python build/r74/arms.py 5 5` (if/else with arm 1 at 73 percent; 5,616 rows with zero to five calls, both scans without flag code, the three spellings of the test behind the scan, nested last tests): **no row holds; the best have five faults**, always the same: `m_infos` against the first position, slot 48 (`this` 37 against 49 for the address of `third`), slot 56, slot 100 and the block order. With 72 percent the same.
+- Arm 0 heavy (`PSW=0.27` and `0.28`, `edge == 1` or `edge != 1` written out): no row holds; the best have two faults, slots 52/56 (the address of `second` in front of the address of `third`, as round 71 found) and slot 104.
+- A late call in the first block of one arm only (PRED_CALL on one edge of the test) gives 71 to 29, the same two cases.
+
+So unequal arms are excluded in both directions with the whole slot order as well: retail's arms are equal at the profile pass and arm 0 has the higher probability at the block order pass, which is the `switch`.
+
+### Prediction for form 120 (written before the compile)
+
+Form 120 is form 100 with one change: `if (edge > 0) { arm of edge 1 } else { arm of edge 0 }` in place of the `switch`. It is compiled to check the model in a regime it has not seen (unequal arms through a range rewrite); by the calculation it cannot match.
+Profile: the test "opcode values positive 73%"; arms 128 (edge 1) and 48 (edge 0) of the body's 176, 92 and 34 behind the neighbour tests, scan entry 127, edge loop entry 10, triangle block 34, block in front of the edge loop 37, creation 1. `vrp1` rewrites the test to `edge == 1`; the code has `cmp #1` once per pass and no second test.
+Code: arm 1 directly behind the test and arm 0 out of line (wrong order); `this` loses slot 48 to the address of `third` (37 against 49), slots 56, 100 and 112 wrong; far more than 618 different bytes. Names: not calculated.
+
+### Form 120 (attempt 120): 1,884 bytes, 1,094 different, 564 of 835 lines equal
+
+Source `build/r41/r120.cpp`; dumps deleted. The prediction held in every point:
+
+- Profile: the test `edge_3 > 0` with "opcode values positive 73%"; arms 128 and 47, 36 and 13 to the `continue`, scan entry 127, body 176, triangle block 34.
+- The final tree has `if (edge == 1)`; the code has `cmp r0, #1` at 0x326 and at 0x40e (the copy that the block order pass makes) and no other test of `edge` in the body.
+- Block order: 0x326 `bne` to arm 0 at 0x412, arm 1 in line at 0x32a (retail: `beq` to arm 1 at 0x416, arm 0 in line at 0x32a). Wrong, as calculated.
+- Slots: the address of `third` (r590) has 49 and takes slot 48, `this` (r222) has 37 and falls to slot 56, r592 has 25; `build/r73/slots73.py r120` rebuilds all 26 sums of the IRA dump exactly, so the slot model holds for unequal arms too.
+- Names, for the record: PRE gives `first.X` 517 and 519, `first.Y` 8 and 5, `first.Z` 188 and 185 (X high, Y low: the reverse of form 100, because the arm with `firstY` now stands first in the source).
+
+### (b) Pass shares of 80 percent at the neighbour tests
+
+What rounds 51 and 52 saw: the 80 percent ("not equal" 72 combined with "early return" 61) stood on the comparison inside a helper that was inlined late and held the `switch`, both tests and `return false`. The caller tested the helper's result with no estimate (50 percent), so the profile had the body of the edge loop at twice the scan entry (253); the 80 percent showed only in the first block behind the threaded test (203 = 0.80 x 253). They closed it because the corner offsets computed in a late function are newer names than the parts of the normal (slots 92 to 108) and because of the block order. Both reasons still hold for a helper that holds the choice of the points. For a helper that holds only the test they do not apply, but then:
+
+- "early return" (`predict.c`, `tree_estimate_probability`) is given only to an edge that goes straight to the block of the `return`. In `AddCollisionShapes` itself the only such edges are `count == 0` and the exit of the triangle loop. A neighbour test can have it only inside another function, and the test of that function's result in the caller is then a comparison of a bool with 0: 50 percent, or 71 with a call in front of the `continue`.
+- A function that returns the neighbour's region leaves the comparison in the caller: 72, as written directly. A bool function with one `return a == b;` is folded back into the `if`: 72 if inlined early (round 69); if late, 50 (deduced: the caller compares a result with 0).
+- The unit has no neighbour function with other users: `s_neighbors` is read only here and in the loader, and `isWallCandidate` (the one function of that kind, in `AddCollisionForTri`) does not read the table. A test of this size is inlined early unless it has three or more users.
+- A call in the first block of only one arm of the `switch` makes the arms 71 to 29 (case (a)).
+
+Estimates that GCC 4.4.0 can give one neighbour test in this function (share that passes, at the profile pass): 72 (not equal), 86.3 (with a call in front of the `continue`), 51.2 (a call behind the test in the arm), 50 (a bool through a PHI, early or late; the first block behind it has 72 or 80 of the arm), 71 (the same with a call), 73 and 86.9 (an `int` result compared with `> 0`, without and with a call). Greater or less on the shifted value is excluded by retail's `cmp r3, r2` and `beq`/`bne` on two loaded values, and has no estimate unless one side is 0, 1 or -1. Sums in the window of 1.60 to 1.70: none (1.583 for 72 + 86.3, 1.599 for 73 + 86.9).
+
+Calculated all the same (`NBSET=p80` and `NBSET=late python build/r74/arms.py 1 5`):
+
+- With a true share of 80 percent at the profile pass (not reachable by any source found): 8,472 rows, **13 hold**, the smallest with three calls on form 100's scan as it is: `else` arm of the body test, arm of 200, behind the length test, both neighbour tests at 80 (H 158.2, T 31.1, creation 0.85, block in front of the edge loop 16.6). With one test at 80 and a call at the other, four calls. Names: the calls do not move them (round 72), so `first.Y` high, `first.X` low and `firstY` stays necessary.
+- With a late bool function (50 at the profile pass, 80 in the first block), with or without a call: 16,848 rows, none holds; nine have one fault (`m_infos` against the first position, slot 112, or the push order).
+
+`build/r74/win1.py` varies one estimate at a time around the nearest rows. On the five calls of round 72 (`else` arm, both neighbour tests, arm of 200, behind the length test; T 29.10) everything holds when one of these is true: the `continue` of one neighbour test at 17 to 26 percent (the other with its call), the facing test or the velocity test leaving at 51 to 52 percent, the `else` arm of the body test at 5 percent or less, **the length test passing at 33 to 45 percent** (29 with the call). The last window is new; no estimate of a float comparison gives it (39 is "early return").
+
+### (c) The count of the inner loop
+
+`predict_loops` takes the number of latch runs n from `number_of_iterations_exit` (or `loop_niter_by_eval`) and gives the exit 1 / (n + 1). Leave rate per turn t = 1 - (1 - X)(1 - 1 / N) with X = 0.0591 for the two body exits of 3 percent each:
+
+| spelling | N | t | scan entry |
+|---|---|---|---|
+| `do ... while (++b < 12)`, `for (;;) { ...; if (++b == 12) break; }`, a first turn outside the loop | 12 | 13.75 | 126.7 |
+| `for (b = 0; b < 12; ++b)`, `while (b < 12)`, a count down, a pointer over `bodies` with an end pointer, the count as `sizeof` or a constant | 13 | 13.15 | 121.1 |
+| a count GCC cannot calculate, test at the bottom (deduced from `predict.c`; form 108 had 86:14 for a joined latch) | loop branch 86:14 | 19.08 | 176 |
+| the same, test at the top (deduced) | loop exit 3 percent | 8.73 | 80 |
+| eleven or thirteen turns | 11, 14 | 14.46, 12.6 | excluded by the listing (0x3d8 to 0x470: offsets 0 to 44, `cmp r4, #48`) |
+
+The count is an integer, so nothing lies between 13.15 and 13.75; the windows 13.4 to 13.66 would need N = 12.2 to 12.4. A fourth exit edge that carries no flow (2.25 percent each: t 12.41 with `do`) is inside the window of 12.1 to 12.5 but exists only as a dead second test, which is gone before the profile pass (round 73).
+
+### State at the end of round 74
+
+| form | change | bytes | different | lines equal of 835 | kept |
+| --- | --- | --- | --- | --- | --- |
+| 120 | form 100 with `if (edge > 0) { arm of edge 1 } else { arm of edge 0 }` in place of the `switch` | 1,884 | 1,094 | 564 | `build/r41/r120.cpp` |
+
+Form 100 stays the best by bytes (618) and form 106 the base for the frequencies; no new patch. The unit source and the configuration were not changed; no linked run of the unit and no removal tests, because no form matched. Attempts: 1 in this visit (form 120; 5 of the 6 allowed were not used, because no row of the three leads holds with a source behind it), 120 in total. One snippet that only measures GCC (`build/r74/sn/a.cpp`). Dumps deleted: `build/r41/r120`; `build/r41/r100` and `build/r41/r106` are kept.
+
+Inferred in form 120, marked in the source: the test `edge > 0` with if/else, on top of form 100's inferred statements. The form is rejected, so nothing of it goes into a patch.
+
+Settled in this round:
+
+1. **Unequal arms are excluded in both directions with the whole slot order** (5,616 rows each): arm 1 heavy has five faults or more, arm 0 heavy two or more. `edge > 0` is rewritten by `vrp1` to `edge == 1` and gives retail's `cmp #1`, but with 73 percent for arm 1 (form 120 and a snippet).
+2. **The `switch` reaches the block order pass with 29 to 71 in favour of arm 0 while its arms have equal frequencies**; an `if` keeps the tree's probability. Retail's arm 0 directly behind the test with arm 1 at least as heavy (slots 52/56) is therefore the `switch` and no `if`.
+3. **80 percent is no share of the profile pass in this function**: "early return" needs an edge straight to the block of the `return`. In a late function the caller's test has 50. If it existed, three calls on form 100's scan would hold.
+4. **The count of the inner loop gives 13.75 or 13.15 and nothing between.**
+5. On the five calls of round 72 a length test passing at 33 to 45 percent would hold as well as the windows known before.
+6. `build/r73/slots73.py` is exact for unequal arms (all 26 sums of form 120).
+
+Next visit:
+
+- Do not repeat: any `if` for the test of `edge` (120 and the calculation), a neighbour function of any kind (bool early or late, `int`, region), another count or bound of the inner loop.
+- Open numbers, each alone sufficient on the five calls of round 72: one neighbour test with its `continue` at 17 to 26 percent, the length test passing at 33 to 45 percent, the `else` arm of the body test at 5 percent or less, the facing or velocity test leaving at 51 to 52 percent. With three calls (`else` arm, arm of 200, behind the length test): both neighbour tests at 80.
+- Not examined: which statements of retail could be calls at the profile pass for a natural reason (a helper with three or more users in the unit that is inlined late) in the blocks where the model wants a call: behind the length test (the address of the record and the last product), the arm of 200, the `else` arm of the body test. `dotProduct` itself is inlined early in every form.
+- Tools: `PSW=x SCANS=0,1 NBSET=late|p80 python build/r74/arms.py [max bad] [max calls]`, `python build/r74/win1.py`.
