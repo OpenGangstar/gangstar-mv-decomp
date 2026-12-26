@@ -15,6 +15,220 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r74-w3): the head is settled (a folded guard in the vehicle test), attempts 120 to 122
+
+Total attempts: 122. Three of the six allowed attempts of this visit were used (120 to 122); for the other three no form was
+left that the calculation supports. None matches. **New best form: attempt 122**
+([LevelObjectTestRay-attempt122.patch](LevelObjectTestRay-attempt122.patch), a patch against `LevelObjectTestRay.cpp` like the
+others): 7908 bytes, 519 different lines (115: 544), 105 of 106 slots (115: 104), 275 of 290 neighbours, 7 chain lines (115: 32).
+Of the 7 chain lines one is the pool artefact of block 18 (r62: not a difference), so the insn chain differs from retail's in six
+lines, all of them the offsets 96/100 of one pseudo (r1752, the address of `segment`). `GetBody()` is in r2 and r135 in slot 104.
+It is 115 with a folded guard in the vehicle test of the loop head (121) and one at the head of an `else` arm of the TestPoint
+arm (122). The unit and the configuration were never changed. One compile of 122 died with a Cygwin fork error
+(`arm-eabi-gcc.exe.stackdump`, no object file) and was repeated unchanged; that is no attempt.
+
+### Work item 1: the head (calculated, then 120 and 121)
+
+Every `continue` of the head and what a folded test of a known pointer does there (`040t.profile` of 115; the `moving` test must
+be at 2359.5 or more, block 203 at 209.5 or more, the polygon case below 59.5):
+
+| Place | Known pointer there | Result |
+| --- | --- | --- |
+| `if (info && info->owner == this) continue;` (1262) | none in front of the first test | nothing to fold |
+| vehicle comparison (376), 85 percent: `if (info->owner == getVehicle()) { if (info) continue; }` or `if (info && owner == vehicle)` | `info` (the flag's true side) | `continue` 320, factor 1.0068, `moving` test 2371, block 203 at 210.4, **polygon case 59.61, rounded 60**: r1281 costs 144, gets priority 9 and is pushed behind `moving` (`python build/r68/whatif2.py tr122 cost=r1281:144`): `GetBody()` not in r2. Refuted without a compile |
+| vehicle comparison, 93.3 percent (the other side starts with a call) | `info` | `continue` 351, factor 1.00305, `moving` test 2361.9, block 203 at 209.6, polygon case 59.39: **121** |
+| filter (3553) | `physics` is not read in front of it; a folded test in front of the group test gives a factor of 1.047, in front of the mask test 1.018 | too much (window 1.0021 to 1.0049) |
+| sensor (`IsSensor() && info->owner`, 2355) | `info` is not known there (it may be null: retail reads `info->owner` without a test) | the condition is a flag at 50 percent whatever stands in it |
+| a helper that tests its argument (`getOwner(info)` that returns 0 for a null `info`, compared with `getVehicle()`) | | the tested load rejoins in front of the comparison: the `continue` keeps 376. A bool helper (`info && info->owner == x`) is a flag: 50 percent |
+
+So the vehicle comparison with the 93.3 percent guard is the only place, and the head factor is now fixed from both sides:
+1.0021 (the `moving` test) to 1.0049 (the polygon case).
+
+### Work item 2: helpers with a null test (calculated)
+
+`info` is read at: the owner tests of the head, the sensor test, the heights (`info->low`, `info->high`, the four corners), the
+mesh test of the segment part, the three places `if (info->owner) { box } else { low = info->low; high = info->high; }` (segment
+part, TestPoint arm, moving arm), `IntersectRayCapping(..., info, ...)`, `slopedIsTop = info->low == kNoLow`.
+- A helper for the owner (`info ? info->owner : 0`) in the mesh test tests `useMesh` first and `info` second, so the `useMesh`
+  block keeps 364; 115 needs the test of `info` in front of `useMesh` (309). At the front-hit arm no owner is read.
+- A helper for the heights with a null test (`if (info) { if (info->owner) ... else ... }`) would stand at the head of the box
+  code of all three places; the first block of each falls to 85 percent (or all of the arm, if the helper returns early). The
+  segment part's box code (182) and the moving arm's (1677) are right now, and the model loses slots with either at 85 percent.
+- Inlined early, a helper leaves the same tests as the literal `info &&`; inlined late it is a call at the profile pass and
+  moves the estimates of the arms (r67).
+So no helper gives the tests of 115 and of this visit; they stay literal tests, each inferred on its own.
+
+### What the three compiles showed
+
+| Attempt | Change | Predicted | Result | Size | Different lines | Neighbours | Slots | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 115 | base | | | 7908 | 544 | 275 of 290 | 104 of 106 | 32 |
+| 120 | 115 with `owner` and `vehicle` in locals and `if (info) { if (owner == vehicle) continue; } else trace(...)` | `continue` 351, `moving` test 2362, block 203 at 210, `GetBody()` in r2, r135 in slot 104, 105 slots, about 7 chain lines, 273 to 275 neighbours | frequencies, r2 and slots as predicted; not predicted: two lines in block 251 (operands of `otherStart$y + otherEnd$y` exchanged) and 12 bytes (blocks 294/295 moved) | 7920 | 547 | 273 | 105 | 9 |
+| 121 | 115 with `if (info->owner == getVehicle()) { if (info) continue; trace(...); }` | the frequencies of 120, the names of 115, 7 chain lines, 273 neighbours, 7920 bytes | exactly that | 7920 | 547 | 273 | 105 | 7 |
+| 122 | 121 with `if (info) { ... }` round the `if (high > position.Z)` of the TestPoint arm's second branch | 7908 bytes, 275 neighbours, 105 slots, 7 chain lines | exactly that | 7908 | 519 | 275 | 105 | 7 |
+
+Sources and comparisons: `build/r37/tr120.cpp` to `tr122.cpp`, `.cmp`, `build/r62/cd_tr120.txt` to `cd_tr122.txt`. The dump
+folders of 120 and 121 were deleted; `build/r37/tr122` and `build/r37/tr115` are kept.
+
+### New compiler facts (each read in the dumps of an attempt)
+
+- The front end makes a bool temporary for a single comparison that holds a call (`retval.N = a == f()`); forwprop1 puts the
+  comparison back and the name is free when early SRA creates its scalars. A form without that temporary shifts the names of
+  esra by one place (188 of 255 in 120), which exchanges operands of commutative operations further down
+  (`python build/r74w3_names.py tr115 tr120`). A guard and a `trace` call take no name.
+- A guard behind a comparison (`if (a == f()) { if (p) continue; trace(); }`) gives the same frequencies as the guard in front
+  of it: the comparison keeps its estimate and the `continue` gets 93.3 percent of the comparison's true side.
+- The trace order of bbro among blocks of equal frequency is decided by single units: blocks 294/295 move in front of block 16
+  when one block of the TestPoint arm goes from 12 to 13.
+- The post-loop block of `else if (polygon)` is 7.4999 in the profile pass (50 x 0.15 with the loop header normalised to 10000)
+  and is rounded down; no head changes that (`python build/r74w3_real.py`, 100 values of the vehicle estimate).
+
+### What is left after 122, and the windows on its own graph
+
+`build/r74w3_ev.py` judges changed block frequencies on the graph of 122 itself: the slot model on 122's references (it gives 105,
+as the object code has) and the bbro simulation (275). Blocks are those of the bbro graph (`python build/r74w3_lines.py tr122 lo hi
+192r.dce` lists source lines; the numbers differ by one or two from `192r.dce` behind block 160).
+
+1. **The last slot (r1752, six lines).** r1752 costs 4t + b (t tens of block 30, the block of the `Query` call, 100; b tens of
+   block 74, 486), the pair 4c = 84, r135 61 + c = 82. Scan of both blocks: **all 106 slots only with block 30 at 90 to 99 and
+   block 74 at 470 to 479.** Block 74 at 430 to 439 (the window of r71 and r73) gives 104 at best (r1791 and r1792 change
+   places), so that window is closed.
+   - Block 74 at 470 to 479 is 0.967 to 0.986 of its estimate: the pointer form of 102 with a label at the head (105: the
+     TestSegment part at 69.83 percent of its arm) gives 478.3 on the head of 121. On 122's graph with the part at 69.83 and the
+     TestPoint arm at 30.17 the model keeps 105 slots and has 106 with block 30 at 93; the neighbours stay at 275 if the two
+     small blocks of the first branch of the TestPoint arm stay at 6 (they get 6.51, so 273).
+   - Block 30 at 99 or less: nothing found. Its first tree block holds the `Query` call and the stores of `normal`; a guard
+     round a call has 69.83 percent at most (7 tens), a guard in front of it 85 (8 tens), and no pointer is known there except
+     `this` and the reference parameters. It is one unit of 100.
+2. **Block order, 15 neighbours.** Single changes that help (`build/r74w3_scan122.txt`, `build/r74w3_scan2_122.txt`):
+   - block 16 (the `else` arm of the Y bounds) at 23 or 24 while block 11 (the same arm for X) stays at 25: 277. Both are 25.0044
+     in the profile; with both at 24 nothing changes. An estimate cannot tell the two arms apart, so this is the order of two
+     equal keys in the heap and depends on what is in the heap then.
+   - block 252 (`else if (polygon)` behind the loop) at 8 in place of 7: 278; with block 16: 280.
+   - on top of both: block 164 (the first range test of the TestPoint arm's second branch) at 101 to 103 in place of 99: 283. The
+     pointer form gives 103.3 there. Or block 241 (the join behind the loop) at 93 to 98, or block 318 at 9 or 10.
+   - left then: the trace of block 93 (`if (position.Z + step.Z > high) continue;` of the front-hit arm). Ours lays 93, a copy of
+     94 and 142 to 150 in front of 109; retail has 109 first, then 176 to 179, 142 to 150 and 93 last, without the copy.
+   So the block order and the last slot point the same way: **the TestPoint flag at the pointer estimate (69.83 for the segment
+   part, 30.17 for the TestPoint arm)**, which r67 and r68 left because of the head and the front-hit block; both are settled now
+   (121, 114).
+
+### Why no fourth compile
+
+- The pointer form with a label on 122 (not compiled): calculated 105 slots (r1752 87, still above the pair), 273 neighbours and
+  so about 7920 bytes; 105 exchanged the two operands of block 251 as well. It cannot be better than 122 before block 30 has a
+  cause, and a second guard would be needed at the head of the first branch (93.3 percent: 12.15 and 6.07).
+- Guards that only lower block 16 or block 30 have no statement that retail shows and no pointer that is tested elsewhere.
+
+### Inferred statements of 122 (in addition to those of 115)
+
+- `if (info->owner == static_cast<CharacterView*>(this)->getVehicle()) { if (info) continue; trace(RayTrace<int>::event); }`
+  (121). The test of `info` and the `trace` call leave no code. Without the call the test gives 85 percent, which is refuted
+  above.
+- `if (info) { if (high > position.Z) fraction = 0.0f; else fraction = (high - position.Z) / step.Z; }` in the branch
+  `step.Z <= 0` of the TestPoint arm (122). The test leaves no code. Only this branch has it: with the same guard in the
+  first branch the model has 269 neighbours. Nothing in retail shows the asymmetry; it stands for 0.15 percent that the arm
+  must lose (12.516 to below 12.5).
+
+### Next steps
+
+1. Find what puts block 30 (the `Query` block) at 99 or less. Then compile the pointer form of 105 on 122
+   (`const b2Segment* crossed = &segment; if (TestPoint 1) { if (TestPoint 2) crossed = 0; } if (crossed) { b2Vec2 unusedStart; ...`,
+   without the `trace` call at the head of the TestPoint arm), and check the names (block 251) with `build/r74w3_names.py`.
+   With the pointer form the guard of 122 may be replaced: the TestPoint arm is then 4 percent higher and both branches need
+   their small blocks at 6.
+2. Block 252 at 8: the block is 50 x 0.15 behind the loop. Look for a form of `if (obstacle) ... else if (polygon)` or of the
+   loop's exit that gives 7.5 or more (a second way out of the loop into the block behind it would do it, but retail's listing
+   has none, r68).
+3. The trace of block 93: the simulation has no single block that moves it. Look at the pairs of the front-hit arm (blocks 90
+   to 95) and the back-hit arm (133 to 150) on the pointer form's frequencies.
+
+### Tools of this visit (untracked, `build/`)
+
+`r74w3_m1.py`, `r74w3_m2.py` (model of r69 on the graph of 88 with the head changed), `r74w3_real.py` (unrounded frequencies of
+that model), `r74w3_names.py`, `r74w3_free.py` (names of early SRA), `r74w3_rev.py` (which block of 120 moves the order),
+`r74w3_ord2.py`, `r74w3_o.py`, `r74w3_o2.py` (block order of a form with changed frequencies), `r74w3_ev.py` (slots and neighbours
+on 122's own graph), `r74w3_scan.py`, `r74w3_scan2.py`, `r74w3_ptr.py` (the pointer form on 122's graph), `r74w3_lines.py`,
+`r74w3_post.sh` (chain comparison, slots and order after `build/r37/trgo.sh`).
+
+### The predictions as they were written before each compile (r74-w3)
+
+### Prediction of attempt 120 (written before the compile)
+
+**120: 115 with the vehicle `continue` of the loop head behind a folded guard, the call outside the condition:**
+`if (info && isCharacter(this) && info->owner) { LevelObject* const owner = info->owner; LevelObject* const vehicle =
+static_cast<CharacterView*>(this)->getVehicle(); if (info) { if (owner == vehicle) continue; } else trace(RayTrace<int>::event); }`.
+One change against 115; the guard and the `trace` call are inferred (steering only). It is the 93.3 percent variant of next step 1
+of r73, chosen over the 85 percent variant (`if (info && owner == vehicle) continue;`) by calculation:
+- 85 percent: `continue` 320, factor behind the head 1.0068, `moving` test 2371, capsule block 210.9, but the polygon case
+  59.2 x 1.0068 = 59.6, which rounds to 60 (6 tens: r1281 would cost 144 and r135 one more; r60 and r68 need it below 59.5, and the
+  window of r60 for the pointer equality is 13.5 to 14.2 percent; 85 percent of 15 is 12.75).
+- 93.3 percent: pointer equality 14.0, `continue` 351 (376), filter block 8287 (8262), `moving` test 2362 (window 2360 to 2366; cost of
+  `moving` 1309 or more, priority 7), polygon case 59.4 (59), capsule block 209.5 x 1.00303 = 210.1 (21 tens, by a small margin),
+  block 74 486.
+Why the flag keeps 29 percent: the block of the flag's true side still holds the `getVehicle()` call. Why no flag at 50: no call
+stands in a condition. `info` is read (`info->owner`) in the same block in front of the test, so vrp1 folds it; the `else` block
+with the `trace` call is then unreachable.
+Model (`python build/r74w3_m1.py "([(52,53,1664)],{})"`): 105 slots (102 for 115 in the model, 104 real), 272 of 274 neighbours
+(two lost, as with the head of 97), only r1752 wrong (slot 96 for 100).
+Prediction: no test of `info` and no call of `trace` in the code, 7908 bytes; `040t.profile`: `continue` block 351, `moving` test
+2362; `moving` at priority 7 and r1281 (120) pushed in front of it: **`GetBody()` in r2**, the 17 lines of +0x632/+0x636/+0xdf8/+0xdfc
+and blocks 213/215 go; r135 in slot 104, its 8 lines go; the 6 lines of slots 96/100 stay (r1752 88 against the pair 84):
+105 of 106 slots, about 7 chain lines (115: 32), 273 to 275 neighbours. Not safe: the capsule block at 210.1 (if it stays at 209
+r135 keeps slot 100 and 14 lines stay), and the two neighbours that the model loses.
+
+### Prediction of attempt 121 (written before the compile, after 120 came out)
+
+120 gave 7920 bytes, 105 of 106 slots (only r1752), 9 chain lines, 273 neighbours: `040t.profile` as calculated (`continue` 351,
+`moving` test 2362, capsule block 210), `GetBody()` in r2 and r135 in slot 104 as predicted. Two things were not predicted:
+- Two new chain lines in block 251 (`mov r0, r9` / `mov r1, r8` exchanged): the sum `otherStart$y + otherEnd$y` of the capsule
+  code has its operands exchanged since `040t.profile`. Cause (`python build/r74w3_names.py tr115 tr120`): in 115 the front end
+  makes a bool temporary for the comparison that holds the call (`retval.19_211`), forwprop1 puts the comparison back into the
+  test and the name 211 is free when esra creates its scalars; in 120 the call is outside the condition, 211 is the live
+  `vehicle_211`, esra finds one free name fewer (212 reused, 43 new against 213 and 42) and 188 of its 255 names move by one
+  place, so `otherEnd$y` gets 283 (below `otherStart$y_324`) in place of a new name 1790.
+- 12 bytes more: blocks 294/295 are laid in front of block 16 (273 neighbours, as the model said). Cause
+  (`python build/r74w3_rev.py`): the head of the second `else` arm of the TestPoint arm (`if (high > position.Z)`, block 169 of
+  the bbro graph) rises from 12 to 13 (12.478 to 12.516 unrounded, `python build/r74w3_real.py`). With that one block at 12 or
+  less the order is 115's again (`python build/r74w3_ord2.py tr120 "{169:12}"`: 275).
+
+**121: 115 with the same guard written behind the comparison, the call left inside the condition:**
+`if (info->owner == static_cast<CharacterView*>(this)->getVehicle()) { if (info) continue; trace(RayTrace<int>::event); }`.
+One change against 115 (a respelling of 120); the guard and the `trace` call are inferred (steering only).
+Calculated: the block of the flag's true side holds the call (29 percent), the comparison keeps 15 percent (376), the guard block
+has 93.3 percent for the `continue` (351) and 6.7 for the block of the `trace` call, which joins the filter block: 8287, as in 120.
+`info->owner` is read in front, so vrp1 folds the guard; the guard block is then an empty forwarder to the `continue`.
+The bool temporary of the comparison exists again, so esra finds the free names of 115.
+Prediction: the frequencies of 120 in `040t.profile` (351, 8287, 2362); `otherStart$y_323 + otherEnd$y_1790` as in 115; the code of
+120 without the two lines of block 251: 7 chain lines (the six of slots 96/100 and the literal load of block 18), 105 slots,
+273 neighbours and 7920 bytes (the block order is not touched by this change). If names move again, the `trace` call or the
+guard block changes the PHI names of the front end.
+
+### Prediction of attempt 122 (written before the compile, after 121 came out as predicted)
+
+121 gave exactly what was written: the frequencies of 120, the names of 115, 7 chain lines (6 of slots 96/100 and the pool
+artefact of block 18), 105 slots, 273 neighbours, 7920 bytes.
+
+The 12 bytes are one block: the head of the `else` arm of the second branch of the TestPoint arm (`if (high > position.Z)`,
+block 169 of the bbro graph; 12.478 in 115, 12.516 with the head of 121). Simulated on the graph of 120
+(`python build/r74w3_ord2.py tr120 ...`): 169 at 12, 11 or 10 gives 275 neighbours, with its two small blocks at 6 or 5; the twin
+of the first branch (block 160) must stay at 12 or 13 with its small blocks at 6 (160 at 11: 269). The head alone cannot give
+both: the capsule block needs a factor of 1.0025 or more (209.5) and this block needs less than 1.0018 (12.5).
+
+**122: 121 with a folded guard round the `if` at the head of that arm:**
+`} else { if (info) { if (high > position.Z) fraction = 0.0f; else fraction = (high - position.Z) / step.Z; }
+normal = Vector3(0.0f, 0.0f, 1.0f); }` in the branch `step.Z <= 0` of the TestPoint arm only. One change against 121; the guard
+is inferred (steering only; nothing in retail shows why only this branch has it).
+Calculated: the guard is a pointer test with no call on either side, 85 percent: the block of `high > position.Z` gets 10.64
+(11), its two arms 5.3 (5), the block of `normal` behind the join keeps 12.516 (13). `info` was read in front (`info->low`), so
+vrp1 folds the guard. No pseudo changes its tens (13 and 11 are one ten; 6 and 5 count as one unit).
+Prediction: no test of `info` in the code; 7908 bytes; 275 of 290 neighbours (the order of 115); 105 of 106 slots; 7 chain lines
+(the six of slots 96/100 and the artefact). If the size stays at 7920 the folded guard block keeps the arm's frequency (the
+block of `high > position.Z` is then not the first block of the RTL block).
+
+Result of 122: exactly as predicted (7908 bytes, 519 different lines, 275 neighbours, 105 slots, 7 chain lines; the tree dump
+has the block at 11 and its arms at 5 in `132t.final_cleanup`). The first run of the compiler died with a Cygwin fork error and was repeated unchanged.
+
 ## Update 2026-12-27 (r73-w2): what lowers the first block of an arm (a test folded after the profile pass), attempts 114 to 119
 
 Total attempts: 119. All six allowed attempts of this visit were used (114 to 119). None matches. **New best form: attempt 115**
