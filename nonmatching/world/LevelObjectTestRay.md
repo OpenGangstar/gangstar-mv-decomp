@@ -15,6 +15,77 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r53-w3): one flag behind the shape tests, attempts 73 to 77, parked
+
+Total attempts: 77. Five of the six allowed attempts were used; for the sixth the dumps justify no form. None matches. **Best form: attempt 77**, saved as
+[LevelObjectTestRay-attempt77.patch](LevelObjectTestRay-attempt77.patch) (a patch against the saved fragment). It keeps 3 `trace` calls (72: 4). The other 73 functions of the unit are the same as with 72.
+"Slots" counts the 106 modelled pseudos and accepts either part of `closestNormal` in the zero register; "neighbours" is the block order against the 289 pairs of retail.
+
+| Attempt | Size | Different lines of 3410 | Slots right | Neighbours |
+| --- | --- | --- | --- | --- |
+| 72 | 7916 | 755 | 93 | 267 |
+| 73 | 7916 | 749 | 93 | 267 |
+| 74 | 7916 | 719 | 101 | 270 |
+| 75 | 7912 | 829 | 82 | 229 |
+| 76 | 7916 | 727 | 103 | 269 |
+| 77 | 7916 | 704 | 103 | 272 |
+
+In 77 all blocks pair with retail (351 pairs) and no instruction is left over, apart from order, registers and layout.
+
+### Settled
+
+- T3 (operand order of the two comparisons with `contact`): the `continue` form of 73.
+- Slots 64/68 and 176/184, and the `trace` at `closest > fraction`, had one cause: a flag that is tested once behind all arms (74). The source form with `onSlope` is inferred; what is supported are the two frequencies it leaves.
+- Slots 204/208: two pointer tests in front of the edge search (75 b, 77).
+- The TestPoint arm needs a pass rate of about 0.35 for its range tests, and 0.71 behind that. A late-inlined helper with early returns gives this without any `trace`, but its operand orders contradict retail (76).
+
+### Still different, with the next step
+
+1. Slots 108 and 188: X of `closestNormal` shares the zero register in retail, Y in ours. The copies at +0x480 and +0x1eb0 are stored in falling order of the SSA versions of the loop head PHIs. Retail stores cX, sZ, sX, cZ, cY, sY
+   (c = `closestNormal`, s = `slopedNormal`), so its versions rise in the order sY, cY, cZ, sX, sZ, cX. The versions are names released by `forwprop1`, taken from the end of the function backwards (address and `bool` temporaries such as
+   `&shape->normals[edge]`, `i < count`, `!TestSegment(...)`). With the sequence of 74 no declaration order, order of the parts or number of PHIs (2 to 4 for each part) gives retail's order (calculated).
+   Retail therefore releases other names, probably in the code behind the shape loop. Look there for a different use of accessors.
+2. Block order: if the block that tests `backHit` after a failed `frontHit` had frequency 184 (92 now, the box code has 183), five more neighbours would be right (277, model on 77; 200 is too high). No form is known that gives it the full
+   frequency of the box code. This is the largest single point left.
+3. Four ties or roundings by one: `ground > sloped` against `closest > sloped` (the second `if (hitPoint)` at 61 percent or less, or one more for the other block), +2; blocks 16 and 11, +1; blocks 256 and 264/282.
+   In the model on 77 they do not add up with point 2.
+4. Slots 40 and 52: `segment.p2.x` and `segment.p2.y` have equal weight, and the order of their pseudos is the reverse of retail's. The loads are in retail's order.
+5. Slots 96 and 100: the spilled register of the capsule block (weight 88) has 96, retail 100.
+6. Order of single loads at +0xc20, +0xe1c, +0xe3c, +0xe6e, +0xf1a, +0xf54 and +0x14d0.
+7. The three `trace` calls in the TestPoint arm (one at its start, one in front of each `continue` of the range tests) are still inferred.
+
+### Predictions and results
+
+Predictions, written before each compile:
+
+- **73** = 72 with `if (!(fraction < closest)) continue;` in front of the assignments in the last `else` of the polygon case. Retail's not-taken edge of that comparison (+0x1610) goes to the shared
+  copy block in front of `++i` (+0x508), like ours, so the listing allows the form; `continue` keeps 50 percent. `contact` then has 5 PHIs per part and the one of the edge search is the third. In the sequence of released
+  names (`y`: 852, 850, 1840, 1552, 828; `x`: 826, 798, 1833, 1467, 766) that gives 1840 and 1833, a few less because fewer names exist. Both are above the sums (about 1440), so T3 goes in both comparisons.
+  Slots 93 of 105, 267 neighbours, both unchanged.
+  Result: 7916 bytes, 749 different lines. As predicted: both comparisons with `contact` have retail's operand order (T3 is gone), 93 slots, 267 neighbours. Only which part of `closestNormal` shares the zero
+  register changed (Y again).
+- **74** = 73 with a flag in place of `goto slopedHit`, and without the `trace` at `closest > fraction`: the two arms that miss the cap set `onSlope = true`, and behind all arms stands
+  `if (onSlope) { if (fraction < sloped) {...} } else if (closest > fraction) {...}`. Reason: the slots 176 to 192 need the block that assigns `slopedNormal` to weigh as much as the one that assigns `closestNormal`,
+  and slot 64 needs one more counted reference of `slopedIsTop`, which stands in the same block. Both follow if that block has frequency 70 to 109 (1 now). A joined flag test (317, half for each arm, 50 percent for each comparison)
+  gives 79 for both blocks, and jump threading removes the test but leaves the two frequencies. Model on 73 with these numbers: 101 of 105 slots (left: 40, 52, 100, and 204/208), 270 neighbours, whichever part of
+  `closestNormal` shares the zero register.
+  Result: 7916 bytes, 719 different lines. As predicted: 101 slots and 270 neighbours; slots 64, 68 and 176 to 184 are right. The parts of `closestNormal` are still exchanged (108, 188).
+- **75** = 74 with two changes that show in different places. (a) The whole last arm (both ends inside the shape) as a static function `intersectRange` that is called once and returns `false` for a miss; no `trace` is left.
+  GCC estimates such a function before it inlines it: the call gives 71/29 at the first TestPoint test, and every early return gives 39 percent. The model needs 33 to 38 for the blocks behind the range tests and 25 or 26 for the
+  second capping test; the helper gives 37 and 26. So the neighbours stay at 270 although all three calls go. Unknown: the join behind the arms gets about 100 from this arm in place of 48.
+  (b) `polygon` is tested by the caller and `getPolygonShape` tests only the type. Two pointer tests of 85 percent stand in front of the edge search in place of one, so that region has 0.85 of its frequency and
+  `contact$x` falls below `useHeightMap`: slots 204 and 208 change places, 103 slots.
+  Result: 7912 bytes, 829 different lines, 82 slots, 229 neighbours. (b) is right: 204 and 208 are correct. (a) is wrong: a static function with one caller and this size is inlined in the first round, before the estimates,
+  so the arm gets 50 percent everywhere and no early return estimate.
+- **76** = 75 with the same helper as a static member of an `extern template` class (the known way to get a function inlined after the estimates; inferred). Now the predictions of 75 (a) and (b) should both hold: 103 slots,
+  270 neighbours, no `trace`.
+  Result: 7916 bytes, 727 different lines, 103 slots (one more pair, 108/188, is exchanged as before), 269 neighbours, no `trace`. The estimates are as predicted. But three comparisons change their operand order: retail has
+  `high < position.Z` (+0xdb6), `low < position.Z` (+0x150a) and `sum > high` (+0xec0 to +0xed6), 76 has them turned round. GCC puts the lower SSA version first when it folds the copied statements, and in a function
+  that is inlined late the names of the loads of `position.Z` are made before the one of `high`. By-value parameters `low` and `high` would repair these three and turn `sum < low` (+0xda4) round (calculated, not compiled).
+  So the range tests did not stand in a late-inlined function in retail; the three `trace` calls stay until another source is found.
+- **77** = 74 with only (b) of 75. Prediction: 103 slots, 270 neighbours, no operand order changes, fewer than 719 different lines.
+  Result: 7916 bytes, 704 different lines, 103 slots, 272 neighbours (two more than predicted; the cause was not looked for), no new operand order difference.
+
 ## Update 2026-12-26 (r52-w2): most `trace` calls removed, the version rule behind T3, attempts 67 to 72, parked
 
 Total attempts: 72. **The saved source is still attempt 52.** All six allowed attempts were used and none matches. The best base is now attempt 72, in
