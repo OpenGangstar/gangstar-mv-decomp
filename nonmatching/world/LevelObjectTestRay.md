@@ -15,6 +15,173 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r62-w3): the rows nobody had analysed, the insn chain against retail, attempts 95 to 98
+
+Total attempts: 98. Four of the six allowed attempts were used (95 to 98); for the other two no calculated form was left. None matches.
+**Best form without a diagnostic statement: attempt 98** ([LevelObjectTestRay-attempt98.patch](LevelObjectTestRay-attempt98.patch), a patch
+against the saved fragment): 7908 bytes, which is retail's size, 560 different lines of 3410 (90: 594), 275 of 290 neighbours, 101 of 106 slots.
+**Best diagnostic: attempt 97** ([LevelObjectTestRay-attempt97.patch](LevelObjectTestRay-attempt97.patch)): 98 with the diagnostic filter
+statements of 94; 7920 bytes, 553 different lines, 273 neighbours, 105 slots. Compared insn by insn in the order of the insn chain it differs
+from retail in **12 instructions in two places** (slots 96/100, and r2/r3 at +0xc20); everything else that is different in the listing is the
+place of blocks. Use 97 for dumps and 98 as the candidate. The unit and the configuration were never changed; nothing had to be restored.
+Dumps kept: `build/r37/tr97` and `build/r37/tr98` (untracked, 41 MB each).
+
+Two source statements were found this visit; both are inferred and both were predicted before the compile:
+
+- **`onSlope` in the polygon case of the moving arm** (95). Inferred from the reload registers only: retail's rotation in the two update
+  blocks is the one that results when the sloped update stands in front of the closest update in the insn chain. A matched sibling in
+  `PhysicAttributes.cpp` (the pair test with `bool floating = false; if (...) floating = true;`) uses the same flag style.
+- **The vertex count in a local in front of the edge search** (97): `const int vertexCount = shape->GetVertexCount();` then
+  `for (edge = 0; edge < vertexCount; ++edge)`. Inferred from the operand order of the latch comparison at +0x1c1e. The old spelling gave
+  retail's order in 90 by the accident of one SSA name; this one gives it for the reason below and does not depend on the flags in front.
+
+### The rows of the last update that had not been analysed
+
+1. **Three literal pool words at +0x410 that "only retail has":** not a difference. Ours has the same three words
+   (`R_ARM_GOT32` of the two `CollisionHelpers` vtables and of `LevelObject::s_type`); `objdump` prints words of zero that carry a
+   relocation as `...`. The same holds for the single `ldr r3, [pc]` that the chain comparison still lists in block 18.
+2. **Five words at +0x1c4c that "only ours has", 8 bytes too many (94):** the five words are retail's pool of +0x1a5c at another address.
+   The 8 bytes were two literals (0x42c80000, 0x424) that ours repeats in the pool in front of the edge search (6 words, retail 4 at
+   +0x1638), because the first use is out of reach of the earlier pool in ours' block order. It follows the block order; no statement.
+3. **Registers at +0x14a8 to +0x14ee and +0x1620 to +0x1630:** one step of the reload rotation in the closest update (retail r2, r3, r4, r0;
+   ours r3, r4, r0, r1) and in the sloped update (retail r3; r4; r5, r0, r1; ours r2; r3; r4, r5, r0). Cause: the order of the two updates in
+   the insn chain. Statement: the flag `onSlope` (prediction of 95 below). Settled by 95.
+4. **`cmp r6, r1; bge` against `cmp r1, r6; ble` at +0x1c1e:** GCC puts the lower SSA version first. The incremented counter is `edge_741`
+   (95). Loop header copying makes a second load of the count and gives it a released name, and that name is the one of the PHI which jump
+   threading made in `vrp1` for the test of `getPolygonShape` (912 in 90; `build/r62/hist.py` and `newn.py` show it). The names that `vrp1`
+   uses for its PHIs are those of its own removed `ASSERT_EXPR`s, taken in a fixed order; each flag whose test is threaded in front of the
+   helper (94's, 95's) takes one, and the helper's PHI gets the next: 278 in 94, 95 and 96, below 741. Statement: the count in a local
+   (prediction of 97 below). Settled by 97.
+
+### Method: the chain comparison
+
+`python build/r62/cd.py tr<N>` (after `. build/r37/env.sh`; needs `build/r62/ret.dis`, the retail disassembly of the function, and
+`build/r62/o<N>.dis` from `arm-eabi-objdump -dr build/r37/tr<N>/x.o`) pairs every insn of ours with retail's through the exact block
+pairing and prints them in the order of the insn chain of `192r.dce`, which is the order reload works in. Lines with `#` differ. It removes
+everything that only block order causes, so what is left is registers, slots and operand order. Totals (one line is the pool artefact of
+row 1): 90: 72, 94: 42, 95: 49, 96: 14, 97: 13, 98: 48. Other tools written this visit, all in `build/r62` (untracked):
+`sd.py <N> retlo rethi ourlo ourhi` (two address ranges side by side), `adj.py`/`relab.py` (block order model with changed frequencies and
+with blocks renumbered in the chain), `trk.py` (frequency of a block through the tree dumps), `hist.py <tag> <version>...` (what an SSA
+version names in every tree dump), `newn.py <tag> <passA> <passB>` (names made and released between two dumps).
+
+### What is left in 97
+
+1. **Slots 96 and 100** (6 instructions: +0x470, +0x9e4, +0x6ba, +0x6e2, +0x6ec, +0x760). Unchanged from the earlier updates: the address of
+   `reversed` (weight 88) against the capsule values of block 203.
+2. **r2 and r3 at +0xc20** (6 instructions). Unchanged: the front-hit block must be below 90 and has 91.
+3. **Block order**, 273 of 290, and with it the size (7920, 12 bytes of repeated literals). Blocks of equal frequency, as the last update says.
+
+All three are frequencies of single blocks that are off by one or two percent; no row is left whose cause is unknown.
+
+### The factor 1.0044 (calculated, nothing compiled)
+
+The frequencies of 90 from the loop header to the `moving` test are 9900, 8638 (factor 0.8725: `info` 85 percent, `owner == this` 15),
+8262 (0.9565: vehicle flag 29, pointer equality 15), 4709 (0.57: category 50, group 72/28, mask 50), and 2355 behind the sensor flag.
+`build/r62/trk.py` shows the same numbers in `mergephi2`, `vrp1`, `dom1`, `pre` and `final_cleanup`: **no pass after the profile pass
+changes them** in 90, so threading or duplication of these blocks is not the source of the factor. The `moving` test must be 2360 to 2366.
+With one estimate changed that needs the group test at 71 (94's diagnostic), or the vehicle flag near 27, or the pointer equality near
+13.7, or `owner == this` at 14.5 to 14.8, or `info` near 83; the last update lists which predictors would give them, and none belongs to a
+statement that retail's code shows.
+
+### The sibling functions (idea 3)
+
+The matched functions of `PhysicAttributes.cpp` that use the heights compare with the literals directly (`info1->bottom == -999999.0f`,
+`!(low1 == -999999.0f) && !(high1 == 999999.0f), low1 == -999999.0f`) and set `bool` flags by `if (...) flag = true;`. That supports the
+flag style of the segment arm and of 95 and the form `slopedIsTop = info->low == kNoLow`. The form with both tests joined
+(`if (low == kNoLow || high == kNoHigh) { if (low == kNoLow) ... }`) was calculated for the polygon case and rejected: retail keeps the block
+of the maximum of four out of line and the one of the minimum of four inline, which needs the two arms at 15 and 7, not at equal frequencies.
+
+### Attempts
+
+| Attempt | Change | Size | Different lines of 3410 | Neighbours of 290 | Slots of 106 | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 90 | base, not compiled again | 7904 | 594 | 274 | 101 | 72 |
+| 94 | diagnostic of the last update, not compiled again | 7916 | 593 | 272 | 105 | 42 |
+| 95 | 90 with `onSlope` in the polygon case | 7908 | 568 | 274 | 101 | 49 |
+| 96 | 95 with the diagnostic filter statements of 94 | 7920 | 561 | 272 | 105 | 14 |
+| 97 | 96 with the vertex count in a local in front of the edge search | 7920 | 553 | 273 | 105 | 13 |
+| 98 | 97 without the diagnostic statements | 7908 | 560 | 275 | 101 | 48 |
+
+95 was also rebuilt once unchanged with `-fdump-tree-vrp1-details-blocks` (same object file; not an attempt).
+
+### Inferred statements in 98
+
+`RayTrace`/`trace` (three calls in the TestPoint arm), `getPolygonShape`, `onSlope` in the segment arm (74) and in the polygon case (95),
+the vertex count in front of the edge search (97). 97 adds the diagnostic flag and the fourth `trace` call in the filter, which are not a
+source form.
+
+### Next steps
+
+1. Find the source of the factor (0.42 percent more behind the filter). With it, 12 instructions and the block order are left.
+2. The front-hit block below 90 (91 now) and slots 96/100 are the two remaining instruction differences. Both are frequencies; the windows
+   are in the updates of r60 and r61. Look for one cause in the head of the segment arm that lowers the front-hit block by a little more than
+   one percent without touching the capsule block.
+3. When 1 and 2 are done, judge the block order again with `build/r61ord.py`; it cannot be judged before.
+4. Not tried: why r9 and fp in the edge search need both the flag and the factor (96). They are right in 97, so it only matters if the
+   factor comes from another place.
+
+### Prediction of attempt 95 (written before the compile)
+
+**95: 90 with the flag `onSlope` in the polygon case of the moving arm:** `bool onSlope = false;` behind the `TestSegment` test, `onSlope = true;`
+at the end of the `info->low == kNoLow` arm and of the `info->high == kNoHigh` arm, and behind them
+`if (onSlope) { if (fraction < sloped) {...} } else { if (!(fraction < closest)) continue; ...; continue; }`, as the segment arm has it.
+Reason: a comparison of 90 and 94 with retail insn by insn in the order of the insn chain (`build/r62/cd.py`) leaves, in the polygon case,
+only reload registers that are one step of the rotation apart in the blocks of the closest update (retail r2, r3, r4, r0; ours r3, r4, r0, r1) and
+of the sloped update (retail r3; r4; r5, r0, r1; ours r2; r3; r4, r5, r0). Retail's registers are what the rotation gives when the closest update
+stands behind the sloped update in the chain: the last reload in front of the sloped test is `mov r2, sl` of the maximum of four (r2 in both), the
+sloped update then ends with r1 and the closest update starts with r2. In 90 the closest update is the `else` arm and stands in front.
+Frequencies (calculated): the three ways into the flag test are threaded, the copies of the test are merged into the sloped test and the closest
+test, which get the true frequencies of their ways (5.55 and 7.40, rounded 6 and 7, as now); the two update blocks keep the estimate of the flag
+test, 3.2 each (now 3 and 4). All these blocks weigh 1 in the allocator, so no slot cost changes. Block order model (`build/r62/relab.py tr94`
+with the closest blocks renumbered behind the sloped blocks and the update blocks at 3): 272 neighbours as now; the retail order needs the sloped
+test at 6 or less and the closest test at 7 or more.
+Prediction: the 23 lines of the chain comparison in the blocks of the two updates (ours +0x14a4 to +0x14e2 and +0x17be to +0x17d2) become
+retail's; 101 slots and 274 neighbours as in 90; size 7904; `GetBody()` stays in r1 (nothing in front of the `moving` test changes).
+Open, not predictable with the tools: the flag adds one PHI name, which may turn the operand order of a comparison (94 turned `cmp r6, r1` at
++0x1c1e with its flag).
+Result: 7908 bytes (retail's size for the first time), 568 different lines (90: 594), 274 neighbours, 101 of 106 slots. The 23 lines are
+retail's, slots and neighbours are as predicted, `GetBody()` is still in r1. The size was predicted wrongly (7904). The open point happened:
+`cmp r1, r6; ble` at +0x1c1e, as in 94.
+
+### Prediction of attempt 96 (written before the compile)
+
+**96: 95 with the diagnostic change of 94** (the group test through a flag and a fourth `trace` call, 71 percent in place of 72; not a source
+form, it only sets the factor 1.0044). One change against 95. Reason: 95 and 94 differ from retail in separate places of the chain comparison,
+and the sum has not been seen. Calculated from the two comparisons (`build/r62/cd_tr94.txt`, `cd_tr95.txt`): the 23 lines of the update blocks
+stay retail's (95), the slots 100/104 and 136 to 144 and `GetBody()` in r2 with the start of the polygon case become retail's (94).
+Prediction: 18 lines of the chain comparison stay different: the unrelocated pool load (not a difference), slots 96/100 of the capsule block
+(6 lines, +0x470, +0x9e4, +0x6ba to +0x760), the block at +0xc20 (6 lines), r9/fp in the edge search (4 lines) and `cmp r6, r1` at +0x1c1e
+(1 line). 104 or 105 of 107 slots. Size 7908 or 7916: not predictable, it depends on the reach of the pool behind +0x1638.
+Result: 7920 bytes, 561 different lines, 272 neighbours, 105 of 106 slots, **14 lines in the chain comparison**. The two changes add up as
+predicted, and one place is better than predicted: r9 and fp in the edge search are retail's (they were exchanged in 90, 94 and 95, so they
+need the flag of 95 and the factor together; the cause was not looked for). The size was left open in the prediction; it is 12 bytes over.
+
+### Prediction of attempt 97 (written before the compile)
+
+**97: 96 with the vertex count read in front of the edge search:** `const int vertexCount = shape->GetVertexCount();` stands in front of
+`for (edge = 0; edge < vertexCount; ++edge)` in place of behind the loop, and the loop tests the local. One change against 96.
+Reason: the operand order at +0x1c1e. GCC puts the lower SSA version first. The incremented counter is `edge_741`. In 90 the count of the
+copied loop test had the version 912, in 94, 95 and 96 it has 278: loop header copying takes a released name for the second load of the count,
+and that is the name of the PHI that jump threading made for the test of `getPolygonShape` in `vrp1`. Each flag in front of it (94's, 95's)
+takes one name more from the same list, so the count gets the next one, which is lower than 741. With the count in a local that is set once in
+front of the loop no second load exists; the test compares `edge_741` with the version of the local, which is made when the function is put
+into SSA form and is above 1400 (the names of this part are 1455 to 1478 in 95). Retail loads the count once in front of the loop into
+`[sp, #36]` and reads that slot at the latch and behind the loop, which both spellings give.
+Prediction: `cmp r6, r1; bge` at +0x1c1e, so 13 lines of the chain comparison in place of 14; slots, neighbours and the other 13 lines as in 96.
+Open: loop header copying then takes one name fewer, which may shift the names of other loop head PHIs made after it (the order of the copies
+at +0x480 and +0x1eb0 depends on those).
+Result: 7920 bytes, 553 different lines, 273 neighbours, 105 of 106 slots, **13 lines in the chain comparison**. As predicted:
+`cmp r6, r1; bge` at +0x1c1e, nothing else changed in the chain. The open point did not happen: the copies at +0x480 and +0x1eb0 are unchanged.
+One block more (255) stands in retail's place.
+
+### Prediction of attempt 98 (written before the compile)
+
+**98: 97 without the diagnostic change of 94**, which is 95 with the vertex count in front of the edge search. It is compiled so that the best
+form without any diagnostic statement is one that was measured. Prediction: the chain comparison of 95 less the line at +0x1c1e, 48 lines
+(r9 and fp in the edge search stay exchanged, they came right in 96 with the factor only); size 7908; 101 slots; 274 or 275 neighbours;
+about 560 different lines.
+Result: 7908 bytes, 560 different lines, 275 neighbours, 101 of 106 slots, 48 lines in the chain comparison. As predicted in every number.
+
 ## Update 2026-12-26 (r61-w3): references of the segment arm, the range helper, attempt 94 (diagnostic)
 
 Total attempts: 94. One of the six allowed attempts was used, as a diagnostic; for the other five no natural form is known.
