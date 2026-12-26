@@ -1583,3 +1583,95 @@ Open, for the next visit (base: form 94):
 Attempts: 4 in round 62 (forms 93 to 96), 96 in total. The unit's source and configuration are unchanged.
 
 Dumps kept: `build/r41/r94` (form 94). Deleted: `build/r41/r91d`, `r93`, `r95`, `r96` (the bodies are in `build/r62/body93.txt` to `body96.txt`; `python build/r62/mk.py <name> <body>` and `bash build/r62/run.sh <name>` make them again).
+
+## Round 63, 2026-12-26 (r63-w1)
+
+Form 94 was rebuilt unchanged with dumps and PRE details (`build/r41/r94`): 1,884 bytes, 768 different, 762 of 835 lines equal. No attempt. Scripts and bodies of this round: `build/r63` (`python build/r62/mk.py <name> build/r63/bodyNN.txt`, then `bash build/r62/run.sh <name>`).
+The coordinator's idea for this visit: the scan over the existing bodies as a function of its own with one caller, inlined late (`if (hasShapeAt(position)) continue;`), and the same question for the other pieces of the function.
+
+### The inliner's rules for such a function (GCC 4.4, `-finline-limit=72`; read from `build/r41/r94/r94.cpp.045i.inline` and the rules of the earlier rounds)
+
+- Retail's symbol list has no further local or global function of `PhysicAttributes.cpp` near this one, so the piece left no copy. A member function that is not `static` at file level keeps a copy (global, or weak for `inline`; a weak one is also excluded from "functions called once"). So only a file `static` function fits. The unit already has three matched functions with such a helper: `heightmapCenter` (65 insns), `canPlayerClimb` (47), `ignoresOwner` (143), all listed under "Deciding on functions called once".
+- A `static` function with one caller is inlined early (before the profile pass, profiled inside the caller) when it has fewer than 36 insns, and late (after the profile pass of both functions) from 36 on. The count is taken after the early passes: 2 per condition, 1 per arithmetic statement, 10 per division, 0 for loads, copies and conversions.
+- The scan alone has about 22 (seven conditions, four or five sums and products; form 41's scan of one `PhysicInfo` with the two divisions had 37). So a function that takes the finished `position` is inlined early. It is late only if it does the two divisions itself (about 42): it takes the point, not the position, and the caller writes `pointA / 100` again for the body definition (West Coast Hustle writes it again there too).
+- After late inlining GCC rebuilds every block frequency from the edge probabilities (form 41), so the scan is not "scaled by the call". What a late function keeps is its own edge probabilities, and what changes in the caller is the test of the result (50 percent, `continue`) in place of the two ways out of the scan.
+
+### Calculated profiles (rules of rounds 58 to 62; H = S / 0.72, E = 0.0471 H + 0.0225 C, T = E / 0.2875)
+
+| Scan as a function | S | A, C (stale 50 percent of S) | E | T | Verdict before a compile |
+|---|---|---|---|---|---|
+| two `for`, `return true` in the inner loop (the natural one), early or late | 331 | 165 | 25.4 | 88 | excluded: this is form 93's regime (every block outside the scan 2.6 times as frequent), and the `break` edge of the corner search has 10.5, so PRE doubles the corner code (limit T below 79) |
+| `PhysicInfo` searched by an inline member (`for`, three returns), loop over `i` in the late function | 121.1 | 60.6 | 9.29 | 32.3 | excluded: E below 9.5, PRE makes no PHIs of `first`; and the block that counts `i` keeps 277 (forms 36, 37, 41) |
+| the same with `do ... while` in the member | 126.7 | 63.35 | 9.72 | 33.8 | not excluded by E; the 277 defect expected |
+| `for` with `&& !found`, `return found` (form 95's scan) | 126.9 | 63.43 | 9.73 | 33.8 | not excluded by E; block that stores the body 0.5003 (on the limit) |
+| form 94's scan (`do ... while`, `found`, the two labels) with `return true` | 126.7 | 63.35 | 9.72 | 33.8 | not excluded |
+
+- The early return estimate (39 percent) never applies in the scan: every `return true` leaves a loop, and the loop exit estimate is a first match. `return false` is the last statement and has none.
+- The call estimate does not reach the neighbour tests: the block with the call is the join of the two arms, and neither test dominates it (finding of round 50). The test of the result itself has 50 percent: its false arm starts with the block of the quarter turn, which holds no call (`normalize()` stands behind the constructor's label in the next block).
+- So no helper moves T: T = E / 0.2875 with E pinned at 9.7 by S. What a helper does change is the block behind the scan: 0.5 S = 63.35 in place of 0.512 S = 64.9, kept after `vrp1` threads the result. Round 54 asked for exactly this: 60 or more (slot of `this`) and 63.4 or less (the block that stores the body gets 0.4998 and rounds to 0, so the last two blocks come in retail's order).
+- Model of round 57 (`build/r62/m1.py`, row S 126.9, A = C = 63.4): slot 112 wrong, `width` in sl, `second.Y` spilled. So of the four points of cause (b) a helper can only solve the last two blocks.
+
+### The other pieces as functions (calculated, not compiled)
+
+- **The choice of the edge's points** (the `switch`): forms 17 to 57 had it as a late function; round 51 took it back because retail's block order and the age of the corner offsets need the tests in the function. As a function that gets `edge` by value it is early (no division: about 20 insns) and changes nothing; late it needs the counter by reference. Nothing new.
+- **Storing the created body** (`for (b < 12) if (!bodies[b])`): about 8 insns, always early, and a `return` in place of the `break` leaves the same two exits of 4.5 percent. The block that stores has entry x 0.38 either way; no change.
+- **The creation of the wall**: with its ten divisions it is late (above 100 insns). The test in front of it stays a loop exit (4.5 percent, first match; the call estimate is ignored), so E and T do not move. Inside, the frequencies are 1 or 0 in both spellings. It would move the names (the eight dead stores of the two definitions that `dse1` releases would belong to the inlined body) and the constructors' place in the frame; not calculable, and retail's frame (definitions at the same offsets as form 94) gives no reason for it.
+
+### Cause (a): where the names in front of `first.X` come from (dumps of form 94)
+
+- PRE takes values in the order of their value ids, and SCCVN hands out value ids in rising order of the SSA version of each value's leader. The leaders of the three loads inside the edge loop are `D.14452_78 = first.X` and `D.14453_79 = first.Y` (from `pointB = b2Vec2(first.X, first.Y)`, the first statement of the arm of edge 0) and the load of `first.Z` in `first - second`. So the order X, Y, Z is fixed by the argument order of the constructor; every natural spelling of the arms reads X before Y. With the order Y, X the present list would already fit (Y 521 and 519, X 517 and 5).
+- The list below the chain is what `dce1` released first, bottom up: 458, 459, 240, 188 (assertions of `vrp1`), 185, then 8 (`retval` of the comparison) and 5 (`found`), then the ten PHIs of `vrp1` (517 to 526). 5 and 8 are names of the scan from the first SSA numbering. In a late function these two get high names, so the PHI of `first.Y` (now 5) would be high without any change of count; the PHI of `first.X` (519) stays high unless the count moves as well.
+- Six fewer in front or 10, 11 or 14 more on top (round 62): no natural statement found. The temporaries of the three assignments are needed (form 96).
+
+### Prediction for form 97 (written before the compile)
+
+Form 97 is form 94 with one change: the scan of form 94, unchanged with its two labels, stands in `static bool hasShapeAt(const PhysicAttributes* attributes, float x, float y)`, which divides by 100 itself and returns true where form 94 has `goto nextEdge`; the caller has `if (hasShapeAt(this, pointA.x, pointA.y)) continue;` and `definition.position = b2Vec2(pointA.x / 100.0f, pointA.y / 100.0f);` (source `build/r63/body97.txt`). The point goes in as two floats so that `pointA` is split by the early SRA pass as in form 94.
+Prediction: the inliner lists it under "functions called once" with 38 to 44 insns. Profile after inlining: scan entry 127, loop over `i` 1,440 and 1,375, 63 in the three blocks behind the scan (form 94: 65), the arms of the width 46 and 17, 32 in front of the last test, the block that stores the body 0; E 10, T 34, H 176 as form 94. PRE makes the PHIs of `first`.
+Code: the last two blocks in retail's order; slots 112 and 116, `second.Y` and `width` as in form 94. The names cannot be calculated: if the list keeps its order, the PHI of `first.Y` becomes high and that of `first.X` stays high (both high, as in form 91), and then the registers of the triangle loop are wrong and the form is worse than form 94 in bytes. The compile is made for the PRE dump: it shows the list of a late scan.
+
+### Form 97 and the prediction for form 98
+
+Form 97: 1,884 bytes, 1,056 different, 627 of 835 lines equal (attempt 97; `build/r41/r97`). Every calculated point came out:
+
+- The inliner: `hasShapeAt` has 38 insns, is not inlined early and is listed under "Deciding on functions called once" (net change -15 insns).
+- The profile after inlining (`055t.ccp2`): scan entry 127, 1,375 and 1,440 in the loop over `i`, 63, 63, 63 behind the scan, 17 for the cheaper arm of the width, 32 in front of the last test, no frequency (0) for the block that stores the body; edge loop entry 10, triangle block 34, edge loop body 176.
+- **The last two blocks are in retail's order** (0x71a the address for the minimum, 0x726 the store of the body), for the first time without a steering static. So this point of cause (b) is solved by a test of the scan's result at 50 percent behind the scan, which is what a function gives.
+- Slots 112 and 116, `second.Y` (spilled) and `width` (sl) are as in form 94, as the model said.
+- The names: PRE gives `first.X` 513 and 520 and `first.Y` 518 and 516, both PHIs high, as expected. That is the cause of nearly all the bytes that form 97 has more than form 94 (the registers from 0x80 to 0x260 and in the two arms).
+
+The list of a late scan, read from the PRE dump (`build/r61/nm.py r97`, `rel.py r97`): 5 names for the preheader, 57 representatives (the first three are 497, 432, 405, which `dce2` released: it releases 8, form 94 has 6; the two more are the pair of `pointA / 100` written again), the chain 68, 109, 110, 404, 45, 282, 212, 521, 519, 517, 515, then 513, 520 (X), 518, 516 (Y), 514, 512 (Z), 498, 495, 493, 161, and below that 164 and the assertion names 436 to 431.
+Against form 94: the names of the scan (5 and 8 there) are now 493 to 498, behind the ten PHIs of `vrp1` (512 to 521), and three low names (45, 282, 212) stand in front of the ten. The load of `second.X` is 280.
+X low and Y high in this list needs six names more on top (X 282 and 212, Y 521 and 519), or eight or nine names more taken in front (X 493 and 161 or 161 and 164, Y 164 and 436 or 436 and 435). Five or seven on top do not fit (212 and 521; 45 and 282, which is above 280).
+
+Form 98 is form 97 with the natural signature: `static bool hasShapeAt(const PhysicAttributes* attributes, const b2Vec2& point)`, called as `hasShapeAt(this, pointA)` (source `build/r63/body98.txt`). `pointA` then has its address taken until the function is inlined, so the early SRA pass leaves it in memory and the late one (073t) splits it.
+Prediction: the inliner and the profile as form 97 (38 insns, late; 127, 63, 63, 63, block that stores the body 0), the last two blocks in retail's order, the three other points of (b) unchanged. Names: by the finding of round 45 (worker 3) an aggregate passed by reference to a late function releases one name per store and PHI when it is split, here four stores and one to five PHIs, and the split takes names from the top of the list at that moment. The net shift cannot be calculated; the form fits only if it is six on top. Risk: `pointA` in memory during the early passes changes the PHIs of `pointA` and `pointB` and with them the slots 24, 36, 60 and 64.
+
+### Form 98 and the state at the end of round 63
+
+Form 98: 1,884 bytes, 1,055 different, 621 of 835 lines equal (attempt 98; `build/r63/body98.txt`).
+
+- As predicted: 38 insns, inlined late ("functions called once"); the profile is that of form 97 to the number (127, 1,375, 1,440, 63, 63, 63, 17, 32, edge loop entry 10, triangle block 34); the last two blocks in retail's order; slot 112 and 116 exchanged, `second.Y` spilled, `width` in sl.
+- The names, which the prediction left open: the late SRA pass (073t) releases 54 names and makes 92, so it uses up the whole free list. PRE gets only 33 of its 57 representatives from the list and takes new names from 676 on. `first.X` is 711 and 712, `first.Y` 713 and 714, `first.Z` 715 and 716, all above every other name. A point passed by reference to a late function therefore cannot give a low PHI of `first.X`; the form is closed.
+
+Forms compiled in round 63 (base form 94, nothing else changed):
+
+| Form | What | Bytes | Different | Lines equal |
+| --- | --- | --- | --- | --- |
+| 94 | rebuilt unchanged for the dumps (no attempt) | 1,884 | 768 | 762 of 835 |
+| 97 | the scan as `static bool hasShapeAt(attributes, x, y)`, inlined late | 1,884 | 1,056 | 627 of 835 |
+| 98 | form 97 with `const b2Vec2&` in place of `x, y` | 1,884 | 1,055 | 621 of 835 |
+
+Form 94 stays the best form without a steering static (768). Form 97 is saved as `PhysicAttributesAddCollisionShapes-form97.patch` because it is the only form without a steering static that has retail's order of the last two blocks; it is not a better base by bytes.
+
+What round 63 settles:
+
+1. A scan helper is possible by GCC's rules only as a file `static` function of 36 insns or more (late). The natural spelling with two `for` loops and `return true` inside gives S 331 in front of the scan and T 88, so PRE would double the corner code: excluded by calculation. Only the scan of form 94 (do-while over twelve bodies, `found`, test behind the loop) with `return true` keeps S 127 and T 34.
+2. The late helper gives 0.5 S = 63 behind the scan and with it retail's last two blocks. It does not move slot 112, `second.Y` or `width`: these three points of cause (b) are the same in forms 94, 97 and 98, at 63 as at 88 behind the scan. They are therefore not a matter of the frequency behind the scan alone.
+3. The late helper makes cause (a) worse: the scan's names come after `vrp1`'s PHIs, both PHIs of `first` are high. It would need exactly six more released names on top of the list at PRE.
+4. The other pieces as functions (edge-point choice, storing the body, wall creation) were calculated only: none changes a frequency that the four points depend on, and each is under 36 insns or needs the caller's locals by reference (form 98 shows what a reference costs).
+
+Next visit: do not repeat a helper variant without first writing down a statement list that gives six names on top in form 97's list (chain 68, 109, 110, 404, 45, 282, 212, 521, 519, 517, 515). The open part of (b) should be read from `ira.txt` of form 97 against form 86 (the form with 54 bytes): which conflicts of `second.Y` and `width` differ, with the last two blocks already equal.
+
+Attempts: 2 in round 63 (forms 97 and 98; 4 of the 6 allowed were not used, because no further form had a calculation behind it), 98 in total. The unit source and the configuration were not changed.
+
+Inferred statements in the saved form 97 (on top of form 94's): the function `hasShapeAt` itself and its two labels `nextBody` and `nextInfo`.
