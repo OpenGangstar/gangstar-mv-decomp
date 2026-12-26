@@ -15,6 +15,118 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r65-w3): the reference counts measured against retail's listing (they are equal), no compile
+
+Total attempts: 98. **No attempt was used this visit.** Attempt 98 stays the natural base and 97 the diagnostic. Nothing of the function
+was compiled; the dumps of `build/r37/tr98` and `tr97` (saved forms) were read. One test program that is not a form of any game function
+was compiled for the `goto` predictor (`build/r65/g1/g.cpp`). The unit and the configuration were never changed. Scripts of this visit
+are in `build/r65` (untracked): `slotcnt.py`, `refs.py`, `push.py`, `wi.py`, `o3.py`, `ties.py`.
+
+The question of this visit was the reverse of the last two: are the frequencies right and the numbers of references wrong? The answer
+is no, and it is a measurement, not a calculation.
+
+### Idea 1: references of the slots 96/100/104 (measured)
+
+- `python build/r65/slotcnt.py tr98` (after `. build/r37/env.sh`) counts the `str` and `ldr` of every `[sp, #N]` in retail and in 98
+  and pairs the slots through the exact block pairing. **Every slot has the same number of stores and loads in retail and in 98, in the
+  same blocks**, the five misplaced ones included. The two lines it prints are the outgoing argument words at `[sp, #0]` and one load of
+  slot 48 that is paired with a far load, not differences.
+- The pair r1184/r1188 (`(R * v).x` and that sum plus `position.x` of the first `b2Mul`): retail 0x2a02ae `str`, 0x2a02d6 `ldr`,
+  0x2a02e0 `str`, 0x2a0354 `ldr`, all in the block 0x2a0288 to 0x2a0368 (block 203); ours +0x6ba, +0x6e2, +0x6ec, +0x760. Two
+  references each in both. That block has two ways in (the loop exit through the edge block 0x2a0284 and the skipped loop from
+  0x2a11f6); no other branch of the function enters the capsule arm.
+- r1752 (`&reversed`): in `164r.dce` of 98 it is set once (insn 827, `sfp - 300`), three stores go through it (`p1.y`, `p2.x`, `p2.y`
+  at +4, +8, +12) and `p1.x` is stored through the frame directly; the fifth reference is the stack argument of the back-hit
+  `TestSegment`. Retail is the same insn for insn: 0x2a0054 to 0x2a0058 builds the address in r1, 0x2a005c, 0x2a0068 and 0x2a006a
+  store through r1, 0x2a0066 is `str r6, [sp, #700]`, 0x2a0064 stores the address and 0x2a05d8 loads it. All of it stands in front of
+  the copied count test (0x2a006c), so the four references have the frequency of the `while` body (100) in both.
+- r135 (the PIC register): one store and seven loads in both, in the same blocks.
+- The allocator's own list (`Slot N (freq,size)` in `178r.ira`) gives for 98: r1752 88, r135 81 (61 + c, not 62 + c), the pair 80.
+  The order rule was read again: after the slots are shared the sets are numbered a second time in the order of the first sort, so a
+  set of two pseudos of 40 each always has a higher number than a single pseudo of 88, and an equal sum goes to the single pseudo. The
+  inequality of round 64 is therefore strict: 4c > 40 + b and 40 + b > 61 + c. With b = 48 that needs c of 23 to 26, with c = 22 it
+  needs b of 44 to 47, with c = 21 it needs b = 43.
+- **No spelling of the list changes a count**: the capsule from two locals or in place, `GetXForm()` against `xf`, `reversed` by a
+  constructor, a reference to it, the start values of `front`, `back` and `circleRadius` all end in the same scalars after scalar
+  replacement, and retail shows the same instructions as 98 at each of these places. A count that differs from 98 would have to
+  leave no instruction (a move between two pseudos that share a slot, or an insn that reload deletes); nothing in the listing can
+  show one, and no spelling known here makes one. Not compiled: the prediction for each is the object file of 98.
+
+### Idea 2: `moving`, `&body->xf`, `entry`, `slopedIsTop`, `low` (measured and replayed)
+
+- `moving` (r490, slot 56) has three tests in `164r.dce`: line 1056 (the capsule set-up), line 1148 (the shape loop) and line 1478
+  (behind the loop). It has **one** reference in the loop region, and its cost is 8 times a tenth of the frequency of that test less
+  576 (1304 = 8 * 235 - 576); the 8 is the cost of one load, not a count. Retail loads slot 56 four times (0x29fe96, 0x2a01cc,
+  0x2a03ac, 0x2a058c) and 98 does the same (+0x2a2, +0x5d8, +0x7b8, +0x998): the test of the loop is copied by the block reordering
+  pass behind the allocator in both. No second test, flag or copy shows in retail.
+- A second reference of `moving` in a block of the loop with a frequency of 10 to 239 would give the priority 7. Retail has no such
+  instruction.
+- The replay (`python build/r65/wi.py tr98 1281 cost=r942:160`, the push order model of round 60 on 98; the positions of the base run
+  equal the dump: `moving` at push 225, r1281 at 267) confirms round 60 for 98: with `entry` (r942) at 160 in place of 176,
+  `&body->xf` is pushed in front of `moving` and `GetBody()` gets r2. `entry` has three references (its set and the two comparisons),
+  9 + 9 + 4 tenths; 160 needs the front-hit block below 90. `low` at 272 or `moving` at 1312 do the same; 168 for `entry` does not.
+- r1281 has two references in the block of the polygon's `TestSegment` in both; `GetXForm()` against `xf` changes names only.
+
+### What the two ideas leave: two frequencies, written without the factor
+
+On the base of 98, with no diagnostic statement:
+
+- **A: the block with both `TestSegment` calls (block 74) at 450 to 479** (485 now). One cause gives three things at 479 or less:
+  the front-hit block below 90 (`entry` at 160, so `GetBody()` in r2; the pair at +0xc20), the `useMesh` test block below 360 (r483
+  at 39, behind r1189 and r1747: slots 136 to 144), and b of 47 or less. Once c is 22 the shared slot of `D.7538` and `low` needs
+  `low` one unit lower as well. Model of round 60 (`build/r60/s90.py`, base of 88 with the head of 90): the TestPoint flag at 69.8
+  or 70 percent gives the three slots at 40; with the vehicle flag at 52.7 percent (capsule 220) it leaves only `minBottom`, `low`
+  and `D.7538`; the flag at 66 percent (block 74 at 451) gives all 106 slots but 244 neighbours, because the TestPoint arm grows.
+  So the reduction has to come from in front of the flag (the `moving` split of round 63, block 74 at 467 to 473), not from the flag.
+- **B: the block behind the vehicle's shape loop (block 203) at 220 to 229** (209 now) with the polygon case below 59.5.
+- The factor 1.0044 of 97 is not needed for `GetBody()` when A holds.
+- The nearest value of the predictor table for B is the positive-opcode estimate against a call, 52.48 percent: 219.4 of the 418 of
+  the flag block, one half unit short; it reaches 220 when the `moving` test is at 2363 or more. No test of retail's vehicle
+  condition is an integer comparison with `> 0`, so it has no source form.
+- For A the estimate of a pointer test with a call (69.8 percent in place of 71) on the flag would give 477, but the TestPoint arm
+  then has 206, its capping blocks round to 13, and `low` stays one unit too high.
+
+### Idea 3: the three `trace` calls, one by one (profile dump of 98)
+
+- The call at the start of the arm puts the call estimate on the false edge of the TestPoint flag: 71 percent for the segment part
+  (block 74 at 485), 29 for the arm (198). Without it the flag has 50: block 74 at 341 (b = 34), which moves r1752, r1791, r1792,
+  `low` and r483 and the order of the two arms.
+- The call in front of each range `continue` puts 29 percent on the first term of that `||` (the block of the call is dominated by the
+  first test only; the second term keeps 50). The pass rate is 0.71 * 0.5 = 0.355 per side: 35, then 23 for the capping call and 12
+  for the block behind it. Without the call of one side that side has 25, 16 and 9. These blocks weigh 1 to 3 in the allocator, so
+  each of the two calls decides block order and the weights of the capping blocks of its own side, not the three slots.
+- None of the three depends on a reference count, since the counts are equal. They stay inferred.
+
+### Idea 4: the else arm of `ground > closest` (block 294)
+
+The block behind the loop has exactly 100, the `moving` test there 50/50 (no arm starts with a call), the join in front of
+`ground > closest` exactly 50 and the comparison no estimate (a float comparison is kept in a temporary and tested against zero, so
+no opcode estimate applies): 25.0 for each arm, and nothing to round. Retail falls through into the then arm (0x2a0bfa `beq` to
+0x2a0c82), as ours. The two exchanged blocks 11 and 16 are the `else if (step.X > 5.0f)` and `else if (step.Y > 5.0f)` arms of the
+bounds, also exactly 25.0 each. So this is the order of equal keys in the heap, which follows what was inserted before; one unit on
+block 294 is one of several changes that reorder the heap, not a property of that test. No spelling.
+
+### New compiler facts
+
+- The predictor table of this compiler has a `goto` entry, but the C++ front end does not apply it: a `goto` out of an `if` leaves
+  "no prediction" (test program `build/r65/g1/g.cpp`). `continue` is applied and is 50 percent.
+- The allocator dump lists the weight of every spilled pseudo and the sharing of slots directly (`Slot N (freq,size)`); it need not be
+  modelled.
+
+### Tools checked this visit
+
+Reference counts per slot and per block against retail (new, equal), hidden references (no spelling), a second test of `moving`
+(none in retail), the `goto` predictor (not applied), the tie rule of the slot order (strict), the push order replay on 98, the
+Dempster-Shafer values next to the two windows.
+
+### Next steps
+
+1. Do not look for reference counts again: they are equal in every slot.
+2. The two windows A and B above are the whole distance between 98 and retail's instructions; block order can be judged after them.
+3. If a form is found that puts block 74 at 467 to 479 with the TestPoint arm unchanged, compile it even without B: by the replay
+   and the model it gives `GetBody()` in r2, the pair at +0xc20 and slots 136 to 144 with no diagnostic statement, and leaves the
+   six instructions of slots 96/100/104.
+
 ## Update 2026-12-26 (r64-w2): the border term calculated, the slot inequality in whole numbers, no compile
 
 Total attempts: 98. **No attempt was used this visit.** Attempt 98 stays the natural base and 97 the diagnostic. 98 was rebuilt unchanged
