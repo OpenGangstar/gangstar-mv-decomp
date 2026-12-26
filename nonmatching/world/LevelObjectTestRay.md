@@ -15,6 +15,147 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r70-w3): the join cannot be written without a jump; the polygon case fixes the vehicle flag's false side at 208.3 to 209.9
+
+Total attempts: 112. One of the six allowed attempts was used (112); for the other five no form was left that the calculation
+supports. None matches. **108 stays the base for the slots and 98 the best form without a `goto`; nothing new is saved as a patch.**
+108 was rebuilt unchanged with all dumps (same object file, md5 86609772...; no attempt; the rebuild folder was deleted). The unit
+and the configuration were never changed. Scripts of this visit are in `build/r70` (untracked): `k.py` (the join written with a
+bool, calculated with `build/r69/forms.py`), `a.py` to `e.py` (model scans), `ret.txt` (retail's listing with offsets). Source and
+comparison of 112: `build/r37/tr112.cpp`, `.cmp`, `build/r62/cd_tr112.txt`; its dump folder was deleted.
+
+### (A) The join: no structured spelling exists (calculated, then attempt 112)
+
+The join of 108 needs two edges that come from different places and carry no other stream: the failed TestPoint flag (485) and the
+moving shapes in range (418). Three facts close it.
+
+1. **A bool or a joined condition cannot give it** (`python build/r70/k.py`). Every spelling with `bool inside`, with
+   `if (moving ? inRange : !(TestPoint && TestPoint))` or with `if (!moving && inside) ... else if (!moving) ... else ...` has one
+   test block K that all 1101 shapes pass (683 not moving, 418 moving in range). The profile pass then needs K at 81.7 to 83.5
+   percent for the join side, and no estimate of GCC 4.4 is there: 71 (call) gives 81 slots, 50 gives 57, 85 (pointer) 103,
+   69.83 gives 80; `moving` tested first gives 65 to 80. Only the direct edges of 107 and 108 give 106.
+2. **With direct edges the TestPoint arm stands in front of the TestSegment part.** In structured code a join is reached only from
+   statements in front of it, so the TestPoint tests and the range tests stand in front of the join; the shapes that contain both
+   ends must leave before the join and cannot come back behind the TestSegment part without a flag (fact 1) or a jump. The chain
+   order is then that of 107, with the update written twice or reached by `goto`.
+3. **Attempt 112 (the update written twice, no label) is worse than 107**: 8000 bytes, 757 different lines, 256 neighbours, 101
+   slots (136 spilled pseudos, one more than retail; `closestNormal` and `slopedNormal` move), 121 chain lines. The two updates are
+   not joined by cross-jumping; the chain differs in the same blocks as 107 (the `TestSegment` block 23 lines, the update 37).
+
+So the second test of `moving` is an experiment that produces the right slots, not the source. Retail's order of the insn chain
+(TestPoint tests, TestSegment part, TestPoint arm, update, range tests, vehicle test) is the `if (!moving) { if (!TP || !TP) {...}
+else {...} update } else {...}` of 98.
+
+### (2) The two copies of the heights and range tests (listing)
+
+They are the same insn for insn (0x2a01d4 to 0x2a0222 with 0x2a06c4 to 0x2a06ec in the moving arm; 0x2a0966 to 0x2a09b6 in the
+TestPoint arm: the same registers `sl`, r5 and the slots 28 and 32), and they are two pieces of source. One piece for both would be
+entered through a joined condition (fact 1 of A) and would need a test of `moving` behind each range test, because the arms go on
+differently (vehicle test against the cap tests); threading in GCC 4.4 copies one block per way, not a region with two calls, and
+retail has one test of `moving` in the loop. A helper that is inlined late puts a call at the head of the moving arm: the `moving`
+test then is 50/50 (calls on both sides) and the arm falls to 1177. So the three `trace` calls stay inferred.
+
+### (3) and (B): what the polygon case needs, read from the dumps
+
+**New fact (dumps of 98 and 108, object files of 109 and 111).** Two blocks decide the polygon case, and both are whole tens of
+the rounded block frequency (`REG_FREQ_FROM_BB` divides the integer frequency by 10):
+- the block of the polygon's `TestSegment` must have 5 tens (rounded frequency 59 or less): `&body->xf` (r1281, two references
+  there) then costs 120 and is pushed in front of `moving`, which gives `GetBody()` in r2. 108 has 64 (cost 144, priority 8 with 17
+  conflicts left; `moving` 1304 with 169 left, priority 7).
+- the block behind the successful `TestSegment` (the load of `info->low`, r466) must have 3 tens (rounded 30 or more): r466 has two
+  references there and one in a block of 1; with 3 tens it costs 56 and keeps r5, with 2 tens it costs 40, is spilled, and r5 is
+  free for the addresses of the four heights. That is the changed code of 109 (block 26) and 111 (27): `ldr r3, [r4, #4]` and
+  `str r3, [sp, #32]` where retail has `ldr r5, [r4, #4]`. 98 has 59 and 30 (`132t.final_cleanup` blocks 241 and 242), 108 has 64
+  and 32.
+
+Both blocks round separately and the second is half of the first, so **the case must be 59.0 to 59.5 before rounding**. With the
+`GetBody()` test at 85 and three switch edges that is the false side of the vehicle flag at **208.3 to 209.9**. 98 has 209.0. On the
+graph of 108 the false side is 226 and the test would need 78.4 to 79.1 percent; the pointer estimate against an early return
+(78.37) gives 58.97 and 29.49, which rounds to 29. So the join cannot give retail's polygon case: **the type switch has the
+frequencies of 98.**
+
+What follows for the rest (calculated, `python build/r70/d.py`, `e.py`):
+- The capsule arm is the other side of the same flag. A flag is 50/50, so block 203 is 209.5 to 209.9 (21 tens, not 22), the flag
+  block 419.0 to 419.9, and the `moving` test **2360.6 to 2366.1**. That is the window which the push of `moving` (2360 or more on
+  98's graph) and r9/fp in the edge search (right only in 96 and 97) gave independently. Attempt 97 (factor 1.0044 from the
+  diagnostic group test at 71) is inside it: 105 slots, 13 chain lines.
+- With block 203 at 21 tens the slots 96/100/104 need the `TestSegment` block at exactly 43 tens (430 to 439; 487 in 97), and the
+  six lines at +0xc20 need the front-hit block below 89.5 (91 in 97). Model: `moving` test 2365, vehicle flag 50, TestSegment part at
+  63 to 64 percent of its arm gives 106 slots (the last update said that no point with the flag at 50 has them; its grid did not
+  hold this one). With the whole TestSegment part scaled the neighbours fall from 272 to 245; with only blocks 74 (436) and 81 (the
+  block of the mesh intersection, 139 for 155) low and the others as in 97 the model has 106 slots and 272 neighbours.
+- So two numbers are open on the graph of 98, and no `goto`: the head (factor 1.0024 to 1.0046 behind the filter) and the
+  `TestSegment` block at 62.7 to 64.2 percent of the non-moving shapes with the blocks behind it near the 71 percent of now. A block
+  below the sum of its successors is not a flow; it is the kept copy of a fully threaded test (r67), which takes a frequency of
+  edges, not the estimate. Not found: which edges. Sums that fall into the window at 2365: first TestPoint without estimate plus
+  the second at 28 (439), 85 percent of 75 percent (437). The failed first TestPoint at 29 plus half of the rest gives 442, one
+  ten too many.
+- Estimates near the wanted factor for the type switch on 108's graph (none natural, none compiled): 0.5 * 0.5 (two flags) puts a
+  call at the head of the polygon arm (29 percent, case 33); 0.85 * 0.29 = 55.7 and 27.9 (2 tens behind); a redundant test needs
+  92.2 to 93.0 percent.
+
+### Attempts of this visit
+
+| Attempt | Change | Size | Different lines of 3410 | Neighbours | Slots of 106 | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 108 | base, rebuilt unchanged | 7900 | 592 | 262 of 291 | 106 | 22 |
+| 112 | 107 with the update of the TestPoint arm written out and `continue`, no `goto` | 8000 | 757 | 256 of 294 | 101 | 121 |
+
+### New compiler facts
+
+- A spill cost counts each reference with the block frequency divided by 10 as an integer. A block of 59 and its half of 30 are
+  5 and 3 tens; 64 and 32 are 6 and 3; 54 and 27 are 5 and 2 (dumps of 98 and 108; object files of 109 and 111).
+- Two source copies of a statement sequence that end different arms are not joined after reload when their reload registers
+  differ; the spilled components of a vector that both copies store get other slots (112).
+- A condition that joins a `bool` parameter with a flag of calls is one test block for all ways; the direct edges of a nested
+  form cannot be had from it (`k.py`).
+
+### Tools checked this visit
+
+A bool set in front and tested behind, a joined condition, `moving` first or the flag first (calculated, 8 forms); the update
+written twice (112); two flags and an `if` chain in place of the type switch (calculated); a redundant test in front of the switch
+(calculated: window 92.2 to 93.0); a late helper for the heights (calculated: `moving` test 50/50); the push replay on 108 with
+r1281 and `moving` at other costs; the model with the head of 97, the flag at 50 and the TestSegment part from 62 to 71 percent;
+block by block restore of the TestSegment part (`e.py`).
+
+### Inferred statements
+
+112: those of 107 without the label and the `goto` (`RayTrace`/`trace` three times, `getPolygonShape`, `onSlope` in both places and
+declared in front of the `moving` test, the vertex count, the two empty `b2Vec2`), and the update of the TestPoint arm written out.
+Not kept.
+
+### Next steps
+
+1. Leave the join. Work on 97 (98 with the head factor): it needs the `TestSegment` block at 430 to 439 and the front-hit block
+   below 89.5 with the type switch, the capsule arm and the head as they are.
+2. Read in the dumps of 98 (`064t.vrp1`, `075t.dom1`) which block of the threaded TestPoint flag is kept and with which frequency,
+   and calculate the spellings of the two TestPoint tests (`&&` against `||`, the arms exchanged, a named bool, nested tests) for
+   a kept copy of 430 to 439 in front of unchanged estimates. The first empty `b2Vec2` only keeps the estimate; without it the
+   block takes the edge frequency.
+3. The head: a filter form with a factor of 1.0024 to 1.0046 (r62 and r63 list the estimates that give it).
+4. Do not repeat: the join with a bool, the update twice, a lower polygon case on the graph of 108 (the case must be 59.0 to 59.5).
+
+### Prediction of attempt 112 (written before the compile)
+
+**112: 107 without the `goto`: the TestPoint arm gets its own update and a `continue`** (the coordinator's idea "the update standing
+twice"; structured code, no label): `if (!moving) { if (TestPoint && TestPoint) { trace; heights; range tests; fraction and normal;
+if (closest > fraction) { closest = fraction; closestNormal = normal; if (hitShape) *hitShape = shapes[i]; } continue; } } else {
+heights; range tests with continue } if (!moving) { TestSegment part; update } else { vehicle test ... }`. Everything else as 107
+(three `trace` calls, both empty `b2Vec2`, both `onSlope` flags).
+Calculated: the profile graph is that of 107 and 108 (the failed TestPoint flag, 485, and the moving shapes in range, 418, meet in
+front of the second `moving` test: 451.5 on each side); the update of the TestPoint arm is a copy of its own (about 99), the common
+update loses that stream. Slot model as `Z1`: 106.
+Prediction: 106 of 106 slots; one `moving` test in the loop. The insn chain has the order of 107 (TestPoint tests, TestPoint arm
+with its update, range tests, TestSegment part, update, vehicle test), so the reload registers of the `TestSegment` block and of
+the common update differ from retail as in 107: 90 to 110 chain lines. The two updates are then not equal insn for insn (other
+reload registers), cross-jumping after reload cannot join them, and the function is 30 to 50 bytes longer than 107 (7904):
+7930 to 7960. If the size stays at 7904 and the chain lines fall below 30, the form is the natural spelling of the join.
+
+Result of 112: 8000 bytes, 757 different lines, 256 of 294 neighbours, 101 slots, 121 chain lines. Right: one test of `moving` in
+the loop, the chain order of 107, the two updates stay separate, the function is longer. Wrong: the slots. The model does not hold
+the second update: `closestNormal` is stored in two places now, its components and `slopedNormal$Z` take other slots, and one more
+pseudo is spilled (136). The size is 40 bytes above the predicted range.
+
 ## Update 2026-12-27 (r69-w3): `moving` tested more than once (calculated for every form), a second test at a join of both arms, attempts 107 to 111
 
 Total attempts: 111. Five of the six allowed attempts were used (107 to 111); the sixth was not used because no calculated form was
