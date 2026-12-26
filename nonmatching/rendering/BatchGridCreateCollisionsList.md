@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 110 attempts. The best form by lines is attempt 106 (`-form106.patch`, 4844 bytes, 82 / 28 lines), see the section of round 56 at the end. Attempt 105 (`-form105.patch`, 105 / 29 lines) has the retail size of 4840 bytes. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 112 attempts. The best form by lines is attempt 106 (`-form106.patch`, 4844 bytes, 82 / 28 lines), see the section of round 56 at the end. Attempt 105 (`-form105.patch`, 105 / 29 lines) has the retail size of 4840 bytes. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -1837,4 +1837,163 @@ if __name__=='__main__':
             n=dn if v[0]=='d' or v=='id' else 3
             H[v]=L[p]; N[v]=L[p+(1 if n==3 else 2)]; p+=n
         print(f,ev(H,N),[a for a,b in emit(w,'turn')],push(w,H,N))
+```
+
+## Round 57 (2026-12-26, r57-w1)
+
+### Calculated before the first compile
+
+**The insn count in front of gcse1.** The hash of `reg + constant` is linear in the register number, so the order of the two expressions at 0x5e6 can be calculated: with `n` buckets, `i + 1` stands at `(8264 + reg(i)) mod n` and the index offset at `(8269 + reg(ivtmp)) mod n`.
+With the register numbers of attempt 106 (370 and 213) retail's order comes with 473 to 479 buckets, that is 1888 to 1919 insns and not only up to 1895. It also comes with 471 buckets if the register of the offset is 208 or lower.
+The formula gives the seen order in all 35 forms with dumps. `ic.py` counts the insns per block (145r): 106 has 1885, 107 to 109 have 1889. The four insns are three copies in the block of the unchanged corners (bb 139; the own position of `other` is copied to `d` there) and one conversion of `i` in the search in `merged` (bb 119; there is no cast in these forms).
+
+| spelling | insns | seen in |
+|---|---|---|
+| own position for the free corner | +3 | 95, 107 to 109 (contradicts slots 32/36) |
+| `merged[k] == i` without the cast | +1 | 101 against 104 (contradicts 0xac) |
+| `d` with four names per scalar or three | 0 | 94 against 92 |
+| flat struct against corner structs | 0 | 106 against 105 |
+| ordinary `push_back` in place of the stand-in | 0 | 110 |
+
+**Natural layouts.** Creation order of the scalars in 073t (members in the reverse order of first access; separate variables in the order of their declaration):
+
+| layout | order | conditions |
+|---|---|---|
+| `triangle3d` or `corners[3]` with an index array, `d` beside it | c before b | fails: the four copy registers need b before c |
+| positions in one struct, indices in another | d, c, b | fails for the same reason |
+| triangle constructor that takes the corners | c before b | fails for the same reason |
+| four separate positions `a, b, c, d`, plain indices | b, c (`d` and the indices are split in 033t) | registers and copies right; on the lists of 89, 93 and 95 only X of `b` fails |
+
+So the only natural layout with b in front of c is that of separate locals in the order `a, b, c, d`.
+
+### Attempt 111, prediction written before the compile
+
+One change to attempt 106: no quad struct. The indices are four `unsigned short` locals and the positions four `vector3df` locals. The arm `j = 0` stays, so the predecessors of the join behind the search loop keep the order that attempt 84 lost.
+
+- 073t creates only the scalars of `b` and `c`, in this order; the indices and `d` are split before. The registers at 0xa40 and the copies at 0xb76 are retail's.
+- The comparisons with Y and Z of `b` and with `c` are right. X of `b` is not certain: the list has more virtual PHIs than any list with dumps, so its place is not calculated.
+- 0xd80 is not certain for the same reason. The number of insns is open.
+
+Result of attempt 111: 4804 bytes, 321 / 110 lines, 1885 insns. The scalars of `b` and `c` are created in the predicted order, but the comparisons with Z and X of `b` and 0xd80 are wrong, the ends of the two `push_back` are merged and the slots 32/36 are exchanged. So four plain locals are worse than the flat struct. Not saved.
+
+### Attempt 112, prediction written before the compile
+
+`c9.py` puts every order of the groups on the list of attempt 109 with its real counts (three names for every scalar). The order `id`, `ic`, `ib`, `b`, `d`, `c` meets every condition of the model: comparisons, registers at 0xa40 and the order of the copies at 0xb76. Attempt 109 has `ic`, `ib`, `id`, `b`, `d`, `c`, which fails only for the copies.
+
+One change to attempt 109: no constructor of the quad; `quad.id = 0xffff` is a statement behind the three reads of the indices. Its first access is then the last one of the four indices, and `id` is created first.
+
+- Header, latch and exit names: `id` 1133, `ic` 1124.., as listed by the script; the copies at 0xb76 become right, the comparisons and 0x5e6 stay as in 109.
+- 0xac stays wrong (no cast). The slots 32 and 36 stay exchanged unless the weights change with the new coalescing.
+
+Result of attempt 112: 4832 bytes, 137 / 33 lines. All names in the 073t dump are the calculated ones (`id` 1133, 1124, 1126; `ic` 1267, 233, 1339; `ib` 1338, 1337, 1336; the positions as in 109). The copies at 0xb76 are right by operand order, and 0x5e6 stays right. As predicted, 0xac is wrong and the slots 32 and 36 are exchanged through the whole function. The copies at 0xa52 to 0xa78 and 0xd5a to 0xd8e still use other reload registers and another order than retail. Not saved, because attempt 106 has fewer different lines.
+
+### Summary of round 57
+
+| attempt | size | raw bytes differ | differ outside relocations | lines full / masked | saved | change |
+|---|---|---|---|---|---|---|
+| 111 | 4804 | 3136 | 1869 | 321 / 110 | no | attempt 106, no quad struct, separate locals |
+| 112 | 4832 | 2796 | 1586 | 137 / 33 | no | attempt 109, `quad.id = 0xffff` as a statement behind the three indices, no constructor |
+
+Two of six attempts of this visit are used, 112 in total. The other four were left, because no further form meets the conditions by calculation. Both are scratch compiles with the limit 186. No linked run was made; `src` and `config` are unchanged. Attempt 106 stays the saved form.
+
+**Supported by the dumps**
+
+- 0x5e6 can be calculated from the number of insns and two register numbers. It needs 1888 to 1919 insns with the register numbers of 106.
+- The name model predicts all names of a form when only the order of first access changes (112).
+- The name conditions and 0x5e6 can be met together (112), but only with the own position of the free corner. That position gives the group of X of `d` the weight 339 in place of 337, the same as X of `b` (slot 9: 4+4+6+7+4+44+270; slot 10: 88+88+163). The tie goes to the lower pseudo number, which is in the group of `d` (r196 against r228), so the slots are exchanged. A change of the names does not remove this tie.
+
+**Refuted or without a form**
+
+- Four separate locals (111).
+- The list of 106 with its nine zero stores of `p`, `q`, `r`: no order of the groups with `ic` and `ib` side by side meets all conditions with four names for `d`, three to five for `id` and three for the others, for shifts of the pool from -2 to 2 (`c12.py`). It would work with three such names in place of nine and three names for `id` (orders `ic ib b d id c` and `ic ib b id d c`). No natural spelling with that count is known.
+- `d` as a local beside a struct with the other members: no order that meets the conditions on the real shifts of the lists of 94, 106 and 109 (`c11.py`). This is calculated only; the counts of leftover names were assumed as 2 to 8.
+- The test of `quad.id` inside `if (index != 0xffff)`, or a `continue` for the other case, was not compiled. It would give the corners a fourth name, but round 34 found that the header frequency of retail needs both exits in every round.
+
+**Left.** The table of round 56 is unchanged for attempt 106. The slot at 0x1182 and the block at 0x1200 to 0x1222 were not worked on, and the matched functions of the unit were not searched for habits of the author.
+
+**Next step.** Find a form in which the free corner goes to `quad.d` first and six fewer released names (two vectors less in 064t) stand in front of the PHI names, with `id` at three names. Then add the three to six insns in front of gcse1.
+
+### Scripts of round 57
+
+`ic.py` (insns per block of a dump), `c9.py` (orders on the lists of 105 to 109 with nine leftover names) and `c12.py` (list of 106 with another number of leftover names). They use the scripts of the earlier rounds in the ignored folder `build/r57`.
+
+`ic.py`
+
+```python
+"""ic.py passfile-suffix dirs: INSN_P insns per basic block (cfglayout order), aligned by normalised text"""
+import re,sys,difflib
+def blocks(d,p):
+    t=open(d+'/u.cpp.'+p).read(); t=[x for x in re.split(r'\n?;; Function ',t) if x.startswith('static void CCustomBatchGridSceneNode::CreateCollisionsList')][-1]
+    B=[];cur=None
+    for x in re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier)[ :/])',t):
+        m=re.match(r'\((\w+)[^ ]* (\d+)',x)
+        if not m: continue
+        b=re.search(r'\[bb (\d+)\] NOTE_INSN_BASIC_BLOCK',x)
+        if b: cur=int(b[1]); B.append((cur,[])); continue
+        if m[1] in('insn','jump_insn','call_insn'):
+            q=re.match(r'\(\w+[^ ]* \d+ \d+ \d+ (\d+) ([^\n]*?):?(\d+)? ?(\(.*)',x,re.S)
+            s=re.sub(r'\s+',' ',x); s=re.sub(r'^\(\w+[^ ]* \d+ \d+ \d+ (\d+ )?','',s); s=re.sub(r'\(reg[^ ]*:(\w+) \d+( \[ ([^\]]*?)(\+\d+)? \])?\)',lambda k:'R'+k[1],s); s=re.sub(r'u\.cpp:\d+','',s);s=re.sub(r'\(nil\).*','',s)
+            B[-1][1].append((m[1],s[:140],x))
+    return B
+if __name__=='__main__':
+    p=sys.argv[1]; F={d:blocks(d,p) for d in sys.argv[2:]}
+    for d,b in F.items(): print(d,len(b),'blocks',sum(len(x) for _,x in b),'insns')
+    ds=sys.argv[2:]
+    for o in ds[1:]:
+        a,b=F[ds[0]],F[o]
+        if len(a)==len(b):
+            for (i,x),(j,y) in zip(a,b):
+                if len(x)!=len(y): print(o,'bb',i,j,len(x),len(y),len(y)-len(x))
+        else:
+            sm=difflib.SequenceMatcher(None,[tuple(s[:40] for _,s,_ in x) for _,x in a],[tuple(s[:40] for _,s,_ in x) for _,x in b],autojunk=False)
+            for op in sm.get_opcodes():
+                if op[0]!='equal': print(o,op[0],[(i,len(x)) for i,x in a[op[1]:op[2]]],[(i,len(x)) for i,x in b[op[3]:op[4]]])
+```
+
+`c9.py`
+
+```python
+import contextlib,io,itertools
+with contextlib.redirect_stdout(io.StringIO()):
+    from b3 import *
+    from b2 import mk,prep
+def orders(ids): return [(' '.join(o),exp(list(o))) for o in itertools.permutations(ids) if o.index('b')<o.index('c') and o.index('ic')<o.index('b')]
+O=orders(['ic','ib','b','c','d','id'])
+from collections import defaultdict
+R=defaultdict(set)
+for d in ('../r56/f106','../r56/f109','../r56/f107','../r55/f105'):
+    p=prep(d)
+    for k in range(-3,5):
+        h,Phi=mk(p,k)
+        for s in (9,):
+            LL=h+[1331+s-1-i for i in range(s)]+Phi+[1]*20
+            for dn,idn,cn in ((4,4,3),(3,3,3),(4,3,3),(3,4,3),(4,5,3),(4,4,4),(4,5,4)):
+                n=dict(d=dn,id=idn,b=cn,c=cn,ib=cn,ic=cn)
+                for o,w in O:
+                    if not ok3(LL,w,n) and not lat(LL,w,n): R[(dn,idn,cn,o)].add((d[-3:],k))
+for x,v in sorted(R.items(),key=lambda z:-len(z[1]))[:50]: print(x,len(v),sorted(v))
+```
+
+`c12.py`
+
+```python
+"""c12.py: list of 106 with S from -12 to 15 zero-store names; ic ib adjacent, id anywhere; d 4 names, id 3..5, others 3"""
+import contextlib,io,itertools
+with contextlib.redirect_stdout(io.StringIO()):
+    from b3 import *
+    from b2 import mk,prep
+from collections import defaultdict
+R=defaultdict(set)
+p=prep('../r56/f106')
+for k in range(-2,3):
+  h,Phi=mk(p,k)
+  for s in range(-12,16):
+    LL=h+([1331+s-1-i for i in range(s)] if s>0 else [])+Phi[max(0,-s):]+[1]*40
+    for perm in itertools.permutations(['b','c','d']):
+      for i in range(0,6):
+        o=['ic','ib']+list(perm); o.insert(i,'id'); w=exp(o)
+        for idn in (3,4,5):
+            n=dict(d=4,id=idn,b=3,c=3,ib=3,ic=3)
+            if not ok3(LL,w,n)+lat(LL,w,n): R[(s,' '.join(o),idn)].add(k)
+for x,v in sorted(R.items()): print(*x,sorted(v))
 ```
