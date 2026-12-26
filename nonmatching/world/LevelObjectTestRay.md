@@ -15,6 +15,251 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r67-w2): divisions into late helpers (calculated), a pointer in place of the TestPoint flag, attempts 99 to 103
+
+Total attempts: 103. Five of the six allowed attempts were used (99 to 103); for the sixth no calculated form was left. None matches.
+**Attempt 98 stays the natural base** (retail's size, 560 lines, 275 neighbours, 101 slots). **Attempt 102 is saved as the second form**
+([LevelObjectTestRay-attempt102.patch](LevelObjectTestRay-attempt102.patch), source `build/r37/tr102.cpp`, dumps `build/r37/tr102`): 7916
+bytes, 578 different lines, 270 neighbours, **104 of 106 slots**, 38 lines in the chain comparison (98: 48). It has one inferred statement
+(a pointer `crossed`) in place of two of 98 (the empty `b2Vec2` locals and the first `trace` call). 98 was rebuilt unchanged first (same
+object file, md5 37babb61...; no attempt), 102 once more with `-fdump-tree-dom1-details-blocks` (same object file; no attempt). The unit
+and the configuration were never changed. Scripts of this visit are in `build/r67` (untracked): `div.py`, `q.py`, `scan1.py`, `mgrid.py`,
+`pb.py`, `trk.py`. The dumps of 99, 100, 101 and 103 were deleted; their sources and comparisons are `build/r37/tr<N>.cpp` and `.cmp`.
+
+### Work item 1: divisions into helpers that are inlined late (calculated, `build/r67/div.py`)
+
+`python build/r67/div.py NAME+NAME... ` (after `. build/r37/env.sh`, `PYTHONPATH=build/r59`; a trailing `-` drops the three `trace`
+calls) takes the profile graph of 88 with the head of 90, as `s90.py` does, and changes it by GCC 4.4's rules for each division:
+- inside a helper every edge that leaves its region is a return; the early return estimate (61 against the edge, so 39 percent) is
+  combined with the estimate the branch already has (Dempster-Shafer; `continue` is 50 and drops out). Where both edges of a test
+  return, the two cancel;
+- a bool helper sends all its exits to one test of the result, 50/50 (39/61 if the caller's `continue` is itself a return);
+- in the caller the call estimate (29) goes on the edge into a block that starts with the call: the `moving` test becomes 50/50 when
+  the moving arm starts with a helper, the vehicle flag 29 for a capsule helper, 71 for a type switch helper, 50 for both, the sensor
+  flag 29 for a heights helper, the TestPoint flag 50 or 29 for a helper of the `TestSegment` part;
+- the frequencies are then rebuilt exactly (the emulation of `estimate_bb_frequencies` of round 59) and judged by the slot model and
+  the block order model. The base is 99 slots and 274 neighbours in this model (98 itself has 101 and 275).
+
+| Division (profile blocks of 88) | Slots | Neighbours | `moving` test | Block 74 | TestPoint arm | Blocks 204/216 | Capsule | Polygon |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none (98) | 99 | 274 | 2355 | 485 | 198 | 12 | 209 | 59 |
+| whole segment arm (94 to 227), `trace` kept | 90 | 255 | 2355 | 485 | 198 | 17 | 209 | 59 |
+| whole segment arm, no `trace` | 87 | 249 | 2355 | 341 | 341 | 23 | 209 | 59 |
+| segment arm without the update, bool (94 to 220) | 78 | 252 | 2355 | 485 | 198 | 17 | 209 | 59 |
+| `TestSegment` part, bool (98 to 192), `trace` kept | 86 | 245 | 2355 | 341 | 341 | 22 | 209 | 59 |
+| `TestSegment` part, bool, no `trace` | 70 | 241 | 2355 | 198 | 485 | 22 | 209 | 59 |
+| TestPoint arm, bool (193 to 220), its two `trace` calls kept / dropped | 93 | 262 / 269 | 2355 | 485 | 198 | 17 / 13 | 209 | 59 |
+| update (221 to 227) | 92 | 274 | 2355 | 485 | 198 | 12 | 209 | 59 |
+| whole moving arm (228 to 297) | 64 | 233 | 2355 | 836 | 341 | 22 | 219 | 66 |
+| range test of the moving arm, bool | 52 | 229 | 2355 | 836 | 341 | 22 | 294 | 83 |
+| capsule part (243 to 258) | 60 | 257 | 2355 | 485 | 198 | 12 | 121 | 84 |
+| capsule part and type switch, two helpers | 98 | 266 | 2355 | 485 | 198 | 12 | 209 | 63 |
+| type switch from `else` on (259 to 297) | 78 | 259 | 2355 | 485 | 198 | 12 | 297 | 36 |
+| type switch behind `GetBody()` (260 to 297) | 99 | 269 | 2355 | 485 | 198 | 12 | 209 | 49 |
+| vehicle flag, capsule and type switch as one (238 to 297) | 99 | 266 | 2355 | 485 | 198 | 12 | 209 | 63 |
+| polygon case (270 to 297) | 99 | 266 | 2355 | 485 | 198 | 12 | 209 | 59 |
+| circle case (261 to 269) | 99 | 274 | 2355 | 485 | 198 | 12 | 209 | 59 |
+| heights (63 to 92) | 48 | 227 | 1366 | 281 | 115 | 7 | 121 | 34 |
+| everything behind the head (63 to 297) | 47 | 235 | 1366 | 281 | 115 | 10 | 180 | 54 |
+| both arms from the `moving` test on (93 to 297) | 67 | 239 | 2355 | 485 | 198 | 17 | 311 | 93 |
+| whole loop body (46 to 297) | 46 | 230 | 3295 | 678 | 277 | 24 | 435 | 130 |
+| filter and head as `skipShape`, bool (46 to 62) | 57 | 227 | 4950 | 1019 | 416 | 26 | 439 | 124 |
+| filter and sensor test, bool (54 to 62) | 66 | 225 | 4131 | 851 | 347 | 22 | 367 | 104 |
+| filter alone, bool (54 to 57) | 95 | 244 | 2066 | 425 | 174 | 11 | 183 | 52 |
+
+Combinations (segment arm with TestPoint arm, moving arm with capsule part and with type switch, segment arm with moving arm) are no
+better than their parts (57 to 90 slots). **No division puts block 74 at 467 to 479 or the capsule block at 220 to 229 with the rest in
+place.** The reason is general: a helper moves every `continue` of its region from 50 to 39 percent and its call moves an edge to 29 or
+50, steps of ten percent and more, while the two windows are 2 to 5 percent away. The three `trace` calls do not become unnecessary:
+the TestPoint arm as a helper explains the first one only and puts blocks 204/216 at 13 or 17. The whole moving arm reaches the capsule
+window by accident (219: the range tests pass 37.2 percent), but its call makes the `moving` test 50/50 and the segment arm 1177.
+
+Parameters (work item 2): every division except the circle case needs `closest`, `sloped`, `fraction`, the normals, `obstacle`,
+`polygon` and the heights by reference, 6 to 16 parameters. Attempt 103 measured what that does (below): the frequencies came out as
+calculated, the names did not survive. Retail's 106 slots therefore do not allow a helper that takes loop-wide scalars by reference.
+
+### Work item 3: a form for window A (calculated, then attempts 99 to 102)
+
+- `python build/r67/q.py "97>98=6983"`: the TestPoint flag at 69.83 percent in place of 71 gives 102 slots in the model (slots 136 to
+  144 right), block 74 at 477, front-hit block 89, TestPoint arm 206. 69.83 is the Dempster-Shafer value of the pointer estimate (85)
+  against the call estimate (29): `info->owner` in front of `getBoundingBox` has it in every form. The flag has it when it is a
+  pointer and the segment part starts with the `TestSegment` calls. This needs no `trace` call and no empty `b2Vec2`.
+- On top of it one more estimate gives 105 slots in the model with only r1752 wrong (`BASEOV="97>98=6983" python build/r67/scan1.py`):
+  the head of 88 in place of the head of 90, or a range `continue` of the moving arm at 48.8, or the vehicle flag at 51.2. The capsule
+  block at 222 puts r1752 and r135 right but moves `minBottom`, `low` and `D.7538`, as round 64 said.
+- Attempts 99 to 102 are four spellings of that pointer; each was predicted, and each failure named a rule (results below).
+  **What window A really is, after 102:** the model treated the first block of the segment part as frozen at the estimate of the flag.
+  It is not: after a fully threaded test that block has the frequency of one incoming edge (485, the failed first `TestPoint`, in 98
+  and in 102 alike). Only the blocks behind it follow the estimate. So block 74 below 480 needs the edge of the first `TestPoint`
+  below 70.1 percent of the arm, or the arm (683) below 675, and no estimate of the flag changes it. The slots 136 to 144 need the
+  estimate of the flag, and 102 has them.
+
+### Attempts of this visit
+
+| Attempt | Change | Size | Different lines of 3410 | Neighbours of 290 | Slots of 106 | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 98 | base, rebuilt unchanged | 7908 | 560 | 275 | 101 | 48 |
+| 99 | pointer set from `shapes[i]` behind the calls | 7924 | 686 | not comparable | not comparable | - |
+| 100 | pointer set from `shapes[i]` in front of the calls, `&&` | 7916 | 614 | 270 | 102 | 74 |
+| 101 | pointer `&segment`, `&&` | 7916 | 614 | 270 | 102 | (object code of 100) |
+| 102 | pointer `&segment`, nested tests | 7916 | 578 | 270 | 104 | 38 |
+| 103 | 98 with the circle case as a static function (control) | 7900 | 716 | 275 | 98 | 183 |
+
+### New compiler facts (each read in the dumps of an attempt)
+
+- A test of a pointer PHI against null has the pointer estimate (85) also when the PHI holds a flag; against a block that starts with
+  a call it gives 69.8 (99 to 102, exactly as calculated).
+- `vrp1` threads only conditions of integral type; a pointer test waits for `dom1`.
+- A load behind a virtual call from an array whose address escaped is not redundant and not known to be non-null (99).
+- When all incoming edges of a test are threaded, the test block is kept as the copy for the target of its first predecessor and gets
+  the frequency of the incoming edge handled last (the first predecessor of that group); the arm is merged into it. A copy made for
+  another target gets the sum of its edges and is merged with the arm as well when it is the arm's only predecessor (100, 101: 584).
+  The estimate of a threaded test survives only in the blocks behind the first block of each arm.
+- A test that is folded (not threaded) gives its arm the frequency of the test block (100).
+- A `&&` of two calls is threaded in `vrp1` into one forwarder for the joined ways; nested `if`s of single calls make no flag and give
+  the PHI one argument per edge (101 against 102).
+- A file static helper with one caller and about 55 insns is inlined after the profile pass (103). Scalars of the caller passed to it
+  by reference get new names: in 103 the zero stores and the copies at the head of the shape loop change (135 more chain lines in
+  blocks 31 to 71, the slots of `closestNormal` move), with every frequency as before.
+- The push order replay of round 65 (`wi.py`) reproduces 105 of 406 pushes of 98; its statement that `entry` at 160 gives r2 was
+  wrong (102 has `entry` at 160 and r1).
+
+### Tools checked this visit
+
+Helpers inlined late in every size from the circle case to the whole loop body (table), bool against void helpers, a pointer result
+in place of a bool (new, 99 to 102), `&&` against nested tests with calls (101 against 102), labels of inlined constructors (removed
+in 99 to 102), the predictor table on every two-way branch of the loop body on top of the pointer flag (`scan1.py`), the head as a
+free factor with the three flags (`mgrid.py`).
+
+### Inferred statements
+
+98 as before. 102: `RayTrace`/`trace` (two calls in front of the range `continue` of the TestPoint arm), `getPolygonShape`, `onSlope`
+in both places, the vertex count in front of the edge search, and new the pointer `crossed` (`const b2Segment* crossed = &segment;`
+set to 0 when both `TestPoint` calls succeed). The empty `b2Vec2` locals and the `trace` call at the start of the TestPoint arm are gone.
+103's `testCircleShape` is a control experiment, not a source claim.
+
+### Next steps
+
+1. Three things are left, and they are separate now: (a) slots 96/100/104: the first block of the segment part below 480 (the edge of
+   the failed first `TestPoint`, 485) together with the capsule block at 220 to 229; (b) `GetBody()` in r2: `moving` pushed with
+   priority 7, which needs its test at 2360 or more (2355) or one allocno more pushed in front of it; (c) block order.
+2. For (a) do not vary the estimate of the TestPoint flag any more; vary what sets the frequency of the edge of the first `TestPoint`
+   (the arm entry 683, or the 71 percent that the second call's block gives it).
+3. Do not divide the function: every piece larger than the circle case moves frequencies by ten percent or more, and the circle
+   case alone already costs the names (103).
+4. If 102 is taken as base, its capping blocks are at 13 (TestPoint arm 206); the two remaining `trace` calls were fitted to an arm
+   of 198 and can be fitted again (model: `q.py "97>98=6983,..."`).
+
+
+### Prediction of attempt 99 (written before the compile)
+
+**99: 98 with the result of the two `TestPoint` calls kept as a pointer.** `b2Shape* crossed = 0; if (!TestPoint(p1) || !TestPoint(p2))
+crossed = shapes[i]; if (crossed) { segment part } else { TestPoint arm }`. The two empty `b2Vec2` locals around `xf` (their constructor
+labels kept the `TestSegment` calls out of the first block of the segment part) and the first `trace` call (start of the TestPoint arm) are
+removed. One inferred statement replaces two. Reason: the test of a pointer PHI against null has the pointer estimate (85 percent, seen at
+the test of `getPolygonShape` in `040t.profile` of 98, block 319), and the first block of the segment part now holds the `TestSegment`
+calls, so the call estimate (29) stands against it: 0.85 * 0.29 / (0.85 * 0.29 + 0.15 * 0.71) = 69.83 percent for the segment part in
+place of the 71 that the `trace` call gave. The flag test in front (50/50) and the block of `crossed = shapes[i]` rejoin in front of the
+pointer test, so nothing else changes at the profile pass; jump threading later removes flag and pointer and leaves the two arms with the
+frequencies of the pointer test.
+Calculated (`python build/r67/q.py "97>98=6983"`, model of 88 with the head of 90): block 74 at 477 (485), front-hit block 89 (91), `useMesh`
+test block 358, TestPoint arm 206 (198), capping blocks 204/216 at 13 (12), join in front of `if (onSlope)` 314 (316); nothing in the
+moving arm changes (capsule block 209, polygon case 59).
+Prediction: slots 136, 140 and 144 become retail's (r1189, r1747, `useMesh`), so 104 of 106 slots; slots 96/100/104 stay wrong (window B
+is not touched); `GetBody()` of the polygon case in r2 and the pair at +0xc20 as in retail (`entry` at cost 160, replay of round 65);
+neighbours fall by about 5 (model 274 to 269; 98 has 275) because the capping blocks round to 13; chain comparison about 13 to 20 lines
+(98: 48). Size 7908 to 7920.
+Open: the pointer PHI and the threading of two tests in place of one take other SSA names in `vrp1`; r9/fp in the edge search (right
+only in 96 and 97) and the copies at +0x480 may move.
+Result: 7924 bytes, 686 different lines. **The profile is exactly as calculated** (`040t.profile` of `tr99`: pointer test 69.8/30.2, segment
+part 477, TestPoint arm 206, `useMesh` test block 358, capping blocks 13, join 314). But the pointer test stays in the code (+0x9ba
+`ldr r0, [r6]; cmp r0, #0; bne`): `crossed = shapes[i]` stands behind the virtual `TestPoint` calls, the array has escaped to
+`b2World::Query`, so the load is not redundant and its value is not known to be non-null. The extra test moves the frame, so slots and
+neighbours of this form say nothing (45 of 106 slots in place). The prediction of the frequencies held; the prediction of the code did not.
+
+### Prediction of attempt 100 (written before the compile)
+
+**100: 99 with the pointer set in front of the calls:** `b2Shape* crossed = shapes[i]; if (TestPoint(p1) && TestPoint(p2)) crossed = 0;
+if (crossed) {...}`. One change against 99. Reason: the load now is the load of the first `TestPoint` call (FRE joins them), that value
+is dereferenced for the vtable, so `vrp1` knows it is not null and threads the pointer test away on the way of the flag's false edge;
+on the other way the PHI argument is the constant 0. At the profile pass nothing changes against 99: the flag block has 50/50 (the
+block of `crossed = 0` holds no call), the pointer test 85 against the call.
+Prediction: the profile of 99; no test of `crossed` in the code; then what was predicted for 99: slots 136/140/144 right (104 of 106),
+`GetBody()` in r2, the pair at +0xc20, neighbours about 270, size 7908 to 7920.
+Result: 7916 bytes, 614 different lines, 270 neighbours, 102 of 106 slots. The profile is that of 99 and the test of `crossed` is gone
+from the code, but the block of the `TestSegment` calls ends at **584**, not 477 (`python build/r67/trk.py tr100 "&backNormal, &reversed"`:
+477 up to `dom1`, 584 in `final_cleanup`). Cause, read in `064t.vrp1` and `075t.dom1`: `vrp1` threads the flag test only and does not
+know the loaded pointer to be non-null on the edge into the pointer test; `dom1` threads the edge with the constant 0 alone, which
+subtracts that way from the test block (683 - 99 = 584) and leaves the test with one predecessor; a later pass folds the test and
+merges the segment part into that block, which gives it the frequency of the block (584), the true frequency of the way. So r1752
+weighs 98 and takes slot 92 (wrong slots: `D.7534`, `low`, r1752, r135). Neighbours as predicted; the slots and block 74 not.
+**New fact: a test that is folded takes the frequency of its predecessor; only a test whose incoming edges are all threaded leaves
+the estimated (frozen) frequencies on its successors.**
+
+### Prediction of attempt 101 (written before the compile)
+
+**101: 100 with the address of a local as the pointer:** `const b2Segment* crossed = &segment; if (TestPoint(p1) && TestPoint(p2))
+crossed = 0; if (crossed) {...}`. One change against 100. Reason: both arguments of the pointer PHI are then invariants (`&segment`,
+0), so the jump threading of `dom1` (or of `vrp1`) can decide the test on both incoming edges and removes the test block; its two
+successors keep the frequencies of the profile pass (477 and 206), as the successors of the bool flag do in 98 (485 and 198).
+The profile pass is unchanged against 99 and 100: `&segment` against null is a pointer comparison.
+Prediction: the block of the `TestSegment` calls at 477 in `final_cleanup`, the TestPoint arm at 206; no test of `crossed` in the code;
+slots 136/140/144 right, 96/100/104 wrong (104 of 106); `GetBody()` in r2 and the pair at +0xc20; neighbours about 270; size 7908 to 7920.
+Result: 7916 bytes, 614 different lines, 270 neighbours, 102 of 106 slots: the object code of 100. The test is threaded on both edges
+in `dom1` as predicted, but the block of the `TestSegment` calls is again at 584 (`trk.py`: 477 in `vrp1`, 584 in `dom1`). Cause: `vrp1`
+threads the `&&` flag first and leaves one forwarder block that collects both ways of "outside" (485 + 99 = 584) in front of the pointer
+test; when `dom1` threads that edge the segment part has this forwarder as its only predecessor and is merged into it. The prediction
+was wrong for a second reason of the same kind: **a block that is merged into its only predecessor takes that block's frequency.**
+In 98 the bool flag has the three edges of the two `TestPoint` tests as predecessors, each is threaded on its own, and the segment part
+keeps two predecessors and its estimate.
+
+### Prediction of attempt 102 (written before the compile)
+
+**102: 101 with the two `TestPoint` tests nested in place of `&&`:** `const b2Segment* crossed = &segment; if (TestPoint(p1)) { if
+(TestPoint(p2)) crossed = 0; } if (crossed) {...}`. One change against 101. Reason: a single call in an `if` makes no flag, so the
+pointer PHI gets its three arguments straight from the edges of the two `TestPoint` tests (`&segment`, `&segment`, 0), as the bool flag
+of 98 does. The threading then gives the segment part the two `TestPoint` blocks as predecessors; nothing is merged and the estimates of
+the pointer test stay (477 and 206). Profile pass: the first test keeps the call estimate against the block of the second call (29),
+the second test has 50, the pointer test 69.8.
+Prediction: the block of the `TestSegment` calls at 477 from the profile pass to `final_cleanup`; then what was predicted for 99.
+Result: 7916 bytes, 578 different lines, 270 neighbours, **104 of 106 slots**, 38 lines in the chain comparison (98: 48). Slots 136, 140
+and 144 are retail's, 96/100/104 stay wrong, neighbours as predicted. Two points of the prediction failed:
+- The block of the `TestSegment` calls ends at **485**, not 477 (`trk.py`: 477 up to `vrp1`, 485 from `dom1` on); the blocks behind it
+  keep the estimates (`useMesh` test block 358, front-hit block 89). Cause, from `-fdump-tree-dom1-details` (`tr102d`, 102 rebuilt
+  unchanged, same object file): `dom1` threads all three incoming edges of the pointer test ("Threaded jump 81 --> 82 to 340",
+  "80 --> 82 to 82", "79 --> 82 to 82"). When every incoming edge is threaded, GCC keeps the test block itself as the copy for the
+  target of its first predecessor and sets the block's frequency to the frequency of the edge it redirects (the last one handled is
+  the first predecessor of that group, here the failed first `TestPoint`: 683 * 71 percent = 485); the segment part is then merged
+  into it. So the frequency of the first block of an arm behind a fully threaded test is the frequency of one incoming edge, not the
+  estimate of the test; only the blocks further down keep the estimate. `vrp1` does not thread tests of pointers at all (it looks for
+  conditions of integral type only), which is why this test waits for `dom1`.
+- `GetBody()` of the polygon case stays in r1 and the pair at +0xc20 stays wrong although `entry` (r942) has the cost 160 as
+  intended (`178r.ira` of `tr102`: push 269, priority 7). The replay of round 65 that promised r2 for this cost reproduces only the
+  first 105 of 406 pushes of 98 (`python build/r65/wi.py tr98 1281 cost=r942:160` prints "validate prefix 105 of 406"), so its
+  statement about `entry` was not reliable. `moving` is still pushed with priority 6 (cost 1304) in front of r1281; r2 needs the
+  priority 7 of 97 (cost 1309 or more, the `moving` test at 2360 or more) as the updates of r59 and r62 say.
+What 102 shows: the three slots 136 to 144 follow the estimate of the blocks behind the `TestSegment` block (358 in place of 364), and
+the 69.8 percent of a pointer test against a call is the first source form that gives it. It replaces two inferred devices by one.
+
+### Prediction of attempt 103 (written before the compile)
+
+**103: 98 with the circle case of the moving arm as a file static function with one caller** (`testCircleShape(shape, capsule,
+fraction, closest, circleObstacle, obstacle)`, the last four by reference). A control experiment for the division idea, on the base
+of 98, not a candidate. Reason for this piece: of all divisions calculated (table below) it is the only one that changes no
+frequency a slot or the block order depends on (model: 99 slots and 274 neighbours with and without it; only the update block of the
+circle case goes from 30 to 37, since the skip of the update is an early return), so whatever changes in the code comes from the
+late inlining itself: `closest` and `obstacle` are addressable until the helper is inlined, and the late scalar replacement and PRE
+then give them new names (finding of round 63 in AddCollisionShapes).
+Prediction: the helper is inlined late (about 55 insns by GCC's count, border 36), retail's code for the circle case (no call
+remains); the profile of 98 except the circle update block. Not predictable with the tools: the SSA names. If the helper has no
+effect beyond the frequencies, 101 slots, 275 neighbours and 48 chain lines stay. Expected from round 63: clearly worse, because
+`closest` is live through the whole loop and its PHIs get new versions.
+Result: 7900 bytes, 716 different lines, 275 neighbours, 98 of 106 slots, 183 lines in the chain comparison (98: 48). The helper is in
+`040t.profile` as a call and gone in `final_cleanup`: inlined late, as predicted. Neighbours are those of 98, so the frequencies are as
+calculated. The names are not: 135 more chain lines, nearly all in blocks 31 to 71 (the zero stores and copies at the head of the shape
+loop and the tests behind it), and the slots of `closestNormal$X/Y/Z` move (r235 has 7 references in block 31 now). The expectation from
+round 63 held. **A helper that takes loop-wide scalars by reference is refuted for this function**, whatever its frequencies.
+
 ## Update 2026-12-26 (r65-w3): the reference counts measured against retail's listing (they are equal), no compile
 
 Total attempts: 98. **No attempt was used this visit.** Attempt 98 stays the natural base and 97 the diagnostic. Nothing of the function
