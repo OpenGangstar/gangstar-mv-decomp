@@ -75062,6 +75062,10 @@
                 2765618
               ],
               [
+                2781980,
+                2784864
+              ],
+              [
                 2766212,
                 2766214
               ],
@@ -94909,6 +94913,15 @@
         "section": ".text",
         "size": 2788,
         "sha256": "4b7b347a62bad49157dcb2a93749045ba7adb330f0a4981332eae6f75c2ab5cd",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2884,
+        "sha256": "1f1cf26da4bd2f1fa97e54b4408635f48e896d1a4ecde6114aa5a7d0cbf77618",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -170329,7 +170342,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_",
         "_ZTV13ContactFilter",
         "_ZTV15ContactListener",
         "_ZTV19DestructionListener"
@@ -170603,11 +170615,6 @@
           "sha256": "0b9f801eaf2102939cf1901200d35a21fbed9361b82d9611657ae606868f75c3",
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
         }
-      },
-      "open_extras": {
-        "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_": [
-          "_ZNSt4listI21ManagedBroadPhasePair13GameAllocatorIS0_EE6insertEN9stlp_priv14_List_iteratorIS0_St16_Nonconst_traitsIS0_EEERKS0_"
-        ]
       }
     },
     "tu-touch-screen-base": {

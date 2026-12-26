@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 49, 2026-12-26, 58 attempts in total):** the patch holds form 57, 1,888 bytes against 1,884 with 230 different, 812 instructions of retail's shape out of 835 and retail's block order. The scan registers and the corner and
+**Current state (round 51, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Forms 59 to 62 explain the block order, the edge loop registers and slots 92 to 108, but have more different bytes. See "Round 51" at the end.
+
+**Earlier state (round 49, 2026-12-26, 58 attempts in total):** the patch holds form 57, 1,888 bytes against 1,884 with 230 different, 812 instructions of retail's shape out of 835 and retail's block order. The scan registers and the corner and
 `first.Z` registers are now right. See "Round 49" at the end.
 
 **Earlier state (round 48, 2026-12-26, 52 attempts in total):** the patch holds form 51, 1,884 bytes as in retail with 389 different, 800 of 835 instructions of retail's shape, frame 308 and
@@ -590,3 +592,52 @@ The spellings are inferred. `nextBody:;`, `velocityY`, `index` and the reference
 
 Start from form 57. For point 3 try `normal` as a named variable that is split late, as `pointA` is; its parts would then get lower register numbers than the offsets. Count the released names first: form 57 has 224 free names before PRE. By the calculation one more still fits the window, one fewer does not.
 For point 1 look for one conflict less on the difference at 0x1c6. Do not compile the forms 52 to 57 again.
+
+## Round 51, 2026-12-26 (r51-w1): four attempts (62 in total); parked
+
+Form 57 was rebuilt first on the base that holds the matched `UpdateManagedBroadPhase`. The patch applies cleanly and the result is unchanged: 1,888 bytes, 230 different, 812 of 835 instructions of the
+same shape. With the patch in the unit, `UpdateDynamicCollisions` differs from retail in 2 bytes; with forms 59 to 62 no other function of the unit differs. No match, no credit. The patch in this folder is still form 57, which has the fewest different bytes. All forms were
+measured on the object file, not linked.
+
+| Form | Change | Size | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 59 | form 57 without the helper: the switch in the loop, the arm of edge 0 (`default`) first, `continue` in both arms; the loop limit in a static variable that is never written, so that GCC does not see two rounds | 1,884 | 1,093 | 746 |
+| 60 | form 59 with `bool valid = false;`, `valid = true;` in the arms when the neighbour is no cliff, and `if (!valid) continue;` after the switch | 1,884 | 751 | 796 |
+| 61 | form 57 with the arm of edge 0 first; the helper also computes the position after the switch and returns it in a `b2Vec2&` | 1,884 | 1,096 | 648 |
+| 62 | form 61 with the position returned in two `float&` | 1,880 | 978 | 772 |
+
+### Confirmed by these forms
+
+- **Block order.** Retail's order of blocks before reload is: loop header, arm of edge 0, its copies, arm of edge 1, its copies, position, scan. Reload hands out r0 to r3 in turn along this order. Form 57 has the arm of
+  edge 1 first, and jump threading moves the position block to the end. With retail's order (form 60) the registers of the loads at 0x416 to 0x41e are right, and `deltaX` and `deltaY` get r6 and r5 as in retail.
+- **What moves the position block.** When all edges into the block that tests the helper's result are threaded, GCC keeps that block for the target of its first incoming edge and puts a copy for the other target at the
+  end (form 57 and form 60 show the two cases). A copy that is merged with the position block takes it along. If the helper has a statement after its switch (forms 61 and 62), the copy is merged into that statement's block, and the position stays in place.
+- **Frequency of the position block.** In form 60 it becomes the frequency of one arm (91), because each arm has its own success edge. In forms 61 and 62 it is the sum of both (203).
+- **Slots 92 to 108.** With the neighbour tests in the function itself (form 60) the two corner offsets are older than the parts of the normal, and all five slots are as in retail. With the tests in a helper that is inlined
+  late they are newer and come first.
+- **Slot 60, `third.X - second.X`.** The value has 41 conflicts in the list of the allocator, the same ones in forms 57 and 60. Among them are four constants that GCC moves out of the loop: the integer 0 twice and 0.0f twice, the second 0.0f as a copy of the first.
+  One of these four less would give the priority retail needs. This is a deduction; no form has shown it.
+
+### What contradicts each other
+
+From a calculation of the slot sums, retail's slot order needs a header of about 253, a position block of about 190 to 199 and the offsets older than the normal.
+
+- The tests in the function itself give a pass probability of 0.72, so 182 at most: `this` then sorts behind the addresses of `third` and `second`.
+- The tests in the late helper give 0.80, so 203: `pointA.x` and the edge counter tie at 101, and the offsets are newer than the normal.
+- A mean of 0.76, one arm with each probability, satisfies every slot in the calculation. No source that gives it was found.
+
+### Released names
+
+| Form | First.X PHI | First.Y PHI | Wanted |
+| --- | --- | --- | --- |
+| 60 | 686 | 102 | below 321, above 324; two names fewer before it would give 102 and 409 |
+| 61 | 706 | 708 | below 438, above 441; eight or nine more reusable names are needed |
+| 62 | 423 | 427 | below 437, above 440; about twelve fewer are needed |
+
+In form 61 the position is split late and takes names. In form 62 the two variables get PHIs in every enclosing loop, which are released again. This also makes the top of the function differ in forms 59, 61 and 62, because `pointA.x`
+and `pointA.y` then share the wrong registers and slots.
+
+### Next step
+
+Look first for a source of the 0.76, or for another block layout that gives a position block of 190 to 199 with the tests in the function itself. Then correct the names, starting from form 60 (two too many). After that the
+order of `direction.X` and `direction.Y` at 0x47e and the constant at slot 60 remain. The static variable of forms 59 and 60 and the helpers of forms 61 and 62 are inferred. Do not compile the forms 52 to 62 again.

@@ -271,7 +271,7 @@ Remaining differences of attempt 23:
 Next step: start from the patch. The size must go up by 16 bytes before it can replace the form in the unit. Look at points 1 and 2 in the block order simulator first; the
 estimates inside `segmentOf` (its early returns) also changed with attempt 23.
 
-See also round 36 in `ContactFilterShouldCollide.md`: a static function that is not declared `inline` and has one caller also stays a call until after the prediction.
+See also round 36 in `ContactFilterShouldCollide-research.md`: a static function that is not declared `inline` and has one caller also stays a call until after the prediction.
 
 ## Round 37, 2026-12-26 (r37-w2): three attempts, 26 in total, parked
 
