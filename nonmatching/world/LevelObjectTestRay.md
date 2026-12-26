@@ -15,6 +15,104 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r63-w3): what stands in the filter and in the TestPoint arm (calculated), a joint window for all slots, no compile
+
+Total attempts: 98. **No attempt was used this visit**: every form asked about was calculated from GCC's rules and the dumps, and none
+reaches the windows, so no form was justified. Attempt 98 stays the natural base and 97 the diagnostic. 98 was rebuilt unchanged with
+dumps (the object file is identical, md5 37babb61...; no attempt); the rebuild dumps were deleted. The unit and the configuration were
+never changed. Scripts of this visit: `build/r63/grid.py`, `fine.py`, `slot100.py` (untracked; run with `PYTHONPATH=build/r59`).
+
+### Work item 1: forms of the filter with a call in exactly one place (calculated, not compiled)
+
+Rules used, each seen in the dumps of 89, 90 and 98 (`040t.profile`):
+- An `if` condition that contains any call is wrapped in a clean-up point by the C++ front end (a call has side effects). If the
+  condition is `&&` or `||`, the gimplifier stores it in a flag (a PHI of 1 and 0); the flag test has no opcode estimate, so 50 percent.
+  A single comparison with a call is not a flag: `forwprop1` puts the comparison back into the test.
+- `einline` runs before the profile pass and takes every callee that does not make the caller larger, and every callee whose total
+  growth is not positive (one or two callers of a static or comdat function). So an accessor of one load is gone at the profile pass
+  whether it is declared in the class or not; the flag stays. A callee is still a call at the profile pass only if it is larger than a
+  call and has three or more callers, is above the inline limit, or is `extern template`.
+- The call estimate (71 percent against the edge) is put on an edge only if the block behind it holds a call with side effects and is
+  dominated by the block of the test.
+
+| Form | What the profile pass sees | Code behind the filter (98 = 1.0000) |
+| --- | --- | --- |
+| mask test behind an accessor, in the joined condition | whole condition is a flag, 50 percent | 0.877 (as 89) |
+| `physics->getIndex()` in the joined condition (the form of West Coast Hustle and of `Character.cpp:7751`) | flag, 50 percent | 0.877 |
+| category test behind an accessor, in the joined condition | flag, 50 percent | 0.877 |
+| `const b2FilterData& filter = shapes[i]->GetFilterData();` in its own statement, members in the condition | no call, no flag | 1.0000 |
+| `b2FilterData filter = shapes[i]->GetFilterData();` (copy) | no call, no flag; three loads in front of the category test unless they are sunk | 1.0000 |
+| nested `if`, group test with a late call (`getIndex` not taken by einline) | category edge gets the call estimate, 29 percent | 1.32 |
+| nested `if`, mask test with a late call | group test 72 and call 71 together, 86.3 percent | 0.937 |
+| `bool` helper for group and mask, inside the joined condition | flag, 50 percent | 0.877 |
+| the same helper in a nested `if` | category edge 29 percent, result test 50 | 1.50 |
+| `bool` helper for the whole filter, early returns or one return expression, taken by einline or late | flag or call result, 50 percent | 0.877 |
+
+71 percent on the group test alone needs the group test to be a flag **and** the block of the mask test to start with a call that
+einline does not take. No form above does both: a single comparison is never a flag, and a call in the mask test is in the same full
+expression as the group test or leaves the opcode estimate on it. **So the diagnostic of 94 has no source form in the filter; it only
+sets the factor 1.0044.** Combinations were checked as well: accessor filter (0.877) with the nested sensor test (1.15) gives 1.0088
+with the head of 90 (`moving` test 2376, window 2360 to 2366) and 0.9922 of 88 with the head `if (info && isCharacter(this)) {...}`
+(window 0.9953 to 0.9977). Both miss, and the nested sensor test is refuted by the listing (r52).
+
+### Work item 2: one habit for the four calls (binary and calculation)
+
+- Symbols (`config/symbols.tsv`, local): the game has the run-time flags `gDebugTestRay`, `gDebugCollision`, `gDebugPathFinding`,
+  `gDebugCharacter` and others next to `GS3DStuff::draw3DLineBuffered`. Retail's `TestRay` reads `gDebugTestRay` once and calls
+  `draw3DLineBuffered` once, at the top. A debug drawing inside the loop would be code in retail; there is none.
+- The assert macro of this code base leaves a function static `isIgnoreAssert` (14 symbols: `glf` and two `Mission` functions).
+  `TestRay` has none, and an assert puts its call behind its own test, not at the start of an arm.
+- A call in front of every `continue` of the loop head (owner test, vehicle test, filter, sensor test), calculated: the pass rates
+  become 0.9429, 0.9805, 0.622 and 0.71, together 1.72 times the frequency of 98 behind the head. Refuted.
+- A call in front of the range `continue` of the moving arm as well (the same pattern as in the TestPoint arm): the capsule block gets
+  1.42 times its frequency (299; it must stay at 210 to 229). Refuted. A call at the start of every arm makes the `moving` test 50/50
+  (r60). So the pattern is not applied evenly; the TestPoint arm is the only place that takes it.
+- New candidate, calculated and rejected: the TestPoint arm as a `static` function that is called once and is too large for einline
+  (it is then inlined by "inline functions called once", after the profile pass). It would explain all three calls by one statement.
+  But the caller then tests a `bool` result at 50 percent: the join in front of `if (onSlope)` (profile block 223, 316 now) gets 99
+  from the arm in place of 47, so 368; and inside the callee both edges of each range test are early returns (39 percent), pass rate
+  0.372 in place of 0.355, so blocks 204 and 216 round to 13 (they must round to 12). Not compiled.
+**The four calls stay inferred; nothing in the binary supports a debug or assert statement at these places.**
+
+### Work item 3: the remaining 12 instructions (model)
+
+- Slots 96/100 as an inequality (references from `cd_tr97.txt`, weights are frequency / 10): retail needs
+  4 * w(capsule block 203) > 4 * w(block 30 in front of the loop) + w(block 74, the back-hit `TestSegment`) > weight of r135.
+  With block 30 at 100 that is: block 203 at 220 to 229 **and** block 74 at 470 to 479. Ties go the wrong way (model, `slot100.py`).
+  The exit estimate of the shape loop cannot give block 30 below 100: the guessed iteration count is capped at 100
+  (`max-predicted-iterations`), so 1 percent whatever the bound.
+- `build/r63/grid.py` and `fine.py` scan the `moving` test (edge 93 to 94 of the profile blocks of 88), the TestPoint flag (97 to 98)
+  and the vehicle flag of the moving arm (242 to 243) together, with the head of 90 and the factor of 94. **First point with all 106
+  slots: `moving` test 27.6 to 27.8 percent for the segment part, TestPoint flag 71.5 to 72, vehicle flag 51.5 to 52; 277 neighbours**
+  (98: 275, 97: 273). Block values there: `moving` test 2365, back-hit block 467 to 473, front-hit block 88 to 89, capsule block 220 to
+  223, polygon case 58 to 59, TestPoint arm 184 to 187. The producible point next to it (28, 72, 51.23 = opcode nonequal, opcode
+  nonequal, opcode nonequal with call) has 105 slots and 277 neighbours; with the vehicle flag at 50 it has 273.
+  The neighbour count jumps by up to ten for one unit, so the window is narrow and may be an accident of rounding.
+- No source gives these estimates: the `moving` test compares a `bool` with zero (no opcode estimate), the other two are flags.
+  What the three numbers say is the direction: the moving arm 1.4 to 2 percent more, the segment part 3 to 4 percent less, the
+  TestPoint arm 6 to 7 percent less, and the capsule arm 3 to 4 percent above the arm of the type switch.
+- The cost of `moving` (8 * frequency / 10 - 576) has a second term nobody varied: 576 is the memory move cost times the entry and
+  exit edge frequencies of the allocator's loop region (`calculate_allocno_spill_cost` when the parent allocno is spilled). The region
+  of the shape loop in the allocator dump (`Loop 2`, header bb33) also holds blocks of the code behind the loop (bb244 to 246, source
+  line 1479, exit 245 to 248). One unit less on those edges gives cost 1312 and `GetBody()` in r2 without any factor. Not calculated
+  further: the graph at allocator time is needed (the block numbers of `193r.bbro` do not match the region list).
+
+### Tools checked this visit
+
+Helpers inlined late and what decides einline (work item 1), flags against joined tests, the predictor table, a uniform call pattern
+(work item 2), a called-once static helper (new), the loop exit estimate (new: capped), the slot inequality for 96/100 (new), the
+joint scan of three estimates (new), the border term of the spill cost (new, open).
+
+### Next steps
+
+1. Calculate the border term: list the entry and exit edges of `Loop 2` from the allocator's own graph (dump `-fdump-rtl-ira-blocks`
+   or the `192r.dce` graph before bbro) and see which source statement behind the loop sets their frequencies. It is the only lever
+   found that gives r2 without a factor in the head.
+2. For slots 96/100 look for what raises the capsule block against the type switch by 5 percent with the vehicle flag still at 50, or
+   lowers the back-hit block to 470 to 479; the head factor is needed with either.
+3. Do not compile: any filter form of the table above, a call pattern in front of the `continue` statements, the TestPoint arm as a
+   static function.
+
 ## Update 2026-12-26 (r62-w3): the rows nobody had analysed, the insn chain against retail, attempts 95 to 98
 
 Total attempts: 98. Four of the six allowed attempts were used (95 to 98); for the other two no calculated form was left. None matches.
