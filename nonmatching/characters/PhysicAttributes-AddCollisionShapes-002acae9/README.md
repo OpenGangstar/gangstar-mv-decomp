@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 60, 2026-12-26, 90 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape, with two steering statics and the flag `movesAway`). Round 60 compiled the two natural edge loops (the constant bound, form 87; `edge = 2` for the last `break`, form 88): both are far off, with profiles exactly as calculated. Forms 89 and 90 tested the frequency model of rounds 55 to 58 with the names in order: 116 bytes, slots and `second.Y` still wrong, so the model does not hold at the frequencies of form 85. See "Round 60" at the end.
+**Current state (round 61, 2026-12-26, 92 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 61 found the natural cause of the edge loop's profile: with no statement between the body test and the `for` (the division `triangle / 3` in the arms, as in West Coast Hustle) the loop head has two entry edges and GCC does not know the count. Form 91 (`-form91.patch`: no static, no flag; 1,884 bytes, 1,078 different) has the calculated profile; its names and the triangle block (34 in place of 39) are wrong. The flag `movesAway` cannot be combined with it. See "Round 61" at the end.
+
+**Earlier state (round 60, 2026-12-26, 90 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape, with two steering statics and the flag `movesAway`). Round 60 compiled the two natural edge loops (the constant bound, form 87; `edge = 2` for the last `break`, form 88): both are far off, with profiles exactly as calculated. Forms 89 and 90 tested the frequency model of rounds 55 to 58 with the names in order: 116 bytes, slots and `second.Y` still wrong, so the model does not hold at the frequencies of form 85. See "Round 60" at the end.
 
 **Earlier state (round 58, 2026-12-26, 86 attempts in total):** not matched. The main patch now holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape): form 77 with the local for `direction.X`. It still contains the steering static `s_singleInfoCount`. Left are `second.Y` and the order of the last two blocks. Round 58 also calculated every natural spelling of the body scan with GCC's estimate rules: none reaches the frequencies that the model asks for, so the cause is not in the scan alone. See "Round 58" at the end.
 
@@ -1381,3 +1383,82 @@ The main patch is unchanged (form 86). New patches: `-form87` (the base without 
 
 Inferred source in the new patches: as in forms 85 and 86. Form 87 has no steering static and no flag, but keeps the unused labels `nextBody:` and `nextInfo:`, `bodyVelocity`, `cornerPosition`, `index`, `last`, `infos` and the local `x`. Form 90 holds the static edge bound, the flag, the counter `found > 0`, three conditions that are never true and the half written position; all are steering.
 Not done: no linked run of the unit, because no form matched, and no removal tests. The source of the unit and the config are unchanged. Two attempts were not used, because no further form had support from a calculation.
+
+## Round 61, 2026-12-26 (r61-w2)
+
+Form 86 was rebuilt unchanged with dumps (`build/r41/r86`): 1,884 bytes, 54 different, 815 of 835 of the same shape. No attempt.
+
+### The coordinator's leads, checked against GCC's rules before any compile
+
+- **(a) `++edge` in several places** (`if (cliff) { ++edge; continue; }` in the arms, one more at the end of the body or behind the scan). The value at the loop head is then a PHI of several `edge + 1`. This does not hide the count: when the scalar evolution pass follows a PHI inside the loop it follows every argument and merges the results, and equal results (`+ 1` on every way) merge to the same evolution, so the counter is the plain induction variable {0, +, 1} and the head test gives two rounds, as in form 87. Several latch edges do not help either: the profile pass joins them in one block first. Only a way that sets the counter to a constant makes the merge fail (that is form 88, `edge = 2`). Not compiled.
+- **(b) the switch advances the counter** (`edge = 1;` in the arm of edge 0, `edge = 2;` in the arm of edge 1). This hides the count (the latch value is a PHI of constants) and keeps two exits, but retail's listing excludes it: retail stores 0 in front of the loop and has a single `adds r1, #1` with the store at 0x3f8. With constants in the arms the stores would stand in the arms. Not compiled.
+- **(c) an address-taken counter**: forms 17 to 57; nothing new.
+
+### A fourth way, from FINDINGS45 (worker 3, CreateCollisionsList): the empty join in front of the loop
+
+"A loop with a constant start behind an inlined `if/else` has an unknown trip count at the profile pass if the join in front of it holds no statement." The profile dump of form 87 shows why this applies here: its block 19 is the join of the two ways that reach the edge loop (no body: 15 percent of block 15; product not above 0: 50 percent of block 17), and it holds exactly one statement, `face_83 = triangle_39 / 3`. Because of that statement the loop head has one entry edge with the constant 0 (`edge_4 = PHI <0(19), edge_233(67)>`) and GCC counts two rounds.
+Without a statement there the join is removed before the profile pass, the loop head has two entry edges, the profile pass makes a new preheader with its own PHI (`PHI <0, 0>`), the start of the counter is then a name and not a constant, and neither the count analysis nor the evaluation by steps knows the count. West Coast Hustle has exactly this source: `if (moving) { ... continue; }`, then the `for`, with `triangle / 3` written in both arms. Form 8 (round of 2026-12-25) moved the division in front of the loop, and every form since has kept it there; with the flag `movesAway` (one test, one entry edge) or the `face` statement the count is known, which is why the static bound was needed.
+The division in the arms also fits retail's block at 0x302 (offset of the second corner, division, offset of `corner`): `lim` moves the statements of the arm of edge 1 first (offset, division), then those of the arm of edge 0 (offset; its division is a duplicate that `dom` removes).
+
+### Prediction for form 91 (written before the compile)
+
+Form 91 is form 87 (no steering static, no flag; `edge < 2`, `m_infoCount > 1 ? 300.0f : 200.0f`, the body test as two nested ifs) with one change: the statement `const unsigned short face = triangle / 3;` is removed and both arms index with `static_cast<unsigned short>(triangle / 3)`.
+Prediction for the profile dump: the head of the edge loop has a PHI whose start is a name from a new block with `PHI <0, 0>`; the head test has "loop exit heuristics 4.5%" in place of "loop iterations 66.7%"; E = 9.75 (10), T = E / 0.2875 = 33.9 (34), H = 176, S = 127, A = C = 65, the arms of the width 47 and 18. These are the numbers of the row "unknown count, `break`, nested" of round 60.
+Prediction for the code: one division in the block at 0x302; far nearer to form 86 than form 87 was (1,360). By the model of round 60: slot 112 wrong, `width` in sl, `second.Y` spilled. Names not calculated. Risks: two divisions left in the preheader; the new preheader changes the place of the loop's entry (0x478).
+
+### Form 91 and the prediction for form 92
+
+Form 91: 1,884 bytes, 1,078 different, 632 of 835 lines equal (744 of the same shape) (attempt 91). The profile dump has the predicted numbers: the loop head is `edge_4 = PHI <edge_199(67), edge_234(66)>` with the new block 67 holding `edge_199 = PHI <0(17), 0(15)>`; the head test has "loop exit heuristics 4.5%" (form 87: "loop iterations 66.7%"); block 67 (E) has 10, the triangle block 34, the body of the edge loop 176, the scan entry 127, 65 and 65 behind the scan.
+So the empty join in front of the `for` hides the count without any steering statement: the static `s_cliffEdgeCount` is not needed. One division is left in the block at 0x302, in retail's place.
+What is wrong in form 91, by cause (dumps `build/r41/r91`):
+
+- **The names.** PRE gives the PHIs of `first.X` and `first.Y` 529 and 525, both high (retail's registers need X low and Y high; form 86 has 250 and 537). The free list can be read from the PRE dumps of forms 86 and 91 (`build/r61/nm.py`, `rel.py`): PRE first takes 57 names for value representatives, then seven for the chain of the index table in the triangle loop, then two each for the load and the PHI of `first.X`, `first.Y`, `first.Z`.
+  In form 86 the list holds, behind the 57: 576, 572, 570, 391, 402, 57, 248, then 106, 250, then the high block 539, 537, 535, 533. In form 91: 566, 565, 410, 412, 438, 244, 240, then at once the high block 531, 529, 527, 525. Two names are missing on top: the flag `movesAway` gave `vrp1` two names more that `dce1` released again (16 released against 13).
+- **The triangle block has 34** (the two nested tests pass 28.75 percent; form 86 has 39 with the flag). Slots 112 and 116 are exchanged, as the model of round 60 said for this row.
+- `width` is in sl (plain test, 65 behind the scan), `second.Y` is spilled, the last two blocks are exchanged: as in the model's row.
+
+The flag `movesAway` cannot be combined with the empty join: its test is one block with one way into the loop, so the start of the counter is a constant again. With two ways in, the share that reaches the edge loop is 0.5 x (1 - 0.85 x 0.5) = 0.2875 with tests through a call, and 0.19, 0.277 or 0.42 with direct float comparisons; 0.25 is not reachable.
+The two last tests joined with `&&` (which would raise E to 11.2 and the triangle block to 39.0) are excluded by the listing: retail computes the address of the record between the length test and the last product (0x4e0 to 0x4ec), which needs a statement between two `if`s.
+
+Form 92 is form 91 with one change for the names: `shape.vertices[3].Set((pointB.x - pointA.x) / 100.0f, (pointB.y - pointA.y) / 100.0f);` in place of `deltaX` and `deltaY` (form 67 had this spelling; `vertices[2]` is written out in the same way already). FRE turns the two differences into copies and their names are released before PRE, on top of the list.
+Prediction: the profile of form 91 unchanged (T 34, E 10, H 176, S 127, 65, 65). The list is two names longer on top, so the chain ends two places earlier, `first.X` gets the two names that are 244 and 240 in form 91 (both below 311, the name of the load of `second.X`) and `first.Y` the first two of the high block. With X low and Y high the registers of the triangle loop should be those of form 86 as far as the frequency 34 allows; slots 112/116, `width`, `second.Y` and the last two blocks stay wrong.
+
+### Form 92 and the state at the end of round 61 (two attempts of six, 92 in total); parked
+
+Form 92: 1,884 bytes, 1,078 different, 632 of 835 lines equal (744 of the same shape) (attempt 92): the numbers of form 91. The profile is unchanged, as predicted. The prediction about the names was half right: `dce2` releases two names more (16 against 14) and they are on top of the list, but `first.X` gets 442 for the load and 539 for the PHI, so the PHI is still high.
+Read from the dumps (`build/r61/nm.py r92`, `rel.py r92`): the lists of forms 91 and 92 are the same up to `dce2` (every name of form 92 is the name of form 91 plus 6). PRE first takes the five top names for the PHIs of the preheader that the loop pass makes again for the two-entry loop head (`edge_542 = PHI <0(62), 0(64)>` is one of them), and what is left behind the 57 representatives is then not form 91's list moved by two:
+form 91 has 566, 565, 410, 412, 438, 244, 240, then the high block; form 92 has 577, 576, 571, 416, 417, 418, 444, 442, then the high block from 539. Three names changed their place (572, 250 and 246 went, 417, 442 and 539 came), so the list moved by one place only and the low names behind the chain are all above 311. Why these three change was not found; the dumps of PRE were made without details, so the order of its own releases cannot be read.
+So a pair written out again does not carry over from the forms with the flag. In form 91's list the PHI of `first.X` is low only if exactly two more names stand in front of 244 and 240 and the rest keeps its order.
+
+**What round 61 settled**
+
+1. **The edge loop needs no static.** With no statement between the body test and the `for` (the division written in the arms, as in West Coast Hustle) the loop head has two entry edges and GCC does not know the count at the profile pass: two exits of 4.5 percent, E 9.75, the profile of form 86's edge loop. Form 91 shows it; its patch is `PhysicAttributesAddCollisionShapes-form91.patch` (no static, no flag `movesAway`, the plain test `m_infoCount > 1`).
+2. **The flag `movesAway` and this mechanism exclude each other.** Any spelling that stores the body test in one flag (`&&`, a named flag, a helper) has one way into the loop and a known count. With the natural mechanism the share of the triangle block that reaches the loop is 0.2875 (tests through a call) or 0.19, 0.277, 0.42 (direct float comparisons), and the triangle block has 33.9, 51.3, 35.2 or 23.2 in place of form 86's 39.
+3. **Leads (a) and (b) of the coordinator are refuted without a compile** (equal increments merge to one induction variable; constants in the arms would leave their stores in the arms, and retail has one `adds r1, #1`).
+4. The last two tests joined with `&&` are excluded by the listing (the address of the record stands between them).
+
+**The model in the new regime** (`build/r61/sweep.py`, run from `build/r41`; the joint model of round 57, which is not confirmed by a match and failed at the frequencies of form 85): 360 natural combinations of the scan (four spellings of round 60), the two tests in front of the loop (through a call or direct), the neighbour tests (72, 50, 28 percent) and the width test, all with the two-entry loop.
+No combination has slots, `width` and `second.Y` right together. The nearest: the scan with a flag tested behind it, 27 or 28 percent behind the test (a counter compared with `> 0`), both tests in front of the loop as direct comparisons (triangle block 32.7): all slots and `width` right with the plain test, `second.Y` wrong. The same with 50 percent behind the test: slot 112 wrong, `second.Y` right. Form 91's own row (33.9, 65, 65) has slot 112, `width` and `second.Y` wrong, which is what its code shows.
+
+| Form | Change | Size | Different | Lines equal (of 835) | Same shape |
+|---|---|---|---|---|---|
+| 91 | form 87 without the statement `face = triangle / 3`; the division in both arms | 1,884 | 1,078 | 632 | 744 |
+| 92 | form 91 with `pointB - pointA` written out in `vertices[3]` | 1,884 | 1,078 | 632 | 744 |
+
+The main patch is unchanged (form 86, with its two steering statics and the flag). New patch: `-form91`. Dumps: `build/r41/r86` (rebuilt), `build/r41/r91`; those of form 92 were deleted (`build/r41/r92`), its source is `build/r41/r92.cpp`.
+
+**Next visit**
+
+- Start from form 91, not from form 86: its edge loop is natural and has retail's size. Everything that was tuned with the flag and the static (the `do ... while` corner search, the labels `nextBody:` and `nextInfo:`, the pairs written out again, the local `index`) was tuned for a triangle block of 39 and for another name list, and has to be checked again at 33.9.
+- First get the names right, because without them the bytes of a form say nothing (form 91 and 92 differ from retail mostly through the registers of the triangle loop): the PHI of `first.X` needs a name below the load of `second.X` (311 in form 91), the PHI of `first.Y` a high one. Compile with `-fdump-tree-pre-details` to read the order in which PRE takes and releases names; `build/r61/nm.py` and `rel.py` list the names per pass.
+- Then the frequencies: slot 112 (the slot offset against `count`; needs the triangle block at 40 or more, or the loop latch one unit lower), `width`, `second.Y`, the last two blocks. In this regime the triangle block can only rise through E (a hotter loop head: a neighbour test of 50 percent in one arm gives 37.4 to 38.8) or through direct comparisons.
+- Do not repeat: `++edge` in several places, constants for the counter in the arms, the joined last tests, `vertices[3]` written out on form 91, any flag for the body test without the static.
+
+**Compiler findings of this round.** From dumps of compiled forms:
+
+- A `for` with a constant start whose head is reached by two edges (an `if` without `else` directly in front of it, no statement between) has an unknown count at the profile pass: the pass makes a preheader with `PHI <0, 0>`, and the start of the counter is then a name. One statement at the join (here `face = triangle / 3`) restores the known count. This is the finding of FINDINGS45 (worker 3) on a second function, with the cause read from the dump.
+- An invariant written in both arms of a switch inside the loop is moved out twice by `lim` and joined afterwards: one division stays, in the order of the arm that `lim` visits first.
+- PRE takes the top names of the free list for the PHIs of a preheader that it has to make again; a form with a two-entry loop head therefore shifts the names of everything PRE inserts.
+
+Inferred source in the new patch (form 91): as form 87 (the unused labels `nextBody:` and `nextInfo:`, `bodyVelocity`, `cornerPosition`, `index`, `last`, `infos`, the local `x`); no steering static, no flag.
+Not done: no linked run of the unit, because no form matched, and no removal tests. The source of the unit and the config are unchanged. Four attempts were not used: no further form had support from the dumps (the name list of the new regime cannot be calculated from the present dumps).
