@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 71, 2026-12-27, 115 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal). Round 71 tested second tests of a known condition at a join: they are threaded away without code and the blocks behind keep the share of the profile pass (form 113, arms exactly as calculated), unless the block behind has no other predecessor, in which case it takes the frequency of the way in (form 115). An `int` from an inline function compared with 0 gives the triangle block 40 and puts `second.Y` in r9 without a steering static (form 115, `-form115.patch`, 1,104 different), but `this`, the count and the width stay one unit off. See "Round 71" at the end.
+**Current state (round 75, 2026-12-27, 122 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal). Round 75 added pointer tests that `vrp1` folds without code as places of the enumeration: the mechanism works here (forms 121 and 122: no code, the guarded block keeps 85 percent, all 26 slot sums as calculated). Form 122 (`-form122.patch`, 651 different, 781 lines) has `second.Y`, every slot from sp+32 on and the last two blocks right; it shows one condition no model held before: `edge` must weigh more than `pointA$x` when IRA shares the slots 24 and 28, and no row of real constructs meets it with the rest. See "Round 75" at the end.
+
+**State before (round 71, 2026-12-27, 115 attempts in total; rounds 72 to 74 added forms 116 to 120):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal). Round 71 tested second tests of a known condition at a join: they are threaded away without code and the blocks behind keep the share of the profile pass (form 113, arms exactly as calculated), unless the block behind has no other predecessor, in which case it takes the frequency of the way in (form 115). An `int` from an inline function compared with 0 gives the triangle block 40 and puts `second.Y` in r9 without a steering static (form 115, `-form115.patch`, 1,104 different), but `this`, the count and the width stay one unit off. See "Round 71" at the end.
 
 **State before (round 69, 2026-12-27, 111 attempts in total; round 70 added form 112):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 69 set the head of the edge loop free: the 72 percent of the two neighbour tests are GCC's "not equal" estimate and every direct spelling has them; a bool function with two returns gives 50 (form 110: H 253, E 15, T 52, exactly as calculated) and is on the wrong side, because retail's slots bound the arms of the edge loop from above (H at 166 or less with the scan entry at 126.7). Form 111 proved that a block with a `continue` gets no loop exit estimate, which excludes two `continue` in front of the creation (creation 16, T 85). See "Round 69" at the end.
 
@@ -2824,3 +2826,90 @@ Next visit:
 - Open numbers, each alone sufficient on the five calls of round 72: one neighbour test with its `continue` at 17 to 26 percent, the length test passing at 33 to 45 percent, the `else` arm of the body test at 5 percent or less, the facing or velocity test leaving at 51 to 52 percent. With three calls (`else` arm, arm of 200, behind the length test): both neighbour tests at 80.
 - Not examined: which statements of retail could be calls at the profile pass for a natural reason (a helper with three or more users in the unit that is inlined late) in the blocks where the model wants a call: behind the length test (the address of the record and the last product), the arm of 200, the `else` arm of the body test. `dotProduct` itself is inlined early in every form.
 - Tools: `PSW=x SCANS=0,1 NBSET=late|p80 python build/r74/arms.py [max bad] [max calls]`, `python build/r74/win1.py`.
+
+## Round 75 (r75-w1): pointer tests that vrp1 folds, as places in the enumeration
+
+Lead of the coordinator: a test of a pointer that is known not to be null is folded by `vrp1` without code, after the profile pass has given the guarded side 85 percent (93.3 when the dead side starts with a call, 69.83 when the guarded side holds one); no pass calculates the frequencies again (`nonmatching/world/LevelObjectTestRay.md`, r73-w2). Scripts of this round are in `build/r75` (not committed): `fold.py` (`build/r73/calls4.py` with the folded tests as places, all of its checks), `one75.py` (one row), `sn/a.cpp` (a snippet that only measures GCC; no statement of this function).
+
+### Prediction for form 121 (written before the compile)
+
+Form 121 is form 116 (three empty calls: both neighbour tests, arm of 200) with one change: `if (!m_body) continue;` as the first statement inside `if (m_body) { ... }`, in front of the velocity test (source `build/r41/r121.cpp`). It is the place "velO" of `fold.py`; `m_body` is known in its own arm, so the test is valid by the snippet (see (1) below). It decides whether the mechanism works in this function.
+Profile (`python build/r75/one75.py calls=nb0,nb1,w200 folds=velO:0`): the new test "pointer 15%" to the `continue`; block of the body test 16, block of the velocity 12 (0.85 x 0.85 of 16.4, form 116: 12 of 14.6), triangle block 33 (form 116: 29), blocks of the triangle test 46, latch 46, corner search 87 and 83, edge loop entry 8, block in front of the edge loop 12, body 147, arms 73, 63 and 63, scan 127, 65, arms of the width 9 and 56, 32, creation 1. `vrp1` folds the test ("Folding predicate ... != 0B to 1") and the code holds no second test.
+Code: the triangle block counts 3 units again, so `third.Y` is the spilled value and `second.Y` is in r9 (push replay), `width` in r4, slots 48 and 44 right. Faults left by the model: slots 112 and 116 exchanged (`count` 6 against 7) and the last two blocks (creation 1.46). Names: not calculable; the test makes no PHI, so I expect form 116's (`first.Y` high, `first.X` low).
+
+### Form 121 (attempt 121): 1,884 bytes, 652 different, 779 of 835 lines equal
+
+Dumps `build/r41/r121`. The mechanism works in this function, and the model holds to the unit:
+
+- `vrp1` folds the second test of `m_body` and the code holds no test of it. Block frequencies of the RTL: body test 16, velocity 12, triangle block 33, blocks of the triangle test 45 (calculated 46), block in front of the edge loop 12, body 147, arms 73, 63 and 63, scan 127, 65, 9 and 56, 32, creation 1, latch of the edge loop 135: the row of `one75.py`.
+- Slots: `python build/r73/slots73.py r121` rebuilds all 26 sums; the order from sp+32 on is retail's except slots 112 and 116 (`width` 7, `count` 6), as calculated. `third.Y` (r155) is the spilled value of the triangle block, `second.Y` has its register, `width` is in r4. The last two blocks are in form 100's order, as calculated.
+- Names: PRE gives `first.Y` 521 with PHI 519, `first.X` 517 with PHI 5, `first.Z` 9 with PHI 185: form 100's order (Y high, X low). **The folded test moves no name**: it makes no PHI and the assert of `m_body` exists without it.
+- Against form 116 (979 different, 716 lines) the form is far nearer; against form 100 (618, 792) it trades `second.Y` for a new fault that no model of the earlier rounds held:
+
+**Slots 24 and 28 (new condition, "share24" in `fold.py`).** Retail's 0x100 to 0x1fa keep `first.Z` and the Z of the first difference in slot 24 (with the saved `first.X` of the edge loop, 0x410) and `third.Y` in slot 28 (with `edge`, 0x3f8). Form 121 has `third.Y` in slot 24 and `first.Z` in slot 28: the same instructions with the two slot numbers exchanged (0x100, 0x108, 0x186, 0x198, 0x1b4, 0x1bc, 0x1c8, 0x1ec, 0x1fa). Cause, read from the lines "Coalescing spilled allocnos" of `build/r41/r121/ira.txt`: IRA shares slots by going through the spilled pseudos in falling order of frequency (ties by pseudo number) and giving each the first earlier one whose live range it does not cross. `third.Y` (r155), `first.Z` (r163) and the difference (r333) all have 9 (three references in the triangle block), and r155 has the lowest number, so it takes the first candidate. In form 121 that is `pointA$x` (r168, 63), in front of `edge` (r198, 54). Retail's composition needs `edge` in front: **the summed frequency of r198 above that of r168, and below it by less than 11 units after the sharing** (so that the set of r168 still stands first). In references by block: 1 u(block in front of the edge loop) + u(body) + 3 u(latch of the edge loop) against 2 u(triangle block) + u(arm 0) + 2 u(arm 0 behind its test) + u(arm 1) + u(scan entry) + u(quarter turn) + u(latch). Forms with retail's composition exist in the old dumps (`build/r41/r60.ira`: `edge` 101, `pointA$x` 88); forms 86 and 100 had the same fault hidden behind `second.Y` (r159 with 12 took the place of r155).
+The reload of the edge loop's latch (0x3f8 to 0x410: `edge` in r1, the address of `first` loaded twice) and the registers of 0x636 to 0x65c and 0x6b2 to 0x6f8 differ as well; they were not separated from this fault.
+
+### Prediction for form 122 (written before the compile)
+
+Form 122 is form 121 with one change: the empty call behind the length test, as form 101 (`trace(PhysicTrace<int>::event);` as the first statement behind `if (... > 0.0004f) {`; source `build/r41/r122.cpp`). It is the row that met every check of round 73 (`python build/r75/one75.py calls=nb0,nb1,w200,len folds=velO:0`); with the new condition of slots 24 and 28 it has that one fault (r198 54 against r168 63).
+Profile: length test 29 percent to the block of the last product (19), creation 0.85, loop that stores the body 6; body test 15, velocity 11, triangle block 30, blocks of the triangle test 42, block in front of the edge loop 11, edge loop as form 121 (147, 73, 63), latch 136.
+Code: slots 112 and 116 as retail (`count` 6 against 5), the last two blocks in retail's order (0x71a the address for the minimum, 0x726 the store of the body), everything else as form 121: slots 24 and 28 still exchanged, and with them the reload of the latch. If the registers of 0x636 to 0x6f8 follow from the last two blocks they are right now; if from slots 24 and 28 they stay.
+
+### Form 122 (attempt 122): 1,884 bytes, 651 different, 781 of 835 lines equal
+
+Dumps `build/r41/r122`, patch `PhysicAttributesAddCollisionShapes-form122.patch`. As calculated: `python build/r73/slots73.py r122` rebuilds all 26 sums, slots 112 and 116 are retail's (`count` 6 against 5), the last two blocks stand in retail's order (the address for the minimum, then the store of the body; only their registers differ), `third.Y` is spilled and `second.Y` is in its register. Every slot from sp+32 to sp+124 is retail's now.
+
+What is left, 71 lines:
+
+- **Slots 24, 28 and 36, one cause.** In the triangle block `first.Z` with its difference and `third.Y` have exchanged slots (9 lines). Behind the edge loop the three values of low frequency have rotated: `info` (r192) is in 36 where retail has 24 (0x4ec, 0x6ce, 0x726), the value D.27723 (r172) in 24 for 28 (0x580, 0x5b6), `minimum` (r191) in 28 for 36 (0x598, 0x5f2). `edge` and `pointA$x` themselves are in retail's slots (28 and 24). All of it follows when `edge` stands in front of `pointA$x` in IRA's order of sharing: `third.Y` then meets `edge` first, `first.Z` and the difference meet `pointA$x`, D.27723 joins `edge`, `info` joins `pointA$x`, and `minimum` crosses both and goes to `pointA$y` in slot 36. An order by pseudo number cannot do it: `first.Z` in front of `third.Y` would also put `first.Y` (r164, in front of `third.Y` for the same reason) to `edge`, and retail has it in slot 36. The pseudo numbers are fixed anyway: later inlined calls get lower numbers, and the three vertices are inlined in the order of the statements (D.37960 to D.38049 in `r122.cpp.053t.copyrename2`). The live ranges cannot do it either: `pointA$x` is set in the triangle block behind `normalize` (insn 292), behind the last use of `third.Y`, and retail's instructions there are ours.
+  So the condition is one of frequencies: `edge` (r198: block in front of the edge loop + body + 3 x latch) above `pointA$x` (r168: 2 x triangle block + both arms + 2 x arm 0 behind its test + scan entry + quarter turn + latch). With body = latch = arm 0 + arm 1 that is **2 x latch + block in front of the edge loop > 2 x triangle block + 2 x (arm 0 behind its test) + scan entry + quarter turn**. Form 122: 54 against 63 (2 x 146 + 11 against 2 x 30 + 2 x 63 + 127 + 65).
+- The latch of the edge loop (0x3f8 to 0x410): ours has `edge` in r2 and loads the address of `first` once; retail has `edge` in r1 and loads the address twice (r2 and r3). Not separated from the first cause (reload's choice depends on the slots that are free at that insn).
+- Registers only: 0x636 to 0x65c (the two negations in front of the dot products of the quarter turn, r0/r1 and r1/r2 exchanged), 0x6b2 to 0x6c2 (order of the store of `m_flags` and the load of the body count), 0x6e2 to 0x6f8 (the three reloads of the latch of the triangle loop: ours r1, r2, r3, retail r4, r0, r1) and the last block. Not explained in this round.
+
+### (1) Where vrp1 knows a pointer, and where an author would test it
+
+Measured in `build/r75/sn/a.cpp` and read from the `vrp1` dump of form 100:
+
+| pointer | known not null | natural second test | place in `fold.py` |
+| --- | --- | --- | --- |
+| `this` | from the first member read on | none (nobody tests `this`) | - |
+| `m_infos` (the member) | never: the member is loaded again at the facing test, in the scan and behind the scan (three SSA names; FRE does not join them because `first`, `second` and the direction are stored between) and the pointer that is dereferenced is `m_infos + slot` | - | - |
+| the record `&m_infos[slot]` of the facing test | behind its first read, only while it is kept in one pointer variable or written again with no store between | `if (info && info->...)` on the same pointer | faceC, faceB |
+| `m_body` | inside `if (m_body)`, by the assert of the test itself | a second test in the arm (`if (!m_body) continue;`, or `m_body && ...` in the condition of the velocity) | velN, velO, velJ |
+| `body` of the scan | behind `if (!body) break;` | `body &&` in the comparison | scanN |
+| the record behind the scan (`&infos[slot]`) | not known: the address is calculated again and neither the front end nor `vrp1` folds a test of it | - | - |
+| the record of the quarter turn / of the length test | behind the first read through the same pointer | `if (info && ...)` | qN, lenF, lenB, lenBn, lenBj |
+| `created` (the new shape) | not known (it is only passed on) | a real test with code, excluded | - |
+
+Frequencies measured in the snippet: `p && p->a` behind a read of `p` gives the second test 85 percent with no code; a second test of the scan's body gives the comparison blocks 8,245 and 4,122 of 9,700 and 4,850; a test joined with another by `||` or `&&` whose other operand is a call expression goes through a `bool` flag, so only the first block falls to 85 percent (velJ, lenBj), while two statements give velN/velO and lenB. A pointer test joined with the width test is **no place**: the arms take the frequencies of their edges (16 and 42 of 58 in the snippet), not the 85 percent.
+
+### (2) The enumeration with folded tests
+
+`NP=28 python build/r75/fold.py [max bad] [max calls] [max folds] [1|3]` (the last argument 3 adds the factors 93.3 and 69.83 for a call on the other or on the guarded side, which costs one call of the row). Scans: the natural ones of round 73 with nested last tests; **the joined last tests of form 106 were not run with folds**.
+
+- 0 calls, up to 3 folds (684 rows): nothing holds, the best has 2 faults. A folded test alone moves a block by 15 percent, and the model needs the triangle block and the creation moved by a factor of 0.29.
+- Up to 5 calls and 3 folds at 85 percent with the checks of round 73 (640,224 rows): 381 rows hold that use only places of the table above. Fewest calls: 2 (neighbour 1, arm of 200) with 2 folds (faceC or velO, and lenB or lenF) on the plain `for` scan with 121.1 at its entry. With one fold: 4 calls (both neighbour tests, arm of 200, behind the length test) with velO on form 100's scan: **form 122**.
+- With the new condition of slots 24 and 28 (748,800 rows): **nothing holds**. 578 rows have it as their only fault (r198 54 to 58 against r168 61 to 63). The 856 rows that meet it with three other faults all have a call in the back-face block and none at neighbour 0, and all miss `width`, slot 44 and slot 100 (`build/r75/fold2_noshare.out`).
+- Free probabilities (`build/r75/sweep75.py`, 729,000 points; `sweep75b.py` lists the points that meet the new condition): no point holds everything. With one other fault the new condition holds only when the length test passes at 50 percent and neighbour 0 leaves at 40 to 50 percent (block order or slot 48 then wrong).
+
+### (3) Names
+
+A folded test changes no name of PRE (forms 121 and 122: `first.Y` PHI 519, `first.X` PHI 5, form 100's order). It makes no PHI and no new value; `vrp1` removes it before PRE runs. It therefore does not give form 106 the missing name and does not replace `firstY`.
+
+### State at the end of round 75
+
+| form | change | bytes | different | lines equal of 835 | kept |
+| --- | --- | --- | --- | --- | --- |
+| 121 | form 116 with `if (!m_body) continue;` as the first statement of the body arm | 1,884 | 652 | 779 | `build/r41/r121.cpp` |
+| 122 | form 121 with the empty call behind the length test | 1,884 | 651 | 781 | `-form122.patch`, `build/r41/r122.cpp` |
+
+Form 100 stays the best by bytes (618 different, 792 lines). Form 122 is the best form with `second.Y` right and the first whose profile, slot sums, slot order from sp+32 on and last two blocks are all retail's by calculation and by dump; it is saved as a patch for that. The unit source and the configuration were not changed; no linked run of the unit and no removal tests, because no form matched. Attempts: 2 in this visit (forms 121 and 122), 122 in total. One snippet that holds no statement of the function (`build/r75/sn/a.cpp`).
+
+Inferred in form 122, marked in the source: `if (!m_body) continue;` (folded test), four empty calls `trace(PhysicTrace<int>::event);` (both neighbour tests, arm of 200, behind the length test), on top of form 100's inferred statements (`firstY`, `cornerPosition`, `bodyVelocity`, the labels).
+
+Next visit:
+
+- The one open condition is **2 x latch + block in front of the edge loop > 2 x triangle block + 2 x (arm 0 behind its test) + scan entry + quarter turn**, together with everything form 122 has. In form 122 the left side is 303 and the right side 378. The right side falls with the scan entry and the quarter turn (both hang on the pass shares of the neighbour tests: 86 percent each now); the checks of rounds 72 and 73 that fix those shares (slots 52/56, 40, 44/48) should be read again against retail with this condition, because no row of real constructs and no free point meets all of them.
+- Check first whether the latch reload (0x3f8 to 0x410) follows from the slots: `build/r41/r60.ira` has retail's composition of slots 24 and 28; compare its reloads of the latch insn with form 122's.
+- Do not repeat: folded tests as a way to the names; a pointer test joined with the width test; tests of `m_infos`, of the record behind the scan or of `created` (none is folded).
+- Tools: `python build/r75/one75.py calls=nb0,nb1,w200,len folds=velO:0`, `NP=28 python build/r75/fold.py 0 5 3 1`, `python build/r75/sweep75b.py 1`.
