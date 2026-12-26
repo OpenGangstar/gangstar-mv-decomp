@@ -7,7 +7,8 @@ Form 9 below is exact in `src/game/world/PhysicAttributes.cpp` (unit `tu-physic-
 
 The unit was blocked by the vtable order in `.data.rel.ro`. `ContactFilter::ShouldCollide` is now
 compiled in its place as an uncredited open extra (`open_extras`). Its body is not matched, but it has
-retail's size (2884 bytes) and is ContactFilter's key function, so all three vtables come out at retail's addresses. The
+retail's size (2884 bytes) and is ContactFilter's key function, so all three vtables come out at retail's addresses.
+It is matched since round 51 (`ContactFilterShouldCollide-research.md`). The
 vtables of ContactFilter and ContactListener are declared as `comdat_referrers`; the verifier compares their
 words with retail. They now refer to the inline destructors, so the unit's `kept_weak` list was no longer
 allowed and was removed. `CappingCollisionManager::pairExist` stays exact with the final set of declarations.

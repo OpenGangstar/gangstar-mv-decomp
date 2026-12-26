@@ -29122,6 +29122,10 @@
         "_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv": {
           "kind": "code",
           "address": "0x2aa035"
+        },
+        "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_": {
+          "kind": "code",
+          "address": "0x2a731d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -30123,7 +30127,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_",
         "_ZTV13ContactFilter",
         "_ZTV15ContactListener",
         "_ZTV19DestructionListener"
@@ -30141,11 +30144,6 @@
           "sha256": "0b9f801eaf2102939cf1901200d35a21fbed9361b82d9611657ae606868f75c3",
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
         }
-      },
-      "open_extras": {
-        "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_": [
-          "_ZNSt4listI21ManagedBroadPhasePair13GameAllocatorIS0_EE6insertEN9stlp_priv14_List_iteratorIS0_St16_Nonconst_traitsIS0_EEERKS0_"
-        ]
       }
     },
     "tu-touch-screen-base": {

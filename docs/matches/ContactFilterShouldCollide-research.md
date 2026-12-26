@@ -1,7 +1,51 @@
-# ContactFilter::ShouldCollide research
+# ContactFilter::ShouldCollide (`_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_`, 0x2a731c, 2884 B)
 
-**Current state (round 50, 2026-12-26, 66 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 63: 2872 bytes against 2884, 160 marked lines (130 with masked registers and slots, 156 structural) against
-348 (265, 193) for attempt 60. The frame has retail's 428 bytes and everything up to +0x79e is retail's. What is left is block order, and one estimate explains it (see "Round 50" at the end). The unit keeps form 7, because a form in the unit must have 2884 bytes.
+## Update 2026-12-26: matched (r51-w4, attempt 67)
+
+The function is exact in the linked `tu-physic-attributes` unit, and all 97 selected symbols of the unit are exact. One attempt was used in this visit, 67 in total.
+It was an uncredited open extra before; it is now a selection.
+
+Attempt 64 was rebuilt unchanged on the current file first: 2876 bytes, 218 marked lines, the same listing as in round 50.
+
+| Attempt | Form | Bytes | Marked lines |
+|---|---|---|---|
+| **67** | as 64; `setsHeightLimit` returns an int that is compared with 1, and the `if` in both halves has an `else` that holds only a prefetch | 2884 | 0 |
+
+**The last cause.** The simulator, with exact frequencies for the two height bodies, gives retail's order for every height test between 26.9 and 28.1 percent.
+A comparison with a constant has 28 percent, but the calls in the arm add the call estimate (29) and give 13.7. The other arm did not hold a call. With a call there, that arm adds 71 percent, the two call
+estimates cancel, and 28.0 is left. Predicted: 28 percent, 11 for the `flagC` test, 5 and 6 for its two arms, and retail's complete order. All of this came out.
+
+Other places where the simulator accepts a change, for a function with the same problem: the first arm of the `flagC` test at 3, 4 or 5 with both edges still at 50 percent; the whole first half at 0.93 to 0.966; everything
+behind the null tests at 0.962 to 0.968. No natural source was found for any of them. Direct forms of the condition give 36.25, 40.3, 42.5 or 45.6 percent, and 29 as soon as an inline call puts the result into one flag.
+
+**What could be removed after the match** (the unit's functions stay the same): the template argument of `setsHeightLimit`; the written-out water test, now the matched `isWaterSegment`; `const` on `character` and `vehicle`.
+
+**Inferred source.** Each statement was removed or replaced alone, and the object was compared:
+
+| Inferred | Without it: bytes (retail 2884) |
+|---|---|
+| prefetch in the failing filter test | 2856 |
+| prefetch behind the filter test | 2852 |
+| prefetch behind the first null test | 2876 |
+| prefetch at the end; also with early returns for the null tests | 2884, other code |
+| prefetch in the sensor test | 2888 |
+| prefetch in the first, second carrier test | 2880, 2876 |
+| prefetch in the margin of the first, second half | 2884, other code |
+| prefetch in the `else` of the height test, first, second half | 2876; 2884, other code |
+| comparison of the height test with 1 (a plain bool, prefetch in the `else` kept) | 2876 |
+| null test of `character` in `PairTest` | 2892 |
+| `Side` in `PairTest` | 2884, other code |
+| second `if (character && vehicle)` | 2884, other code |
+| `character` and `vehicle` as copies of the locals that `PairTest` fills | 2892 |
+| local `current` | 2880 |
+| boxes from six floats instead of two vectors | 2868 |
+
+`PairMargin<int>::of`, which the matched `UpdateManagedBroadPhase` uses for the margin, gives 2840 bytes here. These statements reproduce retail's bytes but are not evidence of the original source.
+The prefetches leave no code. The helpers `PairTest`, `setsHeightLimit`, `ignoresOwner` and `filtersMatch` are inferred too.
+
+Shared declaration: `aabbox3d` has a constructor from six floats. No other function of the unit changed.
+
+The text below is the history of the unmatched forms. The patch that it names was removed after the match.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
