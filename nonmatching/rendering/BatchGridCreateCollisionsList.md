@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 117 attempts. Attempt 116 (`-form116.patch`) has the retail size of 4840 bytes and every corner comparison right (83 / 35 lines), see the section of round 58 at the end. The best form by lines is still attempt 106 (`-form106.patch`, 4844 bytes, 82 / 28 lines), see the section of round 56. Attempt 105 (`-form105.patch`, 105 / 29 lines) has the retail size of 4840 bytes. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 120 attempts. Round 59 (attempts 118 to 120, section at the end) refuted three natural spellings and saved no new form. Earlier status: 117 attempts. Attempt 116 (`-form116.patch`) has the retail size of 4840 bytes and every corner comparison right (83 / 35 lines), see the section of round 58 at the end. The best form by lines is still attempt 106 (`-form106.patch`, 4844 bytes, 82 / 28 lines), see the section of round 56. Attempt 105 (`-form105.patch`, 105 / 29 lines) has the retail size of 4840 bytes. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -2192,3 +2192,90 @@ for x,v in sorted(R.items(),key=lambda z:-len(z[1]))[:40]: print(*x,sorted(v))
 for oo in ('ic ib id b d c','id ic ib b d c','ic ib b d id c','ic ib b d c id'):
     for idn in (3,4): print(oo,idn,fails(b,oo.split(),4,idn,3))
 ```
+
+## Round 59 (2026-12-26, r59-w1)
+
+### Review of the source of attempt 106 against retail's whole listing, made before the first compile
+
+Read as a reviewer: what did the author most likely write at each place. Relatives used: `CreateCollisions(void*)` at 0x2d3..., matched in this unit (src line 2289), `PhysicAttributes::AddCollisionForTri` (matched) and the reader of `SCollisionVertexIndex` in GS3DStuff.cpp (matched). West Coast Hustle has no counterpart (searched for CreateCollisionsList, SCollisionVertexIndex, createCollision, CollisionVertex in its `src`).
+
+| place in the source of 106 | natural or steered | what the relatives and retail say |
+|---|---|---|
+| `SCollisionVertexIndex(ia, ib, ic, id, up)` as a temporary | steered: the five-argument constructor is an invention | GS3DStuff.cpp (matched) has the default constructor that clears the four indices and the flag, and a local `SCollisionVertexIndex index;` that is filled and passed to `push_back`. Retail has two stack objects (sp+340, sp+352), one per arm, with all five members stored in each arm. So: one local per arm, default constructed, members assigned. This also makes the counter in both arms natural (the arm was copied). |
+| `MappedIndices`, `MappedPositions` | steered | The sibling `CreateCollisions(void*)` has raw pointers, `map() + offset`, and `if (vertices) ...->unmap(); if (indices) ...->unmap();` at the end. Retail's end of this function has the same two tests of the data pointers (sp+56, sp+76). But the list `merged` is freed in front of them, which explicit statements at the end of the function do not give unless `merged` lives in an inner scope. Not changed in this visit: too large a change of the base. |
+| `SCollisionQuad` with the members `a, id, c, d, b, ia, ib, ic` | steered | The sibling has four plain locals `a`, `b`, `c` and `vector3df d(0.0f, 0.0f, 0.0f)`. Attempt 111 (plain locals on the base of 106) is far worse, so the base has other fitted parts that depend on the struct. |
+| `else { j = 0; }`, `int j;` in front of the test | steered | Retail's flow is also that of `for (int j = i + 1; ...) { ...; if (id != 0xffff) { merged.push_back(j); break; } }`: both break paths reach the `push_back` at 0xd80, the other two paths never do, and `j` (sp+120) is read only there. Attempts 7 and 13 had this in round 30 and 33 on other bases. |
+| the four sides in front of the test of `quad.id`, `isThinQuad` | steered | Nothing in the relatives. Retail clears and fills `sides` behind the `push_back`. |
+| `static_cast<int>(merged[k]) == i` with a list of `unsigned int` | steered | Retail compares `i` with the element (0xac), which is the order of a list of `int` without a cast. |
+| `__builtin_expect` in `copyTrivial` | established by CStreamTextureManager.cpp | kept |
+| `quad.d = q` in the arms and `other = quad.d` | steered by the slots 32/36 | Natural: an own `other`, copied to `d` in the arm of `wb`. Attempts 107 to 109 and 112 have it; it ties the weights of two slot groups (339 and 339). |
+
+What the open rows are, read from the dumps of 106 and 112 (no compile):
+
+- 0x5e6 is one bit: the order of two buckets, `(8264 + reg(i)) mod n` against `(8269 + reg(ivtmp)) mod n`. It does not show that insns are missing; another source has other register numbers.
+- 0x1182: the spilled numerator of the first triangle angle (pseudo 852 in 106, frequency 2) joins the first slot group, in the order of the frequencies, that it does not overlap. In 106 that is the group of Y of `c` (pseudo 224, 182; sp+20). Retail has it in the group of the byte count of `merged` (pseudo 351, 179; sp+52). So retail has the group of the byte count in front of the group of Y of `c` (179 against 182 in 106), or a value in the group of sp+20 that lives in the triangle branch.
+- The loop-exit blocks hold copies that are dead on that path and are deleted later (bb 138 of 106: X, Y and Z of `c` on the exit where the loop runs out). Such copies count as insns in front of gcse1.
+- 0x1012 and 0x1200: reload hands out its registers in turn along the insn chain, so these two follow from the copies in front of them.
+
+### Attempt 118, prediction written before the compile
+
+One change to attempt 106: no five-argument constructor. Each arm declares `SCollisionVertexIndex vertexIndex;` (default constructor as in GS3DStuff.cpp), assigns the four indices and the flag, and passes it to `push_back`.
+
+- The ten zero stores are dead. The tree dse pass walks the chain of single stores and should remove all of them, so the number of insns in front of gcse1 stays 1885 and 0x5e6 stays wrong. If some survive to RTL (removed by 158r.dse1), the count is 1890 to 1895 and 0x5e6 becomes right.
+- The stores add virtual names that are released after 073t, so the names that vrp2 hands out at the last join of the search loop move. Direction not calculated.
+- The order of the five stores in each arm stays (0, 2, 4, 6, 8 in the first arm; 6 first in the second).
+
+Result of attempt 118: 4844 bytes, 112 / 46 lines, 1885 insns. Refuted. The two locals are in separate block scopes, so GCC gives them one stack slot (sp+276): the frame is 356 bytes in place of 380 and every slot above moves. Retail's two objects at sp+340 and sp+352 are therefore temporaries of the full expression (or two locals of one scope), and a constructor with arguments, or a function that returns the object, exists. The zero stores are removed at tree level as predicted (1885 insns, 471 buckets). The copies at the loop exits did not change. Not saved.
+
+### Read from the dumps between the attempts (no compile)
+
+- The copies at the loop exits of 106 in front of gcse1 (145r): where the loop runs out (bb 138) X, Y, the index and Z of `c`; in the arm of `wb` (bb 139) `id`, X, Z and the index; in the arm of `wa` (bb 69) `id`, X, Y of `d`, Y of `c`, Z of `d`. Pseudos behind the loop: X 190 (temporary), index 211 (temporary), Z 225 (the variable). ira emits the three stores at the border in this order, and retail has Z, index, X.
+- In retail the order of these stores is also the order in which sched2 frees r1, r0 and r2 for the loads of sp+216, sp+212 and sp+44 that follow, so the order of the copies and the pair `sl`/`r8` are not independent rows.
+- 0x5e6 has a second solution besides 3 to 34 more insns: with 471 buckets the order is retail's when the out-of-SSA pass makes 5 to 156 fewer temporaries (the pseudos of `i` and of the offset both move down). 106 has 24 temporaries in front of the offset (189 to 212), among them six for `d` and four for `middle`.
+- The names that vrp2 hands out in the join of the loop exits (bb 73) changed in attempt 118 (Z 944, index 353, Y 370 in place of 363, 357, 1483) and the copies did not change. So these names alone do not decide the order of the copies.
+
+### Attempt 119, prediction written before the compile
+
+One change to attempt 106: `merged.push_back(j)` stands in the search loop, `if (quad.id != 0xffff) { merged.push_back(j); break; }`, and `j` is declared in the `for`. The arm `else { j = 0; }` and `int j;` in front of the test are gone. The four sides and the test of `quad.id` behind the loop stay, without the `push_back`.
+
+- Retail's flow allows it: both break paths reach the `push_back` at 0xd80, no other path does, and sp+120 is read only there. After vrp2 the flow should be that of 106.
+- The profile is estimated before the join is threaded, so the `push_back` and the growth of `merged` get the frequency of the break edge in place of that of the test behind the loop. This changes the weight of the byte count of `merged` (pseudo 351) against Y of `c`, which decides 0x1182, and may move the growth block (round 50 saw that with another frequency).
+- One insn less in front of gcse1 at most (no copy of `j`), so 0x5e6 is expected to stay wrong. Round 33 (attempt 13, another base) found that vrp2 did not thread the join with the `push_back` in the loop; if that repeats, the size grows.
+
+Result of attempt 119: 4896 bytes, 1144 / 589 lines. Refuted on this base, as round 33 found on another: with the `push_back` in the loop the join behind the loop is not threaded the same way and the block order is lost. `merged.push_back(j)` stays behind the loop, so `j` has to be declared in front of the test `i < count - 1`. Not saved.
+
+### Attempt 120, prediction written before the compile
+
+One change to attempt 106: `int j = 0;` in front of the test `i < count - 1`, and no `else { j = 0; }`. This is the natural spelling of the same values (`merged.push_back(j)` behind the loop needs `j` declared there, see attempt 119).
+
+- Prediction: the object is identical to that of attempt 106, as attempts 39 and 40 were identical in round 40 (4844 bytes, 82 / 28 lines). The constant reaches the join as a PHI argument in both spellings; only an empty forwarder block differs, and it is removed before the order of the predecessors is fixed.
+- If it is identical, the else arm leaves the list of inferred statements.
+
+Result of attempt 120: 4866 bytes, 389 / 345 lines. Prediction wrong. On this base the else arm is needed: without it the join behind the search loop gets its predecessors in another order (the cause that round 53 found for attempt 84), and the block order changes. `else { j = 0; }` stays an inferred statement. Not saved.
+
+### Summary of round 59
+
+| attempt | size | raw bytes differ | differ outside relocations | lines full / masked | saved | change |
+|---|---|---|---|---|---|---|
+| 118 | 4844 | 2697 | 1489 | 112 / 46 | no | attempt 106, a default constructed local `SCollisionVertexIndex` in each arm in place of the temporary |
+| 119 | 4896 | 4238 | 2892 | 1144 / 589 | no | attempt 106, `merged.push_back(j); break;` in the search loop, `j` declared in the `for`, no else arm |
+| 120 | 4866 | 3677 | 2394 | 389 / 345 | no | attempt 106, `int j = 0;` in place of `else { j = 0; }` |
+
+Three of six attempts of this visit are used, 120 in total. The other three were left: no further form has a calculated prediction for an open row. All are scratch compiles with the limit 186 in `build/r59`. No linked run was made; `src` and `config` are unchanged, and attempts 106 and 116 stay the saved forms.
+
+**Supported by the dumps and compiles of this visit**
+
+- Retail's two `SCollisionVertexIndex` objects are temporaries of a full expression, not block locals: block locals share one slot and shrink the frame by 24 bytes (118). The constructor with arguments stays, although GS3DStuff.cpp only proves the default constructor.
+- `merged.push_back(j)` behind the loop and the else arm `j = 0` are both needed on this base (119, 120). Only the else arm is inferred; no natural spelling with the same predecessor order was found.
+- 0x5e6 is the order of two hash buckets and has two solutions: 1888 to 1919 insns in front of gcse1, or 5 to 156 fewer out-of-SSA temporaries with the 1885 insns of 106. Calculated, not compiled: plain new variables for the four relative indices in place of `quad.ia -= firstVertex` remove four temporaries (ia.1437, ib.1449, ic.1450, id.1463), which puts the offset in bucket 0 and is one short.
+- 0x1182: the order of two slot groups by frequency, the byte count of `merged` (179) against Y of `c` (182), see the review above. Three points decide it.
+- In the arm of `wb` (0xd62) the order of the copies `id`, X, Z, index is retail's in 106. The difference there is only that retail's reload keeps `r9` in r2 for both stores (sp+24 and sp+8), which needs the copy of X directly behind the store to sp+24 in the insn chain.
+- In the arm of `wa` (0xa52) retail stores Z, index, X at the border. With ira's order by pseudo number this needs the pseudo of Z behind the loop below that of the index below that of X: Z behind the loop a temporary made late, X behind the loop the variable itself or an early temporary. 106 has X 190, index 211, Z 225 (the variable).
+
+**Refuted**: a local object per arm (118), the `push_back` in the loop (119), `int j = 0;` without the else arm (120).
+
+**Next step**
+
+1. Take the two conditions of the last point into the model of the names: the partition of X behind the loop (with the new value and the latch) needs a name below the first name of X in front of the loop, and that of Z needs all names above the first name of Z and above the lowest of the index.
+2. Look for five temporaries less, not for three insns more: the four relative indices as own variables are four; one more is `temp.1458` (the truncated `firstVertex` of the triangle branch) or one of the four of `middle`.
+3. The relatives suggest raw mapped pointers with `if (vertices) ...unmap();` at the end, as in `CreateCollisions(void*)`. That needs `merged` in an inner scope and three reference or pointer variables for the three indices of the other triangle (retail keeps three addresses, sp+148 to sp+156). Not tried; it rebuilds the base.
