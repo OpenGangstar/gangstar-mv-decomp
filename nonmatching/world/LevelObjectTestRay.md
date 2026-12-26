@@ -15,6 +15,96 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r58-w2): review of the source against the listing, loop invariants, attempt 89, parked
+
+Total attempts: 89. One of the six allowed attempts was used; no further form was justified. None matches. **Best form: still attempt 88**
+([LevelObjectTestRay-attempt88.patch](LevelObjectTestRay-attempt88.patch)). 88 was rebuilt unchanged with dumps (7916 bytes, 605 lines, the same
+object file) and with three more dumps (`loop2_invariant`, `cse2`, `init-regs`); that is no attempt. Call targets of 88 agree with retail
+(`callees.py`; the one extra call of ours is the recursive call, which the tool does not count for retail).
+
+| Attempt | Size | Different lines of 3410 | Prediction |
+| --- | --- | --- | --- |
+| 88 | 7916 | 605 | |
+| 89 | 7888 | 868 | right (worse, as written before the compile) |
+
+### What the review found
+
+Retail's whole listing was read beside the source of 88. No statement, call or memory access is missing or extra, as the last visits said. Places
+where the source of 88 is steered and not what an author would write, each with the reason it is there:
+
+1. `if (info && info->owner == this) continue; if (info) { if (isCharacter) { if (info->owner) { if (... == getVehicle()) continue; } } }`: two tests
+   of `info` and three nested `if`. West Coast Hustle's `CastRay` has `if (data) { if (data->owner == this) continue; ... }`. The joined form
+   `isCharacter(this) && info->owner && info->owner == getVehicle()` would hold a call, so it would be stored in a flag (50 percent; see below)
+   and put the code behind it at about 0.61 of today's frequency (calculated, not compiled). The nesting is therefore needed for the estimates, not shown by retail.
+2. `b2Vec2 unusedStart;` and `b2Vec2 unused;` in the segment arm: no code, they only move SSA names.
+3. Member against accessor: `->userData`, `->filter`, `->xf` (back hit and polygon case), `->radius`, `->shapeList`, `->sweepRadius`, `xf.R`,
+   `xf.position` are members; `GetXForm()`, `GetLocalPosition()`, `GetNormals()`, `GetVertices()`, `GetVertexCount()`, `GetBody()`, `IsSensor()`,
+   `GetType()`, `GetNext()` are accessors. In stock Box2D 2.0 the members are not public, so the mix is chosen for the name counts.
+4. `polygon->GetBody()` in the first corner against `shape->GetBody()` in the other corners (one name).
+5. `getPolygonShape(polygon)` and the second pointer test in front of the edge search (slots 204/208).
+6. `bool onSlope`, tested once behind all arms, in place of a jump into the sloped update.
+7. The three `trace(RayTrace<int>::event)` calls in the TestPoint arm (one at its start, one in front of the `continue` of each range test).
+   They stand for calls that exist when the branches are estimated and leave no code.
+8. `{ {` blocks around the height tests of the two sloped arms; `if (frontHit || backHit) {...} else { continue; }`.
+9. `Vector3 step; step = direction;` and the declaration order of the four vectors (shown by slots and zero stores, see earlier updates).
+
+Retail has 3 calls of `IntersectRayCapping` where the source has 8; cross-jumping joins six of them, as in 88.
+
+### New findings (from the dumps of 88)
+
+- **Which values live through the whole shape loop without a slot.** They are the constants that the RTL invariant pass (`loop2_invariant`)
+  moves in front of the shape loop. The pass moves at most 8 invariants per loop with these flags (shown with a scratch function of 12 equal
+  invariants: 8 moved, with and without an uninitialised variable). It takes the dearest first (cost 12: a float constant set straight into r1
+  for a comparison) and then cost 4 in the order of the loop body. In 88: -999999.0f, 0.0f, 999999.0f, then 144 (offset of the user data),
+  40 (offset of `isSensor`), and the three addresses sp+628, sp+992 and sp+860. Retail stores exactly these three addresses in front of the loop
+  (slots 52, 80, 84), so its eight are the same eight: a fourth dear constant would push out the third address, and the 1.0f group is cheap
+  because its first member in body order is the stack argument of the polygon's `TestSegment`.
+  The body order is the dominator walk; by the order in the dump the sons are taken in reverse layout order, so the `moving` arm is visited
+  first (inferred from one dump).
+- After the pass, the copies into r1 are folded back to the constant (seen in the `cse2` dump), so -999999.0f and 999999.0f leave no pseudo.
+  What stays through the loop without a slot: 144 (cost 7920), 40 (cost 3792) and 0.0f (cost 592, used only for stores). These exist in 88
+  already. **So the "one more value without a slot" of the last update does not come from this pass**; no source form adds a ninth.
+- **Why `GetBody()` is in r2 in retail.** The order in which ARM hands out registers is r3, r2, r1, r0. In retail the pseudo of `GetBody()`
+  (r315) must be coloured after the type (r3) and before the argument `&body->xf` (inferred from the registers): it has no preference yet and
+  takes r2, and the argument then takes r1.
+  In 88 the argument is coloured first and pulls `GetBody()` to r1 through the copy. So r315 must be pushed after r1281, as the last update
+  calculated. The same holds for `frontNormal` at +0xc20 (r3 then r2).
+- **Why the code behind the sensor test has frequency 2372 and not 2727.** A condition that contains a call, even an inline accessor, is wrapped
+  in a clean-up point and stored in a flag; the flag test gets 50 percent and the parts keep their estimates only inside. `IsSensor() && info->owner`
+  is such a flag. After threading, the block behind it has the true 2727 (2371 + 356) but everything behind keeps 2372. The `moving` test is one of
+  these blocks. The 2430 that the last update needs for it is 2372 times 1.0245, that is 51.2 percent in place of 50 at one test in front of it.
+- Attempt 89 shows the other side: with accessors in the category filter the filter becomes a flag as well, the code behind it falls from 4743 to
+  4161 and two spill slots disappear. **Retail's category filter holds no call.** It reads the three fields as members, or through a reference
+  taken in a statement of its own (not compiled).
+
+### Still different, with the next step
+
+Unchanged from the last update: `GetBody()` in r1 (+0x632, +0xdf8, +0xf1a to +0xf34 and what follows), +0xc20, block order 272 of 289, slots 96/100.
+What this visit adds for the next one:
+
+1. Do not look for a ninth invariant or another slotless value. The lever for +0x632 is a cost: `moving` at 1368 or more (its test at 2430),
+   or the block of the polygon's `TestSegment` one unit lower.
+2. A factor of 1.0245 on everything behind one of the tests at the loop head was not in the list of factors tested so far (0.97 to 1.01).
+   Check 1.02 to 1.03 in the model for the code behind the sensor test, behind the filter, and behind the character test, before any compile.
+3. The reference form of the filter (`const b2FilterData& filter = shapes[i]->GetFilterData();` in front of the `if`) keeps the estimates and
+   releases two names once. It is the natural form if the members are not public. Compile it only together with a calculation of the names.
+
+Tools checked this visit: case order, nested against joined tests, member against accessor (89), helpers inlined late (the `trace` calls), flags
+and early exits, loop invariants (new), register order of the allocator (new). The simulators were not rerun: no form with a predicted gain was found.
+
+### Predictions and results
+
+**89: 88 with `shapes[i]->GetFilterData().` in place of `shapes[i]->filter.` in the three parts of the category filter** (accessor
+`const b2FilterData& GetFilterData() const`, as in Box2D 2.0 and in West Coast Hustle's matched `LevelObject::CastRay`, which has the same
+filter expression). Written before the compile: the condition now contains calls, so the front end wraps it in a clean-up point and stores it
+in a flag; the flag test has 50 percent, so the block behind the filter gets 4161 (4743 in 88) and everything behind it 0.877 of today's
+frequency (`moving` test 2081, cost of `moving` about 1158). The three accessors release six more names in front of the loop head PHIs.
+Expected: size 7908 to 7920, more than 605 different lines, `GetBody()` still in r1, some slots of the shape loop wrong. The compile tests
+whether the form that is proved for the same expression in the other game fits here.
+
+Result of 89: 7888 bytes, 868 different lines. As predicted: the profile dump has the flag (`retval.20`), the block behind the filter has 4161
+and the sensor arm 2080; the frame loses two spill slots (retail's 104 and 132 are 100 and 124). Not kept, not saved as a patch.
+
 ## Update 2026-12-26 (r57-w2): reload rotation shows the case order, attempts 84 to 88, parked
 
 Total attempts: 88. Five of the six allowed attempts were used; no further form was justified. None matches. **Best form: attempt 88**, saved as
