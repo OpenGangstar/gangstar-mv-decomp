@@ -10743,6 +10743,10 @@
                 2766944
               ],
               [
+                2804456,
+                2806340
+              ],
+              [
                 2774448,
                 2774644
               ],
@@ -94925,6 +94929,15 @@
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN16PhysicAttributes18AddCollisionShapesEit": {
+        "origin": "game",
+        "section": ".text",
+        "size": 1884,
+        "sha256": "234eb0d2079d0eb66f3c12c8730b3da8a72b82519dc3fdbc8ee165cf699bb281",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
       }
     },
     "tu-touch-screen-base": {
@@ -169656,6 +169669,11 @@
           "size": 44,
           "sha256": "3d0c83f64365be71234563d5f4d5fac24c9929d8d08b37369f12903af825dac2"
         },
+        "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
+          "address": "0x28e7bd",
+          "size": 36,
+          "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
         "_ZN13Box2DUserInfoD1Ev": {
           "address": "0x28e795",
           "size": 2,
@@ -169670,11 +169688,6 @@
           "address": "0x308d89",
           "size": 84,
           "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
-        },
-        "_ZN16PhysicAttributes18AddCollisionShapesEit": {
-          "address": "0x2acae9",
-          "size": 1884,
-          "sha256": "234eb0d2079d0eb66f3c12c8730b3da8a72b82519dc3fdbc8ee165cf699bb281"
         },
         "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
           "address": "0x29d841",
@@ -169715,6 +169728,11 @@
           "address": "0x2c4e75",
           "size": 156,
           "sha256": "98e94fbf1a34bee3481f8bedc0e05863c19ffe812c4726c69ab2d86537db6997"
+        },
+        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
+          "address": "0x567a29",
+          "size": 76,
+          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
         },
         "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
           "address": "0x2a5085",
@@ -169765,6 +169783,11 @@
           "address": "0x346969",
           "size": 30,
           "sha256": "3b97f6d39f4624803ea8974ffa04fb86c4d2234dbb38055da1dc04bf423c0581"
+        },
+        "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
+          "address": "0x56cc2d",
+          "size": 76,
+          "sha256": "29db7b4f214c741798e6c3847b010d964038a79bb01864be7307479715fab57d"
         },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
@@ -170277,6 +170300,12 @@
         },
         "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EED1Ev": {
           "got_slot": "0x674820"
+        },
+        "_ZTV10b2ShapeDef": {
+          "got_slot": "0x676448"
+        },
+        "_ZTV12b2PolygonDef": {
+          "got_slot": "0x677134"
         },
         "_ZTV13ContactFilter": {
           "got_slot": "0x6752d8"
