@@ -15,6 +15,115 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r64-w2): the border term calculated, the slot inequality in whole numbers, no compile
+
+Total attempts: 98. **No attempt was used this visit.** Attempt 98 stays the natural base and 97 the diagnostic. 98 was rebuilt unchanged
+with `-fdump-rtl-ira-blocks -fdump-rtl-dce-blocks` (tag `tr98b`; the object file is identical, md5 37babb61...; no attempt); its dumps
+were deleted afterwards. The unit and the configuration were never changed. Scripts of this visit are in `build/r64` (untracked):
+`border.py`, `pb.py`, `bb.py`, `g.py`, `e1.py`, `e3.py`, `o1.py`, `o2.py`. Every form that the three work items name was calculated,
+and none reaches the windows, so no form was justified; the reasons are below, with what the next visit can still vary.
+
+### Work item 1: the border term of the spill cost (calculated from the allocator's own graph)
+
+- Numbering: the regions of `178r.ira` use the block numbers of `164r.dce` (in front of the allocator), not those of `192r.dce` or
+  `193r.bbro` (reload renumbers). With `-fdump-rtl-dce-blocks` the graph of `164r.dce` can be read. Region `Loop 2` is the shape loop:
+  header bb33 with the predecessors bb32 (preheader, 100 percent) and bb246 (latch); one exit, bb245 to bb248, 1 percent, marked
+  `loop_exit`; bb31 holds the copied test `count > 0` (99 percent to bb32, 1 percent to bb247). `Loop 1` is the `while` loop.
+  The "blocks behind the loop" that the last update saw in the region (bb244 to bb246) are the latch test and the latch.
+- Formula, checked against every allocno of the region that was pushed as a potential spill (`build/r64/border.py` prints the groups):
+  cost = memory cost less **32 * (R(entry) + R(exit))** when the allocno of the parent region is spilled, where R(x) is the sum of the
+  edge frequencies divided by 10, rounded down, and at least 1; an edge counts only if the pseudo is live on it. 33 allocnos have
+  576 = 32 * (9 + 9) (live at entry and exit), 12 have 320 = 32 * (9 + 1) (live at entry only; the exit term is the minimum 1). The
+  factor is 32, not 8 as the last update assumed. The `while` loop confirms it: `moving` there has 160 = 32 * (4 + 1).
+- The two edges: entry bb32 to bb33 has 99 (the block in front has 100, the copied test passes 99 percent), exit bb245 to bb248 has
+  99 (9900 * 1 percent). Both give R = 9.
+- One unit less is 32, so `moving` would cost 1336 (priority 7), not 1312 (1312 is what 97 has from the test at 2365). Replay
+  (`border.py`): with the entry edge one unit lower `&body->xf` (r1281) is pushed in front of `moving` and nothing else changes in
+  the push order that `moving` alone at 1336 does not change; with the exit edge one unit lower two more allocnos change places early
+  (r483 and r1754 at push 27).
+- **What would change it by one unit, and why no natural form does:**
+  - Entry edge below 90: the copied test `count > 0` would have to pass less than 91 percent. It has the estimate of the loop exit,
+    1 percent: the guessed iteration count comes from the array bound of `shapes[100]` and is capped at 100
+    (`PRED_LOOP_ITERATIONS_GUESSED`, a first-match predictor, so no second estimate is combined with it). The block in front is fixed at
+    100: the loop test is the most frequent block (10000) and the frequencies are scaled to it.
+  - Exit edge below 90: the latch test would have to stay below 9000, i.e. a tenth of the iterations would have to leave another way.
+    That is a second exit, which adds to the term.
+  - A `return` or `break` in the loop, a second exit in the loop condition (`shapes[i]` against null as in West Coast Hustle): each adds
+    an exit edge; two exits also lose the guessed count (9 percent divided by the exits), which puts the code outside the loop at 9 times
+    its frequency. Retail's listing has one count test in front (0x2a006c, `cmp r0, #0; bgt`, the other way is the far block 0x2a1aa4)
+    and the latch test twice (0x2a0100, 0x2a03a2), as ours.
+  - `if (count > 0)` written in the source, or `do ... while (++i < count)` (by reasoning from the passes, not compiled): the copied
+    test is folded later and the entry edge has 100, R = 10, the term 608 (one unit more, the wrong way); `do ... while` also raises
+    every block of the loop by 1.0101 (`moving` test 2379, outside the window 2360 to 2366).
+  - The code in front of the loop at 99 in place of 100 (model: exit estimate 0.99 to 0.90 percent): slot 100 comes right together
+    with the `moving` test at 28.5 percent, but `travelled`, `direction`, r1750 and others leave their slots (94 to 100 of 106). So the
+    blocks of the `while` body must stay at 100.
+  **The border term is 576 for every form with this loop. It is not a lever.**
+
+### Work item 2: edges in place of estimates (calculated)
+
+- Slots 96, 100 and 104 in whole numbers. Retail has, in this order, the shared slot of r1184 and r1188 (two temporaries of the capsule
+  arm, two references each in final block 203, the block behind the loop over the body's shapes), r1752 (`&reversed`: four references
+  in block 30, one in block 74) and r135 (62 from blocks outside, one reference in block 203). Ours has r1752, r135, the pair. With
+  c = tens of block 203 and b = tens of block 74 retail needs 4c > 40 + b and b > 22 + c: **c = 22 and b = 45, 46 or 47** (block 203
+  at 220 to 229, block 74 at 450 to 479; the lower end 450 also comes from r1791 and r1792 in slots 80 and 84). c = 21 has no solution
+  (b at most 43 and at least 44); c = 23 breaks slots 32 to 52. The model agrees (`build/r64/e4.py`: block 203 at 220 to 229 with
+  block 74 at 450 to 479 puts r1752 and r135 right).
+  The slot of `D.7538` and `low` (3c + weight of `low`) must stay below `minBottom` (100), which needs the segment part about 6 percent
+  lower when c is 22.
+- Block 203 is the flag-true edge of `GetBody() && info->owner && isVehicle(info->owner)`; the polygon case is a third of 85 percent of
+  the other edge and must stay below 59.5 (r1281). Together: the flag at 51.2 percent or more, or 52.6 with the flag block at 418.
+  Spellings calculated at the profile pass (flag block 418): the present one 209 and 59.2; `if (GetBody()) { if (owner && isVehicle) ...
+  else ... }` 178; `if (!GetBody()) continue;` in front 178; the vehicle part as a `bool` in front 178; three nested tests with the type
+  switch behind 124; `continue` at the end of the capsule arm and a second `if (GetBody())` as the present one. **A flag test has no
+  estimate, so 50 percent; no spelling with the call in the condition gives more than 209.** A block gains frequency after the profile
+  pass only by a merge into a more frequent predecessor; block 203 stands behind a loop and cannot merge.
+- Retail's listing of the moving arm: `GetBody()` null goes to the `continue` (0x2a022c), `owner` null to 0x2a09f8 (the type test, with
+  the shape kept in sl), `isVehicle` false to 0x2a09ea (shape loaded again, `GetBody()` tested again, then the type test at 0x2a09fa:
+  `cmp r3, #0; beq` to the circle case, else 0x2a0b06). That is the threading of the present source; no extra edge shows.
+- Segment part: block 74 at 450 to 479 and the front-hit block below 90 are one condition (the front-hit block is 0.1875 of block 74).
+  It needs the segment arm at 27.2 to 28.5 percent of the `moving` test (29 now). Without the head factor the model gives 106 slots at
+  27.2 percent with the vehicle flag at 51.23 (263 neighbours); 105 slots with only slot 100 wrong at 28.0 or 28.5 alone, or with the
+  vehicle flag at 51 alone (274 neighbours). No second estimate on the `moving` test gives 27.2 to 28.5: with the call estimate it
+  would have to be 47.8 to 49.4 percent, and a test of a `bool` against zero has none; `moving == true` cannot give it either (if the
+  front end left it as a comparison with 1, the equality estimate and the call together would put the segment arm at 51.2).
+  A redundant `info &&` in a later condition (removed by VRP behind the first `info->low`) gives 0.85, too much, and inside a
+  condition with a call it is swallowed by the flag.
+- So work item 2 ends as the last update did, with the reason: **the two needs (flag-true edge above 51.2 percent, segment arm 2 to 6
+  percent lower) cannot come from predictors or from a spelling of the tests that leaves retail's branches.** What is left is a block
+  that gets its frequency from somewhere else than the estimate (a statement that makes a block at the profile pass and leaves no code).
+
+### Work item 3: the three `trace` calls (calculated)
+
+Blocks 204 and 216 are arm * 0.5 * R * 0.355 (R = pass rate of the range test; 0.355 from the cap tests). They round to 12 when
+arm * R is 64.8 to 70.4. The calls give 198 * 0.355 = 70.3. Without any call the flag has 50 percent and the range test 25: 341 * 0.25 =
+85 (blocks at 15), and block 74 falls to 341, far below 450. A late range helper gives R = 0.5. With the segment arm at 27.2 to 28.5
+percent the calls give 11.7 to 12.3, so the calls stay consistent with work item 2. Retail's arm (0x2a0966 to 0x2a09e8) has the tests in
+the order of the present source and no call besides `getBoundingBox` and the comparisons. **No edge structure without a call gives 12.**
+
+### Block order of 98 (model `build/r64/o1.py`, `o2.py`)
+
+Differences now: blocks 11 and 16 exchanged; the group 93, 94, 142 to 150; the group 110 to 119, 161, 170, 105, 225, 250, 251; block 263.
+Block numbers are those of `build/r51/ord.py tr98`. One block changed by one or two units: block 294 (the else arm of `ground > closest` behind the loop, 25) at 26 gives 280 of 290 and
+puts 11, 16 and the group of 93 right; block 16 at 24 gives 277; block 264 at 1 (3 now) gives 278; both 294 and 264 give 283. These are
+equal keys in the heap, so they may stand for a different order of insertion and not for a frequency. `ground > closest` has no estimate
+and no second way into its else arm was found.
+
+### Tools checked this visit
+
+Loop forms and exits (border term), a redundant test removed later (`info &&`), `else if` against two statements, nested against joined
+tests with a call, a `bool` in front, helpers inlined late (range helper), the predictor table for a second estimate on one edge, a merge
+after the profile pass. None applies; the reason for each is above.
+
+### Next steps
+
+1. Do not vary the loop form: the border term is fixed (576).
+2. The model is over-determined by natural rules at one point: block 203 at 220 or more with the polygon case below 59.5. Check the
+   assumption behind it before any further search: whether r1184 and r1188 share a slot in retail for the same reason (their merge
+   needs every more frequent spilled pseudo to be live across them), and whether r1752 can have fewer references in block 30
+   (its weight is 40 + b; with three references block 74 would have to be at 550 to 579, with five at 350 to 379).
+3. If the assumption holds, the lever is a block of the capsule arm or of the segment arm that exists only at the profile pass.
+
 ## Update 2026-12-26 (r63-w3): what stands in the filter and in the TestPoint arm (calculated), a joint window for all slots, no compile
 
 Total attempts: 98. **No attempt was used this visit**: every form asked about was calculated from GCC's rules and the dumps, and none
