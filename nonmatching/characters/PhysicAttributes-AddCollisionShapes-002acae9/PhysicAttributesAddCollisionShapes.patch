@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index d448513a..cc0105a4 100644
+index d448513a..6a5b28fe 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -695,6 +695,36 @@ struct b2XForm {
@@ -115,7 +115,7 @@ index d448513a..cc0105a4 100644
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -4448,6 +4517,165 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -4448,6 +4517,167 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
@@ -232,7 +232,9 @@ index d448513a..cc0105a4 100644
 +
 +            {
 +            PhysicInfo* const infos = m_infos;
-+            direction = vector3df(-direction.Y, direction.X, 0.0f);
++            // Inferred: a local for X. It loads X before Y, as in retail.
++            const float x = direction.X;
++            direction = vector3df(-direction.Y, x, 0.0f);
 +            direction.normalize();
 +            const float deltaX = pointB.x - pointA.x;
 +            const float deltaY = pointB.y - pointA.y;

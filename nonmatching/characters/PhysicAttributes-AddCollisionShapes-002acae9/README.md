@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 57, 2026-12-26, 85 attempts in total):** not matched. The main patch still holds form 77 (62 bytes different, with a steering static). Round 57 solved 0x47e (form 80) and calculated which block frequencies the rest needs; forms 84 and 85 test them. See "Round 57" at the end, which also gives the next form to try.
+**Current state (round 58, 2026-12-26, 86 attempts in total):** not matched. The main patch now holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape): form 77 with the local for `direction.X`. It still contains the steering static `s_singleInfoCount`. Left are `second.Y` and the order of the last two blocks. Round 58 also calculated every natural spelling of the body scan with GCC's estimate rules: none reaches the frequencies that the model asks for, so the cause is not in the scan alone. See "Round 58" at the end.
+
+**Earlier state (round 57, 2026-12-26, 85 attempts in total):** not matched. The main patch still holds form 77 (62 bytes different, with a steering static). Round 57 solved 0x47e (form 80) and calculated which block frequencies the rest needs; forms 84 and 85 test them. See "Round 57" at the end, which also gives the next form to try.
 
 **Earlier state (round 55, 2026-12-26, 79 attempts in total):** not matched. The main patch held form 77 (1,884 bytes, 62 different, 810 of 835 of the same shape). It contains a steering static without evidence in the listing (`s_singleInfoCount`); without it the best is form 72 with 185. Left are `second.Y`, 0x47e and the order of the last two blocks. See "Round 55" at the end, which also corrects rounds 53 and 54 on `width` and 0x47e.
 
@@ -1140,3 +1142,96 @@ The scan of forms 69 to 80 gives 126.7. A spelling that is left with 17.1 percen
 **Inferred source in the patches,** in addition to the statements listed in round 54: the local `x` for `direction.X`, the counter `found` in form 85, and the member `CliffWall<int>::width` in form 80. The never true conditions in forms 84 and 85 are steering and must not go into the source as they are.
 
 Not done: no linked run of the unit, because no form matched, and no test whether the inferred statements can be removed. The source of the unit is unchanged.
+
+## Round 58, 2026-12-26 (r58-w3)
+
+Form 77 was rebuilt unchanged with dumps (`build/r41/r77b`): 1,884 bytes, 62 different, 810 of 835 of the same shape. No attempt.
+
+### Prediction for form 86 (written before the compile)
+
+Form 86 is form 77 with one change, the next form that round 57 named: `const float x = direction.X;` in front of `direction = vector3df(-direction.Y, x, 0.0f);`. It keeps the steering static `s_singleInfoCount`.
+Prediction: 0x47e to 0x48e as in retail (X in r3, Y in r2), as in form 80. `second.Y` (0x100 to 0x1fa) and the order of the last two blocks stay, so about 50 bytes stay different. Risk: the local moves the released names; form 80 kept `first.X` low and `first.Y` high with the same local.
+
+### Form 86 (one attempt in this visit, 86 in total); parked
+
+Form 86: 1,884 bytes, 54 different, 815 of 835 of the same shape. The prediction held: 0x47e to 0x48e is as in retail and nothing else moved. It is saved as the main patch; form 77 is kept as `PhysicAttributesAddCollisionShapes-form77.patch`. Dumps: `build/r41/r86`.
+What is left in form 86: `second.Y` (0x100 to 0x1fa: retail keeps `second.Y` in r9 and spills `third.Y` to slot 28, ours does the reverse and exchanges slots 24 and 28), and the two blocks at the end (retail: the block that sets the address for the minimum at 0x71a, then the block that stores the body at 0x726; ours in the other order).
+
+No further form was compiled. The calculations below show that no natural spelling of the scan can give the frequencies that the model of rounds 55 to 57 asks for, so a compile of one would have been a guess.
+
+### Retail's listing read again, next to form 86 and West Coast Hustle
+
+What retail shows about the statements:
+
+- **Entry of the scan.** 0x392 loads `m_infoCount` and tests it against 0. The loop is entered at 0x39e, where `m_infos` is loaded and stored to slot 44. The other way (0x712, at the end of the function) loads `m_infos` into the same slot and jumps to 0x47c. So there are two copies of the load: one moved out of the loop, one inserted by PRE.
+  PRE only does that if `m_infos` is read behind the scan and in front of the call of `normalize()`. The saved forms have `PhysicInfo* const infos = m_infos;` there, and West Coast Hustle has the same statement at the same place.
+- **Exits of the scan.** A null body goes to the block that counts `i` (0x472). An unequal coordinate goes to the block that counts the body (0x46c). Two equal coordinates fall into the block that counts `edge` (0x3f8). The block that counts `i` falls into 0x47c. `found` has no code at all, so its test was threaded away or never existed.
+- **The equal case is the fall-through of the second comparison.** The block reordering pass takes the more probable way. A comparison that is itself estimated as a loop exit (3 percent) would be placed out of line. So the comparison result went through a bool first (an `operator==` of two `b2Vec2`, or a joined condition), which leaves 50 percent on each side. The saved forms have this.
+- **The arm of edge 1** jumps straight to the block that counts triangles (0x6ec) when the neighbour is a cliff. The bound 2 was therefore known when the jump was threaded. The block behind the created shape falls into 0x6ec as well (a `break`).
+- **`infos + slot * 208`** is computed at 0x4b0, between the length test and the test of the product, from the value in slot 44. Its only uses are in the loop that stores the body, which is one loop deeper, so the sink pass cannot have moved it. The source has a reference to `infos[slot]` at that place.
+- **The store of the body** computes its address from the counter (`(b + 22) * 4 + 4`), while the loop reads through a pointer.
+- **The choice of the width** is `cmp r3, #1; bgt` with the arm for 200 at the end of the function (0x70e).
+
+Where form 86 is steered or unnatural (all marked in the patch unless noted):
+
+1. `s_cliffEdgeCount`, a static in place of the bound 2 of the edge loop. Retail compares with 2.
+2. `s_singleInfoCount`, a static in place of the 1 in `m_infoCount > 1`. Retail compares with 1.
+3. The flag `movesAway` and the helper `bodyVelocity` in the body test.
+4. The unused labels `nextBody:` and `nextInfo:`.
+5. The scan as `do { } while (++b < 12)` with a flag and `goto nextEdge` inside the loop over `i`.
+6. `cornerPosition` for the first vertex only, the local `index` in the corner search, the local `last`.
+7. `PhysicInfo* const infos = m_infos;` in front of the turn (see above: retail needs a read there, but this statement is a guess).
+8. The local `x` for `direction.X`.
+9. `pointB - pointA` written out in `vertices[2]` although `deltaX` and `deltaY` exist (not marked).
+10. `default:` in place of `case 0:`, with `pointB` first in that arm (not marked).
+
+### What a scan can give under GCC 4.4's estimate rules
+
+Rules used (from the findings and the profile dumps of forms 59, 77, 81 and 85): a loop exit gets 9 percent divided by the number of exits of its loop, not less than 2 percent; an exit of two loops takes the estimate of the inner one; a latch test with a known count gets 1/12 as `do { } while (++b < 12)` and 1/13 as `for`;
+a test that jumps straight to the loop head with an unknown count gets 86 percent; float comparisons go through a bool and have no estimate (50 percent); a block with a `continue` gets no loop exit estimate.
+
+The inner loop has three exits in every spelling that fits retail (null body, equal, count): 3 percent, 3 percent and the count. It is left with 13.75 percent per turn as `do while` and with 13.15 percent as `for`. A `for` with `b < 12 && bodies[b]` or with `&& !found`, a `while` with two conditions, a helper that searches one `PhysicInfo`,
+a helper that searches all of them, and a helper that returns an index or the body all have the same three exits and so the same share. A helper that is inlined late keeps its own edge probabilities, which are the same.
+More exits change it: four give 14.4 percent, five 15.45, six 17.1. Two exits of 9 percent each would give 17.2, but a loop with one exit cannot leave to two places.
+
+The loop over `i` has two exits of 4.5 percent in every spelling. With S the frequency of the block in front of the scan and n the entries of the inner loop per 10,000 turns of it:
+
+| Loop over `i` | S | block at 0x47c (A) | behind the test (C) |
+|---|---|---|---|
+| `found` tested in the loop with `goto nextEdge` (forms 72 to 86) | 0.0921 n | 0.512 S | A |
+| `found` tested in the loop (`break`) and again behind it (forms 74 and 85) | 0.0921 n | 0.4665 S | 0.5 S for a flag, 0.27 S for `> 0`, 0.28 S for `!= -1`, 0.15 S for a pointer |
+| `for (i = 0; i < m_infoCount && !found; ++i)` and a test behind it | 0.0965 n | 0.466 S | as above |
+
+So S is 121.1, 126.7, 126.9 or 132.7 for the natural spellings (the saved forms have 126.7).
+
+### What the model asks for
+
+The joint model of round 57 (`build/r57/base5.py` with `direction.X` first; run from `build/r41`; scripts of this round in `build/r58`) was run over these numbers, with the body test as a flag (a quarter of the triangle block reaches the edge loop):
+
+- With a test behind the scan of 27 or 28 percent and A = 0.4665 S: S from 157.25 to 158.25, or from 170 to 172.75. That is 17.07 to 17.18 or 18.45 to 18.75 percent per turn of the inner loop.
+- With A = 0.512 S and C from 0.27 S to 0.39 S: S from 140 to 143.75. No spelling gives this pair, because A = 0.512 S comes from a scan without a test behind it, where C equals A.
+- With a flag behind the scan (C = 0.5 S): nothing.
+- For S = 121.1, 126.65, 126.9 and 132.7, every A from 0.30 S to S and every C from 0.10 S to A was tried, with a quarter and with 28.75 percent of the triangle block reaching the edge loop: nothing.
+- A search over all combinations of the rules above (22 shares for the inner loop, 8 and 11 estimates for the two exits of the loop over `i`, 10 for the test behind it) found only: six exits in the inner loop (form 85), two exits of 9 percent (S = 158.4, no spelling), and combinations in which the loop over `i` has a known count of 12, which retail does not have.
+
+**Conclusion.** No natural spelling of the scan reaches a window of the model. The scan can move S by 10 percent at most, and the windows start 10.5 percent above the saved forms and need a colder block behind the scan at the same time. The cause of the rest is therefore not in the scan alone.
+The model ties the triangle block (T), the entry of the edge loop (E) and its header (H) to S through the edge loop with the static bound and through the flag of the body test. Both are steering statements. With T, E and H set free and S at a natural value, the model has solutions, for example:
+S = 126.7 with E from 10.3 to 10.6, T from 41 to 42.4, A from 0.64 S to 0.69 S and C = 0.5 A; S = 132.7 with E from 12.1 to 12.4, T from 42.2 to 43.1 (T/E = 3.48, which is the body test as two nested tests), A = 0.69 S and C = 0.5 A or 0.27 A.
+These are points of a random search (11 hits in 18,000), not windows. They say where to look: at the edge loop and the body test, with the scan in a natural spelling.
+The model was built from the conflict graph of form 76 and no match has confirmed it. Its frequency predictions came true in forms 82 to 85; its statements about registers did not get a test, because the names differed each time.
+
+### The two points that are left in form 86
+
+- **`second.Y`.** It has 4 references in the triangle block. The block has 38.99 in the model and 39 in the dump, which counts 3; from 40 on it counts 4 and `second.Y` gets its register (round 54). In form 86 the triangle block is four times the entry of the edge loop, and that follows from S. S = 130 would give 40, but then the slot of `this` (48) and slot 112 are wrong in the model unless A and C move as well.
+- **The last two blocks.** Calculated from the frequencies in the dump: the block that stores the body has 1.44 (entry of the last loop) times 0.38, which is 0.54 and is rounded to 1. The block for the minimum has 0.72, also 1. Retail's order needs the first to round to 0, so the entry of that loop must be below about 1.33 (now 65 x 0.5 x 0.045 = 1.46). This is the limit of 63.4 from round 57 seen from the other side.
+  The estimate of 4.5 percent on the test of the product comes from the edge loop having two exits. With three exits it would be 3 percent and the block would have 0.37, but the entry of the edge loop would fall as well, which `second.Y` and PRE do not allow.
+  The reordering rule behind this was taken from memory of GCC's source (the key of a block is its frequency, lowered by 100 times the frequency of an incoming edge from a finished trace), not checked against a dump.
+
+### Next visit
+
+1. Do not look for the cause in the scan. Keep it in a natural spelling (`for` loops, `if (!body) break;`, the comparison through a bool) and treat S as given: 121 to 133.
+2. Look for a natural edge loop and body test that give T, E and H near the free solutions above. The open questions are the two steering statements that tie them to S: why the edge loop has an unknown count at the profile pass (the static), and the flag of the body test.
+   The findings of an earlier round name two ways to an unknown count that were not followed up on this base: the counter passed by reference to a helper, and `edge = 2` in place of the last `break`.
+3. For a new candidate, compute S, A, C, T, E and H from its profile dump first (`build/r58/r58_fq.py` prints the blocks) and run them through `freqs()` and `J2()` of `build/r57/base5.py` before judging the bytes.
+
+Inferred source in form 86: the list above. Not done: no linked run of the unit, because no form matched, and no removal tests. The source of the unit is unchanged.
