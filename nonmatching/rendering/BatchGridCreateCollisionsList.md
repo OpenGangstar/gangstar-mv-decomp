@@ -3244,3 +3244,91 @@ Those of `-form143.patch`. In `-form161.patch`: the two classes are shaped after
 ### Tools of this round
 
 `build/r72` holds the scripts of round 71 and the new ones: `as1.py` (asserts of a form with block, chain place and walk place), `replay.py` (`check DIR...`, `edit`), `replay3.py`, `replay4.py`, `replay5.py` (edits on the list of 143), `thr.py` (the six threshold names of a form), `ps.py` and `ps2.py` (creation orders on a form's real free list), the sources `f143.cpp`, `f149.cpp`, `f152.cpp`, `f160.cpp`, `f161.cpp`, the snippets `sn1.cpp` to `sn3.cpp`, and `notes.txt` with the predictions as written before each compile. The dump directories were deleted.
+
+## Round 73 (2026-12-27, r73-w3): no new attempt, 161 in total, parked
+
+Attempts 143, 149, 152 and 161 were rebuilt unchanged with dumps in `build/r73` (4840 bytes, 61 / 13; 4840, 53 / 16; 4832, 89 / 20; 4840, 69 / 15), and so were the saved forms 129, 132, 125, 116, 106 and 105 (4844, 72 / 17; 4836, 60 / 19; 4844, 83 / 25; 4840, 83 / 35; 4844, 82 / 28; 4840, 105 / 29). All ten reproduce the note, so none is an attempt. `replay.py check` and `names.py` hold on all ten ("36 consumed from the top, none below", "073 list equal: True"). No changed form was compiled: none of the six attempts was used, because the enumeration below gives no solution that a natural construct produces. One snippet that is unrelated to the function was compiled (`sn4.cpp`). `src` and `config` are unchanged, no linked run was made, and the body in `src` stays the open extra of 4840 bytes. `-form143.patch` stays the base.
+
+Read from the public GCC 4.4.0 source for this round (plain GET, no project details in the request): `tree-cfg.c` (`split_edge_bb_loc`, `gimple_split_edge`), `gimple-iterator.c` (`gimple_find_edge_insert_loc`), `tree-vrp.c` (`process_assert_insertions_for`, `find_assert_locations_1`), `domwalk.c` (`walk_dominator_tree`), `et-forest.c` (`et_set_father`), `cfghooks.c` (`split_edge`).
+
+### (1) An assert on a critical edge that leaves the outer loop: excluded
+
+What the source says:
+
+- An assert of a conditional is put on its edge (`gsi_insert_on_edge`). At the commit, `gimple_find_edge_insert_loc` puts it at the start of the destination when the destination has one predecessor and no PHI, at the end of the source when the source has one successor, and splits the edge otherwise.
+- `split_edge_bb_loc`: the new block stands behind the source when the block in front of the destination has an edge into the destination, and directly in front of the destination otherwise.
+- `split_edge` makes the new block the newest dominator son of the source, and `walk_dominator_tree` pushes the sons newest first and pops the last pushed, so a split block is walked behind all older sons of its source. The dumps agree: 193 behind 173, 191 behind 18 and 115, 190 behind 7 and 4.
+
+So a split block of an edge from the loop body to the tail is walked late, as the single-edit solutions ask. Its chain place is what fails:
+
+| exit | what retail shows | operand with a range that is used behind it | chain place of the block |
+|---|---|---|---|
+| `break`, `goto` or early way out of the body to the block of the free (0x446) or behind it | none: 0x446 has one way in (the latch test at 0x442), 0x452 has the entry guard (0x7a), the null test of the free (0x448) and the fall through, 0x470 and 0x48e have only the tests and the two `state = 0` blocks of the unmaps | would have to be the start of `merged`, a mapped pointer, `streams` or `primitives`; `i` and `count` are dead behind the loop | in 143 the block in front of the exit block 173 is block 6, which has no edge into 173, so the block would stand in front of 173: place 40. A destination of place 43 or later is a block inside the inlined `unmap` (177 to 186) or the return block |
+| the exit of a loop with the test at the end (`do ... while (++i < count)` behind a guard) | fits the listing (guard at 0x76, test at 0x440) | none: the edge is critical, but `i` and `count` are not live on it, so no assert is registered and the edge is not split | none |
+| `return` inside the body | none: one copy of the tail, no further way into 0x48e | | would stand in front of the return block (place 50), but the listing excludes it |
+
+`sn4.cpp` (a sum loop over two mapped buffers, unrelated to the function) shows both rules: with `if (m == y) break;` the edge is split and the block holds two asserts (`y == m`, `m == y`) directly behind its source, because the header falls into the exit block there; with the `do ... while` form the exit edge carries no assert and is not split. So this kind is excluded by three things: the listing (no second way into the tail), the place (40, not 43 to 50) and the liveness rule of `find_conditional_asserts`.
+
+### The four live thread PHIs are loop-closed PHIs
+
+vrp1 rewrites into loop-closed SSA first. The five names that are popped in front of the asserts (143: 1194, 1180, 746, 747, 745) are: one PHI for `j` in the block of the steering store, and four PHIs in the join behind the search in `merged` (block 7) for the values of the header of the `k` loop that are used behind the loop (`finish`, `start`, the byte size, the size; 063t still has the copies `D.12016 = D.9549` and the like behind the loop). The thread "190 --> 7" copies block 7 with all its PHIs; these copies are consumers 0 to 4. 129, 132 and 125 have no block on the break path and four names.
+
+So "three live PHIs in place of four" means three such PHIs in block 7 with the number of pops unchanged. One value fewer that leaves the `k` loop also takes one name fewer, and that sum is no solution (below). The four values are one expression each in the header and in the growth code (STLport's `size()` and `__copy_trivial`), so FRE joins them at 061t; no spelling of the search that keeps retail's index loop changes that.
+
+### (2) Pairs and triples (`build/r73/pairs.c`, a C version of `replay.py` + `names.py` + `srchc.py`)
+
+`expbase.py DIR` writes the walk order, the chain order, the pool behind `merged` with the consumed names as symbols, the zero-store run and the thresholds of a compiled form. `pairs.exe` builds the pool for a set of edits and searches all creation orders. It reproduces round 72 on 143 (the base fails one condition; every single insertion: chain place 43 to 50 only, zero-store run 3 shorter, equal or 3 longer).
+
+Edits: `I(c,p)` one more assert, freed in front of chain place c and popped in front of walk place p; `D(x)` the assert at chain place x removed; `X(q)` thread PHI q removed; `L(q)` / `Z(q)` one more live / dead thread PHI in front of q; `P(m)` m loop-closed PHIs fewer (their names go to the first asserts) or more; the zero-store run -9 to +12; the name of a pop beyond the list high or low. Insertions are limited to natural places: next to the chain neighbour in the walk (101 places).
+
+| base | singles | pairs | what the solutions are |
+|---|---|---|---|
+| 143 | 12 | 966 | `X(1..4)` alone; `D` of an assert of the entry block with `I` in the position unmap (chain 44 to 46, walk 7 to 9), or `P(1)` with that `I`; `D` of an assert of the loop body with `I` in the index unmap (chain 47 / 48, walk 13 / 14); `D` of an assert of the `k` loop (chain 4 to 7, 12) with `X(1..4)`; `I(47,13)` or `I(48,14)` with `L(20..25)` |
+| 161 | 8 | 1280 | `X(1..4)` alone (creation order `id ic ib b d c`); `D` of a body assert with `I` in the edge block of the loop head (chain 38 to 40, walk 14 to 16) or in the index unmap; two `I` (body 31 to 38 and edge block); `I` in the tail with `Z(0)` |
+| 149 (one extra scalar) | 0 | 68 | only with `P(4)` (no loop-closed PHI of the `k` loop) together with one assert of the entry block or the tail removed, one of the thread PHIs 1 to 4 removed, or `P(1)` |
+| 152 | 0 | 0 | none |
+| 129, 132 | 0 | 72 each | only `I(47,13)` or `I(48,14)` with `L(20..25)` |
+
+Triples on 143: 23.5 million pools, 63888 hits, all with one of the two creation orders of round 72 (`id ic ib d b c`, or `id ic d b c ib` with the run 3 shorter) and the run 3 shorter, equal or 3 longer. No hit has an insertion in both unmap parts, so a change of `IBuffer::unmap` itself (it is inlined twice) is no solution. Every solution on every base needs `id` created first.
+
+Constructs, with the effect on the lists:
+
+| construct | effect (m = measured from a saved form or snippet, c = calculated from the rules) | in the model |
+|---|---|---|
+| vector constructors with or without zero stores (`p`, `q`, `r`) | c: 3 names of the run per vector; 143 has 9 | the run alone: one failure at best |
+| the four sides named, as an array, or as arguments | m (146 inside 149): the pool differs only in two runs of dead virtual PHIs; the listing is that of 143. c: no named sides (test in place) removes 12 names that the header copy pass eats, so the run is eaten too | none |
+| corner comparisons through `operator==` or written out | c: the 12 result PHIs are consumers 5 to 20; written out the pool loses most of its middle | not a pair; written-out comparisons are not natural |
+| the thin quad test as a function or in place | c: the asserts of its two loops (chain 28 to 30) exist either way | none |
+| `positions` and `indices` read once or through the guard object | m (161): 50 asserts, the same classes of edits, other names; four corner comparisons worse | `X` alone again |
+| `merged` tested by a flag, a function, `goto`, or `k` tested behind the loop | c: flag and early-inlined function are one tree; `goto` has no thread and no copies (`X(0..4)`); a hoisted size has no loop-closed PHI (`X(1..4)`, `P(4)`) | none of the three, alone or with one more edit |
+| one value of the `k` loop not used behind it | c: `X(q)` with `P(1)` | none alone; a solution only with one more assert in the entry block, which no construct gives |
+| no block on the break path (129) | m: one name fewer, `P(1)` | only `I` + `L` |
+| `other` as a local in place of `quad.d` in the arms | c: three more live PHIs at the join of the arms, `d` with three names | one failure at best |
+| the transformation by reference or copy, `normal` by assignment or result, vertex count and start index as locals, the result list by reference | c: no assert, thread PHI or dead store changes (a copy of the matrix would leave code); only the SSA numbers move | cannot be calculated without a compile |
+
+No pair or triple of constructs of this list is a solution. The solutions that exist are edits for which no construct is known: one thread PHI fewer in block 7 with the pops unchanged, or one assert moved from the entry block or the loop body into one unmap part of the tail.
+
+### (3) The row `sl` / `r8` at 0x5e6
+
+All ten rebuilt forms have 471 buckets in gcse1 (132 has two insns more than the others). The table size is the insn count divided by 4 with the lowest bit set, so 473 needs 1888 insns, three more than 1885. No construct of the list above is marked: none of them adds an insn in front of gcse1 that leaves no code. What can do it without touching the lists is a conversion that lives until expand and is merged later (a monotone renumbering keeps every name comparison), but no natural place for three of them was found; `int index` (131) gave four and broke the threads. The slots 20 / 36 at 0xe66 and 52 / 20 at 0x1182 are unchanged in all rebuilt forms.
+
+### What is settled
+
+- An assert on an edge out of the loop body cannot be the late-walked tail assert of round 72: place 40 at best, and retail has no such edge.
+- The "live thread PHIs" are the loop-closed PHIs of block 7; their number follows from the values of the `k` loop's header that the growth code uses, and STLport fixes it at four.
+- The replay holds on ten forms. With it, singles, pairs and triples of edits on 143, 149, 152, 161, 129 and 132 give no solution that belongs to a natural construct. The steering store and the preset of `ic` are still needed in every form compiled.
+
+### Inferred statements
+
+Those of `-form143.patch`; nothing new is saved.
+
+### Next steps
+
+1. The model is exhausted for edits of one, two or three list entries with a known construct. A further visit should not enumerate again on these bases.
+2. Not yet covered: forms in which the quad is not one aggregate that the late scalar replacement splits (then the names of its PHIs do not come from this pool at all). No calculated form exists yet. A `k` loop whose values are joined only behind vrp1 (by dom1 or PRE, once `merged` is scalar) would have fewer loop-closed PHIs with the same final code, but it needs a load of `merged` behind the loop that FRE cannot forward at 061t; `merged` has its own virtual operand and does not escape (retail's growth code uses the saved start and byte size behind the call of `CustomAlloc`), so no such load exists.
+3. `pairs.exe BASE eval "X 4" "P 1" ...` gives the result of any set of edits on a rebuilt base in a second; use it before a compile.
+4. Unchanged open rows: `sl` / `r8` at 0x5e6, the slots 20 / 36 at 0xe66 and 52 / 20 at 0x1182, the exit copies at 0xa52 and 0xd62.
+
+### Tools of this round
+
+`build/r73` holds the scripts of round 72 and new: `pairs.c` (build with the host `gcc -O2`; `pairs BASE depth nt part nparts [lim]`, `pairs BASE eval EDIT...`, environment `LC` = the loop-closed names, `FIX` = edits added to every set, `ALLINS`, `NZALL`), `expbase.py`, `runp.sh` (16 parts in parallel), `summ.py` (classes of a result file), `sn4.cpp`, the `.base` and `.lc` files of the ten forms and the result files `p1_*.out`, `p2_*.out`, `p3_143.out`. The dump directories were deleted.
