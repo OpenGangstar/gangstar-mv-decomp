@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 67, 2026-12-26, 107 attempts in total):** not matched. Form 100 is still the base (618 different, 792 of 835 lines equal). Round 67 calculated and compiled the divisions into a late-inlined static function (forms 103 to 105): none gives the edge loop its entry, and the creation must stand in the function of the edge loop in front of a `break`. Form 106 (`-form106.patch`) joins the two last tests with `&&`, which round 61 had excluded wrongly: the record's address, slots 112, 116, 48 and 44 and the last two blocks are retail's without a steering statement; open are the scan entry (142 needed, 126.7 given) and one SSA name. See "Round 67" at the end.
+**Current state (round 68, 2026-12-26, 109 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 68 built a model of the branch prediction (`build/r68/pred.py`, exact for forms 106 and 109) and enumerated 2,558 spellings of the body scan: no natural scan gives the scan entry of the window (140 to 143.9); the natural values are 121.1, 126.7, 130.0, 132.6, 136.0 and then 164.7 and 177.0. Forms 108 and 109 (int flag in the loop conditions) confirm two rules and are far worse in bytes. The SSA name is located in the release stack, but no natural lever outside the scan moves it. See "Round 68" at the end.
+
+**State before (round 67, 2026-12-26, 107 attempts in total):** not matched. Form 100 is still the base (618 different, 792 of 835 lines equal). Round 67 calculated and compiled the divisions into a late-inlined static function (forms 103 to 105): none gives the edge loop its entry, and the creation must stand in the function of the edge loop in front of a `break`. Form 106 (`-form106.patch`) joins the two last tests with `&&`, which round 61 had excluded wrongly: the record's address, slots 112, 116, 48 and 44 and the last two blocks are retail's without a steering statement; open are the scan entry (142 needed, 126.7 given) and one SSA name. See "Round 67" at the end.
 
 **State before (round 65, 2026-12-26, 102 attempts in total):** not matched. Form 100 is still the base (618 different, 792 of 835 lines equal). Round 65 showed that no callee can be inlined late in a natural spelling, and tested the unit's empty late call instead: form 101 (`-form101.patch`, call behind the length test: `second.Y`, slots 112 and 116 and the last two blocks right, `normal` and the copy of `m_infos` wrong) and form 102 (`-form102.patch`, calls in an `else` arm of the body test and in the rarer arm of the width: slots 112 and 116 and `width` right). The conditions are now seven sums, each confirmed by a compile; `second.Y` needs the triangle block at 40, which no estimate gives together with retail's block order. See "Round 65" at the end.
 
@@ -2124,3 +2126,79 @@ Next visit:
 - Work on form 106, not on a late function. Two things are open and independent: (a) the scan entry, 142 in place of 126.7 (unchanged since round 58: the known spellings reach it only with one exit more in the inner loop); (b) one name fewer in front of `retval`'s meeting block, or a spelling of the joined test whose false ways do not meet (an early-inlined bool function for the two tests was not compiled; its result PHI would take the place of `retval`, so by itself it should not help).
 - A different scan changes the list of (b) as well (`found`'s copies), so calculate (a) first and read the release list of `dce1` of that form before touching `firstY`.
 - Do not repeat: any late bool function around the edge or a part of it (forms 103 to 105), removing `maskBits` (107), `firstY` out of a late division (105).
+
+## Round 68 (r68-w1): the scan enumerated with a predictor model, the name stack, forms 108 and later
+
+Scripts of this round are in `build/r68` (not committed): `pred.py` (a model of GCC 4.4.0's branch prediction for a small CFG: loop exits 9 percent divided by the number of exits with the floor of 2, 1/12 or 1/13 for the counted latch, 86 percent for a latch test, the skipped `continue` blocks, first match against the combined estimate, frequencies scaled to the hottest block), `scans.py` and `scans2.py` (enumerations of scan spellings over the model), `cond.py S A C [P]` (the six slot sums of `build/r67/win.py` for one point) and `free.py` (the points that satisfy all six sums). `pred.py` gives form 106's profile dump exactly (scan entry 126.7, 1440, 1375, 1313, block at 0x47c 64.8).
+
+### (1) The scan entry: no natural scan is in the window
+
+2,558 spellings were calculated (inner loop `for` or `do`, the null test in the body or in the condition, the result as a direct `goto`, a bool flag with or without `break`, an int flag, the flag in the inner and outer conditions in either order, the test behind the scan as `if (found)`, `goto` or `continue`). S is the scan entry, A the block at 0x47c:
+
+| scan | exits inner, outer | S | A / S |
+| --- | --- | --- | --- |
+| `for` over `b`, flag and `break`, flag tested in the loop over `i` | 3, 2 | 121.1 | 0.50 to 0.51 |
+| form 106 (`do`, flag and `break`, flag tested in the loop over `i`) | 3, 2 | 126.7 | 0.51 |
+| `for`, flag in both conditions (`i < count && found == 0` in one block), no `break` | 3, 1 | 130.0 | 0.50 |
+| `do`, flag and `break`, `&& !found` in the outer condition | 3, 2 | 132.6 | 0.50 |
+| `do`, int flag and `break`, `i < count && found == 0` in one block (form 109, compiled: exact) | 3, 1 | 136.0 | 0.50 |
+| `do ... while (found == 0 && ++b < 12)` without `break`, outer condition in one block (form 108, compiled; the model said 136.0, see below) | 2, 1 | 177.0 | 0.50 |
+| the same with a `break` behind the flag as well (a test that is never true at the latch) | 4, 2 | 138.7 | 0.50 |
+| a fifth exit, or four exits and the single outer exit (only with a redundant flag test) | 5 or 4, 1 | 142.2 to 143.5 | 0.50 |
+| West Coast Hustle's direct `goto nextEdge` | 3, 2 | 330.6 to 355.8 | 0.18 |
+
+A natural scan has at most three different reasons to leave the inner loop (no body, the position found, twelve bodies), so three exits; a fourth exit exists only as a second test of the flag, and the fifth is not natural in any spelling. `free.py`: the six sums have solutions only at S 142.2 with an outer entry share of 0.955 and at S 143.5 with 0.912 (T 43.5 to 49.5, A 70 to 79, C 30 to 39); with the single-block outer condition (share 0.91) S must be at least 142.86. So the window of round 67 stands, and (a) stays open: below the window the natural maximum is 136.0, and the next natural value is 164.7 (form 108's inner loop with a two-block outer condition), above it.
+
+### (2) The name
+
+Release stack of `dce1` in form 106 near the place of the corner values, top first: 435, 434 (`retval.515 = PHI <0, 0>`, the meeting block of the joined test), 73 (`found = PHI <1>`), 431 (`retval.512 = PHI <0, 0>` of the scan comparison), 530, 528, 526, 524, 522, 529, 527, 525, 523, 521, 10 (`retval.515 = PHI <1>`), 5 (`found = PHI <0, 0>`), 8, 189. PRE takes 5 names for the preheader PHIs (the names `dce2` released: 1, 673, 671, 132, 459), 57 representatives (432, the 8 names of `dse1`, 9 of `phicprop1`, then `dce1`'s), 11 names for the chain, then `first.Y` (527, PHI 525), `first.X` (523, PHI 521), `first.Z` (10, 5). With `firstY`, one name fewer in front gives Y 525/523 and X 521/10, two fewer give Y 523/521 and X 10/5; both fit retail's order (PHI of X low, PHI of Y high). Without `firstY` no small shift fits (about nine fewer are needed).
+
+Levers examined and closed by calculation:
+
+- `dse1`'s 8 dead stores: `definition.position.y/.x`, the two table pointer stores, `type = -1`, `density = 0`, `categoryBits = 1`, `vertexCount = 0`. `groupIndex = 0` is not dead because the load of `m_poolId` stands in front of its second store. A statement order that puts a load of a member between a constructor store and its second store would keep that store for `dse1` (one name fewer each), but retail's order (0x2ad196 to 0x2ad1b0: `vertexCount`, `density`, `categoryBits`, then the load of `m_poolId` and `groupIndex`) is the source order of form 106, and `width` is computed in front of the tests. No natural reordering is left there.
+- `dce2`'s 6 names (two copies of the height map pointer, the copy of the count from the copied loop header, two copies of `second.Z` from `min`/`max`, the second `edge + 1`) follow from the inlined helpers and from the loop header copy.
+- An early-return helper for either `&&` keeps the same number of threading copies.
+
+The names that a different scan changes are 73, 431 and 5 (`found`'s PHIs and the comparison's `retval`): they sit directly at the place in question, so the scan decides the shift.
+
+### Forms compiled in round 68
+
+**Form 108 (attempt 108), prediction written before the compile.** Form 106 with the scan as an int flag in both loop conditions and no `break` behind the flag, no labels (`build/r68/body108.txt`):
+
+    int found = 0;
+    for (int i = 0; i < m_infoCount && found == 0; ++i) {
+        ... do { body = info->bodies[b]; if (!body) break; if (x == ... && y == ...) found = 1; } while (found == 0 && ++b < 12);
+    }
+    if (found != 0) goto nextEdge;
+
+This is no promise of a match; it decides two model questions: whether `pred.py` holds for a new loop shape, and whether `i < m_infoCount && found == 0` becomes one block with one exit (the count is a member load). Predicted: scan entry 136.0 if the outer condition is one block (132.6 if it is two), block at 0x47c 68.0; `cond.py 136 68 35 0.91` says the slot of `this`, the count slots and `width` fail, so the result should be worse than form 106 in bytes. The names: `found` has no `PHI <1>` any more (no `break`), so one name fewer in front is possible; read with `build/r61/nm.py`.
+
+Form 108: 1,920 bytes, 1,411 different, 558 of 835 lines equal. The prediction of the scan entry was wrong (177, not 136.0); the reason is new. The outer condition is one block with one exit of 9 percent, as predicted (the member load does not prevent it). But `while (found == 0 && ++b < 12)` is not two exit tests: its right side has a side effect, so the condition goes through a bool temporary, the two tests inside get 50 percent each, and the latch's test of the temporary gets the loop branch prediction, 86 to 14, not an exit share. With the null test (4.5 percent, two exits) the loop leaves at 17.87 percent per pass. The row for this spelling in the table above is corrected by this: 177.0, and 164.7 with the two-block outer condition; a latch that is one joined condition gives 14 percent whatever the number of tests in it.
+
+**Form 109 (attempt 109), prediction written before the compile.** Form 106 with only the flag changed: `int found = 0;` in front of the loop over the records, `i < m_infoCount && found == 0` as its condition, `found = 1; break;` in the scan, `if (found != 0) goto nextEdge;` behind the loop; both labels kept so that only one thing changes (`build/r68/body109.txt`). Predicted: scan entry 136.0 (1375 x 0.09 / 0.91), block at 0x47c 68.0; three of the six sums fail (`this`, the count slots, `width`), so no match and probably more different bytes than form 106. It is compiled for the names: `found`'s PHIs change (`PHI <1>` for the break stays, the test in the loop goes), read with `nm.py`.
+
+Form 109: 1,900 bytes, 1,410 different, 419 of 835 lines equal. The prediction was exact: scan entry 136, block at 0x47c 68 (inner loop entered 1375, outer condition one block with 91 to 9). The corner values get low names in the wrong order (`first.Y` 11 with PHI 9, `first.X` 192 with PHI 195, `first.Z` 248 with PHI 247; PRE creates 61 representatives, not 57), and the frame and block order are far from retail, as the three failing sums said. An int flag in the outer condition is therefore not retail's scan.
+
+### State at the end of round 68
+
+| form | change against form 106 | bytes | different | lines equal of 835 | scan entry, 0x47c | kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| 108 | int flag in both loop conditions, no `break` behind the flag, no labels | 1,920 | 1,411 | 558 | 177, 88 | source `build/r68/body108.txt` |
+| 109 | int flag, `break` kept, flag in the outer condition, both labels | 1,900 | 1,410 | 419 | 136, 68 | source `build/r68/body109.txt` |
+
+Form 100 stays the best by bytes and form 106 the base for the frequencies; no new patch. The unit source was not changed. Attempts: 2 in this visit (108 and 109), 109 in total. The dumps of both forms were deleted; `build/r41/r106` is kept.
+
+Inferred in forms 108 and 109, marked in the sources: the int flag `found` in the loop conditions (both forms are rejected, so nothing of them goes into a patch).
+
+Settled in this round:
+
+1. **`a && b` in a loop condition is one block with one exit when `b` compares a local int with a constant, also when `a` loads a member** (`i < m_infoCount && found == 0`: 91 to 9, forms 108 and 109).
+2. **A latch condition whose right side has a side effect (`found == 0 && ++b < 12`) is no pair of exits.** It goes through a bool temporary; the tests inside get 50 percent and the latch gets the loop branch prediction (86 to 14), and the counted-loop prediction (1/12) is lost (form 108). A single joined latch gives the inner loop a leave rate of 14 percent, with a null `break` in front 17.87.
+3. **The scan entry of the window is not reachable by a natural scan** (table in (1)): the natural values jump from 136.0 to 164.7. Values in the window need a fourth exit edge of the inner loop together with the one-block outer condition (142.2) or a fifth exit; the only fourth exit found is a second test of the flag, which is never true where it stands.
+4. **`dse1`'s dead stores cannot be changed by a natural statement order** (retail's store order at 0x2ad196 to 0x2ad1b0 is form 106's source order).
+
+Next visit:
+
+- The scan is closed as the cause of the entry: do not enumerate scan spellings again (rounds 58 and 68 agree, now with an exact model). If the window of round 67 is right, the missing factor is not in the scan's exits. Check the window itself: the six sums assume the joined last tests and form 106's blocks in front of the scan; `free.py` shows which sums bind (the slot of `this` and the count slots need S; `width` needs A). A different natural spelling of what stands between the edge `switch` and the scan (the `continue` tests of the two arms, 72 percent each into the scan entry) changes S without touching the scan: S is the scan entry, and its predecessors are the two arms. That side was not enumerated in this visit.
+- For the name: the three names that the scan owns (`found = PHI <1>`, the comparison's `retval`, `found = PHI <0, 0>`) sit at the place in question; any change of the scan moves them, so fix the frequencies first.
+- Do not repeat: an int flag in the loop conditions (108, 109), a joined latch condition (108), a reordering of the shape's fields.
