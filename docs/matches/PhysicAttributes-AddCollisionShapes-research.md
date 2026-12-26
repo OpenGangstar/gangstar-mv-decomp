@@ -1,6 +1,46 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 76, 2026-12-27, 124 attempts in total):** not matched. Form 100 is still the best by bytes (618 different); **form 124 (`-form124.patch`, 650 different) is the best by lines, 821 of 835 equal**, and every one of its 14 lines is explained. Round 76 listed the references of `edge` and `pointA$x` (all real, nothing to move), found that the operand order of the width came from the `if`/`else` of form 102 (form 123, a conditional expression, 33 lines), that the three values of low frequency follow from `info` at 4 (form 124, a folded pointer test in place of the empty call, 7 lines), that out-of-SSA works its coalesce list from the lowest cost up so that retail needs equal edges into the join, and that `firstY` is not retail's source (retail's latch has the PRE order X, Y, Z). Left: `first.Z` in front of `third.Y` in a tie that the pseudo number decides (9 lines), and the latch (5 lines, which shift the bytes). See "Round 76" at the end.
+## Update 2026-12-27: matched (r78-w2, attempt 127)
+
+The function is exact in the linked `tu-physic-attributes` unit (1,884 bytes), and all other selected symbols of the unit stay exact. Two attempts were used in this visit (forms 126 and 127), 127 in total.
+
+Form 127 is form 124 with three changes:
+
+| Change | What it decides |
+|---|---|
+| The vertices are converted in the caller from a `const short*`, with `first.set(a[0] * 4, a[1] * 4, vertexHeight(a))`; only the height goes through a small inline function | The variable of `first.Z` is younger than that of `third.Y`, and those of `first.Y` and `first.X` are older. That is retail's order of the stack slots 24, 28, 36 and 44 |
+| No steering local `firstY` | PRE inserts X, Y, Z in the latch of the edge loop, as in retail (0x404 to 0x410) |
+| `definition.position` is written from `pointA` again instead of from `position` | Two more SSA names are free in front of PRE, so the PHI of `first.X` gets a low name and that of `first.Y` a high one |
+
+Why form 125 failed with the same variable order: the reference to the packed vertex gave PRE 18 more representatives, and the inlined constructor left a label that split the block of each vertex. A pointer from a `reinterpret_cast` and a `set` member have neither effect. The wrong registers of form 125 came from the names of `first`, not from the early inlining of the vertex code.
+
+**Inferred source.** Each statement was removed or replaced alone in the matched form and the object compared with retail (`build/r78/rem.py`, not committed; no attempts):
+
+| Inferred | Without it: size, different bytes |
+|---|---|
+| second test `if (!m_body) continue;` in the arm of the body (steering) | 1884, 1141 |
+| pointer `record` with the test `record &&` (steering) | 1884, 31 |
+| empty `trace` call at the neighbour test of edge 0 | 1884, 1130 |
+| empty `trace` call at the neighbour test of edge 1 | 1884, 944 |
+| empty `trace` call in the arm of the single record | 1888, 148 |
+| `bodyVelocity` | 1884, 2 |
+| `cornerShorts` (unsigned sum) | 1884, 916 |
+| `vertexHeight` | 1884, 9 |
+| `definition.position` written from `pointA` again (`position` is form 126) | 1884, 1131 |
+| label `nextBody` (steering) | 1884, 8 |
+| label `nextInfo` (steering) | 1888, 643 |
+| temporary `x` of the quarter turn | 1884, 8 |
+| `infos` read in front of the quarter turn | 1872, 791 |
+| `do ... while` over the bodies instead of `for` | 1884, 11 |
+| flag `found` instead of a `goto` out of the inner loop | 1892, 935 |
+| `default:` instead of `case 0:` | 1872, 1377 |
+
+About 40 combinations of two to eight removals were tried as well; none is exact. The nearest is a plain `for` over the bodies together with no `record` (6 bytes different). `GetPosition()` in place of `GetXForm().position` gives the same bytes, so retail does not show which one it was.
+These statements reproduce retail's bytes. They are not evidence of the original wording.
+
+The research history follows. Paths of patches in it refer to the former directory `nonmatching/characters/PhysicAttributes-AddCollisionShapes-002acae9`, which is in the Git history.
+
+**State after round 76 (2026-12-27, 124 attempts in total):** not matched. Form 100 is still the best by bytes (618 different); **form 124 (`-form124.patch`, 650 different) is the best by lines, 821 of 835 equal**, and every one of its 14 lines is explained. Round 76 listed the references of `edge` and `pointA$x` (all real, nothing to move), found that the operand order of the width came from the `if`/`else` of form 102 (form 123, a conditional expression, 33 lines), that the three values of low frequency follow from `info` at 4 (form 124, a folded pointer test in place of the empty call, 7 lines), that out-of-SSA works its coalesce list from the lowest cost up so that retail needs equal edges into the join, and that `firstY` is not retail's source (retail's latch has the PRE order X, Y, Z). Left: `first.Z` in front of `third.Y` in a tie that the pseudo number decides (9 lines), and the latch (5 lines, which shift the bytes). See "Round 76" at the end.
 
 **State before (round 75, 2026-12-27, 122 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal). Round 75 added pointer tests that `vrp1` folds without code as places of the enumeration: the mechanism works here (forms 121 and 122: no code, the guarded block keeps 85 percent, all 26 slot sums as calculated). Form 122 (`-form122.patch`, 651 different, 781 lines) has `second.Y`, every slot from sp+32 on and the last two blocks right; it shows one condition no model held before: `edge` must weigh more than `pointA$x` when IRA shares the slots 24 and 28, and no row of real constructs meets it with the rest. See "Round 75" at the end.
 
@@ -3073,3 +3113,38 @@ Attempts: 1 this visit (form 125), 125 in total. Snippets that hold nothing of t
 1. (A) is a question of classes, now measured: the order needed (`first.Z`, `third.Y`, `first.Y`, `first.X`) appears as soon as the heights are converted one inlining level deeper than X and Y, but the vertex code must not reach the early passes. Open: a height that becomes a variable of a late pass (PRE, phiprop or out-of-SSA give the youngest variables), for example through a second partition of its root, with the helper unchanged.
 2. (B) without `firstY`: the count of names in front of `first.X` must rise by 4 or 5. Helpers give only 0, 10 or 18. The names that could give 4 or 5 are those of the scan and of the temporaries of the triangle block released by `dce1`; list the scan spellings of `build/r73/scans3.py` by the number of names `dce1` releases (the dumps of the forms already compiled suffice, no new compile) before spending an attempt.
 3. Do not repeat: vertices by reference with all conversions in the caller (form 125).
+
+## Round 78 (r78-w2): block divisions, and the vertices converted in the caller through a pointer
+
+Form 124 and form 125 were rebuilt unchanged with `-fdump-tree-pre-details` (`build/r41/r124d`, `r125d`; no attempts). Scripts: `build/r78`.
+
+### (1) Division of the triangle block (`build/r78/divs.py`, `divs2.py`)
+
+`divs.py` holds every reference of the nine values and the differences at retail's offsets and gives the slots by first fit over (sum, pseudo number) behind the sets of `pointA$x` (24), `edge` (28), `pointA$y` (36) and the copy of `m_infos` (44). Every weight from 1 to 4 for each part was tried.
+- One division point: no hit, at any of the 21 places. The coordinator's idea does not hold with one point.
+- Two points: 213 hits over all places. At statement boundaries every hit needs one point **inside an argument list**: between the conversions of Y and Z of the first vertex, or between the Y and the Z component of the cross product. The same holds for every hit with three and four points at such boundaries.
+- Reason: X, Y and Z of one vertex have their references in the same statements, so a point between statements gives them the same sum, and the pseudo number decides again (`first.Z`, then `first.Y`, which then takes slot 28). A folded test cannot stand inside an argument list, so sums are closed for (A). The order of the variables has to give it.
+
+### Form 125 read again
+
+- Its triangle registers (round 77, reason 1) are the picture of forms 91, 97 and 118, which also have both PHIs of `first.X` and `first.Y` high. So they need not come from the inlining class of the address code.
+- The block of each vertex is split by the label of the inlined constructor (`<L73>`), which the late helpers do not leave; that alone moves the three stores (0x10a). `first.set(x, y, z)` leaves no label (snippet `build/r78/sn3.cpp`, no attempt).
+- The 18 more representatives come from the reference. With `const short*` from a `reinterpret_cast` the snippet has none (35 against 53) and the same order of the variables: `third.Z`, `second.Z`, `first.Z`, then `third.Y` ... `first.Y`, `first.X`.
+
+### Prediction for form 126 (written before the compile)
+
+Form 126 is form 124 with the three vertices as `const short* const a = cornerShorts(...); first.set(a[0] * 4, a[1] * 4, vertexHeight(a));` (`vertexHeight` and the address helpers are small inline functions), and without the steering local `firstY` (source `build/r41/r126.cpp`). It is not form 125: no reference, no constructor, no representatives through the PHI of `corner`.
+Profile as form 124. Variables in the order `first.Z`, `third.Y`, `first.Y`, `first.X`: slots 24 and 28 of the triangle block as retail if `pointA$x` and `edge` keep theirs. PRE: 57 representatives and the order X, Y, Z. The names are not calculable (the three temporaries of the assignments are gone, and early names do not reach the free list); in form 125's list X would need place 76 or 77 for its load. I expect the names wrong at first; the dump gives the list from which the count is made.
+
+### Form 126 (attempt 126) and the prediction for form 127
+
+Form 126: 1,884 bytes, 1,131 different, 653 of 835 lines equal; block frequencies and block count are form 124's (no label at the vertices). As calculated: 57 representatives, PRE's order X, Y, Z without `firstY`. The names are wrong, but close:
+- `first.X` 484 with PHI 486, `first.Y` 488 with PHI 489; the loads of `second.X` and `second.Y` are 382 and 385, so both PHIs are high.
+- The list from the place of the index chain on: 309, 308, 326, 328, 329, 332, 333, 335, 336, 338, 339 (11 names of the chain), 484, 486, 488, 489, 492, 494, 496, ... The low names end at 339, directly in front of `first.X`. **Two names more on top of the list give X a low PHI and Y a high one** (X 336/338, Y 339/484). Three give X 335/336 and Y 338/339, both low.
+
+Form 127 is form 126 with the position of the body written from the point again, as West Coast Hustle's source has it: `definition.position.x = pointA.x / 100.0f; definition.position.y = pointA.y / 100.0f;` in place of `definition.position = position;` (source `build/r41/r127.cpp`). Round 63 read that this pair releases two names on top (`dce2`), and the table of round 62 has no difference in code for it.
+Prediction: `first.X` 336 with PHI 338, `first.Y` 339 with PHI 484; then the latch has the order X, Y, Z and loads the address of `first` twice (0x404 to 0x410), the triangle loop has retail's registers, and slots 24 and 28 of the triangle block follow from the variable order. The profile stays.
+
+### Form 127 (attempt 127): exact
+
+1,884 bytes, 0 different, 835 of 835 lines equal. The list has the two names more: `first.X` 342 with PHI 343, `first.Y` 488 with PHI 490 (the loads of `second` moved by four as well). Everything that round 76 had left follows: the latch (0x404 to 0x410) and slots 24 and 28 of the triangle block. See the update at the top.

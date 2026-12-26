@@ -82,6 +82,7 @@ public:
         Z = other.Z;
         return *this;
     }
+    vector3d<T>& set(T x, T y, T z) { X = x; Y = y; Z = z; return *this; }
     vector3d<T> operator-(const vector3d<T>& other) const
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
@@ -695,6 +696,36 @@ struct b2XForm {
     b2Mat22 R;
 };
 
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        massData.center.Set(0.0f, 0.0f);
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position = b2Vec2(0.0f, 0.0f);
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;
+    void* userData;                 // +16
+    b2Vec2 position;                // +20
+    float angle, linearDamping, angularDamping;
+    bool allowSleep, isSleeping, fixedRotation, isBullet;
+};
+
+struct b2ShapeDef;
 struct b2Joint;
 struct b2ContactResult;
 
@@ -718,6 +749,7 @@ public:
     const b2XForm& GetXForm() const { return xf; }
     const b2Vec2& GetPosition() const { return xf.position; }
     b2Vec2 GetLinearVelocity() const { return linearVelocity; }
+    b2Shape* CreateShape(b2ShapeDef* def);
     void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
     b2Shape* GetShapeList() const { return shapeList; }
     float GetMass() const { return mass; }
@@ -737,6 +769,41 @@ struct b2FilterData {
     unsigned short categoryBits;
     unsigned short maskBits;
     short groupIndex;
+};
+
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = -1;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    virtual void keyFunction();     // placeholder, defined elsewhere
+    int type;                       // +4, b2ShapeType stored as a word
+    void* userData;                 // +8
+    float friction;                 // +12
+    float restitution;              // +16
+    float density;                  // +20
+    bool isSensor;                  // +24
+    b2FilterData filter;            // +26
+};
+
+struct b2PolygonDef : public b2ShapeDef {
+    b2PolygonDef()
+    {
+        type = 1;
+        vertexCount = 0;
+    }
+    virtual void keyFunction();     // placeholder, defined elsewhere
+    b2Vec2 vertices[4];             // +32
+    int vertexCount;                // +64
 };
 
 class b2Shape {
@@ -803,6 +870,7 @@ class b2World {
 public:
     b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
     ~b2World();
+    b2Body* CreateBody(const b2BodyDef* def);
     void SetContactListener(b2ContactListener* listener);
     void SetContactFilter(b2ContactFilter* filter);
     void SetDestructionListener(b2DestructionListener* listener);
@@ -1321,6 +1389,8 @@ private:
 // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
 // a flat ground piece), the four corner heights and the batch segment it came from.
 struct Box2DUserInfo {
+    Box2DUserInfo(LevelObject* owner, float minimum, float maximum, float unknown12,
+                  float unknown16, bool unknown20, void* segmentIndex, float third, float fourth);
     ~Box2DUserInfo();
     static void Free(void* pointer);
     static void operator delete(void* pointer) { Free(pointer); }
@@ -1769,7 +1839,7 @@ public:
     static void UpdateManagedBroadPhase();
     static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
     void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
-    void AddCollisionShapes(int index, unsigned short neighbor);
+    void AddCollisionShapes(int slot, unsigned short vertex);
     AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                 int* index);
     static void CleanWorld();
@@ -4444,6 +4514,179 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
             info.active = true;
             info.position = position;
             return;
+        }
+    }
+}
+
+static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
+static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
+
+// The packed vertex behind an index of a region. This helper and the two below are inferred: the unsigned sum gives
+// retail's operand order (triangle + corner) for the first vertex, and the height read through its own accessor gives
+// retail's stack slots.
+static inline const short* vertexShorts(int region, int index)
+{
+    return reinterpret_cast<const short*>(
+        &PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]);
+}
+
+static inline const short* cornerShorts(int region, unsigned short surface, int corner)
+{
+    return vertexShorts(region, static_cast<unsigned int>(surface) + corner);
+}
+
+static inline float vertexHeight(const short* vertex) { return vertex[2]; }
+
+// Inferred: the velocity of a body by value. It keeps the normal in front of x in the first product, as in retail.
+static inline b2Vec2 bodyVelocity(const b2Body& body)
+{
+    const b2Vec2 velocity = body.GetLinearVelocity();
+    return b2Vec2(velocity.x, velocity.y);
+}
+
+// Adds a wall polygon for the cliff edges that meet in `vertex` and face the body of `slot`.
+void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
+{
+    const int count = s_cliffVertexKeyMap[vertex * 2 + 1];
+    const int start = s_cliffVertexKeyMap[vertex * 2];
+    if (count == 0)
+        return;
+    vector3df first, second, third, direction;
+    b2Vec2 pointA, pointB;
+
+    for (int t = 0; t < count; ++t) {
+        const unsigned short triangle = s_cliffTriMap[start + t];
+        if (triangle == 0xffff)
+            continue;
+
+        int corner = 0;
+        for (; corner < 3; ++corner) {
+            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle + corner] == vertex)
+                break;
+        }
+
+        const short* const a = cornerShorts(MATERIAL_TYPE_CLIFF, triangle, corner);
+        first.set(a[0] * 4, a[1] * 4, vertexHeight(a));
+        const short* const b = vertexShorts(MATERIAL_TYPE_CLIFF, triangle + (corner + 1) % 3);
+        second.set(b[0] * 4, b[1] * 4, vertexHeight(b));
+        const short* const c = vertexShorts(MATERIAL_TYPE_CLIFF, triangle + (corner + 2) % 3);
+        third.set(c[0] * 4, c[1] * 4, vertexHeight(c));
+        const vector3df edge1 = first - second;
+        const vector3df edge2 = third - second;
+        const vector3df normal = edge2.crossProduct(edge1).normalize();
+        // Inferred: the record kept in a pointer, for the test of it at the length test below.
+        PhysicInfo* const record = &m_infos[slot];
+        if (normal.dotProduct(record->lastPosition - first) < 0.0f)
+            continue;
+        if (m_body) {
+            // Inferred and steering: a second test of m_body. GCC folds it without code, but only after it has lowered
+            // the estimated frequency of the code behind it.
+            if (!m_body)
+                continue;
+            if (normal.dotProduct(vector3df(bodyVelocity(*m_body).x, bodyVelocity(*m_body).y, 0.0f)) > 0.0f)
+                continue;
+        }
+
+        for (int edge = 0; edge < 2; ++edge) {
+            switch (edge) {
+            default:
+                pointB = b2Vec2(first.X, first.Y);
+                direction = first - second;
+                pointA = b2Vec2(second.X, second.Y);
+                if (MATERIAL_TYPE_CLIFF
+                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][corner][static_cast<unsigned short>(triangle / 3)]) >> 13) {
+                    // Inferred: the unit's empty trace call. It leaves no code and makes the rejected edge less likely.
+                    trace(PhysicTrace<int>::event);
+                    continue;
+                }
+                break;
+            case 1:
+                direction = third - first;
+                pointA = b2Vec2(first.X, first.Y);
+                pointB = b2Vec2(third.X, third.Y);
+                if (MATERIAL_TYPE_CLIFF
+                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][(corner + 2) % 3][static_cast<unsigned short>(triangle / 3)]) >> 13) {
+                    // Inferred: the unit's empty trace call. It leaves no code and makes the rejected edge less likely.
+                    trace(PhysicTrace<int>::event);
+                    continue;
+                }
+                break;
+            }
+
+            const b2Vec2 position(pointA.x / 100.0f, pointA.y / 100.0f);
+            for (int i = 0; i < m_infoCount; ++i) {
+                const PhysicInfo* const info = &m_infos[i];
+                bool found = false;
+                int b = 0;
+                do {
+                    const b2Body* body = info->bodies[b];
+                    if (!body)
+                        break;
+                    if (position.x == body->GetXForm().position.x
+                        && position.y == body->GetXForm().position.y) {
+                        found = true;
+                        break;
+                    }
+                // Inferred and steering: an unused label. It keeps the loop latch a block of its own, which gives
+                // retail's registers for the body and its offset. Retail's code does not show it.
+                nextBody:;
+                } while (++b < 12);
+                if (found)
+                    goto nextEdge;
+            // Inferred and steering: an unused label. It keeps the block that counts `i` apart, with its own frequency.
+            nextInfo:;
+            }
+
+            {
+                PhysicInfo* const infos = m_infos;
+                // A temporary for the quarter turn. It loads X before Y, as in retail (0x47e).
+                const float x = direction.X;
+                direction = vector3df(-direction.Y, x, 0.0f);
+                direction.normalize();
+                const b2Vec2 delta(pointB.x - pointA.x, pointB.y - pointA.y);
+                // Inferred: the empty trace call in the arm of the single record, as at the neighbour tests.
+                const float width = m_infoCount > 1 ? 300.0f : (trace(PhysicTrace<int>::event), 200.0f);
+                // Inferred and steering: GCC folds the test of `record`, which leaves no code.
+                if (record && (delta.x * delta.x + delta.y * delta.y) / 10000.0f > 0.0004f) {
+                    PhysicInfo& info = infos[slot];
+                    if (normal.dotProduct(direction) > 0.0f) {
+                        b2BodyDef definition;
+                        // Written from the point again, as in West Coast Hustle's iPad version; `position` gives other registers.
+                        definition.position.x = pointA.x / 100.0f;
+                        definition.position.y = pointA.y / 100.0f;
+                        const float minimum = minReference(minReference(second.Z, first.Z), third.Z);
+                        const float maximum = maxReference(third.Z, maxReference(first.Z, second.Z));
+                        definition.userData = new (PHYSIC_ATTRIBUTES_FILE, 3508, 0)
+                            Box2DUserInfo(0, minimum, maximum, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f);
+                        b2Body* const created = s_world->CreateBody(&definition);
+
+                        b2PolygonDef shape;
+                        shape.vertices[0].x = 0.0f;
+                        shape.vertices[0].y = 0.0f;
+                        shape.vertices[1].x = width * -direction.X / 100.0f;
+                        shape.vertices[1].y = width * -direction.Y / 100.0f;
+                        shape.vertices[2].x = (delta.x - width * direction.X) / 100.0f;
+                        shape.vertices[2].y = (delta.y - width * direction.Y) / 100.0f;
+                        shape.vertices[3].x = delta.x / 100.0f;
+                        shape.vertices[3].y = delta.y / 100.0f;
+                        shape.vertexCount = 4;
+                        shape.density = 1.0f;
+                        shape.filter.categoryBits = 0;
+                        shape.filter.maskBits = 0xffff;
+                        shape.filter.groupIndex = m_poolId + 1;
+                        created->CreateShape(&shape);
+
+                        for (int b = 0; b < 12; ++b) {
+                            if (!info.bodies[b]) {
+                                info.bodies[b] = created;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        nextEdge:;
         }
     }
 }
