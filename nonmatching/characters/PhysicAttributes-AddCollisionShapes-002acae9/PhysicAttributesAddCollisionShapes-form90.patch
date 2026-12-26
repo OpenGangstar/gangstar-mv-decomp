@@ -1,0 +1,292 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index d448513a..f49cd742 100644
+--- a/src/game/world/PhysicAttributes.cpp
++++ b/src/game/world/PhysicAttributes.cpp
+@@ -695,6 +695,36 @@ struct b2XForm {
+     b2Mat22 R;
+ };
+ 
++struct b2MassData {
++    float mass;
++    b2Vec2 center;
++    float I;
++};
++
++struct b2BodyDef {
++    b2BodyDef()
++    {
++        massData.center.Set(0.0f, 0.0f);
++        massData.mass = 0.0f;
++        massData.I = 0.0f;
++        userData = 0;
++        position = b2Vec2(0.0f, 0.0f);
++        angle = 0.0f;
++        linearDamping = 0.0f;
++        angularDamping = 0.0f;
++        allowSleep = true;
++        isSleeping = false;
++        fixedRotation = false;
++        isBullet = false;
++    }
++    b2MassData massData;
++    void* userData;                 // +16
++    b2Vec2 position;                // +20
++    float angle, linearDamping, angularDamping;
++    bool allowSleep, isSleeping, fixedRotation, isBullet;
++};
++
++struct b2ShapeDef;
+ struct b2Joint;
+ struct b2ContactResult;
+ 
+@@ -718,6 +748,7 @@ public:
+     const b2XForm& GetXForm() const { return xf; }
+     const b2Vec2& GetPosition() const { return xf.position; }
+     b2Vec2 GetLinearVelocity() const { return linearVelocity; }
++    b2Shape* CreateShape(b2ShapeDef* def);
+     void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
+     b2Shape* GetShapeList() const { return shapeList; }
+     float GetMass() const { return mass; }
+@@ -739,6 +770,41 @@ struct b2FilterData {
+     short groupIndex;
+ };
+ 
++struct b2ShapeDef {
++    b2ShapeDef()
++    {
++        type = -1;
++        userData = 0;
++        friction = 0.2f;
++        restitution = 0.0f;
++        density = 0.0f;
++        filter.categoryBits = 0x0001;
++        filter.maskBits = 0xFFFF;
++        filter.groupIndex = 0;
++        isSensor = false;
++    }
++    virtual ~b2ShapeDef() {}
++    virtual void keyFunction();     // placeholder, defined elsewhere
++    int type;                       // +4, b2ShapeType stored as a word
++    void* userData;                 // +8
++    float friction;                 // +12
++    float restitution;              // +16
++    float density;                  // +20
++    bool isSensor;                  // +24
++    b2FilterData filter;            // +26
++};
++
++struct b2PolygonDef : public b2ShapeDef {
++    b2PolygonDef()
++    {
++        type = 1;
++        vertexCount = 0;
++    }
++    virtual void keyFunction();     // placeholder, defined elsewhere
++    b2Vec2 vertices[4];             // +32
++    int vertexCount;                // +64
++};
++
+ class b2Shape {
+ public:
+     virtual bool TestPoint(const b2XForm& xf, const b2Vec2& p) const;
+@@ -803,6 +869,7 @@ class b2World {
+ public:
+     b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
+     ~b2World();
++    b2Body* CreateBody(const b2BodyDef* def);
+     void SetContactListener(b2ContactListener* listener);
+     void SetContactFilter(b2ContactFilter* filter);
+     void SetDestructionListener(b2DestructionListener* listener);
+@@ -1321,6 +1388,8 @@ private:
+ // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
+ // a flat ground piece), the four corner heights and the batch segment it came from.
+ struct Box2DUserInfo {
++    Box2DUserInfo(LevelObject* owner, float minimum, float maximum, float unknown12,
++                  float unknown16, bool unknown20, void* segmentIndex, float third, float fourth);
+     ~Box2DUserInfo();
+     static void Free(void* pointer);
+     static void operator delete(void* pointer) { Free(pointer); }
+@@ -1769,7 +1838,7 @@ public:
+     static void UpdateManagedBroadPhase();
+     static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
+     void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
+-    void AddCollisionShapes(int index, unsigned short neighbor);
++    void AddCollisionShapes(int slot, unsigned short vertex);
+     AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
+                                 int* index);
+     static void CleanWorld();
+@@ -4448,6 +4517,174 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+     }
+ }
+ 
++static inline const float& minReference(const float& a, const float& b) { return a < b ? a : b; }
++static inline const float& maxReference(const float& a, const float& b) { return a < b ? b : a; }
++
++// Position of one corner of a cliff triangle. The helper and its name are inferred: a corner converted
++// inside an inlined function gives retail's operand order (triangle + corner) for the first vertex.
++static inline vector3df cornerPosition(int region, unsigned short surface, int corner)
++{
++    return packedVertex(region, static_cast<unsigned int>(surface) + corner);
++}
++
++// Inferred: the number of cliff edges at a vertex as a variable that is never written. GCC knows its value only
++// after the branch estimates, which gives retail's frequencies in the edge loop.
++static int s_cliffEdgeCount = 2;
++
++// Inferred: the velocity of a body by value. Read through this function, x stands behind the normal in the first product,
++// as in retail (GCC puts the value that it numbered first in front).
++static inline b2Vec2 bodyVelocity(const b2Body& body)
++{
++    const b2Vec2 velocity = body.GetLinearVelocity();
++    return b2Vec2(velocity.x, velocity.y);
++}
++
++// Adds a wall polygon for the cliff edges that meet in `vertex` and face the body of `slot`.
++void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
++{
++    const int count = s_cliffVertexKeyMap[vertex * 2 + 1];
++    const int start = s_cliffVertexKeyMap[vertex * 2];
++    if (count == 0)
++        return;
++    vector3df first, second, third, direction;
++    b2Vec2 pointA, pointB;
++
++    for (int t = 0; t < count; ++t) {
++        if (s_cliffTriMap[start + t] == 0xffff)
++            continue;
++        const unsigned short triangle = s_cliffTriMap[start + t];
++
++        int corner = 0;
++        do {
++            // Inferred: a local for the index gives retail's operand order in the two remainder sums below.
++            const int index = triangle + corner;
++            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][index] == vertex)
++                break;
++        } while (++corner < 3);
++
++        first = cornerPosition(MATERIAL_TYPE_CLIFF, triangle, corner);
++        second = packedVertex(MATERIAL_TYPE_CLIFF, (corner + 1) % 3 + triangle);
++        const int last = (corner + 2) % 3;
++        third = packedVertex(MATERIAL_TYPE_CLIFF, last + triangle);
++        const vector3df edge1 = first - second;
++        const vector3df edge2 = third - second;
++        const vector3df normal = edge2.crossProduct(edge1).normalize();
++        if (normal.dotProduct(m_infos[slot].lastPosition - first) < 0.0f)
++            continue;
++        // Inferred: the joined condition sets a flag that is tested afterwards. GCC tests it at 50 percent, which gives
++        // retail's stack slots, and keeps the entry of the edge loop in its place; two nested tests do not.
++        bool movesAway = false;
++        if (m_body && normal.dotProduct(vector3df(bodyVelocity(*m_body).x, bodyVelocity(*m_body).y, 0.0f)) > 0.0f)
++            movesAway = true;
++        if (movesAway)
++            continue;
++
++        const unsigned short face = triangle / 3;
++        for (int edge = 0; edge < s_cliffEdgeCount; ++edge) {
++            switch (edge) {
++            default:
++                pointB = b2Vec2(first.X, first.Y);
++                direction = first - second;
++                pointA = b2Vec2(second.X, second.Y);
++                if (MATERIAL_TYPE_CLIFF
++                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][corner][face]) >> 13)
++                    continue;
++                break;
++            case 1:
++                direction = third - first;
++                pointA = b2Vec2(first.X, first.Y);
++                pointB = b2Vec2(third.X, third.Y);
++                if (MATERIAL_TYPE_CLIFF
++                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][last][face]) >> 13)
++                    continue;
++                break;
++            }
++
++            const b2Vec2 position(pointA.x / 100.0f, pointA.y / 100.0f);
++            // Inferred: a count in place of a flag. The test behind the loop then has an estimate of 73 percent and leaves no code.
++            int found = 0;
++            for (int i = 0; i < m_infoCount; ++i) {
++                const PhysicInfo* const info = &m_infos[i];
++                int b = 0;
++                do {
++                    const b2Body* body = info->bodies[b];
++                    if (!body)
++                        break;
++                    // Steering, test of the frequency model only: three conditions that are never true and leave no code. They
++                    // raise the number of exits of this loop to six.
++                    if (b < 0)
++                        break;
++                    if (b < -1)
++                        break;
++                    if (!body)
++                        break;
++                    if (position.x == body->GetXForm().position.x
++                        && position.y == body->GetXForm().position.y) {
++                        found = 1;
++                        break;
++                    }
++                // Inferred and steering: an unused label. It keeps the loop latch a block of its own, which gives
++                // retail's registers for the body and its offset. Retail's code does not show it.
++                nextBody:;
++                } while (++b < 12);
++                if (found > 0)
++                    break;
++            // Inferred and steering: an unused label. It keeps the block that counts `i` apart, with its own frequency.
++            nextInfo:;
++            }
++            if (found > 0)
++                continue;
++
++            {
++            PhysicInfo* const infos = m_infos;
++            // Inferred: a local for X. It loads X before Y as in retail.
++            const float x = direction.X;
++            direction = vector3df(-direction.Y, x, 0.0f);
++            direction.normalize();
++            const float deltaX = pointB.x - pointA.x;
++            const float deltaY = pointB.y - pointA.y;
++            const float width = m_infoCount > 1 ? 300.0f : 200.0f;
++            if ((deltaX * deltaX + deltaY * deltaY) / 10000.0f > 0.0004f) {
++                PhysicInfo& info = infos[slot];
++                if (normal.dotProduct(direction) > 0.0f) {
++
++                    b2BodyDef definition;
++                    // Steering, test of the name count only: X is divided again, Y is taken from `position`.
++                    definition.position = b2Vec2(pointA.x / 100.0f, position.y);
++                    const float minimum = minReference(minReference(second.Z, first.Z), third.Z);
++                    const float maximum = maxReference(third.Z, maxReference(first.Z, second.Z));
++                    definition.userData = new (PHYSIC_ATTRIBUTES_FILE, 3508, 0)
++                        Box2DUserInfo(0, minimum, maximum, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f);
++                    b2Body* const created = s_world->CreateBody(&definition);
++
++                    b2PolygonDef shape;
++                    shape.vertices[0].Set(0.0f, 0.0f);
++                    shape.vertices[1].x = width * -direction.X / 100.0f;
++                    shape.vertices[1].y = width * -direction.Y / 100.0f;
++                    shape.vertices[2].Set((deltaX - width * direction.X) / 100.0f,
++                                               (deltaY - width * direction.Y) / 100.0f);
++                    shape.vertices[3].Set(deltaX / 100.0f, deltaY / 100.0f);
++                    shape.vertexCount = 4;
++                    shape.density = 1.0f;
++                    shape.filter.categoryBits = 0;
++                    shape.filter.maskBits = 0xffff;
++                    shape.filter.groupIndex = m_poolId + 1;
++                    created->CreateShape(&shape);
++
++                    for (int b = 0; b < 12; ++b) {
++                        if (!info.bodies[b]) {
++                            info.bodies[b] = created;
++                            break;
++                        }
++                    }
++                    break;
++                }
++            }
++            }
++        }
++    }
++}
++
+ // Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
+ // overlapping triangle that contains or is cut by the way from the last position. The centre
+ // of the triangle is computed and not used.

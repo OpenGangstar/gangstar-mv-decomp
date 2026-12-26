@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 58, 2026-12-26, 86 attempts in total):** not matched. The main patch now holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape): form 77 with the local for `direction.X`. It still contains the steering static `s_singleInfoCount`. Left are `second.Y` and the order of the last two blocks. Round 58 also calculated every natural spelling of the body scan with GCC's estimate rules: none reaches the frequencies that the model asks for, so the cause is not in the scan alone. See "Round 58" at the end.
+**Current state (round 60, 2026-12-26, 90 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape, with two steering statics and the flag `movesAway`). Round 60 compiled the two natural edge loops (the constant bound, form 87; `edge = 2` for the last `break`, form 88): both are far off, with profiles exactly as calculated. Forms 89 and 90 tested the frequency model of rounds 55 to 58 with the names in order: 116 bytes, slots and `second.Y` still wrong, so the model does not hold at the frequencies of form 85. See "Round 60" at the end.
+
+**Earlier state (round 58, 2026-12-26, 86 attempts in total):** not matched. The main patch now holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape): form 77 with the local for `direction.X`. It still contains the steering static `s_singleInfoCount`. Left are `second.Y` and the order of the last two blocks. Round 58 also calculated every natural spelling of the body scan with GCC's estimate rules: none reaches the frequencies that the model asks for, so the cause is not in the scan alone. See "Round 58" at the end.
 
 **Earlier state (round 57, 2026-12-26, 85 attempts in total):** not matched. The main patch still holds form 77 (62 bytes different, with a steering static). Round 57 solved 0x47e (form 80) and calculated which block frequencies the rest needs; forms 84 and 85 test them. See "Round 57" at the end, which also gives the next form to try.
 
@@ -1235,3 +1237,147 @@ The model was built from the conflict graph of form 76 and no match has confirme
 3. For a new candidate, compute S, A, C, T, E and H from its profile dump first (`build/r58/r58_fq.py` prints the blocks) and run them through `freqs()` and `J2()` of `build/r57/base5.py` before judging the bytes.
 
 Inferred source in form 86: the list above. Not done: no linked run of the unit, because no form matched, and no removal tests. The source of the unit is unchanged.
+
+## Round 60, 2026-12-26 (r60-w2)
+
+Form 86 was rebuilt unchanged with dumps (`build/r41/r86`): 1,884 bytes, 54 different, 815 of 835 of the same shape. No attempt.
+This visit removes the three steering statements that the model depends on (the static edge bound, the static in the choice of the width, the flag `movesAway`) and looks for a natural edge loop and body test.
+Scripts: `build/r60` (`r60_b.py`, `r60_c.py` run the joint model of `build/r57/base5.py` over the combinations below; run them from `build/r41`).
+
+### Why the static edge bound exists
+
+- Forms 1 to 16 had `for (edge = 0; edge < 2; ++edge)` with the switch in the function, as West Coast Hustle has. Round 41 found that the order of retail's spill slots (`first` at 32, the GOT at 40, `this` at 48, `third` at 52, `second` at 56) asks for an edge loop several times more frequent than the triangle block, and that GCC had recognised the loop as one of two rounds.
+- Forms 17 to 57 took the switch into a helper that gets the counter by `const int&` and is inlined late. The address-taken counter hides the count at the profile pass. Forms 24 and 25 (round 42), where a small helper was inlined early, had the two rounds again (66.7 percent) and 1,370 different bytes.
+- Form 59 (round 51) took the switch back into the function, because retail's block order (header, arm of edge 0, arm of edge 1, position, scan) and the age of the corner offsets need the tests in the function itself. With the helper gone the counter was a plain register again, so the bound went into `s_cliffEdgeCount`, a static that is never written, "so that GCC does not see two rounds".
+- So the constant 2 never broke a detail; it changes the whole profile. The numbers are below.
+
+### The edge loop under GCC 4.4's rules (calculated)
+
+All frequencies are relative to the hottest block (the head of the inner scan loop, 10,000), so the scan fixes S (126.7 with the scan of form 86) and H = S / 0.72 = 176 (the body of the edge loop; 0.72 is the neighbour test). The spelling of the edge loop decides only E (its entry) and with it T = E / q (the triangle block; q = 0.25 for the flag or the joined body test, 0.2875 for two nested tests).
+d is the flow that leaves through the `break` behind the created shape (C / 2 x 0.045 = 1.46).
+
+| Edge loop | Rule | E | T (q = 0.25 / 0.2875) |
+|---|---|---|---|
+| `for (edge = 0; edge < 2; ++edge)`, `while`, also with `!= 2` | count known: the head test leaves with 1/3 (two rounds, three tests); first match, so the `break` does not change it | H / 2 + d = 89.5 | 358 / 311 |
+| `do { } while (++edge < 2)` | count known: the latch leaves with 1/2 | H / 2 + d = 89.5 | 358 / 311 |
+| counter by reference to a helper that is inlined late, or bound known only after the profile pass (the static), with `break` | count unknown, two exits of 4.5 percent | H x 0.045 / 0.955 + d = 9.75 | 39.0 / 33.9 |
+| the same with three exits (a second `break` or a `goto` out of the loop) | 3 percent each | 6.4 | 25.7 / 22.3 |
+| `edge = 2;` in place of the last `break` (`for`) | the latch value comes through a PHI, so neither the count analysis nor the evaluation by steps knows the count; one exit of 9 percent | H x 0.09 / 0.91 = 17.4 | 69.6 / 60.5 |
+| `edge = 2;` with `do { } while` | the test stands in the latch: 86 percent back | H x 0.14 = 24.6 | 98.5 / 85.7 |
+| `switch` with `case 0`, `case 1` and no `default` | three ways out of the switch at the profile pass (a third each; the way past both arms goes straight to the scan), so H = S / 0.8133 = 155.8 | 79.4 (known), 8.8 (unknown, `break`), 15.4 (`edge = 2`) | 317 / 276, 35.2 / 30.6, 61.6 / 53.6 |
+| `if (edge == 0) ... else ...` | no estimate for a comparison with 0: 50 percent, the same numbers as `default` and `case 1` | as the switch with `default` | |
+| the last two tests as `continue` or nested | the same edges; the test in front of the created shape is a loop exit either way (4.5 percent) | no change | |
+| the last two tests joined with `&&` | the exit estimate applies to the joined result, d doubles | 11.2 (unknown, `break`) | 44.8 / 39.0 |
+
+A known count gives E = H / 2 whatever the scan and the body test are, so T is at least H. Retail's slots ask for T near H / 4.5. This is the reason of round 41, and it holds for every form of the scan and of the body test: it does not depend on them.
+Retail's listing does not decide between the spellings: the head test at 0x326 (`cmp r0, #1` on the stored counter) and the latch at 0x3f8 (`cmp r1, #2`) are what every one of them leaves, because threading does not go through a loop header.
+
+### The body test (calculated)
+
+Two nested ifs as in West Coast Hustle: the pointer test has 85 percent, the product 50, so q = 0.5 x (1 - 0.85 x 0.5) = 0.2875. The joined condition and the flag: 0.25. No other value is reachable with a pointer test and a float comparison.
+
+### The combinations in the joint model
+
+`r60_b.py` and `r60_c.py`: bad slots, `width` and `second.Y` for each combination, with the plain test `m_infoCount > 1` (73 percent).
+
+| Edge loop | Body test | E | T | Bad slots | `width` | `second.Y` |
+|---|---|---|---|---|---|---|
+| unknown count, `break` (form 86 without the second static) | flag | 9.75 | 39.0 | 0 | wrong | wrong |
+| unknown count, `break` | nested | 9.75 | 33.9 | 1 (112) | wrong | wrong |
+| `edge = 2` | flag | 17.4 | 69.6 | 3 (48, 76, 108) | wrong | right |
+| `edge = 2` | nested | 17.4 | 60.5 | 3 (48, 76, 108) | wrong | right |
+| `edge = 2`, `do while` | nested | 24.6 | 85.7 | 5 | wrong | right |
+| known count | flag | 89.5 | 358 | 7 | wrong | right |
+| known count | nested | 89.5 | 311 | 7 | wrong | right |
+| known count, `case 0`, `case 1`, no `default` | nested | 79.4 | 276 | 7 | wrong | right |
+| `edge = 2`, no `default` | nested | 15.4 | 53.6 | 4 | wrong | right |
+| unknown count, `break`, no `default` | flag | 8.8 | 35.2 | 4 | wrong | right |
+
+The other scans of round 58 (S = 121.1 and 132.7, the test behind the scan at 50, 27, 28 or 15 percent) and the plain `goto` of West Coast Hustle (S = 207 or 331) were run as well: no combination has all slots, `width` and `second.Y` right. With a known count every one has seven bad slots.
+So by the model no wholly natural combination matches. The model is not confirmed by a match, so the two natural edge loops are compiled as a test of it: the constant bound, and `edge = 2`.
+
+### Prediction for form 87 (written before the compile)
+
+Form 87 is form 86 with the three steering statements removed and nothing else changed: `edge < 2`, `m_infoCount > 1 ? 300.0f : 200.0f`, and the body test as two nested ifs. The scan with its two labels stays.
+Prediction for the profile dump: triangle block T = 311, entry of the edge loop E = 89 to 90, head test 264 to 268 with 66.7 percent back, body H = 176, S = 127, A = C = 65, the arms of the width 47 and 18.
+Prediction for the code: seven slot pairs wrong (40, 48, 64, 76, 108, 116, 28/32), `width` in sl, several hundred bytes different. The names were not calculated. If T, E and H come out as calculated and the slots are wrong, the constant bound is refuted for today's forms as well.
+
+### Form 87 and the prediction for form 88
+
+Form 87: 1,876 bytes, 1,360 different, 498 of 835 of the same shape (attempt 87). The profile dump has exactly the calculated numbers: triangle block 311, entry of the edge loop 89, head test 264 with 66.7 percent back, body 176, scan entry 127, 65 behind the scan, the arms of the width 47 and 17.
+The code is far from retail, as the model said. So the constant bound in a plain `for` is refuted for today's forms too, and the rules for a known count are confirmed. Dumps: `build/r41/r87`.
+
+Form 88 is form 87 with `edge = 2;` in place of the `break` behind the loop that stores the body. The store loop then lies inside the edge loop, and the counter's latch value comes through a PHI.
+Prediction for the profile dump: one exit, so the head test has 91 percent back; entry of the edge loop E = 17.4, head test 193, body H = 176, triangle block T = 60 to 61, S = 127, A = C = 65.
+Prediction for the code: the way from the created shape through the latch is threaded to the triangle counter, so the code is that of a `break`; slots 48, 76 and 108 wrong by the model, `second.Y` in r9, `width` in sl. Risk known from form 23: the address of the record may move into the block that creates the body. Names not calculated.
+
+### Form 88 and the prediction for form 89
+
+Form 88: 1,872 bytes, 1,181 different, 416 of 835 of the same shape (attempt 88). The profile dump has the calculated numbers: one exit, 91 percent back at the head test (193), entry of the edge loop 17, triangle block 61, body 176, scan entry 127, 65 behind it.
+Not foreseen: without the `break` the test in front of the created shape is no loop exit, so it has 50 percent and the block that creates the body has 16 in place of 1. PRE takes 526 and 531 for `first.X` and `first.Y` (both high), so the triangle loop has other registers as well.
+`edge = 2` does hide the count, but with one exit of 9 percent the entry is too frequent and the created shape far too frequent. Both natural edge loops are therefore refuted by compiled forms, with profiles as calculated. Dumps: `build/r41/r88`.
+
+**What the model asks for when T, A and C are free** (`build/r60/r60_d.py`, `r60_e.py`; S = 126.7, H = 176, the plain test `m_infoCount > 1`): all slots, `width` and `second.Y` are right together for T from 40 to 43, A from 70 to 89 and C below 60. E may be anything from 9.75 to 11.2.
+In units of ten: the triangle block must count 4 (now 38.99, so 3), the block at 0x47c must count 7 (now 6) and the block behind it 5 (now 6). With T at 40 and A = C = 65 the slots 48 (`this`) and 112 are wrong, so the three have to move together.
+A is above C by 17 percent or more. A and C are the two ends of a diamond in the source (the choice of the width), so only a threaded test between the scan and that choice can give this; it is the result of round 57 from another side.
+Form 85 has such frequencies (S 158, H 219, T 45, E 11, A 74, C 43) and the model accepts them (no bad slot, `width` and `second.Y` right). It failed on the names only: PRE took 84 and 435 for `first.X`.
+
+**The names of form 85, counted again.** Round 57 named "form 85 with `pointB - pointA` written out in `vertices[2]`" as the next form. The saved lists speak against it: the two names of that pair were 445 and 447 in form 78 and 57 and 437 in form 84, so the PHI of `first.X` would get a name near 440 again.
+The pair of `pointA / 100` written out again for the position of the body is taken behind the pair of `vertices[2]` and had 82 and 58 in form 78 and 322 and 60 in form 73 (the lists of forms 73 and 74, and of 78 and 79). With that pair in front of form 85's list (84, 435, 533, 531) the PHI of `first.X` gets a low name and the PHI of `first.Y` gets 435.
+
+Form 89 is form 85 with one change: `definition.position = b2Vec2(pointA.x / 100.0f, pointA.y / 100.0f);` as in form 86. It keeps the steering of form 85 (the static edge bound, the flag `movesAway`, the counter `found > 0` and the three conditions that are never true), so it is a test of the model, not a proposal for the source.
+Prediction: the profile of form 85 unchanged (S 158, A 74, C 43, T 45, E 11); PRE takes a pair with a low second name (near 60) for `first.X` and 84 and 435 for `first.Y`; then all slots, `second.Y` in r9, `width` in r4, 0x47e and the last two blocks as in retail.
+Risk: 435 has to count as high for `first.Y` (the limit was 311 in form 84), and the load of `first.Y` gets a low name (84) for the first time.
+
+### Form 89 and the prediction for form 90
+
+Form 89: 1,884 bytes, 1,146 different, 550 of 835 of the same shape (attempt 89), the numbers of form 85. The profile is that of form 85. The names did not come out: PRE takes 316 and 439 for `first.X` and 84 and 437 for `first.Y`, so the PHI of `first.X` is high again.
+What the PRE dumps show about the names (order of "Created SSA_NAME representative" and of the inserted loads, forms 74, 85, 86 and 89): PRE takes free names from one list, first for the representatives of values, then for the loads and PHIs of `first`. When it reaches `first.X`, the list holds two names in forms 74 (82, 244), 85 (84, 435) and 86 (106, 250), and is empty after them, so `first.Y` and `first.Z` get new names (high).
+The match needs the last name of the list for the PHI of `first.X` to be low, or exactly one name left. The pair written out again adds two names directly above the old two (316, 439), not at the top of the list as assumed. An odd number is needed: with one name more, `first.X` gets that name and 84, and `first.Y` gets 435 and a new name.
+
+Form 90 is form 89 with only X divided again: `definition.position = b2Vec2(pointA.x / 100.0f, position.y);`. This is steering (a test of the name count and, through it, of the frequency model), not a proposal for the source.
+Prediction: the profile of form 85; the list holds three names at `first.X`, the PHI of `first.X` gets 84 and the PHI of `first.Y` a new name above 530; then all slots, `second.Y` in r9, `width` in r4, 0x47e and the last two blocks as in retail. Risk: the load of `first.X` gets a name of unknown height; whether one component adds exactly one name is taken from the pair, not counted.
+
+### Form 90 and the state at the end of round 60 (four attempts of six, 90 in total); parked
+
+Form 90: 1,884 bytes, 116 different, 737 of 835 of the same shape (attempt 90). The names came out as predicted: PRE takes 438 and 84 for `first.X` (PHI low) and 436 and 534 for `first.Y` (PHI high). The profile is that of form 85 (T 45, E 11, H 219, S 158, 43 behind the test).
+Right without `s_singleInfoCount`: `width` in r4, 0x47e, the products, and the order of the last two blocks. Wrong, against the model's prediction:
+
+- `second.Y` is still spilled (0x13e) and slots 24 and 28 are exchanged, as in form 86.
+- `this` has slot 60 in place of 48. Its sum is 46; the addresses of `second` and `third` have 49 each (in form 86 all three have 37 and the lower register number decides). The model had 71 or more at 0x47c as enough; three units are missing.
+- Slots 44, 60 and 64 and the slots 92 to 108 are rotated; in the scan `i` has r8 and the first quotient sl (retail the reverse); r9 and sl are exchanged from 0x528 on.
+
+So the joint model, built from the conflict graph of form 76, does not hold at the frequencies of form 85 (S 158). Its statements near form 86 (S 126.7) are untested. The search for six exits of the inner scan loop is therefore closed: the frequencies that this would give do not produce retail's slots.
+
+| Form | Change | Size | Different | Same shape (of 835) |
+|---|---|---|---|---|
+| 87 | form 86 without the three steering statements: `edge < 2`, `m_infoCount > 1 ? 300 : 200`, the body test as two nested ifs | 1,876 | 1,360 | 498 |
+| 88 | form 87 with `edge = 2;` in place of the last `break` | 1,872 | 1,181 | 416 |
+| 89 | form 85 with `pointA / 100` written out again for the position of the body | 1,884 | 1,146 | 550 |
+| 90 | form 89 with only X written out again (steering) | 1,884 | 116 | 737 |
+
+The main patch is unchanged (form 86). New patches: `-form87` (the base without the three steering statements) and `-form90`. Dumps: `build/r41/r87`, `r88`, `r90`; those of form 89 were deleted (`build/r41/r89`), its source is `build/r41/r89.cpp`.
+
+**Answers to the questions of this visit**
+
+1. *The edge loop.* Every spelling in which GCC can count the two rounds (`for`, `while`, `do ... while`, with `<` or `!=`, with a switch or an `if`) gives E = H / 2 and T at least H. Retail's slots need T near H / 4.5. This holds whatever the scan and the body test are, so the reason of round 41 still stands; form 87 shows it on today's base.
+   `edge = 2` hides the count but leaves one exit of 9 percent and makes the created shape a 50 percent arm (form 88). A `switch` with `case 0` and `case 1` and no `default` has three ways at the profile pass and lowers E below 10 with an unknown count (calculated; PRE needs 10).
+   Only an unknown count with two exits fits: the counter by reference to a helper that is inlined late (forms 17 to 57, which cannot give retail's block order with the tests in the function), or a bound that becomes a constant after the profile pass. No third natural spelling was found.
+2. *The body test.* q is 0.25 (flag or joined) or 0.2875 (nested). With direct float comparisons against 0.0 (no call in the condition, so the estimate for comparisons with zero applies) q would be 0.19, 0.277, 0.365 or 0.42. None gives T from 40 to 43 with E = 9.75.
+3. *Combined.* No natural combination has all slots, `width` and `second.Y` right in the model, and the two that were compiled are far off. T from 40 to 43 would need E from 10 to 10.75, that is 38 to 55 at the test in front of the created shape (now 32.5); the joined last tests give 65 (T 44.8).
+
+**Next visit**
+
+- Do not repeat: the constant bound in any loop form, `edge = 2`, the switch without `default` with the static bound (E below 10), form 85 with either pair written out, six exits in the scan.
+- The steering statics stay the only known way to retail's profile in the edge loop. Whether they may stand in the source is the coordinator's decision; form 86 keeps them.
+- What is left in form 86 is still `second.Y` and the last two blocks. Near form 86 the model asks for T from 40 to 43, the block at 0x47c at 70 to 89 and the block behind it below 60, all three together (untested). After form 90 the model should be rebuilt from the dumps of form 86 before it is used again; check its sum for `this` against the dump of form 90 first (it is three units too high there).
+- The names: when PRE reaches `first.X`, exactly two free names must be left, the second one low (forms 74 and 86), or three (form 90). Count them in the PRE dump (the order of "Created SSA_NAME representative" and of the inserted loads) before judging the bytes of a new form.
+
+**Compiler findings of this round.** From dumps, not from a match:
+
+- A loop whose counter is also set in the body (`edge = 2;`) has no known count at the profile pass, in a `for` as well. With one exit the head test gets 9 percent.
+- A test in front of a block that ends in `break` is a loop exit (4.5 percent with two exits). The same test in front of a block that stays in the loop has 50 percent.
+- PRE takes free SSA names from one list, for value representatives first and for inserted loads and PHIs after them. A redundant expression written out again adds its names directly above the last names of that list, not at its top.
+
+Inferred source in the new patches: as in forms 85 and 86. Form 87 has no steering static and no flag, but keeps the unused labels `nextBody:` and `nextInfo:`, `bodyVelocity`, `cornerPosition`, `index`, `last`, `infos` and the local `x`. Form 90 holds the static edge bound, the flag, the counter `found > 0`, three conditions that are never true and the half written position; all are steering.
+Not done: no linked run of the unit, because no form matched, and no removal tests. The source of the unit and the config are unchanged. Two attempts were not used, because no further form had support from a calculation.
