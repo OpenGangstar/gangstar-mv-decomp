@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 96 forms and 99 attempts (three rebuilds of earlier forms count too). See the section of round 54 at the end. Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 105 attempts. The best form is attempt 105 (`-form105.patch`, 4840 bytes, 105 / 29 lines), see the section of round 55 at the end. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -1472,4 +1472,208 @@ for i in range(3):
             for n,v in D:
                 if v not in N[i+1]: print('  %5d bb%-4d %-60s esra: %s'%(v,k,s[:60],new.get(v,'-')))
 print('esra PHIs',sorted([(x[0],x[1],v) for v,x in E if x[2]=='PHI']))
+```
+
+## Round 55 (2026-12-26, r55-w1): attempts 100 to 105, no match, parked
+
+### The order in which 073t creates the scalars of a struct (no compile)
+
+`acc.py` rebuilds the order from the dump in front of the pass and gives the real order of the instantiation in all nine forms with dumps (82, 87, 88, 91 to 96), for 073t (from 072t) and for 033t (from 031t).
+
+- `lookup_element` puts a new element at the front of the list of its parent. The scalars of one struct are therefore created in the reverse order of the first access, level by level: first the members of the struct, then the fields inside each member.
+- The accesses are read in the order of the block chain, within a statement the left side first. The names are handed out in the order of creation.
+- The member that is constructed first behind the search in `merged` is the exception that attempt 96 fell over. Its stores stand in the block that vrp1 copies to the end of the chain, up to the first label of an inlined constructor. So this member counts from its next access, and not from its constructor. In attempt 96 this is `d`.
+
+With this order the model of the names has to be corrected: the ranking of `canda8.py` is replaced by `q1.py` and `q2.py`.
+
+**Candidates.** On the real lists of 87 and 96 the walk "c (Z, Y, X, index), b (Z, Y, X, index), a, d (Z, Y, X, index)" gives all 36 corner comparisons retail's operand order; only the latch condition of `c.Y` fails. Member orders that give it with the index in front: `a, d, b, c`, `c, d, a, b`, `c, a, d, b`,
+and `d, a, b, c` if a labelled constructor stands in front of the quad. `normal` cannot be that object: retail clears it at sp+328 in front of the loop (0x70 to 0x74).
+
+### Attempt 100, prediction written before the compile
+
+One change to attempt 96: the members of `SCollisionQuad` in the order a, d, b, c.
+
+- Names (header, latch, exit): cZ 1128 1117 1119; cY 1265 226 1339; cX 1338 1337 1336; ic 1335 1334 1333; bZ 1332 1331 746; bY 1115 1136 1097; bX 224 740 1130. `finish` 8 against 409.
+- All 36 corner comparisons and 0xd80 right. Wrong 0x12ae, the copies of `c.Y` at the loop exits, perhaps 0x5e6 and 0xb78.
+- Block order and the two ends of `push_back` as in 96.
+
+Result: 4848 bytes, 1500 differ outside relocations, 126 / 48 lines. All names of the prediction are the real ones (checked with `names.py` on dumps of the unchanged form), the block order is as predicted and all 36 corner comparisons, 0xd80, 0xa7c, 0xa88 and 0xbea have retail's operand order.
+What is left has five causes: the comparison in the search in `merged` (0xac, made in `unsigned int`), `c.Y` joined with the latch in place of the header (0xa42 to 0xa78, 0xb76 to 0xba4, 0xd62 to 0xd7e; it also moves the address of `lengths` from sp+52 to sp+20), the order of the copies at 0xff8 and the turn of the reload registers behind it, the join at 0x1200, and the `memmove` block at 0x12ae.
+
+### Attempt 101, prediction written before the compile
+
+`q4.py` tries every order of the groups d, b, c, `ib`, `ic`, `id` on the real list of attempt 100. Four orders meet every condition, all of the shape "position of d (Z, Y, X), b (Z, Y, X, index), c (Z, Y, X, index), id". So the scalars are created in the order `id`, c, b, position of d.
+One change to attempt 100: `SCollisionQuad` holds `vector3df d; unsigned short id;` and then the corners c, b, a. The constructor of `d` stands in the copied block, so `d` counts from its first store in the search loop, and `id` keeps its place behind the label.
+
+- Names (header, latch, exit): bZ 1332 1331 746; bY 1115 1136 1097; bX 224 740 1130; ib 1131 736 1132; cZ 1161 757 259; cY 1163 1166 1088; cX 1110 1108 221; ic 1255 1253 1251. `finish` 8 against 409.
+- All corner comparisons and 0xd80 right, `c.Y` joined with the header, X, Z and the index of `c` with the latch, so the copies at 0xa42, 0xb76 and 0xd62 and the slot sp+52 become right.
+- Wrong: 0xac, 0x12ae, perhaps 0xff8 and 0x1200. Block order as in 100.
+
+Result: 4844 bytes, 1036 differ outside relocations, 104 / 38 lines (ratio 0.9592 / 0.9897), the best form so far. All names are the predicted ones, the block order is right, `c.Y` is joined with the header and every value sits in retail's slot at the loop ends.
+Wrong prediction: the address of `lengths` is still in sp+20. The registers of the copies at 0xb76 to 0xba4 are also not retail's.
+
+**What the registers of those copies depend on.** The four latch values of `c` get r0 to r3 from ira in the search loop, not from reload. ira pushes them in the reverse order of their allocno numbers, and those follow the order of the copies in the block behind the corner tests.
+The copies stand in descending order of the names of the latch values (read from the dumps of 100 and 101). Retail has index r0, Z r1, X r2, Y r3. So the latch names must satisfy X > Z > index. This is an additional condition (`ira` in `q5.py`).
+
+### Attempt 102, prediction written before the compile
+
+`q8.py` tries all orders of the members for corners with the index in front of or behind the position, and `d` as a corner or as a position with an own `id`, on the list of 101 with its first run made longer or shorter.
+Only one natural layout meets every condition near the real list: the corners have the position first, and `d` and `id` stand in front of them. It does so if the list has three more names of dead stores in front (d with four names), or if the scalars of `d` take three names.
+Three more dead stores are what `center` gives when it is passed by reference to a function that is inlined after the early passes. The test of the plane is written three times, so a helper is plausible.
+Both changes are needed together, so they are made together: `position` in front of `index` in `SCollisionCorner`, and `getPlaneOffset(corner, center, normal)`.
+
+- Names (header, latch, exit): ib 1332 1331 1330; bZ 1329 1328 746; bY 1115 1136 1097; bX 224 740 1130; ic 1131 736 1132; cZ 1161 757 259; cY 1163 1166 1088; cX 1110 1108 221.
+- All conditions hold, also the one for the registers of the copies. Block order as in 101.
+- Wrong: 0xac, 0x12ae, perhaps 0x5e6 and 0x1200.
+
+Result: 4844 bytes, 1494 differ outside relocations, 103 / 44 lines. All 53 names of 073t are the predicted places of the list, all 36 corner comparisons and the block order are right, and all values are joined on the predicted sides. Wrong: the registers of the copies at 0xb76. The additional condition of this attempt was derived from too few forms and is replaced by the following.
+
+**What gives the index of `c` r0.** The dumps of ira (178r) for 100, 101 and 102 show it. The four latch values of `c` have the numbers 510 (index; its loop exit is visited first) and 511 to 513 (the coordinates, by register number). ira pushes the value with the fewest conflicts first; at equal numbers the highest number goes first. The last one popped gets r0.
+In 100 the numbers of conflicts are 52, 51, 50 and 49 in the order in which the arm that turns the corners round (0xff8) sets them, because the free corner dies step by step between them. In 101 and 102 they are all 52, because all of `c` is set before any of `b`.
+Retail needs the order X, Y, Z, index in that arm, each followed by the copy into `b`. The listing agrees: the copy of Z goes through r0 at 0xffa to 0x100a, and the index of `c` is loaded into r0 only after that. So 073t makes the scalars of `c` before those of `b`, and the index of `c` before its Z. Attempts 101 and 102 have `b` first and cannot be the retail form.
+
+### Attempt 103, prediction written before the compile
+
+`q11.py` and `q12.py` look for lists on which `c` comes before `b` and the index of `c` before its coordinates. With the whole quad in memory until 073t there is none for any number of left-over names: behind the constant PHIs the list then has low names at the wrong places, because the tests of `quad.id` are tests of a loaded temporary.
+With a separate corner `d`, whose index is a scalar with a high version from 033t on, its three assertions give high names. On the real lists of attempts 89 and 95 (4 names left over, four names per scalar), one order meets every condition: `ib`, `ic`, `c`, `b`. It needs the index of `c` to be used before that of `b`.
+That is what a constructor of the triangle that takes the three indices gives: its stores stand in the block that vrp1 copies to the end of the chain, so the indices count from the first convex arm. Attempt 90 had this constructor and got these names. It lost the comparisons because of its other change: with the position first in the corner, `d.index` gets low names in 033t, as a plain `id` does.
+
+The form is attempt 89 with two changes, each known from an earlier form: the constructor (90, without the change of the corner) and an own variable `index` for the free corner (92, 94), with `d.index = 0xffff` at the top of the loop body.
+
+- Names (header, `d` test, latch, exit), if the list keeps its shape: ib 1410 1411 1412 1413; ic 1414 1489 1378 7; cZ 1302 754 234 448; cY 1293 1364 1363 1362; cX 1361 1160 1175 1148; bZ 1149 1205 262 1163; bY 1164 265 1165 1166; bX 284 755 1167 1168.
+- All corner conditions hold and the registers of the copies at 0xb76 are retail's. 0x5e6 is not predicted, 0x1182 and 0x1200 are right as in 91 to 94.
+- Wrong: 0xd80 (`finish` gets the header name of `d.index`, about 805, against 412) and 0x12ae.
+- Block order as in 89.
+
+Result of attempt 103: 4816 bytes, 4296 raw bytes differ, 2915 outside relocations, 323 / 116 lines, ratio 0.8715 / 0.9697. Block order is exact by the simulator (141 blocks). The order of the scalars is as predicted (`ib`, `ic`, `c`, `b`, 4 names left over), but the list itself has other names than attempt 89, so the predicted numbers do not hold.
+The prediction for the copy registers is refuted: at 0xb78 the index gets r2, Z r0 and X r1, where retail has r0, r1 and r2.
+The dump of ira shows why. The index has the fewest conflicts (49, against Z 50, Y 51, X 52), but `d.Z`, the one value that only separates it from Z, is pushed before all four. The counts that remain are 14, 14, 15 and 16, and at equal counts the higher number, Z, goes first. The condition "`c` before `b`" is therefore not sufficient: the index must have strictly fewer remaining conflicts than each coordinate when the first of the four is pushed.
+The comparisons at 0xa7c and 0xbea are also wrong, and 26 bytes are missing at the ends of `push_back`. The form is not better than attempt 101.
+
+### Attempts 104 and 105, predictions written before the compiles
+
+Both start from attempt 101, the best form, and each changes one thing.
+
+- Attempt 104: the search loop compares `static_cast<int>(merged[k]) == i`, as attempts 89 to 95 do. Predicted: the operand order at 0xac becomes retail's, nothing else changes, the names of 073t stay equal, 4844 bytes.
+- Attempt 105: attempt 104 with `__builtin_expect(bytes != 0, 1)` in `copyTrivial`. Exact code in `CStreamTextureManager.cpp` has the same expression in its copy helper. Predicted: the `memmove` block gets frequency 1 as the block around it has, bbro keeps it in line, the 4 bytes too many at 0x12ae go and the size is 4840. The names of 073t and the order of all other blocks stay. The hint is inferred: only the block order supports it here.
+
+Result of attempt 104: 4840 bytes, 1848 raw bytes differ, 715 outside relocations, 117 / 41 lines, ratio 0.9513 / 0.9892. 0xac is right and the names of 073t follow the model. The rest of the prediction is refuted: the size falls by 4 bytes and registers and slots behind 0xa40 change, so the cast also reaches the allocator.
+
+Result of attempt 105: 4840 bytes, 1809 raw bytes differ, 679 outside relocations, 105 / 29 lines, ratio 0.9547 / 0.9926. The `memmove` block at 0x12ae is in line and equal to retail, and from 0x12a0 to the end only the name of the called clone at 0x12d4 differs. The size was already 4840 in attempt 104, so the predicted gain of 4 bytes did not come from this block. The other 30 sections of the object are identical to those of attempt 101.
+
+### Summary of round 55
+
+| attempt | size | raw bytes differ | differ outside relocations | lines full / masked | saved | change |
+|---|---|---|---|---|---|---|
+| 100 | 4848 | 2693 | 1500 | 126 / 48 | no | attempt 96 with corners a, d, b, c |
+| 101 | 4844 | 2191 | 1036 | 104 / 38 | no | `vector3df d; unsigned short id;` in front of corners c, b, a |
+| 102 | 4844 | 2702 | 1494 | 103 / 44 | no | attempt 101, position first in the corner, `getPlaneOffset` |
+| 103 | 4816 | 4296 | 2915 | 323 / 116 | no | attempt 89, triangle constructor with the three indices, own `index` |
+| 104 | 4840 | 1848 | 715 | 117 / 41 | no | attempt 101, `merged[k]` cast to `int` |
+| 105 | 4840 | 1809 | 679 | 105 / 29 | `-form105.patch` | attempt 104, `__builtin_expect` in `copyTrivial` |
+
+The six attempts of this visit are used, 105 in total. All are scratch compiles with the limit 186. No linked run was made, `src` and `config` are unchanged, and the unit is not exact. Attempts 89 and 95 were also rebuilt unchanged for their dumps with virtual operands; the objects are identical to the earlier ones.
+
+**Supported by the dumps**
+
+- 073t creates the scalars of a struct in the reverse order of first access, level by level. The model gives the real order for all forms tested.
+- The frequency of the `memmove` block decides its place. With the hint it is retail's.
+- The four values of `c` at the loop latch get r0 to r3 in the reverse order in which ira pushes them, and the number of remaining conflicts decides that order.
+
+**Refuted**
+
+- Putting `c` before `b` and the index of `c` before its coordinates is not enough for the copy registers (attempt 103).
+- The names in the lists of 89 and 95 cannot be carried over to a form with other statements; the list has to be calculated again for each form.
+
+**Left in attempt 105.** `sl` and `r8` exchanged at 0x5e6 and 0x5ea; registers and slots of the copies at 0xa40 to 0xa78, 0xb76 to 0xba4, 0xd64 to 0xd8e and 0xffa to 0x100e; slots 20, 24, 36 and 52 exchanged between 0xd9a and 0xfca and at 0x1182 and 0x1192; reload registers at 0x1012 and 0x10d2 to 0x10da; the block at 0x1200 to 0x1222; and the name of the clone at 0x12d4. No instruction is missing in total, the sizes are equal.
+
+**Not reached.** The rule for reload's register turn at 0x1012 and for the exchanged slots. The search did not find a form that meets all conditions with its own list.
+
+**Inferred statements in the saved form.** Retail does not show the element type `unsigned int` of `merged` and the cast of `merged[k]`, the arm `else { j = 0; }`, the struct `SCollisionQuad` with `d` and `id` in front of the corners c, b, a, the own variables `index` and `other`, the counter in both arms, or the four sides in front of the test of `quad.id`. `__builtin_expect(bytes != 0, 1)` in `copyTrivial` is inferred from the block order and from the same expression in `CStreamTextureManager.cpp`.
+
+**Next step.** Start from attempt 105. Write the interference counts of `ord.py` as a condition on the source: the index of `c` needs strictly fewer remaining conflicts than Z, X and Y when the first of them is pushed. Compare attempts 101 and 104 first, because one cast changes the registers behind 0xa40 while the names stay equal, so their ira dumps isolate the cause.
+
+### Scripts of round 55
+
+`acc.py`
+
+```python
+"""acc.py dir : order in which 073t (or 033t) creates the scalars of each split struct, from the first accesses in the dump in front of the pass.
+Model: lookup_element puts a new element at the FRONT of its parent's list of children; the walk of the instantiation goes along that list."""
+import re,sys,os
+def rd(d,f):
+    p=d+'/x/'+f
+    if not os.path.exists(p): p=d+'/u.cpp.'+f
+    t=open(p).read()
+    return [f for f in re.split(r'\n?;; Function ',t) if f.startswith('static void CCustomBatchGridSceneNode::CreateCollisionsList')][-1]
+def stmts(t):
+    k=None
+    for l in t.split('\n'):
+        m=re.search(r'# BLOCK (\d+)',l)
+        if m: k=int(m[1]); continue
+        if k is None or re.match(r'\s*#',l) or not l.strip(): continue
+        yield k,l.strip()
+class E:
+    def __init__(s,n): s.n=n; s.ch=[]; s.first=None
+    def get(s,n):
+        for c in s.ch:
+            if c.n==n: return c
+        c=E(n); s.ch.insert(0,c); return c
+def walk(e,pre=''):
+    if not e.ch: return [pre+e.n]
+    r=[]
+    for c in e.ch: r+=walk(c,pre+e.n+'.')
+    return r
+def tree(d,before,vars,lhsfirst=True):
+    T={v:E(v) for v in vars}; log=[]
+    for k,s in stmts(rd(d,before)):
+        m=re.match(r'(.*?) = (.*);$',s); parts=[m[1],m[2]] if m else [s]
+        if not lhsfirst: parts=parts[::-1]
+        for p in parts:
+            for r in re.finditer(r'(?<![\w$.&>])([A-Za-z]\w*)((?:\.\w+|\[\d+\])+)(?!\w)',p):
+                if r[1] not in T: continue
+                e=T[r[1]]
+                for q in re.findall(r'\.(\w+)|(\[\d+\])',r[2]):
+                    n=len(e.ch); e=e.get(q[0] or q[1])
+                if e.first is None: e.first=(k,s); log.append((k,s))
+    return T,log
+def real(d,f):
+    t=rd(d,f); a=t.index('Initial instantiation'); out={};cur=None
+    for l in t[a:].split('\n'):
+        m=re.match(r'Initial instantiation for (\S+)',l)
+        if m: cur=m[1]; out[cur]=[]; continue
+        m=re.match(r'  (\S+) -> ',l)
+        if m: out[cur].append(m[1])
+        elif l and l[0]!=' ': break
+    return out
+if __name__=='__main__':
+    for d in sys.argv[1:]:
+        for f,b in (('073t.sra','072t.cplxlower'),('033t.esra','031t.forwprop1')):
+            R=real(d,f); T,log=tree(d,b,[v for v in R])
+            for v,x in R.items():
+                w=[y for y in walk(T[v]) if y in x]
+                ok=w==x
+                print(d,f[:3],v,'OK' if ok else 'DIFF',len(x))
+                if not ok: print('   real ',x); print('   model',walk(T[v]))
+```
+
+`ord.py` (`ira.txt` is the part of `178r.ira` for this function)
+
+```python
+"""ord.py dir: the four latch values of c in ira's search-loop region: number, conflicts, conflicts left when each is pushed"""
+import re,sys
+f=sys.argv[1]; t=open(f+'/ira.txt').read()
+r=open(f+'/u.cpp.174r.asmcons').read()
+nm=dict((int(b),a) for b,a in re.findall(r'\(reg[^ ]*:\w+ (\d+) \[ ([^\]]+) \]',r))
+i=re.search(r'  Loop 3 \(parent 1, header (bb\d+)',t).start(); j=t.index('  Loop 2 (parent 1',i); seg=t[i:j]
+con={int(a):set(int(x) for x in re.findall(r' a(\d+)\(',c)) for a,b,c in re.findall(r';; a(\d+)\(r(\d+),l3\) conflicts:(.*?)\n',t)}
+R=dict((int(a),int(b)) for a,b in re.findall(r'a(\d+)\(r(\d+),l3\)',t))
+P=[(int(a),x) for a,x in re.findall(r'Pushing a(\d+)\(r\d+,l3\)(.*)',seg)]
+order=[a for a,x in P]
+F=[a for a in range(510,514)]
+first=min(order.index(a) for a in F)
+for k in range(max(0,first-14),first+5):
+    a,x=P[k]; done=set(order[:k])
+    print(k,a,'r%d'%R[a],nm.get(R[a],''),x[:40],'| left', {b:len(con[b]-done) for b in F if b not in done},'conflicts with',[b for b in F if a in con[b]])
+for b in F: print(b,nm[R[b]],'not in all:',[(x,nm.get(R[x],R[x]),order.index(x)) for x in con[b]-set.intersection(*[con[y] for y in F]) if x not in F])
 ```
