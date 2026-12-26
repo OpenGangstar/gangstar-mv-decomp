@@ -1973,3 +1973,5 @@ Round 64 wrote that `this` needs the block at 0x47c at 70 once the triangle bloc
 - Do not repeat: any label, `goto` or loop form for the latch (the block order pass does not see them); an empty call in the pass arm of either test; the scan test behind the loop on today's base without a calculated way to take two names off the top of the list.
 
 Attempts: 0 in round 66 (6 allowed), 102 in total. The unit source and the configuration are unchanged; no linked run of the unit, because nothing was compiled. Inferred statements: none new. Dumps: none made; `build/r41/r100` kept.
+
+Source of the statements in (1): the replays are runs of `bbro_zero.py` on form 100's dumps. The three rules of the pass and the rule for labels at the start of a block are taken from GCC 4.4's source as remembered (`bb-reorder.c`, `tree-cfg.c`), not from a dump of a form with such a label; no such form was compiled.
