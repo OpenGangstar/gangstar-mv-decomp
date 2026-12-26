@@ -15,6 +15,114 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r60-w3): replay of the allocator's push order, attempt 93 (diagnostic), parked
+
+Total attempts: 93. One of the six allowed attempts was used, as a diagnostic; for the other five no natural form is known.
+None matches. **Best form: still attempt 90** ([LevelObjectTestRay-attempt90.patch](LevelObjectTestRay-attempt90.patch), 7904 bytes,
+594 different lines, 274 of 289 neighbours, 101 of 106 slots). The unit was never changed; nothing had to be restored.
+Inferred statements in the best form are unchanged from r59-w2 (the three `trace` calls of the TestPoint arm, the `onSlope` flag and
+the others listed there).
+
+### Prediction and result of attempt 93
+
+**93 (diagnostic, not a candidate): 90 with a `trace(RayTrace<int>::event)` call as the first statement of the front-hit arm
+(`if (frontHit) {`) of the segment part.** Written before the compile. The replay of the push order (`build/r60/irasim.py`, exact for all
+208 potential spills of the shape loop of 90) says that in 90 one more allocno pushed in front of the first choice at priority 7 is enough
+for the argument `&body->xf` (r1281) to be pushed in front of `moving`. The nearest one is r942, the value `entry` of the front-hit arm
+(two references in the front-hit block, one in the block of `low > entry`): cost 176 now, 160 or less needed, which is the front-hit
+block below 90 (90.9 in 90). The note also says that +0xc20 needs that same block outside 90 to 99. The call gives the `frontHit` test
+29 percent, so the front-hit block gets 53 and r942 costs 96; the polygon case stays at 59 and `moving` at 1304, unlike in 92.
+Prediction: r1281 is pushed in front of `moving` and `GetBody()` behind it; **`GetBody()` takes r2 at +0x632 and +0xdf8** and the
+reloads from +0xf1a to +0xf34 become retail's; **`frontNormal.x` and `frontNormal.y` at +0xc20 take r3 and r2** (costs 40 and 40,
+priority 2 for both); about 93 slots and about 240 neighbours (model), more than 594 different lines, size about 7904.
+The compile decides whether r2 follows from the push order alone when the polygon case keeps the costs of 90, and whether +0xc20
+hangs on the front-hit block.
+
+**Result of 93:** 7896 bytes, 2142 different lines, 233 neighbours, 88 of 106 slots (model: 93 and 240). Both register predictions
+hold. r1281 is pushed at 248 and `moving` at 249 (priority 7, 162 left); `GetBody()` is `ldr r2, [r3, #12]` at the head of the moving
+part (ours +0x62c) and `adds r1, r2, #4` in the polygon case, as in retail (+0xdf8, 0x2a0b0e). The front-hit copy reads
+`ldr r3, [r2, #0]; ldr r2, [r2, #4]`, as retail does at 0x2a081a (90 has r2 and r3 exchanged). The reloads from +0xf1a to +0xf34 were
+not compared line by line. So the model is decided on two points: **with the head of 90 and the costs of 90 in the polygon case, one
+cheaper allocno in front of `moving` is enough for r2, and the registers of +0xc20 hang on the frequency of the front-hit block
+(final block 89) alone.** The form itself is no candidate: retail has no call there, and the 29 percent wreck the slots and the block
+order of the segment part.
+
+### What the listing says about `slopedIsTop` (work item 1; no compile)
+
+Retail builds the flag at both places through a byte temporary and stores it at sp+64: `movs r5, #0; (fcmpeq); beq; movs r5, #1;
+lsls/lsrs #24; str [sp, #64]` at 0x2a0f50 and the same with r4 at 0x2a10b8. This is the code of 90. Therefore: a form without the
+flag (comparing the stored shape's info later) is refuted by the store; the test in front of the `sloped` assignment is refuted by
+the instruction order; `low` in place of `info->low` is not in scope at the first place (retail loads `[r4, #4]`) and at the second
+retail uses the register that already holds `info->low`. `if/else` and `?:` become the same statement as the direct form in phiopt and
+folding (by reasoning from the passes, not compiled), so they cannot change pushes, divisor or slots. The temporary of the first place
+(r1153) costs 8 * (7 + 4 + 8) = 152 in 90; 112 or less would also put r1281 in front of `moving`, but that needs its block below 60,
+and slots 176 to 192 need the same block at 70 to 109.
+
+### Replay of the push order (`build/r60/irasim.py`)
+
+`load(tag)` reads conflicts, hard register conflicts, costs and pushes of region l2 from `build/r37/<tag>/x.cpp.178r.ira`;
+`sim(...)` replays the potential spills. With 13 available registers, hard register weight 1 and without r1786, r1787 and r1789
+(never pushed), **all 208 potential spills of 90 come out in the dump's order.** Rules that had to be right: priority is
+cost / (left conflicts + 1) truncated toward zero (not floored), ties go to the lower cost and then the lower allocno number, and a
+cap such as `a1750(r1181,l2: a984(r1181,l3))` is an ordinary l2 allocno. `build/r60/whatif.py tr90 "cost=r942:96"` or `"del=r1153"`
+replays with one cost changed or one allocno removed (it stops with an error on a tag whose `moving` is not r490, e.g. 93).
+
+In 90 `moving` is pushed at 225 with priority 6 (1304 / 187) and r1281 at 267 with priority 7 and cost 120. r1281 moves in front of
+`moving` if any one of these holds: one allocno fewer among those not yet pushed; r1153 at 112 or less; `moving` at 1309 or more;
+r396 (`low` of the segment arm, 14 references) at 272 or less (now 280); r942 (`entry`) at 160 or less (now 176); r864 or r860
+(`position.Z`, `position.Y`) at 104 or less (now 120); r1281 at 112 or less. If `moving` falls to 1288 or 1296, r942 at 160 no
+longer suffices.
+
+### Frequency windows with the head of 90 (model `build/r60/s90.py`, `build/r60/t2.py`; emulation of 90 on the blocks of 88)
+
+The emulation gives 99 slots and 274 neighbours for 90 (real: 101 and 274) and the block-order differences of `build/r51/ord.py tr90`.
+
+- **`moving` test** (edge 93 to 94, now 29 percent for the moving arm): at 28.6 to 28.8 percent the model gives **105 slots with only
+  slot 100 wrong and 274 neighbours**; the front-hit block falls to 90, the polygon case stays at 59. At 28.5 and below the
+  neighbours fall to 266. The finer joint window (front-hit block below 90, capsule at 209.5 or more, polygon case below 59.5) is 71.29 to 71.34 percent for the other arm.
+- Edge 97 to 98 (pointer and call, now 69.83): 68.0 to 70.0 gives 102 slots, but 266 to 271 neighbours.
+- Front-hit block below 90 through the box arm (edge 105 to 116 at 49.0 to 49.5) keeps 99 and 274; through the `frontHit` test
+  (edge 119 to 120 at 49.0 to 49.5) gives 275.
+- Head: groupIndex test at 70.95 to 71.43 (now 72), `getVehicle` flag test at 26.2 to 27.4 (now 29), pointer equality at 13.5 to 14.2
+  (now 15).
+
+No predictor of GCC 4.4.0 gives 28.7 or 71.3 for a flag test, and no combination tried gives it; all natural heads, filters and
+sensor forms were compiled by the predecessors.
+
+### The three `trace` calls of the TestPoint arm (work item 2; no compile)
+
+The four windows found for the calls (30 to 33, 51 to 52, 30 to 35, 51 to 54) are one rounding: blocks 204 and 216 (12.57 in 88) must
+round to 12, and the head of 90 already gives 12.48, which is its two additional neighbours. A helper inlined late that stood
+at the start of the moving arm or of the box arm of the segment part would put a call there: both arms of the `moving` test then hold
+calls (50/50; model 59 slots, 228 neighbours), the box arm gets 29 percent (89 slots, 240 neighbours). A late boolean range helper in
+the moving arm doubles its pass rate (25 to 50 percent). So a late helper is possible only in the TestPoint arm, and there the first
+`trace` is exactly "the arm starts with a call" (29/71). The other two uses of the pattern (segment part, moving part) must be either
+written out or inlined early. The siblings in PhysicAttributes.cpp were not read this visit.
+
+### Block order (work item 3)
+
+Of the entries `ord.py` prints for 90, "insert 240" and "insert 71" are artefacts: retail also copies the `moving` test behind block
+70 (0x2a058c). The real differences are four:
+
+1. Blocks 11 and 16 (the last `else` of the X and of the Y bounds chain, both at 25) are exchanged.
+2. The group 93, 142, 143, 145, 147, 149, 150 stands behind 25, 16, 11 in ours and behind 179 in retail (there as 142 to 150, then 93).
+3. The group 110, 112 to 119, 161, 170, 105, 225, 252, 253 stands behind 201 in ours, behind 284 and in front of 320 in retail.
+4. The tail is 283, 265, 242, 276, 257 in retail and 265, 257, 283, 242, 276 in ours.
+
+A scan over single blocks (`build/r60/scan90.py`): block 296 (the else arm of `ground > closest`, 25.0) at 26 gives 279 of 289
+neighbours; with block 266 at 1 (now 3) 281; with block 257 at 0 (now 1) 283. Alone, block 16 at 24 gives 276 and block 257 at 0
+gives 275. All of these are equal keys in the heap of bbro, so the order hangs on one unit of frequency. Exchanging the two arms of
+`ground > closest` (`build/r60/swap.py`) gives 272, worse.
+
+### Next steps
+
+1. The single open quantity is the probability of the `moving` test (28.6 to 28.8 percent wanted, 29 now) or an equal scaling of the
+   frequencies behind it. With it the model gives 105 slots; 93 shows that r2 and +0xc20 follow from the front-hit block below 90.
+   Look for what scales the whole moving and segment part by 0.990 to 0.993 against the TestPoint arm: a second predictor on the
+   same test, or a different successor structure of the test's blocks, not a new heuristic of a single arm.
+2. Read the siblings in PhysicAttributes.cpp for the heights pattern.
+3. Do not compile again: 93 (call in the front-hit arm), any spelling of `slopedIsTop`, exchanged arms of `ground > closest`.
+
 ## Update 2026-12-26 (r59-w2): the head of the shape loop, corrected condition for r2, attempts 90 to 92, parked
 
 Total attempts: 92. Three of the six allowed attempts were used; for the other three no form is justified. None matches.
