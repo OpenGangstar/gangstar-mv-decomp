@@ -3009,3 +3009,67 @@ Next visit, in this order:
 1. The latch (5 lines and all the shifted bytes): find the natural source without `firstY` whose PRE names put the PHI of `first.X` below 305 and that of `first.Y` above 308. In form 123's stack that is 4 or 5 names more taken in front of `first.X`, or 9, 10 or 13 more released on top. Count the names with `python build/r61/nm.py <dir>` on a `-fdump-tree-pre-details` dump before any compile.
 2. Slots 24/28 of the triangle block (9 lines): find what holds `first.Z` in a variable younger than the temporaries of the third vertex (P2), or a reason for `edge` above `pointA$x` that is not a frequency (P1). A form that reaches one of them should be checked against the other three values first (`info` 4 for P2, 3 or less for P1).
 3. Only then the removal tests of the inferred statements.
+
+## Round 77 (r77-w1): the nine vertex values in two inlining classes
+
+Form 124 is the base; its dumps (`build/r41/r124`) were read as they are. Scripts and snippets of this round: `build/r77` (`run.sh <name>` compiles a snippet with the unit's flags, `vl.py <optimized dump>` lists the float variables of each function in the order of the function's variable list).
+
+### (1) How a variable gets its place in the list, and so its pseudo number
+
+`expand_used_vars` gives a pseudo to every register variable in the order of `cfun->local_decls`, head first. The list grows at the head, so its order is the order in time:
+- gimplifier temporaries and user variables of the function itself (`record_vars` at lowering): oldest, highest numbers;
+- variables of callees copied by the early inliner (`einline2`), one call after the other in the order of the blocks;
+- scalar replacements of early SRA;
+- variables of callees copied by the IPA inliner (`045i.inline`), again call by call in block order. A nested late call is copied when the walk reaches it, directly behind its caller's body, so the variables of one vertex always stay together;
+- variables of PRE, the induction variables and out-of-SSA: youngest, lowest numbers.
+Every copy of a callee's list reverses it (the list is walked from the head and each entry is put on the head of the caller's list), so the order inside one call depends on the depth: `unpackVertex` in `packedVertex` in the function gives Z, Y, X (form 124: r163, r164, r165).
+
+Retail's slots need more than "`first.Z` in front of `third.Y`". With first fit over the sets in the order of their sums, `first.Y` only passes slot 28 if `third.Y` is in it already, and `first.X` only passes slot 36 if `first.Y` is in it: the order of the nines is `first.Z` < `third.Y` < `first.Y` < `first.X`. No order of whole vertices gives that, whatever the depth. It needs two classes: the value of `first.Z` in a younger class than `third.Y`, and `first.X`, `first.Y` in the class of `third.Y` or an older one.
+
+Candidates by class (XY class, Z class): IPA and a late pass: no pass after the inliner makes a variable for a conversion (PRE's `prephitmp` only where the value is partially redundant, and the PHI of `first.Z` is fed by the load behind `normalize`, not by the conversion). Early and IPA: the height alone would have to be larger than a call (17 insns), it is 4. **The function itself and the early inliner**: X and Y converted by statements of the function (gimplifier temporaries, oldest class), the height returned by a small inline function (the early inliner's return variable; `copyrename1` makes it the root of the value). This is the only pair that a plain spelling reaches.
+
+Snippet `build/r77/sn1.cpp` (five functions with three vertex calls, two differences and the cross product; nothing else of the function; no attempt): the list of `f1` (X and Y in the caller, `heightOf(vertex)` inline) is third.Z, second.Z, first.Z, then third.Y, third.X, second.Y, second.X, first.Y, first.X: retail's order. `f3` (all three converted in the caller), `f2` (each coordinate through a small function of its own inside the vertex helper), `f4` and form 124's helpers all keep the vertices together.
+
+West Coast Hustle reads the positions from the mesh buffer and has no conversion. In this unit `GetHeightmapPosition` (retail's weak copy at 0x2a2ff0, called out of line by `GetPathPos` and `GetHeight`) is never inlined in retail, so the functions with an inline conversion (this one, `SetHeightAttributes`, the overlap walks of `GetHeight`) spell it in another way in retail's source; the matched ones use `packedVertex`, `heightmapVertex` (Y, Z, X) and `vertexPosition`, which all convert the three coordinates in one function and say nothing about a split.
+
+### Prediction for form 125 (written before the compile)
+
+Form 125 is form 124 with the three vertices as `const HeightmapVertex& packedFirst = cornerVertex(MATERIAL_TYPE_CLIFF, triangle, corner); first = vector3df(packedFirst.x * 4, packedFirst.y * 4, vertexHeight(packedFirst));` and the same with `cliffVertex(MATERIAL_TYPE_CLIFF, triangle + (corner + 1) % 3)` and `(corner + 2) % 3` (source `build/r41/r125.cpp`). `cliffVertex` returns the packed vertex by reference, `cornerVertex` makes the unsigned sum `surface + corner` as `cornerPosition` did, `vertexHeight` returns `vertex.z` as float. All three are below the cost of a call and are copied by the early inliner; no late call is left in the triangle block. `firstY` and every other inferred statement of form 124 stay.
+Profile: unchanged (the three calls stood in a block that no test guards).
+Variables: the three heights get early variables (younger than the gimplifier temporaries of X and Y), so the nines come in the order `first.Z`, `third.Y`, `first.Y`, `first.X`: `first.Z` and its difference in slot 24, `third.Y` in slot 28, 0x100 to 0x1fa as retail.
+Risks: the three vertex addresses are now user variables (older than before), which may move their registers (r6, r6, r4); the index and address code is now seen by the early passes, so the SSA names of the whole function move and PRE's names for `first` may come out in another order (the latch and the edge loop); the operand order at 0xd2, 0x11a and 0x162 depends on the reassociation ranks, which should not move.
+
+### Form 125 (attempt 125): 1,884 bytes, 1,131 different, 653 of 835 lines equal (783 of the same shape)
+
+Worse than form 124 (650 bytes, 821 lines); not saved as a patch. Source `build/r41/r125.cpp`.
+
+- **The variable order came out as predicted.** `first.Z` r176, `third.Y` r211, `first.Y` r216, `first.X` r217: the heights are in a younger class than X and Y. So the mechanism of (A) is confirmed: a value converted in a callee that the early inliner copies is younger than one converted in the caller, and inside one class the order is reversed per inlining depth.
+- **The rest was lost, for three reasons that were named as risks.**
+  1. The registers of the triangle loop moved from 0x92 on: `triangle` in r8 (retail r7), `corner` in r6 (r5), the position base in r7 (r8). The vertex addresses are user references now and live across the conversions.
+  2. PRE's representatives rose from 57 to 75: the coordinate loads (`component_ref` x, y, z of the packed vertex) are now anticipated through the PHI of `corner` at the join behind the search loop, 9 more per predecessor.
+  3. The free list at PRE is shorter, because names of early-inlined code are dropped by `release_ssa` and do not reach the list. `first`'s names were all new and high (Y 685/686, X 687/688, Z 689/690; `build/r41/r125d`, an unchanged rebuild with `-fdump-tree-pre-details`, no attempt), `pointA$x` no longer joined `first.X`, and the slots of the edge loop changed.
+- **Conclusion: the address and conversion code of the vertices must stay inlined late (by the IPA inliner), as in form 124.** A spelling that the early inliner copies completely is refuted. What (A) still needs is `first.Z` alone in a younger class with the helper left late; no natural spelling for that was found (a height taken by its own tiny accessor from a late-inlined vertex helper gives the address a second user and brings reason 1 back).
+
+### Representatives per helper spelling (snippet `build/r77/sn2.cpp`, no attempt)
+
+Eight spellings of the vertex helper behind a two-way PHI of the index, compiled with the unit's flags and `-fdump-tree-pre-details`; counted are the "Created SSA_NAME representative" lines beyond the index conversion, per predecessor (`build/r77/reps.py`):
+
+| helper | more representatives per predecessor |
+| --- | --- |
+| H0 `unpackVertex(reinterpret_cast<const short*>(&s_pos[i]))` (form 124) | 0 |
+| H1 `&reinterpret_cast<const short*>(s_pos)[i * 3]` (as `GetHeightmapPosition`) | 0 |
+| H2 `&(&s_pos->x)[i * 3]`, H5, H7 | 0 |
+| H4 `unpackVertex(&s_pos[i].x)`, H6 `const HeightmapVertex* v = &s_pos[i]; unpackVertex(&v->x)` | 5 (`mult 6`, `pointer_plus`, `component_ref x`, the conversion, `mult 4`) |
+| H3 by reference, `v.x * 4, v.y * 4, v.z` | 9 |
+
+The chain of expressions that PRE translates stops at the address of something that is not invariant (`&s_heightmapPosition->x` in form 124). The function has two full predecessors, so the totals a helper can give are 0, 10 or 18 names in front of `first.X`. **(B) needs 4 or 5** (stack of form 124 behind the index chain: 522, 520, 518, 5, 8, 186, 189, 460, 459, 458, 457, 455; the PHI of X must be below 305 and that of Y above 308), and with 10 the pair of X would be 457/455 or later. No helper spelling reaches 4 or 5, and every helper change also changes the stack itself (form 125), so no further form could be justified by calculation; the remaining five attempts were not used.
+
+Where form 124's stack comes from (`build/r41/use44.py r124` and the vrp1 dump): 522, 520 and 518 are the PHIs of the three scalarised members of the temporary `D.14272/3/4` at the head of the triangle loop, 5 and 8 are `found` and the result of the scan's condition, 186 and 189 the zero PHIs of `edge` and `corner`, 460 to 455 the PHIs of `edge2`, `edge1` and the same temporary one level out. All are released by `dce1`. So the low names in the stack are those of the scan (`found`, the condition) and of the two counters; a scan that leaves one or two names more or fewer there moves X and Y by half a pair, which is what the 4 or 5 asks for.
+
+### State after round 77 and next steps
+
+Attempts: 1 this visit (form 125), 125 in total. Snippets that hold nothing of the function's body: 2 (`sn1`, `sn2`; `sn2` compiled twice). Unchanged rebuild for dumps: 1 (`r125d`). Best form is still form 124 (650 bytes different, 821 of 835 lines). Source and configuration are unchanged.
+
+1. (A) is a question of classes, now measured: the order needed (`first.Z`, `third.Y`, `first.Y`, `first.X`) appears as soon as the heights are converted one inlining level deeper than X and Y, but the vertex code must not reach the early passes. Open: a height that becomes a variable of a late pass (PRE, phiprop or out-of-SSA give the youngest variables), for example through a second partition of its root, with the helper unchanged.
+2. (B) without `firstY`: the count of names in front of `first.X` must rise by 4 or 5. Helpers give only 0, 10 or 18. The names that could give 4 or 5 are those of the scan and of the temporaries of the triangle block released by `dce1`; list the scan spellings of `build/r73/scans3.py` by the number of names `dce1` releases (the dumps of the forms already compiled suffice, no new compile) before spending an attempt.
+3. Do not repeat: vertices by reference with all conversions in the caller (form 125).
