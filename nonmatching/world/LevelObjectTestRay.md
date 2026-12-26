@@ -15,6 +15,215 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r71-w3): the rule of the kept copy, every spelling of the two TestPoint tests calculated, attempt 113
+
+Total attempts: 113. One of the six allowed attempts was used (113); for the other five no form was left that the calculation
+supports. None matches. **98 stays the natural base (97 the diagnostic, 108 the form with all slots); nothing new is saved as a
+patch.** 98 was rebuilt unchanged with all dumps and `-fdump-tree-vrp1-details-blocks -fdump-tree-dom1-details-blocks` (same
+object file, md5 37babb61...; no attempt; its dumps are still in `build/r37/tr98`). The unit and the configuration were never
+changed. Scripts of this visit (untracked): `build/r71l.py` (blocks of one tree dump with predecessors and frequencies),
+`build/r71e.py` (the table of work item 2), `build/r71a.py` to `r71d.py`, `r71f.py`, `r71g.py` (model scans). Source and
+comparison of 113: `build/r37/tr113.cpp`, `.cmp`, `build/r62/cd_tr113.txt`; its dump folder was deleted.
+
+**Result in one sentence: no spelling of the two `TestPoint` tests can put the block of the `TestSegment` calls at 430 to 439;
+the coordinator's sum (first test without estimate, second at 28) is refuted by the block order, which needs the first test at
+its call estimate.**
+
+### Work item 1: which copy of the flag's test is kept (dumps of 98, then confirmed by attempt 113)
+
+`thread_block` of GCC 4.4 (`tree-ssa-threadupdate.c`), as the dumps show it for the three flags of 98 that `vrp1` threads
+completely (the TestPoint flag, the mesh flag of the segment part, the vehicle flag of the moving arm):
+
+1. Every incoming edge is put into the group of its target. When all incoming edges are threaded, the test block itself is
+   kept for the group of **predecessor 0**; every other group gets a duplicate.
+2. The kept block gets the frequency of one edge: the edges of a group are handled in reverse order, each one overwrites the
+   frequency, so the last one, predecessor 0 itself, stays. **Kept copy = frequency of the edge of predecessor 0.** The other
+   edges of its group are redirected to it and add nothing.
+3. A duplicate starts at 0 and adds each of its edges. **Duplicate = sum of the edges of its group.**
+4. A copy that is followed by an unlabelled block with no other predecessor is merged with it and gives it its frequency; a
+   block that starts with a label keeps the estimate of the profile pass, and so does every block further down.
+5. The order of the predecessors of the PHI block follows from how the front end writes the flag and from the removal of
+   forwarders: `remove_forwarder_block` appends the redirected edges to the list and the removed edge is taken out with an
+   unordered remove (the last entry moves into its place).
+
+What the dumps of 98 show (`python build/r71l.py tr98 063t.mergephi2 91 97`, `064t.vrp1`, `075t.dom1 76 84`):
+
+| Flag of 98 | Predecessors of the test block, in order | Kept copy | Duplicate |
+| --- | --- | --- | --- |
+| TestPoint (`!a \|\| !b`) | failed second test 99, empty block (both inside) 99, failed first test 485 | segment part: 99 (edge 0); the label of `unusedStart` keeps the head at the estimate 485 | TestPoint arm: 99, merged with the arm's head (`final_cleanup` block 356 is 99; the blocks behind it keep 198, 138, 60) |
+| mesh (`useMesh && owner && isVehicle`) | `isVehicle` true 64, owner null 55, `useMesh` false 182, `isVehicle` false 64 | mesh arm: 64 (block 93; the block behind the `collisionMeshData` test keeps 155) | the other arm: 246 = 64 + 182 (block 357); the null-owner edge is threaded further |
+| vehicle (`GetBody() && owner && isVehicle`) | `isVehicle` true 124, owner null, body null, `isVehicle` false | capsule arm: 124 (block 216; block 203 behind the shape loop keeps 209) | the other arm |
+
+So in 98 the kept copy of the TestPoint flag is the segment part's, with both failed edges, but its frequency is that of the
+failed **second** test (99), not 485; the head has 485 only because the label of `unusedStart` keeps the estimate. The note of
+r67 (485 in 102) is the same rule: there the nested form puts the failed first test at predecessor 0.
+
+Predecessor orders by spelling (derived from rule 5; the first two are seen in the dumps of this visit, the third agrees with
+what r67 read in 100 and 101, the fourth is derived only):
+
+| Spelling | Predecessors | Head of the segment part without a label |
+| --- | --- | --- |
+| `if (!a \|\| !b)` (a flag of the front end; the block of `flag = 1` goes first and its two edges are appended) | failed second, both inside, failed first | kept, edge 0: 0.29 A x f2 (99) |
+| nested `if (a) { if (b) x = ...; }` with a bool or a pointer (102, 113) | failed first, failed second, both inside | kept, edge 0: 0.71 A (485) |
+| `if (a && b)` with the TestPoint arm first, `bool x = a && b; if (!x)`, pointer set under `&&` (100, 101) | both inside, one forwarder for both failed ways (it cannot go: the second test already has an edge) | duplicate, both edges: 0.71 A + 0.29 A x f2 (584) |
+| `if (!a) x = false; else if (!b) x = false;` (not compiled) | failed first, both inside, failed second | kept, edge 0: 0.71 A (485) |
+
+A is the arm of the shapes that do not move (683; 686 with the head of 97), f2 the share of the failed second test (50 percent).
+**Only the `&&` forms keep both edges in the copy's frequency**, and they give more than the estimate, not less.
+
+### Work item 2: every spelling calculated (`python build/r71e.py`; model of `build/r69/forms.py` with the rule above)
+
+Columns: `moving` test, arm, blocks 74, 81, 83, the front-hit block 89, block 203, the polygon case and the block behind its
+`TestSegment`; slots of 106 and neighbours in the model (98 itself: 99 and 274 in the model, 101 and 275 real).
+
+| Head | Spelling | M | Arm | 74 | 81 | 83 | 89 | 203 | Polygon | Slots | Neighbours |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 90 | 98 (`!a \|\| !b`, label, estimate 71) | 2355 | 683 | 485 | 155 | 45 | 91 | 209 | 59 / 30 | 99 | 274 |
+| 90 | `!a \|\| !b`, no label (kept, second test) | 2355 | 683 | 99 | 155 | 45 | 91 | 209 | 59 / 30 | 84 | 274 |
+| 90 | nested or `else if` with a bool or pointer, no label (kept, first test): attempt 113 | 2355 | 683 | 485 | 155 | 45 | 91 | 209 | 59 / 30 | 99 | 274 |
+| 90 | `a && b` as flag or bool, no label (both edges) | 2355 | 683 | 584 | 155 | 45 | 91 | 209 | 59 / 30 | 97 | 274 |
+| 90 | pointer against a call, 69.83, label | 2355 | 683 | 477 | 152 | 44 | 89 | 209 | 59 / 30 | 102 | 269 |
+| 90 | first test 50, second fails at 28, both edges (the coordinator's sum) | 2355 | 683 | 437 | 155 | 45 | 91 | 209 | 59 / 30 | 97 | 263 |
+| 90 | first test 50, second fails at 29, both edges | 2355 | 683 | 441 | 155 | 45 | 91 | 209 | 59 / 30 | 97 | 263 |
+| 90 | first test fails at 29, second 50, both edges | 2355 | 683 | 440 | 155 | 45 | 91 | 209 | 59 / 30 | 92 | 260 |
+| 90 | first test fails at 28, second 50, both edges | 2355 | 683 | 437 | 155 | 45 | 91 | 209 | 59 / 30 | 91 | 260 |
+| 90 | both tests fail at 39 (early returns of a late helper), both edges | 2355 | 683 | 429 | 155 | 45 | 91 | 209 | 59 / 30 | 92 | 263 |
+| 90 | estimate 63.5 for the whole part | 2355 | 683 | 434 | 138 | 40 | 81 | 209 | 59 / 30 | 102 | 245 |
+| 97 | 98's spelling | 2365 | 686 | 487 | 155 | 45 | 91 | 210 | 59 / 30 | 105 | 272 |
+| 97 | `!a \|\| !b`, no label | 2365 | 686 | 100 | 155 | 45 | 91 | 210 | 59 / 30 | 89 | 272 |
+| 97 | nested or `else if` with a bool or pointer, no label | 2365 | 686 | 487 | 155 | 45 | 91 | 210 | 59 / 30 | 105 | 272 |
+| 97 | `a && b` as flag or bool, no label | 2365 | 686 | 587 | 155 | 45 | 91 | 210 | 59 / 30 | 103 | 272 |
+| 97 | pointer against a call, label | 2365 | 686 | 479 | 153 | 44 | 90 | 210 | 59 / 30 | 105 | 266 |
+| 97 | first test 50, second fails at 28, both edges | 2365 | 686 | 439 | 155 | 45 | 91 | 210 | 59 / 30 | 104 | 261 |
+| 97 | first test 50, second fails at 29, both edges | 2365 | 686 | 442 | 155 | 45 | 91 | 210 | 59 / 30 | 103 | 261 |
+| 97 | first test fails at 29, second 50, both edges | 2365 | 686 | 443 | 155 | 45 | 91 | 210 | 59 / 30 | 98 | 261 |
+| 97 | first test fails at 28, second 50, both edges | 2365 | 686 | 439 | 155 | 45 | 91 | 210 | 59 / 30 | 99 | 258 |
+| 97 | both tests fail at 39, both edges | 2365 | 686 | 431 | 155 | 45 | 91 | 210 | 59 / 30 | 99 | 261 |
+| 97 | estimate 63.5 for the whole part | 2365 | 686 | 436 | 139 | 40 | 82 | 210 | 59 / 30 | 106 | 245 |
+
+The head of 88 was not added: the rows differ from the head of 90 only by its factor (r63), and no row comes near.
+
+What the table and the scans say:
+
+1. **The first `TestPoint` has its call estimate in retail.** `python build/r71d.py w` (97 with blocks 74 and 81 set by hand):
+   the edge from the first test to the second call keeps 272 neighbours only from 27 to 33 percent (25: 270, 35 and more: 262,
+   50: 261, 71: 258 to 261 with 101 slots). The listing agrees: the failed first test falls through into the segment part at
+   0x2a05ae and the second call stands far behind it at 0x2a0952. The share of the second test is free (28 to 72: no change).
+   So "the first test without estimate" is refuted, in each of the three ways it could come about (the failed side begins with
+   a call; the second call behind a label; the end points built between the calls, for which retail has no stores either:
+   the second call takes `sp + 724` directly).
+2. With the first test at 71/29 the rule of work item 1 leaves three numbers for a head without a label: 0.29 A x f2
+   (at most 199), 0.71 A (485 to 487), 0.71 A + 0.29 A x f2 (485 and more). **None is 430 to 439, for any f2 and any order of
+   the predecessors.** A helper that is inlined late does not change this: `return a && b` gives 0.61 A + 0.39 A x 0.5 (552),
+   early returns give the kept edge 0.61 A (418) and move the first test to 61/39, which the block order refuses as well.
+   Each call's result in a local of its own (`bool a = TP1; bool b = false; if (a) b = TP2; if (!a || !b)`) has no flag at all:
+   the segment part then gets the real sum of two edges at the profile pass, 85.5 percent of the arm with the `trace` call
+   and 75 without it, and every block of the part follows.
+3. An estimate of 62.7 to 64.2 percent for the whole part has all slots but 245 neighbours; with the `frontHit || backHit`
+   pass raised from 75 to about 80 percent as well (`python build/r71g.py`) it has 106 slots and 257 to 260. No estimate of
+   GCC 4.4 gives either number (0.72 against 0.39 is 62.2, 0.73 against 0.39 is 63.35 and needs an early return).
+
+### Work item 3: the head
+
+No spelling of the two tests moves the `moving` test (column M). The frequencies are normalised to the header of the shape
+loop (10000; the latch has 9900 because every way through the body ends at the latch); the tests stand behind the `moving`
+test, and none of them adds a way out of the loop, so neither the most frequent block nor its edges change. A way out of the
+loop inside the body would raise the blocks in front of and behind the loop, not the body. So the factor of 1.0024 to 1.0046
+does not come from this place.
+
+### New arithmetic for the open numbers (dumps of 98, `178r.ira`, the slot list)
+
+- Block 74: `&reversed` (r1752) has four references in block 30 (frequency 100, in front of the loop guard) and one in block
+  74, so it weighs 40 + tens(74); the pair weighs 4 x tens(203) and r135 61 + tens(203). With block 203 at 21 tens, block 74
+  must have exactly 43 tens. This is the condition of r68 and r70; nothing softens it (a tie at 44 tens loses in the model).
+- Block 81 is **not** needed on its own. `&fraction` (r1791) weighs 50 + tens(74) + tens(81) and r1792 weighs
+  38 + 4 x tens(81) + 3 x tens(83) (block 203 at 21 tens); retail's order r1791, r1792, `minBottom` (100) needs
+  tens(81) + tens(83) of 18 or less (19 now) and 4 x tens(81) + 3 x tens(83) of 63 or more. So block 81 at 130 to 149 **or
+  block 83 (the block behind a successful `intersectLine`, 45 now) at 30 to 39 with block 81 unchanged**
+  (`python build/r71f.py`: 106 slots, 272 neighbours with `{74: 436, 83: 38}`).
+- Blocks 74, 81, 83 and 89 (the front-hit block, which must be below 89.5) are the same kind of block: the unlabelled first
+  block of an arm, merged at expand with the block of an inlined constructor's label behind it, so the RTL block has the
+  frequency of the first tree block. The model has 106 slots and 272 neighbours with these four at 0.9 of their estimates
+  (436, 139, 40, 82) and every other block as in 97. Three of the four are not reached by a flag (the tests of
+  `collisionMeshData`, of `intersectLine` and of `frontHit`), so the kept copy of a threaded test explains at most block 74.
+  Not found: what lowers the first tree block of such an arm and not the label block behind it.
+
+### Attempt of this visit
+
+| Attempt | Change | Size | Different lines of 3410 | Neighbours | Slots of 106 | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 98 | base, rebuilt unchanged | 7908 | 560 | 275 of 290 | 101 | 48 |
+| 113 | 98 with a named bool and nested tests, without `b2Vec2 unusedStart` | 7908 | 560 | 275 of 290 | 101 | 50 |
+
+Result of 113: the prediction held in every point that was predicted. `063t.mergephi2` has the predecessors in the order
+failed first test (71 percent), failed second, the block of `crossing = false`; after `vrp1` the kept copy holds `xf`, has both
+failed edges as predecessors and the frequency 485; the TestPoint arm is the duplicate with 99; the block of the calls has 485
+in every dump and r1752 weighs 88. The object code is that of 98 except two instructions in block 251 (+0x170e `adds r0, r4`,
+`adds r1, r6`; 98 and retail have r6, r4): the same exchange as in 105, which also had no label of `unusedStart` in front of
+`xf`. So that label is what orders the two names there, and 113 is two chain lines worse than 98. Not kept.
+
+### New compiler facts
+
+- `thread_block`: the kept copy has the frequency of the edge of predecessor 0, a duplicate the sum of its edges (rules 1 to 4
+  above; 98, 113, and 100/101/102 of r67 fit without exception).
+- The order of the predecessors of a flag's PHI block: a flag that the front end makes for `a || b` with calls has the direct
+  edge of the last term first, then the empty block of the other value, then the earlier terms; nested `if`s have the edges
+  in source order with the assignment block last; `a && b` (flag or bool) has the direct edge of the last term and behind it
+  one forwarder for the short-circuit ways. The cause is the unordered removal of the forwarder's edge.
+- The first block of an arm behind a threaded flag has the frequency of an edge even where the blocks behind it keep the
+  estimate: in 98 the TestPoint arm's head has 99 and the mesh arm's head 64, the capsule arm's head 124.
+- The empty constructor label at the head of the segment part moves no frequency when the kept copy has the same number; it
+  orders two SSA names of block 251 (113, 105).
+
+### Tools checked this visit
+
+The order of the predecessors (four spellings, calculated; one compiled); a named bool with nested tests (113); `a && b` as
+flag or bool (calculated: 584) and `else if` (calculated: 485); each result in a local of its own (calculated: no flag, 75 or 85.5 percent); a late helper
+with `return a && b` and with early returns (calculated: 552 and 418); the second call behind a label and the end points built
+between the calls (calculated: first test 50/50, refused by the block order and by the listing); an equal or positive
+comparison on the second test (calculated: only together with the first test at 50); the estimate of the whole part with a
+higher pass of `frontHit || backHit` (calculated); the head (unchanged in every row).
+
+### Inferred statements
+
+113: those of 98 without `b2Vec2 unusedStart`, and the bool `crossing`. Not kept.
+
+### Next steps
+
+1. Leave the two `TestPoint` tests: the first has the call estimate, the flag's copies give 99, 485 or 584, and the estimate of
+   the part cannot fall to 64 percent without losing the block order.
+2. The open numbers are now four blocks of one kind (74 at 430 to 439; 81 at 130 to 149 or 83 at 30 to 39; 89 below 89.5),
+   each the unlabelled first block of an arm in front of a constructor label. Look for what gives such a block a lower
+   frequency than the label block behind it: read `134r.expand` and the RTL dumps up to `178r.ira` of 98 for these four
+   blocks (which tree blocks each RTL block holds, and whether a pass between expand and the allocator changes a frequency),
+   and compare with arms whose first block is right (the polygon case, block 203).
+3. Block 83 alone: the arm behind `intersectLine` has the call estimate (29 percent of 155) because its first block holds a
+   call; 19 to 25 percent of 155 would do with block 81 unchanged.
+4. The head stays as r70 left it (factor 1.0024 to 1.0046 behind the filter).
+5. Do not repeat: any spelling of the two `TestPoint` tests for block 74, the first test without its call estimate, a helper
+   around the two calls.
+
+### Prediction of attempt 113 (written before the compile)
+
+**113: 98 with a named bool and nested tests in place of `!a || !b`, without the first empty `b2Vec2`:**
+`bool crossing = true; if (TestPoint(p1)) { if (TestPoint(p2)) crossing = false; } if (crossing) { xf; b2Vec2 unused; calls ... } else { trace; ... }`.
+One change against 98 (the bool `crossing` is inferred; `b2Vec2 unusedStart` is removed).
+Reason: the rule read in `064t.vrp1` and `075t.dom1` of 98 (below). The PHI block of a nested form has its predecessors in the
+order of the edges (failed first `TestPoint`, failed second, the block of `crossing = false`). All three are threaded, the test
+block is kept for the target of predecessor 0 and gets the frequency of that edge: 71 percent of the arm, 485, the same number
+as the estimate. The head of the segment part has no label now and is merged into the kept copy; the block of the calls behind
+the label of `unused` keeps the estimate (485). The TestPoint arm is the duplicate with its one edge (99), as in 98.
+Calculated (`python build/r71e.py`, row "nested bool/pointer, no label"): every frequency of 98; model 99 slots, 274 neighbours
+(the model's numbers for 98).
+Prediction: `040t.profile` as 98 (first test 71/29, second 50/50, flag 71/29); the block of the `TestSegment` calls at 485 in
+`vrp1`, `dom1`, `final_cleanup` and in the allocator (r1752 weighs 88); 101 slots, 275 neighbours, 7908 bytes. Not predictable:
+the SSA names (the label of `unusedStart` was once added for them, and the bool takes a PHI name): a few chain lines more or
+less than 48. If the object code is that of 98, `unusedStart` is not needed and the rule holds in `vrp1` for this order too.
+
+Result of 113: see the section "Attempt of this visit" above. 7908 bytes, 560 different lines, 275 of 290 neighbours, 101
+slots, 50 chain lines; the frequencies and the kept copy exactly as predicted, two instructions of block 251 exchanged
+against 98 (not predictable, as the prediction said).
+
 ## Update 2026-12-27 (r70-w3): the join cannot be written without a jump; the polygon case fixes the vehicle flag's false side at 208.3 to 209.9
 
 Total attempts: 112. One of the six allowed attempts was used (112); for the other five no form was left that the calculation
