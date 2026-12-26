@@ -15,6 +15,246 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r69-w3): `moving` tested more than once (calculated for every form), a second test at a join of both arms, attempts 107 to 111
+
+Total attempts: 111. Five of the six allowed attempts were used (107 to 111); the sixth was not used because no calculated form was
+left. None matches. **Attempt 108 is the new base** ([LevelObjectTestRay-attempt108.patch](LevelObjectTestRay-attempt108.patch),
+source `build/r37/tr108.cpp`, dumps `build/r37/tr108`): 7900 bytes (retail 7908), 592 different lines, 262 of 291 neighbours,
+**106 of 106 slots (every slot in retail's place for the first time), 22 lines in the chain comparison** (98: 48; the diagnostic 97:
+13 with 105 slots). 98 stays the best form without a `goto`. 98 was not rebuilt (its dumps were still there). The unit and the
+configuration were never changed. Scripts of this visit are in `build/r69` (untracked): `forms.py` (the calculator of work item 2),
+`cfg.py` (the profile graph of a tag in one line per block), `z.py`, `zg.py`, `zh.py`, `zo.py`, `zs.py` (scans round the new form),
+`g1.py`. The dump folders of 107, 109, 110 and 111 were deleted; their sources and comparisons are `build/r37/tr<N>.cpp`, `.cmp`
+and `build/r62/cd_tr<N>.txt`.
+
+**What was found.** The coordinator's idea is right in its mechanism: a second test of `moving` that stands at a join of the two
+arms is threaded away on every incoming edge and leaves one test in the code, but at the profile pass its block holds both streams
+and divides their sum 50/50. One such join gives both windows at once: the shapes that are not inside (485, the TestPoint flag) and
+the moving shapes in range (418) meet in front of `if (!moving) { TestSegment part } else { vehicle test }`; each side gets 451.5.
+The TestSegment part falls to 66.1 percent of its arm and the capsule block rises to 226. That is the "one shift" of the last update.
+With it all 106 slots, the six lines at +0xc20 and the `moving` priority (7 at 1304, because fewer conflicts are left) come right
+without any change of the head: **the `moving` test at 2360 is no longer needed.**
+
+### Work item 1: the tests of slot 56 in retail's loop (listing)
+
+Retail loads slot 56 at 0x29fe96 (capsule set-up), 0x2a01cc (the shape loop), 0x2a058c (the same test, copied by the block
+reordering pass into the block that sets `sloped = 1.0f`; the load stands in front of the constant) and 0x2a03ac (behind the loop).
+So the loop has one test: `moving` true falls through to the owner test of the moving arm (0x2a01d4), false goes to the first
+`TestPoint` (0x2a059a). Every form below must end in that: a further test of `moving` is either nested in one arm (folded by `vrp1`,
+it scales its region down by its estimate) or stands at a join of both arms (threaded on every edge by `vrp1`, since the value is
+known in each predecessor; the blocks behind it keep the estimates of the merged block). A test at a join needs a pure test
+block: the code on both sides is separate in retail (two `isVehicle` calls, two range tests, two updates), so nothing with code can
+be shared.
+
+### Work item 2: every form with more than one test (calculated, `python build/r69/forms.py`)
+
+Exact emulation of the profile pass on the edited graph of 88 with the head of 90, then the slot model and the block order model
+(the route of `build/r67/div.py`). Columns: profile frequencies; wanted are TestSegment part 440 to 475, capsule 219.5 to 229,
+polygon case below 59.5.
+
+| Form | Slots | Neighbours | Segment arm | TestSegment part | TestPoint arm | Vehicle flag block | Capsule | Polygon |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 98 | 99 | 274 | 683 | 485 | 198 | 418 | 209 | 59 |
+| `if (!moving) {segment} if (moving) {moving arm}` | 57 | 259 | 683 | 485 | 198 | 248 | 124 | 35 |
+| `if (moving) {moving arm} if (!moving) {segment}` | 37 | 231 | 399 | 284 | 116 | 294 | 147 | 42 |
+| update behind both arms under `if (!moving)` | 99 | 274 | 683 | 485 | 198 | 418 | 209 | 59 (update 300 for 316) |
+| `if (moving) {range} if (!moving) {segment} else {vehicle}` | 57 | 226 | 427 | 303 | 124 | 1045 | 522 | 148 |
+| segment, else range; then `moving && body && owner && isVehicle`, `else if (moving && body)` | 74 | 256 | 683 | 485 | 198 | 734 | 367 | 52 |
+| the coordinator's first form (range first; capsule, type switch, segment) | 52 | 226 | 213 | 152 | 62 | 1472 | 736 | 148 |
+| redundant `moving &&` in the vehicle condition (inside the flag) | 99 | 274 | 683 | 485 | 198 | 418 | 209 | 59 |
+| `else if (moving && body)` | 100 | 265 | 683 | 485 | 198 | 418 | 209 | 30 |
+| `if (!moving && (!TP1 \|\| !TP2)) {TestSegment} else if (!moving) {TestPoint arm} else {moving}` | 56 | 228 | 683 | 1177 | 341 | 209 | 104 | 30 |
+| **not-inside shapes and moving shapes in range join, then `if (!moving) {TestSegment part} else {vehicle}`** | **106** | 259 | 683 | 451 | 198 | 451 | 226 | 64 |
+
+Rules that the table shows: a test of `moving` with no call at the head of either side is 50/50; a join of two streams a and b in
+front of it gives each side (a + b) / 2, so a form is near retail only where the two streams are nearly equal (485 and 418: the
+only such pair in the loop besides the two ends of the arms, 316 and about 312, which the row "update behind both arms" uses and
+which moves nothing that matters). A flag with `moving` as a term is 50/50 like every flag. Every other order of the arms moves
+the frequencies by a factor of 1.5 or more. The new form is an isolated point of the model: the second test at 49 or 51 percent
+gives 101 or 103 slots (`python build/r69/z.py`). The three `trace` calls stay the best choice on the new graph
+(`python build/r69/zs.py`: 259 neighbours with all three, 254 to 258 without one of the range calls, 247 with a flag of 50).
+
+### Attempts of this visit
+
+| Attempt | Change | Size | Different lines of 3410 | Neighbours | Slots of 106 | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 98 | base, not compiled again | 7908 | 560 | 275 of 290 | 101 | 48 |
+| 107 | TestPoint arm and range tests first, then the second test (source order changed, `goto update`) | 7904 | 681 | 260 of 291 | 106 | 98 |
+| 108 | the same graph in the source order of 98 (`narrow:`, `goto vehicle`, `goto narrow`, `vehicle:`) | 7900 | 592 | 262 of 291 | 106 | 22 |
+| 109 | 108 with a `trace` call in front of the type switch | 7872 | 664 | 251 of 290 | (100 of 135 pseudos) | 100 |
+| 110 | 108 with `else if (shapes[i]->GetBody() && info)` | 7868 | 775 | 250 of 290 | (102 of 135) | 113 |
+| 111 | 108 with `if (info)` in front of the type switch | 7880 | 693 | 251 of 290 | (100 of 135) | 100 |
+
+Every prediction and result stands below, in the order of the compiles.
+
+### What is left in 108
+
+1. **`GetBody()` in r1 with the start of the polygon case (17 chain lines).** On this graph it needs only the polygon case at 55 to
+   59 (it has 64; 54.4 and less changes the code of the case, 109 and 111). The capsule block must stay at 226. With the vehicle
+   flag block at 451 that is a factor of 0.241 to 0.263 from the flag's false edge to the case (0.2833 now: 85 percent of the
+   `GetBody()` test, a third of the switch); no estimate known gives it (0.85 * 0.85 / 3 = 0.241 is 111, 0.6983 / 3 is 109).
+   Read the other way: the type switch has the frequency of 98 (flag block 418) and only the capsule arm has the mean. A join that
+   feeds the capsule arm and the TestSegment part but not the type switch was not found.
+2. **r9/fp in the edge search (4 lines)**, as in 98; right only in 96 and 97 (with the factor of the head).
+3. **Block order, 262 of 291, and with it the size (8 bytes short).** The new differences against 98 are ties of blocks of 21
+   (blocks 91, 93, 94 of `build/r51/ord.py tr108`), the group 133 to 144 with 232 to 235, and blocks 102 and 320. Not analysed.
+4. **The spelling.** The join stands in front of the TestSegment part and is reached from the range tests, which stand behind
+   the update in the insn chain. In structured code a join is reached only from statements in front of it, so the form of 108
+   needs a jump backwards. 107 shows that the order of the chain matters: with the TestPoint arm and the range tests in front
+   the reload registers of the `TestSegment` block, of the update and of the polygon case move (98 lines). A structured spelling
+   must keep the chain order TestPoint tests, TestSegment part, TestPoint arm, update, range tests, vehicle test, or it must be
+   shown that another order gives the same registers.
+
+### New compiler facts (each read in the dumps of an attempt)
+
+- A test of an invariant `bool` at a join of the arms of an earlier test of the same variable is threaded on every incoming edge
+  and leaves no code; both sides keep the mean of the streams from the profile pass to the allocator, the labelled first block
+  included (107, 108: 451 in every dump).
+- The insn chain that reload walks follows the source order of the blocks; frequencies alone do not repair registers when the
+  source order differs (107 against 108).
+- `a->inlineAccessor() && pointer` is stored in a flag: the accessor is still a call when the front end gimplifies the condition
+  (110). A nested `if (pointer)` is not (111).
+- With fewer conflicts left `moving` reaches priority 7 at cost 1304; the threshold of the `moving` test (2360) of the last
+  updates belongs to the graph of 98 only.
+- The polygon case of the moving arm changes its code when its frequency falls from 59 to 54 (one spilled pseudo fewer); a
+  `trace` call and a folded pointer test at the same place give the same code (109, 111).
+
+### Tools checked this visit
+
+Several tests of one invariant (new): two statements in place of `else`, a redundant test in a flag and in an `else if`, a test at
+a join in every position that leaves retail's single test (table). A redundant test that is folded (111). A late call at the head
+of an arm (109). `&&` against nested tests (110 against 111). The three `trace` calls on the new graph (model).
+
+### Inferred statements
+
+108: those of 98 (`RayTrace`/`trace` three times, `getPolygonShape`, `onSlope` in both places, the vertex count in front of the
+edge search, the two empty `b2Vec2`) and new, as an experiment and not as a source claim: `onSlope` of the segment arm declared in
+front of the `moving` test, the labels `narrow` and `vehicle`, `if (moving) goto vehicle;`, `goto narrow;`. 109 adds a fourth `trace`
+call, 110 `&& info`, 111 `if (info)`; none of the three is kept.
+
+### Next steps
+
+1. Take 108 as the base for the frequencies and 98 as the base for the spelling. The target is a form with the graph of 108 that
+   needs no jump backwards, or a proof from the chain comparison that the range tests may stand in front of the TestPoint tests.
+   Not tried: `if (moving) { range tests } else { TestPoint tests ... }` orders in which the TestPoint arm leaves through its
+   own update; each needs a prediction of the reload rotation (the blocks in front of the `TestSegment` block and of the update).
+2. For the polygon case: look for the join that gives the capsule arm 226 and leaves the type switch at 209 * 0.85 / 3. The
+   numbers allow it only if the vehicle flag is decided in front of the join (flag block 418) and the capsule arm alone stands
+   behind it; calculate with `build/r69/forms.py` (add a function with `@form`) before any compile. Do not lower the case by an
+   estimate: 109 and 111 show the window is 55 to 59 and the table of estimates has nothing there.
+3. Block order after that: the ties of 21 in the TestSegment part first (`python build/r51/ord.py tr108`).
+4. Do not repeat: a late call or a pointer test in front of the type switch, `&& info` in the `else if`, the source order of 107.
+
+
+### Prediction of attempt 107 (written before the compile)
+
+**107: 98 with the arms cut in two phases and `moving` tested twice** (experiment that decides a question of the model; the `goto` is
+not a source claim): `bool onSlope = false; if (!moving) { if (TestPoint(p1) && TestPoint(p2)) { trace; TestPoint arm; goto update; } }
+else { low/high; range tests with continue } if (!moving) { { TestSegment part } update: ... } else { vehicle test, capsule, type
+switch }`. Nothing else is changed (the two empty `b2Vec2`, the three `trace` calls and both `onSlope` flags stay).
+Reason: a test of `moving` at a join of both arms is threaded away on every incoming edge (the value is known on each), so the
+code keeps one test, but at the profile pass its block holds both streams and divides them 50/50 (no arm starts with a call: the
+TestSegment part starts with the label of the empty `b2Vec2`, the other arm with the `GetBody()` test). The streams at this join are
+the non-moving shapes that are not inside (485, the 71 percent of the TestPoint flag) and the moving shapes in range (418): 903, so
+451.5 for each side. One statement moves both windows: the TestSegment part falls from 485 to 451.5 (66.1 percent of its arm; wanted
+64.5 to 69.6) and the vehicle flag block rises from 418 to 451.5 (capsule block 203 at 226; wanted 219.5 or more).
+Calculated (`python build/r69/forms.py Z1_crossing_joins_moving_in_range`, exact emulation of the profile pass on the edited graph of
+88 with the head of 90): `moving` test 2355, segment arm 683, TestPoint arm 198, TestSegment part 451, front-hit block 85, update
+join 298 (316), vehicle flag block 451, capsule block 226, type switch 192, circle and polygon case 64 (59). Slot model: **106 of 106**
+(98: 99 in the model, 101 real); the point is isolated (the second test at 49 or 51 percent gives 101 or 103). Block order model: 259
+neighbours (98: 274), the loss comes from blocks of 21 to 45 in the TestSegment part that pass ties.
+Prediction: one test of `moving` in the loop, the instructions of 98; slots 136/140/144 right (`useMesh` test block 339); slot 104
+(r135 83 against the pair 88) right; slots 96/100 right if the block of the `TestSegment` calls has 479 or less (estimate 451). Open:
+by the rule of r67 the first block behind a fully threaded test takes an edge frequency; if that is the 485 of the failed first
+`TestPoint`, r1752 weighs 88 like the pair and stays in front (104 or 105 slots). `GetBody()` stays in r1: `moving` keeps 1304
+(priority 6) and r1281 rises to 144 (polygon case 64). Size 7908 to 7924. Not predictable: `onSlope` at the scope of the loop body
+and the label change SSA names (r9/fp, the copies at +0x480).
+
+Result of 107: 7904 bytes, 681 different lines, 260 of 291 neighbours, **106 of 106 slots (the first form with every slot in
+retail's place)**, 98 lines in the chain comparison. The frequencies are as calculated: `python build/r67/trk.py tr107 "&backNormal,
+&reversed"` gives 451 from `040t.profile` to `final_cleanup` (the labelled blocks keep the estimate; the first block too), the model's
+neighbour count was 259. One test of `moving` is left in the loop. As predicted `GetBody()` stays in r1; in the allocator `moving`
+now has priority 7 at 1304 (fewer conflicts left) and r1281 priority 9 at 144, so on this graph r2 needs only the polygon case
+below 59.5 (cost 120), no longer the `moving` test at 2360. Not predicted: 98 chain lines. They are reload registers, not slots: the
+block of the `TestSegment` calls (16 lines), the update blocks (about 40), the start of the polygon case, block 252. Cause: the
+insn chain follows the source order, and 107 moved the TestPoint arm and the range tests in front of the TestSegment part; the
+rotation of the reload registers starts each block where the block in front of it in the chain ended. So retail's chain order is
+that of 98 (TestPoint tests, TestSegment part, TestPoint arm, update, range tests, vehicle test) and its frequencies are those of 107.
+
+### Prediction of attempt 108 (written before the compile)
+
+**108: 98 with the join of 107 written with two `goto`** (experiment, not a source claim): the source order of 98 is kept; the
+TestSegment part starts with `narrow: if (moving) goto vehicle;`, and the moving arm goes `goto narrow;` behind its range tests, with
+the label `vehicle:` in front of the vehicle test; `onSlope` of the segment arm is declared in front of the `moving` test (the jump
+may not cross its initialisation). The graph at the profile pass is that of 107 (join of 485 and 418, second `moving` test 50/50);
+the blocks are numbered as in 98.
+Prediction: the frequencies of 107 (TestSegment part 451, vehicle flag block 451, capsule block 226, polygon case 64); **106 slots**;
+the reload registers of 98, so the chain comparison falls from 48 lines to about 15 to 25: the lines of the slots 96/100/104 and
+136/140/144 go, the six at +0xc20 go (front-hit block 85), `GetBody()` stays in r1 with the start of the polygon case (r1281 at
+144), r9/fp and block 251 open. Neighbours about 260 as 107. Size 7904 to 7916.
+
+Result of 108: 7900 bytes, 592 different lines, 262 of 291 neighbours, **106 of 106 slots, 22 lines in the chain comparison**.
+As predicted in every point: the frequencies of 107, the reload registers of 98, and what is left in the chain is `GetBody()` in r1
+(+0x632, +0x636, +0xdf8, +0xdfc), the start of the polygon case that follows from it (13 lines in blocks 213/215), r9/fp in the edge
+search (4 lines) and the pool artefact. The six lines at +0xc20 and all slot lines are gone. In the allocator `moving` has priority 7
+at 1304 and r1281 priority 9 at 144; replay (`MV=490 python build/r68/whatif2.py tr108 cost=r1281:120`): with r1281 at 120 or 128
+it is pushed in front of `moving`. So on this graph `GetBody()` in r2 needs only the polygon case below 59.5 (it has 64).
+
+### Prediction of attempt 109 (written before the compile)
+
+**109: 108 with `trace(RayTrace<int>::event);` as the first statement of the arm `else if (shapes[i]->GetBody())`, in front of the
+type switch** (inferred; the same statement as attempt 92 on the old graph). One change against 108. Reason: the polygon case is
+the vehicle flag block / 2 * 0.85 / 3 = 64 on the new graph and must be 50 to 59; the capsule block must stay, so only the
+estimate of this test or the share of the case can change. A call at the head of the arm gives the test 69.83 percent (pointer and
+call): type switch 158, circle and polygon case 52.5. Nothing else changes at the profile pass.
+Calculated (`python build/r69/z.py`, row `Z k=6983`): 106 slots, 253 neighbours in the model (Z: 259).
+Prediction: r1281 costs 120 (priority 7, cheaper than `moving`), is pushed in front of `moving`, **`GetBody()` in r2** and the
+polygon case start as in retail: the chain comparison falls from 22 to about 5 lines (r9/fp and the pool artefact); 106 slots;
+neighbours 255 to 260. Open: in 92 the same statement gave the case block 49 and exchanged the registers of `GetBody()` and of the
+shape type (r3/r2); here the case block keeps 5 tens, but the switch block falls from 192 to 158 (97, which is right there, has 179).
+
+Result of 109: 7872 bytes, 664 different lines, 251 neighbours, 100 of 135 spilled pseudos in place, 100 chain lines. Right: the
+test has 69.83 percent, r1281 costs 120 with priority 7 and is pushed two places in front of `moving`, and **`GetBody()` is in r2**
+at +0x632/+0x636. Wrong: the code of the polygon case changes (blocks 214 to 245 of the chain: other loads of the four heights, one
+spilled pseudo fewer, 36 bytes less). A late call at the head of this arm is not neutral for the code, here as in 92. So the
+register follows from the polygon case below 59.5 on this graph, and the `trace` call is not the way to get it.
+
+### Prediction of attempt 110 (written before the compile)
+
+**110: 108 with `else if (shapes[i]->GetBody() && info)`** (the redundant `&& info` is inferred; the loop head tests `info` in the
+same way in two places). One change against 108. Reason: the condition holds no call, so it is two nested tests; `info` was
+dereferenced before, so `vrp1` folds the second test and no code is left; at the profile pass it has the pointer estimate (85):
+the cases of the type switch get 226 * 0.85 * 0.85 / 3 = 54.4 in place of 64, the block of the switch itself is merged into the
+folded test and keeps 192. Nothing in front changes.
+Calculated: polygon and circle case 54; slot model 106; block order model 253 (108: 259 in the model, 262 real).
+Prediction: r1281 at 120 in front of `moving`, `GetBody()` in r2, the polygon case start as in retail (the 17 lines of 108 go), no
+other instruction changes: about 5 chain lines (r9/fp and the pool artefact); 106 slots; neighbours 255 to 262; size 7900 to 7908.
+
+Result of 110: 7868 bytes, 775 different lines, 250 neighbours, 102 of 135 spilled pseudos in place, 113 chain lines. **The
+prediction of the profile was wrong.** `shapes[i]->GetBody() && info` is stored in a flag although nothing of it is a call after
+inlining: `GetBody()` is still a call expression when the condition is gimplified, so the front end wraps the condition in a
+clean-up point (`040t.profile` of `tr110`: `if (retval.62 != 0)`, 50/50). The cases get 226 * 0.5 / 3 = 38, the blocks of the
+polygon case that had 16 fall to 9 or 10, below the border of a hot block (a block below 10 of 10000 is optimised for size), and
+the code of the polygon case changes; `GetBody()` takes r3. New facts: an inline accessor in a `&&` condition makes a flag; the
+polygon case must stay at 40 or more for its code and at 50 to 59 for r1281.
+
+### Prediction of attempt 111 (written before the compile)
+
+**111: 108 with `if (info)` in front of the type switch, inside `else if (shapes[i]->GetBody())`** (inferred, redundant; the form
+that 110 meant, as a nested test without `&&`). One change against 108. A single pointer test is no flag: 85 percent. `vrp1` folds
+it (`info` was dereferenced), the block of the switch is merged into it and keeps 192, the cases get 192 * 0.85 / 3 = 54.4; the
+blocks of 16 in the polygon case get 13.6 and stay hot.
+Prediction: r1281 at 120 in front of `moving`, `GetBody()` in r2, the polygon case start as in retail; about 5 chain lines; 106
+slots; 255 to 262 neighbours; size 7900 to 7908. Open: whether the cases at 54 with the switch block at 192 keep the registers of
+`GetBody()` and of the shape type (110 and 92 exchanged them with other frequencies).
+
+Result of 111: 7880 bytes, 693 different lines, 251 neighbours, 100 of 135 spilled pseudos in place, 100 chain lines. The profile
+is as calculated now (cases 54) and `GetBody()` is in r2, but the code of the polygon case changes in the same way as in 109 (one
+spilled pseudo fewer; blocks 214 to 245 of the chain). 109 and 111 lower the polygon case by different means (a late call, a
+folded pointer test) to 52.5 and 54.4 and give the same wrong code, 98 (59.2) and 108 (64) give retail's. **So the polygon case
+must lie above 54.4 and below 59.5, and the cause in 109 was the frequency, not the call.** No sixth attempt: nothing known gives
+that window with the capsule block at 226 (see next steps).
+
 ## Update 2026-12-27 (r68-w2): the windows measured again on 102's graph, the pointer estimate misses by 0.1 percent, attempts 104 to 106
 
 Total attempts: 106. Three of the six allowed attempts were used (104 to 106); none matches and none is better than 102. The summary,
