@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 81 attempts. The best base is attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes, natural source); see the section of round 50 at the end. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -955,3 +955,56 @@ Inferred statements in attempt 78: the counter in both arms, `isThinQuad`, the l
 Four of the six attempts of this visit were used, eighty-one in total. The other two were left, because no further form had support in the listing. The unit is not exact: this function still differs in 126 lines.
 
 Next step: find what gives attempt 80 the thin-quad block back (the version of the start pointer of `merged`, see round 42), because the comparisons and the address of `lengths` are already right there. The change of attempt 79 can be combined with it later.
+
+## Round 51 (2026-12-26, r51-w2): attempts 82 and 83, no match, parked
+
+The question was why attempt 80 loses the thin-quad block. It is answered, and the block is back in both new forms. Attempts 78 and 80 were first rebuilt unchanged with more dumps (identical objects, no attempts).
+All forms were compiled in a scratch copy with the limit 186. The unit in `src` is unchanged and no linked run was made. "Differ" counts bytes outside relocations, "lines" are full / with registers masked.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 78 | for comparison | 4836 | 1557 | 0.947 / 0.987 | 126 / 47 |
+| 80 | for comparison | 4828 | 1444 | 0.876 / 0.954 | 367 / 159 |
+| 82 (patch) | attempt 78 with the corners `a`, `b`, `c` in a struct `SCollisionTriangle` and `d` as a separate `SCollisionCorner` | 4832 | 1576 | 0.943 / 0.976 | 154 / 84 |
+| 83 (patch) | attempt 82 with an own variable `other` for the free corner, as in attempt 81 | 4804 | 1048 | 0.918 / 0.981 | 210 / 69 |
+
+**Why attempt 80 loses the thin-quad block.** Out of SSA form (129t) joins the versions of `merged$_M_start` in the order of cost and then of version number. The block exists only if the version J of the PHI at the join of the quad and the triangle is lower than the version N of the new buffer in the growth of `merged`.
+
+| attempt | J | N | thin-quad block |
+|---|---|---|---|
+| 78 | 948 | 1095 | present |
+| 80 | 1147 | 1126 | missing |
+| 82 | 25 | 1126 | present |
+| 83 | 197 | 1120 | present |
+
+J comes from the late scalar replacement (073t), which takes released names from a list, for `merged` first and then for the corners. The names at the head of that list were released by loop header copying (070t), one for each variable that has a PHI in a loop header.
+In attempt 80 `b` and `c` are two such variables in the outer and in the inner loop. A list model showed that everything behind the head has to move by two names. One struct for `a`, `b` and `c` is one variable in place of two in both loops, which gives exactly these two names.
+
+**What is right now.** Of the eighteen places followed since round 50, attempt 82 has fourteen as in retail: 0x82e, 0x83e, 0xa7c, 0xa88, 0xaea, 0xbea, 0xbf6, 0xc1a, 0xc26, 0xc4a, 0xc56, 0xd0a, 0x1182 and 0x1200. Wrong are 0x5e6, 0xb78, 0xd80 and 0x12ae.
+Attempt 83 has the same four wrong and also shows 0xa7c, 0xa88, 0xbea and 0x1182 as different. The first three of these are only the slots sp+0 and sp+36 exchanged.
+Against that, attempt 83 keeps the pointer of 0x906 in fp and the index of `a` in slot 36, as in retail. Attempt 82 puts the first in slot 4 and the second in fp.
+
+**What is still wrong, with the cause.**
+
+- 0xd80, `finish != end`: the operand order follows the versions of the two loop header PHIs. Retail needs the one of `finish` above the one of `end_of_storage`. They are 5 and 1314 in attempt 82, 5 and 1308 in attempt 83. In the list model, one more name taken in front of `merged` gives 1301 against 1300 and 1295 against 1294. The corners must not move with it, so one name fewer is needed between the two. No natural source for this was found.
+- 0xa40 to 0xa7e, 0xb76 to 0xba4, 0xd62 to 0xd7e and 0xff8 to 0x100e: order of the corner copies on the loop edges, which follows the versions of the corner PHIs.
+- 0x1230 to 0x1256 in attempt 83: the ends of the two `push_back` are merged again, because the reload registers of the two arms agree. This explains 28 of the 36 missing bytes. Attempt 82 keeps them apart.
+- 0x12ae: the block of the inline `memmove` still has frequency 0 (see round 50).
+- 0x5e6: `sl` and `r8` exchanged (see round 50, a consequence).
+
+**Predicted and actual.** The list model predicted a low J, the thin-quad block and the corner comparisons for a move of two names; that came out in attempt 82, except for the copies at 0xb78. The block order was not simulated on an edited graph before these two compiles, although the task asked for it, and no prediction of the block order was written down.
+Afterwards the simulator reproduced the order of both forms from their own dumps (141 blocks each). By position the order of attempt 82 is that of attempt 78.
+
+**Checked by simulation or calculation only, not compiled.**
+
+- `std::swap` of two corners: a call in the arm of `wc` breaks retail's block order, a call in the arm of `wa` alone keeps it.
+- A constructor of `SCollisionVertexIndex` that takes the corners by reference and is inlined late breaks the order when the first arm gets the call estimate.
+- Another order of the members of `SCollisionCorner`, or `b` in front of `c`, does not meet all conditions with the lists of attempts 82 and 83.
+
+Inferred statements in the two patches: the structs `SCollisionCorner` and `SCollisionTriangle`, the separate `d`, `isThinQuad`, the local `primitives`, the counter in both arms, `getPositionBuffer`, the four sides in front of the test, and in attempt 82 `d` as the first place of the free corner. No retail symbol shows them.
+
+**Patches.** Needed for the next visit: 78, 82 and 83. Redundant now: 19, 32, 34, 35, 41, 45, 47, 52, 54, 55, 59, 62, 64, 65, 79 and 80. Their results are in the tables of this note. None was deleted.
+
+Two of the six attempts of this visit were used, eighty-three in total. The other four were left, because no further form had support in the dumps.
+
+Next step: start from attempt 83 and look for a variable that takes one name in 073t in front of `merged`, together with one name fewer behind it. Then check whether the corner copies fall into place and with them the reload registers that merge the two `push_back` ends.
