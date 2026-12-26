@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 64, 2026-12-26, 100 attempts in total):** not matched. Best form without a steering static or flag: form 100 (`PhysicAttributesAddCollisionShapes-form100.patch`: 1,884 bytes, 618 different, 792 of 835 lines equal). It has retail's names for the PHIs of `first.X` and `first.Y` (one inferred local, `firstY`, in the arm of `case 1`) and retail's slots 44, 60 and 64 (`infos` read in front of the quarter turn). What is left follows from three block frequencies (triangle block 40 to 43, block at 0x47c 70 to 89, block behind the length test 20 to 29). The main patch still holds form 86 (54 different, two steering statics and a flag). See "Round 64" at the end.
+**Current state (round 65, 2026-12-26, 102 attempts in total):** not matched. Form 100 is still the base (618 different, 792 of 835 lines equal). Round 65 showed that no callee can be inlined late in a natural spelling, and tested the unit's empty late call instead: form 101 (`-form101.patch`, call behind the length test: `second.Y`, slots 112 and 116 and the last two blocks right, `normal` and the copy of `m_infos` wrong) and form 102 (`-form102.patch`, calls in an `else` arm of the body test and in the rarer arm of the width: slots 112 and 116 and `width` right). The conditions are now seven sums, each confirmed by a compile; `second.Y` needs the triangle block at 40, which no estimate gives together with retail's block order. See "Round 65" at the end.
+
+**State before (round 64, 2026-12-26, 100 attempts in total):** not matched. Best form without a steering static or flag: form 100 (`PhysicAttributesAddCollisionShapes-form100.patch`: 1,884 bytes, 618 different, 792 of 835 lines equal). It has retail's names for the PHIs of `first.X` and `first.Y` (one inferred local, `firstY`, in the arm of `case 1`) and retail's slots 44, 60 and 64 (`infos` read in front of the quarter turn). What is left follows from three block frequencies (triangle block 40 to 43, block at 0x47c 70 to 89, block behind the length test 20 to 29). The main patch still holds form 86 (54 different, two steering statics and a flag). See "Round 64" at the end.
 
 **State before (round 62, 2026-12-26, 96 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 62 went through the function statement by statement against West Coast Hustle and found a better natural base, form 94 (`PhysicAttributesAddCollisionShapes-form94.patch`: 1,884 bytes, 768 different, 762 of 835 lines equal, no static, no flag). What is left in form 94 are the names of the PHIs of `first.X` and `first.Y` and four points that follow from the frequencies. See "Round 62" at the end.
 
@@ -1763,3 +1765,120 @@ Attempts: 2 in round 64 (forms 99 and 100; 4 of the 6 allowed were not used, bec
 Inferred statements in form 100: `const float firstY = first.Y;` (new, steering), and those of form 94: `cornerPosition`, `bodyVelocity`, the temporary `x` of the quarter turn, the flag `found` with the `do ... while` scan and its two unused labels `nextBody` and `nextInfo`.
 
 Dumps kept: `build/r41/r100` (form 100), `build/r41/r94`, `build/r41/r86`. Deleted: `build/r41/r99` and `build/r41/r99.ira` (source `build/r64/body99.txt`).
+
+## Round 65, 2026-12-26 (r65-w1)
+
+Form 100 is the base; its dumps (`build/r41/r100`) were read, not rebuilt. Bodies of this round: `build/r65`. The coordinator's idea for this visit: calls that stand in an arm at the profile pass and are gone later (GCC's call estimate: 29 percent for an edge into a block that the test dominates, that does not postdominate it and that holds a call with side effects).
+
+### (1) Every callee of form 100, from `r100.cpp.028t.einline2` and `r100.cpp.045i.inline`
+
+| Callee | Insns | Taken | At the profile pass | Real declaration and whether it can be late |
+|---|---|---|---|---|
+| `vector3d::dotProduct` (three uses) | 5 | early | no call | `T dotProduct(const vector3d<T>&) const`, one line. Early as long as the caller does not grow; it would need 17 insns or more. By value, a cast or a template result add no insn. Cannot be late. |
+| `vector3d::operator-` (four uses) | 9 with the constructor | early | no call | cannot be late |
+| `vector3d::crossProduct` | 28, 15 after the early passes | **late** (growth +1) | a call in the triangle block | already late |
+| `packedVertex` (three, one through `cornerPosition`) | growth 2, 2, 10 | **late** | three calls in the triangle block | already late |
+| `vector3d::normalize` (two) | not inlinable (declared only) | never | a call, also in retail | stays |
+| `cornerPosition`, `bodyVelocity` (`GetLinearVelocity`), `GetXForm`, `minReference`, `maxReference`, constructors of `vector3d`, `b2Vec2`, `b2BodyDef`, `b2PolygonDef`, `operator=`, placement `new` | below the cost of a call | early | no call | all below 17 insns; a division counts 10, none of them holds one |
+| `CustomAlloc`, `Box2DUserInfo::Box2DUserInfo`, `b2World::CreateBody`, `b2Body::CreateShape` | external | never | calls behind the last test | the last test is a loop exit (first match), a call there changes nothing |
+
+So the function already holds late calls at the profile pass (cross product, three vertices), but they stand in the triangle block, which no test guards. None of the small Glitch or Box2D functions can be late: the early inliner takes every callee that does not make the caller larger, and the real one-line bodies are far below the cost of a call.
+
+### (2) What a call in each arm would do (rule read from the profile dump of form 100; the estimate looks at the first block of the arm only)
+
+- Triangle side. Blocks: test of the facing product (bb13), `continue` (bb14, empty), body test (bb15), velocity (bb16; the second product stands behind the constructor's label in bb17), `continue` (bb18), preheader (bb67). A late `dotProduct` or `operator-` stands in the block of its own test: no change. A late velocity accessor stands in bb16: the pointer estimate and the call estimate combine to 0.698, the share that reaches the edge loop rises to 0.3255, the triangle block falls to 30. Wrong direction.
+- With P1 (facing test passes), Pb (body present), P2 (second test passes) each 0.5/0.85/0.5, 0.29 or 0.71 (a call in one arm) and 0.698 or 0.933 for the body, the share P1 x (1 - Pb + Pb x P2) is in the window only for 0.29 x 0.7535 = 0.2185, 0.29 x 0.798 = 0.231 and 0.71 x 0.337 = 0.239, each with two or three calls.
+- The block order (replayed with `build/r41/bbro_zero.py` on the dumps of form 100, base reproduced): P1 = 0.29 moves the latch of the triangle loop behind the triangle block; any change of Pb moves the preheader to the end. Only P1 0.5 or 0.71 and P2 0.29, 0.5 or 0.71 with Pb 0.85 keep retail's order, and their shares are 0.2875, 0.198, 0.377, 0.408, 0.2815, 0.535: none gives a triangle block of 40 to 43 (34, 49.2, 25.9, 23.9, 34.6, 18.2 with E 9.75).
+- Edge loop. The two arms hang on a `switch` (no estimate is used for more than two edges); the neighbour tests lead to the join or to `continue`; nothing to gain.
+- Scan. Both ways out of the loop over `i` are loop exits (first match, 9 percent shared by two exits), so the block at 0x47c is 0.045 / (0.045 + 0.955 x 0.045) = 0.5115 of the scan entry whatever stands in the arms; `normalize()` stands behind the constructor's label and the test of `found` is the loop exit. A test of `found` behind the loop gives 0.5 (63.4), with a call in the `continue` arm 0.71 (90), with `== 1` 0.72 (91); with a call on the other side 0.29. 70 to 89 is not reachable with the scan entry at 127.
+- Length test. A call in the block behind it gives 0.29: 64.9 x 0.29 = 18.8. The products of the last test are a `dotProduct` (5 insns, early), so no natural callee stands there.
+- The limit "E of 9.5 or more for PRE" of rounds 58, 62 and 63 does not hold for this form: at PRE the loop head has two entry edges (3 and 7) and PRE's own preheader gets the frequency of the head minus the latch edge (176 - 149 = 27; the latch lost 25 when `dom1` threaded the neighbour tests). So a lower E does not stop the PHIs of `first`.
+
+### (3) and (4)
+
+- A length function of its own (`LengthSquared`, `getLengthSQ`) stands in the block of the length test itself and holds no division (retail divides the sum by 10000 once), so it is early and changes nothing. The product in a local in front of the test would move the record address behind the products; retail has the address first (0x4e0 to 0x4ec).
+- No callee can be late, so no late function moves the names; `firstY` stays.
+
+### What is left as a tool: the unit's empty late call
+
+`trace(PhysicTrace<int>::event)` (defined in this unit for `CappingCollisionManager::arrange` and `SetHeightAttributes`; `extern template`, inlined late, leaves no code) is exactly a call that is there at the profile pass and gone later. It is inferred and steering. Windows with it, all slots of round 64 taken as they stand:
+
+- behind the length test: C = 18.8 (one unit), E = 8.29 + 0.85 = 9.14, T = 31.8. By round 64's sums this gives `second.Y`, slots 112 and 116 and the last two blocks, and breaks `normal` in slots 92 to 108 (2 x 3 + 1 + 1 = 8 against 10) unless the triangle block counts 4.
+- the triangle block at 4 with retail's block order needs P2 = 0.29 (a call behind the second test, inside the body arm): T = 9.14 / 0.198 = 46.2 (above the 43 of round 60's model: the head of the triangle loop then counts 6).
+- `width`: `if (m_infoCount > 1) { trace; 300 } else 200` gives 0.525 and 0.475 (34 and 31: 3 + 3 units, as form 86).
+
+### Prediction for form 101 (written before the compile)
+
+Form 101 is form 100 with one change: `trace(PhysicTrace<int>::event);` as the first statement behind the length test, in front of `PhysicInfo& info = infos[slot];` (source `build/r65/body101.txt`). Inferred and steering.
+Prediction: the profile dump has "call heuristics" 29 percent at the length test; the block behind it 19, the edge loop entry 9, the triangle block 32, the head of the triangle loop 44, the search loop 84 and 80, the block that stores the body 0; scan entry 127, edge loop body 176, 65 behind the scan unchanged. The PHIs of `first` are still made (PRE's preheader stays 27) with the names of form 100 (the call's virtual names are released before the alias pass and taken again by it; the list at PRE keeps its order).
+Code: the last two blocks in retail's order, slots 112 and 116 as retail, `second.Y` in r9 and `third.Y` spilled as retail; `width` still in sl; slots 92 to 108 may go wrong (`normal` 8 against 10). Risk: the block order of the edge loop (the block behind the length test is now rarer than `continue`).
+
+### Form 101 (attempt 101) and what it changes in the windows
+
+Form 101: 1,884 bytes, 592 different, 775 of 835 lines equal (dumps `build/r41/r101`, source `build/r65/body101.txt`). The prediction held in every point:
+
+- Profile: 19 behind the length test, edge loop entry 9, triangle block 32, head of the triangle loop 44, search loop 84 and 80; 127, 176 and 65 unchanged.
+- The PHIs of `first` are made with E at 9 and with the names of form 100 (Y 521 and 519, X 517 and 5). So the limit "E of 9.5 or more" is refuted, and an empty late call does not move the names.
+- Slots 112 and 116, `second.Y` in r9 (0x100 to 0x1fa) and the last two blocks (0x718 to 0x732) are retail's. The sums of round 64 and `psim.py` are confirmed by a compile.
+- `normal` lost slots 92 to 100 (8 against 10), as calculated. `width` is unchanged (sl).
+- New: slots 44, 60 and 64 and with them 24, 28 and 36 moved. The copy of `m_infos` (r148: the way around the scan 1, the scan entry twice 24, the block behind the length test) has 26 in place of 28 and falls behind `pointB$x` and `pointB$y` (r166, r167: 6 + 16 + 6 = 28). So the block behind the length test must count 3 (30 or more) as long as the block at 0x47c counts 6; round 64's window of 20 to 29 is wrong.
+
+The conditions, all confirmed by forms 100 and 101 (u = frequency / 10, rounded down, at least 1; T triangle block, L = T / 0.72 the latch of the triangle loop, V the velocity block, C behind the length test, A the block at 0x47c, preheader 27, arms 88):
+
+1. slots 112 and 116: 2 + u(L) >= 1 + u(T) + u(C)
+2. `second.Y`: T at 40 or more, or T below 30, or C below 30, or the preheader at 30 or more (`build/r65/scan1.py` runs `psim.py` over every block)
+3. `normal`: 2 u(T) + u(V) + u(C) >= 10
+4. the copy of `m_infos`: u(C) >= u(A) - 3
+5. the last two blocks: C below 31.7
+6. `width`: the two arms count 6 together
+7. the block order (replayed with `bbro_zero.py`): the facing test and the second test must not pass with less than 0.5; the body estimate is free
+
+With 4, 5 and 6 the block at 0x47c is 60 to 69 and C is 30 to 31.7: that is the scan with the result tested behind it at 50 percent (63.35 and 31.67, forms 95 and 97), not a call. With C at 3, condition 1 leaves T from 36 to 39.9 or from 43.2 to 49.9, and condition 2 then asks for 43.2 to 49.9, which is a share of 0.194 to 0.225 of the triangle block reaching the edge loop. With both tests passing at 0.5 or more the share cannot fall below 0.25 (0.267 with a call in an `else` arm of the body test). So conditions 2 and 7 exclude each other for every estimate GCC has; `second.Y` is not reachable through frequencies with this block order. Either retail's allocation order at 0x13e has another cause, or the block order of the triangle side has.
+
+### Prediction for form 102 (written before the compile)
+
+Form 102 is form 100 with two changes, both inferred and steering empty late calls (source `build/r65/body102.txt`): `else { trace(PhysicTrace<int>::event); }` behind the body test, and the width as `float width; if (m_infoCount > 1) width = 300.0f; else { trace(PhysicTrace<int>::event); width = 200.0f; }`. It tests conditions 1 and 6 where the block order is safe.
+Prediction: the body test is 93.3 percent (pointer and call combined), the share 0.267, the triangle block 36.5 (36 or 37), the head and latch of the triangle loop 51, the search loop 96 and 92, 18 and 17 behind the facing test; the width test 86.9 percent, arms 56 and 8 (5 + 1 units); E 10, A 65, C 32 unchanged. Names unchanged.
+Code: slots 112 and 116 as retail (7 against 7); `width` in r4 inside the edge loop and with it 0x404 to 0x410, 0x4b4 to 0x528 and 0x70c; `second.Y` (0x100 to 0x1fa) and the last two blocks stay wrong. About 28 lines different in place of 43.
+
+### Form 102 (attempt 102) and the state at the end of round 65
+
+Form 102: 1,884 bytes, 668 different, 779 of 835 lines equal (source `build/r65/body102.txt`, saved as `PhysicAttributesAddCollisionShapes-form102.patch`). The prediction held:
+
+- Profile: body test 93.3 percent, triangle block 37, head and latch of the triangle loop 51, search loop 97 and 92, 18 and 17 behind the facing test, the rarer arm of the width 8; E 10, 65 and 32 unchanged. Names unchanged (Y 520 and 518, X 516 and 5: PHI of X low, of Y high).
+- Slots 112 and 116 are retail's (condition 1 at T 36 to 39.9). `width` is in r4 inside the edge loop; 0x4b4 to 0x528 and 0x70c are retail's (condition 6 with 5 + 1 units).
+- `second.Y` (0x100 to 0x1fa) and the last two blocks are wrong, as predicted.
+- Not predicted: the reload registers at 0x3f8 to 0x40e, 0x636 to 0x65c, 0x6b2 to 0x6c2 and 0x6e2 to 0x6f8 are one step off. In form 100 the extra reload of `width` hid this; the step comes from `second.Y` (one reload less in front of them than retail) and goes when `second.Y` is right. That is why the byte count is higher than form 100's with fewer causes left.
+
+Forms compiled in round 65 (base form 100, nothing else changed):
+
+| Form | Change | Bytes | Different | Lines equal of 835 |
+| --- | --- | --- | --- | --- |
+| 101 | an empty late call (`trace`) behind the length test | 1,884 | 592 | 775 |
+| 102 | an empty late call in an `else` arm of the body test, and in the rarer arm of the width written as `if`/`else` | 1,884 | 668 | 779 |
+
+Form 100 stays the base (792 lines). Forms 101 and 102 are saved as patches because each has points of cause (b) right that no form without a static had: 101 `second.Y`, slots 112 and 116 and the last two blocks; 102 slots 112 and 116 and `width`.
+
+Settled in round 65:
+
+1. **No callee of this function can be inlined late in a natural spelling.** `dotProduct` has 5 insns, `operator-` 9; the early inliner takes everything that does not make the caller larger (17 insns or more would be needed, a division counts 10). The cross product and the three vertices are already late and stand in the triangle block, which no test guards.
+2. **The call estimate works as calculated, and the sums of round 64 are right.** An empty late call gives 29 percent to its arm, leaves no code and does not move the names of PRE.
+3. **The limit "E of 9.5 or more" is wrong.** PRE's preheader has the head minus the latch (27), not E.
+4. **The window of round 64 for the block behind the length test (20 to 29) is wrong**: the copy of `m_infos` needs it at 30 or more (condition 4). With conditions 5 and 6 the block at 0x47c is 60 to 69 and C 30 to 31.7: the scan's result tested behind the loop at 50 percent (forms 95 and 97 have these numbers).
+5. **`second.Y` is one pseudo's cost.** Replayed with `psim.py`: the push order turns when the cost of r217 (the value of `(corner + 2) % 3`: two references in the triangle block, one in the preheader of the edge loop; 8 x (2 x 3 + 2) = 64) is 80 or more (`psim.py r100 r217=16`). Retail has the same three references (0x15e, 0x162, 0x302), so retail needs 2 u(T) + u(preheader) >= 10: the triangle block at 40 with the preheader at 20, or the preheader at 40 with the triangle block at 30. The second breaks `normal` (condition 3: 10 against 5 + 8).
+6. **The triangle block at 40 and retail's block order exclude each other for every estimate** (conditions 2 and 7): with both tests passing at 0.5 or more the share is 0.25 at least, T = E / share is 39 at most (36.5 with the `else` call).
+
+Next visit (base form 100; forms 101 and 102 for the single points):
+
+- The open point is one: the triangle block at 40 to 49.9 with the latch of the triangle loop behind the edge loop (0x6ec). Look at the block order, not at the estimates: with the second test passing at 0.29 (`bbro_zero.py ... '11>10=29'`) the trace takes the latch behind the velocity block. A source form in which the `continue` of the second test does not lead straight to the latch (so that the rarer way cannot be taken as the next block) would allow T = 9.72 / 0.198 = 49.1 with one empty call behind the second test; then conditions 1 (8 against 8), 2 and 3 hold with C at 3.
+- Then the scan with its result tested behind the loop at 50 percent in this function (A 63.35, C 31.67) for the last two blocks; forms 95 and 97 show that the names move, so calculate them first (`build/r61/nm.py`, `rel.py`).
+- `width` then needs 6 units in its two arms: the empty call in the arm of 200 (form 102).
+- Tools of this round: `build/r65/scan1.py` (every block one unit up and down through `psim.py`), `build/r65/pord.py` (the push order as a list), `psim.py r100 rN=<cost change>`.
+- Do not repeat: an empty call behind the length test (form 101), a late spelling of any Glitch or Box2D callee, a call in the first block behind the facing test or behind the second test without solving the block order first.
+
+Attempts: 2 in round 65 (forms 101 and 102; 4 of the 6 allowed were not used, because conditions 2 and 7 exclude each other for every form that could be calculated), 102 in total. The unit source and the configuration are unchanged; no linked run of the unit, because no form matched.
+
+Inferred statements: form 101 has the empty call behind the length test; form 102 the empty call in the `else` arm of the body test and in the arm of 200; both on top of form 100's (`firstY`, `cornerPosition`, `bodyVelocity`, the temporary `x`, `found` with the `do ... while` scan and its two labels).
+
+Dumps kept: `build/r41/r100`. Deleted: `build/r41/r101`, `build/r41/r102` (sources `build/r41/r101.cpp`, `r102.cpp`, bodies in `build/r65`).
+
