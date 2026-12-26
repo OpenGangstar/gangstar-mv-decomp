@@ -1,7 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 47, 2026-12-26, 51 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 49: 2856 bytes against 2884, 616 marked lines (464 with masked registers and slots, 406 structural) against
-630 (476, 410) for attempt 40. The first 295 instructions (+0x0 to +0x25c) are retail's, registers included, when stack slots and the frame size are ignored; that was already so in attempt 40. See "Round 45" to "Round 47" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 49, 2026-12-26, 60 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 60: 2876 bytes against 2884, 348 marked lines (265 with masked registers and slots, 193 structural) against
+441 (358, 287) for attempt 53. The frame has retail's 428 bytes. The first 295 instructions (+0x0 to +0x25c) are retail's. Most of the remaining marked lines are block order. See "Round 45" to "Round 49" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -501,3 +501,84 @@ Attempt 40 was rebuilt with dumps: 2856 bytes, 630 / 476 / 410, as recorded. The
 
 Artificial source in the patch: that of round 45, and the null test of `character`. src is unchanged and keeps form 7.
 Tools checked: call targets (88 of 88), aligned and structural listing, block order simulator (gives the real order for all six forms), reload and allocation dumps. Next step: a source form for the missing reload turn, simulated on the graph of attempt 49; then the tie between the two box addresses.
+
+## Round 48, 2026-12-26 (r48-w1): attempts 52 to 54, parked
+
+Attempt 49 was rebuilt with dumps: 2856 bytes, 616 / 464 / 406, as recorded. The columns are those of round 45.
+
+| Total | Form | Bytes | Marked, exact | Marked, masked | Structural |
+|---|---|---|---|---|---|
+| 52 | attempt 49; `aabbox3d` gets a constructor from six floats, and all four boxes of the two pairs use it | 2888 | 663 | 561 | 643 |
+| 53 (**patch**) | as 52, but only the two boxes of the second half; the first half keeps the two temporary vectors | 2872 | **441** | **358** | **287** |
+| 54 | as 53; both search loops as `!found && it != end`, without `break` | 2872 | 611 | 449 | 406 |
+
+The patch only adds two comments to the compiled file of attempt 53. The commented file was rebuilt and gave the same listing.
+
+**Box addresses and frame (points 2 and 3) have a form.** The result of attempt 53 was predicted from the dumps of 49 and 52.
+
+- Equal spill candidates are not ordered by pseudo register number but by allocno number: the lowest is pushed first and gets its register last. Allocnos are numbered from the last block of the insn chain to the first, and backwards inside a block.
+  So the order in which the boxes are declared does not decide.
+- In attempt 49 the block with the constructor call is scanned before the block that builds the boxes. The first box of the pair then has the lower number and loses the tie. That is right for the first half and wrong for the second.
+- Jump threading copies the test of `found` to the end of the chain. If the box block starts with a label (the end label of an inlined vector constructor), the copy is empty and the box block stays in place. If it starts with a store, it is joined with the copy and
+  stands at the end of the chain. Its own insns are then scanned first, and the second box gets the lower number. The six floats do that.
+- Second half in attempt 53: first box r6, second box r9, last bound of the second box also r9. First half: second box r8, first box on the stack. All of this is retail's. The `flying` values then live in stack bytes, and all stack slots have retail's offsets.
+- Slot 0x2c is never used in retail. It is padding, because the slot at 0x28 was first made for a byte value and is aligned to 8.
+
+That the two halves are written differently is artificial. Any other source in which only the second box block starts with a store would do the same. The constructor is inferred.
+
+**What is left.**
+
+1. The missing reload turn in front of the load of `driver` (+0x260). No source form was found. The two failing blocks (+0x26e and +0x660) and the merged block at +0x8ee depend on it. These insns were examined as the origin of a turn without code:
+   - a second reload of a spilled value in the same block: it is inherited and takes no turn;
+   - a copy between equal stack slots: constant and copy propagation remove it before the allocation;
+   - constants, global addresses and bit tests: their reload stays visible;
+   - copies between equal high registers: no turn;
+   - operands of a prefetch: removed before the allocation;
+   - a load in front of a branch whose two arms become equal and are merged after the reload: possible, but no natural source is known.
+
+   It is also possible that a block with one more reload stands between the two tests in the insn chain and elsewhere in the final code.
+2. The block at +0x48c (reads the first owner again) stands before the box block in retail and behind it in attempt 53. The frequencies are 230 and 235, because the joined box block takes the 235 of the edge that leaves the loop. In the simulator 229 is enough.
+   Attempt 54 has 229 and retail's order there, but its box block is not joined with a copy, so it loses the registers. A form needs both.
+3. The four enter flag tests (+0x670) stand before the block of the second half's `flying` value (+0x6b4) in retail. The frequencies are 59 and 64. In the simulator a factor of 1.09 on the enter flag blocks gives retail's order, 1.05 does not.
+4. The blocks from +0x7de on: retail continues with the `flagC` arm, ours with the other one (6 and 6 in the frequencies). The blocks at +0x9c8, +0xa68, +0xa90 and +0xb16 follow from that. A scale factor for the whole static part does not repair it: at 0.92 and below other blocks move.
+
+Artificial source in the patch: that of round 47, and the difference between the two halves. Shared declaration: `aabbox3d` gets the constructor from six floats, only in the patch. src is unchanged and keeps form 7.
+Tools checked: call targets (88 of 88 in attempt 53), aligned and structural listing, block order simulator (it gives the real order of attempts 52 and 53, except for the numbers of the copied blocks), reload and allocation dumps, stack slot listing. The simulator explains only the order, and the dumps show no source for the
+missing turn. Three attempts of the visit are unused, because no further form is predicted. Next step: a search loop whose box block is a copy with frequency 229 or less (point 2), then the estimates of the enter flag tests (point 3).
+
+## Round 49, 2026-12-26 (r49-w3): six attempts, 60 in total, parked
+
+Attempt 53 was first rebuilt unchanged with dumps and gave the same listing. Each attempt was simulated before it was compiled.
+
+| Total | Form | Bytes | Marked, exact | Marked, masked | Structural |
+|---|---|---|---|---|---|
+| 55 | attempt 53; everything behind the null tests moved to a static function | 2852 | 591 | 454 | 411 |
+| 56 | attempt 53; the null tests as nested `if`s, a prefetch and `return true` at the end | 2872 | 441 | 358 | 287 |
+| 57 | as 56, the driver tested as an integer, a prefetch in front of `usesEnterFlags` | 2880 | 458 | 344 | 340 |
+| 58 | as 56, a helper `EnterTest<1>::isEntering` (member of an `extern template` class) with two early returns instead of the vehicle prefetch | 2896 | 442 | 334 | 292 |
+| 59 | as 58, the end of the helper as `if (...) return true; return false;` | 2900 | 445 | 335 | 293 |
+| 60 (**patch**) | as 56, `setsHeightLimit` returns an int that is compared with 1, and an unused vector with an empty constructor in front of the calls | 2876 | **348** | **265** | **193** |
+
+Predicted against actual:
+
+- 55 and 56: the predicted estimates of the null tests (85 and 70 percent) came out. 55 also changed the numbering of the temporaries and spilled a bound. 56 keeps the counts of 53; only the order of some late blocks differs.
+- 57: 29 percent was predicted for the empty driver, 7 came out. The compiler removes the cast to int, so the pointer estimate stays and is combined with the call estimate.
+- 58 and 59: the predicted estimates came out (`m_collision` 90 percent, empty driver 22 percent, block of the `usesEnterFlags` test 87). But the flag tests of the helper are compiled with an exclusive or (`eors` with 1), which is not in retail. The cause was not examined.
+- 60: 28 percent was predicted for the height test, 13.7 came out. The empty constructor does not hide the calls: the call estimate (29) is still combined with that of the comparison (28).
+  The listing is nearer to retail all the same. The simulator does not give retail's order for 13.7 percent, so this estimate is probably not the original one. The unused vector had no visible effect on the estimate; the form was not compiled without it.
+
+Findings from the simulator (block numbers of attempt 53). None of them is proved by a match:
+
+- The block at +0x48c (point 2 of round 48) is not a separate cause. Retail merges it with the failing block behind `isOnWater`, which raises its frequency from 230 to 246, above the 235 of the box block. The merge needs equal reload registers, so it depends on the missing reload turn (point 1).
+- With retail's merges put into the graph, three values are enough for retail's complete order:
+  - null tests at 85 and 70 percent (attempts 55 and 56 reach this);
+  - the block of the `usesEnterFlags` test between about 75 and 110, if that test passes at 50 percent. At 61 percent 90 was too low and 113 enough with the `m_collision` estimate of 53. With the estimates of attempt 59 (90 and 22 percent) the order is right at both 50 and 61 percent;
+  - the height test at about 28 percent. 27, 25, 20 and 13.7 fail, and 29 fails as well.
+- The missing reload turn (r1) in front of the load of `driver` (+0x260) does not follow from the first two hints: it is still missing in all six attempts. Its source is unknown. Without it the merges of the failing blocks do not happen.
+
+Artificial source in the patch: that of round 48, the nested null tests with the prefetch at the end, the comparison with 1 and the unused vector. The nested blocks are not indented, to keep the difference small. The comment text of the patch was changed after the compile, without changing the number of lines; the patch itself was not compiled again.
+Inferred shared declaration, unchanged since round 48: the constructor of `aabbox3d` from six floats, only in the patch. src is unchanged and keeps form 7.
+Tools checked: aligned and structural listing, block order simulator, profile, reload and block order dumps.
+
+Next step, both untested: (a) attempt 60 with a height test of 28 percent. The block behind the test must not contain a call when the branches are estimated; an inlined constructor that really stores something (`aabbox3d()`, see attempt 8) may leave the needed label.
+(b) attempt 60 with the helper of attempt 59 and its flag test written as `!(a && b && c && d)`, to avoid the exclusive or. After both, only the reload turn should be left.

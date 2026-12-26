@@ -1,7 +1,7 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 45, 2026-12-26, 40 attempts in total):** the patch holds form 32 (saved in round 43), 1,884 bytes as in retail with 1,135 different,
-frame 308 and 835 instructions as in retail. It is form 27 with the operand order of the first vertex corrected. See "Round 43" at the end.
+**Current state (round 48, 2026-12-26, 52 attempts in total):** the patch holds form 51, 1,884 bytes as in retail with 389 different, 800 of 835 instructions of retail's shape, frame 308 and
+retail's block order. It replaces form 32 (1,135 different). See "Round 48" at the end.
 
 **Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
 different, and applies to the source of the unit since the match of `FillPointsFromZone` (round 36; same bytes, no new attempt). It has retail's call targets and retail's blocks in retail's order; what differs is register
@@ -167,7 +167,7 @@ Tools checked: aligned listing, call targets (87 of 87), allocator dump. No form
 
 ## Round 36, 2026-12-25 (r36-w3): rebuilt, no attempt used (16 in total), parked
 
-The patch still applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` on the present unit (line offsets only, use `patch -p1`; `git apply` refuses it
+The patch still applies on top of `nonmatching/world/PhysicUpdateManagedBroadPhase.patch` (removed in round 49, when that function matched) on the present unit (line offsets only, use `patch -p1`; `git apply` refuses it
 alone). It gives 1,872 bytes, 1,327 different, 87 of 87 calls, and no other matched function changes. The allocator dump shows no new cause; the open point of round 35 stands: `this` and
 the address of `first` need fewer uses.
 
@@ -420,3 +420,112 @@ most of the gain was lost (compare form 35). The count alone is not enough. When
 
 Start from form 32 or 39. Look first for a scan with 200 to 270 at its entry, together with a neighbour test that is not tested again behind the helper; that would settle the slots and change the released names at the same time.
 Only then count names. The sixth attempt was not used, because no form with calculated support was left.
+
+## Round 47, 2026-12-26 (r47-w2): six attempts, 41 to 46 (46 in total); parked
+
+The saved patch stays form 32. Rebuilt first, it gave the recorded result. All forms were measured on the object file of the whole unit, not linked. No match, no credit.
+
+| Form | Change | Bytes | Different | Same shape | Fresh names up to `first.X` |
+| --- | --- | --- | --- | --- | --- |
+| 32 | saved patch, for comparison | 1,884 | 1,135 | 767 of 835 | 29 |
+| 41 | form 32; the scan of the 12 bodies in a helper `hasBodyAt(infos, index, point)` of 37 insns, inlined late, with separate returns | 1,892 | 1,392 | 544 | 13 |
+| 42 | form 32; `int found` tested as `found == 1`; map entry read twice; scan with `infos[i].bodies[b]` written three times; body position and vertices written out | 1,892 | 1,364 | 560 | 20 |
+| 43 | form 39; `do { } while (++b < 12)` in the scan; `int found`, `found == 1`; map entry read twice; body position and vertices 2 and 3 written out | 1,884 | 1,118 | 721 | 13 |
+| 44 | form 32; `do/while` scan with the two divisions written in it; `start` as `int`; count read again from the table; map entry read twice; `m_body` through a local; body position and vertices written out by component | 1,896 | 1,396 | 712 | 1 |
+| 45 | form 32; only the `do/while` scan and `int found`, `found == 1` | 1,884 | 1,117 | 724 | 29 |
+| 46 | form 45; `start` as `int`; map entry read twice; `m_body` through a local; body position written out; no `delta`, `pointB - pointA` written out everywhere | 1,884 | 1,128 | 717 | 8 |
+
+Forms 43 and 45 have slightly fewer differing bytes than form 32, but clearly fewer instructions of the same shape. That is why the patch was not replaced. Form 45 is a small edit of
+form 32 and can be made again from the table. All of these spellings are inferred; none is proven by retail.
+
+### Late inlining of the scan does not work (form 41)
+
+A helper of 36 insns or more is inlined late and keeps estimates of its own, as expected. After late inlining, however, GCC builds the block frequencies of the whole function again from the edge
+probabilities, scaled so that the hottest block is 10,000. Late inlining can therefore not raise or lower the scan as a whole; only edge probabilities count. The bool helper also keeps the known defect: `vrp1`
+threads its constant return value, and the block that compares `i` with `m_infoCount` keeps 277 instead of 1,255.
+
+### Spill slots are nearly solved (forms 43 and 45)
+
+- `int found` with `found == 1` gives the neighbouring test behind the scan 72 percent instead of 50.
+- `do { } while (++b < 12)` lowers the exit probability of the inner loop's own test and scales every block outside the scan by about 1.05.
+- Calculated beforehand, both together satisfy all slot inequalities of round 45. Compiled, form 45 has the slots of retail from 68 to 108 as well as 40, 44, 48, 52 and 56, including `this`, `third` and the normal, which were wrong in form 32.
+  Still wrong: 60 and 64 are exchanged (correct in form 43), 112 and 116 are exchanged, and the slots 24 to 36 are mixed because other values are spilled there.
+- The block order stays that of retail in forms 43, 45 and 46. The order simulator reproduces the real order of forms 32, 42, 43, 45 and 46.
+- Form 42 lost the order. In the simulator, giving form 42 the block sizes of form 32 changes the result, while putting back its frequencies one group at a time does not. The indexed scan also needs more registers. Keep `const PhysicInfo* const info = &m_infos[i]` and the local `body`.
+
+### Released names
+
+- The last column counts the names that PRE creates after the free list is empty, up to and including the PHI for `first.X`. That PHI must get a released name, so a form needs more released names than form 32 by at least this number.
+- Form 44 misses this by a single name, with 483 virtual operands and `second` still in its own partition. It was reached with ordinary repeated reads.
+- In form 44 the PHI of `pointB.X` has a high version (560, above the load of `third.X`, 455). Then any released version below the load of `second.X` (487) should do for `first.X`.
+- What form 44 cannot keep are the divisions inside the loop: GCC does not move them out, and retail has them in front of the loop. Reading the count again also adds a test at the entry that retail does not have.
+- Form 46 leaves these two out and drops `delta` in the length test. It misses 8 names, at 477 virtual operands, and the PHI of `pointB.X` is low again (7).
+- Form 43 went over the limit: `second` joined the common partition (19 partitioned symbols), so its 13 is not comparable.
+
+### New difference in forms 43, 45 and 46
+
+From 0x94 to 0x254 these forms choose other registers than retail for the base of the triangle table and the corner coordinates; form 32 was right there. It appears in form 45, so it comes from the scan spelling or the 72 percent test, not from the name sources.
+The cause was not determined.
+
+### Next step
+
+Start from form 45, whose slots are nearly right. First find in the register allocation dump why the triangle table base is no longer in r8 between 0x94 and 0x254, by comparing form 32 with form 45; the frequencies of these blocks rose by about 5 to 12 percent.
+Then look for about 8 more released names on top of form 46 within 500 virtual operands, without divisions in the scan. Do not compile the forms 41 to 46 again.
+
+## Round 48, 2026-12-26 (r48-w4): six attempts (52 in total); parked
+
+Forms 32 and 45 were rebuilt first with dumps, as the task allowed, and gave the recorded results. All forms were measured on the object file of the whole unit, not linked. No match, no credit.
+
+| Form | Change | Different | Same shape |
+| --- | --- | --- | --- |
+| 47 | form 46; `pointB` declared before `pointA`, both `vector3df` set by plain copies | 1,131 | 714 of 835 |
+| 48 | form 46; `pointB` declared before `pointA`; `getCliffEdge` takes `corner` and `face` by reference; the search counts with `k` and `const int corner = k`; `m_body` read twice, no local | 592 | 757 |
+| 48 again | the same source, compiled a second time only for the detailed coalescing dump | 592 | |
+| 49 | form 48; `pointA` declared before `pointB` | 449 | 775 |
+| 50 | form 49; `found` as `bool` tested as `if (found)`, `do/while` kept; `deltaX` and `deltaY` computed before `width` and used in the length test; `velocity.y` read into a local first; `infos[slot]` in the last loop | 925 | 738 |
+| 51 | form 50; the `info` reference in the last loop again | 389 | 800 |
+
+All six have 1,884 bytes. The second compile of form 48 broke the rule against compiling a form twice, so it is counted as an attempt. Form 47 went over the limit of 500 virtual operands (19 partitioned symbols).
+Form 48 was not simulated before it was compiled as far as the kept records show. Forms 49 to 51 were calculated from dumps first: 49 from the coalescing list, 50 and 51 from the block order simulator and counted names.
+
+### Form 32 was not right between 0x94 and 0x254
+
+Round 47 says so, but retail has the triangle in r7, the corner in r5, the vertex pointer in r6 and the table base in r8; form 32 has r8, r7, r5 and r6. The first cause was `first.X`, which in retail shares its variable with `pointA.x` and does not
+take a register there.
+
+### Released names (solved)
+
+- Wanted are the pairs `pointA.x` with `first.X`, `pointA.y` with `second.Y`, and `pointB.x` and `pointB.y` with `third`. Pairs of equal cost are joined in the order of their version numbers. The PHI of `first.X` therefore needs a version below the load of
+  `second.X`, and the PHI of `first.Y` one above the load of `second.Y`.
+- Forms 48, 49 and 51 have this: the PHI of `first.X` is version 20, that of `first.Y` 692 or 686, and `second.X` is 485 or 479. The window is two names wide. Form 50 had two or three names more and lost it.
+- With `pointB` declared first (48), the detailed dump shows `pointB.x` joined with `first.X` instead. The declaration order is `pointA, pointB`.
+- The estimate of form 51 is 367 loads and 130 stores with 18 partitioned symbols, so there is almost no room for further memory reads.
+
+### Block frequencies behind the scan
+
+- Retail's order of the last blocks (min/max arms at 0x570 and 0x71a, the store into `bodies` at 0x726) needs the block of the wall polygon at frequency 1. The 72 percent test `found == 1` makes it 2. Round 47's statement that forms 43, 45 and 46 keep retail's
+  order is wrong for these blocks. `bool found` with `if (found)` gives the right order, together with the `do/while` scan.
+- The same change puts the slots 112 and 116 right.
+- The two deltas are computed before `width`: retail subtracts at 0x49a and 0x4a4 and reads `m_infoCount` at 0x4ac.
+- Reading `velocity.y` first makes SRA load `x` before `y`, as in retail. The local `velocityY` is steering, taken from a comment in the West Coast Hustle source.
+
+### The register of `second.Y` (0x13e), solved in form 51
+
+The priority in loop 1 is cost / (conflicts left + 5 hard registers + 1), rounded down; this reproduces every value checked. The address of `third` must be pushed while its priority is 2. That happens only if the face offset (cost 200) has at most 60 conflicts
+left at that time; it had 62 in forms 45, 49 and 50. The lower frequency behind the scan removes two of them.
+
+### What is left in form 51
+
+- Corner r6 and `first.Z` r5; retail has them the other way round. `first.Z` has priority 37, the corner 33. In form 49 the corner had 42 (cost 424 instead of 400), because the triangle loop was more frequent (49 instead of 46). Retail seems to need that
+  frequency and the low one behind the scan at the same time.
+- The difference stored at 0x1c6 (`third.X - second.X`) is spilled to slot 60; retail keeps it in sl.
+- The slots 24 and 28 are exchanged, 60 and 64 are exchanged, and the normal is at 100 to 108 instead of 92 to 100, with the two corner offsets at 92 and 96 instead of 104 and 108.
+- In the scan, the byte offset has r5 and the body r4; retail has them exchanged. This holds in every form so far. The body has the higher frequency sum (34,550 against about 33,200) and is coloured first. A higher frequency of the latch block, about 7,725 instead of 7,275, would turn it.
+- `direction = (-Y, X, 0)`: retail loads X first. The vertices and the shape fields at 0x636 and 0x6b4 have the same loads and stores in a slightly different order.
+
+All spellings are inferred except the position of the two deltas, which the listing shows. `velocityY`, the reference parameters and the separate `k` are steering.
+
+### Next step
+
+Start from form 51. Look for a scan whose latch is more frequent (a lower probability that the second comparison succeeds). That changes the scan registers and the scale of all other blocks, so calculate the corner's cost and the slot sums with it. Keep the number of
+released names: a change of one name down is allowed, more is not. Do not compile the forms 47 to 51 again.

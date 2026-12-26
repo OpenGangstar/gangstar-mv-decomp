@@ -1346,7 +1346,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2a9a58	1056	thumb	7	53478		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a9e78	248	thumb	7	51955		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2a9f70	196	thumb	7	51658		characters		game	matched	src/game/world/PhysicAttributes.cpp
-0x2aa034	2788	thumb	7	57207		characters		game	pending	
+0x2aa034	2788	thumb	7	57207		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2aab18	6116	thumb	7	52201		world		game	matched	src/game/world/PhysicAttributes.cpp
 0x2ac2fc	296	thumb	7	63317		characters		game	matched	src/game/world/PhysicAttributes.cpp
 0x2ac424	296	thumb	7	72172		characters		game	matched	src/game/world/PhysicAttributes.cpp

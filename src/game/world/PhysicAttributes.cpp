@@ -2857,6 +2857,9 @@ namespace std {
 // STLport list; the sentinel node is its first member.
 template <class T, class A> class list {
 public:
+    // Not called here. The number of declarations decides a compare in UpdateDynamicCollisions
+    // (see docs/matches/PhysicUpdateManagedBroadPhase-research.md).
+    bool empty() const;
     typedef stlp_priv::_List_iterator<T, _Nonconst_traits<T> > iterator;
     iterator begin() { return iterator(head.next); }
     iterator end() { return iterator(&head); }
@@ -3702,7 +3705,7 @@ static inline SSegmentExt* findExt(const BatchMesh* mesh, int index)
 
 // Batch segment behind a static shape, or null. The helper and its repeated tests are inferred; GCC
 // removes the repetition. Retail's branch layout points to a helper that is inlined only after the
-// branches are predicted, which this one is not (see nonmatching/world/PhysicUpdateManagedBroadPhase.md).
+// branches are predicted, which this one is not (see docs/matches/PhysicUpdateManagedBroadPhase-research.md).
 template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
 {
     const int index = static_cast<PhysicsBodyData*>(shape->GetBody()->GetUserData())->segmentIndex;
@@ -3712,12 +3715,31 @@ template <class Shape> inline SSegmentExt* segmentOf(Shape* shape)
 }
 extern template SSegmentExt* segmentOf(b2PolygonShape* shape);
 
-// Inferred helper: retail evaluates the test into one flag before the branch, as GCC does for a
-// condition that contains a call. The name is ours.
-static inline bool isWater(const SSegmentExt* segment)
+// Inferred only from the branch estimate that retail's block order needs in the height limit below; retail
+// holds no trace of these names. The empty function is inlined after the branches are predicted, so the call leaves no code.
+template <typename T>
+struct PairTrace {
+    static void event() {}
+};
+extern template struct PairTrace<int>;
+
+static inline void pairTrace(void (*event)())
 {
-    return segment && segment->type == 10;
+    event();
 }
+
+// Inferred helper: a member of an extern template that contains a call is inlined after the branches are
+// predicted, so its early return keeps its estimate.
+template <typename T>
+struct PairMargin {
+    static float of(const LevelObject* owner)
+    {
+        if (GameObjectManager::isVehicle(owner))
+            return 30.0f;
+        return 40.0f;
+    }
+};
+extern template struct PairMargin<int>;
 
 // True if two boxes overlap in X and Y.
 static inline bool overlapsInPlane(const aabbox3df& a, const aabbox3df& b)
@@ -3726,8 +3748,6 @@ static inline bool overlapsInPlane(const aabbox3df& a, const aabbox3df& b)
         && a.MinEdge.Y <= b.MaxEdge.Y && a.MaxEdge.Y >= b.MinEdge.Y;
 }
 
-// NOT MATCHED, no credit: retail has the same size (2788 bytes) but other code. The function stands here
-// because it fixes the place of numContacts, and with it the statics of FillPointsFromZone.
 // Walks the managed pairs of a moving object and a static polygon: drops the pairs that no
 // longer overlap, updates the height limits of the object and of each wheel, puts vehicles on
 // their wheels, refilters pairs whose height overlap changed, moves the collision meshes and
@@ -3747,21 +3767,21 @@ void PhysicAttributes::UpdateManagedBroadPhase()
         Box2DUserInfo* heights = static_cast<Box2DUserInfo*>(pair.shapeA->GetBody()->GetUserData());
         PhysicsBodyData* info = static_cast<PhysicsBodyData*>(pair.shapeB->GetBody()->GetUserData());
         SSegmentExt* segment = segmentOf(pair.shapeA);
-        if (!pair.flagB) {
-            if (!isWater(segment)) {
-                const float distance = pair.PointCollisionDistance(info->owner->getPosition());
-                const float margin = GameObjectManager::isVehicle(info->owner) ? 30.0f : 40.0f;
-                if (pair.flagC && pair.boxA.MaxEdge.Z > info->owner->physics->m_minHeight
-                    && info->owner->getPosition().Z - distance > info->owner->physics->m_minHeight
-                    && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z || distance >= 0.0f)) {
-                    info->owner->physics->m_minHeight = info->owner->getPosition().Z;
-                    info->owner->physics->m_up = pair.GetStaticCollisionNormal();
-                } else if (!pair.flagC && pair.boxA.MinEdge.Z < info->owner->physics->m_maxHeight
-                    && info->owner->getPosition().Z - distance < info->owner->physics->m_maxHeight
-                    && (margin + pair.boxA.MinEdge.Z > pair.boxB.MaxEdge.Z
-                        || distance + (pair.boxB.MaxEdge.Z - pair.boxB.MinEdge.Z) - margin <= 0.0f)) {
-                    info->owner->physics->m_maxHeight = info->owner->getPosition().Z - distance;
-                }
+        // `!segment` is redundant and inferred from the branch estimates; it leaves no code.
+        if (!pair.flagB && (!isWaterSegment(segment) || !segment)) {
+            const float distance = pair.PointCollisionDistance(info->owner->getPosition());
+            const float margin = PairMargin<int>::of(info->owner);
+            if (pair.flagC && pair.boxA.MaxEdge.Z > info->owner->physics->m_minHeight
+                && info->owner->getPosition().Z - distance > info->owner->physics->m_minHeight
+                && (pair.boxA.MaxEdge.Z - margin < pair.boxB.MinEdge.Z
+                    || distance >= 0.0f)) {
+                info->owner->physics->m_minHeight = info->owner->getPosition().Z;
+                info->owner->physics->m_up = pair.GetStaticCollisionNormal();
+            } else if (!pair.flagC && pair.boxA.MinEdge.Z < info->owner->physics->m_maxHeight
+                && info->owner->getPosition().Z - distance < info->owner->physics->m_maxHeight
+                && (margin + pair.boxA.MinEdge.Z > pair.boxB.MaxEdge.Z
+                    || distance + (pair.boxB.MaxEdge.Z - pair.boxB.MinEdge.Z) - margin <= 0.0f)) {
+                info->owner->physics->m_maxHeight = info->owner->getPosition().Z - distance;
             }
         }
         const int count = info->owner->physics->GetPhysicInfoCount();
@@ -3772,73 +3792,84 @@ void PhysicAttributes::UpdateManagedBroadPhase()
             else
                 point = reinterpret_cast<Vehicle*>(info->owner)->getWheel(i - 1)->position * 0.01f;
             PhysicInfo* infos = info->owner->physics->m_infos;
-            if (!pair.shapeA->TestPoint(pair.shapeA->GetBody()->GetXForm(), b2Vec2(point.X, point.Y)))
-                continue;
-            const bool water = isWater(segment);
-            if (!water) {
-                const float height = pair.flagB ? pair.boxA.MaxEdge.Z : pair.getGroundHeight(point);
-                PhysicInfo& slot = infos[i];
-                GameObjectManager::isVehicle(info->owner);
-                if (pair.flagC || pair.flagB) {
-                    if (height > slot.minHeight
-                        && height < (GameObjectManager::isVehicle(info->owner)
-                                         ? point.Z * 100.0f + 100.0f
-                                         : (pair.boxB.MinEdge.Z + pair.boxB.MaxEdge.Z) * 0.5f)
-                        && (GameObjectManager::isVehicle(info->owner)
-                                || (GameObjectManager::isCharacter(info->owner)
-                                    && !static_cast<Character*>(info->owner)->unknown455
-                                    && !static_cast<Character*>(info->owner)->enterFlags[1]
-                                    && !static_cast<Character*>(info->owner)->enterFlags[2]
-                                    && !static_cast<Character*>(info->owner)->enterFlags[3])
-                                || GameObjectManager::isProjectile(info->owner))) {
-                        const b2PolygonShape* ground = reinterpret_cast<const b2PolygonShape*>(pair.shapeA);
-                        const b2Vec2& origin = ground->body->xf.position;
-                        const b2Vec2 corner0(origin.x + ground->getVertices()[0].x, origin.y + ground->getVertices()[0].y);
-                        const b2Vec2 corner1(origin.x + ground->getVertices()[1].x, origin.y + ground->getVertices()[1].y);
-                        const b2Vec2 corner2(origin.x + ground->getVertices()[2].x, origin.y + ground->getVertices()[2].y);
-                        slot.planeNormal = vector3df(corner0.x, corner0.y, heights->first);
-                        slot.vector176 = vector3df(corner1.x, corner1.y, heights->second);
-                        slot.vector188 = vector3df(corner2.x, corner2.y, heights->third);
-                        slot.unknown200 = pair.flagB;
-                        slot.minHeight = height;
-                        slot.normal = pair.GetStaticCollisionNormal();
-                        info->owner->physics->m_minHeight = slot.minHeight;
-                        info->owner->physics->m_up = slot.normal;
-                    }
-                } else {
-                    if (height < slot.maxHeight && (GameObjectManager::isVehicle(info->owner)
-                            || (GameObjectManager::isCharacter(info->owner)
-                                && !static_cast<Character*>(info->owner)->unknown455
-                                && !static_cast<Character*>(info->owner)->enterFlags[1]
-                                && !static_cast<Character*>(info->owner)->enterFlags[2]
-                                && !static_cast<Character*>(info->owner)->enterFlags[3])
-                            || GameObjectManager::isProjectile(info->owner)) && height > point.Z * 100.0f) {
-                        const signed char type = LevelObject::s_type[info->owner->objectType];
-                        if (type == 5)
-                            slot.maxHeight = height - reinterpret_cast<Vehicle*>(info->owner)->m_roofHeight;
-                        else
-                            slot.maxHeight = height - (-point.Z * 100.0f + pair.boxB.MaxEdge.Z + (type == 6 ? 0.0f : 15.0f));
-                        slot.offset = pair.GetStaticCollisionNormal();
-                        info->owner->physics->m_maxHeight = height;
+            // The two flags of the water test, and the local `character` below, are inferred from the branch
+            // estimates only; they leave no code.
+            bool inWater = false;
+            if (pair.shapeA->TestPoint(pair.shapeA->GetBody()->GetXForm(), b2Vec2(point.X, point.Y))) {
+                const bool water = isWaterSegment(segment);
+                inWater = water;
+                if (!water) {
+                    const float height = pair.flagB ? pair.boxA.MaxEdge.Z : pair.getGroundHeight(point);
+                    PhysicInfo& slot = infos[i];
+                    GameObjectManager::isVehicle(info->owner);
+                    if (pair.flagC || pair.flagB) {
+                        if (height > slot.minHeight
+                            && height < (GameObjectManager::isVehicle(info->owner)
+                                             ? point.Z * 100.0f + 100.0f
+                                             : (pairTrace(PairTrace<int>::event), (pair.boxB.MinEdge.Z + pair.boxB.MaxEdge.Z) * 0.5f))) {
+                            if (GameObjectManager::isVehicle(info->owner)
+                                    || (GameObjectManager::isCharacter(info->owner)
+                                        && !static_cast<Character*>(info->owner)->unknown455
+                                        && !static_cast<Character*>(info->owner)->enterFlags[1]
+                                        && !static_cast<Character*>(info->owner)->enterFlags[2]
+                                        && !static_cast<Character*>(info->owner)->enterFlags[3])
+                                    || GameObjectManager::isProjectile(info->owner)) {
+                                const b2PolygonShape* ground = reinterpret_cast<const b2PolygonShape*>(pair.shapeA);
+                                const b2Vec2& origin = ground->body->xf.position;
+                                const b2Vec2 corner0 = origin + ground->getVertices()[0];
+                                const b2Vec2 corner1 = origin + ground->getVertices()[1];
+                                const b2Vec2 corner2 = origin + ground->getVertices()[2];
+                                slot.planeNormal = vector3df(corner0.x, corner0.y, heights->first);
+                                slot.vector176 = vector3df(corner1.x, corner1.y, heights->second);
+                                slot.vector188 = vector3df(corner2.x, corner2.y, heights->third);
+                                slot.unknown200 = pair.flagB;
+                                slot.minHeight = height;
+                                slot.normal = pair.GetStaticCollisionNormal();
+                                info->owner->physics->m_minHeight = slot.minHeight;
+                                info->owner->physics->m_up = slot.normal;
+                            }
+                        }
+                    } else {
+                        // The test of flagB is inferred only from the branch estimates; it leaves no code.
+                        if (!pair.flagB && height < slot.maxHeight) {
+                            if (GameObjectManager::isVehicle(info->owner)
+                                    || (GameObjectManager::isCharacter(info->owner)
+                                        && !static_cast<Character*>(info->owner)->unknown455
+                                        && !static_cast<Character*>(info->owner)->enterFlags[1]
+                                        && !static_cast<Character*>(info->owner)->enterFlags[2]
+                                        && !static_cast<Character*>(info->owner)->enterFlags[3])
+                                    || GameObjectManager::isProjectile(info->owner)) {
+                                if (height > point.Z * 100.0f) {
+                                    const signed char type = LevelObject::s_type[info->owner->objectType];
+                                    if (type == 5)
+                                        slot.maxHeight = height - reinterpret_cast<Vehicle*>(info->owner)->m_roofHeight;
+                                    else
+                                        slot.maxHeight = height - (-point.Z * 100.0f + pair.boxB.MaxEdge.Z + (type == 6 ? 0.0f : 15.0f));
+                                    slot.offset = pair.GetStaticCollisionNormal();
+                                    info->owner->physics->m_maxHeight = height;
+                                }
+                            }
+                        }
                     }
                 }
             }
-            if (water) {
-                if (!GameObjectManager::isCharacter(info->owner)) {
-                    if (GameObjectManager::isVehicle(info->owner)
-                        && reinterpret_cast<Vehicle*>(info->owner)->isOnWater())
+            if (inWater) {
+                const bool character = GameObjectManager::isCharacter(info->owner);
+                if (character) {
+                    if (static_cast<Character*>(info->owner)->isInWater())
                         info->owner->physics->m_waterLevel = GS3DStuff::s_batchSceneNode->batchMesh()
                             ->getSegmentCenter(reinterpret_cast<void*>(heights->segmentIndex)).Z;
-                } else if (static_cast<Character*>(info->owner)->isInWater()) {
+                }
+                if (!character && GameObjectManager::isVehicle(info->owner)
+                    && reinterpret_cast<Vehicle*>(info->owner)->isOnWater())
                     info->owner->physics->m_waterLevel = GS3DStuff::s_batchSceneNode->batchMesh()
                         ->getSegmentCenter(reinterpret_cast<void*>(heights->segmentIndex)).Z;
-                }
             }
         }
         ++it;
     }
 
-    for (unsigned int i = 0; i < GS3DStuff::s_vehicles.size(); ++i) {
+    for (int i = 0; i < GS3DStuff::s_vehicles.size(); ++i) {
         Vehicle* vehicle = GS3DStuff::s_vehicles[i];
         LevelObject* object = reinterpret_cast<LevelObject*>(vehicle);
         if (!object->physics)
@@ -3859,18 +3890,19 @@ void PhysicAttributes::UpdateManagedBroadPhase()
     }
 
     for (BroadPhasePairs::iterator it = managedPairs()->begin(); it != managedPairs()->end(); ++it) {
-        SSegmentExt* segment = segmentOf(it->shapeA);
-        const bool intersecting = isWater(segment) || it->isIntersectingZ();
-        if (!it->flagA) {
+        const PhysicsBodyData* data = static_cast<const PhysicsBodyData*>(it->shapeA->GetBody()->GetUserData());
+        const int intersecting = (data->segmentIndex != -1
+                && GS3DStuff::s_batchSceneNode->mesh->getExt(data->segmentIndex)
+                && GS3DStuff::s_batchSceneNode->mesh->getExt(data->segmentIndex)->type == 10)
+            || it->isIntersectingZ();
+        if (it->flagA && !intersecting) {
+            s_world->Refilter(it->shapeA);
+            it->flagA = false;
+        } else if (!it->flagA) {
             if (intersecting) {
                 s_world->Refilter(it->shapeA);
                 it->flagA = true;
             }
-        } else {
-            if (intersecting)
-                continue;
-            s_world->Refilter(it->shapeA);
-            it->flagA = false;
         }
     }
 
@@ -3893,31 +3925,35 @@ void PhysicAttributes::UpdateManagedBroadPhase()
         for (unsigned int i = 0; i < GS3DStuff::s_vehicles.size(); ++i) {
             Vehicle* vehicle = GS3DStuff::s_vehicles[i];
             LevelObject* object = reinterpret_cast<LevelObject*>(vehicle);
-            if (!vehicle || !vehicle->m_collision || !object->getBody() || vehicle->driver)
-                continue;
-            PhysicsBodyData* info = static_cast<PhysicsBodyData*>(player->getBody()->GetUserData());
-            object->getBody();
-            const aabbox3df box = info->owner->getBoundingBox();
-            const aabbox3df carBox = vehicle->getCollisionMesh()->getAABB();
-            if (!overlapsInPlane(box, carBox))
-                continue;
-            const int slots = player->physics->GetPhysicInfoCount();
-            for (int j = 0; j < slots; ++j) {
-                PhysicInfo* infos = player->physics->m_infos;
-                if (!player->usesEnterFlags || player->enterFlags[0]
-                    || player->m_roofVehicle != vehicle)
+            if (vehicle && vehicle->m_collision && object->getBody() && !vehicle->driver) {
+                PhysicsBodyData* info = static_cast<PhysicsBodyData*>(player->getBody()->GetUserData());
+                object->getBody();
+                const aabbox3df box = info->owner->getBoundingBox();
+                // Declared and then assigned: retail loads the fields of the copy where they are used.
+                aabbox3df carBox;
+                carBox = vehicle->getCollisionMesh()->getAABB();
+                if (!overlapsInPlane(box, carBox))
                     continue;
-                const float height = getCarHeight(player->getPosition(), box.MaxEdge.Z, vehicle,
-                                                  carBox.MinEdge.Z);
-                if (height == -999999.0f) {
-                    if (!player->enterFlags[0]) {
-                        player->usesEnterFlags = false;
-                        player->m_roofVehicle = 0;
-                        for (b2Shape* shape = player->getBody()->GetShapeList(); shape; shape = shape->next)
-                            s_world->Refilter(shape);
+                const int slots = player->physics->GetPhysicInfoCount();
+                for (int j = 0; j < slots; ++j) {
+                    PhysicInfo* infos = player->physics->m_infos;
+                    // Inferred local: GCC tests the flag apart until it threads the jumps.
+                    const bool onRoof = player->usesEnterFlags && !player->enterFlags[0]
+                        && player->m_roofVehicle == vehicle;
+                    if (onRoof) {
+                        const float height = getCarHeight(player->getPosition(), box.MaxEdge.Z, vehicle,
+                                                          carBox.MinEdge.Z);
+                        if (height == -999999.0f) {
+                            if (!player->enterFlags[0]) {
+                                player->usesEnterFlags = false;
+                                player->m_roofVehicle = 0;
+                                for (b2Shape* shape = player->getBody()->GetShapeList(); shape; shape = shape->next)
+                                    s_world->Refilter(shape);
+                            }
+                        } else if (!player->enterFlags[0]) {
+                            infos[j].lowSentinel = height;
+                        }
                     }
-                } else if (!player->enterFlags[0]) {
-                    infos[j].lowSentinel = height;
                 }
             }
         }
