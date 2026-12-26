@@ -1,0 +1,466 @@
+--- a/BatchGridCreateCollisionsList.cpp
++++ b/BatchGridCreateCollisionsList.cpp
+@@ -1,6 +1,6 @@
+ // Research candidate for CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c). See
+ // BatchGridCreateCollisionsList.md. This is the whole source of unit tu-batch-grid with the
+-// candidate (attempt 29, compile with -finline-limit=186) added.
++// candidate (attempt 162, compile with -finline-limit=186) added.
+ //
+ // CCustomBatchGridSceneNode.cpp: one source for the retail translation unit
+ // CCustomBatchGridSceneNode.cpp (STT_FILE #5060, retail path
+@@ -90,6 +90,7 @@
+     {
+         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+     }
++    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
+     bool operator<=(const vector3d<T>& other) const
+     {
+         return X <= other.X && Y <= other.Y && Z <= other.Z;
+@@ -208,6 +209,11 @@
+ // The stream records follow the header, the position stream first.
+ struct CVertexStreams {
+     const SVertexStream* getPositionStream() const { return reinterpret_cast<const SVertexStream*>(this + 1); }
++    // The buffer of the first stream, which follows the header.
++    IBuffer* getPositionBuffer() const
++    {
++        return *reinterpret_cast<IBuffer* const*>(reinterpret_cast<const char*>(this) + sizeof(CVertexStreams));
++    }
+     unsigned char unknown0[20];
+ };
+ 
+@@ -833,7 +839,7 @@
+ };
+ 
+ typedef std::vector<SCollisionVertexIndex, GameAllocator<SCollisionVertexIndex> > CollisionVertexIndexVector;
+-typedef std::vector<int, GameAllocator<int> > TriangleVector;
++typedef std::vector<unsigned int, GameAllocator<unsigned int> > TriangleVector;
+ 
+ // Stands in for the retail clone of CollisionVertexIndexVector::_M_insert_overflow_aux,
+ // GCC's IPA specialisation with one element at the end folded in.
+@@ -856,7 +862,7 @@
+ inline void* copyTrivial(const void* first, const void* last, void* result)
+ {
+     const unsigned int bytes = (const char*)last - (const char*)first;
+-    return bytes ? (char*)memmove(result, first, bytes) + bytes : result;
++    return __builtin_expect(bytes != 0, 1) ? (char*)memmove(result, first, bytes) + bytes : result;
+ }
+ 
+ // STLport's growth of a vector of trivial elements. It is an ordinary member template. With an inline limit
+@@ -882,7 +888,7 @@
+     b2Body** position, b2Body* const& value, const __true_type&, unsigned int count, bool atEnd);
+ 
+ template <>
+-inline void vector<int, GameAllocator<int> >::push_back(const int& value)
++inline void vector<unsigned int, GameAllocator<unsigned int> >::push_back(const unsigned int& value)
+ {
+     if (_M_finish != _M_end_of_storage) {
+         *_M_finish = value;
+@@ -1202,7 +1208,7 @@
+     ~MappedPositions()
+     {
+         if (data)
+-            streams->getPositionStream()->buffer->unmap();
++            streams->getPositionBuffer()->unmap();
+     }
+     const glitch::core::vector3df& operator[](unsigned int index) const
+     {
+@@ -1221,6 +1227,53 @@
+     return acosf((a + b - c) / (2.0f * sqrtf(a) * sqrtf(b))) * (180.0f / 3.14159265f);
+ }
+ 
++// A collision triangle, or a quad when the index of the corner d is set. The order of the
++// members is inferred from the operand order of the corner comparisons in retail.
++struct SCollisionQuad {
++    SCollisionQuad() : id(0xffff) {}
++    glitch::core::vector3df a;
++    unsigned short id;
++    glitch::core::vector3df c;
++    glitch::core::vector3df d;
++    glitch::core::vector3df b;
++    unsigned short ia;
++    unsigned short ib;
++    unsigned short ic;
++};
++
++// Whether one of the angles between neighbouring sides of a quad is close to 0 or 180 degrees.
++// Inferred: no retail symbol shows this helper.
++static inline bool isThinQuad(const glitch::core::vector3df& sideAB, const glitch::core::vector3df& sideBC,
++                              const glitch::core::vector3df& sideCD, const glitch::core::vector3df& sideDA)
++{
++    glitch::core::vector3df sides[4];
++    float lengths[4];
++    sides[0] = sideAB;
++    sides[1] = sideBC;
++    sides[2] = sideCD;
++    sides[3] = sideDA;
++    lengths[0] = sides[0].getLength();
++    lengths[1] = sides[1].getLength();
++    lengths[2] = sides[2].getLength();
++    lengths[3] = sides[3].getLength();
++    for (int k = 0; k < 4; ++k) {
++        int next = (k + 1) % 4;
++        const float angle =
++            acosf(sides[k].dotProduct(sides[next]) / (lengths[k] * lengths[next])) * (180.0f / 3.14159265f);
++        if (angle <= 2.0f || angle >= 178.0f)
++            return true;
++    }
++    return false;
++}
++
++// One index of a mapped index buffer. Inferred: no retail symbol shows this function. Retail
++// scales every index on its own and keeps the address, which needs an index parameter and a
++// result of reference type.
++inline const unsigned short& indexAt(const unsigned short* indices, int index)
++{
++    return indices[index];
++}
++
+ // Lists the collision triangles of a compiled segment. Small, thin and steep triangles are
+ // left out, and two coplanar triangles with a common side that form a convex quad become
+ // one quad.
+@@ -1232,189 +1285,178 @@
+     using glitch::core::vector3df;
+     static int countcol = 0;
+ 
+-    const MappedIndices indices(*info.primitives);
+-    const MappedPositions positions(info.vertexStreams);
++    const glitch::video::CPrimitiveStream* primitives = info.primitives;
++    const unsigned short* indices = reinterpret_cast<const unsigned short*>(
++        static_cast<const unsigned char*>(primitives->indexBuffer->map(glitch::video::EBRMA_READ)) +
++        primitives->indexOffset);
++    const glitch::video::CVertexStreams* streams = info.vertexStreams;
++    const glitch::video::SVertexStream* positions = streams->getPositionStream();
++    const unsigned char* vertices = static_cast<const unsigned char*>(
++        positions->buffer->map(glitch::video::EBRMA_READ)) + positions->offset;
+     const unsigned int firstVertex = info.primitives->firstVertex;
+     const int count = segment->endIndex / 3 - segment->firstIndex / 3;
+ 
+     vector3df normal;
+-    TriangleVector merged;
+-    for (int i = 0; i < count; ++i) {
+-        bool isMerged = false;
+-        // Inferred: the exit test stands inside the loop so that the exit without a hit comes first
+-        // at the join behind it (round 38).
+-        for (unsigned int k = 0;; ++k) {
+-            if (k >= merged.size())
+-                break;
+-            if (merged[k] == i) {
+-                isMerged = true;
+-                break;
++    {
++        TriangleVector merged;
++        for (int i = 0; i < count; ++i) {
++            bool isMerged = false;
++            for (unsigned int k = 0; k < merged.size(); ++k) {
++                if (static_cast<int>(merged[k]) == i) {
++                    isMerged = true;
++                    break;
++                }
+             }
+-        }
+-        if (isMerged)
+-            continue;
++            if (isMerged)
++                continue;
+ 
+-        unsigned short ia = indices[i * 3];
+-        unsigned short ib = indices[i * 3 + 1];
+-        unsigned short ic = indices[i * 3 + 2];
+-        unsigned short id = 0xffff;
+-        vector3df a;
+-        vector3df b;
+-        vector3df c;
+-        vector3df d;
+-        transform.transformVect(a, positions[ia]);
+-        transform.transformVect(b, positions[ib]);
+-        transform.transformVect(c, positions[ic]);
+-
+-        vector3df ab = b - a;
+-        vector3df ac = c - a;
+-        vector3df bc = c - b;
+-        normal = ab.crossProduct(ac);
+-        ab.Z = 0.0f;
+-        ac.Z = 0.0f;
+-        bc.Z = 0.0f;
+-        const float abSquare = ab.getLengthSQ();
+-        const float acSquare = ac.getLengthSQ();
+-        const float bcSquare = bc.getLengthSQ();
+-        if (abSquare < 2500.0f || acSquare < 2500.0f || bcSquare < 2500.0f)
+-            continue;
+-        if (!(normal.getLengthSQ() * 0.5f > 100000000.0f))
+-            continue;
+-        normal.normalize();
+-
+-        int j;
+-        if (i < count - 1) {
+-            const vector3df center((a.X + b.X + c.X) * (1.0f / 3.0f), (a.Y + b.Y + c.Y) * (1.0f / 3.0f),
+-                                   (a.Z + b.Z + c.Z) * (1.0f / 3.0f));
+-            for (j = i + 1; j < count; ++j) {
+-                vector3df p;
+-                vector3df q;
+-                vector3df r;
+-                transform.transformVect(p, positions[indices[j * 3]]);
+-                transform.transformVect(q, positions[indices[j * 3 + 1]]);
+-                transform.transformVect(r, positions[indices[j * 3 + 2]]);
+-
+-                // The corner of the other triangle that is not on the common side, when both
+-                // triangles are coplanar.
+-                unsigned short other = 0xffff;
+-                vector3df point;
+-                if ((c == r && a == p) || (c == p && a == r)) {
+-                    const float side = (q - center).normalize().dotProduct(normal);
+-                    if (side > -0.05f && side < 0.05f) {
+-                        other = indices[j * 3 + 1];
+-                        point = q;
+-                    }
+-                } else if ((a == p && b == q) || (a == q && b == p)) {
+-                    const float side = (r - center).normalize().dotProduct(normal);
+-                    if (side > -0.05f && side < 0.05f) {
+-                        other = indices[j * 3 + 2];
+-                        point = r;
+-                    }
+-                } else if ((b == q && c == r) || (b == r && c == q)) {
+-                    const float side = (p - center).normalize().dotProduct(normal);
+-                    if (side > -0.05f && side < 0.05f) {
+-                        other = indices[j * 3];
+-                        point = p;
+-                    }
+-                }
+-                if (other != 0xffff) {
+-                    // Barycentric coordinates of the corner: the quad is convex when exactly one
+-                    // of them is negative.
+-                    const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
+-                    const float wa = ((point.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (point.Y - b.Y)) * scale;
+-                    const float wb = ((point.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (point.Y - c.Y)) * scale;
+-                    const float wc = ((point.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (point.Y - a.Y)) * scale;
+-                    if (wa < -0.01f) {
+-                        if (!(wb < 0.01f || wc < 0.01f)) {
+-                            id = ic;
+-                            d = c;
+-                            ic = other;
+-                            c = point;
++            vector3df a;
++            vector3df b;
++            vector3df c;
++            vector3df d(0.0f, 0.0f, 0.0f);
++            // The fourth corner of a quad is valid when its index is set.
++            unsigned short ia = indexAt(indices, i * 3);
++            unsigned short ib = indexAt(indices, i * 3 + 1);
++            unsigned short ic = indexAt(indices, i * 3 + 2);
++            unsigned short id = 0xffff;
++            transform.transformVect(a, *reinterpret_cast<const vector3df*>(vertices + ia * positions->stride));
++            transform.transformVect(b, *reinterpret_cast<const vector3df*>(vertices + ib * positions->stride));
++            transform.transformVect(c, *reinterpret_cast<const vector3df*>(vertices + ic * positions->stride));
++
++            vector3df ab = b - a;
++            vector3df ac = c - a;
++            vector3df bc = c - b;
++            normal = ab.crossProduct(ac);
++            ab.Z = 0.0f;
++            ac.Z = 0.0f;
++            bc.Z = 0.0f;
++            const float abSquare = ab.getLengthSQ();
++            const float acSquare = ac.getLengthSQ();
++            const float bcSquare = bc.getLengthSQ();
++            if (abSquare < 2500.0f || acSquare < 2500.0f || bcSquare < 2500.0f)
++                continue;
++            if (!(normal.getLengthSQ() * 0.5f > 100000000.0f))
++                continue;
++            normal.normalize();
++
++            int j;
++            if (i < count - 1) {
++                const vector3df center = (a + b + c) * (1.0f / 3.0f);
++                for (j = i + 1; j < count; ++j) {
++                    vector3df p;
++                    vector3df q;
++                    vector3df r;
++                    transform.transformVect(p, *reinterpret_cast<const vector3df*>(vertices + indexAt(indices, j * 3) * positions->stride));
++                    transform.transformVect(q, *reinterpret_cast<const vector3df*>(vertices + indexAt(indices, j * 3 + 1) * positions->stride));
++                    transform.transformVect(r, *reinterpret_cast<const vector3df*>(vertices + indexAt(indices, j * 3 + 2) * positions->stride));
++
++                    // Inferred from the stack slots: d first takes the corner of the other triangle that is not on the common side,
++                    // when both triangles are coplanar.
++                    unsigned short index = 0xffff;
++                    if ((c == r && a == p) || (c == p && a == r)) {
++                        const float side = (q - center).normalize().dotProduct(normal);
++                        if (side > -0.05f && side < 0.05f) {
++                            index = indexAt(indices, j * 3 + 1);
++                            d = q;
+                         }
+-                    } else if (wb < -0.01f) {
+-                        if (!(wa < 0.01f || wc < 0.01f)) {
+-                            id = other;
+-                            d = point;
++                    } else if ((a == p && b == q) || (a == q && b == p)) {
++                        const float side = (r - center).normalize().dotProduct(normal);
++                        if (side > -0.05f && side < 0.05f) {
++                            index = indexAt(indices, j * 3 + 2);
++                            d = r;
+                         }
+-                    } else if (wc < -0.01f) {
+-                        if (!(wb < 0.01f || wa < 0.01f)) {
+-                            id = ic;
+-                            d = c;
+-                            ic = ib;
+-                            c = b;
+-                            ib = other;
+-                            b = point;
++                    } else if ((b == q && c == r) || (b == r && c == q)) {
++                        const float side = (p - center).normalize().dotProduct(normal);
++                        if (side > -0.05f && side < 0.05f) {
++                            index = indexAt(indices, j * 3);
++                            d = p;
+                         }
+                     }
++                    if (index != 0xffff) {
++                        const vector3df other = d;
++                        // Barycentric coordinates of the corner: the quad is convex when exactly one
++                        // of them is negative.
++                        const float scale = 1.0f / (ab.X * ac.Y - ab.Y * ac.X);
++                        const float wa = ((other.X - b.X) * (b.Y - c.Y) - (b.X - c.X) * (other.Y - b.Y)) * scale;
++                        const float wb = ((other.X - c.X) * (c.Y - a.Y) - (c.X - a.X) * (other.Y - c.Y)) * scale;
++                        const float wc = ((other.X - a.X) * (a.Y - b.Y) - (a.X - b.X) * (other.Y - a.Y)) * scale;
++                        if (wa < -0.01f) {
++                            if (!(wb < 0.01f || wc < 0.01f)) {
++                                d = c;
++                                id = ic;
++                                c = other;
++                                ic = index;
++                            }
++                        } else if (wb < -0.01f) {
++                            if (!(wa < 0.01f || wc < 0.01f)) {
++                                id = index;
++                            }
++                        } else if (wc < -0.01f) {
++                            if (!(wb < 0.01f || wa < 0.01f)) {
++                                d = c;
++                                id = ic;
++                                c = b;
++                                ic = ib;
++                                b = other;
++                                ib = index;
++                            }
++                        }
++                    }
++                    if (id != 0xffff)
++                        break;
+                 }
+-                if (id != 0xffff)
+-                    break;
++            } else {
++                j = 0;
+             }
+-        } else {
+-            // Inferred: GCC folds this away early, but it puts the exit of the loop first at the join behind it,
+-            // which retail's block order needs.
+-            id = 0xffff;
+-        }
+ 
+-        // The four sides stand before the test of id. This is inferred from the retail listing:
+-        // it keeps the join from being threaded until after the tree sink pass.
+-        const vector3df sideAB = b - a;
+-        const vector3df sideBC = c - b;
+-        const vector3df sideCD = d - c;
+-        const vector3df sideDA = a - d;
+-        if (id != 0xffff) {
+-            merged.push_back(j);
+-            vector3df sides[4];
+-            float lengths[4];
+-            sides[0] = sideAB;
+-            sides[1] = sideBC;
+-            sides[2] = sideCD;
+-            sides[3] = sideDA;
+-            lengths[0] = sides[0].getLength();
+-            lengths[1] = sides[1].getLength();
+-            lengths[2] = sides[2].getLength();
+-            lengths[3] = sides[3].getLength();
+-            bool isThin = false;
+-            for (int k = 0; k < 4; ++k) {
+-                const int next = (k + 1) % 4;
+-                const float angle =
+-                    acosf(sides[k].dotProduct(sides[next]) / (lengths[k] * lengths[next])) * (180.0f / 3.14159265f);
+-                if (angle <= 2.0f || angle >= 178.0f) {
+-                    isThin = true;
+-                    break;
+-                }
++            // The four sides stand before the test of id. This is inferred from the retail listing:
++            // it keeps the join from being threaded until after the tree sink pass.
++            const vector3df sideAB = b - a;
++            const vector3df sideBC = c - b;
++            const vector3df sideCD = d - c;
++            const vector3df sideDA = a - d;
++            if (id != 0xffff) {
++                merged.push_back(j);
++                if (isThinQuad(sideAB, sideBC, sideCD, sideDA))
++                    continue;
++            } else {
++                const float shortest = std::min(abSquare, std::min(acSquare, bcSquare));
++                const float longest = std::max(abSquare, std::max(acSquare, bcSquare));
++                float middle;
++                if (abSquare > shortest && abSquare < longest)
++                    middle = abSquare;
++                else if (bcSquare > shortest && bcSquare < longest)
++                    middle = bcSquare;
++                else
++                    middle = acSquare;
++                // Written out: retail adds the operands in source order, which a helper does not keep.
++                if (acosf((middle + longest - shortest) / (2.0f * sqrtf(middle) * sqrtf(longest))) * (180.0f / 3.14159265f) <= 2.0f)
++                    continue;
++                if (acosf((shortest + middle - longest) / (2.0f * sqrtf(shortest) * sqrtf(middle))) * (180.0f / 3.14159265f) >= 178.0f)
++                    continue;
+             }
+-            if (isThin)
+-                continue;
+-        } else {
+-            const float shortest = std::min(abSquare, std::min(acSquare, bcSquare));
+-            const float longest = std::max(abSquare, std::max(acSquare, bcSquare));
+-            float middle;
+-            if (abSquare > shortest && abSquare < longest)
+-                middle = abSquare;
+-            else if (bcSquare > shortest && bcSquare < longest)
+-                middle = bcSquare;
+-            else
+-                middle = acSquare;
+-            if (triangleAngle(middle, longest, shortest) <= 2.0f)
+-                continue;
+-            if (triangleAngle(shortest, middle, longest) >= 178.0f)
+-                continue;
+-        }
+ 
+-        ia -= firstVertex;
+-        ib -= firstVertex;
+-        ic -= firstVertex;
+-        if (id != 0xffff)
+-            id -= firstVertex;
+-        if (normal.Z <= -0.17364822f)
+-            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, false));
+-        else if (normal.Z >= 0.17364822f)
+-            ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, true));
+-        else
+-            continue;
+-        ++countcol;
++            ia -= firstVertex;
++            ib -= firstVertex;
++            ic -= firstVertex;
++            if (id != 0xffff)
++                id -= firstVertex;
++            // The count stands in both arms. Inferred from the reload registers and the two separate
++            // push_back tails of the retail listing (0x2d2640 to 0x2d2872).
++            if (normal.Z <= -0.17364822f) {
++                ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, false));
++                ++countcol;
++            } else if (normal.Z >= 0.17364822f) {
++                ext->vertexIndices.push_back(SCollisionVertexIndex(ia, ib, ic, id, true));
++                ++countcol;
++            }
++        }
+     }
++
++    if (vertices)
++        streams->getPositionStream()->buffer->unmap();
++    if (indices)
++        primitives->indexBuffer->unmap();
+ }
+ 
+ // Billboards are refreshed only while collision creation is enabled.
