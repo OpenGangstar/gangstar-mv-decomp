@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index d448513a..c958c62d 100644
+index d448513a..cc0105a4 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -695,6 +695,36 @@ struct b2XForm {
@@ -115,7 +115,7 @@ index d448513a..c958c62d 100644
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -4448,6 +4517,161 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -4448,6 +4517,165 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
@@ -132,6 +132,10 @@ index d448513a..c958c62d 100644
 +// Inferred: the number of cliff edges at a vertex as a variable that is never written. GCC knows its value only
 +// after the branch estimates, which gives retail's frequencies in the edge loop.
 +static int s_cliffEdgeCount = 2;
++
++// Inferred and steering: a limit as a variable that is never written. It removes the branch estimate from the choice of
++// the wall width, which gives retail's register for the width.
++static int s_singleInfoCount = 1;
 +
 +// Inferred: the velocity of a body by value. Read through this function, x stands behind the normal in the first product,
 +// as in retail (GCC puts the value that it numbered first in front).
@@ -232,7 +236,7 @@ index d448513a..c958c62d 100644
 +            direction.normalize();
 +            const float deltaX = pointB.x - pointA.x;
 +            const float deltaY = pointB.y - pointA.y;
-+            const float width = m_infoCount > 1 ? 300.0f : 200.0f;
++            const float width = m_infoCount <= s_singleInfoCount ? 200.0f : 300.0f;
 +            if ((deltaX * deltaX + deltaY * deltaY) / 10000.0f > 0.0004f) {
 +                PhysicInfo& info = infos[slot];
 +                if (normal.dotProduct(direction) > 0.0f) {

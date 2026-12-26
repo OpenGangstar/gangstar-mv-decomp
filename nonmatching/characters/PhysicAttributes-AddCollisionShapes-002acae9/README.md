@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 54, 2026-12-26, 74 attempts in total):** not matched. The main patch holds form 72, which has the fewest different bytes (185, with 806 of 835 instructions of the same shape). `PhysicAttributesAddCollisionShapes-form74.patch` holds form 74, which has retail's block order to the end and
+**Current state (round 55, 2026-12-26, 79 attempts in total):** not matched. The main patch holds form 77 (1,884 bytes, 62 different, 810 of 835 of the same shape). It contains a steering static without evidence in the listing (`s_singleInfoCount`); without it the best is form 72 with 185. Left are `second.Y`, 0x47e and the order of the last two blocks. See "Round 55" at the end, which also corrects rounds 53 and 54 on `width` and 0x47e.
+
+**Earlier state (round 54, 2026-12-26, 74 attempts in total):** not matched. The main patch held form 72, which has the fewest different bytes (185, with 806 of 835 instructions of the same shape). `PhysicAttributesAddCollisionShapes-form74.patch` holds form 74, which has retail's block order to the end and
 the most instructions of the same shape (812, with 208 bytes different). Left are `second.Y`, `width`, 0x47e and, in form 74, the slot of `this`. See "Round 54" at the end.
 
 **Earlier state (round 53, 2026-12-26, 68 attempts in total):** not matched. The main patch held form 57, which has the fewest different bytes (230). Two more patches are kept for their structure: form 65 (343 different, 795 of 835 of
@@ -944,3 +946,74 @@ The main patch now holds form 72 (it held form 57, which is in the history of th
 order and names as well.
 
 Not done: no linked run of the unit, because no form matched. The effect of these forms on the other functions of the unit was not measured. The source of the unit is unchanged. Attempts: 6 in this round, 74 in total.
+
+## Round 55, 2026-12-26 (r55-w3)
+
+### Calculated before the first compile
+
+A joint model of form 72 (`build/r55/joint.py`) takes the block frequencies and calculates all stack slot sums and all pushes of the allocator in the triangle loop and the edge loop. On the saved dumps it gives every slot sum and the whole push order (253 of 253 and 83 of 83).
+
+Two statements of rounds 53 and 54 were wrong (this was calculated from the saved dumps):
+
+- **0x47e was never right in forms 66 and 67.** They load `direction.X` first, but into r2, as form 72 does. The allocator gives the same order (X pushed in front of the negated Y) in forms 65 to 74. X has 13 conflicts when it is pushed. With 12 it is pushed behind the negated Y and gets r3.
+- **`width` is decided in the edge loop, not in the triangle loop.** `width` and the product `deltaX * deltaX` have the same priority (5), cost (96) and number of conflicts (11). The lower allocno number is pushed first, and that is `width`; the product then takes r4. One unit more cost for `width` is enough.
+  That happens when the two arms of the `width` choice count 6 units together in place of 5 (an estimate of about 50 to 53 or 62 to 69 percent in place of 73), or when the block behind the choice is below 60.
+
+Prediction for form 75 (form 72 with the choice of `width` in a small inline function with an early return): 63.4 percent if the function keeps its own estimate, and then r4 for `width` and sl for the products from 0x4b4 to 0x528. If it is inlined before the estimates, the code is that of form 72.
+
+### Form 75 and the prediction for form 76
+
+Form 75: 1,888 bytes, 241 different, 801 of 835 of the same shape. The function was inlined before the estimates, so the choice keeps 73 percent and `width` keeps sl. The names of `first.X` and `first.Y` moved (79 and 539 in place of 249 and 537), which gives the additional differences.
+
+Prediction for form 76 (form 72 with `m_infoCount > s_singleInfoCount`, a static that is never written, like `s_cliffEdgeCount`): no estimate, so 50 percent, arms of 32 and 32, 6 units together. `width` then costs 104, the product is pushed first, `width` gets r4 and the products sl; the code from 0x4b4 to 0x528
+and the size (1,884) become those of retail. `second.Y`, 0x47e and the last two blocks stay. This is a test of the model with a steering static, not a proposal for the source.
+
+### Form 76 and the prediction for form 77
+
+Form 76: 1,884 bytes as in retail, **65 different** (185 in form 72), 807 of 835 of the same shape. The prediction came out: the arms have 32 and 32, `width` has r4, the products have sl, and 0x4b4 to 0x532 is as in retail. The names stay in place (106 and 539).
+With both ways at 50 percent the block order takes the arm that is first in the source, so 200 stands in line and 300 at the end; retail has the reverse (0x4b0 `bgt`).
+
+Prediction for form 77 (form 76 with the two arms exchanged, `<= ... ? 200 : 300`): 300 in line, 0x4b0 and the two literals as in retail, everything else as form 76. Left: `second.Y`, 0x47e, the last two blocks.
+
+### Form 77 and the prediction for form 78
+
+Form 77: 1,884 bytes, **62 different**, 810 of 835 of the same shape. As predicted, 0x4b0 and the two literals are right. Left are only `second.Y` (0x100 to 0x1fa), 0x47e to 0x48e and the order of the last two blocks.
+
+By the model, `second.Y` needs only one unit (8) less cost for the address of `third` (590) or of `second` (592), or one unit more for the pointer `a` of the minimum. 0x47e needs 48 more for `direction.X` or at least 56 less for the GOT register in the edge loop.
+
+Prediction for form 78 (form 77 with `if (i < m_infoCount) continue;` behind the scan in place of `goto nextEdge`): a comparison of two variables has no estimate, so the block behind the scan gets half of 126.7, that is 63.35, and the last two blocks change places as in retail. The test itself is threaded and leaves no code.
+Not calculated: the frequency that the block at 0x47c keeps after the threading (60 or more is needed for the slot of `this`), and the names.
+
+### Form 78 and the prediction for form 79
+
+Form 78: 1,876 bytes, 851 different, 763 of 835 of the same shape. The frequencies are the ones that forms 72 and 74 could not give together: the block at 0x47c has 65 and the block behind it 63. The slot of `this` and the order of the last two blocks are as in retail.
+What is wrong is the pair of names again: PRE takes 445, 447 (X), 82, 58 (Y), 540, 538 (Z), so X is high and Y low. With one name less released it would be 82 and 540, with two less 58 and 538; both fit. The arms of `width` are exchanged in this form (200 in line).
+
+Prediction for form 79 (form 78 with `deltaX` and `deltaY` in `vertices[2]`, two names less, and the choice of `width` written `> ... ? 300 : 200` again): names 58 and 538, the registers of form 77, the last two blocks as in retail, 0x4b0 right. Left: `second.Y` and 0x47e.
+
+### Form 79 and the state at the end of round 55 (five attempts of six, 79 in total); parked
+
+Form 79: 1,880 bytes, 519 different, 780 of 835 of the same shape. The names came out as predicted (58 low, 532 high), so did the triangle loop, the slots, 0x4b0 and the order of the last two blocks. Two parts of the prediction failed:
+
+- The block that fills the body definition (0x526 to 0x560) uses other registers and is four bytes shorter, which displaces everything behind it. Form 78 has the same fault, so the names are not its cause. The instructions before the allocator and the frequency (1) are the same as in forms 74 and 77, which have this block right. The cause was not determined.
+- 0x47c to 0x492 and 0x4e2 to 0x508 use other scratch registers than form 77.
+
+| Form | Change | Size | Different | Same shape (of 835) |
+|---|---|---|---|---|
+| 75 | form 72, choice of `width` in an inline function with an early return | 1,888 | 241 | 801 |
+| 76 | form 72, choice of `width` against a static that is never written | 1,884 | 65 | 807 |
+| 77 | form 76 with the arms exchanged (`<= ... ? 200 : 300`) | 1,884 | 62 | 810 |
+| 78 | form 77 with `if (i < m_infoCount) continue;` behind the scan | 1,876 | 851 | 763 |
+| 79 | form 78 with `deltaX`, `deltaY` in `vertices[2]` and the arms as in form 76 | 1,880 | 519 | 780 |
+
+The low count of form 77 depends on `s_singleInfoCount`, a static that was added only to remove a branch estimate. The listing gives no evidence for it: retail compares with the constant 1 at 0x4ae, and any spelling that gives the two arms 6 units together would do the same. It is a finding about the estimate, not about the source, and must not go into the source as it is. Form 72 (185 different) is the best form without it.
+
+Left in form 77:
+
+1. `second.Y` (0x100 to 0x1fa). In the model one unit (8) less cost for the address of `second` or `third`, or one unit more for the pointer of the minimum, or one conflict less for one of about 35 registers, is enough.
+2. 0x47e to 0x48e. `direction.X` needs 12 conflicts and has 13. In the model that takes 32 more cost for it, or the GOT register pushed in front of it (64 less cost).
+3. The order of the last two blocks. Forms 78 and 79 have it, form 77 does not.
+
+Next step, not tried: find why the definition block changes between form 74 and form 78 (compare the colouring of the outer region in the two dumps), then a natural spelling of the `width` choice with an estimate of 50 to 53 or 62 to 69 percent.
+
+The main patch now holds form 77 (it held form 72, which is in the history of this file). `PhysicAttributesAddCollisionShapes-form79.patch` holds form 79. Not done: no linked run of the unit, because no form matched, and no test whether the inferred statements can be removed. The effect on the other functions of the unit was not measured. The source of the unit is unchanged.
