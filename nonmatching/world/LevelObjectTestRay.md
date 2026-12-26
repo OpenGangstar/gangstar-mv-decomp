@@ -15,6 +15,82 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r55-w2): the released names behind the shape loop, attempts 78 to 83, parked
+
+Total attempts: 83. All six allowed attempts were used. None matches. **Best form: attempt 83**, saved as [LevelObjectTestRay-attempt83.patch](LevelObjectTestRay-attempt83.patch) (a patch against the saved fragment).
+The other 73 functions of the unit are the same as with 77. "Slots" counts the 106 modelled pseudos; "neighbours" is the block order against the 289 pairs of retail.
+From 78 on the X part of `closestNormal` has to be the one in the zero register, so 101 of 106 on 77 is the number to compare with (103 with the looser count used before).
+
+| Attempt | Size | Different lines of 3410 | Slots right | Neighbours |
+| --- | --- | --- | --- | --- |
+| 77 | 7916 | 704 | 101 | 272 |
+| 78 | 7916 | 679 | 100 | 272 |
+| 79 | 7904 | 703 | 100 | 269 |
+| 80 | 7904 | 699 | 98 of 105 | 272 |
+| 81 | 7920 | 666 | not comparable | not comparable |
+| 82 | 7916 | 671 | 102 | 272 |
+| 83 | 7916 | 659 | 105 | 272 |
+
+In 83 all blocks pair with retail (351 pairs) and no instruction is left over, apart from order, registers and layout.
+
+### Settled
+
+- **Zero stores and slots 108 and 176 to 192** (point 1 of the last update). The six stores at +0x480 and the six in the copy near +0x1eb2 have retail's order and slots. The loop head PHIs take the names that `forwprop1` releases, in reverse statement
+  order from the end of the function. Counted from the dumps: an accessor that returns the address of a member releases two names more than the member itself; one that returns an array member (`GetNormals()`) three more;
+  `GetBody()` on a `b2PolygonShape*` or `b2CircleShape*` one for the conversion to `b2Shape`; every `!call(...)` in a condition and every loop condition one.
+  With this count the order of 80, 81 and 83 was calculated correctly before the compile (82 was off by one name: the loop condition was not in the count yet). The form that gives retail's order: `GetNormals()` in the edge search, `GetXForm()` and `GetLocalPosition()` for the circle and the capsule, `GetXForm()` for
+  the shape tests, the declarations in pairs (`contact; closestNormal; slopedContact; slopedNormal;`), and one name fewer between the edge search and the first corner.
+- The accessors are those of Box2D 2.0. **Inferred:** which calls use them, the order of the declarations, and `polygon->GetBody()` in place of `shape->GetBody()` in the first corner. The last one only stands for "one released name fewer";
+  retail's code does not show where it is missing. By calculation the second or third corner would do as well. A named `bool` for the nested `TestRay` (81) also gives the order, but costs an `eors`, `lsls` pair that retail does not have.
+- **Slots 40 and 52** (point 4): `ray` through the two-float constructor. `operator-` numbers its two differences the other way round.
+
+### Still different, with the next step
+
+1. Block order, 272 of 289. The frequency 184 for the block that tests `backHit` (point 2 of the last update) is a false lead: every value from 180 to 190 gives the same gain, only while the back-hit arm stays as it is, and only because it changes the
+   order of equal keys in the heap of `bbro`. No source form needs to be looked for. The model reaches 283 of 289 with three or four blocks changed by one or two units, for example 143 at 17, 256 at 0 and 265 at 1 with `ground > closest` at 45 percent.
+   What is left are therefore small differences in the estimates, not a missing arm.
+2. Slots 96 and 100. The address of `reversed` weighs 88 (four references in the block before the loop, one at the back-hit test). Retail puts the two capsule values of block 203 (42 + 42) in front of it. In the model this needs all of: block 203 at 220 to
+   229 (210 now), the block before the loop below 100, and one unit less for r135. No source form is known.
+3. Order of single loads. Two causes were found in the allocator dump of 78:
+   - +0x632, +0xdf8 and everything up to +0xf34: `shapes[i]->GetBody()` in front of the type switch is in r1, in retail in r2. It takes r1 because the argument `&body->xf` of the polygon case is coloured before it. That argument would come after it
+     if the block of the polygon case had frequency 29 or less (30 now). The moves and reloads that follow go round the registers from there.
+   - +0xc20: `frontNormal.x` and `frontNormal.y` have r2 and r3, in retail r3 and r2. Their spill priorities are 72/19 and 72/18, so 3 and 4 after rounding. With equal values the order turns round; that needs the front-hit block outside of 90 to 99
+     (92 now) or one conflict fewer.
+   Both are frequencies again, so points 1 to 3 may share a cause. In the model (208 to `continue`) or (206 to the capsule code) at 51.2 percent fixes the first. +0x14d0 was not analysed.
+4. The three `trace` calls in the TestPoint arm are still inferred. Without the last one (79) three neighbours are lost.
+
+### Predictions and results
+
+Predictions, written before each compile:
+
+- **78** = 77 with three changes that show in different places. (a) `b2Body::GetXForm()` and `GetPosition()` that return references, as in Box2D 2.0, used for the TestPoint and TestSegment
+  arguments and for `bodyPosition`; (b) `slopedNormal` declared before `closestNormal`; (c) `ray` built with the two-float constructor in place of `operator-`.
+  SSA: an accessor that returns a reference releases two more names (one about 1450, one about 1850). With (a) and (b) the calculated order of the loop head PHIs is sY, cY, cZ, sX, sZ, cX, which is retail's, and T3 stays.
+  So the zero stores at +0x480 and +0x1eb0 take retail's order and X of `closestNormal` shares the zero register (108). Slots: 98 or 103 of 106, because three pseudos of each vector have equal weight (20) and (b) turns the order
+  of their pseudo numbers round; one unit less for `closestNormal` gives 103. (c) should exchange 40 and 52 (+2). Neighbours: 272, unchanged.
+- **Result of 78**: 7916 bytes, 679 different lines, 100 of 106 slots, 272 neighbours. (c) worked: 40 and 52 are right. (a) with (b) did not: the loop head versions rise cX, cY, cZ, sX, sY, sZ. The calculation had missed that `shape->GetBody()` on a
+  `b2PolygonShape*` also releases a name for the conversion to `b2Shape` (`D.5206 = &shape->D.3915`). With this name counted, the calculation gives the order of 78 exactly.
+- **79** = 78 with (a) `bodyPosition` back to the member and `GetNormals()` (Box2D 2.0 has it beside `GetVertices()`, which the source already uses) in the edge search; (b) without the third `trace`, the one in the arm for a falling ray.
+  SSA: sY, cY, cZ, sX, sZ, cX, so the six zero stores take retail's order. Slots: (b) takes one unit from block 180, the weight of `closestNormal` falls to 19 and 176 to 192 are right: 105 of 106, only 100 left. Neighbours: 269 (three fewer than 78).
+- **Result of 79**: 7904 bytes, 703 different lines, 100 of 106 slots, 269 neighbours. (b) lowered blocks 176 and 180 together (both 78), so both vectors weigh 19 and nothing is gained; the third `trace` stays. (a) An accessor that returns an array member
+  releases four names, not two (`&shape->normals[0]` three times and the sum), so the order was again that of 78.
+- **80** = 78 with (a) `GetNormals()` in the edge search, `GetXForm()` and `GetLocalPosition()` for the circle and the capsule (both in Box2D 2.0), `bodyPosition` from `polygon->GetBody()->xf.position`; (b) the declarations in pairs:
+  `contact; closestNormal; slopedContact; slopedNormal;`. SSA (corrected count): sY, cY, cZ, sX, sZ, cX. Slots: `closestNormal` is declared before `slopedNormal`, so its pseudos have the higher numbers and 176 to 192 are right with equal weights:
+  105 of 106, only 100 left. Zero stores at +0x480 and +0x1eb0 exact. Neighbours 272.
+- **Result of 80**: 7904 bytes, 699 different lines, 98 of 105 slots, 272 neighbours. The six zero stores at +0x480 and +0x1eb0 and the slots 108 and 176 to 192 are exact, as calculated. New damage: `polygon->GetBody()` for `bodyPosition` is another
+  expression than `shape->GetBody()` for PRE, so the body is no longer shared with the edge search (one block fewer, slots 28, 32, 40, 64 around the edge search wrong). `bodyPosition` must come from `shape`.
+- **81** = 80 with `bodyPosition` from `shape->GetBody()->xf.position` again and the result of the nested `TestRay` in a named bool. The name has to go somewhere before `closestNormal` in the list: `!TestRay(...)` inside the condition releases one name
+  (`D.5277 = !D.5276`), a named bool does not. SSA order as in 80. Slots: 105 of 106 (only 100). Neighbours 272. Size 7916.
+- **Result of 81**: 7920 bytes, 666 different lines, 41 of 106 slots by the block comparison (two blocks no longer pair, so this count and the neighbours are not comparable). The SSA order is again exact, and the region around the edge search is
+  back to that of 78. But GCC does not fold the named bool into the branch: `eors; lsls; cmp` where retail has only `cmp`. So the name has to go elsewhere.
+- **82** = 81 with `!TestRay(...)` in the condition again and `shape->vertexCount` in place of `shape->GetVertexCount()` in the loop condition of the edge search. The call wraps the condition in a clean-up point and releases `retval.70`; the member does not.
+  SSA order as in 80. Slots: 105 of 106 (only 100). Neighbours 272. Size 7916.
+- **Result of 82**: 7916 bytes, 671 different lines, 102 of 106 slots, 272 neighbours. The member releases a name as well (`D.5208 = D.5207 > edge`, as every loop condition does), so the order was that of 80 moved by one name. The slots, the size
+  and the blocks around the edge search are right again, which confirms `shape` for `bodyPosition`.
+- **83** (last attempt) = 82 with `GetVertexCount()` again and `polygon->GetBody()->xf` in the first corner. `polygon` is a `b2Shape*`, so the call needs no conversion and releases one name fewer. The body is loaded there on its own (no PRE partner), and `shape` and
+  `polygon` share one register, so no other code changes. SSA order as in 80. Slots: 105 of 106 (only 100). Neighbours 272. Size 7916.
+- **Result of 83**: 7916 bytes, 659 different lines, 105 of 106 slots, 272 neighbours, as predicted. The six zero stores and slots 108 and 176 to 192 are exact.
+
 ## Update 2026-12-26 (r53-w3): one flag behind the shape tests, attempts 73 to 77, parked
 
 Total attempts: 77. Five of the six allowed attempts were used; for the sixth the dumps justify no form. None matches. **Best form: attempt 77**, saved as
