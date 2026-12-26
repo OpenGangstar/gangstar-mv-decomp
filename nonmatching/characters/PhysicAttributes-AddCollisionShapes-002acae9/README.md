@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 61, 2026-12-26, 92 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 61 found the natural cause of the edge loop's profile: with no statement between the body test and the `for` (the division `triangle / 3` in the arms, as in West Coast Hustle) the loop head has two entry edges and GCC does not know the count. Form 91 (`-form91.patch`: no static, no flag; 1,884 bytes, 1,078 different) has the calculated profile; its names and the triangle block (34 in place of 39) are wrong. The flag `movesAway` cannot be combined with it. See "Round 61" at the end.
+**Current state (round 62, 2026-12-26, 96 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 62 went through the function statement by statement against West Coast Hustle and found a better natural base, form 94 (`PhysicAttributesAddCollisionShapes-form94.patch`: 1,884 bytes, 768 different, 762 of 835 lines equal, no static, no flag). What is left in form 94 are the names of the PHIs of `first.X` and `first.Y` and four points that follow from the frequencies. See "Round 62" at the end.
+
+**State before (round 61, 2026-12-26, 92 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 61 found the natural cause of the edge loop's profile: with no statement between the body test and the `for` (the division `triangle / 3` in the arms, as in West Coast Hustle) the loop head has two entry edges and GCC does not know the count. Form 91 (`-form91.patch`: no static, no flag; 1,884 bytes, 1,078 different) has the calculated profile; its names and the triangle block (34 in place of 39) are wrong. The flag `movesAway` cannot be combined with it. See "Round 61" at the end.
 
 **Earlier state (round 60, 2026-12-26, 90 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, 815 of 835 of the same shape, with two steering statics and the flag `movesAway`). Round 60 compiled the two natural edge loops (the constant bound, form 87; `edge = 2` for the last `break`, form 88): both are far off, with profiles exactly as calculated. Forms 89 and 90 tested the frequency model of rounds 55 to 58 with the names in order: 116 bytes, slots and `second.Y` still wrong, so the model does not hold at the frequencies of form 85. See "Round 60" at the end.
 
@@ -1462,3 +1464,122 @@ The main patch is unchanged (form 86, with its two steering statics and the flag
 
 Inferred source in the new patch (form 91): as form 87 (the unused labels `nextBody:` and `nextInfo:`, `bodyVelocity`, `cornerPosition`, `index`, `last`, `infos`, the local `x`); no steering static, no flag.
 Not done: no linked run of the unit, because no form matched, and no removal tests. The source of the unit and the config are unchanged. Four attempts were not used: no further form had support from the dumps (the name list of the new regime cannot be calculated from the present dumps).
+
+## Round 62, 2026-12-26 (r62-w2)
+
+Form 91 was rebuilt unchanged with dumps and `-fdump-tree-pre-details` (`build/r41/r91d`): 1,884 bytes, 1,078 different, 632 of 835 lines equal. No attempt. Scripts of this round: `build/r62` (`run.sh` compiles a form with all dumps and PRE details, `mk.py` puts a body into the unit's source, `m1.py` runs the joint model of round 57 on a profile).
+
+### Statement by statement: West Coast Hustle (Android, matched), form 91, retail's listing
+
+West Coast Hustle's retail function (0x31e284 in `libsanangeles.so`) was disassembled for this table. It differs from Miami's retail in three places that decide spellings, marked (W) below.
+
+| Statement | West Coast Hustle | Form 91 | What retail's listing allows | Taken in form 93 |
+|---|---|---|---|---|
+| count, start, entry | `int count; unsigned short start;` no early return | `const int`, `if (count == 0) return;` | The four vectors are zeroed behind the test of the count (0x30, 0x36). Needs the early return in front of the declarations | form 91 |
+| triangle | read once, `if (triangle == 65535) continue;` | map read twice | one `ldrh`, both allowed; the second read only releases one name more | West Coast Hustle |
+| corner search | `for (; i < 3; ++i) if (...) break;` | `do { index = triangle + corner; ... } while (++corner < 3)` | the same rotated loop. The local `index` and the `do` were tuned for T = 39 (cost of `corner`, names) | West Coast Hustle |
+| three positions | three equal statements with `indices[triangle + ...]` | `cornerPosition` (unsigned sum) for the first, `(corner + 1) % 3 + triangle`, `last + triangle` | 0xd2 `triangle + corner`, 0x11a and 0x162 `remainder + triangle`. Reassociation puts the remainder first whatever the source says. Equal int sums in the loop and behind it are a partial redundancy; PRE removes it only if the `break` edge has 10 or more (it has 4 at T = 34; calculated below) | three equal statements, plain sums |
+| `(corner + 2) % 3` | written twice | local `last` | no evidence | written twice |
+| facing test | X and Y only | whole vector | Z is subtracted at 0x29c | form 91 |
+| body test | nested, velocity copied to a local, steering (`zeroDef`, `c0`, `c1`) | nested, `bodyVelocity()` called twice | both loads in front of the products, X behind the normal | nested, `const b2Vec2 velocity = m_body->GetLinearVelocity();` |
+| edge loop | `for (edge = 0; edge < 2; ++edge)`, division in both arms | the same | round 61 | the same |
+| switch (W) | `case 0`, `case 1`, no `default`. West Coast Hustle's retail tests all three ways (0x31e5ee `subs`, `cmp #0`; 0x31e722 `cmp #1`, `bne`) | `default`, `case 1` | Miami's retail has one test (`cmp r0, #1` at 0x326 and 0x412) and no third way. GCC 4.4 does not remove the default edge of a switch, so the source is not `case 0`, `case 1` | form 91 |
+| arm of edge 0 (W) | direction, pointA, pointB | pointB, direction, pointA | West Coast Hustle's retail hoists the offset of arm 0 first (slot 48, used at 0x31e63e), Miami's the offset of arm 1 (slot 104). So Miami's arm 0 differs from West Coast Hustle's; `pointB` first is the known cause (round 54) | form 91 |
+| position | `b2Vec2 position(...)` in front of the scan | the same | 0x37e | the same |
+| scan (W) | two `for`, reference, `break` on null, `goto nextEdge` from the inner loop, members read directly | `do while` with two unused labels, flag `found`, `goto` from the loop over `i`, pointer, `GetXForm()` | In Miami the equal case falls through from the second comparison (0x3f6), in West Coast Hustle the unequal one (0x31e694). The cause is not the flag: a condition with a call (`GetXForm()`) gets a cleanup point and goes through `retval`, so both comparisons have 50 percent and the block order takes the rarer successor; without a call the second comparison is the loop exit (3 percent). So Miami's condition holds a call. `found` leaves no code. The reference is excluded: `simple_iv` takes integer and pointer types only, and retail steps the record by 208 (0x476) | two `for`, pointer, `break`, `GetXForm()`, `goto nextEdge` from the inner loop |
+| turn | `direction = vector3d(-direction.Y, direction.X, 0)`, then `edgeInfo = info`, then normalize | `infos` first, local `x` | X is loaded first at 0x47e; a load of `m_infos` is needed there for 0x712 | West Coast Hustle |
+| delta | `b2Vec2 delta` behind normalize | `deltaX`, `deltaY` | no difference in code | `const b2Vec2 delta(...)` |
+| width | `infoCount > 1 ? a : b` | the same | 0x4ae | the same |
+| last two tests | two `continue` | nested, with the reference between them | 0x4e0 needs the statement between the tests; the edges are the same either way | form 91 |
+| body definition | `position` used again | `pointA / 100` written out again | no difference in code | `definition.position = position;` |
+| vertices | member by member, `delta` used | `Set` for 0, 2 and 3, the differences written out again in 2 | each store stands in front of the next product (0x650, 0x66c, 0x684, 0x69c, 0x6a6): member by member | member by member, `delta` |
+| store of the body, `break` | the same | the same | 0x6ce | the same |
+
+### Calculated for form 93 (before the compile)
+
+Rules: the profile dump of form 91 (loop exit is a first match: 3 percent in the inner scan loop, 4.5 in the loop over `i`, in the edge loop and at the search `break`; known counts 12/13 and 3/4 for `for`; 50 percent for the two comparisons and for `continue`; 85 for the pointer; 72 for the neighbour tests).
+
+- **Scan with the plain `goto`.** Inner loop: 0.8685 back per turn, so 1,315 entries per 10,000. A share of 0.204 of the entries leaves through the `goto`. The loop over `i` comes back with 0.955 x 0.796, so S = 330.6 and the block behind the scan has 0.1874 S = 62 (round 53 had 331 and 62 for this spelling and did not compile it).
+- **Edge loop.** H = S / 0.72 = 459, head test 481, E = 481 x 0.045 + 62 x 0.5 x 0.045 = 23.0, T = E / 0.2875 = 80.1, the two tests behind it 40 and 34. The arms of the width 45 and 17, the created shape 1.4.
+- **PRE.** E is 23, so the PHIs of `first` are made (10 is needed). The search loop: body 2.643 T = 212, `break` edge 212 x 0.045 = 9.5. This is on the limit of 10: if PRE counts it as hot it inserts the index load on the other exit and the corner code is not retail's. At T below 79 it is cold. Not decidable by calculation.
+- **Block order.** Both comparisons have 50 percent and the block that counts `edge` is rarer than the latch, so the equal case falls through as in retail.
+- **Model of round 57** (`build/r62/m1.py`; not confirmed, built on form 76): slots 48, 100 and 116 wrong, `width` in sl, `second.Y` in a register. The same scan with the plain `for` and a flag (S = 121.1) has E = 9.3: below 10, so PRE would not make the PHIs. That is why the flag forms needed `do { } while`.
+- **Names.** Not calculable for a new statement list. In form 91 (`r91d`) PRE takes 5 names for the preheader, 57 for representatives and 11 for the chain of the index table before it reaches `first.X` (load 531, PHI 529). The free list has low names at places 66 to 72 (410, 411, 412, 438, 244, 240, 436); the PHI of `first.X` is low and that of `first.Y` high if PRE needs 4 or 5 names fewer in front of `first.X`.
+
+**Prediction for form 93:** the profile above (S 331, 62 behind the scan, H 459, E 23, T 80); the PHIs of `first` made; the scan and the block order of retail; far from retail in slots, because every block outside the scan is 2.6 times as frequent as in form 86 while the block behind the scan is not. This form tests whether the regime of form 86 (S 127) or West Coast Hustle's scan is right.
+
+### Form 93 and the prediction for form 94
+
+Form 93: 1,896 bytes, 1,177 different, 554 of 835 lines equal (attempt 93; `build/r41/r93`, source `build/r62/body93.txt`). The profile dump has the calculated numbers exactly: scan entry 331, 62 behind it, edge loop body 459, head test 481, entry 23, triangle block 80, 40 and 34 behind the two tests, search loop body 212.
+
+- **West Coast Hustle's scan is refuted for Miami.** With every block outside the scan 2.6 times as frequent, `this` gets fp (retail: slot 48, fp holds the address of `direction`), the address of `direction` r9, and `m_infoCount` is spilled in the scan (retail r9). The regime of forms 86 and 91 (S near 127, a flag `found`) stands.
+- **The limit of PRE was hit.** The `break` edge of the search loop came out hot (212 x 4.5 percent = 10): PRE put `triangle + 3` and the index load on the other exit (0xca `adds r3, r7, #3`), so the corner code is doubled. Retail has one copy. With equal int sums in the loop and behind it the triangle block must stay below about 79; any form of the 127 regime does.
+- **The block order of the scan is retail's with the plain `goto`** (the equal case falls through into the block that counts `edge`), as calculated: the cause is the call in the condition, not the flag.
+- **`const b2Vec2 velocity = m_body->GetLinearVelocity();` is wrong**: Y is loaded first and the first product has the velocity in front of the normal (0x2c6). `bodyVelocity()` stays.
+- **The turn without a temporary is wrong**: Y is loaded first (0x482). The temporary for X stays; it is the usual way to write a quarter turn.
+- Right with the natural spelling: the two remainder sums (`remainder + triangle` at 0x11c and 0x164 from `triangle + (corner + 1) % 3`; reassociation orders by rank), the block at 0x302 (offset of the second corner, division, offset of `corner`), the member by member stores of the vertices.
+- First vertex: not readable here (doubled). By the rank rule of the reassociation pass the PHI of `corner` stands in front of the conversion of `triangle` in a plain sum, so retail's `triangle + corner` at 0xd2 still needs the sum made inside `cornerPosition` (calculated, not seen).
+
+Form 94 is form 91 with the natural statements that form 93 did not refute, and nothing else: the triangle read once, the corner search as `for` without the local `index`, the remainders written `triangle + (corner + 1) % 3` and `triangle + (corner + 2) % 3` (no local `last`; the second one written again in the arm of edge 1), `infos` behind the turn, `const b2Vec2 delta(...)` used in the length test and in vertices 2 and 3, `definition.position = position;`, all vertices member by member. It keeps `cornerPosition`, `bodyVelocity`, the temporary `x` and the scan of form 91 with its two labels (source `build/r62/body94.txt`).
+Prediction: the profile of form 91 (T 34, E 10, H 176, S 127, 65 and 65) except the search loop (`for`: body 2.643 T = 90, latch 86; form 91 has 93 and 89). The `break` edge has 4, so PRE leaves the corner code alone. Operand order at 0xd2, 0x11a and 0x162 as retail. The names cannot be calculated; they are read from the PRE dump. By the model's row for this profile slot 112, `width` and `second.Y` stay wrong whatever the names are.
+
+### Form 94 and the prediction for form 95
+
+Form 94: 1,884 bytes, **768 different** (form 91: 1,078), 762 of 835 lines equal (form 91: 632) (attempt 94; `build/r41/r94`). The profile is the predicted one (search loop body 90, latch 86; the rest as form 91). The corner code is single, 0xd2, 0x11a and 0x162 have retail's operand order, and the triangle loop from 0x88 to 0x100 has retail's registers (triangle r7, corner r5) for the first time without the flag.
+So the natural statements are the better base: the `do ... while` corner search, the local `index`, the local `last`, the map read twice, the pairs written out again and `Set` were all tuned for the profile of the flag and are not needed. Saved as `PhysicAttributesAddCollisionShapes-form94.patch`.
+
+What is wrong in form 94, by cause:
+
+1. **The names of `first.X` and `first.Y` are exchanged.** PRE takes 521 and 519 for `first.X` (PHI high; needs a name below 304, the load of `second.X`) and 517 and 5 for `first.Y` (PHI low; needs a high one). So `first.Y` shares the pseudo of `pointA.y` and `first.X` takes r4: 0x252 to 0x26c, 0x32a to 0x34a, 0x404 to 0x43a, slots 24, 36, 44, 60 and 64.
+   The free list at PRE (top first; `build/r61/nm.py r94`): 5 names for the preheader (1, 669, 667, 131, 455), 57 for representatives, 11 for the chain of the index table (432, 237, 168, 429, 526, 524, 522, 520, 518, 525, 523), then 521, 519, 517, 5, 8, 185, 188, 240, 459, 458.
+   X low and Y high needs PRE to take 5 or 6 names more in front of `first.X` (X 188 or 240, Y 459 or 458), or 10, 11 or 14 names more on top of the list (X 168, 237 or 90; Y 526, 429 or 432). What stands on top is known: `dce2` releases 6 (two copies of `&s_heightmapPosition->x`, one of `m_infoCount`, two of `second.Z` from the minimum and maximum, one `edge + 1`), `dse1` 8 (the dead stores of the two definition constructors: position twice, type, density, category, mask, group, vertex count), `phicprop1` 9 (two sets of PHIs of `first`, `second`, `direction` and the memory tag at the two-entry loop head, and one of `corner`).
+   A pair written out again adds 2 on top; the natural statements only take away. No natural statement that gives 5 or 6 fewer or 10 more was found. PRE inserts `first.X`, `first.Y`, `first.Z` in the order of the SSA versions of their loads in the facing test (268, 271, 274), which the inlined `operator-` fixes.
+2. **Slots 112 and 116 exchanged, `second.Y` spilled (0x13e), `width` in sl, the last two blocks exchanged.** These are the four points that the model of round 57 gives for this profile (T 33.9, E 9.75, 65 and 65; `build/r62/m1.py`), so the model holds here. With the scan rows of round 58 and both search loops the model has all slots right only for T from 36 to 39.5 with E 9.75 (`build/r62/m2.py`), and no row has `width` and `second.Y` right as well.
+   T = E / 0.2875 cannot move: in this unit `<` and `>` on floats cannot stand in a condition (they may trap, so they stay behind a `bool`), which leaves 50 percent for both tests, and the pointer test has 85.
+
+Form 95 is form 94 with a natural scan in place of the `do ... while` with the two labels: `bool found = false; for (int i = 0; i < m_infoCount && !found; ++i) { for (int b = 0; b < 12; ++b) { if (!body) break; if (...) { found = true; break; } } } if (found) continue;` (source `build/r62/body95.txt`). It is the only scan of plain `for` loops whose edge loop entry reaches 10: with `found` tested inside the loop over `i` and a `for` inside, S is 121.1 and E 9.3, and PRE would not make the PHIs of `first`.
+Prediction: inner loop 1,315 entries per 10,000; the loop over `i` has two tests in its head (4.5 percent each), so S = 126.9; the test behind the scan has 50 percent, 63.4 behind it; E = 9.73 (10), T = 33.8 (34), H = 176. PRE makes the PHIs. The tests of `found` leave no code. By the model slot 48 (`this`) goes wrong as well, because the block at 0x47c keeps only about 59 after threading. The block that stores the body has 63.43 x 0.00789 = 0.5003: on the limit, so the last two blocks cannot be called. Names not calculable.
+
+### Form 95 and the prediction for form 96
+
+Form 95: 1,896 bytes, 1,391 different, 352 of 835 lines equal (attempt 95; dumps deleted, source `build/r62/body95.txt`). The frequencies came as predicted (inner loop 1,315, 65 behind the scan, E 11, T 35) and PRE made the PHIs of `first` (X 522 and 529, Y 527 and 525: both high). The form is 12 bytes longer and differs from 0xc on, so the frame is another one.
+The scan of plain `for` loops with `&& !found` in the head is refuted; form 94's scan stays.
+
+The ten names in front of `first.X` in form 94 (526, 524, 522, 520, 518, 525, 523 at the end of the chain, then 521, 519, 517) are the PHIs that `vrp1` makes when it threads the triangle loop: two for each of five vectors that live in memory.
+The five are `edge1`, `edge2` and the three temporaries of `first = cornerPosition(...)`, `second = packedVertex(...)`, `third = packedVertex(...)` (D.14272, D.14273, D.14274; an assignment makes a temporary and calls `operator=`).
+Without the three temporaries six of the ten names are missing, which is the shift of six that puts the PHI of `first.X` on the name of the loop head PHI of `edge2` (240 in form 94, below the load of `second.X`) and that of `first.Y` on a name behind it (458 in form 94, high).
+
+Form 96 is form 94 with the three vectors declared where they get their value (`const vector3df first = cornerPosition(...);` and so on, in the loop; `direction` stays in front). Source `build/r62/body96.txt`. West Coast Hustle declares them in front of the loop and assigns; retail's listing does not show the place of a declaration.
+Prediction: the profile of form 94 unchanged (no condition changes). The temporaries and their PHIs at the loop head (456 to 458) and from `vrp1` are gone. The PHI of `first.X` gets a name below the load of `second.X` and the PHI of `first.Y` one above, so 0x252 to 0x26c and 0x404 to 0x43a take retail's registers, if the names released by `dce2`, `dse1` and `phicprop1` stay as they are.
+That part is not sure: `phicprop1` releases PHIs of `first` and `second` at the loop head, which may go as well (then the shift is larger than six). The four points of the frequencies (slots 112 and 116, `second.Y`, `width`, the last two blocks) stay wrong.
+
+### Form 96 and the state at the end of round 62
+
+Form 96: 1,864 bytes, 1,361 different, 572 of 835 lines equal (attempt 96; dumps deleted). The prediction failed. With the three vectors declared in the loop the profile stays (T 34, E 10, 65 behind the scan), but the function is 20 bytes shorter and differs from 0x36 on: at 0x36 ours builds an address in r4 (`movs r4, #146; lsls r4, r4, #1; add r4, sp`) where retail has `mov r0, sp; adds r0, #25`, so the vectors lie elsewhere in the frame.
+The names moved by far more than six: PRE gives `first.X` 471 and 473 and `first.Y` 474 and 477, all above the load of `second.X`. So the three vectors are declared in front of the loop and assigned, as in West Coast Hustle, and the temporaries of the assignments belong to retail's names.
+
+Forms compiled in round 62 (the rebuild of form 91 for its dumps is no attempt):
+
+| Form | Change | Bytes | Different | Equal lines of 835 |
+|---|---|---|---|---|
+| 93 | form 91 with all departures from West Coast Hustle taken back that the listing allows, the scan as in West Coast Hustle (two `for`, `goto` out of the inner loop), the velocity as a local | 1,896 | 1,177 | 554 |
+| 94 | form 93 with form 91's scan, the velocity by value from the body, the temporary for the quarter turn, the switch as `default` and `case 1` | 1,884 | 768 | 762 |
+| 95 | form 94 with a scan of two plain `for` loops, `&& !found` in the outer head | 1,896 | 1,391 | 352 |
+| 96 | form 94 with `first`, `second`, `third` declared in the loop | 1,864 | 1,361 | 572 |
+
+Confirmed in round 62:
+
+- The corner search is a plain `for` with `break` over a local `corner`; the triangle is read once into a local; the three vertices are `triangle + corner`, `triangle + (corner + 1) % 3`, `triangle + (corner + 2) % 3` with no local for the index and none for the last corner. This gives retail's registers and operand orders from 0x88 to 0x162 (form 94).
+- The switch is `default:` and `case 1:` (retail has one `cmp #1`; West Coast Hustle's retail tests three ways). The quarter turn needs a temporary for `direction.X` (without it Y is loaded first). The velocity is read from the body by value at each use (a local `b2Vec2` loads Y first and turns the operands at 0x2c6).
+- West Coast Hustle's scan (direct `goto` out of the inner loop) is not Miami's: `this` takes fp, `m_infoCount` is spilled and the edge that leaves the search loop becomes hot enough for PRE to double the corner code. The scan of two `for` loops with `&& !found` is not it either (form 95).
+- `first`, `second` and `third` are declared in front of the triangle loop and assigned (form 96).
+
+Open, for the next visit (base: form 94):
+
+1. The names. From the place of `first.X` the free list of form 94 reads 521, 519, 517, 5, 8, 185, 188, 240, 459, 458. Retail needs the PHI of `first.X` below the load of `second.X` (304) and the PHI of `first.Y` above. That is six names fewer in front (the PHIs of `vrp1` for vectors in memory, two each) or 10, 11 or 14 more on top (the names `dce2`, `dse1` and `phicprop1` release).
+   Not tried: vectors in memory other than the three temporaries (`edge1`, `edge2`, `normal` as in West Coast Hustle, which declares `normal` in front and writes the cross product out), and the eight dead constructor stores that `dse1` removes (the default values of the two definitions). Calculate the list with `build/r61/nm.py` before a compile; form 96 shows that a declaration moves more than its own names.
+2. The frequencies. Slots 112 and 116, `second.Y` in a slot, `width` in sl and the order of the last two blocks are what the model of round 57 gives for T 33.9 and E 9.75 (`build/r62/m1.py`, `m2.py`); the model has the slots right for T from 36 to 39.5 at that E and never all four. T follows from E through two tests of 50 percent and one of 85, which the unit's flags fix. So either the model misses a term or retail's triangle block has another test; compare the allocation order of form 94 (`build/r41/r94/ira.txt`) with retail at 0x13e first.
+
+Attempts: 4 in round 62 (forms 93 to 96), 96 in total. The unit's source and configuration are unchanged.
+
+Dumps kept: `build/r41/r94` (form 94). Deleted: `build/r41/r91d`, `r93`, `r95`, `r96` (the bodies are in `build/r62/body93.txt` to `body96.txt`; `python build/r62/mk.py <name> <body>` and `bash build/r62/run.sh <name>` make them again).
