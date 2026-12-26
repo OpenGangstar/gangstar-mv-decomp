@@ -17,6 +17,7 @@
 
 extern "C" void* memset(void* dest, int value, unsigned int size);
 extern "C" double sqrt(double);
+extern "C" double cos(double);
 extern "C" float acosf(float);
 extern "C" long lrand48();
 extern "C" unsigned int strlen(const char* text);
@@ -46,6 +47,12 @@ public:
 template<class T> inline vector3d<T> operator*(T scale, const vector3d<T>& v)
 {
     return vector3d<T>(scale * v.X, scale * v.Y, scale * v.Z);
+}
+template<class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
+template<class T> inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
+template<class T> inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
 }
 template<class T> class position2d {
 public:
@@ -470,6 +477,7 @@ public:
     virtual void playSFX(int);
 
     bool isVisibleOnScreen();
+    bool isEnabled() const;
     int GetMetatype();
     bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
                  Vector3* hitPosition, Vector3* hitNormal, b2Shape** hitShape, Vector3*);
@@ -576,18 +584,23 @@ public:
     bool isPlayer() const;
     bool isCurrentPlayer() const;
     float getSpread() { return isCrouching() ? crouchingSpread : standingSpread; }
+    void setOnFire();
     void showBloodSplash(const Vector3& position, const Vector3& normal);
 
     unsigned char unknown38[0x2e8 - 0x38];
     ISceneNode* bodyNode;           // +0x2e8
     unsigned char unknown2ec[0x2f4 - 0x2ec];
     ISceneNode* headNode;           // +0x2f4
-    unsigned char unknown2f8[0x64c - 0x2f8];
+    unsigned char unknown2f8[0x598 - 0x2f8];
+    int faction;                    // +0x598
+    unsigned char unknown59c[0x64c - 0x59c];
     LevelObject* target;            // +0x64c
     unsigned char unknown650[0x6c4 - 0x650];
     float reactionTime;             // +0x6c4
     float standingSpread;           // +0x6c8
     float crouchingSpread;          // +0x6cc
+    unsigned char unknown6d0[0x6e4 - 0x6d0];
+    bool unknown6e4;                // +0x6e4, setOnFire is skipped when set
 };
 
 // Partial view: the player starts with a 4-byte primary base, so its Character part is at +4.
@@ -648,7 +661,7 @@ enum PhotoResult {
 
 class NPC : public Character {
 public:
-    unsigned char unknown6d0[0x6fc - 0x6d0];
+    unsigned char unknown6e8[0x6fc - 0x6e8];
     unsigned int photoFlags;        // +0x6fc
 };
 
@@ -743,6 +756,36 @@ public:
     bool locked;                            // +0xa1
     bool automatic;                         // +0xa2
     bool dryShotPending;                    // +0xa3
+};
+
+class Vehicle : public LevelObject {
+public:
+    void setFireSwitch(bool on);
+};
+
+class FactionsManager {
+public:
+    static FactionsManager* getInstance();
+    bool isFriendly(int first, int second);
+};
+
+struct b2Vec2 {
+    float x, y;
+};
+
+struct b2AABB {
+    b2Vec2 lowerBound;
+    b2Vec2 upperBound;
+};
+
+class b2World {
+public:
+    int Query(const b2AABB& bounds, b2Shape** shapes, int maxCount);
+};
+
+class PhysicAttributes {
+public:
+    static b2World* s_world;
 };
 
 void WepaonAnimCallback(ITimelineController* controller, void* userData);
@@ -985,6 +1028,49 @@ Character* Weapon::getTargetPointedByWeapon(Character* character)
                        &hitPoint, &hitNormal, &shape, 0);
     LevelObject* object = shape && shape->body->userData ? *shape->body->userData : 0;
     return static_cast<Character*>(object);
+}
+
+// Damages every enabled object around position that lies inside the cone of the given half angle
+// (degrees) around direction. The damage falls off linearly with the distance to the source.
+void Weapon::AOEDamage(LevelObject* source, Vector3 position, Vector3 direction, float radius,
+                       float angle, int damage)
+{
+    b2World* world = PhysicAttributes::s_world;
+    b2Shape* shapes[100] = {0};
+    b2AABB bounds;
+    bounds.lowerBound.x = (position.X - radius) / 100.0f;
+    bounds.lowerBound.y = (position.Y - radius) / 100.0f;
+    bounds.upperBound.x = (position.X + radius) / 100.0f;
+    bounds.upperBound.y = (position.Y + radius) / 100.0f;
+    world->Query(bounds, shapes, 100);
+
+    for (int i = 0; i < 100; ++i) {
+        if (!shapes[i])
+            break;
+        LevelObject** data = shapes[i]->body->userData;
+        if (!data || !*data || *data == source)
+            continue;
+        if (source && GameObjectManager::isCharacter(source)
+            && GameObjectManager::isCharacter(*data)
+            && FactionsManager::getInstance()->isFriendly(
+                   static_cast<Character*>(*data)->faction,
+                   static_cast<Character*>(source)->faction))
+            continue;
+        LevelObject* object = *data;
+        if (object->isEnabled()
+            && (object->GetPosition() - source->GetPosition()).normalize().dotProduct(direction)
+                > cos(angle * 3.14159265 / 180.0)) {
+            const float distance = (object->GetPosition() - source->GetPosition()).getLength();
+            const float ratio = glitch::core::clamp((radius - distance) / radius, 0.0f, 1.0f);
+            object->applyDamage(static_cast<int>(damage * ratio), 4, source);
+            if (GameObjectManager::isCharacter(object)
+                && !static_cast<Character*>(object)->unknown6e4)
+                static_cast<Character*>(object)->setOnFire();
+            const signed char type = LevelObject::s_type[object->type];
+            if (type == 3 || type == 5 || type == 6 || type == 4)
+                static_cast<Vehicle*>(object)->setFireSwitch(true);
+        }
+    }
 }
 
 void Weapon::debug(glitch::video::IVideoDriver*)

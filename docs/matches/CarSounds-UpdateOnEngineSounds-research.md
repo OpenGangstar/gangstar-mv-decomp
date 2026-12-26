@@ -23,7 +23,7 @@ What decided it:
   table of referenced variables, which is consistent with DECL_UID modulo the table size 31. `angle` had UID 3412 and landed on the slot of
   `s_fadeGains` (2141). One more local in front moves it by one slot. `Init` and `AddTurboSounds` already hold the path in a local
   `source`, so `InitFadeGains` now does the same. That local is inferred, and adding UpdateRumbleSound to the unit can bring the
-  swap back.
+  swap back. Update 2026-12-26: UpdateRumbleSound is in the unit, and `InitFadeGains` is exact without the local, which was removed.
 
 The sections below are older.
 

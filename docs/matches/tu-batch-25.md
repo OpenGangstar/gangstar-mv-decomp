@@ -23,8 +23,8 @@ of each. Three matched:
 - [MenuManager::preloadGlyphs](MenuManager-preloadGlyphs-research.md): `s_GlypOptimizerData` is const, as its retail section shows. A load
   from a const table does not depend on stores.
 
-`Weapon::AOEDamage` missed (760 of 768 bytes). The earlier form with 14 differing bytes stays the best one; see
-`nonmatching/combat/WeaponAOEDamage.md`.
+`Weapon::AOEDamage` missed (760 of 768 bytes). The earlier form with 14 differing bytes stayed the best one until
+round 50 matched the function; see `docs/matches/WeaponAOEDamage-research.md`.
 
 ## Totals
 

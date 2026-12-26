@@ -1,0 +1,188 @@
+--- a/nonmatching/world/LevelObjectTestRay.cpp
++++ b/nonmatching/world/LevelObjectTestRay.cpp
+@@ -331,15 +331,11 @@
+ 
+         for (int i = 0; i < count; ++i) {
+             Box2DUserInfo* info = shapes[i]->GetBody()->userData;
+-            if (info) {
+-                if (info->owner == this)
++            if (info && info->owner == this)
++                continue;
++            if (info && GameObjectManager::isCharacter(this) && info->owner) {
++                if (info->owner == static_cast<CharacterView*>(this)->getVehicle())
+                     continue;
+-                if (GameObjectManager::isCharacter(this)) {
+-                    if (info->owner) {
+-                        if (info->owner == static_cast<CharacterView*>(this)->getVehicle())
+-                            continue;
+-                    }
+-                }
+             }
+             if (shapes[i]->filter.categoryBits == 0) {
+                 if (shapes[i]->filter.groupIndex != physics->index + 1)
+@@ -355,8 +351,10 @@
+             if (info->low == kNoLow) {
+                 const float top = std::max(std::max(std::max(info->first, info->second),
+                                                     info->third), info->fourth);
+-                if (maxTop < top)
++                if (maxTop < top) {
++                    trace(RayTrace<int>::event);
+                     maxTop = top;
++                }
+                 if (!slopedIsTop && sloped != 1.0f && (step * sloped + position).Z > top)
+                     sloped = 1.0f;
+             } else if (info->high == kNoHigh) {
+@@ -366,8 +364,6 @@
+                     minBottom = bottom;
+                 if (slopedIsTop && sloped != 1.0f && (step * sloped + position).Z < bottom)
+                     sloped = 1.0f;
+-            } else {
+-                trace(RayTrace<int>::event);
+             }
+ 
+             if (!moving) {
+@@ -411,13 +407,11 @@
+                             if (backHit) {
+                                 const float exit = (step * (1.0f - backFraction) + position).Z;
+                                 if (high < exit) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                             } else {
+                                 trace(RayTrace<int>::event);
+                                 if (position.Z + step.Z > high) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                             }
+@@ -425,7 +419,6 @@
+                                 if (!PhysicAttributes::IntersectRayCapping(
+                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
+                                         info, &fraction, hitPoint, &normal)) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                             } else {
+@@ -437,12 +430,10 @@
+                             if (backHit) {
+                                 const float exit = (step * (1.0f - backFraction) + position).Z;
+                                 if (low > exit) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                             } else {
+                                 if (position.Z + step.Z < low) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                             }
+@@ -450,7 +441,6 @@
+                                 if (!PhysicAttributes::IntersectRayCapping(
+                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
+                                         info, &fraction, hitPoint, &normal)) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                             } else {
+@@ -465,11 +455,9 @@
+                                 const float height = (step * fraction + position).Z;
+                                 if (std::min(std::min(std::min(info->first, info->second),
+                                                       info->third), info->fourth) < height) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                                 if (minBottom < maxTop) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                                 }
+@@ -483,11 +471,9 @@
+                                 const float height = (step * fraction + position).Z;
+                                 if (std::max(std::max(std::max(info->first, info->second),
+                                                       info->third), info->fourth) > height) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                                 if (maxTop > minBottom) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                                 }
+@@ -515,7 +501,6 @@
+                                 if (!PhysicAttributes::IntersectRayCapping(
+                                         position, step, static_cast<b2PolygonShape*>(shapes[i]),
+                                         info, &fraction, hitPoint, &normal)) {
+-                                    trace(RayTrace<int>::event);
+                                     continue;
+                                 }
+                             } else {
+@@ -527,7 +512,6 @@
+                             if (!PhysicAttributes::IntersectRayCapping(
+                                     position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
+                                     &fraction, hitPoint, &normal)) {
+-                                trace(RayTrace<int>::event);
+                                 continue;
+                             }
+                         } else if (high < position.Z) {
+@@ -535,7 +519,6 @@
+                             normal = Vector3(0.0f, 0.0f, 1.0f);
+                         } else if (low > exit) {
+                             if (low > position.Z) {
+-                                trace(RayTrace<int>::event);
+                                 continue;
+                             }
+                             fraction = (low - position.Z) / step.Z;
+@@ -568,7 +551,6 @@
+                         if (!PhysicAttributes::IntersectRayCapping(
+                                 position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
+                                 &fraction, hitPoint, &normal)) {
+-                            trace(RayTrace<int>::event);
+                             continue;
+                         }
+                     } else {
+@@ -587,7 +569,6 @@
+                         if (!PhysicAttributes::IntersectRayCapping(
+                                 position, step, static_cast<b2PolygonShape*>(shapes[i]), info,
+                                 &fraction, hitPoint, &normal)) {
+-                            trace(RayTrace<int>::event);
+                             continue;
+                         }
+                     } else {
+@@ -658,29 +639,24 @@
+                     case 1: {
+                     if (!shapes[i]->TestSegment(shapes[i]->GetBody()->xf, &fraction, &frontNormal,
+                                                 segment, 1.0f)) {
+-                        trace(RayTrace<int>::event);
+                         continue;
+                     }
+                     if (info->low == kNoLow) {
+                         if (step.Z * fraction + position.Z
+                             > std::min(std::min(std::min(info->first, info->second), info->third),
+                                        info->fourth)) {
+-                            trace(RayTrace<int>::event);
+                             continue;
+                         }
+                         if (minBottom < maxTop)
+                             continue;
+-                        trace(RayTrace<int>::event);
+                     } else if (info->high == kNoHigh) {
+                         if (step.Z * fraction + position.Z
+                             < std::max(std::max(std::max(info->first, info->second), info->third),
+                                        info->fourth)) {
+-                            trace(RayTrace<int>::event);
+                             continue;
+                         }
+                         if (maxTop > minBottom)
+                             continue;
+-                        trace(RayTrace<int>::event);
+                     } else {
+                         if (fraction < closest) {
+                             closest = fraction;
+@@ -846,7 +822,6 @@
+                         *hitShape = slopedShape;
+                 }
+             } else {
+-                trace(RayTrace<int>::event);
+                 if (ground > sloped) {
+                     if (hitPoint)
+                         *hitPoint = step * sloped + position;

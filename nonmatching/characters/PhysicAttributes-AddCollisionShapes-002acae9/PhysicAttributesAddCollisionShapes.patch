@@ -1,5 +1,5 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 5f86cbd7..6183d53d 100644
+index 5f86cbd7..7671dfdd 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -693,6 +693,36 @@ struct b2XForm {
@@ -15,7 +15,7 @@ index 5f86cbd7..6183d53d 100644
 +struct b2BodyDef {
 +    b2BodyDef()
 +    {
-+        massData.center = b2Vec2(0.0f, 0.0f);
++        massData.center.Set(0.0f, 0.0f);
 +        massData.mass = 0.0f;
 +        massData.I = 0.0f;
 +        userData = 0;
@@ -115,7 +115,7 @@ index 5f86cbd7..6183d53d 100644
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -4327,6 +4396,151 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -4327,6 +4396,158 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
@@ -130,8 +130,9 @@ index 5f86cbd7..6183d53d 100644
 +}
 +
 +// Reads edge `edge` of a cliff triangle; false when the triangle behind it is part of a cliff too.
++// The helper and its name are inferred, and so is which parameters are references (`face` is, `corner` is not).
 +static inline bool getCliffEdge(const int& edge, const vector3df& first, const vector3df& second,
-+                                const vector3df& third, const int& corner, const unsigned short& face,
++                                const vector3df& third, int corner, const unsigned short& face,
 +                                vector3df& direction, b2Vec2& pointA, b2Vec2& pointB)
 +{
 +    switch (edge) {
@@ -170,12 +171,13 @@ index 5f86cbd7..6183d53d 100644
 +            continue;
 +        const unsigned short triangle = s_cliffTriMap[start + t];
 +
-+        int k;
-+        for (k = 0; k < 3; ++k) {
-+            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle + k] == vertex)
++        int corner = 0;
++        do {
++            // Inferred: a local for the index gives retail's operand order in the two remainder sums below.
++            const int index = triangle + corner;
++            if (s_heightmapIndex[MATERIAL_TYPE_CLIFF][index] == vertex)
 +                break;
-+        }
-+        const int corner = k;
++        } while (++corner < 3);
 +
 +        first = cornerPosition(MATERIAL_TYPE_CLIFF, triangle, corner);
 +        second = packedVertex(MATERIAL_TYPE_CLIFF, (corner + 1) % 3 + triangle);
@@ -187,6 +189,7 @@ index 5f86cbd7..6183d53d 100644
 +            continue;
 +        if (m_body) {
 +            const b2Vec2 velocity = m_body->GetLinearVelocity();
++            // Inferred: read into a local first, so that x is loaded before y as in retail.
 +            const float velocityY = velocity.y;
 +            if (normal.dotProduct(vector3df(velocity.x, velocityY, 0.0f)) > 0.0f)
 +                continue;
@@ -211,6 +214,9 @@ index 5f86cbd7..6183d53d 100644
 +                        found = true;
 +                        break;
 +                    }
++                // Inferred and steering: an unused label. It keeps the loop latch a block of its own, which gives
++                // retail's registers for the body and its offset. Retail's code does not show it.
++                nextBody:;
 +                } while (++b < 12);
 +                if (found)
 +                    break;
@@ -239,7 +245,8 @@ index 5f86cbd7..6183d53d 100644
 +
 +                    b2PolygonDef shape;
 +                    shape.vertices[0].Set(0.0f, 0.0f);
-+                    shape.vertices[1].Set(width * -direction.X / 100.0f, width * -direction.Y / 100.0f);
++                    shape.vertices[1].x = width * -direction.X / 100.0f;
++                    shape.vertices[1].y = width * -direction.Y / 100.0f;
 +                    shape.vertices[2].Set(((pointB.x - pointA.x) - width * direction.X) / 100.0f,
 +                                               ((pointB.y - pointA.y) - width * direction.Y) / 100.0f);
 +                    shape.vertices[3].Set((pointB.x - pointA.x) / 100.0f, (pointB.y - pointA.y) / 100.0f);

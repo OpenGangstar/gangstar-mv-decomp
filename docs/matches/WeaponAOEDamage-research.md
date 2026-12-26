@@ -1,8 +1,37 @@
-# Weapon::AOEDamage (nonmatching)
+# Weapon::AOEDamage (0x2c5c40) research
+
+## Update 2026-12-26: matched
+
+Unit `tu-weapon`, 768 bytes, exact (round 50, r50-w3, attempt 8, 1 attempt in this visit). No `__builtin_expect`.
+
+The saved form was rebuilt unchanged with dumps first: 768/768, 14 differing bytes. The block order simulator reproduces it. With E for the
+entry block (546 of 10000), F for the cone test (488) and G for the block after it (142):
+
+- The slot of the dot product and the X distance weighs 4F + 3G, each of the two addresses 4F + E. Retail's slot order needs 3G >= E, so G
+  has to be about 182 or more. Above roughly 280 (estimated from the costs of two forms, not compiled) `radius` would
+  get a register, which retail does not give it.
+- The hint in `clamp` only replaced retail's block order. With the usual `min_(max_(value, low), high)` and one common frequency behind the
+  cone test, none of the 14 values of G simulated between 142 and 488 gives retail's order. It comes out when the first block behind the cone test has about 244 and the
+  blocks after the clamp have 488.
+- That is what one joined condition gives: `if (object->isEnabled() && cone)` holds temporaries and calls, so GCC stores its result in a
+  flag and tests the flag. The arm keeps the estimate 488 (29% of 1684), and jump threading gives its first block the real path
+  frequency, 50% of 488.
+
+The changes against the saved form are therefore: `isEnabled()` and the cone test in one condition instead of a separate `continue`; the clamp
+that the other files use; the distance written as `(a - b).getLength()`, as in the exact sister `Character::AOEDamage`, so that no label
+splits the first block. They were compiled together, not one by one.
+
+Checks after the match, not attempts: the type tests in the order 3, 4, 5, 6 give a range test and 760 bytes. Reading `s_type` in each test
+instead of the local `type` gives another order of the four compares with 3, 5, 6, 4. Both stay as they are. The names `unknown6e4`
+and `type` are ours.
+
+The source file `WeaponAOEDamage.cpp` that the notes below mention has been removed; it is in the Git history before this commit.
+
+## Earlier notes
 
 | Symbol | Address | Size | Source |
 | --- | --- | --- | --- |
-| `_ZN6Weapon9AOEDamageEP11LevelObjectN6glitch4core8vector3dIfEES5_ffi` | 0x2c5c40 | 768 | [WeaponAOEDamage.cpp](WeaponAOEDamage.cpp) |
+| `_ZN6Weapon9AOEDamageEP11LevelObjectN6glitch4core8vector3dIfEES5_ffi` | 0x2c5c40 | 768 | `WeaponAOEDamage.cpp` (removed) |
 
 Compiled inside `src/game/combat/Weapon.cpp` with the flags of unit `tu-weapon`. The object has the
 retail size and frame, and every instruction, register, branch and literal agrees. Zero match credit.

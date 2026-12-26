@@ -15,8 +15,7 @@
 //
 // StopAllSounds, UpdateTurboSounds and AddTurboSounds are folded in from the legacy-b
 // pool worker. CarSounds::UnregisterCallbacks and SoundFade::Clean were retired into this unit
-// from their closed profiles (car-sounds-unregister, soundfade-clean). Not defined
-// here: CarSounds::UpdateRumbleSound, which is still open.
+// from their closed profiles (car-sounds-unregister, soundfade-clean).
 //
 // Offsets are those of the retail loads and stores; gaps are unobserved padding.
 // Only consumed members are declared; no complete object size is claimed.
@@ -732,6 +731,29 @@ void CarSounds::UpdateOnEngineSounds()
     }
 }
 
+void CarSounds::UpdateRumbleSound()
+{
+    if ((!rumbleOffThrottleOnly || load <= 0) && rpm > rumbleMinimumRpm && rpm < rumbleMaximumRpm) {
+        const float fullVolume = masterVolume * rumbleVolume;
+        const float volume = rpm <= rumbleRampEndRpm
+            ? InterpolateLinear(rumbleMinimumRpm, rumbleRampEndRpm, rpm, 0.0f, fullVolume)
+            : fullVolume;
+
+        float pitch = 1.0f;
+        if (rumbleVariablePitch)
+            pitch = static_cast<float>(rpm) / static_cast<float>(rumbleReferenceRpm);
+        if (!s_SoundCallbacks.isSoundPlaying(rumbleSoundId, rumbleChannel)) {
+            rumbleChannel = s_SoundCallbacks.play(rumbleSoundId, true, volume, pitch);
+        } else {
+            s_SoundCallbacks.setVolume(rumbleSoundId, rumbleChannel, volume);
+            s_SoundCallbacks.setPitch(rumbleSoundId, rumbleChannel, pitch);
+        }
+    } else {
+        s_SoundCallbacks.stop(rumbleSoundId, rumbleChannel);
+        rumbleChannel = -1;
+    }
+}
+
 void CarSounds::UpdateStartupSound()
 {
     float gain = masterVolume * startupGain;
@@ -945,14 +967,10 @@ void CarSounds::Clean()
 // Builds the sine fade-in curve shared by all fades.
 void SoundFade::InitFadeGains(int frames)
 {
-    // Inferred: the local leaves no code, but it keeps two instructions in retail's order.
-    const char* const source =
-        "..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\CarSounds.cpp";
-
     s_nbFadeFrames = frames;
     int count = frames + 2;
     float step = 3.14159274f / (float)(frames + 1);
-    s_fadeGains = new (source, 263, 2) float[count];
+    s_fadeGains = new ("..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\CarSounds.cpp", 263, 2) float[count];
 
     float angle = -1.57079637f;
     for (int i = 0; i < count; ++i) {

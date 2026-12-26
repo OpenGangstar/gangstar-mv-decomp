@@ -5254,6 +5254,10 @@
                 3580382
               ],
               [
+                3582704,
+                3582956
+              ],
+              [
                 3580336,
                 3580338
               ],
@@ -13660,6 +13664,10 @@
               [
                 2914332,
                 2914416
+              ],
+              [
+                2907200,
+                2907968
               ],
               [
                 2905416,
@@ -91255,6 +91263,15 @@
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
       },
+      "_ZN6Weapon9AOEDamageEP11LevelObjectN6glitch4core8vector3dIfEES5_ffi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 768,
+        "sha256": "6b4621ac6e2599ce4e2195b7adcd714c070a4055a20a94580f2369583a053e5a",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
       "_ZN6Weapon6reloadEP11WeaponInfos": {
         "origin": "game",
         "section": ".text",
@@ -108045,6 +108062,15 @@
         "section": ".text",
         "size": 576,
         "sha256": "4a26b6e8825cb5aa40ebde4fba2bbb45166db496bf5e046e6d829c82640ce4cc",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN9CarSounds17UpdateRumbleSoundEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 252,
+        "sha256": "d712180ec7264d73b930e6b62e06558883c3e854a1547cdb3c5731cf4f429456",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -166591,6 +166617,78 @@
           "size": 12,
           "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
           "plt_got": "0x673bd0"
+        },
+        "_ZN15FactionsManager10isFriendlyEii": {
+          "address": "0x321d89",
+          "size": 40,
+          "sha256": "9055b5487076d9a7d9a58998fee65f2b55e399588158182593b8ed6f53004efa"
+        },
+        "_ZN15FactionsManager11getInstanceEv": {
+          "address": "0x2c36fd",
+          "size": 64,
+          "sha256": "1509bb89e71a62c71f388f136d22153f4d4d3c8eb7ba6bcb283fd1336a9c70af"
+        },
+        "_ZN7Vehicle13setFireSwitchEb": {
+          "address": "0x347ef5",
+          "size": 48,
+          "sha256": "382b602581bd42e6dc7a128d7a2c7e6b8bea428516fed0bdf02f436e7d56abe5"
+        },
+        "_ZN7b2World5QueryERK6b2AABBPP7b2Shapei": {
+          "address": "0x56c691",
+          "size": 88,
+          "sha256": "6df3f6cfa47b93864852fb1a6a10397bf90584a76531529856533e52010b3a82"
+        },
+        "_ZN9Character9setOnFireEv": {
+          "address": "0x3101d9",
+          "size": 112,
+          "sha256": "dab29d6449d2aca12a9bc7980783c7d96cc16e7d782911e6be5491f7a03e0f19"
+        },
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "__aeabi_dcmpgt": {
+          "address": "0x27e49c",
+          "size": 12,
+          "sha256": "0b2a65da6dc2ef13ebc1c25f696a01439081f73b4641e71aeaf7e8d1ad2de13a",
+          "plt_got": "0x673bd4"
+        },
+        "__aeabi_ddiv": {
+          "address": "0x27e868",
+          "size": 12,
+          "sha256": "d796f0499948db2754f419330a345235615453057adbb0cddb84d83a335c541d",
+          "plt_got": "0x673d18"
+        },
+        "__aeabi_dmul": {
+          "address": "0x27eeb0",
+          "size": 12,
+          "sha256": "4f0dceb31e9d4653aac9998a4bebd44d41bf0ec5e32616184526e18cbce97983",
+          "plt_got": "0x673f30"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "cos": {
+          "address": "0x27e6d0",
+          "size": 12,
+          "sha256": "cb1809e0fcc0085b38b3069a7391d9fc764d4636061fb1c2337481ae5c48b888",
+          "plt_got": "0x673c90"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "plt_got": "0x673d68",
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
         }
       },
       "external_globals": {
@@ -166626,6 +166724,9 @@
         },
         "_ZTV6Weapon": {
           "got_slot": "0x676da0"
+        },
+        "_ZN16PhysicAttributes7s_worldE": {
+          "got_slot": "0x674e34"
         }
       },
       "local_rodata": {
@@ -184789,11 +184890,6 @@
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN9CarSounds17UpdateRumbleSoundEv": {
-          "address": "0x36aaf1",
-          "size": 252,
-          "sha256": "d712180ec7264d73b930e6b62e06558883c3e854a1547cdb3c5731cf4f429456"
         },
         "_ZdaPv": {
           "address": "0x281419",

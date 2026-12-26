@@ -1,6 +1,9 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 48, 2026-12-26, 52 attempts in total):** the patch holds form 51, 1,884 bytes as in retail with 389 different, 800 of 835 instructions of retail's shape, frame 308 and
+**Current state (round 49, 2026-12-26, 58 attempts in total):** the patch holds form 57, 1,888 bytes against 1,884 with 230 different, 812 instructions of retail's shape out of 835 and retail's block order. The scan registers and the corner and
+`first.Z` registers are now right. See "Round 49" at the end.
+
+**Earlier state (round 48, 2026-12-26, 52 attempts in total):** the patch holds form 51, 1,884 bytes as in retail with 389 different, 800 of 835 instructions of retail's shape, frame 308 and
 retail's block order. It replaces form 32 (1,135 different). See "Round 48" at the end.
 
 **Earlier state (round 35, 2026-12-25, 16 attempts in total):** the patch holds attempt 14, 1,872 bytes with 1,327
@@ -529,3 +532,61 @@ All spellings are inferred except the position of the two deltas, which the list
 
 Start from form 51. Look for a scan whose latch is more frequent (a lower probability that the second comparison succeeds). That changes the scan registers and the scale of all other blocks, so calculate the corner's cost and the slot sums with it. Keep the number of
 released names: a change of one name down is allowed, more is not. Do not compile the forms 47 to 51 again.
+
+## Round 49, 2026-12-26 (r49-w4): six attempts (58 in total); parked
+
+Form 51 was rebuilt first with dumps and gave the recorded result. All forms were measured on the object file of the whole unit, not linked. No match, no credit.
+
+| Form | Change | Size | Different | Same shape |
+| --- | --- | --- | --- | --- |
+| 52 | form 51 with three small load order changes (below); the scan test as `if (x != ... \|\| y != ...) continue; found = true; break;` | 1,908 | 896 | 545 of 835 |
+| 53 | the same load order changes; the scan test as in form 51, followed by a trailing `continue;` | 1,888 | 916 | 679 |
+| 54 | form 53 with an unused label `nextBody:;` instead of the `continue` | 1,888 | 290 | 805 |
+| 55 | form 54 without the local for `direction.X`; the corner search as `int k = 0; do { ... } while (++k < 3)` | 1,884 | 993 | 683 |
+| 56 | form 55 with `corner` as the counter itself, no separate `k`, and passed to `getCliffEdge` by value | 1,888 | 234 | 812 |
+| 57 | form 56 with `const int index = triangle + corner;` in the search loop | 1,888 | 230 | 812 |
+
+The load order changes of form 52 are `massData.center.Set(0.0f, 0.0f)` in the constructor of `b2BodyDef`, `vertices[1].x` and `.y` assigned one by one, and a local for `direction.X` before the direction is turned. The third one was dropped again in form 55.
+
+### Simulations before the compiles
+
+- 52 and 53 were calculated with the block graph of form 51 left as it was. Both calculations were wrong: in 52 jump threading left the latch at 2,425, and in 53 the `continue` made the entry of the scan four times as frequent and moved `i` in front of `position.y`.
+- 54 was calculated with the latch at 9,409, which is what it got. The new spill of `second.Y` was not foreseen.
+- For 55 the pushes of the register allocator were replayed from the dump. The replay gives the order of all 95 to 110 potential spills in forms 32, 45, 49, 51, 53, 54, 55 and 56. It predicted the frequencies of the search loop, but the released names were not counted, and
+  they moved: five names too many.
+- 56 was calculated from the count of released names (5 or 6 fewer than form 55; it got 6). 57 was calculated from the order in which PRE inserts its expressions. Both came out as expected.
+
+### Solved
+
+- **Scan offset r4 and body r5.** The latch needs a frequency of at least about 7,725. Jump threading leaves a copy that merges with the latch and lowers it to 7,275. GCC does not merge a block that begins with a user label, so the label keeps 9,409. The label is steering, not evidence of
+  the original source.
+- **Corner r5 and `first.Z` r6.** The corner needs a cost of 424 instead of 400, so the second block of the search loop must have a frequency of 120 or more. The `for` loop gives 117, the `do/while` loop 122, because its exit test is predicted from three iterations and not from four.
+  Nothing behind the loop changes its frequency. This is also the spelling of the scan loop.
+- **Released names.** The `do/while` adds a PHI for the counter and leaves five names too many. Without the separate `k` and with `corner` by value six names fewer are created, and the window for `first.X` and `first.Y` is met again. The two inferred parts `const int corner = k` and
+  the reference to `corner` are therefore gone.
+- **`second.Y` in r9.** The local for `direction.X` doubles the cost of that load (80 instead of 40). It is then pushed later and leaves the face offset one conflict more than the 60 that are allowed. Without the local the register is right.
+- **Operand order at 0x11a and 0x162.** GCC puts the operand with the lower version number first. With the index in its own local, the conversion of `triangle` is inserted before the load of the table and gets a high number.
+
+### Effect on the other functions of the unit
+
+Between forms 51 and 57 only this function and `FillPointsFromZone` (0x2aff18) change. With forms 51 and 55 in the unit `FillPointsFromZone` differs from retail in 24 bytes (registers and the order of two stores); with 52, 53, 54, 56 and 57 it keeps its retail bytes. The cause was not
+determined. A form that is put into the unit must be checked against that function too.
+
+### What is left in form 57
+
+1. `third.X - second.X` at 0x1c6 is spilled to slot 60; retail keeps it in sl. Its priority is 96 / (27 + 5 + 1) = 2. With 26 conflicts left it would be 3, it would be pushed after the products of the cross product, and it would get sl while they get r9, as in retail. This also exchanges
+   the slots 60 and 64: with this value in the slot of `pointB.y` the sum of that slot is 51 against 48, without it 39 against 48.
+2. The slots 24 and 28. `pointA.x` and the edge counter both have the sum 101, and the lower register number comes first. The way the short-lived values are shared between the two slots in retail shows that the edge counter comes first there, so its sum must be higher than that of
+   `pointA.x`. Round 48 did not see this.
+3. The slots 92 to 108. The normal and the two corner offsets all have the sum 13; retail needs the normal higher, or with lower register numbers.
+4. `width` in the edge loop (r4 in retail, copied to sl only at 0x528), and `deltaX` and `deltaY` (r6 and r5 in retail, r5 and r6 here). The loads at 0x416 to 0x424 and 0x47e differ in order. The cause was not determined.
+
+A search over the block frequencies (one or two branch probabilities changed at a time, values that GCC's predictors give) found no setting that satisfies points 2 and 3 together with the block order and the corner. The remaining difference is therefore probably in the number of references or
+in the register numbers, not in the probabilities.
+
+The spellings are inferred. `nextBody:;`, `velocityY`, `index` and the reference to `face` are steering and are marked in the patch.
+
+### Next step
+
+Start from form 57. For point 3 try `normal` as a named variable that is split late, as `pointA` is; its parts would then get lower register numbers than the offsets. Count the released names first: form 57 has 224 free names before PRE. By the calculation one more still fits the window, one fewer does not.
+For point 1 look for one conflict less on the difference at 0x1c6. Do not compile the forms 52 to 57 again.
