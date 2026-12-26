@@ -1,12 +1,12 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 5f86cbd7..4468ba90 100644
+index 5f86cbd7..8dec4c6b 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
 @@ -195,6 +195,8 @@ public:
  template <class T> struct aabbox3d {
      aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
      aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
-+    // Inferred: only the box pair in the second half of ContactFilter::ShouldCollide needs it.
++    // Inferred: the four boxes of the pairs in ContactFilter::ShouldCollide need it. No symbol proves it.
 +    aabbox3d(T minX, T minY, T minZ, T maxX, T maxY, T maxZ) : MinEdge(minX, minY, minZ), MaxEdge(maxX, maxY, maxZ) {}
      void translate(const vector3d<T>& offset)
      {
@@ -80,21 +80,20 @@ index 5f86cbd7..4468ba90 100644
 -        } else if (GameObjectManager::isCharacter(info2->owner) && GameObjectManager::isVehicle(info1->owner)) {
 -            character = static_cast<Character*>(info2->owner);
 -            vehicle = reinterpret_cast<Vehicle*>(info1->owner);
--        }
 +        Character* pairCharacter = 0;
 +        Vehicle* pairVehicle = 0;
 +        if (!PairTest<1>::getCharacterAndVehicle(info1, info2, &pairCharacter, &pairVehicle))
 +            PairTest<2>::getCharacterAndVehicle(info2, info1, &pairCharacter, &pairVehicle);
 +        Character* const character = pairCharacter;
 +        Vehicle* const vehicle = pairVehicle;
-         if (character && vehicle) {
--            if (reinterpret_cast<Vehicle*>(character->getVehicle()) == vehicle && (character->movementFlags & 0x20))
--                return false;
++        if (character && vehicle) {
 +            const Vehicle* const current = reinterpret_cast<Vehicle*>(character->getVehicle());
 +            if (current == vehicle && (character->movementFlags & 0x20))
 +                return true;
-+            // Artificial, as in the two carrier tests below: no code, only the estimate of a branch to a call.
-+            __builtin_prefetch(vehicle);
+         }
+         if (character && vehicle) {
+-            if (reinterpret_cast<Vehicle*>(character->getVehicle()) == vehicle && (character->movementFlags & 0x20))
+-                return false;
              if (vehicle->m_collision && !vehicle->driver && character->usesEnterFlags
                  && (!character->enterFlags[0] || !character->enterFlags[1]
                      || !character->enterFlags[2] || !character->enterFlags[3]))
@@ -166,12 +165,19 @@ index 5f86cbd7..4468ba90 100644
          b2AABB bounds;
          first->ComputeAABB(&bounds, first->GetBody()->GetXForm());
          const float left1 = bounds.lowerBound.x * 100.0f - 10.0f;
-@@ -3003,9 +3063,18 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+@@ -2998,14 +3058,23 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
+                 }
+             }
+             if (!found) {
+-            ManagedBroadPhasePair pair(first, aabbox3df(vector3df(left1, back1, low1), vector3df(right1, front1, high1)),
+-                                       second, aabbox3df(vector3df(left2, back2, low2), vector3df(right2, front2, high2)),
++            ManagedBroadPhasePair pair(first, aabbox3df(left1, back1, low1, right1, front1, high1),
++                                       second, aabbox3df(left2, back2, low2, right2, front2, high2),
                                         overlap, !(low1 == -999999.0f) && !(high1 == 999999.0f), low1 == -999999.0f);
              const int index = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData())->segmentIndex;
              SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
 -            if ((!pair.flagB || !segment) && (!segment || segment->type != 10)) {
-+            // Artificial: only for the branch estimate (13.7 percent instead of 29); retail's order needs about 28 here.
++            // Artificial: the comparison with 1 and the unused vector. A plain bool gives 29 percent; retail's order needs about 28.
 +            if (setsHeightLimit<1>(pair, segment) == 1) {
 +                vector3df unused(glitch::core::noInit);
                  const float distance = pair.PointCollisionDistance(info2->owner->getPosition());
@@ -193,14 +199,14 @@ index 5f86cbd7..4468ba90 100644
              if (!found) {
 -            ManagedBroadPhasePair pair(second, aabbox3df(vector3df(left2, back2, low2), vector3df(right2, front2, high2)),
 -                                       first, aabbox3df(vector3df(left1, back1, low1), vector3df(right1, front1, high1)),
-+            // Artificial difference from the first half: these boxes start with a store, which gives retail's registers.
++            // Both halves build their boxes from six floats: the block then starts with a store, which gives retail's registers.
 +            ManagedBroadPhasePair pair(second, aabbox3df(left2, back2, low2, right2, front2, high2),
 +                                       first, aabbox3df(left1, back1, low1, right1, front1, high1),
                                         overlap, !(low2 == -999999.0f) && !(high2 == 999999.0f), low2 == -999999.0f);
              const int index = static_cast<PhysicsBodyData*>(second->GetBody()->GetUserData())->segmentIndex;
              SSegmentExt* segment = index != -1 ? mesh->getExt(index) : 0;
 -            if ((!pair.flagB || !segment) && (!segment || segment->type != 10)) {
-+            // Artificial: only for the branch estimate (13.7 percent instead of 29); retail's order needs about 28 here.
++            // Artificial: the comparison with 1 and the unused vector. A plain bool gives 29 percent; retail's order needs about 28.
 +            if (setsHeightLimit<2>(pair, segment) == 1) {
 +                vector3df unused(glitch::core::noInit);
                  const float distance = pair.PointCollisionDistance(info1->owner->getPosition());

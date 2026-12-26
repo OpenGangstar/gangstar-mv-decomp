@@ -1,7 +1,7 @@
 # ContactFilter::ShouldCollide research
 
-**Current state (round 49, 2026-12-26, 60 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 60: 2876 bytes against 2884, 348 marked lines (265 with masked registers and slots, 193 structural) against
-441 (358, 287) for attempt 53. The frame has retail's 428 bytes. The first 295 instructions (+0x0 to +0x25c) are retail's. Most of the remaining marked lines are block order. See "Round 45" to "Round 49" at the end. The unit keeps form 7, because a form in the unit must have 2884 bytes.
+**Current state (round 50, 2026-12-26, 66 attempts in total):** `ContactFilterShouldCollide.patch` holds attempt 63: 2872 bytes against 2884, 160 marked lines (130 with masked registers and slots, 156 structural) against
+348 (265, 193) for attempt 60. The frame has retail's 428 bytes and everything up to +0x79e is retail's. What is left is block order, and one estimate explains it (see "Round 50" at the end). The unit keeps form 7, because a form in the unit must have 2884 bytes.
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
@@ -582,3 +582,50 @@ Tools checked: aligned and structural listing, block order simulator, profile, r
 
 Next step, both untested: (a) attempt 60 with a height test of 28 percent. The block behind the test must not contain a call when the branches are estimated; an inlined constructor that really stores something (`aabbox3d()`, see attempt 8) may leave the needed label.
 (b) attempt 60 with the helper of attempt 59 and its flag test written as `!(a && b && c && d)`, to avoid the exclusive or. After both, only the reload turn should be left.
+
+## Round 50, 2026-12-26 (r50-w2): six attempts, 66 in total, parked
+
+Each attempt changes one thing and was simulated before it was compiled. The dumps of all six are in `build/r49/a61.d` to `a66.d` of this worktree (not committed).
+
+| Total | Form | Bytes | Marked, exact | Marked, masked | Structural | First structural difference |
+|---|---|---|---|---|---|---|
+| 61 | attempt 60; a helper that returns null or `getCollisionMesh()` in front of the `driver` test | 2876 | 366 | 278 | 210 | not recorded |
+| 62 | attempt 60; the vehicle prefetch replaced by two separate `if (character && vehicle)` in `ignoresOwner` | 2876 | 258 | 168 | 151 | +0x3ae |
+| 63 (**patch**) | as 62, the two boxes of the first half built from six floats as well | 2872 | **160** | **130** | 156 | +0x7a0 |
+| 64 | as 63, `setsHeightLimit` returns a plain bool again, no comparison with 1, no unused vector | 2876 | 218 | 196 | 216 | +0x7de |
+| 65 | as 64, a helper `!pair.flagB \|\| !segment` in the condition, joined with `(!segment \|\| segment->type != 10)` | 2876 | 218 | 196 | 216 | +0x7de |
+| 66 | as 65, but the first part is a `const bool` local instead of a helper | 2872 | 366 | 333 | 364 | +0x6dc |
+
+Predicted against actual:
+
+- 61: the driver block was predicted at the end of the insn chain. It did not move. `vrp1` threads only conditions of integral type; a pointer test is threaded only in `dom1`. Rejected.
+- 62: predicted and confirmed: the `m_collision` block goes to the end of the chain, `driver` is loaded into r2, and the failing blocks merge at +0x26e and +0x660. This solves the missing reload turn at +0x260 (open since round 48) and the order of the enter flag tests, without a helper and without a prefetch.
+- 63: the registers from +0x37e to +0x73e became retail's, and all differences before +0x7a0 are gone. The second missing reload turn was the box block of the first half. It has to be joined with the copy of the `found` test, as round 48 found for the second half.
+  The difference between the two halves in the old patch was therefore wrong; both halves are now written alike.
+- 64: the order was predicted complete at 29 percent. It is not. The simulation had assumed 5 for one block that really gets 6 (see below). The two differences at +0x7a0 are gone. It has more marked lines than 63 although it needs less artificial source.
+- 65: 27.25 percent was predicted, 29 came out, with the listing of 64. A condition that contains an inlined call is first stored in one temporary, so its parts lose their own estimates.
+- 66: 27.25 percent was predicted, 36.9 came out. The call estimate counts only if the tested block dominates the block with the call. The block of the type test does not, because the null test of the segment also leads there; so `!= 10` keeps its 72 percent.
+
+**The cause that is left, by calculation (attempt 64, blocks 109 to 111 of its bbro dump).** Behind the margin of the first half, retail continues with the arm for `flagC` set.
+
+- In the simulator the whole function has retail's order if the block of that arm has frequency 5 and the block of the other arm 6. Attempt 64 has 6 and 6.
+- The other arm is a block inserted on an edge. Its frequency is computed from the rounded 11 of the block before: 11 * 0.5 = 5.5, rounded to 6. The `flagC` arm has the exact value, half of 39.13 * 0.29 = 11.35, that is 5.67, rounded to 6.
+- So the exact frequency of the first half's height body must be at least 10.5 and below 11. With the 39.13 in front of the test this is a height test between 26.8 and 28.1 percent. The second half needs about 27.3 percent or more (block 168 of the dump has to keep 6).
+- A plain bool in front of a call gives 29 and misses by one rounding step. A comparison with a constant that is not combined with the call estimate gives 28 and fits.
+- The other way, a lower frequency in front of the height test, does not work: if everything behind the null tests is scaled, only a factor of 0.966 gives the order; 0.97 and 0.96 fail. If only the part from `ComputeAABB` on is scaled, no factor does.
+
+The comparison with 1 and the unused vector: neither is needed for any address or register. The comparison gives 13.7 percent instead of 29, and that fails in the simulator as well. The patch keeps both only because attempt 63 has the lowest counts; attempt 64 shows that they can go.
+
+Artificial source in the patch: the prefetches in `ShouldCollide` (filter result, null tests, sensor test, margins, end) and in the carrier tests, the comparison with 1 and the unused vector. The prefetch of the vehicle and the difference between the two halves are gone.
+Inferred: the repeated `if (character && vehicle)`, `PairTest`, `setsHeightLimit`. Shared declaration: `aabbox3d` gets the constructor from six floats, only in the patch. src is unchanged and keeps form 7.
+The patch only changes comments against the compiled file of attempt 63. The commented file was rebuilt and gave the same listing.
+Tools checked: aligned and structural listing, block order simulator (it gives the real order of attempt 64), profile, `vrp1` and `dom1` threads, reload and allocation dumps.
+
+Next step: start from attempt 64, not from the patch (in the patch let `setsHeightLimit` return `bool` with `true` and `false`, and remove ` == 1` and the unused vector). It needs one source form of the height test between 27.3 and 28.1 percent. Conditions that were calculated with the domination rule and do not fit:
+
+- `(!flagB || !segment) && (!segment || type != 10)`, joined or nested: 42.5;
+- `!segment || (!flagB && type != 10)`: 40.3;
+- `flagB ? !segment : (!segment || type != 10)` without a helper: 45.6;
+- the same with the water test as a bool local: 14.5 to 30.
+
+An equality test with a constant whose block does not dominate the calls would give the 28 percent. An estimate slightly below 50 percent for the `flagC` test (up to 48.3) would do the same for the first half, but no heuristic with such a value is known.
