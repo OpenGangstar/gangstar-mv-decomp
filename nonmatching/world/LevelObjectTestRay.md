@@ -15,6 +15,273 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r76-w3): the last slot by references; the window "block 74 at 43 tens" is open again with block 83; attempts 126 onward
+
+(Summary at the end of the visit; the sections below were written during the visit, each prediction before its compile.)
+
+**Summary of the visit.** Four attempts (126 to 129), two unused; 129 in total. New best form: **attempt 129**
+([patch](LevelObjectTestRay-attempt129.patch), source `build/r37/tr129.cpp`, dumps `build/r37/tr129`): 7908 bytes,
+513 different lines (122: 519), **106 of 106 slots** (122: 105), 275 of 290 neighbours (unchanged), one chain line (the
+pool artefact of block 18; 122: 7). The instruction chain of 129 equals retail except for the order of the blocks.
+
+| Attempt | Change | Bytes | Different lines | Slots | Neighbours | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 126 | 122 with `if (info \|\| objectType == 3)` round the load of the transform | 7908 | 535 | 104 (r1752 right, r1791/r1792 exchanged, as predicted) | 275 | 25 |
+| 127 | 126 with `if (info) fraction = ...` | 7900 | 659 | 104 | 269 | not counted (prediction wrong) |
+| 128 | 126 with `trace(RayTrace<int>::event); if (info) fraction = ...` | 7908 | 521 | 106 | 275 | 7 |
+| 129 | 128 with the guard round a local, the store of `fraction` outside | 7908 | 513 | 106 | 275 | 1 |
+
+Main cause left: the block order, 15 neighbours, every one a tie between equal keys in the heap of the block-order pass
+(work item 2 below). No form was compiled for it: every frequency that the model wants there (block 16 at 23 or 24,
+block 252 at 8) would need one more steering statement without a natural source, the largest gain calculated for one
+statement is 3 neighbours, and six neighbours (the chain of block 93) are reached by no frequency or probability tried.
+
+**Inferred statements of 129, in addition to those of 122** (all steering, none has a natural source; each is marked
+in the source):
+1. `const b2XForm* xf = 0; if (info || objectType == 3) { ... xf = &shapes[i]->GetBody()->GetXForm(); }` in front of the
+   first `TestSegment`: a pointer local and a condition whose first operand vrp1 folds (`info` was read above). It
+   puts block 74 at 434 (89.2 percent of 486), which makes r1752 weigh 83 between the pair r1184/r1188 (84) and r135 (82).
+2. `float reached = 0.0f; trace(RayTrace<int>::event); if (info) reached = (point - position).getLength();
+   fraction = reached / line.getLength();` in the `intersectLine` arm: a local, an empty call and a folded guard. It
+   puts block 83 at 31 (69.83 percent of 45), which keeps r1791 (108) in front of r1792 (107).
+Neither removes or adds an instruction. Removing 2 gives 126 (104 slots); removing 1 gives the slots of 122 with block
+83 lowered, not compiled.
+
+**Correction to r73:** the figure "block 83 at 38 (85 percent)" for a guard `if (info)` as the first statement of that
+arm is wrong. The arm's 29 percent comes from the call in its first block; a guard as first statement takes the call
+out of the first block, and the arm rises to 54 (attempt 127). With a call in front of the guard the arm keeps 45 and
+the guarded block gets 69.83 percent, 31.
+
+### Result of 129
+
+7908 bytes, 513 different lines, **106 of 106 slots**, 275 neighbours, 1 chain line. As predicted: `__aeabi_fcmpgt` with
+`adds r1, r5` / `mov r0, fp`, block 83 at 31, every slot right. Better than predicted: the four lines of blocks 256/259
+are gone as well (the PHI of `reached` moved the free list of SSA versions, and the partition of `closest` keeps the
+base variable as in retail). This was not calculable; it can move again with any statement that makes a new SSA name.
+
+### Work item 2: the block order (model on 129's own graph)
+
+Tools: `build/r76_ord.py tr129 ["{block: freq}"]` (retail order against the simulated one), `build/r74w3_ev.py`,
+`build/r76_scan.py` (one block at a time to other frequencies), `build/r76_prob.py` (one block's two edge
+probabilities replaced), `build/r76_flip.py` (successor list of one block reversed), `build/r76_tie.py` (heap replaced
+by a queue with first-in or last-in ties). The simulation reproduces 129's own order exactly, so the differences below
+are differences of the graph, not of the model.
+
+The 15 neighbours fall into four groups. In each, the blocks concerned start traces of their own and have the same key
+(`-frequency`), so the order in which the heap gives them out decides; no trace join differs inside a trace.
+
+| Group | Retail | 129 | Key | Relation that would decide it | Neighbours |
+| --- | --- | --- | --- | --- | --- |
+| A: the three arms of the bounds (X `else`, Y `else`, Z) | 19, 11, 16 | 19, 16, 11 | 19, 11, 16 all at 25 | block 16 below block 11: 16 at 23 or 24 (11 at 26 is wrong: it goes in front of 19) | 2 |
+| B: `else if (polygon)` against the capping arm | [318, 236], 252 to 262, later 110 to 119 behind 282 | 110 to 251 in front of 252 | 252 at 7 (50 x 0.15 = 7.4999, cut), 110 at 7 | 252 above 110: 252 at 8 exactly (9 and above are worse, 272) | 3 |
+| C: the two orientation blocks and 240/255 | 263 in front of 240 | 240, 263 exchanged round 255 | 263 and 281 at 1 | appears only once A and B are right; then 164 at 101 to 116, or 241 at 93 or 98, or 318 at 9 or 10 | 3 |
+| D: block 93 (`position.Z + step.Z > high`) and the chain 142 to 150 | 109, 121 directly behind 16; 142 to 150 and 93 behind 179 | 93, the copy of 94, 142 to 150 in front of 109 | 93, 142, 109 all at 23 | none found | 6 (and 1 with C) |
+
+Calculated with the model, slots 106 in every row: {16:23} or {16:24} 277; {252:8} 278; both 280; with {241:93} or
+{164:101} or {318:9} 283; with 93 at 22 still 283 (93 moves behind 179 but the copy of 94 and the chain 142 to 150 stay);
+109 at 24 is worse (273). A full scan of single blocks (each to plus and minus 1 and 2 and to the factors 0.85, 0.933,
+0.6983, 0.892 and their inverses) on the base, on {16:23, 252:8} and on {16:23, 252:8, 241:93} finds nothing beyond
+these (the last finds only 294 at 26, 284). The scan of edge probabilities finds two settings worth 3 (block 110 or
+block 232 at 6.7/93.3 instead of 50/50) and none for group D. Reversing the successor list of any one block changes
+nothing or makes it worse (best 273; block 19 gives 266). A heap with first-in ties gives 256, with last-in ties 276
+(one more than the real heap, different groups right), so retail's order is not a plain tie rule either.
+
+What this means: groups A and B need a frequency one or two units away from an estimate that the source gives
+directly (25 = half of 50; 7 = 15 percent of 50), and the retail ties say that the retail graph had either other
+frequencies there or the same frequencies with another history of the heap (the order in which the blocks were put in
+and re-keyed, which depends on the edge lists of blocks far away). Group D needs the chain 142 to 150 and block 93 to
+leave the heap after 109 while all three have the key 23; no frequency does it, so it is the history of the heap. The
+edge lists come from the order of the statements and from the jump threading, so a different shape of the tests in the
+Z part (lines 1211 to 1304 of `tr129.cpp`: `if (backHit)`, `position.Z + step.Z > high`, the two
+`low == kNoLow || high == kNoHigh` tests) is the place to look, not a frequency.
+
+### Why attempts 130 and 131 were not used
+
+The only forms with a calculated gain are one more folded guard for block 16 (93.3 percent of 25 is 23: plus 2) and
+nothing for block 252 (8 is above the estimate; a guard only lowers). Plus 2 neighbours for one more inferred statement,
+with the risk that the SSA versions move and the four lines of blocks 256/259 come back, is no step towards a match
+while group D has no explanation.
+
+### New compiler facts (each read in the dumps of an attempt)
+
+1. The last slot is a matter of block 74 alone: r1752 is the address of `reversed`, its five references are fixed by
+   the retail listing (four in block 30, one in block 74), so only the frequency of block 74 moves its weight.
+2. `if (P || Q)` with P folded by vrp1 leaves the first block at p(P) + (1 - p(P)) x p(Q) of the estimate; with a
+   pointer P and an integer `==` Q that is 85 + 15 x 28 = 89.2 percent. Q must hold a memory load, or the front end
+   joins the two tests into one `|` and the estimate is that of one test.
+3. A guard as the first statement of an arm changes the arm's own estimate when the arm's first block held the call
+   that gave the estimate (127). An empty inline call in front of the guard keeps the call estimate, because the
+   profile is estimated before the call is inlined (128).
+4. A pointer guard round a block with a call gets 69.83 percent (pointer and call estimates combined).
+5. A store inside a folded guard with the reload behind the join is replaced by dom1 instead of FRE, and dom1 folds the
+   comparison that uses it again; `tree_swap_operands_p` may then exchange the operands (`fcmplt` for `fcmpgt`). Keep
+   the store and the reload in one block (129).
+6. Any new PHI or assert moves the free list of SSA versions, and with it which partition of a variable keeps the base
+   name; in this function that decides an equal-cost choice between fp and r9 in blocks 256/259 (126 and 128 against
+   129). It is not predictable from the source.
+
+### Next steps
+
+1. Start from 129. Do not spend attempts on the slots again; they are right.
+2. Group D first: compare the edge lists and the copies in `193r.bbro` of 129 with what retail's layout implies for the
+   Z part (which block is the fall-through of 90, whether 94 is copied at all in retail: retail has 93 behind 150 with
+   no copy of 94 next to it). A different nesting of `if (backHit) ... if (position.Z + step.Z > high)` that makes the
+   same instructions is the candidate; calculate it with `build/r76_ord.py` on a graph edited by hand before compiling.
+3. Groups A and B only after D, and only if a source form gives 16 below 11 or 252 above 110 without a new statement
+   (for A: the order of the `else` arms in the heap follows the order in which 9 and 14 end their traces).
+4. Watch the chain lines of blocks 256/259 after every change (fact 6).
+
+### Tools of this visit (untracked, `build/`)
+
+`r76_refs.py` (references, slot and weight of a pseudo), `r76_ins.py` (instructions that mention a pseudo; use
+`164r.dce`, not `178r.ira`), `r76_what2.py` (allocator replay with other block frequencies; agrees with the dump for the
+first 105 of 406 pushes only), `r76_pop.py`, `r76_names.py`, `r76_new.py` (SSA names new between two tree dumps),
+`r76_ord.py`, `r76_scan.py`, `r76_prob.py`, `r76_flip.py`, `r76_tie.py`, `r76_seq.py`.
+
+### Predictions and results, as written during the visit
+
+### Work item 1: what r1752 is, and its references (dumps of 122, `134r.expand`, `164r.dce`, `178r.ira`)
+
+- **r1752 is the address of `reversed`** (`sfp - 300`), not of `segment`; the address of `segment` is r1753 (`sfp - 284`, slot 72,
+  sum 165). Both are made by an RTL pass between expand and `164r.dce` (expand computes `sfp - 300` four times, once per member
+  store; the common subexpression pass keeps one register).
+- The five references of r1752 (`python build/r76_ins.py build/r37/tr122/x.cpp.164r.dce 1752`):
+
+  | Insn | Block | Statement | What |
+  | --- | --- | --- | --- |
+  | 827 | 30 | `reversed.p1.x = segment.p2.x` (1098) | the definition `r1752 = sfp - 300`; the store of p1.x itself (insn 828) uses `sfp - 300` directly and does not count |
+  | 831 | 30 | `reversed.p1.y = ...` | `mem(r1752 + 4)` |
+  | 834 | 30 | `reversed.p2.x = ...` | `mem(r1752 + 8)` |
+  | 837 | 30 | `reversed.p2.y = ...` | `mem(r1752 + 12)` |
+  | 1175 | 74 | second `TestSegment` call (1163) | the fifth argument, stored to `[sp]` |
+
+- **Retail's listing fixes all five.** 0x2a0054 to 0x2a006a: `add r1, sp` (700), `str r0, [r1, #4]`, `str r1, [sp, #100]`,
+  `str r6, [sp, #700]`, `str r2, [r1, #8]`, `str r3, [r1, #12]`; 0x2a05d8 `ldr r2, [sp, #100]`. The three stores through r1 need
+  the pseudo as their base (a store with `sfp` as base would be `str rX, [sp, #704]`), the p1.x store is direct as in ours, and
+  the whole of 0x2a0010 to 0x2a006e is one block without a jump target. A second pseudo (a copy that is spilled while the
+  first keeps r1) would give the same instructions, but its sum would be 10 + 48 = 58 or 30 + 48 = 78, both below r135 (82).
+  **So no spelling of the initialisation of `segment` and `reversed` can change the sum 4t + b: the instructions that retail
+  has are the references.** Member by member, constructors, `Set`, whole assignment or a helper all end in these stores or
+  in other instructions.
+- The pair r1184/r1188: SF values of the capsule block (block 203), each a call result that is spilled across the next call
+  (insns 2558/2578 and 2581/2644), two references each, 4 x 21 = 84. They share a slot because their live ranges do not
+  cross (`Coalescing spilled allocnos a647r1188->a668r1184`); r1189, r1185, r1192 and r1182 of the same block (42 each) are in
+  other slots. Retail's slot 96 has exactly these four accesses (0x2a02ae, 0x2a02d6, 0x2a02e0, 0x2a0354). A third member
+  would need a sum of 5 to 13 and conflicts with every earlier set; none exists (the small ones, 2 to 20, all join the first
+  sets), and three members of 42 would be 126, in front of r1791.
+- r135 is the GOT base: five references in block 2 (44), one in block 7, two in block 17, one each in blocks 18, 203, 209
+  and 250: 20 + 10 + 20 + 5 + 21 + 5 + 1 = 82. Every one is a visible GOT load in retail.
+- `178r.ira` prints the slot order itself (`Slot 17` r328 + r396 98, `Slot 18` r1752 88, `Slot 19` the pair 84, `Slot 20`
+  r135 82); the model agrees with it.
+- **What follows:** with the references fixed, 4t + b = 83 has only the two frequency solutions, and t = 9 is closed by r75.
+  **b = 43 (block 74 at 430 to 439) was closed by r74 because r1791 and r1792 change places; that holds only with block 81
+  at 155 and block 83 at 45.** r1791 (`&fraction`) is 9 + tens(74) + tens(81) + 41, r1792 (`&point`) is
+  9 + 4 x tens(81) + 3 x tens(83) + 3 x tens(85) + 26 (r71 had this). `python build/r74w3_ev.py tr122 "{74:433,83:38}"` and
+  `"{74:433,81:132}"`: **106 of 106 slots, 275 neighbours**; both together 104 (r1792 falls below `minBottom`).
+- What gives block 74 a factor of 0.885 to 0.903 (r73 had no factor): **a folded test with two ways in**, `if (P || Q)` with
+  P the known pointer (85 percent, the guarded block holds no call) and Q an integer equality or a sign test on a member
+  load (28 or 27 percent): 85 + 15 x 28 = 89.2 percent, 486 x 0.892 = 433.5. (r75 used the same shape for block 30 with a
+  pointer as Q.) Other sums: Q a null test 87.25 (424), Q a flag 92.5 (450), P against a call 69.83 with Q an early return
+  88.2 (429), with Q a call 91.3; a single test with a `continue` on the other side 87.8 (427), with a `goto` 93.0; a loop
+  exit 91 (442). Only the two integer estimates are inside.
+- Allocator replay (`python build/r76_what2.py tr122 "{76:(486,433),85:(45,38)}"`, the references of all pseudos from
+  `164r.dce`, costs changed by 8 per reference and ten): `backHit` (r840) falls from 696 to 656 and is pushed six places
+  earlier, in front of r330, r459 and r325; r348 (40) seven places earlier; r1281 stays in front of `moving` (both priority
+  7). The replay agrees with the dump only for the first 105 pushes, so it cannot say which register `backHit` gets.
+
+### Prediction of attempt 126 (written before the compile)
+
+**126: 122 with the load of `xf` under a folded condition with two ways in:**
+`const b2XForm* xf = 0; if (info || objectType == 3) { b2Vec2 unusedStart; xf = &shapes[i]->GetBody()->GetXForm(); }
+b2Vec2 unused; ... TestSegment(*xf, ...)`. One change against 122; inferred (steering only).
+Calculated: the test of `info` has 85/15 (no call in either successor), the test of `objectType` 28/72 (integer equality
+with a constant that is not 0), the guarded block 0.892 x 486 = 433; the block of the label of `unused` and everything
+behind keep 486. vrp1 folds the first test (`info->low` is read above), the second is unreachable; the empty constructor
+keeps the guarded block apart from the kept copy of the flag's test (99).
+Model (`python build/r74w3_ev.py tr122 "{74:433}"`): 104 of 106 slots: r1752 at `[sp, #100]` (right), **r1791 and r1792
+exchanged** (108 against 110; slots 80 and 84), 275 neighbours. This is the first of two changes; alone it is worse.
+Prediction: no test of `info` or `objectType` in the code; `040t.profile` 85/15 and 28/72; block 74 at 433 in the RTL;
+r1752 weighs 83 and stands behind the pair; r1791 108, r1792 110; 7908 bytes; 275 neighbours; chain lines: the six of
+96/100 go, the lines of slots 80/84 come (about 20). Not safe: the register of `backHit` (sl in retail; its cost falls by
+40), and the names of early SRA (the PHI of `xf` and the temporaries of the second test are new: the two lines of block
+251 may come back).
+
+Result of 126: 7908 bytes, 535 different lines, 104 of 106 slots, 275 neighbours, 25 chain lines. As predicted: no test left,
+block 74 at 434 in the RTL and in the allocator, r1752 weighs 83 and is at `[sp, #100]` (the six lines of 96/100 are gone),
+r1791 108 and r1792 110 exchanged (20 lines of slots 80/84), `backHit` keeps sl. Not predicted in kind, but named as a risk:
+four lines in blocks 256/259 (`mov fp, sl` / `mov r9, r5` exchanged, the edge search). Cause (`python build/r76_names.py`,
+`python build/r76_pop.py tr122 tr126`, `python build/r76_new.py tr126 069t.tailr2 070t.ch`): the loop header copy (`070t.ch`)
+makes the PHI of `closest` for the outer loop from the free list of SSA versions; 122 gets version 216 (a `shapes[i]` load
+that copyprop2 freed), 126 gets 509. With 509 the hot partition of `closest` is no longer the one with the lowest version,
+so out-of-SSA gives the plain variable (pseudo 410) to the hot partition and the temporary (`closest.2359`, pseudo 194) to
+the other; in region l4 the two allocnos of cost 64 (`sloped.2276` r212 and `closest`) are a tie that the pseudo number
+decides, and r9/fp change places. The free list is permuted by vrp1 (it takes the assert names from the list and gives
+them back in another order); the new condition adds three names (the PHI of `xf`, the load of `objectType` and its cast)
+and the asserts of `info` on both edges. All 26 names that `ch` makes have other versions than in 122.
+
+### Prediction of attempt 127 (written before the compile)
+
+**127: 126 with a folded guard round the first statement of the arm behind `intersectLine`:**
+`if (info) fraction = (point - position).getLength() / line.getLength();`. One change against 126; inferred (steering only).
+It is next step 3 of r73 and the second half of the pair of this visit. Block 83 is chosen over block 81 because a guard
+of block 81 would have to stand in front of the `collisionMeshData` test (the arm's first statement is a declaration) and
+then lowers block 83 as well, and both together lose r1792 against `minBottom` (model: 104).
+Calculated: the first block of the guarded statement holds no call (the subtraction and the constructor of the
+temporary), so the guard has 85 percent: 0.85 x 45 = 38; the test `closest > fraction` behind it keeps 45. r1792 weighs
+9 + 60 + 3 x 3 + 3 + 26 = 107, r1791 108.
+Model (`python build/r74w3_ev.py tr122 "{74:433,83:38}"`): **106 of 106 slots**, 275 neighbours.
+Prediction: no test of `info` in the code; block 83 at 38 in the RTL; r1791 at slot 80 and r1792 at slot 84; all 106 slots;
+7908 bytes; 275 neighbours; chain lines: the artefact of block 18, and the four of blocks 256/259 unless the versions move
+again (the guard adds asserts of `info`, so the free list changes once more; which way cannot be calculated here). r348
+(the length, cost 64 to 40) is pushed seven places earlier among the allocnos of priority 1, which should not matter.
+
+Result of 127: 7900 bytes, 659 different lines, 104 of 106 slots, 269 neighbours. **The prediction was wrong, my error:**
+block 83 has 54, not 38, and the block of `*hitPoint = point` 33 (19). `040t.profile` of 122 shows why (I had not read it
+before the compile): the first block of the arm holds the `sqrt` call of the inlined `getLength()`, and that call is what
+gives the arm 29 percent of the `intersectLine` test. With the guard as the arm's first block the test has no call
+estimate (50 percent, 77.5), and the guard has 69.83 (its guarded block holds the call): 54. The number "38 (85 percent)"
+of r73 for this block has the same error. Not kept.
+
+### Prediction of attempt 128 (written before the compile)
+
+**128: 126 with an empty call in front of the guard of 127:**
+`trace(RayTrace<int>::event); if (info) fraction = (point - position).getLength() / line.getLength();`.
+One change against 126 (the guard of block 83, now with the call that keeps the arm's estimate); two inferred statements.
+Read in `040t.profile` of 122 first: block 115 (the `intersectLine` test, 155) to block 116 at 29 percent (45), block 116
+holds `sqrt`; block 117 (the label of the temporary, the second `sqrt`, the test `closest > fraction`) 45; the blocks
+behind 22, 22, 19.
+Calculated: the first block of the arm is now [the `trace` call, the test of `info`]: it holds a call, so the arm keeps 29
+percent (45); the guarded block holds `sqrt`, so the guard has 69.83 percent: 31; the test `closest > fraction` behind
+the guard is a join and keeps 45, the blocks behind it 22, 22, 19. After the call is inlined (empty) and vrp1 has folded
+the guard, the first block is empty and the guarded block leads: RTL block 83 at 31. r1792 weighs 9 + 60 + 9 + 3 + 26 =
+107, r1791 108.
+Model (`python build/r74w3_ev.py tr122 "{74:433,83:31}"`): **106 of 106 slots**, 275 neighbours.
+Prediction: no call and no test left; `040t.profile`: 45 at the arm's first block, 31 at the guarded block, 45 behind;
+block 83 at 31 in the RTL; all 106 slots; 7908 bytes; 275 neighbours; chain lines: the artefact of block 18 and the four
+of blocks 256/259 unless the SSA versions move again (not calculable here).
+
+Result of 128: 7908 bytes, 521 different lines, **106 of 106 slots**, 275 neighbours, 7 chain lines. As predicted: no call
+and no test left, block 83 at 31 in the RTL, r1791 (108) at slot 80 and r1792 (107) at slot 84, every slot right; the
+four lines of blocks 256/259 stay (the versions are those of 126). Not predicted: two lines in block 83. Retail calls
+`__aeabi_fcmpgt(closest, fraction)` (`adds r1, r5` / `mov r0, fp`), 128 calls `__aeabi_fcmplt(fraction, closest)`
+(`mov r1, fp`). Cause: the store of `fraction` is inside the guard and its reload behind the join, so FRE (061) cannot
+replace the reload as it does in 122; dom1 (075) does it after the fold and folds the comparison again, and by then the
+name of `closest` in that block has a higher version than the quotient's, so the operands are exchanged
+(`tree_swap_operands_p`). In 122 the comparison is never folded again.
+
+### Prediction of attempt 129 (written before the compile)
+
+**129: 128 with the store of `fraction` outside the guard:**
+`float reached = 0.0f; trace(RayTrace<int>::event); if (info) reached = (point - position).getLength();
+fraction = reached / line.getLength();`. One change against 128 (which statement the guard holds); three inferred
+statements against 126 (the local, the call, the guard).
+Calculated: the guarded block holds the first `sqrt`, so the frequencies are those of 128 (45, 31, 45 behind). The store
+of `fraction` and its reload stand in one block again, FRE replaces the reload as in 122 and the comparison keeps
+`closest > fraction`. New: the PHI of `reached` (one SSA name until vrp1 folds the guard).
+Prediction: `__aeabi_fcmpgt` with `adds r1, r5` / `mov r0, fp` as in retail; block 83 at 31; 106 of 106 slots; 7908 bytes;
+275 neighbours; chain lines: the artefact of block 18, and the four of blocks 256/259 unless the versions move (the PHI
+changes the free list again; not calculable here).
+
 ## Update 2026-12-27 (r75-w3): block 30 at 90 to 99 costs `world` its register; attempts 123 to 125
 
 Total attempts: 125. Three of the six allowed attempts of this visit were used (123 to 125); for the other three no form was
