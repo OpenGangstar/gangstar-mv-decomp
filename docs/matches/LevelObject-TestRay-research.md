@@ -1,4 +1,57 @@
-# LevelObject::TestRay (nonmatching)
+# LevelObject::TestRay research
+
+## Update 2026-12-27: matched (r80-w2, attempt 136)
+
+The function is exact in the linked `tu-level-object` unit (0x29fbf4, 7,908 bytes), and the other 73 selected symbols of the unit
+stay exact. Four attempts were used in this visit (133 to 136), 136 in total. No unit flag was changed.
+
+Attempt 136 is attempt 129 with three steering statements for the block order, which was all that was left:
+
+| Statement | What it decides |
+|---|---|
+| `if (obstacle && (&start \|\| physics \|\| sceneNode \|\| highlightNode))` in front of the `switch` | vrp1 folds the second part. The `polygon` side gets 7.52 in place of 7.4999, so block 252 rounds to 8 while 253 stays at 6 and 257 at 59 |
+| `if (ground > closest && (&start \|\| objectType == 3))` | vrp1 folds the second part. The first arm is at 22 and the `else` arm (block 294) at 28; the edges of the test stay 50/50 |
+| empty `trace` call in front of `*hitNormal = closestNormal` (attempt 132) | block 290 at 16, below block 288 at 19 |
+
+**Inferred source.** Each statement was removed or replaced alone in the matched form and the object compared with retail
+(`build/r80/rm.py`, not committed; no attempts). A count of 3 lines is the pool artefact at 0x3f0 and means equal bytes. The test
+`info &&` in front of `useMesh` (attempt 115) gave 3 and was removed; the table was measured again without it.
+
+| Inferred | Without it: size, different lines |
+|---|---|
+| guard `if (info)` and `trace` call behind the vehicle comparison (121) | 7908, 41 |
+| condition `info \|\| objectType == 3` round the transform (126) | 7904, 230 |
+| local `unusedStart` | 7904, 226 |
+| local `unused` | 7908, 23 |
+| guard and `trace` call round `reached` (129) | 7908, 29 |
+| the `trace` call of that guard alone | 7904, 186 |
+| guard round `normal` in the front-hit arm (114) | 7908, 13 |
+| the `else trace` of that guard alone | 7908, 9 |
+| `trace` call at the head of the `TestPoint` arm | 7914, 2767 |
+| guard round `high > position.Z` (122) | 7908, 87 |
+| `trace` call at the first `continue` of the `TestPoint` arm | 7916, 129 |
+| `trace` call at the second `continue` of the `TestPoint` arm | 7916, 101 |
+| second part of `if (obstacle && ...)` | 7908, 399 |
+| the same with three pointers in place of four | 7908, 8 |
+| second part of `if (ground > closest && ...)` | 7920, 183 |
+| the same with `&start` alone | 7920, 183 |
+| `trace` call in front of the store to `*hitNormal` | 7908, 83 |
+
+These statements reproduce retail's bytes. They are not evidence of the original wording. Combinations of removals were not tried.
+
+Compiler facts that the match proves (GCC 4.4.0):
+- `A && (&reference || p || q || r)` with a reference that was read before and pointer members leaves no code and moves
+  0.15 to the power of the number of pointers from the arm of `A` to its other side. That moves a frequency by less than one unit.
+- vrp1 does not fold a test of `this` when no read through `this` dominates it (134). The address of a reference works.
+- Early SRA names its scalars in the order of the dominator walk. A test added between `if (c)` and its `else` arm that dominates
+  the arm puts the arm in front of the other one in that walk, and the operands of commutative operations can change places (135).
+- A join with a PHI is copied by the threader as a block of its own, with the rounded frequency of the edge (133). The original
+  join stays with one of the edges, so its place in the instruction chain, and with it the reload registers, can change.
+
+The research history follows. Paths of patches and of `LevelObjectTestRay.cpp` in it refer to the former files in
+`nonmatching/world`, which are in the Git history.
+
+## State before the match
 
 | Symbol | Address | Size | Source |
 | --- | --- | --- | --- |
@@ -14,6 +67,226 @@ To reproduce it, apply the view changes at the end of this note, insert the frag
 sections with retail. The numbers below come from the measure mode of the pool's `tryunit.py`. The
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
+
+## Update 2026-12-27 (r80-w2): a source for block 252 (a PHI in the join), attempts 133 onward
+
+### Prediction of attempt 133 (written before the compile)
+
+Form: 129 with `if (obstacle) polygon = 0;` directly in front of `if (obstacle) {...} else if (polygon) {...}`.
+
+Why: the joint scan of this visit (`build/r80/k3.py`) shows that only block 252 may rise: block 253 must stay at 6, block 257
+at 59 and the blocks 262, 263, 280 and 281 at 1. A scale of the whole polygon arm is therefore allowed only up to 1.0196. A
+block that the threader makes on the 15 percent edge has exactly that pattern: `EDGE_FREQUENCY` rounds 7.5 to 8 and the blocks
+behind keep the estimates of the profile pass. Attempt 131 failed because its join held nothing, so its copy was an empty
+forwarder and was removed. Here the join holds a PHI of `polygon`. `tree_forwarder_block_p` refuses a block with a PHI, so the
+copy is merged with the block of the `polygon` test, and the merged block keeps the frequency of the copy.
+
+Predicted: no second test in the code; block 252 at 8, 253 at 6, 257 at 59, nothing else changed (the `else` structure stays, so
+the exits of the `switch` thread as in 129); 7908 bytes, 106 slots, 278 of 290 neighbours. Risk that cannot be calculated: the
+new SSA names (blocks 256/259).
+
+**Result of attempt 133: 7912 bytes, 376 different lines (129: 513), 186 chain lines (129: 1), 103 of 106 slots, 278 of 290
+neighbours.** The frequencies are the predicted ones (252 at 8, 253 at 6, 257 at 59) and the test leaves no code. The place in
+the instruction chain is wrong: the threader keeps the original join for the `polygon` side, so that block stands in front of the
+arm of `if (obstacle)`, reload hands out r0 to r3 one step off from there on, and the first block of the arm goes to the end of
+the chain. Retail has the block behind the arm. A join behind the arm (the shape of 131 with a PHI) would have the right place,
+but it takes the default edge of the `switch` with it: dom1 threads an edge out of a block with one successor and not one out of
+a `switch`, and retail's block 248 (the jump to the test of `ground`) exists only because the default edge goes there directly.
+
+### Prediction of attempt 134 (written before the compile)
+
+Form: 129 with three steering statements, all calculated together because the simulation gives the whole order only for the three:
+1. `if (moving || !(this || physics || sceneNode))` in place of `if (moving)` behind the shape loop. vrp1 knows that `this` is not
+   null and folds the rest away. The profile pass sends 0.15 x 0.15 x 0.15 of the other half to the moving side: 50.17 in place
+   of 50, so the `polygon` test comes to 7.525, rounded 8, with 253 at 6.40 and 257 at 59.02 (it must stay below 59.5).
+2. `if (ground > closest && (this || objectType == 3))`: 89.2 percent, so the first arm is at 22 (287, 289, 291) and the `else`
+   arm at 28 (294) with 295 at 14; the edges of block 286 stay 50/50.
+3. the empty `trace` call of attempt 132 in front of the store to `*hitNormal`: block 290 at 16, below 288 at 19.
+
+Simulation (`build/r80/k4.py`): 289 of 289 neighbours in `h.py`, 106 of 106 slots; block 245 at 43 changes nothing.
+Predicted: no test of `this`, `physics`, `sceneNode` or `objectType` in the code, 7908 bytes, retail's block order. Risk: the
+new SSA names (blocks 256/259).
+
+**Result of attempt 134: 7980 bytes, 633 different lines. The frequencies are the predicted ones, the fold is not.** The
+`polygon` test is at 8, the block behind it at 6, the edge search at 59, the first arm at 22, 19, 22, 16, 22, the `else` arm at 28
+and 14. But vrp1 of GCC 4.4.0 does not know that `this` is not null when nothing in front of the test reads through it, so all
+tests stay in the code. (The matched functions with `if (this)` read a member first.)
+
+### Prediction of attempt 135 (written before the compile)
+
+Form: 134 with `&start` in place of `this` in both conditions. `start` is a reference that is read at the head of the function,
+and attempt 124 showed that vrp1 folds `&start || physics`. The pointer estimate is the same, so the frequencies stay those of
+134. Predicted: as for 134, with no test left: 7908 bytes, 106 slots, retail's block order. Risk: the SSA names.
+
+**Result of attempt 135: 7908 bytes, 5 different lines (129: 513), 106 of 106 slots, retail's block order.** Three of the five
+lines are the known pool artefact (0x3f0 to 0x3f8, no difference). The other two are `mov r1, r9` at 0x1b56 and `mov r0, r8` at
+0x1b5a, exchanged in ours: the operands of `otherStart.y + otherEnd.y` in block 251.
+
+Cause (`build/r80/pops.py`, `033t.esra` of 129 and 135): the lower SSA version goes first, and early SRA names its scalars in the
+order of the dominator walk from the list of free names. In 129 `otherStart$y`, `otherStart$x`, `otherEnd$y`, `otherEnd$x` get 327,
+328, 1821 and 285, in 135 they get 1784, 1783, 1782 and 1781. They are taken exactly 18 places later: the 18 scalars of the
+`else` arm of `if (moving)` are named before the moving arm in 135 and behind it in 129. The added tests of (i) stand between
+`if (moving)` and its `else` arm and dominate that arm, so the walk reaches it first.
+
+### Prediction of attempt 136 (written before the compile)
+
+Form: 135 with (i) moved into the moving arm, where it does not change the order of the two arms: `if (moving)` as in 129, and
+`if (obstacle && (&start || physics || sceneNode || highlightNode))` in front of the `switch`. Four pointer tests lose
+0.15^4 = 0.05 percent of 42.5 to the `polygon` test: 7.52, rounded 8; 253 at 6.39, 257 at 58.99, 245 at 42.48 (42 as in 129). With
+three pointers the share would be 0.143, too much for block 257 (59.5 is the limit). The arm of `obstacle` is still walked before
+the `polygon` arm. Predicted: 327, 328 and 285 for three of the names as in 129, `otherEnd$y` above 1800, so the two lines go: all
+lines equal except the pool artefact.
+
+**Result of attempt 136: 7908 bytes, 3 different lines, all of them the pool artefact; the linked run of `tu-level-object` is
+exact.** Everything came out as predicted; `otherEnd$y` has the version 1825.
+
+## Update 2026-12-27 (r77-w2): the block order is three frequencies; attempts 130 onward
+
+**State: parked. Three compiles this visit (130, 131, 132), 132 in total. The best form is still attempt 129
+(`LevelObjectTestRay-attempt129.patch`): 7908 bytes, 106 of 106 slots, one chain line, 275 of 290 neighbours.** No form of this
+visit is better, so no new patch was saved. The visit worked on the block order only, mostly in the simulation of the
+block-reordering pass. Its result is that retail's order follows from 129's graph with three frequencies changed, and that two
+of the three have no source yet.
+
+### What the simulation shows
+
+Counting: `build/r77/h.py` counts 289 pairs of neighbours and gives 129 277 of them (12 missing). The tools of the earlier
+visits count 290 and give 275; the difference is how the three copied blocks are counted. "Full" below is 289 in `h.py`, which
+is 286 in `build/r74w3_ev.py`.
+
+1. **Group B is a frequency, not a tie.** Block 110 has a key of the second kind in round 3 (a predecessor ends a trace), so
+   block 252 (the `polygon` test, the `else` side of `if (obstacle)`) can never come before it with its plain key of 7. Retail's
+   order needs 252 in round 2, which starts at 8 (entry 44): **252 must be exactly 8** (9 and more is worse). Group C comes right
+   with the same change (280 of 289).
+2. **With 252 at 8, retail's order is reachable from 129's graph** if the heap is allowed to decide ties as retail did
+   (`build/r77/tie.py`, 289 of 289; the ties are 11 before 16, then 109, 142, 93, and 318 before 252). No fixed rule for ties
+   (first in or last in) gives them, and no state of the real heap gives group D: of all 97020 forests that the seven nodes 93,
+   283, 98, 14, 9, 19 and 142 can form just before 283 is taken out, none gives D and 749 give A (`build/r77/shape.py`). So A
+   and D need other frequencies too.
+3. **The smallest set found that gives all 289** (`build/r77/mv.py`, single moves, pairs and a grid):
+   - (i) block 252: 7 to 8;
+   - (ii) block 294, the first block of the `else` arm of `if (ground > closest)` (the test `ground > sloped`): 25 to 27..30,
+     or 26..28 with block 295 at 13 or 14. Block 295 must stay at 14 or less, the blocks 287, 289 and 291 of the other arm at
+     22 or more, and the two edges of block 286 must stay within a tenth of each other (a 44/56 split fails: the trace then
+     goes from 286 to 294);
+   - (iii) block 290 (the store to `*hitNormal` in the arm of `ground > closest`) below block 288 (the store to `*hitPoint`,
+     21): any of 5..20.
+   The slot model keeps 106 of 106 for these values (`python build/r74w3_ev.py tr129 "{252:8,290:17,294:27}"`).
+   With (ii) and (iii) but without (i) the simulation gives A and D (283); with (i) and (iii) B and C; (iii) alone loses two.
+4. **Things that do not work in the simulation:** an extra heap node at any time with any key; any other entry frequency than
+   44; scaling the Z tests; scaling the head by 0.95 or 0.96; a heavier arm 286 to 295 as a whole.
+5. **Corrections to the r76 section:** retail does have the copy of block 94 behind block 93 (0x2a0fec to 0x2a0ffa); the
+   "inserted" blocks 238 and 71 in the output of `build/r76_ord.py` are the copies, which `x.map` gives to the block before them.
+
+### What is certain and what is only possible in retail's graph
+
+Certain (retail's order cannot be had otherwise in the simulation): 252 in round 2; 294 out of the heap before block 19; the
+store 290 behind 288 in the order of keys. Only possible: the exact values (8; 27 to 30; 5 to 20), and whether (ii) and (iii) have
+one cause.
+
+### Why (i) has no source yet
+
+The tail is exactly 1 percent of the hottest block (the head of the shape loop, 10000; the loop has one exit and the array
+`shapes[100]` gives the iteration estimate 100, so the exit edge is 100 of 10000). `build/r59/r59g.py` gives the exact values:
+block 315 of the profile pass 100.0, 318 50.0, 319 42.5, 328 (`polygon`) 7.5, and `sreal` always cuts down, so every exact half
+of the tail is rounded down (42, 7, 14, 12). A block made after the profile pass gets `EDGE_FREQUENCY`, which rounds half up:
+block 318 of the final graph (8, a threading copy behind block 223 at 15) next to block 224 (7) shows both in 129. So 252 at 8
+means one of two things:
+- the `polygon` test is, in retail's source, a block that is made after the profile pass on the 15 percent edge (a copy of a
+  join that the threader makes, with statements in it). Attempts 130 and 131 tried the plain second test of `obstacle` and
+  failed, see below;
+- or the whole stream outside the shape loop is a little above 100. With an iteration estimate of 99 the exit edge is 101 of
+  10000 and every block outside the loop grows by 1.01 percent: the blocks at 100 go to 101, those at 50 to 51, and all exact
+  halves round up (245 at 43, 252 at 8, 285 at 15, 292 and 295 at 13). The simulation gives groups B and C and 106 of 106 slots
+  for that graph too (the values are in `build/r77/t101.txt`), and (ii) and (iii) then give 289 with 294 at 27 or 28. No
+  source for an estimate of 99 was found: the estimate is 99 + 1 for an array of 100 indexed from 0, and the size 100 is in
+  retail's code.
+
+### Why (ii) has no source yet
+
+The first block of the `else` arm must be heavier than its 50 percent edge, with the edge itself still near 50 percent. That
+needs a second way into the block at the profile pass that is gone later. A folded pointer test joined to `ground > closest`
+with `&&` gives 28.75 for the `else` arm but 21.25 for the other one, which then falls below the limit of round 1 (22). The
+`continue` predictor (44/56) fails by the rule of the tenth. One folded test with about 88 to 94 percent between the store to
+`*hitPoint` and the test of `hitNormal`, whose false side would run into the `else` arm, would give (ii) and (iii) at once
+(289 at 22 or 23, 290 at 19 or 20, 294 at 27); no natural statement has that shape.
+
+### The attempts
+
+
+### Prediction of attempt 130 (written before the compile)
+
+Form: 129 with `if (obstacle) {...} if (!obstacle && polygon) {...}` in place of `if (obstacle) {...} else if (polygon) {...}`
+(line 1548 of `tr129.cpp`). Nothing else changes.
+
+Why: the search of this visit (below) shows that retail's order needs block 252 (the `polygon` test, the `else` arm of
+`if (obstacle)`) in round 2 of the pass, that is at 8 and not at 7. The profile pass gives it 15 percent of 50 in `sreal`, 7.4999,
+cut to 7 (`040t.profile` of 129: block 318 at 50, block 328 at 7). A block that is created after the profile pass gets its
+frequency from `EDGE_FREQUENCY`, which rounds: (50 x 1500 + 5000) / 10000 = 8. FINDINGS71 has the mechanism: the block behind a
+threaded second test with no other way in is merged into the copy of the join and takes the frequency of its way in.
+
+Predicted: vrp1 threads the second test of `obstacle` on every edge and no test is left; block 252 at 8, 253 and what follows
+unchanged (6, 2, ...); 7908 bytes; 106 slots (model: `python build/r74w3_ev.py tr129 "{252:8}"`); neighbours 278 of 290 in the
+count of the earlier visits (groups C right, B still wrong by the tie of 252 with 318 at 8; A and D unchanged). Risk that cannot
+be calculated: new SSA names at the join (fact 6 of r76), which can bring the four lines of blocks 256/259 back.
+
+**Result of attempt 130: 7840 bytes, 1025 lines; the prediction was wrong.** The front end folds `!obstacle && polygon` into one
+test without a branch between the two parts (`if (polygon != 0B & obstacle == 0B != 0)` in `132t.final_cleanup`; both operands
+are simple and have no side effects). There is then no test of `obstacle` alone that vrp1 could thread, the combined test stays in
+the code and gets other probabilities (blocks 252 to 254 at 12, 10, 25; the edge loop at 231 instead of 59). Source
+`build/r37/tr130.cpp`, comparison `build/r37/tr130.cmp`.
+
+### Prediction of attempt 131 (written before the compile)
+
+Form: 129 with `if (obstacle) {...} if (!obstacle) { if (polygon) {...} }`. The nested form keeps the two tests in two
+statements, so the first is a test of `obstacle` alone at the join.
+
+Predicted: vrp1 threads `if (!obstacle)` on every edge (from the arm of `if (obstacle)` to behind the statement, from its `else`
+edge to the `polygon` test) and no code is left of it; the `polygon` test (252) gets the frequency of its only way in,
+`EDGE_FREQUENCY` of the 15 percent edge of block 244 = 8; the blocks behind it keep theirs or rise by one; 7908 bytes; 106 slots;
+neighbours rise by the three of group C. Risks: the profile pass gives the join block the full 50 and the `polygon` side 15
+percent of it, so the blocks behind `polygon` could come out differently from 129 (253 at 6 comes from 7.4999 x 85 percent, the
+same here); SSA names at the join (blocks 256/259).
+
+**Result of attempt 131: 7904 bytes, 515 lines; the test is threaded as predicted, the frequency is not as predicted.** vrp1
+threads `if (!obstacle)` away and no test is left, but block 252 stays at 7 (`build/r37/tr131.show`): the join block holds
+nothing but the test, so its copy is an empty block that is removed, and the `polygon` block that is left is the one of the
+profile pass (15 percent of 50 in `sreal`, 7). The rule of FINDINGS71 needs statements in the join. Two side effects: the 4-byte
+block 248 of 129 (frequency 4, the end of one `switch` case) is gone, because the cases now jump to the same place, and the
+block of `ground == 1.0f` falls from 51 to 47. The form is worse than 129 and is not kept as a patch.
+
+### Prediction of attempt 132 (written before the compile)
+
+Form: 129 with an empty `trace(RayTrace<int>::event);` (inferred; the call that this form already has in six places and that
+the unit has as `trace(PhysicTrace<int>::event)`) in front of `*hitNormal = closestNormal;`, the two statements in braces.
+
+Why: every solution of the search needs block 290 (this store) below block 288 (the store to `*hitPoint`, 21). A call in the
+guarded block joins the call predictor with the pointer predictor: 69.83 percent, 25 x 0.6983 = 17.
+
+Predicted: 7908 bytes and the same code as 129 apart from the block order (the call is empty and is inlined after the profile
+pass); block 290 at 17, edge 289 to 290 at 6983, all other blocks as in 129; 106 slots; neighbours two fewer than 129 in the
+simulation (275 against 277 of 289: the change alone moves blocks 288 to 290, it pays only together with block 294 at 27).
+The compile is made to see whether the mechanism gives 17 and leaves slots and names alone.
+
+**Result of attempt 132: 7920 bytes, 541 lines; the prediction was right.** Block 290 is at 17 and the edge from 289 at 6983,
+no other block or edge changes (`build/r37/tr132.show` against `tr129.show`); 106 of 106 slots, one chain line, the names of
+blocks 256/259 as in 129; 273 of 290 neighbours, two fewer than 129 as the simulation said. The 12 bytes more are branches of
+the changed order. So (iii) has a form that costs one inferred statement and changes nothing else; it is worth compiling again
+only together with a form for (ii).
+
+### Next steps
+
+1. Find the source for (i). The two readings above can be told apart in retail only through the order, so try the cheaper one
+   first: a form in which the `polygon` test stands in a join with statements that the threader copies for the `else` edge of
+   `if (obstacle)`. The nested second test (131) is threaded but leaves the block of the profile pass.
+2. Find the source for (ii): a second way into the block of `ground > sloped` that exists at the profile pass and is gone
+   later, weight 2 to 5 of 50, without lowering the blocks 287, 289 and 291 below 22.
+3. Then add the `trace` call of attempt 132 for (iii), or a form for (ii) that lowers 290 by itself.
+4. The simulation tools are in `build/r77/`: `h.py` (graph of a tag, run, groups A to D), `mv.py` (moves `F` frequency, `E` edge
+   probability, `S`/`R`/`P` edge order, `K` forwarder block, `N` chain position, `Z` size; `ev(list of moves)`), `pair.py` (search
+   over pairs on a base), `tie.py` (heap with retail's ties), `tree.py` and `shape.py` (heap forests), `hl.py` (log of heap
+   operations). A run takes 3 ms. The dump folders of 130, 131 and 132 were deleted; sources, comparisons and block lists are
+   `build/r37/tr130.cpp` to `tr132.cpp`, `.cmp`, `.show`.
 
 ## Update 2026-12-27 (r76-w3): the last slot by references; the window "block 74 at 43 tens" is open again with block 83; attempts 126 onward
 

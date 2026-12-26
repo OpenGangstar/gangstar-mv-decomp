@@ -1214,7 +1214,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29fb10	14	thumb	7	65963		world		game	matched	src/game/world/LevelObject.cpp
 0x29fb20	54	thumb	7	69856		world		game	matched	src/game/world/LevelObject.cpp
 0x29fb58	154	thumb	7	64992		world		game	matched	src/game/world/LevelObject.cpp
-0x29fbf4	7908	thumb	7	56544		world		game	pending	
+0x29fbf4	7908	thumb	7	56544		world		game	matched	src/game/world/LevelObject.cpp
 0x2a1ad8	120	thumb	7	50381		world		game	matched	src/game/world/LevelObject.cpp
 0x2a1b50	188	thumb	7	53859		world		game	matched	src/game/world/LevelObject.cpp
 0x2a1c0c	148	thumb	7	58676		world		game	matched	src/game/world/LevelObject.cpp

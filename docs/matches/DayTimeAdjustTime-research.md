@@ -144,6 +144,6 @@ The finding from `BehaviorManager::load` was checked (loops behind `if (count) p
 - With a count that GCC cannot see the entry test would exist, but then the loop gets the 91% estimate (L / e = 10, form 10), and threading only raises that ratio. The window is 4.05 to 5.2.
 - The listing has no other condition between the two loops, and a joined test that disappears would need a source that nothing in the function suggests.
 
-A static helper with one caller was considered as well. It is inlined before the estimates when it is this small (see `LevelObjectTestRay.md`, form 18), like the helper of form 9.
+A static helper with one caller was considered as well. It is inlined before the estimates when it is this small (see `LevelObject-TestRay-research.md`, form 18), like the helper of form 9.
 
 Next step: unchanged, a reason for 5 guessed iterations, or a pointer with one conflict less than the loop end.
