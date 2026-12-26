@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 86 forms and 89 attempts (three rebuilds of earlier forms count too). The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -1008,3 +1008,52 @@ Inferred statements in the two patches: the structs `SCollisionCorner` and `SCol
 Two of the six attempts of this visit were used, eighty-three in total. The other four were left, because no further form had support in the dumps.
 
 Next step: start from attempt 83 and look for a variable that takes one name in 073t in front of `merged`, together with one name fewer behind it. Then check whether the corner copies fall into place and with them the reload registers that merge the two `push_back` ends.
+
+## Round 52 (2026-12-26, r52-w1): attempts 84 to 86, no match, parked
+
+All forms were compiled in a scratch copy with the limit 186. The unit in `src` is unchanged and no linked run was made. "Differ" counts bytes outside relocations, "lines" are full / with registers masked.
+
+| attempt | change | size | differ | ratio | lines |
+|---|---|---|---|---|---|
+| 78 | for comparison | 4836 | 1557 | 0.947 / 0.987 | 126 / 47 |
+| 82 | for comparison | 4832 | 1576 | 0.943 / 0.976 | 154 / 84 |
+| 84 | attempt 82 with the four positions in one struct `SCollisionQuad`, the indices as plain `unsigned short` variables, and an own variable `index` for the free corner | 4834 | 2385 | 0.839 / 0.885 | 530 / 455 |
+| 85 | attempt 84 with `j < count` as the condition of the search loop in place of a `break` | 4834 | 2385 | 0.839 / 0.885 | 530 / 455 |
+| 86 (patch) | attempt 84 with the four indices as members behind the positions of `SCollisionQuad`, and a constructor that sets `id` to 0xffff | 4840 | 716 | 0.942 / 0.986 | 143 / 53 |
+
+The object of attempt 85 is identical to that of attempt 84.
+
+**Attempts used.** Attempts 85, 78 and 82 were also rebuilt unchanged with virtual operands in the dumps of 062t to 073t. The objects are identical to the first ones. The round counts such a rebuild of an earlier form as an attempt, so this visit used all six: three new forms and three rebuilds.
+
+**Predicted and actual.**
+
+| attempt | predicted before the compile | actual |
+|---|---|---|
+| 84 | block order of attempt 83; corner comparisons right if `d` takes 12 or 15 names; 0xd80 wrong | block order wrong; `c` starts three names too early; 0xd80 wrong |
+| 85 | block order of attempt 83, if the loop condition restores the frequencies of the triangle branch (simulated on the graph of 84 with blocks 77, 79 and 80 set to 0, 4 and 2) | no change |
+| 86 | block order of attempt 78. This was an expectation from the graphs of 78 and 83, not a simulation of an edited graph. No list of names was predicted | as predicted, except that the numbers of two blocks (144 and 145) are exchanged |
+
+**Why the block order of attempt 84 is wrong.** The join behind the search loop gets its predecessors in another order. After the inliner (028t) they are loop exit, header test, `break` in attempt 82, and header test, loop exit, `break` in attempt 84. The jump threading of 116t then leaves the triangle branch with frequency 8 in place of 4, and it is placed inline.
+In attempt 84 the indices are SSA names, so the join has PHIs from 025t on. In attempts 78, 82 and 86 the indices are in memory and it has none. That fits the difference, but the code of the compiler was not checked for it.
+
+**Correction for 0xd80, `finish != end_of_storage`.** Rounds 50 and 51 looked at the wrong PHIs. The comparison uses the versions of the PHIs at the header of the outer loop, and the lower version stands first. Retail needs `finish` below `end_of_storage`. In attempt 86 they are 1109 and 411. Among the forms with dumps (45 to 59, 65 and 78 to 83) only 47, 49 and 50 have this order, so the statement that attempts 46 to 54 are all right there is wrong.
+The version of `finish` is a name released from `j`. By the list model it is high because `push_back(const int&)` takes the address of `j` until 052t.
+
+**List of names for 073t.** The model below was checked on attempts 78, 82 and 84. The list consists of the old names of the outer loop header, the old and the new names of the inner loop, the names of the `k` loop, the second copies of the outer loop, a rest of the names released by dead stores, and the constant PHIs of the jump threading in 064t. `merged` takes 13 names first, then the corners follow in the order of the scalar replacement.
+In attempt 86 that order is `ic`, `ib`, `id`, then the positions of `d`, `c` and `b`, each as Z, Y, X.
+
+**What is still wrong in attempt 86.** Of the eighteen places followed since round 50, eight are as in retail: 0x82e, 0x83e, 0xa7c, 0xa88, 0xc1a, 0xc4a, 0xc56 and 0xd0a. Attempt 82 has fourteen, so attempt 86 is not better in every respect.
+
+- 0xaea, 0xbea, 0xbf6 and 0xc26: operand order of four corner comparisons, which follows the versions of the corner PHIs.
+- 0xa40 to 0xa78, 0xb76 to 0xba4, 0xd62 to 0xd7e and 0xff8 to 0x100e: order of the corner copies on the loop edges, the same cause.
+- 0xd80: see above.
+- 0xd9a to 0x1192: the slots sp+20 and sp+52, and sp+8, sp+20 and sp+24, are exchanged.
+- 0x1200 to 0x1222: registers and order of the index subtractions.
+- 0x12ae: the block of the inline `memmove` is still placed out of line (see round 50).
+- 0x5e6: `sl` and `r8` exchanged.
+
+**Search for a known struct.** The matched units have `triangle3d<T>` with three points and `CollisionMesh::Triangle` with three indices, but no struct with both. West Coast Hustle has no counterpart of this function.
+
+Inferred in attempt 86: the struct `SCollisionQuad`, its member order and its constructor, the variable `index`, `isThinQuad`, the local `primitives`, the counter in both arms, `getPositionBuffer` and the four sides in front of the test. No retail symbol shows them.
+
+Next step, not compiled: from attempt 86, find a form in which the address of `j` is not taken, for example a list of another integer type. By the model this gives `finish` a low version and corrects 0xd80. Simulate the list with the order of names given above before the compile. After that, look for a member order of `SCollisionQuad` that corrects the four comparisons.
