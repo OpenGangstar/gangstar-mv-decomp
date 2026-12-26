@@ -74076,6 +74076,10 @@
                 2750562
               ],
               [
+                2751476,
+                2759384
+              ],
+              [
                 2750160,
                 2750166
               ],
@@ -105835,6 +105839,15 @@
         "section": ".text",
         "size": 154,
         "sha256": "5619efb9e1e5cef1bd5fa9fd7a7348427fbd63798930fee966d50a69a2ac24e5",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES5_bbbPS3_S6_PP7b2ShapeS6_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 7908,
+        "sha256": "64102ae0aa0a420544ba456077e9ee7e388994e796fa45a31f480faef9f43a9a",
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
@@ -182092,6 +182105,96 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
+        },
+        "_ZN16CollisionHelpers12canGoToPointERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
+          "address": "0x29cf61",
+          "size": 284,
+          "sha256": "8d4befbf13dfbb8a11828bb4eec5e0a9a5ee4714e5022d01fc4523880984545d"
+        },
+        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
+          "address": "0x29cc49",
+          "size": 104,
+          "sha256": "52f8597378ddd3646bcd7d9929ce21482fb61df524a30b3a40274489179ef03a"
+        },
+        "_ZN16CollisionHelpers9intersectERKNS_9Capsule2DES2_RfS3_R6b2Vec2": {
+          "address": "0x29ccb1",
+          "size": 528,
+          "sha256": "48a84aa7fc29b976fb6e7e7a4f9e66d5e73f121fff5c1e662d254a7fb39cf3e2"
+        },
+        "_ZN16PhysicAttributes19IntersectRayCappingERKN6glitch4core8vector3dIfEES5_P14b2PolygonShapeP13Box2DUserInfoPfPS3_SB_": {
+          "address": "0x2a95d1",
+          "size": 1160,
+          "sha256": "1e8f30723f7e599f408b9f5587b2eb8473284c610200173c1e6ab5fb0cfce5af"
+        },
+        "_ZN16PhysicAttributes29IntersectSegmentWithHeightMapERKN6glitch4core8vector3dIfEES5_PS3_S6_": {
+          "address": "0x2b23c5",
+          "size": 588,
+          "sha256": "a6ad866927ac2b08964eea37c515e7b7e1184798e0c41dd36da03f8295f736ef"
+        },
+        "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
+          "address": "0x29d841",
+          "size": 52,
+          "sha256": "dc41db45f968f1991365fafadbc1b39479a7aed503bcdf967001d6a1ee40ab21"
+        },
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
+        },
+        "_ZN6b2Vec29NormalizeEv": {
+          "address": "0x29cf05",
+          "size": 90,
+          "sha256": "b3cdcd3c356c3f378d12f71dfd9fa0cfa4033a9f47367d539d57b73212031f10"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN7b2World5QueryERK6b2AABBPP7b2Shapei": {
+          "address": "0x56c691",
+          "size": 88,
+          "sha256": "6df3f6cfa47b93864852fb1a6a10397bf90584a76531529856533e52010b3a82"
+        },
+        "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
+          "address": "0x29275d",
+          "size": 280,
+          "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
+        },
+        "_ZNK13CollisionMesh13intersectLineERKN6glitch4core6line3dIfEERfRNS1_8vector3dIfEE": {
+          "address": "0x2a9e79",
+          "size": 248,
+          "sha256": "f7e0a62f2d06b034d458289baf412f326a2fcc4ada3f24bef31a6cbf71a975df"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
         }
       },
       "external_globals": {
@@ -182113,6 +182216,9 @@
         "_ZN11LevelObject6s_typeE": {
           "got_slot": "0x67412c"
         },
+        "_ZN16PhysicAttributes7s_worldE": {
+          "got_slot": "0x674e34"
+        },
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
         },
@@ -182125,8 +182231,17 @@
         "_ZTV6Stream": {
           "got_slot": "0x675ed0"
         },
+        "_ZTVN16CollisionHelpers8Circle2DE": {
+          "got_slot": "0x6755e0"
+        },
+        "_ZTVN16CollisionHelpers9Capsule2DE": {
+          "got_slot": "0x675cac"
+        },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "gDebugTestRay": {
+          "got_slot": "0x675e88"
         }
       },
       "local_rodata": {
