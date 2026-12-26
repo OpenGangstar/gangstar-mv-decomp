@@ -15,7 +15,64 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
-## Update 2026-12-26 (r46-w3): what each trace call supplies, attempts 53 and 54, parked
+## Update 2026-12-26 (r48-w5): the loop head, attempts 55 to 60, parked
+
+Total attempts: 60. **The saved source is still attempt 52.** All six allowed attempts were used and none matches. No new form beats 52 in its totals, but the new base
+explains more with less: attempt 57 has 10 `trace` calls where 52 has 31, and stands in
+[LevelObjectTestRay-attempt57.patch](LevelObjectTestRay-attempt57.patch) (a patch against the saved fragment).
+
+| Attempt | Change | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal | Slots right | Neighbours / longest run of 290 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 52 | saved form | 7920 | 3050 | 702 | 2879 | 524 of 637 | 32 of 36 | 252 / 268 |
+| 53 | base of this visit | 7912 | 3028 | 756 | 2850 | 504 of 629 | 31 of 36 | not measured |
+| 55 | 53 with `if (info && info->owner == this) continue;` and a second `if (info)` around the character test; no third arm of the loop head tests; 13 further `trace` calls removed (5 left) | 7916 | 2938 | 964 | 2729 | 449 of 604 | 25 of 36 | 255 / 250 |
+| 56 | 55 with `if (info && isCharacter(this) && info->owner) { if (info->owner == getVehicle()) continue; }` | 7920 | 2943 | 996 | 2722 | 449 of 604 | 25 of 36 | 257 / 252 |
+| 57 | 56 with 5 `trace` calls: the assignment to `maxTop`, the two range tests of the TestPoint arm, the front-hit `else` of `backHit` (`high < entry`), back hit `high < position.Z` | 7896 | 3028 | 805 | 2832 | 495 of 625 | 29 of 36 | 262 / 265 |
+| 58 | 57 without the `trace` calls at `maxTop` and `maskBits`; `hasNoHigh(info) > 0` (a conditional expression) with `trace` in the arm; `trace` in the failing polygon TestSegment arm and behind `maxTop > minBottom` | 7888 | 2940 | 920 | 2772 | 491 of 607 | 32 | 258 / 258 |
+| 59 | 58 with `hasNoHigh` as `if (...) return 1; return 0;`, and the last `trace` behind `minBottom < maxTop` instead | 7896 | 2966 | 884 | 2785 | 491 of 614 | 32 | 261 / 262 |
+| 60 | 59 with `trace` back at `maskBits` and not at the polygon TestSegment | 7904 | 2972 | 889 | 2772 | 487 of 617 | 29 of 36 | 260 / 259 |
+
+The last column counts right neighbours and the longest increasing run of simulated blocks, against the hand-checked retail order. In 58 and 59 two further pseudos were assigned to
+retail slots by a doubtful alignment; they are not counted here.
+
+### Retail's listing read first
+
+- Loop head: `info` null, `info->owner` against `this`, `isCharacter(this)`, `info->owner` null, virtual call, compare. A null `info` goes straight to the filter test. One `if (info)` block and
+  two separate tests of `info` both give this code.
+- Behind the test of `info->high`, retail goes straight to the `moving` test. **The third arm (`else { trace }`) of 52 has no support in the listing.**
+- Segment arm: two TestSegment calls in a row, the first result stored to sp+32, the second in sl; `frontHit`, then `backHit`; `useMesh`; `info->owner`; `isVehicle`. In the box arm `info->owner` is tested again,
+  `frontHit` is tested again, and `backHit` is tested again behind a false `frontHit`. Our statements cover every value that is read, tested and stored there. Two calls with
+  different argument blocks and results in different registers give no sign of a loop over two sides.
+- Statements of 53 without support in the listing: all `trace` calls and the two unused `b2Vec2` locals.
+
+### Findings
+
+- **The second test of `info` as its own `if` removes a call estimate**: `info->owner == this` gets 15 percent instead of 30 and the code behind the filter tests is 1.18 times as frequent (block 40: 8322 instead of
+  7053). Predicted, then confirmed by 55. The block graph is the same as in 52, so all block numbers of the model stay valid.
+- With this head the demands of the last note change. The box code needs no factor of its own, and most `trace` calls lose their purpose. In the model on 52, scaled to this head, the natural loop
+  head tests give 35 of 36 slots with only four local estimates (`maskBits`, second TestPoint, accept arm, assignment to `maxTop`).
+- The model predicted 57 exactly in slots (29) and nearly in order (262 / 265). It was wrong for 56: the joined condition gets no flag, so the head keeps 0.993 of the frequency of 55, not 0.96. It was also
+  wrong for 60 (35 slots predicted, 29 found): `minBottom` weighs 110 and the slot at 92 weighs 75 + 36, a miss by one.
+- `else if (info->high == kNoHigh)` still needs 53 to 56 percent, or the `low` arm 44 to 47. This decides the slots 64/68 and 88/92 and no other tool gives both. `slopedIsTop` wins slot 64 only
+  with this or with a rarer assignment to `maxTop`; the latter (57) moves its own block (53 in the model) away, so it is wrong.
+- An `int` helper tested with `> 0` and a call in the arm gives 52.5 percent in the profile pass (59). It must return 1 and 0 by separate `return` statements; `? 1 : 0` is folded in front of the
+  profile pass (58). After threading, the first block of the arm falls back to the 50 percent of the merged test, the blocks behind it keep 52.5. Both `hasNoHigh` and the call are inferred and steer the compiler only.
+- The slot model gave a wrong weight for `circleRadius` when frequencies are scaled: its references are in blocks 194, 201 and 202, not 196. `build/r48m.py` corrects this.
+
+### What is left
+
+1. The estimate of the `info->high` test, as above. No natural source was found.
+2. With 52.5 percent there, the code behind the filter tests has to be 0.965 to 0.972 times as frequent as in 55 (block 40 at about 8070 of 9900, or block 202 at 249 or less). The heads compiled so far give
+   1.0 (55), 0.993 (56) and 0.95 (58 and 59, without the `trace` at `maskBits`). At 0.97 the model gives 35 of 36 slots.
+3. The Z part of `slopedNormal` (184, here 192), unchanged.
+4. Block order: 93; 200, 228 and 229; 110 to 119, 165, 174, 105, 220, 250 and 251; 262 against 263; 305, 125, 280, 263 and 240. Most lie behind the shape loop or in cold arms.
+
+### Next step
+
+Look for a natural filter that lets 81.5 percent of the shapes through to the category test, starting from 56, and simulate it on the dumps of 56 (same block numbers). Then take up the `info->high` estimate.
+Do not compile 55 to 60 again. A form with a loop or a helper for the two sides has no support in the listing.
+
+## Update 2026-12-26 (r46-w3): what each trace call supplies, attempts 53 and 54, parked (older)
 
 Total attempts: 54. **The saved source is still attempt 52** (7920 bytes; retail has 7908). Two of six allowed attempts were used; for the rest no justified form was left. None matches.
 `trace` is the empty late-inlined call; all its uses are inferred. Line numbers are those of the saved fragment, block numbers those of the `bbro` dump of attempt 52.
