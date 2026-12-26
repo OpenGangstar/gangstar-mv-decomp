@@ -15,6 +15,109 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r61-w3): references of the segment arm, the range helper, attempt 94 (diagnostic)
+
+Total attempts: 94. One of the six allowed attempts was used, as a diagnostic; for the other five no natural form is known.
+None matches. **Best natural form: still attempt 90** ([LevelObjectTestRay-attempt90.patch](LevelObjectTestRay-attempt90.patch)).
+**Attempt 94** ([LevelObjectTestRay-attempt94.patch](LevelObjectTestRay-attempt94.patch), a patch against the saved fragment; 7916
+bytes, 593 different lines, 105 of 106 slots, 272 of 289 neighbours) is the first form with the slots and `GetBody()` in r2 together.
+It is a diagnostic: its flag and its `trace` call in the filter are inferred from the frequency window only and are not natural source.
+Use it as the base for dumps, not as a candidate. The unit was never changed; nothing had to be restored. The dumps of 90 were
+already in `build/r37/tr90` (same object file), so 90 was not rebuilt.
+
+### Work item 1: every reference of `low`, `high`, `entry` and `exit` in the segment arm
+
+Retail and 90 are the same instruction for instruction from +0x63a to +0xdf6, except the exchanged r2 and r3 at +0xc20 to
++0xc2e; the blocks of the arm that stand further back differ in their place only. Both keep `low` in slot 92, `high` in slot 60 and `entry` in slot 40, so every reference is a
+store or a load of its own. **No reference exists in one and not in the other.** (`build/r61refs.py tr90 396 395 942 972` lists the
+insns of 90 from `164r.dce`; `PYTHONPATH=build/r59 TAG=tr90 python build/r59/rf.py 396 942` the blocks and weights.)
+
+| Value | References in 90 (final block, frequency, weight = frequency / 10, at least 1) | Retail |
+| --- | --- | --- |
+| `low` (r396, slot 92), cost 8 * 35 = 280 | set in 86 (box arm, 127, 12) and 87 (`info` arm, 55, 5); `low == kNoLow` in 94 (23, 2; the copy at 0x2a0fec is made by bbro after the allocator), 103 (11, 1), 109 (23, 2), 137 (11, 1), 142 (23, 2); `low > entry` in 98 (45, 4); `low > exit` in 100 (11, 1) and 147 (4, 1); `position.Z + step.Z < low` in 102 (11, 1); `low > position.Z` in 149 (2, 1); `low - position.Z` in 108 (4, 1) and 150 (1, 1) | the same 14: stores at 0x2a0808 and 0x2a0bd4, loads of `[sp, #92]` at 0x2a087c, 0x2a090e, 0x2a0d80, 0x2a0dae, 0x2a0dbc, 0x2a0dde, 0x2a0e76, 0x2a0f80, 0x2a0faa, 0x2a0fba, 0x2a0fcc, 0x2a1160 and the copy 0x2a0fec (17 lines with `[sp, #92]` in both listings, two of them of another value in front of the loop) |
+| `high` (r395, slot 60) | set in 86 and 87; 14 uses (`high < entry`, `high < exit` twice, `position.Z + step.Z > high`, `high == kNoHigh` five times, `high < position.Z` twice, `high - position.Z` three times) | the same (25 lines with `[sp, #60]` in both listings) |
+| `entry` (r942, slot 40), cost 8 * (9 + 9 + 4) = 176 | set and loaded in the front-hit block 89 (91), loaded in 98 (45) | the same: `str r0, [sp, #40]; ldr r1, [sp, #40]` at 0x2a083e, `ldr r1, [sp, #40]` at 0x2a0d82 |
+| `exit` | three temporaries of one use each (front hit above, front hit below, back hit with two uses in a register) | the same |
+
+So none of the spellings asked about is in retail: `info->low` or the box member read again would load `[r4, #4]` or `[r0, #8]` where
+retail loads `[sp, #92]`; `low > entry` is loaded and compared once; the capping condition loads both locals at each of its five
+places; `entry` is stored and loaded in the front-hit block. The allocator dump of 90 has no register move between two allocnos of the
+loop region either (13 copies, all of kind `shuffle`), so no pair of names can be merged without changing code, and "one allocno
+fewer" has no source. **The three costs are frequencies only:** `entry` at 160 needs the front-hit block below 90 (91 now); `low` at
+272 needs one of block 87 below 50, 94, 109 or 142 below 20, 98 below 40 or 86 below 120; the temporary of `slopedIsTop` is unchanged
+from the last update. `build/r60/whatif.py tr90 "cost=r942:160"` and `"cost=r396:272"` both put r1281 in front of `moving`.
+
+### Work item 3: a late range helper in the TestPoint arm (calculated, not compiled)
+
+A `bool` helper that is inlined late and returns early for a shape outside the range gives the caller one flag test of 50 percent in
+place of the two tests of 29 and 50 percent that the second and third `trace` give (pass rate 50 in place of 35.5 percent). Model
+(`PYTHONPATH=build/r59 python build/r59/cand.py "197>199=5000,198>199=0,209>211=5000,210>211=0"`): 105 slots as before, but **262
+neighbours in place of 272**; blocks 204 and 216 get 17.6 and no longer round to 12. A helper that also fetches `low` and `high`
+(`bool range(position, step, low&, high&)`, the code of the moving arm) would put its call into the first block of the arm and so
+replace the first `trace` (29/71 on the TestPoint flag), but the same helper in the moving arm is refuted (last update), and its pass
+rate is the same 50 percent. The two directions also differ in the operand order of one comparison (`high < position.Z` against
+`position.Z + step.Z > high`), so one helper cannot produce both. **A range helper replaces the first call at most, never all
+three.** The pass rate that keeps the order is 32.7 to 35.5 percent; among the estimates of GCC 4.4 only "call in the continue block,
+then an unpredicted test" (0.71 * 0.5) gives it.
+
+### Windows against the predictors of GCC 4.4.0
+
+All single estimates and all combinations of two and three (Dempster-Shafer, as `predict.c` combines them) of pointer 85, opcode
+nonequal 72, opcode positive 73, call 71, early return 61, goto 70, const return 67, negative or null return 96 and fp opcode 90
+were calculated against the four windows of the last update. The `continue` predictor is 50 percent in this compiler (dump of 88).
+- `moving` test (28.6 to 28.8 for the segment arm): nothing of one or two predictors; only pointer + early return + fp opcode (28.7).
+- group test of the filter (70.95 to 71.43): **71, the call estimate alone**; also early return twice (70.98).
+- vehicle flag (26.2 to 27.4): 27, opcode positive alone.
+- pointer equality (13.5 to 14.2): opcode nonequal + call (13.71).
+None of these belongs to a natural spelling: the group test is an `int` comparison (72 on trees) and the block behind it holds no call.
+
+### Result of attempt 94
+
+7916 bytes, 593 different lines, 272 neighbours, 105 of 106 slots (only 96/100 exchanged). **Every prediction held:** the `moving`
+test has 2365 and `moving` costs 1312 (priority 7); `GetBody()` is in r2 at +0x632 and +0xdf8 and the lines from +0xf1a to +0xf34 are
+retail's; slots 104 and 120 to 144 are right; +0xc20 is still exchanged. So one factor of 1.0044 behind the filter of 90 gives the
+slots and r2 together, as the model said. What is left in 94:
+
+1. Block order, 272 of 289 (most of the 593 lines). **Every difference is the order of blocks of equal frequency**
+   (`python build/r61ord.py tr94` prints both orders with the frequencies): retail has 11, 16 where ours has 16, 11 (25 each); 109,
+   142..150, 93 where ours has 93, 142..150, 109 (23 each); 233..284 in front of 110..253 where ours has the reverse (7 each); 296, 297
+   directly behind 294 (they were there in 90); and the tail 283, 265, 242, 276, 257 against 265, 257, 283, 242, 276 (1, 1, 1, 0, 1).
+   On the real graph of 94 (`python build/r61scan.py tr94`) one unit on four blocks gives 280: 297 at 13 (or 294 at 11, 293 at 24),
+   16 at 24, 266 at 1, 257 at 0. One extra block without code hung behind any block (`build/r61dummy.py`) gives 274 at most, so it
+   is not one missing or additional block. The order of 296/297 changed between 90 and 94 although their own frequencies did not, so
+   these places follow the frequencies of the loop and cannot be judged before those are retail's.
+2. +0xc20 (r2 and r3 exchanged): the front-hit block must be below 90; it has 91 (93 showed that this is enough).
+3. Slots 96 and 100: unchanged (the address of `reversed`, weight 88, against the two capsule values).
+4. Registers at +0x14a8 to +0x14ee and +0x1620 to +0x1630 (the sloped update of the polygon case), `cmp r6, r1; bge` against
+   `cmp r1, r6; ble` at +0x1c1e, three literal pool words at +0x410 that only retail has and five at +0x1c4c that only ours has, 8 bytes too many. Not analysed this visit.
+
+### Next steps
+
+1. The source of the factor is still missing. 94 shows what it must do: 0.42 percent more behind the filter (or the `moving` test at
+   28.6 to 28.8 percent), and the front-hit block 1.5 percent lower than that gives. Head, filter, sensor test and their predictors
+   are exhausted (tables of the last two updates and the predictor table above).
+2. Work on point 4 with the dumps of 94 (`build/r37/tr94`): these places no longer hang on `GetBody()`.
+3. Do not compile again: 94; a range helper in the TestPoint arm; any spelling of `low`, `high`, `entry` or `exit` that changes the
+   number of loads.
+
+Tools checked this visit: helpers inlined late (calculated, work item 3), names and copies (allocator dump), flags against joined
+tests and the predictor values (table above), references against the listing (work item 1), the block order simulator on the real
+graph of 94.
+
+### Prediction and result of attempt 94
+
+**94 (diagnostic, not a candidate): 90 with the group test of the filter through a flag whose other arm starts with a call:**
+`if (categoryBits == 0) { bool otherGroup; if (groupIndex != physics->index + 1) otherGroup = true; else otherGroup = false;
+if (otherGroup) continue; trace(RayTrace<int>::event); if (maskBits == 0) continue; }`. Written before the compile. The flag is a PHI
+of two constants, as the flag of the sensor test is, so it reaches the profile pass; its test has no opcode estimate and the block behind
+its other edge starts with a call, so the `continue` gets 71 percent in place of 72 (model `build/r60/s90.py "55>57=7100"`). Everything
+behind the filter then has 1.0044 of the frequency of 90: the `moving` test 2365 (cost of `moving` 1312, priority 7 with divisor 187),
+the polygon case 59.47, rounded 59 (r1281 costs 120, priority 7, the cheaper one), the capsule block 210. Prediction: r1281 is pushed in
+front of `moving`; **`GetBody()` takes r2 at +0x632 and +0xdf8** and the reloads from +0xf1a to +0xf34 become retail's; **105 of 106
+slots** (only 100 wrong); 272 neighbours; `frontNormal.x` and `.y` at +0xc20 stay exchanged (front-hit block 91); size 7908 to 7916;
+fewer than 594 different lines. The compile decides the central claim of the last three visits, which no form has shown yet: that one
+factor of 1.0025 to 1.0049 behind the head of 90 gives the slots and r2 together.
+
 ## Update 2026-12-26 (r60-w3): replay of the allocator's push order, attempt 93 (diagnostic), parked
 
 Total attempts: 93. One of the six allowed attempts was used, as a diagnostic; for the other five no natural form is known.
