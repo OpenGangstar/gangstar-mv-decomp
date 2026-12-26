@@ -15,6 +15,246 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r73-w2): what lowers the first block of an arm (a test folded after the profile pass), attempts 114 to 119
+
+Total attempts: 119. All six allowed attempts of this visit were used (114 to 119). None matches. **New best form: attempt 115**
+([LevelObjectTestRay-attempt115.patch](LevelObjectTestRay-attempt115.patch), a patch against `LevelObjectTestRay.cpp` like the
+others): 7908 bytes, 544 different lines (98: 560), 104 of 106 slots (98: 101), 32 chain lines (98: 48). It is 98 with two tests
+of `info` that the compiler folds (114 and 115 below). 97 stays the diagnostic for the head. The unit and the configuration were
+never changed. One generic compiler experiment was compiled besides the six attempts (`build/r73/toy/t1.cpp`, a toy file, not a
+form of TestRay; through `tools/locked.py`).
+
+### The rule (work items 1 and 2)
+
+The four blocks of the task (74, 81, 83, 89 of 98) and every other block of that kind (97, 106, 133, 139, 145, 149) start with a
+tree block that is not headed by a label and have a label block merged behind it (`python build/r73/map.py tr98` lists the chains of
+`132t.final_cleanup` with the RTL block they become). Block 203 and the circle case start with the label and are right.
+
+1. **The "constructor label" is the label at the end of every constructor.** On ARM EABI a constructor returns `this`, so the
+   front end ends its body with `<D.n>: return this` (`004t.gimple`: `vector3d(T, T, T)`: the stores, `<D.6040>:`,
+   `D.6041 = this; return`). The label is not artificial for the block merger, so an inlined constructor always ends a tree block.
+   An arm whose first statement is a constructor call is: [arguments and stores of the constructor] then `<L>:` [the rest].
+2. **The RTL block takes the frequency of its first tree block** (known since r67). So a constructor at the head of an arm makes
+   the first block of the arm the only thing that decides the RTL block.
+3. **New: a test at the head of an arm that is folded after the profile pass lowers exactly that first block.** The profile pass
+   (040) gives the guarded statements the true side of the test. `vrp1` (064) folds the test when its operand was dereferenced in
+   front (`info` after `info->low`), the empty test block is removed as a forwarder, and no pass recomputes a frequency. The guarded
+   statements then stand at the head with p times the estimate, the label block of point 1 and the join behind are merged into
+   them, and every block further down keeps the estimate of the profile pass. This is the pattern "head lower than its successors".
+   Toy: arm estimate 2331, guarded head 1981 (85 percent), the two blocks behind it 1165 each (half of 2331).
+   Factors: 85 percent (pointer), 93.3 (pointer, the other side starts with a call), 69.83 (pointer, the guarded side holds a call).
+   If the test stands in front of a condition (`info && useMesh && ...`) the first tested block falls and the flag block behind
+   the condition keeps its estimate (115).
+4. Two limits, both measured: (a) blocks that are estimated *from* the guarded block fall with it (116); (b) a guarded block whose
+   statements are all available in front of it becomes empty and is removed, and the head keeps its estimate (117).
+5. Not the cause (checked in the dumps of 98): expand (sub-blocks keep the frequency), any RTL pass up to `178r.ira`, rounding in
+   late inlining (the callee's blocks are scaled exactly), the loop exit estimate (91 percent gives 442, one ten too many, and a
+   second exit changes the count of exits), a small arm in front (retail's listing at 0x2a056e to 0x2a06b6 and 0x2a07d4 to
+   0x2a089e has no test in front of any of the four blocks).
+
+Why the tests are plausible source and not only a device: the loop head tests `info` twice for real (`if (info && info->owner ==
+this)`, `if (info && isCharacter(this) && info->owner)`; retail has both tests). An author who writes `info &&` there writes it
+further down too, where the compiler removes it. Still inferred: nothing in retail's bytes shows them.
+
+### The windows of the four blocks, and what the rule reaches
+
+| Block (98) | Tree blocks | Head statement | Estimate | Wanted | Reached by the rule |
+| --- | --- | --- | --- | --- | --- |
+| 89 front-hit arm | 107, 108 | `normal = Vector3(frontNormal.x, frontNormal.y, 0.0f)` | 91 | 80 to 89 | 85 (93.3 percent): **114, as predicted** |
+| 76 `useMesh` test (first block of the `frontHit \|\| backHit` arm) | 90 | `if (useMesh ...)` | 364 | below 360 | 309 (85 percent): **115, as predicted** |
+| 81 mesh-data arm | 95 to 98 | `line3d line(position, position + step)` | 155 | 130 to 149, only together with 74 | 132 (85 percent); not compiled, see below |
+| 83 mesh hit | 100, 101 | `(point - position).getLength()` | 45 | 30 to 39, only together with 74 | 38 (85 percent); not compiled |
+| 74 `TestSegment` calls | 87, 88 | `b2Vec2 unusedStart` (inferred) | 485 | 430 to 439 with block 203 at 210 to 219 | **no**: 0.883 to 0.905 is none of the factors |
+
+Block 76 was not in the task's list: it came out of this visit's scan (`build/r73/scan1.py`, one block scaled at a time). `useMesh`
+(r483) has one reference in block 2 and one in block 76, cost 4 + 36 = 40, a tie with r1189 and r1747; retail needs it below 40.
+
+Blocks 81 and 83 alone make things worse on the natural head (model: 100 slots against 102 for 115, r1792 and `minBottom`
+exchanged); they only help together with block 74 at 43 tens. So they were not compiled.
+
+### What is left after 115, in whole numbers
+
+32 chain lines: 14 that differ only in the offsets 96/100/104, 17 of `GetBody()` in r1 instead of r2 (+0x632, +0x636, +0xdf8,
++0xdfc and 13 in blocks 213/215), one in block 18 (a literal load).
+
+- Slots 96/100/104 (retail: the pair r1184/r1188, r1752, r135). With c = tens of block 203 (209 now, 20 tens) and b = tens of
+  block 74 and t = tens of block 30: pair 4c, r135 61 + c, r1752 4t + b. Retail needs 4c > 4t + b > 61 + c (ties go the wrong
+  way, model). With c = 20 this has no solution for any factor of the rule on blocks 7, 17, 18, 30, 74 and 209
+  (`build/r73/scan2.py`, `scan3.py`: best 103 slots in the model against 102). **Block 203 must reach 210**: then b = 43 (t = 10),
+  or with 220 to 229 b = 44 to 47 (the 93.3 percent test at the head of block 74 gives 452) or t = 9 with b = 48.
+- `GetBody()`: `moving` (r490) costs 1304, priority 6; from 1309 on it has priority 7 and r1281 (cost 120, priority 7) is pushed in
+  front of it (`python build/r68/whatif2.py tr115 cost=r490:1310`). That is the `moving` test at 2360 or more (2355 now).
+  Lowering r1281 instead does not work: 118 put it at 96 with nothing else changed and `GetBody()` took r3.
+
+Both are the head factor (the `moving` test and everything behind it 0.24 percent or more above the estimate). The rule lowers
+blocks; it raises what is behind only when the folded test takes flow away from a `continue` in the loop head.
+
+### Does the same cause move the head? (work item 2)
+
+Calculated from `040t.profile` of 115. Behind the filter everything rises when one of the `continue` statements of the head loses
+flow. The four are: owner is this object 1262, owner is the character's vehicle 376, the category filter 3553, the sensor 2355.
+A folded pointer test takes 15 percent (or 6.7 or 30.2). Only the vehicle `continue` is small enough: 376 less 15 percent gives
+the filter block 8318, the `moving` test 2371, block 203 210.9. Model (`python build/r73/p8.py "([(52,53,1516)],{})"`, the
+comparison at 85 percent of 17.84): 105 slots, 272 neighbours, only r1752 and the pair exchanged, as with the head of 97.
+`info` should be foldable there (`info->owner` is read in the same block; not yet seen in a dump). **So yes on paper; the one compile of it (119) was written
+wrongly and does not decide it**, see below and next step 1.
+
+### Attempts
+
+| Attempt | Change | Predicted | Result | Size | Different lines of 3410 | Neighbours | Slots | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 98 | base | | | 7908 | 560 | 275 of 290 | 101 of 106 | 48 |
+| 114 | 98 with `if (info) normal = ...; else trace(...)` at the head of the front-hit arm | block 89 at 85, the six lines at +0xc20 go, 42 chain lines | block 89 at 85, the six lines gone; four more lines gone that were not predicted (r9/fp in the edge search, blocks 256/259) | 7908 | 550 | 275 of 290 | 101 of 106 | 38 |
+| 115 | 114 with `info &&` in front of `useMesh` | block 76 at 309, slots 136/140/144 right, 104 slots, 32 chain lines | exactly that | 7908 | 544 | 275 of 290 | 104 of 106 | 32 |
+| 116 | 115 with `info &&` in front of the polygon's `TestSegment` | head 41, r1281 in front of `moving`, `GetBody()` in r2, about 16 chain lines; not safe: the small blocks | head 41 and the push order as predicted; **wrong**: the blocks behind fell to 21, the code of the case changed, `GetBody()` in r3 | 7880 | 819 | 265 of 288 | 98 of 104 | 125 |
+| 117 | 115 with the body pointer of the polygon case loaded under a folded test with a `trace` call (diagnostic) | head alone at 41, `GetBody()` in r2; or nothing if the load moves | nothing: the guarded block held only a copy and was removed, head 59; four chain lines more than 115 (cause not looked at) | 7908 | 544 | 275 of 290 | 104 of 106 | 36 |
+| 118 | as 117 with the address `&GetBody()->xf` as the guarded statement (diagnostic) | head alone at 41, r1281 at 96 in front of `moving`, `GetBody()` in r2, about 16 chain lines | head 41, blocks behind 30 and 15, r1281 at 96 in front of `moving`, all as predicted; **wrong**: `GetBody()` in r3 (pushed 38 places too early) | 7908 | 545 | 275 of 290 | 104 of 106 | 38 |
+| 119 | 115 with `&& info` behind the vehicle comparison of the loop head | `moving` test 2371, block 203 at 210.9, `GetBody()` in r2, 105 slots, about 8 chain lines | **wrong, my error**: the condition now holds a call (`getVehicle()`) joined by `&&`, so the front end stores it in a flag (the fact of attempt 110) and the `continue` gets 50 percent: 1252 instead of 320. `moving` test 2105, block 203 at 187 | 7892 | 895 | 245 of 288 | 90 of 104 | 197 |
+
+Sources and comparisons: `build/r37/tr114.cpp` to `tr119.cpp`, `.cmp`, `build/r62/cd_tr114.txt` to `cd_tr119.txt`. The dump folders
+of 114 and 116 to 119 were deleted; `build/r37/tr115` is kept.
+
+### Inferred statements of 115 (in addition to those of 98)
+
+- `if (info) normal = Vector3(frontNormal.x, frontNormal.y, 0.0f); else trace(RayTrace<int>::event);` (114). The test and the
+  `trace` call leave no code. Without the call the test gives 85 percent (77, outside the window of 80 to 89).
+- `if (info && useMesh && info->owner && GameObjectManager::isVehicle(info->owner))` (115). The test leaves no code.
+
+### Next steps
+
+1. **Compile the vehicle `continue` with the call outside the condition** (the form 119 should have been):
+   `LevelObject* const owner = info->owner; LevelObject* const vehicle = static_cast<CharacterView*>(this)->getVehicle();
+   if (info && owner == vehicle) continue;` inside `if (info && isCharacter(this) && info->owner) { ... }`. No call in the
+   condition, so no flag; the block of the flag's true side still holds the call (29 percent stays); the comparison keeps the
+   pointer estimate. Check in `040t.profile` first: the `continue` block must have 320 (376 in 115) and the `moving` test 2371.
+   Prediction as written for 119. If 2371 is too much for the block order, the 93.3 percent form gives 2362
+   (`if (info) { if (owner == vehicle) continue; } else trace(RayTrace<int>::event);`).
+2. With block 203 at 210: block 74 must have 43 tens and nothing of the rule gives 0.9. With the head of step 1 block 203 has
+   210.9; a head that gives 220 to 229 (factor 1.05) would let the 93.3 percent test at the head of block 74 (452) or at the head
+   of block 30 finish the slots. Calculate both against the block order before compiling.
+3. Blocks 81 and 83 (85 percent each: a test of `info` at the head of the mesh-data arm and in front of the hit point) only when
+   block 74 is at 43 tens.
+4. A test must not be joined by `&&` to a condition that holds a call (flag, 50 percent), and must not guard a block that other
+   blocks are estimated from unless those may fall too.
+
+### Tools of this visit (untracked, `build/r73/`)
+
+`map.py` (tree chains of `132t.final_cleanup` and their labels), `refs.py` (pseudo references of an RTL block in `164r.dce`),
+`p1.py` to `p8.py` (model runs; `p6.py "(head, {block: frequency})"` and `p8.py "([(a, b, probability)], {block: frequency})"`
+are the two that matter), `scan1.py` to `scan3.py` with their `.txt` results, `toy/t1.cpp`.
+
+### The predictions as they were written before each compile
+
+### Prediction of attempt 114 (written before the compile)
+
+**114: 98 with a folded pointer guard round the first statement of the front-hit arm:**
+`if (frontHit) { if (info) normal = Vector3(frontNormal.x, frontNormal.y, 0.0f); else trace(RayTrace<int>::event); const float entry = ...`.
+One change against 98. Both the guard and the `trace` call in its dead arm are inferred (steering only, not a source claim).
+Reason: the rule found in this visit with a toy file (`build/r73/toy/t1.cpp`, not a form of TestRay): a test at the very start of an
+arm that `vrp1` folds leaves an empty block, which is removed as a forwarder; the guarded statements then lead the arm with the
+frequency of the guard's true side, the join behind them is merged into them, and every block further down keeps its estimate.
+At the profile pass `info != 0` has the pointer estimate against a block that starts with a call: 93.3 percent.
+Calculated: tree blocks 107 and 108 of 98 (`132t.final_cleanup`; RTL block 89) fall from 91 to 85; blocks 109 and 118 behind them
+keep 45; nothing else changes. Model (`python build/r73/p6.py "(0,{89:85})"`): 99 slots and 274 neighbours, the model's numbers for 98.
+Prediction: no test of `info` and no call in the code; 7908 bytes; `entry` (r942) costs 160 and the temporaries r340/r342 192 as in
+102 and 106, so the six lines of block 89 at +0xc20 go and nothing else moves: 42 chain lines (98: 48), 101 slots, 275 neighbours.
+`GetBody()` stays in r1 (r68: with r340 at 192 `entry` keeps priority 7). If the six lines stay, the front-hit window of r68 is
+wrong; if other lines move, the guard is not neutral for the SSA names.
+
+### Prediction of attempt 115 (written before the compile, after 114 came out)
+
+**115: 114 with `info &&` in front of the mesh test:**
+`if (info && useMesh && info->owner && GameObjectManager::isVehicle(info->owner))`. One change against 114; the test of `info` is
+inferred (steering only).
+Reason: in 98 and 114 `useMesh` (r483: one reference in block 2, one in block 76) costs 4 + 36 = 40 and ties with r1189 and r1747
+(40 each), which is the three wrong slots 136/140/144; retail needs `useMesh` below them, that is block 76 (the `useMesh` test, the
+first block of the `frontHit || backHit` arm, 364) below 360. The folded guard is the only thing found that lowers a first block.
+Calculated from `040t.profile` of 114: the guard block takes 364; the `useMesh` test behind it 85 percent, 309; the `owner` test 155
+(182), the `isVehicle` call 108 (127). The flag block behind the condition (107 of the profile dump) keeps 364, so the mesh arm
+(182, 155, 45) and the box code (182) keep their numbers; only the threaded copy of the head of the mesh arm falls from 64 to 54.
+Model (`python build/r73/p6.py "(0,{76:309,77:155,78:108,79:54})"`): 102 slots (99 for 98 and 114), `useMesh`, r1189 and r1747
+right; left wrong r1752/r135 (slots 96/100/104) and `circleRadius`/r1750.
+Prediction: no test of `info` in the code, 7908 bytes; slots 136/140/144 right, 104 of 106 slots (114: 101); the six chain lines
+that only differ in those offsets (blocks 2, 17, 76 and three in 204) go: 32 chain lines (114: 38); 275 neighbours or more.
+If `useMesh` stays at 40 the folded guard does not act on a block that holds only a test; if the mesh arm moves, the flag block
+does not keep its estimate.
+
+### Prediction of attempt 116 (written before the compile, after 115 came out as predicted)
+
+**116: 115 with `info &&` in front of the polygon's `TestSegment` in the moving arm:**
+`case 1: { if (info && shapes[i]->TestSegment(shapes[i]->GetBody()->xf, &fraction, &frontNormal, segment, 1.0f)) {`.
+One change against 115; the test of `info` is inferred (steering only).
+Reason: `GetBody()` in r1 or r2 (+0x632, +0x636, +0xdf8, +0xdfc and the 12 lines of blocks 213/215) is decided by the push order
+of `&body->xf` (r1281: three references in block 218, the head of the polygon case, 59, cost 120, priority 7) and `moving`
+(r490, cost 1304, priority 6; priority 7 from 1309 on, which needs the `moving` test at 2360 or more). Until now only the head
+factor was known to turn the order. The replay (`python build/r68/whatif2.py tr115 cost=r1281:96`) turns it from the other side:
+with r1281 below 119 it is pushed in front of `moving` (priority 5 at 96).
+Calculated: the guard is a pointer test whose true side starts with a call: 69.83 percent. The call block is the head once the
+guard is folded: block 218 at 41 (4 tens), r1281 at 3 x 4 x 8 = 96. The blocks behind the call are estimated from the call block,
+so they fall too: 30 to 21, 15 to 10 (10 is still a hot block; attempt 110 lost the code of this case at 9).
+Model: slots unchanged (102 in the model, r1752/r135 left); block order 271 of 274 neighbours when the followers are set to 21 and
+10, 274 with the head alone.
+Prediction: no test of `info` in the code; r1281 pushed in front of `moving`; **`GetBody()` in r2**, the 4 lines at +0x632/+0x636/
++0xdf8/+0xdfc and the 12 lines of blocks 213/215 go: about 16 chain lines left (115: 32), 104 slots. Not safe: the order of the
+small blocks of the polygon case (up to 3 neighbours fewer, which would cost bytes or lines there), and r1281 is pushed 38 places
+earlier than in the replay with the head factor, which may change its register.
+If `GetBody()` stays in r1 the replay does not carry over to a changed polygon case.
+
+### Prediction of attempt 117 (written before the compile, after 116 failed; diagnostic)
+
+116 gave 7880 bytes: the head had 41 and r1281 was pushed in front of `moving` as predicted, but the blocks behind the call fell
+with it (30 to 21) and the code of the polygon case changed (`GetBody()` in r3, as in 110). So the blocks behind the call must keep
+their estimate and only the head may fall.
+
+**117 (diagnostic, not a source form): 115 with the body pointer of the polygon case loaded under a folded guard that holds a
+`trace` call:** `case 1: { b2Body* polygonBody; if (info) { trace(RayTrace<int>::event); polygonBody = shapes[i]->GetBody(); }
+if (shapes[i]->TestSegment(polygonBody->xf, &fraction, &frontNormal, segment, 1.0f)) {`. One change against 115; all of it inferred.
+It decides one question: does the head of the polygon case alone at 4 tens give retail's register for `GetBody()`?
+Calculated: guard true side 69.83 percent (pointer test against a block that starts with a call); the load stays in the guarded
+block (the block of the call post-dominates it, so the sink pass leaves it), the block of the `TestSegment` call is merged behind
+it and takes 41; the blocks behind keep 30 and 15.
+Prediction: 7908 bytes, block 218 at 41, r1281 at 96 in front of `moving`, **`GetBody()` in r2**, the 4 lines at +0x632/+0x636/
++0xdf8/+0xdfc and the 12 lines of blocks 213/215 go, 104 slots, about 16 chain lines (115: 32), all of them the three slots
+96/100/104 and the line of block 18. If the load is moved out of the guarded block the head keeps 59 and nothing changes against
+115 (then the form says nothing).
+
+### Prediction of attempt 118 (written before the compile, after 117 said nothing; diagnostic)
+
+117 gave 7908 bytes and 36 chain lines with the head of the polygon case still at 59: `GetBody()` of the guarded statement was
+already loaded in front (`063t.mergephi2` of `tr117`: the guarded block holds only the copy `polygonBody = D.7615`), the copy was
+propagated, the empty block removed, and the block of the call kept its own 59. The guarded block needs a statement that stays.
+
+**118 (diagnostic, not a source form): as 117, but the guarded statement is the address that retail computes there:**
+`const b2XForm* polygonXf; if (info) { trace(RayTrace<int>::event); polygonXf = &shapes[i]->GetBody()->xf; }
+if (shapes[i]->TestSegment(*polygonXf, &fraction, &frontNormal, segment, 1.0f)) {`. One change against 115; all of it inferred.
+Calculated: the address statement (`&D.7615->xf`, the definition of r1281) is not a copy and stays in the guarded block at 41; the
+block of the call is merged behind it; the blocks behind keep 30 and 15.
+Prediction: as written for 117: 7908 bytes, block 218 at 41, r1281 at 96 in front of `moving`, **`GetBody()` in r2**, the 16 lines
+of +0x632/+0x636/+0xdf8/+0xdfc and blocks 213/215 go, 104 slots, about 16 chain lines. If the head keeps 59 again, a folded guard
+cannot lower a block whose statements are all available in front of it.
+
+### Prediction of attempt 119 (written before the compile, after 118; the sixth and last compile of this visit)
+
+118 gave 7908 bytes, the head of the polygon case alone at 41 and r1281 at 96 in front of `moving` as predicted, but `GetBody()`
+came out in r3, not r2: at priority 5 r1281 is pushed 38 places too early. So r1281 must keep 120 and `moving` must reach priority 7
+(cost 1309 or more on the graph of 115): the head factor is needed for the register, and the polygon case cannot replace it.
+
+**119: 115 with `&& info` behind the comparison of the owner with the character's vehicle in the loop head:**
+`if (info->owner == static_cast<CharacterView*>(this)->getVehicle() && info) continue;`. One change against 115; the test of
+`info` is inferred (steering only). It is the same kind of statement as in 114 and 115, at the one place of the head where a folded
+test of `info` is possible (`info->owner` is read in the block in front) and where the flow it takes away is small enough.
+Calculated from `040t.profile` of 115: the vehicle `continue` has 376 of 8638 (29 percent for the flag, 15 percent for the pointer
+comparison). With the test of `info` behind the comparison 85 percent of that: 320. Everything behind gets the 56: the filter block
+8318 (8262), the `moving` test 2371 (2355; cost 1320, priority 7 from 1309 on), the capsule block behind the shape loop 210.9
+(209.5), block 74 488. The factor is 1.0068 (97: 1.0024, 104: 1.0044).
+Model (`python build/r73/p8.py "([(52,53,1516)],{})"`): 105 slots, only r1752 wrong (it changes places with the pair r1184/r1188),
+272 of 274 neighbours (as with the head of 97).
+Prediction: no test of `info` in the code; `moving` at priority 7 with r1281 (120) pushed in front of it: **`GetBody()` in r2**, the
+16 lines of +0x632/+0x636/+0xdf8/+0xdfc and blocks 213/215 go; r135 in slot 104, its 8 lines go, the 6 lines of slots 96/100 stay:
+105 of 106 slots, about 8 chain lines (115: 32). Not safe: the factor is larger than the window written down in r67 to r71
+(1.0024 to 1.0046), so a block may cross a border of tens or of the block order (the model loses 2 neighbours); then bytes or
+lines appear elsewhere.
+
 ## Update 2026-12-27 (r71-w3): the rule of the kept copy, every spelling of the two TestPoint tests calculated, attempt 113
 
 Total attempts: 113. One of the six allowed attempts was used (113); for the other five no form was left that the calculation
