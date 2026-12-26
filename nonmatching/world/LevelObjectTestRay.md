@@ -15,6 +15,75 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r80-w2): a source for block 252 (a PHI in the join), attempts 133 onward
+
+### Prediction of attempt 133 (written before the compile)
+
+Form: 129 with `if (obstacle) polygon = 0;` directly in front of `if (obstacle) {...} else if (polygon) {...}`.
+
+Why: the joint scan of this visit (`build/r80/k3.py`) shows that only block 252 may rise: block 253 must stay at 6, block 257
+at 59 and the blocks 262, 263, 280 and 281 at 1. A scale of the whole polygon arm is therefore allowed only up to 1.0196. A
+block that the threader makes on the 15 percent edge has exactly that pattern: `EDGE_FREQUENCY` rounds 7.5 to 8 and the blocks
+behind keep the estimates of the profile pass. Attempt 131 failed because its join held nothing, so its copy was an empty
+forwarder and was removed. Here the join holds a PHI of `polygon`. `tree_forwarder_block_p` refuses a block with a PHI, so the
+copy is merged with the block of the `polygon` test, and the merged block keeps the frequency of the copy.
+
+Predicted: no second test in the code; block 252 at 8, 253 at 6, 257 at 59, nothing else changed (the `else` structure stays, so
+the exits of the `switch` thread as in 129); 7908 bytes, 106 slots, 278 of 290 neighbours. Risk that cannot be calculated: the
+new SSA names (blocks 256/259).
+
+**Result of attempt 133: 7912 bytes, 376 different lines (129: 513), 186 chain lines (129: 1), 103 of 106 slots, 278 of 290
+neighbours.** The frequencies are the predicted ones (252 at 8, 253 at 6, 257 at 59) and the test leaves no code. The place in
+the instruction chain is wrong: the threader keeps the original join for the `polygon` side, so that block stands in front of the
+arm of `if (obstacle)`, reload hands out r0 to r3 one step off from there on, and the first block of the arm goes to the end of
+the chain. Retail has the block behind the arm. A join behind the arm (the shape of 131 with a PHI) would have the right place,
+but it takes the default edge of the `switch` with it: dom1 threads an edge out of a block with one successor and not one out of
+a `switch`, and retail's block 248 (the jump to the test of `ground`) exists only because the default edge goes there directly.
+
+### Prediction of attempt 134 (written before the compile)
+
+Form: 129 with three steering statements, all calculated together because the simulation gives the whole order only for the three:
+1. `if (moving || !(this || physics || sceneNode))` in place of `if (moving)` behind the shape loop. vrp1 knows that `this` is not
+   null and folds the rest away. The profile pass sends 0.15 x 0.15 x 0.15 of the other half to the moving side: 50.17 in place
+   of 50, so the `polygon` test comes to 7.525, rounded 8, with 253 at 6.40 and 257 at 59.02 (it must stay below 59.5).
+2. `if (ground > closest && (this || objectType == 3))`: 89.2 percent, so the first arm is at 22 (287, 289, 291) and the `else`
+   arm at 28 (294) with 295 at 14; the edges of block 286 stay 50/50.
+3. the empty `trace` call of attempt 132 in front of the store to `*hitNormal`: block 290 at 16, below 288 at 19.
+
+Simulation (`build/r80/k4.py`): 289 of 289 neighbours in `h.py`, 106 of 106 slots; block 245 at 43 changes nothing.
+Predicted: no test of `this`, `physics`, `sceneNode` or `objectType` in the code, 7908 bytes, retail's block order. Risk: the
+new SSA names (blocks 256/259).
+
+**Result of attempt 134: 7980 bytes, 633 different lines. The frequencies are the predicted ones, the fold is not.** The
+`polygon` test is at 8, the block behind it at 6, the edge search at 59, the first arm at 22, 19, 22, 16, 22, the `else` arm at 28
+and 14. But vrp1 of GCC 4.4.0 does not know that `this` is not null when nothing in front of the test reads through it, so all
+tests stay in the code. (The matched functions with `if (this)` read a member first.)
+
+### Prediction of attempt 135 (written before the compile)
+
+Form: 134 with `&start` in place of `this` in both conditions. `start` is a reference that is read at the head of the function,
+and attempt 124 showed that vrp1 folds `&start || physics`. The pointer estimate is the same, so the frequencies stay those of
+134. Predicted: as for 134, with no test left: 7908 bytes, 106 slots, retail's block order. Risk: the SSA names.
+
+**Result of attempt 135: 7908 bytes, 5 different lines (129: 513), 106 of 106 slots, retail's block order.** Three of the five
+lines are the known pool artefact (0x3f0 to 0x3f8, no difference). The other two are `mov r1, r9` at 0x1b56 and `mov r0, r8` at
+0x1b5a, exchanged in ours: the operands of `otherStart.y + otherEnd.y` in block 251.
+
+Cause (`build/r80/pops.py`, `033t.esra` of 129 and 135): the lower SSA version goes first, and early SRA names its scalars in the
+order of the dominator walk from the list of free names. In 129 `otherStart$y`, `otherStart$x`, `otherEnd$y`, `otherEnd$x` get 327,
+328, 1821 and 285, in 135 they get 1784, 1783, 1782 and 1781. They are taken exactly 18 places later: the 18 scalars of the
+`else` arm of `if (moving)` are named before the moving arm in 135 and behind it in 129. The added tests of (i) stand between
+`if (moving)` and its `else` arm and dominate that arm, so the walk reaches it first.
+
+### Prediction of attempt 136 (written before the compile)
+
+Form: 135 with (i) moved into the moving arm, where it does not change the order of the two arms: `if (moving)` as in 129, and
+`if (obstacle && (&start || physics || sceneNode || highlightNode))` in front of the `switch`. Four pointer tests lose
+0.15^4 = 0.05 percent of 42.5 to the `polygon` test: 7.52, rounded 8; 253 at 6.39, 257 at 58.99, 245 at 42.48 (42 as in 129). With
+three pointers the share would be 0.143, too much for block 257 (59.5 is the limit). The arm of `obstacle` is still walked before
+the `polygon` arm. Predicted: 327, 328 and 285 for three of the names as in 129, `otherEnd$y` above 1800, so the two lines go: all
+lines equal except the pool artefact.
+
 ## Update 2026-12-27 (r77-w2): the block order is three frequencies; attempts 130 onward
 
 **State: parked. Three compiles this visit (130, 131, 132), 132 in total. The best form is still attempt 129
