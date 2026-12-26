@@ -15,7 +15,58 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
-## Update 2026-12-26 (r48-w5): the loop head, attempts 55 to 60, parked
+## Update 2026-12-26 (r51-w3): complete difference table, attempts 61 to 66, parked
+
+Total attempts: 66. **The saved source is still attempt 52.** All six allowed attempts were used and none matches. The best new form is attempt 65, in
+[LevelObjectTestRay-attempt65.patch](LevelObjectTestRay-attempt65.patch) (a patch against the saved fragment). It beats 52 in equal instructions (3054 against 3050) and is
+behind it in different lines (767 against 702) and fully equal instructions (2855 against 2879), so 52 stays saved. Continue from 65: two of its three changes remove differences that exist before allocation.
+
+### Differences that do not come from registers, slots or block places
+
+Both control flow graphs were walked in step. For 57 and 65 they are isomorphic and no instruction of either side is left over. **No comparison, call or memory access is missing in the source.** Offsets are retail's.
+
+| Entry | Retail | Attempt 57 | First present in | State |
+| --- | --- | --- | --- | --- |
+| T1, 29th `__aeabi_fcmpeq` | +0x13f8 (0x2a0fec) is a second copy of +0xc88 (0x2a087c): `low == kNoLow`, slot 92 against 0xc97423f0, then `bne` to the IntersectRayCapping call. It ends the block of the front hit without back hit (`position.Z + step.Z > high`, `high < entry`) | one copy | 193r.bbro (inferred: the copies are textually identical and block copying there is the known cause) | open; not a source comparison. 52 has its own extra copy, of the `__aeabi_fcmpgt` at +0xffc |
+| T2, edge loop latch | +0x1c18: `cmp edge, count; bge` | `cmp count, edge; ble` | 075t.dom1 | **gone in 65** |
+| T3, comparison of the edge normal | +0x16aa, +0x16d0: `fcmpeq(sum, contact)` | `fcmpeq(contact, sum)`, one more `adds r1, r0, #0` each | 034t.copyprop1 | open |
+| T4, load order behind the edge search | +0x16e2 to +0x1708: body.x, p1.x, body.y, p1.y, p2.x, p2.y (partly inferred from the reload registers) | y before x for each vector | 033t.esra | **gone in 64** |
+| T5, order or register only | +0x630, +0xc30, +0xe20 to +0xe6e, +0xf1a to +0xf34 (one more `mov r0, sl`), +0xf54, +0x14d4 | same operations | 178r.ira or 196r.sched2 (inferred; not separated per place) | open |
+
+T2 and T3 are the order of two SSA names in a comparison: GCC puts the lower version first. Versions of released names are reused, so the order depends on how many names earlier passes released. In ours the `contact` names
+are reused ones (607 or 610) and the sums are new (about 1450). Retail needs the sum's version below the one of `contact`.
+
+Size of 65 against retail, by instruction class: calls and far branches (`bl`) 525 against 528 (-12 bytes, one of them T1), conditional branches 184 against 185 (-2), other instructions 2553 against 2555 (-4),
+padding -2, literal pools +8. Sum -12, which is 7896 against 7908.
+
+### Attempts
+
+| Attempt | Change | Predicted | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal | Exact neighbours of 290 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 57 | baseline, not compiled again | | 7896 | 3028 | 805 | 2832 | 495 of 625 | 258 |
+| 61 | 57 with `else if (polygon) { if (polygon->GetType() == 1)` | 263 neighbours, 75 of 101 pseudos in the right slot. Order nearly right (262), but the loop code changed and moved away from retail | 7816 | 2724 | 1434 | 2472 | 475 of 593 | 262 |
+| 62 | 61 with the edge search as `while (edge < count && !(...)) ++edge;` | no prediction was made | 7788 | 2722 | 1420 | 2473 | 475 of 593 | not comparable, other graph |
+| 63 | 57 with `normal.x == contact.x && normal.y == contact.y` written out | frequency 2 behind the loop, 263 neighbours; T3 open. Wrong: the frequency stays 4 | 7888 | 3022 | 825 | 2823 | 491 of 625 | not comparable, other latch |
+| 64 | 57 with `toBody = bodyPosition - segment.p1` and `ray = segment.p2 - segment.p1` computed before the test of bit 6 | T4 gone, block order unchanged. Right | 7896 | 3034 | 793 | 2844 | 499 of 626 | 258 |
+| 65 | 64 with `else if (b2PolygonShape* shape = getPolygonShape(polygon))`, a helper that returns the cast pointer or 0 | frequency 6 behind the loop, 266 neighbours, 80 pseudos right. Right except for the rounding of blocks 263 and 281 (2, not 1) | 7896 | 3054 | 767 | 2855 | 502 of 636 | 263 |
+| 66 | 65 with the edge search in a function `findEdge(shape, contact)` | not inlined early, so frequency 5, 265 neighbours, T3 perhaps gone. Wrong: it is inlined in the first round, the order stays that of 65 and T2 comes back | 7896 | 3053 | 768 | 2854 | 502 of 636 | 263 |
+
+The neighbour counts use the exact block pairing of the walk, which corrects some places of the older retail order. They must not be compared with the counts of older sections.
+
+### Findings
+
+- T4 is explained by the source form of 64: the two differences are formed from the stored vectors before the test and moved into the arm by the compiler. The names are inferred.
+- `getPolygonShape` is inferred. It is supported by two independent effects, the block order behind the loop and the operand order of T2, but T2 also reacts to unrelated changes (66).
+- Blocks 263 and 281 (`|= 0x80`, `edge + 2`) and 255 stand in the wrong place in 65, because their frequency is 2. It must round to 1, so the code behind the loop needs slightly less than the present 6.
+- Model on 65, not compiled: a call estimate (69.83 percent) at `vehicle->collisionMeshData`, or 29 percent on 46 to 48, or 71 percent on 48 to 49, gives 90 of 105 pseudos in the right slot instead of 80 with the same order. 46 to 48 at 29,
+  65 to 66 at 71, 93 to 237 at 29 and 104 to 105 at 29 percent together, with blocks 262, 263, 280 and 281 at 1, give 93 and 267 neighbours. No natural source is known for any of them.
+- T1 needs the edge between blocks 93 and 94 at a frequency of 10 or more (7 in 57), by the copy rules of bbro (inferred).
+
+### Next step
+
+Start from 65. First find a natural form that lowers the reused `contact` names or raises their version (T3), judged in 034t.copyprop1. Then look for the estimate at the loop head (46 to 48) that corrects slots 32, 52, 88 and 92.
+
+## Update 2026-12-26 (r48-w5): the loop head, attempts 55 to 60, parked (older)
 
 Total attempts: 60. **The saved source is still attempt 52.** All six allowed attempts were used and none matches. No new form beats 52 in its totals, but the new base
 explains more with less: attempt 57 has 10 `trace` calls where 52 has 31, and stands in
