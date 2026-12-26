@@ -2898,9 +2898,10 @@ static inline BroadPhasePairs* managedPairs()
 // an object and its carrier. Two game objects collide when their height ranges overlap. An
 // object against static geometry is answered by a broad phase pair, which is created and
 // queued here the first time the two shapes meet.
-// Not matched: the body has retail's size and calls but other bytes. It is an uncredited open extra
-// of the unit, because it is the key function whose vtable retail keeps between those of
-// DestructionListener and ContactListener.
+// Key function of ContactFilter: retail keeps its vtable between those of DestructionListener and ContactListener.
+// ShouldCollide and its helpers hold statements that leave no code and are probably not the original source; see
+// docs/matches/ContactFilterShouldCollide-research.md.
+
 // Inferred helper. Each arrangement has its own copy, which GCC inlines after the branch estimates. The null test
 // leaves no code; it is inferred only from the place that retail's failing block takes.
 template <int Side> struct PairTest {
