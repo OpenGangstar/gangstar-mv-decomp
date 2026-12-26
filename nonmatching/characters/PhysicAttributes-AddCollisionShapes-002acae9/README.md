@@ -2326,3 +2326,91 @@ Next visit:
 - The menu of K (the flow through the `break`, also the frequency of the creation) with A at 64.8: 1.46 (nested), 2.92 (joined), 16.2 (two `continue`), 32.4 (joined with `continue`). The sums ask for 4.1 to 7.6 with H at 166 or less, or 4.1 to 6.7 with H at 176 and b15 below 60 (not reachable: b15 is 0.72 of the arm). So the missing piece is one of: a loop exit test that is reached by 91 to 149 (the scan entry and nothing else), or a mean pass of the neighbour tests of 0.76 or more with K at 4.1 or more. Both were open before this round; what is new is that the sums are now confirmed at H 176 and 253 and at T 34 to 85, so the fault is not in the sums.
 - Rule 5 is a tool that was not enumerated for the other loops of the function: a `continue` in a block that also leaves a loop removes the exit estimate of that block and leaves the share of the other exits as it is (the number of exits still counts it). `build/r68/scans.py` has it for the scan (`cont1`, `cont2`); the corner search (`if (index != vertex) continue; break;`: the search loop falls from 2.64 T to about 2.2 T) and the loop that stores the body were not calculated against the push order of loop 1 (`psim.py r106 6=.. 7=..`). Neither spelling is natural, so this is a last resort.
 - For the names on form 106 nothing was found: every 72 percent spelling of the arms leaves the release stack of `dce1` as it is (they differ only in names made before the profile pass, which keeps the order), and a bool PHI adds three names in front.
+
+## Round 70 (r70-w1): the arm of edge 1 as a literal exit of the edge loop
+
+Lead of the coordinator: retail's `b 0x6ec` at 0x466 (arm of edge 1, neighbour is a cliff) is not a threaded `continue` but a literal `goto` to a label behind the edge loop. Scripts of this round are in `build/r70` (not committed): `all.py` (the graph of `build/r69/model.py` with the scan as a black box of entry S, pass share a and loop-entry share P; options for both neighbour tests, the last tests and the loop form; the six sums of `build/r69/sums.py`).
+
+### (1) and (2) Calculated before any compile (`python build/r70/all.py`)
+
+Rule that decides the lead: `predict_loops` divides the 9 percent by the number of exit edges of the loop. With the arm of edge 1 leaving the loop the edge loop has three exit edges (head test, arm 1, the test in front of the creation), so each has 3 percent, the head test included. E is then 0.03 x (H / 0.97 + H / 2 + X), X the block of the last test, not 0.0471 H + K: the head's share falls from 8.29 to 4.64 and the new exit adds only 2.25.
+
+| form | exits | pass | H | head | arms | into the scan from arm 0, arm 1 | E | T | L | A | C | creation | flow out other than the head | fails |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 106 (joined), `continue` in both arms | 2 | 0.72 | 176.0 | 184.3 | 88, 88 | 63, 63 | 11.21 | 39.0 | 54.2 | 64.9 | 32.4 | 2.92 | 2.92 | `second.Y`, `width` |
+| 106 with `goto nextTriangle` in arm 1 | 3 | 0.845 | 149.9 | 154.6 | 75, 75 | 54, 73 | 8.83 | 30.7 | 42.7 | 64.9 | 32.4 | 1.95 | 4.20 | `second.Y`, `width` |
+| 100 (nested), `continue` in both arms | 2 | 0.72 | 176.0 | 184.3 | 88, 88 | 63, 63 | 9.75 | 33.9 | 47.1 | 64.9 | 32.4 | 1.46 | 1.46 | `second.Y`, `width` |
+| 100 with `goto nextTriangle` in arm 1 | 3 | 0.845 | 149.9 | 154.6 | 75, 75 | 54, 73 | 7.86 | 27.3 | 38.0 | 64.9 | 32.4 | 0.97 | 3.22 | `second.Y`, `normal`, `width` |
+
+- H 150 and the mean pass 0.845 are as the coordinator's rough calculation said, and b15 (54) is below 60. But round 69's requirement "K 4.1 to 7.6" was written for E = 0.0471 H + K; what retail needs is T at 40 or more (E at 11.5 or more), and with three exits E is 8.83 or 7.86. Round 69's table has this row already ("direct, exit, switch, joined": H 150, E 8.8, T 30.7).
+- `goto nextEdge` in the arm of edge 0 in place of `continue`: the same two edges; the block loses the "continue" line, which is neutral, and it is no exit, so every number is that of the `continue` row (rows `nb0=goto` of `all.py` are equal to `nb0=cont` to the last digit).
+- `goto nextEdge` in the arm of edge 1 (no exit): the same as `continue`.
+- The `break` behind the creation as `goto nextTriangle`: the same exit edge (the creation is outside the loop either way); no row changes.
+- The scan's exit as a `goto` out of the edge loop is excluded by the listing: 0x3f6 falls into 0x3f8, the block that counts `edge`.
+- The edge loop as `do ... while (++edge < 2)` with the exit in arm 1 (latch test 86 to 14): E 24.6, T 85.6; the corner code doubles above T 79.
+- All natural scans of round 68 (S 121.1, 126.7, 130.0, 132.6, 136.0, and 164.7 and 177.0 of form 108's inner loop) times the two spellings of arm 0, three of arm 1, joined or nested last tests, `for` or `do`: 168 rows, **none meets the six sums**. A is 0.50 to 0.512 of S in every row (61.2 to 68.0 for S up to 136), so `width` fails wherever S is natural and below 137. With the exit in arm 1 the best rows are S 126.7 to 136.0 joined: two fail (`second.Y`, `width`), as form 106. The only rows with one failure have S 164.7 or 177.0: form 108's scan with the exit in arm 1, joined, `for`: H 209.5, E 12.28, T 42.7, A 88.5, C 44.3; only slots 112 and 116 fail (8 against 9; T at 43.2 or C below 40 would hold). Form 108 itself was far off (1,920 bytes), and the sums were fitted at S 126.7, so this row is a pointer, not a prediction.
+- Block order and the count of the edge loop: not calculable from the model alone; read from the dumps of form 112 (below).
+
+So by the model the lead does not give retail's frequencies: T falls (30.7) where it must rise (40). What the model cannot say is (3), the names: with a literal exit `vrp1` has no `continue` of edge 1 to thread through the latch and the head, so it makes fewer copies and PHIs, and form 106 needs exactly one or two names fewer in front. That is the reason to compile it.
+
+### Prediction for form 112 (written before the compile)
+
+Form 112 is form 106 with one change: in the arm of `case 1` the statement behind the neighbour test is `goto nextTriangle;` in place of `continue;`, and the label `nextTriangle:;` stands directly behind the edge loop, at the end of the triangle loop's body (source `build/r70/body112.txt`). Inferred.
+Profile: the block of arm 1 has "loop exit heuristics 3.0%" as first match (the "not equal" line ignored); the head test and the flag's test have 3.0 percent as well; arm 0 keeps 28 percent with "continue 50%". The loop head keeps its preheader with `PHI <0, 0>` (the two entries from the body test are untouched), so the count stays unknown. Blocks: scan entry 127, edge loop body 150, head 155, arms 75 and 75, **edge loop entry 9 (8.83), triangle block 31 (30.7)**, latch of the triangle loop 43, 15 and 13 behind the facing test, search loop 108 and 81, 65 at the quarter turn, 32 behind the length test, creation 2.
+Code: by the sums the same verdicts as form 106 (`this` 37 against 34, copy of `m_infos` 28 against 25, slots 112 and 116 at 7 against 7, `second.Y` spilled, `width` in sl). PRE makes the PHIs of `first` at an entry of 9 (round 65); 8.83 is below every entry seen so far, so this is a risk. Names: not calculable; if the literal exit removes one or two of the names in front (the copies of the threaded `continue`), `first.Y` gets a high PHI and `first.X` 10 or 5, and the triangle loop has retail's registers; then far fewer bytes differ than in form 106 (1,061). If the list moves by more, the form says nothing about the frequencies.
+
+### Form 112 (attempt 112)
+
+Form 112: 1,876 bytes (retail 1,884), 1,093 different, 548 of 835 lines equal (dumps deleted; source `build/r70/body112.txt`, `build/r41/r112.cpp`).
+
+- Profile, as predicted to the number: the block of arm 1 has "loop exit heuristics 3.0%" as first match and "opcode values nonequal" ignored; arm 0 keeps 28 percent with "continue 50%"; the head test, the flag's test and arm 1 have 3.0 percent each. Scan entry 127, edge loop body 150, head 155, arms 75 and 75, **edge loop entry 9, triangle block 31**, latch 43, 15 and 13 behind the facing test, search loop 108 and 81, 65 at the quarter turn, 32, creation 2. The loop head keeps `edge_198 = PHI <0(17), 0(15)>`: the count stays unknown.
+- **PRE does not make the PHIs of `first`** (the risk the prediction named; no "Found partial redundancy" for `first.Y`, `first.X`, `first.Z`). Cause, from GCC 4.4's `do_regular_insertion`: a partial redundancy is inserted only if an edge on which the value is available is optimised for speed, that is has a frequency of 10 or more of 10,000. The value is available on the entry edge of the edge loop. With the literal exit nothing of the edge loop is threaded, so the frequencies at PRE are consistent and the entry is the head less the latch, 150 - 0.968 x 146 = 9. In forms 100, 101 and 106 the same edge has 27 or 28 only because `vrp1` and `dom1` thread the `continue` of arm 1 out of the loop without lowering the head (the "preheader = E + 0.096 H" of round 69 is exactly that flow; round 65's "the limit of E does not hold" is true only for the threaded forms). Retail has the PHIs: 0x404 to 0x410 reloads `first.X`, `first.Y`, `first.Z` behind the count of `edge`, which is PRE's insertion on the latch edge.
+  **So a literal exit in arm 1 needs an edge loop entry of 9.5 or more by its own exits**, 0.03 x (H / 0.97 + H / 2 + X): with the joined tests that is a scan entry of 137 or more, with nested tests 153 or more. No natural scan of round 68 has it (136.0 gives 9.43).
+- The code without the PHIs: each arm loads `first` itself, the block at 0x404 (reload and the copy of the `switch` test) does not exist, `bne` at the count of `edge` goes back to the head, and the latch of the triangle loop and the return follow the count of `edge` directly (ours 0x3fe to 0x41e; retail has them at 0x6ec). `build/r41/bbro_zero.py` reproduces form 112's order (45 of 45 blocks): trace 3 ends with the count of `edge` (146), and the latch (43) and the return (7) are its next two traces. The frame differs from 0xc on.
+- (3) The names: the free list at PRE is the same as form 106's. The chain of the index table takes the same eleven names (91, 435, 434, 73, 431, 530, 528, 526, 524, 522, 529), and the names that follow are 527, 525, 523, 521, 10, 5, which the scan's record address takes in form 112 and `first.Y`, `first.X`, `first.Z` take in form 106. **A literal exit does not move the names**: the PHIs that `vrp1` makes for the threaded `continue` of arm 1 are not among the names in front. Form 106 would still have one name too many.
+
+So the lead is refuted by a compile on both counts: the exit lowers the entry of the edge loop below PRE's limit, and it leaves the names as they are. The same form on form 100 (nested, E 7.86) and with `goto nextEdge` in arm 0 was not compiled: both have an entry below 9.5 by calculation, and `goto nextEdge` changes no edge.
+
+### Corrections to the sums, found while checking them against `ira.txt` of forms 100 and 106
+
+`build/r69/sums.py` has two wrong terms; `build/r70/all.py` and `free70.py` have them corrected.
+
+1. Slots 112 and 116 are r202 against r215 (lines "Slot 23" and "Slot 24": 7 and 7 in form 106, 6 and 7 in form 100), that is 2 + u(L) against 1 + u(T) + u(C), as rounds 65 to 67 wrote. `sums.py` used r141 (3 + u(L)), which is slot 15.
+2. `this` (r222) has 37 in form 106, not 38: its last reference stands in the creation block (one unit), not in the head of the store loop.
+3. `second.Y` also holds when C is below 30 (round 65, confirmed by form 101); `sums.py` has only 2 u(T) + u(preheader) >= 10.
+
+With these, at S 126.7 and arms of 88: `this` is 31 + u(T / 2) + u(A) against 16 + 3 u(T) + 24, so **from T 40 on `this` loses slot 48 unless A is 70 or more or the arms are below 80**; and slots 112 and 116 need T at 43.2 or more once T counts 4 (or C below 30). Rows that round 69 counted as passing with T 40 to 43 do not pass. In particular form 106 with the unit's empty late call in an `else` arm of the body test (T 42.0) fails `this` and the count slots, and form 106 with the empty call in the arm of 200 alone fails only `second.Y` (T 38.99).
+
+### What the corrected sums leave (`python build/r70/free70.py`, `scans3.py`)
+
+`free70.py` runs the six sums over a free scan entry S for both regimes (arm 1 `continue`: pass 0.72, two exits; arm 1 literal exit: pass 0.845, three exits and the entry at 9.5 or more), joined or nested last tests, the plain body test or the empty call in its `else` arm (q 0.2875 or 0.267), the plain width or the empty call in the arm of 200, and pass shares a = A / S of 0.512, 0.50, 0.4665, 0.28, 0.27, 0.236, 0.187.
+
+- Arm 1 `continue`, joined, no empty call: **S 157.1 to 158.3 with a at 0.50 or 0.4665** and 0.955 of S entering the loop over `i` (H 218 to 220, E 13.8 to 13.9, T 48.0 to 48.4, A 73 to 79, C below 40). Nothing at a 0.512, nothing at any S below 157. This is round 58's window (157.25 to 158.25, found then with the old joint model) from sums that forms 100 to 112 confirmed, so it has two independent derivations. The same S with nested tests needs the empty call in the `else` arm.
+- Arm 1 literal exit: nothing below S 213; windows from S 231 (a 0.27 or 0.28, with the empty call in the arm of 200) and from S 244.7 to 253.4 (a 0.28, joined or nested, no empty call). These are far from every compiled form (the sums were confirmed at S 121 to 136 only; form 93 at S 331 lost `this` to a register, which no sum describes), so they are pointers.
+- `scans3.py` (the enumeration of round 68 with the joined latch of form 108 added as one block with the loop branch estimate): 3,110 scans, **none with S in 157.1 to 158.3**; the nearest are 164.3 and 164.6 (form 108's inner loop with the flag tested in the loop over `i`), where `this`, the copy of `m_infos` and the count slots fail. The inner loop must be left with 17.1 percent per turn (S / 0.0921); 13.75 (form 106), 14.4, 15.45 and 17.87 are what the spellings give, and 17.1 is the six exits of form 85.
+- The rows of `scans3.py` with S 229 to 244 come from a latch written `++b < 12 && found == 0` taken as two exit tests; by round 68's rule 1 that condition is one block (one test with the loop branch estimate), so those rows are not real.
+
+### State at the end of round 70
+
+| form | change against form 106 | bytes | different | lines equal of 835 | kept |
+| --- | --- | --- | --- | --- | --- |
+| 112 | `goto nextTriangle;` in the arm of edge 1 in place of `continue;`, label behind the edge loop | 1,876 | 1,093 | 548 | source `build/r70/body112.txt` |
+
+Form 100 stays the best by bytes (618) and form 106 the base for the frequencies; no new patch. The unit source and the configuration were not changed; no linked run of the unit, because no form matched. Attempts: 1 in this visit (form 112; 5 of the 6 allowed were not used, because every further form of the lead has an entry below PRE's limit by calculation and no natural scan reaches the window), 112 in total. The dumps of form 112 were deleted; `build/r41/r106` and `build/r41/r100` are kept.
+
+Inferred in form 112, marked in the source: `goto nextTriangle;` and its label. The form is rejected, so nothing of it goes into a patch.
+
+Settled in this round:
+
+1. **The arm of edge 1 does not leave the edge loop by a literal `goto` or `break`** in any form with a natural scan: three exit edges give each 3 percent, the entry falls to 8.83 (joined) or 7.86 (nested), and PRE then does not make the PHIs of `first` that retail's 0x404 to 0x410 shows. Retail's `b 0x6ec` at 0x466 is the threaded `continue`.
+2. **PRE's condition, exactly**: the edge on which the value is available must have a frequency of 10 or more at PRE. For the corner values that edge is the entry of the edge loop; the threaded `continue` of arm 1 is what lifts it to 27 in the forms so far.
+3. A literal exit of the edge loop does not change the names that PRE takes.
+4. `goto nextEdge` in place of `continue` in an arm changes no estimate (the "continue" line is neutral and the block is no exit).
+5. The sums of round 69 had two wrong terms (above). Corrected, the one window without any empty call is S 157.1 to 158.3 with a pass share of 0.50 or 0.4665 behind the scan, joined last tests, plain body test and plain width.
+
+Next visit:
+
+- Do not repeat: any literal exit of the edge loop from an arm (form 112), `goto nextEdge` in an arm, form 106 with the empty call in the `else` arm of the body test (fails `this` and the count slots by the corrected sums).
+- The target is now one number with two derivations: a scan entered with 157.1 to 158.3 whose pass share is 0.50 or less, with everything else as form 106. That is an inner loop left with 17.1 percent per turn and a flag tested again behind the loops (or `&& !found` in the outer head). `scans3.py` has no natural spelling for it; what was not enumerated is an inner loop whose exits are not all loop exits of the same loop (a body test that leaves both scan loops at once together with a flag for the equal case), and a scan whose loop over `i` is the `do` form.
+- The names of form 106 are untouched by everything tried in rounds 68 to 70; a scan that reaches the window changes `found`'s three names anyway, so read the list after that.
+- Use `build/r70/free70.py` for sums, not `build/r69/sums.py`.
