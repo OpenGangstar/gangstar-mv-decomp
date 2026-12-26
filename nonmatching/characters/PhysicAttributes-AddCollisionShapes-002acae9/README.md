@@ -1,6 +1,9 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 53, 2026-12-26, 68 attempts in total):** not matched. The main patch still holds form 57, which has the fewest different bytes (230). Two more patches are kept for their structure: form 65 (343 different, 795 of 835 of
+**Current state (round 54, 2026-12-26, 74 attempts in total):** not matched. The main patch holds form 72, which has the fewest different bytes (185, with 806 of 835 instructions of the same shape). `PhysicAttributesAddCollisionShapes-form74.patch` holds form 74, which has retail's block order to the end and
+the most instructions of the same shape (812, with 208 bytes different). Left are `second.Y`, `width`, 0x47e and, in form 74, the slot of `this`. See "Round 54" at the end.
+
+**Earlier state (round 53, 2026-12-26, 68 attempts in total):** not matched. The main patch held form 57, which has the fewest different bytes (230). Two more patches are kept for their structure: form 65 (343 different, 795 of 835 of
 the same shape, retail's slots from 32 to 124) and form 68 (942 different because one block group is displaced, but 0x2c6 and 0x478 right). See "Round 53" at the end.
 
 **Earlier state (round 52, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Round 52 compiled no new form. It calculated the branch estimates that could give the position block its frequency; see "Round 52" at the end.
@@ -811,3 +814,133 @@ Left, besides that:
 Next step, not tried: a spelling of the body test in which no way in is constant, so that `vrp1` threads nothing. Calculate the three conditions above before the compile, then the names with the count described under form 67.
 
 Not done: no linked run of the unit, because no form matched. The effect of these forms on the other functions of the unit was not measured. The source of the unit is unchanged.
+
+## Round 54, 2026-12-26 (r54-w2)
+
+### Calculated before the first compile
+
+The edge loop is entered from the triangle block (39) and needs three things: the ratio 0.24 to 0.26 (slots), its own place (0x478), and at least 10 (PRE). In addition the way from the product test to the `continue` must have at most 50 percent.
+`vrp1` works by these rules, read from the dumps of form 65 (passes 063 and 064) and from the numbers of form 66: if every way into a test is threaded, the original block goes to the destination of the first incoming edge and has the frequency of
+that edge. The new edge of a copy is appended before the old edge is removed, and the last edge then takes the place of the removed one.
+
+| Spelling | Ratio | Ways into the flag test, in order | Entry of the edge loop | Way to `continue` | Result |
+| --- | --- | --- | --- | --- | --- |
+| two nested tests (form 59) | 0.2875 | no flag | in place, 10 to 11 | 50 | slots wrong |
+| joined condition (form 65) | 0.25 | product true (9, `continue`); other two together (11) | copy at the end, 11 | 50 | place wrong |
+| flag set in a nested block (form 66) | 0.25 | no body (3); product false (8); product true (8) | in place, 3 | 50 | too rare for PRE |
+| flag gets the comparison (forms 67, 68) | 0.25 | only the way without a body is constant | in place, 10 | 59.4 | loop end wrong |
+| positive form, `!m_body` or product not above 0, loop inside | 0.25 | product false (8); product true (8); no body (3) | in place, 8 | 50 | too rare for PRE |
+| both height tests and the body in one condition | 0.50 | product true first | copy at the end | 50 | slots wrong |
+| flag test at 39, 29 or 28 percent toward `continue` (call, early return, constant) | 0.305 to 0.36 | as forms 67 and 68 | in place | 46 or less | slots wrong |
+| late helper with its own early return | 0.25 | as form 65 or 66, depending on its returns | as there | as there | wrong |
+| joined condition that sets a named flag, flag tested by itself (form 69) | 0.25 | first test as form 65; second test: the loop (11), then `continue` (10) | in place, 9 to 11 | 50 | all three fit |
+
+In the last row the condition gives two tests in a row. The first is threaded as in form 65. Its copy leads into the second test, whose first way is then the one to the edge loop, so the original block of the second test keeps its place. Whether the
+copy's new edge is threaded in the same pass was not known; if not, 9 remains.
+
+Prediction for form 69 (form 65 with that flag, `deltaX` and `deltaY` in `vertices[3]`, and the velocity from an inline helper that reads `y` first): the table's last row; slots as form 65. Names: the second test adds one released name between
+those of the first test and of `retval.516`, so without the change to `vertices[3]` the PHI of `first.Y` would get a low name. With two names less `first.X` gets the name of the copied first flag (low) and `first.Y` about 538 (high).
+0x2c6 right, because `velocity.x` takes an earlier (high) name than `velocity.y`. Not calculated: 0x47e. `second.Y`, `width` and the last two blocks stay wrong.
+
+### Form 69 and the prediction for form 70
+
+Form 69: 1,888 bytes, 245 different (343 in form 65), 795 of 835 of the same shape. The last row of the table came out in every point: both tests are threaded in the same pass, the entry of the edge loop keeps its place with 11, the way to the
+`continue` has 50 percent, and the loop end is at 0x6ec. The names are 58 and 533, one low and one high. 0x478 is right.
+
+One prediction was only half right. At 0x2c6 the operands are in order, but `y` is loaded behind the first product. The constructor of `vector3df` leaves a label behind it only where it is inlined directly into this function. That label ends the block with
+the two loads. When the constructor stands in a helper that is inlined itself, the label is gone, and the load of `y` moves to its use.
+
+Prediction for form 70 (form 69 with the constructor back in the condition and a helper that returns only the `b2Vec2`): both loads in front of the products, `x` with a high name from the inlined helper, so 0x2c6 to 0x2d4 as retail; frequencies, slots and
+names as form 69.
+
+### Form 70 and the prediction for form 71
+
+Form 70: 1,888 bytes, 213 different, 801 of 835 of the same shape. This is the lowest number of different bytes so far (form 57 had 230). As predicted, 0x2c6 to 0x2fe are exact. The names are 251 and 539. What is left, by cause:
+
+1. The block in front of the edge loop (0x302 to 0x322). Retail computes the offset of the second corner (slot 104) first, then the division, then the offset of `corner` (slot 108). Ours has the reverse order, as every form with the arm of edge 0 first (59 to 70).
+   `lim` moves these values out in the order in which it walks the dominator tree. In form 57 the arm of edge 1 stands first, and this block is exact there, but the reload registers at 0x416 are not. So retail has the arm of edge 0 first in the block order
+   and visits it last in the walk.
+2. `second.Y` and slots 24 and 28 (0x13e to 0x1ca).
+3. 0x47e, `width` and the last two blocks.
+
+For point 1: a block that gets a new immediate dominator becomes the newest child and is visited last. That happens when an empty block in front of it is removed while the dominators are kept. In the arm of edge 0 the reads of `first` are the ones
+that PRE replaces. If `pointB = b2Vec2(first.X, first.Y)` stands first in that arm, its own block (the constructor leaves a label behind it) holds nothing else, is empty after `dceloop1` (093), and is removed directly before `lim` (094).
+
+Prediction for form 71 (form 70 with that statement first in the arm of edge 0): the order of retail in the block at 0x302, and with it the reload registers from 0x32a. Frequencies and the order of the blocks stay. The names should stay, because no statement is added.
+
+### Form 71 and the prediction for form 72
+
+Form 71: 1,884 bytes as in retail, 1,074 different, 743 of 835 of the same shape. The prediction for the block at 0x302 came true: `lim` now moves the offset of the second corner first, then the division, then the offset of `corner`, as in retail.
+The prediction about the names was wrong. The name of `first.X` went from 251 to 423. It is then above the name of `pointA.x` (320), the two no longer share a register, and the scan and the triangle block get other registers.
+
+The cause is counted, not guessed. `copyprop2` (062) releases the names of copies and `vrp1` (064) takes them again, the last released first. In form 70 it releases 74 names, in form 71 it releases 76: with `pointB` first, the subtraction reads `first.X` and `first.Y` through two
+copies of `pointB`. So every name that `vrp1` takes afterwards moves by two places, and the result of the inlined compare gets 423 in place of 251. `dce1` releases it and PRE takes it for `first.X`.
+
+So two copies fewer are needed behind the triangle block. `(corner + 2) % 3` is written twice (third corner, and arm of edge 1). The second one makes exactly two such copies (names 128 and 129, block 27 in 061). With one local variable for it they do not exist.
+
+Prediction for form 72 (form 71 with `const int last = (corner + 2) % 3;` in front of `third`, used in both places): `copyprop2` releases 74 names; the name of `first.X` is about 249 and that of `first.Y` stays above 500, so the registers of form 70 come back; the block at 0x302 stays in
+retail's order. Frequencies and block order do not change. The points `second.Y`, 0x47e, `width` and the last two blocks stay open.
+
+### Form 72 and the prediction for form 73
+
+Form 72: 1,888 bytes, 185 different, 806 of 835 of the same shape: the best form so far. The prediction came out in full. `copyprop2` releases 74 names, the names of `first.X` and `first.Y` are 249 and 537, the registers of form 70 are back, and 0x302 to 0x322 and
+0x32a to 0x41c are as in retail. Left are `second.Y` (slot 24 and 28 exchanged), 0x47e with 0x4b6, 0x4e6, `width`, and the last two blocks. The two extra bytes are the literal pool's padding.
+
+`second.Y` again, from the replay of the pushes: the threshold is met by one conflict less for `second.Y`, but also by one less for `edge1.Y` (19 when it is pushed, 18 needed) together with the others. Then `edge2.Z` (21) is pushed in front of `second.Y`, which has 26 left. `width` needs one less too.
+All conflicts that these have in common have a slot or a register in retail, so there is still no source for it.
+
+The last two blocks need the block behind the scan at 63.4 or less. Now it is 64.8, the sum of the ways out of the loop over `i`. In form 59 the flag was tested again behind the loop. That test is 50 percent of the scan's entry (126.7), which is 63.35, and the store of the body had 0.4997.
+Forms 63 to 65 replaced it with `goto nextEdge` only to give the block that counts `i` its frequency, and form 65 found that the unused label does that by itself.
+
+Prediction for form 73 (form 72 with `found` in front of the loop over `i`, `break` in the loop and `if (found) continue;` behind it, as in form 57): the block that stores the body gets 0 and the last two blocks change places as in retail; the block that counts `i` keeps 1,313. `found` leaves one name more for PRE
+(form 64). In form 72 there is room for exactly one: the names would be 80 and 539, one low and one high. With two more they would be wrong. `second.Y`, `width` and 0x47e stay.
+
+### Form 73 and the prediction for form 74
+
+Form 73: 1,880 bytes, 995 different, 649 of the same shape. The frequencies came out as predicted: the block behind the scan has 63, the block that stores the body 0, the block that counts `i` 1,313. The names did not. `found` in front of the loop with a second test
+behind it leaves three PHIs that `phicprop1` (076) releases, not one. PRE takes 418, 251 (X), 322, 60 (Y), 82, 252, so both PHIs are low. With three names less released they would be 82 and 541, with four less 252 and 539. Both fit.
+
+The function computes `pointA / 100` again for the position of the body and `pointB - pointA` again for `vertices[2]`, although `position`, `deltaX` and `deltaY` hold them. FRE turns the four into copies and `dce2` (079) releases their names before PRE (143 to 226 in the list of 079).
+
+Prediction for form 74 (form 73 with `position` for the body and `deltaX`, `deltaY` in `vertices[2]`): four names less, or three if the read of `position` leaves a copy; the PHIs are one low and one high; registers and slots of form 72; the last two blocks in retail's order. `second.Y`, `width` and 0x47e stay.
+
+### Form 74 and the state at the end of round 54
+
+Form 74: 1,888 bytes, 208 different, 812 of 835 of the same shape. The names came out as predicted (244 and 531) and the last two blocks are in retail's order. One prediction failed: slots 48, 52 and 56 are rotated. `this` has 56 and needs 48.
+That accounts for most of the bytes that form 74 has more than form 72. A smaller part is r5 and r6 exchanged from 0x4a0 to 0x6a8.
+
+| Form | Change | Size | Different | Same shape (of 835) |
+|---|---|---|---|---|
+| 69 | form 65 with the joined body test as a flag set in the block; `deltaX` and `deltaY` in `vertices[3]` | 1,888 | 245 | 795 |
+| 70 | form 69 with the velocity read by value through a small function | 1,888 | 213 | 801 |
+| 71 | form 70 with `pointB` first in the arm of edge 0 | 1,884 | 1,074 | 743 |
+| 72 | form 71 with one local for `(corner + 2) % 3` | 1,888 | **185** | 806 |
+| 73 | form 72 with `found` in front of the loop over `i`, tested again behind it | 1,880 | 995 | 649 |
+| 74 | form 73 with `position`, `deltaX` and `deltaY` used again | 1,888 | 208 | **812** |
+
+The main patch now holds form 72 (it held form 57, which is in the history of this file). `PhysicAttributesAddCollisionShapes-form74.patch` holds form 74.
+
+**Solved in this round:** the body test, the entry of the edge loop, the block at 0x302 with the reloads behind it, 0x478 and, in form 74, the last two blocks.
+
+**What is left:**
+
+1. **`second.Y`** (0x13e to 0x1ca, slots 24 and 28; both forms). Pseudo 160 has cost 96 and 27 conflicts when it is pushed; it needs 26. The conflicts, by name: `this`, the GOT, the addresses of `first`, `second`, `third` and `direction`, `corner`, `triangle`, the index table, the position table, the two vertex
+   addresses, `second.X`, `second.Z`, `third.X`, `third.Y`, `third.Z`, `edge1.Z`, and ten temporaries of the third vertex. Retail's listing has each of them, instruction for instruction, so none was found that is not alive in retail. A frequency of 40 for the triangle block would solve it as well (cost 128), but the slot model
+   allows no such setting. There is a second way: the subtraction for `third.Y - second.Y` (335) is pushed with 19 left and priority 2. With 18 it would wait, `first.Z - second.Z` (333) would go first, and `second.Y` would have 26. That is a calculation from the push order, not tested with a form.
+2. **`width`** (retail r4, moved to sl only at 0x528; both forms). 31 conflicts, needs 30. It shares only `this`, the GOT and the four addresses with `second.Y`. One long-lived value less would solve both, but retail has a slot or register for all six.
+3. **0x47e**: retail loads `direction.X` into r3 and `direction.Y` into r2. In both forms `direction.X` is a potential spill and is pushed in front of the negated Y.
+4. **Slot of `this`** (form 74 only). The sums of the slots are 37 for `second` and `third` and 36 for `this`; the order needs at least 37 for `this` (form 72 has 37 and the right order). The block behind the scan that reads `m_infoCount` has 59 there and counts 5; from 60 on it counts 6.
+   At the same time the block after it has to stay at 63.4 or less for the last two blocks. Form 72 has 65 for both, form 74 has 59 and 63.
+
+**Next step:** a spelling of the scan that gives 60 or more to the loop's exit and 63.4 or less to the block behind it joins forms 72 and 74. By this count it leaves points 1 to 3. Calculate it with the profile solver first.
+
+**Compiler findings.** These come from the dumps, not from a match:
+
+- `vrp1` (064) takes the names that `copyprop2` (062) released, the last one first. Each copy that a source change adds or removes behind the triangle block moves all later names by one. `vr.py`-style counts of 061, 063 and 064 predicted the names of form 72 exactly.
+- `lim` moves invariants out of a loop in the order of the dominator walk. An arm whose first block becomes empty after `dceloop1` is visited last. This explains retail's order at 0x302 with the arm of edge 0 first (forms 71 to 74).
+- When all ways into a test are threaded, the original block goes to the destination of the first edge and keeps that edge's frequency.
+
+**Inferred source in the patches,** all marked there except the last two: the static `s_cliffEdgeCount`, the local `index` in the corner search, the flag for the body test, `bodyVelocity`, and the unused labels `nextBody:` and `nextInfo:`. The place of `pointB` in the arm of edge 0 and the local `last` were chosen for the compiler's
+order and names as well.
+
+Not done: no linked run of the unit, because no form matched. The effect of these forms on the other functions of the unit was not measured. The source of the unit is unchanged. Attempts: 6 in this round, 74 in total.

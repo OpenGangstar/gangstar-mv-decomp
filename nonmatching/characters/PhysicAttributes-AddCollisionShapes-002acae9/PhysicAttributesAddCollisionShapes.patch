@@ -1,8 +1,8 @@
 diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
-index 5f86cbd7..7671dfdd 100644
+index d448513a..c958c62d 100644
 --- a/src/game/world/PhysicAttributes.cpp
 +++ b/src/game/world/PhysicAttributes.cpp
-@@ -693,6 +693,36 @@ struct b2XForm {
+@@ -695,6 +695,36 @@ struct b2XForm {
      b2Mat22 R;
  };
  
@@ -39,7 +39,7 @@ index 5f86cbd7..7671dfdd 100644
  struct b2Joint;
  struct b2ContactResult;
  
-@@ -716,6 +746,7 @@ public:
+@@ -718,6 +748,7 @@ public:
      const b2XForm& GetXForm() const { return xf; }
      const b2Vec2& GetPosition() const { return xf.position; }
      b2Vec2 GetLinearVelocity() const { return linearVelocity; }
@@ -47,7 +47,7 @@ index 5f86cbd7..7671dfdd 100644
      void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
      b2Shape* GetShapeList() const { return shapeList; }
      float GetMass() const { return mass; }
-@@ -737,6 +768,41 @@ struct b2FilterData {
+@@ -739,6 +770,41 @@ struct b2FilterData {
      short groupIndex;
  };
  
@@ -89,7 +89,7 @@ index 5f86cbd7..7671dfdd 100644
  class b2Shape {
  public:
      virtual bool TestPoint(const b2XForm& xf, const b2Vec2& p) const;
-@@ -801,6 +867,7 @@ class b2World {
+@@ -803,6 +869,7 @@ class b2World {
  public:
      b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
      ~b2World();
@@ -97,7 +97,7 @@ index 5f86cbd7..7671dfdd 100644
      void SetContactListener(b2ContactListener* listener);
      void SetContactFilter(b2ContactFilter* filter);
      void SetDestructionListener(b2DestructionListener* listener);
-@@ -1319,6 +1386,8 @@ private:
+@@ -1321,6 +1388,8 @@ private:
  // Body user data of a static collision polygon: a slope marker (999999 when the polygon is
  // a flat ground piece), the four corner heights and the batch segment it came from.
  struct Box2DUserInfo {
@@ -106,7 +106,7 @@ index 5f86cbd7..7671dfdd 100644
      ~Box2DUserInfo();
      static void Free(void* pointer);
      static void operator delete(void* pointer) { Free(pointer); }
-@@ -1767,7 +1836,7 @@ public:
+@@ -1769,7 +1838,7 @@ public:
      static void UpdateManagedBroadPhase();
      static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
      void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
@@ -115,7 +115,7 @@ index 5f86cbd7..7671dfdd 100644
      AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
                                  int* index);
      static void CleanWorld();
-@@ -4327,6 +4396,158 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
+@@ -4448,6 +4517,161 @@ void PhysicAttributes::SetHeightAttributes(const vector3df& position, PhysicInfo
      }
  }
  
@@ -129,31 +129,16 @@ index 5f86cbd7..7671dfdd 100644
 +    return packedVertex(region, static_cast<unsigned int>(surface) + corner);
 +}
 +
-+// Reads edge `edge` of a cliff triangle; false when the triangle behind it is part of a cliff too.
-+// The helper and its name are inferred, and so is which parameters are references (`face` is, `corner` is not).
-+static inline bool getCliffEdge(const int& edge, const vector3df& first, const vector3df& second,
-+                                const vector3df& third, int corner, const unsigned short& face,
-+                                vector3df& direction, b2Vec2& pointA, b2Vec2& pointB)
++// Inferred: the number of cliff edges at a vertex as a variable that is never written. GCC knows its value only
++// after the branch estimates, which gives retail's frequencies in the edge loop.
++static int s_cliffEdgeCount = 2;
++
++// Inferred: the velocity of a body by value. Read through this function, x stands behind the normal in the first product,
++// as in retail (GCC puts the value that it numbered first in front).
++static inline b2Vec2 bodyVelocity(const b2Body& body)
 +{
-+    switch (edge) {
-+    case 1:
-+        direction = third - first;
-+        pointA = b2Vec2(first.X, first.Y);
-+        pointB = b2Vec2(third.X, third.Y);
-+        if (PhysicAttributes::MATERIAL_TYPE_CLIFF
-+            == static_cast<unsigned int>(PhysicAttributes::s_neighbors[PhysicAttributes::MATERIAL_TYPE_CLIFF][(corner + 2) % 3][face]) >> 13)
-+            return false;
-+        break;
-+    default:
-+        direction = first - second;
-+        pointA = b2Vec2(second.X, second.Y);
-+        pointB = b2Vec2(first.X, first.Y);
-+        if (PhysicAttributes::MATERIAL_TYPE_CLIFF
-+            == static_cast<unsigned int>(PhysicAttributes::s_neighbors[PhysicAttributes::MATERIAL_TYPE_CLIFF][corner][face]) >> 13)
-+            return false;
-+        break;
-+    }
-+    return true;
++    const b2Vec2 velocity = body.GetLinearVelocity();
++    return b2Vec2(velocity.x, velocity.y);
 +}
 +
 +// Adds a wall polygon for the cliff edges that meet in `vertex` and face the body of `slot`.
@@ -181,29 +166,46 @@ index 5f86cbd7..7671dfdd 100644
 +
 +        first = cornerPosition(MATERIAL_TYPE_CLIFF, triangle, corner);
 +        second = packedVertex(MATERIAL_TYPE_CLIFF, (corner + 1) % 3 + triangle);
-+        third = packedVertex(MATERIAL_TYPE_CLIFF, (corner + 2) % 3 + triangle);
++        const int last = (corner + 2) % 3;
++        third = packedVertex(MATERIAL_TYPE_CLIFF, last + triangle);
 +        const vector3df edge1 = first - second;
 +        const vector3df edge2 = third - second;
 +        const vector3df normal = edge2.crossProduct(edge1).normalize();
 +        if (normal.dotProduct(m_infos[slot].lastPosition - first) < 0.0f)
 +            continue;
-+        if (m_body) {
-+            const b2Vec2 velocity = m_body->GetLinearVelocity();
-+            // Inferred: read into a local first, so that x is loaded before y as in retail.
-+            const float velocityY = velocity.y;
-+            if (normal.dotProduct(vector3df(velocity.x, velocityY, 0.0f)) > 0.0f)
-+                continue;
-+        }
++        // Inferred: the joined condition sets a flag that is tested afterwards. GCC tests it at 50 percent, which gives
++        // retail's stack slots, and keeps the entry of the edge loop in its place; two nested tests do not.
++        bool movesAway = false;
++        if (m_body && normal.dotProduct(vector3df(bodyVelocity(*m_body).x, bodyVelocity(*m_body).y, 0.0f)) > 0.0f)
++            movesAway = true;
++        if (movesAway)
++            continue;
 +
 +        const unsigned short face = triangle / 3;
-+        for (int edge = 0; edge < 2; ++edge) {
-+            if (!getCliffEdge(edge, first, second, third, corner, face, direction, pointA, pointB))
-+                continue;
++        for (int edge = 0; edge < s_cliffEdgeCount; ++edge) {
++            switch (edge) {
++            default:
++                pointB = b2Vec2(first.X, first.Y);
++                direction = first - second;
++                pointA = b2Vec2(second.X, second.Y);
++                if (MATERIAL_TYPE_CLIFF
++                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][corner][face]) >> 13)
++                    continue;
++                break;
++            case 1:
++                direction = third - first;
++                pointA = b2Vec2(first.X, first.Y);
++                pointB = b2Vec2(third.X, third.Y);
++                if (MATERIAL_TYPE_CLIFF
++                    == static_cast<unsigned int>(s_neighbors[MATERIAL_TYPE_CLIFF][last][face]) >> 13)
++                    continue;
++                break;
++            }
 +
 +            const b2Vec2 position(pointA.x / 100.0f, pointA.y / 100.0f);
-+            bool found = false;
 +            for (int i = 0; i < m_infoCount; ++i) {
 +                const PhysicInfo* const info = &m_infos[i];
++                bool found = false;
 +                int b = 0;
 +                do {
 +                    const b2Body* body = info->bodies[b];
@@ -219,10 +221,10 @@ index 5f86cbd7..7671dfdd 100644
 +                nextBody:;
 +                } while (++b < 12);
 +                if (found)
-+                    break;
++                    goto nextEdge;
++            // Inferred and steering: an unused label. It keeps the block that counts `i` apart, with its own frequency.
++            nextInfo:;
 +            }
-+            if (found)
-+                continue;
 +
 +            {
 +            PhysicInfo* const infos = m_infos;
@@ -249,7 +251,7 @@ index 5f86cbd7..7671dfdd 100644
 +                    shape.vertices[1].y = width * -direction.Y / 100.0f;
 +                    shape.vertices[2].Set(((pointB.x - pointA.x) - width * direction.X) / 100.0f,
 +                                               ((pointB.y - pointA.y) - width * direction.Y) / 100.0f);
-+                    shape.vertices[3].Set((pointB.x - pointA.x) / 100.0f, (pointB.y - pointA.y) / 100.0f);
++                    shape.vertices[3].Set(deltaX / 100.0f, deltaY / 100.0f);
 +                    shape.vertexCount = 4;
 +                    shape.density = 1.0f;
 +                    shape.filter.categoryBits = 0;
@@ -267,6 +269,7 @@ index 5f86cbd7..7671dfdd 100644
 +                }
 +            }
 +            }
++        nextEdge:;
 +        }
 +    }
 +}
