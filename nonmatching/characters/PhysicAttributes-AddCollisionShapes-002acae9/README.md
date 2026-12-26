@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 51, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Forms 59 to 62 explain the block order, the edge loop registers and slots 92 to 108, but have more different bytes. See "Round 51" at the end.
+**Current state (round 52, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Round 52 compiled no new form. It calculated the branch estimates that could give the position block its frequency; see "Round 52" at the end.
+
+**Earlier state (round 51, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Forms 59 to 62 explain the block order, the edge loop registers and slots 92 to 108, but have more different bytes. See "Round 51" at the end.
 
 **Earlier state (round 49, 2026-12-26, 58 attempts in total):** the patch holds form 57, 1,888 bytes against 1,884 with 230 different, 812 instructions of retail's shape out of 835 and retail's block order. The scan registers and the corner and
 `first.Z` registers are now right. See "Round 49" at the end.
@@ -641,3 +643,61 @@ and `pointA.y` then share the wrong registers and slots.
 
 Look first for a source of the 0.76, or for another block layout that gives a position block of 190 to 199 with the tests in the function itself. Then correct the names, starting from form 60 (two too many). After that the
 order of `direction.X` and `direction.Y` at 0x47e and the constant at slot 60 remain. The static variable of forms 59 and 60 and the helpers of forms 61 and 62 are inferred. Do not compile the forms 52 to 62 again.
+
+## Round 52, 2026-12-26 (r52-w3): no attempt (62 in total); parked
+
+Form 57 was rebuilt first on the base that holds the matched `ShouldCollide` and `UpdateManagedBroadPhase`. The patch applies cleanly and this function is unchanged: 1,888 bytes, 230 different, 812 of 835 instructions of the same
+shape. What changed is the neighbour that reacts: `GetRandomDestination` now differs from retail in 4 bytes, and `UpdateDynamicCollisions` no longer differs. Without the patch neither does. Measured on the object
+file, not linked. No match, no credit.
+
+Everything below is calculated from the kept dumps of forms 57, 59, 60, 61 and 62, with the slot model of round 51 and the block order simulator. Nothing of it was compiled.
+
+### The tests that lead into the position block
+
+There are two arms, each with one test, `neighbour >> 13 == MATERIAL_TYPE_CLIFF`. Both sides are values read at run time, so there is no pointer test and no comparison with a constant. The only other test is that of the flag or helper result.
+
+| Place of the test | Heuristics | Passes |
+| --- | --- | --- |
+| in the function, `continue` in the arm (form 59) | not equal 72, continue 50 | 72% |
+| in the function, flag set in the arm (form 60) | not equal 72 | 72% |
+| in the late helper, `return false` (forms 57, 61, 62) | not equal 72, early return 61 | 80% |
+| in the late helper, early return on both edges | not equal 72, early return cancels | 72% (expected, not seen in a dump) |
+| result of the flag or helper | none or continue | 50% |
+
+Other combinations inside 74 to 78 percent exist only on paper: 61 with 67 (constant return) is 76, but it needs a test without the "not equal" estimate and a returned constant other than 0 and 1; 85 against an early return is 78, but it needs a pointer test.
+
+### What the slot model says about them
+
+- **One arm at 72 and the other at 80 percent** satisfies every slot with a header of 251 to 253 and a block of 63 behind the scan, if the offsets are older than the parts of the normal. 72/72 leaves `this` at 50 against 52 for the address of
+  `third`; 80/80 leaves the edge counter at 101 against 101 or 102 for `pointA.x`.
+- **A switch with a third, empty way** (`case 0`, `case 1`, no default) has a mean of 74 to 81 percent, but the arms then have only a third of the header. The slots 40/44 and 76/80 are wrong for every estimate. Ruled out.
+- **Unequal arms** (an `if (edge == 1)` at 28 percent, or 33, 39, 61, 72) violate the order for every header from 140 to 329. The two arms have 50 percent each.
+- **The test directly in the loop** (form 59) satisfies every slot only for a header of 194 to 198 with a block of 63 behind the scan, that is about 142 at the entry of the scan. The present scan gives 127. Form 59 therefore misses
+  slot 48 (`this` 36 against 37) and slots 112/116 (6 against 7) by one unit each. The spellings of the scan calculated so far give 121, 126, 127, 133, 134, 139, 146 and 151. 139 would leave only 112/116 wrong, but needs 4.5 percent on one exit
+  of the inner loop and 3 percent on the other, which GCC does not do: it divides the estimate by the number of exits.
+- **Block order does not decide.** With the graph of form 60 the simulator gives the same order for a position block of 182, 192 and 203 and for both ways of dividing 72 and 80.
+
+### Why 72 and 80 percent could not be put into a form
+
+- The 80 percent exist only in a function that is inlined late. There the offsets are new names, and the parts of the normal have low versions because they are loaded before the late inlining. A higher version gives a lower pseudo number, so
+  the offsets come first in slots 92 to 108. `normal` as a named variable does not help by itself: `fre1` replaces its reads by the values that were stored, which have the low versions.
+- A late helper in which the first arm has its own `return true;` should have 72 and 80 percent, because GCC predicts an early return on both edges of that test and on one edge of the last one. This is a deduction from GCC's rule. Each arm then
+  has its own success edge, however, and the position block keeps the frequency of one arm (about 91 to 101), as in form 60. For the full frequency both arms must share one success edge with a statement behind it, and then both tests have the same estimate.
+- In the function itself no heuristic but "not equal" and `continue` applies to these tests.
+
+So no form was found in which all three conditions hold: tests in the function, a shared success edge, and a mean of 76 percent. No form was compiled, because each candidate is already known to miss at least one slot.
+
+### Released names
+
+- Form 60 needs two names fewer before the PHI of `first.X`: the next ones on the list are 102 and 409, which fit (below 321, above 324).
+- Form 59 has 441 and 439. It needs a version below 316 and one above 319. By the order in which PRE takes the names, about four fewer in front would give 58 and one of 529 to 533. This position in the list was read from the new names of form 59, not proved.
+- In both forms the eight names of stores removed by `dse1` and the 15 or 16 copies removed by `dce2` are released late and are therefore taken early.
+
+### Not reached
+
+The order of `direction.X` and `direction.Y` at 0x47e and the lifetime of `width` were not looked at, because the choice between the structures of forms 57, 59 and 60 comes first.
+
+### Next step
+
+Look for a scan with about 142 at its entry and 63 behind it, for the structure of form 59. That structure is the simplest one: no helper, no flag, the arms in the order of the listing and `continue` in each, as in the matched West Coast Hustle source. Its names are
+then four too many. If no such scan exists, look for something that lowers the versions of the two offsets in a late helper, or that raises the sum of `this` by two in form 60. Do not compile the forms 52 to 62 again.
