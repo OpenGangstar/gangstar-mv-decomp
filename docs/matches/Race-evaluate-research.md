@@ -189,6 +189,6 @@ Two more ways to take the missing 318 weighted references from `this` were calcu
 - **A lower estimate for the path test** between 0.65 and 0.85. The `currentCheckpoint` test, `++playerRank` and `playerRank <= 0` lose about 120, but the final block gains about 30, and `++playerRank` reaches its lower bound of 500 at 0.65.
   The result is about 90 less. Together with the late comparison helper (185 less) that is 275, still short of 318.
 
-A static function with one caller is only inlined after the estimates when it is large (`LevelObjectTestRay.md`, form 18). A comparison helper is too small for that, so the 185 of the late helper have no known source either.
+A static function with one caller is only inlined after the estimates when it is large (`LevelObject-TestRay-research.md`, form 18). A comparison helper is too small for that, so the 185 of the late helper have no known source either.
 
 Next step: unchanged.

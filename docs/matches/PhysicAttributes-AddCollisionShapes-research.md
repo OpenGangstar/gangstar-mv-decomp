@@ -2871,7 +2871,7 @@ Next visit:
 
 ## Round 75 (r75-w1): pointer tests that vrp1 folds, as places in the enumeration
 
-Lead of the coordinator: a test of a pointer that is known not to be null is folded by `vrp1` without code, after the profile pass has given the guarded side 85 percent (93.3 when the dead side starts with a call, 69.83 when the guarded side holds one); no pass calculates the frequencies again (`nonmatching/world/LevelObjectTestRay.md`, r73-w2). Scripts of this round are in `build/r75` (not committed): `fold.py` (`build/r73/calls4.py` with the folded tests as places, all of its checks), `one75.py` (one row), `sn/a.cpp` (a snippet that only measures GCC; no statement of this function).
+Lead of the coordinator: a test of a pointer that is known not to be null is folded by `vrp1` without code, after the profile pass has given the guarded side 85 percent (93.3 when the dead side starts with a call, 69.83 when the guarded side holds one); no pass calculates the frequencies again (`docs/matches/LevelObject-TestRay-research.md`, r73-w2). Scripts of this round are in `build/r75` (not committed): `fold.py` (`build/r73/calls4.py` with the folded tests as places, all of its checks), `one75.py` (one row), `sn/a.cpp` (a snippet that only measures GCC; no statement of this function).
 
 ### Prediction for form 121 (written before the compile)
 
