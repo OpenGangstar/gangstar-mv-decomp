@@ -1,9 +1,50 @@
-# PhysicAttributes::UpdateManagedBroadPhase research
+# PhysicAttributes::UpdateManagedBroadPhase (`_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv`, 0x2aa034, 2788 B)
 
-**Current state (round 48, 2026-12-26, 57 attempts in total; nothing replaced):** attempt 22 stands in `src/game/world/PhysicAttributes.cpp` as an uncredited open extra:
-2788 bytes as in retail, 2086 differing, 285 marked lines. **A form in the unit must keep 2788 bytes, or `FillPointsFromZone` loses its verification.**
-`PhysicUpdateManagedBroadPhase.patch` is attempt 57, on top of the present unit: 2788 bytes, 790 raw bytes differing, 54 marked lines (27 with registers masked). See "Round 48" at the end; the
-sections before it describe the older forms.
+## Update 2026-12-26: matched (r49-w2, attempt 63)
+
+The function is exact in the linked `tu-physic-attributes` unit, and all 96 selected symbols of the unit are exact. Six attempts were used in this visit, 63 in total. All start from
+attempt 57. It was an uncredited open extra before; it is now a selection.
+
+| Attempt | Form | Bytes | Marked lines |
+|---|---|---|---|
+| 58 | as 57; the first condition is `!pair.flagB && (!isWaterSegment(segment) \|\| !segment)`; a second trace in front of `distance >= 0` | 2788 | 26 |
+| 59 | as 58; the margin from `PairMargin<int>::of` with an early return; `carBox` declared first and then assigned | 2788 | 15 |
+| 60 | as 59; both boxes declared at the start of the arm | 2784 | 115 |
+| 61 | as 59; the vehicle test of the car roof loop split into `!vehicle \|\| !m_collision` and `!getBody() \|\| driver` | 2792 | 24 |
+| 62 | as 59; the test split into `!vehicle` and the other three | 2788 | 7 |
+| **63** | as 59; the test as one `if (vehicle && m_collision && getBody() && !driver) {...}` without `continue`; the roof test in the local `onRoof` instead of a helper | 2788 | 0 |
+
+**First part of the pair loop.** The forms before 58 had two tests of `flagB`. One condition with the call result and a second test of the segment gives the block with the distance a frequency of 20 and
+the test of `flagC` 154. Both lie in the ranges that round 48 had calculated.
+
+**Car roof part.** `box.MinEdge.X`, `box.MinEdge.Y` and `carBox.MaxEdge.Y` have the same spill cost, so the numbers of the allocnos decide which one is spilled. With `||` and `continue` GCC puts
+the block that loads the boxes behind the four compares; with `&&` it stands in front of them. The frequencies are the same as in attempt 59, only the order of the blocks differs. Attempts 61 and 62
+solved the tie through lower frequencies, and that moved the slot count to another register. The registers at 0x912 to 0x91c came out right with the same change. Attempt 63 changed two things at once; the
+removal tests below show that the local `onRoof` is needed as well.
+
+**The rest of the unit.** Without the two trace calls in the first condition the function is still exact, but `UpdateDynamicCollisions` changes: `cmp r5, r0; bcc` at +0x6a becomes
+`cmp r0, r5; bhi`. The calls only added four declaration numbers (`DECL_UID`), the effect that `PhysicAttributes-UpdateDynamicCollisions-research.md` describes for `GetNextRandomPos`. The landed file has no
+trace there. It declares STLport's `bool empty() const` in the list class view instead, which is not called. Every function of the unit is then unchanged. `capacity()` in the vector view does not work: it
+changes `CollisionMesh::intersectLine` and `FillPointsFromZone`. If a later change of the file moves that compare again, look at the declaration numbers first.
+
+**Inferred source.** Each statement was removed alone from the landed body, and the object was compared with retail:
+
+| Inferred | Without it: bytes | Marked lines |
+|---|---|---|
+| `pairTrace` in the arm for the middle of the box | 2788 | 16 |
+| `PairMargin<int>::of` instead of `?:` | 2796 | 8 |
+| `\|\| !segment` in the first condition | 2788 | 163 |
+| second flag `inWater` | 2776 | 154 |
+| local `character` | 2788 | 88 |
+| `!pair.flagB` in the ceiling branch | 2792 | 158 |
+| local `onRoof` | 2804 | 198 |
+| `carBox` declared, then assigned | 2788 | 41 |
+| `int` index in the loop over the vehicles that sets the wheels | 2788 | 31 |
+| `int` instead of `bool` for `intersecting` | 2796 | 60 |
+
+They reproduce retail's bytes but are not evidence of the original source. The only one with an empty call is the first.
+
+The text below is the history of the unmatched forms. The source and the patch that it names were removed after the match.
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
 No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines

@@ -4,8 +4,8 @@
 
 `tu-physic-attributes` is EXACT with this function selected (0x2aff18, 932 bytes linked). The code is attempt 25 of round 35 without a change; no
 further attempt was used. It only waited for `numContacts` to stand in front of its static tables in `.bss`. `UpdateManagedBroadPhase` (0x2aa034) now
-has retail's size of 2788 bytes (attempt 22, see `nonmatching/world/PhysicUpdateManagedBroadPhase.md`) and stands in the unit as an uncredited open
-extra, which gives `numContacts` its place. **A later form of UpdateManagedBroadPhase in the unit must keep 2788 bytes or match.**
+has retail's size of 2788 bytes (attempt 22, see `docs/matches/PhysicUpdateManagedBroadPhase-research.md`) and stands in the unit as an uncredited open
+extra, which gives `numContacts` its place. It is matched since round 49.
 
 The text below is the history of the unmatched forms. The files it names were removed after the match.
 
