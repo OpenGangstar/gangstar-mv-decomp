@@ -15,6 +15,196 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r75-w3): block 30 at 90 to 99 costs `world` its register; attempts 123 to 125
+
+Total attempts: 125. Three of the six allowed attempts of this visit were used (123 to 125); for the other three no form was
+left that the calculation supports. None matches and none is better than 122, which stays the best form (7908 bytes, 519
+different lines, 105 of 106 slots, 275 neighbours, 7 chain lines). The best new form is 123
+([LevelObjectTestRay-attempt123.patch](LevelObjectTestRay-attempt123.patch), a patch against `LevelObjectTestRay.cpp` like the
+others): 7908 bytes, 519 different lines, 105 of 106 slots, 273 neighbours, 9 chain lines; it is 122 with the pointer form of
+the TestPoint flag and has the block of the `TestSegment` calls at 478. The unit and the configuration were never changed.
+Several compiles died with the Cygwin fork error (`vfork: Resource temporarily unavailable`, no object file) and were repeated
+unchanged; those are no attempts. Four toy files (`build/r75/toy1.cpp` to `toy4.cpp`, generic experiments about the profile,
+no forms of TestRay) were compiled; they are no attempts either.
+
+| Attempt | Change (one each) | Bytes | Different lines | Slots | Neighbours | Chain lines | Prediction held |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 123 | 122 + pointer `crossed` (`trace` in front of the first label, none at the head of the TestPoint arm) | 7908 | 519 | 105 of 106 | 273 | 9 | yes (block 74 at 478, `GetBody()` in r2, 105 slots; the two lines of block 251 came back as allowed for) |
+| 124 | 123 + folded test with two ways in round the `Query` call (`if (&start \|\| physics) { b2Vec2 unusedQuery; count = ...; }`) | 7908 | 542 | 105 of 105 (one slot less) | 273 | 29 | frequencies and slot order yes (block 30 at 95, r1752 at `[sp, #100]`); **no** for the result: `world` lost its register |
+| 125 | 124 + the same folded test round the rest of the `moving` arm | 7912 | 618 | 105 of 105 | 273 | 90 | frequencies yes (27/28/29/30 at 49/24/49/95), `world` has a register again; **no** for the result: the values of block 27 lose theirs |
+
+### Work item 1: what gives block 30 at 90 to 99, and what it costs
+
+1. **Flow that is lost in front of the call cannot lower block 30.** The header of the shape loop is the largest frequency and
+   is set to 10000, so block 30 (its preheader's predecessor) is always 100; an early return or a `continue` in front makes
+   the blocks in front larger (105 and so on) and leaves block 30. Only a block that keeps the estimate of a folded test can
+   be lower than the blocks round it.
+2. **Estimates that a folded test can leave at the block of the call** (calculated, then checked in the toys): a pointer
+   guard round a call 69.83 (70); with a call on the other side 85; an FP `!=` with a call on the other side 90 (no such
+   value exists there); `__builtin_expect` 99 (not allowed); the rounding of the switch cannot reach the block (it is a join
+   of the function's own flow); 101 loop iterations would give 99 everywhere outside, but `shapes` has 100 elements (the
+   `memset` of 400 bytes). **`if (P || Q)` with P a known pointer and Q a member load: 69.83 + 30.17 x 0.85 = 95.47**, with a
+   call on the other side 97.98. These two are the only values in 90 to 99 that the rules give. `&start || &direction` does
+   not work: the front end joins two plain tests into one `|` (29 percent).
+3. **The folded test must not stand in a block with PHIs, or the block needs a label.** The test stands at the join behind
+   `if (moving)`. After the fold the join is merged with the guarded block and keeps the join's 100 (toy 2). With an empty
+   constructor local at the head of the guarded block the label keeps them apart and the block keeps 95 down to the RTL
+   (toy 3; 124 confirms it in TestRay: block 30 at 95, preheader 99, no test in the code).
+4. **What it does to the head: `world` loses its register (124).** `world` (r416) has two references, in block 7 (100) and
+   in block 30: its cost is 160 with block 30 at 100 and 152 with block 30 at 90 to 99. The address of the capsule's end
+   (r695, three references in block 27 at 50 and two in block 28 at 25) costs 152. Retail has `world` in fp and r695 in
+   `[sp, #36]`. At 152 against 152 `world` is spilled (pushed with priority 7 against 10 in 124; 9 against 8 in 123).
+   So block 30 at 9 tens needs r695 below 152: block 27 at 4 tens or block 28 at 1 ten.
+5. **Block 27 at 4 tens breaks the head too (125).** With the rest of the `moving` arm at 95.5 percent (blocks 27 and 29 at
+   49, block 28 at 24) `world` keeps a register (cost 152 against 128), but the values of block 27 (`from`, `to`, the
+   addresses) are now cheaper than their rivals: `[sp, #36]` is used inside block 27, r8/r9/sl/fp rotate, 90 chain lines.
+   **So blocks 27 and 29 must stay at 5 tens**, and the only place left is block 28 (`margin *= radius; delta -= margin;`)
+   at 10 to 19, that is 20 to 39 percent of block 27. The block order needs it in line between 27 and 29, and bbro keeps a
+   block of that triangle in line only if twice its frequency is at least the frequency of the edge round it: p >= 1/3.
+   **Block 28 would have to be at 33.3 to 39.9 percent of block 27, and no predictor gives that** (call 29, positive 27,
+   nonequal 28, pointer 15, early return 39 but there is no return; 29 combined with 61 gives 39.0, which nothing natural
+   spells). Not compiled.
+6. **Result for work item 1:** the window "block 30 at 90 to 99" is reachable only with the device of point 2 and 3 (three
+   inferred statements), and it is then not enough: it needs block 28 at 17 to 19 as well, for which no form was found. The
+   other solution of the slot arithmetic with block 30 at 100 is block 74 at 430 to 439, which r74 closed (r1791 and r1792
+   change places; `python build/r74w3_ev.py tr122 "{74:435}"`: 104 slots), and block 203 at 220 to 229 (106 slots in the
+   model with block 74 at 478), which no estimate reaches: the capsule block needs 219.5 and the polygon blocks 58 to 59.5,
+   more flow than the flag block has. **No natural cause for block 30 at 90 to 99 was found, and the evidence of 124 is
+   that retail does not have it** unless block 28 is lower as well.
+
+### Work item 2: the pointer form on the head of 122 (attempt 123)
+
+- The only estimate in the joint window (block 74 at 470 to 479, block 164 at 101 to 103) is pointer against call, 69.83.
+  Two tests without a flag, flags, and `PHI(info, 0)` do not give it; only the address of a local folds completely.
+- The spelling that keeps `GetBody()` in r2 and the slots 136 to 144: `const b2Segment* crossed = &segment; if (TestPoint 1)
+  { if (TestPoint 2) crossed = 0; } if (crossed) { trace(RayTrace<int>::event); b2Vec2 unusedStart; const b2XForm& xf = ...;
+  b2Vec2 unused; ... }`, with no `trace` call at the head of the TestPoint arm. The empty call must stand in front of the
+  first label (106 had it behind and got 486). 123 has all of it: 478, r2, the slots.
+- What it costs against 122: the two small blocks of the first branch of the TestPoint arm are at 7 in place of 6 (6.51),
+  2 neighbours; and early SRA gives `otherEnd$y` the version 284, below `otherStart$y_323` (122: 1790, above), which
+  exchanges `mov r0, r9` / `mov r1, r8` in block 251, 2 chain lines. The free list of versions differs because the pointer
+  form has no `!` temporaries (`D.4799 = !D.4798`) and has the PHI of `crossed`.
+- The guard of 115 (`info &&` in front of `useMesh`) was not removed: it is one change, and the form is not better than 122
+  without the slot of r1752.
+- No natural reason for a pointer was found. r1752 weighs 87 in 123 (4 x 10 + 47) against the pair's 84: the slot is still
+  wrong, and after work item 1 block 74 at 478 does not help alone.
+
+### Work item 3: the block order that is left (model on 122's and 123's own graphs, `build/r74w3_ev.py`)
+
+| Block | Has | Needs | Gain in the model | Cause looked for |
+| --- | --- | --- | --- | --- |
+| 16 (`else` of the Y bounds) | 25 | 23 or 24 with block 15 at 25 and block 14 at 50 | +2 (122: 277) | none: both edges of block 14 are 50 percent; block 14 at 48/49 gives 24/24 and loses one (274) |
+| 252 | 7 | 8 | +3 on 122 (278; with block 16: 280), but -4 on 123 with block 160 at 12 | none |
+| 160 (TestPoint arm, first branch) | 13 | 12 | +2 on 123 only | follows from the arm at 207 in the pointer form |
+| 164 and 155 | 99 (122), 103 (123) | 101 to 103 | 0 on 122 | the pointer form gives it; no gain in neighbours |
+| 93 (the trace behind block 16) | | | | moves with block 16 only |
+
+The whole region in front of the call at 95.5 percent (blocks 13 to 30) would give block 16 at 24, but breaks five slots in
+the model (block 17 at 95), so it was not compiled.
+
+### Work item 4
+
+Compiled one change at a time: 123, 124, 125 (table above). 122 stays the best form.
+
+### Inferred statements of the new forms
+
+123 adds one (the pointer `crossed` in place of the two-test condition; the `trace` call moves, the one at the head of the
+TestPoint arm goes). 124 adds three (`if (&start || physics)`, `b2Vec2 unusedQuery`, `int count = 0` in place of the
+initialised `const int count`), 125 three more. 124 and 125 are worse than 123 and are not saved as patches; their sources are
+`build/r37/tr124.cpp` and `tr125.cpp` (not in the repository).
+
+### Next steps
+
+1. Do not lower block 30 alone. Any form that puts r1752 between the pair and r135 must be checked against the allocator's
+   order of `world` (cost 8 x (tens of block 7 + tens of block 30)) and r695 (8 x (3 x tens of block 27 + 2 x tens of
+   block 28)) before it is compiled; `build/r74w3_ev.py` only knows the slots.
+2. The slot arithmetic has three solutions and all are closed in this form: block 30 at 9 tens (needs block 28 at 17 to 19),
+   block 74 at 43 tens (r1791/r1792), block 203 at 22 tens (no estimate). What is not examined: a form in which r1752 has
+   another number of references in block 30 (four now: the address of `segment` is used for `reversed` and the stores in
+   front of the loop), or in which the pair r1184/r1188 or r135 has another one. That is a question about the statements,
+   not about the frequencies.
+3. The name order of block 251 in the pointer form (version of `otherEnd$y` against `otherStart$y`): `build/r74w3_names.py`
+   shows the free list; one temporary more or less in front of the TestPoint tests moves it.
+
+### Predictions and results, as written during the visit
+
+
+### Prediction of attempt 123 (written before the compile)
+
+**123: 122 with the TestPoint flag as a pointer** (`const b2Segment* crossed = &segment; if (TestPoint 1) { if (TestPoint 2)
+crossed = 0; } if (crossed) { trace(RayTrace<int>::event); b2Vec2 unusedStart; xf; b2Vec2 unused; calls } else { TestPoint arm
+without its first `trace` call }`). One change against 122 (the flag's form); it is 105 on the head of 122 with the two things
+that 106 learned: `xf` keeps a block of its own (`b2Vec2 unused` stays, so the allocator's graph is that of 98 and `GetBody()`
+needs the `moving` test at 2360, which 122 has), and the empty call stands in front of the first label, so the first block of
+the segment part holds a call at the profile pass (69.83 percent) and the labelled block of `xf` keeps the estimate after the
+call is inlined.
+Calculated (`python build/r75w3_p.py 69.83 "{310:99}"`, linear model on 122's own graph): block 74 at 478 (r1752 weighs 87),
+`useMesh` block 304, front-hit block 83, TestPoint arm 207 with its two range tests at 103, its head 99 (edge). Slot model: 105
+of 106 (r1752 87 against the pair 84). Block order: 270 in the linear model, 273 if the small blocks of the TestPoint arm keep
+their rounding (13, 13, 11, 13; the exact values are 13.02, 13.04, 11.08).
+Prediction: `040t.profile` 69.8/30.2 at the pointer test; the block of the calls at 478 in `132t.final_cleanup` and in the
+allocator; `GetBody()` in r2; 105 of 106 slots; 7 to 9 chain lines (the two lines of block 251 may come back as in 105 and
+113); 270 to 275 neighbours; 7908 to 7924 bytes. If the block of the calls has 486, the empty first part was merged into the
+kept copy and the label was lost (the case of 106).
+
+Result of 123: 7908 bytes, 519 different lines, 105 of 106 slots, 273 neighbours, 9 chain lines. As predicted: the pointer test
+has 69.8/30.2, the block of the calls 478 in every dump and in the allocator (r1752 weighs 87: `{30: (4, 100), 74: (1, 478)}`),
+`GetBody()` in r2, the TestPoint arm 207 (range tests 103), the front-hit block 84, the `useMesh` block 305. The two lines of
+block 251 are back (`mov r0, r9` / `mov r1, r8` exchanged, as in 105: `otherEnd$y_284` below `otherStart$y_323`), and the two
+small blocks of the first branch of the TestPoint arm are at 7 (6.51), which costs the two neighbours.
+
+### Prediction of attempt 124 (written before the compile)
+
+**124: 123 with the `Query` call behind a folded test with two ways in:** `int count = 0; if (&start || physics) { b2Vec2
+unusedQuery; count = world->Query(bounds, shapes, 100); }`. One change against 123; all of it is inferred (steering only).
+Why this form (two toy files, `build/r75/toy2.cpp` and `toy3.cpp`, generic experiments and no forms of TestRay):
+- a pointer guard round a block that holds a call has 69.83 percent, with a call on the other side 85: both outside 90 to 99;
+- `a || b` with a known pointer first: the first test sends 69.83 percent into the guarded block (pointer against call), the
+  second test 85 percent of the rest (pointer; the block is not guarded by the second test alone, so no call estimate):
+  69.83 + 30.17 x 0.85 = 95.47. vrp1 folds the first test (`start` is read through in front of the loop), the second test is
+  then unreachable and leaves no load. The second operand must not be a plain local, or the front end joins both tests into
+  one `|` without a pointer estimate (toy 1: 29 percent);
+- the test stands at the join behind `if (moving)`, whose block holds PHIs: after the fold the PHI block is merged with the
+  guarded block and keeps 100 (toy 2). With a constructor label at the head of the guarded block they cannot be merged, the
+  PHI block goes as a forwarder at `final_cleanup`, and the guarded block keeps 95 with the label block of `normal` merged
+  behind it (toy 3: 95 in `132t.final_cleanup` and in the RTL).
+Calculated (`python build/r74w3_ev.py tr123 "{30:95}"`, the model on 123's own graph): r1752 weighs 4 x 9 + 47 = 83, between
+the pair (84) and r135 (82): 106 of 106 slots; the block order does not move.
+Prediction: no test of `start` or `physics` in front of the call; `040t.profile` 95 at the block of the call; block 30 at 95
+in the RTL with its preheader at 99; **106 of 106 slots**; the six chain lines of the offsets 96/100 go, so 3 chain lines are
+left (the two of block 251 and the artefact of block 18) unless the names move again; 273 neighbours; 7908 bytes.
+
+Result of 124: 7908 bytes, 542 different lines, 29 chain lines, 273 neighbours. The frequencies are as predicted (no test left,
+block 30 at 95, its preheader at 99) and so is the order of the three slots: r1752 is at `[sp, #100]`, all 105 slots that the
+form has are right. **But the form has one slot less: `world` (r416) lost its register.** Retail keeps `world` in fp and the
+address of the capsule's end (r695, `[sp, #860]`, set in block 27 and used in blocks 27 and 28) in `[sp, #36]`; 124 has them
+exchanged, and r8/r9/sl rotate through the head behind that. The allocator's numbers: `world` has two references, in block 7
+(100) and in block 30, so its cost is 8 x (10 + 10) = 160 with block 30 at 100 and 8 x (10 + 9) = 152 with block 30 at 90 to
+99; r695 costs 8 x (3 x 5 + 2 x 2) = 152 (three references in block 27 at 50, two in block 28 at 25). 160 against 152 keeps
+`world` in a register (pushed with priority 9 against 8); 152 against 152 is a tie that `world` loses (priority 7 against 10).
+**So the window "block 30 at 90 to 99" has a second condition that the slot model does not see: 3 x tens(27) + 2 x tens(28)
+must be 18 or less, that is block 27 at 40 to 49 or block 28 below 20.** The model of the slots does not move with either
+(`python build/r74w3_ev.py tr123 "{30:95,27:48,28:24,29:48}"`: 106 slots, 273 neighbours).
+
+### Prediction of attempt 125 (written before the compile)
+
+**125: 124 with the same folded test round the rest of the `moving` arm** (`if (&start || physics) { b2Vec2 unusedArm; const
+b2Vec2 from ... capsule.radius = radius; }`, behind the switch). One change against 124, inferred (steering only). A fourth toy
+(`build/r75/toy4.cpp`, function `f4`) has both guards: the arm at 48 (its inner block at 29 percent of that), the call at 95,
+no test left. `f2` of the same toy shows that the guard of the arm alone leaves the block of the call at 100, and `f3` that one
+guard round the arm's rest and the call does not work (`moving` is tested again; the join is at 98 and the blocks move).
+Calculated: blocks 27 and 29 at 47.7 (48), block 28 at 23.9 (24), block 30 at 95. r695 costs 8 x (3 x 4 + 2 x 2) = 128, `world`
+152: `world` keeps fp. Slot model 106 of 106, 273 neighbours.
+Prediction: blocks 27/28/29/30 at 48/24/48/95 in the RTL; `world` in fp and r695 in `[sp, #36]`; **106 of 106 slots**; 3 chain
+lines (the two of block 251 and the artefact of block 18); 273 neighbours; 7908 bytes. What can go wrong: other values of
+blocks 27 to 29 (4 tens in place of 5) may change places in the allocator's order; the model only knows the slots.
+
+Result of 125: 7912 bytes, 618 different lines, 90 chain lines, 273 neighbours, 105 slots (all right, one less than retail).
+The frequencies are as predicted (blocks 27/28/29/30 at 49/24/49/95) and `world` has a register again (cost 152 against 128 of
+r695; pushed with priority 10 against 9). Wrong in the result: `world` gets sl and r695 r9, and values of block 27 that had
+registers at 5 tens lose them (`str r0, [sp, #36]` at the head of block 27, r8/r9/sl/fp rotate through blocks 7 to 31). The
+warning of the prediction was the case: blocks 27 and 29 must stay at 5 tens.
+
 ## Update 2026-12-27 (r74-w3): the head is settled (a folded guard in the vehicle test), attempts 120 to 122
 
 Total attempts: 122. Three of the six allowed attempts of this visit were used (120 to 122); for the other three no form was
