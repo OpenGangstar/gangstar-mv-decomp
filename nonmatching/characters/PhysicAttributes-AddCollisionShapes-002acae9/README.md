@@ -1,6 +1,9 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 52, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Round 52 compiled no new form. It calculated the branch estimates that could give the position block its frequency; see "Round 52" at the end.
+**Current state (round 53, 2026-12-26, 68 attempts in total):** not matched. The main patch still holds form 57, which has the fewest different bytes (230). Two more patches are kept for their structure: form 65 (343 different, 795 of 835 of
+the same shape, retail's slots from 32 to 124) and form 68 (942 different because one block group is displaced, but 0x2c6 and 0x478 right). See "Round 53" at the end.
+
+**Earlier state (round 52, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Round 52 compiled no new form. It calculated the branch estimates that could give the position block its frequency; see "Round 52" at the end.
 
 **Earlier state (round 51, 2026-12-26, 62 attempts in total):** the patch still holds form 57. Forms 59 to 62 explain the block order, the edge loop registers and slots 92 to 108, but have more different bytes. See "Round 51" at the end.
 
@@ -701,3 +704,110 @@ The order of `direction.X` and `direction.Y` at 0x47e and the lifetime of `width
 
 Look for a scan with about 142 at its entry and 63 behind it, for the structure of form 59. That structure is the simplest one: no helper, no flag, the arms in the order of the listing and `continue` in each, as in the matched West Coast Hustle source. Its names are
 then four too many. If no such scan exists, look for something that lowers the versions of the two offsets in a late helper, or that raises the sum of `this` by two in form 60. Do not compile the forms 52 to 62 again.
+
+## Round 53, 2026-12-26 (r53-w2)
+
+### Calculated before the first compile
+
+- **The plain `goto` of West Coast Hustle.** It was not among the spellings of round 52 (121 to 151 are all scans with a `found` flag). An edge that leaves both loops gets the 3 percent of the inner loop, not the 4.5 of the outer one
+  (seen in the dump of form 20). The scan is then entered at about 207 with two nested comparisons and at 331 to 353 when the comparison is kept in a flag; the block behind it has 62. Neither is 142.
+  With nested comparisons the second one has 3 percent instead of 50, and the simulator then puts the rest of the scan in line in place of the end of the edge loop. Retail does not have that order. So the inner loop needs a flag or a stored result.
+- **The window is wider than round 52 said, and it can be met without changing the scan.** 142 or 143 at the entry fits with 60 to 69 behind the scan. With the present 127 at the entry every slot fits if the edge loop is entered from the
+  triangle block with a probability of 0.24 to 0.26 instead of 0.2875. Two tests at 50 percent give 0.25: the test of the body and the velocity joined with `&&`, so that GCC stores the result.
+- **Slot 48.** The block behind the scan has 59 in form 59 because the final test of `found` is threaded. With `if (found) goto nextEdge;` in the loop over the bodies' owners there is no such test, and the block has 65. That gives `this` 37, as much as the address of `third`.
+
+| Structure, from form 59's own references | `this` / `third` | 112 / 116 |
+| --- | --- | --- |
+| form 59 (these sums agree with its dump) | 36 / 37 | 6 / 7 |
+| joined body test | 36 / 37 | 7 / 7 |
+| `goto` from the outer scan loop | 37 / 37 | 6 / 7 |
+| both (form 63) | 37 / 37 | 7 / 7 |
+
+Prediction for form 63: retail's slots from 32 to 120, block order as in form 59. The released names were not predicted.
+
+### Form 63 and the prediction for form 64
+
+Form 63 (1,888 bytes, 749 different, 752 of the same shape) has the calculated frequencies (triangle block 39, edge loop entry 11, header 176, scan entry 127, block behind it 65) and a PHI of `first.X` at 78 and of `first.Y` at 540.
+One frequency was not foreseen: the block that counts `i` has 300 instead of 1,313. `found` was declared inside the loop, so all three edges into its test carry a constant, `vrp1` threads all of them, and the block that stays
+keeps the frequency of the first edge. `m_infoCount` is then too cheap for a register and `this` takes one. In form 59 `found` is declared in front of the loop. Its value is then not a constant for `vrp1`, only one edge is threaded, and the
+test is removed in `dom1` with the block at 1,313.
+
+Prediction for form 64 (form 63 with `found` declared in front of the loop): 1,313 in that block, `m_infoCount` in a register, `this` in slot 48. The operand order of the first velocity product (0x2c6) stays wrong; it comes from the joined condition.
+
+### Form 64 and the prediction for form 65
+
+Form 64: 1,880 bytes, 987 different, 640 of the same shape, but the slots from 40 to 124 are all as in retail, `m_infoCount` has a register and the block that counts `i` has 1,313, as predicted. What is wrong is one released name: the PHIs of `first.X` and
+`first.Y` get 58 and 79 in place of 79 and 541. `pointA.y` then shares a variable with `first.Y` as well, the copy at 0x468 is gone, and with it the block that holds it; that moves the end of the triangle loop in front of 0x46c. The extra name comes from
+`found`: in front of the loop it leaves two PHIs that are released (76), in the loop one (form 63).
+
+Prediction for form 65 (form 63 with an unused label in front of `++i`): names as in form 63 (78 and 540), the block that counts `i` at 1,313, slots as in form 64, block order as in form 59. Left: the operand order at 0x2c6.
+
+### Form 65 and the prediction for form 66
+
+Form 65: 1,888 bytes, 343 different, 795 of 835 of the same shape. Everything predicted came out: names 78 and 540, 1,313, every slot from 32 to 124, the block order up to the last blocks. What is left, with causes from the dumps:
+
+1. **0x2c6** (operand order) and **0x478** (`count > i` in place of `i < count`). Both come from the joined condition. When `vrp1` threads it, the way out to the `continue` is the first edge into the test, so the entry of the edge loop is
+   a copy at the end of the function. Its PHIs are released last, and the header copy of the scan gives the count one of these low names (126, below `i` with 164). In form 59 it gets 521.
+2. **`second.Y` (slot 24, retail r9) and `width` (sl, retail r4 and sl only from 0x528).** The replay of the allocator's pushes agrees with the dump (95 of 95). `second.Y` has 27 conflicts left and needs 26. `width` has 31 and needs 30. The
+   conflicts that both have in common are only `this`, the GOT and four vector addresses, and retail has slots for all six. So no common cause is known. (Corrected after form 66: an earlier version of this point blamed the four
+   constants moved out of the loop. The replay leaves these four out, `a40` to `a43`, and still equals the dump, so they are not in the 27 or the 31.)
+3. **0x47e**: `direction.Y` is coloured before `direction.X` and takes r3.
+4. **The last two blocks** (0x71a, 0x726) are exchanged. The block that stores the body has frequency 1 (0.51), in form 59 it had 0 (0.4997). With 0 the simulator gives retail's order. It hangs on the block behind the scan: 64.8 now, at most 63.4 wanted.
+
+Prediction for form 66 (form 65 with the body test as a flag that is set to true in the block, and form 59's local for the velocity): the same frequencies and names; point 1 right, because the first edge now leads into the edge loop. The other points stay.
+
+### Form 66 and the prediction for form 67
+
+Form 66: 1,872 bytes, 1,082 different, 672 of 835 of the same shape. The prediction was only partly right. Points 1 (0x2c6 and 0x478) and, not predicted, 3 (0x47e, `direction.X` first) came out. But PRE no longer makes the PHIs for
+`first.X`, `first.Y` and `first.Z`, and the size and the registers go with them.
+
+Cause, read from the dumps 063, 064 and 088: `vrp1` threads every way into the test of the flag. The block of the first edge is kept as the original, and the frequencies of the other threaded edges are taken off it. The other destination
+gets a copy with the right sum.
+
+- Form 65: the way to the `continue` is first. The entry of the edge loop is the copy: frequency 11, but a block at the end, whose names are released last (0x478 wrong).
+- Form 66: the way into the edge loop is first. The entry stays in place, but keeps 3 of 11. PRE wants 10 on this edge.
+
+So a flag that is constant on every way in cannot give both. Prediction for form 67 (form 66 with the comparison itself assigned to the flag, no other change): only the way without a body is constant and threaded. The entry of the edge loop is
+then a block of its own that keeps its place and 10. The profile of pass 040 stays that of forms 65 and 66. PRE makes the three PHIs again, and 0x2c6 and 0x478 stay right. Not calculated: the numbers of the names, and whether 0x47e stays right.
+
+### Form 67 and the prediction for form 68
+
+Form 67: 1,876 bytes, 1,053 different, 639 of 835 of the same shape. Everything predicted came out: the entry of the edge loop keeps its place and 10, PRE makes the three PHIs, 0x2c6 and 0x478 are right, and so is 0x47e. What is wrong is the
+pair of names again: the PHIs of `first.X` and `first.Y` get 57 and 252, both low, the same fault as in form 64.
+
+The names can be counted (`pairs.py`). For each member PRE takes two names, first for the load, then for the PHI. Form 67 takes 439, 57 (X), 100, 252 (Y), 537, 535 (Z). `first.X` needs a low name and `first.Y` a high one. With one name less
+released before PRE the PHIs get 100 and 537, with two less 252 and 535; both fit. With none or three less they do not. The same count explains forms 64 (58 and 79, wrong) and 65 (78 and 540, right).
+
+The function writes `pointB.x - pointA.x` and `pointB.y - pointA.y` out again for `vertices[3]`, although `deltaX` and `deltaY` hold them. FRE turns the two into copies, and `dce2` (079) releases their names directly before PRE. Prediction for
+form 68 (form 67 with `deltaX` and `deltaY` in `vertices[3]`, no other change): two names less, PHIs near 252 and 535, slots as in form 65, 0x2c6, 0x478 and 0x47e right. `second.Y`, `width` and the last two blocks stay wrong.
+
+### Form 68 and the state at the end of round 53
+
+Form 68: 1,876 bytes, 942 different, 773 of 835 of the same shape. The names came out as predicted (246 and 529, one low and one high), and 0x2c6 and 0x478 are right. Two predictions failed: 0x47e has `direction.Y` first again, and slots 24 to 36
+are not those of form 65.
+
+Most of the different bytes have one cause. The end of the triangle loop stands at 0x300 in place of 0x6ec, so everything behind it is displaced. The threading in `vrp1` takes the way without a body out of the test of the flag, and the test then
+goes to the `continue` with 59.4 percent in place of 50. The block order follows the more likely way. The simulator replays the order of form 68 exactly. With only this split changed to 50 percent or less it puts the end of the loop
+where retail has it, and with the block that stores the body at 0 as well, the last two blocks come out in retail's order.
+
+| Form | Change | Size | Different | Same shape (of 835) |
+|---|---|---|---|---|
+| 63 | form 59 with a joined body test, `found` in the loop over `i`, `goto nextEdge` | 1,888 | 749 | 752 |
+| 64 | form 63 with `found` in front of the loop | 1,880 | 987 | 640 |
+| 65 | form 63 with an unused label `nextInfo:;` | 1,888 | 343 | 795 |
+| 66 | form 65 with the body test as a flag set to true in the block | 1,872 | 1,082 | 672 |
+| 67 | form 66 with the comparison itself assigned to the flag | 1,876 | 1,053 | 639 |
+| 68 | form 67 with `deltaX` and `deltaY` in `vertices[3]` | 1,876 | 942 | 773 |
+
+What the body test must give, from forms 65 to 68: the entry of the edge loop keeps its place in the block order (0x478), it keeps a frequency of at least 10 (PRE), and the way to the `continue` is not above 50 percent (the end of the triangle loop).
+Form 65 misses the first, form 66 the second, forms 67 and 68 the third. No spelling that gives all three is known.
+
+Left, besides that:
+
+1. `second.Y` has 27 conflicts and needs 26 for retail's r9 (counted in forms 65 and 68). `width` has 31 and needs 30 (form 65). No common cause is known.
+2. The block that stores the body has frequency 1 and needs 0.
+3. 0x47e: right in forms 66 and 67, wrong in 65 and 68. The cause was not determined.
+
+Next step, not tried: a spelling of the body test in which no way in is constant, so that `vrp1` threads nothing. Calculate the three conditions above before the compile, then the names with the count described under form 67.
+
+Not done: no linked run of the unit, because no form matched. The effect of these forms on the other functions of the unit was not measured. The source of the unit is unchanged.
