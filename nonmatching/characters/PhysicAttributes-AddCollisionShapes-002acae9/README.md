@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 69, 2026-12-27, 111 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 69 set the head of the edge loop free: the 72 percent of the two neighbour tests are GCC's "not equal" estimate and every direct spelling has them; a bool function with two returns gives 50 (form 110: H 253, E 15, T 52, exactly as calculated) and is on the wrong side, because retail's slots bound the arms of the edge loop from above (H at 166 or less with the scan entry at 126.7). Form 111 proved that a block with a `continue` gets no loop exit estimate, which excludes two `continue` in front of the creation (creation 16, T 85). See "Round 69" at the end.
+**Current state (round 71, 2026-12-27, 115 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal). Round 71 tested second tests of a known condition at a join: they are threaded away without code and the blocks behind keep the share of the profile pass (form 113, arms exactly as calculated), unless the block behind has no other predecessor, in which case it takes the frequency of the way in (form 115). An `int` from an inline function compared with 0 gives the triangle block 40 and puts `second.Y` in r9 without a steering static (form 115, `-form115.patch`, 1,104 different), but `this`, the count and the width stay one unit off. See "Round 71" at the end.
+
+**State before (round 69, 2026-12-27, 111 attempts in total; round 70 added form 112):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 69 set the head of the edge loop free: the 72 percent of the two neighbour tests are GCC's "not equal" estimate and every direct spelling has them; a bool function with two returns gives 50 (form 110: H 253, E 15, T 52, exactly as calculated) and is on the wrong side, because retail's slots bound the arms of the edge loop from above (H at 166 or less with the scan entry at 126.7). Form 111 proved that a block with a `continue` gets no loop exit estimate, which excludes two `continue` in front of the creation (creation 16, T 85). See "Round 69" at the end.
 
 **State before (round 68, 2026-12-26, 109 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 68 built a model of the branch prediction (`build/r68/pred.py`, exact for forms 106 and 109) and enumerated 2,558 spellings of the body scan: no natural scan gives the scan entry of the window (140 to 143.9); the natural values are 121.1, 126.7, 130.0, 132.6, 136.0 and then 164.7 and 177.0. Forms 108 and 109 (int flag in the loop conditions) confirm two rules and are far worse in bytes. The SSA name is located in the release stack, but no natural lever outside the scan moves it. See "Round 68" at the end.
 
@@ -2414,3 +2416,87 @@ Next visit:
 - The target is now one number with two derivations: a scan entered with 157.1 to 158.3 whose pass share is 0.50 or less, with everything else as form 106. That is an inner loop left with 17.1 percent per turn and a flag tested again behind the loops (or `&& !found` in the outer head). `scans3.py` has no natural spelling for it; what was not enumerated is an inner loop whose exits are not all loop exits of the same loop (a body test that leaves both scan loops at once together with a flag for the equal case), and a scan whose loop over `i` is the `do` form.
 - The names of form 106 are untouched by everything tried in rounds 68 to 70; a scan that reaches the window changes `found`'s three names anyway, so read the list after that.
 - Use `build/r70/free70.py` for sums, not `build/r69/sums.py`.
+
+## Round 71 (r71-w1): second tests of a known condition at a join
+
+Scripts of this round are in `build/r71` (`free71.py`, `cand.py`, `cand2.py`, `menu.py`, `grid.py`, `calls.py`). The results of the calculation are written below the forms.
+
+### Prediction for form 113 (written before the compile)
+
+Form 113 is form 106 with one change: the `switch (edge)` is replaced by two statements in a row, `if (edge == 1) { arm of edge 1 }` and `if (edge == 0) { arm of edge 0 }`. It is compiled to decide the mechanism and is not expected to match. The second test is known on both ways in (the range of `edge` is 0 to 1), so it should be threaded away and leave no code.
+
+Predicted (`python build/r71/cand.py 3`, row `S 126.7 two10 goto joined`, in units where form 106 has the edge loop body at 176 and each arm at 88):
+
+- The arm of edge 1 gets 28 percent of the body of the edge loop (45 of 160). The join behind it gets 72 percent of the body plus 72 percent of the arm, and the profile pass gives the arm of edge 0 half of that (74), although every pass of edge 0 reaches it (115). Threading leaves the block at 74.
+- No code for the second test: one `cmp` with 1 per entry of the edge loop body, as in form 106.
+- The sums: `this` 37 to 34 holds, `m_infos` 28 to 19 holds, count 7 to 7 holds, `second.Y` 7 to 10 fails, normal 10 to 8 holds, width 5 to 6 fails. The address of `second` (used in the arm of edge 0, the heavier arm) is ahead of the address of `third` in the slot order, the reverse of retail (52 `third`, 56 `second`).
+- More differing bytes than form 106 (1061).
+
+### Form 113 (attempt 113)
+
+Form 113: 1,884 bytes, 1,021 different, 553 of 835 lines equal (`build/r41/r113.cpp`). The prediction for the frequencies held to the unit: in the final tree dump the body of the edge loop has 160, the arm of edge 1 has 45 and the arm of edge 0 has 74, the block in front of the edge loop 15, the triangle block 36. The second test left no code. So the lead holds in this function: a test that is known on every way in at a join is threaded away, and the block behind it keeps the share that the profile pass gave it. The model of `build/r71` predicts it.
+
+### Prediction for form 114 (written before the compile)
+
+With the mechanism confirmed, `build/r71/menu.py` was run over joins at the triangle level. One combination meets five of the six sums on form 100 (nested last tests) and leaves only the width:
+
+- the facing test through an inline function that returns an `int` constant (1 for the back, 0 for the front) and `if (... == 1) continue;` behind it. The comparison of an `int` with a constant other than 0 gets "opcode values nonequal": 28 percent for the `continue`, where the float comparison itself has no estimate (50 percent);
+- the body and velocity test through an inline function that returns 1 unless the body exists and moves along the normal, and `if (... != 1) continue;` behind it: 72 percent for the `continue`, 28 percent pass, in place of 57.5.
+
+Both tests are known on every way into their join, so they should leave no code. Form 114 is form 100 with these two changes together (each alone makes the sums worse: the facing test alone gives the triangle block 23.6, the velocity test alone 69.7; they are one fact about the triangle level). Both functions are inferred and marked.
+
+Predicted (form 100's units; form 100 has E 9.75, T 33.9, block of the body test 17.0): E 9.75 unchanged, the triangle block 48.4, the block of the body test 34.8, the velocity block 29.6, the latch of the triangle loop 67.2. Sums: `this` 40 to 40 holds, `m_infos` 28 to 28, count 8 to 8 (fails in form 100), `second.Y` 10 to 10 (fails in form 100: `second.Y` should get r9 and `third.Y` slot 28), normal 14 to 10, width 5 to 6 fails. Fewer differing bytes than form 100 (618) if the model is right; the width (r4 and the code from 0x4ae on) stays wrong.
+
+### Form 114 (attempt 114) and the prediction for form 115
+
+Form 114: 1,872 bytes, 1,384 different (`build/r41/r114.cpp`). The prediction failed for a reason the model did not hold: with one test behind a join in front of the `for`, the head of the edge loop has one entry edge, GCC knows the count at the profile pass (round 61) and the body of the edge loop is twice its entry. The triangle block came to 443 where the body of the edge loop has 176. The two tests themselves were threaded away and left no code of their own; the function is 12 bytes shorter because the edge loop changed.
+
+Rule: no join may stand between the body test and the edge loop. The null edge and the edge of the velocity test must both enter the loop head.
+
+Form 115 is form 106 (joined last tests) with two changes that keep the two entry edges:
+
+- the facing test as `if (cliffSide(normal, offset) < 0) continue;`, where the inferred inline function returns -1 behind the face and 1 in front of it. A comparison of an `int` with 0 by `<` gets "opcode values positive": 27 percent for the `continue`;
+- the velocity test inside `if (m_body)` as `if (cliffDrift(normal, velocity) > 0) continue;`, the function returning 1 or 0: 73 percent for the `continue`. The join is inside the arm of `m_body`, so the loop head keeps both entry edges.
+
+Predicted (`build/r71/menu.py`, row `joined tri 0.28 w0 0.27 face .27 vel .73`; form 106 has T 39.0, the block of the body test 19.5, the velocity block 16.6, the latch of the triangle loop 54.2): the edge loop unchanged (E 11.2, body 176, arms 88), T 40.5, the block of the body test 29.5, the velocity block 25.1, the latch 56.2. Sums: `this` 40 to 40 holds, `m_infos` 28 to 28, `second.Y` 10 to 10 holds (it fails in form 106: `second.Y` should now be in r9 and `third.Y` in slot 28), normal 13 to 10, count 7 to 8 fails (slots of the count pseudo and its neighbour exchanged), width 5 to 6 fails. The block of the body test is at the edge of its unit (29.5); if the dump has 29, `this` fails by one. No more code than form 106 (1,884 bytes).
+
+### Form 115 (attempt 115)
+
+Form 115: 1,884 bytes, 1,104 different, 581 of 835 lines equal (`-form115.patch`, dumps `build/r41/r115`). No extra code; both tests of the sign were threaded away.
+
+What held: the edge loop is unchanged with its two entry edges (body 176, arms 88, the block in front 28), the triangle block has 40 (39 in form 106), the velocity block 25, and `second.Y` is in r9 (0x144 `mov r9, r0`, as retail's 0x13e) for the first time without a steering statement.
+
+What failed: the block of the body test has 20, not 29.5. Traced through the dumps: it has 30 up to `mergephi2`; in `vrp1` the threader copies the join for the way of the pass (the copy gets the frequency of that way, 50 percent of the triangle block, the float comparison's share), and the block of the body test, whose only predecessor is now that copy, is merged into it and takes the copy's frequency. So `this` fails by one (38 to 39), the count and the width fail as predicted, and three failing sums cost more bytes than the two of form 106.
+
+### What round 71 calculated
+
+(1) Second tests per condition, from retail's listing:
+
+- `edge`: retail has the statements of each arm in front of its neighbour test and nothing that depends on `edge` behind the join of the arms. A second `switch` splits 50 to 50 and changes nothing. Two statements in a row (form 113) change the arms, but every spelling makes the arms unequal or changes the body: `if (edge == 1)` first gives 45 and 74, `if (edge)` first 86 and 74, `if (edge > 0)` first 73 percent. `build/r71/cand.py` and `cand2.py` (462 rows with all scans and last tests): two rows meet the six sums (`edge == 1` first, form 109's scan, the creation behind a flag), and both have the arm of edge 0 heavier, which puts the address of `second` in front of the address of `third` in the slots. Retail has `third` at 52 and `second` at 56 and their pseudos in that order, so the arm of edge 1 is at least as heavy as the arm of edge 0. This condition is new; the six sums do not contain it.
+- the result of the scan: a flag tested behind the scan gives the quarter turn half of the scan entry (already in the enumerations of round 68); joining the creation flag with it breaks `this` or the copy of `m_infos` by one unit.
+- the body pointer: inside the edge loop a second test stands in the loop and is not threaded; in front of the loop it gives the head one entry edge (form 114).
+- the corner search: retail falls into the corner code when no corner matches; a second test of the search result would leave code.
+- Retail has no duplicated blocks other than the two copies of the comparison of `edge` with 1 (0x31c, 0x404) that the block reordering makes.
+
+(2) Model. `build/r71/cand.py check` reproduces forms 100, 106 and 109 (the sums with integer block frequencies; units are the integer frequency divided by 10, at least 1). Corrections: the width needs the quarter turn at 68 or more as an integer (67.5), not 68.5; the block in front of the edge loop is the body minus the latch flow that stays in the loop (27.6 in form 106), the formula does not hold for form 112. `build/r71/menu.py` sets every decision of the triangle level, the width and the length test to each value GCC can give and keeps form 106's scan and edge loop: 80,000 rows, 6 hold, all with the facing test passing 71 to 73 percent, the velocity test leaving with 73, the triangle test at 50 and the width at 50. `grid.py` gives the regions. `calls.py`: with the empty late call it takes four calls.
+
+(3) Names were not reached: no candidate passed the sums and the block order together.
+
+### Findings of round 71
+
+1. A second test of a known condition at a join is threaded away without code, and the blocks behind keep the profile pass's share, as long as the block behind the test has another predecessor or is reached through a forwarder (form 113: 45 and 74 as calculated).
+2. Where the block behind the threaded test has no other predecessor, it is merged into the threader's copy of the join and takes the frequency of the way in, so the estimate of the second test is lost for that block and survives only further down (form 115: 20 in place of 29.5, the velocity block keeps 25). A model of such joins must give the first block behind the join the frequency of the way in.
+3. A join between the body test and the `for` gives the head of the edge loop one entry edge and a known count (form 114), as a statement there does (round 61).
+4. An `int` returned by an inline function and compared with 0 or with a constant gets the integer estimates (27, 73, 28, 72) where the float comparison in the function has 50. It moves the triangle block without code: 40 in form 115, which is what `second.Y` needs.
+5. All six sums of form 106 are ties or one unit off; every sum has to be calculated with integer frequencies.
+
+### State at the end of round 71 and next visit
+
+Not matched, 115 attempts in total (3 in this round: 113, 114, 115). Best by bytes is still form 100 (618). The unit's source is unchanged.
+
+After form 115 three sums are open on the base of form 106 with the sign functions: `this` (38 to 39), count (7 to 8) and width (5 to 6).
+
+- `this` needs the block of the body test at 29.5 or more with the triangle block at 40 to 49. By finding 2 that block has the share of the way in, so the first comparison on that way must pass with 60 percent or more; a float comparison cannot. Open: a spelling in which the block of the body test keeps a second predecessor (then it keeps 73 percent of the triangle block), for example a body test that is also reached from the corner search.
+- The count needs the latch of the triangle loop at 59.5 or more: the triangle test at 50 percent (a bool function with two returns), not compiled.
+- The width needs 50 to 50 or the quarter turn at 67.5 or more. A join does not help (finding 2: the arms merge with the copies and get 27 and 73 again).
+- Do not repeat: two `if` statements for the arms in any order (form 113 and `cand2.py`), a function for the whole body test in front of the `for` (form 114), the sign functions as they are (form 115).
