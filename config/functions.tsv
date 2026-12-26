@@ -2198,7 +2198,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c5a88	180	thumb	7	56454		combat		game	matched	src/game/combat/Weapon.cpp
 0x2c5b3c	16	thumb	7	58173		combat		game	matched	src/game/combat/Weapon.cpp
 0x2c5b4c	238	thumb	7	48125		combat		game	matched	src/game/combat/Weapon.cpp
-0x2c5c40	768	thumb	7	71248		combat		game	pending	
+0x2c5c40	768	thumb	7	71248		combat		game	matched	src/game/combat/Weapon.cpp
 0x2c5f40	260	thumb	7	50597		combat		game	matched	src/game/combat/Weapon.cpp
 0x2c6044	34	thumb	7	49199		combat		game	matched	src/game/combat/Weapon.cpp
 0x2c6068	28	thumb	7	66833		combat		game	matched	src/game/combat/Weapon.cpp
@@ -8458,7 +8458,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a60c	68	thumb	7	52271		audio		game	matched	src/game/audio/CarSounds.cpp
 0x36a650	608	thumb	7	58647		audio		game	matched	src/game/audio/CarSounds.cpp
 0x36a8b0	576	thumb	7	71923		audio		game	matched	src/game/audio/CarSounds.cpp
-0x36aaf0	252	thumb	7	53660		audio		game	pending	
+0x36aaf0	252	thumb	7	53660		audio		game	matched	src/game/audio/CarSounds.cpp
 0x36abec	92	thumb	7	63622		audio		game	matched	src/game/audio/CarSounds.cpp
 0x36ac48	124	thumb	7	48059		audio		game	matched	src/game/audio/CarSounds.cpp
 0x36acc4	524	thumb	7	71114		audio		game	matched	src/game/audio/CarSounds.cpp
