@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 90 forms and 93 attempts (three rebuilds of earlier forms count too). See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 96 forms and 99 attempts (three rebuilds of earlier forms count too). See the section of round 54 at the end. Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -1157,3 +1157,319 @@ differ only by the exchanged slots sp+32 and sp+36, so an automatic count of the
 replacement (073t) but has no scalars in the early one (033t), and test one change at a time.
 
 Four of the six attempts of this visit were used, ninety-three in total. The other two were left, because the list of vrp1 cannot be predicted yet and no further form had support.
+
+## Round 54 (2026-12-26, r54-w1): attempts 91 and following
+
+### The model of the released names (no compile of a changed form)
+
+The forms 82, 86, 87, 88 and 89 were rebuilt unchanged with virtual operands in all tree dumps (`-fdump-tree-all-blocks-vops`, `-details` for 064t, 065t, 070t and 073t). The five objects are identical to the first ones, so these are no attempts.
+The list of released names is a stack: last released, first reused. The scripts `vr.py` (064t), `md.py`, `names.py` (065t to 073t) and `es.py` (030t to 033t) replay it. `names.py` gives the real names of every PHI of 073t for all five forms.
+
+| pass | rule |
+|---|---|
+| 030t ccp1, 031t forwprop1 | 031t releases the eleven comparisons that it folds into a condition, in the order of the block chain; they lie on top of the address temporaries that 030t releases |
+| 033t esra | takes the PHI names first, one variable after the other in the reverse order of creation (Z, Y, X, then the index in attempt 89), each in the order of the block numbers |
+| 064t vrp1 | releases the results of the dead copies that it folds, in dump order, then the results of the ASSERT_EXPRs in the order of the block chain. Jump threading then takes names from the top: the PHIs of the copied joins in the order of their block numbers. So the constant PHIs of the corner tests get the names of the last assertions of the chain |
+| 065t dce1 | releases all dead PHIs, then all dead statements, both in the order of the block chain. The cleanup behind it releases the PHIs of merged blocks (11 in 82 and 89, 8 in 86 to 88), which then lie on top |
+| 070t ch | takes one name for the new preheader of the search in `merged`, then copies the headers of the outer loop, the `j` loop and the `k` loop: one name per PHI and statement of the header, then one per new PHI. Afterwards the list is, from the top: the old names of the outer header (last PHI first), those of the `j` header (last PHI first), the copies of the `j` header, the copy and the old name of `k`, the copies of the outer header, and what 065t left |
+| 073t sra | takes the names of all PHIs, one variable after the other: end, finish and start of `merged`, then the corners in the reverse order of creation |
+
+What follows for 0xd80: `end_of_storage` takes the fourth name at the header of the outer loop, the old name of `merged` (412), and `finish` takes the eighth, the old name of the last non-virtual PHI at the head of the `j` loop. That PHI has to have a low name.
+In attempt 89 it is `d.index`. In 033t `d.index` is the fourth variable, takes the places 13 to 17 and so gets an address temporary of 030t (805). The third variable takes the places 9 to 12, and its header PHI the eleventh name, 33, which is the last one of 031t.
+
+### Attempt 91, prediction written before the compile
+
+One change to attempt 89: the fourth corner is a plain position `d` and a plain index `id`, not a struct. Then only the three coordinates of `d` are split in 033t, `d.X` is the last PHI at the head of the `j` loop, and its name is 33.
+
+- Names: `finish` 33 against 412 for `end_of_storage`, so 0xd80 is right. The numbers may shift by a few. `start` takes low names at the quad/triangle join, so the thin-quad block stays. The corners `b` and `c` keep their places in the list.
+- The 18 places: the fourteen of attempt 89 and 0xd80. Wrong: 0x5e6, 0xb78, 0x12ae.
+- Block order: that of attempt 89. The join behind the search loop has a PHI for `j` from 025t on in both forms, so its predecessors keep their order. No branch changes, so there is no edited graph to simulate.
+- Of the other candidates (corner `d` in memory until 073t, created before or behind the triangle, with five or six variables at the outer header) none meets more conditions than attempt 89 in the model (`cand.py`), and 0xd80 fails in all of them. They are not compiled.
+
+Result: 4836 bytes, 1543 differ, 191 / 92 lines. The names are as predicted: `finish` 38 against 413 for `end_of_storage`, and 0xd80 has retail's operand order for the first time together with a separate `d`. `start` has 206 at the join, so the thin-quad block is there.
+Fifteen of the 18 places are right by operand order (at 0xd80 the registers are r1/r2 in place of r2/r3); wrong are 0x5e6, 0xb78 and 0x12ae. The simulator gives the real order of the blocks from the dumps of 91. Bytes and lines are not better than in 87 and 89:
+the index of the free corner sits in slot 4 and not in fp (0x906, 0xa46, 0xbc0, 0xce8, 0x1002), and the copies on the loop exits (0xa46, 0xd62) differ with it.
+
+### Candidates on attempt 91 (nothing compiled)
+
+`canda.py` and `canda2.py` put every order of the members and both directions of the coordinates on the lists of 83, 89 and 91. With an own position `other` for the free corner no natural order fails fewer than two conditions. On the list of attempt 91, only orders with X created before Z and with `ib` before `ic` do better than attempt 91 (which fails just the one for `ic`), and only if 2 or 5 names are left over; attempt 91 leaves 4. So the model has no better order of the members.
+
+### Attempt 92, prediction written before the compile
+
+One change to attempt 91: the index of the free corner has its own variable `index`, as in attempt 87, and `id` is set only in the arms of the convex quad. `d` still takes the position first.
+
+- Names: `id` and `index` are plain variables and take no name in 033t, so the scalars of `d` stay in the same places of the list. `finish` low, 0xd80 right. The list of 064t can change by the assertions of `index` and `id`; this part is not calculated.
+- The 18 places: the fifteen of attempt 91 if the list of 064t keeps its order.
+- The free index gets fp, as in 86 to 88, where it also has its own variable. Block order as in attempt 91.
+
+Result: 4808 bytes, 184 / 84 lines. As predicted: `finish` 38 against 411, 0xd80 has retail's operand order, and the free index is in fp (0x906, 0xbc0 and 0xce8 are equal). The whole join 0x1200 to 0x1224 is equal to retail, which no earlier form had.
+Not predicted: the corner scalars take three names each (no block of their own on the arm that keeps the corners), so they stand elsewhere in the list, and four comparisons outside the 18 places turn round (0xaf6, 0xc02, 0xc32, 0xcec: Y and X of `b` and `c`). The two `push_back` ends are merged again as in attempt 83, because the reload registers of the two arms agree; this is the missing 28 bytes.
+
+### Attempt 93, prediction written before the compile
+
+One change to attempt 92: the triangle is three `SCollisionCorner` (index and position, as in attempt 82) in place of three positions and three indices; `d` and `id` stay plain.
+
+- `canda3.py` puts every order of the members on the real list of attempt 92. The present order fails four conditions (b.Y, latch of c.Y, latch of c.X, index of c). The order of the corner structs fails one, the latch of c.Z, and is the best natural order.
+- Names (header, latch, exit): cZ 1385 1386 1387; cY 1388 1389 1464; cX 1352 6 1277; ic 1136 1135 525; bZ 1268 1338 1337; bY 1336 742 1102; bX 748 281 286; ib 738 1145 1146. `finish` 38 against 411.
+- The 18 places: those of attempt 92, and the four comparisons back to retail's order. Block order as in attempt 92.
+
+Result: 4800 bytes, 1503 differ, 175 / 75 lines. The four comparisons are right again and the names are the predicted places of the list. Fourteen of the 18 places are right (0xd80 by operand order); 0x1182 is lost only by the slot of the address of `lengths` (sp+20 in place of sp+52), and 0x5e6, 0xb78 and 0x12ae are wrong as before.
+
+**What the coalescing out of SSA form shows** (`goo.sh`: 129t with details, unchanged rebuilds of 91 and 93).
+
+- Only versions of one variable are joined. Pairs are taken by falling cost, at equal cost the pair with the lower first version first. The value of a corner scalar behind the search loop has two partners, the header and the latch, and joins the one with the lower version. The latch conditions of the model are therefore coalescing conditions.
+- Read back from the copies at 0xa52 and 0xd62, retail joins X, Z and the index of `c` with the latch and Y with the header, and `id` behind the loop is a variable apart from the free index (fp to slot 16). Attempt 93 misses only Z, attempt 91 only the index of `c`.
+- The two `push_back` ends stay apart (28 bytes) when the block with the copies for the unchanged corners stands in front of the subtractions in the instruction chain, because reload hands out its registers in turn along that chain. This is so in 82, 89 and 91, where each scalar has four names in 073t: the failed arms have a join of their own, because `id` is set to 0xffff in the loop and is known there. In 83, 92 and 93 (three names) the block comes later and the ends are merged.
+
+So retail needs four names per scalar, as in 91, and an own variable for the free index, as in 92.
+
+### Attempt 94, prediction written before the compile
+
+One change to attempt 91: the free index has its own variable `index`, set to 0xffff at the top of the loop body together with `id` (attempt 92 did not set `id` there).
+
+- Four names per scalar; `finish` low against about 412; 0xd80 right; the free index in fp; the two `push_back` ends apart, so about 4836 bytes.
+- Order of the members as in 91, so the index of `c` still joins the header (one condition fails); the comparison with b.Z can fail as in 91. Fifteen of the 18 places.
+
+Result: 4808 bytes, 165 / 78 lines (full lines are the fewest since attempt 86, 143). Four names per scalar, `finish` 38 against 412, the free index in fp, 0x1182 right; fifteen of the 18 places. As the model says, the comparisons with b.Z (0xb02, 0xc0e, 0xc3e, 0xcfa) and the coalescing of the index of `c` are wrong.
+Not as predicted: the two `push_back` ends are merged although the copy block stands in front of the subtractions. So four names are not enough for them; the turn of the reload registers also depends on the copies in that block.
+
+**Why b.Z turns round.** Its header takes the name of an assertion on `id` in 064t. vrp1 inserts the assertions in the order of the versions of the tested names. A plain `id` has a low version (9), its assertions get low names (749, 282, 287, 739). `d.index` as a scalar of 033t has a high version (804 in attempt 89) and gets names above 1140. Retail needs the second case, so `id` is a member of a struct.
+At 0xd80 the header PHI of `d.index` then needs a low name. With an own variable for the free corner each scalar of `d` has one PHI less in 033t (three in 83 against four in 82), and the index comes down to the names of 031t (28 in 83).
+
+### Attempt 95, prediction written before the compile
+
+One change to attempt 89: the free corner is an own `SCollisionCorner other`; `d.index = 0xffff` stays at the top of the loop body.
+
+- `finish` about 28 against about 412, so 0xd80 right; the free index in fp; four names per scalar.
+- `canda7.py`: with the four dead PHIs of `other` in the list, only the condition for the index of `c` fails, as in 89. With `ib` taken before `ic` none would fail.
+- The 18 places: the fourteen of 89 and 0xd80; wrong 0x5e6, 0xb78, 0x12ae.
+
+Result: 4808 bytes, 256 / 67 lines. The names are as predicted: `finish` 33 against 412, all comparisons have retail's order and only the index of `c` joins the wrong side. 0x5e6 and 0x1182 are right too, so by operand order sixteen of the 18 places are right (wrong: 0xb78, 0x12ae), the most of all forms.
+The count of full lines is high because three pairs of slots are exchanged through the whole function (sp+0 and sp+36, sp+20 and sp+24, sp+140 and sp+144). The own positions of `other` are copied to `d` at 0xd62, which retail does not do: retail keeps the free position in `d` itself and only the index apart. The two `push_back` ends are merged again.
+
+### Attempt 96, prediction written before the compile
+
+Attempts 87 (ends apart, 4840 bytes) and 88 keep the whole quad in memory until 073t. `canda8.py` puts every order of the members of such a quad on the real lists of 86, 87 and 88. On the list of 87 the best order is four corners d, a, b, c with the index in front of the position; one condition fails (the latch of c.Y).
+Attempt 88 had this order of the corners, but the position first and an own `other`. One change to attempt 87: its members become `SCollisionCorner d, a, b, c`, index first.
+
+- `finish` about 7 against 409; the free index in fp; block order and the two ends as in 87, so 4840 bytes.
+- All corner comparisons right; wrong 0x12ae, and perhaps 0x5e6 and 0xb78.
+
+Result: 4832 bytes, 129 / 55 lines; the full lines are the fewest since attempt 78 (126). `finish` 8 against 409 as predicted, and the two `push_back` ends are apart. The prediction for the corners is wrong: 073t did not take the names in the reverse order of the members.
+It took `d` first (index, Z, Y, X), then `c` (Z, Y, X, index), then `b`, although `d` is declared first. So c.Z gets 1136 and c.Y 740, and twelve corner comparisons among the 18 places turn round. In attempt 88, with the position first and an own `other`, `d` came last. `canda8.py` is therefore only valid for the orders that were seen, and its ranking must not be used
+until the rule for the order in which 073t creates the scalars is known.
+
+### Summary of round 54
+
+| attempt | size | differ outside relocations | lines full / masked | places right by operand order | saved | change |
+|---|---|---|---|---|---|---|
+| 91 | 4836 | 1543 | 191 / 92 | 15 | no | attempt 89 with a plain position `d` and a plain `id` |
+| 92 | 4808 | 490 | 184 / 84 | 15 | no | attempt 91, own `index` for the free corner |
+| 93 | 4800 | 1503 | 175 / 75 | 14 (0x1182 lost by a slot) | no | attempt 92, the triangle as three `SCollisionCorner` |
+| 94 | 4808 | 853 | 165 / 78 | 15 | `-form94.patch` | attempt 92, `id = 0xffff` at the top of the loop body |
+| 95 | 4808 | 1039 | 256 / 67 | 16 | `-form95.patch` | attempt 89, own `SCollisionCorner other` |
+| 96 | 4832 | 1560 | 129 / 55 | 2 (0xd80, 0x1182) | `-form96.patch` | attempt 87 with corners d, a, b, c, index first |
+
+The six attempts of this visit are used, ninety-nine in total. All are scratch compiles with the limit 186. No linked run was made, `src` and `config` are unchanged, and the unit is not exact. The places are read from the listing: an exchanged slot or another register with retail's operand order counts as right, which `cor.py` does not do.
+The size decides how far the code behind 0xa50 is shifted, so the byte counts of forms of different size cannot be compared. The simulator gives the real block order of 92 to 96 from their own dumps.
+
+**Supported by the dumps and the listing**
+
+- The names that 073t hands out follow from the list of released names; the model gives the real ones for all eleven forms with dumps (82, 83, 86 to 89, 91 to 96).
+- A low name for the last PHI of the `j` loop header puts 0xd80 right, also with a separate `d` (91 to 95).
+- The free index in a variable of its own gets fp at 0x906, as in retail (92 to 96).
+- The sides on which the values behind the loop are joined (see the result of attempt 93).
+
+**Refuted**
+
+- Four names per scalar do not keep the two `push_back` ends apart (94 and 95). They are apart in 82, 87, 89, 91 and 96 and merged in 83 and 92 to 95. The cause is the turn of the reload registers in the block of the subtractions at 0x1012; what sets it was not found.
+
+**Not reached.** Part C as such: the exchanged slots and the `memmove` block at 0x12ae, which is out of line in all forms. The join at 0x1200 to 0x1224 became equal to retail in 92 to 94 as a side effect.
+
+**Inferred statements in the saved forms.** Nothing in retail shows the element type `unsigned int` of `merged` and the cast of `merged[k]` to `int`, the arm `else { j = 0; }`, the place of `id = 0xffff` (94) or `d.index = 0xffff` (95) in the loop body, the own variables `index` and `other`, or the order of the members (96).
+
+**Next step.** First find the rule by which 073t creates the scalars of a struct, from the dumps of 82, 87, 88, 93 and 96 (no compile of a changed form). Then correct `canda8.py` and search the quad in one struct again, because 87 and 96 are the forms with the ends apart. The target is: `finish` low, no failing corner condition, X, Z and index of `c` joined with the latch, Y with the header.
+
+### Scripts of the model
+
+They stood in the ignored folder `build/r54` and are kept here in full. The candidate scripts (`cand.py`, `canda*.py`) only put orders of members on these lists and are not kept. Input are the dumps of `CreateCollisionsList`, one file per pass in `<dir>/x/`, compiled with `-fdump-tree-all-blocks-vops` and `-details` for vrp1, dce1, ch and sra.
+
+`md.py`
+
+```python
+"""md.py dir : replay of the list of released names through 065, 070 and 073.
+Rules: 065 releases first the PHIs, then the statements, both in the order of the block chain (all definitions of a statement: real, then virtual);
+070 takes one name per definition of the copied header and per new PHI and releases the replaced names; 073 takes in the order of `takes`."""
+import re,sys
+def load(p,cut=True):
+    t=open(p).read()
+    if cut: t=t[t.rindex('\nstatic void CCustom'):]
+    B=[]
+    for q in re.split(r'\n(?=  # BLOCK \d+)',t)[1:]:
+        k=int(re.search(r'BLOCK (\d+)',q)[1]); L=[];pend=[]
+        for l in q.split('\n'):
+            m=re.match(r'  # ([\w$.]+)_(\d+)(?:\([^)]*\))? = (PHI|VDEF)',l)
+            if m and m[3]=='PHI': L.append(('PHI',[(m[1],int(m[2]))])); continue
+            if m: pend.append((m[1],int(m[2]))); continue
+            if l.startswith('  #') or not l.startswith('  '): continue
+            m=re.match(r'  ([\w$.]+)_(\d+) = ',l); D=([(m[1],int(m[2]))] if m else [])+pend; pend=[]
+            L.append((l.strip(),D))
+        B.append((k,L))
+    return B
+def defs(B): return {v:(n,k,s if s=='PHI' else 'def') for k,L in B for s,D in L for n,v in D}
+if __name__=='__main__':
+    d=sys.argv[1]+'/x/'
+    P={n:load(d+f) for n,f in (('63','063t.mergephi2'),('64','064t.vrp1'),('65','065t.dce1'),('69','069t.tailr2'),('70','070t.ch'),('72','072t.cplxlower'),('73','073t.sra'))}
+    N={k:defs(v) for k,v in P.items()}
+    st=[]
+    alive=N['65']
+    gone=lambda n,v,A: A.get(v,(None,))[0]!=n
+    for kind in (1,0):
+        for k,L in P['64']:
+            for s,D in L:
+                if (s=='PHI')==bool(kind):
+                    for n,v in D:
+                        if gone(n,v,alive): st.append((v,n,k,'PHI' if kind else s[:40]))
+    st=st[::-1]
+    print('released by 065:',len(st))
+    a,b,c=N['65'],N['70'],N['73']
+    for v,n,k,s in st:
+        print('%5d %-14s bb%-4d %-42s 070:%-26s 073:%s'%(v,n,k,s,b.get(v,'-'),c.get(v,'-')))
+```
+
+`names.py`
+
+```python
+"""names.py dir... : model of the list of released SSA names (last in, first out) from 064t (vrp1) to 073t (sra).
+Input: the dumps up to 069t (with -vops; 064t with -details). Output: the names that 070t and 073t hand out, against the real ones.
+
+064t  1. vrp1 pushes the results of the dead copies that it folds ("Removing dead stmt", in dump order), then the results of the ASSERT_EXPRs
+         in the order of the block chain (remove_range_assertions).
+      2. jump threading takes from the top: the copies of the joins (PHIs of the blocks in the order of their numbers), then the statements.
+065t  3. dce1 pushes the dead PHIs, block chain order, then the dead statements, block chain order (real result first, then the virtual one).
+      4. the cleanup behind it merges blocks and pushes the PHIs with one argument (C, on top of the rest).
+070t  5. one name for the PHI of the new preheader of the search in `merged`; then the loops outer, j, k. Each takes one name per PHI of the header
+         and per statement of the copied header (copies), then one per new PHI.
+      6. afterwards the list is, from the top: the old names of the outer header (last PHI first), those of the j header, the copies of the j header
+         (last PHI first), the copy and the old name of k, the copies of the outer header, then what 065 left.
+073t  7. takes all PHI names, one variable after the other, each in block number order, then the names of the definitions."""
+import re,sys
+from md import load,defs
+from collections import OrderedDict
+def form(d):
+    d+='/x/'; P={n:load(d+f) for n,f in (('64','064t.vrp1'),('65','065t.dce1'),('69','069t.tailr2'),('70','070t.ch'),('73','073t.sra'))}
+    N={k:defs(v) for k,v in P.items()}
+    t=open(d+'070t.ch').read()
+    hd={int(m[1]):int(m[2]) for m in re.finditer(r'Duplicating header of the loop (\d) up to edge (\d+)->',t)}
+    A=N['65']; dead=lambda n,v: A.get(v,(None,))[0]!=n
+    dp,ds,mg=[],[],[]
+    raw=dict()
+    for k,L in P['64']:
+        for s,D in L:
+            for n,v in D:
+                if dead(n,v): (dp if s=='PHI' else ds).append(v)
+    # PHIs with one argument, or whose block was merged, leave in the cleanup
+    x64=open(d+'064t.vrp1').read(); x64=x64[x64.rindex('\nstatic void CCustom'):]
+    uses=open(d+'065t.dce1').read(); uses=uses[:uses.rindex('\nstatic void CCustom')]
+    return P,N,hd,dp,ds,t
+def takes73(N,P):
+    D=OrderedDict()
+    for k,L in P['73']:
+        for s,X in L:
+            for n,v in X:
+                if N['70'].get(v,(None,))[0]!=n and s=='PHI' and '$' in n: D.setdefault(n,[]).append((k,v))
+    return {n:[v for k,v in sorted(x)] for n,x in D.items()}
+if __name__=='__main__':
+    for f in sys.argv[1:]:
+        P,N,hd,dp,ds,t=form(f)
+        # what 070 took from the pushes of 065, by the replacement tables
+        blk={k:L for k,L in P['69']}
+        H={k:[D[0][1] for s,D in blk[b] if s=='PHI'] for k,b in hd.items()}
+        tab=[[tuple(map(int,re.findall(r'_(\d+)',l))) for l in q.split('\n') if '->' in l] for q in re.findall(r'O_1, \.\.\., O_j\n\n(.*?)\n\n',t,re.S)]
+        maps=[{} for _ in tab]
+        cp=[]
+        for ln,q in zip((1,3,2),tab):
+            pass
+        real=takes73(N,P)
+        seq=[]
+        for n,x in real.items(): seq.append((n,x))
+        olds=lambda l:H[l][::-1]
+        pool=[v for v in ds[::-1]]
+        # merged PHIs: dead PHIs that 070 took while names of S were still on the list
+        S=ds[::-1]; Phi=dp[::-1]; used70={v for v,(n,k,s) in N['70'].items() if N['69'].get(v,(None,))[0]!=n}|{a for q in tab for (a,*_) in q}
+        C=[v for v in Phi if v in used70]; Phi=[v for v in Phi if v not in C]
+        real73=[v for n,x in seq for v in x]
+        nO=len(H[1]); nI=len(H[3])
+        outer=[a for a,*r in tab[0]]; inner=[a for a,*r in tab[1]]; kk=[a for a,*r in tab[2]]
+        n70=1+len(outer)+len(inner)+len(kk)
+        L=C+S+Phi
+        took,rest=L[:n70],L[n70:]
+        ok70=set(took)==set(outer+inner+kk)|({v for v in used70})
+        o0=1+0; ci=took[1+len(outer):1+len(outer)+nI]      # copies of the j header, in PHI order
+        kc=took[1+len(outer)+len(inner)]
+        inv={a:r[0] for a,*r in tab[0]}
+        newphi={v for v in outer if v in N['70']}
+        co=[]
+        for h in H[1]:
+            c=[a for a in outer if inv[a]==h and a not in newphi]; co+=c
+        lst=olds(1)+olds(3)+ci[::-1]+[kc,tab[2][0][1]]+co[::-1]+rest
+        # in 073 the names are taken variable by variable
+        # order of the variables: found by place in the list, checked for contiguity
+        order=sorted(seq,key=lambda e:min(lst.index(v) if v in lst else 9999 for v in e[1]))
+        got=[v for n,x in order for v in x]
+        print('==',f,'070 names',ok70,len(took),'C',len(C),'S',len(S),'Phi',len(Phi),'S left',max(0,len(C)+len(S)-n70),
+              '| 073 list equal:',got==lst[:len(got)],len(got))
+        for i,(a,b) in enumerate(zip(got,lst)):
+            if a!=b: print('   first difference at',i,a,b,lst[max(0,i-4):i+8],got[max(0,i-4):i+8]); break
+        print('   order:',' '.join('%s(%d)'%(n,len(x)) for n,x in order))
+        print('   finish hdr slot',lst[7],'end hdr slot',lst[3])
+```
+
+`vr.py`
+
+```python
+"""vr.py dir : 064t: stack of released names after remove_range_assertions, and what the threading takes from it"""
+import re,sys
+d=sys.argv[1]; t=open(d+'/x/064t.vrp1').read()
+a=t.index('SSA form after inserting ASSERT_EXPRs'); b=t.index('Immediate_uses',a)
+ins=t[a:b]; fin=t[t.rindex('\nstatic void CCustom'):]
+sub=t[t.index('Substituting values and folding'):t.rindex('SSA replacement table')]
+T=t[t.rindex('SSA replacement table'):t.rindex('\nstatic void CCustom')]
+rel=[]
+for m in re.finditer(r'Removing dead stmt ([\w$.]+)_(\d+) =',sub): rel.append((int(m[2]),'dead '+m[1]))
+nd=len(rel)
+for m in re.finditer(r'\n  (?:# )?([\w$.]+)_(\d+) = ASSERT_EXPR',ins): rel.append((int(m[2]),'assert '+m[1]))
+print('dead',nd,'asserts',len(rel)-nd)
+st=[x for x in rel][::-1]
+def names(s):
+    D={}
+    for q in re.split(r'\n(?=  # BLOCK \d+)',s)[1:]:
+        k=int(re.search(r'BLOCK (\d+)',q)[1])
+        for m in re.finditer(r'\n  # ([\w$.]+)_(\d+)(?:\([^)]*\))? = (PHI|VDEF)',q): D[int(m[2])]=(m[1],k,m[3])
+        for m in re.finditer(r'\n  ([\w$.]+)_(\d+) = ',q): D[int(m[2])]=(m[1],k,'def')
+    return D
+old=names(ins); new=names(fin)
+mp={int(m[2]):m[3] for m in re.finditer(r'\n([\w$.]+)_(\d+) -> \{ ([^}]*)\}',T)}
+if __name__=='__main__':
+    for v,w in st:
+        n=new.get(v); print('%5d %-22s now %-32s %s'%(v,w,n if n and n[0]!=w.split()[1] else (n or '-'),'map '+mp[v] if v in mp else ''))
+```
+
+`es.py`
+
+```python
+"""es.py dir : names released between 029t, 030t, 031t and the ones 033t takes (PHIs), with the statement"""
+import sys
+from md import load,defs
+d=sys.argv[1]+'/x/'; F=['028t.einline2','029t.copyrename1','030t.ccp1','031t.forwprop1','033t.esra']
+B=[load(d+f) for f in F]; N=[defs(b) for b in B]
+E=[(v,x) for v,x in N[4].items() if N[3].get(v,(None,))[0]!=x[0]]
+new={v:x for v,x in E}
+for i in range(3):
+    print('released',F[i],'->',F[i+1])
+    for k,L in B[i]:
+        for s,D in L:
+            for n,v in D:
+                if v not in N[i+1]: print('  %5d bb%-4d %-60s esra: %s'%(v,k,s[:60],new.get(v,'-')))
+print('esra PHIs',sorted([(x[0],x[1],v) for v,x in E if x[2]=='PHI']))
+```
