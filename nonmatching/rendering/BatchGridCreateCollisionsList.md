@@ -4127,3 +4127,60 @@ New in `-form194.patch`: the member `moveTriangle`, the reference `vertexIndices
 ### Tools of this round
 
 `build/r82` (ignored by git) holds `f189.cpp` to `f194.cpp`, the generators `mk189.py` to `mk193.py`, `notes.txt` with the predictions, the snippets in `sn`, and new: `ev2.sh NAME` (compile and all figures), `tb.py DIR PASS` (blocks with frequency and predecessors), `rlr.py` and `rl2.py` (reload registers in chain order), `uidmap.py` (uid to address), `nn.py DIR A B` (names new between two passes), `fl.py DIR` (names in use for each pass). The dump directories were deleted.
+
+## Round 83 (2026-12-27, r83-w1): attempts 195 to 200, 200 in total, parked
+
+Base cc9c51d9. Six attempts, no match, and none is better than 194 by lines. `-form194.patch` stays the best saved form (4840 bytes, 46 / 12 lines). The question was point 3 of the last list: a natural source in which `index` and `quad.id` are one pseudo. 194 was first rebuilt unchanged and gave the figures of the note.
+
+| attempt | change | bytes | lines all / masked | insns / buckets | threads vrp1 / dom1 / vrp2 | names | block order |
+|---|---|---|---|---|---|---|---|
+| 195 | the arms store `quad.id` at once; behind the guard `index = quad.id; quad.id = 0xffff;` | 4840 | 127 / 62 | 1885 / 471 | 40 / 14 / 16 | 3 fail | retail's |
+| 196 | a static helper returns the index, the arms as in 195; both late helpers with `extern template` | 4840 | 735 / 592 | 1885 / 471 | 47 / 2 / 16 | 3 fail | other |
+| 197 | the helper returns nothing and stores `quad.id = index` as its last statement | 4840 | 620 / 537 | 1885 / 471 | 47 / 2 / 16 | 3 fail | other |
+| 198 | the whole neighbour test in the helper, `quad.id = index` behind the guard, 0xffff in the four ways that reject; the vertex buffer passed as a pointer | 4836 | 130 / 46 | 1885 / 471 | 47 / 2 / 16 | 3 fail | retail's |
+| 199 | `ab` and `ac` as four floats; both tests at the end in the function itself, only the release of the indices in a helper | 4848 | 119 / 27 | 1885 / 471 | 47 / 2 / 16 | 2 fail | retail's |
+| 200 | that release written out in the helper | 4844 | 93 / 30 | 1885 / 471 | 47 / 2 / 16 | 1 fails | other |
+
+The first compile of 198 stopped with a missing namespace and gave no object; it was corrected and compiled again as the same attempt. One unrelated snippet (`sn/s1.cpp`) was compiled.
+
+`sl` and `r8` at 0x5e6 are exchanged in all six. The slot at 0x1182 is 20 in 198, 199 and 200 (retail: 52).
+
+### What was learned
+
+- `quad.id = index` at or directly behind the guard joins the two in copyrename3 when `index` belongs to an inlined function (196 to 200). Without a variable `index` in front of the guard the names cannot be met: vrp1 then makes three PHI names fewer and `quad.id` has four PHIs in place of three (195).
+- Whether retail has one pseudo is still open. In 195 the copy from `fp` to sp+16 goes through `r3` as in retail, but later. In 199 and 200 the joined pseudo stands in sp+4 inside the search, where retail and 194 have `fp`. This may come from the names that still fail, or from the join itself; the two were not separated.
+- With `index` in a late helper its assert gets rank 33 of the pool of 194. Then the conditions need one own entry more (`quad.id` read twice in the subtraction of the first vertex), the asserts on the vertex buffer as own names and those on the index buffer as late ones. By `naty` on the real pool of 199 this gives no failure when only the index asserts are moved to the late place. No form has reached this yet.
+- The block order needs 69.8 % at the test of the vertices and 50 % in the plane tests. The estimate at the destructor of `merged` (69.8 or 78.3 %) has no influence on it, by simulation and in 198 and 199.
+
+### New compiler findings
+
+These come from dumps and simulation. No match proves them.
+
+- A helper that returns a constant in some ways gets the constant return prediction in its arms, and the copy of its return value takes one recycled SSA name. All later PHI names move by one place (196 against 197).
+- The early return prediction (61 %) also applies to jumps to a last block that holds other statements in front of the `return`. An arm of a helper must not end at that block if retail has 50 % there (197).
+- A store in front of the guard in the joined block is copied by the jump threading and takes two thread names more (197).
+- An aggregate passed by reference to a late helper keeps its member stores as virtual definitions until SRA. Their names (eight for `ab` and `ac`) stand in the free list in front of the thread names (198). Stores to `quad.id` in the rejecting ways cost nothing.
+- The sink pass does not move a load behind the test (198).
+- An `extern template` declaration alone does not make a helper late. The early inliner takes every helper that is no larger than its call; one load and one call are not enough, one test more is (199, `s1.cpp`). This corrects the finding of round 82.
+- `IBuffer::unmap` is taken early as soon as it has one caller only (200).
+
+### Inferred statements of these forms
+
+The helper `joinTriangle` (196, 197: `findFreeCorner`), its parameters, the stores of 0xffff in the rejecting ways, the helper for the index buffer, and both `extern template` declarations. No retail symbol shows any of them. `isQuad` was kept as marked steering.
+
+### Not reached
+
+- `extern template` on 194 itself, without the two scratch functions. It worked for both helpers inside 196 and 197 (late, no copy needed), but 194 was not compiled that way, so the claim that its code stays the same is unproven.
+- A form without `isQuad`.
+- The slot at 0x1182 and the insns in front of gcse1: all forms have 1885, 1888 are wanted.
+
+### Next steps
+
+1. 199 with the release of the index buffer late and `IBuffer::unmap` late for the vertices too. The helper must be larger than its call, and `unmap` needs a second user. The calculation gives no failure for that pool and the simulation gives retail's order.
+2. If the names are met there, compare 0x906, 0xa46 and 0xd62: `fp` in the search means one pseudo is possible, sp+4 means that it is not.
+3. 194 with `extern template` in place of the scratch functions, and 194 without `isQuad`.
+4. Do not try again: a helper that returns the index (196), the store as the last statement of the helper (197), aggregates by reference (198).
+
+### Tools of this round
+
+`build/r83` (ignored by git) holds `f195.cpp` to `f200.cpp`, the generators `mk195.py` to `mk200.py`, `notes.txt` with the predictions and results, and new: `naty.c` (names for a given number of PHIs of `quad.id`, run with `ANY=1 IDN=3 IDT=0`), `bt.py` (assert of `index` at another rank), `rk.py` (ranks with names), `cmpb.py A B` (two pools side by side), `mixsim.py`, `csim.py` and `csim2.py` (block order with single estimates changed). The dump directories were deleted.
