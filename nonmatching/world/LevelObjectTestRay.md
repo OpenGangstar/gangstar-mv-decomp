@@ -15,6 +15,180 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r59-w2): the head of the shape loop, corrected condition for r2, attempts 90 to 92, parked
+
+Total attempts: 92. Three of the six allowed attempts were used; for the other three no form is justified. None matches.
+**Base for the slots: still attempt 88** ([LevelObjectTestRay-attempt88.patch](LevelObjectTestRay-attempt88.patch)). **Fewest different lines:
+attempt 90** ([LevelObjectTestRay-attempt90.patch](LevelObjectTestRay-attempt90.patch), a patch against the saved fragment): the joined vehicle test
+at the loop head, which is also the more natural source. 88 was rebuilt unchanged with dumps (7916 bytes, 605 lines, the same object file; no attempt).
+
+| Attempt | Size | Different lines of 3410 | Slots right of 106 | Neighbours of 289 | Prediction |
+| --- | --- | --- | --- | --- | --- |
+| 88 | 7916 | 605 | 105 | 272 | |
+| 90 | 7904 | 594 | 101 | 274 | neighbours and frequencies right, slots nearly (99 predicted), r2 wrong |
+| 91 | 7916 | 605 | 105 | 272 | the second case named in the prediction: the object of 88 |
+| 92 | 7888 | 800 | 101 | 258 | push order and neighbours right, register wrong (r3, not r2) |
+
+### How to start the models (they were not documented)
+
+All scripts are untracked files in `build/` of this worktree (`workers/r21-d2`); run them from the worktree root. The dumps of a form are in
+`build/r37/tr<N>/`, its source in `build/r37/tr<N>.cpp`.
+
+- Compile a form with all dumps and compare it: `bash build/r53go.sh <N>` (needs `build/r37/tr<N>.cpp`; writes `build/r37/tr<N>.cmp` with the line
+  count, `build/r51/o<N>.txt`, `build/r53o<N>.txt`). The last lines of the output give the neighbours (`adj`) and the slots (`right`); `<<<` marks a wrong slot.
+- Slots and block order of a compiled form alone: `python build/r51/sl.py tr<N>` and `python build/r51/ord.py tr<N>` (`bash build/r52go.sh <N>` runs both).
+- The frequency model is `build/r59/r59n.py` (a copy of `r57n.py`, `r57a.py`, `r57j.py`, `r57g.py`, which had `tr83` written into them). The form is chosen
+  with `TAG=tr<N>` (default `tr88`); for 84 and later the final block numbers from 211 on are one higher than in 83, which `OFF` corrects (set
+  automatically). `ev2({(a, d): p})` sets the branch from block `a` to block `d` of `040t.profile` to `p`/10000, repeats GCC's frequency
+  calculation exactly (`r59g.py`), maps the result on the final graph and returns slots, neighbours and the wrong slots.
+  **Validate first:** `python build/r59/r59n.py` must print the numbers of the compiled form (88: `(105, 272, ...)`). It does for 83 and 88; for
+  90 it does not (the block mapping fails), so changes are modelled on 88.
+- `PYTHONPATH=build/r59 python build/r59/head.py` and `fg.py <blocks>`: profile blocks of the loop head, and final blocks, with frequency and successors.
+  `real.py <blocks>`: unrounded frequencies. `rf.py <pseudo or name>` and `slots.py <lo> <hi> ["a>d=p"]`: weights and reference blocks of spilled pseudos.
+- `PYTHONPATH=build/r59 python build/r59/scan.py [factors]`: one factor on every block behind one test of the loop head (unrounded profile frequencies).
+- `PYTHONPATH=build/r59 python build/r59/cand.py "49>50=8281" "a>d=p,a>d=p"`: one or more changed estimates, with the condition for r2.
+- `single.py` and `pairs.py`: every single estimate, and pairs on the way from the head to the polygon case (results in `single.pkl`, `pairs.pkl`).
+- Allocator: `bash build/r57ira.sh <N>` cuts the function out of `178r.ira`; `python build/r59/push.py tr<N> ...` prints where `moving` stands in the
+  push order of the loop region; `python build/r59/type.py tr<N> <source line>` prints push place and register of the pseudos of one source line.
+
+### Model: a factor behind each test of the head (step 1 of the task)
+
+The factor was put on every block behind, in turn: the `info` tests (final block 34 on), the character test (40 on), the category filter (43 on),
+the sensor test (310 on) and the four-way max and min of the heights (71 on). **The five tables are identical.** No spilled pseudo and no block
+order decision between the tests reacts to 1 to 4 percent, so only the frequency from the `moving` test on counts. Factors on the two height
+arms alone (46 to 57, 58 to 70) change nothing up to 1.08.
+
+| Factor | Slots | Neighbours | `moving` test | Polygon case | r2 |
+| --- | --- | --- | --- | --- | --- |
+| 0.994 | 99 | 274 | 2357 | 59 | no |
+| 0.9953 to 0.9977 | 105 | 272 | 2361 to 2366 | 59 | **yes** |
+| 0.9978 to 1.005 | 105 | 272 | 2367 to 2384 | 60 | no |
+| 1.01 to 1.02 | 103 | 268 to 266 | 2395 to 2419 | 60, 61 | no |
+| 1.0245 | 103 | 266 | 2430 | 61 | no (see below) |
+| 1.03 | 103 | 266 | 2443 | 61 | yes |
+| 1.04 | 102 | 264 | 2467 | 62 | yes |
+
+**The lead of the last update (1.0245) is refuted**: from 1.011 on, block 76 (`useMesh`) reaches 370, `useMesh` ties with r1747 and slots 140 and
+144 go wrong, and six neighbours are lost. What the model wants is the other direction: **0.9951 to 0.9977**, a quarter to half of a percent *less*.
+
+### The condition for r2, corrected
+
+The last two updates named two levers: `moving` at cost 1368 (test at 2430) or "the polygon block at 29". Both were read off wrongly. From the dumps
+of 69, 71, 72, 74, 88, 90 and 92:
+
+- r1281 (`&body->xf`, the argument) is set and used in the polygon *case* block (the block with the `TestSegment` call; 59.63, rounded 60), not in a
+  block of 30. Its spill cost is 24 for every 10 units of that block: 144 at 60, **120 at 59** (dump of 90). Its priority is the cost divided by
+  16 or 17: 9 or 8 at 144, **7 at 120**.
+- `moving` (r490) costs 8 times the tens of its test block less 576: 1320 at 2372, 1304 at 2355 (dump of 90). Its priority is the cost divided by
+  the number of allocnos of the loop region not yet pushed plus 7. At the first choice between candidates of priority 7 that number is 180 in 74 to 92
+  and 179 in 69 to 72, so the divisor is 187 (186): **priority 7 needs cost 1309, that is the `moving` test at 2360 or more**.
+- Equal priority: the cheaper one is pushed first. `GetBody()` (r315) is released by the push of `moving`.
+- So r1281 is pushed in front of `moving`, and `GetBody()` behind it, when **the polygon case is below 59.5 and the `moving` test is at 2360 or
+  more** (factor 0.9951 to 0.9977 on both), or when `moving` reaches priority 8 while r1281 has 8 (test at about 2440 or more; 103 slots).
+- This is why 69 and 70 had r2 and 71 lost it: 71 changed the vehicle test from joined to nested, which raised everything behind by 0.7 percent.
+  69 had the polygon case at 59 and `moving` at 1304, with a divisor of 186. In 74 the divisor became 187: one candidate fewer is pushed before
+  that choice. 72 has a candidate of cost 24 there that 88 lacks, and 88 has r1153 (cost 160, priority 10) behind it that 72 lacks; r1153 is the
+  temporary of `slopedIsTop = info->low == kNoLow` in the update behind the flag `onSlope`. **Inferred** that the two are the same pseudo.
+- Push places of the argument, the shape type and `GetBody()`: 69 has 229, 249, 253 and r2; 92 has 222, 249, 255 and r3; 88 has 271, 247, 251
+  and r1. So the argument has to be pushed first, and then the costs of the case block (59 in 69, 49 in 92) decide between r2 and r3.
+
+Slots need the capsule block 203 at 209.5 or more (210.49 now): r135, `circleRadius`, r1189, r1747 and `useMesh` all hang on it. That is the lower
+end 0.9953 of the window. **Both windows are the same quarter of a percent.**
+
+### The natural spellings of the head (step 2)
+
+Frequency behind the head, as a factor of 88, calculated with the rules of GCC 4.4 as the dumps of 53, 56, 88, 89 and 90 show them. 9900 enter the
+body. A pointer test has 85 percent; with a call at the start of the guarded block 69.83; pointer equality 15, and 30.17 if the block behind the
+other edge starts with a call; a flag test has 50, and 29 if its arm starts with a call (dump of 56 and 90; not always 50 as the last update said).
+
+| Head | Vehicle `continue` | Factor | In the window |
+| --- | --- | --- | --- |
+| 88: `if (info && owner == this) continue; if (info) { if (isCharacter) { if (owner) { if (owner == getVehicle()) continue; } } }` | 315.9 | 1.0000 | no |
+| 90 (and 56): `if (info && isCharacter(this) && info->owner) { if (owner == getVehicle()) continue; }` | 375.7 | 0.9928 | no (compiled) |
+| `if (info) { if (isCharacter(this) && info->owner) { if (...) continue; } }` | 262.4 | 1.0064 | no |
+| `if (info && isCharacter(this)) { if (info->owner) { if (...) continue; } }` | 452.4 | 0.9836 | no |
+| all four parts joined, or the last two joined (`owner && owner == getVehicle()`): flag test 50 percent | 1500 to 4300 | 0.52 to 0.86 | no |
+| West Coast Hustle's one block `if (info) { if (owner == this) continue; ...nested... }`: the `this` test gets 30.17 (attempts up to 53) | | 0.8476 | no |
+| the same with the joined vehicle test | | 0.53 | no |
+| a `bool` set in the block and tested behind it (`ignore`, `locked`) | | about 0.5 to 0.6 | no |
+| `isCharacter(this)` as a `bool` in front of the loop, nested tests | 384.5 | 0.9918 | no; and retail calls it inside the loop (+0x4d4) |
+| filter through `const b2FilterData& filter = ...;` in its own statement | | 1.0000 | no (not compiled: two names, no frequency) |
+| filter with any accessor inside the condition (89) | | 0.877 | no |
+| sensor test nested, `if (IsSensor()) { if (info->owner) continue; }` (67) | | 1.15 | no |
+| sensor test in front of the filter | | | contradicts the listing (+0x4f4 filter, +0x526 sensor) |
+
+The window needs a vehicle `continue` of 334.4 to 357.1. Single estimates that would give it: the character test at 53 to 56 percent, the pointer
+equality at 16 to 17, or one of the two pointer tests at 74 to 79. GCC 4.4 has no rule with these values. Of 27600 pairs of producible estimates on
+the way from the head to the polygon case, 12 give r2 with 105 slots and 272 neighbours (`pairs.pkl`); none belongs to a spelling
+(for example the second `info` test at 85 with the `groupIndex` test at 71 in place of 72).
+**No natural spelling of the head gives the window, and none gives 1.0245 either.** Retail's order of the head tests in the listing is
+`info`, owner against `this`, `isCharacter`, owner null, `getVehicle`, compare, filter (three fields), sensor flag, owner; every head above keeps it.
+
+### What the three compiles showed
+
+- 90: the joined vehicle test is the better head for the block order (274; 14 lines from +0x1006 to +0x1166 become retail's) and costs four
+  slots, all through the capsule block at 208.97. It does not give r2, because `moving` falls to 1304 and to priority 6.
+- 91: an empty `case` whose `break` goes where the default goes adds no edge to the switch; the object is unchanged.
+- 92: with r1281 pushed first, the polygon case starts as in retail (`adds r1, <body>, #4` first, then the reloads), which the note had attributed
+  to r2. But the registers of `GetBody()` and of the shape type are exchanged (r3 and r2): at 49 in place of 59 the costs of the two differ.
+  So the order of the pushes is the cause of the shape of +0xf1a to +0xf34, and the exact frequency of the case block decides the register.
+
+### Still different, with the next step
+
+1. `GetBody()` in r2: one of
+   - the head of 90 with the `moving` test at 2360 or more (it has 2355) and the capsule block at 209.5 or more (208.97): a quarter of a percent
+     more behind the head of 90. Not the head itself (table above); look at what stands between the filter and the `moving` test, and at single units.
+   - the head of 90 with the divisor 186 as in 69 to 72: r1153, the temporary of `slopedIsTop = info->low == kNoLow` in the shared sloped update,
+     at cost 104 or less (now 160; the block of the update at 59 or less, now 80), or that assignment in a form without the temporary. By the model
+     the slots of the two normals depend on that block, so calculate them first.
+   - the head of 88 with only the polygon case below 59.5: the flag of `GetBody() && info->owner && isVehicle(info->owner)` at 50.2 to 51 percent
+     (model: 105 slots, 272 neighbours, r2). No spelling known.
+2. Slots 96 and 100, +0xc20, block order: unchanged from the last updates.
+3. Do not repeat: factors above 1 at the head; an empty case in the type switch; `trace` in front of the type switch.
+
+Tools checked this visit: nested against joined tests with a call (calculated for every head, 90 compiled), flags and their estimates (corrected),
+member against accessor in the filter (calculated), case labels (91), a call in front of the switch (92), order of the tests (listing), early
+exits and bools set in the block (calculated). The slot, allocno and block order models were rerun on 88 and are documented above.
+
+### Predictions and results
+
+**90: 88 with the joined vehicle test of attempt 56 at the loop head:
+`if (info && GameObjectManager::isCharacter(this) && info->owner) { if (info->owner == getVehicle()) continue; }`** in place of the three nested
+`if`. Written before the compile. The condition holds a call, so it is stored in a flag; the flag test has 29 percent because its arm starts with
+the call of `getVehicle()` (dump of 56). The `continue` of the vehicle test gets 375.7 in place of 315.9 and everything behind the filter 0.9928
+of today's frequency. The polygon case block (r1281, `&body->xf`) falls from 59.63 to 59.21, so it is rounded to 59 and the spill cost of r1281
+falls from 144 to 120: priority 7, equal to `moving`, and the cheaper one is pushed first. Prediction: **`GetBody()` in r2 at +0x632 and +0xdf8**,
+with the reloads from +0xf1a to +0xf34 behind it; 274 neighbours (272); 99 of 106 slots, wrong: 104 (r135), 120 and 124 (`circleRadius`, r1750),
+136 to 144 (r1189, r1747, `useMesh`), because the capsule block falls from 210.49 to 208.97 (it has to stay at 209.5 or more). Size 7916.
+The compile tests the corrected condition for r2 (see above) on the base of 88; attempts 69 and 70 had this head and r2, 71 to 88 have neither.
+
+Result of 90: 7904 bytes, 594 different lines, 274 neighbours, 101 slots. Right: the frequencies (vehicle `continue` 376, `moving` test 2355,
+polygon case 59, capsule block 209), the cost of r1281 (120, priority 7), the neighbours, and the wrong slots 104 and 136 to 144; `circleRadius`
+and r1750 kept their slots. **Wrong: `GetBody()` is still in r1.** The prediction had left out that `moving` falls too: 1304 divided by 187 is
+priority 6, so it is pushed before r1281. Saved as a patch because it has fewer different lines and the more natural head.
+
+**91 (diagnostic, not a candidate): 88 with an empty `case 2: break;` at the end of the switch on the shape type in the `moving` arm.**
+Written before the compile. 90 showed that r1281 at cost 120 is not enough when `moving` falls to priority 6. This form lowers only the polygon
+case: if the empty case keeps its edge until the profile pass, the switch has four edges of 25 percent, the polygon case block has 44.7 in place
+of 59.63, r1281 costs 96 (priority 5) and `moving` stays at 1320 (priority 7). Prediction: r1281 is pushed in front of `moving`, **`GetBody()`
+takes r2 at +0x632 and +0xdf8**, and the reloads from +0xf1a to +0xf34, +0xf54, +0x14a4, +0x14d0 and +0x1618 become retail's; 105 slots; about
+258 neighbours (the sloped arms move); size 7916. If the case is merged before the profile pass the object is that of 88. The compile decides
+whether r2 alone repairs the places that the last three visits put down to it.
+
+Result of 91: the object file of 88, byte for byte (7916, 605). The empty case is merged with the default before the profile pass; the switch
+keeps three edges.
+
+**92 (diagnostic, not a candidate): 88 with a `trace(RayTrace<int>::event)` call in front of the switch on the shape type in the `moving` arm.**
+Written before the compile. 91 gave the object of 88, so the question of 91 is still open. The call gives the test `else if (shapes[i]->GetBody())`
+69.83 percent in place of 85 (pointer and call), so the switch block has 147 in place of 179 and the circle and polygon case blocks 49.0 each;
+nothing in front of them changes. r1281 then costs 96 (priority 5) and `moving` keeps 1320 (priority 7). Prediction: r1281 is pushed in front of
+`moving`, **`GetBody()` takes r2 at +0x632 and +0xdf8**, the reloads from +0xf1a to +0xf34, +0xf54, +0x14a4, +0x14d0 and +0x1618 become
+retail's; 105 slots; about 258 neighbours (model: the case blocks move); size about 7916.
+
+Result of 92: 7888 bytes, 800 different lines, 258 neighbours, 101 slots. Right: the test has 69.83 percent, the case blocks 49, r1281 costs 96
+and is pushed at place 222, `moving` at 244, `GetBody()` at 255, and the neighbours. Wrong: `GetBody()` takes r3 and the shape type r2
+(retail: r2 and r3), and three slots of the case blocks move. The instructions from +0xf1a on have retail's order with r3 for r2.
+
 ## Update 2026-12-26 (r58-w2): review of the source against the listing, loop invariants, attempt 89, parked
 
 Total attempts: 89. One of the six allowed attempts was used; no further form was justified. None matches. **Best form: still attempt 88**
