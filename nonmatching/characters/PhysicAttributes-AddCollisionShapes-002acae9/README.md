@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 68, 2026-12-26, 109 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 68 built a model of the branch prediction (`build/r68/pred.py`, exact for forms 106 and 109) and enumerated 2,558 spellings of the body scan: no natural scan gives the scan entry of the window (140 to 143.9); the natural values are 121.1, 126.7, 130.0, 132.6, 136.0 and then 164.7 and 177.0. Forms 108 and 109 (int flag in the loop conditions) confirm two rules and are far worse in bytes. The SSA name is located in the release stack, but no natural lever outside the scan moves it. See "Round 68" at the end.
+**Current state (round 69, 2026-12-27, 111 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 69 set the head of the edge loop free: the 72 percent of the two neighbour tests are GCC's "not equal" estimate and every direct spelling has them; a bool function with two returns gives 50 (form 110: H 253, E 15, T 52, exactly as calculated) and is on the wrong side, because retail's slots bound the arms of the edge loop from above (H at 166 or less with the scan entry at 126.7). Form 111 proved that a block with a `continue` gets no loop exit estimate, which excludes two `continue` in front of the creation (creation 16, T 85). See "Round 69" at the end.
+
+**State before (round 68, 2026-12-26, 109 attempts in total):** not matched. Form 100 is still the best by bytes (618 different, 792 of 835 lines equal); form 106 (`-form106.patch`) is the base for the frequencies. Round 68 built a model of the branch prediction (`build/r68/pred.py`, exact for forms 106 and 109) and enumerated 2,558 spellings of the body scan: no natural scan gives the scan entry of the window (140 to 143.9); the natural values are 121.1, 126.7, 130.0, 132.6, 136.0 and then 164.7 and 177.0. Forms 108 and 109 (int flag in the loop conditions) confirm two rules and are far worse in bytes. The SSA name is located in the release stack, but no natural lever outside the scan moves it. See "Round 68" at the end.
 
 **State before (round 67, 2026-12-26, 107 attempts in total):** not matched. Form 100 is still the base (618 different, 792 of 835 lines equal). Round 67 calculated and compiled the divisions into a late-inlined static function (forms 103 to 105): none gives the edge loop its entry, and the creation must stand in the function of the edge loop in front of a `break`. Form 106 (`-form106.patch`) joins the two last tests with `&&`, which round 61 had excluded wrongly: the record's address, slots 112, 116, 48 and 44 and the last two blocks are retail's without a steering statement; open are the scan entry (142 needed, 126.7 given) and one SSA name. See "Round 67" at the end.
 
@@ -2202,3 +2204,125 @@ Next visit:
 - The scan is closed as the cause of the entry: do not enumerate scan spellings again (rounds 58 and 68 agree, now with an exact model). If the window of round 67 is right, the missing factor is not in the scan's exits. Check the window itself: the six sums assume the joined last tests and form 106's blocks in front of the scan; `free.py` shows which sums bind (the slot of `this` and the count slots need S; `width` needs A). A different natural spelling of what stands between the edge `switch` and the scan (the `continue` tests of the two arms, 72 percent each into the scan entry) changes S without touching the scan: S is the scan entry, and its predecessors are the two arms. That side was not enumerated in this visit.
 - For the name: the three names that the scan owns (`found = PHI <1>`, the comparison's `retval`, `found = PHI <0, 0>`) sit at the place in question; any change of the scan moves them, so fix the frequencies first.
 - Do not repeat: an int flag in the loop conditions (108, 109), a joined latch condition (108), a reordering of the shape's fields.
+
+## Round 69 (r69-w2): the neighbour tests and the head of the edge loop set free
+
+Form 106 was rebuilt unchanged with dumps: 1,884 bytes, 1,061 different, 630 of 835 lines equal, the profile of `build/r41/r106` to the number (no attempt; the second copy of the dumps was deleted). Scripts of this round are in `build/r69` (not committed): `model.py` (the whole function as a graph for `build/r68/pred.py`; it gives every block of form 106's profile dump: 9, 54, 39, 19, 17, 176, 88, 127, 1375, 65, 17, 32, 65, 3, 137, 103), `sums.py` (all combinations against the sums), `free.py` (the sums with the blocks free), `allrefs.py` (references of every pseudo per block with its disposition).
+
+### (1) Where the 72 percent come from, and what a natural spelling can make of them
+
+Profile dump of form 106, blocks 22 and 26 (the two arms): "opcode values nonequal (on trees) 28%" and "continue 50%", combined by DS theory to 28 percent for the `continue` edge. No first match estimate applies (the test is no loop exit: at the profile pass the counter is unknown, so the `continue` of edge 1 is an ordinary way to the latch). `continue` is neutral (hit rate 50), so the 72 percent are the "not equal" estimate alone: GCC 4.4 gives it to every `==` or `!=` of two integer values unless one side is the constant 0 or the operands are floats or pointers.
+
+| Spelling | Estimate | Why |
+|---|---|---|
+| `if (CLIFF == x >> 13) continue;` (forms so far), the sides exchanged | 72 | not equal |
+| `if (CLIFF != region) { rest }`, `if (...) goto nextEdge;`, `if (!cliff) break; continue;` | 72 | the same two edges; GCC 4.4 has no `goto` estimate in this build (block 36 of the dump, the `goto nextEdge` of the scan, lists the loop exit only) |
+| the region as a bit field, an `unsigned short` shifted, an `int`, an enum compared with the static | 72 | the type does not matter for `==`; only a constant 0 or a float removes the estimate, and retail compares two loaded values (0x372: `cmp r3, r2`, r3 the static `MATERIAL_TYPE_CLIFF`) |
+| a local for the neighbour, the neighbour index or the edge index stored first | 72 | no new edge |
+| an inline accessor that returns the region, or a bool function with one `return a == b;` | 72 | inlined early; `forwprop1` runs in front of the profile pass and puts the comparison back into the `if` (the profile dump of the whole unit has no `x = a == b; if (x != 0)` with `==` at all) |
+| a bool function with two returns (`if (...) return true; return false;`), or a bool local set in an `if` | 50 | the result reaches the test through a PHI; the test is `retval != 0`, a comparison with 0, so it has no estimate. Seen in this unit: `isWallCandidate` in `AddCollisionForTri` (profile dump, block 4: no "not equal", only the caller's call and early return estimates). The comparison inside keeps its 28 to 72 but both ways meet again |
+| the test in a function that is inlined late, `return false` | 80 | rounds 51 and 52 (forms 57, 61, 62): not equal with early return; needs 36 insns, so the whole choice of the points in the function (excluded by round 51: block order and the age of the corner offsets) |
+| one variable set in both arms and one test behind the switch | 72 for one test | excluded by retail's listing: each arm has its own loads and its own `cmp` (0x372, 0x462), and the arm of edge 1 jumps straight to the loop exit (0x466 `b 0x6ec`). That jump is threaded from `edge == 1`, which is known only in a block that the arm of edge 1 dominates. A common test block behind the join cannot be copied by the threader (its condition is not known on either entry edge), and a bool set in both arms would leave the `cmp` with a stored flag |
+| the arm of edge 1 leaves the loop itself (a `break` where the arms are `if`/`else`) | 97 (loop exit, first match, three exits) | calculated only; `if (edge == 1)` gives the arms 28 and 72 percent (retail compares with 1, so `edge == 0` or `if (edge)` is not it), which the slots exclude (below) |
+
+So the tests in the arms have 72 or 50 percent each, nothing else, and 50 only through a bool function with two returns (or the 80 of a late function, which is closed).
+
+### (2) Which requirement on H comes from retail
+
+Not from retail: "edge loop body 176", "H = S / 0.72", "E = 0.0471 H + K", "T = E / 0.2875" and the window "S 140 to 143.9" are relations of the forms. From retail come only the orders of the stack slots and the registers, and they bound the blocks one by one. Read from `ira.txt` of form 106 (the list "Slot n (freq,size)" and the lines "Assigning"): IRA joins spilled pseudos that do not overlap (each one into the first earlier set, in falling order of frequency), sorts the sets by their summed frequency (ties by the lower pseudo number) and gives the slots in that order, sp + 24 + 4 x number. With the references of form 106's RTL (`allrefs.py r106`; one unit = 10 of 10,000):
+
+| Condition | Sum (units; t triangle block, h block of the `m_body` test, s scan entry, s2 its loop entry, a block at 0x47c, c block behind the length test, m0 and m1 the arms, b15 the block behind the test of arm 0, l latch of the triangle loop, v velocity block, p preheader of the edge loop) | From |
+|---|---|---|
+| 1 `this` in slot 48 | 1 + t + h + s + 1 + s2 + a + 1 >= 3 + 3 t + 3 m0 + 1 and the same with m1 (the addresses of `second` and `third`: three loads in their arm) | retail: `this` 48, `third` 52, `second` 56 |
+| 2 the copy of `m_infos` in slot 44 | 1 + 2 s2 + c >= b15 + 2 m1 + a (`pointB`: one reference behind the test of arm 0, two in arm 1, one at 0x47c). If `pointB` is ahead, the three values of the triangle block join its slot and 44, 60 and 64 change | retail: 0x3a6 |
+| 3 slots 112 and 116 | 2 + l >= 1 + t + c | retail |
+| 4 `second.Y` in r9 | 2 t + p >= 10 (push order of loop 1) | retail 0x100 to 0x1fa |
+| 5 `normal` | 2 t + v + c >= p + m0 and p + m1 | retail: slots 92 to 108 |
+| 6 `width` | the two arms of the choice 6 units: A >= 68.5 | retail 0x4b4 to 0x528 |
+
+So H enters only through the arms (m0 = m1 = H / 2: retail has the statements of each arm in front of its test, 0x32a to 0x374 and 0x416 to 0x462, so the arms are not thinned by the tests) and always on the losing side: conditions 1, 2 and 5 are upper bounds on the arms. Round 67's sum for condition 2 had `2 m + 2 a` for `pointB`; the true third term is b15, the flow of arm 0 into the position block, which is the one place where the two neighbour tests count separately.
+
+`free.py` (S 126.7 and its loop entry 121 fixed by the scan of form 106; H, b15, A, C, T free; L = T / 0.72, E = 0.2875 T): all six hold for
+- arms at 80 to 89 (H 160 to 178, form 106's 176 included): T 43.5 to 49.5 with c up to 3, or T 40 to 43 with c up to 2; A 70 or more; **b15 below 60** (form 106: 63); the flow through the `break` K = E - 0.0471 H = 4.1 to 6.7 (form 106: 2.9);
+- arms at 70 to 79 (H 140 to 158): the same T, A 68.5 or more, b15 below 80 (T 40 to 43) or 90, K 4.1 to 7.6;
+- arms at 60 to 69: K 5 to 8.6.
+- arms at 90 or more (H from 180): nothing. **So retail bounds H from above: H below 180 at S 126.7.** A rarer pass of the neighbour tests (50 percent: H 253) is on the wrong side.
+
+With H = 176 the window therefore is not "S 140": it is S 126.7, A 70 to 99, T 43.5 to 49.5, K 4.1 to 6.7 and the block behind the test of arm 0 below 60, the one behind arm 1 above 67 (the two add up to S). That asks for unequal tests (about 0.68 or less against 0.76 or more), or for arms below 80.
+
+`sums.py`: all natural combinations (each neighbour test direct, through a bool, or as a loop exit for edge 1; the arms by `switch`, `if (edge == 1)`, `if (edge != 1)`; the last tests joined, nested or as two `continue`; scan of form 106), with the profile of each calculated by `pred.py`:
+
+| Combination | H | arms | E | T | fails |
+|---|---|---|---|---|---|
+| direct, direct, switch, joined (form 106) | 176 | 88, 88 | 11.2 | 39.0 | `second.Y`, `width` |
+| direct, direct, switch, nested (form 100) | 176 | 88, 88 | 9.75 | 33.9 | `second.Y`, `width` |
+| bool, bool, switch, joined | 253 | 127, 127 | 14.85 | 51.7 | `this` (41 against 55), copy of `m_infos` (28 against 36), `width` |
+| bool, direct (or the reverse), switch, joined | 208 | 104, 104 | 12.7 | 44.2 | `this`, copy of `m_infos`, `normal`, `width` |
+| direct, exit, switch, joined | 150 | 75, 75 | 8.8 | 30.7 | `second.Y`, `width` (three exits of 3 percent) |
+| bool, exit, switch, joined | 172 | 86, 86 | 9.9 | 34.3 | `second.Y`, `width` |
+| any with `if (edge == 1)` or `!= 1` | | 72 and 28 percent of H | | | `this` (the address of `second` gets 3 x 12 or more), `normal` |
+| the last tests as two `continue` | 176 | 88, 88 | 24.5 | 85.2 | `width` only by the sums, but the test in front of the creation is then no loop exit (a block with a `continue` is skipped), the creation has 16 (retail's is cold: `width` stays in sl over its calls, the arm for 200 stands at the end) and T above 79 doubles the corner code (form 93) |
+
+No natural combination meets all six. `width` fails in every row because A / S is the scan's (0.512). The block order was not replayed for the rows, because none passes the sums.
+
+### (3) The names
+
+Not calculable without a compile: a bool function adds one PHI of `retval` per arm, which `vrp1` threads and `dce1` releases; where they land in the release stack (in front of or behind 434, the meeting block of the joined test) decides whether the corner values move up or down. Read from the dumps of form 110.
+
+### Prediction for form 110 (written before the compile)
+
+Form 110 is form 106 with one change: both neighbour tests go through `static inline bool isCliffEdge(int edge, unsigned short face)` with two returns (`if (CLIFF == s_neighbors[CLIFF][edge][face] >> 13) return true; return false;`; source `build/r69/body110.txt`). The function is inferred. It is no promise of a match: by the sums above it must be worse. It decides (a) whether a bool PHI gives the arms' tests 50 percent, (b) whether the sums hold for another H (the first form of this regime with H other than 176), (c) the fit "preheader = E + 0.096 H", (d) what the two PHIs do to the names.
+Prediction: inlined early; at the profile pass each arm has the comparison (28 to 72) into a block with `retval = PHI <1, 0>` and a test of it with "continue 50%" only. Profile: scan entry 127, **edge loop body 253, arms 127 each, head 265, edge loop entry 15 (14.85), triangle block 52 (51.7)**, latch of the triangle loop 72, 26 and 22 behind the facing test, search loop 137 and 131 times 51.7 / 39; 65 behind the scan, 32, creation 3. Code: the same instructions as form 106 in the arms (the PHI test is threaded away); `second.Y` in a register (t 5, preheader about 39); `this` loses slot 48 to the two addresses (41 against 55); the values of the triangle block leave slot 44 (`pointB` 36 against 28); so far more different bytes than form 106.
+
+### Form 110 (attempt 110) and the prediction for form 111
+
+Form 110: 1,884 bytes, 1,081 different, 562 of 835 lines equal (dumps `build/r41/r110`, source `build/r69/body110.txt`). The prediction held in every calculated point:
+
+- Profile: each arm has the comparison at 28 to 72 and then a test of the PHI with "continue 50%" only; scan entry 127, **edge loop body 253, arms 127, head 265, edge loop entry 15, triangle block 52**, latch 72, 26 and 22 behind the facing test, search loop 137 and 130. So a bool that reaches the test through a PHI has no estimate, and S stays where the scan puts it.
+- RTL: the preheader of the edge loop has 39 (E + 0.096 H = 39.2: the fit holds for another H). **The blocks behind the two neighbour tests have 91 each, 0.72 of the arm, not 0.5**: `vrp1` threads the PHI test away and the block behind it takes the probability of the comparison. So b15 is 0.72 m0 for every spelling with a direct comparison in the arm, and the free number of (2) is gone: b15 below 60 means arms below 83.3, **H below 166.7**.
+- Slots, as the sums said: `this` has 40 against 55 for each address and falls to slot 68 (set 11); `pointB.x` (39) is ahead of the copy of `m_infos` (28) and the values of the triangle block join its slot. `second.Y` has a register and `third.Y` is spilled (T counts 5).
+- Names: PRE gives `first.Y` 527 and 534, `first.X` 532 and 530, `first.Z` 528 and 526: three names more in front than in form 106 (the two PHIs of `retval` and one threading copy). All PHIs high; the wrong direction.
+
+So the sums are confirmed at a second H, and the result for the coordinator's idea is: a rarer pass of the neighbour tests raises E and T (15 and 52) but the arms rise with H and take slot 48 from `this` and slot 44 from the copy of `m_infos`. Retail needs the opposite: with S at 126.7, **H at 166 or less, a mean pass of 0.76 or more** (round 51 found "a mean of 0.76" on the old base; this is the same number from the sums of forms 100 to 110), and with it K at 4.1 to 7.6 and A at 68.5 or more. The spellings of (1) give 0.72 or 0.5 only. No natural combination is left on the side of the neighbour tests.
+
+One statement of the model is still unproved and decides what the last two tests can be: rule "a block with a `continue` gets no loop exit estimate" (round 58, `pred.py`) against round 60 and round 62 ("the last two tests as `continue` or nested: the same edges; the test in front of the created shape is a loop exit either way"). No form since round 41 has a `continue` in a block that also leaves the loop. By `pred.py` the natural pair of `continue` gives the last test 50 percent, the creation 16, E 24.5 and T 85.
+
+Form 111 is form 100 (the base with retail's names) with one change: `if (!(length > 0.0004f)) continue;`, the reference `info`, `if (!(product > 0.0f)) continue;`, then the creation and `break` (source `build/r69/body111.txt`). It decides the rule; it is no proposal.
+Prediction if `pred.py` is right: the last test has "continue 50%" and no "loop exit" line; 65 at 0x47c, 32 behind the length test, **creation 16, edge loop entry 24 or 25, triangle block 85**, latch 118, 43 and 36 behind the facing test, search loop 225 and 215, the loop that stores the body about 136 at its head. Code: the `break` edge of the corner search has 10, so PRE doubles the corner code as in form 93; the creation is hot; the size is not 1,884 and far more bytes differ than in form 100. If round 60 is right instead: the profile and the code of form 100 (618 different), byte for byte.
+
+### Form 111 (attempt 111)
+
+Form 111: 1,868 bytes (retail 1,884), 1,373 different, 489 of 835 lines equal (dumps deleted; source `build/r69/body111.txt`). The prediction of `pred.py` held to the number:
+
+- The last test (block 45 of the profile dump) has "continue 50%" and nothing else; the length test (block 43) the same. No "loop exit" line: **a block with a `continue` edge gets no loop exit estimate, also when its other edge leaves the loop.** Round 58's rule and `pred.py` are right; the statements of round 60 and round 62 ("the same edges, a loop exit either way") are wrong.
+- Profile: 65, 32, **creation 16, edge loop entry 24, triangle block 85**, latch 118, 43 and 36, search loop 225 and 215, store loop 137.
+- Code: PRE inserts the index load of the corner search on the other exit (the `break` edge has 10), the function is 16 bytes shorter, and the frame differs from 0xc on. So the two last tests of retail are not two `continue`: the test in front of the creation is a loop exit at the profile pass (nested `if`, or the joined condition).
+- Names, for the record: `first.Y` 523 and 521, `first.X` 519 and 5 (Y high, X low).
+
+### State at the end of round 69
+
+| form | change | bytes | different | lines equal of 835 | kept |
+| --- | --- | --- | --- | --- | --- |
+| 110 | form 106 with both neighbour tests through an inline bool function with two returns | 1,884 | 1,081 | 562 | source `build/r69/body110.txt` |
+| 111 | form 100 with the two last tests as `continue` | 1,868 | 1,373 | 489 | source `build/r69/body111.txt` |
+
+Form 100 stays the best by bytes (618) and form 106 the base for the frequencies; no new patch. The unit source and the configuration were not changed. Attempts: 2 in this visit (110 and 111; 4 of the 6 allowed were not used, because no further form has a calculation behind it), 111 in total. The dumps of forms 110 and 111 and the second copy of form 106 were deleted; `build/r41/r106` and `build/r41/r100` are kept.
+
+Inferred in forms 110 and 111, marked in the sources: the function `isCliffEdge`, the spelling of the last tests as `continue`. Both forms are rejected, so nothing of them goes into a patch.
+
+Settled in this round:
+
+1. **The 72 percent of the neighbour tests are the "not equal" estimate alone**, and every direct spelling has it (table in (1)). Only a bool that reaches the test through a PHI gives something else (50), and the late function of rounds 49 to 52 gave 80.
+2. **A bool function with two returns gives 50 percent, and S stays** (form 110: H 253, E 15, T 52). The block behind the test still has 0.72 of its arm after `vrp1`.
+3. **Retail bounds H from above, not from below.** The arms (H / 2 each) stand against `this` (slot 48), against the copy of `m_infos` (slot 44) and against `normal`. With S at 126.7 the six sums need H at 166 or less (a mean pass of 0.76 or more), K = E - 0.0471 H at 4.6 to 7.6 and A at 68.5 or more; with H at 176 they have no solution because conditions 2 and 3 need c at 4 and at 3. Round 67's window "S 140 to 143.9" is the same requirement seen from the other side (S / H of 0.76 to 0.8 with H = S / 0.72 would need S itself higher); neither side has a natural spelling.
+4. **Condition 2 of round 67 was written with the wrong term**: `pointB` has b15 + 2 m1 + a (one reference behind the test of arm 0), not 2 m + 2 a.
+5. **A block with a `continue` gets no loop exit estimate** (form 111). The natural pair of `continue` in front of the creation is excluded for retail: creation 16, T 85, corner code doubled.
+6. The preheader of the edge loop in the RTL is E + 0.096 H (forms 91, 103, 106, 110).
+7. IRA's slot order, read from the dump: sets of joined spilled pseudos in falling order of their summed frequency, ties by pseudo number, sp + 24 + 4 x place. The lines "Slot n (freq,size)" of `ira.txt` give the frequencies IRA uses; `refs.py` and `allrefs.py` are one block off from about bb32 on (bb48 and bb49 of the asmcons dump are 148 and 54).
+
+Next visit:
+
+- The neighbour tests are closed: 72 or 50, and 50 is on the wrong side. Do not compile a bool helper, a flag or a late function for them again.
+- The menu of K (the flow through the `break`, also the frequency of the creation) with A at 64.8: 1.46 (nested), 2.92 (joined), 16.2 (two `continue`), 32.4 (joined with `continue`). The sums ask for 4.1 to 7.6 with H at 166 or less, or 4.1 to 6.7 with H at 176 and b15 below 60 (not reachable: b15 is 0.72 of the arm). So the missing piece is one of: a loop exit test that is reached by 91 to 149 (the scan entry and nothing else), or a mean pass of the neighbour tests of 0.76 or more with K at 4.1 or more. Both were open before this round; what is new is that the sums are now confirmed at H 176 and 253 and at T 34 to 85, so the fault is not in the sums.
+- Rule 5 is a tool that was not enumerated for the other loops of the function: a `continue` in a block that also leaves a loop removes the exit estimate of that block and leaves the share of the other exits as it is (the number of exits still counts it). `build/r68/scans.py` has it for the scan (`cont1`, `cont2`); the corner search (`if (index != vertex) continue; break;`: the search loop falls from 2.64 T to about 2.2 T) and the loop that stores the body were not calculated against the push order of loop 1 (`psim.py r106 6=.. 7=..`). Neither spelling is natural, so this is a last resort.
+- For the names on form 106 nothing was found: every 72 percent spelling of the arms leaves the release stack of `dce1` as it is (they differ only in names made before the profile pass, which keeps the order), and a bool PHI adds three names in front.
