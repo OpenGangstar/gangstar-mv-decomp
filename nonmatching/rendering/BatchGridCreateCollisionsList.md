@@ -4,7 +4,7 @@ Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` 
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 105 attempts. The best form is attempt 105 (`-form105.patch`, 4840 bytes, 105 / 29 lines), see the section of round 55 at the end. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 110 attempts. The best form by lines is attempt 106 (`-form106.patch`, 4844 bytes, 82 / 28 lines), see the section of round 56 at the end. Attempt 105 (`-form105.patch`, 105 / 29 lines) has the retail size of 4840 bytes. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -1676,4 +1676,165 @@ for k in range(max(0,first-14),first+5):
     a,x=P[k]; done=set(order[:k])
     print(k,a,'r%d'%R[a],nm.get(R[a],''),x[:40],'| left', {b:len(con[b]-done) for b in F if b not in done},'conflicts with',[b for b in F if a in con[b]])
 for b in F: print(b,nm[R[b]],'not in all:',[(x,nm.get(R[x],R[x]),order.index(x)) for x in con[b]-set.intersection(*[con[y] for y in F]) if x not in F])
+```
+
+## Round 56 (2026-12-26, r56-w1)
+
+### Table of the differences of attempt 105, made before the first compile
+
+| address | kind | first pass that differs | cause |
+|---|---|---|---|
+| 0x5e6, 0x5ea | `sl` and `r8` exchanged | 146r.gcse1 | A: order of the pseudos for `i + 1` and the index offset |
+| 0xa40 to 0xa4c | registers of the four values of `c` | 178r.ira | B: names of 073t |
+| 0xa52 to 0xa78 | copies behind the loop, Y of `c` has to join the header and X the latch | 129t, from the names of 073t | B |
+| 0xb76 to 0xba4, 0xffa to 0x100e | order and registers of the copies | order of the PHIs, from 073t | B |
+| 0xd62 to 0xd8e, 0x10d0 to 0x10da | copies, then reload registers | 129t and ira | B, the pair `sl`/`r8` A |
+| 0xd9a, 0xdd4 to 0xdfa, 0xe64 to 0xfca | slots 8, 20, 24, 36, 52 | ira, sharing of slots | B: the wrong join of X and Y puts other values together |
+| 0x1182, 0x1192 | slot 20 for 52 | ira, sharing of slots | open, it stays when B is solved |
+| 0x1012, 0x1018, 0x1200 to 0x1222 | reload registers and order of the subtractions | reload | C: turn of the spill registers, open |
+| 0x12d4 | name of the clone | none | stand-in function |
+
+**Attempts 101 and 104.** The sentence in round 55 that the names of 073t stay equal is wrong. The cast adds one SSA statement and one assertion on `i` in 064t. That moves the released names, and the header, latch and exit names of X and Y of `c` change places (101: Y 1163/1166/1088, X 1110/1108/221; 104: Y 1166/1110/1089, X 1133/1135/221). In 101 Y of `c` joins the header behind the loop and X the latch, as in retail; in 104 and 105 it is the other way round. The one value with a latch pseudo of its own gets r3 from the outer region.
+
+**Conflicts of the four values.** In 101, 102, 104 and 105 all four conflict with the same allocnos and have 14 left when the first is pushed, so the index of `c` never wins. Retail loads the index into r0 at 0xffa after the last use of Z of `d` in r0, so there the index does not overlap X, Y and Z of `d`. This needs the index of `c` to be created in 073t before the coordinates of `b`, and those before the coordinates of `c`. A struct that holds the index and the position of a corner side by side cannot give that order. A flat quad with plain indices can.
+
+### Attempt 106, prediction written before the compile
+
+Change against attempt 105: the quad is one flat struct, first `a`, then `id` (still set in the constructor), then the positions `c`, `d`, `b`, then the plain indices `ia`, `ib`, `ic`. This order is inferred from the names it gives and is not shown by retail.
+
+- 073t creates the scalars in the order `ic`, `ib`, `b`, `d`, `c`, `id`. The list of released names is that of attempt 105 (9 names left over, four names for `d` and `id`, three for the others).
+- Behind the search loop Y of `c` joins the header, and X, Z and the index join the latch. The registers at 0xa40 become r0 (index), r1 (Z), r2 (X) and r3 (Y), as in retail.
+- The rows at 0xa40 to 0xa78, 0xb76 to 0xba4, 0xd64 to 0xd8e and 0xffa to 0x100e go, and with them the slots 20, 24, 36 and 52 and the reload registers behind them.
+- 0x5e6 and 0x5ea stay. The name of the overflow clone (0x12d4) stays in the scratch unit.
+- One comparison with X of `b` gets the wrong operand order, because its header name is above 966.
+
+Result of attempt 106: 4844 bytes, 82 / 28 lines. The names and the registers at 0xa40 are as predicted, and the slots are right except at 0x1182 and 0x1192.
+
+### Attempt 107, prediction written before the compile
+
+Changes against attempt 106: the free corner has an own variable `other` again (position and index, as in attempt 88), the cast of `merged[k]` is gone, `id` is the first member of the quad, and the subtraction at the end works on a local copy of `id`. On the list of attempt 88, with three names for every scalar, the order `id`, `ic`, `ib`, `b`, `d`, `c` meets every condition of the model, including the one for the order of the copies at 0xb76.
+
+- All comparisons with `b` right again, registers at 0xa40 and the copies at 0xb76 as in retail.
+- The own `other` gives a few more insns in front of gcse1. With 1888 or more its table has 473 buckets, and `sl` and `r8` at 0x5e6 are right.
+- 0xac is wrong, because the cast is gone.
+
+Result of attempt 107: 4836 bytes, 142 / 39 lines. The table of gcse1 has 473 buckets and 0x5e6 and 0x5ea are right, so the cause of the exchange of `sl` and `r8` is confirmed: 0x5e6 needs at least 1888 insns in front of gcse1 (its table has a quarter of that number of buckets, made odd). The copies at 0xb76 are right too. The comparisons with X of `b` at 0xaea, 0xbf6 and 0xc26 are still wrong, because the local `id` has one assertion more than in attempt 88 and moves the list of names by one. The slots 32 and 36 are exchanged in the whole function, as in attempt 88.
+
+### Attempt 108, prediction written before the compile
+
+One change to attempt 107: the local `id` starts with 0xffff and gets `quad.id - firstVertex` when `quad.id` is set. That has one assertion, as in attempt 88, so the list should be that of attempt 88 and the three comparisons should be right. The exchange of the slots 32 and 36 is not predicted.
+
+Result of attempt 108: 4832 bytes, 136 / 25 lines. All corner comparisons are right and 0x5e6 stays right. But the local copy of `id` lets the index of `d` share the slot of the index of `c` (sp+84), where retail has sp+16, so retail subtracts from the member itself. X of `c` joins the wrong side, because the list has other names than that of attempt 88. The slots 32 and 36 stay exchanged.
+
+### Attempt 109, prediction written before the compile
+
+Changes against attempt 107: no local copy of `id`; `quad.id` is set to 0xffff at the top of the search loop too (as in attempt 94), and `id` stands behind the positions. The scalars then have four names each and `id` five. On the list of attempt 88 the order `ic`, `ib`, `id`, `b`, `d`, `c` meets every condition of the model with these counts.
+
+- Comparisons, registers at 0xa40 and copies at 0xb76 right, 0x5e6 right, 0xac wrong.
+- Not predicted: the slots 32 and 36, and whether the two ends of `push_back` stay apart (they were merged in attempt 94, which costs 28 bytes).
+
+Result of attempt 109: 4836 bytes, 155 / 31 lines. The scalars have three names each and not four, but the operand order of all corner comparisons and the registers at 0xa40 are right. The slots 32 and 36 are still exchanged. Both groups of spilled values have the weight 339 (in attempt 106 the group of X of `d` has 337 and X of `b` comes first, as in retail). The own `other` adds the two units: X of `d` and `other` together have 48 against 46. So an own position for the free corner contradicts the slots, and the free corner has to go to `quad.d` first, as in attempt 106.
+
+### Attempt 110, prediction written before the compile
+
+One change to attempt 106: `push_back` of the vertex indices is the ordinary one of the vector template and calls `_M_insert_overflow_aux(..., __false_type(), 1, true)`, which GCC has to clone. The stand-in function is gone. If the clone is made, the name at 0x12d4 is retail's (apart from the number). The rest should stay; the open question is whether the call adds insns in front of gcse1 (1885 now, 1888 needed for 0x5e6).
+
+Result of attempt 110: 4844 bytes, 81 / 27 lines. GCC makes the clone, and only the name at 0x12d4 changes in this function. The number of insns stays 1885, so the stand-in is not the cause at 0x5e6. The general template changes `setLoaded`, `setReleased` and `SToDelete::in` in the same unit (0x48 for 0x50 bytes in `setLoaded`), and one compare of the clone has its operands exchanged. So the form is not saved; the stand-in can stay until the rest is exact.
+
+### Summary of round 56
+
+| attempt | size | raw bytes differ | differ outside relocations | lines full / masked | saved | change |
+|---|---|---|---|---|---|---|
+| 106 | 4844 | 2691 | 1483 | 82 / 28 | `-form106.patch` | attempt 105, flat quad `a, id, c, d, b, ia, ib, ic` |
+| 107 | 4836 | 2797 | 1573 | 142 / 39 | no | attempt 106, own corner `other`, no cast, `id` first, local copy of `id` at the end |
+| 108 | 4832 | 2775 | 1583 | 136 / 25 | no | attempt 107, the local copy starts with 0xffff |
+| 109 | 4836 | 2795 | 1571 | 155 / 31 | no | attempt 107 without the local copy, `quad.id = 0xffff` in the search loop, `id` behind the positions |
+| 110 | 4844 | 2691 | 1483 | 81 / 27 | no | attempt 106, ordinary `push_back` in place of the stand-in |
+
+Five of six attempts of this visit are used, 110 in total. The sixth was left, because no form with a prediction for the open rows was found. All are scratch compiles with the limit 186. No linked run was made, because the table is not empty; `src` and `config` are unchanged. The byte counts of 106 are higher than those of 105 because the code between 0xa52 and 0xd62 is shifted.
+
+**Supported by the dumps**
+
+- 0x5e6: the number of buckets in gcse1 is the number of insns divided by four, made odd. Below 1888 insns there are 471 buckets, and the offset gets its pseudo before `i + 1`. With 1888 or more there are 473 and the order is retail's (attempts 95 and 107 to 109). Attempt 106 has 1885.
+- The four registers at 0xa40 follow from the creation order in 073t, as in the condition above (106 to 109).
+- The copies in the latch at 0xb76 stand in the order of the latch names. Retail needs the index of `c` below Z and Z below Y.
+- Slots 32 and 36: the groups of spilled values are sorted by weight, then by pseudo number. In 106 X of `b` has 339 and X of `d` 337. With an own `other` both have 339, and the slots are exchanged in the whole function (107 to 109). This supports that the free corner goes to `quad.d` first.
+
+**Left in attempt 106.** 0x5e6 and 0x5ea; copies and reload registers at 0xa52 to 0xa76, 0xb76 and 0xd64 to 0xd8e; the comparisons with X of `b` at 0xaea, 0xbea, 0xbf6 and 0xc26; reload registers at 0xff8 to 0x1018 and 0x10d8; the slot at 0x1182 and 0x1192; the block at 0x1200 to 0x1222; the name at 0x12d4.
+
+**Inferred statements in attempt 106.** Those of attempt 105, except the corner struct. The member order `a, id, c, d, b, ia, ib, ic` is chosen for the names of 073t and is not natural, so it is probably not the original one.
+
+**Next step.** Two conditions are open at once: three to six insns more in front of gcse1, and a header name below 966 for X of `b`, both without an own position for the free corner. On the list of attempt 106 no order of the groups meets all name conditions with four names for `d` and `id` and three for the others, so the list itself has to change. Look for a statement outside the search loop that adds insns which the allocator removes again, and calculate the list for it.
+
+### Scripts of round 56
+
+`hs.py` (buckets and new pseudos of gcse1)
+
+```python
+"""hs.py dirs: buckets of the expressions that gcse replaces, with the register numbers, and the pseudo each gets"""
+import re,sys
+for d in sys.argv[1:]:
+    t=open(d+'/x/146r.gcse1').read()
+    m=re.search(r'Expression hash table \((\d+) buckets, (\d+)',t); n=int(m[1])
+    s=t[m.start():t.index('SET hash table',m.start())]
+    E={int(a):(int(b),' '.join(c.split())) for a,b,c in re.findall(r'Index (\d+) \(hash value (\d+)\)\n(.*?)(?=\nIndex|\Z)',s,re.S)}
+    print(d,'buckets',n,'max uid',max(int(x) for x in re.findall(r'\(insn[^ ]* (\d+) ',t)), 'cuids?')
+    seen=set()
+    for e,r in re.findall(r'\(expression (\d+)\) in bb \d+, reaching reg is (\d+)',t):
+        if (e,r) in seen: continue
+        seen.add((e,r)); print('  reg',r,'expr',e,'bucket',E[int(e)])
+```
+
+`a3.py` (emission order of the corner arm, conflicts and push order; uses `lists` and `ev` of `q1.py`, which stands only in the ignored folder `build/r56` of this worktree and reads the list of `names.py`)
+
+```python
+"""model of the four latch registers. w = creation order; names H,N"""
+import contextlib,io,sys,itertools
+with contextlib.redirect_stdout(io.StringIO()): from q1 import lists,ev,forms
+SRC={'X':'dX','Y':'dY','Z':'dZ','i':'fi'}
+def key(k): return 'i'
+def emit(w,arm):
+    # arm 'turn': c<-b, b<-src ; arm 'one': c<-src
+    nodes=[v for v in w if v in ('ic','ib','cX','cY','cZ','bX','bY','bZ')]
+    e={}
+    for k in 'XYZi':
+        c='ic' if k=='i' else 'c'+k; b='ib' if k=='i' else 'b'+k
+        if arm=='turn': e[c]=b; e[b]=SRC[k]
+        else: e[c]=SRC[k]
+    vis=set(); st=[]
+    def fw(v):
+        vis.add(v)
+        s=e.get(v)
+        if s and s not in vis: fw(s)
+        st.append(v)
+    for v in nodes:
+        if v in e and v not in vis: fw(v)
+    return [(v,e[v]) for v in st[::-1] if v in e]
+def push(w,H,N,R=('dX','dY')):
+    con={k:set() for k in ('ic','cX','cY','cZ')}
+    for arm in ('turn','one'):
+        seq=emit(w,arm); live=set(SRC.values()); done=set()
+        for d,s in seq:
+            if s in live: live.discard(s)
+            if d in con: done.add(d)
+            for c in done: con[c]|=live
+    con={k:v&set(R) for k,v in con.items()}
+    # allocno order: ic lowest; X,Y,Z by pseudo: temporaries (latch joined later than header, i.e. higher root) low, newest lowest
+    named={k:N[k]<H[k] for k in con}
+    idx={'cX':1,'cY':2,'cZ':3}
+    al={'ic':-1e9}
+    for k in ('cX','cY','cZ'): al[k]=1000+idx[k] if named[k] else -N[k]
+    left={k:len(v)+3 for k,v in con.items()}; order=[]
+    L=dict(left)
+    while L:
+        k=min(L,key=lambda x:(L[x],-al[x])); order.append(k); del L[k]
+        for q in L: L[q]-=1
+    return order[::-1],{k:sorted(v) for k,v in con.items()}
+if __name__=='__main__':
+    for f,w,dn in (('../r55/f100','cZ cY cX ic bZ bY bX ib dZ dY dX id',4),('../r55/f101','dZ dY dX bZ bY bX ib cZ cY cX ic id',4),('../r55/f102','dZ dY dX ib bZ bY bX ic cZ cY cX id',4),('../r55/f105','dZ dY dX bZ bY bX ib cZ cY cX ic id',4)):
+        L=lists(f)[13:]; w=w.split(); H={};N={};p=0
+        for v in w:
+            n=dn if v[0]=='d' or v=='id' else 3
+            H[v]=L[p]; N[v]=L[p+(1 if n==3 else 2)]; p+=n
+        print(f,ev(H,N),[a for a,b in emit(w,'turn')],push(w,H,N))
 ```
