@@ -777,7 +777,7 @@ bool LevelObject::isWithinRange(float range)
 
 // TestRay is reconstructed from Miami retail assembly. The operation order follows
 // LevelObject::CastRay in gangstar-wch-decomp src/game/world/LevelObject.cpp (MIT,
-// src/game/world/WCH-LICENSE.txt). The history is in docs/matches/LevelObjectTestRay-research.md.
+// src/game/world/WCH-LICENSE.txt). The history is in docs/matches/LevelObject-TestRay-research.md.
 
 // ---------------------------------------------------------------------------
 // Views used by TestRay only. Box2D 2.0 types are partial ABI views; offsets are those of
@@ -1116,7 +1116,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             if (info && info->owner == this)
                 continue;
             if (info && GameObjectManager::isCharacter(this) && info->owner) {
-                // r74 attempt 121 (inferred, steering only): a guard that vrp1 folds stands
+                // Inferred, steering only: a guard that vrp1 folds stands
                 // behind the comparison; the `continue` then gets 93.3 percent of its estimate.
                 if (info->owner == static_cast<CharacterView*>(this)->getVehicle()) {
                     if (info)
@@ -1151,7 +1151,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             bool onSlope = false;
             if (!shapes[i]->TestPoint(shapes[i]->GetBody()->GetXForm(), segment.p1)
                 || !shapes[i]->TestPoint(shapes[i]->GetBody()->GetXForm(), segment.p2)) {
-                // r76 attempt 126 (inferred, steering only): a condition that vrp1 folds (`info`
+                // Inferred, steering only: a condition that vrp1 folds (`info`
                 // was read above); the second operand is never evaluated. The guarded load then
                 // leads the block with 85 + 15 x 28 = 89.2 percent of its estimate.
                 const b2XForm* xf = 0;
@@ -1159,19 +1159,19 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     b2Vec2 unusedStart;
                     xf = &shapes[i]->GetBody()->GetXForm();
                 }
-                b2Vec2 unused;
+                b2Vec2 unused;                          // inferred: its label divides the block
                 const bool frontHit = shapes[i]->TestSegment(*xf, &fraction,
                                                              &frontNormal, segment, 1.0f);
                 const bool backHit = shapes[i]->TestSegment(shapes[i]->GetBody()->xf,
                                                             &backFraction, &backNormal, reversed, 1.0f);
                 if (frontHit || backHit) {
-                if (info && useMesh && info->owner && GameObjectManager::isVehicle(info->owner)) {
+                if (useMesh && info->owner && GameObjectManager::isVehicle(info->owner)) {
                     VehicleView* vehicle = static_cast<VehicleView*>(info->owner);
                     if (vehicle->collisionMeshData) {
                         glitch::core::line3d<float> line(position, position + step);
                         Vector3 point;
                         if (vehicle->collisionMesh.intersectLine(line, fraction, point)) {
-                            // r76 attempt 129 (inferred, steering only): an empty call that is
+                            // Inferred, steering only: an empty call that is
                             // inlined after the profile pass keeps the arm at its call estimate,
                             // and a guard that vrp1 folds; the first length then leads the arm
                             // with 69.83 percent of its estimate.
@@ -1197,7 +1197,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                         high = info->high;
                     }
                     if (frontHit) {
-                        // r73 attempt 114 (inferred, steering only): a guard that vrp1 folds; the
+                        // Inferred, steering only: a guard that vrp1 folds; the
                         // guarded statement then leads the arm with 93.3 percent of its estimate.
                         if (info)
                             normal = Vector3(frontNormal.x, frontNormal.y, 0.0f);
@@ -1322,7 +1322,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                 }
             }
             else {
-                trace(RayTrace<int>::event);
+                trace(RayTrace<int>::event);            // inferred, steering only
                 float low, high;
                 if (info->owner) {
                     const glitch::core::aabbox3d<float>& box = info->owner->getBoundingBox();
@@ -1334,7 +1334,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                 }
                 if (step.Z > 0.0f) {
                     if (position.Z + step.Z < low || high < position.Z) {
-                        trace(RayTrace<int>::event);
+                        trace(RayTrace<int>::event);    // inferred, steering only
                         continue;
                     }
                     if (low == kNoLow || high == kNoHigh) {
@@ -1352,7 +1352,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     }
                 } else {
                     if (position.Z < low || position.Z + step.Z > high) {
-                        trace(RayTrace<int>::event);
+                        trace(RayTrace<int>::event);    // inferred, steering only
                         continue;
                     }
                     if (low == kNoLow || high == kNoHigh) {
@@ -1362,7 +1362,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                             continue;
                         }
                     } else {
-                        // r74 attempt 122 (inferred, steering only): a guard that vrp1 folds; the
+                        // Inferred, steering only: a guard that vrp1 folds; the
                         // head of this arm then has 85 percent of its estimate.
                         if (info) {
                             if (high > position.Z)
@@ -1452,7 +1452,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
                     case 1: {
                     if (shapes[i]->TestSegment(shapes[i]->GetBody()->xf, &fraction, &frontNormal,
                                                 segment, 1.0f)) {
-                    // Attempt 95: the flag of the segment arm here too. Retail's reload registers
+                    // The flag of the segment arm here too. Retail's reload registers
                     // show the sloped update in front of the closest update in the insn chain.
                     bool onSlope = false;
                     if (info->low == kNoLow) {
@@ -1509,7 +1509,7 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             }
             *freePoint = position + step;
             *hitPoint = GetPosition() + (position + step - GetPosition()) * closest;
-            // r80 attempt 136 (inferred, steering only): `start` was read above, so vrp1 folds the
+            // Inferred, steering only: `start` was read above, so vrp1 folds the
             // second part away; the profile pass gives the `polygon` side 0.05 percent of the other.
             if (obstacle && (&start || physics || sceneNode || highlightNode)) {
                 if (closest != 1.0f) {
@@ -1615,12 +1615,12 @@ bool LevelObject::TestRay(const Vector3& start, const Vector3& direction, bool u
             if (useHeightMap)
                 ground = physics->IntersectSegmentWithHeightMap(position, position + step,
                                                                 hitPoint, hitNormal);
-            // r80 attempt 135 (inferred, steering only): vrp1 folds the second part here too; the
+            // Inferred, steering only: vrp1 folds the second part here too; the
             // `else` arm keeps the share that its tests can lose.
             if (ground > closest && (&start || objectType == 3)) {
                 if (hitPoint)
                     *hitPoint = step * closest + position;
-                // r77 attempt 132 (inferred, steering only): an empty call, inlined after the
+                // Inferred, steering only: an empty call, inlined after the
                 // profile pass.
                 if (hitNormal) {
                     trace(RayTrace<int>::event);

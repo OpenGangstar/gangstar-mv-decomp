@@ -1,4 +1,57 @@
-# LevelObject::TestRay (nonmatching)
+# LevelObject::TestRay research
+
+## Update 2026-12-27: matched (r80-w2, attempt 136)
+
+The function is exact in the linked `tu-level-object` unit (0x29fbf4, 7,908 bytes), and the other 73 selected symbols of the unit
+stay exact. Four attempts were used in this visit (133 to 136), 136 in total. No unit flag was changed.
+
+Attempt 136 is attempt 129 with three steering statements for the block order, which was all that was left:
+
+| Statement | What it decides |
+|---|---|
+| `if (obstacle && (&start \|\| physics \|\| sceneNode \|\| highlightNode))` in front of the `switch` | vrp1 folds the second part. The `polygon` side gets 7.52 in place of 7.4999, so block 252 rounds to 8 while 253 stays at 6 and 257 at 59 |
+| `if (ground > closest && (&start \|\| objectType == 3))` | vrp1 folds the second part. The first arm is at 22 and the `else` arm (block 294) at 28; the edges of the test stay 50/50 |
+| empty `trace` call in front of `*hitNormal = closestNormal` (attempt 132) | block 290 at 16, below block 288 at 19 |
+
+**Inferred source.** Each statement was removed or replaced alone in the matched form and the object compared with retail
+(`build/r80/rm.py`, not committed; no attempts). A count of 3 lines is the pool artefact at 0x3f0 and means equal bytes. The test
+`info &&` in front of `useMesh` (attempt 115) gave 3 and was removed; the table was measured again without it.
+
+| Inferred | Without it: size, different lines |
+|---|---|
+| guard `if (info)` and `trace` call behind the vehicle comparison (121) | 7908, 41 |
+| condition `info \|\| objectType == 3` round the transform (126) | 7904, 230 |
+| local `unusedStart` | 7904, 226 |
+| local `unused` | 7908, 23 |
+| guard and `trace` call round `reached` (129) | 7908, 29 |
+| the `trace` call of that guard alone | 7904, 186 |
+| guard round `normal` in the front-hit arm (114) | 7908, 13 |
+| the `else trace` of that guard alone | 7908, 9 |
+| `trace` call at the head of the `TestPoint` arm | 7914, 2767 |
+| guard round `high > position.Z` (122) | 7908, 87 |
+| `trace` call at the first `continue` of the `TestPoint` arm | 7916, 129 |
+| `trace` call at the second `continue` of the `TestPoint` arm | 7916, 101 |
+| second part of `if (obstacle && ...)` | 7908, 399 |
+| the same with three pointers in place of four | 7908, 8 |
+| second part of `if (ground > closest && ...)` | 7920, 183 |
+| the same with `&start` alone | 7920, 183 |
+| `trace` call in front of the store to `*hitNormal` | 7908, 83 |
+
+These statements reproduce retail's bytes. They are not evidence of the original wording. Combinations of removals were not tried.
+
+Compiler facts that the match proves (GCC 4.4.0):
+- `A && (&reference || p || q || r)` with a reference that was read before and pointer members leaves no code and moves
+  0.15 to the power of the number of pointers from the arm of `A` to its other side. That moves a frequency by less than one unit.
+- vrp1 does not fold a test of `this` when no read through `this` dominates it (134). The address of a reference works.
+- Early SRA names its scalars in the order of the dominator walk. A test added between `if (c)` and its `else` arm that dominates
+  the arm puts the arm in front of the other one in that walk, and the operands of commutative operations can change places (135).
+- A join with a PHI is copied by the threader as a block of its own, with the rounded frequency of the edge (133). The original
+  join stays with one of the edges, so its place in the instruction chain, and with it the reload registers, can change.
+
+The research history follows. Paths of patches and of `LevelObjectTestRay.cpp` in it refer to the former files in
+`nonmatching/world`, which are in the Git history.
+
+## State before the match
 
 | Symbol | Address | Size | Source |
 | --- | --- | --- | --- |
@@ -83,6 +136,9 @@ Form: 135 with (i) moved into the moving arm, where it does not change the order
 three pointers the share would be 0.143, too much for block 257 (59.5 is the limit). The arm of `obstacle` is still walked before
 the `polygon` arm. Predicted: 327, 328 and 285 for three of the names as in 129, `otherEnd$y` above 1800, so the two lines go: all
 lines equal except the pool artefact.
+
+**Result of attempt 136: 7908 bytes, 3 different lines, all of them the pool artefact; the linked run of `tu-level-object` is
+exact.** Everything came out as predicted; `otherEnd$y` has the version 1825.
 
 ## Update 2026-12-27 (r77-w2): the block order is three frequencies; attempts 130 onward
 
