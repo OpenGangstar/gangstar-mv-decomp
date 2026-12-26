@@ -15,6 +15,103 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r57-w2): reload rotation shows the case order, attempts 84 to 88, parked
+
+Total attempts: 88. Five of the six allowed attempts were used; no further form was justified. None matches. **Best form: attempt 88**, saved as
+[LevelObjectTestRay-attempt88.patch](LevelObjectTestRay-attempt88.patch) (a patch against the saved fragment).
+
+| Attempt | Size | Different lines of 3410 | Slots right of 106 | Neighbours of 289 | Prediction |
+| --- | --- | --- | --- | --- | --- |
+| 83 | 7916 | 659 | 105 | 272 | |
+| 84 | 7916 | 609 | 103 | 272 | registers of the circle case right, slots 176 and 184 wrong |
+| 85 | 7920 | 628 | 100 | 272 | wrong |
+| 86 | 7916 | 605 | 105 | 272 | right (605 lines) |
+| 87 | 7916 | 674 | 105 | 272 | operand order right, registers wrong |
+| 88 | 7916 | 605 | 105 | 272 | instructions right, line count wrong (603 predicted) |
+
+88 differs from 86 in two instructions only, and both are now retail's. The count does not fall, because the block stands at another place than in retail
+(+0x16da against +0x1b3a) and the comparison goes by position.
+
+### Settled
+
+- **The circle case comes before the polygon case** in the switch on the shape type. Shown by the reload rotation, and by the 38 lines from +0xe0e to +0xeb2 that became retail's in 84. The invariant argument of attempt 23 does not contradict it:
+  the pass still moves the three addresses of the circle case first (dump of 84).
+- **+0x14d0 is no separate cause.** The loads of `frontNormal` for `slopedContact` have retail's order in the insn chain; only the scratch registers are one step further. With r5 for y there is no dependence on the r4 of the flag, so sched2 puts
+  the first `ldr` in front of the `lsls`. The same holds for +0xf54, +0x14a4 and +0x1618. All follow from the polygon case, which needs `GetBody()` in r2.
+- **Frequency factor.** The most frequent block is the header of the shape loop itself, so no inner loop scales everything. The blocks before the loop (100), its exit (100) and the entry (44) are fixed. A factor of 0.97 on the loop body gives 100
+  slots and 269 neighbours, 0.98 gives 100 and 272, 0.99 gives 99 and 272; 1.01 keeps 105 and 272. All blocks at 0.97 give 93 and 269. The 0.967 of the task is refuted. No factor for a single arm gives more than 272.
+- The type switch has three equal edges (3333). Every other split loses neighbours.
+- **Operand order at +0x1b4c.** Retail adds `end.x + start.x` and `start.y + end.y` for the obstacle capsule. The order follows the SSA versions, and two released names fewer give it (88). **Inferred:** that the missing pair is
+  the accessor of the back-hit `TestSegment`. Any other single accessor between the loop head PHIs and the obstacle capsule may do the same; retail's code does not show which.
+- The call targets of 88 agree with retail (`callees.py`).
+
+### Still different, with the next step
+
+1. **`GetBody()` at +0x632 and +0xdf8 (r1, retail r2), and with it everything from +0xf1a on.** In the shape loop region, the argument `&body->xf` (r1281, cost 144) is pushed after `GetBody()` (r315) and takes r1 first; the copy between them then
+   pulls r315 to r1. The push of `moving` (cost 1320, 171 conflicts, priority 7) releases r315. Ways to turn the order, calculated from the dump of 84:
+   - one more pseudo that lives through the whole shape loop and is spilled later than `moving` (cost of about 1376 or more). It would also turn +0xc20, where the priorities 72/19 and 72/18 become 72/20 and 72/19, both 3. **This is the only single cause
+     found that explains both places** (inferred). It must leave no slot, so it would be a rematerialised value. 1.0f is unlikely: retail keeps its own register for it at +0xf26.
+   - a cost of 1368 for `moving`, which needs its test in the loop at 2430 instead of 2372. That moves slots 140 and 144.
+   - the polygon block at 29 instead of 30.
+2. **Block order**, 272. In the model 283 needs small changes together: 253 at 8 (now 7.49999999), 296 at 13 (12.49999999), 229 at 9 (7) with 217 at 7, 16 at 24 (25), 256 at 0 (1). The first two sit exactly on a half; the rounding noise of
+   predict.c decides, so any change of the estimates can turn them. An exact emulation of predict.c scanned 2212 single estimates and 130251 pairs: at most 274 for one and 276 for two, all with 105 slots.
+   A `found` flag in the polygon arm gives no gain either.
+3. **Slots 96 and 100**, unchanged. Slots 216 and 220 (`slopedContact`) have equal weights and the other order.
+4. The `trace` calls in the TestPoint arm are still inferred. Windows for the branches in front of the two later ones, with 105 slots: 30 to 33 percent for the first test of the pair with `position.Z + step.Z`, 51 to 52 for its second test,
+   30 to 35 for `low == kNoLow` below it, 51 to 54 for `high == kNoHigh`, each 274 neighbours against 272. 29 percent (a call) lies just outside. 30.17 (pointer test and call) lies inside, but there is no pointer test.
+
+Tools checked: case order (used), nested against joined tests (used), positive against negated tests (used), member against accessor (used), loop head and edge loop forms, switch splits, flags and early exits (only calculated, no gain).
+
+### Predictions and results
+
+**84: 83 with `case 0` (circle) in front of `case 1` (polygon) in the switch on the shape type.**
+Reload hands out r0 to r5 in rotation along the insn chain. In 83 the type test takes r5, the polygon case follows with r0, r2 (r1 is busy), and the
+circle case comes last and starts with r1. Retail starts the circle case with r0 (+0xe0e), directly after the r5 of the type test, and ends it with r1.
+The polygon case goes on from there with r2 for the slot at sp+72 (+0xf1c). So the circle case comes first in retail's chain.
+Prediction: 105 slots, 272 neighbours (model with renumbered blocks, unchanged), same size; the reload registers from +0xe0e to +0xeb2, +0xf1a to +0xf34,
++0xf54 and +0x14bc to +0x14e6 become retail's. `GetBody()` at +0x632 and +0xdf8 may stay in r1. Against it: the loop invariant argument of attempt 23.
+
+Result of 84: 7916 bytes, 609 different lines (659), 3410 compared. The circle case (+0xe0e to +0xeb2) is retail's in every register, the 38 lines
+that differed there are gone. 103 slots, 272 neighbours: the X and Z parts of `slopedNormal` (176 and 184) are exchanged, not predicted. The polygon
+case is still one step off, because `GetBody()` is in r1 and not in r2.
+
+**85: 84 with three tests of the `moving` arm written the positive way: circle `intersect(...) && fraction < closest`, polygon
+`if (fraction < closest) {...} continue;`, and `GetBody()->xf` in place of `GetXForm()` for the polygon's TestSegment.**
+Reason: the scalar parts of `slopedNormal` take the names released by `forwprop1`, from the end of the function backwards. With the circle case first,
+four more names lie before the circle's `b2Mul` temporaries (two negations, two copies of `&body->xf`), so the parts get other versions. Without them
+the sequence is again the one of 83.
+Prediction: `slopedNormal` takes 608/1844, 1324/607 and 1843/1323 (Z, Y, X), slots 176 and 184 are right again (105), 272 neighbours, registers as in 84.
+
+Result of 85: 7920 bytes, 628 different lines, 100 slots, 272 neighbours. Wrong prediction. `if (fraction < closest) {...} continue;` gives the two
+parts of `contact` one PHI more each, because the `continue` leaves a prediction statement in the join. So all later names move by two.
+
+**86: 85 with the negated `if (!(fraction < closest)) continue;` of 84 again, and the polygon's TestSegment test positive around the case body
+(`if (TestSegment(...)) {...} break;`).** The join behind it ends in `break`, which leaves no statement, so no PHI is expected.
+Prediction: `slopedNormal` takes 608/1844, 1324/607, 1843/1323 (numbers of 84), 105 slots, 272 neighbours, 7916 bytes, registers as in 84.
+
+Result of 86: 7916 bytes, 605 different lines, 105 slots, 272 neighbours, `slopedNormal` as predicted.
+
+**87: 86 with the vehicle's `intersect` test joined like the circle's (`intersect(...) && fraction < closest`) and `shapes[i]->GetBody()` in place of
+`shape->GetBody()` for the circle.** Reason: retail adds `end.x + start.x` but `start.y + end.y` for the obstacle capsule (+0x1b4c). GCC puts the lower
+SSA version first, so `start.x` has a higher version than `end.x`. In the list of free names that needs exactly two released names fewer in front of
+these four, behind the names of the loop head PHIs. The two changes release one name less each.
+Prediction: versions 319, 320, 1786, 279 for start.y, start.x, end.y, end.x; only the two argument moves at +0x1b4c change, 603 different lines,
+105 slots, 272 neighbours.
+
+Result of 87: 7916 bytes, 674 different lines, 105 slots, 272 neighbours. The versions are 320, 321, 1790 and 280, and the argument moves at +0x1b4c are
+retail's. The predicted numbers were 319, 320, 1786 and 279, so the order was right and the numbers were not. The predicted 603 lines were wrong: `GetBody()` now
+lives on into the circle case and moves to r5, and fp and r9 are exchanged in the edge search. Not kept. Two changes were made at once, so the split
+between them is inferred.
+
+**88: 86 with the member `shapes[i]->GetBody()->xf` in place of `GetXForm()` for the back-hit `TestSegment`.** An accessor that returns the address of a
+member releases two names more than the member, so this one place gives the two names fewer that 87 looked for, behind the loop head PHIs and in front
+of the obstacle capsule. The polygon case uses the member already.
+Prediction: `end.x` gets a lower version than `start.x`, `start.y` a lower one than `end.y`; only the two argument moves at +0x1b4c change, 603
+different lines, 105 slots, 272 neighbours, 7916 bytes.
+
+Result of 88: 7916 bytes, 605 different lines, 105 slots, 272 neighbours. The versions are 319, 320, 1785 and 279. Exactly the two argument moves changed,
+as predicted; the line count was predicted wrongly.
+
 ## Update 2026-12-26 (r55-w2): the released names behind the shape loop, attempts 78 to 83, parked
 
 Total attempts: 83. All six allowed attempts were used. None matches. **Best form: attempt 83**, saved as [LevelObjectTestRay-attempt83.patch](LevelObjectTestRay-attempt83.patch) (a patch against the saved fragment).
