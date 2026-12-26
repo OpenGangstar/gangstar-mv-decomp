@@ -10687,6 +10687,10 @@
                 2766940
               ],
               [
+                2793524,
+                2796312
+              ],
+              [
                 2820784,
                 2822658
               ],
@@ -94882,6 +94886,15 @@
         "verification": "got_linked_code",
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
+      },
+      "_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 2788,
+        "sha256": "4b7b347a62bad49157dcb2a93749045ba7adb330f0a4981332eae6f75c2ab5cd",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
       }
     },
     "tu-touch-screen-base": {
@@ -170216,7 +170229,6 @@
       },
       "extra_definitions": [
         "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_",
-        "_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv",
         "_ZTV13ContactFilter",
         "_ZTV15ContactListener",
         "_ZTV19DestructionListener"
@@ -170493,19 +170505,7 @@
       },
       "open_extras": {
         "_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_": [
-          "_ZNK7Vehicle9isOnWaterEv",
           "_ZNSt4listI21ManagedBroadPhasePair13GameAllocatorIS0_EE6insertEN9stlp_priv14_List_iteratorIS0_St16_Nonconst_traitsIS0_EEERKS0_"
-        ],
-        "_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv": [
-          "_ZN17GameObjectManager12isProjectileEPK11LevelObject",
-          "_ZN7Vehicle8getWheelEi",
-          "_ZN9GS3DStuff10s_vehiclesE",
-          "_ZNK6glitch4core6detail12CMatrix4BaseIfE6mult34ERKS3_RS3_",
-          "_ZNK6glitch5scene10CBatchMesh16getSegmentCenterEPv",
-          "_ZNK6glitch5scene10ISceneNode9getParentEv",
-          "_ZNK7Vehicle9isOnWaterEv",
-          "_ZNK9Character12isInAVehicleEv",
-          "memset"
         ]
       }
     },
