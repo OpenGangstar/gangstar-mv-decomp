@@ -15,6 +15,47 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-26 (r52-w2): most `trace` calls removed, the version rule behind T3, attempts 67 to 72, parked
+
+Total attempts: 72. **The saved source is still attempt 52.** All six allowed attempts were used and none matches. The best base is now attempt 72, in
+[LevelObjectTestRay-attempt72.patch](LevelObjectTestRay-attempt72.patch) (a patch against the saved fragment). It keeps 4 of the 10 `trace` calls of 65.
+52 still has fewer different lines (702 against 755) and more equal instructions (3050 against 3015); 72 is ahead in fully equal instructions (2881 against 2879),
+stack operands (560 against 524) and size (7916 against 7920). In size, equal and fully equal instructions 69 is better than 72 (7908 bytes, 3029, 2885).
+
+| Attempt | Change | Predicted | Size | Equal of 3369 | Different lines of 3410 | Fully equal | Stack operands equal | Model slots of 105 | Model neighbours |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 65 | baseline, not compiled again | | 7896 | 3054 | 767 | 2855 | 502 of 636 | 80 | 265 of 290 |
+| 67 | 65 with the category filter as one joined condition, `if (categoryBits == 0 && (groupIndex != index + 1 \|\| maskBits == 0)) continue;`, without `trace`; sensor test nested, `if (IsSensor()) { if (info->owner) continue; }` | worse, 76 slots, 258 neighbours. Right | 7892 | 2942 | 1020 | 2719 | 454 of 612 | 76 | 254 of 290 |
+| 68 | 65 with the joined filter of 67 and the joined sensor test of 65; height test of the `moving` arm as two direct `if (a \|\| b) continue;` instead of the flag `outside`; no `trace` behind it or in front of the `switch` | model of the parts: 89 slots, 258 neighbours. Slots right, neighbours better | 7916 | 3003 | 838 | 2854 | 528 of 624 | 89 | 264 of 290 |
+| 69 | 68 without the `trace` calls at `maxTop`, at the front-hit `else` of `backHit` and at back hit `high < position.Z` | 89 slots, 273 neighbours. Slots right | 7908 | 3029 | 747 | 2885 | 541 of 632 | 89 | 269 of 289 |
+| 70 | 69 with the edge normal comparison inlined late (`compareEdge`, inferred) | T3 changes sides, about 60 percent sure. The two extra moves go, but `contact` and `slopedContact` lose their slots and the loop exit changes | 7896 | 3017 | 757 | 2878 | 539 of 631 | 86 | 265 of 289 |
+| 71 | 69 with the vehicle test of 55 at the loop head: nested `if (info) { if (isCharacter(this)) { if (info->owner) { if (info->owner == getVehicle()) continue; } } }` | code behind the filter 1.007 times as frequent, 93 slots, 271 neighbours. Slots right | 7920 | 3015 | 765 | 2876 | 555 of 632 | 93 | 267 of 289 |
+| 72 | 71 with `contact` and `slopedContact` declared before `closestNormal` and `slopedNormal` | `contact$y` gets version 1552 and takes retail's order, `contact$x` gets 766 and does not. Exactly right | 7916 | 3015 | 755 | 2881 | 560 of 632 | 93 | 267 of 289 |
+
+The predictions of 68 and 69 are the model scores calculated before the compile; those of 70 to 72 were written down in words as well.
+
+### Findings
+
+- **The sensor test is joined in retail.** With the nested form the block `info->low == kNoLow` (+0x534) is no longer a threaded copy at the end of the insn chain. Reload then hands out
+  the registers in another order and the `ldr r1, [sp, #40]; adds r0, r3` at +0x54e is lost.
+- Six `trace` calls of 65 have no purpose: `maskBits`, behind `outside`, in front of the `switch`, `maxTop`, front-hit `else` of `backHit`, back hit `high < position.Z`. Natural conditions give the same or better slots.
+- Four are left, all inferred: the start of the TestPoint arm, the two range tests of that arm, and `closest > fraction`. In the model on 71 the first at 50 percent costs 3 slots and 27 neighbours, the two range tests
+  0 slots and 8 neighbours, the last 4 slots and no neighbour. The first at 61 percent with natural range tests gives 93 slots and 265 neighbours, so one unknown cause may replace three calls.
+- **T3 (order in the comparison with `contact`) is explained.** `forwprop1` releases 49 names. `esra` creates the PHI names of the scalarised variables variable by variable in declaration order, each in block order, and takes
+  the released names in a fixed sequence: 1847, 1616, 852, 850, 1840, 1552, 828, 826, 798, 1833, 1467, 766, 764, 734, 732, 721, 726, 724, 722, 194, 677, ... The sequence was the same in 71 and 72. `delta` takes the first two. The sums have the versions
+  1438 and 1445, so both parts of `contact` need one of 1840, 1552, 1833, 1467 for the PHI of the edge search. `contact` has 6 PHIs per part and that PHI is the fourth, so in 72 `y` gets 1552 and `x` gets 766.
+- `contact` is scalarised early in retail. In 70 it is scalarised late and its slots come out in the wrong order.
+- The declaration order also decides which part of `closestNormal` shares the zero register: Y in 71, Z in 72, X in retail (slot 108).
+
+### Next step
+
+1. Start from 72 and remove the PHI of `contact` behind `if (fraction < closest)` in the last `else` of the polygon case (block 295 in 033t), for example with `if (!(fraction < closest)) continue;` in front of the
+   assignments. Then `contact` has 5 PHIs per part, the PHI of the edge search is the third, and by the sequence above the two parts get 1552 and 1467: both comparisons would take retail's order. Calculated only, not compiled;
+   it assumes that the sequence of released names does not change.
+2. Slots 64 and 68 (`slopedIsTop` 188, `maxTop` 190): 39 percent at `maxTop < top` gives 95 slots with the same order. No natural source is known; `std::max` was tried in 54.
+3. Slots 176 to 192: `slopedNormal` needs a higher weight than the two parts of `closestNormal` that do not share the zero register (13 against 21 now).
+4. Block order: 238, 71, 16, 93, 110 to 119, 165, 174, 105, 220, 250, 251, 255, 263, 281.
+
 ## Update 2026-12-26 (r51-w3): complete difference table, attempts 61 to 66, parked
 
 Total attempts: 66. **The saved source is still attempt 52.** All six allowed attempts were used and none matches. The best new form is attempt 65, in
