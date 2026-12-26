@@ -2599,3 +2599,139 @@ Next visit:
 - Do not repeat: any set of empty calls on form 100 or form 106 (enumerated completely; the nearest, five calls on form 100's scan, has the triangle block at 29.07 where 29.5 is needed), `&& !found` in the outer head (117), three calls with the triangle block below 29.5 (116).
 - What form 116 has right without a steering static (`width` in r4, slots 112, 116, 48 and 44, `second.Y` in r9) it has through arms of 73. The numbers that would complete it on form 100: arms of 70 to 79 with the triangle block at 29.5 to 39.4, the block in front of the edge loop at 10 to 19, 19.5 or less behind the length test, and the creation below 1.3. With S 126.7 that is a mean pass of the neighbour tests of 0.80 to 0.90 together with an edge loop entry of 7.9 or more at a share of 0.267, or a scan entered with 131.5 to 136 that leaves no code for its flag and keeps form 100's three names of `found`.
 - Tools: `python build/r72/calls2.py 1 8` (all scans, both forms of the last tests), `SCAN=n python build/r72/calls3.py 1` (nested, with the push replay), `python build/r72/one.py scan=n key=value ...` (one row: sums, block order, pushes), `BASE=r100 python build/r72/order.py key=value ...` (block order).
+
+## Round 73 (r73-w1): bools that reach their test through a PHI, as places in the enumeration
+
+Lead of the coordinator: West Coast Hustle's matched source writes two conditions through a bool with `if`/`else` (the velocity test, the comparison of the scan). Scripts of this round are in `build/r73` (not committed): `calls4.py` (the enumeration of `build/r72/calls3.py` with the new places and the join rules, output `calls4.out`).
+
+### (1) Which of these forms the earlier enumerations held
+
+| Form | Where it was | Result |
+|---|---|---|
+| scan: comparison through a bool in one expression (`a && b` with the call of `GetXForm()`) | every form since 91; `eq='bool'` in `build/r68/scans.py` and `build/r70/scans3.py` | the profile pass has `retval = PHI`, one test of it, loop exit 3 percent (first match): this is form 100's scan |
+| scan: an inline bool function with two returns, or an `operator==` | `eq='ret2'` in `scans.py`, noted as "same as bool" | the same graph at the profile pass (comparison x, comparison y, PHI, one test); the test is a loop exit, so the missing estimate of the PHI changes nothing |
+| scan: `bool same = ...; if (same) goto nextEdge;` out of the inner loop (West Coast Hustle) | `found='goto'`; form 93 | S 331; refuted by a compile |
+| velocity test with a flag inside `if (m_body)` | not enumerated | calculated now: the inner comparison is a float comparison (50), the test of the PHI has "continue" only (50), and the block behind it (the block in front of the edge loop) has a second way in (no body), so it keeps the profile pass's frequency. No frequency moves, with or without a call in an arm of the `if`/`else` that sets the flag (the arms are empty after threading). Only the names can move |
+| velocity test in one condition with `m_body` | round 61 (flag `movesAway`), form 114 | one way into the `for`: the count is known. Excluded |
+| a bool PHI at the neighbour tests | form 110 (`model.py` `nb='bool'`) | 50 percent, H 253, wrong side; with a call in front of the `continue` 71 percent: not enumerated |
+| a bool PHI at the triangle test | `menu.py` had the value 0.5 for `ptri` without the join rule; rounds 68, 71 and 72 never combined it with calls | **missing** |
+| the scan result tested again behind the loop over the records | round 66 (3) calculated it without the calls at the neighbour tests; `menu.py` (`post='flag'`) without the join rule; `calls2.py` and `calls3.py` had `post='goto'` only | **missing** |
+
+### (2) `build/r73/calls4.py`
+
+Places added to `calls3.py` (nested last tests, form 100's RTL graph, push replay of loop 1, block order replay):
+
+- a bool PHI at the triangle test and at each neighbour test: 50 percent at the profile pass, 29 for the `continue` with an empty call in front of it. Join rule (FINDINGS69, FINDINGS71): the first block behind the threaded test takes the frequency of its way in (0.72 of the block of the comparison); everything further down keeps the profile pass's frequency; the comparison has 28:72 at the block order pass; the flow of arm 1 that is threaded out of the edge loop is 0.28 of the arm (form 110: block in front of the edge loop 39).
+- the scan result tested again behind the loop over the records: `i78` (`if (i < m_infoCount) continue;`, form 78: first block 0.512 S, the blocks behind it 0.5 S) and `f74` (`found` declared in front, form 74: first block 0.4665 S, the rest 0.5 S). The RTL graph is form 100's (the test leaves no code).
+- no place between the body test and the `for`. A flag inside `if (m_body)` is no place (no frequency moves).
+- Scans: the two that leave no code for the flag and whose names are near form 100's: plain `for` loops with flag and `break` (S 121.1) and form 100's (126.7).
+- The limit for the last two blocks is written as creation x 0.3507 < 0.5 (the block that stores the body rounds to 0): creation below 1.4257. Form 100 has 1.460.
+
+The model reproduces forms 100 (count, width, `second`, last two blocks), 116 (`second`, last two blocks) and the five calls of round 72 (normal, `second`).
+
+`python build/r73/calls4.py 1 5` (31,584 rows, zero to five calls): 20 rows meet everything (sums, slots 52/56 through equal arms, push order, block order, last two blocks, PRE's limit). **Every one has the bool PHI at the triangle test**: the latch of the triangle loop is then twice the triangle block (60 to 65), and `count` wins slot 112 (8 to 7). The rows, fewest calls first:
+
+| scan | calls | bool PHIs | E | T | latch | creation | block in front of the edge loop |
+|---|---|---|---|---|---|---|---|
+| plain `for`, flag, `break` (121.1) | 2: one neighbour test, arm of 200 | triangle | 8.59 | 29.86 | 59.7 | 1.376 | 22.8 (call in arm 0) or 11.9 (arm 1) |
+| the same | 3: + `else` arm of the body test | triangle | 8.59 | 32.18 | 64.4 | 1.376 | 22.8 or 11.9 |
+| the same | 4: `else` arm, both neighbour tests, arm of 200 | triangle | 7.99 | 29.94 | 59.9 | 1.376 | 11.0 |
+| form 100's (126.7), result tested again (`i78` or `f74`) | 4: `else` arm, both neighbour tests, arm of 200 | triangle | 8.34 | 31.27 | 62.5 | 1.425 | 11.5 |
+| the 121.1 rows again with `i78`, or with the other neighbour test through a bool PHI and a call | 2 to 4 | 2 or 3 | 8.57 to 8.63 | 29.8 to 32.3 | | 1.362 | |
+
+What moves which number:
+
+- **The latch of the triangle loop** (slots 112/116): only the triangle test. 28 percent (not equal) gives latch = T / 0.72; a bool PHI gives 2 T. `count` needs the latch at 49.5 or more while T counts 3.
+- **The scan entry's share at the loop over the records**: nothing new; the test again behind the loop moves only the blocks behind the first one (0.5 S in place of 0.512 S), which is what brings the creation from 1.460 to 1.425, below the limit.
+- **The entry of the edge loop**: E = 0.0471 H + creation; H through the calls at the neighbour tests (0.863) and the bool PHI with a call (0.71); nothing else.
+- **The share of the body block**: the call in the `else` arm (0.267) as before; a flag does not move it.
+- **The creation**: 0.045 of the block behind the length test; 1.460 (form 100's scan), 1.425 (tested again), 1.376 (plain `for` scan), 0.85 (call behind the length test, then T falls below 29.5).
+
+Form 100's scan with the bool PHI at the triangle test and the four calls but without the second test of the scan result fails the last two blocks only (creation 1.460).
+
+### (3) Names (calculated as far as possible)
+
+PRE takes its names from the stack that `dce1` leaves (form 100, from the place of the corner values: 521, 519 for `first.Y`, 517, 5 for `first.X`, then 8, 185, 188, 240, 459, 458). 5 and 8 are the scan's PHIs (`found`, the comparison's `retval`), released early by `dce1`; the names behind them come from blocks in front of the scan. A PHI of a bool at the triangle test stands in the first block of the triangle loop; if `dce1` releases dead PHIs in block order it lands deeper than 5 and nothing moves, if `vrp1` makes a copy with a new PHI it lands among the high names and both PHIs of `first` go high (form 110: three names more for two bools in the arms). Not decidable without a compile. With the order X, Y (no `firstY`) the place must be five or six names later, or one low name must land between the two pairs.
+
+### Prediction for form 118 (written before the compile)
+
+Form 118 is form 116 (three calls) with two changes: the triangle test through the inferred `static inline bool isCliffTriangle(unsigned short)` with two returns (`if (!isCliffTriangle(triangle)) continue;`), and the empty call in the `else` arm of the body test (form 102; known not to move names). It is the row of the model in which only the last two blocks fail; it decides whether the lever exists and where the PHI's name lands.
+Profile: the comparison 28:72 into a block with `retval = PHI`, its test with "continue 50%" only; blocks of the triangle test 63, triangle block 31 (31.4), latch of the triangle loop 63, head 69, function entry 10 (form 100: 8), search loop 83 and 79, body test 16, velocity 15, edge loop entry 8, body 147, arms 73, 63 and 63, scan 127, 65, arms of the width 56 and 9, 32, creation 1. RTL: the block in front of the corner search 45 (0.72 of 63), block in front of the edge loop 12.
+Code: slots 112 and 116 as retail (8 to 7), slot 48 (37 to 34), slot 44 (28 to 26), `second.Y` in r9 and `third.Y` in slot 28 (replay: r155 pushed in front of r158, r159, r160), `width` in r4, block order as form 100; the last two blocks in form 100's order (wrong). If the names hold, about 50 bytes differ (form 86 had 54 with the same single fault). Risks: the names (above); the entry block at 10 is no longer optimised for size.
+
+### Form 118 (attempt 118): 1,884 bytes, 1,141 different, 619 of 835 lines equal
+
+The profile is the predicted one to the unit (comparison 63 with 28:72, block behind it 45, join 63, triangle block 31, body test 16, velocity 15, edge loop body 147, arms 73, scan 127 and 65, arm of 200 at 8, 32, creation 1, latch 63, head 69, entry 10). The test leaves no code. IRA: `count` r202 has 8 against `width` r215 7 (slots 112/116 as retail), `this` 37 against 34.
+
+Two things fail, and both come from the bool PHI itself:
+
+1. **Names.** `vrp1` threads the test; the duplicate keeps a one-argument PHI (`D.27474_432 = PHI <1(7)>`) that `dce1` releases on top of the free list. PRE then gives `first.Y` 526/524 (PHI high, right) and `first.X` 522/520 (PHI high, **wrong**; retail needs it low). One name too many in front; `third.Y` no longer is the spilled value, `edge` and the two positions are, and most of the body differs.
+2. **Slot 76** (found afterwards with `build/r73/slots73.py`, which rebuilds every "Slot n" sum of the IRA dump from the asmcons RTL and the bbro frequencies; all 26 sums of form 100 agree). `m_shapeCount`'s copy r142 and the loop count r201 have their references in the latch of the triangle loop (r142: blocks 3, 4 and twice the latch; r201: block 3 and three times the latch). Retail's order from sp+72 is r211, r591, r142, r201, r224, so r591 (blocks 10, 14, 16: block in front of the edge loop and the two neighbour tests) must stay above r142. With the latch at 63, r142 has 19 against r591's 15: slots 76 to 88 would be wrong even with the names right. **A latch of twice the triangle block is out.** `count` in slot 112 needs the latch at 50 or more; r142 below r591 needs 1 + u(head) + 2 u(latch) < u(block in front of the edge loop) + u(test 0) + u(test 1).
+
+`calls4.py` now checks the whole slot order (the sets of retail's 26 slots, sums from form 100's reference counts by block), not only the six sums of earlier rounds. With that, `python build/r73/calls4.py 1 5` has **no row that meets everything** (31,584 rows; output `build/r73/calls4b.out`, not kept). One fault left:
+
+| row | fault |
+|---|---|
+| form 100's scan tested again (`i78`), calls in the `else` arm of the body test and the arm of 200 (form 102 + `i78`; latch 50.6, T 36.4, H 176, creation 1.425) | push order (`second.Y`) |
+| plain `for` scan (121.1), calls: `else` arm, neighbour 1, arm of 200 (latch 44.7, T 32.2, creation 1.376) | slot 112 (`count` 6 to 7) |
+| the same with a call behind the length test (creation 0.80, T 30.0) | `m_infos` against the address (24 to 25) |
+| form 100's scan tested again, calls: `else` arm, both neighbours, arm of 200 (latch 43.4) | slot 112 |
+
+### The whole space again with the complete slot order
+
+- `build/r73/sweep.py` (the same checks over a grid of free probabilities, 57,600 points): places where everything holds exist, all with the call behind the length test (creation 0.79 to 0.85) and the triangle block at 29.5 to 31.7. On form 100's scan with the five calls of round 72 (`else` arm of the body test, both neighbour tests, arm of 200, behind the length test; T 29.10) one number is missing: T at 29.5. It is reached with the `else` arm of the body test at 5.3 percent or less (pointer and call give 6.7), or with the edge loop body at 148.8 to 158.4 (146.8 with both neighbour calls, 160.1 with one: the two pass shares must add up to 1.60 to 1.70, and 0.72 + 0.863 and 0.863 + 0.863 lie on either side). No statement gives either.
+- A new place, the call behind the velocity test inside the body arm (71 percent for the `continue`), is in `calls4.py` now: 44,928 rows with up to five calls, none holds; six and seven calls without bool forms (3,120 rows): none.
+- `build/r73/allscans.py`: all 3,110 scan spellings of `scans3.py` through the complete checks. Rows hold only for scans that are already excluded by their code: the comparison without a call in the condition (S 114.4 to 117.8, three calls; excluded since round 62 by the block order of the two comparisons, 0x3f6), a fourth exit as a second test of the flag (132.5; the flag is a constant there and the test is gone before the profile pass), form 117's scan (132.6, the flag leaves code) and form 109's (136.0, its own frame). On the two scans that leave no code (121.1 and 126.7) no row holds.
+
+So with the whole slot order in the check **no set of empty calls, bool forms and scans that the dumps allow meets retail's frequencies**. The numbers that would: T 29.5 to 31.7, latch 40 to 49, edge loop body 147 to 158, creation below 1.43 (0.79 to 0.89 in every place found), block in front of the edge loop 10.9 to 16.7.
+
+### Prediction for form 119 (written before the compile)
+
+A names question that is open since round 62 (the note of that round: "not tried: `normal` as in West Coast Hustle, which declares it in front"). Form 119 is form 100 with one change: `vector3df normal;` declared in front of the triangle loop behind `first, second, third, direction` and assigned in the loop (`normal = edge2.crossProduct(edge1).normalize();`), as West Coast Hustle's Android source has it. No promise of a match: it decides whether the declaration moves the free names in front of the corner values (form 100: `first.Y` 521/519, `first.X` 517/5 with the steering local `firstY`), and with that whether `firstY` can go (without it PRE takes X first; X then needs a low name for its PHI and Y a high one, so exactly one low name must come between the two pairs).
+
+Predicted: profile and frequencies as form 100 (no condition changes). `normal` gets three PHIs at the head of the triangle loop whose values are dead; if they are released on top of the list the corner values move three places up (`first.Y` and `first.X` both high, about 1,100 bytes different, as form 118), if they are released early (deep) nothing moves and the form is form 100 (618). I expect the first. The frame may move as in form 96 if `normal` no longer is scalarised completely.
+
+### Form 119 (attempt 119): 1,880 bytes, 1,184 different, 722 of 833 lines equal
+
+The profile is form 100's, as predicted. The names did not move in relation to each other (`first.Y` 522/520, `first.X` 518/5, `first.Z` 8/185: every name of the high group is one higher, the PHI of Y high and that of X low as in form 100), so the first reading of the prediction was wrong and the second half right. What changed is elsewhere: the function is 4 bytes shorter, the frame has one slot fewer from sp+36 on (retail sp+40, ours sp+36 at 0x14), and the cross product keeps other values in registers (0xea to 0x1c8: `third.Y`'s partner r156 is spilled, the products are ordered differently). **`normal` is declared inside the loop in retail**, unlike West Coast Hustle's Android source. `firstY` cannot go through this declaration: without it PRE still takes X first and gives X the two high names.
+
+`triangle` declared in front and the difference vector of the facing test built by hand were not compiled: West Coast Hustle's hand-built vector has 0 for Z, retail's facing test uses Z (0x252 to 0x2b0 are equal in form 100 with `lastPosition - first`), and written with all three members in the order X, Y, Z it gives the loads the same order as the inlined `operator-`; only another order would move the names, and that would be steering.
+
+### The windows of the scan entry (`build/r73/swindow.py`)
+
+With the scan entry S set free on form 100's graph (0.955 of S entering the loop over the records, pass share 0.512, `goto` from the loop over the records), every check holds in these places only:
+
+| calls | S | T | edge loop body | creation |
+|---|---|---|---|---|
+| both neighbour tests, arm of 200 (form 116's three) | 111.5 to 115.0 | 25.6 to 26.5 | 129 to 133 | 1.28 to 1.32 |
+| the same and the `else` arm of the body test | 111.5 to 114.5 | 27.6 to 28.4 | 129 to 133 | 1.28 to 1.32 |
+| `else` arm, one neighbour test, arm of 200 | 115.0 | 30.6 | 145 | 1.32 |
+| `else` arm, neighbour test of arm 1, arm of 200, behind the length test | 125.2 to 125.8 (123.5 to 125.8 with `found` declared in front and tested again, form 74's spelling) | 31.0 to 31.2 | 158 to 159 | 0.82 to 0.84 |
+| `else` arm, both neighbour tests, behind the length test (with or without the arm of 200) | 128.5 to 135.5 | 29.5 to 31.1 | 149 to 157 | 0.86 to 0.91 |
+
+Form 100's scan has 126.7 and the scan of plain `for` loops 121.1; both lie between the windows. The fourth row misses by 0.7 percent: at 126.7 the arms of the edge loop have 80.04, which rounds to 8 units where 7 are needed (79.5), and that one unit fails `m_infos` against the first position, slot 100 and the push order together. The inner loop is left with 13.75 percent per turn in form 100 (`do`), 13.15 as `for`; the windows ask for 12.1 to 12.5, 13.6 to 13.66 (13.4 with form 74's spelling) or 13.95 to 14.7. The only spellings inside a window are excluded by their code (the comparison without a call at 114.4, form 117's flag at 132.6, a dead second test of the flag at 132.5).
+
+### State at the end of round 73
+
+| form | change | bytes | different | lines equal | kept |
+| --- | --- | --- | --- | --- | --- |
+| 118 | form 116 with the triangle test through the inferred `static inline bool isCliffTriangle(unsigned short)` (two returns) and the empty call in the `else` arm of the body test | 1,884 | 1,141 | 619 of 835 | `build/r41/r118.cpp` |
+| 119 | form 100 with `vector3df normal;` declared in front of the triangle loop and assigned in it | 1,880 | 1,184 | 722 of 833 | `build/r41/r119.cpp` |
+
+Form 100 stays the best by bytes (618) and form 106 the base for the frequencies; no new patch, because neither form is better in bytes or in frequencies (form 118 has slots 112/116 right and slots 76 to 88 wrong). The unit source and the configuration were not changed; no linked run of the unit and no removal tests, because no form matched. Attempts: 2 in this visit (118 and 119; 4 of the 6 allowed were not used, because no row of the enumeration is left that the checks allow), 119 in total. Dumps deleted: `build/r41/r118`, `build/r41/r119`; `build/r41/r100` and `build/r41/r106` are kept.
+
+Inferred in form 118, marked in the source: `isCliffTriangle`, every `trace(PhysicTrace<int>::event);`, on top of form 100's inferred statements. Form 119 adds none.
+
+Settled in this round:
+
+1. **A bool that reaches the triangle test through a PHI is not retail's.** It gives the test 50 percent and no code, and the latch of the triangle loop twice the triangle block; that wins slot 112 for `count` but puts `m_shapeCount`'s copy and the loop count (two and three references in the latch) above the values of the edge loop: slots 76 to 88 wrong (form 118, read from the IRA dump). The threading duplicate also leaves one PHI on top of `dce1`'s release list, which makes the PHI of `first.X` high.
+2. **The earlier enumerations checked six sums; the whole slot order has more conditions.** `build/r73/slots73.py` rebuilds every slot sum of an IRA dump from the references by block (exact for all 26 slots of form 100); `calls4.py` checks retail's 26 slot sets in order, the two joins (`m_infos` against the first position, `width`), the push order, the block order, PRE's limit and the last two blocks. The 20 rows that met the six sums with the bool PHI all fail slot 76.
+3. With that check **no row holds**: 44,928 rows with up to five calls and all bool forms on the two scans without flag code, 3,120 rows with six and seven calls, all 3,110 scan spellings with the calls. The frequencies exist (57,600 free points: 39 hold), every one with the call behind the length test.
+4. The scan bools of the task (one expression, two returns, an inline `operator==`) are one graph at the profile pass, form 100's; a flag for the velocity test inside `if (m_body)` moves no frequency; the velocity test in one condition with `m_body` was excluded in round 61.
+5. `normal` is declared inside the triangle loop (form 119).
+
+Next visit:
+
+- Do not repeat: a bool PHI at the triangle test or at a neighbour test (118, 110), `normal` in front (119), any set of empty calls on the scans of 121.1 and 126.7 (complete with the whole slot order).
+- The target is the table of windows above. The nearest is 0.7 percent: four calls (`else` arm of the body test, neighbour test of arm 1, arm of 200, behind the length test) on a scan entered with 125.2 to 125.8, or 123.5 to 125.8 if `found` is declared in front of the loop over the records and tested again behind it; that row also has the last two blocks right (creation 0.83). Equivalent on form 100's scan: the two pass shares of the neighbour tests adding up to 1.60 to 1.70 (now 1.583 or 1.726), or the arms of the edge loop below 79.5 with one neighbour call. What is not enumerated: an inner loop left with 13.4 to 13.66 percent per turn (a count that the loop pass estimates differently from 1/12 and 1/13, for example a bound that is not the literal 12), and unequal arms of the `switch`.
+- Tools: `python build/r73/calls4.py [max bad] [max calls]` (`SCANS=0,1`), `python build/r73/slots73.py r100` (slot sums of a dump), `python build/r73/sweep.py`, `python build/r73/allscans.py`, `python build/r73/swindow.py`. They read `build/r41/r100` (kept).
