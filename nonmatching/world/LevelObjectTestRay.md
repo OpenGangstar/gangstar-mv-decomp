@@ -15,6 +15,220 @@ sections with retail. The numbers below come from the measure mode of the pool's
 unit was never linked with TestRay selected, so its externals are not in the configuration yet;
 `python -m tools.got_generic suggest` lists them.
 
+## Update 2026-12-27 (r68-w2): the windows measured again on 102's graph, the pointer estimate misses by 0.1 percent, attempts 104 to 106
+
+Total attempts: 106. Three of the six allowed attempts were used (104 to 106); none matches and none is better than 102. The summary,
+the table of attempts and the next steps stand at the end of this update; the sections are in the order of the work.
+
+### Work item 3 first: the push of `moving` and block 74 on 102's own graph (replay of round 60, no compile)
+
+102 was rebuilt unchanged (same object file, md5 756ad849...; no attempt; the rebuild dumps were deleted). The replay of round 60
+(`build/r60/irasim.py`, here through `build/r68/whatif2.py`, which is `whatif.py` with the pseudo of `moving` as a parameter:
+`MV=489 python build/r68/whatif2.py tr102 cost=r489:1316`) validates on 102 ("validate spills True", 208 of 208). `moving` is r489 in 102.
+
+- **The threshold of `moving` is higher on 102 than on 98.** 98: cost 1309 gives priority 7 and `&body->xf` (r1281) in front of it
+  (187 conflicts left plus one). 102: 1312 still gives priority 6; **1316 is needed** (188). The cost goes in steps of 8, so 102 needs
+  1320, the `moving` test at **2370 to 2379**, not 2360. With the factor 1.0044 of attempt 94 the test is at 2365: cost 1312.
+- Other ways to `GetBody()` in r2 on 102 (each replayed alone): r1281 at 112 or less (120 now: one of its three references in a block
+  below 50); `moving` at 1312 together with `entry` (r942) at 152 or less (160 now). `entry` alone at any cost does nothing, and
+  r1153 or r864 cheaper do nothing.
+- The potential spills pushed in front of `moving` are the same set in 98 and 102 (r342, r340, r405/r406); the one conflict more is
+  an allocno that is colourable in 98 at that point and not yet in 102.
+- Block 74 with the pointer estimate: the estimate of the segment part is 69.83 percent of the arm, 477 at 2355. With the `moving`
+  test at 2370 it is 480 (2370 * 0.29 * 0.6983 = 479.95). **So on 102 the two needs exclude each other if only the head moves**:
+  r2 needs 2370 or more, block 74 below 480 needs 2369 or less. r2 must come from the conflict count of 98 (threshold 1309, test
+  2360 to 2369) or from r1281, not from more frequency.
+- The slot list of the allocator (`Slot N (freq,size)` in `178r.ira` of `tr102`): `minBottom` 100, then the shared slot of `low`
+  (r396, 35) and `D.7533` (r328, 60: three references in block 203), then r1752 88, r135 81, the pair r1184/r1188 80 (40 each),
+  r233 78. Retail's order needs, with c the tens of block 203 and b the tens of the block with the back `TestSegment`:
+  100 > 3c + w(low), 4c > 40 + b, 40 + b > 61 + c. c = 22: b 44 to 47 **and `low` at 33 or less** (35 now; its references:
+  blocks 86 (125), 87 (54), 98 (45), 94/109/142 (22 each), four blocks of 11 and four below 10 that count 1 each).
+
+### Prediction of attempt 104 (written before the compile)
+
+**104: 102 with the diagnostic filter statements of 94** (the group test through a flag and a fourth `trace` call: factor 1.0044; not
+a source form). One change against 102. The coordinator's question: does 102 plus the factor leave only slots 96/100/104?
+Calculated: `moving` test 2365 (cost 1312), segment arm 686, the block of the `TestSegment` calls 487 (edge of the failed first
+`TestPoint`), blocks behind it by the estimate (front-hit block 89 or 90), capsule block 210, polygon case 59.
+Prediction from the replay on 102's graph: **`GetBody()` stays in r1** (1312 is below 102's threshold 1316; in 97 the same factor gave
+r2 because 98's threshold is 1309), so the lines at +0x632/+0x636/+0xdf8/+0xdfc and the pair in blocks 213/215 stay different.
+Slots: b = 48, c = 21: r1752 88, pair 84, r135 82, so r135 comes right (slot 104) and r1752 and the pair stay exchanged (as in 97):
+105 of 106 slots; the 8 chain lines of slot 104 go, the 6 of slots 96/100 stay. r9/fp in the edge search (4 lines) came right with
+the factor in 96; expected here too. Chain comparison: about 24 lines (38 less 8 less 4, plus or minus the 3 lines of block 251).
+If `GetBody()` comes out in r2 instead, the replay does not carry over to a changed head and about 8 lines are left.
+Size 7916 to 7928.
+
+Result of 104: 7916 bytes, 573 different lines, 270 neighbours, **105 of 106 slots, 32 lines in the chain comparison**. As predicted:
+`GetBody()` stays in r1 (+0x632, +0x636, +0xdf8, +0xdfc), r135 is in slot 104, r1752 and the pair stay exchanged (6 lines), r9/fp in
+the edge search are retail's, blocks 213/215 and 251 as in 102. Not predicted: the front-hit block rounds to 90, so `entry` costs 176
+again and the six lines of block 89 at +0xc20 are different as in 97 (102 does not have them). **Answer to the coordinator's question:
+102 plus the factor does not leave only the three slots.** The replay of round 60 carries over to a changed head (it called r1).
+
+### What the windows are on a form with the pointer (calculated; `build/r68/grid2.py` is the model of r67 scanned jointly)
+
+- Why 102 needs 2370 and 98 only 2360: in 102 the pseudo of `shapes[i]->GetBody()` for the first `TestSegment` (r822, 98: r821)
+  conflicts with the vtable pointer r820. In 98 the label of the second empty `b2Vec2` stands between `xf` and the calls, so `xf` is
+  computed in its own block and the body pointer dies there; in 102 `xf` is in the block of the calls, expand substitutes it into the
+  call and the body pointer is loaded behind the vtable pointer. One conflict more keeps r822 uncolourable until after `moving`.
+- `GetBody()` in r2 therefore needs one of: (a) `xf` in a block of its own in front of the calls (98's graph: `moving` at 2360, or
+  `entry` at 160, which is the front-hit block below 89.5); (b) on 102's graph the `moving` test at 2370 or more, which the polygon
+  case forbids (it must stay below 59.5: factor below 1.0049, the test below 2367) and which puts the estimate of the segment part
+  at 480.
+- The front-hit block is 0.1875 of the estimate of the segment part: below 89.5 it needs the estimate below 477.3. With the pointer
+  estimate (69.83 percent) that is the `moving` test below 2357. So the factor of 94 and the pointer estimate do not go together
+  (104 shows it); the pointer estimate fits the head of 90 as it is (2355: 476.9 and 89.4).
+- Slots 96/100/104 at 2355: the pair needs 4c > 40 + b. With b = 47 (the estimate, not the edge 485) c must be 22: block 203 at
+  219.5 or more, the vehicle flag at **52.51 percent or more** (the positive-opcode estimate against a call, 52.48, gives 219.4).
+  With c = 21 (block 203 at 209.5 to 219.4) b must be exactly 43 (430 to 439), which is 63 percent for the segment part.
+- Model (`python build/r68/grid2.py 105`, output `build/r68/grid2.txt`): all 106 slots at the head of 90 with the vehicle flag at
+  51.23 or 52.48 only with the segment part at 63 to 64 percent; with the factor 1.0044 or the head of 88 and the vehicle flag at
+  52.48 from 64.5 to 69.5 percent. No point has 106 slots with the vehicle flag at 50.
+
+### Work item 2: what the pointer could be, and a pointer in the vehicle test (calculated, not compiled)
+
+- The pointer must fold on every way: `dom1` threads a pointer test only where the value is an address of an object or a null
+  constant. A loaded pointer (`shapes[i]`, 99) or `&body->xf` is not known to be non-null (`tree_single_nonzero_warnv_p` knows only
+  declarations), so its test stays in the code; retail has none. That leaves addresses of locals (`&segment`, `&reversed`,
+  `&frontNormal`, `&fraction`) and pointers that were dereferenced before (`info`, `this`). `&segment` is live in retail at this place
+  in a slot ([sp, #72]: argument of the first `TestPoint` and of the first `TestSegment`); nothing in the listing separates the
+  candidates.
+- `b2Vec2 backNormal;` declared inside the segment part (which would give a constructor label there in a natural way) is refuted by
+  retail's frame without a compile: `frontNormal` and `backNormal` are the only two 8-byte partitions (976 and 968, 968 used once).
+  A variable of an inner scope does not conflict with the variables of the sibling scopes, and `partition_stack_vars` would join it
+  with `otherNormal` or `destination`; so `backNormal` is declared in the scope of the `while` body.
+- Vehicle test of the moving arm (flag block P = 418, block 203 = P * p, polygon case = P * (1 - p) * 0.2833, wanted p of 52.51 to
+  54.8): a pointer in place of the flag gives 85 (355), with a call at the head of the capsule arm 69.83 (292), with a call at the
+  head of the other arm 93.3; the null side 15, 30.2, 6.7. Nested tests without a flag give 124 (edge). Products of two tests:
+  0.85 * 0.61 = 0.519, 0.73 * 0.72 = 0.526 (needs two integer tests and an `else` reached from both). Single estimates near the
+  window: 51.23 (not-equal against a call), 52.48 (positive against a call; needs the `moving` test at 2357 or more, which the
+  front-hit block forbids together with the pointer estimate). The range tests in front (pass rate 0.25; 0.355 with a call) only
+  scale P and move the polygon case with it. **No pointer and no combination of 85, 71/29, 61/39 and 50 gives the window.**
+  Retail's three tests (`GetBody()`, owner, `isVehicle`, then `GetBody()` again only behind a failed `isVehicle`) are what the
+  present `&&` gives; a pointer local would also remove that second `GetBody()` test.
+
+### Prediction of attempt 105 (written before the compile)
+
+**105: 102 with one empty `b2Vec2` local as the first statement of the segment part** (`b2Vec2 unusedStart;`, the first of the two
+locals of 98; inferred). One change against 102. Question it decides: can the block of the `TestSegment` calls have the estimate
+(477) in place of the edge (485) with the pointer? Reason: in 102 `dom1` keeps the test block as the copy for the segment part and
+merges the segment part into it (485). A constructor label at the head of the segment part cannot be merged (98 keeps such blocks
+apart up to `pre`); the copy holds only a degenerate PHI, becomes a forwarder and is removed, and the labelled block keeps its own
+frequency. The label block still holds the calls, so the pointer test keeps 69.8 percent at the profile pass.
+Prediction: `040t.profile` as 102 (69.8/30.2, 477, 206); the block of the calls at 477 from the profile pass to `final_cleanup` and
+in the allocator (r1752 weighs 87 in place of 88). No slot changes (87 > r135 81 > pair 80), so **the object code of 102**: 7916
+bytes, 578 lines, 104 slots, 38 chain lines. `xf` stays in the block of the calls, so the conflict of r822 stays and `GetBody()`
+stays in r1.
+
+Result of 105: 7916 bytes, 578 different lines, 270 neighbours, 104 of 106 slots, 40 lines in the chain comparison. The frequencies
+are as predicted: `python build/r67/trk.py tr105 "&backNormal, &reversed"` gives 477 in `040t.profile`, `mergephi2`, `vrp1`, `dom1`
+and `final_cleanup`, and the allocator lists r1752 with 87 (`Slot 18`). **With a constructor label at its head the block of the calls
+keeps the estimate of the pointer test.** The object code is that of 102 except two instructions: `mov r0, r8; mov r1, r9` at
++0x1722/+0x1726 (block 251, operands of one comparison exchanged; retail and 102 have r9, r8). Not predicted; the label takes no SSA
+name itself, so the cause is the order in which `vrp1` hands out its names (not looked for).
+
+### Prediction of attempt 106 (written before the compile)
+
+**106: 105 with `xf` in a block of its own in front of the calls:** `b2Vec2 unusedStart; trace(RayTrace<int>::event);
+const b2XForm& xf = ...; b2Vec2 unused;` and then the two `TestSegment` calls. Against 105 two statements with one purpose: the
+second label separates `xf` from the calls (98's order, which is what gives r821 its 55 conflicts), and since the first block then
+holds no call of its own, the empty late call stands in it so that the pointer test keeps 69.8 percent. Against 98 it is: the flag
+as a pointer with nested tests, and the `trace` call moved from the head of the TestPoint arm to the head of the segment part.
+Inferred statements: the pointer, two empty locals, three `trace` calls (98: two empty locals, three `trace` calls).
+Calculated: profile as 102 and 105 (69.8/30.2; segment part 477, front-hit block 89, TestPoint arm 206, capping blocks 13); both
+label blocks keep 477 to the end; expand computes `xf` in its own block, so the body pointer does not conflict with the vtable
+pointer and the allocator's graph is that of 98 at this place. Replay on 98 (`whatif.py tr98 cost=r942:160`): with `entry` at 160
+`&body->xf` is pushed in front of `moving`.
+Prediction: **`GetBody()` in r2** (+0x632, +0x636, +0xdf8, +0xdfc) and the polygon case start (blocks 213/215) as in retail, with no
+factor in the head; slots 136/140/144 right as in 102; slots 96/100/104 wrong as in 102 (r1752 87, r135 81, pair 80): 104 of 106;
+no lines in block 89. Chain comparison about 20 to 26 lines (40 less 14; block 251 and r9/fp open). Size 7908 to 7916.
+If this holds, everything that differs from retail in the insn chain is the three slots, that is one frequency: block 203 at
+219.5 or more.
+
+Result of 106: 7916 bytes, 578 different lines, 270 neighbours, 104 of 106 slots, 38 lines in the chain comparison. **The prediction
+failed in its main point: `GetBody()` stays in r1.** What held: the profile (69.8/30.2, 477, 206), `xf` in its own block at expand,
+and the allocator's graph of 98 at that place (a873 has 55 conflicts again, `moving` is pushed at 225 with 184 left, as in 98).
+What did not hold, each read in the dumps:
+- The replay on 98 with `entry` at 160 had promised r2. It is not `entry` alone: in 98 r340 and r342 (two temporaries with two
+  references in the front-hit block) cost 208 and are pushed directly in front of `moving`; with the front-hit block at 89 they
+  cost 192, get priority 5 and are pushed 30 places earlier, and `entry` then keeps priority 7. On 106's graph r2 comes with
+  `moving` at 1309 (test at 2360), or with r340 at 208 (front-hit block at 90 or more) while `entry` stays at 160 (front-hit block
+  below 89.5), which exclude each other, or with `entry` at 152 (`MV=490 python build/r68/whatif2.py tr106 cost=r340:208`).
+  **So on the graph of 98 r2 needs the `moving` test at 2360, whatever the front-hit block has.**
+- The block of the calls is at 485 again in the allocator (r1752 weighs 88), although the tree block of the calls has 477 up to
+  `final_cleanup`. The late inlining of the empty call splits its block behind the label of `unusedStart`; the part with the label
+  is empty and goes, the `xf` block then has no label, is merged into the kept copy of the test (485), and at expand the labelled
+  block of the calls is merged into that one. The call would have to stand in front of the first label
+  (`trace(...); b2Vec2 unusedStart; xf; b2Vec2 unused;`). Not compiled: it changes one weight (88 to 87) and no order.
+- Block 251: the two `mov` of 105 stay exchanged; the `adds` pair of 102 is unchanged.
+
+### The result of this visit in one place
+
+| Attempt | Change | Size | Different lines of 3410 | Neighbours of 290 | Slots of 106 | Chain lines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 102 | base, rebuilt unchanged | 7916 | 578 | 270 | 104 | 38 |
+| 104 | 102 with the diagnostic filter of 94 (factor 1.0044) | 7916 | 573 | 270 | 105 | 32 |
+| 105 | 102 with one empty `b2Vec2` at the head of the segment part | 7916 | 578 | 270 | 104 | 40 |
+| 106 | 105 with `trace`, `xf`, a second empty `b2Vec2` in front of the calls | 7916 | 578 | 270 | 104 | 38 |
+
+Total attempts: 106. Three of the six allowed attempts were used; for the other three no form was left that the calculation
+supports. **98 stays the natural base and 102 the second form; nothing new is saved as a patch** (105 and 106 add inferred statements
+and gain nothing). Sources and comparisons: `build/r37/tr104.cpp` to `tr106.cpp`, `.cmp`, `build/r62/cd_tr104.txt` to `cd_tr106.txt`;
+their dump folders were deleted. Scripts of this visit in `build/r68` (untracked): `whatif2.py`, `m.sh` (slots, neighbours and chain
+lines of one attempt), `grid.py`, `grid2.py` (output `grid2.txt`). The unit and the configuration were never changed.
+
+**Why the pointer of 102 is not the last word (calculated, and 104 and 106 agree with it).** With M the `moving` test, e the
+estimate of the segment part and the arm at 29 percent:
+- r2 needs M of 2360 or more (graph of 98) or 2370 or more (graph of 102);
+- the six lines at +0xc20 need the front-hit block below 89.5, which is M * 0.29 * e * 0.1875: with e = 69.83 that is M below 2357.2;
+- the gap between the two is 0.1 percent. e would have to be 69.74 or less at 2360, and nothing in the predictor table lies
+  between 52.5 and 69.83 for a flag or pointer test. 98's 71 percent is on the other side (front-hit block 91).
+- the slots 96/100/104 need in addition the vehicle flag at 52.51 percent or more (c = 22 with b of 44 to 47) or the segment part
+  at 63 percent (c = 21 with b = 43).
+So three numbers are each a fraction of a percent off, in different directions, and the estimates of GCC 4.4 that a test can have
+do not reach any of them. A statement that changes a frequency after the profile pass without a predictor is what is missing.
+
+### New compiler facts (each read in the dumps of an attempt)
+
+- A constructor label at the head of an arm keeps that arm's first block from being merged into the kept copy of a fully threaded
+  test: the block keeps the estimate of the test (105: 477 in every tree dump and in the allocator).
+- A call that is inlined late splits its block; a label in front of it in the same block is lost with the empty first part, and the
+  rest of the block is merged upward (106).
+- Expand substitutes a single-use address into the call that uses it only inside one tree block. `xf` in its own (labelled) block is
+  computed in front of the load of the vtable pointer; in the block of the calls it is computed behind it. The difference is one
+  conflict of the body pointer and decides whether `moving` needs 2360 or 2370 (102 against 98 and 106).
+- The priority of `entry` depends on the two temporaries r340/r342 of the front-hit block: at 90 or more they are pushed directly in
+  front of `moving`, below 90 thirty places earlier (106 against the replay on 98).
+- The replay of round 60 (`irasim.py`) predicted the register of `GetBody()` correctly for a changed head (104). Its statements
+  about a changed cost hold only with all other costs as in the dump it was run on (106).
+- The stack frame tells the scope of an address-taken local: a variable of an inner scope shares its partition with variables of
+  sibling scopes (`partition_stack_vars`); one that has a partition of its own next to a loop-scope variable is declared in the
+  loop scope (`backNormal`, not compiled).
+
+### Tools checked this visit
+
+The diagnostic factor on the pointer base (104), a constructor label at the head of the arm (105), `xf` in a block of its own with
+the call estimate kept (106), the push replay on the graphs of 98, 102 and 106, the allocator's slot list of 102, a pointer in the
+vehicle test with every combination of 85, 71/29, 61/39 and 50 (calculated), products of two tests, the scope of `backNormal` from
+the frame, the joint model scan over head, group test, vehicle flag and TestPoint flag with and without the two `trace` calls of
+the range tests. Block order (work item 4) was not judged: no form of this visit has the frequencies right.
+
+### Inferred statements
+
+98 and 102 as before. 104 adds the diagnostic flag and `trace` call in the filter (not a source form). 105 adds `b2Vec2 unusedStart`.
+106 adds `trace` at the head of the segment part and `b2Vec2 unused`. None of the three is a source claim.
+
+### Next steps
+
+1. Do not vary the estimate of the TestPoint test or the head any more on the pointer base: the windows for r2 and for +0xc20 do not
+   overlap with 69.83 (gap 0.1 percent), and no estimate lies below it.
+2. The smallest set of numbers that the model and the replays ask for, on the graph of 98 (`xf` in its own block): `moving` test
+   2360 to 2366, estimate of the segment part 64.5 to 69.6 percent of the arm, block 203 at 219.5 or more with the polygon case
+   below 59.5. Look for one cause that moves weight from the segment arm to the capsule arm behind the `moving` test (the split is
+   29/71 now; 27.7/72.3 with the flag of 98 at 71.5 was the joint point of round 63), not for three causes.
+3. If a form with the pointer is compiled again, write the empty call in front of the first label, or the block of the calls has
+   the edge frequency again.
+4. Block order after that.
+
 ## Update 2026-12-26 (r67-w2): divisions into late helpers (calculated), a pointer in place of the TestPoint flag, attempts 99 to 103
 
 Total attempts: 103. Five of the six allowed attempts were used (99 to 103); for the sixth no calculated form was left. None matches.
