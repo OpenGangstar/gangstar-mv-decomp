@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 62, 2026-12-26, 96 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 62 went through the function statement by statement against West Coast Hustle and found a better natural base, form 94 (`PhysicAttributesAddCollisionShapes-form94.patch`: 1,884 bytes, 768 different, 762 of 835 lines equal, no static, no flag). What is left in form 94 are the names of the PHIs of `first.X` and `first.Y` and four points that follow from the frequencies. See "Round 62" at the end.
+**Current state (round 64, 2026-12-26, 100 attempts in total):** not matched. Best form without a steering static or flag: form 100 (`PhysicAttributesAddCollisionShapes-form100.patch`: 1,884 bytes, 618 different, 792 of 835 lines equal). It has retail's names for the PHIs of `first.X` and `first.Y` (one inferred local, `firstY`, in the arm of `case 1`) and retail's slots 44, 60 and 64 (`infos` read in front of the quarter turn). What is left follows from three block frequencies (triangle block 40 to 43, block at 0x47c 70 to 89, block behind the length test 20 to 29). The main patch still holds form 86 (54 different, two steering statics and a flag). See "Round 64" at the end.
+
+**State before (round 62, 2026-12-26, 96 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 62 went through the function statement by statement against West Coast Hustle and found a better natural base, form 94 (`PhysicAttributesAddCollisionShapes-form94.patch`: 1,884 bytes, 768 different, 762 of 835 lines equal, no static, no flag). What is left in form 94 are the names of the PHIs of `first.X` and `first.Y` and four points that follow from the frequencies. See "Round 62" at the end.
 
 **State before (round 61, 2026-12-26, 92 attempts in total):** not matched. The main patch still holds form 86 (1,884 bytes, 54 different, with two steering statics and the flag `movesAway`). Round 61 found the natural cause of the edge loop's profile: with no statement between the body test and the `for` (the division `triangle / 3` in the arms, as in West Coast Hustle) the loop head has two entry edges and GCC does not know the count. Form 91 (`-form91.patch`: no static, no flag; 1,884 bytes, 1,078 different) has the calculated profile; its names and the triangle block (34 in place of 39) are wrong. The flag `movesAway` cannot be combined with it. See "Round 61" at the end.
 
@@ -1675,3 +1677,89 @@ Next visit: do not repeat a helper variant without first writing down a statemen
 Attempts: 2 in round 63 (forms 97 and 98; 4 of the 6 allowed were not used, because no further form had a calculation behind it), 98 in total. The unit source and the configuration were not changed.
 
 Inferred statements in the saved form 97 (on top of form 94's): the function `hasShapeAt` itself and its two labels `nextBody` and `nextInfo`.
+
+## Round 64, 2026-12-26 (r64-w1)
+
+Form 94 was rebuilt unchanged with dumps and PRE details (`build/r41/r94`): 1,884 bytes, 768 different, 762 of 835 lines equal. No attempt. Bodies of this round: `build/r64` (`python build/r62/mk.py <name> build/r64/bodyNN.txt`, then `bash build/r62/run.sh <name>`).
+
+### Cause (a): which loads lead the values of `first.X` and `first.Y` (correction of round 63)
+
+Read from `build/r41/r94/pre.txt`:
+
+- The values that PRE inserts at the head of the edge loop have the ids 0196 (`first.X`), 0199 (`first.Y`) and 0202 (`first.Z`). The ids are three apart, so the leaders are not versions 78 and 79 (they would be neighbours). The lines `exp_gen[19]` and `tmp_gen[19]` show them: `pointA$x_317 (0196)`, `pointA$y_320 (0199)`, `D.27635_323 (0202)`. These are the three loads of the inlined `operator-` in `direction = third - first`, the first statement of the arm of edge 1. `pointB$x_78` and `pointB$y_79` (arm of edge 0) get the value numbers of 317 and 320 ("Setting value number of pointB$x_78 to pointA$x_317").
+- Why: all loads in the edge loop are in one strongly connected component (they feed the stores of `direction`, and `normalize()` defines the memory of `first` again). SCCVN sorts a component by the reverse postorder of the blocks and then by statement, and the first load visited becomes the value number. The arm of `case 1` comes first in reverse postorder (it is the second edge of the switch). Value ids are then handed out in rising order of the version of each leader, and PRE takes the values of a block in rising order of id.
+- So the order of the three values is the order of the versions of the first load of each member in the arm of `case 1`. FRE keeps the first load in the block, here those of `operator-` (316 to 324, made by the early inliner in statement order).
+- Calculated for the natural spellings (all give X, Y, Z):
+  - `direction` first, then the points by constructor, `Set`, member by member, or as `vector2d<float>` (West Coast Hustle): leaders are the loads of `operator-`, X 317, Y 320, Z 323.
+  - points first, then `direction`: leaders are the argument temporaries of the point, numbered by the first SSA pass in statement order (X 101, Y 102), Z 323.
+  - an inline conversion function (by reference or by value, returning a `b2Vec2` or filling one): it is inlined early, the early inliner copies statements in order and gives new rising names; by value the copy constructor of `vector3d` (user defined in this unit) loads X, Y, Z in order.
+  - arms in the other order, or `if (edge == 1)`: only changes which arm leads; in the arm of edge 0 the leaders are 78 and 79 (X first) or the loads of `first - second` (303, 306).
+  - Only two things make a Y load with a lower version than the X load: loads that SRA makes for a copy of a plain aggregate (it makes y first: `pointB$y_384`, `pointB$x_385`), and names from the free list. `first` is a `vector3d` with a user copy constructor, so no plain copy reads it; a late function gets names from the free list, but a conversion function is far below 36 insns and is inlined early.
+- Result: no natural spelling gives the order Y, X. The idea can only be tested with a statement that reads Y first.
+
+### Prediction for form 99 (written before the compile)
+
+Form 99 is form 94 with one change, in the arm of `case 1`: `const float firstY = first.Y;` in front of `direction = third - first;`, and `pointA = b2Vec2(first.X, firstY);` (source `build/r64/body99.txt`). The statement is inferred and steering; it is compiled to decide whether the order of the two values alone gives retail's names.
+Prediction: the profile of form 94 unchanged (no condition changes). FRE keeps `firstY` (a low version, numbered by the first SSA pass in the arm of `case 1`) for `first.Y` and 317 for `first.X`; the value of `first.Y` gets a lower id than that of `first.X`, and PRE inserts Y first. If the free list keeps its order (521, 519, 517, 5, 8, 185), `first.Y` gets 521 and 519 (PHI high), `first.X` 517 and 5 (PHI low), `first.Z` 8 and 185, and 0x252 to 0x26c, 0x32a to 0x34a and 0x404 to 0x43a take retail's registers and slots 24, 36, 44, 60 and 64. The list may move by one name, because FRE now removes 320 and keeps the local's name; then the form fails. Cause (b) (slots 112 and 116, `second.Y`, `width`, the last two blocks) stays as in form 94.
+
+### Form 99 (attempt 99)
+
+Form 99: 1,884 bytes, **623 different** (form 94: 768), 782 of 835 lines equal (form 94: 762). Dumps `build/r41/r99`. The prediction held to the name: PRE inserts `first.Y` first with 521 and 519 (PHI high), then `first.X` with 517 and 5 (PHI low), then `first.Z` with 8 and 185; the free list did not move. The profile is that of form 94.
+0x252 to 0x26c, 0x32a to 0x34a and the arms from 0x416 on now have retail's registers, and slots 24 and 36 hold what retail holds. So cause (a) is the order of the two values and nothing else, and the order is decided by the version of the first load of each member in the arm of `case 1`.
+
+What is left in form 99, by cause (read from `build/r41/r99/ira.txt`; `build/r64/refs.py` lists the references of a pseudo by block, `build/r64/slotmap.py` the stack offset of each spilled pseudo, `build/r64/psim.py` replays the pushes of loop 1 with other block frequencies):
+
+1. **Slots 44, 60 and 64 (0x378, 0x37c, 0x3a6, 0x41e to 0x4a0, 0x4e2, 0x716).** Not part of cause (a). Slots are handed out by the summed frequency of each group of spilled pseudos, ties by pseudo number. Form 99: `pointB$x` (r165, 28) with two triangle values (46 in all), `pointB$y` (r166) with one (36), the copy of `m_infos` (r635, 28) alone. Retail has the copy of `m_infos` in the first of the three slots.
+   Form 86 has retail's order, and there the copy is `prephitmp.5186` (r146, a PHI that tree PRE makes from two loads, one at the entry of the scan and one on the way around it), which stands in front of r166 and r167 by number and takes the triangle values. In forms 94 and 99 `infos = m_infos` stands behind the stores of the quarter turn; these stores stand between the loads for the tree passes (the load of `this->m_infos` has `direction` among its virtual operands), so tree PRE leaves the load alone, the user variable `infos` gets a high pseudo (r589, split to r635 in the edge loop), and only the RTL pass removes the load.
+   So `infos` is read in front of the quarter turn, as in forms 86 and 91. Round 62 moved it behind the turn together with other statements; it was never tested alone.
+2. **`second.Y` (r158) spilled and `third.Y` (r154) in r9, retail the reverse; with it slots 24 and 28 from 0x100 to 0x1fa.** r158 has four references and is pushed as a possible spill with priority 2 (cost 96), r154 with priority 4 (cost 72), so r154 is popped first and takes the last register. The replay (`psim.py r99 <block>=<frequency>`) pushes r158 behind r154 when one of these single numbers changes: the triangle block (bb8) at 40 or more (now 34); the preheader of the edge loop (bb10) at 30 or more (now 27); **the block behind the length test (bb31, 0x4e0) below 30 (now 32)**. Not: the loop latch, the corner search, the edge loop body, the scan, the block at 0x47c.
+3. **Slots 112 and 116.** `count` (r202) has 1 + 1 + 4 (two references at the entry, one in the latch of the triangle loop at 47), the slot offset (r215) 1 + 3 + 3 (preheader, triangle block at 34, block behind the length test at 32). Retail needs `count` not below the offset (the lower number wins a tie). Single numbers: the latch at 50 or more (triangle block at 36.2 or more), or the block behind the length test below 30.
+4. **`width` in sl inside the edge loop (0x4b4 to 0x528), retail r4 there and sl only from 0x528 on.** The allocno of `width` in the edge loop (a284) costs 20 in a high register: 4 for each unit of its two definitions (the arm of 200 at 18 counts 1, the arm of 300 at 47 counts 4). The parent has sl, and the allocno keeps the parent's register as long as the high register is not dearer than the moves at the border. Form 86 (arms 32 and 32, 3 + 3 units, cost 24) has r4. With the plain test (27 and 73 percent) 6 units need the block in front of the choice at 68.5 or more (now 65).
+   The extra `mov sl, r4` at 0x4b4 takes one reload register more than retail, which turns the rotation of the reload registers behind it: 0x4e0 to 0x4ec and 0x404 to 0x410 follow from this point.
+5. **The last two blocks.** As rounds 54 and 63 found: the block that stores the body must round to 0; it is the block behind the length test times 0.0158, so below 30 it is 0.47 or less.
+
+So one number, the block behind the length test (0x4e0) between 20 and 29, gives points 2, 3 and 5 together. Alone it breaks slots 92 to 108: the three components of `normal` (r177 to r179: twice the triangle block, bb11, once the block behind the length test = 6 + 1 + 3 = 10) must not fall below r210 and r212 (preheader of the edge loop 2, one arm 8 = 10). With 2 for the block behind the length test they need the triangle block at 40 (8 + 1 + 2 = 11 against 3 + 8).
+Together with `this` (r222: 37 against 37 for the addresses of `second` and `third`; at a triangle block of 40 it needs the block at 0x47c at 70) the numbers that fit all slots are: triangle block 40 to 43, block at 0x47c 70 to 89, block behind the length test 20 to 29. This is the result of the model of round 60 (T 40 to 43, A 70 to 89, C below 60), now read from the dump of a form with retail's names. The share of the block at 0x47c that passes the length test is then 0.23 to 0.41, not 0.5.
+
+### Prediction for form 100 (written before the compile)
+
+Form 100 is form 99 with one change: `PhysicInfo* const infos = m_infos;` stands in front of the temporary `x` and the quarter turn (source `build/r64/body100.txt`).
+Prediction: the profile unchanged. Tree PRE makes a PHI of `this->m_infos` at the join behind the scan (one load inserted on the way around the scan); it is taken after `first.Z` (its block lies deeper in the dominator tree), so the names of `first.X` and `first.Y` stay. The PHI's variable gets a low pseudo, in front of `pointB$x`, and takes the first of the three slots: 44, 60 and 64 as in retail. Everything else as form 99. Risk: the number of representatives (57) changes and moves the names of `first`.
+
+### Form 100 (attempt 100) and the state at the end of round 64
+
+Form 100: 1,884 bytes, 618 different, **792 of 835 lines equal** (attempt 100; dumps `build/r41/r100`, saved as `PhysicAttributesAddCollisionShapes-form100.patch`). The prediction held: slots 44, 60 and 64 are retail's, the names of `first` did not move (Y 521 and 519, X 517 and 5), the profile is unchanged. The byte count is high only because the code between 0x14c and 0x19e and between 0x406 and 0x528 stands two bytes off; 43 lines differ.
+
+Forms compiled in round 64 (base form 94; the rebuild of form 94 is no attempt):
+
+| Form | Change | Bytes | Different | Lines equal of 835 |
+| --- | --- | --- | --- | --- |
+| 99 | form 94 with `const float firstY = first.Y;` in front of `direction = third - first;` in the arm of `case 1`, and `pointA = b2Vec2(first.X, firstY);` | 1,884 | 623 | 782 |
+| 100 | form 99 with `PhysicInfo* const infos = m_infos;` in front of the quarter turn | 1,884 | 618 | 792 |
+
+Settled in round 64:
+
+1. **Cause (a) is solved by the order of two values, with one inferred statement.** The leaders of `first.X` and `first.Y` are the first loads of each member in the arm of `case 1` (not versions 78 and 79 of the arm of edge 0, as round 63 wrote). No natural spelling numbers a Y load below an X load (list above), so the local `firstY` stays as an inferred, steering statement. It leaves no code.
+2. **`infos` is read in front of the quarter turn** (slots 44, 60, 64).
+3. **What is left is one profile**, read from a form that has retail's names (units of ten, the way IRA counts): the triangle block at 4 (40 to 43, now 34), the block at 0x47c at 7 (70 to 89, now 65; 68.5 is enough for `width` alone), the block behind the length test at 2 (20 to 29, now 32), with the scan entry (127), the edge loop body (176) and its arms (88) as they are. Each point of cause (b) and the number that decides it:
+   - `second.Y`: the triangle block at 40, or the block behind the length test below 30 (replay of the pushes, `build/r64/psim.py`).
+   - slots 112 and 116: `count` 2 + latch against the slot offset 1 + triangle block + block behind the length test; at a triangle block of 40 the block behind the length test must count 2.
+   - `width` (and through the reload rotation 0x404 to 0x410 and 0x4e0 to 0x4ec): the two arms of the choice must count 6 together (now 1 + 4): the block at 0x47c at 68.5 or more.
+   - the last two blocks: the block behind the length test at 31 or less.
+   - not to break: `normal` in slots 92 to 100 (needs the triangle block at 40 once the block behind the length test counts 2), `this` in slot 48 (needs the block at 0x47c at 70 once the triangle block counts 4).
+4. Idea (3) of the coordinator (the scan as a late static function on top of the solution of (a)) is excluded by calculation: in form 97's list the pair behind the first one is 518 and 516, so with Y first the PHI of `first.X` is high.
+
+Not found: a natural statement that gives these three numbers. Calculated and excluded: the share that passes the length test is 0.5 for every spelling of the test itself (`continue` or nested); the call estimate (29 percent) would need a call in the block behind the test at the profile pass, which only a late function holding the last test and the creation of the wall would give; that form was not calculated to the end (its names and the frequencies inside the function are open) and not compiled. The triangle block at 40 needs 3.2 to 4.1 leaving through the `break` (now 1.5) or 0.22 to 0.235 of the triangle block reaching the edge loop (now 0.2875).
+
+Next visit (base: form 100):
+
+- The pseudo numbers in the list above are those of form 99. In form 100 the triangle values stand one higher (`second.Y` r159, `third.Y` r155; `psim.py r100 31=29 w=159,155` gives the same answers: r159 is pushed in front of r155 as the form stands, and behind it with bb8 at 40, bb10 at 32 or bb31 at 29).
+- Look for the three numbers together, not one by one; `build/r64/refs.py r100 <pseudo>` and `build/r64/psim.py r100 <block>=<frequency>` check a calculated profile against the slots and the push order before a compile. The block numbers of the RTL are those of `build/r41/r100/asmc.txt` (bb8 triangle block, bb10 preheader of the edge loop, bb27 block at 0x47c, bb28 and bb29 the arms of the width, bb30 the length test, bb31 the block behind it, bb48 the latch of the triangle loop).
+- The block at 0x47c needs 0.54 or more of the scan entry (now 0.512), with the scan entry below 129.6 (the arms of the edge loop must stay at 8).
+- Do not repeat: any spelling of the arms for cause (a) (all give X first), the scan helper of forms 97 and 98, `infos` behind the turn.
+
+Attempts: 2 in round 64 (forms 99 and 100; 4 of the 6 allowed were not used, because no further form had a calculation behind it), 100 in total. The unit source and the configuration are unchanged; no linked run of the unit, because no form matched.
+
+Inferred statements in form 100: `const float firstY = first.Y;` (new, steering), and those of form 94: `cornerPosition`, `bodyVelocity`, the temporary `x` of the quarter turn, the flag `found` with the `do ... while` scan and its two unused labels `nextBody` and `nextInfo`.
+
+Dumps kept: `build/r41/r100` (form 100), `build/r41/r94`, `build/r41/r86`. Deleted: `build/r41/r99` and `build/r41/r99.ira` (source `build/r64/body99.txt`).
