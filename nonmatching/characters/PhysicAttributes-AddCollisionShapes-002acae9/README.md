@@ -1882,3 +1882,94 @@ Inferred statements: form 101 has the empty call behind the length test; form 10
 
 Dumps kept: `build/r41/r100`. Deleted: `build/r41/r101`, `build/r41/r102` (sources `build/r41/r101.cpp`, `r102.cpp`, bodies in `build/r65`).
 
+
+## Round 66, 2026-12-26 (r66-w1)
+
+Form 100 is the base; its dumps (`build/r41/r100`) were read, not rebuilt. No form was compiled in this visit (0 attempts, 102 in total): no combination satisfies the seven conditions of round 65 in the model, and the one part that could be compiled alone has a calculated fault in the names. Script of this round: `build/r66/cscan.py`.
+
+### (1) The latch of the triangle loop: what the block order pass does (replayed with `build/r41/bbro_zero.py` on the dumps of form 100)
+
+RTL blocks: bb8 the triangle block with the facing test, bb9 the body test, bb11 the velocity test, bb10 the preheader of the edge loop (0x302), bb48 the latch of the triangle loop (0x6ec), bb7 the latch of the corner search.
+
+- The first trace is 2, 3, 4, 5, 6, 7 and ends at the latch of the corner search (the edge back to bb6 has less than 4/5 of bb6, so the loop is not rotated). The next trace starts at bb8, which has the priority of a block behind the end of a trace. bb48 has no predecessor that ends a trace and no back edge into it, so it never starts a trace in front of bb8.
+- In bb11 the pass takes the successor with the higher probability. Two edges count as equal only when the second is within a tenth of the first; then the successor with the lower frequency wins (the preheader). Replayed: `11>10=48` keeps retail's order, `11>10=47` puts bb48 and bb49 directly behind bb11. The same border holds for the facing test (`8>9=48` keeps the order, `8>9=47` does not). So both tests must pass with 47.4 percent or more **at the time of the block order pass**; 29 percent can never give retail's order.
+- The three rules of the pass that could keep bb48 out were checked, and none applies:
+  1. A destination that is already in another trace is skipped. bb48 is not, for the reason above.
+  2. A destination with two or more predecessors that is not longer than a jump is not added to a trace. bb48 has 18 bytes.
+  3. The triangle rule (A, B, C: the other successor B is taken if it has one predecessor, one successor, and that successor is the best destination). B would be the preheader, whose successor is the head of the edge loop, not bb48.
+- The source forms that the coordinator named, each against this:
+  - `goto nextTriangle;` with the label at the end of the body: the label stands at the start of the block that holds `++t`. The front end puts a user label and the loop's own `continue` label into one block (a label only starts a block when the statement in front of it is not a label), so the edges are those of `continue`. `goto` has no estimate and `continue` has 50 percent, which is no estimate either. No change of the graph or of a probability.
+  - A statement at the end of the loop body: retail has no code between the edge loop and 0x6ec, and every `continue` and the `break` of the edge loop land on 0x6ec. A statement without code would stand in bb48 itself.
+  - `while (count--)` or a pointer into the triangle map: retail's latch counts `t` up by 1 and the byte offset by 2 and compares `count` with `t` (0x6ec to 0x6fc); that is the `for` over `t`. The form of the latch does not change which successor bb11 takes.
+  - The null triangle test or the `break` of the edge loop sharing the way out: they already do (0x9a, 0x402 and the fall from 0x6ea all reach 0x6ec). More predecessors of bb48 do not make it ineligible.
+  - A block that starts with a user label is kept apart only in the tree passes (it keeps its own frequency there); it holds no insn, so the RTL cleanup forwards its edges and it is gone before the block order pass.
+- The only mechanism that separates the estimate at the profile pass from the probability at the block order pass is jump threading: when an edge with a known result is threaded through a test, the probability of that way out is lowered for the rest ((p - x) / (1 - x) for a share x of the block). The velocity test would need 39 to 45 percent of its entries to come over an edge on which the result is known to be true. That needs a PHI in front of the test, that is a joined condition (`||`, `&&`) or a flag. Retail has one comparison in the body arm (0x2c6 to 0x2fe), and a flag that joins the two ways into the edge loop makes the count of the edge loop known again (round 61). No natural form has this. A second test of the same flag is a condition that is never true and was not compiled.
+
+Result of (1): no natural form, and no form with empty calls only, has the triangle block at 40 or more together with retail's block order. With both tests at 47.4 percent or more the share that reaches the edge loop is at least 0.25, so T is at most 38.9 with E at 9.72. Conditions 2 and 7 exclude each other for the block order pass as well as for the estimates.
+
+### (2) Where the unit's empty late call stands
+
+`CappingCollisionManager::arrange` (two calls), `ManagedBroadPhasePair::isIntersectingZ` (two) and `GetHeight` (two; the list of the coordinator names `SetHeightAttributes`, the calls stand in `GetHeight`) hold it. In all six places it is the first statement of an arm behind a test: in front of a `return` (arrange), in front of the statements of an `else` arm (arrange), behind an early return and in front of the calculation of the result (isIntersectingZ), first in an `if` arm (GetHeight, twice). One habit explains all six: the call is the first statement of the block that the test guards.
+
+Placed by that habit in this function, each place and its calculated effect (P1 facing test passes, Pb body present, P2 velocity test passes, share q = P1 x (1 - Pb + Pb x P2), T = 9.72 / q):
+
+| Place | Estimates | q | T | Verdict |
+|---|---|---|---|---|
+| first in the body arm (`if (m_body) { trace; ...`) | Pb 0.698 | 0.3255 | 29.9 | wrong direction (round 65) |
+| first behind the facing test (pass arm) | P1 0.29 | 0.167 | 58 | block order: bb48 behind bb8 |
+| first in the `continue` arm of the facing test | P1 0.71 | 0.408 | 23.8 | wrong direction |
+| first behind the velocity test (pass arm) | P2 0.29 | 0.198 | 49.1 | block order: bb48 behind bb11 |
+| first in the `continue` arm of the velocity test | P2 0.71 | 0.377 | 25.8 | wrong direction |
+| `else` arm of the body test (form 102) | Pb 0.933 | 0.267 | 36.4 | conditions 2 and 3 fail |
+| first behind the length test (form 101) | C 18.8 | | 31.8 | conditions 3 and 4 fail |
+| first in the arm of 200 (form 102) | arms 0.525 / 0.475 | | | condition 6 holds |
+
+Pairs and triples of these: every one with T at 40 or more holds P1 0.29 or P2 0.29 (round 65 listed 0.2185, 0.231, 0.239), so the block order fails. With the edge loop left by one exit (`edge = 2`, E 17.4) and the call in the `continue` arm of the velocity test T is 46.2 and the block order holds, but the test in front of the created shape is then no loop exit and the block that creates the body has 9 to 16 (form 88): conditions 4 and 5 and the names fail.
+
+Result of (2): one rule applied evenly gives no place on the triangle side. Only the arm of 200 is left.
+
+### (3) The scan result tested behind the loop at 50 percent, with the call in the arm of 200
+
+- The natural spelling is the one of form 78: `int i; for (i = 0; i < m_infoCount; ++i) { ... if (found) break; }` and `if (i < m_infoCount) continue;` behind it. Two variables compared have no estimate. The whole scan entry (126.7) reaches the test; `vrp1` threads all three ways. Calculated, and seen in form 78 on the old base: 65 at 0x47c, 63.35 in the blocks behind it, C = 31.67, the block that stores the body 0.4997. With the call in the arm of 200 the arms are 33.3 and 30.1 (3 + 3 units).
+- The seven conditions for this combination: E 9.72, T 33.8, L 46.9, V 14.4, preheader 27, A 65, C 31.67.
+
+| Condition | Value | Holds |
+|---|---|---|
+| 1 slots 112 and 116 | 2 + 4 against 1 + 3 + 3 | no |
+| 2 `second.Y` | T 33.8, C 31.67, preheader 27 | no |
+| 3 `normal` | 6 + 1 + 3 = 10 | yes |
+| 4 copy of `m_infos` | 3 against 6 - 3 | yes |
+| 5 last two blocks | C 31.67 | yes |
+| 6 `width` | 3 + 3 | yes |
+| 7 block order | 0.5 and 0.5 | yes |
+
+- The names of (a). Form 100's list from the end of the chain is 526, 524, 522, 520, 518, 525, 523, then 521, 519 (Y), 517, 5 (X), 8, 185, 188, 240, 459, 458. With s names more on top, Y and X move s places up the list. Only s = 0 and s = -1 (Y 519 and 517, X 5 and 8) keep the PHI of `first.Y` high and that of `first.X` below 304. The same source change on the old base (form 77 to form 78) put two names in front of the pair of X (445 and 447). With s = 2 on today's list Y gets 525 and 523 and X 521 and 519: both PHIs high, the fault of forms 91 and 97. Form 100 has no pair written out again that could be taken back to remove two names (`delta` and `position` are used again already).
+- Without `firstY` (point 4) the order is X, Y, and s = 2 gives X 525 and 523: high as well. X low and Y high without `firstY` needs five or six names fewer in front (round 62). So `firstY` stays, and it does not help here.
+- The other spellings with 50 percent behind the scan are closed: the late static function (forms 97, 98: both PHIs high), `&& !found` in the head (form 95: another frame), `found` declared in front of the loop and tested again (form 74: 59 at 0x47c, three PHIs more released).
+
+Result of (3): conditions 4 to 7 hold in the model, 1 and 2 do not, and the names are calculated as wrong by two places. The combination was not compiled: it cannot match, and its expected result is worse than form 100 by the registers of the triangle loop.
+
+### What decides `second.Y` besides the frequencies (`build/r66/cscan.py r100`)
+
+The script changes the spill cost of one allocno of loop 1 at a time and replays the pushes (`ira1.py`). `third.Y` (r155) is pushed in front of `second.Y` (r159), as retail needs, for each of these single changes:
+
+- r217 (the value of `(corner + 2) % 3`) 16 or more up; r211 and r591 (the offsets and the table address moved to the preheader: one reference in bb10, one in each arm) 8 or more up, which is the preheader at 30;
+- r590 and r592 (the addresses of `third` and `second`) 16 or more down; r588 24 or more down; r200 (`triangle`) 48 down;
+- r159 8 up; r163 to r165 24 up; r335 8 up; r340 16 up;
+- r154 to r156, r158, r160, r331, r333, r336 8 or more down; r161 and r337 24 or more down.
+
+Each of these pseudos has in form 100 exactly the references that retail's listing shows (the three stores through each vector address at 0x150 to 0x154 and 0x196 to 0x19e, the four uses of each component of `second`, three of `third`). A change of 8 in a pseudo whose references all stand in the triangle block is not a reference more or less (that is 24), so these are the same statement as before: the triangle block counts 4, or the preheader counts 3. The preheader is the head of the edge loop less its latch (176 - 149); it rises to 30 only if 3 more of the flow leaves the edge loop without passing its latch. With the preheader at 3, `normal` (condition 3) needs the velocity block at 20 or the triangle block at 40 again.
+
+### `this` at a triangle block of 40 (correction of round 64)
+
+Round 64 wrote that `this` needs the block at 0x47c at 70 once the triangle block counts 4. `python build/r64/refs.py r100 222`: `this` has one reference in bb8 and one in bb9 (the body test). With T at 40 or more and the facing test at 50 percent bb9 is 20 or more, so `this` rises by 2 units and the addresses of `second` and `third` by 1 (39 against 38). The window of round 65 for the block at 0x47c (60 to 69) is right; no further condition comes from `this`.
+
+### State and next visit
+
+- Open is one thing: a triangle block of 43.2 or more (40 to 43.1 fails condition 1, because the latch then still counts 5) with both tests at 47.4 percent or more in the block order pass. In the model this needs the entry of the edge loop at 12.4 or more with the plain tests (11.5 with the call in the `else` arm), now 9.72. E is 0.045 x 184.3 for the head test plus 0.045 x C for the `break`; no natural spelling moves either term (round 60), and the listing excludes the joined last tests (E 11.2).
+- So the model has no solution left that the rules of this round allow. What would still give one, and is not allowed: a second test of the velocity flag (q 0.181, T 53.6, block order kept; a condition that is never true), or a threaded constant edge into the velocity test.
+- Before the next visit decides anything, it is worth checking the model itself at T of 40 or more: it was confirmed by forms 100, 101 and 102, which have T at 34, 32 and 37. `python build/r64/psim.py r100 8=47 5=47 4=65 48=65 6=124 7=119 9=23 11=20 27=65 30=63 31=31 w=159,155` pushes r155 in front of r159, but the slots of the edge loop and the registers of loop 1 at that T were only replayed, never compiled.
+- `refs.py` prints the reference of `count` (r202) in the latch as bb49 with frequency 8: the block numbers of the asmcons dump and of the bbro dump differ by one from the latch on. Condition 1 was confirmed by forms 101 and 102, so the rule holds, but sums for blocks behind bb47 that come from `refs.py` or `psim.py` should be checked by hand.
+- Do not repeat: any label, `goto` or loop form for the latch (the block order pass does not see them); an empty call in the pass arm of either test; the scan test behind the loop on today's base without a calculated way to take two names off the top of the list.
+
+Attempts: 0 in round 66 (6 allowed), 102 in total. The unit source and the configuration are unchanged; no linked run of the unit, because nothing was compiled. Inferred statements: none new. Dumps: none made; `build/r41/r100` kept.
