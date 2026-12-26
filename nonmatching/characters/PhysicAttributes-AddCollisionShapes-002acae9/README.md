@@ -1,6 +1,8 @@
 # PhysicAttributes::AddCollisionShapes research
 
-**Current state (round 55, 2026-12-26, 79 attempts in total):** not matched. The main patch holds form 77 (1,884 bytes, 62 different, 810 of 835 of the same shape). It contains a steering static without evidence in the listing (`s_singleInfoCount`); without it the best is form 72 with 185. Left are `second.Y`, 0x47e and the order of the last two blocks. See "Round 55" at the end, which also corrects rounds 53 and 54 on `width` and 0x47e.
+**Current state (round 57, 2026-12-26, 85 attempts in total):** not matched. The main patch still holds form 77 (62 bytes different, with a steering static). Round 57 solved 0x47e (form 80) and calculated which block frequencies the rest needs; forms 84 and 85 test them. See "Round 57" at the end, which also gives the next form to try.
+
+**Earlier state (round 55, 2026-12-26, 79 attempts in total):** not matched. The main patch held form 77 (1,884 bytes, 62 different, 810 of 835 of the same shape). It contains a steering static without evidence in the listing (`s_singleInfoCount`); without it the best is form 72 with 185. Left are `second.Y`, 0x47e and the order of the last two blocks. See "Round 55" at the end, which also corrects rounds 53 and 54 on `width` and 0x47e.
 
 **Earlier state (round 54, 2026-12-26, 74 attempts in total):** not matched. The main patch held form 72, which has the fewest different bytes (185, with 806 of 835 instructions of the same shape). `PhysicAttributesAddCollisionShapes-form74.patch` holds form 74, which has retail's block order to the end and
 the most instructions of the same shape (812, with 208 bytes different). Left are `second.Y`, `width`, 0x47e and, in form 74, the slot of `this`. See "Round 54" at the end.
@@ -1017,3 +1019,124 @@ Left in form 77:
 Next step, not tried: find why the definition block changes between form 74 and form 78 (compare the colouring of the outer region in the two dumps), then a natural spelling of the `width` choice with an estimate of 50 to 53 or 62 to 69 percent.
 
 The main patch now holds form 77 (it held form 72, which is in the history of this file). `PhysicAttributesAddCollisionShapes-form79.patch` holds form 79. Not done: no linked run of the unit, because no form matched, and no test whether the inferred statements can be removed. The effect on the other functions of the unit was not measured. The source of the unit is unchanged.
+
+## Round 57, 2026-12-26 (r57-w3)
+
+### Calculated before the first compile
+
+These statements come from the saved dumps of forms 74 to 79 and from a joint model of the edge loop and the triangle loop (`build/r57/base4.py`, `base5.py`), not from a compile.
+
+- **0x47e is a question of load order, not of a missing conflict.** All 12 long-lived registers that conflict with `direction.X` are alive in retail too. Our code loads Y first. Then nothing is read between the load of X and its store, X is made equivalent to its memory, costs 48 and is pushed before the negated Y. If X is loaded first, the load of Y lies between, X costs 96, the negated Y becomes equivalent to its memory and is pushed first. X then gets r3 and Y r2, as in retail. The simulated allocation gives this for every numbering of the two registers that was tried, and the triangle loop does not change.
+- **The plain test `m_infoCount > 1` (73 percent) can be right for `width`** if the block behind it has less than 60. With 73 percent, every slot, `width` and `second.Y` are right together for example with 137 to 143 at the entry of the scan, 80 to 90 at 0x47c and 48 to 58 behind it. The present forms have 127, 65 and 63 to 65.
+- `second.Y` therefore need not have a cause of its own. A higher frequency of the edge loop header (182 to 194 in place of 176) is enough in the model.
+
+Prediction for form 80 (form 77 with two independent changes). First, `direction.X` in a local before the direction is turned: X in r3 and Y in r2, so 0x47e to 0x48e as in retail. Second, the constant 1 in place of the static, with the choice of `width` in a member of an `extern template` class with an early return: 73 combined with 39 gives 63.4 percent, 300 in line, `width` in r4. `second.Y` and the last two blocks stay.
+The names are the risk: `first.X` and `first.Y` have 106 and 539 (one low, one high) in form 77 and may move, because the late helper takes released names.
+
+### Form 80 and the prediction for form 81
+
+Form 80: 1,888 bytes, 233 different, 761 of 835 of the same shape. The first change came out as predicted: 0x47e to 0x48e is as in retail. The second did not. GCC inlined the helper before the branch estimates, because it has no call and does not grow the code, so the choice keeps 73 percent, `width` keeps sl, and the
+other registers of the edge loop are those of form 72. 300 stands in line. The names of `first.X` and `first.Y` are 79 and 539 and still fit.
+
+The model with `direction.X` first was then run over other frequencies. With the plain test of 73 percent everything in the triangle loop and the edge loop (slots, `width`, `second.Y`, 0x47e) is right in a few narrow ranges only. For a scan as in the present forms (127 at its entry) there is none.
+One natural structure reaches such a range: `if (m_infoCount > 0) { do { ... } while (++i < m_infoCount); }`, whose first test has 73 percent in place of 95.5, with `for (b = 0; b < 12; ++b)` inside. That gives 158.4 at the entry of the scan and 99 at 0x47c. The block behind the scan then has to be 40 to 56,
+that is about 27 or 28 percent of the entry. A test `found > 0` of a counter behind the scan has 73 percent and gives 42.8; a flag has 50 percent and gives 79, which is too much for `width`.
+
+Prediction for form 81 (form 74, which has two names more in the right place, with `direction.X` first, this scan and the plain test `m_infoCount > 1`): all stack slots right, `second.Y` in r9 and slot 28, `width` in r4, 0x47e right, the last two blocks in retail's order. Not calculated: the names of `first.X` and `first.Y`,
+the frequency that 0x47c keeps after threading, and the colouring of the blocks outside the two loops.
+
+### Form 81 and the prediction for form 82
+
+Form 81: 1,884 bytes, 1,102 different, 551 of 835 of the same shape. The prediction failed because its profile was wrong. The test at the end of a `do { } while (++i < m_infoCount)` jumps to the head of the loop. GCC gives such a test 86 percent for the way back (the loop branch estimate) and not 95.5 (the loop exit estimate).
+The entry of the scan then has 322 in place of 158, and all slots change. `found > 0` gave 73 percent as calculated. The model itself was not tested by this form.
+
+The model was then run over a wider range. The plain 73 percent test also fits when the frequencies are lower: the scan entered with 80 to 86, and 40 to 59 in the block at 0x47c with nothing between it and the `width` choice. That is the scan of forms 72 to 80 with one difference: the loop over `i` has three exits in place of two.
+GCC divides 9 percent by the number of exits, so each gets 3 in place of 4.5. The scan is then entered with 83.8 and the block behind it has 42.5. No test behind the scan is needed, and `width` needs neither the static nor a helper. Everything in the two loops is right, `second.Y` included.
+Which statement of the original gives the third exit is not known. It must be entered rarely (less than 3 of 10,000) and leave no code.
+
+Prediction for form 82 (form 80 with the plain test for `width` and, as a test of the model, an exit in the matching block behind two conditions that are never true): 84 to 86 at the entry of the scan, 42.5 at 0x47c, all slots right, `second.Y` in r9 and slot 28, `width` in r4, 0x47e right, the last two blocks in retail's order. The names of
+`first.X` and `first.Y` are the risk, because `vrp1` makes names for the two conditions and releases them.
+
+### Form 82 and the prediction for form 83
+
+Form 82: 1,876 bytes, 1,063 different, 568 of 835 of the same shape. The frequencies came out as calculated: 85 at the entry of the scan, 43 behind it. But the edge loop is then entered from the triangle block with 7, and round 54 had already found that PRE needs at least 10 there to make the PHIs of `first.X` and `first.Y`. The model did not
+contain this limit. It rules out every solution with a scan entry below about 125, so the third exit of the loop over `i` is not the answer.
+
+With that limit added, one group of solutions is left whose other parts are all natural: `if (m_body) if (... > 0.0f) continue;` as two nested tests (28.75 percent, no flag `movesAway`), `if (found) continue;` behind the scan, and the plain test `m_infoCount > 1`. The scan must then be entered with 137 to 139.5. The two limits have a simple reason: the block at 0x47c
+needs 70 or more for the slot of `this`, and the block behind the test (half of the entry) needs less than 70 for `width`. The scan of forms 69 to 80 gives 126.7. It lacks 9 percent. The inner loop would have to be left with 14.9 to 15.1 percent per turn in place of 13.75, for example with 3 percent on one exit and 4.5 on the other.
+No natural spelling with that sum is known.
+
+Prediction for form 83 (form 74 with `direction.X` first, the two nested tests, and two never true conditions in the scan that only raise the number of its exits to five, 2 percent each): 138 at the entry of the scan, 70 to 71 at 0x47c, 69 behind it, 10.6 at the entry of the edge loop; slots, `second.Y`, `width`, 0x47e and the last two blocks as in retail.
+The conditions are a test of the model, not a proposal for the source. The names of `first.X` and `first.Y` are not calculated.
+
+### Form 83 and the prediction for form 84
+
+Form 83: 1,884 bytes, 1,140 different, 618 of 835 of the same shape. The frequencies came out exactly as calculated (138 at the entry of the scan, 69 behind the test, 11 at the entry of the edge loop). The names did not fit: PRE takes 526 and 524 for `first.X`, so both coordinates are high, and the triangle loop gets other registers. In form 74 it takes 82 and 244 for X
+and 533 and 531 for Y. The nested tests release fewer names than the flag did.
+
+`first.X` needs both its names from the released list, and `first.Y` its second name behind the end of the list. So two or three released names more are needed. Writing `pointB - pointA` out again in `vertices[2]`, as in form 77, releases two more (round 54).
+
+Prediction for form 84 (form 83 with that change): X low, Y high, and with them the registers and slots of the triangle loop; then the points of the prediction for form 83.
+
+### Form 84 and the prediction for form 85
+
+Form 84: 1,884 bytes, 1,140 different, 618 of 835 of the same shape, the same bytes as form 83. PRE takes 57 and 437 for `first.X`; 437 is not low enough (the limit is the name of the load of `second.X`, 311). One released name more would give a low one.
+
+The second half of the function is right for the first time without the static: from 0x47a to 0x690 all registers are those of retail (`width` in r4, 0x47e, the products, the body definition). Only stack slots differ there, and all offsets are two bytes too low because the triangle has another register. So the frequencies behind the scan do decide these points.
+Two limits were missing in the calculation, and both speak against this group of solutions:
+
+- When the test behind the scan is threaded, the block at 0x47c does not keep all exits of the loop over `i` but only 4.5 percent of the turns that come back, here 64 in place of 70. `this` then has the wrong slot (56 in place of 48).
+- The block that stores the body stands in line, because its frequency is 0.54 and is rounded to 1. It must be below 0.5, so the block behind the test must have 63.4 or less (known since round 54). Half of 137 is more.
+
+With both limits, and at least 10 at the entry of the edge loop, one group is left: the flag `movesAway` as in form 74, 157.5 to 158 at the entry of the scan, and 27 or 28 percent of it behind the test (a counter compared with `> 0` or `== 1`). The scan is entered with 157.9 if its inner loop has six exits with 2 percent each.
+
+Prediction for form 85 (form 74 with `direction.X` first, `int found` tested with `> 0`, and three never true conditions in the scan): entry 157.9, 0x47c 74, behind the test 43, entry of the edge loop 11.3; slots, `second.Y`, `width`, 0x47e and the last two blocks as in retail. The names should be those of form 74 (X low, Y high), because none of the changes
+releases a name; form 81 had one less, which the calculation puts down to its test in front of the loop.
+
+### Form 85 and the state at the end of round 57 (six attempts of six, 85 in total); parked
+
+Form 85: 1,884 bytes, 1,146 different, 550 of 835 of the same shape. The frequencies came out as calculated (158 at the entry of the scan, 74 at 0x47c, 43 behind the test) and the last two blocks are in retail's order. The names did not: PRE takes 84 and 435 for `first.X`. 435 is not low enough, so the triangle loop has other registers and
+the slots that depend on it differ. One released name is missing, as in form 81. The cause is therefore one of the changes that both share (`direction.X` first, or the counter `found`), not the test in front of the loop.
+The model was made from the conflict graph of form 77, so with these names it says nothing about the slots. Whether its slots are right for form 85 is not shown.
+
+| Form | Change | Size | Different | Same shape (of 835) |
+|---|---|---|---|---|
+| 80 | form 77 without the static, `width` in a member of an `extern template`, a local for `direction.X` | 1,888 | 233 | 761 |
+| 81 | form 74, `direction.X` first, counter `found > 0`, `if (m_infoCount > 0) do { } while` over `i`, `for` inside | 1,884 | 1,102 | 551 |
+| 82 | form 80 with the plain test for `width` and a third exit of the loop over `i` (steering) | 1,876 | 1,063 | 568 |
+| 83 | form 74, `direction.X` first, two nested tests of the body, five exits of the inner loop (steering) | 1,884 | 1,140 | 618 |
+| 84 | form 83 with `pointB - pointA` written out in `vertices[2]` | 1,884 | 1,140 | 618 |
+| 85 | form 74, `direction.X` first, counter `found > 0`, six exits of the inner loop (steering) | 1,884 | 1,146 | 550 |
+
+No form has fewer different bytes than form 77 (62), so the main patch still holds form 77 with its static. New patches: `-form80` (0x47e right, no steering static), `-form84` (all registers from 0x47a to 0x690 right with the plain test `m_infoCount > 1`) and `-form85` (all calculated frequencies).
+
+**Solved:** 0x47e to 0x48e. A local for `direction.X` before the direction is turned gives retail's code (form 80). Form 77 with this local was not compiled; it should leave only `second.Y` and the last two blocks.
+
+**What retail's code asks of the frequencies.** All limits together, for the plain test `m_infoCount > 1`; the first four come from the model, the last two from compiled forms:
+
+1. `second.Y` and slot 48 (`this`): 157.5 to 158 at the entry of the scan with 71 or more at 0x47c after threading. 136.5 to 157 also fits, but mostly needs 80 or more there.
+2. `width`: less than 60 behind the test (or 69 to 69.9).
+3. Slots 100 and 112: 40 to 43 or 45 to 47 in the triangle block, so a quarter of it reaches the edge loop (`movesAway`), except for a few values near 138 and 157.
+4. The block behind the scan has 27 to 41 percent of the entry of the scan. A flag gives 50.
+5. The entry of the edge loop: at least 10 (PRE; form 82 and round 54).
+6. The last two blocks: less than 63.4 behind the test (form 84).
+
+The scan of forms 69 to 80 gives 126.7. A spelling that is left with 17.1 percent per turn of the inner loop in place of 13.75 is needed, and none is known that is natural.
+
+**Next steps, not tried:**
+
+- Form 85 with `pointB - pointA` written out in `vertices[2]`. That releases two names (forms 83 and 84 show it). `first.X` would then get a name in front of 84 and `first.Y` 435, which counts as high (form 84 behaves like form 83 there). This is the direct test of the whole model. If it is exact, only the three never true conditions need a natural cause.
+- Form 77 with the local for `direction.X`, to have the smallest count.
+- For the natural cause: other shapes of the inner loop, calculated with the profile solver. A test at the end of a loop that jumps to its head has 86 percent, not 95.5 (form 81), which is one more way to raise the share.
+
+**Compiler findings.** These come from the dumps, not from a match:
+
+- A test whose block jumps straight to the head of its loop gets the loop branch estimate (86 percent back), not the loop exit estimate. A `do { } while (++i < n)` with an unknown `n` is therefore left with 14 percent per turn, a `for` with 4.5 (two exits).
+- Each exit of a loop gets 9 percent divided by the number of exits, but not less than 2 percent. Five or more exits therefore raise the sum (forms 83 to 85).
+- A conditional exit that can never be taken still counts in this number when only VRP or DOM removes it.
+- A small member of an `extern template` class without a call is inlined before the branch estimates (form 80).
+- A value that is loaded, and whose store is not separated from the load by another load, becomes equivalent to its memory and costs half. The order of two loads can so decide the registers of both.
+
+**Inferred source in the patches,** in addition to the statements listed in round 54: the local `x` for `direction.X`, the counter `found` in form 85, and the member `CliffWall<int>::width` in form 80. The never true conditions in forms 84 and 85 are steering and must not go into the source as they are.
+
+Not done: no linked run of the unit, because no form matched, and no test whether the inferred statements can be removed. The source of the unit is unchanged.
