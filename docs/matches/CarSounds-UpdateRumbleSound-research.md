@@ -1,6 +1,27 @@
 # CarSounds::UpdateRumbleSound (0x36aaf0, 252 B)
 
-Symbol: `_ZN9CarSounds17UpdateRumbleSoundEv`. Status: nonmatching after 6 attempts (got-tools-v3.1, GCC 4.4.0, standard Miami GOT flags).
+## Update 2026-12-26 (round 50): matched
+
+EXACT and selected in `tu-car-sounds`. Attempts: 1 in this visit, 7 in total.
+
+The matching source is the positive form of West Coast Hustle's `UpdateRumbleSound`: the conditions for playing in one
+`if`, `stop` in its `else`, and the `!isSoundPlaying` arm first. It contains no inferred statement.
+
+What decided it:
+
+- The saved form left early after `stop`. That gave both range tests and the `isSoundPlaying` test the early return estimate (39%).
+- In the positive form both range tests, `isSoundPlaying` and the throttle flag have 50%, and `load <= 0` has 27%. The setter arm (794)
+  is then more frequent than the `InterpolateLinear` block (460), and block reordering places it first, as in retail.
+- At 50% block reordering takes the arm that comes first in the source, so the test has to be `!isSoundPlaying` with `play` first. Round 19 simulated this form
+  on the graph of the saved form, where the setter arm comes first, and therefore ruled it out.
+- Prediction before the compile: retail's block order, simulated with 29% on the range tests (call estimate), 52.5% on `load > 0`
+  and the two arms exchanged. The order came out as predicted; the estimates in the dump are the ones listed above.
+- With this function in the unit, the inferred local `source` in `SoundFade::InitFadeGains` is no longer needed. It was removed and the
+  whole unit stayed EXACT.
+
+The sections below are older. The saved source they mention has been removed.
+
+Symbol: `_ZN9CarSounds17UpdateRumbleSoundEv`. Status before round 50: nonmatching after 6 attempts (got-tools-v3.1, GCC 4.4.0, standard Miami GOT flags).
 
 The source is adapted from WCH `src/game/vehicles/CarSounds.cpp:219`. The best version is `CarSoundsUpdateRumbleSound.cpp`: 252/252 B with 38 non-relocation byte differences. Everything up to and including the `isSoundPlaying` call matches. The field offsets (+425..+452) and the callback slots are verified.
 

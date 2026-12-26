@@ -51442,6 +51442,10 @@
           "address": "0x36a8b1",
           "kind": "code"
         },
+        "_ZN9CarSounds17UpdateRumbleSoundEv": {
+          "kind": "code",
+          "address": "0x36aaf1"
+        },
         "_ZN9CarSounds18UpdateStartupSoundEv": {
           "kind": "code",
           "address": "0x36abed"
@@ -51522,11 +51526,6 @@
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN9CarSounds17UpdateRumbleSoundEv": {
-          "address": "0x36aaf1",
-          "size": 252,
-          "sha256": "d712180ec7264d73b930e6b62e06558883c3e854a1547cdb3c5731cf4f429456"
         },
         "_ZdaPv": {
           "address": "0x281419",
