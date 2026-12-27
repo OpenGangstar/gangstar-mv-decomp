@@ -189,10 +189,11 @@ public:
     bool frozen;
 };
 
-extern bool missionObjectiveDrawn;
-extern bool newMissionObjectiveDrawn;
-extern int missionObjectiveTextID;
-extern int newMissionObjectiveTextID;
+// Mission objective texts to show again after the menu closes. An id of -1 means none.
+bool missionObjectiveDrawn;
+bool newMissionObjectiveDrawn;
+int missionObjectiveTextID = -1;
+int newMissionObjectiveTextID = -1;
 
 // Adapted from WCH src/game/core/StateBase.h. The inline destructor's vtable
 // store is all that survives of the empty state destructors.
@@ -244,6 +245,9 @@ GSInGameMenu::GSInGameMenu() : state(0), timer(0), fadeDuration(0), menuDepth(0)
 GSInGameMenu::~GSInGameMenu() {}
 
 void GSInGameMenu::draw(const StateMachine*) {}
+
+bool GSInGameMenu::s_skipFadeIn;
+bool GSInGameMenu::s_switchFadeIn;
 
 void GSInGameMenu::skipFadeIn()
 {
