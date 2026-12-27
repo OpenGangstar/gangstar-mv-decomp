@@ -13,8 +13,6 @@ from .achievement_update_stat import MODE as ACHIEVEMENT_UPDATE_STAT_MODE, SELEC
 from .level_object_drop import MODE as LEVEL_OBJECT_DROP_MODE
 from .load_spawn_points import MODE as LOAD_SPAWN_POINTS_MODE, SELECTED as LOAD_SPAWN_POINTS
 from .objective_localization_pins import MODE as OBJECTIVE_LOCALIZATION_MODE
-from .warmup_family import MODE as WARMUP_FAMILY_MODE, SELECTED as WARMUP_FAMILY, REQUIRED as WARMUP_REQUIRED
-from .warmup_family import family_set_allowed as warmup_family_set_allowed
 from .soundfade_clean import MODE as SOUNDFADE_CLEAN_MODE, SELECTED as SOUNDFADE_CLEAN
 from .car_sounds_unregister import MODE as CAR_SOUNDS_UNREGISTER_MODE, SELECTED as CAR_SOUNDS_UNREGISTER
 from .character_free_blood import MODE as CHARACTER_FREE_BLOOD_MODE, SELECTED as CHARACTER_FREE_BLOOD
@@ -66,7 +64,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE, GENERIC_GOT_MODE, TU_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE, GENERIC_GOT_MODE, TU_MODE)
 
 
 def verification_mode(spec):
@@ -84,14 +82,6 @@ def verification_mode(spec):
     if ((LOAD_SPAWN_POINTS in spec.get("symbols", ())) != (mode == LOAD_SPAWN_POINTS_MODE)
             and not (LOAD_SPAWN_POINTS in spec.get("symbols", ()) and mode == TU_MODE)):
         raise ValueError("LoadSpawnPoints requires its dedicated verification profile")
-    # got-tools-v3.7.3: Item/NPC WarmUp stay in the closed family profile, whose selection must be a
-    # pinned variant. Vehicle::WarmUp may leave it, but only for a per-TU (miami_tu_v1) unit.
-    warmup = set(spec.get("symbols", ())) & set(WARMUP_FAMILY)
-    if ((warmup & set(WARMUP_REQUIRED) and mode != WARMUP_FAMILY_MODE)
-            or (warmup - set(WARMUP_REQUIRED) and mode not in (WARMUP_FAMILY_MODE, TU_MODE))
-            or (mode == WARMUP_FAMILY_MODE and not warmup_family_set_allowed(warmup))):
-        raise ValueError("The WarmUp family methods require their complete dedicated verification profile "
-                         "(Vehicle::WarmUp may instead be selected by a miami_tu_v1 unit)")
     selected_symbols = set(spec.get("symbols", ()))
     # got-tools-v3.7.7: a guarded bespoke profile retires into a miami_tu_v1 unit. The guards yield
     # to TU mode only when the TU unit selects the whole family (check_absorbed_families); the
@@ -328,9 +318,6 @@ def got_manifest(spec):
     if verification_mode(spec) == SIDE_MISSION_NEXT_TIMER_MODE:
         from .side_mission_next_timer import validate_spec
         return validate_spec(spec)
-    if verification_mode(spec) == WARMUP_FAMILY_MODE:
-        from .warmup_family import read_manifest
-        return read_manifest(spec)
     if verification_mode(spec) == LOAD_SPAWN_POINTS_MODE:
         from .load_spawn_points import validate_spec
         return validate_spec(spec)
@@ -582,9 +569,6 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == LOAD_SPAWN_POINTS_MODE:
         from .load_spawn_points import validate_retail
         return validate_retail(retail, spec, manifest)
-    if verification_mode(spec) == WARMUP_FAMILY_MODE:
-        from .warmup_family import validate_retail
-        return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == SOUNDFADE_CLEAN_MODE:
         from .soundfade_clean import validate_retail
         return validate_retail(retail, spec, manifest)
@@ -754,9 +738,6 @@ def validate_unit_record(spec, record):
     if mode == LOAD_SPAWN_POINTS_MODE:
         from .load_spawn_points import validate_unit_record as validate_spawn_points_record
         return validate_spawn_points_record(spec, record, manifest)
-    if mode == WARMUP_FAMILY_MODE:
-        from .warmup_family import check_record
-        return check_record(spec, record, manifest)
     if mode == SOUNDFADE_CLEAN_MODE:
         from .soundfade_clean import check_record
         return check_record(spec, record, manifest)
@@ -1064,7 +1045,7 @@ def verify(records, out=BUILD, *, retail=None):
         mode = verification_mode(spec)
         if mode == LEVEL_OBJECT_DROP_MODE:
             got_manifest(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE):
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -1146,10 +1127,6 @@ def verify(records, out=BUILD, *, retail=None):
         elif mode == LOAD_SPAWN_POINTS_MODE:
             from .load_spawn_points import build_context as build_spawn_points_context
             linked = build_spawn_points_context(obj, out / "base" / f"{unit}.elf", spec, tool=tool, retail=retail)
-        elif mode == WARMUP_FAMILY_MODE:
-            from .warmup_family import build_context as build_warmup_context
-            linked = build_warmup_context(obj, out / "base" / f"{unit}.elf", placements,
-                                          spec, tool=tool, retail=retail)
         elif mode == SOUNDFADE_CLEAN_MODE:
             from .soundfade_clean import build_context as build_soundfade_context
             linked = build_soundfade_context(obj, out / "base" / f"{unit}.elf", placements,

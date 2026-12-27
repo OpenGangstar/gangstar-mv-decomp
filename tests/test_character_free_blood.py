@@ -21,7 +21,7 @@ class CharacterFreeBloodTests(unittest.TestCase):
 
     def test_selected_symbol_requires_dedicated_mode(self):
         self.assertEqual(build.verification_mode(self.spec), cleanup.MODE)
-        for mode in ("default", build.GOT_MODE, build.WARMUP_FAMILY_MODE):
+        for mode in ("default", build.GOT_MODE, build.SOUNDFADE_CLEAN_MODE):
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "dedicated verification profile"):
                 build.verification_mode({**self.spec, "verification_mode": mode})
         with self.assertRaisesRegex(ValueError, "dedicated verification profile"):

@@ -1162,7 +1162,7 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
 - At most one unit exists per TU, and the source basename equals the TU name.
 - A unit without `"tu"` must be listed in `config/tu-legacy-units.txt`. No legacy unit may select an address in a TU that already has a TU unit. The exception is a unit listed in `config/tu-profile-units.txt` (got-tools v3.7.6).
 - `config/tu-profile-units.txt` lists legacy units that may coexist with the TU unit of their TU, one `unit<TAB>kind<TAB>reason` line each:
-  - kind `profile`, reason `profile`: a closed, bespoke verification profile, such as `menu-focus-family` or `warmup-family`. The unit must keep its bespoke mode (not default, `miami_got_generic_v1` or `miami_tu_v1`).
+  - kind `profile`, reason `profile`: a closed, bespoke verification profile, such as `menu-focus-family`. The unit must keep its bespoke mode (not default, `miami_got_generic_v1` or `miami_tu_v1`).
   - kind `residual`, with a written reason: a default- or `miami_got_generic_v1`-mode unit that cannot join its TU unit, for example because it needs flags the TU unit cannot take (seed: `setup-render-layer`, `file-manager-names`, `hud-wanted-meter-draw2d-thunk`). The reason is reviewed once, through the seed; it is not machine-checked.
   - Every listed unit must exist, stay a legacy unit, and have none of its symbols or addresses selected by a TU unit.
 
@@ -1331,8 +1331,6 @@ A GCC clone name is never accepted as a COMDAT selection. A hand-written duplica
 ```
 
 A live build that fails (b) prints the differing words and the actual digests. The bytes of an extra, a referrer included, are never credited. Selected destructors (for example `D0`/`D1`) stay selections, and only their vtable is an extra.
-
-**WarmUp family.** The closed `miami_warmup_family_v1` profile accepts only the pinned variants in `tools/warmup_family.py` (`VARIANTS`). Each variant pins its members, canonical source SHA-256 and context SHA-256. The Item+NPC variant lets `Vehicle::WarmUp` leave the family. A `miami_tu_v1` unit may then select it as an ordinary function. Item and NPC WarmUp may only be selected by the family profile.
 
 **Records.** The credit record and `provenance.json` carry `"tu": {"name", "file_symbol_index"}`. Provenance also records `verification_mode`.
 

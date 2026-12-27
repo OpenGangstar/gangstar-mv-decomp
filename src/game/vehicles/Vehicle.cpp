@@ -2,9 +2,6 @@
 // verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the bodies of the former
 // per-function units (VehicleAccelerateVelocity.cpp ... VehicleWheelEffects.cpp and
 // EvVehicleDestroyed.cpp) on one class view. Functions appear in retail address order.
-// Not selected here yet: Vehicle::WarmUp (still owned by the closed warmup-family
-// profile) and the eleven retail-WEAK copies (the 2-byte Vehicle virtual stubs and the
-// EvVehicleDestroyed/EvVehicleDeactivated D0/D1), which no matched code calls directly.
 //
 // Reconstructed from Miami retail assembly. Where an operation matches, names and
 // shapes follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984

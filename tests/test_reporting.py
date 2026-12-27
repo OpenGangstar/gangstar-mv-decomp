@@ -163,11 +163,7 @@ class ReportingTests(unittest.TestCase):
                 if path:
                     self.assertTrue((ROOT / path).is_file())
                     expected_name = path.removeprefix("src/game/")
-                    if path == "src/game/world/WarmUpFamily.cpp":
-                        expected_name = {"meta": "meta/WarmUpFamily.cpp",
-                                         "ai": "ai/WarmUpFamily.cpp",
-                                         "vehicles": "vehicles/WarmUpFamily.cpp"}[area]
-                    elif len(path_areas[path]) > 1 and expected_name.split("/")[0] != area:
+                    if len(path_areas[path]) > 1 and expected_name.split("/")[0] != area:
                         # A multi-area translation unit reports each share under its area.
                         expected_name = f"{area}/{Path(path).name}"
                     self.assertEqual(unit["name"], expected_name)

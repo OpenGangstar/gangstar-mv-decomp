@@ -19,8 +19,6 @@ import subprocess
 from .project import BUILD, CONFIG, ROOT, write_json
 from .attribution import AREA_BY_STEM, outer_scope, source_stem
 from .data_check import check_tables
-from .warmup_family import REPORT_AREAS as WARMUP_REPORT_AREAS
-from .warmup_family import SELECTED as WARMUP_SYMBOLS, SIZE as WARMUP_SIZE, SOURCE as WARMUP_FAMILY_SOURCE
 
 
 def member_sources():
@@ -84,14 +82,7 @@ def source_units(groups, verified):
             transferred.add(key)
             symbol, source_path = verified[key]
             display_path = PurePosixPath(source_path).relative_to("src/game")
-            if source_path == WARMUP_FAMILY_SOURCE:
-                # One compiled source supplies three functions in distinct game areas.
-                entry = WARMUP_SYMBOLS.get(symbol)
-                if (entry is None or WARMUP_REPORT_AREAS[symbol] != area
-                        or (start, size) != (entry[1] & ~1, WARMUP_SIZE)):
-                    raise ValueError(f"{source_path}: invalid shared report identity for {symbol}")
-                display_path = PurePosixPath(area, display_path.name)
-            elif len(source_areas.get(source_path, ())) > 1 and display_path.parts[0] != area:
+            if len(source_areas.get(source_path, ())) > 1 and display_path.parts[0] != area:
                 display_path = PurePosixPath(area, display_path.name)
             owner = owners.setdefault(display_path.as_posix(), {
                 "area": area, "source_path": source_path, "functions": [], "total_code": 0, "matched_code": 0,
