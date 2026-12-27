@@ -1565,7 +1565,7 @@ struct WeaponShopEntry {
     int code;
     int textId;
     const char* frame;
-    bool restricted;  // not sold outside the game's own shops
+    bool restricted;  // sold only when the shop state's inGame flag is set
 };
 
 class MenuManager {
@@ -2283,7 +2283,7 @@ void MenuManager::showTexts()
     menuFX->SetVisible(textsClipName, true);
 }
 
-// Reads the textWidthMember member of the chosen text clip and returns it as an
+// Reads the "textWidth" member of the chosen text clip and returns it as an
 // int, or -1 when there is no clip. Retail builds it with -fstack-protector.
 int MenuManager::getTextWidth(eText text) const
 {
@@ -3132,6 +3132,8 @@ bool isChapterTexture(const char* name)
 }
 
 // Fonts whose glyphs are cached ahead of use: font set, size and the text that shows them.
+// The two tables name their sections like the strings above. The number of named sections also
+// decides where GCC puts the unit's constants, so a shared section changes the code.
 static const char glyphFontInit[]
     __attribute__((section(".rodata._ZL13glyphFontInit"))) = "init";
 static const char glyphSizeDefault[]
