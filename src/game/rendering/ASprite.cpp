@@ -567,7 +567,7 @@ public:
 };
 
 extern bool gUseDraw2dOptim;
-extern bool bNoScale;
+bool bNoScale;   // draws sprites at their own size, without s_global_scale
 
 glitch::video::CTextureManager* GetTextureManager();
 
@@ -763,6 +763,10 @@ private:
     int unknown44;                                              // +44
     int unknown48;                                              // +48
 };
+
+ASprite::Renderer* ASprite::s_renderer;
+float ASprite::s_global_scale = 1.0f;
+glitch::video::SColor* ASprite::s_global_color;
 
 void ASprite::DestroyRenderer()
 {

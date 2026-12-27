@@ -6,10 +6,10 @@
 // IAttributeExchangingObject, which derives virtually from
 // IReferenceCounted, so the destructors are VTT-driven. Only consumed
 // members are declared; member names are inferred from use, virtual names
-// come from retail's vtables. The undefined getID override is the class's key function here,
-// so this file does not emit _ZTV21CustomSkyBoxSceneNode (retail emits it
-// in this file). The retail-WEAK getType, which only the vtable
-// references, is kept_weak (emitted with the used attribute). render calls
+// come from retail's vtables. The destructor is the class's key function,
+// so this file emits _ZTV21CustomSkyBoxSceneNode, its VTT and its two
+// construction vtables, as retail does. The retail-WEAK getType is
+// referenced only by that vtable. render calls
 // MyBillboard's inline setPositionHack out of line in retail, hence its
 // noinline attribute.
 
@@ -1151,32 +1151,33 @@ extern PhonePerformance gPhonePerf;
 extern bool gDrawSkybox;
 extern float g_midZVal;
 
+// Debug setting that no code reads in Miami; its type is inferred from the name and size.
+float g_tweakSkyTextureOffset;
+
 class CustomSkyBoxSceneNode : public glitch::scene::ISceneNode {
 public:
-    virtual int getID() const;   // key function placeholder, not defined here
     CustomSkyBoxSceneNode(const char* textureFile, int id);
-    ~CustomSkyBoxSceneNode();
-    // ISceneNode overrides. Their slots are among the s0..s56 placeholders,
-    // at positions not established yet, so they are declared non-virtual.
-    // Retail WEAK; only the vtable references it, so it is kept_weak.
-    __attribute__((used)) int getType() const
+    virtual ~CustomSkyBoxSceneNode();
+    virtual int getType() const
     {
         return 's' | ('k' << 8) | ('y' << 16) | ('_' << 24);
     }
-    const glitch::core::aabbox3d<float>& getBoundingBox() const;
-    boost::intrusive_ptr<glitch::video::CMaterial>& getMaterial(unsigned int index);
-    unsigned int getMaterialCount() const;
+    virtual const glitch::core::aabbox3d<float>& getBoundingBox() const;
+    // getMaterial(unsigned int) and the two-argument clone get their own slots after ISceneNode's,
+    // because no base virtual of the same name has that signature.
+    virtual boost::intrusive_ptr<glitch::video::CMaterial>& getMaterial(unsigned int index);
+    virtual unsigned int getMaterialCount() const;
     void setSunColor(glitch::video::SColor color);
     void setCityColor(glitch::video::SColor color);
     void setTex(const char* textureFile);
-    glitch::scene::ISceneNode* clone(glitch::scene::ISceneNode* newParent,
+    virtual glitch::scene::ISceneNode* clone(glitch::scene::ISceneNode* newParent,
                                              glitch::scene::CSceneManager* newManager);
-    bool onRegisterSceneNode();
+    virtual bool onRegisterSceneNode();
     virtual void render(void* userData);
-    virtual void setSkyColor(glitch::video::SColor first, glitch::video::SColor second,
-                             glitch::video::SColor third, glitch::video::SColor fourth,
-                             glitch::video::SColor boost);
-    virtual void setNightState(bool night);
+    void setSkyColor(glitch::video::SColor first, glitch::video::SColor second,
+                     glitch::video::SColor third, glitch::video::SColor fourth,
+                     glitch::video::SColor boost);
+    void setNightState(bool night);
 
     MyBillboard* getSun() const { return reinterpret_cast<MyBillboard*>(sunNode); }
     MyBillboard* getMoon() const { return reinterpret_cast<MyBillboard*>(moonNode); }

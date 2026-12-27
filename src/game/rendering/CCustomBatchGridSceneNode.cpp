@@ -1566,7 +1566,8 @@ struct SSegmentRange {
 
 extern SegmentList segmentToProcess;
 extern bool g_createCollisions;
-extern bool g_forceStreamingSleep;
+// Name the section that -fdata-sections would use: the rest of this file's data shares one block.
+bool g_forceStreamingSleep __attribute__((section(".data.g_forceStreamingSleep"))) = true;
 extern std::queue<void*> gCollisionSegmentHandles;
 extern std::queue<void*> g_criticalCollisions;
 extern std::queue<void*> g_removedCollisionSegmentHandles;

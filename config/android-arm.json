@@ -7333,7 +7333,11 @@
         }
       },
       "extra_definitions": [
-        "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev"
+        "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev",
+        "gLoadMipMaps",
+        "gStreamedTextureCommitDelay",
+        "gUseAtc",
+        "s_ActiveCount"
       ],
       "library_comdats": {
         "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev": {
@@ -11492,10 +11496,14 @@
       "extra_definitions": [
         "_ZN3RctIiED0Ev",
         "_ZN3RctIiED1Ev",
+        "_ZN7ASprite10s_rendererE",
+        "_ZN7ASprite14s_global_colorE",
+        "_ZN7ASprite14s_global_scaleE",
         "_ZN7ASprite18s_global_transformE",
         "_ZTV3RctIiE",
         "_ZTV7ASprite",
-        "_ZTVN7ASprite8RendererE"
+        "_ZTVN7ASprite8RendererE",
+        "bNoScale"
       ],
       "local_rodata": {
         ".rodata.str1.4": {
@@ -18620,13 +18628,14 @@
         }
       },
       "extra_definitions": [
-        "_ZTV11RetroEffect"
+        "_ZTV11RetroEffect",
+        "gRetroEffectTexName"
       ],
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5b9b78",
-          "size": 32,
-          "sha256": "6f5e1a5625959e27c02a9d9de4f04068d910fda298df9e7769066c44d5392e10"
+          "size": 48,
+          "sha256": "b2ad98e0e2f6172ed23057a7c1a9a73a0c28e3da4bff96ba625664d6788b7710"
         }
       },
       "tu": {
@@ -23724,17 +23733,6 @@
           "got_slot": "0x675ab4"
         }
       },
-      "discarded_definitions": [
-        "_ZN24CustomBillboardSceneNodeD2Ev"
-      ],
-      "kept_weak": [
-        "_ZN24CustomBillboardSceneNodeD0Ev",
-        "_ZN24CustomBillboardSceneNodeD1Ev",
-        "_ZTv0_n12_N24CustomBillboardSceneNodeD0Ev",
-        "_ZTv0_n12_N24CustomBillboardSceneNodeD1Ev",
-        "_ZTv0_n24_N24CustomBillboardSceneNodeD0Ev",
-        "_ZTv0_n24_N24CustomBillboardSceneNodeD1Ev"
-      ],
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0xaa56f8",
@@ -23754,7 +23752,50 @@
         "size": 28,
         "sha256": "b35e15da0154f38e2600be10371ca92ee71d01b7fdd5112692ac81787a96c959",
         "init_array": "0x63cd6c"
-      }
+      },
+      "extra_definitions": [
+        "_ZTC24CustomBillboardSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene10ISceneNodeE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene15CEmptySceneNodeE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada10CSceneNodeE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada14CRootSceneNodeE",
+        "_ZTT24CustomBillboardSceneNode",
+        "_ZTV24CustomBillboardSceneNode"
+      ],
+      "comdat_referrers": {
+        "_ZTC24CustomBillboardSceneNode0_N6glitch2io26IAttributeExchangingObjectE": {
+          "sha256": "f82c914d43d021c38ffd93efe43bf80ce1048c5f791ab1bc4bf5164377b7f4ed",
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene10ISceneNodeE": {
+          "sha256": "151dcfc85cdae23513651857a3a1641c3f50f3c388b8b381fce7fbed3aaa2837",
+          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene15CEmptySceneNodeE": {
+          "sha256": "83bcee9529099c5a06acfb9ced3b3cfbbb1d74ee20045788a2e4e8beb7fcf393",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada10CSceneNodeE": {
+          "sha256": "959c41764f496ce3875ba4eff816738bae1aef38db57c69614daf02a936933cd",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada14CRootSceneNodeE": {
+          "sha256": "ef7c37ca5d2447f879f86908422f120a6b5df4959dc4237f1c4f57170d897984",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        },
+        "_ZTT24CustomBillboardSceneNode": {
+          "sha256": "7d655adb50e30fd45e2cda90f97395f2768108df01e87242deb5b221a6d60a9b",
+          "relocations_sha256": "89d6a0ec7ef114c877dc3ad5edecbe3bb01605c7d400e0bc1bb437e73806bb89"
+        },
+        "_ZTV24CustomBillboardSceneNode": {
+          "sha256": "62ed3c5502913290ac2c387b25dc15bfc25a07b7a05f63662291e4fdaad10882",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        }
+      },
+      "kept_weak": [
+        "_ZTv0_n24_N24CustomBillboardSceneNodeD0Ev",
+        "_ZTv0_n24_N24CustomBillboardSceneNodeD1Ev"
+      ]
     },
     "tu-weapon": {
       "source": "src/game/combat/Weapon.cpp",
@@ -26391,6 +26432,8 @@
         }
       },
       "extra_definitions": [
+        "_ZN17CCustomResFactory4tempE",
+        "_ZN17CCustomResFactory6bufferE",
         "_ZTV16CCustomIrrFactor",
         "_ZTV17CCustomResFactory",
         "customFactory"
@@ -57430,7 +57473,6 @@
         }
       },
       "kept_weak": [
-        "_ZNK21CustomSkyBoxSceneNode7getTypeEv",
         "_ZTv0_n24_N11MyBillboardD0Ev",
         "_ZTv0_n24_N11MyBillboardD1Ev"
       ],
@@ -57505,11 +57547,15 @@
         "_ZTC11MyBillboard0_N6glitch5scene19IBillboardSceneNodeE",
         "_ZTC11MyBillboard4_N6glitch2io26IAttributeExchangingObjectE",
         "_ZTC11MyBillboard4_N6glitch5scene10ISceneNodeE",
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch5scene10ISceneNodeE",
         "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE",
         "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS_2io26IAttributeExchangingObjectE",
         "_ZTT11MyBillboard",
+        "_ZTT21CustomSkyBoxSceneNode",
         "_ZTTN6glitch5scene19IBillboardSceneNodeE",
         "_ZTV11MyBillboard",
+        "_ZTV21CustomSkyBoxSceneNode",
         "_ZTVN6glitch5scene10IBillboardE",
         "_ZTVN6glitch5scene19IBillboardSceneNodeE",
         "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev",
@@ -57562,6 +57608,14 @@
           "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
           "sha256": "294a2235eca2443f8e8bbea8036edd5b9bff84c13d02d309d7d636f04615ec17"
         },
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch2io26IAttributeExchangingObjectE": {
+          "sha256": "2ccb7b6b99b0ead6285c5864f47335887c6c5455f7b4b0a5749eaf0a2e06e79f",
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9"
+        },
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch5scene10ISceneNodeE": {
+          "sha256": "577df03e83c2f8af2b3d4007911360e4e75d1ae7ab6781afe4833a8e11b1aa6f",
+          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f"
+        },
         "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE": {
           "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
           "sha256": "2301293a6393e022e83d07d3d21c5bf12093566aba62ed9de866945e0e8a2153"
@@ -57574,6 +57628,10 @@
           "relocations_sha256": "89d6a0ec7ef114c877dc3ad5edecbe3bb01605c7d400e0bc1bb437e73806bb89",
           "sha256": "7bf63af627bebaf6b64b9625c89eb1595ef28eb9d53d96860c526cb825adee9b"
         },
+        "_ZTT21CustomSkyBoxSceneNode": {
+          "sha256": "35e71c9a647a85c59be001233daa5b4ceb296c061e807b0bf6e93d973be75981",
+          "relocations_sha256": "261dcb7dd906804f0f28e4222e4654eeb306803524e852dbafe86a7d957ac32d"
+        },
         "_ZTTN6glitch5scene19IBillboardSceneNodeE": {
           "relocations_sha256": "2a77d413b138db3beaf9a3ad7334002bcc2ed5321abc64cbd5acd42a1bd74366",
           "sha256": "e2859e2d9f1d79fb573b36246570bf82ded7a9b8ab6780a0ab8707228ed2a8c6"
@@ -57581,6 +57639,10 @@
         "_ZTV11MyBillboard": {
           "relocations_sha256": "376e63b4f36df75dd111de61f9a7bb8099aa57785f6cbe21512237f3afae5fd2",
           "sha256": "045fdd7eee4bbc496aca9f88c094360112e34890b2b85dbe3d81861e85a638a5"
+        },
+        "_ZTV21CustomSkyBoxSceneNode": {
+          "sha256": "7c6536b1a156ddf34e17a4d5ffdb0698b1abe26ba02c83c9407707601451732d",
+          "relocations_sha256": "9324d55fb4570c22039c26004657bff2320df9ffeecb2c06fc86454897dcd379"
         },
         "_ZTVN6glitch5scene10IBillboardE": {
           "relocations_sha256": "eea039e0b8f3c280bb99dc8e2bfaa55e9920f18d06958dcc1da30c8c5183b01d",
@@ -57690,7 +57752,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5734",
-          "size": 36,
+          "size": 40,
           "kind": "bss",
           "objects": [
             [
@@ -57712,6 +57774,12 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "g_tweakSkyTextureOffset",
+              "global"
             ]
           ]
         }
@@ -66218,7 +66286,8 @@
         "_ZTV25CCustomBatchGridSceneNode",
         "_ZTVN25CCustomBatchGridSceneNode10SToProcessE",
         "_ZTVN25CCustomBatchGridSceneNode13IViewCallbackE",
-        "_ZTVN25CCustomBatchGridSceneNode9SToDeleteE"
+        "_ZTVN25CCustomBatchGridSceneNode9SToDeleteE",
+        "g_forceStreamingSleep"
       ],
       "comdat_referrers": {
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE": {
@@ -66618,7 +66687,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa578c",
-          "size": 56,
+          "size": 60,
           "kind": "bss",
           "objects": [
             [
@@ -66635,6 +66704,12 @@
               16,
               40,
               "_ZZN21CStreamTextureManager3GetEvE6s_Inst"
+            ],
+            [
+              56,
+              1,
+              "gUseTextureStreaming",
+              "global"
             ]
           ]
         }
@@ -78427,7 +78502,9 @@
         "_ZTV23CLowResCitySceneManager",
         "_ZTVN6glitch2io26IAttributeExchangingObjectE",
         "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD0Ev",
-        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev"
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev",
+        "gRegisterLowResSceneNodeResetDelay",
+        "gRegisterSceneNodeResetDelay"
       ],
       "local_rodata": {
         ".rodata._ZL24customSceneManagerSource": {
@@ -78570,7 +78647,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa568c",
-          "size": 60,
+          "size": 72,
           "kind": "bss",
           "objects": [
             [
@@ -78602,6 +78679,24 @@
               40,
               20,
               "_ZZN23CLowResCitySceneManager12drawAllWaterEPN6glitch5scene13CSceneManagerEiE10visibility"
+            ],
+            [
+              60,
+              4,
+              "g_nearZVal",
+              "global"
+            ],
+            [
+              64,
+              4,
+              "g_midZVal",
+              "global"
+            ],
+            [
+              68,
+              4,
+              "g_farZVal",
+              "global"
             ]
           ]
         }
