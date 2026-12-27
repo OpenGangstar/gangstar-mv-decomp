@@ -442,7 +442,6 @@ struct Calendar {
 }  // namespace glf
 
 namespace glitch { class IReferenceCounted { public: void grab() const { ++referenceCount; } void drop() const; private: virtual void f0(); mutable int referenceCount; }; }
-extern float gStartShowingNeonTime, gStartHidingNeonTime, gNeonTransition;
 struct NeonMaterialInfo {
     short type;                    // +0
     unsigned short flags;          // +2
@@ -567,12 +566,8 @@ private:
 };
 
 extern int gPhonePerf[];
-extern bool gDisableRetroEffect;
 extern bool gUseDynamicLights;
 extern bool gUseCustomLights;
-extern float g_globalMult;
-extern float g_diffMult;
-extern float g_ambMult;
 
 float GetLowResFarPlane();
 glitch::video::IVideoDriver* GetVideoDriver();
@@ -590,15 +585,6 @@ struct DayStateInfo {
     int* start;     // +4
     int* duration;  // +8
 };
-
-extern DayStateInfo gDayStateInfos[];
-extern const char* gDefaultAmbientLightName;
-extern signed char* gPattern;
-extern int gPatternLength;
-extern Tweak* g_tweaks[4];
-extern Tweak* g_dayTweak2;
-extern Tweak* g_dayTweak;
-extern Tweak* gNeonTweaks;
 
 class IUpdatable {
 public:
@@ -670,6 +656,15 @@ public:
     void UpdateInfo();
 
     static DayTime s_dayTime;
+    // Times in milliseconds.
+    static const int OneMs;
+    static const int OneSec;
+    static const int OneMin;
+    static const int OneHour;
+    static const int OneDay;
+    static const int SecondsPerDay;
+    static const int Noon;
+    static const int Midnight;
     static float StartTime;
     static int DawnStart;
     static int DawnDuration;
@@ -721,6 +716,45 @@ int DayTime::DayDuration;
 int DayTime::NightStart;
 int DayTime::NightDuration;
 DayTime DayTime::s_dayTime;
+
+bool gDisableRetroEffect;
+Tweak* gNeonTweaks;
+Tweak* g_dayTweak;
+Tweak* g_tweaks[4];
+Tweak* g_dayTweak2;
+int gPatternLength;
+signed char* gPattern;
+
+// The other globals have their own retail rows, so the default section name of each is spelled out
+// for the same reason as neonPrefix.
+#define DATA_SECTION(name) __attribute__((section(".data." #name)))
+#define RODATA_SECTION(name) __attribute__((section(".rodata." #name)))
+
+const int DayTime::OneMs RODATA_SECTION(_ZN7DayTime5OneMsE) = 1;
+const int DayTime::OneSec RODATA_SECTION(_ZN7DayTime6OneSecE) = 1000;
+const int DayTime::OneMin RODATA_SECTION(_ZN7DayTime6OneMinE) = 60000;
+const int DayTime::OneHour RODATA_SECTION(_ZN7DayTime7OneHourE) = 3600000;
+const int DayTime::OneDay RODATA_SECTION(_ZN7DayTime6OneDayE) = 86400000;
+// Retail holds 720000 here, not 86400.
+const int DayTime::SecondsPerDay RODATA_SECTION(_ZN7DayTime13SecondsPerDayE) = 720000;
+const int DayTime::Noon RODATA_SECTION(_ZN7DayTime4NoonE) = 43200000;
+const int DayTime::Midnight RODATA_SECTION(_ZN7DayTime8MidnightE) = 0;
+
+// Hours of the day.
+float DayTime::StartTime DATA_SECTION(_ZN7DayTime9StartTimeE) = 3.0f;
+float g_globalMult DATA_SECTION(g_globalMult) = 1.0f;
+float g_diffMult DATA_SECTION(g_diffMult) = 1.0f;
+float g_ambMult DATA_SECTION(g_ambMult) = 1.0f;
+float gStartShowingNeonTime DATA_SECTION(gStartShowingNeonTime) = 18.0f;
+float gStartHidingNeonTime DATA_SECTION(gStartHidingNeonTime) = 5.0f;
+float gNeonTransition DATA_SECTION(gNeonTransition) = 1.0f;
+const char* gDefaultAmbientLightName DATA_SECTION(gDefaultAmbientLightName) = "sunny-light";
+DayStateInfo gDayStateInfos[4] DATA_SECTION(gDayStateInfos) = {
+    {"dawn", &DayTime::DawnStart, &DayTime::DawnDuration},
+    {"day", &DayTime::DayStart, &DayTime::DayDuration},
+    {"dusk", &DayTime::DuskStart, &DayTime::DuskDuration},
+    {"night", &DayTime::NightStart, &DayTime::NightDuration},
+};
 
 // Byte channels: (unsigned char)(from + t * (to - from)) via soft float.
 static inline unsigned char lerpByte(unsigned char from, unsigned char to, float t)

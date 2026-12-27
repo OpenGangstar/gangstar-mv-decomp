@@ -516,9 +516,10 @@ public:
     static Player* s_player;
 };
 
-extern bool s_teleportGateOpen;
-extern unsigned int s_teleportTimer;
-extern unsigned int s_teleportTime;
+std::vector<Teleport*, GameAllocator<Teleport*> > s_teleports;
+unsigned int s_teleportTimer;
+bool s_teleportGateOpen;
+unsigned int s_teleportTime = 1500;  // milliseconds
 
 // The gate stays open for s_teleportTime after a teleport. The explicit instantiation
 // declaration keeps this a call until the branches have been estimated.
@@ -532,8 +533,6 @@ template <class Scene> inline bool TeleportGate<Scene>::isOpen()
     return Application::GetInstance()->scene->clock->getTime() - s_teleportTimer < s_teleportTime;
 }
 extern template bool TeleportGate<GameScene>::isOpen();
-
-std::vector<Teleport*, GameAllocator<Teleport*> > s_teleports;
 
 class Teleport : public Checkpoint {
 public:

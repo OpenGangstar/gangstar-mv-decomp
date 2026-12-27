@@ -17769,8 +17769,25 @@
       "extra_definitions": [
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
+        "_ZN7DayTime13SecondsPerDayE",
+        "_ZN7DayTime4NoonE",
+        "_ZN7DayTime5OneMsE",
+        "_ZN7DayTime6OneDayE",
+        "_ZN7DayTime6OneMinE",
+        "_ZN7DayTime6OneSecE",
+        "_ZN7DayTime7OneHourE",
+        "_ZN7DayTime8MidnightE",
+        "_ZN7DayTime9StartTimeE",
         "_ZTV10IUpdatable",
-        "_ZTV7DayTime"
+        "_ZTV7DayTime",
+        "gDayStateInfos",
+        "gDefaultAmbientLightName",
+        "gNeonTransition",
+        "gStartHidingNeonTime",
+        "gStartShowingNeonTime",
+        "g_ambMult",
+        "g_diffMult",
+        "g_globalMult"
       ],
       "foreign_comdats": {
         "_ZN10IUpdatableD0Ev": {
@@ -17795,8 +17812,8 @@
         },
         ".rodata.str1.4": {
           "address": "0x5bd80c",
-          "size": 72,
-          "sha256": "79988751e695e9c2a0a3d14704ded48e71b1ecf8affae535ec897538c8b732bc"
+          "size": 112,
+          "sha256": "822d92f78794c41e2c67e301144aaead3f611aadc1cf3e10f4159bc18f2e0edd"
         },
         ".rodata": {
           "address": "0x5bd6fc",
@@ -17837,7 +17854,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5fe0",
-          "size": 368,
+          "size": 408,
           "kind": "bss",
           "objects": [
             [
@@ -17912,6 +17929,48 @@
               72,
               296,
               "_ZN7DayTime9s_dayTimeE",
+              "global"
+            ],
+            [
+              368,
+              1,
+              "gDisableRetroEffect",
+              "global"
+            ],
+            [
+              372,
+              4,
+              "gNeonTweaks",
+              "global"
+            ],
+            [
+              376,
+              4,
+              "g_dayTweak",
+              "global"
+            ],
+            [
+              380,
+              16,
+              "g_tweaks",
+              "global"
+            ],
+            [
+              396,
+              4,
+              "g_dayTweak2",
+              "global"
+            ],
+            [
+              400,
+              4,
+              "gPatternLength",
+              "global"
+            ],
+            [
+              404,
+              4,
+              "gPattern",
               "global"
             ]
           ]
@@ -39128,9 +39187,7 @@
         }
       },
       "kept_weak": [
-        "_ZN12MetroManager9MetroPathC1ERKS0_",
-        "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_",
-        "_ZNK5Metro7getBodyEv"
+        "_ZN12MetroManager9MetroPathC1ERKS0_"
       ],
       "tu": {
         "name": "Metro.cpp",
@@ -39169,9 +39226,15 @@
         }
       },
       "extra_definitions": [
-        "_ZTVN4Data9MetroPathE"
+        "_ZTV5Metro",
+        "_ZTVN4Data9MetroPathE",
+        "g_useMetro"
       ],
       "comdat_referrers": {
+        "_ZTV5Metro": {
+          "relocations_sha256": "9786745d107d121dcfef1310d9555de4e3242b16277ce6505b0edb350ba6b51e",
+          "sha256": "d6a8a8927ed1e020671a87ac1419b8ffdb9bfcefe73636ff693b66e13e797eb2"
+        },
         "_ZTVN4Data9MetroPathE": {
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
           "sha256": "5d636cd0073bba2691f4434ef7d504e47249bace59599f14e7618dd5cf145029"
@@ -39186,7 +39249,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa63f0",
-          "size": 36,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -39208,6 +39271,18 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "g_showPath",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN12MetroManager10m_instanceE",
+              "global"
             ]
           ]
         }
@@ -39899,6 +39974,11 @@
           "address": "0x5bd8f8",
           "size": 164,
           "sha256": "f76fc2bfb7c6b6188997fe758d4135cea7f5581b959e6f9b431b09c89eed88be"
+        },
+        ".rodata._ZL19kSoundManagerHeader": {
+          "address": "0x5bd8bc",
+          "size": 60,
+          "sha256": "eef864667b52dec2f7e6498506b49b4157d1ed3f3a76a56a3afc36591d272b1a"
         }
       },
       "tu": {
@@ -39907,8 +39987,16 @@
       },
       "extra_definitions": [
         "_ZTV12EnvZoneTweak",
+        "_ZTV7EnvZone",
         "gBottomColor",
+        "gEnvZoneDayStart",
+        "gEnvZoneMgr",
+        "gEnvZoneNightStart",
+        "gEnvZoneOverride",
+        "gEnvZoneTransitionTime",
+        "gEnvZoneTweaks",
         "gMiddleColor",
+        "gTopBottomRatio",
         "gTopColor"
       ],
       "comdat_referrers": {
@@ -41136,7 +41224,10 @@
         "size": 28,
         "sha256": "03a6f7dbcf91e15d2cab7dd26b5aa394af98c97060d11b6899134e6a1ecbd8ef",
         "init_array": "0x63ce04"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV4Path"
+      ]
     },
     "tu-gs-busted-menu": {
       "source": "src/game/ui/GSBustedMenu.cpp",
@@ -60710,9 +60801,6 @@
           "got_slot": "0x676ddc"
         }
       },
-      "kept_weak": [
-        "_ZNK10Checkpoint6isDeadEv"
-      ],
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0xaa5fc8",
@@ -60732,6 +60820,15 @@
         "size": 28,
         "sha256": "505faa9316dc87817c6204dfb74454d6c61d030ca8e1e9bed5ebfd65f403e32f",
         "init_array": "0x63cde0"
+      },
+      "extra_definitions": [
+        "_ZTV10Checkpoint"
+      ],
+      "comdat_referrers": {
+        "_ZTV10Checkpoint": {
+          "relocations_sha256": "8dfdc4be9689aae666135144cfa82aa3bbdb17e299bad47cb5e2ab4099fbd2ce",
+          "sha256": "c5e69cf3979a27a972c4210babc54e81e5e1a4034add492dd3044314155dbae6"
+        }
       }
     },
     "tu-lock": {
@@ -67475,7 +67572,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa76a0",
-          "size": 48,
+          "size": 56,
           "kind": "bss",
           "objects": [
             [
@@ -67503,12 +67600,25 @@
               12,
               "s_teleports",
               "global"
+            ],
+            [
+              48,
+              4,
+              "s_teleportTimer",
+              "global"
+            ],
+            [
+              52,
+              1,
+              "s_teleportGateOpen",
+              "global"
             ]
           ]
         }
       },
       "extra_definitions": [
-        "_ZTV8Teleport"
+        "_ZTV8Teleport",
+        "s_teleportTime"
       ],
       "comdat_referrers": {
         "_ZTV8Teleport": {
