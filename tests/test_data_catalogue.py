@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from tools import data_catalogue as d, data_check
-from tools.data_catalogue import DataItem, Piece, R_ARM_ABS32, R_ARM_RELATIVE
+from tools.data_catalogue import DataItem, Piece, R_ARM_ABS32, R_ARM_RELATIVE, R_ARM_TARGET1
 from tools.project import CONFIG
 
 PROGBITS, NOBITS = 1, 8
@@ -71,6 +71,12 @@ class CompareTests(unittest.TestCase):
         self.assertNotEqual(base, d.piece_digest(image, piece, [(0, R_ARM_ABS32, "b", 0)]))
         self.assertNotEqual(base, d.piece_digest(image, piece, []))
         self.assertNotEqual(base, d.piece_digest(Image(self.BASE, words(6)), piece, [(0, R_ARM_ABS32, "a", 0)]))
+
+    def test_digest_does_not_depend_on_the_checkout_path(self):
+        piece, image = Piece("unit", ".init_array", self.BASE, 4, False), Image(self.BASE, words(5))
+        found = {d.piece_digest(image, piece, [(0, R_ARM_TARGET1, "_GLOBAL__I_" + path, 0)])
+                 for path in ("C__work_src_A.cpp", "_home_runner_src_A.cpp")}
+        self.assertEqual(len(found), 1)
 
 
 class RowTests(unittest.TestCase):
