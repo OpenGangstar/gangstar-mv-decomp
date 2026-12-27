@@ -77514,6 +77514,31 @@
           "address": "0x5c5430",
           "size": 20,
           "sha256": "081c0262b427acaacfdf1a1f48b5dee59115e28304a0b58039f31e584590d9b5"
+        },
+        ".rodata._ZL10kPlaylist1": {
+          "address": "0x5c54b4",
+          "size": 8,
+          "sha256": "6fdac0f4a88734bcb933f9fec822e3e8b5113305a0d235820e13738ecbfca9f4"
+        },
+        ".rodata._ZL10kPlaylist2": {
+          "address": "0x5c54bc",
+          "size": 8,
+          "sha256": "14b4111136664f2193db7e1472f1c8bc5207c6f271f393a3d579d01cb855bceb"
+        },
+        ".rodata._ZL10kPlaylist3": {
+          "address": "0x5c54c4",
+          "size": 8,
+          "sha256": "2d4416de1077991664894727da9c4c5d97bf55356a8ca63c667db57c0118f7af"
+        },
+        ".rodata._ZL10kPlaylist4": {
+          "address": "0x5c54cc",
+          "size": 124,
+          "sha256": "b6d1d416307e2308faa1f145be45652acd7740bbfc89bcbb65b5906c27dde023"
+        },
+        ".rodata._ZL19kSoundManagerHeader": {
+          "address": "0x5c544c",
+          "size": 60,
+          "sha256": "a80591c673751b061773771436a0f6f403915782a775e284ccbeb4e0ada4e4e1"
         }
       },
       "jump_tables": {
@@ -77544,12 +77569,44 @@
         "init_array": "0x63ceec"
       },
       "extra_definitions": [
-        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi"
+        "SOUND_FILES_PRIORITY",
+        "SOUND_PITCH",
+        "SOUND_STARTED_TIME",
+        "Sound_Lengths",
+        "_ZN10IUpdatableD0Ev",
+        "_ZN10IUpdatableD1Ev",
+        "_ZN12SoundManager11s_playFreqsE",
+        "_ZN12SoundManager14s_soundManagerE",
+        "_ZN12SoundManager15s_soundsPlayingE",
+        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi",
+        "_ZTV10IUpdatable",
+        "_ZTV12SoundManager",
+        "currentScriptSound",
+        "currentScriptSoundCompleted",
+        "gUseSounds",
+        "masterGain",
+        "musicGain",
+        "playlists",
+        "sfxGain",
+        "vfxGain",
+        "volumeChanged"
       ],
       "foreign_comdats": {
+        "_ZN10IUpdatableD0Ev": {
+          "sha256": "f1c9477889f1a7900f5e934a2d2fa62f6765628077fc3a50d2c39666b315a965",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN10IUpdatableD1Ev": {
+          "sha256": "d6cfa1e41afccc4077eeb612f9451a7e1df479d9e8219700a8e7229986cbc2d2",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
         "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi": {
           "sha256": "d64714db5c9f815f731e0a9006b2bdcb58556c064cd8a9ac02c786f1526afabd",
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZTV10IUpdatable": {
+          "sha256": "229448e4fc0027ac2381a592e8ac0cd236e15cbb4baf4f72c9384a87b731bd6b",
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
       }
     },
