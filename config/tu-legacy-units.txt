@@ -1,7 +1,5 @@
 # got-tools-v3.7: units without "tu" (per-function legacy layout). This list may only shrink.
 achievements-localization
-application-instance
-file-manager-constructors
 file-manager-names
 libpng-probe
 objective-update-localization

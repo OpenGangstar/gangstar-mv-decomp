@@ -99,6 +99,31 @@ def anonymous_kind(data):
     return "literal"
 
 
+def join_wide_characters(data, chunks):
+    """Join the characters of 4-byte wide strings: L"ab" is one string, not "a" and "b".
+
+    A character is one printable byte and three NULs. The last one also holds the terminator, so its
+    chunk has 8 bytes. A lone 8-byte chunk is a wide string of one character or a short string; both
+    are one row already.
+    """
+    joined, run = [], None
+    for begin, end in chunks:
+        character = begin % 4 == 0 and 32 <= data[begin] < 127 and not any(data[begin + 1:end])
+        if character and end - begin == 4:
+            run = begin if run is None else run
+            continue
+        if run is not None:
+            if character and end - begin == 8:
+                begin = run
+            else:
+                joined += [(at, at + 4) for at in range(run, begin, 4)]
+        run = None
+        joined.append((begin, end))
+    if run is not None:
+        joined += [(at, at + 4) for at in range(run, len(data), 4)]
+    return joined
+
+
 def split_anonymous(data):
     """Split an unnamed range into (start, end, kind) string literals and binary literals.
 
@@ -118,6 +143,7 @@ def split_anonymous(data):
             start = end
         index = end
     chunks.append((start, len(data)))
+    chunks = join_wide_characters(data, chunks)
     rows = []
     for begin, end in chunks:
         piece = data[begin:end]
@@ -319,7 +345,9 @@ def section_items(elf, section, layout):
         owner = layout.data_owner(start)
         word_tail = stop - start < 4 and start % 4 and stop % 4 == 0
         if nobits:
-            items.append(DataItem(start, stop - start, name, "padding" if word_tail else "bss", owner))
+            # Every unnamed 4-byte gap of retail's .bss ends at an 8-aligned object: it aligns that object.
+            gap = stop - start < 8 and stop % 8 == 0 and stop in object_starts
+            items.append(DataItem(start, stop - start, name, "padding" if word_tail or gap else "bss", owner))
             continue
         data = elf.read_at(start, stop - start)
         if not any(data) and (word_tail or stop - start < MAX_PADDING and stop in object_starts):

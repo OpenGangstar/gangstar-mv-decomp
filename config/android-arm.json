@@ -31218,7 +31218,8 @@
         ".rodata._ZL10kSheetMenu": {
           "address": "0x5c34d0",
           "size": 8,
-          "sha256": "a67044261ba75c41dac968c63b5aa8cbb786af435a243f1da6ed2dad7f7d97ad"
+          "sha256": "a67044261ba75c41dac968c63b5aa8cbb786af435a243f1da6ed2dad7f7d97ad",
+          "merged_foreign": true
         },
         ".rodata._ZL13kSheetMtfInfo": {
           "address": "0x5c4dc8",
@@ -31228,7 +31229,8 @@
         ".rodata._ZL12kSheetGlobal": {
           "address": "0x5c3598",
           "size": 8,
-          "sha256": "5d194c74878a5960908506b3f672f21336aefeccf5514dfc3238c6ec48cd94b1"
+          "sha256": "5d194c74878a5960908506b3f672f21336aefeccf5514dfc3238c6ec48cd94b1",
+          "merged_foreign": true
         },
         ".rodata._ZL9kSheetCh2": {
           "address": "0x5c4dd4",
@@ -31243,7 +31245,8 @@
         ".rodata._ZL10kSheetInit": {
           "address": "0x5c34c0",
           "size": 8,
-          "sha256": "eb63923b2f9b0f381cdea52a29e8397878babec2d68028244abb179121324a23"
+          "sha256": "eb63923b2f9b0f381cdea52a29e8397878babec2d68028244abb179121324a23",
+          "merged_foreign": true
         },
         ".rodata._ZL9kSheetCh3": {
           "address": "0x5c4ddc",
