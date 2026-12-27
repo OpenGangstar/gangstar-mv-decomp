@@ -7,9 +7,7 @@
 // StateMachineTransitions candidates) on one class view. Functions appear in retail
 // address order.
 //
-// Not selected here: Application::GetInstance (closed miami_application_instance_v1
-// profile, unit application-instance). Header inlines that retail keeps WEAK here and that
-// no matched code of this file references yet are emitted with `used` or an explicit
+// Header inlines that retail keeps WEAK here and that no matched code of this file references yet are emitted with `used` or an explicit
 // instantiation (kept_weak in the unit).
 // GlobalTweaks and PlayerDebugs call a local IPA clone of CTweakable::setRangeDesc;
 // tweakableSetRangeDesc stands in for it (a local extra whose linked bytes and
@@ -321,8 +319,6 @@ static const char kFormatTwoDigits[] STRING_SECTION(_ZL16kFormatTwoDigits) = "%0
 static const char kFormatFiveDigits[] STRING_SECTION(_ZL17kFormatFiveDigits) = "%05d";
 static const char kFormatThreeDigits[] STRING_SECTION(_ZL18kFormatThreeDigits) = "%03d";
 static const char kFormatFourDigits[] STRING_SECTION(_ZL17kFormatFourDigits) = "%04d";
-static const char kBatchFileName[] STRING_SECTION(_ZL14kBatchFileName) = "miami.bdae";
-static const char kLoadBdaeFileName[] STRING_SECTION(_ZL17kLoadBdaeFileName) = "../../bdae_tobatch/miami.bdae";
 static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
 
 namespace std {
@@ -2273,6 +2269,13 @@ void setPromptOrientation(bool)
 {
 }
 
+extern Application* gApplication;
+
+Application* Application::GetInstance()
+{
+    return gApplication;
+}
+
 glitch::video::IVideoDriver* GetVideoDriver()
 {
     return Application::GetInstance()->device->videoDriver;
@@ -2748,7 +2751,6 @@ void Application::ExitApplication()
     appDestroy();
 }
 
-extern Application* gApplication;
 extern bool bNoScale;
 extern bool gAfterPostPostInit;
 
@@ -4159,6 +4161,9 @@ void Application::Update()
 // (see the top); the macro puts each variable in GCC's default per-object section all the same, so that
 // it links at its own address.
 #define OWN_DATA_SECTION(mangled) __attribute__((section(".data." #mangled)))
+
+static const char kBatchFileName[] STRING_SECTION(_ZL14kBatchFileName) = "miami.bdae";
+static const char kLoadBdaeFileName[] STRING_SECTION(_ZL17kLoadBdaeFileName) = "../../bdae_tobatch/miami.bdae";
 
 OWN_DATA_SECTION(g_useDebugger) bool g_useDebugger = true;
 OWN_DATA_SECTION(g_useLightings) bool g_useLightings = true;

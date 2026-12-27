@@ -28,50 +28,6 @@
         }
       }
     },
-    "application-instance": {
-      "source": "src/game/app/ApplicationGetInstance.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "kind": "code"
-        }
-      },
-      "external_globals": {
-        "gApplication": {
-          "address": "0x6813bc",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_offset": "0x36c"
-          }
-        }
-      },
-      "verification_mode": "miami_application_instance_v1",
-      "context": "config/android-arm-application-instance-context.json",
-      "context_sha256": "9004050facb4adb6b7fce48eb13da8599369d66ca2704d3a84fb0c220951851f"
-    },
     "level-object-node-pool-ids": {
       "source": "src/game/world/LevelObjectNodePoolIDs.cpp",
       "flags": [
@@ -72766,6 +72722,10 @@
           "kind": "code",
           "address": "0x282401"
         },
+        "_ZN11Application11GetInstanceEv": {
+          "kind": "code",
+          "address": "0x282409"
+        },
         "_Z14GetVideoDriverv": {
           "kind": "code",
           "address": "0x28241d"
@@ -73274,11 +73234,6 @@
           "address": "0x32d77d",
           "size": 260,
           "sha256": "b1a0b60ebbb3d69e6af7a0674f316655cb1b1e7218dd91fe6446daa908b4d742"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
         "_ZN11CHudManager16isMinimapVisibleEv": {
           "address": "0x2b57d9",
