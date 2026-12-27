@@ -415,7 +415,10 @@ def object_relocations(obj):
 def piece_digest(image, piece, relocs):
     """Digest of what retail comparison depends on, so that a build without retail can repeat it."""
     data = b"" if piece.nobits else image.read_at(piece.address, piece.size)
-    rows = [f"{offset:x} {kind} {name if kind in DYNAMIC_TYPES else '-'} {addend:x}"
+    # GCC names an initializer after its input path when the file defines no global first. The path
+    # depends on the checkout; the linked word already pins the function.
+    names = {name: "_GLOBAL__I_" if name.startswith("_GLOBAL__I_") else name for _, _, name, _ in relocs}
+    rows = [f"{offset:x} {kind} {names[name] if kind in DYNAMIC_TYPES else '-'} {addend:x}"
             for offset, kind, name, addend in sorted(relocs)]
     return hashlib.sha256(data + b"\0" + "\n".join(rows).encode()).hexdigest()
 

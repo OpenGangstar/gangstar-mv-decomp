@@ -37,7 +37,8 @@ class WorkflowTests(unittest.TestCase):
             for name in ("functions.tsv", "symbols.tsv", "files.tsv", "android-arm-evidence.json"):
                 copyfile(workflow.ROOT / "config" / name, root / "config" / name)
             (root / "README.md").write_text(
-                workflow.START + "\nstale\n" + workflow.END, encoding="utf-8")
+                "\n".join((workflow.START, "stale", workflow.END, workflow.DATA_START, "stale", workflow.DATA_END)),
+                encoding="utf-8")
             with patch.object(workflow, "ROOT", root):
                 with self.assertRaisesRegex(ValueError, "progress is stale"):
                     workflow.progress(check=True)
@@ -47,6 +48,8 @@ class WorkflowTests(unittest.TestCase):
                 self.assertIn("| Matched |", table)
                 self.assertNotIn("Matched bytes", table)
                 self.assertIn("%", table)
+                self.assertIn("| **stored data** |", table)
+                self.assertNotIn("stale", table)
 
     def test_catalogue_missing_symbol_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
