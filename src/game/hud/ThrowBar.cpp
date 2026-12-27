@@ -290,7 +290,12 @@ public:
     virtual ~ThrowBar();
     virtual void show() {}
     virtual void draw2d() const;
+
+    static int y;
 };
+
+// No code uses this member; its type is assumed.
+int ThrowBar::y = 0;
 
 void ThrowBar::draw2d() const
 {

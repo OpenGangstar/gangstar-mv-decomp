@@ -2234,3 +2234,8 @@ void Moto::ResetBodyPosition()
     }
     resetDistance = 1000.0f;
 }
+
+bool Moto::s_motoTutorial = false;
+
+// Impact sound ids. The section names only place each table on its own, for the verifier.
+const int Moto::s_motoImpactSounds[3] __attribute__((section(".rodata._ZN4Moto18s_motoImpactSoundsE"))) = { 270, 271, 272 };

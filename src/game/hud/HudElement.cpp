@@ -278,3 +278,5 @@ void HudElement::draw2d() const
     sprite->PaintFrame(frame, 0, 0, 0);
     resetAlpha();
 }
+
+int HudElement::s_dt = 0;

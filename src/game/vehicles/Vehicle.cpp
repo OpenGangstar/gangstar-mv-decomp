@@ -1958,6 +1958,9 @@ public:
     Vehicle();
 
     static bool s_radioOn;
+    static const int s_smallImpactSounds[3];
+    static const int s_mediumImpactSounds[3];
+    static const int s_hardImpactSounds[3];
     static const int s_splashSounds[2];
     static float getSpawnInitialSpeed(int spawnType);
 
@@ -6766,3 +6769,32 @@ void Vehicle::_setFire(int)
         repairMaterialPending = true;
     }
 }
+
+// Impact and splash sound ids.
+const int Vehicle::s_smallImpactSounds[3] = { 295, 296, 297 };
+const int Vehicle::s_mediumImpactSounds[3] = { 292, 293, 294 };
+const int Vehicle::s_hardImpactSounds[3] = { 289, 290, 291 };
+const int Vehicle::s_splashSounds[2] = { 196, 197 };
+
+// Smoke and fire effects kept in the scene node pools.
+int gNumPooledSmoke = 32;
+int gNumPooledFire = 8;
+
+bool Vehicle::s_radioOn = true;
+
+// Indexed by (1 - health) * 10. UpdateVisible hides the lights for the first two
+// rows, flickers with the times (milliseconds) of the next four, and shows them
+// steadily for the rest.
+FlickerInterval gFlickerIntervals[11] = {
+    { 0, 0, 0x7fffffff, 0x7fffffff },
+    { 0, 0, 0x7fffffff, 0x7fffffff },
+    { 50, 100, 1000, 4000 },
+    { 50, 100, 1000, 4000 },
+    { 50, 100, 1000, 4000 },
+    { 50, 100, 1000, 4000 },
+    { 1, 1, 0, 0 },
+    { 1, 1, 0, 0 },
+    { 1, 1, 0, 0 },
+    { 1, 1, 0, 0 },
+    { 1, 1, 0, 0 },
+};

@@ -1947,3 +1947,9 @@ int Helicopter::getImpactSound(float, int material, Vehicle*)
         return s_pedImpactSounds[rand() % 3];
     return s_heliImpactSounds[rand() % 3];
 }
+
+bool Helicopter::s_helicopterTutorial = false;
+
+// Impact sound ids. The section names only place each table on its own, for the verifier.
+const int Helicopter::s_heliImpactSounds[3] __attribute__((section(".rodata._ZN10Helicopter18s_heliImpactSoundsE"))) = { 300, 301, 302 };
+const int Helicopter::s_pedImpactSounds[3] __attribute__((section(".rodata._ZN10Helicopter17s_pedImpactSoundsE"))) = { 221, 222, 223 };
