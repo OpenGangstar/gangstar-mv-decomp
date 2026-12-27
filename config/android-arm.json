@@ -17726,8 +17726,25 @@
       "extra_definitions": [
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
+        "_ZN7DayTime13SecondsPerDayE",
+        "_ZN7DayTime4NoonE",
+        "_ZN7DayTime5OneMsE",
+        "_ZN7DayTime6OneDayE",
+        "_ZN7DayTime6OneMinE",
+        "_ZN7DayTime6OneSecE",
+        "_ZN7DayTime7OneHourE",
+        "_ZN7DayTime8MidnightE",
+        "_ZN7DayTime9StartTimeE",
         "_ZTV10IUpdatable",
-        "_ZTV7DayTime"
+        "_ZTV7DayTime",
+        "gDayStateInfos",
+        "gDefaultAmbientLightName",
+        "gNeonTransition",
+        "gStartHidingNeonTime",
+        "gStartShowingNeonTime",
+        "g_ambMult",
+        "g_diffMult",
+        "g_globalMult"
       ],
       "foreign_comdats": {
         "_ZN10IUpdatableD0Ev": {
@@ -17752,8 +17769,8 @@
         },
         ".rodata.str1.4": {
           "address": "0x5bd80c",
-          "size": 72,
-          "sha256": "79988751e695e9c2a0a3d14704ded48e71b1ecf8affae535ec897538c8b732bc"
+          "size": 112,
+          "sha256": "822d92f78794c41e2c67e301144aaead3f611aadc1cf3e10f4159bc18f2e0edd"
         },
         ".rodata": {
           "address": "0x5bd6fc",
@@ -17794,7 +17811,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5fe0",
-          "size": 368,
+          "size": 408,
           "kind": "bss",
           "objects": [
             [
@@ -17869,6 +17886,48 @@
               72,
               296,
               "_ZN7DayTime9s_dayTimeE",
+              "global"
+            ],
+            [
+              368,
+              1,
+              "gDisableRetroEffect",
+              "global"
+            ],
+            [
+              372,
+              4,
+              "gNeonTweaks",
+              "global"
+            ],
+            [
+              376,
+              4,
+              "g_dayTweak",
+              "global"
+            ],
+            [
+              380,
+              16,
+              "g_tweaks",
+              "global"
+            ],
+            [
+              396,
+              4,
+              "g_dayTweak2",
+              "global"
+            ],
+            [
+              400,
+              4,
+              "gPatternLength",
+              "global"
+            ],
+            [
+              404,
+              4,
+              "gPattern",
               "global"
             ]
           ]
