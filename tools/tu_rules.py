@@ -14,7 +14,8 @@ Rules:
 2. Every selected address of a TU unit has a resolved ``tu.tsv`` row of the
    unit's TU (COMDAT and clone conflict rows included: the row is the anchor TU).
 3. At most one unit per TU, and the source basename equals the TU name.
-4. A unit without ``"tu"`` must be on ``config/tu-legacy-units.txt``. That list
+4. A unit without ``"tu"`` must be on ``config/tu-legacy-units.txt``, unless it
+   selects only data of a retail file that kept no function. That list
    may only shrink against the list at ``TU_BASE_REF``, which must resolve
    (``TU_BOOTSTRAP=1`` only while the base has no lists), and no legacy unit may
    select an address in a TU that already has a TU unit.
@@ -607,6 +608,13 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
             errors.append(f"{unit}: {error}")
             continue
         if key is None:
+            # got-tools-v3.8.1: a retail file that kept only data has no function row to anchor a TU
+            # unit. Its unit selects data and is named after a file without functions.
+            source = PurePosixPath(spec["source"]).name
+            if (spec["symbols"] and all(entry["kind"] == "data" for entry in spec["symbols"].values())
+                    and all(row["tu"] != source for row in rows.values())
+                    and any(item.tu == source for item in ranges)):
+                continue
             if unit not in legacy:
                 errors.append(f"{unit}: a unit without \"tu\" must be on {LEGACY_LIST}")
             continue

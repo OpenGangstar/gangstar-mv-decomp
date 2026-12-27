@@ -1,16 +1,9 @@
 # got-tools-v3.7: units without "tu" (per-function legacy layout). This list may only shrink.
 achievements-localization
 application-instance
-cash-draw2d-thunk
-character-blood-puddle-objects
-character-deleting-destructor
-character-free-blood-objects
-character-onspawn
-character-remove-collisions
 file-manager-constructors
 file-manager-names
 libpng-probe
 objective-update-localization
-setup-render-layer
 slide-control-process-touch
 statistics-constructors

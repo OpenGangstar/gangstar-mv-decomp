@@ -5,15 +5,8 @@
 # Every unit listed must exist and stay legacy; no TU unit may select its symbols.
 achievements-localization	profile	profile
 application-instance	profile	profile
-cash-draw2d-thunk	residual	verified thunk whose target Cash::draw2d is unmatched; a TU unit cannot emit the thunk without defining draw2d (rendering)
-character-blood-puddle-objects	profile	profile
-character-deleting-destructor	residual	D0 calls ~Character D1, and D1/D2 (212 bytes each) are not matched yet
-character-free-blood-objects	profile	profile
-character-onspawn	profile	profile
-character-remove-collisions	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
 objective-update-localization	profile	profile
-setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
 slide-control-process-touch	residual	verified thunk whose target SlideControl::processTouch is unmatched; a TU unit cannot emit the thunk without defining processTouch (misc-1)
 statistics-constructors	profile	profile
