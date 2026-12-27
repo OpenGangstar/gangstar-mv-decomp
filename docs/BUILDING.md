@@ -16,7 +16,7 @@ On Linux x86-64, use the checksum-pinned installer in
 the directory you supply and prints its bin directory. The host must
 support 32-bit Linux programs.
 The installer also extracts the API 8 ARM shared libraries used by the
-explicit GOT-context profile; their individual hashes are checked at build.
+generic GOT modes; their individual hashes are checked at build.
 
 For Windows, extract [Google's NDK r4b Windows archive](https://dl.google.com/android/ndk/android-ndk-r4b-windows.zip)
 (SHA-256 `b6b859e18efa560fa7c6c84e9f9b7c21de360dadb365be8f100d810147728ed4`).
@@ -137,7 +137,7 @@ an external binding. Unique symbol-table identity, entry and call-site Thumb
 mapping, original metadata and normal linked BL destinations are checked
 before full retail-byte comparison. The linked image may contain no
 relocation tables, extra allocated sections or same-section veneers.
-Registered GOT profiles retain their existing rules; a self-call combined
+The generic GOT modes have their own self-call rules; a self-call combined
 with a defined-ARM dependency requires separate verification and is rejected.
 Self-only units without external bindings are not enabled by this path.
 See [the complete boundary and proof](SELF-RECURSIVE-THUMB-CALLS.md).
@@ -213,8 +213,7 @@ attribution or the verification configuration changes.
 
 ## Shared GOT context, DSOs and coverage
 
-The generic GOT modes and the remaining closed profiles link against one
-pinned base context. The default relocation-free and external Thumb/PLT
+The generic GOT modes link against one pinned base context. The default relocation-free and external Thumb/PLT
 verification paths do not use it.
 
 The SHA-256-pinned `config/android-arm-got-context.json` contains ordered
@@ -240,8 +239,8 @@ linked addresses; `zero_section_addresses` then sets those sections' `sh_addr`
 to 0, makes their symbols section-relative and drops the program header table.
 objcopy itself cannot move a section that shares the first PT_LOAD with the
 file headers ("Not enough room for program headers"). Every unit's view goes
-through this step, including the context-mode units (the remaining
-closed profiles) and data units, not only generic GOT units. It edits only the ELF
+through this step, including
+data units, not only generic GOT units. It edits only the ELF
 header, section headers and symbol values of the diagnostic copy. All
 instruction/literal bytes are unchanged and checked against the original. This view never supplies verification
 evidence or progress credit. The
@@ -277,7 +276,7 @@ and index entries without a corresponding tracked listing.
 New GOT-using functions should use this config-only profile
 (`tools/got_generic.py`) instead of a dedicated verification module. The
 unchanged compiler object is linked by GNU ld 2.19 into the same complete
-pinned context as the closed profiles (base record
+pinned base context (base record
 `config/android-arm-got-context.json`, real Android-8 DSOs, ordinary seed
 harnesses, zero-allocation absolute declarations of every other retail
 global, `-shared -Bsymbolic`). The selected definitions are removed from the
@@ -845,8 +844,7 @@ mandatory. Existing Thumb and ARM PLT entry schemas retain their behavior.
 The required ARM compiler CI fixture covers both call-site alignments and
 the actual production declaration/link path. Only observed linked EABI5
 entry-presence variants are accepted; retail-helper pins remain exact.
-Existing GOT caller profiles do not authorize defined-ARM dependencies and
-need separate reviewed registrations. No fixture, runtime helper or pending
+The generic GOT modes do not accept this declaration. No fixture, runtime helper or pending
 GOT context earns game credit. See [full proof and limitations](DEFINED-ARM-CALL-VERIFICATION.md).
 
 
@@ -874,11 +872,11 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
 - At most one unit exists per TU, and the source basename equals the TU name.
 - A unit without `"tu"` must be listed in `config/tu-legacy-units.txt`. No legacy unit may select an address in a TU that already has a TU unit. The exception is a unit listed in `config/tu-profile-units.txt` (got-tools v3.7.6).
 - `config/tu-profile-units.txt` lists legacy units that may coexist with the TU unit of their TU, one `unit<TAB>kind<TAB>reason` line each:
-  - kind `profile`, reason `profile`: a closed, bespoke verification profile, such as `statistics-constructors`. The unit must keep its bespoke mode (not default, `miami_got_generic_v1` or `miami_tu_v1`).
+  - kind `profile`, reason `profile`: a closed, bespoke verification profile. All of these are retired and their modes no longer exist, so no unit can use this kind. The unit must keep its bespoke mode (not default, `miami_got_generic_v1` or `miami_tu_v1`).
   - kind `residual`, with a written reason: a default- or `miami_got_generic_v1`-mode unit that cannot join its TU unit, for example because it needs flags the TU unit cannot take (seed: `setup-render-layer`, `file-manager-names`, `hud-wanted-meter-draw2d-thunk`). The reason is reviewed once, through the seed; it is not machine-checked.
   - Every listed unit must exist, stay a legacy unit, and have none of its symbols or addresses selected by a TU unit.
 
-  Guarded bespoke profiles retire into a `miami_tu_v1` unit (v3.7.7): every build.py guard yields to TU mode when the TU unit selects the whole guarded family; the duplicate-selection check and the coexist rules refuse the TU unit while the profile unit exists, so the profile unit, its legacy and coexist lines go in the same change. A TU unit taking only part of a guarded family is refused. The file may only shrink against `TU_BASE_REF` (except residual growth, below). While the base lacks it, it may hold only the exact seed lines (`PROFILE_SEED` in `tools/tu_rules.py`: 45 profiles and the residuals from the coordinator's `rollout/residuals.tsv`); a changed reason counts as a new line. Remove a unit from it when its profile is retired into its TU unit.
+  The file may only shrink against `TU_BASE_REF` (except residual growth, below). While the base lacks it, it may hold only the exact seed lines (`PROFILE_SEED` in `tools/tu_rules.py`: 45 profiles and the residuals from the coordinator's `rollout/residuals.tsv`); a changed reason counts as a new line.
 - Uncredited TU entries (got-tools v3.7.6, `miami_tu_v1` only). None of these counts as credit for any TU, and none may use `config/tu-extra-exceptions.txt`:
   - `local_rodata` entry with `"merged_foreign": true`: a named `.rodata.<name>` string (no `local_objects`, never `.rodata.str*`/`.cst*`) that the retail linker pooled into another TU's `.rodata`, or into `.rodata` that `tu-data.tsv` attributes to no TU. The span holds one whole NUL-terminated string. Its size is the string and its NUL exactly, or that plus NUL padding up to the next 4-byte boundary (fewer than 4 bytes, no retail symbol but `$d` in it, no relocation); `""` works as 1 byte. It starts on a retail string boundary (the byte before it is NUL, or, from v3.7.7.1, it is the first byte after a sized retail `.symtab` data object in `.rodata`), lies in retail `.rodata`, never touches the unit's own TU `.rodata` runs, and the own runs hold no boundary-aligned copy of a non-empty string. Retail and linked bytes equal `sha256`; the existing span-symbol checks apply. With `"suffix": true` the span may start mid-string: the compiled string (NUL included) is the tail of a longer retail string and ends at that string's NUL (the same padding rule applies). The whole containing retail string must lie outside the own TU runs, and the own runs may hold no copy of the string anywhere, suffix positions included. From v3.7.7.1 the containing string is found by walking back to the previous NUL or the end of a sized retail data object, and it must be one text string: printable ASCII, tab, CR, LF or valid UTF-8, no retail symbol after its first byte, no relocation. Bytes that are not text, such as a jump table before the string, are refused.
   - `"foreign_comdats": {name: {"sha256", "relocations_sha256"}}`: a retail-WEAK `extra_definitions` entry whose retail copy lies in another TU (code: another TU's resolved `tu.tsv` row, or no game row at all, a library copy; data: outside the own TU runs). From v3.7.15 a library copy whose start carries local symbols of the unit's own object alone is refused: the unit's object supplied it, so it belongs in `library_comdats`. The foreign COMDAT is compiled WEAK in a section group, its compiled size equals the retail size, and a selected function references it, directly or through a declared COMDAT referrer or other accepted foreign COMDATs. A foreign COMDAT data object (a WEAK vtable whose only reference GCC optimised away) may be unreferenced; it then seeds reachability for the functions it points at. From v3.7.18 the vtable also counts as unreferenced when only its own class's D0/D1/D2 refer to it and all of them are declared `foreign_comdats` (an inline virtual destructor stores its own vtable pointer). A reference from any other function or object of the unit ends this exception, and the usual reachability rule applies. The destructors must have sections of their own, without thunks. Linked bytes and canonical dynamic relocations equal retail word for word (live) or the recorded digests (replay); padding follows the COMDAT referrer rules.

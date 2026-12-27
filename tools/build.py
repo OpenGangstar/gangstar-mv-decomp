@@ -7,9 +7,7 @@ import subprocess
 
 from .attribution import attribute_symbols
 from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, ElfFile
-from .objective_localization_pins import MODE as OBJECTIVE_LOCALIZATION_MODE
-from .achievements_localization import MODE as ACHIEVEMENTS_LOCALIZATION_MODE, SELECTED as ACHIEVEMENTS_LOCALIZATION
-from .got_generic import MODE as GENERIC_GOT_MODE, MODES as GENERIC_MODES, TU_MODE
+from .got_generic import MODES as GENERIC_MODES
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
                           validate_record, validate_linked_arm_calls)
 from .project import (
@@ -19,28 +17,11 @@ from .project import (
 
 SYMBOL_NAME = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]*\Z")
 MAPPING_NAME = re.compile(r"\$([adt])(?:\..*)?\Z")
-STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
-CONTEXT_MODES = (OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE,
-                 ACHIEVEMENTS_LOCALIZATION_MODE, GENERIC_GOT_MODE, TU_MODE)
 
 
 def verification_mode(spec):
     mode = spec.get("verification_mode", "default")
-    from .statistics_constructor_calls import SELECTED as STATISTICS_SYMBOLS
-    owned = set(spec.get("symbols", ())) & set(STATISTICS_SYMBOLS)
-    if (owned and mode not in (STATISTICS_CONSTRUCTORS_MODE, TU_MODE)) or (mode == STATISTICS_CONSTRUCTORS_MODE and owned != set(STATISTICS_SYMBOLS)):
-        raise ValueError("Statistics constructors require their complete dedicated verification profile")
-    selected_symbols = set(spec.get("symbols", ()))
-    # got-tools-v3.7.7: a guarded bespoke profile retires into a miami_tu_v1 unit. The guards yield
-    # to TU mode only when the TU unit selects the whole family (check_absorbed_families); the
-    # repository rules refuse the TU unit while the profile unit still exists (duplicate selections,
-    # and tu_rules' coexist check), so the profile unit and its coexist line go in the same change.
-    check_absorbed_families(selected_symbols, mode)
-    owns_achievements_localization = ACHIEVEMENTS_LOCALIZATION in selected_symbols
-    if ((owns_achievements_localization and mode not in (ACHIEVEMENTS_LOCALIZATION_MODE, TU_MODE))
-            or (mode == ACHIEVEMENTS_LOCALIZATION_MODE and selected_symbols != {ACHIEVEMENTS_LOCALIZATION})):
-        raise ValueError("Achievements UpdateLocalization requires its dedicated verification profile")
-    if mode not in ("default", *CONTEXT_MODES):
+    if mode not in ("default", *GENERIC_MODES):
         raise ValueError("unknown verification mode")
     if mode in GENERIC_MODES:
         from .got_generic import validate_spec as validate_generic_spec
@@ -49,24 +30,6 @@ def verification_mode(spec):
             ("context", "context_sha256", "external_globals", "local_strings")):
         raise ValueError("GOT context requires its explicit verification mode")
     return mode
-
-
-def guarded_families():
-    """got-tools-v3.7.7: every guarded bespoke profile family, (label, symbols, dedicated mode)."""
-    from .statistics_constructor_calls import SELECTED as STATISTICS_SYMBOLS
-    families = [("Statistics constructors", STATISTICS_SYMBOLS, STATISTICS_CONSTRUCTORS_MODE),
-                ("Achievements UpdateLocalization", (ACHIEVEMENTS_LOCALIZATION,), ACHIEVEMENTS_LOCALIZATION_MODE)]
-    return [(label, frozenset(symbols), dedicated) for label, symbols, dedicated in families]
-
-
-def check_absorbed_families(selected_symbols, mode):
-    """A miami_tu_v1 unit that selects any symbol of a guarded family selects all of it."""
-    if mode != TU_MODE:
-        return
-    for label, symbols, _ in guarded_families():
-        if selected_symbols & symbols and not symbols <= selected_symbols:
-            raise ValueError(f"{label}: a miami_tu_v1 unit absorbing a guarded profile must select all of it; "
-                             f"missing {', '.join(sorted(symbols - selected_symbols)[:5])}")
 
 
 PARAM_VALUE = re.compile(r"[a-z][a-z0-9-]*=[0-9]+")
@@ -97,38 +60,6 @@ def check_unit_source(spec, tool):
         raise ValueError(f"{spec['source']}: precompiled headers are not allowed as unit inputs")
 
 
-def got_manifest(spec):
-    if verification_mode(spec) in GENERIC_MODES:
-        from .got_generic import record_fields
-        return record_fields(spec)
-    if verification_mode(spec) == ACHIEVEMENTS_LOCALIZATION_MODE:
-        from .achievements_localization import validate_spec
-        return validate_spec(spec)
-    if verification_mode(spec) == OBJECTIVE_LOCALIZATION_MODE:
-        from .objective_localization import read_manifest
-        return read_manifest(spec)
-    if verification_mode(spec) == STATISTICS_CONSTRUCTORS_MODE:
-        from .statistics_constructor_context import validate_spec
-        return validate_spec(spec)
-    raise ValueError("GOT context requires its explicit verification mode")
-
-
-def validate_got_retail(retail, spec):
-    if verification_mode(spec) in GENERIC_MODES:
-        from .got_generic import validate_retail as validate_generic_retail
-        return validate_generic_retail(retail, spec)
-    manifest = got_manifest(spec)
-    if verification_mode(spec) == ACHIEVEMENTS_LOCALIZATION_MODE:
-        from .achievements_localization import validate_retail
-        return validate_retail(retail, spec, manifest)
-    if verification_mode(spec) == OBJECTIVE_LOCALIZATION_MODE:
-        from .objective_localization import validate_retail
-        validate_retail(retail, manifest)
-        return manifest
-    from .statistics_constructor_context import validate_retail
-    return validate_retail(retail, spec, manifest)
-
-
 def unit_record_validator(spec):
     """validate_unit_record bound to one unit, for callers with many records of it."""
     if verification_mode(spec) in GENERIC_MODES:
@@ -139,20 +70,10 @@ def unit_record_validator(spec):
 
 def validate_unit_record(spec, record):
     mode = verification_mode(spec)
-    if mode not in CONTEXT_MODES:
-        return validate_record(spec, record)
     if mode in GENERIC_MODES:
         from .got_generic import check_record as check_generic_record
         return check_generic_record(spec, record)
-    manifest = got_manifest(spec)
-    if mode == ACHIEVEMENTS_LOCALIZATION_MODE:
-        from .achievements_localization import validate_unit_record as validate_achievements_localization_record
-        return validate_achievements_localization_record(spec, record, manifest)
-    if mode == STATISTICS_CONSTRUCTORS_MODE:
-        from .statistics_constructor_context import validate_unit_record as validate_statistics_record
-        return validate_statistics_record(spec, record, manifest)
-    from .objective_localization import check_record
-    return check_record(spec, manifest, record, binding_specs(spec))
+    return validate_record(spec, record)
 
 
 def tool(name, *args, **kwargs):
@@ -270,10 +191,9 @@ def retail_records(elf):
     for unit, spec in CONFIG["units"].items():
         records[unit] = {}
         mode = verification_mode(spec)
-        manifest = validate_got_retail(elf, spec) if mode in CONTEXT_MODES else None
         if mode in GENERIC_MODES:
-            # validate_got_retail has proven every binding (Thumb, PLT and ARM-mode) live.
-            from .got_generic import external_bindings, record_fields
+            from .got_generic import external_bindings, record_fields, validate_retail
+            validate_retail(elf, spec)  # proves every binding (Thumb, PLT and ARM-mode) live
             dependencies = external_bindings(spec)
             fields = record_fields(spec)  # derived from the unit alone, so once per unit
         else:
@@ -294,11 +214,6 @@ def retail_records(elf):
             }
             if mode in GENERIC_MODES:
                 records[unit][name].update(fields)
-            elif mode in CONTEXT_MODES:
-                records[unit][name].update(
-                    verification="got_linked_code", external_functions=dependencies,
-                    external_globals=spec["external_globals"], context_sha256=spec["context_sha256"],
-                    context_profile=manifest["profile"])
             elif dependencies:
                 records[unit][name].update(verification="linked_code", external_functions=dependencies)
     return records
@@ -357,16 +272,10 @@ def verify(records, out=BUILD, *, retail=None):
 
     for unit, spec in CONFIG["units"].items():
         mode = verification_mode(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENTS_LOCALIZATION_MODE):
-            got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
         check_unit_source(spec, tool)
-        if mode == STATISTICS_CONSTRUCTORS_MODE:
-            from .statistics_constructor_context import compile_original
-            compile_original(obj, spec, tool=tool)
-        else:
-            tool("gcc", *spec["flags"], "-c", ROOT / spec["source"], "-o", obj)
+        tool("gcc", *spec["flags"], "-c", ROOT / spec["source"], "-o", obj)
         compiled = checked_elf(obj, ET_REL)
         sites = relocation_sites(compiled)
         placements = {}
@@ -386,12 +295,12 @@ def verify(records, out=BUILD, *, retail=None):
             symbol = select(compiled, object_symbol_name(compiled, spec, name), kind=entry["kind"])
             record = records[unit][name]
             validate(record)
-            if not bindings and mode not in CONTEXT_MODES:
+            if not bindings and mode not in GENERIC_MODES:
                 assert_relocation_free(compiled, symbol, sites)
             expected_address = int(entry["address"], 0)
             if symbol.is_func and bool(expected_address & 1) != symbol.is_thumb:
                 raise ValueError(f"{name}: compiled instruction mode differs from retail")
-            if bindings or mode in CONTEXT_MODES:
+            if bindings or mode in GENERIC_MODES:
                 if symbol.st_size != record["size"]:
                     raise ValueError(f"{name}: compiled size differs from retail")
                 selected.append(symbol)
@@ -410,19 +319,7 @@ def verify(records, out=BUILD, *, retail=None):
                 raise ValueError("generic GOT: unsupported selected section name")
             placements = {row[0]: row[1] for row in layout}
 
-        if mode == OBJECTIVE_LOCALIZATION_MODE:
-            from .objective_localization_context import build_context as build_objective_context
-            manifest = validate_got_retail(retail, spec) if retail is not None else got_manifest(spec)
-            linked = build_objective_context(obj, out / "base" / f"{unit}.elf", placements,
-                                             manifest, tool=tool, retail=retail)
-        elif mode == STATISTICS_CONSTRUCTORS_MODE:
-            from .statistics_constructor_context import build_context as build_statistics_context
-            linked = build_statistics_context(obj, out / "base" / f"{unit}.elf", spec, got_manifest(spec), tool=tool, retail=retail)
-        elif mode == ACHIEVEMENTS_LOCALIZATION_MODE:
-            from .achievements_localization import build_context as build_achievements_localization_context
-            linked = build_achievements_localization_context(obj, out / "base" / f"{unit}.elf",
-                                                            spec, tool=tool, retail=retail)
-        elif mode in GENERIC_MODES:
+        if mode in GENERIC_MODES:
             from .got_generic import build_context as build_generic_context
             linked = build_generic_context(obj, out / "base" / f"{unit}.elf", placements, spec,
                                            records[unit], tool=tool, retail=retail)
@@ -442,10 +339,10 @@ def verify(records, out=BUILD, *, retail=None):
             symbol = select(linked, object_symbol_name(linked, spec, name), int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(linked, symbol, linked_sites)
             check(name, entry, linked, symbol, records[unit][name], "linked")
-            stage = ("GOT object/context validated; linked bytes exact" if mode in CONTEXT_MODES else
+            stage = ("GOT object/context validated; linked bytes exact" if mode in GENERIC_MODES else
                      "object relocations validated; linked bytes exact" if bindings else "compiled and linked")
             print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} ({stage})")
-        if mode in CONTEXT_MODES:
+        if mode in GENERIC_MODES:
             from .objdiff_view import linked_symbol_view
             linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",
                                spec["symbols"], tool=tool, companions=spec.get("section_companions", ()),

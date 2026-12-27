@@ -254,42 +254,12 @@ class DiscardedD2Tests(unittest.TestCase):
 
 
 class GuardRetirementTests(unittest.TestCase):
-    """A whole-TU unit may absorb a guarded profile, the Statistics pair or a single symbol."""
-
-    def mode(self, symbols, mode=r.TU_MODE):
-        from tools import build
-        spec = {"verification_mode": mode, "symbols": {name: {"kind": "code", "address": "0x1"} for name in symbols}}
-        with patch("tools.got_generic.validate_spec"):
-            return build.verification_mode(spec)
-
-    def test_family_guard_yields_to_a_whole_tu_absorption(self):
-        from tools.statistics_constructor_calls import SELECTED
-        family = sorted(SELECTED)
-        self.assertEqual(self.mode(family + ["_ZN7Widgets10Statistics4drawEv"]), r.TU_MODE)
-        with self.assertRaisesRegex(ValueError, "absorbing a guarded profile must select all of it"):
-            self.mode(family[:-1])
-        with self.assertRaisesRegex(ValueError, "Statistics constructors require their complete dedicated"):
-            self.mode(family, "miami_got_generic_v1")
-
-    def test_single_symbol_guard_yields_to_tu_mode(self):
-        from tools import build
-        self.assertEqual(self.mode([build.ACHIEVEMENTS_LOCALIZATION]), r.TU_MODE)
-        with self.assertRaisesRegex(ValueError, "Achievements UpdateLocalization requires"):
-            self.mode([build.ACHIEVEMENTS_LOCALIZATION], "miami_got_generic_v1")
-
-    def test_every_guarded_family_is_listed(self):
-        from tools import build
-        labels = {label for label, _, _ in build.guarded_families()}
-        self.assertEqual(labels, {"Statistics constructors", "Achievements UpdateLocalization"})
-        for label, symbols, _ in build.guarded_families():
-            with self.subTest(label=label):
-                self.assertEqual(self.mode(sorted(symbols)), r.TU_MODE)
+    """A profile unit and the TU unit that absorbs it cannot exist together."""
 
     def test_tu_unit_refused_while_the_profile_unit_exists(self):
         from tools.check_repository import duplicate_selections
-        from tools.statistics_constructor_calls import SELECTED
         family = {name: {"kind": "code", "address": hex(0x360021 + 8 * i)}
-                  for i, name in enumerate(sorted(SELECTED))}
+                  for i, name in enumerate(("_ZN7Widgets10StatisticsC1Ev", "_ZN7Widgets10StatisticsC2Ev"))}
         config = {"units": {"statistics-constructors": {"symbols": family},
                             "tu-statistics": {"tu": {"name": "Statistics.cpp", "file_symbol_index": 1},
                                                "symbols": family}}}

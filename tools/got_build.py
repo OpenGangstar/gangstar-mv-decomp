@@ -1,4 +1,4 @@
-"""Pinned tools, DSOs and metadata objects of the uncredited Miami context builds."""
+"""Pinned tools, DSOs and metadata objects of the uncredited Miami context build."""
 
 import os
 from pathlib import Path
@@ -35,17 +35,6 @@ def _dsos(compiler):
         _require(path.is_file() and digest(path.read_bytes()) == expected_hash,
                  f"pinned DSO bytes differ: {path.name}")
     return paths
-
-
-def _hashes(paths):
-    return {str(path.resolve()): digest(path.read_bytes()) for path in paths}
-
-
-def _unchanged(expected):
-    for filename, expected_hash in expected.items():
-        path = Path(filename)
-        _require(path.is_file() and digest(path.read_bytes()) == expected_hash,
-                 f"context input changed during build: {filename}")
 
 
 def _metadata_object(path, expected):

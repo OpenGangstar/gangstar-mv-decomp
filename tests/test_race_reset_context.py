@@ -2,14 +2,13 @@
 
 Synthetic expected hashes exercise boundary checks without embedding the
 uncredited seed payload. The fixed pins themselves require the normal build.
-Both implementations run: tools/got_generic.py imports the one in
-race_reset_context, the remaining closed profiles the one in context_proofs.
+tools/got_generic.py imports the proof for its complete linked context.
 """
 import json
 import struct
 import unittest
 from unittest.mock import patch
-from tools import context_proofs, race_reset_context
+from tools import race_reset_context as context
 from tools.elf import ElfFile, Section, Symbol
 from tools.project import digest
 
@@ -26,21 +25,18 @@ def seed_fixture(name):
 
 
 class SeedObjectTests(unittest.TestCase):
-    context = race_reset_context
-
     def test_fixed_seed_pins(self):
-        self.assertEqual(self.context.SEEDS['global-seed']['roles'], 3195)
-        self.assertEqual(self.context.SEEDS['import-seed']['roles'], 303)
-        self.assertEqual(race_reset_context.SEEDS, context_proofs.SEEDS)
+        self.assertEqual(context.SEEDS['global-seed']['roles'], 3195)
+        self.assertEqual(context.SEEDS['import-seed']['roles'], 303)
 
     def test_seed_positive_and_complete_relocation_identity(self):
         g, gpin = seed_fixture('globals')
         i, ipin = seed_fixture('imports')
-        with patch.object(self.context, 'SEEDS', {'global-seed': gpin, 'import-seed': ipin}):
-            self.context.validate_seed_objects(g, i)
+        with patch.object(context, 'SEEDS', {'global-seed': gpin, 'import-seed': ipin}):
+            context.validate_seed_objects(g, i)
             i.symbols[2].name = 'same_value_wrong_name'
             with self.assertRaises(ValueError):
-                self.context.validate_seed_objects(g, i)
+                context.validate_seed_objects(g, i)
 
     def test_seed_extra_definition_payload_code_and_role_reject(self):
         mutations = [lambda e: e.symbols.append(Symbol('hidden', 1, 2, 2, 0, 1)),
@@ -54,12 +50,8 @@ class SeedObjectTests(unittest.TestCase):
             i, ipin = seed_fixture('imports')
             mutate(i)
             with self.subTest(index=index), self.assertRaises(ValueError), \
-                 patch.object(self.context, 'SEEDS', {'global-seed': gpin, 'import-seed': ipin}):
-                self.context.validate_seed_objects(g, i)
-
-
-class SharedSeedObjectTests(SeedObjectTests):
-    context = context_proofs
+                 patch.object(context, 'SEEDS', {'global-seed': gpin, 'import-seed': ipin}):
+                context.validate_seed_objects(g, i)
 
 
 if __name__ == '__main__':

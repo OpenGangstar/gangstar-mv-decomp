@@ -2,7 +2,7 @@
 
 The versioned manifest is trusted retail evidence, never derived from the
 candidate being checked. PROFILE is the base context that the generic verifier
-and the remaining closed profiles build on.
+builds on.
 """
 
 from collections import Counter

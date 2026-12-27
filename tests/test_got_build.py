@@ -1,4 +1,4 @@
-"""Pinned DSO discovery, input snapshots and metadata objects; no compiler or linker."""
+"""Pinned DSO discovery and metadata objects; no compiler or linker."""
 
 import copy
 import os
@@ -53,19 +53,6 @@ class GotBuildTests(unittest.TestCase):
             expected[0].unlink()
             with self.assertRaisesRegex(ValueError, "pinned DSO"):
                 got_build._dsos(Path("unused"))
-
-    def test_changed_or_missing_input_rejects_its_snapshot(self):
-        path = self.root / "selected.o"
-        path.write_bytes(b"selected object")
-        snapshot = got_build._hashes([path])
-        self.assertEqual(snapshot, {str(path): digest(b"selected object")})
-        got_build._unchanged(snapshot)
-        path.write_bytes(b"changed")
-        with self.assertRaisesRegex(ValueError, "input changed"):
-            got_build._unchanged(snapshot)
-        path.unlink()
-        with self.assertRaisesRegex(ValueError, "input changed"):
-            got_build._unchanged(snapshot)
 
     def test_missing_tool_rejects(self):
         with patch.object(got_build.shutil, "which", return_value=None), \

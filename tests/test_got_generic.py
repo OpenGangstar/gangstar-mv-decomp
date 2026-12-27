@@ -68,7 +68,7 @@ class GenericGotSpecTests(unittest.TestCase):
     def test_existing_units_keep_their_modes(self):
         modes = {name: build.verification_mode(unit) for name, unit in CONFIG["units"].items()}
         self.assertEqual(build.verification_mode(spec()), g.MODE)
-        self.assertIn(g.MODE, build.CONTEXT_MODES)
+        self.assertIn(g.MODE, build.GENERIC_MODES)
 
     def test_evidence_records_for_existing_units_still_validate(self):
         evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
