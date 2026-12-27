@@ -363,6 +363,13 @@ private:
     Vehicle* vehicle;       // +12
 };
 
+int GSFailure::s_bustedFineTimer = -9999;
+int GSFailure::s_deadFineTimer = -9999;
+int GSFailure::s_fine = 500;
+bool GSFailure::s_bCutsceneDie;
+bool GSFailure::s_bCutsceneBusted;
+bool GSFailure::s_bCutsceneMissionFailed;
+
 // ---------------------------------------------------------------------------
 // Bodies, retail address order.
 

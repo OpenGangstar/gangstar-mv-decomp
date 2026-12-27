@@ -285,6 +285,8 @@ FileManager::~FileManager()
     resources = 0;
 }
 
+FileManager* FileManager::s_mgr;
+
 // The singleton is allocated through the game's tagged allocator; the bool
 // constructor argument selects argument mapping.
 #define FILE_MANAGER_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Utils\\Res\\FileManager.cpp"

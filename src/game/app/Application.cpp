@@ -321,6 +321,8 @@ static const char kFormatTwoDigits[] STRING_SECTION(_ZL16kFormatTwoDigits) = "%0
 static const char kFormatFiveDigits[] STRING_SECTION(_ZL17kFormatFiveDigits) = "%05d";
 static const char kFormatThreeDigits[] STRING_SECTION(_ZL18kFormatThreeDigits) = "%03d";
 static const char kFormatFourDigits[] STRING_SECTION(_ZL17kFormatFourDigits) = "%04d";
+static const char kBatchFileName[] STRING_SECTION(_ZL14kBatchFileName) = "miami.bdae";
+static const char kLoadBdaeFileName[] STRING_SECTION(_ZL17kLoadBdaeFileName) = "../../bdae_tobatch/miami.bdae";
 static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
 
 namespace std {
@@ -412,6 +414,10 @@ namespace glitch {
 class IDevice;
 enum ELOG_LEVEL {};
 
+namespace io {
+class IWriteFile;
+}
+
 namespace memory {
 enum E_MEMORY_HINT { EMH_DEFAULT };
 }
@@ -487,6 +493,9 @@ class CTweakable {
 public:
     CTweakable(IDevice* device);
     virtual ~CTweakable();
+    virtual const char* getInstanceName() const;
+    virtual const char* getXML() const;     // return type inferred
+    virtual void writeValues(io::IWriteFile* file);
     virtual void onSetValue(const std::string& name);
 
     void registerVariable(const char* name, float& value);
@@ -1796,17 +1805,16 @@ public:
 void tweakableSetRangeDesc(glitch::debugger::CTweakable* tweakable, const char* name, const char* range);
 
 // The constructors are header inlines (retail binds C1 WEAK, with no C2) that retail
-// calls from PostInit without inlining them; noinline keeps that. A key function
-// declared here and defined elsewhere keeps each vtable out of this file; `used` emits
-// the inline destructors that retail reaches through those vtables.
+// calls from PostInit without inlining them; noinline keeps that. No page has a key
+// function, so the constructors emit the four weak vtables here, as in retail.
+// `used` on the destructors only keeps GCC from emitting D2 copies that retail does not have.
 class GlobalTweaks : public glitch::debugger::CTweakable {
 public:
     __attribute__((noinline)) GlobalTweaks();
     virtual __attribute__((used)) ~GlobalTweaks() {}
-    virtual void keyFunction();
 
     // Spawns the selected debug metatype when the "gDebugSpawn" tweak is set.
-    virtual __attribute__((used)) void onSetValue(const std::string& name)
+    virtual void onSetValue(const std::string& name)
     {
         if (name == kDebugSpawn && gDebugSpawn && gDebugMetatype > 0)
             SpawnPoint::spawn(gDebugMetatype);
@@ -1817,21 +1825,18 @@ class PlayerDebugs : public glitch::debugger::CTweakable {
 public:
     __attribute__((noinline)) PlayerDebugs();
     virtual __attribute__((used)) ~PlayerDebugs() {}
-    virtual void keyFunction();
 };
 
 class NPCDebugs : public glitch::debugger::CTweakable {
 public:
     __attribute__((noinline)) NPCDebugs();
     virtual __attribute__((used)) ~NPCDebugs() {}
-    virtual void keyFunction();
 };
 
 class OptimTweaks : public glitch::debugger::CTweakable {
 public:
     __attribute__((noinline)) OptimTweaks();
     virtual __attribute__((used)) ~OptimTweaks() {}
-    virtual void keyFunction();
     virtual void onSetValue(const std::string& name);
 };
 
@@ -3492,7 +3497,7 @@ inline NPCDebugs::NPCDebugs()
 }
 
 // A header inline: re-applies the profiler toggle when the "profile" tweak changes.
-inline __attribute__((used)) void OptimTweaks::onSetValue(const std::string& name)
+inline void OptimTweaks::onSetValue(const std::string& name)
 {
     if (name == kProfile)
         Application::GetInstance()->EnableProfilerEvents(g_useProfilerScope);
@@ -4150,8 +4155,43 @@ void Application::Update()
 }
 
 // ---------------------------------------------------------------------------
-// Zero-initialised data of this file, in retail .bss order. Its initialised data (.data) stays
-// declared only. Types of variables that no function here uses are taken from their size.
+// Initialised data of this file, in retail .data order. This file is compiled without -fdata-sections
+// (see the top); the macro puts each variable in GCC's default per-object section all the same, so that
+// it links at its own address.
+#define OWN_DATA_SECTION(mangled) __attribute__((section(".data." #mangled)))
+
+OWN_DATA_SECTION(g_useDebugger) bool g_useDebugger = true;
+OWN_DATA_SECTION(g_useLightings) bool g_useLightings = true;
+OWN_DATA_SECTION(g_collisionIterations) int g_collisionIterations = 15;
+OWN_DATA_SECTION(g_createCollisions) bool g_createCollisions = true;
+OWN_DATA_SECTION(g_noTextureStreaming) bool g_noTextureStreaming = true;
+OWN_DATA_SECTION(g_enableDraw2D) bool g_enableDraw2D = true;
+OWN_DATA_SECTION(g_viewportConfigIdx) int g_viewportConfigIdx = 4;
+OWN_DATA_SECTION(gEnableAi) bool gEnableAi = true;
+OWN_DATA_SECTION(gDisableGlitchProfilerScopes) bool gDisableGlitchProfilerScopes = true;
+OWN_DATA_SECTION(_ZN11Application16s_isInLoadingAllE) bool Application::s_isInLoadingAll = true;
+OWN_DATA_SECTION(_ZN11Application22s_isIGPFinishedReleaseE) bool Application::s_isIGPFinishedRelease = true;
+OWN_DATA_SECTION(gDisplayLowRes) bool gDisplayLowRes = true;
+OWN_DATA_SECTION(gDrawWaterNear) bool gDrawWaterNear = true;
+OWN_DATA_SECTION(gDrawWaterFar) bool gDrawWaterFar = true;
+OWN_DATA_SECTION(gDrawSkybox) bool gDrawSkybox = true;
+OWN_DATA_SECTION(gTweakEnableShadow) bool gTweakEnableShadow = true;
+OWN_DATA_SECTION(gDisplayHiRes) bool gDisplayHiRes = true;
+OWN_DATA_SECTION(g_texLODBias) float g_texLODBias = -2.0f;
+OWN_DATA_SECTION(gLang) int gLang = 8;
+OWN_DATA_SECTION(g_printMem) bool g_printMem = true;
+OWN_DATA_SECTION(g_perfConfig) int g_perfConfig = -1;
+OWN_DATA_SECTION(g_tweakedPlayerHealth) int g_tweakedPlayerHealth = 100;
+OWN_DATA_SECTION(g_drawSkyBoxTexture) bool g_drawSkyBoxTexture = true;
+OWN_DATA_SECTION(g_drawSkyBoxSun) bool g_drawSkyBoxSun = true;
+OWN_DATA_SECTION(g_drawSkyBoxMoon) bool g_drawSkyBoxMoon = true;
+OWN_DATA_SECTION(gMaxDynamicBatchSegmentSize) int gMaxDynamicBatchSegmentSize = 96;
+OWN_DATA_SECTION(gFirstFrame) bool gFirstFrame = true;
+OWN_DATA_SECTION(g_batchFileName) char* g_batchFileName = const_cast<char*>(kBatchFileName);
+OWN_DATA_SECTION(g_loadBdaeFileName) char* g_loadBdaeFileName = const_cast<char*>(kLoadBdaeFileName);
+
+// Zero-initialised data of this file, in retail .bss order. Types of variables that no function here uses
+// are taken from their size.
 
 bool g_useProfilerScope;
 bool g_isInterruptPause;

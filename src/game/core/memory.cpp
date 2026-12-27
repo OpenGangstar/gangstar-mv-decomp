@@ -77,6 +77,9 @@ struct MemArena {
     mspace space;       // +8
 };
 
+// Keeps an initialised global in GCC's default per-object section, so that it links at its own address.
+#define OWN_DATA_SECTION(symbol) __attribute__((section(".data." symbol)))
+OWN_DATA_SECTION("gTrackMem") bool gTrackMem = true;
 extern bool g_useDlMalloc;
 
 // Inferred: the counters are cleared by an inline constructor of their own. Its return label ends the

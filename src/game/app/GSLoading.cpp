@@ -81,10 +81,10 @@ public:
 
 extern bool bNoScale;
 extern bool gSkipSplash;
-extern int InterruptCount;
+int InterruptCount = -1;
 extern int TotalInterruptCount;
-extern ASprite* m_background1;
-extern ASprite* m_InterruptFontDummy;
+ASprite* m_background1;
+ASprite* m_InterruptFontDummy;
 
 struct Viewport {
     unsigned char unknown0[20];
@@ -221,6 +221,8 @@ private:
     int step;                    // +8
     int percent;                 // +12
 };
+
+bool GSLoading::s_bGameLoaded;
 
 bool GSLoading::isGameLoaded()
 {

@@ -21959,7 +21959,10 @@
         "size": 28,
         "sha256": "aa413c821ae02405508437ec541ca43864304a7a9fac82f17034372673468a59",
         "init_array": "0x63cbf8"
-      }
+      },
+      "extra_definitions": [
+        "_ZN11FileManager5s_mgrE"
+      ]
     },
     "tu-mission": {
       "source": "src/game/missions/Mission.cpp",
@@ -27361,7 +27364,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaab9e8",
-          "size": 84,
+          "size": 92,
           "kind": "bss",
           "objects": [
             [
@@ -27468,6 +27471,18 @@
               80,
               4,
               "mMethodVZRestoreNetworkState"
+            ],
+            [
+              84,
+              4,
+              "g_appAlive",
+              "global"
+            ],
+            [
+              88,
+              4,
+              "mEnv",
+              "global"
             ]
           ]
         },
@@ -27489,7 +27504,11 @@
           ],
           "sha256": "d7240ed077529f58349639b5d8ed38cc2eeefb027bebb50e225290a6866a3d84"
         }
-      }
+      },
+      "extra_definitions": [
+        "mIsDemo",
+        "width_screen"
+      ]
     },
     "tu-virtual-button": {
       "source": "src/game/ui/VirtualButton.cpp",
@@ -28782,7 +28801,10 @@
         "size": 28,
         "sha256": "75cad4129a3ab2085fdd00c5fcf962d99c50f3da9ce8f46acca7f49b6871c683",
         "init_array": "0x63cc04"
-      }
+      },
+      "extra_definitions": [
+        "_ZN4Logs12s_newSessionE"
+      ]
     },
     "tu-physic-attributes": {
       "source": "src/game/world/PhysicAttributes.cpp",
@@ -32159,7 +32181,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV10DataStream"
+        "_ZTV10DataStream",
+        "gEmptyChar"
       ],
       "comdat_referrers": {
         "_ZTV10DataStream": {
@@ -33192,7 +33215,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -33513,6 +33536,134 @@
           "size": 20,
           "sha256": "4e901a957132c4cda0e794bc43ad172b0385c5332d9b145af7433cefcab16af2",
           "merged_foreign": true
+        }
+      },
+      "extra_definitions": [
+        "g_InterruptState",
+        "g_SuspendMainLoop",
+        "g_bIntroVideoPlaying"
+      ],
+      "local_data": {
+        ".bss": {
+          "address": "0xaab0b0",
+          "size": 2360,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "m_bOpenIGM",
+              "global"
+            ],
+            [
+              4,
+              4,
+              "m_bOGLLostContext",
+              "global"
+            ],
+            [
+              8,
+              4,
+              "m_bGamePause",
+              "global"
+            ],
+            [
+              12,
+              1024,
+              "g_appPath",
+              "global"
+            ],
+            [
+              1036,
+              1024,
+              "g_fullPath",
+              "global"
+            ],
+            [
+              2060,
+              255,
+              "g_savePath",
+              "global"
+            ],
+            [
+              2315,
+              1,
+              "g_toOpenIGM",
+              "global"
+            ],
+            [
+              2316,
+              4,
+              "g_xcoord",
+              "global"
+            ],
+            [
+              2320,
+              4,
+              "g_ycoord",
+              "global"
+            ],
+            [
+              2324,
+              1,
+              "ExitInitialised",
+              "global"
+            ],
+            [
+              2325,
+              1,
+              "g_recvSysTouchEvent",
+              "global"
+            ],
+            [
+              2328,
+              4,
+              "m_timerForResume",
+              "global"
+            ],
+            [
+              2332,
+              4,
+              "mTimeCallbackFinished",
+              "global"
+            ],
+            [
+              2336,
+              1,
+              "mouseLButtHeld",
+              "global"
+            ],
+            [
+              2340,
+              4,
+              "mAccelerometerX",
+              "global"
+            ],
+            [
+              2344,
+              4,
+              "mAccelerometerY",
+              "global"
+            ],
+            [
+              2348,
+              4,
+              "mAccelerometerZ",
+              "global"
+            ],
+            [
+              2352,
+              4,
+              "ResumeCount",
+              "global"
+            ],
+            [
+              2356,
+              1,
+              "KepPressed",
+              "global"
+            ]
+          ]
         }
       }
     },
@@ -34444,7 +34595,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV13GSMoviePlayer"
+        "_ZTV13GSMoviePlayer",
+        "m_timerWarning"
       ],
       "comdat_referrers": {
         "_ZTV13GSMoviePlayer": {
@@ -35990,7 +36142,10 @@
             ]
           ]
         }
-      }
+      },
+      "extra_definitions": [
+        "gTrackMem"
+      ]
     },
     "tu-jni-glresloader": {
       "source": "src/game/app/jni_GLResLoader.c",
@@ -44921,6 +45076,7 @@
         "file_symbol_index": 1781
       },
       "extra_definitions": [
+        "_ZN18GSInterruptLoading9IsLoadingE",
         "_ZTV18GSInterruptLoading"
       ],
       "comdat_referrers": {
@@ -49660,7 +49816,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fno-data-sections",
+        "-fdata-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -53666,7 +53822,11 @@
         }
       },
       "extra_definitions": [
-        "_ZTV9GSLoading"
+        "InterruptCount",
+        "_ZN9GSLoading13s_bGameLoadedE",
+        "_ZTV9GSLoading",
+        "m_InterruptFontDummy",
+        "m_background1"
       ],
       "local_rodata": {
         ".rodata._ZL12splashSprite": {
@@ -53854,7 +54014,9 @@
         }
       },
       "extra_definitions": [
-        "_ZTV5GSIGP"
+        "_ZTV5GSIGP",
+        "igp",
+        "isInIgp"
       ],
       "tu": {
         "name": "GSIGP.cpp",
@@ -71755,7 +71917,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV8GSSplash"
+        "_ZTV8GSSplash",
+        "gSkipSplash"
       ],
       "comdat_referrers": {
         "_ZTV8GSSplash": {
@@ -75497,6 +75660,16 @@
           "address": "0x5b78a8",
           "size": 12,
           "sha256": "0f80487f0209f78a2335b0e47754f546240f3902d4e5e9c86816281cfdd9fb8e"
+        },
+        ".rodata._ZL17kLoadBdaeFileName": {
+          "address": "0x5b7fb0",
+          "size": 32,
+          "sha256": "9691408291eb8e6ad3f459e586a50b59970d09af9b0168820e76fa2fccadaef8"
+        },
+        ".rodata._ZL14kBatchFileName": {
+          "address": "0x5b7fa4",
+          "size": 12,
+          "sha256": "9448f1ec1ad6da30f36ba31243e953ca2bcafb512e246ec73d3bfe692039a0c3"
         }
       },
       "local_data": {
@@ -75954,6 +76127,8 @@
         "_ZGVZN12CGameFactory11getInstanceEvE2gf",
         "_ZGVZN12StateMachine11getInstanceEvE2sm",
         "_ZGVZN13CLightFactory11getInstanceEvE13sLightFactory",
+        "_ZN11Application16s_isInLoadingAllE",
+        "_ZN11Application22s_isIGPFinishedReleaseE",
         "_ZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEj",
         "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderBufferEED1Ev",
         "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderTargetEED1Ev",
@@ -75963,9 +76138,13 @@
         "_ZN6glitch4core14fast_atof_moveEPKcRf",
         "_ZTV10EvKeyboard",
         "_ZTV11Application",
+        "_ZTV11OptimTweaks",
         "_ZTV12EvMouseWheel",
+        "_ZTV12GlobalTweaks",
+        "_ZTV12PlayerDebugs",
         "_ZTV13EvMouseButton",
         "_ZTV6IEvent",
+        "_ZTV9NPCDebugs",
         "_ZTVN6glitch14IEventReceiverE",
         "_ZZ26displayNumberWithHUDSpriteIfEvT_iiPKcE6frames",
         "_ZZ26displayNumberWithHUDSpriteIiEvT_iiPKcE6frames",
@@ -75973,7 +76152,34 @@
         "_ZZN12CGameFactory11getInstanceEvE2gf",
         "_ZZN12StateMachine11getInstanceEvE2sm",
         "_ZZN13CLightFactory11getInstanceEvE13sLightFactory",
-        "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck"
+        "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck",
+        "gDisableGlitchProfilerScopes",
+        "gDisplayHiRes",
+        "gDisplayLowRes",
+        "gDrawSkybox",
+        "gDrawWaterFar",
+        "gDrawWaterNear",
+        "gEnableAi",
+        "gFirstFrame",
+        "gLang",
+        "gMaxDynamicBatchSegmentSize",
+        "gTweakEnableShadow",
+        "g_batchFileName",
+        "g_collisionIterations",
+        "g_createCollisions",
+        "g_drawSkyBoxMoon",
+        "g_drawSkyBoxSun",
+        "g_drawSkyBoxTexture",
+        "g_enableDraw2D",
+        "g_loadBdaeFileName",
+        "g_noTextureStreaming",
+        "g_perfConfig",
+        "g_printMem",
+        "g_texLODBias",
+        "g_tweakedPlayerHealth",
+        "g_useDebugger",
+        "g_useLightings",
+        "g_viewportConfigIdx"
       ],
       "local_extras": {
         "_Z21tweakableSetRangeDescPN6glitch8debugger10CTweakableEPKcS4_": {
