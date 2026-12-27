@@ -1985,6 +1985,15 @@ b2Body* PhysicAttributes::s_groundBody;
 unsigned short PhysicAttributes::m_AStarStatusIncrement;
 float** PhysicAttributes::s_nodeCost;
 int PhysicAttributes::MATERIAL_TYPE_ROAD;
+// The unit is built with -fno-data-sections, so each initialised object names the section that places it.
+#define DATA_SECTION(mangled) __attribute__((section(".data." #mangled)))
+int PhysicAttributes::MATERIAL_TYPE_SIDEWALK DATA_SECTION(_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE) = 1;
+int PhysicAttributes::MATERIAL_TYPE_PARK DATA_SECTION(_ZN16PhysicAttributes18MATERIAL_TYPE_PARKE) = 2;
+int PhysicAttributes::MATERIAL_TYPE_BUILDING_BASE DATA_SECTION(_ZN16PhysicAttributes27MATERIAL_TYPE_BUILDING_BASEE) = 3;
+int PhysicAttributes::MATERIAL_TYPE_INTERSECTION DATA_SECTION(_ZN16PhysicAttributes26MATERIAL_TYPE_INTERSECTIONE) = 4;
+int PhysicAttributes::MATERIAL_TYPE_CLIFF DATA_SECTION(_ZN16PhysicAttributes19MATERIAL_TYPE_CLIFFE) = 5;
+int PhysicAttributes::MATERIAL_TYPE_WATER DATA_SECTION(_ZN16PhysicAttributes19MATERIAL_TYPE_WATERE) = 6;
+int PhysicAttributes::MATERIAL_TYPE_DEATH_WATER DATA_SECTION(_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE) = 7;
 unsigned char PhysicAttributes::s_PoolID[50];
 unsigned short PhysicAttributes::s_currentUsed;
 DestructibleInfo PhysicAttributes::s_destructibleInfos[5];

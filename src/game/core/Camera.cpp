@@ -223,3 +223,6 @@ void Camera::clean()
     delete s_physicAttr;
     s_physicAttr = 0;
 }
+
+// Ground queries shared by all cameras.
+PhysicAttributes* Camera::s_physicAttr;

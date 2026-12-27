@@ -590,3 +590,6 @@ Lock* Lock::getInstance()
             Lock("./sfx_lock.bdae", 0, true);
     return s_lock;
 }
+
+// The lock-on marker, created on first use.
+Lock* Lock::s_lock;
