@@ -315,8 +315,8 @@ public:
                                      glitch::core::vector3d<float> position, float radius,
                                      int damage, bool incendiary);
 
-    static ISceneNode* s_explosion[][3];
-    static int s_curExplosion[];
+    static ISceneNode* s_explosion[2][3];
+    static int s_curExplosion[2];
     static float s_cameraShakeTimer;
 };
 
@@ -439,3 +439,8 @@ void Explosion::drawExplosion(int type, const glitch::core::vector3d<float>& pos
     }
     s_cameraShakeTimer = 1000.0f;
 }
+
+// Three pooled scene nodes per explosion type, and the one used last.
+ISceneNode* Explosion::s_explosion[2][3];
+int Explosion::s_curExplosion[2];
+float Explosion::s_cameraShakeTimer = 0.0f;

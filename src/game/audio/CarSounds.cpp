@@ -1160,3 +1160,8 @@ CarSounds::~CarSounds()
 }
 
 CarSoundCallbacks CarSounds::s_SoundCallbacks;
+
+float* SoundFade::s_fadeGains = 0;
+int SoundFade::s_nbFadeFrames = 0;
+bool CarSounds::s_onOffFadingInitialized = false;
+int CarSounds::s_onOffCrossFadeDuration = 4;

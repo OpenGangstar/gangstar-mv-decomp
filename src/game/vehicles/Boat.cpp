@@ -2926,3 +2926,8 @@ int Boat::getLeftEnterAnimation() const
 {
     return -1;
 }
+
+// Impact sound ids. The section names only place each table on its own, for the verifier.
+const int Boat::s_boatSmallImpactSounds[3] __attribute__((section(".rodata._ZN4Boat23s_boatSmallImpactSoundsE"))) = { 279, 280, 281 };
+const int Boat::s_boatMediumImpactSounds[3] __attribute__((section(".rodata._ZN4Boat24s_boatMediumImpactSoundsE"))) = { 276, 277, 278 };
+const int Boat::s_boatHardImpactSounds[3] __attribute__((section(".rodata._ZN4Boat22s_boatHardImpactSoundsE"))) = { 273, 274, 275 };

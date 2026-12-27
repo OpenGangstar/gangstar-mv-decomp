@@ -3313,9 +3313,17 @@
         }
       },
       "extra_definitions": [
+        "_ZN7Vehicle14s_splashSoundsE",
+        "_ZN7Vehicle18s_hardImpactSoundsE",
+        "_ZN7Vehicle19s_smallImpactSoundsE",
+        "_ZN7Vehicle20s_mediumImpactSoundsE",
+        "_ZN7Vehicle9s_radioOnE",
         "_ZTV18EvVehicleDestroyed",
         "_ZTV20EvVehicleDeactivated",
-        "_ZTV7Vehicle"
+        "_ZTV7Vehicle",
+        "gFlickerIntervals",
+        "gNumPooledFire",
+        "gNumPooledSmoke"
       ],
       "local_rodata": {
         ".rodata._ZL12s_fireEffect": {
@@ -4912,6 +4920,9 @@
         }
       },
       "extra_definitions": [
+        "_ZN4Boat22s_boatHardImpactSoundsE",
+        "_ZN4Boat23s_boatSmallImpactSoundsE",
+        "_ZN4Boat24s_boatMediumImpactSoundsE",
         "_ZTV4Boat"
       ],
       "comdat_referrers": {
@@ -7642,7 +7653,10 @@
         "size": 28,
         "sha256": "8fd8c89dd535346edfdd3b5e78664d14cd6115ba36004a8e96f604dc3ac7c382",
         "init_array": "0x63ccf8"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV14WeaponSelector"
+      ]
     },
     "tu-anim-object": {
       "source": "src/game/characters/AnimObject.cpp",
@@ -20958,6 +20972,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN4Moto18s_motoImpactSoundsE",
         "_ZTV4Moto"
       ],
       "comdat_referrers": {
@@ -20986,7 +21001,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa7ba0",
-          "size": 372,
+          "size": 376,
           "kind": "bss",
           "objects": [
             [
@@ -21048,6 +21063,12 @@
               204,
               168,
               "_ZN8gameloft7vehicle13gear_profilesL8profilesE"
+            ],
+            [
+              372,
+              1,
+              "_ZN4Moto14s_motoTutorialE",
+              "global"
             ]
           ]
         }
@@ -24489,7 +24510,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5290",
-          "size": 36,
+          "size": 40,
           "kind": "bss",
           "objects": [
             [
@@ -24511,6 +24532,12 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN6Weapon18s_loadGatlingFlashE",
+              "global"
             ]
           ]
         }
@@ -34290,7 +34317,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5224",
-          "size": 36,
+          "size": 72,
           "kind": "bss",
           "objects": [
             [
@@ -34312,6 +34339,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              24,
+              "_ZN9Explosion11s_explosionE",
+              "global"
+            ],
+            [
+              60,
+              8,
+              "_ZN9Explosion14s_curExplosionE",
+              "global"
+            ],
+            [
+              68,
+              4,
+              "_ZN9Explosion18s_cameraShakeTimerE",
+              "global"
             ]
           ]
         }
@@ -43830,7 +43875,11 @@
         "size": 28,
         "sha256": "44b36485486e46f4e7931a424408b3f1f6c8eadc53abe4de6814209621ed7fad",
         "init_array": "0x63ccc0"
-      }
+      },
+      "extra_definitions": [
+        "_ZN3Map12s_iPadOffSetE",
+        "gMap"
+      ]
     },
     "tu-radio": {
       "source": "src/game/audio/Radio.cpp",
@@ -49596,6 +49645,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN10HudElement4s_dtE",
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
         "_ZN9IDrawableD0Ev",
@@ -52005,7 +52055,11 @@
         }
       },
       "extra_definitions": [
-        "_ZN9CarSounds16s_SoundCallbacksE"
+        "_ZN9CarSounds16s_SoundCallbacksE",
+        "_ZN9CarSounds24s_onOffCrossFadeDurationE",
+        "_ZN9CarSounds24s_onOffFadingInitializedE",
+        "_ZN9SoundFade11s_fadeGainsE",
+        "_ZN9SoundFade14s_nbFadeFramesE"
       ]
     },
     "tu-custom-scene-node-animator": {
@@ -59598,6 +59652,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN8ThrowBar1yE",
         "_ZTV8ThrowBar"
       ],
       "comdat_referrers": {
@@ -71181,6 +71236,8 @@
         }
       },
       "extra_definitions": [
+        "_ZN10Helicopter17s_pedImpactSoundsE",
+        "_ZN10Helicopter18s_heliImpactSoundsE",
         "_ZN10b2ShapeDefD0Ev",
         "_ZN10b2ShapeDefD1Ev",
         "_ZN11b2CircleDefD0Ev",
@@ -71417,7 +71474,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa7a28",
-          "size": 372,
+          "size": 376,
           "kind": "bss",
           "objects": [
             [
@@ -71479,6 +71536,12 @@
               204,
               168,
               "_ZN8gameloft7vehicle13gear_profilesL8profilesE"
+            ],
+            [
+              372,
+              1,
+              "_ZN10Helicopter20s_helicopterTutorialE",
+              "global"
             ]
           ]
         }

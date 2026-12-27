@@ -224,7 +224,7 @@ public:
     virtual void show();
     virtual bool isVisible() const;
     virtual bool isBlinking() const;
-    virtual HudTouchRegion getTouchRegion() const;
+    virtual HudTouchRegion getTouchRegion();
     virtual void reset();
     virtual void setHand(bool hand);
     virtual void processTouch(long touch);
@@ -275,13 +275,12 @@ protected:
     Weapon* weapon;         // +96
 };
 
-// update is the key function (not matched), so the vtable stays external.
+// The destructor is the key function: update is inherited from AnimatedButton.
 // The touchable (+8) and drawable (+4) overrides get the retail non-virtual
 // thunks.
 class WeaponSelector : public AnimatedButton {
 public:
     WeaponSelector(ASprite* sprite, int frame);
-    virtual void update(double elapsed);
     virtual ~WeaponSelector();
     virtual bool isVisible() const;
     virtual void processTouch(long id);
