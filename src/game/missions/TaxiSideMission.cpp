@@ -7,10 +7,9 @@
 // names are provisional and the placeholder virtual slots are unobserved.
 //
 // Retail side-mission destructors are not virtual, and retail has no
-// deleting destructor for TaxiSideMission. Its first declared virtual is
-// out of line and not defined here, so this unit does not emit
-// _ZTV15TaxiSideMission, and its virtual members are called directly as
-// plain members. pickUp is not matched yet.
+// deleting destructor for TaxiSideMission. The virtual order is read from
+// retail _ZTV11SideMission (all pure) and _ZTV15TaxiSideMission; begin is the
+// key function, so this file emits the vtable.
 
 namespace glitch {
 namespace core {
@@ -189,7 +188,17 @@ public:
         : unknown04(0), level(0), unknown0c(0), timer(0.0f), unknown14(0), npc(0), active(false)
     {
     }
-    virtual void update(int elapsed);
+    virtual void begin(vector3d<float> origin, int newLevel, int& time, float& money) = 0;
+    virtual bool pickUp(vector3d<float> position, int& time, float& money, int elapsed) = 0;
+    virtual bool dropOff(vector3d<float> position, int elapsed) = 0;
+    virtual void end() = 0;
+    virtual void clean() = 0;
+    virtual int getMoneyReward() = 0;
+    virtual int getGoalMessage() = 0;
+    virtual int getStartMessage() = 0;
+    virtual int getEndMessage() = 0;
+    virtual int getObj1Message() = 0;
+    virtual int getObj2Message() = 0;
     void init();
 
     static void getRange(float& minDistance, float& maxDistance, int level, int range1,
@@ -216,20 +225,19 @@ protected:
 class TaxiSideMission : public SideMission {
 public:
     TaxiSideMission();
-    virtual void update(int elapsed);
     ~TaxiSideMission();
 
-    void begin(vector3d<float> origin, int newLevel, int& time, float& money);
-    void end();
-    void clean();
-    bool dropOff(vector3d<float> position, int elapsed);
-    bool pickUp(vector3d<float> position, int& time, float& money, int elapsed);
-    int getMoneyReward();
-    int getGoalMessage();
-    int getStartMessage();
-    int getEndMessage();
-    int getObj1Message();
-    int getObj2Message();
+    virtual void begin(vector3d<float> origin, int newLevel, int& time, float& money);
+    virtual bool pickUp(vector3d<float> position, int& time, float& money, int elapsed);
+    virtual bool dropOff(vector3d<float> position, int elapsed);
+    virtual void end();
+    virtual void clean();
+    virtual int getMoneyReward();
+    virtual int getGoalMessage();
+    virtual int getStartMessage();
+    virtual int getEndMessage();
+    virtual int getObj1Message();
+    virtual int getObj2Message();
 
 private:
     Checkpoint* checkpoint;  // +0x20

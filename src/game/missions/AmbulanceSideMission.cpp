@@ -227,9 +227,9 @@ public:
         : unknown04(0), level(0), unknown0c(0), timer(0.0f), unknown14(0), npc(0), active(false)
     {
     }
-    // Declared without a body (retail slot is pure): SideMission's key function is
-    // undefined here, so its WEAK vtable stays with its retail owner.
-    virtual void begin(vector3d<float> origin, int newLevel, int& time, float& money);
+    // Every virtual is pure, so SideMission has no key function and its vtable is
+    // emitted by each file that uses the constructor.
+    virtual void begin(vector3d<float> origin, int newLevel, int& time, float& money) = 0;
     virtual bool pickUp(vector3d<float> position, int& time, float& money, int) = 0;
     virtual bool dropOff(vector3d<float> position, int) = 0;
     virtual void end() = 0;

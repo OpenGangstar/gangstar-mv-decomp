@@ -35,11 +35,9 @@ public:
     virtual void moved(float x, float y, float z);
 };
 
-// update() is declared ahead of the destructor so the class vtable stays external.
 class AccelerometerAndroid : public AccelerometerBase {
 public:
     AccelerometerAndroid();
-    virtual void update(double elapsed);
     virtual ~AccelerometerAndroid();
     virtual void moved(float x, float y, float z);
 };

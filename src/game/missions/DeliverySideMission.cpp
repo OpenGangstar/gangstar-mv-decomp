@@ -5,9 +5,9 @@
 // field names are provisional. The checkpoint vector follows the STLport
 // layout: an allocator proxy holds the end-of-storage pointer, and deallocation
 // goes through the out-of-line std::allocator member. Retail side-mission
-// destructors are not virtual, and update is only declared, so no vtable is
-// emitted. begin, the constructors and the destructors are folded in from the
-// legacy-a pool worker. Not matched yet: update.
+// destructors are not virtual. The virtual order is read from retail
+// _ZTV11SideMission (all pure) and _ZTV19DeliverySideMission; begin is the key
+// function, so this file emits the vtable.
 
 namespace glitch {
 namespace core {
@@ -94,7 +94,17 @@ public:
         : unknown4(0), level(0), unknown12(0), timer(0.0f), unknown20(0), npc(0), active(false)
     {
     }
-    virtual void update(int elapsed);
+    virtual void begin(vector3d<float> origin, int newLevel, int& time, float& money) = 0;
+    virtual bool pickUp(vector3d<float> position, int& time, float& money, int elapsed) = 0;
+    virtual bool dropOff(vector3d<float> position, int elapsed) = 0;
+    virtual void end() = 0;
+    virtual void clean() = 0;
+    virtual int getMoneyReward() = 0;
+    virtual int getGoalMessage() = 0;
+    virtual int getStartMessage() = 0;
+    virtual int getEndMessage() = 0;
+    virtual int getObj1Message() = 0;
+    virtual int getObj2Message() = 0;
     void init();
     static void getCheckpoints(int type, std::vector<Checkpoint*>& checkpoints);
     static Checkpoint* enableCheckpoints(std::vector<Checkpoint*>& checkpoints, vector3d<float> position);
@@ -125,18 +135,17 @@ class DeliverySideMission : public SideMission {
 public:
     DeliverySideMission();
     ~DeliverySideMission();
-    virtual void update(int elapsed);
-    void begin(vector3d<float> position, int startLevel, int& time, float& money);
-    void end();
-    int getMoneyReward();
-    int getGoalMessage();
-    int getStartMessage();
-    int getEndMessage();
-    int getObj1Message();
-    int getObj2Message();
-    void clean();
-    bool dropOff(vector3d<float> position, int);
-    bool pickUp(vector3d<float> position, int& time, float& money, int dt);
+    virtual void begin(vector3d<float> origin, int newLevel, int& time, float& money);
+    virtual bool pickUp(vector3d<float> position, int& time, float& money, int elapsed);
+    virtual bool dropOff(vector3d<float> position, int elapsed);
+    virtual void end();
+    virtual void clean();
+    virtual int getMoneyReward();
+    virtual int getGoalMessage();
+    virtual int getStartMessage();
+    virtual int getEndMessage();
+    virtual int getObj1Message();
+    virtual int getObj2Message();
 
 private:
     std::vector<Checkpoint*> pickups; // +32

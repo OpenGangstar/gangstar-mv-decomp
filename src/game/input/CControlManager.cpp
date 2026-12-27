@@ -75,8 +75,6 @@ static inline timeval currentTime()
     return tv;
 }
 
-extern int bFreezeTime;
-
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 
 inline void* operator new(unsigned int size, const char* file, int line)
@@ -324,6 +322,9 @@ public:
     void enterVehicle(Character* character, Vehicle* vehicle, bool enabled);
     void update();
 
+    static bool s_sniperTutorial;
+    static bool s_cameraTutorial;
+
 private:
     IControlHandler* m_activeHandler;   // +0
     OnFootControlHandler* m_onFoot;     // +4
@@ -339,6 +340,10 @@ private:
     int m_value32;                      // +32, the current mode
     int m_requestedMode;                // +36
 };
+
+bool CControlManager::s_sniperTutorial = false;
+bool CControlManager::s_cameraTutorial = false;
+int bFreezeTime = 0;
 
 CControlManager::~CControlManager()
 {

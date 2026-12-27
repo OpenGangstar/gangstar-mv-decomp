@@ -255,6 +255,7 @@ public:
     unsigned int getTouchIDList(long* ids, unsigned int capacity) const;
     static void ConvertCoord(Point2D<short>& point);
 
+    static const double CLEAN_UP_DELAY;
     static TouchScreenBase* s_touchScreenBase;
 
 protected:
@@ -299,6 +300,9 @@ public:
 private:
     glf::InputManager& inputManager;  // +472
 };
+
+const double TouchScreenBase::CLEAN_UP_DELAY = 0.5;
+TouchScreenBase* TouchScreenBase::s_touchScreenBase = 0;
 
 static const char beginMessage[] = "Finger pression detected";
 static const char moveMessage[] = "Finger movement detected";
@@ -495,12 +499,11 @@ int TouchScreenBase::getSwipeDirection(long id) const
 
 void TouchScreenBase::update(double elapsed)
 {
-    const double cleanupDelay = 0.5;
     currentTime = elapsed;
 
     for (int i = 0; i < 8; ++i) {
         _TouchPointInfo& slot = points[i];
-        if (!slot.hasPoints && slot.lastTouchTime + cleanupDelay < currentTime) {
+        if (!slot.hasPoints && slot.lastTouchTime + CLEAN_UP_DELAY < currentTime) {
             if (slot.active) {
                 slot.active = false;
                 slot.externalId = -1;
