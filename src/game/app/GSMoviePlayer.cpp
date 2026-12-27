@@ -36,7 +36,7 @@ public:
     template <class T> T* switchState();
 };
 
-extern unsigned int m_timerWarning;
+unsigned int m_timerWarning;
 extern int TotalInterruptCount;
 
 class RenderFX {

@@ -43,6 +43,14 @@ come from the pinned retail library and the repository's attribution rules.
 Game data, from `config/data.tsv` (see [docs/DATA.md](docs/DATA.md)):
 
 <!-- data-progress:start -->
+| Data section | Objects | Bytes | Matched | Linked |
+| --- | ---: | ---: | ---: | ---: |
+| `.rodata` | 1,885 | 61,373 | 74.87% | 74.87% |
+| `.init_array` | 202 | 808 | 99.01% | 99.01% |
+| `.data.rel.ro` | 866 | 58,256 | 92.75% | 92.75% |
+| `.data` | 142 | 21,743 | 6.35% | 5.17% |
+| **stored data** | **3,095** | **142,180** | **71.86%** | **71.68%** |
+| `.bss` (placement only) | 833 | 4,374,690 | 99.71% | 99.71% |
 <!-- data-progress:end -->
 
 Generate current results with `python -m tools build`. The

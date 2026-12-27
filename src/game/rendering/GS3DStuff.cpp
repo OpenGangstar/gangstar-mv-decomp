@@ -2204,6 +2204,9 @@ public:
     static void* Alloc();
     static void Free(void* pointer);
 
+    static const int sNum;
+    static const int sSizeOfOne;
+    static const int sBufferSize;
     static int sWatermark;
     static int sOffset;
     static char sBuffer[];
@@ -2269,6 +2272,9 @@ struct CollisionBodyDef {
     static void Free(void* pointer);
     static void operator delete(void* pointer) { Free(pointer); }
 
+    static const int sNum;
+    static const int sSizeOfOne;
+    static const int sBufferSize;
     static int sWatermark;
     static int sOffset;
     static char sBuffer[];
@@ -2401,6 +2407,9 @@ struct SSegmentExt {
     static void Free(void* pointer);
     static void* operator new(unsigned int) { return Alloc(); }
 
+    static const int sNum;
+    static const int sSizeOfOne;
+    static const int sBufferSize;
     static int sWatermark;
     static int sOffset;
     static char sBuffer[];
@@ -5962,7 +5971,7 @@ void GS3DStuff::setPerformanceType(const char* phone)
 }
 
 // ---------------------------------------------------------------------------
-// Data of this file, in retail .bss order. Its initialised data (.data) stays declared only.
+// Data of this file, in retail .bss order. Its initialised data follows.
 // Types of variables that no function here uses are taken from their size.
 
 bool gUseCustomLights;
@@ -6042,6 +6051,31 @@ int g_numLoadedCapping;
 int gSegmentUid;
 int gNumSegments;
 int gMaxTarget;
+
+// Initialised data, in retail order. The unit is built with -fno-data-sections, so each object names the
+// section that places it at its retail address.
+#define DATA_SECTION(mangled) __attribute__((section(".data." #mangled)))
+#define RODATA_SECTION(mangled) __attribute__((section(".rodata." #mangled)))
+bool gUseBatching DATA_SECTION(gUseBatching) = true;
+bool gUseDynamicLights DATA_SECTION(gUseDynamicLights) = true;
+float g_collisionFrontDistance DATA_SECTION(g_collisionFrontDistance) = 75.0f;
+float g_collisionUpperDistance DATA_SECTION(g_collisionUpperDistance) = 125.0f;
+int GS3DStuff::s_orientation DATA_SECTION(_ZN9GS3DStuff13s_orientationE) = 3;
+// Share of the loading bar that each loading step adds, in percent.
+int LoadingPercents[16] DATA_SECTION(LoadingPercents) = {5, 5, 10, 10, 10, 10, 8, 7, 7, 7, 7, 7, 7, 7, 7, 7};
+
+const int Box2DUserInfo::sNum RODATA_SECTION(_ZN13Box2DUserInfo4sNumE) = 15000;
+const int Box2DUserInfo::sSizeOfOne RODATA_SECTION(_ZN13Box2DUserInfo10sSizeOfOneE) = sizeof(Box2DUserInfo);
+const int Box2DUserInfo::sBufferSize RODATA_SECTION(_ZN13Box2DUserInfo11sBufferSizeE) = sNum * sSizeOfOne;
+char* Box2DUserInfo::sEndBuffer DATA_SECTION(_ZN13Box2DUserInfo10sEndBufferE) = sBuffer + sBufferSize;
+const int CollisionBodyDef::sNum RODATA_SECTION(_ZN16CollisionBodyDef4sNumE) = 15000;
+const int CollisionBodyDef::sSizeOfOne RODATA_SECTION(_ZN16CollisionBodyDef10sSizeOfOneE) = sizeof(CollisionBodyDef);
+const int CollisionBodyDef::sBufferSize RODATA_SECTION(_ZN16CollisionBodyDef11sBufferSizeE) = sNum * sSizeOfOne;
+char* CollisionBodyDef::sEndBuffer DATA_SECTION(_ZN16CollisionBodyDef10sEndBufferE) = sBuffer + sBufferSize;
+const int SSegmentExt::sNum RODATA_SECTION(_ZN11SSegmentExt4sNumE) = 15000;
+const int SSegmentExt::sSizeOfOne RODATA_SECTION(_ZN11SSegmentExt10sSizeOfOneE) = sizeof(SSegmentExt);
+const int SSegmentExt::sBufferSize RODATA_SECTION(_ZN11SSegmentExt11sBufferSizeE) = sNum * sSizeOfOne;
+char* SSegmentExt::sEndBuffer DATA_SECTION(_ZN11SSegmentExt10sEndBufferE) = sBuffer + sBufferSize;
 
 static const float physicsStep = 1.0f / 60.0f;
 

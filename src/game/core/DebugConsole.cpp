@@ -629,12 +629,19 @@ public:
     virtual void showHelp() { DebugProfile::showHelp(); }
     virtual void onKeyboardInput(glitch::SEvent::SKeyInput input)
     {
+        // Tuning values that no code of this function reads any more, except through the initial values below.
+        static const float NOTRANS = 0.0f;
+        static const float TRANS = 250.0f;
+        static const float RUN = 1.0f;
+        static const float WALK = 0.5f;
         static float zoom = 50.0f;
-        static float moveSpeed = 1.0f;
+        static float trans = TRANS;
+        static float moveSpeed = RUN;
         static bool isMovingLeftward;
         static bool isMovingRightard;
         static bool isMovingBackward;
         static bool isMovingForeward;
+        static int isMoving;
 
         DebugProfile::onKeyboardInput(input);
         Player* player = Player::s_player;

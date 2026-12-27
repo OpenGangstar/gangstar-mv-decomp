@@ -44,10 +44,10 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["linked_code_bytes"], 915850)
             data = [row for row in check_tables() if row["status"] != "excluded"]
             stored = [row for row in data if row["section"] != ".bss"]
-            size = lambda rows: sum(int(row["size"]) for row in rows)
-            self.assertEqual(report["measures"]["total_data"], size(stored))
-            self.assertEqual(report["measures"]["matched_data"], size(r for r in stored if r["status"] == "matched"))
-            self.assertEqual(progress["linked_data_bytes"], size(r for r in stored if r["link"] == "linked"))
+            data_bytes = lambda rows: sum(int(row["size"]) for row in rows)
+            self.assertEqual(report["measures"]["total_data"], data_bytes(stored))
+            self.assertEqual(report["measures"]["matched_data"], data_bytes(r for r in stored if r["status"] == "matched"))
+            self.assertEqual(progress["linked_data_bytes"], data_bytes(r for r in stored if r["link"] == "linked"))
             self.assertEqual(report["measures"]["matched_functions"], 8016)
             # Every function is matched, so all code is fully linked; units also need all of their data.
             self.assertEqual(report["measures"]["complete_code"], 915850)
@@ -62,7 +62,7 @@ class ReportingTests(unittest.TestCase):
                 self.assertEqual(sum(s["size"] for s in unit["sections"] if s["name"] != ".bss"),
                                  measures["total_data"])
             bss, = [c for c in report["categories"] if c["id"] == "bss"]
-            self.assertEqual(bss["measures"]["total_data"], size(r for r in data if r["section"] == ".bss"))
+            self.assertEqual(bss["measures"]["total_data"], data_bytes(r for r in data if r["section"] == ".bss"))
             self.assertEqual(bss["measures"]["total_code"], 0)
             areas = [c for c in report["categories"] if c["id"] != "bss"]
             self.assertGreater(len(report["units"]), 1)
@@ -178,7 +178,7 @@ class ReportingTests(unittest.TestCase):
             # The data of a file is in the same unit as its matched functions.
             level_object = units["world/LevelObject.cpp"]
             self.assertEqual(level_object["measures"]["total_data"],
-                             size(r for r in stored if r["source_file"] == "LevelObject.cpp"))
+                             data_bytes(r for r in stored if r["source_file"] == "LevelObject.cpp"))
             self.assertEqual(level_object["metadata"]["source_path"], "src/game/world/LevelObject.cpp")
             self.assertEqual({f["fuzzy_match_percent"] for f in level_object["functions"]}, {100.0})
             batch_grid = units["rendering/CCustomBatchGridSceneNode.cpp"]

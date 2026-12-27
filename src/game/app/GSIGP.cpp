@@ -29,8 +29,8 @@ public:
     void IGP_release();
 };
 
-extern IGPAD* igp;
-extern bool isInIgp;
+IGPAD* igp;
+bool isInIgp;
 extern bool g_SuspendMainLoop;
 
 class StateBase {
