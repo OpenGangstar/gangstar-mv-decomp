@@ -716,17 +716,22 @@ struct PackedTgaHeader {
 } __attribute__((packed));
 
 extern bool gTextureStreamBusy;
-extern bool gLoadMipMaps;
 extern bool gCopyDayMaterial;
 extern PhonePerf gPhonePerf;
-extern int s_ActiveCount;
-extern int gStreamedTextureCommitDelay;
+
+// Name the section that -fdata-sections would use: the rest of this file's data shares one block.
+#define DATA_SECTION(symbol) __attribute__((section(".data." #symbol)))
+
+int s_ActiveCount DATA_SECTION(s_ActiveCount) = 20;
+bool gLoadMipMaps DATA_SECTION(gLoadMipMaps) = true;
+int gStreamedTextureCommitDelay DATA_SECTION(gStreamedTextureCommitDelay) = 4;
+bool gUseAtc DATA_SECTION(gUseAtc) = true;
+
 extern unsigned char* s_fileBuffer;
 extern unsigned int s_fileBufferSize;
 extern unsigned int s_bufferSize;
 extern unsigned char* g_buffer;
 extern bool gUsePvrtc;
-extern bool gUseAtc;
 extern bool gUseVRAMPooling;
 extern std::vector<CStreamTexture*, std::allocator<CStreamTexture*> > gStreamedTextures;
 extern float g_texLODBias;

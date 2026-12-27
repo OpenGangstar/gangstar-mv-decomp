@@ -6,8 +6,7 @@
 // CustomBillboardSceneNodeAnimate on one class view. Functions appear in retail
 // address order.
 //
-// The weak destructors and their thunks have no matched caller; they are selected as
-// kept_weak. glitch::ps::vHalf is the particle headers' file-local vector;
+// glitch::ps::vHalf is the particle headers' file-local vector;
 // no function of this file uses it.
 //
 // Adapted from WCH CustomBillboardSceneNode.cpp at 69988911f45f44aa0abe5305ed57be7161e1d984.
@@ -32,15 +31,26 @@
 // empty virtual primary base, IReferenceCounted at +0x1d0 virtually), then
 // CEmptySceneNode, collada::CSceneNode, collada::CRootSceneNode, then this class.
 // Retail VTT sizes (5, 8, 11, 14 and 17 entries) and 300-byte vtables at every level
-// fix the shape. ISceneNode's slots are named from the Irrlicht/glitch interface
-// through the slots this file calls. Offsets are those of the retail loads and stores; gaps
+// fix the shape. Every level declares the virtuals that its retail construction vtable
+// overrides, in slot order. Offsets are those of the retail loads and stores; gaps
 // are unobserved.
 
 extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 
+namespace std {
+template<class C> struct char_traits;
+template<class C, class T, class A> class basic_string;
+}
+
 namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
 namespace core {
+template<class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+
 template<class T> class vector3d {
 public:
     T X, Y, Z;
@@ -115,7 +125,7 @@ private:
     float X, Y, Z, W;
 };
 
-class SceneName;
+typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory::EMH_DEFAULT> > SceneName;
 template<class T> class aabbox3d;
 }
 
@@ -149,13 +159,19 @@ struct SEvent;
 
 namespace io {
 class IAttributes;
-class SAttributeReadWriteOptions;
+struct SAttributeReadWriteOptions;
 class IAttributeExchangingObject : public virtual IReferenceCounted {
 public:
-    virtual void serializeAttributes(IAttributes* out, SAttributeReadWriteOptions* options) const {}
-    virtual void deserializeAttributes(IAttributes* in, SAttributeReadWriteOptions* options) {}
-    virtual ~IAttributeExchangingObject() {}
+    virtual void serializeAttributes(IAttributes* out, SAttributeReadWriteOptions* options) const;
+    virtual void deserializeAttributes(IAttributes* in, SAttributeReadWriteOptions* options);
+    virtual ~IAttributeExchangingObject();
 };
+
+// Inline in the engine header. Its retail copies are attributed to
+// CCustomBatchGridSceneNode.cpp, so this file only inlines it and emits no copy.
+extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttributeExchangingObject()
+{
+}
 }
 
 namespace scene {
@@ -164,15 +180,18 @@ class ITriangleSelector;
 
 class ISceneNode : public virtual io::IAttributeExchangingObject {
 public:
-    virtual void onRegisterSceneNode();
+    virtual void serializeAttributes(io::IAttributes* out, io::SAttributeReadWriteOptions* options) const;
+    virtual void deserializeAttributes(io::IAttributes* in, io::SAttributeReadWriteOptions* options);
+    virtual ~ISceneNode();
+    virtual bool onRegisterSceneNode();
     virtual void onAnimate(unsigned int time);
     virtual void onUpdateTime(unsigned int time);
-    virtual void render(void* driver);
+    virtual void render(void* driver) = 0;
     virtual unsigned int getRenderVertexCount(void* driver) const;
     virtual const char* getName() const;
     virtual void setName(const char* name);
     virtual void setName(const core::SceneName& name);
-    virtual const core::aabbox3d<float>& getBoundingBox() const;
+    virtual const core::aabbox3d<float>& getBoundingBox() const = 0;
     virtual core::aabbox3d<float> getTransformedBoundingBox() const;
     virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;
     virtual void setAbsoluteTransformation(core::CMatrix4<float>& transform);
@@ -218,9 +237,9 @@ public:
     virtual void onMaterialChanged();
     virtual void resetTransform(bool recursive);
     virtual void setNodeHierarchyAsShadowCaster(bool caster);
+    virtual void onDelete();
     virtual void notifyVisibilityChanged(bool visible);
     virtual void onChangedSceneManager();
-    virtual void setParent(ISceneNode* parent);
 
     core::SceneVector getAbsolutePosition() const;
 
@@ -239,6 +258,12 @@ public:
 };
 
 class CEmptySceneNode : public ISceneNode {
+public:
+    virtual ~CEmptySceneNode();
+    virtual void render(void* driver);
+    virtual const core::aabbox3d<float>& getBoundingBox() const;
+    virtual int getType() const;
+    virtual ISceneNode* clone();
 };
 }
 
@@ -248,6 +273,14 @@ struct SNode;
 
 class CSceneNode : public scene::CEmptySceneNode {
 public:
+    virtual ~CSceneNode();
+    virtual const char* getUID() const;
+    virtual unsigned int getScopeID() const;
+    virtual void* getUserProperty() const;
+    virtual const char* getUserPropertyStr() const;
+    virtual int getType() const;
+    virtual void resetTransform(bool recursive);
+
     unsigned char unknown120[0x150 - 0x120];
     SNode* node;                                           // +0x150
     unsigned char unknown154[0x1b8 - 0x154];
@@ -257,8 +290,15 @@ public:
 class CRootSceneNode : public CSceneNode {
 public:
     CRootSceneNode(const CColladaDatabase& database);
-    ~CRootSceneNode();
-    void onAnimate(unsigned int time);
+    virtual void serializeAttributes(io::IAttributes* out, io::SAttributeReadWriteOptions* options) const;
+    virtual void deserializeAttributes(io::IAttributes* in, io::SAttributeReadWriteOptions* options);
+    virtual ~CRootSceneNode();
+    virtual bool onRegisterSceneNode();
+    virtual void onAnimate(unsigned int time);
+    virtual const char* getUID() const;
+    virtual void* getMaterial(unsigned int index) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual int getType() const;
 };
 }
 }
@@ -288,17 +328,14 @@ private:
 
 class CustomBillboardSceneNode : public glitch::collada::CRootSceneNode {
 public:
-    // Declared first and defined elsewhere only to act as the key function, so the
-    // class vtable, VTT and construction vtables stay out of this file.
-    virtual void onRegisterSceneNode();
-
     CustomBillboardSceneNode(const glitch::collada::CColladaDatabase& database, glitch::collada::SNode* node);
     // Header inline in retail: weak D1/D0 and the _ZTv0_n24_ (IAttributeExchangingObject)
-    // and _ZTv0_n12_ (IReferenceCounted) thunks, and no D2 (discarded here). Nothing
-    // matched in this file calls them, so `used` emits them (kept_weak).
-    virtual __attribute__((used)) ~CustomBillboardSceneNode() {}
+    // and _ZTv0_n12_ (IReferenceCounted) thunks, and no D2. The class vtable
+    // refers to all but the _ZTv0_n24_ thunks, which are kept_weak.
+    virtual ~CustomBillboardSceneNode() {}
 
-    virtual void setParent(glitch::scene::ISceneNode* parent);
+    void setParent(glitch::scene::ISceneNode* parent);
+    // The key function: this file emits the class vtable, VTT and construction vtables.
     virtual void onAnimate(unsigned int time);
     void debug(glitch::video::IVideoDriver* driver);
 
