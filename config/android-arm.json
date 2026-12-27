@@ -650,251 +650,6 @@
       "context": "config/android-arm-hud-blink-context.json",
       "context_sha256": "5f1861eb6188120c66824ec48b631c240ee962b50e60715040c664a23475e2f4"
     },
-    "file-manager-constructors": {
-      "source": "src/game/persistence/FileManagerConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fpic",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fstack-protector"
-      ],
-      "symbols": {
-        "_ZN11FileManagerC1Eb": {
-          "kind": "code",
-          "address": "0x281cbd"
-        },
-        "_ZN11FileManagerC2Eb": {
-          "kind": "code",
-          "address": "0x281e65"
-        }
-      },
-      "external_functions": {
-        "_ZN10FileStream4LoadEPKcPi": {
-          "address": "0x369cd1",
-          "size": 148,
-          "sha256": "3d12b09a8ce1557ba4885b0d36e90635abda10bb8d57803092df2de4b4bb75ec"
-        },
-        "_ZN12BufferStreamC1EiiPv": {
-          "address": "0x3693b9",
-          "size": 88,
-          "sha256": "6ea3f36d606d1bd3c035839edd102877ba72d256e432bc6e9c69db9dc1477d7a"
-        },
-        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
-          "address": "0x36994d",
-          "size": 68,
-          "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
-        },
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN10DataStream7ReadIntEv": {
-          "address": "0x369665",
-          "size": 62,
-          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
-        },
-        "_ZN10DataStream21ReadAndAllocateStringEv": {
-          "address": "0x3698d5",
-          "size": 72,
-          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
-        },
-        "_ZN6Stream5CloseEv": {
-          "address": "0x36a061",
-          "size": 6,
-          "sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897"
-        },
-        "_ZN12BufferStream5CloseEv": {
-          "address": "0x3690c9",
-          "size": 72,
-          "sha256": "d6a862db8972ed1b1752759615b023661dbc5456f68960cd181eec6af5e08e7e"
-        },
-        "_ZN10FileStream6UnloadEPv": {
-          "address": "0x3699f1",
-          "size": 10,
-          "sha256": "f267210ba4d696aca5381c517615e906e55e46ca25697a3def58ae7d00eef151"
-        },
-        "_ZN12BufferStreamD1Ev": {
-          "address": "0x369111",
-          "size": 44,
-          "sha256": "252c11f6524b4d788714fb8e7705594fc63c96be48c178c57013e0cf9e327e23"
-        },
-        "__stack_chk_fail": {
-          "address": "0x27e850",
-          "size": 12,
-          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
-          "plt_got": "0x673d10"
-        }
-      },
-      "external_globals": {
-        "_ZTV6Stream": {
-          "address": "0x651610",
-          "size": 44,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "sha256": "2024aa398ee07d9b7aab567f67e51b72fd519b266f2d29fe6eb89dca3aaa8b0e",
-          "relocations": [
-            {
-              "offset": 8,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a011"
-            },
-            {
-              "offset": 12,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a189"
-            },
-            {
-              "offset": 16,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a061"
-            },
-            {
-              "offset": 20,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 24,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 28,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 32,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 36,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a09d"
-            },
-            {
-              "offset": 40,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a13d"
-            }
-          ]
-        }
-      },
-      "verification_mode": "miami_file_manager_ctors_v1",
-      "context": "config/android-arm-file-manager-constructors-context.json",
-      "context_sha256": "677b054c3fdb8dbe35eaf1ef0dd93a0c2a638ae3c31a6077720b6b7e5cbd2e7e"
-    },
     "achievements-localization": {
       "source": "src/game/ui/AchievementsUpdateLocalization.cpp",
       "flags": [
@@ -1225,20 +980,33 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-fsigned-char"
+        "-fsigned-char",
+        "-fno-ivopts"
       ],
       "symbols": {
-        "_ZN11FileManager17StringToShortNameEPci": {
-          "address": "0x28191d",
-          "kind": "code"
+        "_ZN11FileManager21_GetFirstIdFromPrefixEPKc": {
+          "kind": "code",
+          "address": "0x281c15"
+        }
+      },
+      "external_functions": {
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         },
-        "_ZN11FileManager16StringToBaseNameEPci": {
-          "address": "0x281955",
-          "kind": "code"
+        "strncasecmp": {
+          "address": "0x27e424",
+          "size": 12,
+          "sha256": "90f5be200ff45feb08094b8aa4c1e0686d43c6b4a3cae7cb50982f6977c8be5d",
+          "plt_got": "0x673bac"
         },
-        "_ZN11FileManager28_Debug_ClearLoadedRessourcesEv": {
-          "address": "0x281979",
-          "kind": "code"
+        "strncmp": {
+          "address": "0x27f09c",
+          "size": 12,
+          "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
+          "plt_got": "0x673fd4"
         }
       }
     },
@@ -21694,7 +21462,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing",
         "-fsigned-char",
-        "-fno-ivopts"
+        "-fstack-protector"
       ],
       "symbols": {
         "_ZN11FileManager15_GetNumMappingsEv": {
@@ -21717,9 +21485,21 @@
           "kind": "code",
           "address": "0x281911"
         },
+        "_ZN11FileManager17StringToShortNameEPci": {
+          "kind": "code",
+          "address": "0x28191d"
+        },
+        "_ZN11FileManager16StringToBaseNameEPci": {
+          "kind": "code",
+          "address": "0x281955"
+        },
+        "_ZN11FileManager28_Debug_ClearLoadedRessourcesEv": {
+          "kind": "code",
+          "address": "0x281979"
+        },
         "_ZN11FileManager31_Debug_GetLoadedRessourcesCountEv": {
-          "address": "0x28199d",
-          "kind": "code"
+          "kind": "code",
+          "address": "0x28199d"
         },
         "_ZN11FileManager26_Debug_GetLoadedRessourcesEPi": {
           "kind": "code",
@@ -21766,13 +21546,13 @@
           "kind": "code",
           "address": "0x281bf9"
         },
-        "_ZN11FileManager21_GetFirstIdFromPrefixEPKc": {
-          "kind": "code",
-          "address": "0x281c15"
-        },
         "_ZN11FileManager6_GetIdEPKc": {
           "kind": "code",
           "address": "0x281c71"
+        },
+        "_ZN11FileManagerC1Eb": {
+          "kind": "code",
+          "address": "0x281cbd"
         },
         "_ZN11FileManager14InitArgMappingEv": {
           "kind": "code",
@@ -21781,6 +21561,10 @@
         "_ZN11FileManager4InitEv": {
           "kind": "code",
           "address": "0x281e35"
+        },
+        "_ZN11FileManagerC2Eb": {
+          "kind": "code",
+          "address": "0x281e65"
         },
         "_ZN11FileManagerD2Ev": {
           "kind": "code",
@@ -21806,6 +21590,21 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+          "address": "0x36994d",
+          "size": 68,
+          "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+        },
         "_ZN10FileStream4LoadEPKcPi": {
           "address": "0x369cd1",
           "size": 148,
@@ -21816,20 +21615,25 @@
           "size": 10,
           "sha256": "f267210ba4d696aca5381c517615e906e55e46ca25697a3def58ae7d00eef151"
         },
-        "_ZN11FileManager16StringToBaseNameEPci": {
-          "address": "0x281955",
-          "size": 34,
-          "sha256": "a8b7ef4d4b7fa955e6404a557bf8f3166ed50108c7e6ece3ec78eae0ff1b1b13"
+        "_ZN12BufferStream5CloseEv": {
+          "address": "0x3690c9",
+          "size": 72,
+          "sha256": "d6a862db8972ed1b1752759615b023661dbc5456f68960cd181eec6af5e08e7e"
         },
-        "_ZN11FileManager17StringToShortNameEPci": {
-          "address": "0x28191d",
-          "size": 56,
-          "sha256": "22ca499ec0b5bb077ce8b9d47df3f5a724ef11be0cc4f9b7d5ba18e58d98c6d3"
+        "_ZN12BufferStreamC1EiiPv": {
+          "address": "0x3693b9",
+          "size": 88,
+          "sha256": "6ea3f36d606d1bd3c035839edd102877ba72d256e432bc6e9c69db9dc1477d7a"
         },
-        "_ZN11FileManagerC1Eb": {
-          "address": "0x281cbd",
-          "size": 328,
-          "sha256": "081798ac598b1a8a31742b35441daebf09ea3754ff3e203d7f7d1ce44c55cc9d"
+        "_ZN12BufferStreamD1Ev": {
+          "address": "0x369111",
+          "size": 44,
+          "sha256": "252c11f6524b4d788714fb8e7705594fc63c96be48c178c57013e0cf9e327e23"
+        },
+        "_ZN6Stream5CloseEv": {
+          "address": "0x36a061",
+          "size": 6,
+          "sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -21840,6 +21644,12 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
         },
         "strcasecmp": {
           "address": "0x27ebd4",
@@ -21876,24 +21686,24 @@
           "size": 12,
           "sha256": "90f5be200ff45feb08094b8aa4c1e0686d43c6b4a3cae7cb50982f6977c8be5d",
           "plt_got": "0x673bac"
-        },
-        "strncmp": {
-          "address": "0x27f09c",
-          "size": 12,
-          "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
-          "plt_got": "0x673fd4"
         }
       },
       "external_globals": {
         "_ZN11FileManager5s_mgrE": {
           "got_slot": "0x676488"
+        },
+        "_ZTV6Stream": {
+          "got_slot": "0x675ed0"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5b7318",
-          "size": 64,
-          "sha256": "b9900f504ed3fcecfe444a38514457a691ca59b8c95b6ba68d9d4ddc9cc19831"
+          "address": "0x5b730c",
+          "size": 76,
+          "sha256": "8797d42e535b8ae949477d6f3d77969b8c92649e1a8c7064c559d1b80afe63c7"
         }
       },
       "local_data": {
