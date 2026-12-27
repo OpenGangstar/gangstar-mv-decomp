@@ -10714,6 +10714,9 @@ SystemWaitForStreaming::SystemWaitForStreaming(Script* owner) : ScriptCommand<Da
 {
 }
 
+int SystemWaitForStreaming::s_elapsed;
+int SystemWaitForStreaming::s_numCollIter;
+
 void SystemWaitForStreaming::setup()
 {
     s_elapsed = 0;

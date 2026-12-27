@@ -27,8 +27,8 @@
 //
 // Partial Miami ABI view: Path derives from the 76-byte Transformation, keeps six floats and
 // a unit scale at +0x4c..+0x64, its waypoints at +0x68 and their cumulative lengths in a
-// parallel float vector at +0x74. Path::slot1 is an undefined key function so the vtable stays
-// external.
+// parallel float vector at +0x74. The destructor is Path's key function, so this file emits its
+// vtable.
 //
 // Retail constructs the length list through GCC's IPA-CP clone of the STLport
 // vector<float>(size_type) constructor with the size folded to zero (a LOCAL function at
@@ -46,7 +46,11 @@ namespace glitch {
 namespace collada {
 class CColladaFactory;
 }
+namespace scene {
+class ISceneNode;
+}
 namespace core {
+class quaternion;
 template<class T> class vector3d {
 public:
     T X, Y, Z;
@@ -371,24 +375,94 @@ typedef char BasicExtent[sizeof(GameObjectBasic) == 64 ? 1 : -1];
 typedef char PathExtent[sizeof(Path) == 72 ? 1 : -1];
 } // namespace Structs
 
+typedef vector3df Vec3;
+class LevelObject;
+typedef void (*SceneNodeCleanup)(void*, glitch::scene::ISceneNode*, int, char*);
+
+// The 52 virtual slots follow the retail vtable.
 class LevelObject {
 public:
+    virtual void* grabSceneNode(int, void***);                        // 0
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);                           // 5
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;                         // 10
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vec3 getTargetingOffset() const;                          // 15
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();                                       // 20
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vec3 GetPosition() const;                                 // 23 (+0x5c)
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual Vec3 GetRight() const;                                    // 25
+    virtual Vec3 GetFront() const;
+    virtual void SetPosition(const Vec3&);
+    virtual void SetRotation(const Vec3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);                                // 30
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;                                 // 32 (+0x80)
+    virtual int getHealth() const;                                    // 33 (+0x84)
+    virtual bool isDead() const;
+    virtual float getSpeed() const;                                   // 35
+    virtual Vec3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual glitch::scene::ISceneNode* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);                                         // 40
+    virtual void Stop();
+    virtual void enable();                                            // 42 (+0xa8)
+    virtual void disable();                                           // 43 (+0xac)
+    virtual void init();
+    virtual void clean();                                             // 45
+    virtual int applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);                 // 50
+    virtual void playSFX(int);
+
     void Load(const Structs::GameObjectBasic&, glitch::collada::CColladaFactory*);
+
+private:
+    unsigned char unknown4[40];
 };
 
 class Transformation : public LevelObject {
 public:
     Transformation();
+    virtual void* grabSceneNode(int, void***);
+    virtual void dropSceneNode();
     virtual ~Transformation();
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vec3 GetPosition() const;
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual Vec3 GetRight() const;
+    virtual Vec3 GetFront() const;
+    virtual void SetPosition(const Vec3& value);
+    virtual void SetRotation(const Vec3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
 
 private:
-    unsigned char unknown4[72];
+    unsigned char unknown2c[32];
 };
 
 class Path : public Transformation {
 public:
     Path();
-    virtual void slot1();
     virtual ~Path();
 
     bool getWaypoint(int index, vector3df& position) const;

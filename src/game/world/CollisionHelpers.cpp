@@ -6,7 +6,7 @@
 // default constructor of their result also splits the basic block, so values computed before
 // it keep their place (classify and the circle against segment test need this).
 // getClosestPoint is folded in from the misc-2 pool worker.
-// Base2D::getType is a retail-WEAK copy that nothing here calls. It is kept_weak, emitted here as a `used` inline virtual.
+// Base2D::getType is a retail-WEAK copy that nothing here calls. Only Base2D's vtable refers to it.
 
 extern "C" float sqrtf(float);
 
@@ -113,12 +113,13 @@ inline float b2Abs(float a) { return __builtin_fabsf(a); }
 namespace CollisionHelpers {
 vector3df getClosestPoint(const line3df& line, const vector3df& point);
 
+// The common base of the shapes. Their inline constructors make this file emit its vtable.
 class Base2D {
 public:
-    virtual __attribute__((used)) int getType() { return 0; }
+    virtual int getType() { return 0; }
 };
 
-class Circle2D {
+class Circle2D : public Base2D {
 public:
     Circle2D(const b2Vec2& center, float radius) : center(center), radius(radius) {}
     virtual int getType() { return 1; }
@@ -126,7 +127,7 @@ public:
     float radius;    // +12
 };
 
-class Segment2D {
+class Segment2D : public Base2D {
 public:
     Segment2D(const b2Vec2& start, const b2Vec2& end) : start(start), end(end) {}
     virtual int getType() { return 2; }
@@ -136,7 +137,7 @@ public:
     b2Vec2 end;      // +12
 };
 
-class Capsule2D {
+class Capsule2D : public Base2D {
 public:
     // The end point is assigned as a whole in the body. The loop in canGoToPoint depends on it.
     Capsule2D(const b2Vec2& start, const b2Vec2& end, float radius) : start(start)

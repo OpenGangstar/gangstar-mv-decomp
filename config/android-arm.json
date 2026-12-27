@@ -28,1233 +28,6 @@
         }
       }
     },
-    "application-instance": {
-      "source": "src/game/app/ApplicationGetInstance.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "kind": "code"
-        }
-      },
-      "external_globals": {
-        "gApplication": {
-          "address": "0x6813bc",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_offset": "0x36c"
-          }
-        }
-      },
-      "verification_mode": "miami_application_instance_v1",
-      "context": "config/android-arm-application-instance-context.json",
-      "context_sha256": "9004050facb4adb6b7fce48eb13da8599369d66ca2704d3a84fb0c220951851f"
-    },
-    "level-object-node-pool-ids": {
-      "source": "src/game/world/LevelObjectNodePoolIDs.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11LevelObject12s_nodePoolIDE": {
-          "kind": "data",
-          "address": "0x6773f8"
-        }
-      }
-    },
-    "character-onspawn": {
-      "source": "src/game/characters/CharacterOnSpawn.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "verification_mode": "miami_character_onspawn_v1",
-      "symbols": {
-        "_ZN9Character7OnSpawnEv": {
-          "kind": "code",
-          "address": "0x31067d"
-        }
-      },
-      "external_functions": {
-        "_ZN11LevelObject7OnSpawnEv": {
-          "address": "0x29f669",
-          "size": 10,
-          "sha256": "d6fcaab1107643c215f745027d5f939fde50d5b73ff8534fc33679ca162c91b9"
-        }
-      },
-      "external_globals": {
-        "_ZN11LevelObject12s_nodePoolIDE": {
-          "address": "0x6773f8",
-          "size": 256,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_file_offset": "0x676238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "symbol_offset": "0x1c0",
-            "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
-            "load_segment": {
-              "index": 2,
-              "type": 1,
-              "offset": "0x63bbdc",
-              "address": "0x63cbdc",
-              "physical_address": "0x63cbdc",
-              "file_size": "0x44474",
-              "memory_size": "0x4a5c24",
-              "flags": 6,
-              "alignment": "0x1000",
-              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        }
-      },
-      "context": "config/android-arm-character-onspawn-context.json",
-      "context_sha256": "31bbf2d8fd2b80534ce918aa5ad2168cfd92510c57e765fc797932d22db59cbe"
-    },
-    "statistics-constructors": {
-      "source": "src/game/ui/StatisticsConstructor.cpp",
-      "flags": [
-        "-O2",
-        "-fpic",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mthumb",
-        "-march=armv5te",
-        "-mtune=xscale",
-        "-ffunction-sections",
-        "-fdata-sections"
-      ],
-      "symbols": {
-        "_ZN7Widgets10StatisticsC1Ev": {
-          "kind": "code",
-          "address": "0x360021"
-        },
-        "_ZN7Widgets10StatisticsC2Ev": {
-          "kind": "code",
-          "address": "0x360085"
-        }
-      },
-      "external_functions": {
-        "_ZN10MenuWidgetC2EPKc": {
-          "address": "0x35f4f5",
-          "size": 76,
-          "sha256": "72ba625e2a87b2d3c054a13241664c4de8dcf07974303d459391cf169ba332e0"
-        },
-        "_ZN8RenderFX4FindEPKc": {
-          "address": "0x3b1871",
-          "size": 70,
-          "sha256": "4a409a21ef950f3f135805d26cd1e196674a37ea71cd35ae1e5bca52270a93be"
-        },
-        "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
-          "address": "0x3b0a0d",
-          "size": 60,
-          "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
-        },
-        "memset": {
-          "address": "0x27e958",
-          "size": 12,
-          "plt_got": "0x673d68",
-          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
-        }
-      },
-      "external_globals": {
-        "_ZTVN7Widgets10StatisticsE": {
-          "address": "0x650d30",
-          "size": 36,
-          "sha256": "920d35727dcd7c8ada42d91d8f8c29fdda3eb8d54a2f922ff33906c8c45c2ff1",
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [
-            {
-              "offset": 8,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x35e021"
-            },
-            {
-              "offset": 12,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36229d"
-            },
-            {
-              "offset": 16,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x3621f1"
-            },
-            {
-              "offset": 20,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x362bdd"
-            },
-            {
-              "offset": 24,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x362ae5"
-            },
-            {
-              "offset": 28,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x35f04d"
-            },
-            {
-              "offset": 32,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x35eef9"
-            }
-          ]
-        }
-      },
-      "verification_mode": "miami_statistics_constructors_v1",
-      "context": "config/android-arm-statistics-constructors-context.json",
-      "context_sha256": "7637d39b04520f7c6368c74b9e0d50740fb66524e0ead4ffb7f381a2c414046f"
-    },
-    "objective-update-localization": {
-      "source": "src/game/ui/MenuWidget.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN7Widgets9Objective18UpdateLocalizationEv": {
-          "address": "0x35e865",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10MenuWidget18UpdateLocalizationEv": {
-          "address": "0x35e02d",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZN11MenuManager11getInstanceEv": {
-          "address": "0x355edd",
-          "size": 84,
-          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZNK13StringManager9getStringEi": {
-          "address": "0x366971",
-          "size": 84,
-          "sha256": "0b8693130d497f7ebbc497f35eca75a385f42dbad9f4179ba98a1087dd7189c4"
-        },
-        "_ZN8RenderFX7SetTextEPKcS1_b": {
-          "address": "0x3b19d9",
-          "size": 26,
-          "sha256": "72fad97df12f3d0683cd04b2a73b12b12afb4800912f786f8bf9695bbe857373"
-        }
-      },
-      "external_globals": {},
-      "verification_mode": "miami_objective_localization_v1",
-      "context": "config/android-arm-objective-localization-context.json",
-      "context_sha256": "2afc13960defc2892c53a62199130778066f848617cea63d1d8c6f5e0bfe5520"
-    },
-    "warmup-family": {
-      "source": "src/game/world/WarmUpFamily.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN4Item6WarmUpEv": {
-          "kind": "code",
-          "address": "0x3227f5"
-        },
-        "_ZN3NPC6WarmUpEv": {
-          "kind": "code",
-          "address": "0x326571"
-        }
-      },
-      "external_functions": {
-        "_ZN11LevelObject6WarmUpEv": {
-          "address": "0x29f665",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZN16SceneNodeManager11getInstanceEv": {
-          "address": "0x2b3929",
-          "size": 84,
-          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
-        },
-        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
-          "address": "0x2b3781",
-          "size": 148,
-          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
-        }
-      },
-      "external_globals": {
-        "_ZN11LevelObject12s_nodePoolIDE": {
-          "address": "0x6773f8",
-          "size": 256,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_file_offset": "0x676238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "symbol_offset": "0x1c0",
-            "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
-            "load_segment": {
-              "index": 2,
-              "type": 1,
-              "offset": "0x63bbdc",
-              "address": "0x63cbdc",
-              "physical_address": "0x63cbdc",
-              "file_size": "0x44474",
-              "memory_size": "0x4a5c24",
-              "flags": 6,
-              "alignment": "0x1000",
-              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        }
-      },
-      "verification_mode": "miami_warmup_family_v1",
-      "context": "config/android-arm-warmup-family-context.json",
-      "context_sha256": "6b33462dd9712b56457c74d135fbdb9dc31d1f4c11e5ac2b59229239f54ec4d0"
-    },
-    "character-free-blood-objects": {
-      "source": "src/game/characters/CharacterFreeBloodObjects.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9Character16freeBloodObjectsEv": {
-          "kind": "code",
-          "address": "0x310055"
-        }
-      },
-      "external_functions": {
-        "_ZN16SceneNodeManager11getInstanceEv": {
-          "address": "0x2b3929",
-          "size": 84,
-          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
-        },
-        "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
-          "address": "0x2b3451",
-          "size": 228,
-          "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
-        }
-      },
-      "external_globals": {
-        "_ZN9Character11b_isBloodOnE": {
-          "address": "0x67796c",
-          "size": 1,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "got_slot": "0x675e30",
-          "relocations": [],
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "section_file_offset": "0x676238",
-            "symbol_offset": "0x734",
-            "initial_file_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
-            "load_segment": {
-              "index": 2,
-              "program_header": [
-                1,
-                6536156,
-                6540252,
-                6540252,
-                279668,
-                4873252,
-                6,
-                4096
-              ],
-              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        },
-        "_ZN9Character13s_bloodpuddleE": {
-          "address": "0x677964",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "got_slot": "0x676624",
-          "relocations": [],
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "section_file_offset": "0x676238",
-            "symbol_offset": "0x72c",
-            "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
-            "load_segment": {
-              "index": 2,
-              "program_header": [
-                1,
-                6536156,
-                6540252,
-                6540252,
-                279668,
-                4873252,
-                6,
-                4096
-              ],
-              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        },
-        "_ZN9Character13s_bloodsplashE": {
-          "address": "0x677968",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "got_slot": "0x676620",
-          "relocations": [],
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "section_file_offset": "0x676238",
-            "symbol_offset": "0x730",
-            "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
-            "load_segment": {
-              "index": 2,
-              "program_header": [
-                1,
-                6536156,
-                6540252,
-                6540252,
-                279668,
-                4873252,
-                6,
-                4096
-              ],
-              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        },
-        "_ZN9Character13m_bloodSplashE": {
-          "address": "0xaa5fc4",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "got_slot": "0x675b7c",
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "runtime_values": "unasserted",
-            "section": ".bss",
-            "section_index": 16,
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "section_file_offset": null,
-            "symbol_offset": "0x424f74",
-            "initial_file_sha256": null,
-            "load_segment": {
-              "index": 2,
-              "program_header": [
-                1,
-                6536156,
-                6540252,
-                6540252,
-                279668,
-                4873252,
-                6,
-                4096
-              ],
-              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        }
-      },
-      "verification_mode": "miami_character_free_blood_v1",
-      "context": "config/android-arm-character-free-blood-context.json",
-      "context_sha256": "8be6cfbf13d11a1a88d762adfd71bac0b37a66c08b7e3c64ed30c03511260b26"
-    },
-    "hud-manager-blink": {
-      "source": "src/game/hud/CHudManagerBlink.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11CHudManager5blinkEi": {
-          "kind": "code",
-          "address": "0x2b5c05"
-        }
-      },
-      "external_functions": {
-        "_ZN10HudElement5blinkEbb": {
-          "address": "0x2ba939",
-          "size": 46,
-          "sha256": "f0dba6e29774b398ab529c75128d3503d609cec25e381dadb40352916308172a"
-        }
-      },
-      "external_globals": {},
-      "verification_mode": "miami_hud_blink_v1",
-      "context": "config/android-arm-hud-blink-context.json",
-      "context_sha256": "5f1861eb6188120c66824ec48b631c240ee962b50e60715040c664a23475e2f4"
-    },
-    "file-manager-constructors": {
-      "source": "src/game/persistence/FileManagerConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fpic",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fstack-protector"
-      ],
-      "symbols": {
-        "_ZN11FileManagerC1Eb": {
-          "kind": "code",
-          "address": "0x281cbd"
-        },
-        "_ZN11FileManagerC2Eb": {
-          "kind": "code",
-          "address": "0x281e65"
-        }
-      },
-      "external_functions": {
-        "_ZN10FileStream4LoadEPKcPi": {
-          "address": "0x369cd1",
-          "size": 148,
-          "sha256": "3d12b09a8ce1557ba4885b0d36e90635abda10bb8d57803092df2de4b4bb75ec"
-        },
-        "_ZN12BufferStreamC1EiiPv": {
-          "address": "0x3693b9",
-          "size": 88,
-          "sha256": "6ea3f36d606d1bd3c035839edd102877ba72d256e432bc6e9c69db9dc1477d7a"
-        },
-        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
-          "address": "0x36994d",
-          "size": 68,
-          "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
-        },
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN10DataStream7ReadIntEv": {
-          "address": "0x369665",
-          "size": 62,
-          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
-        },
-        "_ZN10DataStream21ReadAndAllocateStringEv": {
-          "address": "0x3698d5",
-          "size": 72,
-          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
-        },
-        "_ZN6Stream5CloseEv": {
-          "address": "0x36a061",
-          "size": 6,
-          "sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897"
-        },
-        "_ZN12BufferStream5CloseEv": {
-          "address": "0x3690c9",
-          "size": 72,
-          "sha256": "d6a862db8972ed1b1752759615b023661dbc5456f68960cd181eec6af5e08e7e"
-        },
-        "_ZN10FileStream6UnloadEPv": {
-          "address": "0x3699f1",
-          "size": 10,
-          "sha256": "f267210ba4d696aca5381c517615e906e55e46ca25697a3def58ae7d00eef151"
-        },
-        "_ZN12BufferStreamD1Ev": {
-          "address": "0x369111",
-          "size": 44,
-          "sha256": "252c11f6524b4d788714fb8e7705594fc63c96be48c178c57013e0cf9e327e23"
-        },
-        "__stack_chk_fail": {
-          "address": "0x27e850",
-          "size": 12,
-          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
-          "plt_got": "0x673d10"
-        }
-      },
-      "external_globals": {
-        "_ZTV6Stream": {
-          "address": "0x651610",
-          "size": 44,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "sha256": "2024aa398ee07d9b7aab567f67e51b72fd519b266f2d29fe6eb89dca3aaa8b0e",
-          "relocations": [
-            {
-              "offset": 8,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a011"
-            },
-            {
-              "offset": 12,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a189"
-            },
-            {
-              "offset": 16,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a061"
-            },
-            {
-              "offset": 20,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 24,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 28,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 32,
-              "type": 2,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "__cxa_pure_virtual",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 1,
-              "symbol_type": 2,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x0"
-            },
-            {
-              "offset": 36,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a09d"
-            },
-            {
-              "offset": 40,
-              "type": 23,
-              "width": 4,
-              "addend": null,
-              "section": ".rel.dyn",
-              "symbol_table": ".dynsym",
-              "symbol": "",
-              "symbol_value": "0x0",
-              "symbol_size": 0,
-              "symbol_binding": 0,
-              "symbol_type": 0,
-              "symbol_visibility": 0,
-              "symbol_undefined": true,
-              "raw_value": "0x36a13d"
-            }
-          ]
-        }
-      },
-      "verification_mode": "miami_file_manager_ctors_v1",
-      "context": "config/android-arm-file-manager-constructors-context.json",
-      "context_sha256": "677b054c3fdb8dbe35eaf1ef0dd93a0c2a638ae3c31a6077720b6b7e5cbd2e7e"
-    },
-    "achievements-localization": {
-      "source": "src/game/ui/AchievementsUpdateLocalization.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fpic",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fstack-protector"
-      ],
-      "symbols": {
-        "_ZN7Widgets12Achievements18UpdateLocalizationEv": {
-          "kind": "code",
-          "address": "0x36045d"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN11MenuManager11getInstanceEv": {
-          "address": "0x355edd",
-          "size": 84,
-          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
-        },
-        "__aeabi_idivmod": {
-          "address": "0x27ed30",
-          "size": 12,
-          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
-          "plt_got": "0x673eb0"
-        },
-        "_ZNK18AchievementManager20getAchievementFromIDEi": {
-          "address": "0x2ccbfd",
-          "size": 28,
-          "sha256": "82f2ec7454ba155c3e030cb42e17b298c52f59f276e920c87dd0069b96a5d5df"
-        },
-        "sprintf": {
-          "address": "0x27eee0",
-          "size": 12,
-          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
-          "plt_got": "0x673f40"
-        },
-        "_ZNK13StringManager9getStringEi": {
-          "address": "0x366971",
-          "size": 84,
-          "sha256": "0b8693130d497f7ebbc497f35eca75a385f42dbad9f4179ba98a1087dd7189c4"
-        },
-        "_ZN11MenuManager13setMenuFXTextEPKcS1_bb": {
-          "address": "0x354c7d",
-          "size": 40,
-          "sha256": "2746723679d224b3be05abcde3c9192eb7d1b8d3a175c44e6f6e371a36e3161b"
-        },
-        "_ZN8RenderFX10SetVisibleEPKcb": {
-          "address": "0x3b1935",
-          "size": 18,
-          "sha256": "310a5d4bcc280bde697fdb9cc0e9fc83b4dfa940f3849675d8103be6b56a215c"
-        },
-        "_ZN8RenderFX9GotoFrameEPKcS1_b": {
-          "address": "0x3b3741",
-          "size": 26,
-          "sha256": "1b7798a269a98eb7dd3d1b97e8a87e6b8ed23b2db0597948f68b8bad92013e2f"
-        },
-        "_ZN8RenderFX16InvokeASCallbackEPKcS1_PKN7gameswf8as_valueEi": {
-          "address": "0x3b4a95",
-          "size": 34,
-          "sha256": "69db602f7a717d56ab54b06a8f17c8c4c4617761ac186c0c94575f0f792204a8"
-        },
-        "__stack_chk_fail": {
-          "address": "0x27e850",
-          "size": 12,
-          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
-          "plt_got": "0x673d10"
-        }
-      },
-      "external_globals": {
-        "_ZN18AchievementManager20s_achievementManagerE": {
-          "address": "0xaa54b8",
-          "size": 4,
-          "section": ".bss",
-          "kind": "nobits",
-          "type": 1,
-          "binding": 1,
-          "visibility": 0,
-          "storage_load_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-        }
-      },
-      "verification_mode": "miami_achievements_localization_v1",
-      "context": "config/android-arm-achievements-localization-context.json",
-      "context_sha256": "fa4f0a01fd270c479fdaef544b4b10f19717e517dc781dc5d3cdce3deb424eb4"
-    },
-    "character-blood-puddle-objects": {
-      "source": "src/game/characters/CharacterBloodPuddleObjects.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9Character17removeBloodPuddleEv": {
-          "kind": "code",
-          "address": "0x30c881"
-        },
-        "_ZN9Character16loadBloodObjectsEPKcS1_": {
-          "kind": "code",
-          "address": "0x310289"
-        }
-      },
-      "external_functions": {
-        "_ZN13CLightFactory11getInstanceEv": {
-          "address": "0x285821",
-          "size": 88,
-          "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
-        },
-        "_ZN16SceneNodeManager11getInstanceEv": {
-          "address": "0x2b3929",
-          "size": 84,
-          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
-        },
-        "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
-          "address": "0x2b4259",
-          "size": 576,
-          "sha256": "a5e40aab74c1e7bbbec7c0714e4540c9dadd4c16d4b1345b68eaa55d1363751f"
-        }
-      },
-      "external_globals": {
-        "_ZN9Character11b_isBloodOnE": {
-          "address": "0x67796c",
-          "size": 1,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "got_slot": "0x675e30",
-          "relocations": [],
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "section_file_offset": "0x676238",
-            "symbol_offset": "0x734",
-            "initial_file_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
-            "load_segment": {
-              "index": 2,
-              "program_header": [
-                1,
-                6536156,
-                6540252,
-                6540252,
-                279668,
-                4873252,
-                6,
-                4096
-              ],
-              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        },
-        "_ZN9Character13s_bloodpuddleE": {
-          "address": "0x677964",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "got_slot": "0x676624",
-          "relocations": [],
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "section_file_offset": "0x676238",
-            "symbol_offset": "0x72c",
-            "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
-            "load_segment": {
-              "index": 2,
-              "program_header": [
-                1,
-                6536156,
-                6540252,
-                6540252,
-                279668,
-                4873252,
-                6,
-                4096
-              ],
-              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        },
-        "_ZN9Character13s_bloodsplashE": {
-          "address": "0x677968",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "got_slot": "0x676620",
-          "relocations": [],
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "section_file_offset": "0x676238",
-            "symbol_offset": "0x730",
-            "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
-            "load_segment": {
-              "index": 2,
-              "program_header": [
-                1,
-                6536156,
-                6540252,
-                6540252,
-                279668,
-                4873252,
-                6,
-                4096
-              ],
-              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        }
-      },
-      "verification_mode": "miami_character_blood_puddle_objects_v1",
-      "context": "config/android-arm-character-blood-puddle-context.json",
-      "context_sha256": "ad582484b7da97fd3efc83a51a81f2c87ce4d1a54994f2cea6be983945740737"
-    },
-    "character-remove-collisions": {
-      "source": "src/game/characters/CharacterCollisions.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9Character16removeCollisionsEv": {
-          "kind": "code",
-          "address": "0x310b8d"
-        }
-      },
-      "external_functions": {
-        "_ZN7b2World8RefilterEP7b2Shape": {
-          "address": "0x56c9b5",
-          "size": 24,
-          "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
-        }
-      },
-      "external_globals": {
-        "_ZN16PhysicAttributes7s_worldE": {
-          "address": "0xaa19e0",
-          "size": 4,
-          "got_slot": "0x674e34",
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "index": 16,
-            "address": "0x681050",
-            "size": 4593584,
-            "alignment": 8,
-            "load": [
-              1,
-              6536156,
-              6540252,
-              6540252,
-              279668,
-              4873252,
-              6,
-              4096
-            ]
-          },
-          "relocations": []
-        }
-      },
-      "verification_mode": "miami_character_remove_collisions_v1",
-      "context": "config/android-arm-character-remove-collisions-context.json",
-      "context_sha256": "06103a1afce7c3826d2b81f1d7e86b354e2285618ff2439ed7ef8dcf4e6afee2"
-    },
     "file-manager-names": {
       "source": "src/game/persistence/FileManagerNames.cpp",
       "flags": [
@@ -1269,209 +42,35 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-fsigned-char"
+        "-fsigned-char",
+        "-fno-ivopts"
       ],
       "symbols": {
-        "_ZN11FileManager17StringToShortNameEPci": {
-          "address": "0x28191d",
-          "kind": "code"
-        },
-        "_ZN11FileManager16StringToBaseNameEPci": {
-          "address": "0x281955",
-          "kind": "code"
-        },
-        "_ZN11FileManager28_Debug_ClearLoadedRessourcesEv": {
-          "address": "0x281979",
-          "kind": "code"
-        }
-      }
-    },
-    "setup-render-layer": {
-      "source": "src/game/rendering/SetupRenderLayer.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fno-tree-ch"
-      ],
-      "symbols": {
-        "_Z16setupRenderLayerPN6glitch5scene10ISceneNodeEi": {
+        "_ZN11FileManager21_GetFirstIdFromPrefixEPKc": {
           "kind": "code",
-          "address": "0x339a81"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1"
-    },
-    "character-deleting-destructor": {
-      "source": "src/game/characters/CharacterDeletingDestructor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CharacterD0Ev": {
-          "kind": "code",
-          "address": "0x312491"
-        },
-        "_ZThn976_N9CharacterD0Ev": {
-          "kind": "code",
-          "address": "0x31247c"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "extra_definitions": [
-        "_ZN9CharacterD1Ev",
-        "_ZN9CharacterD2Ev",
-        "_ZThn976_N9CharacterD1Ev"
-      ]
-    },
-    "slide-control-process-touch": {
-      "source": "src/game/ui/SlideControlProcessTouch.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZThn8_N12SlideControl12processTouchEl": {
-          "kind": "code",
-          "address": "0x2be22c"
-        },
-        "_ZN12SlideControl12processTouchEl": {
-          "kind": "code",
-          "address": "0x2be241"
+          "address": "0x281c15"
         }
       },
       "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN12EventManager5raiseERK6IEvent": {
-          "address": "0x370ffd",
-          "size": 110,
-          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
-        },
-        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
-          "address": "0x2836e9",
-          "size": 56,
-          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
+        "strlen": {
+          "address": "0x27e490",
           "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
+        "strncasecmp": {
+          "address": "0x27e424",
           "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
+          "sha256": "90f5be200ff45feb08094b8aa4c1e0686d43c6b4a3cae7cb50982f6977c8be5d",
+          "plt_got": "0x673bac"
         },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
+        "strncmp": {
+          "address": "0x27f09c",
           "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        }
-      },
-      "external_globals": {
-        "_ZN12EventManager14s_eventManagerE": {
-          "got_slot": "0x67408c"
-        },
-        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
-          "got_slot": "0x6740dc"
-        },
-        "_ZTV17EvUpDownStickMove": {
-          "got_slot": "0x6765c8"
-        },
-        "_ZTV20EvLeftRightStickMove": {
-          "got_slot": "0x674f4c"
+          "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
+          "plt_got": "0x673fd4"
         }
       }
-    },
-    "cash-draw2d-thunk": {
-      "source": "src/game/ui/CashDraw2dThunk.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZThn4_NK4Cash6draw2dEv": {
-          "kind": "code",
-          "address": "0x2b9df0"
-        }
-      },
-      "extra_definitions": [
-        "_ZNK4Cash6draw2dEv"
-      ]
     },
     "tu-vehicle": {
       "source": "src/game/vehicles/Vehicle.cpp",
@@ -3313,9 +1912,17 @@
         }
       },
       "extra_definitions": [
+        "_ZN7Vehicle14s_splashSoundsE",
+        "_ZN7Vehicle18s_hardImpactSoundsE",
+        "_ZN7Vehicle19s_smallImpactSoundsE",
+        "_ZN7Vehicle20s_mediumImpactSoundsE",
+        "_ZN7Vehicle9s_radioOnE",
         "_ZTV18EvVehicleDestroyed",
         "_ZTV20EvVehicleDeactivated",
-        "_ZTV7Vehicle"
+        "_ZTV7Vehicle",
+        "gFlickerIntervals",
+        "gNumPooledFire",
+        "gNumPooledSmoke"
       ],
       "local_rodata": {
         ".rodata._ZL12s_fireEffect": {
@@ -3989,7 +2596,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa76e4",
-          "size": 36,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
@@ -4011,6 +2618,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN16AnimationManager9s_animMgrE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN16AnimationManager21s_animationDescriptorE",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "s_animationSet",
+              "global"
             ]
           ]
         }
@@ -4912,6 +3537,9 @@
         }
       },
       "extra_definitions": [
+        "_ZN4Boat22s_boatHardImpactSoundsE",
+        "_ZN4Boat23s_boatSmallImpactSoundsE",
+        "_ZN4Boat24s_boatMediumImpactSoundsE",
         "_ZTV4Boat"
       ],
       "comdat_referrers": {
@@ -5754,8 +4382,18 @@
         }
       },
       "extra_definitions": [
+        "_ZN10SpawnPoint13s_carSpawnCstE",
+        "_ZN10SpawnPoint13s_civSpawnCstE",
+        "_ZN10SpawnPoint14s_boatSpawnCstE",
+        "_ZN10SpawnPoint18s_prisonerSpawnCstE",
+        "_ZN10SpawnPoint19s_parkedCarSpawnCstE",
+        "_ZN10SpawnPoint19s_roadBlockSpawnCstE",
+        "_ZN9SpawnZone14s_spawnEnabledE",
         "_ZTV10SpawnPoint",
-        "_ZTV9SpawnZone"
+        "_ZTV9SpawnZone",
+        "gMetatypeSwaps",
+        "gSpawnInfos",
+        "gUseSpawn"
       ],
       "static_initializer": {
         "address": "0x32d42d",
@@ -5766,7 +4404,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa64cc",
-          "size": 2260,
+          "size": 4564,
           "kind": "bss",
           "objects": [
             [
@@ -5907,6 +4545,24 @@
               2248,
               12,
               "gSpawnPoints",
+              "global"
+            ],
+            [
+              2260,
+              1024,
+              "s_spawnMetatypes",
+              "global"
+            ],
+            [
+              3284,
+              256,
+              "s_metatypesCount",
+              "global"
+            ],
+            [
+              3540,
+              1024,
+              "s_metatypesSpawnCst",
               "global"
             ]
           ]
@@ -7337,7 +5993,11 @@
         }
       },
       "extra_definitions": [
-        "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev"
+        "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev",
+        "gLoadMipMaps",
+        "gStreamedTextureCommitDelay",
+        "gUseAtc",
+        "s_ActiveCount"
       ],
       "library_comdats": {
         "_ZNSt6vectorIP14CStreamTextureSaIS1_EED1Ev": {
@@ -7642,7 +6302,10 @@
         "size": 28,
         "sha256": "8fd8c89dd535346edfdd3b5e78664d14cd6115ba36004a8e96f604dc3ac7c382",
         "init_array": "0x63ccf8"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV14WeaponSelector"
+      ]
     },
     "tu-anim-object": {
       "source": "src/game/characters/AnimObject.cpp",
@@ -8717,6 +7380,16 @@
         "size": 28,
         "sha256": "518a53496a9d8531c1700479d6398cdb4ea290d3c4763da938f5221819ff54f5",
         "init_array": "0x63cd90"
+      },
+      "extra_definitions": [
+        "_ZTV11SideMission",
+        "_ZTV19DeliverySideMission"
+      ],
+      "foreign_comdats": {
+        "_ZTV11SideMission": {
+          "sha256": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+          "relocations_sha256": "59193847925b6bfecd075243f243004c0704044528bf1c8b34e88cc5ec47b743"
+        }
       }
     },
     "tu-gs-blocking-tutorial": {
@@ -10808,6 +9481,10 @@
         }
       },
       "extra_definitions": [
+        "_ZN13ScriptManager10s_fadeTimeE",
+        "_ZN13ScriptManager15s_fadeIntensityE",
+        "_ZN13ScriptManager22s_useSnipingTransitionE",
+        "_ZN13ScriptManager7debugOnE",
         "_ZTV13ScriptManager",
         "_ZTVN4Data4PropE"
       ],
@@ -11483,10 +10160,14 @@
       "extra_definitions": [
         "_ZN3RctIiED0Ev",
         "_ZN3RctIiED1Ev",
+        "_ZN7ASprite10s_rendererE",
+        "_ZN7ASprite14s_global_colorE",
+        "_ZN7ASprite14s_global_scaleE",
         "_ZN7ASprite18s_global_transformE",
         "_ZTV3RctIiE",
         "_ZTV7ASprite",
-        "_ZTVN7ASprite8RendererE"
+        "_ZTVN7ASprite8RendererE",
+        "bNoScale"
       ],
       "local_rodata": {
         ".rodata.str1.4": {
@@ -13628,6 +12309,7 @@
         }
       },
       "extra_definitions": [
+        "_ZTV11SideMission",
         "_ZTV20AmbulanceSideMission"
       ],
       "tu": {
@@ -14373,6 +13055,11 @@
           "kind": "code",
           "address": "0x35e281"
         },
+        "_GLOBAL__I_.._sources_Game_Menus_MenuWidget.cpp": {
+          "kind": "code",
+          "address": "0x35e285",
+          "binding": "local"
+        },
         "_ZN7Widgets8MainMenu18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x35e2a1"
@@ -14393,6 +13080,10 @@
           "kind": "code",
           "address": "0x35e411"
         },
+        "_ZN7Widgets8Controls18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x35e431"
+        },
         "_ZN7Widgets7DemoBuy18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x35e569"
@@ -14412,6 +13103,10 @@
         "_ZN7Widgets9MapLegend18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x35e7a5"
+        },
+        "_ZN7Widgets9Objective18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x35e865"
         },
         "_ZN7Widgets4Shop7OnEventERN8RenderFX5EventE": {
           "kind": "code",
@@ -14476,6 +13171,18 @@
         "_ZN7Widgets10Statistics18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x35eef9"
+        },
+        "_ZN7Widgets10Statistics7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x35f04d"
+        },
+        "_ZN7Widgets12Achievements7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x35f1f5"
+        },
+        "_ZN7Widgets6IGMenu18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x35f3a5"
         },
         "_ZN10MenuWidgetC1EPKc": {
           "kind": "code",
@@ -14709,6 +13416,14 @@
           "kind": "code",
           "address": "0x35fff9"
         },
+        "_ZN7Widgets10StatisticsC1Ev": {
+          "kind": "code",
+          "address": "0x360021"
+        },
+        "_ZN7Widgets10StatisticsC2Ev": {
+          "kind": "code",
+          "address": "0x360085"
+        },
         "_ZN7Widgets12AchievementsC1Ev": {
           "kind": "code",
           "address": "0x3600e9"
@@ -14724,6 +13439,10 @@
         "_ZN7Widgets5AboutC2Ev": {
           "kind": "code",
           "address": "0x360255"
+        },
+        "_ZN7Widgets12Achievements11SetCategoryEi": {
+          "kind": "code",
+          "address": "0x360309"
         },
         "_ZN7Widgets4Help7SetIconEPKc": {
           "kind": "code",
@@ -14741,6 +13460,14 @@
           "kind": "code",
           "address": "0x36043d"
         },
+        "_ZN7Widgets12Achievements18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x36045d"
+        },
+        "_ZN7Widgets5About18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x360679"
+        },
         "_ZN7Widgets5About7OnEventERN8RenderFX5EventE": {
           "kind": "code",
           "address": "0x360785"
@@ -14748,6 +13475,10 @@
         "_ZN7Widgets11GameSetting7OnEventERN8RenderFX5EventE": {
           "kind": "code",
           "address": "0x360999"
+        },
+        "_ZN7Widgets8Language7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x360a89"
         },
         "_ZN7Widgets5Title7SetIconEPKc": {
           "kind": "code",
@@ -14769,6 +13500,10 @@
           "kind": "code",
           "address": "0x360fc9"
         },
+        "_ZN7Widgets8Controls7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x36109d"
+        },
         "_ZN7Widgets6Dialog7OnEventERN8RenderFX5EventE": {
           "kind": "code",
           "address": "0x3611c5"
@@ -14777,9 +13512,17 @@
           "kind": "code",
           "address": "0x361415"
         },
+        "_ZN7Widgets7Volumes18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x361449"
+        },
         "_ZN7Widgets7DemoBuy7OnEventERN8RenderFX5EventE": {
           "kind": "code",
           "address": "0x3617cd"
+        },
+        "_ZN7Widgets7Mission18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x36181d"
         },
         "_ZN7Widgets7Mission7OnEventERN8RenderFX5EventE": {
           "kind": "code",
@@ -14832,6 +13575,10 @@
         "_ZN10MenuWidget4ShowEv": {
           "kind": "code",
           "address": "0x362271"
+        },
+        "_ZN7Widgets10Statistics4ShowEv": {
+          "kind": "code",
+          "address": "0x36229d"
         },
         "_ZN7Widgets12Achievements4ShowEv": {
           "kind": "code",
@@ -14905,6 +13652,10 @@
           "kind": "code",
           "address": "0x3625a5"
         },
+        "_ZN7Widgets8Tutorial7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x3625c9"
+        },
         "_ZN7Widgets16BlockingTutorial7OnEventERN8RenderFX5EventE": {
           "kind": "code",
           "address": "0x36281d"
@@ -14953,67 +13704,14 @@
           "kind": "code",
           "address": "0x362c09"
         },
-        "_ZN7Widgets12Achievements11SetCategoryEi": {
-          "kind": "code",
-          "address": "0x360309"
-        },
-        "_ZN7Widgets10Statistics4ShowEv": {
-          "kind": "code",
-          "address": "0x36229d"
-        },
-        "_ZN7Widgets12Achievements7OnEventERN8RenderFX5EventE": {
-          "kind": "code",
-          "address": "0x35f1f5"
-        },
-        "_ZN7Widgets5About18UpdateLocalizationEv": {
-          "kind": "code",
-          "address": "0x360679"
-        },
-        "_ZN7Widgets10Statistics7OnEventERN8RenderFX5EventE": {
-          "kind": "code",
-          "address": "0x35f04d"
-        },
-        "_ZN7Widgets7Volumes18UpdateLocalizationEv": {
-          "kind": "code",
-          "address": "0x361449"
-        },
-        "_ZN7Widgets8Controls18UpdateLocalizationEv": {
-          "kind": "code",
-          "address": "0x35e431"
-        },
-        "_GLOBAL__I_.._sources_Game_Menus_MenuWidget.cpp": {
-          "kind": "code",
-          "address": "0x35e285",
-          "binding": "local"
-        },
-        "_ZN7Widgets6IGMenu18UpdateLocalizationEv": {
-          "kind": "code",
-          "address": "0x35f3a5"
-        },
-        "_ZN7Widgets7Mission18UpdateLocalizationEv": {
-          "kind": "code",
-          "address": "0x36181d"
-        },
-        "_ZN7Widgets8Language7OnEventERN8RenderFX5EventE": {
-          "kind": "code",
-          "address": "0x360a89"
-        },
-        "_ZN7Widgets8Controls7OnEventERN8RenderFX5EventE": {
-          "kind": "code",
-          "address": "0x36109d"
-        },
-        "_ZN7Widgets8Tutorial7OnEventERN8RenderFX5EventE": {
-          "kind": "code",
-          "address": "0x3625c9"
-        },
-        "_ZN7Widgets7Volumes7OnEventERN8RenderFX5EventE": {
-          "kind": "code",
-          "address": "0x362c51"
-        },
         "_ZN12SoundManager4playEibib.clone.0": {
           "kind": "code",
           "address": "0x362c25",
           "binding": "local"
+        },
+        "_ZN7Widgets7Volumes7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x362c51"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -15561,6 +14259,17 @@
           "address": "0x354969",
           "size": 6,
           "sha256": "69f720c4d906e635a4d911878d41001303ba20026dddf12fa19891eb573661e7"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        },
+        "_ZN8RenderFX16InvokeASCallbackEPKcS1_PKN7gameswf8as_valueEi": {
+          "address": "0x3b4a95",
+          "size": 34,
+          "sha256": "69db602f7a717d56ab54b06a8f17c8c4c4617761ac186c0c94575f0f792204a8"
         }
       },
       "external_globals": {
@@ -15692,9 +14401,15 @@
         },
         "_ZN7Widgets8Controls17s_choiceThrottlesE": {
           "got_slot": "0x676050"
+        },
+        "_ZTVN7Widgets10StatisticsE": {
+          "got_slot": "0x674dec"
         }
       },
       "extra_definitions": [
+        "_ZN7Widgets7Volumes10s_playlistE",
+        "_ZN7Widgets8Controls17s_choiceSteeringsE",
+        "_ZN7Widgets8Controls17s_choiceThrottlesE",
         "_ZTV10MenuWidget",
         "_ZTVN7Widgets10ContentBoxE",
         "_ZTVN7Widgets10CorruptionE",
@@ -16760,6 +15475,66 @@
           "address": "0x5c3fa0",
           "size": 44,
           "sha256": "22fe3e76a763a9438f6b7b9575d74a4249fd56b0c3906237f2fba03aa2095d61"
+        },
+        ".rodata._ZL17objectiveTextPath": {
+          "address": "0x5c3e00",
+          "size": 24,
+          "sha256": "7f1e3af8fabbe71d15b14672a732f03fc883b284be56576bf92dc22eb584d6d5"
+        },
+        ".rodata._ZL19objectiveButtonText": {
+          "address": "0x5c3e18",
+          "size": 36,
+          "sha256": "392b166813d72b07b10548c2403736684f7506e0aea2fef4700c7fa419cdbac6"
+        },
+        ".rodata._ZL20widgetStatisticsName": {
+          "address": "0x5c4164",
+          "size": 20,
+          "sha256": "23e4cce1c4366c3816100354cd3df2dd06bfd0fae03f917bafc0c264d03b5c35"
+        },
+        ".rodata._ZL25widgetStatisticsAnimation": {
+          "address": "0x5c4178",
+          "size": 24,
+          "sha256": "da5a5d2ce443aacc0bb6c4c3ebbb480f595bcf9c9368f89a1ce26185a31a189b"
+        },
+        ".rodata._ZL21achievementsTitlePath": {
+          "address": "0x5c4240",
+          "size": 60,
+          "sha256": "82b89d757c7b2472666b0aca3402a08b68d8197493b4484a68a737ad4734a178"
+        },
+        ".rodata._ZL27achievementsDescriptionPath": {
+          "address": "0x5c427c",
+          "size": 68,
+          "sha256": "c957d5b402e74466c4810c0e032b4518b3db0bb8bcf1f09fdf03be6526b190a9"
+        },
+        ".rodata._ZL27achievementsCompletedFormat": {
+          "address": "0x5c42c0",
+          "size": 32,
+          "sha256": "e0bd5b257fa4465c950e512ad86f8f72986a2e0c3ca01548a7b0bdabf3d74952"
+        },
+        ".rodata._ZL20achievementsIconPath": {
+          "address": "0x5c42e0",
+          "size": 56,
+          "sha256": "d195893708da7a2da30c307980be42b4f0b98c85e5aadd55b3c1b6b3cc458d60"
+        },
+        ".rodata._ZL23achievementsLockedFrame": {
+          "address": "0x5c4318",
+          "size": 8,
+          "sha256": "9cf580f1def3b6cff1f4739b478eeed6a47c476e15b020995a951cf0bea06784"
+        },
+        ".rodata._ZL25achievementsUnlockedFrame": {
+          "address": "0x5c4320",
+          "size": 8,
+          "sha256": "dea950547bf6df64fe0de2fdea31b2147682f1b1c5ccc252b0da69ddffe9491f"
+        },
+        ".rodata._ZL21achievementsEntryPath": {
+          "address": "0x5c4328",
+          "size": 52,
+          "sha256": "108d816954ef32cc9b2d4b05786bce57fe2476734c75c79d338b1ff454b289c8"
+        },
+        ".rodata._ZL20updateLayoutCallback": {
+          "address": "0x5c435c",
+          "size": 16,
+          "sha256": "08b6d60316e0f57bad4e30c116b8fc70d6326c1d4a3b4e50004274f7868857ff"
         }
       },
       "tu": {
@@ -17197,7 +15972,10 @@
         "size": 28,
         "sha256": "6cc2b80026c7294ded85f495a2bf815e16c5ca20d4043b4fa46484e2b3940201",
         "init_array": "0x63ce48"
-      }
+      },
+      "extra_definitions": [
+        "_ZN13CameraManager10s_instanceE"
+      ]
     },
     "tu-day-time": {
       "source": "src/game/world/DayTime.cpp",
@@ -17726,8 +16504,25 @@
       "extra_definitions": [
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
+        "_ZN7DayTime13SecondsPerDayE",
+        "_ZN7DayTime4NoonE",
+        "_ZN7DayTime5OneMsE",
+        "_ZN7DayTime6OneDayE",
+        "_ZN7DayTime6OneMinE",
+        "_ZN7DayTime6OneSecE",
+        "_ZN7DayTime7OneHourE",
+        "_ZN7DayTime8MidnightE",
+        "_ZN7DayTime9StartTimeE",
         "_ZTV10IUpdatable",
-        "_ZTV7DayTime"
+        "_ZTV7DayTime",
+        "gDayStateInfos",
+        "gDefaultAmbientLightName",
+        "gNeonTransition",
+        "gStartHidingNeonTime",
+        "gStartShowingNeonTime",
+        "g_ambMult",
+        "g_diffMult",
+        "g_globalMult"
       ],
       "foreign_comdats": {
         "_ZN10IUpdatableD0Ev": {
@@ -17752,8 +16547,8 @@
         },
         ".rodata.str1.4": {
           "address": "0x5bd80c",
-          "size": 72,
-          "sha256": "79988751e695e9c2a0a3d14704ded48e71b1ecf8affae535ec897538c8b732bc"
+          "size": 112,
+          "sha256": "822d92f78794c41e2c67e301144aaead3f611aadc1cf3e10f4159bc18f2e0edd"
         },
         ".rodata": {
           "address": "0x5bd6fc",
@@ -17794,7 +16589,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5fe0",
-          "size": 368,
+          "size": 408,
           "kind": "bss",
           "objects": [
             [
@@ -17869,6 +16664,48 @@
               72,
               296,
               "_ZN7DayTime9s_dayTimeE",
+              "global"
+            ],
+            [
+              368,
+              1,
+              "gDisableRetroEffect",
+              "global"
+            ],
+            [
+              372,
+              4,
+              "gNeonTweaks",
+              "global"
+            ],
+            [
+              376,
+              4,
+              "g_dayTweak",
+              "global"
+            ],
+            [
+              380,
+              16,
+              "g_tweaks",
+              "global"
+            ],
+            [
+              396,
+              4,
+              "g_dayTweak2",
+              "global"
+            ],
+            [
+              400,
+              4,
+              "gPatternLength",
+              "global"
+            ],
+            [
+              404,
+              4,
+              "gPattern",
               "global"
             ]
           ]
@@ -18551,13 +17388,14 @@
         }
       },
       "extra_definitions": [
-        "_ZTV11RetroEffect"
+        "_ZTV11RetroEffect",
+        "gRetroEffectTexName"
       ],
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5b9b78",
-          "size": 32,
-          "sha256": "6f5e1a5625959e27c02a9d9de4f04068d910fda298df9e7769066c44d5392e10"
+          "size": 48,
+          "sha256": "b2ad98e0e2f6172ed23057a7c1a9a73a0c28e3da4bff96ba625664d6788b7710"
         }
       },
       "tu": {
@@ -19601,6 +18439,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN6Camera12s_physicAttrE",
         "_ZTV6Camera"
       ],
       "comdat_referrers": {
@@ -20958,6 +19797,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN4Moto18s_motoImpactSoundsE",
         "_ZTV4Moto"
       ],
       "comdat_referrers": {
@@ -20986,7 +19826,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa7ba0",
-          "size": 372,
+          "size": 376,
           "kind": "bss",
           "objects": [
             [
@@ -21048,6 +19888,12 @@
               204,
               168,
               "_ZN8gameloft7vehicle13gear_profilesL8profilesE"
+            ],
+            [
+              372,
+              1,
+              "_ZN4Moto14s_motoTutorialE",
+              "global"
             ]
           ]
         }
@@ -21319,7 +20165,10 @@
           "size": 152,
           "sha256": "0c20a20cce0be6d38a5c18dc36b3964720df726c036c7d1bfcfadb6bfd0e1977"
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZN19CharacterSFXManager10s_instanceE"
+      ]
     },
     "tu-screen": {
       "source": "src/game/hud/Screen.cpp",
@@ -21738,7 +20587,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing",
         "-fsigned-char",
-        "-fno-ivopts"
+        "-fstack-protector"
       ],
       "symbols": {
         "_ZN11FileManager15_GetNumMappingsEv": {
@@ -21761,9 +20610,21 @@
           "kind": "code",
           "address": "0x281911"
         },
+        "_ZN11FileManager17StringToShortNameEPci": {
+          "kind": "code",
+          "address": "0x28191d"
+        },
+        "_ZN11FileManager16StringToBaseNameEPci": {
+          "kind": "code",
+          "address": "0x281955"
+        },
+        "_ZN11FileManager28_Debug_ClearLoadedRessourcesEv": {
+          "kind": "code",
+          "address": "0x281979"
+        },
         "_ZN11FileManager31_Debug_GetLoadedRessourcesCountEv": {
-          "address": "0x28199d",
-          "kind": "code"
+          "kind": "code",
+          "address": "0x28199d"
         },
         "_ZN11FileManager26_Debug_GetLoadedRessourcesEPi": {
           "kind": "code",
@@ -21810,13 +20671,13 @@
           "kind": "code",
           "address": "0x281bf9"
         },
-        "_ZN11FileManager21_GetFirstIdFromPrefixEPKc": {
-          "kind": "code",
-          "address": "0x281c15"
-        },
         "_ZN11FileManager6_GetIdEPKc": {
           "kind": "code",
           "address": "0x281c71"
+        },
+        "_ZN11FileManagerC1Eb": {
+          "kind": "code",
+          "address": "0x281cbd"
         },
         "_ZN11FileManager14InitArgMappingEv": {
           "kind": "code",
@@ -21825,6 +20686,10 @@
         "_ZN11FileManager4InitEv": {
           "kind": "code",
           "address": "0x281e35"
+        },
+        "_ZN11FileManagerC2Eb": {
+          "kind": "code",
+          "address": "0x281e65"
         },
         "_ZN11FileManagerD2Ev": {
           "kind": "code",
@@ -21850,6 +20715,21 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+          "address": "0x36994d",
+          "size": 68,
+          "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+        },
         "_ZN10FileStream4LoadEPKcPi": {
           "address": "0x369cd1",
           "size": 148,
@@ -21860,20 +20740,25 @@
           "size": 10,
           "sha256": "f267210ba4d696aca5381c517615e906e55e46ca25697a3def58ae7d00eef151"
         },
-        "_ZN11FileManager16StringToBaseNameEPci": {
-          "address": "0x281955",
-          "size": 34,
-          "sha256": "a8b7ef4d4b7fa955e6404a557bf8f3166ed50108c7e6ece3ec78eae0ff1b1b13"
+        "_ZN12BufferStream5CloseEv": {
+          "address": "0x3690c9",
+          "size": 72,
+          "sha256": "d6a862db8972ed1b1752759615b023661dbc5456f68960cd181eec6af5e08e7e"
         },
-        "_ZN11FileManager17StringToShortNameEPci": {
-          "address": "0x28191d",
-          "size": 56,
-          "sha256": "22ca499ec0b5bb077ce8b9d47df3f5a724ef11be0cc4f9b7d5ba18e58d98c6d3"
+        "_ZN12BufferStreamC1EiiPv": {
+          "address": "0x3693b9",
+          "size": 88,
+          "sha256": "6ea3f36d606d1bd3c035839edd102877ba72d256e432bc6e9c69db9dc1477d7a"
         },
-        "_ZN11FileManagerC1Eb": {
-          "address": "0x281cbd",
-          "size": 328,
-          "sha256": "081798ac598b1a8a31742b35441daebf09ea3754ff3e203d7f7d1ce44c55cc9d"
+        "_ZN12BufferStreamD1Ev": {
+          "address": "0x369111",
+          "size": 44,
+          "sha256": "252c11f6524b4d788714fb8e7705594fc63c96be48c178c57013e0cf9e327e23"
+        },
+        "_ZN6Stream5CloseEv": {
+          "address": "0x36a061",
+          "size": 6,
+          "sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -21884,6 +20769,12 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
         },
         "strcasecmp": {
           "address": "0x27ebd4",
@@ -21920,24 +20811,24 @@
           "size": 12,
           "sha256": "90f5be200ff45feb08094b8aa4c1e0686d43c6b4a3cae7cb50982f6977c8be5d",
           "plt_got": "0x673bac"
-        },
-        "strncmp": {
-          "address": "0x27f09c",
-          "size": 12,
-          "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
-          "plt_got": "0x673fd4"
         }
       },
       "external_globals": {
         "_ZN11FileManager5s_mgrE": {
           "got_slot": "0x676488"
+        },
+        "_ZTV6Stream": {
+          "got_slot": "0x675ed0"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5b7318",
-          "size": 64,
-          "sha256": "b9900f504ed3fcecfe444a38514457a691ca59b8c95b6ba68d9d4ddc9cc19831"
+          "address": "0x5b730c",
+          "size": 76,
+          "sha256": "8797d42e535b8ae949477d6f3d77969b8c92649e1a8c7064c559d1b80afe63c7"
         }
       },
       "local_data": {
@@ -21959,7 +20850,10 @@
         "size": 28,
         "sha256": "aa413c821ae02405508437ec541ca43864304a7a9fac82f17034372673468a59",
         "init_array": "0x63cbf8"
-      }
+      },
+      "extra_definitions": [
+        "_ZN11FileManager5s_mgrE"
+      ]
     },
     "tu-mission": {
       "source": "src/game/missions/Mission.cpp",
@@ -23645,17 +22539,6 @@
           "got_slot": "0x675ab4"
         }
       },
-      "discarded_definitions": [
-        "_ZN24CustomBillboardSceneNodeD2Ev"
-      ],
-      "kept_weak": [
-        "_ZN24CustomBillboardSceneNodeD0Ev",
-        "_ZN24CustomBillboardSceneNodeD1Ev",
-        "_ZTv0_n12_N24CustomBillboardSceneNodeD0Ev",
-        "_ZTv0_n12_N24CustomBillboardSceneNodeD1Ev",
-        "_ZTv0_n24_N24CustomBillboardSceneNodeD0Ev",
-        "_ZTv0_n24_N24CustomBillboardSceneNodeD1Ev"
-      ],
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0xaa56f8",
@@ -23675,7 +22558,50 @@
         "size": 28,
         "sha256": "b35e15da0154f38e2600be10371ca92ee71d01b7fdd5112692ac81787a96c959",
         "init_array": "0x63cd6c"
-      }
+      },
+      "extra_definitions": [
+        "_ZTC24CustomBillboardSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene10ISceneNodeE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene15CEmptySceneNodeE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada10CSceneNodeE",
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada14CRootSceneNodeE",
+        "_ZTT24CustomBillboardSceneNode",
+        "_ZTV24CustomBillboardSceneNode"
+      ],
+      "comdat_referrers": {
+        "_ZTC24CustomBillboardSceneNode0_N6glitch2io26IAttributeExchangingObjectE": {
+          "sha256": "f82c914d43d021c38ffd93efe43bf80ce1048c5f791ab1bc4bf5164377b7f4ed",
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene10ISceneNodeE": {
+          "sha256": "151dcfc85cdae23513651857a3a1641c3f50f3c388b8b381fce7fbed3aaa2837",
+          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch5scene15CEmptySceneNodeE": {
+          "sha256": "83bcee9529099c5a06acfb9ced3b3cfbbb1d74ee20045788a2e4e8beb7fcf393",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada10CSceneNodeE": {
+          "sha256": "959c41764f496ce3875ba4eff816738bae1aef38db57c69614daf02a936933cd",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        },
+        "_ZTC24CustomBillboardSceneNode0_N6glitch7collada14CRootSceneNodeE": {
+          "sha256": "ef7c37ca5d2447f879f86908422f120a6b5df4959dc4237f1c4f57170d897984",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        },
+        "_ZTT24CustomBillboardSceneNode": {
+          "sha256": "7d655adb50e30fd45e2cda90f97395f2768108df01e87242deb5b221a6d60a9b",
+          "relocations_sha256": "89d6a0ec7ef114c877dc3ad5edecbe3bb01605c7d400e0bc1bb437e73806bb89"
+        },
+        "_ZTV24CustomBillboardSceneNode": {
+          "sha256": "62ed3c5502913290ac2c387b25dc15bfc25a07b7a05f63662291e4fdaad10882",
+          "relocations_sha256": "f9183f38e970dea288cbe8078e239cb010cb5dac7116bd52a6ff5345d7c7c23a"
+        }
+      },
+      "kept_weak": [
+        "_ZTv0_n24_N24CustomBillboardSceneNodeD0Ev",
+        "_ZTv0_n24_N24CustomBillboardSceneNodeD1Ev"
+      ]
     },
     "tu-weapon": {
       "source": "src/game/combat/Weapon.cpp",
@@ -24489,7 +23415,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5290",
-          "size": 36,
+          "size": 40,
           "kind": "bss",
           "objects": [
             [
@@ -24511,6 +23437,12 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN6Weapon18s_loadGatlingFlashE",
+              "global"
             ]
           ]
         }
@@ -25972,7 +24904,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa54bc",
-          "size": 36,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
@@ -25994,6 +24926,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN12StoryManager10s_instanceE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN12StoryManager11s_raceTimerE",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "_ZN12StoryManager17s_raceTimeSecondsE",
+              "global"
             ]
           ]
         }
@@ -26009,7 +24959,10 @@
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZN12StoryManager12s_bribeTimerE"
+      ]
     },
     "tu-ccustom-irr-factory": {
       "source": "src/game/rendering/CCustomIrrFactory.cpp",
@@ -26285,6 +25238,8 @@
         }
       },
       "extra_definitions": [
+        "_ZN17CCustomResFactory4tempE",
+        "_ZN17CCustomResFactory6bufferE",
         "_ZTV16CCustomIrrFactor",
         "_ZTV17CCustomResFactory",
         "customFactory"
@@ -27361,7 +26316,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaab9e8",
-          "size": 84,
+          "size": 92,
           "kind": "bss",
           "objects": [
             [
@@ -27468,6 +26423,18 @@
               80,
               4,
               "mMethodVZRestoreNetworkState"
+            ],
+            [
+              84,
+              4,
+              "g_appAlive",
+              "global"
+            ],
+            [
+              88,
+              4,
+              "mEnv",
+              "global"
             ]
           ]
         },
@@ -27489,7 +26456,11 @@
           ],
           "sha256": "d7240ed077529f58349639b5d8ed38cc2eeefb027bebb50e225290a6866a3d84"
         }
-      }
+      },
+      "extra_definitions": [
+        "mIsDemo",
+        "width_screen"
+      ]
     },
     "tu-virtual-button": {
       "source": "src/game/ui/VirtualButton.cpp",
@@ -28177,7 +27148,10 @@
         "size": 28,
         "sha256": "5686b9a92f37a02a9a8b14ab60a9969009d69bc6a4ab4e93e3cbcb68380bf0c5",
         "init_array": "0x63ceb4"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV20AccelerometerAndroid"
+      ]
     },
     "tu-world": {
       "source": "src/game/world/World.cpp",
@@ -28684,7 +27658,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5834",
-          "size": 36,
+          "size": 60,
           "kind": "bss",
           "objects": [
             [
@@ -28706,6 +27680,42 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN18SideMissionManager22s_ambulanceSideMissionE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN18SideMissionManager21s_deliverySideMissionE",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "_ZN18SideMissionManager17s_taxiSideMissionE",
+              "global"
+            ],
+            [
+              48,
+              4,
+              "_ZN18SideMissionManager16s_currentMissionE",
+              "global"
+            ],
+            [
+              52,
+              4,
+              "_ZN18SideMissionManager6s_stepE",
+              "global"
+            ],
+            [
+              56,
+              4,
+              "_ZN18SideMissionManager18s_nextMissionTimerE",
+              "global"
             ]
           ]
         }
@@ -28782,7 +27792,10 @@
         "size": 28,
         "sha256": "75cad4129a3ab2085fdd00c5fcf962d99c50f3da9ce8f46acca7f49b6871c683",
         "init_array": "0x63cc04"
-      }
+      },
+      "extra_definitions": [
+        "_ZN4Logs12s_newSessionE"
+      ]
     },
     "tu-physic-attributes": {
       "source": "src/game/world/PhysicAttributes.cpp",
@@ -30213,6 +29226,13 @@
         }
       },
       "extra_definitions": [
+        "_ZN16PhysicAttributes18MATERIAL_TYPE_PARKE",
+        "_ZN16PhysicAttributes19MATERIAL_TYPE_CLIFFE",
+        "_ZN16PhysicAttributes19MATERIAL_TYPE_WATERE",
+        "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE",
+        "_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE",
+        "_ZN16PhysicAttributes26MATERIAL_TYPE_INTERSECTIONE",
+        "_ZN16PhysicAttributes27MATERIAL_TYPE_BUILDING_BASEE",
         "_ZTV13ContactFilter",
         "_ZTV15ContactListener",
         "_ZTV19DestructionListener"
@@ -30550,6 +29570,8 @@
       "extra_definitions": [
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
+        "_ZN15TouchScreenBase14CLEAN_UP_DELAYE",
+        "_ZN15TouchScreenBase17s_touchScreenBaseE",
         "_ZTV10IUpdatable",
         "_ZTV14TouchScreenGlf",
         "_ZTV15TouchScreenBase",
@@ -31818,9 +30840,119 @@
           "address": "0x5c4e08",
           "size": 8,
           "sha256": "ee4f703e7714cab02376975fdeedc5edbe4065e3f1cf1f4d8f48c986ae0eb592"
+        },
+        ".rodata._ZL16kLanguageEnglish": {
+          "address": "0x5c4d7c",
+          "size": 8,
+          "sha256": "6dd1865556942c575550269c15b9dafeb4e12586da50e08b8aa679cc95d98330"
+        },
+        ".rodata._ZL15kLanguageFrench": {
+          "address": "0x5c4d84",
+          "size": 8,
+          "sha256": "ec95bcfe1277993b6b64ce491c903c66c6297233c230446f7ebd0d12bf7b7e2c"
+        },
+        ".rodata._ZL15kLanguageGerman": {
+          "address": "0x5c4d8c",
+          "size": 8,
+          "sha256": "46a3c505c6605b92bc85e5e8b88d097aaf4447db715b4f9ba1fe3b0da3405f96"
+        },
+        ".rodata._ZL16kLanguageSpanish": {
+          "address": "0x5c4d94",
+          "size": 8,
+          "sha256": "0bdeea7419964fadf2796dcf18c6889b0de4feeb6d5ac8d219e7b3034cf61575"
+        },
+        ".rodata._ZL16kLanguageItalian": {
+          "address": "0x5c4d9c",
+          "size": 8,
+          "sha256": "7690da06cd1031223c880d33df0ae93546f633d0a4cfdbd2aed331bdbff7b2a7"
+        },
+        ".rodata._ZL17kLanguageJapanese": {
+          "address": "0x5c4da4",
+          "size": 12,
+          "sha256": "09ce845dc73c79a14a90a9ea3f34021a3a23a4687ddce2aec9f1823e43e35844"
+        },
+        ".rodata._ZL15kLanguageKorean": {
+          "address": "0x5c4db0",
+          "size": 8,
+          "sha256": "e0628333e944ebb8d9f5b7f1ed924473594da05a61877a68f54ade23f98d058f"
+        },
+        ".rodata._ZL16kLanguageChinese": {
+          "address": "0x5c4db8",
+          "size": 8,
+          "sha256": "b1174ef36d98e6e85ceb487fd9849939d408d8093cfeb705d1e8a040b554abbf"
+        },
+        ".rodata._ZL11kSheetAbout": {
+          "address": "0x5c4dc0",
+          "size": 8,
+          "sha256": "f33c9e2df76893a80844a1678ea3b48c5506ea2377c80ff730f43e187d94f7a1"
+        },
+        ".rodata._ZL10kSheetMenu": {
+          "address": "0x5c34d0",
+          "size": 8,
+          "sha256": "a67044261ba75c41dac968c63b5aa8cbb786af435a243f1da6ed2dad7f7d97ad",
+          "merged_foreign": true
+        },
+        ".rodata._ZL13kSheetMtfInfo": {
+          "address": "0x5c4dc8",
+          "size": 12,
+          "sha256": "f93d054299db17699cf587e9ca0b5933d0ca7d48029fffe84f36fe26e7944af8"
+        },
+        ".rodata._ZL12kSheetGlobal": {
+          "address": "0x5c3598",
+          "size": 8,
+          "sha256": "5d194c74878a5960908506b3f672f21336aefeccf5514dfc3238c6ec48cd94b1",
+          "merged_foreign": true
+        },
+        ".rodata._ZL9kSheetCh2": {
+          "address": "0x5c4dd4",
+          "size": 4,
+          "sha256": "860362add776e6209c5c11f84730a2e7bbb3aff2ad60db37fbf98d0afb707976"
+        },
+        ".rodata._ZL9kSheetCh1": {
+          "address": "0x5c4dd8",
+          "size": 4,
+          "sha256": "f93ff1ba6f57c87f62aa74b00ebd77a060bd96aaa5b3cf855a0bab24b03900cd"
+        },
+        ".rodata._ZL10kSheetInit": {
+          "address": "0x5c34c0",
+          "size": 8,
+          "sha256": "eb63923b2f9b0f381cdea52a29e8397878babec2d68028244abb179121324a23",
+          "merged_foreign": true
+        },
+        ".rodata._ZL9kSheetCh3": {
+          "address": "0x5c4ddc",
+          "size": 4,
+          "sha256": "189a2ca67993100f8a0b5761d4b0850d12ff80d0c2cfb2d9d914748a2d822b7c"
+        },
+        ".rodata._ZL9kSheetCh4": {
+          "address": "0x5c4de0",
+          "size": 4,
+          "sha256": "51f4d5f94d2f6aa0e602d2dacdec8141fc98fb23f7ce46a8cef262fb67d9a7ef"
+        },
+        ".rodata._ZL9kSheetCh5": {
+          "address": "0x5c4de4",
+          "size": 4,
+          "sha256": "6404536f0a3a28864c529db240fba5aaa24852a69a6189f6da27412cd515f9cd"
+        },
+        ".rodata._ZL9kSheetChx": {
+          "address": "0x5c4de8",
+          "size": 4,
+          "sha256": "b19fc2b58ff1a074dfdf5d833d2e2e695f983f0639c901940bb7a855cbe5abf1"
+        },
+        ".rodata._ZL11kSheetTunes": {
+          "address": "0x5c4dec",
+          "size": 8,
+          "sha256": "e4a733440d936d866cae25ea5904c64576cbf1cabb699082efffcd03658f0d34"
+        },
+        ".rodata._ZL9kSheetChr": {
+          "address": "0x5c4df4",
+          "size": 4,
+          "sha256": "b8add403ebdcef3be2931da29386f12928c08495c98cc28fd85e62fe0511046c"
         }
       },
       "extra_definitions": [
+        "_ZN13StringManager6SHEETSE",
+        "_ZN13StringManager9LANGUAGESE",
         "_ZTV13StringManager"
       ],
       "comdat_referrers": {
@@ -32159,7 +31291,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV10DataStream"
+        "_ZTV10DataStream",
+        "gEmptyChar"
       ],
       "comdat_referrers": {
         "_ZTV10DataStream": {
@@ -33192,7 +32325,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -33513,6 +32646,134 @@
           "size": 20,
           "sha256": "4e901a957132c4cda0e794bc43ad172b0385c5332d9b145af7433cefcab16af2",
           "merged_foreign": true
+        }
+      },
+      "extra_definitions": [
+        "g_InterruptState",
+        "g_SuspendMainLoop",
+        "g_bIntroVideoPlaying"
+      ],
+      "local_data": {
+        ".bss": {
+          "address": "0xaab0b0",
+          "size": 2360,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "m_bOpenIGM",
+              "global"
+            ],
+            [
+              4,
+              4,
+              "m_bOGLLostContext",
+              "global"
+            ],
+            [
+              8,
+              4,
+              "m_bGamePause",
+              "global"
+            ],
+            [
+              12,
+              1024,
+              "g_appPath",
+              "global"
+            ],
+            [
+              1036,
+              1024,
+              "g_fullPath",
+              "global"
+            ],
+            [
+              2060,
+              255,
+              "g_savePath",
+              "global"
+            ],
+            [
+              2315,
+              1,
+              "g_toOpenIGM",
+              "global"
+            ],
+            [
+              2316,
+              4,
+              "g_xcoord",
+              "global"
+            ],
+            [
+              2320,
+              4,
+              "g_ycoord",
+              "global"
+            ],
+            [
+              2324,
+              1,
+              "ExitInitialised",
+              "global"
+            ],
+            [
+              2325,
+              1,
+              "g_recvSysTouchEvent",
+              "global"
+            ],
+            [
+              2328,
+              4,
+              "m_timerForResume",
+              "global"
+            ],
+            [
+              2332,
+              4,
+              "mTimeCallbackFinished",
+              "global"
+            ],
+            [
+              2336,
+              1,
+              "mouseLButtHeld",
+              "global"
+            ],
+            [
+              2340,
+              4,
+              "mAccelerometerX",
+              "global"
+            ],
+            [
+              2344,
+              4,
+              "mAccelerometerY",
+              "global"
+            ],
+            [
+              2348,
+              4,
+              "mAccelerometerZ",
+              "global"
+            ],
+            [
+              2352,
+              4,
+              "ResumeCount",
+              "global"
+            ],
+            [
+              2356,
+              1,
+              "KepPressed",
+              "global"
+            ]
+          ]
         }
       }
     },
@@ -34290,7 +33551,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5224",
-          "size": 36,
+          "size": 72,
           "kind": "bss",
           "objects": [
             [
@@ -34312,6 +33573,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              24,
+              "_ZN9Explosion11s_explosionE",
+              "global"
+            ],
+            [
+              60,
+              8,
+              "_ZN9Explosion14s_curExplosionE",
+              "global"
+            ],
+            [
+              68,
+              4,
+              "_ZN9Explosion18s_cameraShakeTimerE",
+              "global"
             ]
           ]
         }
@@ -34444,7 +33723,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV13GSMoviePlayer"
+        "_ZTV13GSMoviePlayer",
+        "m_timerWarning"
       ],
       "comdat_referrers": {
         "_ZTV13GSMoviePlayer": {
@@ -35990,7 +35270,10 @@
             ]
           ]
         }
-      }
+      },
+      "extra_definitions": [
+        "gTrackMem"
+      ]
     },
     "tu-jni-glresloader": {
       "source": "src/game/app/jni_GLResLoader.c",
@@ -37765,6 +37048,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN8RenderFX17s_default_contextE",
         "_ZTV6MenuFX",
         "_ZTV8RenderFX",
         "_ZTVN8RenderFX13EventListenerE"
@@ -38989,9 +38273,7 @@
         }
       },
       "kept_weak": [
-        "_ZN12MetroManager9MetroPathC1ERKS0_",
-        "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_",
-        "_ZNK5Metro7getBodyEv"
+        "_ZN12MetroManager9MetroPathC1ERKS0_"
       ],
       "tu": {
         "name": "Metro.cpp",
@@ -39030,9 +38312,15 @@
         }
       },
       "extra_definitions": [
-        "_ZTVN4Data9MetroPathE"
+        "_ZTV5Metro",
+        "_ZTVN4Data9MetroPathE",
+        "g_useMetro"
       ],
       "comdat_referrers": {
+        "_ZTV5Metro": {
+          "relocations_sha256": "9786745d107d121dcfef1310d9555de4e3242b16277ce6505b0edb350ba6b51e",
+          "sha256": "d6a8a8927ed1e020671a87ac1419b8ffdb9bfcefe73636ff693b66e13e797eb2"
+        },
         "_ZTVN4Data9MetroPathE": {
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
           "sha256": "5d636cd0073bba2691f4434ef7d504e47249bace59599f14e7618dd5cf145029"
@@ -39047,7 +38335,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa63f0",
-          "size": 36,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -39069,6 +38357,18 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "g_showPath",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN12MetroManager10m_instanceE",
+              "global"
             ]
           ]
         }
@@ -39296,7 +38596,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5198",
-          "size": 36,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -39318,6 +38618,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN15CControlManager16s_sniperTutorialE",
+              "global"
+            ],
+            [
+              37,
+              1,
+              "_ZN15CControlManager16s_cameraTutorialE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "bFreezeTime",
+              "global"
             ]
           ]
         }
@@ -39742,6 +39060,11 @@
           "address": "0x5bd8f8",
           "size": 164,
           "sha256": "f76fc2bfb7c6b6188997fe758d4135cea7f5581b959e6f9b431b09c89eed88be"
+        },
+        ".rodata._ZL19kSoundManagerHeader": {
+          "address": "0x5bd8bc",
+          "size": 60,
+          "sha256": "eef864667b52dec2f7e6498506b49b4157d1ed3f3a76a56a3afc36591d272b1a"
         }
       },
       "tu": {
@@ -39750,8 +39073,16 @@
       },
       "extra_definitions": [
         "_ZTV12EnvZoneTweak",
+        "_ZTV7EnvZone",
         "gBottomColor",
+        "gEnvZoneDayStart",
+        "gEnvZoneMgr",
+        "gEnvZoneNightStart",
+        "gEnvZoneOverride",
+        "gEnvZoneTransitionTime",
+        "gEnvZoneTweaks",
         "gMiddleColor",
+        "gTopBottomRatio",
         "gTopColor"
       ],
       "comdat_referrers": {
@@ -40464,7 +39795,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5390",
-          "size": 36,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
@@ -40486,6 +39817,30 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN18WantedLevelManager18s_bTutoWantedLevelE",
+              "global"
+            ],
+            [
+              37,
+              1,
+              "g_tweakWantedLevel",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "g_tweakedWantedLevel",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "_ZN18WantedLevelManager4sWlmE",
+              "global"
             ]
           ]
         }
@@ -40955,7 +40310,10 @@
         "size": 28,
         "sha256": "03a6f7dbcf91e15d2cab7dd26b5aa394af98c97060d11b6899134e6a1ecbd8ef",
         "init_array": "0x63ce04"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV4Path"
+      ]
     },
     "tu-gs-busted-menu": {
       "source": "src/game/ui/GSBustedMenu.cpp",
@@ -42814,7 +42172,7 @@
       "local_data": {
         ".bss": {
           "address": "0x9ed804",
-          "size": 36,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -42836,6 +42194,18 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN17GameObjectManager5s_gomE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "gNumGameObjects",
+              "global"
             ]
           ]
         }
@@ -43149,7 +42519,13 @@
         "file_symbol_index": 1748
       },
       "extra_definitions": [
-        "_ZTV12GSInGameMenu"
+        "_ZN12GSInGameMenu12s_skipFadeInE",
+        "_ZN12GSInGameMenu14s_switchFadeInE",
+        "_ZTV12GSInGameMenu",
+        "missionObjectiveDrawn",
+        "missionObjectiveTextID",
+        "newMissionObjectiveDrawn",
+        "newMissionObjectiveTextID"
       ],
       "comdat_referrers": {
         "_ZTV12GSInGameMenu": {
@@ -43830,7 +43206,11 @@
         "size": 28,
         "sha256": "44b36485486e46f4e7931a424408b3f1f6c8eadc53abe4de6814209621ed7fad",
         "init_array": "0x63ccc0"
-      }
+      },
+      "extra_definitions": [
+        "_ZN3Map12s_iPadOffSetE",
+        "gMap"
+      ]
     },
     "tu-radio": {
       "source": "src/game/audio/Radio.cpp",
@@ -44921,6 +44301,7 @@
         "file_symbol_index": 1781
       },
       "extra_definitions": [
+        "_ZN18GSInterruptLoading9IsLoadingE",
         "_ZTV18GSInterruptLoading"
       ],
       "comdat_referrers": {
@@ -46944,10 +46325,18 @@
         "_ZN10b2ShapeDefD1Ev",
         "_ZN11b2CircleDefD0Ev",
         "_ZN11b2CircleDefD1Ev",
+        "_ZN6Player15s_defaultPlayerE",
+        "_ZN6Player18s_collectibleTimerE",
+        "_ZN6Player18s_weaponTutoPoppedE",
+        "_ZN6Player20s_minisaveTutoPoppedE",
+        "_ZN6Player8s_playerE",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef",
         "_ZTV13IMapTrackable",
-        "_ZTV6Player"
+        "_ZTV6Player",
+        "gAutoDestinationCancelDebug",
+        "gAutoDestinationCancelDot",
+        "gAutoDestinationCancelTimer"
       ],
       "comdat_referrers": {
         "_ZTV13IMapTrackable": {
@@ -47779,6 +47168,8 @@
         }
       },
       "extra_definitions": [
+        "_ZN11LevelObject12s_nodePoolIDE",
+        "_ZN11LevelObject6s_typeE",
         "_ZTV11LevelObject"
       ],
       "comdat_referrers": {
@@ -47796,7 +47187,7 @@
       "local_data": {
         ".bss": {
           "address": "0x9ed830",
-          "size": 36,
+          "size": 300,
           "kind": "bss",
           "objects": [
             [
@@ -47818,6 +47209,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN11LevelObject12s_highlightsE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN11LevelObject17s_highlightsIconsE",
+              "global"
+            ],
+            [
+              44,
+              256,
+              "_ZN11LevelObject21s_nodePoolMinimumSizeE",
+              "global"
             ]
           ]
         },
@@ -48649,6 +48058,16 @@
           "size": 32,
           "sha256": "a35407262eb466228a5cca4f9163d308a526262143795255109676ff4835fb55"
         }
+      },
+      "extra_definitions": [
+        "allAnimNames"
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5be5c4",
+          "size": 13084,
+          "sha256": "1d89c8474cf43f1c963d8ac7df04e1bbb81f44b330f8fdb788cc361fd0153d89"
+        }
       }
     },
     "tu-wanted-meter": {
@@ -49001,6 +48420,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN17SceneAnimationSet17s_colladaDatabaseE",
         "_ZTV17SceneAnimationSet"
       ],
       "local_data": {
@@ -49183,7 +48603,10 @@
         }
       },
       "extra_definitions": [
-        "gDebugNPCWithID"
+        "gDebugNPCAI",
+        "gDebugNPCWithID",
+        "gDebugOnlyNPCWithID",
+        "gDebugPlayerAI"
       ]
     },
     "tu-cash": {
@@ -49283,6 +48706,10 @@
         "_ZNK4Cash6draw2dEv": {
           "kind": "code",
           "address": "0x2b9e05"
+        },
+        "_ZThn4_NK4Cash6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b9df0"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -49404,8 +48831,7 @@
         "init_array": "0x63ccac"
       },
       "extra_definitions": [
-        "_ZTV4Cash",
-        "_ZThn4_NK4Cash6draw2dEv"
+        "_ZTV4Cash"
       ]
     },
     "tu-hud-element": {
@@ -49596,6 +49022,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN10HudElement4s_dtE",
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
         "_ZN9IDrawableD0Ev",
@@ -50148,7 +49575,7 @@
       "local_data": {
         ".bss": {
           "address": "0x9ed6d8",
-          "size": 36,
+          "size": 40,
           "kind": "bss",
           "objects": [
             [
@@ -50170,11 +49597,32 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN9GSFailure14s_bCutsceneDieE",
+              "global"
+            ],
+            [
+              37,
+              1,
+              "_ZN9GSFailure17s_bCutsceneBustedE",
+              "global"
+            ],
+            [
+              38,
+              1,
+              "_ZN9GSFailure24s_bCutsceneMissionFailedE",
+              "global"
             ]
           ]
         }
       },
       "extra_definitions": [
+        "_ZN9GSFailure15s_deadFineTimerE",
+        "_ZN9GSFailure17s_bustedFineTimerE",
+        "_ZN9GSFailure6s_fineE",
         "_ZTV9GSFailure"
       ],
       "comdat_referrers": {
@@ -51500,7 +50948,13 @@
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingForeward",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingLeftward",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingRightard",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE3RUN",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE4WALK",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE4zoom",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE5TRANS",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE5trans",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE7NOTRANS",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE8isMoving",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE9moveSpeed",
         "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1h",
         "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1v"
@@ -52005,7 +51459,11 @@
         }
       },
       "extra_definitions": [
-        "_ZN9CarSounds16s_SoundCallbacksE"
+        "_ZN9CarSounds16s_SoundCallbacksE",
+        "_ZN9CarSounds24s_onOffCrossFadeDurationE",
+        "_ZN9CarSounds24s_onOffFadingInitializedE",
+        "_ZN9SoundFade11s_fadeGainsE",
+        "_ZN9SoundFade14s_nbFadeFramesE"
       ]
     },
     "tu-custom-scene-node-animator": {
@@ -53666,7 +53124,11 @@
         }
       },
       "extra_definitions": [
-        "_ZTV9GSLoading"
+        "InterruptCount",
+        "_ZN9GSLoading13s_bGameLoadedE",
+        "_ZTV9GSLoading",
+        "m_InterruptFontDummy",
+        "m_background1"
       ],
       "local_rodata": {
         ".rodata._ZL12splashSprite": {
@@ -53854,7 +53316,9 @@
         }
       },
       "extra_definitions": [
-        "_ZTV5GSIGP"
+        "_ZTV5GSIGP",
+        "igp",
+        "isInIgp"
       ],
       "tu": {
         "name": "GSIGP.cpp",
@@ -54408,6 +53872,10 @@
           "kind": "code",
           "address": "0x2b6bb1",
           "binding": "local"
+        },
+        "_ZN11CHudManager5blinkEi": {
+          "kind": "code",
+          "address": "0x2b5c05"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -54946,31 +54414,6 @@
           "address": "0x5b98c4",
           "size": 76,
           "sha256": "dc9d804d076f2d8de6f9eb6579a6d9b865b4485b5974095c3915c2f05bdaa898"
-        },
-        ".rodata": {
-          "address": "0x5b97d4",
-          "size": 240,
-          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
-          "local_objects": [
-            [
-              0,
-              36,
-              "_ZN8gameloft2aiL17civ_vehicle_transE",
-              "named"
-            ],
-            [
-              36,
-              132,
-              "_ZN8gameloft2aiL17cop_vehicle_transE",
-              "named"
-            ],
-            [
-              168,
-              72,
-              "_ZN8gameloft2aiL22scripted_vehicle_transE",
-              "named"
-            ]
-          ]
         }
       },
       "local_data": {
@@ -55043,6 +54486,38 @@
         "size": 92,
         "sha256": "4a99487ac2b265778497e28664fd6cf2dd58796622b02f9af8e825c3f755e01b",
         "init_array": "0x63cc8c"
+      },
+      "jump_tables": {
+        ".rodata": {
+          "address": "0x5b97ac",
+          "size": 280,
+          "sha256": "be1123e50491bd2276b2781a55551ba40785af3309bf74a1c7780d9b51cd57d2",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 40,
+              "function": "_ZN11CHudManager5blinkEi"
+            },
+            {
+              "offset": 40,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 76,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 208,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
+        }
       }
     },
     "tu-car": {
@@ -55182,6 +54657,10 @@
         "_ZN3Car12playDriveSfxEj": {
           "kind": "code",
           "address": "0x33a06d"
+        },
+        "_Z16setupRenderLayerPN6glitch5scene10ISceneNodeEi": {
+          "kind": "code",
+          "address": "0x339a81"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -55194,11 +54673,6 @@
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_Z16setupRenderLayerPN6glitch5scene10ISceneNodeEi": {
-          "address": "0x339a81",
-          "size": 48,
-          "sha256": "9b56b2be7e664484279a795df94c4c2a35d6b2e11068a368371057794c418c3d"
         },
         "_ZN11Application11GetInstanceEv": {
           "address": "0x282409",
@@ -56069,6 +55543,10 @@
         "_ZN3NPC5debugEPN6glitch5video12IVideoDriverE": {
           "kind": "code",
           "address": "0x325a91"
+        },
+        "_ZN3NPC6WarmUpEv": {
+          "kind": "code",
+          "address": "0x326571"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -56508,6 +55986,21 @@
           "size": 12,
           "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
           "plt_got": "0x673e94"
+        },
+        "_ZN11LevelObject6WarmUpEv": {
+          "address": "0x29f665",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN16SceneNodeManager11getInstanceEv": {
+          "address": "0x2b3929",
+          "size": 84,
+          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "size": 148,
+          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
         }
       },
       "external_globals": {
@@ -56602,7 +56095,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa641c",
-          "size": 36,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
@@ -56624,6 +56117,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "gDebugNPCToken",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN3NPC19s_currentTokenOwnerE",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "_ZN3NPC12s_tokenTimerE",
+              "global"
             ]
           ]
         }
@@ -57152,7 +56663,6 @@
         }
       },
       "kept_weak": [
-        "_ZNK21CustomSkyBoxSceneNode7getTypeEv",
         "_ZTv0_n24_N11MyBillboardD0Ev",
         "_ZTv0_n24_N11MyBillboardD1Ev"
       ],
@@ -57227,11 +56737,15 @@
         "_ZTC11MyBillboard0_N6glitch5scene19IBillboardSceneNodeE",
         "_ZTC11MyBillboard4_N6glitch2io26IAttributeExchangingObjectE",
         "_ZTC11MyBillboard4_N6glitch5scene10ISceneNodeE",
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch5scene10ISceneNodeE",
         "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE",
         "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS_2io26IAttributeExchangingObjectE",
         "_ZTT11MyBillboard",
+        "_ZTT21CustomSkyBoxSceneNode",
         "_ZTTN6glitch5scene19IBillboardSceneNodeE",
         "_ZTV11MyBillboard",
+        "_ZTV21CustomSkyBoxSceneNode",
         "_ZTVN6glitch5scene10IBillboardE",
         "_ZTVN6glitch5scene19IBillboardSceneNodeE",
         "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev",
@@ -57284,6 +56798,14 @@
           "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
           "sha256": "294a2235eca2443f8e8bbea8036edd5b9bff84c13d02d309d7d636f04615ec17"
         },
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch2io26IAttributeExchangingObjectE": {
+          "sha256": "2ccb7b6b99b0ead6285c5864f47335887c6c5455f7b4b0a5749eaf0a2e06e79f",
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9"
+        },
+        "_ZTC21CustomSkyBoxSceneNode0_N6glitch5scene10ISceneNodeE": {
+          "sha256": "577df03e83c2f8af2b3d4007911360e4e75d1ae7ab6781afe4833a8e11b1aa6f",
+          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f"
+        },
         "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE": {
           "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
           "sha256": "2301293a6393e022e83d07d3d21c5bf12093566aba62ed9de866945e0e8a2153"
@@ -57296,6 +56818,10 @@
           "relocations_sha256": "89d6a0ec7ef114c877dc3ad5edecbe3bb01605c7d400e0bc1bb437e73806bb89",
           "sha256": "7bf63af627bebaf6b64b9625c89eb1595ef28eb9d53d96860c526cb825adee9b"
         },
+        "_ZTT21CustomSkyBoxSceneNode": {
+          "sha256": "35e71c9a647a85c59be001233daa5b4ceb296c061e807b0bf6e93d973be75981",
+          "relocations_sha256": "261dcb7dd906804f0f28e4222e4654eeb306803524e852dbafe86a7d957ac32d"
+        },
         "_ZTTN6glitch5scene19IBillboardSceneNodeE": {
           "relocations_sha256": "2a77d413b138db3beaf9a3ad7334002bcc2ed5321abc64cbd5acd42a1bd74366",
           "sha256": "e2859e2d9f1d79fb573b36246570bf82ded7a9b8ab6780a0ab8707228ed2a8c6"
@@ -57303,6 +56829,10 @@
         "_ZTV11MyBillboard": {
           "relocations_sha256": "376e63b4f36df75dd111de61f9a7bb8099aa57785f6cbe21512237f3afae5fd2",
           "sha256": "045fdd7eee4bbc496aca9f88c094360112e34890b2b85dbe3d81861e85a638a5"
+        },
+        "_ZTV21CustomSkyBoxSceneNode": {
+          "sha256": "7c6536b1a156ddf34e17a4d5ffdb0698b1abe26ba02c83c9407707601451732d",
+          "relocations_sha256": "9324d55fb4570c22039c26004657bff2320df9ffeecb2c06fc86454897dcd379"
         },
         "_ZTVN6glitch5scene10IBillboardE": {
           "relocations_sha256": "eea039e0b8f3c280bb99dc8e2bfaa55e9920f18d06958dcc1da30c8c5183b01d",
@@ -57412,7 +56942,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5734",
-          "size": 36,
+          "size": 40,
           "kind": "bss",
           "objects": [
             [
@@ -57434,6 +56964,12 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "g_tweakSkyTextureOffset",
+              "global"
             ]
           ]
         }
@@ -57784,7 +57320,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa4a0c",
-          "size": 1084,
+          "size": 1088,
           "kind": "bss",
           "objects": [
             [
@@ -57801,6 +57337,12 @@
               16,
               1068,
               "_ZZN16SceneNodeManager11getInstanceEvE16sceneNodeManager"
+            ],
+            [
+              1084,
+              1,
+              "gUseZeroSizePools",
+              "global"
             ]
           ]
         }
@@ -58212,6 +57754,15 @@
         "size": 28,
         "sha256": "dee29f326657fb2f54ab8069538754a0b295278422fe00dd8b22c07765d781c8",
         "init_array": "0x63cd48"
+      },
+      "extra_definitions": [
+        "_ZTV11Preferences"
+      ],
+      "comdat_referrers": {
+        "_ZTV11Preferences": {
+          "sha256": "4f8f9e4d2c64aeb9f4859827d2a93c6bf2a2a3ffdd507dbeab3a6810231a4243",
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
       }
     },
     "tu-message": {
@@ -58926,7 +58477,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV10GSMainMenu"
+        "_ZTV10GSMainMenu",
+        "pScriptMainMenu"
       ],
       "comdat_referrers": {
         "_ZTV10GSMainMenu": {
@@ -59437,7 +58989,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa64a0",
-          "size": 36,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -59459,6 +59011,18 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN4Shop15s_numShopWeaponE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN4Shop15s_numShopRentalE",
+              "global"
             ]
           ]
         }
@@ -59598,6 +59162,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN8ThrowBar1yE",
         "_ZTV8ThrowBar"
       ],
       "comdat_referrers": {
@@ -60014,6 +59579,22 @@
               "_ZN8gameloft2aiL16scripted_vehicleE"
             ]
           ]
+        }
+      },
+      "extra_definitions": [
+        "_ZTV11SideMission",
+        "_ZTV15TaxiSideMission"
+      ],
+      "foreign_comdats": {
+        "_ZTV11SideMission": {
+          "sha256": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+          "relocations_sha256": "59193847925b6bfecd075243f243004c0704044528bf1c8b34e88cc5ec47b743"
+        }
+      },
+      "comdat_referrers": {
+        "_ZTV15TaxiSideMission": {
+          "sha256": "759ac01031eedea66443919f6103f1b3fc6abe40897263c740b002c7bb6f88e2",
+          "relocations_sha256": "a53eb48922c4c60858625f26f28555201e13811740bd38cab2e57fac640c4dcc"
         }
       }
     },
@@ -60484,9 +60065,6 @@
           "got_slot": "0x676ddc"
         }
       },
-      "kept_weak": [
-        "_ZNK10Checkpoint6isDeadEv"
-      ],
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0xaa5fc8",
@@ -60506,6 +60084,15 @@
         "size": 28,
         "sha256": "505faa9316dc87817c6204dfb74454d6c61d030ca8e1e9bed5ebfd65f403e32f",
         "init_array": "0x63cde0"
+      },
+      "extra_definitions": [
+        "_ZTV10Checkpoint"
+      ],
+      "comdat_referrers": {
+        "_ZTV10Checkpoint": {
+          "relocations_sha256": "8dfdc4be9689aae666135144cfa82aa3bbdb17e299bad47cb5e2ab4099fbd2ce",
+          "sha256": "c5e69cf3979a27a972c4210babc54e81e5e1a4034add492dd3044314155dbae6"
+        }
       }
     },
     "tu-lock": {
@@ -60720,7 +60307,10 @@
         "size": 28,
         "sha256": "7edf54097caa1c3ad4da522828926e1f0dd7a566b628e966ba07fc867e061e7e",
         "init_array": "0x63cdf8"
-      }
+      },
+      "extra_definitions": [
+        "_ZN4Lock6s_lockE"
+      ]
     },
     "tu-gs3dstuff": {
       "source": "src/game/rendering/GS3DStuff.cpp",
@@ -64145,14 +63735,32 @@
         }
       },
       "extra_definitions": [
+        "LoadingPercents",
+        "_ZN11SSegmentExt10sEndBufferE",
+        "_ZN11SSegmentExt10sSizeOfOneE",
+        "_ZN11SSegmentExt11sBufferSizeE",
+        "_ZN11SSegmentExt4sNumE",
+        "_ZN13Box2DUserInfo10sEndBufferE",
+        "_ZN13Box2DUserInfo10sSizeOfOneE",
+        "_ZN13Box2DUserInfo11sBufferSizeE",
+        "_ZN13Box2DUserInfo4sNumE",
+        "_ZN16CollisionBodyDef10sEndBufferE",
+        "_ZN16CollisionBodyDef10sSizeOfOneE",
+        "_ZN16CollisionBodyDef11sBufferSizeE",
+        "_ZN16CollisionBodyDef4sNumE",
         "_ZN6glitch5scene23ISegmentCompileCallbackD0Ev",
         "_ZN6glitch5scene23ISegmentCompileCallbackD1Ev",
+        "_ZN9GS3DStuff13s_orientationE",
         "_ZTV14IEventReceiver",
         "_ZTV19CCustomBatchMeshExt",
         "_ZTV27SCustomBatchCompileCallback",
         "_ZTV9GS3DStuff",
         "_ZTV9StateBase",
-        "_ZTVN6glitch5scene23ISegmentCompileCallbackE"
+        "_ZTVN6glitch5scene23ISegmentCompileCallbackE",
+        "gUseBatching",
+        "gUseDynamicLights",
+        "g_collisionFrontDistance",
+        "g_collisionUpperDistance"
       ],
       "local_extras": {
         "_Z19insertColorOverflowPN6glitch5video6SColorERKS1_jb": {
@@ -64693,11 +64301,16 @@
         }
       },
       "extra_definitions": [
+        "_ZTVN16CollisionHelpers6Base2DE",
         "_ZTVN16CollisionHelpers8Circle2DE",
         "_ZTVN16CollisionHelpers9Capsule2DE",
         "_ZTVN16CollisionHelpers9Segment2DE"
       ],
       "comdat_referrers": {
+        "_ZTVN16CollisionHelpers6Base2DE": {
+          "sha256": "ee0d1d5e4001b0e791f05402428b98bf8bc8f6601ba0989603031302363df95c",
+          "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
+        },
         "_ZTVN16CollisionHelpers8Circle2DE": {
           "sha256": "386a1d51b4f5ea6e72b2bb5f0270c0dbeb1ec8489723aff6f3cd8f4362f517f4",
           "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
@@ -64711,9 +64324,6 @@
           "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
         }
       },
-      "kept_weak": [
-        "_ZN16CollisionHelpers6Base2D7getTypeEv"
-      ],
       "static_initializer": {
         "address": "0x29cec1",
         "size": 68,
@@ -65917,7 +65527,8 @@
         "_ZTV25CCustomBatchGridSceneNode",
         "_ZTVN25CCustomBatchGridSceneNode10SToProcessE",
         "_ZTVN25CCustomBatchGridSceneNode13IViewCallbackE",
-        "_ZTVN25CCustomBatchGridSceneNode9SToDeleteE"
+        "_ZTVN25CCustomBatchGridSceneNode9SToDeleteE",
+        "g_forceStreamingSleep"
       ],
       "comdat_referrers": {
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE": {
@@ -66317,7 +65928,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa578c",
-          "size": 56,
+          "size": 60,
           "kind": "bss",
           "objects": [
             [
@@ -66334,6 +65945,12 @@
               16,
               40,
               "_ZZN21CStreamTextureManager3GetEvE6s_Inst"
+            ],
+            [
+              56,
+              1,
+              "gUseTextureStreaming",
+              "global"
             ]
           ]
         }
@@ -67249,7 +66866,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa76a0",
-          "size": 48,
+          "size": 56,
           "kind": "bss",
           "objects": [
             [
@@ -67277,12 +66894,25 @@
               12,
               "s_teleports",
               "global"
+            ],
+            [
+              48,
+              4,
+              "s_teleportTimer",
+              "global"
+            ],
+            [
+              52,
+              1,
+              "s_teleportGateOpen",
+              "global"
             ]
           ]
         }
       },
       "extra_definitions": [
-        "_ZTV8Teleport"
+        "_ZTV8Teleport",
+        "s_teleportTime"
       ],
       "comdat_referrers": {
         "_ZTV8Teleport": {
@@ -67633,6 +67263,11 @@
           "kind": "code",
           "address": "0x2be025"
         },
+        "_GLOBAL__I_.._sources_Game_HUD_Elements_SlideControl.cpp": {
+          "kind": "code",
+          "address": "0x2be039",
+          "binding": "local"
+        },
         "_ZThn4_N12SlideControlD1Ev": {
           "kind": "code",
           "address": "0x2be054"
@@ -67649,6 +67284,26 @@
           "kind": "code",
           "address": "0x2be0a9"
         },
+        "_ZN12SlideControl6updateEd": {
+          "address": "0x2be0f5",
+          "kind": "code"
+        },
+        "_ZThn8_N12SlideControl19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2be184"
+        },
+        "_ZN12SlideControl19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2be199"
+        },
+        "_ZThn8_N12SlideControl12processTouchEl": {
+          "kind": "code",
+          "address": "0x2be22c"
+        },
+        "_ZN12SlideControl12processTouchEl": {
+          "kind": "code",
+          "address": "0x2be241"
+        },
         "_ZN12SlideControlC1EP7ASpriteiiNS_16SlideControlModeE": {
           "kind": "code",
           "address": "0x2be4dd"
@@ -67664,23 +67319,6 @@
         "_ZN12SlideControlD0Ev": {
           "kind": "code",
           "address": "0x2beab9"
-        },
-        "_GLOBAL__I_.._sources_Game_HUD_Elements_SlideControl.cpp": {
-          "kind": "code",
-          "address": "0x2be039",
-          "binding": "local"
-        },
-        "_ZN12SlideControl6updateEd": {
-          "address": "0x2be0f5",
-          "kind": "code"
-        },
-        "_ZN12SlideControl19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2be199"
-        },
-        "_ZThn8_N12SlideControl19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2be184"
         }
       },
       "external_functions": {
@@ -67767,17 +67405,26 @@
           "address": "0x370ffd",
           "size": 110,
           "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
         }
       },
-      "kept_weak": [
-        "_ZN12SlideControlD0Ev",
-        "_ZN12SlideControlD1Ev",
-        "_ZThn4_N12SlideControlD0Ev",
-        "_ZThn4_N12SlideControlD1Ev"
-      ],
-      "discarded_definitions": [
-        "_ZN12SlideControlD2Ev"
-      ],
       "external_globals": {
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
@@ -67793,6 +67440,12 @@
         },
         "_ZTV24EvLeftRightStickReleased": {
           "got_slot": "0x675660"
+        },
+        "_ZTV17EvUpDownStickMove": {
+          "got_slot": "0x6765c8"
+        },
+        "_ZTV20EvLeftRightStickMove": {
+          "got_slot": "0x674f4c"
         }
       },
       "local_data": {
@@ -67814,7 +67467,16 @@
         "size": 28,
         "sha256": "ec2b4df44a9343e51462bf524b18d6ce479fd952221def7a6db810de4e2f7f4a",
         "init_array": "0x63ccd8"
-      }
+      },
+      "comdat_referrers": {
+        "_ZTV12SlideControl": {
+          "sha256": "ffa5448de397a2473409164317a7c8408c5891e90662b72313397310ad909723",
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV12SlideControl"
+      ]
     },
     "tu-analog-stick": {
       "source": "src/game/hud/AnalogStick.cpp",
@@ -69570,15 +69232,15 @@
           "sha256": "92e7d7561939a72bb5cf8f7a75ec42c305ebee8f08d9f0b467c924ec8743d90e"
         },
         ".rodata.str1.4": {
-          "address": "0x5c3060",
-          "size": 484,
-          "sha256": "92fd6f7b3c52cfde7955e47d3fd4c5a7ecad71fcd5af08c8068093baf721a24b",
           "tail_merged": [
             [
               0,
               8
             ]
-          ]
+          ],
+          "address": "0x5c3060",
+          "size": 28,
+          "sha256": "2bb883d9bd9334a12bfe2793a50177399c45fa3b457e672cf3e39dec03cc1b16"
         },
         ".rodata._ZL14rentalFilePath": {
           "address": "0x5c337c",
@@ -69711,6 +69373,269 @@
           "size": 8,
           "sha256": "8bebdd01c4470a20344d577bc2e4926c0843916c589e893ba026b8fd479639d0"
         },
+        ".rodata._ZL16textHeightMember": {
+          "address": "0x5c32c4",
+          "size": 12,
+          "sha256": "e8a808376822470e7e6a4cd2b174cfe5ac1cdfa85836a643e5684680bafcd694"
+        },
+        ".rodata._ZL13glyphFontInit": {
+          "address": "0x5c34c0",
+          "size": 8,
+          "sha256": "eb63923b2f9b0f381cdea52a29e8397878babec2d68028244abb179121324a23"
+        },
+        ".rodata._ZL16glyphSizeDefault": {
+          "address": "0x5c34c8",
+          "size": 8,
+          "sha256": "bb9a03f3423c2a644548ee5be69db77f3e2537b93e0f79e6787c39435bacc386"
+        },
+        ".rodata._ZL13glyphFontMenu": {
+          "address": "0x5c34d0",
+          "size": 8,
+          "sha256": "a67044261ba75c41dac968c63b5aa8cbb786af435a243f1da6ed2dad7f7d97ad"
+        },
+        ".rodata._ZL15glyphSizeButton": {
+          "address": "0x5c34d8",
+          "size": 8,
+          "sha256": "c606a81d7a3dc457cc9f14c6c765b4b054f1b2ae5ea905d389eeef2d418f6a5e"
+        },
+        ".rodata._ZL19glyphMainMenuButton": {
+          "address": "0x5c34e0",
+          "size": 32,
+          "sha256": "02bea97450318120e260928d59ac845894a70b13ead2737b0843e75a170c59a4"
+        },
+        ".rodata._ZL20glyphSizeLabelMedium": {
+          "address": "0x5c3500",
+          "size": 12,
+          "sha256": "de7fa0c77d7353a8c12c8fdb2161c1cd781514bbe8ff6434b71a6b51f33956ba"
+        },
+        ".rodata._ZL19glyphMissionMessage": {
+          "address": "0x5c350c",
+          "size": 28,
+          "sha256": "0b15451f196facd6b4f99646f318e516b102e04f3192352eb430006c21083e63"
+        },
+        ".rodata._ZL19glyphSizeLabelSmall": {
+          "address": "0x5c3528",
+          "size": 12,
+          "sha256": "9ca95829d8cdca2286d5f037921f8963a79b2c05868335ee04393b286bb229fe"
+        },
+        ".rodata._ZL25glyphMissionLocationTitle": {
+          "address": "0x5c3534",
+          "size": 32,
+          "sha256": "127e02c846ffaf52a0afeb244d91964f808a497616c9045b73302c9532317eda"
+        },
+        ".rodata._ZL18glyphSizeLabelTiny": {
+          "address": "0x5c3554",
+          "size": 12,
+          "sha256": "0d74a89d193c3b55f9002072125dc51a349f9b0a59727bfa531d71ae629b1c56"
+        },
+        ".rodata._ZL14glyphMapLegend": {
+          "address": "0x5c3560",
+          "size": 28,
+          "sha256": "65289c101cac280354b8b5608fc76284c5751ae1357d032e54777c62a4b6e2bf"
+        },
+        ".rodata._ZL14glyphSizeTitle": {
+          "address": "0x5fb084",
+          "size": 8,
+          "sha256": "f95ad43804064e9987ab455e0a23c86d0046ce9eb9c611aefc5fef0a5d540ad7",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL16glyphIGMenuTitle": {
+          "address": "0x5c357c",
+          "size": 28,
+          "sha256": "39e63c7117ebdff5219a785862393e0c1b2c1034e025ab1e01d446776cd9743e"
+        },
+        ".rodata._ZL15glyphFontGlobal": {
+          "address": "0x5c3598",
+          "size": 8,
+          "sha256": "5d194c74878a5960908506b3f672f21336aefeccf5514dfc3238c6ec48cd94b1"
+        },
+        ".rodata._ZL16glyphSizeCarName": {
+          "address": "0x5c35a0",
+          "size": 8,
+          "sha256": "134aa720bd7307ec643d61142407f48567bf3d72b7b6b3190aa333bc70a734ed"
+        },
+        ".rodata._ZL15glyphSizeDialog": {
+          "address": "0x5c35a8",
+          "size": 8,
+          "sha256": "bad750d47e77c1e87c19878a0e3f472052730a4846f9d318f7706d56fd942552"
+        },
+        ".rodata._ZL17glyphSizeLabelBig": {
+          "address": "0x5c35b0",
+          "size": 12,
+          "sha256": "834177500da0018393944230d877004e58cbe32ed7276320c4d531f93b813147"
+        },
+        ".rodata._ZL24glyphSizeTutorialContent": {
+          "address": "0x5c35bc",
+          "size": 16,
+          "sha256": "66babb5feaa527b32d7214e03e3d8abdf92230d995e7b4f02c42fd1a118ad0ad"
+        },
+        ".rodata._ZL20glyphTutorialContent": {
+          "address": "0x5c35cc",
+          "size": 44,
+          "sha256": "c1c551b13ba3543a1d7f958447f6e25b41d44e4e85165d7b49a742c80ea0c597"
+        },
+        ".rodata._ZL22glyphSizeTutorialTitle": {
+          "address": "0x5c35f8",
+          "size": 16,
+          "sha256": "c3e358a5abb5bb5c4ecea995f3bd1332d7444b7c1662498c7d5d68913eab41ec"
+        },
+        ".rodata._ZL18glyphTutorialTitle": {
+          "address": "0x5c3608",
+          "size": 32,
+          "sha256": "b2a1393cb5a23017e771b286dd473885133a94ce20280e20dcd567ec745e6c90"
+        },
+        ".rodata._ZL17weaponFrameHealth": {
+          "address": "0x5c3628",
+          "size": 8,
+          "sha256": "c45615c3007a986a7e4260d1c976b3b990163f204437a77cb7085759a2d72eff"
+        },
+        ".rodata._ZL15weaponFrameVest": {
+          "address": "0x5c3630",
+          "size": 8,
+          "sha256": "61be948d84ac405a875c4c74de31cd083a51743a1fb3894ddbe4532beabd3a88"
+        },
+        ".rodata._ZL14weaponFrameBat": {
+          "address": "0x5c3638",
+          "size": 4,
+          "sha256": "ec6c616c3961394e15778ba6d8f3b3c4346e39001cb241889507858ec8f23f37"
+        },
+        ".rodata._ZL19weaponFrameCocktail": {
+          "address": "0x5c363c",
+          "size": 12,
+          "sha256": "3b6a6955240556cbc40b16160d202851fd9438f3ccdd78c3c9a434e54a7ae790"
+        },
+        ".rodata._ZL18weaponFrameGrenade": {
+          "address": "0x5c3648",
+          "size": 8,
+          "sha256": "62800e06b75cebf90b955ec7b074598a285cd964801a7f2e8fa34c17aeb33e44"
+        },
+        ".rodata._ZL18weaponFrameBeretta": {
+          "address": "0x5c3650",
+          "size": 8,
+          "sha256": "aad9aad161c2bec7ea2ecaf59dde6cf127df6eb51b698985a6866255e075609f"
+        },
+        ".rodata._ZL14weaponFrameUzi": {
+          "address": "0x5c3658",
+          "size": 4,
+          "sha256": "36ba3a8213446ba52e0391dc311dd5ed0b3c36cda152659f1b8be5423f8d6701"
+        },
+        ".rodata._ZL18weaponFrameShotgun": {
+          "address": "0x5c365c",
+          "size": 8,
+          "sha256": "398ece150e40be1e7ead7cbb2dd66a77d27e919d6e9140ac8193db943932b0d8"
+        },
+        ".rodata._ZL15weaponFrameAk47": {
+          "address": "0x5c3664",
+          "size": 8,
+          "sha256": "b1fe04ba0663deaa7ab787ace40af9579fc1fbbd17c10f5e39510b095613205d"
+        },
+        ".rodata._ZL17weaponFrameSniper": {
+          "address": "0x5c366c",
+          "size": 8,
+          "sha256": "82e6065815d41561d66ab57fa5dd23255cab89c0442587c4980a64ed0d1a0a0c"
+        },
+        ".rodata._ZL23weaponFrameFlamethrower": {
+          "address": "0x5c3674",
+          "size": 16,
+          "sha256": "44d4defad782808ab922d5a4bca81854cdb5d9319fbbe6948de59b4061d65136"
+        },
+        ".rodata._ZL14weaponFrameRpg": {
+          "address": "0x5c3684",
+          "size": 4,
+          "sha256": "a945a14d018cd6f66ab53c9821bc555a56236eba764392d6705ab8222681d401"
+        },
+        ".rodata._ZL15carNameTextName": {
+          "address": "0x5c309c",
+          "size": 20,
+          "sha256": "d81bd01fe4e4ac9319e79f8dbc3607cb5e501ed6499fe24a697e6ef90aa24a0f"
+        },
+        ".rodata._ZL17copyrightTextName": {
+          "address": "0x5c30b0",
+          "size": 20,
+          "sha256": "7a3bb78f85c7c0d73d6f2be7b907ce7c55f964d972227a0e43179e6760fe1558"
+        },
+        ".rodata._ZL22cutsceneDialogTextName": {
+          "address": "0x5c30c4",
+          "size": 24,
+          "sha256": "0b64b95a7aaa57b161429c87fe470fd3adddffef35d888001bae3897b8524802"
+        },
+        ".rodata._ZL7yMember": {
+          "address": "0x5c30dc",
+          "size": 4,
+          "sha256": "ccc73c31a55ddd0f2c03b31c12d619c8de89a9e9747d190b1949454dd9c54941"
+        },
+        ".rodata._ZL26cutsceneSkipButtonTextName": {
+          "address": "0x5c30e0",
+          "size": 28,
+          "sha256": "35e6c1443a5efa4bb1adf89684426848865e74fd96ff53c6e1d65514bb090df3"
+        },
+        ".rodata._ZL20failureEventTextName": {
+          "address": "0x5c30fc",
+          "size": 24,
+          "sha256": "bfcf96e5771b9c27651a00f81993e5a216a9b9169d076208f7dd8ff6e82f6f35"
+        },
+        ".rodata._ZL20failureCauseTextName": {
+          "address": "0x5c3114",
+          "size": 24,
+          "sha256": "c296bee7eebfa3ebae467bfe887c6980b05f74253951955f53efa34e859a9634"
+        },
+        ".rodata._ZL26failureTouchScreenTextName": {
+          "address": "0x5c312c",
+          "size": 28,
+          "sha256": "83aee30100986f0881a3ddedb240969fc7268ceaee639abdb8ef20c1969a596a"
+        },
+        ".rodata._ZL20loadingTitleTextName": {
+          "address": "0x5c3148",
+          "size": 24,
+          "sha256": "e8b2c5d4ebd6acc740852e3b4cb1210312996e72d08c5ab8a1396916f227a984"
+        },
+        ".rodata._ZL19loadingPercTextName": {
+          "address": "0x5c3160",
+          "size": 24,
+          "sha256": "34c3d4898fa4c1da27d917b8c48853ba6460fe17a79b43f9bac609e56bd286fa"
+        },
+        ".rodata._ZL24missionObjectiveTextName": {
+          "address": "0x5c3178",
+          "size": 28,
+          "sha256": "8287ac12f561a294a1426f1e3ee3e99ba0704caa6b6daaced19ae0539ce652c5"
+        },
+        ".rodata._ZL27newMissionObjectiveTextName": {
+          "address": "0x5c3194",
+          "size": 32,
+          "sha256": "f40fbcf1ed2790d494680028075c951e11f8fde7a53b752c5e888b2e4e6bcfe1"
+        },
+        ".rodata._ZL24missionCompletedTextName": {
+          "address": "0x5c31b4",
+          "size": 28,
+          "sha256": "be8e1795784eab0deac717d79552b445a44be0acaccd84ade456c63f105a1c9a"
+        },
+        ".rodata._ZL20missionTitleTextName": {
+          "address": "0x5c31d0",
+          "size": 24,
+          "sha256": "b950c56e59109857d66b594610cea6fd2ed364d0ed6d1fe8bee8cd3471409e6f"
+        },
+        ".rodata._ZL17raceTimerTextName": {
+          "address": "0x5c31e8",
+          "size": 20,
+          "sha256": "a1d73a6e01534cf9dfbb74eaf5cf196a2666473111ad2f67fcd5459bc7c9ecf6"
+        },
+        ".rodata._ZL25splashTouchScreenTextName": {
+          "address": "0x5c31fc",
+          "size": 28,
+          "sha256": "7a52be1864ab2af754d78892bc945b0770f8cddc31d366c31e8251985726eae1"
+        },
+        ".rodata._ZL23splashMoreGamesTextName": {
+          "address": "0x5c3218",
+          "size": 28,
+          "sha256": "a7b4813083fc79e3ca9487f8441951a960c9f55d01a820b489ccde6ffde865d8"
+        },
+        ".rodata._ZL13timerTextName": {
+          "address": "0x5c3234",
+          "size": 16,
+          "sha256": "017d2bdeb3c43dc3c3576c79e01bc2ee071aa4c57fd71853c6db854ae62ee82f"
+        },
         ".rodata._ZL15warningTextName": {
           "address": "0x5c3244",
           "size": 20,
@@ -69741,10 +69666,20 @@
           "size": 24,
           "sha256": "dfe5045077acc36369baf0e100db2bf5121488ed84b79f24f5173d709558e703"
         },
-        ".rodata._ZL16textHeightMember": {
-          "address": "0x5c32c4",
+        ".rodata._ZL15textWidthMember": {
+          "address": "0x5c307c",
           "size": 12,
-          "sha256": "e8a808376822470e7e6a4cd2b174cfe5ac1cdfa85836a643e5684680bafcd694"
+          "sha256": "caf2a66dfbbf44fc0e1a9701b9886fdc0efeeac4038f270ab16eeeb8f44d3eaf"
+        },
+        ".rodata._ZL13textsClipName": {
+          "address": "0x5c3088",
+          "size": 8,
+          "sha256": "f411c89de4b585a6e80893d2cdd295cf2952ecfe9f6a47b1843dced137c74d49"
+        },
+        ".rodata._ZL15dialogArrowName": {
+          "address": "0x5c3090",
+          "size": 12,
+          "sha256": "28595c02f4944d80f214126f9cea7efe879f4914f63fdc51286fdc3513cbe92c"
         }
       },
       "local_data": {
@@ -69903,8 +69838,16 @@
         "init_array": "0x63ce64"
       },
       "extra_definitions": [
+        "_ZN11MenuManager13s_swipeCyclesE",
+        "_ZN11MenuManager15s_swipeDistanceE",
+        "_ZN11MenuManager16s_WeaponShopDataE",
+        "_ZN11MenuManager16s_swipeDistanceYE",
+        "_ZN11MenuManager19s_GlypOptimizerDataE",
+        "_ZN11MenuManager19s_swipeLastPositionE",
+        "_ZN11MenuManager20s_swipeLastPositionYE",
         "_ZTV11MenuManager",
-        "_ZTV8MyMenuFX"
+        "_ZTV8MyMenuFX",
+        "gTempCursorID"
       ],
       "comdat_referrers": {
         "_ZTV11MenuManager": {
@@ -71181,6 +71124,8 @@
         }
       },
       "extra_definitions": [
+        "_ZN10Helicopter17s_pedImpactSoundsE",
+        "_ZN10Helicopter18s_heliImpactSoundsE",
         "_ZN10b2ShapeDefD0Ev",
         "_ZN10b2ShapeDefD1Ev",
         "_ZN11b2CircleDefD0Ev",
@@ -71417,7 +71362,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa7a28",
-          "size": 372,
+          "size": 376,
           "kind": "bss",
           "objects": [
             [
@@ -71479,6 +71424,12 @@
               204,
               168,
               "_ZN8gameloft7vehicle13gear_profilesL8profilesE"
+            ],
+            [
+              372,
+              1,
+              "_ZN10Helicopter20s_helicopterTutorialE",
+              "global"
             ]
           ]
         }
@@ -71755,7 +71706,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV8GSSplash"
+        "_ZTV8GSSplash",
+        "gSkipSplash"
       ],
       "comdat_referrers": {
         "_ZTV8GSSplash": {
@@ -71882,6 +71834,10 @@
         "_ZN4Item11SetPositionERKN6glitch4core8vector3dIfEE": {
           "address": "0x3227e1",
           "kind": "code"
+        },
+        "_ZN4Item6WarmUpEv": {
+          "kind": "code",
+          "address": "0x3227f5"
         },
         "_ZN4Item20removeAllPlacedItemsEv": {
           "kind": "code",
@@ -72329,6 +72285,16 @@
           "size": 12,
           "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
           "plt_got": "0x674028"
+        },
+        "_ZN11LevelObject6WarmUpEv": {
+          "address": "0x29f665",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "size": 148,
+          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
         }
       },
       "external_globals": {
@@ -72403,6 +72369,9 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "got_slot": "0x6759fc"
         }
       },
       "extra_definitions": [
@@ -72433,7 +72402,7 @@
             {
               "offset": 192,
               "size": 68,
-              "object": "CSWTCH.78"
+              "object": "CSWTCH.79"
             }
           ]
         }
@@ -72602,6 +72571,10 @@
         "_Z20setPromptOrientationb": {
           "kind": "code",
           "address": "0x282401"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "kind": "code",
+          "address": "0x282409"
         },
         "_Z14GetVideoDriverv": {
           "kind": "code",
@@ -73111,11 +73084,6 @@
           "address": "0x32d77d",
           "size": 260,
           "sha256": "b1a0b60ebbb3d69e6af7a0674f316655cb1b1e7218dd91fe6446daa908b4d742"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
         "_ZN11CHudManager16isMinimapVisibleEv": {
           "address": "0x2b57d9",
@@ -75497,6 +75465,16 @@
           "address": "0x5b78a8",
           "size": 12,
           "sha256": "0f80487f0209f78a2335b0e47754f546240f3902d4e5e9c86816281cfdd9fb8e"
+        },
+        ".rodata._ZL17kLoadBdaeFileName": {
+          "address": "0x5b7fb0",
+          "size": 32,
+          "sha256": "9691408291eb8e6ad3f459e586a50b59970d09af9b0168820e76fa2fccadaef8"
+        },
+        ".rodata._ZL14kBatchFileName": {
+          "address": "0x5b7fa4",
+          "size": 12,
+          "sha256": "9448f1ec1ad6da30f36ba31243e953ca2bcafb512e246ec73d3bfe692039a0c3"
         }
       },
       "local_data": {
@@ -75954,6 +75932,8 @@
         "_ZGVZN12CGameFactory11getInstanceEvE2gf",
         "_ZGVZN12StateMachine11getInstanceEvE2sm",
         "_ZGVZN13CLightFactory11getInstanceEvE13sLightFactory",
+        "_ZN11Application16s_isInLoadingAllE",
+        "_ZN11Application22s_isIGPFinishedReleaseE",
         "_ZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEj",
         "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderBufferEED1Ev",
         "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderTargetEED1Ev",
@@ -75963,9 +75943,13 @@
         "_ZN6glitch4core14fast_atof_moveEPKcRf",
         "_ZTV10EvKeyboard",
         "_ZTV11Application",
+        "_ZTV11OptimTweaks",
         "_ZTV12EvMouseWheel",
+        "_ZTV12GlobalTweaks",
+        "_ZTV12PlayerDebugs",
         "_ZTV13EvMouseButton",
         "_ZTV6IEvent",
+        "_ZTV9NPCDebugs",
         "_ZTVN6glitch14IEventReceiverE",
         "_ZZ26displayNumberWithHUDSpriteIfEvT_iiPKcE6frames",
         "_ZZ26displayNumberWithHUDSpriteIiEvT_iiPKcE6frames",
@@ -75973,7 +75957,34 @@
         "_ZZN12CGameFactory11getInstanceEvE2gf",
         "_ZZN12StateMachine11getInstanceEvE2sm",
         "_ZZN13CLightFactory11getInstanceEvE13sLightFactory",
-        "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck"
+        "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck",
+        "gDisableGlitchProfilerScopes",
+        "gDisplayHiRes",
+        "gDisplayLowRes",
+        "gDrawSkybox",
+        "gDrawWaterFar",
+        "gDrawWaterNear",
+        "gEnableAi",
+        "gFirstFrame",
+        "gLang",
+        "gMaxDynamicBatchSegmentSize",
+        "gTweakEnableShadow",
+        "g_batchFileName",
+        "g_collisionIterations",
+        "g_createCollisions",
+        "g_drawSkyBoxMoon",
+        "g_drawSkyBoxSun",
+        "g_drawSkyBoxTexture",
+        "g_enableDraw2D",
+        "g_loadBdaeFileName",
+        "g_noTextureStreaming",
+        "g_perfConfig",
+        "g_printMem",
+        "g_texLODBias",
+        "g_tweakedPlayerHealth",
+        "g_useDebugger",
+        "g_useLightings",
+        "g_viewportConfigIdx"
       ],
       "local_extras": {
         "_Z21tweakableSetRangeDescPN6glitch8debugger10CTweakableEPKcS4_": {
@@ -77514,6 +77525,31 @@
           "address": "0x5c5430",
           "size": 20,
           "sha256": "081c0262b427acaacfdf1a1f48b5dee59115e28304a0b58039f31e584590d9b5"
+        },
+        ".rodata._ZL10kPlaylist1": {
+          "address": "0x5c54b4",
+          "size": 8,
+          "sha256": "6fdac0f4a88734bcb933f9fec822e3e8b5113305a0d235820e13738ecbfca9f4"
+        },
+        ".rodata._ZL10kPlaylist2": {
+          "address": "0x5c54bc",
+          "size": 8,
+          "sha256": "14b4111136664f2193db7e1472f1c8bc5207c6f271f393a3d579d01cb855bceb"
+        },
+        ".rodata._ZL10kPlaylist3": {
+          "address": "0x5c54c4",
+          "size": 8,
+          "sha256": "2d4416de1077991664894727da9c4c5d97bf55356a8ca63c667db57c0118f7af"
+        },
+        ".rodata._ZL10kPlaylist4": {
+          "address": "0x5c54cc",
+          "size": 124,
+          "sha256": "b6d1d416307e2308faa1f145be45652acd7740bbfc89bcbb65b5906c27dde023"
+        },
+        ".rodata._ZL19kSoundManagerHeader": {
+          "address": "0x5c544c",
+          "size": 60,
+          "sha256": "a80591c673751b061773771436a0f6f403915782a775e284ccbeb4e0ada4e4e1"
         }
       },
       "jump_tables": {
@@ -77544,12 +77580,44 @@
         "init_array": "0x63ceec"
       },
       "extra_definitions": [
-        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi"
+        "SOUND_FILES_PRIORITY",
+        "SOUND_PITCH",
+        "SOUND_STARTED_TIME",
+        "Sound_Lengths",
+        "_ZN10IUpdatableD0Ev",
+        "_ZN10IUpdatableD1Ev",
+        "_ZN12SoundManager11s_playFreqsE",
+        "_ZN12SoundManager14s_soundManagerE",
+        "_ZN12SoundManager15s_soundsPlayingE",
+        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi",
+        "_ZTV10IUpdatable",
+        "_ZTV12SoundManager",
+        "currentScriptSound",
+        "currentScriptSoundCompleted",
+        "gUseSounds",
+        "masterGain",
+        "musicGain",
+        "playlists",
+        "sfxGain",
+        "vfxGain",
+        "volumeChanged"
       ],
       "foreign_comdats": {
+        "_ZN10IUpdatableD0Ev": {
+          "sha256": "f1c9477889f1a7900f5e934a2d2fa62f6765628077fc3a50d2c39666b315a965",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN10IUpdatableD1Ev": {
+          "sha256": "d6cfa1e41afccc4077eeb612f9451a7e1df479d9e8219700a8e7229986cbc2d2",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
         "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi": {
           "sha256": "d64714db5c9f815f731e0a9006b2bdcb58556c064cd8a9ac02c786f1526afabd",
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZTV10IUpdatable": {
+          "sha256": "229448e4fc0027ac2381a592e8ac0cd236e15cbb4baf4f72c9384a87b731bd6b",
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
       }
     },
@@ -78048,7 +78116,9 @@
         "_ZTV23CLowResCitySceneManager",
         "_ZTVN6glitch2io26IAttributeExchangingObjectE",
         "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD0Ev",
-        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev"
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev",
+        "gRegisterLowResSceneNodeResetDelay",
+        "gRegisterSceneNodeResetDelay"
       ],
       "local_rodata": {
         ".rodata._ZL24customSceneManagerSource": {
@@ -78191,7 +78261,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa568c",
-          "size": 60,
+          "size": 72,
           "kind": "bss",
           "objects": [
             [
@@ -78223,6 +78293,24 @@
               40,
               20,
               "_ZZN23CLowResCitySceneManager12drawAllWaterEPN6glitch5scene13CSceneManagerEiE10visibility"
+            ],
+            [
+              60,
+              4,
+              "g_nearZVal",
+              "global"
+            ],
+            [
+              64,
+              4,
+              "g_midZVal",
+              "global"
+            ],
+            [
+              68,
+              4,
+              "g_farZVal",
+              "global"
             ]
           ]
         }
@@ -79478,6 +79566,34 @@
         "_ZN9Character11setPropertyEii": {
           "address": "0x31d631",
           "kind": "code"
+        },
+        "_ZN9Character7OnSpawnEv": {
+          "kind": "code",
+          "address": "0x31067d"
+        },
+        "_ZN9Character16freeBloodObjectsEv": {
+          "kind": "code",
+          "address": "0x310055"
+        },
+        "_ZN9Character17removeBloodPuddleEv": {
+          "kind": "code",
+          "address": "0x30c881"
+        },
+        "_ZN9Character16loadBloodObjectsEPKcS1_": {
+          "kind": "code",
+          "address": "0x310289"
+        },
+        "_ZN9Character16removeCollisionsEv": {
+          "kind": "code",
+          "address": "0x310b8d"
+        },
+        "_ZN9CharacterD0Ev": {
+          "kind": "code",
+          "address": "0x312491"
+        },
+        "_ZThn976_N9CharacterD0Ev": {
+          "kind": "code",
+          "address": "0x31247c"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -80090,16 +80206,6 @@
           "address": "0x56c9b5",
           "size": 24,
           "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
-        },
-        "_ZN9Character16removeCollisionsEv": {
-          "address": "0x310b8d",
-          "size": 72,
-          "sha256": "7ec7e2e98745b8e2b2bf7bd27f4573e7964ee776a8ed5d4107b774bcfd0bdaf6"
-        },
-        "_ZN9Character17removeBloodPuddleEv": {
-          "address": "0x30c881",
-          "size": 68,
-          "sha256": "9849b111103cd3161ed46c239177a1569757e2d0bb867fc49d14308806813af2"
         },
         "_ZN9GS3DStuff11TestSegmentERK14b2PolygonShapeRK7b2XFormPfP6b2Vec2RK9b2Segmentf": {
           "address": "0x28e889",
@@ -80816,6 +80922,11 @@
           "address": "0x332b49",
           "size": 34,
           "sha256": "4773075dd1751ea4ee4ff6f1cbe18797f794c068b36251a50f9ea4c8234d6e14"
+        },
+        "_ZN11LevelObject7OnSpawnEv": {
+          "address": "0x29f669",
+          "size": 10,
+          "sha256": "d6fcaab1107643c215f745027d5f939fde50d5b73ff8534fc33679ca162c91b9"
         }
       },
       "external_globals": {
@@ -80984,12 +81095,24 @@
         "_ZN14IEventReceiverD0Ev",
         "_ZN14IEventReceiverD1Ev",
         "_ZN16AnimationManager11getInstanceEv",
-        "_ZN9CharacterD0Ev",
+        "_ZN9Character10b_isFireOnE",
+        "_ZN9Character11b_isBloodOnE",
+        "_ZN9Character13m_bloodSplashE",
+        "_ZN9Character13s_bloodpuddleE",
+        "_ZN9Character13s_bloodsplashE",
+        "_ZN9Character16s_bigWaterSplashE",
+        "_ZN9Character18s_smallWaterSplashE",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef",
         "_ZTV14IEventReceiver",
         "_ZTV9Character",
-        "_ZThn976_N9CharacterD0Ev"
+        "gDebugNPCAnimation",
+        "gDebugPlayerAnimation",
+        "gNumAnim",
+        "gProgressionDistance",
+        "gProgressionFrames",
+        "gTempFirstTime",
+        "gUseAllInOneAnims"
       ],
       "foreign_comdats": {
         "_ZN10b2ShapeDefD0Ev": {
@@ -81302,6 +81425,11 @@
           "address": "0x5bd6a0",
           "size": 24,
           "sha256": "2424de31fd97287cd6e31646f7fde0cf59d75945f0b5b0ed7b5031ba6376a4a8"
+        },
+        ".rodata._ZL28kDroppedAnimationManagerFile": {
+          "address": "0x5bd3a4",
+          "size": 72,
+          "sha256": "3723b6dcf285a33d906c6a5d7b30d353a1852e0a9293848ce2afe226d3182c23"
         }
       },
       "tu": {
@@ -83717,7 +83845,7 @@
         },
         ".bss": {
           "address": "0xaa8a0c",
-          "size": 40,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -83744,6 +83872,18 @@
               36,
               4,
               "_ZN5MenusL15s_helpPageCountE"
+            ],
+            [
+              40,
+              1,
+              "Back_to_MainMenu",
+              "global"
+            ],
+            [
+              41,
+              1,
+              "_ZN5Menus17gMissionSoundHackE",
+              "global"
             ]
           ]
         }
@@ -83800,6 +83940,7 @@
       },
       "extra_definitions": [
         "_ZN5Menus18OptionGameSettings14s_gameSettingsE",
+        "_ZN9MenuState16s_isAnimatedHideE",
         "_ZTV9MenuState",
         "_ZTVN5Menus10InGameMenuE",
         "_ZTVN5Menus11AchievementE",
@@ -83989,7 +84130,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -84128,15 +84269,33 @@
         }
       },
       "local_data": {
-        ".bss._ZN6glitch2psL5vHalfE": {
+        ".bss": {
           "address": "0xaa619c",
-          "size": 12,
+          "size": 512,
           "kind": "bss",
           "objects": [
             [
               0,
               12,
               "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              4,
+              "_ZN15FactionsManager17s_factionsManagerE",
+              "global"
+            ],
+            [
+              16,
+              484,
+              "_ZN15FactionsManager10s_factionsE",
+              "global"
+            ],
+            [
+              500,
+              11,
+              "_ZN15FactionsManager15s_factionStatusE",
+              "global"
             ]
           ]
         }
@@ -98082,7 +98241,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5a18",
-          "size": 72,
+          "size": 80,
           "kind": "bss",
           "objects": [
             [
@@ -98119,6 +98278,18 @@
               60,
               12,
               "_ZZN14ScriptCommands9RaceStart6updateEiE6buffer"
+            ],
+            [
+              72,
+              4,
+              "_ZN14ScriptCommands22SystemWaitForStreaming9s_elapsedE",
+              "global"
+            ],
+            [
+              76,
+              4,
+              "_ZN14ScriptCommands22SystemWaitForStreaming13s_numCollIterE",
+              "global"
             ]
           ]
         }
@@ -100705,7 +100876,14 @@
         "size": 28,
         "sha256": "be744a4fb239d293dbd3960405fc895a0d577e044c46c8e78e8ae7b4ddbdd3b0",
         "init_array": "0x63cbe0"
-      }
+      },
+      "extra_definitions": [
+        "_ZN5Float16TO_DEGREE_FACTORE",
+        "_ZN5Float16TO_RADIAN_FACTORE",
+        "_ZN5Float2PIE",
+        "_ZN5Float7EPSILONE",
+        "_ZN5Float7HALF_PIE"
+      ]
     },
     "tu-lod-scene-node": {
       "source": "src/game/rendering/LODSceneNode.cpp",
@@ -101421,6 +101599,32 @@
           "address": "0x5ba8dc",
           "size": 92,
           "sha256": "2160ba8e744da48c298c6598a490f9cf0dd1761b5031b94198adc3201da37fac"
+        }
+      }
+    },
+    "tu-adpcm-decoder": {
+      "source": "src/game/audio/AdpcmDecoder.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12AdpcmDecoder16cAdpcmIndexTableE": {
+          "kind": "data",
+          "address": "0x5f4830"
+        },
+        "_ZN12AdpcmDecoder19cAdpcmStepSizeTableE": {
+          "kind": "data",
+          "address": "0x5f4840"
         }
       }
     }

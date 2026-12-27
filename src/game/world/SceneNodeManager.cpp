@@ -967,3 +967,5 @@ glitch::scene::ISceneNode* SceneNodeManager::grab(int poolID, LevelObject* owner
     node->sceneNode->setVisible(true);
     return node->sceneNode;
 }
+
+bool gUseZeroSizePools;

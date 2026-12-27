@@ -135,6 +135,16 @@ class ObjdiffViewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'selected linked data'):
             self.data_view()
 
+    def test_data_view_allows_zero_padding_up_to_the_section_alignment(self):
+        self.image.sections[1] = replace(self.image.sections[1], sh_size=6)
+        self.view.data = b'abcd\x00\x00selected-metadata'
+        self.assertEqual(self.data_view().data[:6], b'abcd\x00\x00')
+        for tail in (b'\x00\x01', b'\xc0\x46', bytes(4)):
+            self.view.data = b'abcd' + tail + b'selected-metadata'
+            self.image.sections[1] = replace(self.image.sections[1], sh_size=4 + len(tail))
+            with self.subTest(tail=tail), self.assertRaisesRegex(ValueError, 'unrelated bytes'):
+                self.data_view()
+
     def test_unknown_view_kind_rejected_before_command(self):
         for kind in ('object', True, None):
             with self.assertRaisesRegex(ValueError, 'code or data'):

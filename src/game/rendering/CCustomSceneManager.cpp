@@ -1169,10 +1169,20 @@ extern bool gDrawWaterFar;
 extern bool gDrawWaterNear;
 extern bool gDisplayLowRes;
 extern bool g_useLightings;
-extern int gRegisterSceneNodeResetDelay;
-extern float g_nearZVal;
-extern float g_midZVal;
-extern float g_farZVal;
+
+// Name the section that -fdata-sections would use: the rest of this file's data shares one block.
+#define DATA_SECTION(symbol) __attribute__((section(".data." #symbol)))
+
+// Frames between two registrations of the nodes while the camera does not move. Only the debug variable
+// list in Application.cpp uses the second one; its role is inferred from the name.
+int gRegisterSceneNodeResetDelay DATA_SECTION(gRegisterSceneNodeResetDelay) = 4;
+int gRegisterLowResSceneNodeResetDelay DATA_SECTION(gRegisterLowResSceneNodeResetDelay) = 7;
+
+// Depth range limits of the current frame, set from the camera's near, middle and far planes.
+float g_nearZVal;
+float g_midZVal;
+float g_farZVal;
+
 extern glitch::scene::ISceneNode* gOceanScene;
 
 class CustomSkyBoxSceneNode : public glitch::scene::ISceneNode {

@@ -1865,3 +1865,14 @@ LevelObject::~LevelObject()
         physics = 0;
     }
 }
+
+// Retail keeps these globals in one .data block. The verifier places each initialized global by
+// itself, so each one names its own section here; the attribute changes no code.
+#define OWN_DATA_SECTION(symbol) __attribute__((section(".data." #symbol)))
+
+// Only the first entry is set; setup() fills the tables.
+signed char LevelObject::s_type[256] OWN_DATA_SECTION(_ZN11LevelObject6s_typeE) = { -1 };
+unsigned char LevelObject::s_nodePoolID[256] OWN_DATA_SECTION(_ZN11LevelObject12s_nodePoolIDE) = { 0xff };
+int* LevelObject::s_highlights;
+int* LevelObject::s_highlightsIcons;
+unsigned char LevelObject::s_nodePoolMinimumSize[256];

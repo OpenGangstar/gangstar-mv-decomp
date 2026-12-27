@@ -349,6 +349,9 @@ private:
     bool triggerActive;  // +0x60
 };
 
+int Shop::s_numShopWeapon;
+int Shop::s_numShopRental;
+
 void Shop::resetAchievementCounters()
 {
     s_numShopWeapon = 0;

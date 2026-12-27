@@ -117,7 +117,7 @@ private:
 };
 
 extern bool bNoScale;
-extern bool gSkipSplash;
+bool gSkipSplash;
 extern bool g_enableViewportConfig;
 extern int gSkipRender;
 extern ASprite* m_background1;

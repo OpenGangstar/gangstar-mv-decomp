@@ -16,7 +16,7 @@ On Linux x86-64, use the checksum-pinned installer in
 the directory you supply and prints its bin directory. The host must
 support 32-bit Linux programs.
 The installer also extracts the API 8 ARM shared libraries used by the
-explicit GOT-context profile; their individual hashes are checked at build.
+generic GOT modes; their individual hashes are checked at build.
 
 For Windows, extract [Google's NDK r4b Windows archive](https://dl.google.com/android/ndk/android-ndk-r4b-windows.zip)
 (SHA-256 `b6b859e18efa560fa7c6c84e9f9b7c21de360dadb365be8f100d810147728ed4`).
@@ -137,7 +137,7 @@ an external binding. Unique symbol-table identity, entry and call-site Thumb
 mapping, original metadata and normal linked BL destinations are checked
 before full retail-byte comparison. The linked image may contain no
 relocation tables, extra allocated sections or same-section veneers.
-Registered GOT profiles retain their existing rules; a self-call combined
+The generic GOT modes have their own self-call rules; a self-call combined
 with a defined-ARM dependency requires separate verification and is rejected.
 Self-only units without external bindings are not enabled by this path.
 See [the complete boundary and proof](SELF-RECURSIVE-THUMB-CALLS.md).
@@ -211,12 +211,10 @@ A unit is complete ("linked") when every function of its retail file is
 matched and every data row of the file is linked. Regenerate evidence with `python -m tools record` when
 attribution or the verification configuration changes.
 
-## Constructor GOT verification
+## Shared GOT context, DSOs and coverage
 
-The `animobject-constructors` unit opts into `verification_mode=miami_got_v1`.
-The default relocation-free and external Thumb/PLT verification paths remain
-unchanged. This initial mode supports only the researched C1/C2 object shape
-and canonical REL10/25/26 roles. It does not generally accept GOT relocations.
+The generic GOT modes link against one pinned base context. The default relocation-free and external Thumb/PLT
+verification paths do not use it.
 
 The SHA-256-pinned `config/android-arm-got-context.json` contains ordered
 symbol metadata and fingerprints derived from the original ELF. It contains
@@ -241,11 +239,12 @@ linked addresses; `zero_section_addresses` then sets those sections' `sh_addr`
 to 0, makes their symbols section-relative and drops the program header table.
 objcopy itself cannot move a section that shares the first PT_LOAD with the
 file headers ("Not enough room for program headers"). Every unit's view goes
-through this step, including the context-mode units (`miami_got_v1` and the other
-closed profiles) and data units, not only generic GOT units. It edits only the ELF
+through this step, including
+data units, not only generic GOT units. It edits only the ELF
 header, section headers and symbol values of the diagnostic copy. All
 instruction/literal bytes are unchanged and checked against the original. This view never supplies verification
-evidence or progress credit. See the
+evidence or progress credit. The
+context was first derived for the AnimObject constructors; see the
 [constructor proof](matches/AnimObject-constructors.md) for limitations.
 
 Code and function coverage count classified game functions. Byte ranges
@@ -277,7 +276,7 @@ and index entries without a corresponding tracked listing.
 New GOT-using functions should use this config-only profile
 (`tools/got_generic.py`) instead of a dedicated verification module. The
 unchanged compiler object is linked by GNU ld 2.19 into the same complete
-pinned context as `miami_got_v1` (base record
+pinned base context (base record
 `config/android-arm-got-context.json`, real Android-8 DSOs, ordinary seed
 harnesses, zero-allocation absolute declarations of every other retail
 global, `-shared -Bsymbolic`). The selected definitions are removed from the
@@ -825,75 +824,6 @@ stream units or consolidating their partial class declarations. In particular,
 base tail padding is reused by BufferStream and must not become explicit
 padding merely to stabilize the current selected-function views.
 
-## Compiler-owned local-string GOT verification
-
-The separate `miami_local_string_v1` mode currently registers only
-Structs::SpawnPoint::Read. It requires config/android-arm-local-string-context.json,
-its configured SHA-256, the closed `miami-local-string-v1` metadata/source pins,
-exact dependency pins and zero external named globals. Ordinary units and the
-constructor mode retain their existing verification rules.
-
-The original compiler object owns the complete 76-byte filename section.
-Strict object/consumer checks precede a normal full-context link; linked
-validation checks complete selected bytes, full GOT/PLT/import/global identity,
-readonly pool/section ownership, exact linker-map input contributions and
-immutable provenance. The compiler-local label may be discarded normally.
-No select(kind="data") or symbol-boundary relaxation is needed for this
-anonymous literal. Filename/context receive zero data or unit credit.
-
-Live record/build reread the pinned image; CI replays the reviewed metadata
-and source/DSO/object pins without retail. Only the 108-byte selected game
-function earns credit after all checks. A separate diagnostic objdiff view
-is generated after proof and never supplies progress evidence. See
-[SpawnPoint evidence](matches/Structs-SpawnPoint-local-string.md) for the
-consumer arithmetic, provenance, limitations and reproduction commands.
-
-## Vehicle local-string profile
-
-The separate `miami_vehicle_local_string_v1` mode registers only
-Structs::Vehicle::Read. It requires the independently pinned
-config/android-arm-vehicle-local-string-context.json and closed
-`miami-vehicle-local-string-v1` context/object/helper/source records.
-Its complete compiler and output pool is 68 bytes: a 66-byte NUL-terminated
-filename plus two exact zero padding bytes. String and padding are checked
-independently as well as through the full-pool hash; neither receives data credit.
-
-The fixed normal link/map recipe uses `structs-vehicle-read.o`, complete
-464-byte code at 0x29df78 and the owned pool at 0x5b9218. All existing
-full-context, dependency, section/consumer, snapshot and original linked-byte
-checks apply. Constructor and Spawn defaults remain unchanged. See
-[Vehicle evidence](matches/Structs-Vehicle-local-string.md) for actual
-relocation roles, PC anchors, replay pins and incomplete-ABI limits.
-
-
-## NOBITS singleton context
-
-The registered `miami_application_instance_v1` verification mode covers only
-`Application::GetInstance()` at Thumb 0x282409. It validates the original
-20-byte object and its two GOT relocations before normal fixed-context
-linking. Its sole external global, `gApplication`, uses a closed typed
-`elf_nobits` descriptor instead of a file-backed payload hash. Exact symbol
-and section identities, extent, alignment and lack of overlapping relocations
-are independently verified against retail. No synthetic zero-byte payload,
-allocated substitute storage or runtime pointer contents are accepted.
-
-The canonical context is `config/android-arm-application-instance-context.json`.
-It separately pins metadata semantics, four generated source recipes, seven
-DSOs, exact selected object and complete GOT/PLT/import/global identity.
-Recorded-evidence CI replays those reviewed inputs without retail. Normal
-linker map ownership and immutable inputs/outputs are mandatory. Existing
-constructor, Spawn and Vehicle modes retain their original schemas and pins.
-The singleton mode accepts no function dependencies or local-string override.
-
-The full original linked code determines the 20-byte game match. Objdiff's
-byte-preserving `.objdiff.elf` view follows original-image proof and earns no
-separate credit; objdiff cannot parse the original GOTPC relocation or dense
-full-context absolute metadata. The global descriptor and generated context
-earn zero data/code/unit credit. See [complete evidence](matches/Application-singleton.md)
-and [NOBITS design review](NOBITS-GOT-CONTEXT-REVIEW.md). Other globals and
-larger functions require independent closed registrations.
-
-
 ## Defined ARM callees from Thumb callers
 
 Default isolated caller units can explicitly declare the registered
@@ -914,229 +844,9 @@ mandatory. Existing Thumb and ARM PLT entry schemas retain their behavior.
 The required ARM compiler CI fixture covers both call-site alignments and
 the actual production declaration/link path. Only observed linked EABI5
 entry-presence variants are accepted; retail-helper pins remain exact.
-Existing GOT caller profiles do not authorize defined-ARM dependencies and
-need separate reviewed registrations. No fixture, runtime helper or pending
+The generic GOT modes do not accept this declaration. No fixture, runtime helper or pending
 GOT context earns game credit. See [full proof and limitations](DEFINED-ARM-CALL-VERIFICATION.md).
 
-
-## Driving HUD and Player NOBITS context
-
-The separate `miami_driving_hud_show_v1` mode registers only
-`CDrivingHud::show()` at Thumb `0x2b4f35`, with four exact defined-Thumb
-dependencies and the original `Player::s_player` storage identity. Its
-canonical record is `config/android-arm-driving-hud-show-context.json`.
-Earlier constructor, Spawn, Vehicle and Application singleton profiles keep
-their original schemas and pins. Defined-ARM caller overrides and local
-strings are not admitted by this new caller registration.
-
-Original-object verification proves all four canonical call relocations and
-two precise GOT roles before normal GNU linking. The Player-only descriptor
-adds a fixed PT_LOAD zero-fill/header proof without changing gApplication's
-existing descriptor. No BSS payload or runtime pointer value is synthesized.
-The complete selected body, full GOT/PLT/import/global context, ten allocated
-output sections, original seed objects and strict canonical map contribution
-are verified with immutable parsed/disk input and output joins. Recorded
-evidence rebuilds the same normal context without retail.
-
-Only the selected 664 game-code bytes earn credit. Synthetic seed code,
-normal linker stubs, zero tail, imported helpers and NOBITS storage earn
-none. The byte-preserving objdiff view is generated only after original
-linked proof; raw GOT relocations and full-context absolute symbols are
-unsupported by objdiff. See [complete proof and limitations](matches/CDrivingHud-show.md).
-
-## Race reset and the shared Player storage identity
-
-The separate `miami_race_reset_v1` mode registers only `Race::reset()` at
-Thumb `0x2e715d`. It reuses the exact Player NOBITS storage descriptor while
-keeping the earlier five caller modes and their context files unchanged.
-Its canonical metadata record is `config/android-arm-race-reset-context.json`.
-The unit records all eleven compiler flags explicitly; there is no inherited
-`cflags` shorthand. Six defined Thumb helpers are independently checked
-against retail, with an exact-six result guard before context generation.
-
-The original object must contain the complete 276-byte template and exactly
-thirteen relocation roles: eleven canonical calls plus GOTPC25 and GOT26.
-All roles are proved before a read-only copied view exposes just the calls
-to the shared validator. Literal LDR consumers align the PC; ADD-PC uses the
-actual halfword-aligned PC at function+22. Normal linking must reproduce all
-276 retail bytes, the Player GOT slot and typed absolute storage identity,
-full GOT/PLT/import/global joins, ten measured allocated sections, complete
-seed objects and one canonical selected map contribution. Generated inputs
-are snapshotted before validation and tied to linker inputs afterward.
-
-Recorded-context replay repeats the same ordinary link without retail input.
-Only the selected 276 game-code bytes receive credit. Player storage, helper
-functions, seed code, linker stubs and every other context section receive
-zero code/data/unit credit. Raw GOT relocations and whole-context absolute
-symbols are unsupported by objdiff; its separate metadata view preserves
-selected bytes and runs only after the original full linked proof. See the
-[research and production evidence](matches/Race-reset-research.md) and
-[closed-profile design](MIAMI-RACE-PLAYER-CALLER-DESIGN.md).
-
-
-## FollowCamera update and Camera storage identity
-
-The separate `miami_follow_camera_update_v1` mode registers only
-`FollowCamera::update(float)` at Thumb `0x352c79`. Its canonical record is
-`config/android-arm-follow-camera-update-context.json`. All eleven compiler
-flags, the source hash, the selected symbol and the eleven external helper
-identities are fixed for this caller. The earlier six caller registrations
-and their metadata records remain unchanged.
-
-The original 756-byte object must satisfy all 41 relocation roles: 39 direct
-calls, GOTPC25 at offset 716 with addend 692, and GOT26 at offset 720 for
-`Camera::s_physicAttr`. Literal LDR consumers use aligned PC values; ADD at
-offset 20 uses actual PC 24. The Camera-only NOBITS descriptor independently
-checks writable loader-tail storage at `0xaa7e98`, its exact load header,
-symbol identity, absence of aliases and absence of effective storage relocations.
-It supplies no runtime pointer payload.
-
-The ordinary production link verifies all selected retail bytes, complete
-GOT/PLT/import/global context, ten allocated sections, complete seed objects
-and sole selected map contribution. Parsed source and context records are
-joined to immutable input snapshots before execution; generated objects,
-resolved tool identities, command arguments, map and output are checked again.
-Recorded replay performs the same link without a retail input. Only the 756
-selected game-code bytes receive credit; storage, helpers, metadata and other
-context sections receive zero code/data/unit credit. Objdiff uses a separate
-byte-preserving diagnostic view only after the original normal image passes.
-See [research and production evidence](matches/FollowCamera-update-research.md)
-and [closed-profile design](FOLLOW-CAMERA-UPDATE-VERIFICATION-DESIGN.md).
-
-
-## Camera initialization and qualified pure-virtual bodies
-
-The separate `miami_camera_init_v1` mode registers only the 96-byte
-`Camera::init(LevelObject*, int)` body at Thumb `0x350075`. Its canonical record
-is `config/android-arm-camera-init-context.json`. This legal qualified-call
-body does not replace the pure-virtual slot in the original Camera table.
-The earlier seven caller registrations and context records remain unchanged.
-
-All five original roles are mandatory: three canonical Thumb calls at offsets
-28, 46 and 74, GOTPC25 at 84 with addend 72, and GOT26 at 88 with addend zero.
-ADD at offset 8 uses architectural PC 12. The existing Camera storage identity
-at `0xaa7e98` is reused without admitting this caller through FollowCamera's
-validator. Normal linking and recorded replay verify the complete selected
-body, full GOT/PLT/context, ten allocated sections, complete seed objects,
-zero-allocation metadata and sole canonical map ownership. Parsed source and
-record bytes, tools, commands, generated objects and output are tied to
-immutable snapshots. Only the selected 96 game-code bytes receive credit.
-
-`fps-camera-init` separately verifies its 236-byte body through the existing
-native-call path. Its dependency on native Camera::init receives no extra
-credit; the Camera body earns credit only through its own verified unit.
-The GOT diagnostic uses a byte-preserving view after original-image proof,
-while the ordinary FPS unit compares its linked ELF directly. See the
-[Camera proof](matches/Camera-init.md), [closed-profile design](CAMERA-INIT-VERIFICATION-DESIGN.md)
-and [FPSCamera proof](matches/FPSCamera-init-research.md).
-
-## Character spawn and initialized mutable storage
-
-The separate `miami_character_onspawn_v1` mode selects only the 152-byte
-`Character::OnSpawn()` function at Thumb `0x31067d`. Its canonical context
-is `config/android-arm-character-onspawn-context.json`. Source bytes, all
-eleven compiler flags, the selected symbol, one native base helper and the
-context record are fixed for this caller. Earlier caller registrations keep
-their existing metadata and source pins.
-
-The external `LevelObject::s_nodePoolID` array uses its own closed
-`character_onspawn_initialized_mutable_v1` storage descriptor. It proves the
-original writable, allocated PROGBITS section, exact 256-byte object identity,
-initial file hash and complete stored PT_LOAD coverage, including raw header
-and file-offset congruence. Initial file bytes do not assert runtime values:
-native setup and loading code modify this array. The caller source declares
-the external array without defining a second payload. Normal context metadata
-binds a typed ABS OBJECT at the original address and allocates no table bytes.
-
-Original-object validation accounts for all three relocation roles before
-checking the direct call through a read-only copied view. GOTPC at offset 144
-has implicit addend 132; GOT_BREL at 148 references the array with addend zero.
-ADD-PC at offset 8 uses architectural PC 12. The resulting GOT offset `0x1e74`
-must select the real slot at `0x6759fc`, containing the original array address
-`0x6773f8`. Ordinary full-context linking checks all selected bytes, complete
-GOT/PLT/import/global identity, ten measured allocated sections, both seed
-objects, typed metadata and canonical sole-input linker-map ownership.
-
-Live recording independently reopens the pinned retail image. Recorded replay
-uses the fixed reviewed metadata and reproduces the same sources without a
-retail input. Source, parsed records, compiler tools, command recipe, generated
-objects, map and normal output are joined to immutable snapshots. Only the
-selected function may earn game-code credit after the complete proof;
-dependencies, linker functions, metadata and the array binding earn none.
-The standalone array initializer remains a separate data verification unit.
-Objdiff uses a byte-preserving diagnostic view after original-image proof.
-See the [normal experiment](matches/Character-OnSpawn-normal.md),
-[original object](matches/Character-OnSpawn-object.md) and
-[closed storage design](CHARACTER-ONSPAWN-CONTEXT-DESIGN.md) for evidence and
-the remaining partial-layout, return-type and callback qualifications.
-
-## Callback and cleanup profiles
-
-The `car-sounds-unregister`, `character-free-blood-objects` and
-`side-mission-next-timer` units use their own closed original-address
-profiles. Each admits exactly one registered game symbol, source, flags
-and context. The callback methods share a declaration; the existing
-assignment remains its own verification unit.
-
-These profiles reuse the pinned GOT anchor, metadata and seed generation,
-DSO checks and ordinary GNU linking. They validate the original compiler
-object, helper and storage identities, complete GOT and PLT, dynamic
-tables, exact program headers, every byte of each file-backed LOAD and
-sole map contribution. The three new functions contribute 172 game-code
-bytes. Mutable storage and synthetic context receive zero extra credit.
-Live record/build and recorded retail-free replay use the same sources
-and checks. See the [checkpoint](MATCHES.md#callback-and-cleanup-production-checkpoint).
-
-## Stream copy and metatype factory profiles
-
-The `stream-write-stream` and `game-object-manager-create-from-metatype`
-units isolate two 160-byte game functions. Their dedicated profiles bind
-the exact source, flags, complete original object and original-address
-normal image. Both reuse the pinned GOT context, seven API 8 DSOs,
-metadata declarations and synthetic seed generation. The loader checks
-cover all GOT and PLT bytes, runtime relocations, imports, program headers,
-complete file-backed LOAD contents and sole original-object map ownership.
-The stack guard remains an undefined runtime import. The factory's Stream
-vtable remains an absolute binding outside the isolated image's allocation.
-
-The same closed checks apply to live retail verification and recorded
-retail-free rebuilds. In-function literal words belong to their selected
-function spans. External helper bodies, vtable bytes, loader context,
-scratch seeds and partial class declarations earn no additional credit.
-Raw Objdiff rejects the factory's relocation 26 and the copy loop's
-relocation 25; actual linked diagnostics cover both complete functions.
-See the [factory evidence](matches/GameObjectManager-create-from-metatype.md)
-and [Stream evidence](matches/Stream-write-stream.md) for the source
-provenance and remaining ABI uncertainties.
-
-## World reuse verification profiles
-
-`item-grab-scene-node` uses the existing mixed Thumb-call and ARM PLT
-verifier. The other three units have closed original-address GOT profiles.
-Each profile pins its source, compiler flags, original relocation roles,
-complete normal image, and sole selected linker-map contribution. The GOT
-profiles also verify the complete GOT and PLT, loader records, and
-file-backed LOAD contents.
-
-- `miami_load_metatypes_v1` verifies the 316-byte loader and its two local
-  GOT-relative references to the original 88-byte read-only string pool.
-  The compiler's pool and its dedicated read-only LOAD are checked in full.
-  The pool earns zero stored-data credit.
-- `miami_spawn_npc_position_v1` verifies the 140-byte positional overload.
-  It preserves the by-value Glitch vector ABI and the measured virtual
-  calls. The separate initialized mutable storage descriptor verifies the
-  256-byte signed-byte `LevelObject::s_type` table and binds it at its
-  original address. The descriptor carries no storage credit and makes no
-  assertion about values after native initialization or mutation.
-- `miami_scene_node_pool_name_v1` verifies the 196-byte string overload.
-  It retains the measured weak string-constructor and reference-counted
-  drop bindings, the string lifetime calls and the stack-check imports.
-
-The four selected functions account for 892 game-code bytes in the retail
-record. The helper bodies, GOT and PLT, synthetic seeds, and external
-storage receive zero additional credit. The selected Objdiff views
-preserve the original function bytes and mapping symbols and supplement
-the original-address link proof. See the [world reuse checkpoint](MATCHES.md#world-reuse-production-checkpoint).
 
 ## Per-translation-unit units (got-tools-v3.7, `miami_tu_v1`)
 
@@ -1162,11 +872,11 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
 - At most one unit exists per TU, and the source basename equals the TU name.
 - A unit without `"tu"` must be listed in `config/tu-legacy-units.txt`. No legacy unit may select an address in a TU that already has a TU unit. The exception is a unit listed in `config/tu-profile-units.txt` (got-tools v3.7.6).
 - `config/tu-profile-units.txt` lists legacy units that may coexist with the TU unit of their TU, one `unit<TAB>kind<TAB>reason` line each:
-  - kind `profile`, reason `profile`: a closed, bespoke verification profile, such as `menu-focus-family` or `warmup-family`. The unit must keep its bespoke mode (not default, `miami_got_generic_v1` or `miami_tu_v1`).
-  - kind `residual`, with a written reason: a default- or `miami_got_generic_v1`-mode unit that cannot join its TU unit, for example because it needs flags the TU unit cannot take (seed: `setup-render-layer`, `file-manager-names`, `hud-wanted-meter-draw2d-thunk`). The reason is reviewed once, through the seed; it is not machine-checked.
+  - kind `profile`, reason `profile`: a closed, bespoke verification profile. All of these are retired and their modes no longer exist, so no unit can use this kind. The unit must keep its bespoke mode (not default, `miami_got_generic_v1` or `miami_tu_v1`).
+  - kind `residual`, with a written reason: a default- or `miami_got_generic_v1`-mode unit that cannot join its TU unit, for example because it needs flags the TU unit cannot take (today only `file-manager-names`). The reason is reviewed once, through the seed; it is not machine-checked.
   - Every listed unit must exist, stay a legacy unit, and have none of its symbols or addresses selected by a TU unit.
 
-  Guarded bespoke profiles retire into a `miami_tu_v1` unit (v3.7.7): every build.py guard yields to TU mode when the TU unit selects the whole guarded family; the duplicate-selection check and the coexist rules refuse the TU unit while the profile unit exists, so the profile unit, its legacy and coexist lines go in the same change. A TU unit taking only part of a guarded family is refused. The file may only shrink against `TU_BASE_REF` (except residual growth, below). While the base lacks it, it may hold only the exact seed lines (`PROFILE_SEED` in `tools/tu_rules.py`: 45 profiles and the residuals from the coordinator's `rollout/residuals.tsv`); a changed reason counts as a new line. Remove a unit from it when its profile is retired into its TU unit.
+  The file may only shrink against `TU_BASE_REF` (except residual growth, below). While the base lacks it, it may hold only the exact seed lines (`PROFILE_SEED` in `tools/tu_rules.py`: 45 profiles and the residuals from the coordinator's `rollout/residuals.tsv`); a changed reason counts as a new line.
 - Uncredited TU entries (got-tools v3.7.6, `miami_tu_v1` only). None of these counts as credit for any TU, and none may use `config/tu-extra-exceptions.txt`:
   - `local_rodata` entry with `"merged_foreign": true`: a named `.rodata.<name>` string (no `local_objects`, never `.rodata.str*`/`.cst*`) that the retail linker pooled into another TU's `.rodata`, or into `.rodata` that `tu-data.tsv` attributes to no TU. The span holds one whole NUL-terminated string. Its size is the string and its NUL exactly, or that plus NUL padding up to the next 4-byte boundary (fewer than 4 bytes, no retail symbol but `$d` in it, no relocation); `""` works as 1 byte. It starts on a retail string boundary (the byte before it is NUL, or, from v3.7.7.1, it is the first byte after a sized retail `.symtab` data object in `.rodata`), lies in retail `.rodata`, never touches the unit's own TU `.rodata` runs, and the own runs hold no boundary-aligned copy of a non-empty string. Retail and linked bytes equal `sha256`; the existing span-symbol checks apply. With `"suffix": true` the span may start mid-string: the compiled string (NUL included) is the tail of a longer retail string and ends at that string's NUL (the same padding rule applies). The whole containing retail string must lie outside the own TU runs, and the own runs may hold no copy of the string anywhere, suffix positions included. From v3.7.7.1 the containing string is found by walking back to the previous NUL or the end of a sized retail data object, and it must be one text string: printable ASCII, tab, CR, LF or valid UTF-8, no retail symbol after its first byte, no relocation. Bytes that are not text, such as a jump table before the string, are refused.
   - `"foreign_comdats": {name: {"sha256", "relocations_sha256"}}`: a retail-WEAK `extra_definitions` entry whose retail copy lies in another TU (code: another TU's resolved `tu.tsv` row, or no game row at all, a library copy; data: outside the own TU runs). From v3.7.15 a library copy whose start carries local symbols of the unit's own object alone is refused: the unit's object supplied it, so it belongs in `library_comdats`. The foreign COMDAT is compiled WEAK in a section group, its compiled size equals the retail size, and a selected function references it, directly or through a declared COMDAT referrer or other accepted foreign COMDATs. A foreign COMDAT data object (a WEAK vtable whose only reference GCC optimised away) may be unreferenced; it then seeds reachability for the functions it points at. From v3.7.18 the vtable also counts as unreferenced when only its own class's D0/D1/D2 refer to it and all of them are declared `foreign_comdats` (an inline virtual destructor stores its own vtable pointer). A reference from any other function or object of the unit ends this exception, and the usual reachability rule applies. The destructors must have sections of their own, without thunks. Linked bytes and canonical dynamic relocations equal retail word for word (live) or the recorded digests (replay); padding follows the COMDAT referrer rules.
@@ -1331,8 +1041,6 @@ A GCC clone name is never accepted as a COMDAT selection. A hand-written duplica
 ```
 
 A live build that fails (b) prints the differing words and the actual digests. The bytes of an extra, a referrer included, are never credited. Selected destructors (for example `D0`/`D1`) stay selections, and only their vtable is an extra.
-
-**WarmUp family.** The closed `miami_warmup_family_v1` profile accepts only the pinned variants in `tools/warmup_family.py` (`VARIANTS`). Each variant pins its members, canonical source SHA-256 and context SHA-256. The Item+NPC variant lets `Vehicle::WarmUp` leave the family. A `miami_tu_v1` unit may then select it as an ordinary function. Item and NPC WarmUp may only be selected by the family profile.
 
 **Records.** The credit record and `provenance.json` carry `"tu": {"name", "file_symbol_index"}`. Provenance also records `verification_mode`.
 

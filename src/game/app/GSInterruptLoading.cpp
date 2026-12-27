@@ -233,6 +233,8 @@ private:
 // Retail pooled this tag into Application.cpp's string data.
 static const char logTag[] = "GameLoft";
 
+bool GSInterruptLoading::IsLoading;
+
 GSInterruptLoading::GSInterruptLoading()
 {
     IsLoading = true;

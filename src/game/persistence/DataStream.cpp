@@ -32,7 +32,8 @@ extern "C" unsigned int strlen(const char* text);
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 
-extern char gEmptyChar[];
+// Shared buffer for empty strings. memory.cpp uses it too.
+char gEmptyChar[4];
 
 class Stream {
 public:

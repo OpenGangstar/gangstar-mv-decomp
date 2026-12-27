@@ -34,7 +34,7 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
 #define STREAM_TEXTURE_MANAGER_SOURCE \
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CStreamTextureManager.cpp"
 
-extern bool gUseTextureStreaming;
+bool gUseTextureStreaming;
 extern bool gUsePvrtc;
 
 namespace glitch {

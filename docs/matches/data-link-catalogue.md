@@ -3,6 +3,7 @@
 This change ports West Coast Hustle's data accounting to Miami. It
 reconstructs no new game data. It measures what the matched code already
 defines, and it lets the reports say which files are fully linked.
+[data-linking.md](data-linking.md) records the later state, with all data linked.
 
 ## What changed
 

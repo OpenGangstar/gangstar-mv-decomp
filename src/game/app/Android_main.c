@@ -75,15 +75,20 @@ int nativegetDeviceWidth(void);
 void glViewport(int x, int y, int width, int height);
 int __android_log_write(int priority, const char* tag, const char* text);
 
-extern JNIEnv* mEnv;
-extern int width_screen;
 extern int mTimeCallbackFinished;
 extern int m_bOpenIGM;
-extern int g_appAlive;
 extern int m_bOGLLostContext;
 
 static int s_windowWidth = 480;
 static int s_windowHeight = 854;
+
+/* Keeps an initialised global in GCC's default per-object section, so that it links at its own address. */
+#define OWN_DATA_SECTION(symbol) __attribute__((section(".data." symbol)))
+OWN_DATA_SECTION("width_screen") int width_screen = -1;
+OWN_DATA_SECTION("mIsDemo") jboolean mIsDemo = 1; /* no function uses it, type inferred */
+
+int g_appAlive = 0;
+JNIEnv* mEnv = 0;
 static jclass mClassGangster2;
 static jmethodID mMethodSendAppToBackground;
 static jmethodID mMethodOpenGLive;

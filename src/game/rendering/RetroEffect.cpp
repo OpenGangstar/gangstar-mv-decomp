@@ -292,11 +292,7 @@ inline intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr()
 
 glitch::video::IVideoDriver* GetVideoDriver();
 
-extern const char* gRetroEffectTexName;
-
-glitch::video::IVideoDriver* GetVideoDriver();
-
-extern const char* gRetroEffectTexName;
+const char* gRetroEffectTexName = "./effect.tga";
 
 struct SDeviceView {
     unsigned char unknown0[16];

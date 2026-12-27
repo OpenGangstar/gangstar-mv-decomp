@@ -284,7 +284,7 @@ private:
     unsigned short textureParameter;                           // +82
 };
 
-extern Map* gMap;
+Map* gMap = 0;
 
 // The source path is a plain literal, as in WCH; it lands in the pooled
 // .rodata.str1.4 at its retail address in CarBar.cpp's .rodata.
@@ -432,3 +432,5 @@ void Map::draw()
     }
     Application::GetInstance()->device->videoDriver->draw2DImage(destination, source, colors, false);
 }
+
+int Map::s_iPadOffSet = 0;

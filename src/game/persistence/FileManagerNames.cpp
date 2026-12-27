@@ -1,50 +1,39 @@
+// FileManager::_GetFirstIdFromPrefix, a function of the retail file FileManager.cpp. It is the only one that
+// still needs -fno-ivopts: with GCC's default, the entry table is loaded after strlen, retail loads it before.
+// The other functions of the file are in FileManager.cpp.
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/persistence/FileManager.cpp:22. See src/game/world/WCH-LICENSE.txt.
-// Partial storage view; Miami resource records remain 16 bytes with the
-// loaded flag at +12.
-// Flags: -fsigned-char (retail StringToShortName compares the loaded byte
-// signed; plain-char build emits unsigned compares and differs at +0x0).
+// src/game/persistence/FileManager.cpp. See src/game/world/WCH-LICENSE.txt.
+
+extern "C" {
+__SIZE_TYPE__ strlen(const char*) __attribute__((pure));
+int strncmp(const char*, const char*, __SIZE_TYPE__) __attribute__((pure));
+int strncasecmp(const char*, const char*, __SIZE_TYPE__) __attribute__((pure));
+}
+
+namespace Structs {
+struct FileEntry {
+    char* dvdName; // +0
+    char* name;    // +4
+};
+}
 
 class FileManager {
 public:
-    static void StringToShortName(char* text, int length);
-    static void StringToBaseName(char* text, int length);
-    void _Debug_ClearLoadedRessources();
-    int _Debug_GetLoadedRessourcesCount();
-    int _Debug_GetLoadedRessources(int* ids);
+    int _GetFirstIdFromPrefix(const char* prefix);
 
 private:
     struct MappingIndex {
         int count;
-        void* entries;
+        Structs::FileEntry* entries;
     };
-    struct ResourceState {
-        int references; // +0
-        void* data;     // +4
-        int size;       // +8
-        bool loaded;    // +12
-    };
-    MappingIndex* index;      // +0
-    void* unknown4;           // +4
-    ResourceState* resources; // +8
+    MappingIndex* index; // +0
 };
 
-void FileManager::StringToShortName(char* text, int length)
+int FileManager::_GetFirstIdFromPrefix(const char* prefix)
 {
-    for (int i = 0; i < length - 1; ++i) {
-        if (text[i] == '.') text[i] = '_';
-        else if (text[i] >= 'A' && text[i] <= 'Z') text[i] += 'a' - 'A';
+    for (int i = 0; i < index->count; ++i) {
+        const char* name = index->entries[i].name;
+        if (!strncmp(name, prefix, strlen(prefix)) || !strncasecmp(name, prefix, strlen(prefix))) return i;
     }
-}
-
-void FileManager::StringToBaseName(char* text, int length)
-{
-    for (int i = length - 1; i >= 0; --i) {
-        if (text[i] == '_') text[i] = 0;
-    }
-}
-
-void FileManager::_Debug_ClearLoadedRessources()
-{
-    for (int i = 0; i < index->count; ++i) resources[i].loaded = false;
+    return -1;
 }

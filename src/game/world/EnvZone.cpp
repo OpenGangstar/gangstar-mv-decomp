@@ -9,8 +9,8 @@
 //
 // Partial Miami ABI views. EnvZone derives from the 44-byte LevelObject: bounding box
 // +44..+64, colours +68/+72/+76, day and night sounds +80/+84, ambient
-// sound handles +88/+92 and the owned ambient light name +96. EnvZone::slot0 is an undefined key
-// function so EnvZone's vtable stays external. EnvZoneTweak's destructor is folded in from
+// sound handles +88/+92 and the owned ambient light name +96. The destructor is EnvZone's key
+// function, so this file emits its vtable. EnvZoneTweak's destructor is folded in from
 // the world pool worker (EnvZoneTweakDestructors.cpp). EnvZoneMgr holds the current zone +0, the
 // ambient zone +4, the transition times +8/+12, the night flag +16, the STLport zone vector
 // (GameAllocator) +20 and the last player position +32.
@@ -80,7 +80,14 @@ template<class T> struct vector3d {
     T X, Y, Z;
 };
 } // namespace core
+namespace core {
+class quaternion;
+}
+namespace scene {
+class ISceneNode;
+}
 namespace video {
+class IVideoDriver;
 // Four bytes, copied and compared as one word.
 struct SColor {
     SColor() {}
@@ -361,10 +368,65 @@ struct EnvZone {
 };
 } // namespace Structs
 
+typedef glitch::core::vector3d<float> Vec3;
+class LevelObject;
+typedef void (*SceneNodeCleanup)(void*, glitch::scene::ISceneNode*, int, char*);
+
+// The 52 virtual slots follow the retail vtable.
 class LevelObject {
 public:
     LevelObject();
+    virtual void* grabSceneNode(int, void***);                        // 0
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
     virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);                           // 5
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;                         // 10
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vec3 getTargetingOffset() const;                          // 15
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();                                       // 20
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vec3 GetPosition() const;                                 // 23 (+0x5c)
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual Vec3 GetRight() const;                                    // 25
+    virtual Vec3 GetFront() const;
+    virtual void SetPosition(const Vec3&);
+    virtual void SetRotation(const Vec3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);                                // 30
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;                                 // 32 (+0x80)
+    virtual int getHealth() const;                                    // 33 (+0x84)
+    virtual bool isDead() const;
+    virtual float getSpeed() const;                                   // 35
+    virtual Vec3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual glitch::scene::ISceneNode* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);                                         // 40
+    virtual void Stop();
+    virtual void enable();                                            // 42 (+0xa8)
+    virtual void disable();                                           // 43 (+0xac)
+    virtual void init();
+    virtual void clean();                                             // 45
+    virtual int applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);                 // 50
+    virtual void playSFX(int);
 
 private:
     char unknown4[40];
@@ -374,7 +436,6 @@ class EnvZone : public LevelObject {
 public:
     EnvZone();
     EnvZone(const EnvZone& other);
-    virtual void slot0();
     virtual ~EnvZone();
 
     bool Contains(const glitch::core::vector3d<float>& point);
@@ -433,13 +494,13 @@ private:
     glitch::core::vector3d<float> lastPosition;             // +32
 };
 
-extern EnvZoneMgr* gEnvZoneMgr;
-extern EnvZoneTweak* gEnvZoneTweaks;
-extern int gEnvZoneTransitionTime;
-extern float gEnvZoneNightStart;
-extern float gEnvZoneDayStart;
-extern bool gEnvZoneOverride;
-extern float gTopBottomRatio;
+float gTopBottomRatio = 40.0f;
+int gEnvZoneTransitionTime = 4000;  // milliseconds
+float gEnvZoneNightStart = 18.0f;   // hours
+float gEnvZoneDayStart = 5.0f;      // hours
+bool gEnvZoneOverride;
+EnvZoneTweak* gEnvZoneTweaks;
+EnvZoneMgr* gEnvZoneMgr;
 extern glitch::video::SColor gTopColor;
 extern glitch::video::SColor gMiddleColor;
 extern glitch::video::SColor gBottomColor;
@@ -697,6 +758,11 @@ EnvZone::EnvZone()
     ambientChannel = -1;
     ambientLight = 0;
 }
+
+// The path of SoundManager.h, as its inline functions pass it to the allocator. Retail keeps the
+// string in this file's pool, but no surviving code refers to it.
+static const char kSoundManagerHeader[] __attribute__((used)) =
+    "..\\..\\..\\project_vs2008/..\\sources/io/audio/soundManager.h";
 
 // Retail keeps this string in another translation unit's pool.
 static const char kTop[] = "top";

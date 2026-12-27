@@ -350,6 +350,9 @@ public:
     static char* temp;
 };
 
+char* CCustomResFactory::buffer;
+char* CCustomResFactory::temp;
+
 boost::intrusive_ptr<glitch::video::ITexture> CCustomResFactory::getTexture(
     glitch::collada::CResFile* file, const glitch::stringc& name,
     glitch::io::IReadFile* readFile, glitch::video::CTextureManager* manager,

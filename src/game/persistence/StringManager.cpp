@@ -7,7 +7,7 @@
 // StringManagerIsURL.cpp, StringManagerConstructors.cpp and
 // StringManagerDestructors.cpp on one class view. Functions appear in retail address
 // order. ~StringManager is the key function, so the StringManager vtable is emitted
-// here, as in retail. SHEETS and LANGUAGES are declared only.
+// here, as in retail. SHEETS and LANGUAGES are defined at the end.
 // The history of formatAmount and loadPackSheet is in
 // docs/matches/StringManager-formatAmount-research.md.
 //
@@ -116,8 +116,8 @@ public:
     const char* formatAmount(int amount, bool html, bool currency) const;
 
 private:
-    static const char* const SHEETS[];
-    static const char* const LANGUAGES[];
+    static const char* SHEETS[14];
+    static const char* LANGUAGES[9];
     unsigned int currentPack;  // +4, also the language
     void* packSheets[8][13];   // +8
 };
@@ -561,3 +561,60 @@ int StringManager::loadPack(unsigned int pack)
         loadPackSheet(pack, 0);
     return 0;
 }
+
+// Both tables need a section of their own, like the strings above.
+#define DATA_SECTION(mangled) __attribute__((section(".data." #mangled)))
+
+// The file extension of each language pack, indexed by pack.
+static const char kLanguageEnglish[] STRING_SECTION(_ZL16kLanguageEnglish) = "english";
+static const char kLanguageFrench[] STRING_SECTION(_ZL15kLanguageFrench) = "french";
+static const char kLanguageGerman[] STRING_SECTION(_ZL15kLanguageGerman) = "german";
+static const char kLanguageSpanish[] STRING_SECTION(_ZL16kLanguageSpanish) = "spanish";
+static const char kLanguageItalian[] STRING_SECTION(_ZL16kLanguageItalian) = "italian";
+static const char kLanguageJapanese[] STRING_SECTION(_ZL17kLanguageJapanese) = "japanese";
+static const char kLanguageKorean[] STRING_SECTION(_ZL15kLanguageKorean) = "korean";
+static const char kLanguageChinese[] STRING_SECTION(_ZL16kLanguageChinese) = "chinese";
+
+const char* StringManager::LANGUAGES[9] DATA_SECTION(_ZN13StringManager9LANGUAGESE) = {
+    kLanguageEnglish,
+    kLanguageFrench,
+    kLanguageGerman,
+    kLanguageSpanish,
+    kLanguageItalian,
+    kLanguageJapanese,
+    kLanguageKorean,
+    kLanguageChinese,
+    0,
+};
+
+// The file name of each sheet, indexed by sheet.
+static const char kSheetAbout[] STRING_SECTION(_ZL11kSheetAbout) = "about";
+static const char kSheetMenu[] STRING_SECTION(_ZL10kSheetMenu) = "menu";
+static const char kSheetMtfInfo[] STRING_SECTION(_ZL13kSheetMtfInfo) = "mtf_info";
+static const char kSheetGlobal[] STRING_SECTION(_ZL12kSheetGlobal) = "global";
+static const char kSheetCh2[] STRING_SECTION(_ZL9kSheetCh2) = "ch2";
+static const char kSheetCh1[] STRING_SECTION(_ZL9kSheetCh1) = "ch1";
+static const char kSheetInit[] STRING_SECTION(_ZL10kSheetInit) = "init";
+static const char kSheetCh3[] STRING_SECTION(_ZL9kSheetCh3) = "ch3";
+static const char kSheetCh4[] STRING_SECTION(_ZL9kSheetCh4) = "ch4";
+static const char kSheetCh5[] STRING_SECTION(_ZL9kSheetCh5) = "ch5";
+static const char kSheetChx[] STRING_SECTION(_ZL9kSheetChx) = "chx";
+static const char kSheetTunes[] STRING_SECTION(_ZL11kSheetTunes) = "tunes";
+static const char kSheetChr[] STRING_SECTION(_ZL9kSheetChr) = "chr";
+
+const char* StringManager::SHEETS[14] DATA_SECTION(_ZN13StringManager6SHEETSE) = {
+    kSheetAbout,
+    kSheetMenu,
+    kSheetMtfInfo,
+    kSheetGlobal,
+    kSheetCh2,
+    kSheetCh1,
+    kSheetInit,
+    kSheetCh3,
+    kSheetCh4,
+    kSheetCh5,
+    kSheetChx,
+    kSheetTunes,
+    kSheetChr,
+    0,
+};

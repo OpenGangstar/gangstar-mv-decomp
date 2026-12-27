@@ -856,12 +856,12 @@ public:
     static void ClearAllSpawnInstances();
     static void CreateAllSpawnInstances();
 
-    static const SpawnConstants s_carSpawnCst;
-    static const SpawnConstants s_boatSpawnCst;
-    static const SpawnConstants s_civSpawnCst;
-    static const SpawnConstants s_prisonerSpawnCst;
-    static const SpawnConstants s_parkedCarSpawnCst;
-    static const SpawnConstants s_roadBlockSpawnCst;
+    static SpawnConstants s_carSpawnCst;
+    static SpawnConstants s_boatSpawnCst;
+    static SpawnConstants s_civSpawnCst;
+    static SpawnConstants s_prisonerSpawnCst;
+    static SpawnConstants s_parkedCarSpawnCst;
+    static SpawnConstants s_roadBlockSpawnCst;
 
     static vector3df s_innerCenterCar;
     static vector3df s_innerCenterParkedCar;
@@ -2236,3 +2236,46 @@ unsigned char SpawnPoint::s_spawnedCops;
 int gForceRespawnTime;
 std::vector<SpawnZone*, GameAllocator<SpawnZone*> > gSpawnZones;
 std::vector<SpawnPoint*, GameAllocator<SpawnPoint*> > gSpawnPoints;
+unsigned char* s_spawnMetatypes[256];
+unsigned char s_metatypesCount[256];
+const SpawnPoint::SpawnConstants* s_metatypesSpawnCst[256];
+
+// Retail keeps these globals in one .data block. The verifier places each initialized global by
+// itself, so each one names its own section here; the attribute changes no code.
+#define OWN_DATA_SECTION(symbol) __attribute__((section(".data." #symbol)))
+
+MetatypeSwapEntry gMetatypeSwaps[14] OWN_DATA_SECTION(gMetatypeSwaps) = {
+    { 62, 129 }, { 184, 58 }, { 61, 60 }, { 191, 92 }, { 75, 66 }, { 63, 141 }, { 97, 132 },
+    { 73, 241 }, { 128, 241 }, { 142, 132 }, { 172, 173 }, { 248, 167 }, { 247, 140 }, { 253, 58 },
+};
+bool gUseSpawn OWN_DATA_SECTION(gUseSpawn) = true;
+SpawnPoint::SpawnConstants SpawnPoint::s_carSpawnCst OWN_DATA_SECTION(_ZN10SpawnPoint13s_carSpawnCstE) = {
+    3, 4, 500, 1000, 1000, 2000, { 6250000, 3039, 32397042, 3900 }
+};
+SpawnPoint::SpawnConstants SpawnPoint::s_boatSpawnCst OWN_DATA_SECTION(_ZN10SpawnPoint14s_boatSpawnCstE) = {
+    5, 4, 500, 1000, 1000, 2000, { 6250000, 3039, 32397042, 3900 }
+};
+SpawnPoint::SpawnConstants SpawnPoint::s_civSpawnCst OWN_DATA_SECTION(_ZN10SpawnPoint13s_civSpawnCstE) = {
+    8, 4, 1000, 2000, 5000, 8000, { 4000000, 1000, 9000000, 1700 }
+};
+SpawnPoint::SpawnConstants SpawnPoint::s_prisonerSpawnCst OWN_DATA_SECTION(_ZN10SpawnPoint18s_prisonerSpawnCstE) = {
+    25, 5, 1000, 2000, 5000, 8000, { 4000000, 1000, 9000000, 1700 }
+};
+SpawnPoint::SpawnConstants SpawnPoint::s_parkedCarSpawnCst OWN_DATA_SECTION(_ZN10SpawnPoint19s_parkedCarSpawnCstE) = {
+    17, 4, 500, 1000, 2000, 4000, { 6250000, 1500, 10240000, 3000 }
+};
+SpawnPoint::SpawnConstants SpawnPoint::s_roadBlockSpawnCst OWN_DATA_SECTION(_ZN10SpawnPoint19s_roadBlockSpawnCstE) = {
+    16, 4, 500, 1000, 2000, 4000, { 6250000, 1500, 10240000, 3000 }
+};
+bool SpawnZone::s_spawnEnabled OWN_DATA_SECTION(_ZN9SpawnZone14s_spawnEnabledE) = true;
+
+// Indexed by SpawnZone::type. Retail stores zero distances here.
+SpawnInfo gSpawnInfos[7] OWN_DATA_SECTION(gSpawnInfos) = {
+    { 0.0f, 0.0f, &SpawnPoint::s_innerCenterCiv, &SpawnPoint::s_outterCenterCiv },
+    { 0.0f, 0.0f, &SpawnPoint::s_innerCenterCar, &SpawnPoint::s_outterCenterCar },
+    { 0.0f, 0.0f, &SpawnPoint::s_innerCenterCar, &SpawnPoint::s_outterCenterCar },
+    { 0.0f, 0.0f, &SpawnPoint::s_innerCenterBoat, &SpawnPoint::s_outterCenterBoat },
+    { 0.0f, 0.0f, &SpawnPoint::s_innerCenterBoat, &SpawnPoint::s_outterCenterBoat },
+    { 0.0f, 0.0f, &SpawnPoint::s_innerCenterCar, &SpawnPoint::s_outterCenterCar },
+    { 0.0f, 0.0f, &SpawnPoint::s_innerCenterCar, &SpawnPoint::s_outterCenterCar },
+};

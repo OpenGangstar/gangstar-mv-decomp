@@ -26,24 +26,32 @@ Rows come from the retail ELF only. They tile `.rodata`, `.init_array`,
   recorded there as `name+offset`.
 - Unnamed ranges between them are split where the owning object file changes,
   then into `string` rows (one per NUL-terminated literal), `literal` rows
-  (other constants) and `padding`.
+  (other constants) and `padding`. A wide string is one
+  row. The zero word that aligns the next named object to 8 bytes is padding,
+  also in `.bss`.
 - Each `.init_array` word is a row, named after its initializer function.
 
 `source_file` is the retail translation unit that owns the row. It comes from
 the same `.symtab` anchors that attribute functions (`config/tu-data.tsv`).
 For a named class member the file named after the class wins, if there is one.
 Merged string sections have no local symbols, so an unnamed `.rodata` row is
-settled by the code and the pointer tables that reference it, and after
+settled by the code and the pointer tables that reference it (a reference into
+the middle of a row counts only when nothing refers to its start), and after
 verification by the single file whose compiled object emitted it.
 
 ## What is excluded
 
 - Rows whose `origin` is not `game`. A file that compiled any game function is
-  a game file. Other files belong to the library that `config/areas.json` or
-  their own functions prove. A named object in a game file is library data only
+  a game file. A file whose functions are all library code belongs to that
+  library, whatever its name (`ResumeManager.cpp` of `source/glitch/video` and
+  `PDomain.cpp` of `source/particlesystem`). For a file without functions,
+  `config/areas.json` decides. A named object in a game file is library data only
   when its own scope proves that, such as a `glitch::` class's vtable. The
   excluded rows stay in the table with their origin, so each exclusion can be
   reviewed.
+- Library strings whose tail game code shares. The retail linker merged `"title"`
+  of `MenuManager.cpp` into the `"sub_title"` of `cIGP.cpp`, for example. Such a
+  string stays one library row, so its shared tail earns no credit either.
 - `padding` rows: alignment, not data.
 - Sections that no source file defines: `.got`, `.plt`, `.dynamic`, the dynamic
   symbol and relocation tables, and compiler unwind tables. Literal pools and

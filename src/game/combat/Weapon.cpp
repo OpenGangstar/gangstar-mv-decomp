@@ -1665,3 +1665,5 @@ Weapon::Weapon()
     rocket = 0;
     dryShotPending = false;
 }
+
+bool Weapon::s_loadGatlingFlash = false;

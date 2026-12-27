@@ -81,7 +81,7 @@ public:
     void run();
 };
 
-extern Script* pScriptMainMenu;
+Script* pScriptMainMenu;
 
 class SoundManager {
 public:

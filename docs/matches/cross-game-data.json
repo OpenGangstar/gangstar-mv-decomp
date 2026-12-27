@@ -4,7 +4,7 @@
   "target_game": "mv",
   "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
   "target_retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
-  "note": "Stored data objects tracked separately from functions. Source initializer evidence does not assert WCH binary data identity or live runtime contents.",
+  "note": "Stored data objects tracked separately from functions. Source initializer evidence does not assert WCH binary data identity or live runtime contents. Each entry is a record from its registration: target_source and verification_unit name the files and units of that time, which its hashes belong to. The current ones are in config/android-arm.json.",
   "data_objects": [
     {
       "target_symbol": "_ZN11LevelObject12s_nodePoolIDE",

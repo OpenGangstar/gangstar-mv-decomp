@@ -14,7 +14,8 @@ Rules:
 2. Every selected address of a TU unit has a resolved ``tu.tsv`` row of the
    unit's TU (COMDAT and clone conflict rows included: the row is the anchor TU).
 3. At most one unit per TU, and the source basename equals the TU name.
-4. A unit without ``"tu"`` must be on ``config/tu-legacy-units.txt``. That list
+4. A unit without ``"tu"`` must be on ``config/tu-legacy-units.txt``, unless it
+   selects only data of a retail file that kept no function. That list
    may only shrink against the list at ``TU_BASE_REF``, which must resolve
    (``TU_BOOTSTRAP=1`` only while the base has no lists), and no legacy unit may
    select an address in a TU that already has a TU unit.
@@ -598,6 +599,7 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
     errors = []
     owners = {}
     tu_units = {}
+    data_only = {}
     selected = {item for spec in units.values() for name, entry in spec["symbols"].items()
                 for item in (name, int(entry["address"], 0) & ~1)}
     for unit, spec in sorted(units.items()):
@@ -607,6 +609,16 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
             errors.append(f"{unit}: {error}")
             continue
         if key is None:
+            # got-tools-v3.8.1: a retail file that kept only data has no function row to anchor a TU
+            # unit. Its unit selects data and is named after a file without functions.
+            source = PurePosixPath(spec["source"]).name
+            if (spec["symbols"] and all(entry["kind"] == "data" for entry in spec["symbols"].values())
+                    and all(row["tu"] != source for row in rows.values())
+                    and all(any(item.tu == source and item.start <= int(entry["address"], 0) < item.end
+                                for item in ranges) for entry in spec["symbols"].values())):
+                if data_only.setdefault(source, unit) != unit:
+                    errors.append(f"{unit}: {source} already has the unit {data_only[source]}")
+                continue
             if unit not in legacy:
                 errors.append(f"{unit}: a unit without \"tu\" must be on {LEGACY_LIST}")
             continue

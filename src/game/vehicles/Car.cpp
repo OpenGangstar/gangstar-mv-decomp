@@ -5,8 +5,7 @@
 // CarResetBodyPosition.cpp, CarSetupSceneNode.cpp and the Car rows of
 // VehicleImpactSounds.cpp, VehicleSimpleQueries.cpp, VehicleSubclassLoadExplosion.cpp,
 // VehicleSubclassWarmUp.cpp and VehicleExtraNodes.cpp) on one class view. Functions
-// appear in retail address order. setupRenderLayer (retail 0x339a80) stays in its own
-// unit: it matches only with -fno-tree-ch, which the other loops here reject.
+// appear in retail address order.
 //
 // Reconstructed from Miami retail assembly. Car::WarmUp, ResetBodyPosition and
 // CreateWheels adapt gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -268,6 +267,26 @@ struct AnimatorList {
 
 class IMesh : public IReferenceCounted {};
 
+struct SceneNodeListHook {
+    SceneNodeListHook* next;
+    SceneNodeListHook* prev;
+};
+
+struct ChildIterator {
+    SceneNodeListHook* hook;
+
+    ChildIterator(SceneNodeListHook* h) : hook(h) {}
+    // As !(a == b), like boost::intrusive: with a plain comparison GCC copies the loop header.
+    bool operator==(const ChildIterator& other) const { return hook == other.hook; }
+    bool operator!=(const ChildIterator& other) const { return !(*this == other); }
+    ChildIterator& operator++()
+    {
+        hook = hook->next;
+        return *this;
+    }
+    ISceneNode* operator*() const;
+};
+
 class ISceneNode {
 public:
     virtual void slot0();
@@ -329,7 +348,18 @@ public:
     ISceneNode* getSceneNodeFromUID(const char* uid);
     const AnimatorList& getAnimators() const;
     core::vector3df getAbsolutePosition() const;
+    ChildIterator childrenBegin() { return ChildIterator(children.next); }
+    ChildIterator childrenEnd() { return ChildIterator(&children); }
+
+    SceneNodeListHook siblingHook;                                           // +0x04
+    unsigned char unknownC[0xf4 - 0xc];
+    SceneNodeListHook children;                                              // +0xf4
 };
+
+inline ISceneNode* ChildIterator::operator*() const
+{
+    return hook ? reinterpret_cast<ISceneNode*>(reinterpret_cast<char*>(hook) - 4) : 0;
+}
 } // namespace scene
 } // namespace glitch
 
@@ -1180,8 +1210,12 @@ static const char kSmokeFile[] __attribute__((section(".rodata._ZL10kSmokeFile")
 // ---------------------------------------------------------------------------
 // Definitions, in retail address order.
 
-// setupRenderLayer (0x339a80) stays in unit setup-render-layer: it matches only with -fno-tree-ch.
-void setupRenderLayer(glitch::scene::ISceneNode* node, int layer);
+void setupRenderLayer(glitch::scene::ISceneNode* node, int layer)
+{
+    node->setRenderLayer(layer);
+    for (glitch::scene::ChildIterator it = node->childrenBegin(); it != node->childrenEnd(); ++it)
+        setupRenderLayer(*it, layer);
+}
 
 bool Car::hasDoors() const
 {

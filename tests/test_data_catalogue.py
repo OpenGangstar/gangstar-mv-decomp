@@ -106,6 +106,14 @@ class RowTests(unittest.TestCase):
         self.assertEqual(d.split_anonymous(data), [(0, 12, "string"), (12, 20, "string"), (20, 28, "literal")])
         self.assertEqual(d.split_anonymous(words(0x3F800000)), [(0, 4, "literal")])
 
+    def test_a_wide_string_is_one_row(self):
+        wide = lambda text: b"".join(words(ord(c)) for c in text + "\0")
+        self.assertEqual(d.split_anonymous(wide("bool") + wide("%d") + b"next\0\0\0\0"),
+                         [(0, 20, "string"), (20, 32, "string"), (32, 40, "string")])
+        # One-character strings without a double terminator stay separate rows.
+        self.assertEqual(d.split_anonymous(b"a\0\0\0b\0\0\0next\0\0\0\0"),
+                         [(0, 4, "string"), (4, 8, "string"), (8, 16, "string")])
+
     LAYOUT = SimpleNamespace(area={"A.cpp": "core", "B.cpp": "ui"})
 
     def apply(self, rows, pieces, imports=None, sources=None):

@@ -342,6 +342,8 @@ private:
     Structs::AnimationSoundMap** animationSoundSets; // 16
 };
 
+CharacterSFXManager* CharacterSFXManager::s_instance;
+
 int CharacterSFXManager::getAnimationSoundSet(int animation) const
 {
     return animationSoundSets[animation]->soundSet;

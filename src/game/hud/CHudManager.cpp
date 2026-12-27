@@ -4,7 +4,6 @@
 // src/game/hud/CHudManager.cpp; see src/game/world/WCH-LICENSE.txt.
 // Only consumed virtual slots and observed Miami manager offsets are declared.
 // -finline-limit=72 keeps the vector's _M_insert_overflow out of line in load(), as in retail.
-// CHudManager::blink stays in its bespoke-profile unit (hud-manager-blink).
 
 extern "C" void* memmove(void* destination, const void* source, __SIZE_TYPE__ size);
 
@@ -755,6 +754,7 @@ public:
     void pokeArmorBar(bool flash);
     void pokeHealthBar(bool flash);
     void toggleAttackButton(bool show);
+    void blink(int component);
     void toggleRadioCB(bool enabled);
     void showCash(bool show);
     void useSpyBGInSpyGauge();
@@ -1019,6 +1019,47 @@ void CHudManager::toggleAttackButton(bool show)
         static_cast<CDrivingHud*>(drivingHud)->toggleAttackButton(show);
     else if (activeHud->isFlyingHud())
         static_cast<CFlyingHud*>(flyingHud)->toggleAttackButton(show);
+}
+
+void CHudManager::blink(int component)
+{
+    switch (component) {
+    case 0:
+        analogStick->blink(true, false);
+        break;
+    case 1:
+        component88->blink(true, false);
+        wheel->blink(true, false);
+        break;
+    case 2:
+        component84->blink(true, false);
+        component56->blink(true, false);
+        component64->blink(true, false);
+        component60->blink(true, false);
+        component68->blink(true, false);
+        break;
+    case 3:
+        component80->blink(true, false);
+        break;
+    case 4:
+        enterVehicleButton->blink(true, true);
+        break;
+    case 5:
+        enterShopButton->blink(true, true);
+        break;
+    case 6:
+        weaponSelector->blink(true, false);
+        break;
+    case 7:
+        coverButton->blink(true, false);
+        break;
+    case 8:
+        component112->blink(true, false);
+        break;
+    case 9:
+        component124->blink(true, true);
+        break;
+    }
 }
 
 void CHudManager::toggleRadioCB(bool enabled)

@@ -498,8 +498,6 @@ public:
 
 }  // namespace Data
 
-extern Data::AnimationSet* s_animationSet;
-
 class Character {
 public:
     virtual void characterSlot0(); virtual void characterSlot1(); virtual void characterSlot2(); virtual void characterSlot3(); virtual void characterSlot4(); virtual void characterSlot5(); virtual void characterSlot6(); virtual void characterSlot7(); virtual void characterSlot8(); virtual void characterSlot9(); virtual void characterSlot10(); virtual void characterSlot11(); virtual void characterSlot12(); virtual void characterSlot13(); virtual void characterSlot14(); virtual void characterSlot15(); virtual void characterSlot16(); virtual void characterSlot17(); virtual void characterSlot18(); virtual void characterSlot19(); virtual void characterSlot20(); virtual void characterSlot21(); virtual void characterSlot22(); virtual void characterSlot23(); virtual void characterSlot24(); virtual void characterSlot25(); virtual void characterSlot26(); virtual void characterSlot27(); virtual void characterSlot28(); virtual void characterSlot29(); virtual void characterSlot30(); virtual void characterSlot31(); virtual void characterSlot32(); virtual void characterSlot33(); virtual void characterSlot34(); virtual void characterSlot35(); virtual void characterSlot36(); virtual void characterSlot37(); virtual void characterSlot38(); virtual void characterSlot39(); virtual void characterSlot40(); virtual void characterSlot41(); virtual void characterSlot42(); virtual void characterSlot43(); virtual void characterSlot44(); virtual void characterSlot45(); virtual void characterSlot46(); virtual void characterSlot47(); virtual void characterSlot48(); virtual void characterSlot49(); virtual void characterSlot50(); virtual void characterSlot51(); virtual void characterSlot52(); virtual void characterSlot53(); virtual void characterSlot54(); virtual void characterSlot55(); virtual void characterSlot56(); virtual void characterSlot57(); virtual void characterSlot58(); virtual void characterSlot59(); virtual void characterSlot60(); virtual void characterSlot61(); virtual void characterSlot62(); virtual void characterSlot63(); virtual void characterSlot64(); virtual void characterSlot65(); virtual void characterSlot66(); virtual void characterSlot67();
@@ -575,6 +573,11 @@ public:
     static Data::AnimationDescriptor* s_animationDescriptor;
     static AnimationManager* s_animMgr;
 };
+
+AnimationManager* AnimationManager::s_animMgr;
+Data::AnimationDescriptor* AnimationManager::s_animationDescriptor;
+// All animation sets, indexed by set number.
+Data::AnimationSet* s_animationSet;
 
 AnimationManager::AnimationManager()
 {

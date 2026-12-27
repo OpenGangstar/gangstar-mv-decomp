@@ -8,9 +8,8 @@
 // from the misc-2 pool worker). Reconstructed from Miami retail assembly; functions appear in
 // retail address order. Unmatched functions of the TU are only declared.
 //
-// Metro::getBody, Metro::setPathPos and MetroPath's copy constructor are retail WEAK
-// (COMDAT) functions whose callers in this TU are not matched yet. This unit emits them through __attribute__((used)) and lists them
-// in kept_weak (got-tools v3.7.6, item E) until a matched caller emits them here.
+// MetroPath's copy constructor is a retail WEAK (COMDAT) function. This unit emits it through
+// __attribute__((used)) and lists it in kept_weak (got-tools v3.7.6, item E).
 //
 // vector3d follows WCH core/Vector3.h (altered Irrlicht 1.4.2 excerpt with the fork's
 // crossProduct); quaternion::set follows Irrlicht 1.4.2 quaternion.h (altered excerpt).
@@ -19,8 +18,8 @@
 //
 // Partial Miami ABI views. Metro derives from the 44-byte LevelObject (scene node +16,
 // physics attributes +24); Metro holds the Box2D body +44, path endpoints +84/+96 and the
-// rolling sound's handle +108. Unnamed virtual slots are placeholders. Metro::slot29 is an undefined key
-// function so Metro's vtable stays external.
+// rolling sound's handle +108. The destructor is Metro's key function,
+// so this file emits its vtable.
 
 extern "C" float atan2f(float, float);
 extern "C" double sin(double);
@@ -207,6 +206,7 @@ static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
 
 namespace glitch {
 namespace video {
+class IVideoDriver;
 class SColor {
 public:
     SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
@@ -217,7 +217,8 @@ public:
 } // namespace video
 } // namespace glitch
 
-extern bool g_showPath;
+bool g_useMetro = true;
+bool g_showPath;
 
 class GS3DStuff {
 public:
@@ -579,26 +580,66 @@ struct GameObjectBasic {};
 struct Metro : GameObjectBasic {};
 } // namespace Structs
 
+typedef glitch::core::vector3df Vec3;
+typedef void (*SceneNodeCleanup)(void*, glitch::scene::ISceneNode*, int, char*);
+
+// The 52 virtual slots follow the retail vtable.
 class LevelObject {
 public:
     LevelObject();
-    virtual void* grabSceneNode(int id, void*** parameters); // +0
-    virtual void slot1(); virtual void slot2();
-    virtual ~LevelObject();                                  // +12, +16
-    virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
-    virtual void slot20(); virtual void slot21(); virtual void slot22();
-    virtual glitch::core::vector3df GetPosition() const;      // +92
-    virtual const glitch::core::quaternion& GetRotation() const; // +96
-    virtual glitch::core::vector3df getDirection() const;     // +100
-    virtual glitch::core::vector3df getForward() const;       // +104
-    virtual void SetPosition(const glitch::core::vector3d<float>& position); // +108
-    virtual void slot28();
+    virtual void* grabSceneNode(int, void***);                        // 0
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);                           // 5
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;                         // 10
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vec3 getTargetingOffset() const;                          // 15
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();                                       // 20
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vec3 GetPosition() const;                                 // 23 (+0x5c)
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual Vec3 GetRight() const;                                    // 25
+    virtual Vec3 GetFront() const;
+    virtual void SetPosition(const Vec3&);
+    virtual void SetRotation(const Vec3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);                                // 30
+    virtual b2Body* getBody() const;
+    virtual int getMaxHealth() const;                                 // 32 (+0x80)
+    virtual int getHealth() const;                                    // 33 (+0x84)
+    virtual bool isDead() const;
+    virtual float getSpeed() const;                                   // 35
+    virtual Vec3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual glitch::scene::ISceneNode* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);                                         // 40
+    virtual void Stop();
+    virtual void enable();                                            // 42 (+0xa8)
+    virtual void disable();                                           // 43 (+0xac)
+    virtual void init();
+    virtual void clean();                                             // 45
+    virtual int applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);                 // 50
+    virtual void playSFX(int);
 
     void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
-    void Update(int elapsed);
 
 protected:
     int unknown4[3];
@@ -611,21 +652,13 @@ protected:
 class Metro : public LevelObject {
 public:
     Metro();
-    virtual void slot29();
     virtual ~Metro();
 
     void Load(const Structs::Metro& data);
     virtual void SetPosition(const glitch::core::vector3d<float>& position);
-    virtual void slot30();
     virtual b2Body* getBody() const; // +124
-    virtual void slot32(); virtual void slot33();
-    virtual void slot34(); virtual void slot35(); virtual void slot36(); virtual void slot37();
-    virtual void slot38(); virtual void slot39(); virtual void slot40(); virtual void slot41();
-    virtual void slot42(); virtual void slot43();
-    virtual void init(); // +176
+    virtual void init();             // +176
     virtual void clean();
-    virtual void slot46(); virtual void slot47(); virtual void slot48(); virtual void slot49();
-    virtual void slot50(); virtual void slot51();
     virtual bool turnToward(glitch::core::vector3df target, float speed); // +208
     virtual bool turnToward(glitch::core::vector3df target);
     virtual void updatePostPhysics();
@@ -778,17 +811,19 @@ public:
 };
 } // namespace Data
 
-inline __attribute__((used)) b2Body* Metro::getBody() const
+inline b2Body* Metro::getBody() const
 {
     return body;
 }
 
-inline __attribute__((used)) void Metro::setPathPos(const glitch::core::vector3d<float>& start,
+inline void Metro::setPathPos(const glitch::core::vector3d<float>& start,
                               const glitch::core::vector3d<float>& end)
 {
     pathStart = start;
     pathEnd = end;
 }
+
+MetroManager* MetroManager::m_instance;
 
 MetroManager* MetroManager::getInstance()
 {
@@ -914,7 +949,7 @@ void MetroManager::MetroPath::updatePostPhysics()
 
 void Metro::updatePostPhysics()
 {
-    Update(0);
+    LevelObject::Update(0);
     if (body) {
         glitch::core::vector3d<float> position(body->position.x * 100.0f,
                                                body->position.y * 100.0f, pathStart.Z);
@@ -1207,10 +1242,10 @@ Metro::Metro()
 
 bool Metro::turnToward(glitch::core::vector3df target, float speed)
 {
-    float sign = getDirection().dotProduct(target) > 0.0f ? 1.0f : -1.0f;
+    float sign = GetRight().dotProduct(target) > 0.0f ? 1.0f : -1.0f;
     sceneNode->setRotation(sceneNode->getRotation()
         * glitch::core::quaternion(0.0f, 0.0f, sign * speed * -glitch::core::DEGTORAD));
-    return getForward().dotProduct(target) < -0.99f;
+    return GetFront().dotProduct(target) < -0.99f;
 }
 
 // Reads the metro paths and creates one train for each of them.

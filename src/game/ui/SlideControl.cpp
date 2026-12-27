@@ -7,8 +7,7 @@
 // The inline destructor is folded in from the legacy-b pool worker
 // (HudButtonDestructors.cpp).
 //
-// Not selected here: processTouch and its +8 thunk (both match in unit
-// slide-control-process-touch).
+// update is the key function, so this file emits the SlideControl vtable.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ui/SlideControl.cpp:143, :165 and :193 and src/game/input/StickReleaseEvents.h,
@@ -93,6 +92,12 @@ public:
     void GetScreenScaleFactors(float& x, float& y) const;
 };
 
+struct TouchPoint {
+    int unknown0;
+    short x;  // +4
+    short y;  // +6
+};
+
 class TouchScreenBase {
 public:
     static TouchScreenBase* s_touchScreenBase;
@@ -111,6 +116,9 @@ public:
     virtual void unknownTouchScreenSlot12();
     virtual void unknownTouchScreenSlot13();
     virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region);  // slot 14 (+56)
+    virtual void unknownTouchScreenSlot15();
+    virtual const TouchPoint* getTouchPoint(long touch);       // slot 16 (+64)
+    virtual const TouchPoint* getFirstTouchPoint(long touch);  // slot 17 (+68)
 };
 
 inline void* operator new(unsigned int, void* where)
@@ -118,10 +126,14 @@ inline void* operator new(unsigned int, void* where)
     return where;
 }
 
+// getEventID is the key function of the events that this file does not define.
 class IEvent {
 public:
     explicit IEvent(int id) : eventID(id) {}
-    virtual ~IEvent();
+    virtual ~IEvent() {}
+    virtual int getEventID() const;
+
+protected:
     int eventID;  // +4
 };
 
@@ -129,6 +141,28 @@ class EventManager {
 public:
     void raise(const IEvent& event);
     static EventManager* s_eventManager;
+};
+
+class EvLeftRightStickMove : public IEvent {
+public:
+    EvLeftRightStickMove(bool right, float amount) : IEvent(9), right(right), amount(amount) {}
+    virtual int getEventID() const;
+    virtual ~EvLeftRightStickMove() {}
+
+private:
+    bool right;    // +8
+    float amount;  // +12
+};
+
+class EvUpDownStickMove : public IEvent {
+public:
+    EvUpDownStickMove(bool up, float amount) : IEvent(11), up(up), amount(amount) {}
+    virtual int getEventID() const;
+    virtual ~EvUpDownStickMove() {}
+
+private:
+    bool up;       // +8
+    float amount;  // +12
 };
 
 class EvLeftRightStickReleased : public IEvent {
@@ -221,14 +255,12 @@ public:
     enum SlideControlMode { Horizontal, Vertical, SlideControlModeForceWidth = 0x7fffffff };
 
     SlideControl(ASprite* sprite, int trackFrame, int knobFrame, SlideControlMode mode);
-    // processTouch is defined in SlideControlProcessTouch.cpp; declared first, it is the key function here,
-    // so the SlideControl vtable and the processTouch thunk stay out of this file.
-    virtual void processTouch(long touch);
-    __attribute__((used)) virtual ~SlideControl() {}
-    virtual void processTouchRelease();
+    virtual ~SlideControl() {}
     virtual void update(double elapsed);
+    virtual void reset();
+    virtual void processTouch(long touch);
+    virtual void processTouchRelease();
     virtual void draw2d() const;
-    void reset();
 
 private:
     int minimumX;         // +88
@@ -312,6 +344,115 @@ void SlideControl::processTouchRelease()
     knobX = 0.0f;
     knobY = 0.0f;
     releaseTouch();
+}
+
+// Moves the knob with the touch along the control's axis, up to the travel limit, and
+// raises the event with the direction and the fraction of the travel.
+void SlideControl::processTouch(long touch)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0.0f;
+    float scaleY = 0.0f;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    if (flags & 1) {
+        TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
+        const TouchPoint* current = screen->getTouchPoint(touch);
+        if (!current)
+            return;
+
+        const TouchPoint* first = screen->getFirstTouchPoint(touch);
+        int x, y;
+        if (horizontal) {
+            x = static_cast<int>(static_cast<float>(current->x - first->x) / scaleX);
+            y = static_cast<int>(static_cast<float>(current->y - first->y) / scaleY);
+        } else {
+            x = static_cast<int>((current->x - scaleX * knobCenterX) / scaleX);
+            y = static_cast<int>((current->y - scaleY * knobCenterY) / scaleY);
+        }
+
+        const int mode = this->mode;
+        if (mode == Horizontal)
+            y = 0;
+        else if (mode == Vertical)
+            x = 0;
+        if (!x && !y)
+            return;
+
+        int xOffset, yOffset;
+        float fraction;
+        if (mode == Horizontal) {
+            if (x < 0) {
+                releasedRight = false;
+                xOffset = minimumX;
+                if (-x > xOffset) {
+                    xOffset = -xOffset;
+                    fraction = 1.0f;
+                    knobOffset = fraction;
+                } else {
+                    const float offset = static_cast<float>(x);
+                    const float extent = static_cast<float>(xOffset);
+                    fraction = offset / extent;
+                    if (!(fraction > 0.0f))
+                        fraction = -offset / extent;
+                    knobOffset = fraction;
+                    xOffset = x;
+                }
+            } else {
+                releasedRight = true;
+                xOffset = maximumX;
+                if (x > xOffset) {
+                    fraction = 1.0f;
+                    knobOffset = fraction;
+                } else {
+                    const float offset = static_cast<float>(x);
+                    const float extent = static_cast<float>(xOffset);
+                    fraction = offset / extent;
+                    if (!(fraction > 0.0f))
+                        fraction = -offset / extent;
+                    knobOffset = fraction;
+                    xOffset = x;
+                }
+            }
+            yOffset = y;
+        } else {
+            if (y < 0) {
+                releasedUp = true;
+                const int distance = -y;
+                yOffset = minimumY;
+                if (distance > yOffset) {
+                    yOffset = -yOffset;
+                    fraction = 1.0f;
+                    knobOffset = fraction;
+                } else {
+                    fraction = static_cast<float>(distance) / static_cast<float>(yOffset);
+                    knobOffset = fraction;
+                    yOffset = y;
+                }
+            } else {
+                releasedUp = false;
+                yOffset = maximumY;
+                if (y > yOffset) {
+                    fraction = 1.0f;
+                    knobOffset = fraction;
+                } else {
+                    fraction = static_cast<float>(y) / static_cast<float>(yOffset);
+                    knobOffset = fraction;
+                    yOffset = y;
+                }
+            }
+            xOffset = x;
+        }
+
+        if (this->mode == Horizontal)
+            EventManager::s_eventManager->raise(EvLeftRightStickMove(releasedRight, fraction));
+        else
+            EventManager::s_eventManager->raise(EvUpDownStickMove(releasedUp, fraction));
+
+        knobX = static_cast<float>(xOffset);
+        knobY = static_cast<float>(yOffset);
+    }
+    if (flags & 1)
+        flags |= 2;
 }
 
 // Reads the track and knob placement from the sprite and derives the knob's travel

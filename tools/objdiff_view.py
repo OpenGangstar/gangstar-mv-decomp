@@ -190,6 +190,9 @@ def linked_symbol_view(image, output, names, *, tool, kind="code", companions=()
         if (thumb and tail > 0 and tail % 2 == 0 and (tail == 2 or tail < section.sh_addralign)
                 and fill == b"\xc0\x46" * (tail // 2)):
             cursor += tail
+        # A table whose size is no multiple of its alignment ends in zero padding.
+        elif kind == "data" and 0 < tail < section.sh_addralign and not any(fill):
+            cursor += tail
         if cursor != section.sh_addr + section.sh_size:
             raise ValueError("objdiff selected section contains unrelated bytes")
     provenance = {"purpose": "diagnostic_only_no_credit", "source": source.name,

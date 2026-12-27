@@ -36,6 +36,25 @@ class ProfileUnitRuleTests(unittest.TestCase):
         self.assertEqual(check({"tu-a": unit(), "focus": profile()}, listed=()),
                          ["focus: legacy selection _ZN1A5focusEv lies in A.cpp, which has TU unit tu-a"])
 
+    def test_only_a_file_without_functions_may_have_an_unlisted_data_unit(self):
+        from dataclasses import replace
+
+        tables = replace(RANGES[0], tu="Tables.cpp", file_symbol_index=999, start=0x9000, end=0x9010)
+        spec = {"source": "src/game/a/Tables.cpp", "flags": [],
+                "symbols": {"_ZN1T5tableE": {"kind": "data", "address": "0x9000"}}}
+
+        def errors(entry, **more):
+            return r.check_units({"tables": entry, **more}, ROWS, [*RANGES, tables], SYMBOLS, set(), set(),
+                                 lambda path: "int f();\n", frozenset())
+        refused = [f'tables: a unit without "tu" must be on {r.LEGACY_LIST}']
+        self.assertEqual(errors(spec), [])
+        self.assertEqual(errors(spec | {"source": "src/game/a/A.cpp"}), refused)
+        self.assertEqual(errors(spec | {"source": "src/game/a/Unknown.cpp"}), refused)
+        self.assertEqual(errors(spec | {"symbols": {"_Z1fv": {"kind": "code", "address": "0x9000"}}}), refused)
+        # The selected data must lie in that file's own ranges, and the file gets one unit.
+        self.assertEqual(errors(spec | {"symbols": {"_ZN1T5tableE": {"kind": "data", "address": "0x9010"}}}), refused)
+        self.assertEqual(errors(spec, tables2=spec), ["tables2: Tables.cpp already has the unit tables"])
+
     def test_a_listed_unit_must_keep_a_bespoke_mode(self):
         for mode in r.PLAIN_MODES:
             with self.subTest(mode=mode):

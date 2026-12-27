@@ -99,6 +99,31 @@ def anonymous_kind(data):
     return "literal"
 
 
+def join_wide_characters(data, chunks):
+    """Join the characters of 4-byte wide strings: L"ab" is one string, not "a" and "b".
+
+    A character is one printable byte and three NULs. The last one also holds the terminator, so its
+    chunk has 8 bytes. A lone 8-byte chunk is a wide string of one character or a short string; both
+    are one row already.
+    """
+    joined, run = [], None
+    for begin, end in chunks:
+        character = begin % 4 == 0 and 32 <= data[begin] < 127 and not any(data[begin + 1:end])
+        if character and end - begin == 4:
+            run = begin if run is None else run
+            continue
+        if run is not None:
+            if character and end - begin == 8:
+                begin = run
+            else:
+                joined += [(at, at + 4) for at in range(run, begin, 4)]
+        run = None
+        joined.append((begin, end))
+    if run is not None:
+        joined += [(at, at + 4) for at in range(run, len(data), 4)]
+    return joined
+
+
 def split_anonymous(data):
     """Split an unnamed range into (start, end, kind) string literals and binary literals.
 
@@ -118,6 +143,7 @@ def split_anonymous(data):
             start = end
         index = end
     chunks.append((start, len(data)))
+    chunks = join_wide_characters(data, chunks)
     rows = []
     for begin, end in chunks:
         piece = data[begin:end]
@@ -184,7 +210,8 @@ class Layout:
                      for name, counts in areas.items()}
         for file in self.files:
             area = AREA_BY_STEM.get(source_stem(file.name))
-            if area:
+            # A file name alone never makes a file whose functions are all library code a game file.
+            if area and file.name not in self.library:
                 self.area.setdefault(file.name, area)
 
     def code_owner(self, address):
@@ -231,12 +258,12 @@ def reassign_by_reference(elf, items, layout, relocations):
     got, text = elf.section(".got"), elf.section(".text")
     rows = [i for i in items if i.symbol == "-" and i.section == ".rodata" and i.kind != "padding"]
     starts = [i.address for i in rows]
-    references = defaultdict(set)
+    references, inner = defaultdict(set), defaultdict(set)
 
     def refer(target, tag):
         index = bisect.bisect_right(starts, target) - 1
         if index >= 0 and target < rows[index].end:
-            references[index].add(tag)
+            (references if target == starts[index] else inner)[index].add(tag)
 
     for start, (size, source, origin, _) in layout.functions.items():
         for address in range(start + 3 & ~3, start + size - 3, 4):
@@ -250,6 +277,10 @@ def reassign_by_reference(elf, items, layout, relocations):
         row = items[holder]
         origin = (library_of(row.symbol) if row.symbol != "-" else None) or layout.origin(row.owner)
         refer(struct.unpack("<I", elf.read_at(address, 4))[0], (row.owner, origin))
+    # A word that points inside a row is either the tail of a merged string or an integer that only
+    # looks like a pointer (a bit mask, for example), so it counts only when nothing uses the start.
+    for index, tags in inner.items():
+        references.setdefault(index, tags)
     for index, tags in references.items():
         origins = [origin for _, origin in tags]
         if all(origin not in ("game", "unresolved") for origin in origins):
@@ -314,7 +345,9 @@ def section_items(elf, section, layout):
         owner = layout.data_owner(start)
         word_tail = stop - start < 4 and start % 4 and stop % 4 == 0
         if nobits:
-            items.append(DataItem(start, stop - start, name, "padding" if word_tail else "bss", owner))
+            # Every unnamed 4-byte gap of retail's .bss ends at an 8-aligned object: it aligns that object.
+            gap = stop - start < 8 and stop % 8 == 0 and stop in object_starts
+            items.append(DataItem(start, stop - start, name, "padding" if word_tail or gap else "bss", owner))
             continue
         data = elf.read_at(start, stop - start)
         if not any(data) and (word_tail or stop - start < MAX_PADDING and stop in object_starts):
@@ -324,6 +357,13 @@ def section_items(elf, section, layout):
             a, b = start + offset, start + end
             if not any(data[offset:end]) and b - a < 4 and a % 4 and b % 4 == 0:
                 kind = "padding"
+            # The word that aligns the next object to 8 bytes is not part of the last string.
+            # A wide string's last character and its NUL are 4 bytes each.
+            wide = b - a >= 12 and not any(data[offset + 1:offset + 4]) and data[offset + 4]
+            text_end = a + len(data[offset:end].rstrip(b"\0")) + (7 if wide else 1)
+            if kind == "string" and b in object_starts and b % 8 == 0 and b - (text_end + 3 & ~3) == 4:
+                items += [DataItem(a, b - a - 4, name, kind, owner), DataItem(b - 4, 4, name, "padding", owner)]
+                continue
             items.append(DataItem(a, b - a, name, kind, owner))
     return items
 
