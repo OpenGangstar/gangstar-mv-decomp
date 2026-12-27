@@ -40,11 +40,10 @@ come from the pinned retail library and the repository's attribution rules.
 | **total** | **8,016** | **915,850** | **100.00%** |
 <!-- progress:end -->
 
-Classified file-backed game data currently covers **67,204 bytes**, with
-**256 matched and linked game-data bytes**. This is a provisional denominator.
-Another **151,873 stored bytes** lie outside all named object extents in the
-selected data sections. Their ownership remains unresolved. BSS placement
-is outside stored-data progress.
+Game data, from `config/data.tsv` (see [docs/DATA.md](docs/DATA.md)):
+
+<!-- data-progress:start -->
+<!-- data-progress:end -->
 
 Generate current results with `python -m tools build`. The
 `build/android-arm/progress.json` file records game-only measurements.
@@ -237,7 +236,7 @@ A complete runnable library and launcher integration remain future work.
 - [Repository layout](docs/LAYOUT.md)
 - [Research procedure](DECOMPILATION-AGENT.md)
 - [Research order](docs/WORK-ORDER.md)
-- [Data scope](docs/DATA.md)
+- [Data catalogue, matching and linking](docs/DATA.md)
 - [Agent instructions](AGENTS.md)
 - [Function registry](DECOMP_TASKS.md)
 - [License](LICENSE)
@@ -245,10 +244,9 @@ A complete runnable library and launcher integration remain future work.
 ## Status
 
 The game-only assembly index, analysis tools, classification rules,
-compiler calibration and CI reporting are established. Whole-library
-linking, relocation-aware matching, complete data ownership and runtime
-validation remain open research tasks. Current code and data progress
-must be read within the coverage limits described above.
+compiler calibration, function matching, the data catalogue and CI reporting
+are established. Reconstructing the data that is still open in
+`config/data.tsv`, whole-library linking and runtime validation remain.
 
 Run the repository gates before committing:
 

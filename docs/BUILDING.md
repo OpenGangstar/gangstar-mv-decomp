@@ -176,8 +176,8 @@ the retail manifest, following West Coast Hustle's class-based placement.
 This applies to ordinary members, thunks and compiler clones, including
 members emitted in another object's translation unit. File-scope helpers,
 enclosing-function local names and members without a unique matching
-manifest candidate retain the retail source candidate. Data retains its
-original source grouping. Fragments in different areas remain separate even when
+manifest candidate retain the retail source candidate. Data belongs to the
+retail file that owns it ([DATA.md](DATA.md)). Fragments in different areas remain separate even when
 their retail source filenames agree. Unknown or conflicting ownership
 appears as `<unresolved-source>` within the relevant area. Pending groups
 do not receive an invented repository source path.
@@ -207,8 +207,8 @@ an installed demangler retain the original name. Unmatched functions have zero m
 percentage; only verified functions receive 100 percent. Exact aliases
 share one entry, with the configured symbol preferred for verified matches.
 Per-unit totals must sum to game coverage before a report is written.
-All units retain incomplete status pending full code, data and linking
-verification. Regenerate evidence with `python -m tools record` when
+A unit is complete ("linked") when every function of its retail file is
+matched and every data row of the file is linked. Regenerate evidence with `python -m tools record` when
 attribution or the verification configuration changes.
 
 ## Constructor GOT verification
@@ -465,7 +465,7 @@ variables, on members, on function pointers, or combined with `static`,
 and the preprocessed output.
 
 Static initializer (got-tools-v3.2): a unit may declare
-`static_initializer: {address, size, sha256}` for the translation unit's GCC
+`static_initializer: {address, size, sha256, init_array}` for the translation unit's GCC
 initializer `_GLOBAL__I_<input path>` (needed when header statics with dynamic
 initialisation lead the anchored `.bss` block). The object must contain exactly
 one such LOCAL FUNC, alone with its mapping symbols in a section named
@@ -491,6 +491,15 @@ address entries naming the linked dynamic sections. The GCC name never enters
 `provenance.json` lists it as `static_initializer`; a `miami_tu_v1` unit may
 also select it (got-tools v3.7.11, below). The `.dynamic` check applies to every
 generic link.
+
+The unit's own `.init_array` word (got-tools-v3.8.0): the optional `init_array`
+is the address of the retail `.init_array` word that names the initializer. The
+link then places the object's `.init_array` there, in an output section named
+`.sia` so that `.dynamic` stays pinned, instead of discarding it. The live check
+requires the declared address to be the one retail word that names the function.
+The linked word must hold the initializer's address with its Thumb bit and have
+exactly one `R_ARM_RELATIVE` relocation. The word is data: `config/data.tsv`
+counts it ([DATA.md](DATA.md)).
 
 Local selections (got-tools-v3.3): a `symbols` entry may carry
 `"binding": "local"` to select a retail `STB_LOCAL` function (a file-static

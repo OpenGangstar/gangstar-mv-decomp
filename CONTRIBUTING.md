@@ -80,8 +80,10 @@ against that input remains essential.
 
 ## Structure and data scope
 
-See docs/LAYOUT.md for file locations and schemas, and docs/DATA.md for
-supported data measurements. Game progress excludes engine, framework,
+See docs/LAYOUT.md for file locations and schemas, and docs/DATA.md for the
+data catalogue and its matching and linking rules. Regenerate config/data.tsv
+and config/data-units.tsv with `python -m tools record`; never edit them by
+hand. Game progress excludes engine, framework,
 runtime, third-party and unresolved entries. Calibration probes and
 assembly fallbacks earn zero game credit.
 

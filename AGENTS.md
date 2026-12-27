@@ -22,6 +22,10 @@ Keep engine, framework, runtime and third-party components outside game
 progress. Calibration probes and assembly fallbacks earn zero game credit.
 Document inferred types, partial layouts and unverified metadata.
 
+Data is catalogued in config/data.tsv. Read docs/DATA.md before working on it:
+write real C++ definitions in the owning file, never opaque byte arrays, and
+let the tools set matched and linked.
+
 Retain game assembly listings as analysis evidence after matching. Commit
 asm/functions.tsv with its indexed listings. Keep retail binaries, assets,
 objects and downloaded tools local.
