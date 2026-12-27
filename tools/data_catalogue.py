@@ -232,12 +232,12 @@ def reassign_by_reference(elf, items, layout, relocations):
     got, text = elf.section(".got"), elf.section(".text")
     rows = [i for i in items if i.symbol == "-" and i.section == ".rodata" and i.kind != "padding"]
     starts = [i.address for i in rows]
-    references = defaultdict(set)
+    references, inner = defaultdict(set), defaultdict(set)
 
     def refer(target, tag):
         index = bisect.bisect_right(starts, target) - 1
         if index >= 0 and target < rows[index].end:
-            references[index].add(tag)
+            (references if target == starts[index] else inner)[index].add(tag)
 
     for start, (size, source, origin, _) in layout.functions.items():
         for address in range(start + 3 & ~3, start + size - 3, 4):
@@ -251,6 +251,10 @@ def reassign_by_reference(elf, items, layout, relocations):
         row = items[holder]
         origin = (library_of(row.symbol) if row.symbol != "-" else None) or layout.origin(row.owner)
         refer(struct.unpack("<I", elf.read_at(address, 4))[0], (row.owner, origin))
+    # A word that points inside a row is either the tail of a merged string or an integer that only
+    # looks like a pointer (a bit mask, for example), so it counts only when nothing uses the start.
+    for index, tags in inner.items():
+        references.setdefault(index, tags)
     for index, tags in references.items():
         origins = [origin for _, origin in tags]
         if all(origin not in ("game", "unresolved") for origin in origins):
