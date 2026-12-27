@@ -329,6 +329,11 @@ def section_items(elf, section, layout):
             a, b = start + offset, start + end
             if not any(data[offset:end]) and b - a < 4 and a % 4 and b % 4 == 0:
                 kind = "padding"
+            # The word that aligns the next object to 8 bytes is not part of the last string.
+            text_end = a + len(data[offset:end].rstrip(b"\0")) + 1
+            if kind == "string" and b in object_starts and b % 8 == 0 and b - (text_end + 3 & ~3) == 4:
+                items += [DataItem(a, b - a - 4, name, kind, owner), DataItem(b - 4, 4, name, "padding", owner)]
+                continue
             items.append(DataItem(a, b - a, name, kind, owner))
     return items
 

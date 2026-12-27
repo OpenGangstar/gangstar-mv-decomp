@@ -26,7 +26,8 @@ Rows come from the retail ELF only. They tile `.rodata`, `.init_array`,
   recorded there as `name+offset`.
 - Unnamed ranges between them are split where the owning object file changes,
   then into `string` rows (one per NUL-terminated literal), `literal` rows
-  (other constants) and `padding`.
+  (other constants) and `padding`. The zero word that aligns the next named
+  object to 8 bytes is padding, not part of the string before it.
 - Each `.init_array` word is a row, named after its initializer function.
 
 `source_file` is the retail translation unit that owns the row. It comes from
