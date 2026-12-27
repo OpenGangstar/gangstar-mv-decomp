@@ -39,9 +39,23 @@ class ApplicationInstanceMapTests(unittest.TestCase):
             MAP.replace(b"Linker script and memory map", b""),
             MAP + MAP,
             MAP + b"\0",
+            MAP.replace(INPUT.encode() + b")", INPUT.encode() + b"*)"),
+            MAP.replace(b"application-instance.o(", b"*("),
+            MAP.replace(b"application-instance.o", b"path/application-instance.o"),
+            MAP.replace(b"application-instance.o", b"lib.a(application-instance.o)"),
+            MAP.replace(b"application-instance.o", b"application-instance.o.extra"),
+            MAP.replace(b".application_instance", b".application_instance.extra"),
+            MAP.replace(b"0x14\n application", b"0x14 load address 0x7\n application"),
+            MAP.replace(b"0x14 application-instance.o", b"0x14 application-instance.o extra"),
+            MAP.replace(b"                0x00282408", b"                0x00282409"),
+            MAP.replace(b"                0x00282408 Application::GetInstance()\n", b""),
+            MAP.replace(b".dynamic", b" . = 0x0028241c\n.dynamic"),
+            MAP.replace(b".dynamic", b" 0x00282408 PROVIDE (x = .)\n.dynamic"),
+            MAP.replace(b".dynamic", b" .text.other 0x0028241c 0x0 other.o\n.dynamic"),
         ]
         for candidate in mutations:
             with self.subTest(candidate=candidate):
+                self.assertNotEqual(candidate, MAP)
                 with self.assertRaises(ValueError):
                     validate_map(candidate)
 

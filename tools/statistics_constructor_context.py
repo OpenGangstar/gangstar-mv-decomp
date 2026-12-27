@@ -187,7 +187,7 @@ def compile_original(obj, spec, *, tool):
 
 def build_context(obj, output, spec, record, *, tool, retail=None):
     from .got_build import _binary, _dsos, _hashes, _unchanged
-    from .character_onspawn_context import validate_seed_objects
+    from .context_proofs import validate_seed_objects
     from .statistics_constructor_link import generated_metadata, linked_proof
 
     obj, output = Path(obj).absolute(), Path(output).absolute()

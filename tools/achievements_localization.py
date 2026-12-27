@@ -9,12 +9,10 @@ import struct
 from tempfile import mkdtemp
 
 from . import got_context, retail_got
-from .achievement_update_rule import exact_file_load, program_headers, validate_dynamic
-from .character_onspawn_context import validate_seed_objects
+from .context_proofs import (BASE, BASE_SHA, COMMON, ZERO, absolute_pair, exact_file_load, program_headers,
+                             validate_dynamic, validate_live_input, validate_seed_objects)
 from .elf import ElfFile, EM_ARM, ET_DYN, ET_REL
 from .got_build import _binary, _dsos, _hashes, _metadata_object, _unchanged
-from .load_metatypes import absolute_pair, validate_live_input
-from .load_spawn_points import BASE, BASE_SHA, COMMON, ZERO
 from .nobits_globals import _same_typed
 from .project import ROOT, assert_relocation_free, digest, relocations, select, symbol_bytes
 from .statistics_constructor_context import canonical_sha
@@ -355,7 +353,6 @@ def render(context, record):
                   ' .hash 0xc00000 : { *(.hash) }', ' .dynsym : { *(.dynsym) }', ' .dynstr : { *(.dynstr) }',
                   ' .rel.dyn : { *(.rel.dyn) *(.rel.got) }', ' .rel.plt : { *(.rel.plt) }', '}', ''])
     return {**sources, 'script': ('context.ld', '\n'.join(lines))}
-
 
 
 def build_context(obj, output, spec, *, tool, retail=None):

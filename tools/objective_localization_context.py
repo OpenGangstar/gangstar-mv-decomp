@@ -7,7 +7,7 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from . import retail_got
-from .character_onspawn_context import SEEDS, measure_seed_objects
+from .context_proofs import SEEDS, measure_seed_objects
 from .elf import EM_ARM, ET_DYN, ElfFile
 from .got_build import _binary, _dsos, _hashes, _metadata_object, _unchanged
 from .nobits_globals import _same_typed

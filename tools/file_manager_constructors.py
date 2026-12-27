@@ -8,11 +8,10 @@ import struct
 from tempfile import mkdtemp
 
 from . import got_context, retail_got
-from .achievement_update_rule import BASE, BASE_SHA, COMMON, ZERO, exact_file_load, program_headers, validate_dynamic
-from .character_onspawn_context import validate_seed_objects
+from .context_proofs import (BASE, BASE_SHA, COMMON, ZERO, absolute_pair, exact_file_load, program_headers,
+                             validate_dynamic, validate_seed_objects)
 from .elf import ElfFile, EM_ARM, ET_DYN, ET_REL, SHN_ABS
 from .got_build import _binary, _dsos, _hashes, _metadata_object, _unchanged
-from .load_metatypes import absolute_pair
 from .nobits_globals import _same_typed
 from .project import ROOT, assert_relocation_free, digest, relocations, retail_blob, select, symbol_bytes
 from .statistics_constructor_context import canonical_sha
@@ -119,7 +118,6 @@ def check_mapping(elf, section, start):
     rows = [(s.name, s.st_value - start, s.st_info, s.st_other, s.st_size) for s in elf.defined_symbols(".symtab")
             if s.st_shndx == section.index and start <= s.st_value < start + SIZE and s.name.startswith(("$a", "$t", "$d"))]
     require(rows == [("$t", 0, 0, 0, 0), ("$d", 296, 0, 0, 0)], "FileManager constructor Thumb/pool mapping differs")
-
 
 
 def fixed_bytes(body, roles):
