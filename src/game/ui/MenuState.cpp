@@ -1442,6 +1442,12 @@ extern bool gMissionSoundHack;
 
 }  // namespace Menus
 
+// Set to leave the game for the main menu without the confirmation.
+bool Back_to_MainMenu;
+
+// Set by the services menus: the next close plays the menu sound even at the same menu depth.
+bool Menus::gMissionSoundHack;
+
 // --- Tables ------------------------------------------------------------------------------
 
 namespace Menus {
@@ -1585,6 +1591,8 @@ static const char twitterUrl[] __attribute__((section(".rodata._ZL10twitterUrl")
 
 void MenuState::Create() {}
 void MenuState::LostFocus() {}
+bool MenuState::s_isAnimatedHide __attribute__((section(".data._ZN9MenuState16s_isAnimatedHideE"))) = true;
+
 bool MenuState::Notify(const MenuWidget*, int) { return false; }
 int MenuState::GetDepth() const { return depth; }
 
@@ -2944,9 +2952,6 @@ void Menus::InfoAbout::OnFSCommand(const char* command, const char* args)
         unknown114 = false;
     }
 }
-
-// Set to leave the game for the main menu without the confirmation.
-extern bool Back_to_MainMenu;
 
 void Menus::Map::Update(int elapsed)
 {

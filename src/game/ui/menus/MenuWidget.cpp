@@ -3,10 +3,6 @@
 // It merges the bodies of the former per-function units (AchievementsReset.cpp ...
 // WidgetsVolumesShowHide.cpp under src/game/ui/) on one class view. Functions appear in retail
 // address order, except MapLegend::OnEvent and Show.
-// src/game/ui/MenuWidget.cpp is a different file: it holds
-// Widgets::Objective::UpdateLocalization for the closed miami_objective_localization_v1
-// profile, which pins that path. Widgets::Achievements::UpdateLocalization and the
-// Widgets::Statistics constructors also stay in their closed profiles and are only declared.
 //
 // Reconstructed from Miami retail assembly. Class shapes and names follow
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984 (src/game/ui/MenuWidget.cpp
@@ -29,6 +25,7 @@ char* strstr(const char* haystack, const char* needle);
 char* strcpy(char* destination, const char* source);
 unsigned int strlen(const char* text);
 char* strcat(char* destination, const char* source);
+void* memset(void* destination, int value, unsigned int count);
 }
 
 namespace glitch {
@@ -209,6 +206,8 @@ public:
     void GotoFrame(const char* name, int frame, bool play);
     void GotoFrame(const char* name, const char* frame, bool play);
     bool PlayAnim(gameswf::character* character, const char* name, int flags);
+    void InvokeASCallback(const char* name, const char* function, const gameswf::as_value* arguments,
+                          int count);
 };
 
 class MenuWidget;
@@ -372,6 +371,11 @@ public:
     };
     struct Achievement {
         int category;
+        unsigned char unknown4[8];
+        int descriptionId;   // +12
+        int titleId;         // +16
+        unsigned int flags;  // +20: 2 completed
+        unsigned char unknown24[4];
     };
     const Stat* getStatFromID(int id) const;
     const Achievement* getAchievementFromID(int id) const;
@@ -985,6 +989,8 @@ static const char achievementNamePath[] = "widgetAchievement.anim.txtName";     
 static const char titleTextPath[] = "widgetTitle.text";                                   // 0x5c3db0
 static const char mapLegendRowLabelFormat[] = "widgetMapLegend.group.txt%d";              // 0x5c3dc4
 static const char mapLegendButtonText[] = "widgetMapLegend.btnLegend.text";               // 0x5c3de0
+static const char objectiveTextPath[] = "widgetObjective.text";                           // 0x5c3e00
+static const char objectiveButtonText[] = "widgetObjective.btnObjective.text";            // 0x5c3e18
 static const char shopItemButtonName[] = "btnItem";                                       // 0x5c3e3c
 static const char corruptButtonName[] = "btnCorrupt";                                     // 0x5c3e44
 static const char mainButtonPrefix[] = "btnMain";                                         // 0x5c3e50
@@ -1029,6 +1035,8 @@ static const char widgetContentBoxName[] = "widgetContentBox";                  
 static const char widgetTitleName[] = "widgetTitle";                                      // 0x5c4144
 static const char topBarName[] = "topBar";                                                // 0x5c4150
 static const char widgetBGName[] = "widgetBG";                                            // 0x5c4158
+static const char widgetStatisticsName[] = "widgetStatistics";                            // 0x5c4164
+static const char widgetStatisticsAnimation[] = "widgetStatistics.anim";                  // 0x5c4178
 static const char widgetAchievementsName[] = "widgetAchievements";                        // 0x5c4190
 static const char widgetAchievementsAnimation[] = "widgetAchievements.content.anim";      // 0x5c41a4
 static const char aboutWidgetName[] = "widgetAbout";                                      // 0x5c41c4
@@ -1037,6 +1045,14 @@ static const char helpIconPath[] = "widgetHelp.icon";                           
 static const char shopItemIconFormat[] = "widgetShop.btnItem%d.icon";                     // 0x5c41ec
 static const char igMenuButtonGroupPath[] = "widgetIGMenu.groupBoutons";                  // 0x5c4208
 static const char achievementIconPath[] = "widgetAchievement.anim.icon";                  // 0x5c4224
+static const char achievementsTitlePath[] = "widgetAchievements.content.anim.btnScroll.entry%d.txtTitle";// 0x5c4240
+static const char achievementsDescriptionPath[] = "widgetAchievements.content.anim.btnScroll.entry%d.txtDescription";// 0x5c427c
+static const char achievementsCompletedFormat[] = "<font color=\"#FFFF99\">%s</font>";    // 0x5c42c0
+static const char achievementsIconPath[] = "widgetAchievements.content.anim.btnScroll.entry%d.icon";// 0x5c42e0
+static const char achievementsLockedFrame[] = "lock";                                     // 0x5c4318
+static const char achievementsUnlockedFrame[] = "unlock";                                 // 0x5c4320
+static const char achievementsEntryPath[] = "widgetAchievements.content.anim.btnScroll.entry%d";// 0x5c4328
+static const char updateLayoutCallback[] = "updateLayout";                                // 0x5c435c
 static const char aboutVersionToken[] = "%v";                                             // 0x5c436c
 static const char aboutVersionFormat[] = "%i.%i.%i";                                      // 0x5c4370
 static const char aboutTextButtonName[] = "btnTexts";                                     // 0x5c437c
@@ -1330,6 +1346,9 @@ void Widgets::Shop::Reset()
     }
 }
 
+// The chosen radio playlist. -1 and -2 are not playlist indexes: they name the two other entries.
+int Widgets::Volumes::s_playlist = -2;
+
 void Widgets::Volumes::SetPlaylist(int value)
 {
     s_playlist = value;
@@ -1426,6 +1445,17 @@ void Widgets::GameSetting::SetTitle(const char* title)
     if (title)
         renderFX->SetText(gameSettingTitlePath, title, true);
 }
+
+// The selectable HUD modes and their text ids, in menu order.
+const Widgets::ControlChoice Widgets::Controls::s_choiceSteerings[3] = {
+    { 0x80000, 0x1022 },
+    { 0x800000, 0x1021 },
+    { 2, 0x101f },
+};
+const Widgets::ControlChoice Widgets::Controls::s_choiceThrottles[2] = {
+    { 0x70000, 0x1022 },
+    { 0xc004, 0x1023 },
+};
 
 // Throttle mode 0x300008 is shown as 0xc004.
 void Widgets::Controls::UpdateLocalization()
@@ -1539,6 +1569,16 @@ void Widgets::MapLegend::UpdateLocalization()
         }
     }
     renderFX->SetText(mapLegendButtonText, strings->getString(TEXT_LEGEND), true);
+}
+
+void Widgets::Objective::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    MenuManager::getInstance();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    if (objectiveText != -1)
+        renderFX->SetText(objectiveTextPath, strings->getString(objectiveText), true);
+    renderFX->SetText(objectiveButtonText, strings->getString(0x103d), true);
 }
 
 void Widgets::Shop::OnEvent(RenderFX::Event& event)
@@ -2015,6 +2055,15 @@ Widgets::BackgroundInGame::BackgroundInGame() : MenuWidget(widgetBGName)
 {
 }
 
+Widgets::Statistics::Statistics()
+    : MenuWidget(widgetStatisticsName), firstRow(0), dragFrame(-1),
+      dragRow(0), frame(0), animation(0), statisticCount(0)
+{
+    memset(statisticIds, -1, sizeof(statisticIds));
+    animation = renderFX->Find(widgetStatisticsAnimation);
+    renderFX->GotoFrame(animation, 0, false);
+}
+
 Widgets::Achievements::Achievements()
     : MenuWidget(widgetAchievementsName), page(0), dragFrame(-1),
       dragPage(0), frame(0), category(-1), animation(0), count(0)
@@ -2074,6 +2123,50 @@ void Widgets::IGMenu::GoToFrame(const char* label)
 void Widgets::Achievement::SetIcon(const char* icon)
 {
     renderFX->GotoFrame(achievementIconPath, icon, false);
+}
+
+void Widgets::Achievements::UpdateLocalization()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    MenuManager* menu = MenuManager::getInstance();
+    const AchievementManager* achievements = AchievementManager::s_achievementManager;
+    char path[128];
+    char description[512];
+
+    for (int row = 0; row < 4; ++row) {
+        int index = (page + row) % (count + 2);
+        if (index < 0)
+            index += count + 2;
+
+        if (index < count) {
+            const AchievementManager::Achievement* entry =
+                achievements->getAchievementFromID(achievementIds[index]);
+            sprintf(path, achievementsTitlePath, row);
+            menu->setMenuFXText(path, strings->getString(entry->titleId), true, false);
+
+            sprintf(path, achievementsDescriptionPath, row);
+            if (entry->flags & 2u) {
+                sprintf(description, achievementsCompletedFormat, strings->getString(entry->descriptionId));
+                menu->setMenuFXText(path, description, true, false);
+            } else {
+                menu->setMenuFXText(path, strings->getString(entry->descriptionId), true, false);
+            }
+
+            sprintf(path, achievementsIconPath, row);
+            renderFX->SetVisible(path, true);
+            renderFX->GotoFrame(path, entry->flags & 2u ? achievementsUnlockedFrame : achievementsLockedFrame,
+                                false);
+            sprintf(path, achievementsEntryPath, row);
+            renderFX->InvokeASCallback(path, updateLayoutCallback, 0, 0);
+        } else {
+            sprintf(path, achievementsTitlePath, row);
+            menu->setMenuFXText(path, emptyText, false, false);
+            sprintf(path, achievementsDescriptionPath, row);
+            menu->setMenuFXText(path, emptyText, false, false);
+            sprintf(path, achievementsIconPath, row);
+            renderFX->SetVisible(path, false);
+        }
+    }
 }
 
 void Widgets::About::UpdateLocalization()

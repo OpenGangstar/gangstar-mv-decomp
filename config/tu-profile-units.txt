@@ -3,8 +3,4 @@
 # profile; it must keep a bespoke mode. kind "residual": a default/generic-mode unit that cannot join its TU unit,
 # for the reason given (e.g. flags the TU unit cannot take). Shrink-only: remove a line when the unit joins its TU unit.
 # Every unit listed must exist and stay legacy; no TU unit may select its symbols.
-achievements-localization	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
-objective-update-localization	profile	profile
-slide-control-process-touch	residual	verified thunk whose target SlideControl::processTouch is unmatched; a TU unit cannot emit the thunk without defining processTouch (misc-1)
-statistics-constructors	profile	profile
