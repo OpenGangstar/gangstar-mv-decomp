@@ -6,8 +6,8 @@
 // Translation unit Game/Persistence/Preferences.cpp (Preferences.cpp#4754),
 // in retail address order, except that LoadAndApply follows SampleAndSave:
 // retail's string pool holds LoadAndApply's string first. Preferences derives from Persistence, whose
-// constructor and destructor are out of line. Preferences::Load is not
-// defined here, so this file does not emit _ZTV11Preferences.
+// constructor and destructor are out of line. The destructor is the key
+// function, so this file emits _ZTV11Preferences.
 // The FileStream objects and the playlist name buffer are char arrays, so
 // -fstack-protector (retail's flag for this file) guards those frames.
 // GetDefaultFilename's buffer is a function-local static in plain .data
@@ -106,7 +106,6 @@ public:
     };
 
     Persistence();
-    virtual void Load();
     virtual ~Persistence();
 
     void SetDataStream(DataStream* stream);
@@ -196,7 +195,6 @@ public:
 class Preferences : public Persistence {
 public:
     Preferences();
-    virtual void Load();
     virtual ~Preferences();
 
     static char* GetDefaultFilename();

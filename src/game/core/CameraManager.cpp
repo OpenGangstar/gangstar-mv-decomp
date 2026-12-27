@@ -928,3 +928,5 @@ void CameraManager::update(int milliseconds)
         sound->setListenerPos(Player::s_player->getPosition(), direction, vector3df(0.0f, 0.0f, 1.0f));
     }
 }
+
+CameraManager* CameraManager::s_instance;

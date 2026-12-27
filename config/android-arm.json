@@ -16577,7 +16577,10 @@
         "size": 28,
         "sha256": "6cc2b80026c7294ded85f495a2bf815e16c5ca20d4043b4fa46484e2b3940201",
         "init_array": "0x63ce48"
-      }
+      },
+      "extra_definitions": [
+        "_ZN13CameraManager10s_instanceE"
+      ]
     },
     "tu-day-time": {
       "source": "src/game/world/DayTime.cpp",
@@ -19041,6 +19044,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN6Camera12s_physicAttrE",
         "_ZTV6Camera"
       ],
       "comdat_referrers": {
@@ -29763,6 +29767,13 @@
         }
       },
       "extra_definitions": [
+        "_ZN16PhysicAttributes18MATERIAL_TYPE_PARKE",
+        "_ZN16PhysicAttributes19MATERIAL_TYPE_CLIFFE",
+        "_ZN16PhysicAttributes19MATERIAL_TYPE_WATERE",
+        "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE",
+        "_ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE",
+        "_ZN16PhysicAttributes26MATERIAL_TYPE_INTERSECTIONE",
+        "_ZN16PhysicAttributes27MATERIAL_TYPE_BUILDING_BASEE",
         "_ZTV13ContactFilter",
         "_ZTV15ContactListener",
         "_ZTV19DestructionListener"
@@ -31370,9 +31381,116 @@
           "address": "0x5c4e08",
           "size": 8,
           "sha256": "ee4f703e7714cab02376975fdeedc5edbe4065e3f1cf1f4d8f48c986ae0eb592"
+        },
+        ".rodata._ZL16kLanguageEnglish": {
+          "address": "0x5c4d7c",
+          "size": 8,
+          "sha256": "6dd1865556942c575550269c15b9dafeb4e12586da50e08b8aa679cc95d98330"
+        },
+        ".rodata._ZL15kLanguageFrench": {
+          "address": "0x5c4d84",
+          "size": 8,
+          "sha256": "ec95bcfe1277993b6b64ce491c903c66c6297233c230446f7ebd0d12bf7b7e2c"
+        },
+        ".rodata._ZL15kLanguageGerman": {
+          "address": "0x5c4d8c",
+          "size": 8,
+          "sha256": "46a3c505c6605b92bc85e5e8b88d097aaf4447db715b4f9ba1fe3b0da3405f96"
+        },
+        ".rodata._ZL16kLanguageSpanish": {
+          "address": "0x5c4d94",
+          "size": 8,
+          "sha256": "0bdeea7419964fadf2796dcf18c6889b0de4feeb6d5ac8d219e7b3034cf61575"
+        },
+        ".rodata._ZL16kLanguageItalian": {
+          "address": "0x5c4d9c",
+          "size": 8,
+          "sha256": "7690da06cd1031223c880d33df0ae93546f633d0a4cfdbd2aed331bdbff7b2a7"
+        },
+        ".rodata._ZL17kLanguageJapanese": {
+          "address": "0x5c4da4",
+          "size": 12,
+          "sha256": "09ce845dc73c79a14a90a9ea3f34021a3a23a4687ddce2aec9f1823e43e35844"
+        },
+        ".rodata._ZL15kLanguageKorean": {
+          "address": "0x5c4db0",
+          "size": 8,
+          "sha256": "e0628333e944ebb8d9f5b7f1ed924473594da05a61877a68f54ade23f98d058f"
+        },
+        ".rodata._ZL16kLanguageChinese": {
+          "address": "0x5c4db8",
+          "size": 8,
+          "sha256": "b1174ef36d98e6e85ceb487fd9849939d408d8093cfeb705d1e8a040b554abbf"
+        },
+        ".rodata._ZL11kSheetAbout": {
+          "address": "0x5c4dc0",
+          "size": 8,
+          "sha256": "f33c9e2df76893a80844a1678ea3b48c5506ea2377c80ff730f43e187d94f7a1"
+        },
+        ".rodata._ZL10kSheetMenu": {
+          "address": "0x5c34d0",
+          "size": 8,
+          "sha256": "a67044261ba75c41dac968c63b5aa8cbb786af435a243f1da6ed2dad7f7d97ad"
+        },
+        ".rodata._ZL13kSheetMtfInfo": {
+          "address": "0x5c4dc8",
+          "size": 12,
+          "sha256": "f93d054299db17699cf587e9ca0b5933d0ca7d48029fffe84f36fe26e7944af8"
+        },
+        ".rodata._ZL12kSheetGlobal": {
+          "address": "0x5c3598",
+          "size": 8,
+          "sha256": "5d194c74878a5960908506b3f672f21336aefeccf5514dfc3238c6ec48cd94b1"
+        },
+        ".rodata._ZL9kSheetCh2": {
+          "address": "0x5c4dd4",
+          "size": 4,
+          "sha256": "860362add776e6209c5c11f84730a2e7bbb3aff2ad60db37fbf98d0afb707976"
+        },
+        ".rodata._ZL9kSheetCh1": {
+          "address": "0x5c4dd8",
+          "size": 4,
+          "sha256": "f93ff1ba6f57c87f62aa74b00ebd77a060bd96aaa5b3cf855a0bab24b03900cd"
+        },
+        ".rodata._ZL10kSheetInit": {
+          "address": "0x5c34c0",
+          "size": 8,
+          "sha256": "eb63923b2f9b0f381cdea52a29e8397878babec2d68028244abb179121324a23"
+        },
+        ".rodata._ZL9kSheetCh3": {
+          "address": "0x5c4ddc",
+          "size": 4,
+          "sha256": "189a2ca67993100f8a0b5761d4b0850d12ff80d0c2cfb2d9d914748a2d822b7c"
+        },
+        ".rodata._ZL9kSheetCh4": {
+          "address": "0x5c4de0",
+          "size": 4,
+          "sha256": "51f4d5f94d2f6aa0e602d2dacdec8141fc98fb23f7ce46a8cef262fb67d9a7ef"
+        },
+        ".rodata._ZL9kSheetCh5": {
+          "address": "0x5c4de4",
+          "size": 4,
+          "sha256": "6404536f0a3a28864c529db240fba5aaa24852a69a6189f6da27412cd515f9cd"
+        },
+        ".rodata._ZL9kSheetChx": {
+          "address": "0x5c4de8",
+          "size": 4,
+          "sha256": "b19fc2b58ff1a074dfdf5d833d2e2e695f983f0639c901940bb7a855cbe5abf1"
+        },
+        ".rodata._ZL11kSheetTunes": {
+          "address": "0x5c4dec",
+          "size": 8,
+          "sha256": "e4a733440d936d866cae25ea5904c64576cbf1cabb699082efffcd03658f0d34"
+        },
+        ".rodata._ZL9kSheetChr": {
+          "address": "0x5c4df4",
+          "size": 4,
+          "sha256": "b8add403ebdcef3be2931da29386f12928c08495c98cc28fd85e62fe0511046c"
         }
       },
       "extra_definitions": [
+        "_ZN13StringManager6SHEETSE",
+        "_ZN13StringManager9LANGUAGESE",
         "_ZTV13StringManager"
       ],
       "comdat_referrers": {
@@ -51206,7 +51324,13 @@
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingForeward",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingLeftward",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE16isMovingRightard",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE3RUN",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE4WALK",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE4zoom",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE5TRANS",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE5trans",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE7NOTRANS",
+        "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE8isMoving",
         "_ZZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputEE9moveSpeed",
         "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1h",
         "_ZZN7DP_Bike15onKeyboardInputEN6glitch6SEvent9SKeyInputEE1v"
@@ -58000,6 +58124,15 @@
         "size": 28,
         "sha256": "dee29f326657fb2f54ab8069538754a0b295278422fe00dd8b22c07765d781c8",
         "init_array": "0x63cd48"
+      },
+      "extra_definitions": [
+        "_ZTV11Preferences"
+      ],
+      "comdat_referrers": {
+        "_ZTV11Preferences": {
+          "sha256": "4f8f9e4d2c64aeb9f4859827d2a93c6bf2a2a3ffdd507dbeab3a6810231a4243",
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
       }
     },
     "tu-message": {
@@ -60531,7 +60664,10 @@
         "size": 28,
         "sha256": "7edf54097caa1c3ad4da522828926e1f0dd7a566b628e966ba07fc867e061e7e",
         "init_array": "0x63cdf8"
-      }
+      },
+      "extra_definitions": [
+        "_ZN4Lock6s_lockE"
+      ]
     },
     "tu-gs3dstuff": {
       "source": "src/game/rendering/GS3DStuff.cpp",
@@ -63956,14 +64092,32 @@
         }
       },
       "extra_definitions": [
+        "LoadingPercents",
+        "_ZN11SSegmentExt10sEndBufferE",
+        "_ZN11SSegmentExt10sSizeOfOneE",
+        "_ZN11SSegmentExt11sBufferSizeE",
+        "_ZN11SSegmentExt4sNumE",
+        "_ZN13Box2DUserInfo10sEndBufferE",
+        "_ZN13Box2DUserInfo10sSizeOfOneE",
+        "_ZN13Box2DUserInfo11sBufferSizeE",
+        "_ZN13Box2DUserInfo4sNumE",
+        "_ZN16CollisionBodyDef10sEndBufferE",
+        "_ZN16CollisionBodyDef10sSizeOfOneE",
+        "_ZN16CollisionBodyDef11sBufferSizeE",
+        "_ZN16CollisionBodyDef4sNumE",
         "_ZN6glitch5scene23ISegmentCompileCallbackD0Ev",
         "_ZN6glitch5scene23ISegmentCompileCallbackD1Ev",
+        "_ZN9GS3DStuff13s_orientationE",
         "_ZTV14IEventReceiver",
         "_ZTV19CCustomBatchMeshExt",
         "_ZTV27SCustomBatchCompileCallback",
         "_ZTV9GS3DStuff",
         "_ZTV9StateBase",
-        "_ZTVN6glitch5scene23ISegmentCompileCallbackE"
+        "_ZTVN6glitch5scene23ISegmentCompileCallbackE",
+        "gUseBatching",
+        "gUseDynamicLights",
+        "g_collisionFrontDistance",
+        "g_collisionUpperDistance"
       ],
       "local_extras": {
         "_Z19insertColorOverflowPN6glitch5video6SColorERKS1_jb": {
@@ -64504,11 +64658,16 @@
         }
       },
       "extra_definitions": [
+        "_ZTVN16CollisionHelpers6Base2DE",
         "_ZTVN16CollisionHelpers8Circle2DE",
         "_ZTVN16CollisionHelpers9Capsule2DE",
         "_ZTVN16CollisionHelpers9Segment2DE"
       ],
       "comdat_referrers": {
+        "_ZTVN16CollisionHelpers6Base2DE": {
+          "sha256": "ee0d1d5e4001b0e791f05402428b98bf8bc8f6601ba0989603031302363df95c",
+          "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
+        },
         "_ZTVN16CollisionHelpers8Circle2DE": {
           "sha256": "386a1d51b4f5ea6e72b2bb5f0270c0dbeb1ec8489723aff6f3cd8f4362f517f4",
           "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
@@ -64522,9 +64681,6 @@
           "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
         }
       },
-      "kept_weak": [
-        "_ZN16CollisionHelpers6Base2D7getTypeEv"
-      ],
       "static_initializer": {
         "address": "0x29cec1",
         "size": 68,
@@ -100708,7 +100864,14 @@
         "size": 28,
         "sha256": "be744a4fb239d293dbd3960405fc895a0d577e044c46c8e78e8ae7b4ddbdd3b0",
         "init_array": "0x63cbe0"
-      }
+      },
+      "extra_definitions": [
+        "_ZN5Float16TO_DEGREE_FACTORE",
+        "_ZN5Float16TO_RADIAN_FACTORE",
+        "_ZN5Float2PIE",
+        "_ZN5Float7EPSILONE",
+        "_ZN5Float7HALF_PIE"
+      ]
     },
     "tu-lod-scene-node": {
       "source": "src/game/rendering/LODSceneNode.cpp",
