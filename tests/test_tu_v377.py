@@ -254,7 +254,7 @@ class DiscardedD2Tests(unittest.TestCase):
 
 
 class GuardRetirementTests(unittest.TestCase):
-    """world's absorbed tu-hit-warning (family guard) and persist-core's FileStream (single symbol)."""
+    """A whole-TU unit may absorb a guarded profile, the FileManager pair or a single symbol."""
 
     def mode(self, symbols, mode=r.TU_MODE):
         from tools import build
@@ -264,27 +264,24 @@ class GuardRetirementTests(unittest.TestCase):
 
     def test_family_guard_yields_to_a_whole_tu_absorption(self):
         from tools import build
-        family = sorted(build.HIT_WARNING_CONSTRUCTORS)
-        self.assertEqual(self.mode(family + ["_ZN3Hud4drawEv"]), r.TU_MODE)
+        family = sorted(build.FILE_MANAGER_CONSTRUCTORS)
+        self.assertEqual(self.mode(family + ["_ZN11FileManager4openEv"]), r.TU_MODE)
         with self.assertRaisesRegex(ValueError, "absorbing a guarded profile must select all of it"):
             self.mode(family[:-1])
-        with self.assertRaisesRegex(ValueError, "HitWarning constructors require their complete dedicated"):
+        with self.assertRaisesRegex(ValueError, "FileManager constructors require their complete dedicated"):
             self.mode(family, "miami_got_generic_v1")
 
     def test_single_symbol_guard_yields_to_tu_mode(self):
         from tools import build
-        self.assertEqual(self.mode([build.FILE_STREAM_LOAD, build.FILE_STREAM_EXISTS]), r.TU_MODE)
-        with self.assertRaisesRegex(ValueError, "FileStream Load requires its dedicated verification profile"):
-            self.mode([build.FILE_STREAM_LOAD], "miami_got_generic_v1")
+        self.assertEqual(self.mode([build.ACHIEVEMENTS_LOCALIZATION]), r.TU_MODE)
+        with self.assertRaisesRegex(ValueError, "Achievements UpdateLocalization requires"):
+            self.mode([build.ACHIEVEMENTS_LOCALIZATION], "miami_got_generic_v1")
 
     def test_every_guarded_family_is_listed(self):
         from tools import build
         labels = {label for label, _, _ in build.guarded_families()}
-        for label in ("Statistics constructors", "FileManager constructors", "HitWarning constructors",
-                      "HitWarning destructors", "HudElement destructors", "Weapon destructors",
-                      "ProtectCar destructors", "BeQuick destructors", "FileStream Load", "Item setupSceneNode",
-                      "HUD blink", "Menu focus methods"):
-            self.assertIn(label, labels)
+        self.assertEqual(labels, {"Statistics constructors", "FileManager constructors",
+                                  "Achievements UpdateLocalization"})
         for label, symbols, _ in build.guarded_families():
             with self.subTest(label=label):
                 self.assertEqual(self.mode(sorted(symbols)), r.TU_MODE)
@@ -292,19 +289,19 @@ class GuardRetirementTests(unittest.TestCase):
     def test_tu_unit_refused_while_the_profile_unit_exists(self):
         from tools import build
         from tools.check_repository import duplicate_selections
-        family = {name: {"kind": "code", "address": hex(0x2c0001 + 8 * i)}
-                  for i, name in enumerate(sorted(build.HIT_WARNING_CONSTRUCTORS))}
-        config = {"units": {"hit-warning-constructors": {"symbols": family},
-                            "tu-hit-warning": {"tu": {"name": "HitWarning.cpp", "file_symbol_index": 1},
+        family = {name: {"kind": "code", "address": hex(0x281cbd + 8 * i)}
+                  for i, name in enumerate(sorted(build.FILE_MANAGER_CONSTRUCTORS))}
+        config = {"units": {"file-manager-constructors": {"symbols": family},
+                            "tu-file-manager": {"tu": {"name": "FileManager.cpp", "file_symbol_index": 1},
                                                "symbols": family}}}
         self.assertTrue(duplicate_selections(config))
-        errors = r.check_profile_units(config["units"], {"hit-warning-constructors": "profile"},
-                                       {"hit-warning-constructors"})
-        self.assertTrue(any("is also selected by TU unit tu-hit-warning" in e for e in errors))
-        del config["units"]["hit-warning-constructors"]
+        errors = r.check_profile_units(config["units"], {"file-manager-constructors": "profile"},
+                                       {"file-manager-constructors"})
+        self.assertTrue(any("is also selected by TU unit tu-file-manager" in e for e in errors))
+        del config["units"]["file-manager-constructors"]
         self.assertEqual(duplicate_selections(config), [])
         self.assertIn("not a configured unit", r.check_profile_units(
-            config["units"], {"hit-warning-constructors": "profile"}, set())[0])  # the line must go too
+            config["units"], {"file-manager-constructors": "profile"}, set())[0])  # the line must go too
 
 
 def git(root, *args):

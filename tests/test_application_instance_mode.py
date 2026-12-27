@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from tools import build, nobits_globals, retail_got
-from tools.project import ROOT, CONFIG, digest
+from tools.project import ROOT, digest
 
 
 NAME = '_ZN11Application11GetInstanceEv'
@@ -59,7 +59,7 @@ class ApplicationInstanceModeTests(unittest.TestCase):
         for mode in (None, {}, False, PROFILE, 'unknown'):
             with self.subTest(mode=mode), self.assertRaises(ValueError):
                 build.verification_mode({'verification_mode': mode})
-        for mode in (build.GOT_MODE, build.LOCAL_STRING_MODE, build.VEHICLE_LOCAL_STRING_MODE):
+        for mode in (build.OBJECTIVE_LOCALIZATION_MODE, build.STATISTICS_CONSTRUCTORS_MODE, build.GENERIC_GOT_MODE):
             spec = copy.deepcopy(self.spec)
             spec['verification_mode'] = mode
             with self.assertRaises(ValueError):
@@ -176,26 +176,13 @@ class ApplicationInstanceModeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 retail_got.generate_recorded_context(original, [], [], self.root / 'wrong-default')
 
-    def test_three_existing_profiles_keep_original_context_pins_and_filebacked_path(self):
-        profiles = [(build.GOT_MODE, 'config/android-arm-got-context.json', retail_got.PROFILE,
-                     'e7f2668a3c779c07b65a3d15d18abd47a671cb0f4bbc7bb18261732ae8e85e62'),
-                    (build.LOCAL_STRING_MODE, 'config/android-arm-local-string-context.json',
-                     retail_got.LOCAL_STRING_PROFILE,
-                     '572bf75b58297f056e56a731da6a3b252d6459dcc5c3734c3385c1868286ddd1'),
-                    (build.VEHICLE_LOCAL_STRING_MODE, 'config/android-arm-vehicle-local-string-context.json',
-                     retail_got.VEHICLE_LOCAL_STRING_PROFILE,
-                     '55e80275ea23787230898d59c371b5305d0aef63eaa3575634fdb8161695eb64')]
-        for mode, path, profile, semantic in profiles:
-            manifest = json.loads((ROOT / path).read_text())
-            self.assertEqual(retail_got.context_digest(manifest, profile=profile), semantic)
-            # The two local-string profiles retired into tu-game-object-manager; their
-            # context manifests stay pinned while no unit uses them.
-            for spec in [s for s in CONFIG['units'].values() if s.get('verification_mode') == mode]:
-                with patch.object(build, 'ROOT', ROOT):
-                    self.assertEqual(build.got_manifest(spec), manifest)
-            for entry in manifest['external_globals'].values():
-                self.assertIn('sha256', entry)
-                self.assertNotIn('storage', entry)
+    def test_base_record_keeps_its_original_context_pin_and_filebacked_globals(self):
+        manifest = json.loads((ROOT / 'config/android-arm-got-context.json').read_text())
+        self.assertEqual(retail_got.context_digest(manifest, profile=retail_got.PROFILE),
+                         'e7f2668a3c779c07b65a3d15d18abd47a671cb0f4bbc7bb18261732ae8e85e62')
+        for entry in manifest['external_globals'].values():
+            self.assertIn('sha256', entry)
+            self.assertNotIn('storage', entry)
 
 
 if __name__ == '__main__':

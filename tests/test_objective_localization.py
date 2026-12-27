@@ -3,8 +3,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 import unittest
 
-from tools.build import (CAMERA_INIT_MODE, CHARACTER_ONSPAWN_MODE, LOCAL_STRING_MODE,
-                         OBJECTIVE_LOCALIZATION_MODE, VEHICLE_LOCAL_STRING_MODE, verification_mode)
+from tools.build import APPLICATION_INSTANCE_MODE, OBJECTIVE_LOCALIZATION_MODE, verification_mode
 from tools.elf import Symbol
 from tools.objective_localization import read_manifest
 from tools.objective_localization_pins import EXTERNAL, NAME, UNIT
@@ -30,18 +29,18 @@ LOAD import-seed.o
 
 
 class ObjectiveLocalizationTests(unittest.TestCase):
-    def test_closed_policy_and_old_mode_routing(self):
+    def test_closed_policy_and_other_mode_routing(self):
         spec = CONFIG["units"][UNIT]
         self.assertEqual(verification_mode(spec),OBJECTIVE_LOCALIZATION_MODE)
         self.assertEqual(read_manifest(spec)["external_functions"],EXTERNAL)
-        for mode in (LOCAL_STRING_MODE,VEHICLE_LOCAL_STRING_MODE,CAMERA_INIT_MODE,CHARACTER_ONSPAWN_MODE):
+        for mode in ("default",APPLICATION_INSTANCE_MODE):
             self.assertEqual(verification_mode({"verification_mode":mode}),mode)
         changed = deepcopy(spec)
         changed["symbols"][NAME]["address"] = "0x35e867"
         with self.assertRaisesRegex(ValueError,"closed source/flags/context"):
             read_manifest(changed)
         changed = deepcopy(spec)
-        changed["verification_mode"] = LOCAL_STRING_MODE
+        changed["verification_mode"] = APPLICATION_INSTANCE_MODE
         with self.assertRaisesRegex(ValueError,"closed source/flags/context"):
             read_manifest(changed)
 

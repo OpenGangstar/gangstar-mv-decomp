@@ -40,7 +40,7 @@ class StatisticsContextModeTests(unittest.TestCase):
             self.assertIn(pattern, artifacts["linker_script"][1])
 
     def test_cannot_reuse_a_different_verification_mode(self):
-        for mode in ("default", build.GOT_MODE, build.LOCAL_STRING_MODE, build.CHARACTER_ONSPAWN_MODE):
+        for mode in ("default", build.APPLICATION_INSTANCE_MODE, build.GENERIC_GOT_MODE, build.FILE_MANAGER_CTORS_MODE):
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "complete dedicated verification profile"):
                 build.verification_mode(self.spec | {"verification_mode": mode})
         with self.assertRaisesRegex(ValueError, "complete dedicated verification profile"):
