@@ -3,10 +3,8 @@
 // It merges the bodies of the former per-function units (AchievementsReset.cpp ...
 // WidgetsVolumesShowHide.cpp under src/game/ui/) on one class view. Functions appear in retail
 // address order, except MapLegend::OnEvent and Show.
-// src/game/ui/MenuWidget.cpp is a different file: it holds
-// Widgets::Objective::UpdateLocalization for the closed miami_objective_localization_v1
-// profile, which pins that path. Widgets::Achievements::UpdateLocalization and the
-// Widgets::Statistics constructors also stay in their closed profiles and are only declared.
+// Widgets::Achievements::UpdateLocalization and the Widgets::Statistics constructors stay in
+// their closed profiles and are only declared.
 //
 // Reconstructed from Miami retail assembly. Class shapes and names follow
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984 (src/game/ui/MenuWidget.cpp
@@ -985,6 +983,8 @@ static const char achievementNamePath[] = "widgetAchievement.anim.txtName";     
 static const char titleTextPath[] = "widgetTitle.text";                                   // 0x5c3db0
 static const char mapLegendRowLabelFormat[] = "widgetMapLegend.group.txt%d";              // 0x5c3dc4
 static const char mapLegendButtonText[] = "widgetMapLegend.btnLegend.text";               // 0x5c3de0
+static const char objectiveTextPath[] = "widgetObjective.text";                           // 0x5c3e00
+static const char objectiveButtonText[] = "widgetObjective.btnObjective.text";            // 0x5c3e18
 static const char shopItemButtonName[] = "btnItem";                                       // 0x5c3e3c
 static const char corruptButtonName[] = "btnCorrupt";                                     // 0x5c3e44
 static const char mainButtonPrefix[] = "btnMain";                                         // 0x5c3e50
@@ -1330,6 +1330,9 @@ void Widgets::Shop::Reset()
     }
 }
 
+// The chosen radio playlist. -1 and -2 are not playlist indexes: they name the two other entries.
+int Widgets::Volumes::s_playlist = -2;
+
 void Widgets::Volumes::SetPlaylist(int value)
 {
     s_playlist = value;
@@ -1426,6 +1429,17 @@ void Widgets::GameSetting::SetTitle(const char* title)
     if (title)
         renderFX->SetText(gameSettingTitlePath, title, true);
 }
+
+// The selectable HUD modes and their text ids, in menu order.
+const Widgets::ControlChoice Widgets::Controls::s_choiceSteerings[3] = {
+    { 0x80000, 0x1022 },
+    { 0x800000, 0x1021 },
+    { 2, 0x101f },
+};
+const Widgets::ControlChoice Widgets::Controls::s_choiceThrottles[2] = {
+    { 0x70000, 0x1022 },
+    { 0xc004, 0x1023 },
+};
 
 // Throttle mode 0x300008 is shown as 0xc004.
 void Widgets::Controls::UpdateLocalization()
@@ -1539,6 +1553,16 @@ void Widgets::MapLegend::UpdateLocalization()
         }
     }
     renderFX->SetText(mapLegendButtonText, strings->getString(TEXT_LEGEND), true);
+}
+
+void Widgets::Objective::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    MenuManager::getInstance();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    if (objectiveText != -1)
+        renderFX->SetText(objectiveTextPath, strings->getString(objectiveText), true);
+    renderFX->SetText(objectiveButtonText, strings->getString(0x103d), true);
 }
 
 void Widgets::Shop::OnEvent(RenderFX::Event& event)

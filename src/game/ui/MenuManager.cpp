@@ -964,8 +964,6 @@ public:
     static TouchScreenBase* s_touchScreenBase;
 };
 
-extern int gTempCursorID;
-
 class MenuWidget;
 
 class MenuWidgetListener {
@@ -1559,6 +1557,17 @@ struct GlyphOptimizerEntry {
     const char* field;
 };
 
+// The low half of WeaponShopEntry::code; the high half selects the item of that type.
+enum ShopItemType { ShopItemHealth = 133, ShopItemWeapon = 251 };
+
+struct WeaponShopEntry {
+    int price;
+    int code;
+    int textId;
+    const char* frame;
+    bool restricted;  // not sold outside the game's own shops
+};
+
 class MenuManager {
 public:
     // Underlying range left at int width; Miami uses 23 slots.
@@ -1690,6 +1699,7 @@ public:
     static int s_CarRentalDataCount;
     static const int s_GlypOptimizerDataCount;
     static const int s_WeaponShopDataCount;
+    static const WeaponShopEntry s_WeaponShopData[12];
 
 private:
     struct OwnedBuffer {
@@ -1774,6 +1784,42 @@ static const char hideChapterIntroMethod[]
     __attribute__((section(".rodata._ZL22hideChapterIntroMethod"))) = "hideChapterIntro";
 static const char menuFXSmallFontOpen[]
     __attribute__((section(".rodata._ZL19menuFXSmallFontOpen"))) = "<font size=\"90%%\">";
+static const char carNameTextName[]
+    __attribute__((section(".rodata._ZL15carNameTextName"))) = "Texts.txtCarName";
+static const char copyrightTextName[]
+    __attribute__((section(".rodata._ZL17copyrightTextName"))) = "Texts.txtCopyright";
+static const char cutsceneDialogTextName[]
+    __attribute__((section(".rodata._ZL22cutsceneDialogTextName"))) = "Texts.txtCutsceneDialog";
+static const char yMember[]
+    __attribute__((section(".rodata._ZL7yMember"))) = "_y";
+static const char cutsceneSkipButtonTextName[]
+    __attribute__((section(".rodata._ZL26cutsceneSkipButtonTextName"))) = "Texts.txtCutsceneSkipButton";
+static const char failureEventTextName[]
+    __attribute__((section(".rodata._ZL20failureEventTextName"))) = "Texts.txtFailureEvent";
+static const char failureCauseTextName[]
+    __attribute__((section(".rodata._ZL20failureCauseTextName"))) = "Texts.txtFailureCause";
+static const char failureTouchScreenTextName[]
+    __attribute__((section(".rodata._ZL26failureTouchScreenTextName"))) = "Texts.txtFailureTouchScreen";
+static const char loadingTitleTextName[]
+    __attribute__((section(".rodata._ZL20loadingTitleTextName"))) = "Texts.txtLoadingTitle";
+static const char loadingPercTextName[]
+    __attribute__((section(".rodata._ZL19loadingPercTextName"))) = "Texts.txtLoadingPerc";
+static const char missionObjectiveTextName[]
+    __attribute__((section(".rodata._ZL24missionObjectiveTextName"))) = "Texts.txtMissionObjective";
+static const char newMissionObjectiveTextName[]
+    __attribute__((section(".rodata._ZL27newMissionObjectiveTextName"))) = "Texts.txtNewMissionObjective";
+static const char missionCompletedTextName[]
+    __attribute__((section(".rodata._ZL24missionCompletedTextName"))) = "Texts.txtMissionCompleted";
+static const char missionTitleTextName[]
+    __attribute__((section(".rodata._ZL20missionTitleTextName"))) = "Texts.txtMissionTitle";
+static const char raceTimerTextName[]
+    __attribute__((section(".rodata._ZL17raceTimerTextName"))) = "Texts.txtRaceTimer";
+static const char splashTouchScreenTextName[]
+    __attribute__((section(".rodata._ZL25splashTouchScreenTextName"))) = "Texts.txtSplashTouchScreen";
+static const char splashMoreGamesTextName[]
+    __attribute__((section(".rodata._ZL23splashMoreGamesTextName"))) = "Texts.txtSplashMoreGames";
+static const char timerTextName[]
+    __attribute__((section(".rodata._ZL13timerTextName"))) = "Texts.txtTimer";
 static const char warningTextName[]
     __attribute__((section(".rodata._ZL15warningTextName"))) = "Texts.txtWarning";
 static const char disclaimerTextName[]
@@ -1786,6 +1832,12 @@ static const char chrName2TextName[]
     __attribute__((section(".rodata._ZL16chrName2TextName"))) = "Texts.txtChrName2";
 static const char loadingCinemaTextName[]
     __attribute__((section(".rodata._ZL21loadingCinemaTextName"))) = "Texts.txtLoadingCinema";
+static const char textWidthMember[]
+    __attribute__((section(".rodata._ZL15textWidthMember"))) = "textWidth";
+static const char textsClipName[]
+    __attribute__((section(".rodata._ZL13textsClipName"))) = "Texts";
+static const char dialogArrowName[]
+    __attribute__((section(".rodata._ZL15dialogArrowName"))) = "dialogArrow";
 static const char textHeightMember[]
     __attribute__((section(".rodata._ZL16textHeightMember"))) = "textHeight";
 static const char optionGameSettingsStateName[]
@@ -1859,6 +1911,22 @@ int MenuManager::s_currentSequenceId;
 const int MenuManager::s_GlypOptimizerDataCount = 14;
 const int MenuManager::s_WeaponShopDataCount = 12;
 const int MenuManager::s_cheatActivationSequence[8] = { 0, 0, 1, 1, 0, 1, 1, 0 };
+
+// The swipe being followed. -1 means none.
+int MenuManager::s_swipeDistance
+    __attribute__((section(".data._ZN11MenuManager15s_swipeDistanceE"))) = -1;
+int MenuManager::s_swipeDistanceY
+    __attribute__((section(".data._ZN11MenuManager16s_swipeDistanceYE"))) = -1;
+int MenuManager::s_swipeCycles
+    __attribute__((section(".data._ZN11MenuManager13s_swipeCyclesE"))) = -1;
+int MenuManager::s_swipeLastPosition
+    __attribute__((section(".data._ZN11MenuManager19s_swipeLastPositionE"))) = -1;
+int MenuManager::s_swipeLastPositionY
+    __attribute__((section(".data._ZN11MenuManager20s_swipeLastPositionYE"))) = -1;
+
+// The cursor to keep feeding while the manager waits for its release, or -1.
+int gTempCursorID
+    __attribute__((section(".data.gTempCursorID"))) = -1;
 
 void MenuManager::resetSwipe()
 {
@@ -2063,60 +2131,60 @@ bool MenuManager::setText(eText slot, const char* text, int* height)
     if (!clip) {
         switch (slot) {
         case CarName:
-            textClips[CarName] = menuFX->Find("Texts.txtCarName");
+            textClips[CarName] = menuFX->Find(carNameTextName);
             break;
         case Copyright:
-            textClips[Copyright] = menuFX->Find("Texts.txtCopyright");
+            textClips[Copyright] = menuFX->Find(copyrightTextName);
             break;
         case CutsceneDialog:
-            textClips[CutsceneDialog] = menuFX->Find("Texts.txtCutsceneDialog");
+            textClips[CutsceneDialog] = menuFX->Find(cutsceneDialogTextName);
             if (dialogY == -1) {
                 gameswf::as_value y;
-                textClips[CutsceneDialog]->get_member(gameswf::tu_string("_y"), &y);
+                textClips[CutsceneDialog]->get_member(gameswf::tu_string(yMember), &y);
                 dialogY = static_cast<int>(y.to_number());
             }
             break;
         case CutsceneSkipButton:
-            textClips[CutsceneSkipButton] = menuFX->Find("Texts.txtCutsceneSkipButton");
+            textClips[CutsceneSkipButton] = menuFX->Find(cutsceneSkipButtonTextName);
             break;
         case FailureEvent:
-            textClips[FailureEvent] = menuFX->Find("Texts.txtFailureEvent");
+            textClips[FailureEvent] = menuFX->Find(failureEventTextName);
             break;
         case FailureCause:
-            textClips[FailureCause] = menuFX->Find("Texts.txtFailureCause");
+            textClips[FailureCause] = menuFX->Find(failureCauseTextName);
             break;
         case FailureTouchScreen:
-            textClips[FailureTouchScreen] = menuFX->Find("Texts.txtFailureTouchScreen");
+            textClips[FailureTouchScreen] = menuFX->Find(failureTouchScreenTextName);
             break;
         case LoadingTitle:
-            textClips[LoadingTitle] = menuFX->Find("Texts.txtLoadingTitle");
+            textClips[LoadingTitle] = menuFX->Find(loadingTitleTextName);
             break;
         case LoadingPerc:
-            textClips[LoadingPerc] = menuFX->Find("Texts.txtLoadingPerc");
+            textClips[LoadingPerc] = menuFX->Find(loadingPercTextName);
             break;
         case MissionObjective:
-            textClips[MissionObjective] = menuFX->Find("Texts.txtMissionObjective");
+            textClips[MissionObjective] = menuFX->Find(missionObjectiveTextName);
             break;
         case NewMissionObjective:
-            textClips[NewMissionObjective] = menuFX->Find("Texts.txtNewMissionObjective");
+            textClips[NewMissionObjective] = menuFX->Find(newMissionObjectiveTextName);
             break;
         case MissionCompleted:
-            textClips[MissionCompleted] = menuFX->Find("Texts.txtMissionCompleted");
+            textClips[MissionCompleted] = menuFX->Find(missionCompletedTextName);
             break;
         case MissionTitle:
-            textClips[MissionTitle] = menuFX->Find("Texts.txtMissionTitle");
+            textClips[MissionTitle] = menuFX->Find(missionTitleTextName);
             break;
         case RaceTimer:
-            textClips[RaceTimer] = menuFX->Find("Texts.txtRaceTimer");
+            textClips[RaceTimer] = menuFX->Find(raceTimerTextName);
             break;
         case SplashTouchScreen:
-            textClips[SplashTouchScreen] = menuFX->Find("Texts.txtSplashTouchScreen");
+            textClips[SplashTouchScreen] = menuFX->Find(splashTouchScreenTextName);
             break;
         case SplashMoreGames:
-            textClips[SplashMoreGames] = menuFX->Find("Texts.txtSplashMoreGames");
+            textClips[SplashMoreGames] = menuFX->Find(splashMoreGamesTextName);
             break;
         case Timer:
-            textClips[Timer] = menuFX->Find("Texts.txtTimer");
+            textClips[Timer] = menuFX->Find(timerTextName);
             break;
         case Warning:
             textClips[Warning] = menuFX->Find(warningTextName);
@@ -2171,7 +2239,7 @@ bool MenuManager::setText(eText slot, const char* text, int* height)
             if (textHeight > 320 - y)
                 y = 314 - textHeight;
             value.set_double(y);
-            textClips[slot]->set_member(gameswf::tu_string("_y"), value);
+            textClips[slot]->set_member(gameswf::tu_string(yMember), value);
         }
     }
     return true;
@@ -2197,25 +2265,25 @@ bool MenuManager::setText(eText slot, int textId, int* arguments)
 
 void MenuManager::showDialogArrow()
 {
-    menuFX->SetVisible("dialogArrow", true);
+    menuFX->SetVisible(dialogArrowName, true);
 }
 
 void MenuManager::hideDialogArrow()
 {
-    menuFX->SetVisible("dialogArrow", false);
+    menuFX->SetVisible(dialogArrowName, false);
 }
 
 void MenuManager::hideTexts()
 {
-    menuFX->SetVisible("Texts", false);
+    menuFX->SetVisible(textsClipName, false);
 }
 
 void MenuManager::showTexts()
 {
-    menuFX->SetVisible("Texts", true);
+    menuFX->SetVisible(textsClipName, true);
 }
 
-// Reads the "textWidth" member of the chosen text clip and returns it as an
+// Reads the textWidthMember member of the chosen text clip and returns it as an
 // int, or -1 when there is no clip. Retail builds it with -fstack-protector.
 int MenuManager::getTextWidth(eText text) const
 {
@@ -2223,7 +2291,7 @@ int MenuManager::getTextWidth(eText text) const
     if (!clip)
         return -1;
     gameswf::as_value value;
-    clip->get_member(gameswf::tu_string("textWidth"), &value);
+    clip->get_member(gameswf::tu_string(textWidthMember), &value);
     return static_cast<int>(value.to_number());
 }
 
@@ -3062,3 +3130,108 @@ bool isChapterTexture(const char* name)
     }
     return false;
 }
+
+// Fonts whose glyphs are cached ahead of use: font set, size and the text that shows them.
+static const char glyphFontInit[]
+    __attribute__((section(".rodata._ZL13glyphFontInit"))) = "init";
+static const char glyphSizeDefault[]
+    __attribute__((section(".rodata._ZL16glyphSizeDefault"))) = "default";
+static const char glyphFontMenu[]
+    __attribute__((section(".rodata._ZL13glyphFontMenu"))) = "menu";
+static const char glyphSizeButton[]
+    __attribute__((section(".rodata._ZL15glyphSizeButton"))) = "button";
+static const char glyphMainMenuButton[]
+    __attribute__((section(".rodata._ZL19glyphMainMenuButton"))) = "widgetMainMenu.btnMain0.text";
+static const char glyphSizeLabelMedium[]
+    __attribute__((section(".rodata._ZL20glyphSizeLabelMedium"))) = "labelmedium";
+static const char glyphMissionMessage[]
+    __attribute__((section(".rodata._ZL19glyphMissionMessage"))) = "widgetMission.txtMessage";
+static const char glyphSizeLabelSmall[]
+    __attribute__((section(".rodata._ZL19glyphSizeLabelSmall"))) = "labelsmall";
+static const char glyphMissionLocationTitle[]
+    __attribute__((section(".rodata._ZL25glyphMissionLocationTitle"))) = "widgetMission.txtLocationTitle";
+static const char glyphSizeLabelTiny[]
+    __attribute__((section(".rodata._ZL18glyphSizeLabelTiny"))) = "labeltiny";
+static const char glyphMapLegend[]
+    __attribute__((section(".rodata._ZL14glyphMapLegend"))) = "widgetMapLegend.group.txt0";
+static const char glyphIGMenuTitle[]
+    __attribute__((section(".rodata._ZL16glyphIGMenuTitle"))) = "widgetIGMenu.txtTitle.text";
+static const char glyphFontGlobal[]
+    __attribute__((section(".rodata._ZL15glyphFontGlobal"))) = "global";
+static const char glyphSizeCarName[]
+    __attribute__((section(".rodata._ZL16glyphSizeCarName"))) = "carname";
+static const char glyphSizeDialog[]
+    __attribute__((section(".rodata._ZL15glyphSizeDialog"))) = "dialog";
+static const char glyphSizeLabelBig[]
+    __attribute__((section(".rodata._ZL17glyphSizeLabelBig"))) = "labelbig";
+static const char glyphSizeTutorialContent[]
+    __attribute__((section(".rodata._ZL24glyphSizeTutorialContent"))) = "tutorialcontent";
+static const char glyphTutorialContent[]
+    __attribute__((section(".rodata._ZL20glyphTutorialContent"))) = "widgetTutorial.group.btnScroll.txtContent";
+static const char glyphSizeTutorialTitle[]
+    __attribute__((section(".rodata._ZL22glyphSizeTutorialTitle"))) = "tutorialtitle";
+static const char glyphTutorialTitle[]
+    __attribute__((section(".rodata._ZL18glyphTutorialTitle"))) = "widgetTutorial.group.txtTitle";
+// Retail pools this one with the tail of another file's "sub_title".
+static const char glyphSizeTitle[]
+    __attribute__((section(".rodata._ZL14glyphSizeTitle"))) = "title";
+
+const GlyphOptimizerEntry MenuManager::s_GlypOptimizerData[14]
+    __attribute__((section(".data.rel.ro.local._ZN11MenuManager19s_GlypOptimizerDataE"))) = {
+    { glyphFontInit, glyphSizeDefault, loadingPercTextName },
+    { glyphFontMenu, glyphSizeButton, glyphMainMenuButton },
+    { glyphFontMenu, glyphSizeLabelMedium, glyphMissionMessage },
+    { glyphFontMenu, glyphSizeLabelSmall, glyphMissionLocationTitle },
+    { glyphFontMenu, glyphSizeLabelTiny, glyphMapLegend },
+    { glyphFontMenu, glyphSizeTitle, glyphIGMenuTitle },
+    { glyphFontGlobal, glyphSizeCarName, carNameTextName },
+    { glyphFontGlobal, glyphSizeDialog, cutsceneDialogTextName },
+    { glyphFontGlobal, glyphSizeLabelBig, missionCompletedTextName },
+    { glyphFontGlobal, glyphSizeLabelMedium, failureCauseTextName },
+    { glyphFontGlobal, glyphSizeLabelSmall, timerTextName },
+    { glyphFontGlobal, glyphSizeLabelTiny, copyrightTextName },
+    { glyphFontGlobal, glyphSizeTutorialContent, glyphTutorialContent },
+    { glyphFontGlobal, glyphSizeTutorialTitle, glyphTutorialTitle },
+};
+
+// The weapon shop's offers, in menu order. The frame names the picture of the item.
+static const char weaponFrameHealth[]
+    __attribute__((section(".rodata._ZL17weaponFrameHealth"))) = "health";
+static const char weaponFrameVest[]
+    __attribute__((section(".rodata._ZL15weaponFrameVest"))) = "vest";
+static const char weaponFrameBat[]
+    __attribute__((section(".rodata._ZL14weaponFrameBat"))) = "bat";
+static const char weaponFrameCocktail[]
+    __attribute__((section(".rodata._ZL19weaponFrameCocktail"))) = "cocktail";
+static const char weaponFrameGrenade[]
+    __attribute__((section(".rodata._ZL18weaponFrameGrenade"))) = "grenade";
+static const char weaponFrameBeretta[]
+    __attribute__((section(".rodata._ZL18weaponFrameBeretta"))) = "beretta";
+static const char weaponFrameUzi[]
+    __attribute__((section(".rodata._ZL14weaponFrameUzi"))) = "uzi";
+static const char weaponFrameShotgun[]
+    __attribute__((section(".rodata._ZL18weaponFrameShotgun"))) = "shotgun";
+static const char weaponFrameAk47[]
+    __attribute__((section(".rodata._ZL15weaponFrameAk47"))) = "ak47";
+static const char weaponFrameSniper[]
+    __attribute__((section(".rodata._ZL17weaponFrameSniper"))) = "sniper";
+static const char weaponFrameFlamethrower[]
+    __attribute__((section(".rodata._ZL23weaponFrameFlamethrower"))) = "flamethrower";
+static const char weaponFrameRpg[]
+    __attribute__((section(".rodata._ZL14weaponFrameRpg"))) = "rpg";
+
+const WeaponShopEntry MenuManager::s_WeaponShopData[12]
+    __attribute__((section(".data.rel.ro.local._ZN11MenuManager16s_WeaponShopDataE"))) = {
+    { 100, 2 << 16 | ShopItemHealth, 0x304b, weaponFrameHealth, false },
+    { 200, 1 << 16 | ShopItemHealth, 0x304c, weaponFrameVest, false },
+    { 50, 2 << 16 | ShopItemWeapon, 0x304d, weaponFrameBat, false },
+    { 120, 13 << 16 | ShopItemWeapon, 0x304f, weaponFrameCocktail, false },
+    { 300, 12 << 16 | ShopItemWeapon, 0x3050, weaponFrameGrenade, false },
+    { 250, 3 << 16 | ShopItemWeapon, 0x3045, weaponFrameBeretta, false },
+    { 750, 7 << 16 | ShopItemWeapon, 0x3046, weaponFrameUzi, false },
+    { 1000, 6 << 16 | ShopItemWeapon, 0x3047, weaponFrameShotgun, false },
+    { 1500, 9 << 16 | ShopItemWeapon, 0x3048, weaponFrameAk47, true },
+    { 2500, 14 << 16 | ShopItemWeapon, 0x3049, weaponFrameSniper, true },
+    { 2000, 10 << 16 | ShopItemWeapon, 0x304e, weaponFrameFlamethrower, true },
+    { 5000, 11 << 16 | ShopItemWeapon, 0x304a, weaponFrameRpg, true },
+};

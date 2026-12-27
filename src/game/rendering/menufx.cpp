@@ -1324,6 +1324,9 @@ static void fs_callback(gameswf::character*, const char*, const char*)
 {
 }
 
+// The player context used when a file is loaded without one of its own.
+gameswf::player_context* RenderFX::s_default_context;
+
 void RenderFX::SetWireFrame(bool enabled)
 {
     gameswf::s_render_handler->set_wire_frame(enabled);
