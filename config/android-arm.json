@@ -8717,6 +8717,16 @@
         "size": 28,
         "sha256": "518a53496a9d8531c1700479d6398cdb4ea290d3c4763da938f5221819ff54f5",
         "init_array": "0x63cd90"
+      },
+      "extra_definitions": [
+        "_ZTV11SideMission",
+        "_ZTV19DeliverySideMission"
+      ],
+      "foreign_comdats": {
+        "_ZTV11SideMission": {
+          "sha256": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+          "relocations_sha256": "59193847925b6bfecd075243f243004c0704044528bf1c8b34e88cc5ec47b743"
+        }
       }
     },
     "tu-gs-blocking-tutorial": {
@@ -13628,6 +13638,7 @@
         }
       },
       "extra_definitions": [
+        "_ZTV11SideMission",
         "_ZTV20AmbulanceSideMission"
       ],
       "tu": {
@@ -25972,7 +25983,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa54bc",
-          "size": 36,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
@@ -25994,6 +26005,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN12StoryManager10s_instanceE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN12StoryManager11s_raceTimerE",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "_ZN12StoryManager17s_raceTimeSecondsE",
+              "global"
             ]
           ]
         }
@@ -26009,7 +26038,10 @@
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZN12StoryManager12s_bribeTimerE"
+      ]
     },
     "tu-ccustom-irr-factory": {
       "source": "src/game/rendering/CCustomIrrFactory.cpp",
@@ -28177,7 +28209,10 @@
         "size": 28,
         "sha256": "5686b9a92f37a02a9a8b14ab60a9969009d69bc6a4ab4e93e3cbcb68380bf0c5",
         "init_array": "0x63ceb4"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV20AccelerometerAndroid"
+      ]
     },
     "tu-world": {
       "source": "src/game/world/World.cpp",
@@ -28684,7 +28719,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5834",
-          "size": 36,
+          "size": 60,
           "kind": "bss",
           "objects": [
             [
@@ -28706,6 +28741,42 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN18SideMissionManager22s_ambulanceSideMissionE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN18SideMissionManager21s_deliverySideMissionE",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "_ZN18SideMissionManager17s_taxiSideMissionE",
+              "global"
+            ],
+            [
+              48,
+              4,
+              "_ZN18SideMissionManager16s_currentMissionE",
+              "global"
+            ],
+            [
+              52,
+              4,
+              "_ZN18SideMissionManager6s_stepE",
+              "global"
+            ],
+            [
+              56,
+              4,
+              "_ZN18SideMissionManager18s_nextMissionTimerE",
+              "global"
             ]
           ]
         }
@@ -30550,6 +30621,8 @@
       "extra_definitions": [
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
+        "_ZN15TouchScreenBase14CLEAN_UP_DELAYE",
+        "_ZN15TouchScreenBase17s_touchScreenBaseE",
         "_ZTV10IUpdatable",
         "_ZTV14TouchScreenGlf",
         "_ZTV15TouchScreenBase",
@@ -39296,7 +39369,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5198",
-          "size": 36,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -39318,6 +39391,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN15CControlManager16s_sniperTutorialE",
+              "global"
+            ],
+            [
+              37,
+              1,
+              "_ZN15CControlManager16s_cameraTutorialE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "bFreezeTime",
+              "global"
             ]
           ]
         }
@@ -60014,6 +60105,22 @@
               "_ZN8gameloft2aiL16scripted_vehicleE"
             ]
           ]
+        }
+      },
+      "extra_definitions": [
+        "_ZTV11SideMission",
+        "_ZTV15TaxiSideMission"
+      ],
+      "foreign_comdats": {
+        "_ZTV11SideMission": {
+          "sha256": "d4817aa5497628e7c77e6b606107042bbba3130888c5f47a375e6179be789fbb",
+          "relocations_sha256": "59193847925b6bfecd075243f243004c0704044528bf1c8b34e88cc5ec47b743"
+        }
+      },
+      "comdat_referrers": {
+        "_ZTV15TaxiSideMission": {
+          "sha256": "759ac01031eedea66443919f6103f1b3fc6abe40897263c740b002c7bb6f88e2",
+          "relocations_sha256": "a53eb48922c4c60858625f26f28555201e13811740bd38cab2e57fac640c4dcc"
         }
       }
     },

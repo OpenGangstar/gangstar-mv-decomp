@@ -443,8 +443,10 @@ public:
     void removeHitTarget(LevelObject* object);
     void updateHitList(bool keepKnockedOut);
 
-    static int s_bribeTimer;
     static StoryManager* s_instance;
+    static int s_raceTimer;
+    static int s_raceTimeSeconds;
+    static int s_bribeTimer;
 
 private:
     int unknown0;
@@ -459,6 +461,11 @@ private:
 
 // ---------------------------------------------------------------------------
 // Definitions, in retail address order.
+
+StoryManager* StoryManager::s_instance = 0;
+int StoryManager::s_raceTimer = 0;
+int StoryManager::s_raceTimeSeconds = 0;
+int StoryManager::s_bribeTimer = -9999;
 
 StoryManager* StoryManager::getInstance()
 {

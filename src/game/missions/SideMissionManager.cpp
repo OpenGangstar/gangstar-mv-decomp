@@ -252,6 +252,13 @@ public:
     static int s_nextMissionTimer;
 };
 
+AmbulanceSideMission* SideMissionManager::s_ambulanceSideMission = 0;
+DeliverySideMission* SideMissionManager::s_deliverySideMission = 0;
+TaxiSideMission* SideMissionManager::s_taxiSideMission = 0;
+SideMission* SideMissionManager::s_currentMission = 0;
+int SideMissionManager::s_step = 0;
+int SideMissionManager::s_nextMissionTimer = 0;
+
 void SideMissionManager::confirm()
 {
     s_step = 4;
