@@ -1,6 +1,8 @@
 """The data catalogue: splitting, comparison with retail, status rules and the checks without retail."""
 
+from pathlib import Path
 import struct
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -77,6 +79,18 @@ class CompareTests(unittest.TestCase):
         found = {d.piece_digest(image, piece, [(0, R_ARM_TARGET1, "_GLOBAL__I_" + path, 0)])
                  for path in ("C__work_src_A.cpp", "_home_runner_src_A.cpp")}
         self.assertEqual(len(found), 1)
+
+
+class UnitFileTests(unittest.TestCase):
+    def test_a_unit_finds_its_own_map_among_longer_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder, "base")
+            for unit in ("tu-car", "tu-car-bar"):
+                (base / f"{unit}.got-generic").mkdir(parents=True)
+                for path in (base / f"{unit}.elf", base / f"{unit}.o", base / f"{unit}.got-generic/context.map"):
+                    path.touch()
+            for unit in ("tu-car", "tu-car-bar"):
+                self.assertEqual(d.unit_files(folder, unit)[2], base / f"{unit}.got-generic/context.map")
 
 
 class RowTests(unittest.TestCase):
