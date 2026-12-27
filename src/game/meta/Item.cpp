@@ -6,8 +6,7 @@
 // from retail assembly. The LevelObject virtual list matches the retail Item
 // vtable slot for slot.
 //
-// Item::WarmUp stays in its own profiled unit. setupSceneNode's reference to
-// s_billboardFactory fixes the .bss anchor layout.
+// setupSceneNode's reference to s_billboardFactory fixes the .bss anchor layout.
 // The file is built without -fdata-sections, as retail was: the file-local
 // statics share one section anchor. The definition order follows from the retail
 // object: GCC emits the functions in reverse source order, and retail's function
@@ -446,6 +445,7 @@ public:
 
     int GetMetatype();
     int getMapIcon() const;
+    static unsigned char s_nodePoolID[256];
     static unsigned char s_nodePoolMinimumSize[256];
 
     enum {
@@ -626,6 +626,7 @@ public:
 class SceneNodeManager {
 public:
     static SceneNodeManager* getInstance();
+    bool manage(int poolID, LevelObject* owner, int category);
     ISceneNode* grab(int pool, LevelObject* owner, int id, void*** parameters);
     void drop(int pool, ISceneNode* node);
     int findOrCreatePool(const char* asset, int minimumSize, glitch::collada::CColladaFactory* factory);
@@ -1013,6 +1014,15 @@ void Item::removeAllPlacedItems()
         GameObjectManager::s_gom->remove(s_placedItems[i]);
     }
     s_placedItems.clear();
+}
+
+void Item::WarmUp()
+{
+    LevelObject::WarmUp();
+    if (s_nodePoolID[objectType] != 0xff) {
+        SceneNodeManager* manager = SceneNodeManager::getInstance();
+        manager->manage(s_nodePoolID[objectType], this, 2);
+    }
 }
 
 void Item::SetPosition(const ItemVector& value)

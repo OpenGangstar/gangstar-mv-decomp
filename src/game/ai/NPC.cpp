@@ -3,8 +3,7 @@
 // (EvNPCAttackedDestructors.cpp, DataAnimationSetAssign.cpp, NPCSceneAndState.cpp,
 // NPCUpdate.cpp, NPCLoad.cpp, NPCDestructors.cpp, NPCNotifyAttacked.cpp,
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
-// one class view. Functions appear in retail address order. NPC::WarmUp stays with the
-// closed warmup-family profile.
+// one class view. Functions appear in retail address order.
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
@@ -1176,6 +1175,12 @@ void NpcUnsetupSceneNode(int, ISceneNode* node, int, void** parameters)
     }
 }
 
+class SceneNodeManager {
+public:
+    static SceneNodeManager* getInstance();
+    bool manage(int poolID, LevelObject* owner, int category);
+};
+
 void NPC::attachWeaponToHand(ISceneNode* hand, ISceneNode* model)
 {
     if (hand) {
@@ -1519,6 +1524,15 @@ void NPC::init()
     state &= 0xffe0ffff;
 }
 
+void NPC::WarmUp()
+{
+    LevelObject::WarmUp();
+    if (s_nodePoolID[objectType] != 0xff) {
+        SceneNodeManager* manager = SceneNodeManager::getInstance();
+        manager->manage(s_nodePoolID[objectType], this, 9);
+    }
+}
+
 void NPC::Load(const Structs::NPC& data)
 {
     Character::Load(data, 0);
@@ -1660,3 +1674,7 @@ bool NPC::hasMeleeToken() const
         return requestToken(this, unknown430);
     return true;
 }
+
+bool gDebugNPCToken;
+const NPC* NPC::s_currentTokenOwner;
+unsigned int NPC::s_tokenTimer;

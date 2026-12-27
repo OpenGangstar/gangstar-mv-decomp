@@ -1258,6 +1258,7 @@ public:
     };
 
     static ScriptManager* getInstance();
+    static bool debugOn;
     static LevelObject* s_me;
     static int s_fadeTime;
     static int s_fadeIntensity;
@@ -2801,3 +2802,12 @@ void ScriptManager::tearDown()
     }
     EventManager::s_eventManager->detach(13, this);
 }
+
+// Retail keeps these globals in one .data block. The verifier places each initialized global by
+// itself, so each one names its own section here; the attribute changes no code.
+#define OWN_DATA_SECTION(symbol) __attribute__((section(".data." #symbol)))
+
+bool ScriptManager::debugOn OWN_DATA_SECTION(_ZN13ScriptManager7debugOnE) = true;
+int ScriptManager::s_fadeIntensity OWN_DATA_SECTION(_ZN13ScriptManager15s_fadeIntensityE) = -999;
+int ScriptManager::s_fadeTime OWN_DATA_SECTION(_ZN13ScriptManager10s_fadeTimeE) = -999;
+bool ScriptManager::s_useSnipingTransition OWN_DATA_SECTION(_ZN13ScriptManager22s_useSnipingTransitionE) = true;

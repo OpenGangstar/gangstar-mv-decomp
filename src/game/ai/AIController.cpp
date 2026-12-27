@@ -308,5 +308,8 @@ AIController::~AIController()
 {
 }
 
+bool gDebugPlayerAI;
+bool gDebugNPCAI;
 std::basic_string<char, std::char_traits<char>,
                   glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > gDebugNPCWithID;
+bool gDebugOnlyNPCWithID;

@@ -1740,3 +1740,6 @@ Character* GameObjectManager::spawnNPCInVehicle(Vehicle* vehicle, int metatype)
     AddGameObjectOfType(LevelObject::s_type[character->objectType]);
     return character;
 }
+
+GameObjectManager* GameObjectManager::s_gom;
+int gNumGameObjects;

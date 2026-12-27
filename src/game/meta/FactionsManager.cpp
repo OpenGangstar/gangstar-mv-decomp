@@ -106,6 +106,7 @@ public:
     void debug();
     static void init();
 
+    static FactionsManager* s_factionsManager;
     static int s_factions[FACTION_COUNT][FACTION_COUNT];
     static bool s_factionStatus[FACTION_COUNT];
 };
@@ -188,3 +189,7 @@ void FactionsManager::init()
     for (int i = 0; i < 11; ++i)
         s_factionStatus[i] = true;
 }
+
+FactionsManager* FactionsManager::s_factionsManager;
+int FactionsManager::s_factions[FACTION_COUNT][FACTION_COUNT];
+bool FactionsManager::s_factionStatus[FACTION_COUNT];
