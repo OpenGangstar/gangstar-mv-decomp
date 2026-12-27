@@ -2631,7 +2631,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2d1010	56	thumb	7	71065		libraries	stlport	stlport	excluded	
 0x2d1048	60	thumb	7	65727		libraries	stlport	stlport	excluded	
 0x2d1084	1432	thumb	7	52104		rendering		game	matched	src/game/rendering/CCustomBatchGridSceneNode.cpp
-0x2d161c	4840	thumb	7	54725		rendering		game	pending	
+0x2d161c	4840	thumb	7	54725		rendering		game	matched	src/game/rendering/CCustomBatchGridSceneNode.cpp
 0x2d2904	516	thumb	7	51403		rendering		game	matched	src/game/rendering/CCustomBatchGridSceneNode.cpp
 0x2d2b08	348	thumb	7	59592		libraries	glitch	glitch	excluded	
 0x2d2c64	388	thumb	7	47235		libraries	glitch	glitch	excluded	
