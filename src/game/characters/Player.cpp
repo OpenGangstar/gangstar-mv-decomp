@@ -29,8 +29,11 @@ extern "C" double sqrt(double value);
 extern bool gDebugTestRay;
 extern bool g_tweakPlayerHealth;
 extern int g_tweakedPlayerHealth;
-extern float gAutoDestinationCancelDot;
-extern int gAutoDestinationCancelTimer;
+
+// Tuning of the automatic cancelling of a map destination; the debug menu can change it.
+int gAutoDestinationCancelTimer = 500;  // milliseconds
+float gAutoDestinationCancelDot;
+bool gAutoDestinationCancelDebug;
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 void* CustomAlloc(unsigned int size);
@@ -1322,6 +1325,8 @@ public:
     static int s_collectibleTimer;
     static Player* s_player;
     static Player* s_defaultPlayer;
+    static bool s_minisaveTutoPopped;
+    static bool s_weaponTutoPopped;
 
     unsigned int coverTime;                         // +0x690
     unsigned char unobserved694[0x698 - 0x694];
@@ -1431,6 +1436,12 @@ enum { PLAYER_MAX_ARMOR = 200 };
 // ---------------------------------------------------------------------------
 // Player bodies, retail address order. GCC emits the ARM _ZThn4_ thunk of each override of
 // a Character virtual immediately before its Thumb body.
+
+Player* Player::s_defaultPlayer;
+int Player::s_collectibleTimer;
+bool Player::s_minisaveTutoPopped;
+bool Player::s_weaponTutoPopped;
+Player* Player::s_player;
 
 void Player::DeletePlayer()
 {

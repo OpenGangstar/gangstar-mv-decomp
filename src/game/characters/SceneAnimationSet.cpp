@@ -243,6 +243,8 @@ private:
     BlendingBuffer buffers[4];                      // +0x8
 };
 
+glitch::collada::CColladaDatabase* SceneAnimationSet::s_colladaDatabase[2];
+
 SceneAnimationSet::SceneAnimationSet(int database)
     : animationSet(SCENE_NEW(27) glitch::collada::CAnimationSet())
 {

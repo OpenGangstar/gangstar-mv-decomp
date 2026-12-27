@@ -3989,7 +3989,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa76e4",
-          "size": 36,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
@@ -4011,6 +4011,24 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN16AnimationManager9s_animMgrE",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN16AnimationManager21s_animationDescriptorE",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "s_animationSet",
+              "global"
             ]
           ]
         }
@@ -21319,7 +21337,10 @@
           "size": 152,
           "sha256": "0c20a20cce0be6d38a5c18dc36b3964720df726c036c7d1bfcfadb6bfd0e1977"
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZN19CharacterSFXManager10s_instanceE"
+      ]
     },
     "tu-screen": {
       "source": "src/game/hud/Screen.cpp",
@@ -40464,7 +40485,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa5390",
-          "size": 36,
+          "size": 48,
           "kind": "bss",
           "objects": [
             [
@@ -40486,6 +40507,30 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN18WantedLevelManager18s_bTutoWantedLevelE",
+              "global"
+            ],
+            [
+              37,
+              1,
+              "g_tweakWantedLevel",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "g_tweakedWantedLevel",
+              "global"
+            ],
+            [
+              44,
+              4,
+              "_ZN18WantedLevelManager4sWlmE",
+              "global"
             ]
           ]
         }
@@ -46944,10 +46989,18 @@
         "_ZN10b2ShapeDefD1Ev",
         "_ZN11b2CircleDefD0Ev",
         "_ZN11b2CircleDefD1Ev",
+        "_ZN6Player15s_defaultPlayerE",
+        "_ZN6Player18s_collectibleTimerE",
+        "_ZN6Player18s_weaponTutoPoppedE",
+        "_ZN6Player20s_minisaveTutoPoppedE",
+        "_ZN6Player8s_playerE",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef",
         "_ZTV13IMapTrackable",
-        "_ZTV6Player"
+        "_ZTV6Player",
+        "gAutoDestinationCancelDebug",
+        "gAutoDestinationCancelDot",
+        "gAutoDestinationCancelTimer"
       ],
       "comdat_referrers": {
         "_ZTV13IMapTrackable": {
@@ -48649,6 +48702,16 @@
           "size": 32,
           "sha256": "a35407262eb466228a5cca4f9163d308a526262143795255109676ff4835fb55"
         }
+      },
+      "extra_definitions": [
+        "allAnimNames"
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5be5c4",
+          "size": 13084,
+          "sha256": "1d89c8474cf43f1c963d8ac7df04e1bbb81f44b330f8fdb788cc361fd0153d89"
+        }
       }
     },
     "tu-wanted-meter": {
@@ -49001,6 +49064,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN17SceneAnimationSet17s_colladaDatabaseE",
         "_ZTV17SceneAnimationSet"
       ],
       "local_data": {
@@ -81041,12 +81105,26 @@
         "_ZN14IEventReceiverD0Ev",
         "_ZN14IEventReceiverD1Ev",
         "_ZN16AnimationManager11getInstanceEv",
+        "_ZN9Character10b_isFireOnE",
+        "_ZN9Character11b_isBloodOnE",
+        "_ZN9Character13m_bloodSplashE",
+        "_ZN9Character13s_bloodpuddleE",
+        "_ZN9Character13s_bloodsplashE",
+        "_ZN9Character16s_bigWaterSplashE",
+        "_ZN9Character18s_smallWaterSplashE",
         "_ZN9CharacterD0Ev",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef",
         "_ZTV14IEventReceiver",
         "_ZTV9Character",
-        "_ZThn976_N9CharacterD0Ev"
+        "_ZThn976_N9CharacterD0Ev",
+        "gDebugNPCAnimation",
+        "gDebugPlayerAnimation",
+        "gNumAnim",
+        "gProgressionDistance",
+        "gProgressionFrames",
+        "gTempFirstTime",
+        "gUseAllInOneAnims"
       ],
       "foreign_comdats": {
         "_ZN10b2ShapeDefD0Ev": {
@@ -81359,6 +81437,11 @@
           "address": "0x5bd6a0",
           "size": 24,
           "sha256": "2424de31fd97287cd6e31646f7fde0cf59d75945f0b5b0ed7b5031ba6376a4a8"
+        },
+        ".rodata._ZL28kDroppedAnimationManagerFile": {
+          "address": "0x5bd3a4",
+          "size": 72,
+          "sha256": "3723b6dcf285a33d906c6a5d7b30d353a1852e0a9293848ce2afe226d3182c23"
         }
       },
       "tu": {
