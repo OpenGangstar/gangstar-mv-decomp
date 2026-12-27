@@ -1024,101 +1024,6 @@
         "_ZThn976_N9CharacterD1Ev"
       ]
     },
-    "slide-control-process-touch": {
-      "source": "src/game/ui/SlideControlProcessTouch.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZThn8_N12SlideControl12processTouchEl": {
-          "kind": "code",
-          "address": "0x2be22c"
-        },
-        "_ZN12SlideControl12processTouchEl": {
-          "kind": "code",
-          "address": "0x2be241"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN12EventManager5raiseERK6IEvent": {
-          "address": "0x370ffd",
-          "size": 110,
-          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
-        },
-        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
-          "address": "0x2836e9",
-          "size": 56,
-          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        }
-      },
-      "external_globals": {
-        "_ZN12EventManager14s_eventManagerE": {
-          "got_slot": "0x67408c"
-        },
-        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
-          "got_slot": "0x6740dc"
-        },
-        "_ZTV17EvUpDownStickMove": {
-          "got_slot": "0x6765c8"
-        },
-        "_ZTV20EvLeftRightStickMove": {
-          "got_slot": "0x674f4c"
-        }
-      }
-    },
     "cash-draw2d-thunk": {
       "source": "src/game/ui/CashDraw2dThunk.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -67419,6 +67324,11 @@
           "kind": "code",
           "address": "0x2be025"
         },
+        "_GLOBAL__I_.._sources_Game_HUD_Elements_SlideControl.cpp": {
+          "kind": "code",
+          "address": "0x2be039",
+          "binding": "local"
+        },
         "_ZThn4_N12SlideControlD1Ev": {
           "kind": "code",
           "address": "0x2be054"
@@ -67435,6 +67345,26 @@
           "kind": "code",
           "address": "0x2be0a9"
         },
+        "_ZN12SlideControl6updateEd": {
+          "address": "0x2be0f5",
+          "kind": "code"
+        },
+        "_ZThn8_N12SlideControl19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2be184"
+        },
+        "_ZN12SlideControl19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2be199"
+        },
+        "_ZThn8_N12SlideControl12processTouchEl": {
+          "kind": "code",
+          "address": "0x2be22c"
+        },
+        "_ZN12SlideControl12processTouchEl": {
+          "kind": "code",
+          "address": "0x2be241"
+        },
         "_ZN12SlideControlC1EP7ASpriteiiNS_16SlideControlModeE": {
           "kind": "code",
           "address": "0x2be4dd"
@@ -67450,23 +67380,6 @@
         "_ZN12SlideControlD0Ev": {
           "kind": "code",
           "address": "0x2beab9"
-        },
-        "_GLOBAL__I_.._sources_Game_HUD_Elements_SlideControl.cpp": {
-          "kind": "code",
-          "address": "0x2be039",
-          "binding": "local"
-        },
-        "_ZN12SlideControl6updateEd": {
-          "address": "0x2be0f5",
-          "kind": "code"
-        },
-        "_ZN12SlideControl19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2be199"
-        },
-        "_ZThn8_N12SlideControl19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2be184"
         }
       },
       "external_functions": {
@@ -67553,17 +67466,26 @@
           "address": "0x370ffd",
           "size": 110,
           "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
         }
       },
-      "kept_weak": [
-        "_ZN12SlideControlD0Ev",
-        "_ZN12SlideControlD1Ev",
-        "_ZThn4_N12SlideControlD0Ev",
-        "_ZThn4_N12SlideControlD1Ev"
-      ],
-      "discarded_definitions": [
-        "_ZN12SlideControlD2Ev"
-      ],
       "external_globals": {
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
@@ -67579,6 +67501,12 @@
         },
         "_ZTV24EvLeftRightStickReleased": {
           "got_slot": "0x675660"
+        },
+        "_ZTV17EvUpDownStickMove": {
+          "got_slot": "0x6765c8"
+        },
+        "_ZTV20EvLeftRightStickMove": {
+          "got_slot": "0x674f4c"
         }
       },
       "local_data": {
@@ -67600,7 +67528,16 @@
         "size": 28,
         "sha256": "ec2b4df44a9343e51462bf524b18d6ce479fd952221def7a6db810de4e2f7f4a",
         "init_array": "0x63ccd8"
-      }
+      },
+      "comdat_referrers": {
+        "_ZTV12SlideControl": {
+          "sha256": "ffa5448de397a2473409164317a7c8408c5891e90662b72313397310ad909723",
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV12SlideControl"
+      ]
     },
     "tu-analog-stick": {
       "source": "src/game/hud/AnalogStick.cpp",
