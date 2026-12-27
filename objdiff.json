@@ -9,89 +9,9 @@
       "base_path": "build/android-arm/base/libpng-probe.o"
     },
     {
-      "name": "application-instance",
-      "target_path": "build/android-arm/target/application-instance.o",
-      "base_path": "build/android-arm/base/application-instance.objdiff.elf"
-    },
-    {
-      "name": "level-object-node-pool-ids",
-      "target_path": "build/android-arm/target/level-object-node-pool-ids.o",
-      "base_path": "build/android-arm/base/level-object-node-pool-ids.objdiff.elf"
-    },
-    {
-      "name": "character-onspawn",
-      "target_path": "build/android-arm/target/character-onspawn.o",
-      "base_path": "build/android-arm/base/character-onspawn.objdiff.elf"
-    },
-    {
-      "name": "statistics-constructors",
-      "target_path": "build/android-arm/target/statistics-constructors.o",
-      "base_path": "build/android-arm/base/statistics-constructors.objdiff.elf"
-    },
-    {
-      "name": "objective-update-localization",
-      "target_path": "build/android-arm/target/objective-update-localization.o",
-      "base_path": "build/android-arm/base/objective-update-localization.objdiff.elf"
-    },
-    {
-      "name": "warmup-family",
-      "target_path": "build/android-arm/target/warmup-family.o",
-      "base_path": "build/android-arm/base/warmup-family.objdiff.elf"
-    },
-    {
-      "name": "character-free-blood-objects",
-      "target_path": "build/android-arm/target/character-free-blood-objects.o",
-      "base_path": "build/android-arm/base/character-free-blood-objects.objdiff.elf"
-    },
-    {
-      "name": "hud-manager-blink",
-      "target_path": "build/android-arm/target/hud-manager-blink.o",
-      "base_path": "build/android-arm/base/hud-manager-blink.objdiff.elf"
-    },
-    {
-      "name": "file-manager-constructors",
-      "target_path": "build/android-arm/target/file-manager-constructors.o",
-      "base_path": "build/android-arm/base/file-manager-constructors.objdiff.elf"
-    },
-    {
-      "name": "achievements-localization",
-      "base_path": "build/android-arm/base/achievements-localization.objdiff.elf",
-      "target_path": "build/android-arm/target/achievements-localization.o"
-    },
-    {
-      "name": "character-blood-puddle-objects",
-      "target_path": "build/android-arm/target/character-blood-puddle-objects.o",
-      "base_path": "build/android-arm/base/character-blood-puddle-objects.objdiff.elf"
-    },
-    {
-      "name": "character-remove-collisions",
-      "target_path": "build/android-arm/target/character-remove-collisions.o",
-      "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"
-    },
-    {
       "name": "file-manager-names",
       "target_path": "build/android-arm/target/file-manager-names.o",
       "base_path": "build/android-arm/base/file-manager-names.o"
-    },
-    {
-      "name": "setup-render-layer",
-      "target_path": "build/android-arm/target/setup-render-layer.o",
-      "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
-    },
-    {
-      "name": "character-deleting-destructor",
-      "target_path": "build/android-arm/target/character-deleting-destructor.o",
-      "base_path": "build/android-arm/base/character-deleting-destructor.objdiff.elf"
-    },
-    {
-      "name": "slide-control-process-touch",
-      "target_path": "build/android-arm/target/slide-control-process-touch.o",
-      "base_path": "build/android-arm/base/slide-control-process-touch.objdiff.elf"
-    },
-    {
-      "name": "cash-draw2d-thunk",
-      "target_path": "build/android-arm/target/cash-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/cash-draw2d-thunk.objdiff.elf"
     },
     {
       "name": "tu-vehicle",
@@ -1037,6 +957,86 @@
       "name": "tu-script-commands",
       "target_path": "build/android-arm/target/tu-script-commands.o",
       "base_path": "build/android-arm/base/tu-script-commands.objdiff.elf"
+    },
+    {
+      "name": "tu-float",
+      "target_path": "build/android-arm/target/tu-float.o",
+      "base_path": "build/android-arm/base/tu-float.o"
+    },
+    {
+      "name": "tu-lod-scene-node",
+      "target_path": "build/android-arm/target/tu-lod-scene-node.o",
+      "base_path": "build/android-arm/base/tu-lod-scene-node.o"
+    },
+    {
+      "name": "tu-perfs",
+      "target_path": "build/android-arm/target/tu-perfs.o",
+      "base_path": "build/android-arm/base/tu-perfs.o"
+    },
+    {
+      "name": "tu-unit-heap",
+      "target_path": "build/android-arm/target/tu-unit-heap.o",
+      "base_path": "build/android-arm/base/tu-unit-heap.o"
+    },
+    {
+      "name": "tu-media-player-iphone",
+      "target_path": "build/android-arm/target/tu-media-player-iphone.o",
+      "base_path": "build/android-arm/base/tu-media-player-iphone.o"
+    },
+    {
+      "name": "tu-std-afx",
+      "target_path": "build/android-arm/target/tu-std-afx.o",
+      "base_path": "build/android-arm/base/tu-std-afx.o"
+    },
+    {
+      "name": "tu-custom-skinned-mesh-scene-node",
+      "target_path": "build/android-arm/target/tu-custom-skinned-mesh-scene-node.o",
+      "base_path": "build/android-arm/base/tu-custom-skinned-mesh-scene-node.o"
+    },
+    {
+      "name": "tu-iphone",
+      "target_path": "build/android-arm/target/tu-iphone.o",
+      "base_path": "build/android-arm/base/tu-iphone.o"
+    },
+    {
+      "name": "tu-win32",
+      "target_path": "build/android-arm/target/tu-win32.o",
+      "base_path": "build/android-arm/base/tu-win32.o"
+    },
+    {
+      "name": "tu-py-data-arrays",
+      "target_path": "build/android-arm/target/tu-py-data-arrays.o",
+      "base_path": "build/android-arm/base/tu-py-data-arrays.o"
+    },
+    {
+      "name": "tu-py-data-constants",
+      "target_path": "build/android-arm/target/tu-py-data-constants.o",
+      "base_path": "build/android-arm/base/tu-py-data-constants.o"
+    },
+    {
+      "name": "tu-py-data-reloader",
+      "target_path": "build/android-arm/target/tu-py-data-reloader.o",
+      "base_path": "build/android-arm/base/tu-py-data-reloader.o"
+    },
+    {
+      "name": "tu-touch-screen-glf",
+      "target_path": "build/android-arm/target/tu-touch-screen-glf.o",
+      "base_path": "build/android-arm/base/tu-touch-screen-glf.o"
+    },
+    {
+      "name": "tu-accelerometer-glf",
+      "target_path": "build/android-arm/target/tu-accelerometer-glf.o",
+      "base_path": "build/android-arm/base/tu-accelerometer-glf.o"
+    },
+    {
+      "name": "tu-predicate",
+      "target_path": "build/android-arm/target/tu-predicate.o",
+      "base_path": "build/android-arm/base/tu-predicate.o"
+    },
+    {
+      "name": "tu-adpcm-decoder",
+      "target_path": "build/android-arm/target/tu-adpcm-decoder.o",
+      "base_path": "build/android-arm/base/tu-adpcm-decoder.o"
     }
   ]
 }

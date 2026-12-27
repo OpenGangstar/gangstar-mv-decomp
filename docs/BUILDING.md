@@ -873,7 +873,7 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
 - A unit without `"tu"` must be listed in `config/tu-legacy-units.txt`. No legacy unit may select an address in a TU that already has a TU unit. The exception is a unit listed in `config/tu-profile-units.txt` (got-tools v3.7.6).
 - `config/tu-profile-units.txt` lists legacy units that may coexist with the TU unit of their TU, one `unit<TAB>kind<TAB>reason` line each:
   - kind `profile`, reason `profile`: a closed, bespoke verification profile. All of these are retired and their modes no longer exist, so no unit can use this kind. The unit must keep its bespoke mode (not default, `miami_got_generic_v1` or `miami_tu_v1`).
-  - kind `residual`, with a written reason: a default- or `miami_got_generic_v1`-mode unit that cannot join its TU unit, for example because it needs flags the TU unit cannot take (seed: `setup-render-layer`, `file-manager-names`, `hud-wanted-meter-draw2d-thunk`). The reason is reviewed once, through the seed; it is not machine-checked.
+  - kind `residual`, with a written reason: a default- or `miami_got_generic_v1`-mode unit that cannot join its TU unit, for example because it needs flags the TU unit cannot take (today only `file-manager-names`). The reason is reviewed once, through the seed; it is not machine-checked.
   - Every listed unit must exist, stay a legacy unit, and have none of its symbols or addresses selected by a TU unit.
 
   The file may only shrink against `TU_BASE_REF` (except residual growth, below). While the base lacks it, it may hold only the exact seed lines (`PROFILE_SEED` in `tools/tu_rules.py`: 45 profiles and the residuals from the coordinator's `rollout/residuals.tsv`); a changed reason counts as a new line.

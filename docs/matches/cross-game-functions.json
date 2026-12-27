@@ -5,7 +5,7 @@
   "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
   "source_retail_sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a",
   "target_retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
-  "note": "Binary relationships and source catalogue labels are separate from independently verified target bodies. Ambiguous candidates are retained without assigning identity.",
+  "note": "Binary relationships and source catalogue labels are separate from independently verified target bodies. Ambiguous candidates are retained without assigning identity. Each entry is a record from its registration: target_source and verification_unit name the files and units of that time, which its hashes belong to. The current ones are in config/android-arm.json.",
   "functions": [
     {
       "target_symbol": "_ZN7Vehicle21getLeftEjectAnimationEv",
