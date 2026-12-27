@@ -363,9 +363,12 @@ private:
     Vehicle* vehicle;       // +12
 };
 
-int GSFailure::s_bustedFineTimer = -9999;
-int GSFailure::s_deadFineTimer = -9999;
-int GSFailure::s_fine = 500;
+// Keeps an initialised global in GCC's default per-object section, so that it links at its own address.
+#define OWN_DATA_SECTION(mangled) __attribute__((section(".data." #mangled)))
+
+OWN_DATA_SECTION(_ZN9GSFailure17s_bustedFineTimerE) int GSFailure::s_bustedFineTimer = -9999;
+OWN_DATA_SECTION(_ZN9GSFailure15s_deadFineTimerE) int GSFailure::s_deadFineTimer = -9999;
+OWN_DATA_SECTION(_ZN9GSFailure6s_fineE) int GSFailure::s_fine = 500;
 bool GSFailure::s_bCutsceneDie;
 bool GSFailure::s_bCutsceneBusted;
 bool GSFailure::s_bCutsceneMissionFailed;

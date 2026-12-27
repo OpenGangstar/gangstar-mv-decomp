@@ -49582,7 +49582,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -50070,7 +50070,7 @@
       "local_data": {
         ".bss": {
           "address": "0x9ed6d8",
-          "size": 36,
+          "size": 40,
           "kind": "bss",
           "objects": [
             [
@@ -50092,11 +50092,32 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "_ZN9GSFailure14s_bCutsceneDieE",
+              "global"
+            ],
+            [
+              37,
+              1,
+              "_ZN9GSFailure17s_bCutsceneBustedE",
+              "global"
+            ],
+            [
+              38,
+              1,
+              "_ZN9GSFailure24s_bCutsceneMissionFailedE",
+              "global"
             ]
           ]
         }
       },
       "extra_definitions": [
+        "_ZN9GSFailure15s_deadFineTimerE",
+        "_ZN9GSFailure17s_bustedFineTimerE",
+        "_ZN9GSFailure6s_fineE",
         "_ZTV9GSFailure"
       ],
       "comdat_referrers": {
