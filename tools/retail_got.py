@@ -45,24 +45,10 @@ TABLE_PINS = {
 CONTEXT_KEYS = ["got", "plt", "global_references", "plt_imports", "imports", "external_globals",
                 "context_symbol_fields", "context_symbols"]
 CONTEXT_SHA256 = "e7f2668a3c779c07b65a3d15d18abd47a671cb0f4bbc7bb18261732ae8e85e62"
-APPLICATION_INSTANCE_PROFILE = "miami-application-instance-v1"
-# Derived from the independently reviewed singleton object/retail inventory.
-# These pins are populated from that inventory before enabling production replay.
-APPLICATION_INSTANCE_CONTEXT_SHA256 = "fac35fa5ad018878f601b3e5e8c2faafaf552d4aae594fa1e83a5e3d5ef3eced"
-APPLICATION_INSTANCE_SOURCE_PINS = {**SOURCE_PINS, "early_metadata": "ad131590ce7ffad58d60011dfefe8b1846fa65a3a5337022b14aab913aaf6b92"}
 
 
-def _profile_policy(profile):
-    if profile == APPLICATION_INSTANCE_PROFILE:
-        return CONTEXT_KEYS, APPLICATION_INSTANCE_CONTEXT_SHA256, APPLICATION_INSTANCE_SOURCE_PINS
-    if profile == PROFILE:
-        return CONTEXT_KEYS, CONTEXT_SHA256, SOURCE_PINS
-    raise ValueError("unknown context generation/replay profile")
-
-
-def context_digest(manifest, *, profile=PROFILE):
-    keys, _, _ = _profile_policy(profile)
-    return digest(json.dumps({key: manifest[key] for key in keys},
+def context_digest(manifest):
+    return digest(json.dumps({key: manifest[key] for key in CONTEXT_KEYS},
                              sort_keys=True, separators=(",", ":")).encode("ascii"))
 
 
@@ -269,22 +255,12 @@ def _elf_identity(elf, kind, expected_hash=None, *, eabi_versions=(5,)):
         raise ValueError("ELF identity differs from pinned supported input")
 
 
-def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
+def inventory(retail, selected_objects, ordered_dsos):
     """Derive a versioned context manifest; caller-supplied hashes are not trusted."""
-    _profile_policy(profile)
     retail = _coerce_elf(retail)
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
-    if profile == APPLICATION_INSTANCE_PROFILE:
-        from .application_instance_calls import validate_object
-        from .nobits_globals import describe_global
-        from .project import select
-        if len(selected_objects) != 1:
-            raise ValueError("singleton context requires exactly one selected object")
-        validate_object(selected_objects[0], [select(selected_objects[0],
-            "_ZN11Application11GetInstanceEv", kind="code")], {},
-            {"gApplication": describe_global(retail, "gApplication")})
     if not selected_objects or len(ordered_dsos) != len(DSO_PINS):
         raise ValueError("selected objects and every pinned ordered DSO are required")
     if retail.needed_libraries() != [name for name, _ in DSO_PINS]:
@@ -333,10 +309,6 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
         _, symbol = named[name]
         if not symbol.is_object or symbol.is_undefined:
             raise ValueError("selected GOT target is not a defined retail object")
-        if profile == APPLICATION_INSTANCE_PROFILE:
-            from .nobits_globals import describe_global
-            external_globals[name] = describe_global(retail, name)
-            continue
         raw = symbol_bytes(retail, symbol)
         rels = normalize_relocations(retail, symbol.st_value, symbol.st_size)
         if any(not _anonymous_relative(r) for r in rels):
@@ -351,13 +323,13 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
         declarations += [named[row["name"]][1] for row in sorted(imports, key=lambda r: r["name"])
                          if row["type"] == kind]
     rows = [[symbol_metadata(symbol)[key] for key in SYMBOL_FIELDS] for symbol in declarations]
-    manifest = {"schema_version": 1, "profile": profile, "retail": {"name": "libGangster2.so",
+    manifest = {"schema_version": 1, "profile": PROFILE, "retail": {"name": "libGangster2.so",
             "sha256": RETAIL_SHA256}, "selected_objects": selected, "dsos": dsos,
             "got": got, "plt": plt, "global_references": references,
             "plt_imports": plt_imports, "imports": imports, "external_globals": external_globals,
             "context_symbol_fields": list(SYMBOL_FIELDS), "context_symbols": rows,
             "credit": {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}}
-    manifest["context_sha256"] = context_digest(manifest, profile=profile)
+    manifest["context_sha256"] = context_digest(manifest)
     return manifest
 
 
@@ -450,56 +422,31 @@ def _write_sources(manifest, sources, directory, tool_prefix):
     return manifest
 
 
-def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-",
-                     profile=PROFILE):
+def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-"):
     """Write source/metadata artifacts derived from the pinned retail image."""
-    manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
+    manifest = inventory(retail, selected_objects, ordered_dsos)
     sources = _render_sources(manifest)
-    if profile == APPLICATION_INSTANCE_PROFILE:
-        _, context_pin, source_pins = _profile_policy(profile)
-        if manifest["context_sha256"] != context_pin or any(
-                digest(content.encode("ascii")) != source_pins[key]
-                for key, (_, content) in sources.items()):
-            raise ValueError("live singleton context/source recipe differs from fixed pins")
     return _write_sources(manifest, sources, directory, tool_prefix)
 
 
-def generate_recorded_context(manifest, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-",
-                              profile=PROFILE):
+def generate_recorded_context(manifest, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-"):
     """Replay reviewed metadata in retail-free CI, with fixed profile/source pins."""
     # Copy the JSON record so replay cannot mutate the caller's evidence.
-    context_keys, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
-    if (manifest.get("schema_version") != 1 or manifest.get("profile") != profile
+    if (manifest.get("schema_version") != 1 or manifest.get("profile") != PROFILE
             or manifest.get("retail", {}).get("sha256") != RETAIL_SHA256
             or manifest.get("credit") != {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}):
         raise ValueError("unknown or unpinned recorded context profile")
-    if profile == APPLICATION_INSTANCE_PROFILE:
-        from .nobits_globals import validate_descriptor
-        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
-            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
-        if (set(manifest) != keys or set(manifest.get("external_globals", {})) != {"gApplication"}
-                or json.dumps(manifest.get("credit"), sort_keys=True) !=
-                   json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)):
-            raise ValueError("recorded singleton context schema differs")
-        validate_descriptor("gApplication", manifest["external_globals"]["gApplication"])
     for table, fields in TABLE_PINS.items():
         if any(manifest.get(table, {}).get(key) != value for key, value in fields.items()):
             raise ValueError("recorded GOT/PLT profile differs from fixed evidence")
-    if (manifest.get("context_sha256") != context_pin
-            or context_digest(manifest, profile=profile) != context_pin):
+    if (manifest.get("context_sha256") != CONTEXT_SHA256
+            or context_digest(manifest) != CONTEXT_SHA256):
         raise ValueError("recorded context metadata differs from fixed profile digest")
     hints = manifest.get("build_hints")
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
-    if profile == APPLICATION_INSTANCE_PROFILE:
-        from .application_instance_calls import validate_object
-        from .project import select
-        if len(selected_objects) != 1:
-            raise ValueError("singleton replay requires exactly one selected object")
-        validate_object(selected_objects[0], [select(selected_objects[0],
-            "_ZN11Application11GetInstanceEv", kind="code")], {}, manifest["external_globals"])
     if not selected_objects or len(selected_objects) != len(manifest.get("selected_objects", [])):
         raise ValueError("recorded selected object list differs")
     definitions = set()
@@ -521,12 +468,12 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if definitions.intersection(s.name for s in declarations):
         raise ValueError("recorded context would replace a compiled definition")
     sources = _render_sources(manifest)
-    if set(manifest.get("artifacts", {})) != set(source_pins):
+    if set(manifest.get("artifacts", {})) != set(SOURCE_PINS):
         raise ValueError("recorded source artifact set differs")
     for key, (filename, text) in sources.items():
         raw = text.encode("ascii")
-        expected = {"path": filename, "size": len(raw), "sha256": source_pins[key]}
-        if digest(raw) != source_pins[key] or manifest["artifacts"][key] != expected:
+        expected = {"path": filename, "size": len(raw), "sha256": SOURCE_PINS[key]}
+        if digest(raw) != SOURCE_PINS[key] or manifest["artifacts"][key] != expected:
             raise ValueError("recorded source differs from pinned context recipe")
     return _write_sources(manifest, sources, directory, tool_prefix)
 

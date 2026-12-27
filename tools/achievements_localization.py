@@ -9,11 +9,10 @@ import struct
 from tempfile import mkdtemp
 
 from . import got_context, retail_got
-from .context_proofs import (BASE, BASE_SHA, COMMON, ZERO, absolute_pair, exact_file_load, program_headers,
+from .context_proofs import (BASE, BASE_SHA, COMMON, ZERO, _same_typed, absolute_pair, exact_file_load, program_headers,
                              validate_dynamic, validate_live_input, validate_seed_objects)
 from .elf import ElfFile, EM_ARM, ET_DYN, ET_REL
 from .got_build import _binary, _dsos, _hashes, _metadata_object, _unchanged
-from .nobits_globals import _same_typed
 from .project import ROOT, assert_relocation_free, digest, relocations, select, symbol_bytes
 from .statistics_constructor_context import canonical_sha
 from .statistics_constructor_link import map_proof, retail_branch, typed

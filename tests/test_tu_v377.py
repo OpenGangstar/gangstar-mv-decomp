@@ -254,7 +254,7 @@ class DiscardedD2Tests(unittest.TestCase):
 
 
 class GuardRetirementTests(unittest.TestCase):
-    """A whole-TU unit may absorb a guarded profile, the FileManager pair or a single symbol."""
+    """A whole-TU unit may absorb a guarded profile, the Statistics pair or a single symbol."""
 
     def mode(self, symbols, mode=r.TU_MODE):
         from tools import build
@@ -263,12 +263,12 @@ class GuardRetirementTests(unittest.TestCase):
             return build.verification_mode(spec)
 
     def test_family_guard_yields_to_a_whole_tu_absorption(self):
-        from tools import build
-        family = sorted(build.FILE_MANAGER_CONSTRUCTORS)
-        self.assertEqual(self.mode(family + ["_ZN11FileManager4openEv"]), r.TU_MODE)
+        from tools.statistics_constructor_calls import SELECTED
+        family = sorted(SELECTED)
+        self.assertEqual(self.mode(family + ["_ZN7Widgets10Statistics4drawEv"]), r.TU_MODE)
         with self.assertRaisesRegex(ValueError, "absorbing a guarded profile must select all of it"):
             self.mode(family[:-1])
-        with self.assertRaisesRegex(ValueError, "FileManager constructors require their complete dedicated"):
+        with self.assertRaisesRegex(ValueError, "Statistics constructors require their complete dedicated"):
             self.mode(family, "miami_got_generic_v1")
 
     def test_single_symbol_guard_yields_to_tu_mode(self):
@@ -280,28 +280,27 @@ class GuardRetirementTests(unittest.TestCase):
     def test_every_guarded_family_is_listed(self):
         from tools import build
         labels = {label for label, _, _ in build.guarded_families()}
-        self.assertEqual(labels, {"Statistics constructors", "FileManager constructors",
-                                  "Achievements UpdateLocalization"})
+        self.assertEqual(labels, {"Statistics constructors", "Achievements UpdateLocalization"})
         for label, symbols, _ in build.guarded_families():
             with self.subTest(label=label):
                 self.assertEqual(self.mode(sorted(symbols)), r.TU_MODE)
 
     def test_tu_unit_refused_while_the_profile_unit_exists(self):
-        from tools import build
         from tools.check_repository import duplicate_selections
-        family = {name: {"kind": "code", "address": hex(0x281cbd + 8 * i)}
-                  for i, name in enumerate(sorted(build.FILE_MANAGER_CONSTRUCTORS))}
-        config = {"units": {"file-manager-constructors": {"symbols": family},
-                            "tu-file-manager": {"tu": {"name": "FileManager.cpp", "file_symbol_index": 1},
+        from tools.statistics_constructor_calls import SELECTED
+        family = {name: {"kind": "code", "address": hex(0x360021 + 8 * i)}
+                  for i, name in enumerate(sorted(SELECTED))}
+        config = {"units": {"statistics-constructors": {"symbols": family},
+                            "tu-statistics": {"tu": {"name": "Statistics.cpp", "file_symbol_index": 1},
                                                "symbols": family}}}
         self.assertTrue(duplicate_selections(config))
-        errors = r.check_profile_units(config["units"], {"file-manager-constructors": "profile"},
-                                       {"file-manager-constructors"})
-        self.assertTrue(any("is also selected by TU unit tu-file-manager" in e for e in errors))
-        del config["units"]["file-manager-constructors"]
+        errors = r.check_profile_units(config["units"], {"statistics-constructors": "profile"},
+                                       {"statistics-constructors"})
+        self.assertTrue(any("is also selected by TU unit tu-statistics" in e for e in errors))
+        del config["units"]["statistics-constructors"]
         self.assertEqual(duplicate_selections(config), [])
         self.assertIn("not a configured unit", r.check_profile_units(
-            config["units"], {"file-manager-constructors": "profile"}, set())[0])  # the line must go too
+            config["units"], {"statistics-constructors": "profile"}, set())[0])  # the line must go too
 
 
 def git(root, *args):

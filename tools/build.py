@@ -2,14 +2,12 @@
 """Build configured ARM units and verify them against the selected retail ELF."""
 
 import os
-import json
 import re
 import subprocess
 
 from .attribution import attribute_symbols
 from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, ElfFile
 from .objective_localization_pins import MODE as OBJECTIVE_LOCALIZATION_MODE
-from .file_manager_constructors import MODE as FILE_MANAGER_CTORS_MODE, SELECTED as FILE_MANAGER_CONSTRUCTORS
 from .achievements_localization import MODE as ACHIEVEMENTS_LOCALIZATION_MODE, SELECTED as ACHIEVEMENTS_LOCALIZATION
 from .got_generic import MODE as GENERIC_GOT_MODE, MODES as GENERIC_MODES, TU_MODE
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
@@ -21,10 +19,9 @@ from .project import (
 
 SYMBOL_NAME = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]*\Z")
 MAPPING_NAME = re.compile(r"\$([adt])(?:\..*)?\Z")
-APPLICATION_INSTANCE_MODE = "miami_application_instance_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
-CONTEXT_MODES = (APPLICATION_INSTANCE_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE,
-                 FILE_MANAGER_CTORS_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, GENERIC_GOT_MODE, TU_MODE)
+CONTEXT_MODES = (OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE,
+                 ACHIEVEMENTS_LOCALIZATION_MODE, GENERIC_GOT_MODE, TU_MODE)
 
 
 def verification_mode(spec):
@@ -39,10 +36,6 @@ def verification_mode(spec):
     # repository rules refuse the TU unit while the profile unit still exists (duplicate selections,
     # and tu_rules' coexist check), so the profile unit and its coexist line go in the same change.
     check_absorbed_families(selected_symbols, mode)
-    owns_file_manager_ctors = selected_symbols & set(FILE_MANAGER_CONSTRUCTORS)
-    if ((owns_file_manager_ctors and mode not in (FILE_MANAGER_CTORS_MODE, TU_MODE))
-            or (mode == FILE_MANAGER_CTORS_MODE and selected_symbols != set(FILE_MANAGER_CONSTRUCTORS))):
-        raise ValueError("FileManager constructors require their complete dedicated verification profile")
     owns_achievements_localization = ACHIEVEMENTS_LOCALIZATION in selected_symbols
     if ((owns_achievements_localization and mode not in (ACHIEVEMENTS_LOCALIZATION_MODE, TU_MODE))
             or (mode == ACHIEVEMENTS_LOCALIZATION_MODE and selected_symbols != {ACHIEVEMENTS_LOCALIZATION})):
@@ -62,7 +55,6 @@ def guarded_families():
     """got-tools-v3.7.7: every guarded bespoke profile family, (label, symbols, dedicated mode)."""
     from .statistics_constructor_calls import SELECTED as STATISTICS_SYMBOLS
     families = [("Statistics constructors", STATISTICS_SYMBOLS, STATISTICS_CONSTRUCTORS_MODE),
-                ("FileManager constructors", FILE_MANAGER_CONSTRUCTORS, FILE_MANAGER_CTORS_MODE),
                 ("Achievements UpdateLocalization", (ACHIEVEMENTS_LOCALIZATION,), ACHIEVEMENTS_LOCALIZATION_MODE)]
     return [(label, frozenset(symbols), dedicated) for label, symbols, dedicated in families]
 
@@ -112,42 +104,13 @@ def got_manifest(spec):
     if verification_mode(spec) == ACHIEVEMENTS_LOCALIZATION_MODE:
         from .achievements_localization import validate_spec
         return validate_spec(spec)
-    if verification_mode(spec) == FILE_MANAGER_CTORS_MODE:
-        from .file_manager_constructors import validate_spec
-        return validate_spec(spec)
     if verification_mode(spec) == OBJECTIVE_LOCALIZATION_MODE:
         from .objective_localization import read_manifest
         return read_manifest(spec)
     if verification_mode(spec) == STATISTICS_CONSTRUCTORS_MODE:
         from .statistics_constructor_context import validate_spec
         return validate_spec(spec)
-    from .got_context import APPLICATION_INSTANCE_PROFILE as profile
-    if (verification_mode(spec) != APPLICATION_INSTANCE_MODE
-            or spec.get("context") != "config/android-arm-application-instance-context.json"
-            or not isinstance(spec.get("context_sha256"), str)
-            or not re.fullmatch("[0-9a-f]{64}", spec["context_sha256"])):
-        raise ValueError("GOT mode requires the versioned pinned context record")
-    raw = (ROOT / spec["context"]).read_bytes()
-    if digest(raw) != spec["context_sha256"]:
-        raise ValueError("GOT context record SHA-256 differs from configuration")
-    manifest = json.loads(raw)
-    if (not isinstance(manifest, dict) or manifest.get("profile") != profile["name"]
-            or manifest.get("retail", {}).get("sha256") != CONFIG["retail_sha256"]
-            or manifest.get("credit") != {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}
-            or spec.get("external_globals") != manifest.get("external_globals")
-            or set(spec["symbols"]) != set(profile["selected"])):
-        raise ValueError("GOT configuration and context evidence disagree")
-    for name, entry in spec["symbols"].items():
-        if entry["kind"] != "code" or int(entry["address"], 0) != profile["selected"][name]["address"]:
-            raise ValueError("GOT selected code differs from the researched profile")
-    from .nobits_globals import validate_descriptor
-    if (set(spec.get("external_globals", {})) != {"gApplication"}
-            or "external_functions" in spec or "local_strings" in spec
-            or json.dumps(manifest.get("credit"), sort_keys=True) !=
-               json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)):
-        raise ValueError("singleton configuration differs from its closed no-call profile")
-    validate_descriptor("gApplication", spec["external_globals"]["gApplication"])
-    return manifest
+    raise ValueError("GOT context requires its explicit verification mode")
 
 
 def validate_got_retail(retail, spec):
@@ -158,21 +121,12 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == ACHIEVEMENTS_LOCALIZATION_MODE:
         from .achievements_localization import validate_retail
         return validate_retail(retail, spec, manifest)
-    if verification_mode(spec) == FILE_MANAGER_CTORS_MODE:
-        from .file_manager_constructors import validate_retail
-        return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == OBJECTIVE_LOCALIZATION_MODE:
         from .objective_localization import validate_retail
         validate_retail(retail, manifest)
         return manifest
-    if verification_mode(spec) == STATISTICS_CONSTRUCTORS_MODE:
-        from .statistics_constructor_context import validate_retail
-        return validate_retail(retail, spec, manifest)
-    for name, entry in spec["external_globals"].items():
-        from .nobits_globals import describe_global
-        if describe_global(retail, name) != entry:
-            raise ValueError(f"{name}: singleton NOBITS retail identity differs")
-    return manifest
+    from .statistics_constructor_context import validate_retail
+    return validate_retail(retail, spec, manifest)
 
 
 def unit_record_validator(spec):
@@ -194,23 +148,11 @@ def validate_unit_record(spec, record):
     if mode == ACHIEVEMENTS_LOCALIZATION_MODE:
         from .achievements_localization import validate_unit_record as validate_achievements_localization_record
         return validate_achievements_localization_record(spec, record, manifest)
-    if mode == FILE_MANAGER_CTORS_MODE:
-        from .file_manager_constructors import validate_unit_record as validate_file_manager_record
-        return validate_file_manager_record(spec, record, manifest)
     if mode == STATISTICS_CONSTRUCTORS_MODE:
         from .statistics_constructor_context import validate_unit_record as validate_statistics_record
         return validate_statistics_record(spec, record, manifest)
-    entries = binding_specs(spec)
-    if mode == OBJECTIVE_LOCALIZATION_MODE:
-        from .objective_localization import check_record
-        return check_record(spec, manifest, record, entries)
-    if (record.get("verification") != "got_linked_code"
-            or record.get("external_functions") != entries
-            or record.get("external_globals") != spec["external_globals"]
-            or record.get("context_sha256") != spec["context_sha256"]
-            or record.get("context_profile") != manifest["profile"]):
-        raise ValueError("GOT verification record disagrees with configuration/context")
-    return entries
+    from .objective_localization import check_record
+    return check_record(spec, manifest, record, binding_specs(spec))
 
 
 def tool(name, *args, **kwargs):
@@ -415,7 +357,7 @@ def verify(records, out=BUILD, *, retail=None):
 
     for unit, spec in CONFIG["units"].items():
         mode = verification_mode(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, FILE_MANAGER_CTORS_MODE, ACHIEVEMENTS_LOCALIZATION_MODE):
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENTS_LOCALIZATION_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -480,24 +422,10 @@ def verify(records, out=BUILD, *, retail=None):
             from .achievements_localization import build_context as build_achievements_localization_context
             linked = build_achievements_localization_context(obj, out / "base" / f"{unit}.elf",
                                                             spec, tool=tool, retail=retail)
-        elif mode == FILE_MANAGER_CTORS_MODE:
-            from .file_manager_constructors import build_context as build_file_manager_context
-            linked = build_file_manager_context(obj, out / "base" / f"{unit}.elf",
-                                               spec, tool=tool, retail=retail)
         elif mode in GENERIC_MODES:
             from .got_generic import build_context as build_generic_context
             linked = build_generic_context(obj, out / "base" / f"{unit}.elf", placements, spec,
                                            records[unit], tool=tool, retail=retail)
-        elif mode == APPLICATION_INSTANCE_MODE:
-            from .application_instance_calls import validate_object as validate_instance_object
-            from .got_build import build_context
-            manifest = got_manifest(spec)
-            validate_instance_object(compiled, selected, bindings, spec["external_globals"])
-            if retail is not None:
-                retail_bindings(retail, spec)
-                validate_got_retail(retail, spec)
-            linked = build_context(obj, out / "base" / f"{unit}.elf", placements,
-                                   manifest, tool=tool, retail=retail)
         else:
             if bindings:
                 validate_object(compiled, selected, bindings, allow_self_calls=True)

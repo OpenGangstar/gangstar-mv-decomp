@@ -7,10 +7,9 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from . import retail_got
-from .context_proofs import SEEDS, measure_seed_objects
+from .context_proofs import SEEDS, _same_typed, measure_seed_objects
 from .elf import EM_ARM, ET_DYN, ElfFile
 from .got_build import _binary, _dsos, _hashes, _metadata_object, _unchanged
-from .nobits_globals import _same_typed
 from .objective_localization import CREDIT, INPUT, START, require, validate_manifest_bytes, validate_object, validate_retail
 from .objective_localization_linked import OUTPUTS, validate_linked
 from .objective_localization_pins import CONTEXT, CONTEXT_SHA, EXTERNAL, PROFILE, SOURCE, SOURCE_SHA, UNIT

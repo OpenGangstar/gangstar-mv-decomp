@@ -167,6 +167,15 @@ class RetailGotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicts with external"):
             self.inventory()
 
+    def test_base_record_keeps_its_original_context_pin_and_filebacked_globals(self):
+        path = Path(__file__).resolve().parents[1] / "config/android-arm-got-context.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(got.context_digest(manifest),
+                         "e7f2668a3c779c07b65a3d15d18abd47a671cb0f4bbc7bb18261732ae8e85e62")
+        for entry in manifest["external_globals"].values():
+            self.assertIn("sha256", entry)
+            self.assertNotIn("storage", entry)
+
     def test_metadata_preserves_thumb_weak_visibility_and_import_declarations(self):
         symbols = [Symbol("target", 0x1001, 4, 0x22, 2, 1),
                    Symbol("imported", 0, 0, 0x11, 0, 0)]

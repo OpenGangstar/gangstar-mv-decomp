@@ -1,23 +1,12 @@
-"""Fixed, uncredited Miami context build; no caller-selected linker policy."""
+"""Pinned tools, DSOs and metadata objects of the uncredited Miami context builds."""
 
-from dataclasses import asdict
-import json
 import os
 from pathlib import Path
-import re
 import shutil
 
 from . import retail_got
-from .application_instance_calls import validate_object
-from .application_instance_map import validate_map
-from .elf import ElfFile, EM_ARM, ET_DYN, ET_REL, SHN_ABS
-from .got_context import validate_linked_context
-from .project import digest, select, retail_blob
-
-
-SELECTED = "_ZN11Application11GetInstanceEv"
-PLACEMENTS = {".text." + SELECTED: 0x282408}
-OBJECT_NAME = "application-instance.o"
+from .elf import ElfFile, EM_ARM, ET_REL, SHN_ABS
+from .project import digest
 
 
 def _require(condition, message):
@@ -76,131 +65,3 @@ def _metadata_object(path, expected):
                  f"{path.name}: metadata definition is not absolute")
         _require(not symbol.is_undefined or not (symbol.st_value or symbol.st_size),
                  f"{path.name}: import has an assigned value or size")
-
-
-def build_context(obj, output, placements, manifest, *, tool, retail=None):
-    """Build the fixed singleton ET_DYN profile from pinned inputs and prove all context.
-
-    tool has the existing build.tool calling convention, including raising on
-    command failure. The caller owns compiler-version checks and retry policy.
-    No generated context receives game/data/unit credit.
-    """
-    obj, output = Path(obj).resolve(), Path(output).resolve()
-    profile = retail_got.APPLICATION_INSTANCE_PROFILE
-    _require(obj.name == OBJECT_NAME, "selected object basename is not canonical")
-    _require(placements == PLACEMENTS, "GOT production placements must match the fixed profile")
-    _require(output != obj, "context output must not replace selected input")
-    compiled = ElfFile.load(str(obj))
-    _require(compiled.e_machine == EM_ARM and compiled.e_type == ET_REL
-             and compiled.e_flags == 0x05000000, "selected input must be ARM EABI5 ET_REL")
-    definitions = [symbol.name for symbol in compiled.defined_symbols(".symtab") if symbol.st_bind > 0]
-    _require(definitions == [SELECTED], "selected object must define only the pinned function")
-    _require(manifest.get("selected_objects") == [{"name": obj.name,
-             "sha256": digest(compiled.data), "definitions": definitions}],
-             "selected object bytes/definition order differ from manifest")
-    _require(all(not section.is_alloc or not section.sh_size or section.name in PLACEMENTS
-                 for section in compiled.sections), "selected object contains unrelated allocated payload")
-    validate_object(compiled, [select(compiled, SELECTED, kind="code")], {}, manifest["external_globals"])
-    binaries = {name: _binary(name) for name in ("gcc", "as", "ld")}
-    dsos = _dsos(binaries["gcc"])
-    original_inputs = [obj, *dsos, *binaries.values()]
-    if retail is not None and Path(retail.path).is_file():
-        original_inputs.append(Path(retail.path))
-    _require(output not in {path.resolve() for path in original_inputs},
-             "context output must not replace a pinned input")
-    initial = _hashes(original_inputs)
-    _require(initial[str(obj)] == digest(compiled.data), "selected object changed before input snapshot")
-    _require(not output.exists() or all(not output.samefile(path) for path in original_inputs),
-             "context output aliases a pinned input")
-    if retail is not None:
-        _require(digest(retail.data) == retail_got.RETAIL_SHA256,
-                 "parsed retail bytes differ from pinned image")
-        if Path(retail.path).is_file():
-            _require(retail_blob(Path(retail.path)) == retail.data,
-                     "disk retail differs from parsed pinned image")
-            _unchanged(initial)
-    directory = output.parent / (output.stem + ".context")
-    directory.mkdir(parents=True, exist_ok=True)
-    if retail is None:
-        generated = retail_got.generate_recorded_context(manifest, [compiled], dsos, directory, profile=profile)
-    else:
-        generated = retail_got.generate_context(retail, [compiled], dsos, directory, profile=profile)
-    _require(generated == manifest,
-             "generated context differs from the versioned manifest")
-    sources = {}
-    for name, expected_filename in (("global_source", "global-seed.cpp"),
-                                    ("import_source", "import-seed.cpp"),
-                                    ("early_metadata", "early-context.s"),
-                                    ("late_metadata", "late-context.s")):
-        record = manifest["artifacts"][name]
-        _require(record["path"] == expected_filename, "context artifact path differs from fixed profile")
-        path = directory / expected_filename
-        _require(path.is_file() and path.stat().st_size == record["size"]
-                 and digest(path.read_bytes()) == record["sha256"], "generated context artifact bytes differ")
-        sources[name] = path
-    _require(manifest["context_symbol_fields"] == ["name", "address", "size", "binding", "type",
-                                                 "visibility", "undefined"],
-             "unsupported context symbol row schema")
-    _require(manifest["build_hints"]["harness_flags"] == retail_got.HARNESS_FLAGS
-             and manifest["build_hints"]["tool_prefix"] == "arm-eabi-"
-             and manifest["build_hints"]["link_flags"] == ["-shared", "-Bsymbolic"]
-             and manifest["build_hints"]["metadata_assembler_flags"] == ["-march=armv5te", "-meabi=5"],
-             "context build hints disagree with fixed policy")
-    initial.update(_hashes([*sources.values(), directory / "context-manifest.json"]))
-    commands, versions = [], {}
-
-    def run(name, *args, **kwargs):
-        result = tool(name, *args, **kwargs)
-        _require(result is not None and result.returncode == 0, f"{name}: context command failed")
-        commands.append(list(map(str, result.args)) if isinstance(result.args, (list, tuple))
-                        else [str(binaries[name]), *map(str, args)])
-        return result
-
-    for name in ("as", "ld"):
-        version = run(name, "--version", capture_output=True, text=True).stdout
-        _require(re.search(r"\b2\.19(?:\D|$)", version.splitlines()[0] if version else "") is not None,
-                 f"{name}: expected binutils 2.19")
-        versions[name] = version
-    objects = {name: path.with_suffix(".o") for name, path in sources.items()}
-    for name in ("global_source", "import_source"):
-        run("gcc", *retail_got.HARNESS_FLAGS, "-c", sources[name], "-o", objects[name])
-    global_names = {row["name"] for row in manifest["global_references"]}
-    for name, late in (("early_metadata", False), ("late_metadata", True)):
-        run("as", "-march=armv5te", "-meabi=5", "-o", objects[name], sources[name])
-        _metadata_object(objects[name], [row for row in manifest["context_symbols"]
-                                       if (row[0] in global_names) == late])
-    script = directory / "context.ld"
-    script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
-                      ' .application_instance 0x282408 : { "application-instance.o"(.text._ZN11Application11GetInstanceEv) }\n'
-                      " .dynamic 0x673aa0 : { *(.dynamic) }\n"
-                      " .got 0x673b88 : { *(.got.plt) *(.got) }\n"
-                      " .seeds 0xb00000 : { *global-seed.o(.text) *import-seed.o(.text) }\n"
-                      " .hash 0xc00000 : { *(.hash) }\n .dynsym : { *(.dynsym) }\n"
-                      " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
-                      " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
-    _unchanged(initial)
-    inputs = _hashes([*original_inputs, *sources.values(), *objects.values(), script,
-                      directory / "context-manifest.json"])
-    run("ld", "-shared", "-Bsymbolic", "-L", dsos[0].parent, "-rpath-link", dsos[0].parent,
-        "-T", script, "-Map", directory / "context.map", "-o", output,
-        objects["early_metadata"], *dsos, objects["global_source"], objects["import_source"],
-        obj.name, objects["late_metadata"], cwd=obj.parent)
-    _unchanged(inputs)
-    map_evidence = validate_map((directory / "context.map").read_bytes())
-    provenance = {"commands": commands, "binutils_versions": versions,
-                  "input_sha256": inputs, "output_sha256": digest(output.read_bytes()),
-                  "credit": {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}}
-    provenance.update(profile=profile, working_directory=str(obj.parent),
-                      application_instance_map=asdict(map_evidence))
-    if retail is not None:
-        provenance["parsed_retail_sha256"] = digest(retail.data)
-    (directory / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
-    linked = ElfFile.load(str(output))
-    _require(linked.e_type == ET_DYN and linked.e_machine == EM_ARM, "context linker did not produce ARM ET_DYN")
-    validate_linked_context(linked, manifest, [select(linked, SELECTED, kind="code")], profile=profile)
-    _require(digest(linked.data) == provenance["output_sha256"],
-             "linked output changed between snapshot and validation")
-    _unchanged(inputs)
-    _unchanged({str(output): provenance["output_sha256"],
-                str(directory / "context.map"): map_evidence.map_sha256})
-    return linked

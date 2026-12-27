@@ -3,8 +3,8 @@ from collections import Counter
 import json
 import struct
 
+from .context_proofs import _same_typed
 from .elf import EM_ARM, ET_DYN, ET_REL
-from .nobits_globals import _same_typed
 from .objective_localization_pins import (CALLS, CONTEXT, CONTEXT_SHA, EXTERNAL, FLAGS, MODE, NAME,
                                          OBJECT_CODE_SHA, POOLS, PROFILE, RET_SHA, SOURCE, SOURCE_SHA)
 from .project import ROOT, assert_relocation_free, digest, relocations, select, symbol_bytes

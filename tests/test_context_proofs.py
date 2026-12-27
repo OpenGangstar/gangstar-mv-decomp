@@ -18,6 +18,15 @@ class ContextProofTests(unittest.TestCase):
         raw = (project.ROOT / context_proofs.BASE).read_bytes()
         self.assertEqual(project.digest(raw), context_proofs.BASE_SHA)
 
+    def test_typed_comparison_distinguishes_bool_float_and_missing_keys(self):
+        expected = {"size": 1, "rows": [0, {"value": "x"}]}
+        self.assertTrue(context_proofs._same_typed({"size": 1, "rows": [0, {"value": "x"}]}, expected))
+        for actual in ({"size": True, "rows": [0, {"value": "x"}]}, {"size": 1.0, "rows": [0, {"value": "x"}]},
+                       {"size": 1, "rows": [False, {"value": "x"}]}, {"size": 1, "rows": [0]},
+                       {"size": 1}, {"size": 1, "rows": [0, {"value": "x"}], "extra": 0}):
+            with self.subTest(actual=actual):
+                self.assertFalse(context_proofs._same_typed(actual, expected))
+
     def test_absolute_helpers_require_both_exact_typed_symbols(self):
         name = '_ZN9ResStreamC1EPKci'
         address, size = 0x369ef5, 72

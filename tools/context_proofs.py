@@ -11,7 +11,6 @@ import struct
 
 from .elf import EM_ARM, ET_REL, SHN_ABS, ElfFile
 from .got_build import _unchanged
-from .nobits_globals import _same_typed
 from .project import digest, relocations, retail_blob
 from .statistics_constructor_link import file_segment
 
@@ -47,6 +46,19 @@ SEEDS = {'global-seed': {'size': 32012,
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def _same_typed(actual, expected):
+    if type(actual) is not type(expected):
+        return False
+    if type(expected) is dict:
+        return (all(type(key) is str for key in actual)
+                and actual.keys() == expected.keys()
+                and all(_same_typed(actual[key], value) for key, value in expected.items()))
+    if type(expected) is list:
+        return len(actual) == len(expected) and all(
+            _same_typed(a, e) for a, e in zip(actual, expected))
+    return actual == expected
 
 
 def program_headers(elf):

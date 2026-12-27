@@ -3,7 +3,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 import unittest
 
-from tools.build import APPLICATION_INSTANCE_MODE, OBJECTIVE_LOCALIZATION_MODE, verification_mode
+from tools.build import OBJECTIVE_LOCALIZATION_MODE, verification_mode
 from tools.elf import Symbol
 from tools.objective_localization import read_manifest
 from tools.objective_localization_pins import EXTERNAL, NAME, UNIT
@@ -33,14 +33,13 @@ class ObjectiveLocalizationTests(unittest.TestCase):
         spec = CONFIG["units"][UNIT]
         self.assertEqual(verification_mode(spec),OBJECTIVE_LOCALIZATION_MODE)
         self.assertEqual(read_manifest(spec)["external_functions"],EXTERNAL)
-        for mode in ("default",APPLICATION_INSTANCE_MODE):
-            self.assertEqual(verification_mode({"verification_mode":mode}),mode)
+        self.assertEqual(verification_mode({"verification_mode":"default"}),"default")
         changed = deepcopy(spec)
         changed["symbols"][NAME]["address"] = "0x35e867"
         with self.assertRaisesRegex(ValueError,"closed source/flags/context"):
             read_manifest(changed)
         changed = deepcopy(spec)
-        changed["verification_mode"] = APPLICATION_INSTANCE_MODE
+        changed["verification_mode"] = "miami_statistics_constructors_v1"
         with self.assertRaisesRegex(ValueError,"closed source/flags/context"):
             read_manifest(changed)
 
