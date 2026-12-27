@@ -3351,3 +3351,9 @@ The repository reaches 8,015/8,016 functions and 911,010/915,850 code bytes.
 [tu-batch-44.md](docs/matches/tu-batch-44.md) adds the last open function (4,840 bytes)
 from the eighteenth return visit to the parked near misses.
 The repository reaches 8,016/8,016 functions and 915,850/915,850 code bytes.
+
+### Data catalogue and linked reporting
+
+[data-link-catalogue.md](docs/matches/data-link-catalogue.md) adds `config/data.tsv`, a
+verified match and link status for every data object. 102,164 of 142,180 stored game
+data bytes match and 101,908 are linked. Open rows are listed there by source file.

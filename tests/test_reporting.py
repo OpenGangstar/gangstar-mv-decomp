@@ -9,7 +9,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools import __main__ as cli
-from tools.bytematch import demangled_names, export, member_sources, source_units
+from tools.bytematch import attach_data, demangled_names, export, member_sources, source_units, unit_reports
+from tools.data_check import check_tables
 from tools.evidence import load_evidence
 from tools.project import CONFIG, ROOT
 
@@ -41,13 +42,33 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
             self.assertEqual(progress["linked_code_bytes"], 915850)
-            self.assertEqual(progress["linked_data_bytes"], 256)
+            data = [row for row in check_tables() if row["status"] != "excluded"]
+            stored = [row for row in data if row["section"] != ".bss"]
+            data_bytes = lambda rows: sum(int(row["size"]) for row in rows)
+            self.assertEqual(report["measures"]["total_data"], data_bytes(stored))
+            self.assertEqual(report["measures"]["matched_data"], data_bytes(r for r in stored if r["status"] == "matched"))
+            self.assertEqual(progress["linked_data_bytes"], data_bytes(r for r in stored if r["link"] == "linked"))
             self.assertEqual(report["measures"]["matched_functions"], 8016)
-            self.assertEqual(report["measures"]["complete_code"], 0)
+            # Every function is matched, so all code is fully linked; units also need all of their data.
+            self.assertEqual(report["measures"]["complete_code"], 915850)
+            unlinked = {row["source_file"] for row in data if row["link"] != "linked"}
+            for unit in report["units"]:
+                measures = unit["measures"]
+                self.assertEqual(unit["metadata"]["complete"], bool(measures["complete_units"]))
+                self.assertIn(measures["complete_data"], (0, measures["total_data"]))
+                self.assertLessEqual(measures["complete_data"], measures["matched_data"])
+                if Path(unit["name"]).name in unlinked:
+                    self.assertFalse(unit["metadata"]["complete"], unit["name"])
+                self.assertEqual(sum(s["size"] for s in unit["sections"] if s["name"] != ".bss"),
+                                 measures["total_data"])
+            bss, = [c for c in report["categories"] if c["id"] == "bss"]
+            self.assertEqual(bss["measures"]["total_data"], data_bytes(r for r in data if r["section"] == ".bss"))
+            self.assertEqual(bss["measures"]["total_code"], 0)
+            areas = [c for c in report["categories"] if c["id"] != "bss"]
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
             for key in ("total_code", "matched_code", "total_data", "matched_data",
-                        "total_functions", "matched_functions"):
+                        "total_functions", "matched_functions", "complete_code", "complete_data", "complete_units"):
                 self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8016)
@@ -85,7 +106,7 @@ class ReportingTests(unittest.TestCase):
             self.assertFalse(any(unit["name"] == "libpng-probe" for unit in report["units"]))
             for key in ("total_units", "total_code", "matched_code", "total_functions",
                         "matched_functions", "total_data", "matched_data"):
-                self.assertEqual(sum(category["measures"][key] for category in report["categories"]),
+                self.assertEqual(sum(category["measures"][key] for category in areas),
                                  report["measures"][key])
             input_category = next(c for c in report["categories"] if c["id"] == "input")
             input_members = [u for u in report["units"] if u["metadata"]["progress_categories"] == ["input"]]
@@ -107,7 +128,6 @@ class ReportingTests(unittest.TestCase):
             for name, unit in units.items():
                 if "source_path" not in unit["metadata"]:
                     self.assertEqual(unit["measures"]["matched_code"], 0, name)
-                    self.assertEqual(unit["measures"]["matched_data"], 0, name)
                     self.assertTrue(all(f["fuzzy_match_percent"] == 0 for f in unit["functions"]), name)
             inventory = evidence["inventory"]["game"]["units"]
             self.assertEqual(
@@ -120,7 +140,6 @@ class ReportingTests(unittest.TestCase):
                       for group in inventory for kind, spans in group["verification_spans"].items()
                       for start, end in spans}
             expected_code = {}
-            expected_data = defaultdict(int)
             for key, spec in CONFIG["units"].items():
                 for name, symbol in spec["symbols"].items():
                     record = evidence["symbols"][key][name]
@@ -133,10 +152,7 @@ class ReportingTests(unittest.TestCase):
                     area = owners[kind, start, size]
                     if kind == "code":
                         expected_code[name, start, size] = (path, area)
-                    else:
-                        expected_data[path, area] += size
             actual_code = {}
-            actual_data = {}
             path_areas = defaultdict(set)
             for unit in units.values():
                 if unit["metadata"].get("source_path"):
@@ -155,22 +171,18 @@ class ReportingTests(unittest.TestCase):
                         # A multi-area translation unit reports each share under its area.
                         expected_name = f"{area}/{Path(path).name}"
                     self.assertEqual(unit["name"], expected_name)
-                if unit["measures"]["matched_data"]:
-                    actual_data[path, area] = unit["measures"]["matched_data"]
                 for f in unit["functions"]:
                     self.assertTrue(f["metadata"]["demangled_name"])
                     if f["fuzzy_match_percent"] == 100:
                         actual_code[f["name"], f["metadata"]["virtual_address"], f["size"]] = (path, area)
             self.assertEqual(actual_code, expected_code)
-            self.assertEqual(actual_data, expected_data)
             self.assertEqual(units["audio/AnimObject.cpp"]["metadata"]["progress_categories"], ["audio"])
             self.assertEqual(units["hud/HitWarning.cpp"]["metadata"]["progress_categories"], ["hud"])
 
-            self.assertEqual(units["world/LevelObjectNodePoolIDs.cpp"]["measures"]["total_data"], 256)
-            # The open data of a file is in the same unit as its matched functions.
+            # The data of a file is in the same unit as its matched functions.
             level_object = units["world/LevelObject.cpp"]
-            self.assertEqual(level_object["measures"]["total_data"], 732)
-            self.assertEqual(level_object["measures"]["matched_data"], 0)
+            self.assertEqual(level_object["measures"]["total_data"],
+                             data_bytes(r for r in stored if r["source_file"] == "LevelObject.cpp"))
             self.assertEqual(level_object["metadata"]["source_path"], "src/game/world/LevelObject.cpp")
             self.assertEqual({f["fuzzy_match_percent"] for f in level_object["functions"]}, {100.0})
             batch_grid = units["rendering/CCustomBatchGridSceneNode.cpp"]
@@ -208,13 +220,47 @@ class ReportingTests(unittest.TestCase):
         functions = [{"name": "matched", "address": 4, "size": 8}, {"name": "open", "address": 12, "size": 24}]
         group = {"area": "core", "source_file": "File.cpp", "total_code": 32, "total_data": 16, "total_functions": 2,
                  "functions": functions, "verification_spans": {"code": [[4, 12]], "data": [[100, 104]]}}
-        unit, = source_units([group], {("code", 4, 8): ("matched", "src/game/core/File.cpp"),
-                                       ("data", 100, 4): ("table", "src/game/core/File.cpp")})
+        unit, = source_units([group], {(4, 8): ("matched", "src/game/core/File.cpp")})
         self.assertEqual(unit["name"], "core/File.cpp")
         self.assertEqual(unit["source_path"], "src/game/core/File.cpp")
         self.assertEqual([(f["name"], matched) for f, matched in unit["functions"]], [("matched", True), ("open", False)])
-        self.assertEqual({key: unit[key] for key in ("total_code", "matched_code", "total_data", "matched_data")},
-                         {"total_code": 32, "matched_code": 8, "total_data": 16, "matched_data": 4})
+        self.assertEqual({key: unit[key] for key in ("total_code", "matched_code")},
+                         {"total_code": 32, "matched_code": 8})
+
+    def test_data_completes_a_file_only_when_every_row_is_linked(self):
+        def row(address, source, section=".rodata", status="matched", link="linked", area="core"):
+            return {"address": hex(address), "size": "4", "section": section, "status": status, "link": link,
+                    "source_file": source, "area": area}
+
+        def unit(name, path, *functions):
+            return {"name": name, "area": name.split("/")[0], "source_path": path, "total_code": 4 * len(functions),
+                    "matched_code": 4 * sum(m for _, m in functions),
+                    "functions": [({"address": a, "size": 4, "name": str(a)}, m) for a, m in functions]}
+
+        def complete(rows, matched=True):
+            units = [unit("core/A.cpp", "src/game/core/A.cpp", (4, matched)),
+                     unit("ui/A.cpp", "src/game/core/A.cpp", (8, True)), unit("core/B.cpp", "src/game/core/B.cpp", (12, True))]
+            return {u["name"]: u for u in unit_reports(attach_data(
+                units, rows, {"A.cpp": "src/game/core/A.cpp", "B.cpp": "src/game/core/B.cpp"},
+                {4: "A.cpp", 8: "A.cpp", 12: "B.cpp"}))}
+
+        good = [row(100, "A.cpp"), row(200, "A.cpp", ".bss"), row(104, "B.cpp"),
+                row(300, "C.cpp", status="excluded", link="excluded")]
+        done = complete(good)
+        self.assertEqual(set(done), {"core/A.cpp", "ui/A.cpp", "core/B.cpp"})
+        self.assertTrue(all(u["metadata"]["complete"] for u in done.values()))
+        self.assertEqual((done["core/A.cpp"]["measures"]["total_data"], done["ui/A.cpp"]["measures"]["total_data"]), (4, 0))
+        self.assertEqual([s["name"] for s in done["core/A.cpp"]["sections"]], [".rodata", ".bss"])
+        # Open .bss keeps both reported parts of A.cpp open; its code stays complete.
+        open_bss = complete([good[0], row(200, "A.cpp", ".bss", "matched", "unlinked"), good[2]])
+        self.assertEqual({n for n, u in open_bss.items() if u["metadata"]["complete"]}, {"core/B.cpp"})
+        self.assertEqual(open_bss["core/A.cpp"]["measures"]["complete_code"], 4)
+        self.assertEqual(open_bss["core/A.cpp"]["measures"]["complete_data"], 0)
+        open_code = complete(good, matched=False)
+        self.assertEqual([open_code[n]["measures"]["complete_code"] for n in ("core/A.cpp", "ui/A.cpp")], [0, 0])
+        # A file with data only gets a unit of its own.
+        alone = complete([*good, row(400, "D.cpp", status="pending", link="unlinked")])["core/D.cpp"]
+        self.assertEqual((alone["measures"]["total_data"], alone["metadata"]["complete"]), (4, False))
 
     def test_verified_symbols_require_exact_inventory_extents(self):
         summary = [{"area": "core", "source_file": "Original.cpp", "total_code": 8,
@@ -222,7 +268,7 @@ class ReportingTests(unittest.TestCase):
                     "functions": [{"name": "Original", "address": 4, "size": 8}],
                     "verification_spans": {"code": [[4, 12]], "data": []}}]
         with self.assertRaisesRegex(ValueError, "lack exact inventory extents"):
-            source_units(summary, {("code", 4, 4): ("Partial", "src/game/core/Reconstructed.cpp")})
+            source_units(summary, {(4, 4): ("Partial", "src/game/core/Reconstructed.cpp")})
 
     def test_pending_class_placement_preserves_helpers_data_and_verified_sources(self):
         functions = [
@@ -241,12 +287,11 @@ class ReportingTests(unittest.TestCase):
                  "verification_spans": {"code": [[28, 32]], "data": []}}
         with patch("tools.bytematch.member_sources", return_value={"Vehicle": "Vehicle.cpp"}):
             result = source_units([group], {
-                ("code", 28, 4): ("_ZN7Vehicle5matchEv", "src/game/vehicles/VehicleTick.cpp"),
+                (28, 4): ("_ZN7Vehicle5matchEv", "src/game/vehicles/VehicleTick.cpp"),
             })
         units = {unit["name"]: unit for unit in result}
         self.assertEqual([f["address"] for f, _ in units["vehicles/Vehicle.cpp"]["functions"]], [4, 8, 12])
         self.assertEqual([f["address"] for f, _ in units["vehicles/Boat.cpp"]["functions"]], [16, 20, 24])
-        self.assertEqual(units["vehicles/Boat.cpp"]["total_data"], 12)
         self.assertEqual(units["vehicles/VehicleTick.cpp"]["matched_code"], 4)
         self.assertEqual(sum(unit["total_code"] for unit in result), 28)
         self.assertEqual(group["source_file"], "Boat.cpp")

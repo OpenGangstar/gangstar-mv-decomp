@@ -4,12 +4,16 @@ import csv
 import re
 
 from .catalogue import inventory, union_size, write_tsv
+from .data_catalogue import DATA_SECTIONS
+from .data_check import check_tables
 from .evidence import load_evidence
 from .project import BUILD, CONFIG, ROOT
 
 TABLES = ("files.tsv", "symbols.tsv", "functions.tsv")
 START = "<!-- progress:start -->"
 END = "<!-- progress:end -->"
+DATA_START = "<!-- data-progress:start -->"
+DATA_END = "<!-- data-progress:end -->"
 
 
 def matched_spans(evidence):
@@ -84,6 +88,33 @@ def check_catalogues(functions):
         raise ValueError("function catalogue does not preserve every sized function symbol")
 
 
+def data_table(rows):
+    """The README's data table: the stored sections, their total, and .bss by placement."""
+    lines = ["| Data section | Objects | Bytes | Matched | Linked |", "| --- | ---: | ---: | ---: | ---: |"]
+    counted = [row for row in rows if row["status"] != "excluded"]
+
+    def line(label, members, bold=False):
+        total = sum(int(row["size"]) for row in members)
+        done = [sum(int(row["size"]) for row in members if row[column] == value)
+                for column, value in (("status", "matched"), ("link", "linked"))]
+        cells = [label, f"{len(members):,}", f"{total:,}", *(f"{100 * d / total if total else 0:.2f}%" for d in done)]
+        return "| " + " | ".join(f"**{cell}**" if bold else cell for cell in cells) + " |"
+
+    for section in DATA_SECTIONS:
+        if section != ".bss":
+            lines.append(line(f"`{section}`", [row for row in counted if row["section"] == section]))
+    lines.append(line("stored data", [row for row in counted if row["section"] != ".bss"], bold=True))
+    lines.append(line("`.bss` (placement only)", [row for row in counted if row["section"] == ".bss"]))
+    return "\n".join(lines)
+
+
+def replace_block(text, start, end, body):
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+    if len(pattern.findall(text)) != 1:
+        raise ValueError(f"README must contain one generated block {start}")
+    return pattern.sub(lambda _: f"{start}\n{body}\n{end}", text)
+
+
 def progress(check=False):
     evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
     path = ROOT / "config/functions.tsv"
@@ -119,10 +150,8 @@ def progress(check=False):
     lines.append(f"| **total** | **{len(game):,}** | **{totals['total_code']:,}** | **{percent:.2f}%** |")
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
-    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
-    if len(pattern.findall(text)) != 1:
-        raise ValueError("README must contain one generated progress block")
-    updated = pattern.sub(START + "\n" + "\n".join(lines) + "\n" + END, text)
+    updated = replace_block(text, START, END, "\n".join(lines))
+    updated = replace_block(updated, DATA_START, DATA_END, data_table(check_tables()))
     if check:
         if original != expected or text != updated:
             raise ValueError("progress is stale; run python -m tools progress")

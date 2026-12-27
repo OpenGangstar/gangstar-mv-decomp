@@ -1,5 +1,6 @@
 """Pure tests for got-tools-v3.2 static_initializer (a TU's `_GLOBAL__I_` function placed at its
-retail address, uncredited, with its .init_array discarded). No compiler, linker or retail."""
+retail address, uncredited, with its .init_array discarded or, since v3.8.0, placed at the declared
+retail word). No compiler, linker or retail."""
 
 from copy import deepcopy
 import hashlib
@@ -224,6 +225,7 @@ class RetailTests(unittest.TestCase):
 
     def test_accepts_the_retail_initializer(self):
         self.check()
+        self.check(entry={**ENTRY, "init_array": "0x63cbdc"})
 
     def test_rejections(self):
         name = GOOD_RETAIL[0].name
@@ -240,6 +242,7 @@ class RetailTests(unittest.TestCase):
             "not RELATIVE": dict(relocs=[Relocation(".rel.dyn", ".dynsym", None, 0x63cbdc, 2, 1, None),
                                          *relative((0, 0))[1:]]),
             "mode": dict(entry={**ENTRY, "address": "0x2b450c"}),
+            "another init_array word": dict(entry={**ENTRY, "init_array": "0x63cbe0"}),
         }
         for label, kwargs in cases.items():
             with self.subTest(label), self.assertRaises(ValueError):
@@ -259,6 +262,37 @@ class LinkTests(unittest.TestCase):
         self.assertIn((".sinit", 0x2b450c, TEXT), g.unit_sections({}, {}, (), self.SINIT))
         with self.assertRaises(ValueError):
             g.unit_sections({}, {}, (), {**self.SINIT, "section": ".text._GLOBAL__I_*"})
+
+    WORD = {**SINIT, "thumb": 1, "init_array": 0x63cbdc}
+
+    def test_script_places_the_declared_init_array_word(self):
+        """got-tools-v3.8.0"""
+        script = g.render_script({}, {}, "selected.o", (), (), self.WORD)
+        self.assertIn(" .sia 0x63cbdc : { [s]elected.o(.init_array) }", script)
+        self.assertNotIn("(.init_array) }", script.split(" .sia ")[0])
+        self.assertEqual(script.count("/DISCARD/"), 1)
+        analysis = {"sections": {}, "section_sizes": {}, "extras": [], "static_initializer": self.WORD}
+        with patch.object(g, "placed_data", lambda spec: {}):
+            self.assertIn((0x63cbdc, 0x63cbe0, ".sia"), g.fixed_spans(None, {}, analysis))
+
+    def test_linked_init_array_word_names_the_initializer(self):
+        def image(word, name=".sia"):
+            linked = self.linked([(name, 0x63cbdc, 4, 14)])
+            code = linked.read_at
+            linked.read_at = lambda address, size: struct.pack("<I", word) if address == 0x63cbdc else code(address, size)
+            return linked
+        g.validate_linked_static_initializer(image(0x2b450d), self.WORD)
+        with self.assertRaisesRegex(ValueError, "does not hold"):
+            g.validate_linked_static_initializer(image(0x2b450c), self.WORD)
+        with self.assertRaisesRegex(ValueError, "init/fini"):
+            g.validate_linked_static_initializer(image(0x2b450d, ".init_array"), self.WORD)
+        with self.assertRaisesRegex(ValueError, "init/fini"):
+            g.validate_linked_static_initializer(image(0x2b450d), self.SINIT)
+
+    def test_init_array_address_is_a_word_and_retails_own(self):
+        with self.assertRaisesRegex(ValueError, "address of a word"):
+            g.static_initializer_of(unit(init_array="0x63cbde"))
+        self.assertEqual(g.static_initializer_of(unit(init_array="0x63cbdc"))["init_array"], "0x63cbdc")
 
     def test_spans_include_sinit(self):
         analysis = {"sections": {".text.a": 0x2b4520}, "section_sizes": {".text.a": 16}, "extras": [],
@@ -388,7 +422,7 @@ class SuggestTests(unittest.TestCase):
         obj = initializer_object()
         with patch.object(g, "relocations", lambda elf: iter([INIT_RELOC, *BODY_RELOCS])):
             entry, index = g.suggest_static_initializer(obj, image, {".bss": 0xaa4e4c})
-            self.assertEqual((entry, index), (ENTRY, 1))
+            self.assertEqual((entry, index), ({**ENTRY, "init_array": "0x63cbdc"}, 1))
             self.assertIsNone(g.suggest_static_initializer(obj, image, {}))
 
 

@@ -94,12 +94,11 @@ class WarmUpFamilyTests(unittest.TestCase):
                            "total_data": 0, "total_functions": 1,
                            "functions": [{"name": name, "address": start, "size": 52}],
                            "verification_spans": {"code": [[start, start + 52]], "data": []}})
-            verified[("code", start, 52)] = (name, warm.SOURCE)
+            verified[(start, 52)] = (name, warm.SOURCE)
         reports = source_units(groups, verified)
         self.assertEqual([(row["name"], row["area"]) for row in reports],
                          [(f"{area}/WarmUpFamily.cpp", area) for area in ("ai", "meta", "vehicles")])
-        self.assertTrue(all(row["source_path"] == warm.SOURCE and row["matched_code"] == 52
-                            and row["matched_data"] == 0 for row in reports))
+        self.assertTrue(all(row["source_path"] == warm.SOURCE and row["matched_code"] == 52 for row in reports))
         # One retail translation unit may hold several areas: each share is
         # reported under its own area.
         shared = {key: (name, "src/game/world/Other.cpp") for key, (name, _) in verified.items()}
@@ -137,13 +136,10 @@ class WarmUpFamilyTests(unittest.TestCase):
                 continue
             for name, entry in spec["symbols"].items():
                 record = evidence["symbols"][unit][name]
-                if record["origin"] == "game":
-                    address = int(entry["address"], 0)
-                    kind = entry["kind"]
-                    start = address & ~1 if kind == "code" else address
-                    baseline[kind, start, record["size"]] = (name, spec["source"])
+                if record["origin"] == "game" and entry["kind"] == "code":
+                    baseline[int(entry["address"], 0) & ~1, record["size"]] = (name, spec["source"])
         selected = {(warm.SELECTED[name][1] & ~1, 52): name for name in self.spec["symbols"]}
-        new_owners = {("code", start, size): (name, warm.SOURCE) for (start, size), name in selected.items()}
+        new_owners = {(start, size): (name, warm.SOURCE) for (start, size), name in selected.items()}
         for start, size in selected:
             def actual_group(inventory):
                 groups = [group for group in inventory if any(

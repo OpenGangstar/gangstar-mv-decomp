@@ -149803,7 +149803,8 @@
         "static_initializer": {
           "address": "0x280fb5",
           "size": 28,
-          "sha256": "be744a4fb239d293dbd3960405fc895a0d577e044c46c8e78e8ae7b4ddbdd3b0"
+          "sha256": "be744a4fb239d293dbd3960405fc895a0d577e044c46c8e78e8ae7b4ddbdd3b0",
+          "init_array": "0x63cbe0"
         },
         "tu": {
           "name": "Float.cpp",
@@ -149839,7 +149840,8 @@
         "static_initializer": {
           "address": "0x280fd1",
           "size": 28,
-          "sha256": "7c4c5a682dca75971da9cc2e8fe6178e6f5757bf7e698bfa80ef436630c9ddb6"
+          "sha256": "7c4c5a682dca75971da9cc2e8fe6178e6f5757bf7e698bfa80ef436630c9ddb6",
+          "init_array": "0x63cbe4"
         },
         "tu": {
           "name": "LODSceneNode.cpp",
@@ -149875,7 +149877,8 @@
         "static_initializer": {
           "address": "0x2817c9",
           "size": 28,
-          "sha256": "6ef773e6176470a0580ba226918625528d12aa9597caa7ff4d42ff4fd56b1cc1"
+          "sha256": "6ef773e6176470a0580ba226918625528d12aa9597caa7ff4d42ff4fd56b1cc1",
+          "init_array": "0x63cbec"
         },
         "tu": {
           "name": "Perfs.cpp",
@@ -149911,7 +149914,8 @@
         "static_initializer": {
           "address": "0x2818c9",
           "size": 28,
-          "sha256": "61f1a869b0b9d0387aff16fcee3b535af3f2a60e3401eb8aa1b5fe4ab0638525"
+          "sha256": "61f1a869b0b9d0387aff16fcee3b535af3f2a60e3401eb8aa1b5fe4ab0638525",
+          "init_array": "0x63cbf4"
         },
         "tu": {
           "name": "UnitHeap.cpp",
@@ -149947,7 +149951,8 @@
         "static_initializer": {
           "address": "0x2820b9",
           "size": 28,
-          "sha256": "2f9760d31f5a898154276984f6f941e1cd149707b3fcda68d7ddad7202ecc218"
+          "sha256": "2f9760d31f5a898154276984f6f941e1cd149707b3fcda68d7ddad7202ecc218",
+          "init_array": "0x63cbfc"
         },
         "tu": {
           "name": "MediaPlayerIPhone.cpp",
@@ -149983,7 +149988,8 @@
         "static_initializer": {
           "address": "0x28e529",
           "size": 28,
-          "sha256": "34ae2c6bde2edc63a8bc937e3604379174d61d9b9bec40e741e5254c80c426bd"
+          "sha256": "34ae2c6bde2edc63a8bc937e3604379174d61d9b9bec40e741e5254c80c426bd",
+          "init_array": "0x63cc0c"
         },
         "tu": {
           "name": "StdAfx.cpp",
@@ -150019,7 +150025,8 @@
         "static_initializer": {
           "address": "0x2dceb5",
           "size": 28,
-          "sha256": "56a7ccb77d6ea3964d58d6379e19817032ad4c66c714f6691a62ca8382c511bd"
+          "sha256": "56a7ccb77d6ea3964d58d6379e19817032ad4c66c714f6691a62ca8382c511bd",
+          "init_array": "0x63cd74"
         },
         "tu": {
           "name": "CustomSkinnedMeshSceneNode.cpp",
@@ -150055,7 +150062,8 @@
         "static_initializer": {
           "address": "0x362fbd",
           "size": 28,
-          "sha256": "f9aacff3c3ef96a6cd597a6c32ea889b1c53646d91a1c6d2a43f10faf047064e"
+          "sha256": "f9aacff3c3ef96a6cd597a6c32ea889b1c53646d91a1c6d2a43f10faf047064e",
+          "init_array": "0x63ce78"
         },
         "tu": {
           "name": "IPhone.cpp",
@@ -150091,7 +150099,8 @@
         "static_initializer": {
           "address": "0x362fd9",
           "size": 28,
-          "sha256": "23bef35218bde5c9e5c2822f68845be3b1cf23d948ded7431fd45ada932a9868"
+          "sha256": "23bef35218bde5c9e5c2822f68845be3b1cf23d948ded7431fd45ada932a9868",
+          "init_array": "0x63ce7c"
         },
         "tu": {
           "name": "Win32.cpp",
@@ -150127,7 +150136,8 @@
         "static_initializer": {
           "address": "0x3669f5",
           "size": 28,
-          "sha256": "153bc7a2c159e688c56a567b10d65235d3a8b246dd19cd62cf08193c746a859f"
+          "sha256": "153bc7a2c159e688c56a567b10d65235d3a8b246dd19cd62cf08193c746a859f",
+          "init_array": "0x63ce90"
         },
         "tu": {
           "name": "PyDataArrays.cpp",
@@ -150163,7 +150173,8 @@
         "static_initializer": {
           "address": "0x366a11",
           "size": 28,
-          "sha256": "6dd980e4d6a7fc431205104e7ef72d292d76cea429bbbc0462e032b864d9e574"
+          "sha256": "6dd980e4d6a7fc431205104e7ef72d292d76cea429bbbc0462e032b864d9e574",
+          "init_array": "0x63ce94"
         },
         "tu": {
           "name": "PyDataConstants.cpp",
@@ -150199,7 +150210,8 @@
         "static_initializer": {
           "address": "0x366a2d",
           "size": 28,
-          "sha256": "5a52a2edec38ba5257dfc76004ed5e36d72685d1b591b1312bee0005bba989f7"
+          "sha256": "5a52a2edec38ba5257dfc76004ed5e36d72685d1b591b1312bee0005bba989f7",
+          "init_array": "0x63ce98"
         },
         "tu": {
           "name": "PyDataReloader.cpp",
@@ -150235,7 +150247,8 @@
         "static_initializer": {
           "address": "0x367fdd",
           "size": 28,
-          "sha256": "34818ef7f3cdd8facece7191a1ddae5f41aa93898bf31fc1edc4afe9dc494283"
+          "sha256": "34818ef7f3cdd8facece7191a1ddae5f41aa93898bf31fc1edc4afe9dc494283",
+          "init_array": "0x63cea8"
         },
         "tu": {
           "name": "TouchScreenGlf.cpp",
@@ -150271,7 +150284,8 @@
         "static_initializer": {
           "address": "0x368a6d",
           "size": 28,
-          "sha256": "9a7ebbe25a11b71d8d392788aef226bb337bfe21b596cbf94e7df2e10d5ff315"
+          "sha256": "9a7ebbe25a11b71d8d392788aef226bb337bfe21b596cbf94e7df2e10d5ff315",
+          "init_array": "0x63cebc"
         },
         "tu": {
           "name": "AccelerometerGlf.cpp",
@@ -152384,7 +152398,8 @@
       "static_initializer": {
         "address": "0x3492cd",
         "size": 392,
-        "sha256": "b99b063d24a629b8d6511ea232b50186db3e055823b3bc1ee495175595771772"
+        "sha256": "b99b063d24a629b8d6511ea232b50186db3e055823b3bc1ee495175595771772",
+        "init_array": "0x63ce40"
       },
       "jump_tables": {
         ".rodata._ZN7Vehicle19InitNPCEngineSoundsEi": {
@@ -152538,7 +152553,8 @@
       "static_initializer": {
         "address": "0x32ffcd",
         "size": 68,
-        "sha256": "c2f19490912dd2383c8b155357580c257e9eccf758748ae00dde77f2e9ba78ee"
+        "sha256": "c2f19490912dd2383c8b155357580c257e9eccf758748ae00dde77f2e9ba78ee",
+        "init_array": "0x63ce20"
       },
       "tu": {
         "name": "AnimationManager.cpp",
@@ -153254,7 +153270,8 @@
       "static_initializer": {
         "address": "0x336bf9",
         "size": 352,
-        "sha256": "da40b580c1571b327d0e406c825bda96eb0777cdf5df22a7d97b30f323a7b0fe"
+        "sha256": "da40b580c1571b327d0e406c825bda96eb0777cdf5df22a7d97b30f323a7b0fe",
+        "init_array": "0x63ce30"
       },
       "tu": {
         "name": "Boat.cpp",
@@ -153934,7 +153951,8 @@
       "static_initializer": {
         "address": "0x32d42d",
         "size": 300,
-        "sha256": "3417879e03ac470617220019af44455c9b06fefd812b75ba9e281bf74adae924"
+        "sha256": "3417879e03ac470617220019af44455c9b06fefd812b75ba9e281bf74adae924",
+        "init_array": "0x63ce14"
       },
       "jump_tables": {
         ".rodata": {
@@ -154253,7 +154271,8 @@
       "static_initializer": {
         "address": "0x353089",
         "size": 28,
-        "sha256": "1406eaef3bba7e763f7a7a170a0428d98250a935d4bc454b48c4a3e49411a1c7"
+        "sha256": "1406eaef3bba7e763f7a7a170a0428d98250a935d4bc454b48c4a3e49411a1c7",
+        "init_array": "0x63ce58"
       },
       "tu": {
         "name": "FPSCamera.cpp",
@@ -154522,7 +154541,8 @@
       "static_initializer": {
         "address": "0x2c2291",
         "size": 68,
-        "sha256": "717d981abb6463ce2bf9039bfde1e33127450144c6636d3ebb2395583256c64e"
+        "sha256": "717d981abb6463ce2bf9039bfde1e33127450144c6636d3ebb2395583256c64e",
+        "init_array": "0x63cd08"
       },
       "jump_tables": {
         ".rodata": {
@@ -155032,7 +155052,8 @@
       "static_initializer": {
         "address": "0x2df9b5",
         "size": 68,
-        "sha256": "21b3d906005d5fc1b34bb452e537f8e8ddb95cc0519a32627cb186d9d7184de1"
+        "sha256": "21b3d906005d5fc1b34bb452e537f8e8ddb95cc0519a32627cb186d9d7184de1",
+        "init_array": "0x63cd7c"
       },
       "tu": {
         "name": "CStreamTexture.cpp",
@@ -155222,7 +155243,8 @@
       "static_initializer": {
         "address": "0x2c01a1",
         "size": 28,
-        "sha256": "8fd8c89dd535346edfdd3b5e78664d14cd6115ba36004a8e96f604dc3ac7c382"
+        "sha256": "8fd8c89dd535346edfdd3b5e78664d14cd6115ba36004a8e96f604dc3ac7c382",
+        "init_array": "0x63ccf8"
       },
       "jump_tables": {
         ".rodata._ZN14WeaponSelector9setWeaponEP6Weapon": {
@@ -155356,7 +155378,8 @@
       "static_initializer": {
         "address": "0x363125",
         "size": 28,
-        "sha256": "43c98e220cfde8816abb6d624d4b55e8b534f1d15f065ed02616a328ed432483"
+        "sha256": "43c98e220cfde8816abb6d624d4b55e8b534f1d15f065ed02616a328ed432483",
+        "init_array": "0x63ce80"
       },
       "tu": {
         "name": "AnimObject.cpp",
@@ -155391,7 +155414,8 @@
       "static_initializer": {
         "address": "0x2b4b8d",
         "size": 28,
-        "sha256": "dce10b3ef888c64fdaca6af0b6a7c7488fc9f643c3e70ba4aa765fd95c0dd83d"
+        "sha256": "dce10b3ef888c64fdaca6af0b6a7c7488fc9f643c3e70ba4aa765fd95c0dd83d",
+        "init_array": "0x63cc80"
       },
       "tu": {
         "name": "CCameraHud.cpp",
@@ -155648,7 +155672,8 @@
       "static_initializer": {
         "address": "0x2e1d19",
         "size": 28,
-        "sha256": "c59fecf9abb6ca37639621bae0380019f7d32f62f57b0367d2477abe89ba21d0"
+        "sha256": "c59fecf9abb6ca37639621bae0380019f7d32f62f57b0367d2477abe89ba21d0",
+        "init_array": "0x63cd84"
       },
       "tu": {
         "name": "Trail.cpp",
@@ -155794,7 +155819,8 @@
       "static_initializer": {
         "address": "0x2b95d5",
         "size": 68,
-        "sha256": "bb67892495267ddb596eed71443ca882413f56c4483ebae9a4dd9eb19b63fce6"
+        "sha256": "bb67892495267ddb596eed71443ca882413f56c4483ebae9a4dd9eb19b63fce6",
+        "init_array": "0x63cca8"
       },
       "tu": {
         "name": "CarBar.cpp",
@@ -155901,7 +155927,8 @@
       "static_initializer": {
         "address": "0x2e338d",
         "size": 28,
-        "sha256": "518a53496a9d8531c1700479d6398cdb4ea290d3c4763da938f5221819ff54f5"
+        "sha256": "518a53496a9d8531c1700479d6398cdb4ea290d3c4763da938f5221819ff54f5",
+        "init_array": "0x63cd90"
       },
       "tu": {
         "name": "DeliverySideMission.cpp",
@@ -156052,7 +156079,8 @@
       "static_initializer": {
         "address": "0x298ee5",
         "size": 28,
-        "sha256": "d5e577a0560db4c054226b37351a71f07d2189b9edf32dc893d60c57d928a4f8"
+        "sha256": "d5e577a0560db4c054226b37351a71f07d2189b9edf32dc893d60c57d928a4f8",
+        "init_array": "0x63cc14"
       },
       "tu": {
         "name": "GSBlockingTutorial.cpp",
@@ -156079,7 +156107,8 @@
       "static_initializer": {
         "address": "0x2818ad",
         "size": 28,
-        "sha256": "a50cc69a6ae8a8d2e9dcca4e204c54fe40f8e820b1b5e1e9f60f9a784e2b7e3e"
+        "sha256": "a50cc69a6ae8a8d2e9dcca4e204c54fe40f8e820b1b5e1e9f60f9a784e2b7e3e",
+        "init_array": "0x63cbf0"
       },
       "tu": {
         "name": "StreamReader.cpp",
@@ -156164,7 +156193,8 @@
       "static_initializer": {
         "address": "0x2e6485",
         "size": 68,
-        "sha256": "12a6572378f6237067c90cf83eb80f1d020c6791083e9758ecfc52d005c0dc67"
+        "sha256": "12a6572378f6237067c90cf83eb80f1d020c6791083e9758ecfc52d005c0dc67",
+        "init_array": "0x63cdb4"
       },
       "tu": {
         "name": "MissionConditionProtectNPC.cpp",
@@ -157636,7 +157666,8 @@
       "static_initializer": {
         "address": "0x306ee9",
         "size": 92,
-        "sha256": "8a71f7836f2aaeadc4839586ee5116fb76c7ca3f2c38f42b1a24c99e4864e138"
+        "sha256": "8a71f7836f2aaeadc4839586ee5116fb76c7ca3f2c38f42b1a24c99e4864e138",
+        "init_array": "0x63cdd4"
       },
       "jump_tables": {
         ".rodata": {
@@ -157967,7 +157998,8 @@
       "static_initializer": {
         "address": "0x363ef1",
         "size": 68,
-        "sha256": "879f935ca230a04955fb4d255b3d5ea7ef73c14c89296591f46f3f74ff4c1e40"
+        "sha256": "879f935ca230a04955fb4d255b3d5ea7ef73c14c89296591f46f3f74ff4c1e40",
+        "init_array": "0x63ce84"
       },
       "tu": {
         "name": "ASprite.cpp",
@@ -158201,7 +158233,8 @@
       "static_initializer": {
         "address": "0x353d41",
         "size": 68,
-        "sha256": "b59d7bc45f25e6b0e2c0654aba42415debc62e9ba8b6243f3bcdd044e5e36651"
+        "sha256": "b59d7bc45f25e6b0e2c0654aba42415debc62e9ba8b6243f3bcdd044e5e36651",
+        "init_array": "0x63ce60"
       },
       "tu": {
         "name": "VehicleCamera.cpp",
@@ -158354,7 +158387,8 @@
       "static_initializer": {
         "address": "0x36d571",
         "size": 28,
-        "sha256": "ada51ba7b4db296e2f0238c9e89660de3983877082ced890a260eb86a58781be"
+        "sha256": "ada51ba7b4db296e2f0238c9e89660de3983877082ced890a260eb86a58781be",
+        "init_array": "0x63cee4"
       },
       "tu": {
         "name": "CSound.cpp",
@@ -158397,7 +158431,8 @@
       "static_initializer": {
         "address": "0x2b7f75",
         "size": 28,
-        "sha256": "a5a073b8bbb8dd1a9ec8e4cff7c815e29e72a941f847910d24aa0a65923b6661"
+        "sha256": "a5a073b8bbb8dd1a9ec8e4cff7c815e29e72a941f847910d24aa0a65923b6661",
+        "init_array": "0x63cc90"
       },
       "tu": {
         "name": "CWalkingHud.cpp",
@@ -158535,7 +158570,8 @@
       "static_initializer": {
         "address": "0x2b9f71",
         "size": 28,
-        "sha256": "1663e1597e786edeed920ed00fd1b5619a73a35ebfa9b553eaf0d1ff3884be30"
+        "sha256": "1663e1597e786edeed920ed00fd1b5619a73a35ebfa9b553eaf0d1ff3884be30",
+        "init_array": "0x63ccb0"
       },
       "tu": {
         "name": "Gauge.cpp",
@@ -158569,7 +158605,8 @@
       "static_initializer": {
         "address": "0x2b82c5",
         "size": 28,
-        "sha256": "878e654e3d7dd9b2756b56a00e0bfe68a970acc03e6d08aea1d032faf90fe61e"
+        "sha256": "878e654e3d7dd9b2756b56a00e0bfe68a970acc03e6d08aea1d032faf90fe61e",
+        "init_array": "0x63cc94"
       },
       "tu": {
         "name": "SniperHud.cpp",
@@ -158865,7 +158902,8 @@
       "static_initializer": {
         "address": "0x30abf1",
         "size": 28,
-        "sha256": "09a8a59d0514751651647dab9089690f02d9f999488254fca2b48eac76cde14a"
+        "sha256": "09a8a59d0514751651647dab9089690f02d9f999488254fca2b48eac76cde14a",
+        "init_array": "0x63cdd8"
       },
       "tu": {
         "name": "BulletTraceManager.cpp",
@@ -158955,7 +158993,8 @@
       "static_initializer": {
         "address": "0x3682e9",
         "size": 28,
-        "sha256": "8ea9cd290857e0c44bb43775f2f40fa58b1d0b777a991f61aee4bdef68af1c51"
+        "sha256": "8ea9cd290857e0c44bb43775f2f40fa58b1d0b777a991f61aee4bdef68af1c51",
+        "init_array": "0x63ceb0"
       },
       "tu": {
         "name": "TouchScreenWin32.cpp",
@@ -159232,7 +159271,8 @@
       "static_initializer": {
         "address": "0x2993dd",
         "size": 68,
-        "sha256": "ff1ff59b7992b4ef7e2726ae5f4f86ed9568d2b4730b3cbe07a64e59640dd032"
+        "sha256": "ff1ff59b7992b4ef7e2726ae5f4f86ed9568d2b4730b3cbe07a64e59640dd032",
+        "init_array": "0x63cc20"
       },
       "tu": {
         "name": "GSCarRepairMenu.cpp",
@@ -159427,7 +159467,8 @@
       "static_initializer": {
         "address": "0x2e2e15",
         "size": 68,
-        "sha256": "4e72898566edace9b1458a431c42434c22c8f22411962ade15cee5c5edd212a5"
+        "sha256": "4e72898566edace9b1458a431c42434c22c8f22411962ade15cee5c5edd212a5",
+        "init_array": "0x63cd8c"
       },
       "tu": {
         "name": "AmbulanceSideMission.cpp",
@@ -159576,7 +159617,8 @@
       "static_initializer": {
         "address": "0x2b8efd",
         "size": 28,
-        "sha256": "28cde1088e40cd3d68d5a1c15c22bb97ab6c3d28314aabab9c5578b39f6f1d3b"
+        "sha256": "28cde1088e40cd3d68d5a1c15c22bb97ab6c3d28314aabab9c5578b39f6f1d3b",
+        "init_array": "0x63cc9c"
       },
       "tu": {
         "name": "AnimatedButton.cpp",
@@ -159784,7 +159826,8 @@
       "static_initializer": {
         "address": "0x29bbf1",
         "size": 68,
-        "sha256": "7d7a1c46cc64e11293ff4456a523842bd01e3a509edd7eb8f4d7ac678da045c0"
+        "sha256": "7d7a1c46cc64e11293ff4456a523842bd01e3a509edd7eb8f4d7ac678da045c0",
+        "init_array": "0x63cc4c"
       },
       "tu": {
         "name": "GSSideMissionMenu.cpp",
@@ -161560,7 +161603,8 @@
       "static_initializer": {
         "address": "0x35e285",
         "size": 28,
-        "sha256": "d1c3b121641d411889bd72a5639c11e75931d137a0e90291a6b08fbfbad50fb0"
+        "sha256": "d1c3b121641d411889bd72a5639c11e75931d137a0e90291a6b08fbfbad50fb0",
+        "init_array": "0x63ce70"
       },
       "tu": {
         "name": "MenuWidget.cpp",
@@ -161836,7 +161880,8 @@
       "static_initializer": {
         "address": "0x3506b1",
         "size": 28,
-        "sha256": "6cc2b80026c7294ded85f495a2bf815e16c5ca20d4043b4fa46484e2b3940201"
+        "sha256": "6cc2b80026c7294ded85f495a2bf815e16c5ca20d4043b4fa46484e2b3940201",
+        "init_array": "0x63ce48"
       },
       "jump_tables": {
         ".rodata._ZNK13CameraManager14isActiveCameraEi": {
@@ -162390,7 +162435,8 @@
       "static_initializer": {
         "address": "0x3201c9",
         "size": 104,
-        "sha256": "08533840d53279078c4d5be02a758c47c92b71d6bcf7dd122597b755e7a236bd"
+        "sha256": "08533840d53279078c4d5be02a758c47c92b71d6bcf7dd122597b755e7a236bd",
+        "init_array": "0x63cde8"
       },
       "tu": {
         "name": "DayTime.cpp",
@@ -162510,7 +162556,8 @@
       "static_initializer": {
         "address": "0x2b5429",
         "size": 68,
-        "sha256": "c9565812d8305b666dcf47dabac1440ec78fd6f86933c448a88dcbd1cee253e6"
+        "sha256": "c9565812d8305b666dcf47dabac1440ec78fd6f86933c448a88dcbd1cee253e6",
+        "init_array": "0x63cc88"
       },
       "tu": {
         "name": "CFlyingHud.cpp",
@@ -162669,7 +162716,8 @@
       "static_initializer": {
         "address": "0x2c32c9",
         "size": 28,
-        "sha256": "086042370285ac018b19d5e18fc98c44cb4655bdb79fc30c3910f0278d2c995d"
+        "sha256": "086042370285ac018b19d5e18fc98c44cb4655bdb79fc30c3910f0278d2c995d",
+        "init_array": "0x63cd10"
       },
       "jump_tables": {
         ".rodata._ZN20SniperControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
@@ -162875,7 +162923,8 @@
       "static_initializer": {
         "address": "0x2bcfb5",
         "size": 28,
-        "sha256": "cca7463906049006b4a16bd30d130240c37d073b6a65cc8f1c621e6ed7771490"
+        "sha256": "cca7463906049006b4a16bd30d130240c37d073b6a65cc8f1c621e6ed7771490",
+        "init_array": "0x63ccd0"
       },
       "tu": {
         "name": "RetroEffect.cpp",
@@ -163203,7 +163252,8 @@
       "static_initializer": {
         "address": "0x2cda69",
         "size": 116,
-        "sha256": "7d27062d5b41c2fe43b70a312a1ac87f3a55a561cccb7c4aa1ccfabc0a778145"
+        "sha256": "7d27062d5b41c2fe43b70a312a1ac87f3a55a561cccb7c4aa1ccfabc0a778145",
+        "init_array": "0x63cd50"
       },
       "jump_tables": {
         ".rodata": {
@@ -163308,7 +163358,8 @@
       "static_initializer": {
         "address": "0x2bf765",
         "size": 28,
-        "sha256": "771e846ba63c9092246499155e576b66a44a63ff0f393db97a57408526bd6f85"
+        "sha256": "771e846ba63c9092246499155e576b66a44a63ff0f393db97a57408526bd6f85",
+        "init_array": "0x63ccec"
       },
       "tu": {
         "name": "ToggleButton.cpp",
@@ -163416,7 +163467,8 @@
       "static_initializer": {
         "address": "0x34ffe9",
         "size": 28,
-        "sha256": "22ff64f1c2e493060837f41d48b24f062e3c7a9ed84fbc167e2634119a437d6f"
+        "sha256": "22ff64f1c2e493060837f41d48b24f062e3c7a9ed84fbc167e2634119a437d6f",
+        "init_array": "0x63ce44"
       },
       "tu": {
         "name": "Camera.cpp",
@@ -163500,7 +163552,8 @@
       "static_initializer": {
         "address": "0x29a111",
         "size": 28,
-        "sha256": "95882ef13d74ee5113a00bdef618c1cfc11bc0b29a9cedbe5ff91777183b62e1"
+        "sha256": "95882ef13d74ee5113a00bdef618c1cfc11bc0b29a9cedbe5ff91777183b62e1",
+        "init_array": "0x63cc2c"
       },
       "tu": {
         "name": "GSGameloftLogo.cpp",
@@ -163702,7 +163755,8 @@
       "static_initializer": {
         "address": "0x2e67f9",
         "size": 68,
-        "sha256": "05b80ca86fdb0bb383189644857e463dd73f18cbd7b7e206e0a59c256ee9c0bd"
+        "sha256": "05b80ca86fdb0bb383189644857e463dd73f18cbd7b7e206e0a59c256ee9c0bd",
+        "init_array": "0x63cdc0"
       },
       "tu": {
         "name": "MissionConditionStayBetween.cpp",
@@ -164508,7 +164562,8 @@
       "static_initializer": {
         "address": "0x343f39",
         "size": 352,
-        "sha256": "5ad7251b2e589a570bacb00fece7de1ccd325e7047bb605d8dade731c53d78d5"
+        "sha256": "5ad7251b2e589a570bacb00fece7de1ccd325e7047bb605d8dade731c53d78d5",
+        "init_array": "0x63ce3c"
       },
       "tu": {
         "name": "Moto.cpp",
@@ -164685,7 +164740,8 @@
       "static_initializer": {
         "address": "0x36bb2d",
         "size": 28,
-        "sha256": "c5ddc3a00b94cd7b617b7214a8fa7f161f4f906ca264fab3e018e1cb5e621cfb"
+        "sha256": "c5ddc3a00b94cd7b617b7214a8fa7f161f4f906ca264fab3e018e1cb5e621cfb",
+        "init_array": "0x63cee0"
       },
       "jump_tables": {
         ".rodata._ZNK19CharacterSFXManager12getRandomSFXEiiRi": {
@@ -164979,7 +165035,8 @@
       "static_initializer": {
         "address": "0x2bd545",
         "size": 68,
-        "sha256": "f86f8d744954a6ddbc2341eace75c554f27b7adeaa0aa6fcb25f8086e8ad1064"
+        "sha256": "f86f8d744954a6ddbc2341eace75c554f27b7adeaa0aa6fcb25f8086e8ad1064",
+        "init_array": "0x63ccd4"
       },
       "tu": {
         "name": "Screen.cpp",
@@ -165106,7 +165163,8 @@
       "static_initializer": {
         "address": "0x2819fd",
         "size": 28,
-        "sha256": "aa413c821ae02405508437ec541ca43864304a7a9fac82f17034372673468a59"
+        "sha256": "aa413c821ae02405508437ec541ca43864304a7a9fac82f17034372673468a59",
+        "init_array": "0x63cbf8"
       },
       "tu": {
         "name": "FileManager.cpp",
@@ -165470,7 +165528,8 @@
       "static_initializer": {
         "address": "0x2e4d95",
         "sha256": "956b8967e55e16ac87fa57701b174a3a0897a37bcdaf0ef8d6659ab44c949517",
-        "size": 28
+        "size": 28,
+        "init_array": "0x63cda0"
       },
       "jump_tables": {
         ".rodata": {
@@ -165748,7 +165807,8 @@
       "static_initializer": {
         "address": "0x2c2c0d",
         "size": 28,
-        "sha256": "87bd44051ce8d491c6ec77a471f43ac14b9039f6905e4ee0029ded5a880307d4"
+        "sha256": "87bd44051ce8d491c6ec77a471f43ac14b9039f6905e4ee0029ded5a880307d4",
+        "init_array": "0x63cd0c"
       },
       "jump_tables": {
         ".rodata._ZN20OnFootControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
@@ -165861,7 +165921,8 @@
       "static_initializer": {
         "address": "0x2becd9",
         "size": 28,
-        "sha256": "31d5c7cabd78e37ba41c9020ff26f260d98e95a59b54cdef2e07a04105ddf94e"
+        "sha256": "31d5c7cabd78e37ba41c9020ff26f260d98e95a59b54cdef2e07a04105ddf94e",
+        "init_array": "0x63cce0"
       },
       "tu": {
         "name": "SwipeButton.cpp",
@@ -165956,7 +166017,8 @@
       "static_initializer": {
         "address": "0x2a259d",
         "size": 28,
-        "sha256": "6a15e986cc2963063b36aa9cb7c796784177eb777cee32040e0f998d01b02b71"
+        "sha256": "6a15e986cc2963063b36aa9cb7c796784177eb777cee32040e0f998d01b02b71",
+        "init_array": "0x63cc6c"
       },
       "tu": {
         "name": "MeshCollision.cpp",
@@ -166157,7 +166219,8 @@
       "static_initializer": {
         "address": "0x2e6bf1",
         "size": 68,
-        "sha256": "aa81d8a9b5c66fc9e7f81f575bc6acca5b10b26c544c2fec61328756e8817cd1"
+        "sha256": "aa81d8a9b5c66fc9e7f81f575bc6acca5b10b26c544c2fec61328756e8817cd1",
+        "init_array": "0x63cdc4"
       },
       "tu": {
         "name": "MissionConditionStayWithin.cpp",
@@ -166285,7 +166348,8 @@
       "static_initializer": {
         "address": "0x2db5e5",
         "size": 28,
-        "sha256": "b35e15da0154f38e2600be10371ca92ee71d01b7fdd5112692ac81787a96c959"
+        "sha256": "b35e15da0154f38e2600be10371ca92ee71d01b7fdd5112692ac81787a96c959",
+        "init_array": "0x63cd6c"
       },
       "tu": {
         "name": "CustomBillboardSceneNode.cpp",
@@ -166833,7 +166897,8 @@
       "static_initializer": {
         "address": "0x2c56a5",
         "size": 68,
-        "sha256": "1e9de919f9803eead91d3576b2b56d2433a31c1f3f32d0590068cfa75e54636f"
+        "sha256": "1e9de919f9803eead91d3576b2b56d2433a31c1f3f32d0590068cfa75e54636f",
+        "init_array": "0x63cd24"
       },
       "jump_tables": {
         ".rodata": {
@@ -167184,7 +167249,8 @@
       "static_initializer": {
         "address": "0x2c1789",
         "size": 68,
-        "sha256": "78b8c01f32050f72cf02bc33bb3070c649fae38b0d6f33297c073e56857ab848"
+        "sha256": "78b8c01f32050f72cf02bc33bb3070c649fae38b0d6f33297c073e56857ab848",
+        "init_array": "0x63cd04"
       },
       "jump_tables": {
         ".rodata": {
@@ -167495,7 +167561,8 @@
       "static_initializer": {
         "address": "0x2c80ed",
         "size": 88,
-        "sha256": "91a91e6f5a883cec46849f3d82788325dfd825ca6f48e6b32555026d97df6106"
+        "sha256": "91a91e6f5a883cec46849f3d82788325dfd825ca6f48e6b32555026d97df6106",
+        "init_array": "0x63cd28"
       },
       "tu": {
         "name": "WeaponManager.cpp",
@@ -167862,7 +167929,8 @@
       "static_initializer": {
         "address": "0x2cddb5",
         "size": 68,
-        "sha256": "4ee1360d27e0efbc73465eb7890ba985b6e8dda57e1f0bfb58f32461d23611e5"
+        "sha256": "4ee1360d27e0efbc73465eb7890ba985b6e8dda57e1f0bfb58f32461d23611e5",
+        "init_array": "0x63cd54"
       },
       "tu": {
         "name": "StoryManager.cpp",
@@ -168098,7 +168166,8 @@
       "static_initializer": {
         "address": "0x2d6885",
         "size": 80,
-        "sha256": "07daa99040a65d53904474cbc929dc16687b71957ae1b194dc80e90e1488c37f"
+        "sha256": "07daa99040a65d53904474cbc929dc16687b71957ae1b194dc80e90e1488c37f",
+        "init_array": "0x63cd60"
       },
       "tu": {
         "name": "CCustomIrrFactory.cpp",
@@ -168240,7 +168309,8 @@
       "static_initializer": {
         "address": "0x2c8e21",
         "size": 132,
-        "sha256": "8966408a1199f64c20b1119a6fe2767417c87d1646ae1a79e41170d47be60d54"
+        "sha256": "8966408a1199f64c20b1119a6fe2767417c87d1646ae1a79e41170d47be60d54",
+        "init_array": "0x63cd30"
       },
       "tu": {
         "name": "Behavior.cpp",
@@ -168386,7 +168456,8 @@
       "static_initializer": {
         "address": "0x368671",
         "size": 28,
-        "sha256": "bc5d87065e03d2530d3fe8b21dc0ec3064fb68546d9242f1dcb87d48ad1c039c"
+        "sha256": "bc5d87065e03d2530d3fe8b21dc0ec3064fb68546d9242f1dcb87d48ad1c039c",
+        "init_array": "0x63ceb8"
       },
       "tu": {
         "name": "AccelerometerBase.cpp",
@@ -168470,7 +168541,8 @@
       "static_initializer": {
         "address": "0x28e259",
         "size": 28,
-        "sha256": "6bdcff6bd0a479f8669c2b540ffef080ff8275f8f740aed9e62d684426a4a977"
+        "sha256": "6bdcff6bd0a479f8669c2b540ffef080ff8275f8f740aed9e62d684426a4a977",
+        "init_array": "0x63cc08"
       },
       "tu": {
         "name": "StateMachine.cpp",
@@ -168876,7 +168948,8 @@
       "static_initializer": {
         "address": "0x2bf94d",
         "size": 28,
-        "sha256": "ab8e9248a4bf2036753e767c04427db510da07f3375de17beb3885cf5931f3b6"
+        "sha256": "ab8e9248a4bf2036753e767c04427db510da07f3375de17beb3885cf5931f3b6",
+        "init_array": "0x63ccf0"
       },
       "tu": {
         "name": "VirtualButton.cpp",
@@ -169032,7 +169105,8 @@
       "static_initializer": {
         "address": "0x2e6065",
         "size": 68,
-        "sha256": "ef7d17fdd00092d80d639d7f4aa33d4255d83e095c68469ddd2d2965ee751362"
+        "sha256": "ef7d17fdd00092d80d639d7f4aa33d4255d83e095c68469ddd2d2965ee751362",
+        "init_array": "0x63cdac"
       },
       "tu": {
         "name": "MissionConditionPhotographQuickly.cpp",
@@ -169157,7 +169231,8 @@
       "static_initializer": {
         "address": "0x29c561",
         "size": 28,
-        "sha256": "9a83d9b1bdea87a00e615cb486e08b0a97fa2b05eb7daee7f9f6c42bf85bf97e"
+        "sha256": "9a83d9b1bdea87a00e615cb486e08b0a97fa2b05eb7daee7f9f6c42bf85bf97e",
+        "init_array": "0x63cc58"
       },
       "tu": {
         "name": "GSWeaponShopMenu.cpp",
@@ -169209,7 +169284,8 @@
       "static_initializer": {
         "address": "0x368509",
         "size": 28,
-        "sha256": "5686b9a92f37a02a9a8b14ab60a9969009d69bc6a4ab4e93e3cbcb68380bf0c5"
+        "sha256": "5686b9a92f37a02a9a8b14ab60a9969009d69bc6a4ab4e93e3cbcb68380bf0c5",
+        "init_array": "0x63ceb4"
       },
       "tu": {
         "name": "AccelerometerAndroid.cpp",
@@ -169296,7 +169372,8 @@
       "static_initializer": {
         "address": "0x2b450d",
         "size": 28,
-        "sha256": "b441bb2118d46dbf79a950de98905d541f46297cdba2da7254a32c92af5831b1"
+        "sha256": "b441bb2118d46dbf79a950de98905d541f46297cdba2da7254a32c92af5831b1",
+        "init_array": "0x63cc78"
       },
       "tu": {
         "name": "World.cpp",
@@ -169572,7 +169649,8 @@
       "static_initializer": {
         "address": "0x2e4295",
         "size": 68,
-        "sha256": "d85083c761a003f46e65fc23d798b7b90cded00151f6d4dd6533c902bc5563f4"
+        "sha256": "d85083c761a003f46e65fc23d798b7b90cded00151f6d4dd6533c902bc5563f4",
+        "init_array": "0x63cd98"
       },
       "jump_tables": {
         ".rodata": {
@@ -169631,7 +169709,8 @@
       "static_initializer": {
         "address": "0x28df9d",
         "size": 28,
-        "sha256": "75cad4129a3ab2085fdd00c5fcf962d99c50f3da9ce8f46acca7f49b6871c683"
+        "sha256": "75cad4129a3ab2085fdd00c5fcf962d99c50f3da9ce8f46acca7f49b6871c683",
+        "init_array": "0x63cc04"
       },
       "tu": {
         "name": "Logs.cpp",
@@ -170651,7 +170730,8 @@
       "static_initializer": {
         "address": "0x2a5a55",
         "size": 156,
-        "sha256": "0b0e903518b8191f490828b0a864f12d3d6c8a90c037d6f8f209b858b1751d93"
+        "sha256": "0b0e903518b8191f490828b0a864f12d3d6c8a90c037d6f8f209b858b1751d93",
+        "init_array": "0x63cc70"
       },
       "tu": {
         "name": "PhysicAttributes.cpp",
@@ -170817,7 +170897,8 @@
       "static_initializer": {
         "address": "0x367979",
         "size": 28,
-        "sha256": "889b4e8623c513c7cfb4e29c4787ae238b535025f9235e4333efde1e2248eeb0"
+        "sha256": "889b4e8623c513c7cfb4e29c4787ae238b535025f9235e4333efde1e2248eeb0",
+        "init_array": "0x63cea4"
       },
       "tu": {
         "name": "TouchScreenBase.cpp",
@@ -171090,7 +171171,8 @@
       "static_initializer": {
         "address": "0x2c4e59",
         "size": 28,
-        "sha256": "1d53e5754b2d2c83921f9842a3a0ab2b981b9dd508961d2c8de22743891f1dc3"
+        "sha256": "1d53e5754b2d2c83921f9842a3a0ab2b981b9dd508961d2c8de22743891f1dc3",
+        "init_array": "0x63cd20"
       },
       "tu": {
         "name": "Rocket.cpp",
@@ -171456,7 +171538,8 @@
       "static_initializer": {
         "address": "0x2e373d",
         "size": 68,
-        "sha256": "c55da75bf28cb3c0f416403ff9b38fb67242174dce2deb62898c3263aa5ce934"
+        "sha256": "c55da75bf28cb3c0f416403ff9b38fb67242174dce2deb62898c3263aa5ce934",
+        "init_array": "0x63cd94"
       },
       "jump_tables": {
         ".rodata": {
@@ -171873,7 +171956,8 @@
       "static_initializer": {
         "address": "0x365e8d",
         "size": 28,
-        "sha256": "ad4ccfb07f1a787128726fd13121201820a7b976000a59cec36400b7b1b43cf6"
+        "sha256": "ad4ccfb07f1a787128726fd13121201820a7b976000a59cec36400b7b1b43cf6",
+        "init_array": "0x63ce8c"
       },
       "jump_tables": {
         ".rodata": {
@@ -171972,7 +172056,8 @@
       "static_initializer": {
         "address": "0x369855",
         "size": 28,
-        "sha256": "eb41fcbe7bf27a7f828d22ac6e48ba32c6bcc7df67d7ec5677578cde9fc1d6ed"
+        "sha256": "eb41fcbe7bf27a7f828d22ac6e48ba32c6bcc7df67d7ec5677578cde9fc1d6ed",
+        "init_array": "0x63cecc"
       },
       "tu": {
         "name": "DataStream.cpp",
@@ -172050,7 +172135,8 @@
       "static_initializer": {
         "address": "0x2ca859",
         "size": 28,
-        "sha256": "5a8b25ecf38294679cc343f146c0ea27c20a91c6f9a87a69d27d1603bdd86c5c"
+        "sha256": "5a8b25ecf38294679cc343f146c0ea27c20a91c6f9a87a69d27d1603bdd86c5c",
+        "init_array": "0x63cd44"
       },
       "tu": {
         "name": "Persistence.cpp",
@@ -172642,7 +172728,8 @@
       "static_initializer": {
         "address": "0x2cbe89",
         "size": 220,
-        "sha256": "661f280d298d828074054f4f23f13044327fbdf6dfcc6df5f29891ffd6e03b1a"
+        "sha256": "661f280d298d828074054f4f23f13044327fbdf6dfcc6df5f29891ffd6e03b1a",
+        "init_array": "0x63cd4c"
       },
       "tu": {
         "name": "SaveGame.cpp",
@@ -173074,7 +173161,8 @@
       "static_initializer": {
         "address": "0x3699d5",
         "size": 28,
-        "sha256": "3629c5cc7aacc28b47953a1c240104fab832bbb92802858b60ac20791cd24708"
+        "sha256": "3629c5cc7aacc28b47953a1c240104fab832bbb92802858b60ac20791cd24708",
+        "init_array": "0x63ced0"
       },
       "tu": {
         "name": "FileStream.cpp",
@@ -173223,7 +173311,8 @@
       "static_initializer": {
         "address": "0x353a11",
         "size": 68,
-        "sha256": "d0ef142645d7f70779c919e7818d88397179df542636e8d6706f78bbcfc837ae"
+        "sha256": "d0ef142645d7f70779c919e7818d88397179df542636e8d6706f78bbcfc837ae",
+        "init_array": "0x63ce5c"
       },
       "tu": {
         "name": "SceneCamera.cpp",
@@ -173493,7 +173582,8 @@
       "static_initializer": {
         "address": "0x2c35d5",
         "size": 68,
-        "sha256": "36d62403a70f0b2e850d6fe164fadec6ae421747cb5e0cf990eaef7502594a27"
+        "sha256": "36d62403a70f0b2e850d6fe164fadec6ae421747cb5e0cf990eaef7502594a27",
+        "init_array": "0x63cd14"
       },
       "tu": {
         "name": "Explosion.cpp",
@@ -173579,7 +173669,8 @@
       "static_initializer": {
         "address": "0x29ba35",
         "size": 28,
-        "sha256": "2d95500b377e6e10c3f3c3e6d0d0c837a8435d9ded791d02d88adb7cbe43167d"
+        "sha256": "2d95500b377e6e10c3f3c3e6d0d0c837a8435d9ded791d02d88adb7cbe43167d",
+        "init_array": "0x63cc48"
       },
       "tu": {
         "name": "GSMoviePlayer.cpp",
@@ -173673,7 +173764,8 @@
       "static_initializer": {
         "address": "0x29c451",
         "size": 28,
-        "sha256": "818185bd8dd5453737c58f18d062f3f0e71e91bc61f600dd9fdfcca2d3ff96dd"
+        "sha256": "818185bd8dd5453737c58f18d062f3f0e71e91bc61f600dd9fdfcca2d3ff96dd",
+        "init_array": "0x63cc54"
       },
       "tu": {
         "name": "GSUpsell.cpp",
@@ -173703,7 +173795,8 @@
       "static_initializer": {
         "address": "0x372bbd",
         "size": 28,
-        "sha256": "179ff11c9ae3542e037c4c362055f3452758f26658a38a861d6b447a7c5c9a32"
+        "sha256": "179ff11c9ae3542e037c4c362055f3452758f26658a38a861d6b447a7c5c9a32",
+        "init_array": "0x63cef8"
       },
       "tu": {
         "name": "DebugProfile.cpp",
@@ -173860,7 +173953,8 @@
       "static_initializer": {
         "address": "0x2e5c55",
         "size": 68,
-        "sha256": "41c829b5cc33ec180ac8491e884b249204fe65c5c863ba148a0823716ab48e2f"
+        "sha256": "41c829b5cc33ec180ac8491e884b249204fe65c5c863ba148a0823716ab48e2f",
+        "init_array": "0x63cda8"
       },
       "tu": {
         "name": "MissionConditionDriveWell.cpp",
@@ -173981,7 +174075,8 @@
       "static_initializer": {
         "address": "0x2d667d",
         "size": 28,
-        "sha256": "d587a84c5f7889c00c51be71fcc98543870d7430846cb0a668bd816f1066df0c"
+        "sha256": "d587a84c5f7889c00c51be71fcc98543870d7430846cb0a668bd816f1066df0c",
+        "init_array": "0x63cd5c"
       },
       "tu": {
         "name": "CCustomFileSystem.cpp",
@@ -174062,7 +174157,8 @@
       "static_initializer": {
         "address": "0x29d6a1",
         "size": 28,
-        "sha256": "654194ef06ea924416dde2079dc5ebf90bfb431c279c261b301e00887c3008e6"
+        "sha256": "654194ef06ea924416dde2079dc5ebf90bfb431c279c261b301e00887c3008e6",
+        "init_array": "0x63cc60"
       },
       "tu": {
         "name": "GameObjectList.cpp",
@@ -174306,7 +174402,8 @@
       "static_initializer": {
         "address": "0x2e7119",
         "size": 68,
-        "sha256": "c7cf3e2702e113a872eae9a7909c6787ae504c967e1f0dad1f01b76afdd2a54e"
+        "sha256": "c7cf3e2702e113a872eae9a7909c6787ae504c967e1f0dad1f01b76afdd2a54e",
+        "init_array": "0x63cdc8"
       },
       "tu": {
         "name": "Race.cpp",
@@ -174531,7 +174628,8 @@
       "static_initializer": {
         "address": "0x2816d1",
         "size": 84,
-        "sha256": "9d263132348f668d486cb81a0efd6f84fd5a1aeaec954278cb16b990cc9c6b73"
+        "sha256": "9d263132348f668d486cb81a0efd6f84fd5a1aeaec954278cb16b990cc9c6b73",
+        "init_array": "0x63cbe8"
       },
       "tu": {
         "name": "memory.cpp",
@@ -174623,7 +174721,8 @@
       "static_initializer": {
         "address": "0x2bf05d",
         "size": 28,
-        "sha256": "28d6b07f2fc8aa51dccbc007ebc2c61ce6224fe8966c736fdd4759ae7e58326e"
+        "sha256": "28d6b07f2fc8aa51dccbc007ebc2c61ce6224fe8966c736fdd4759ae7e58326e",
+        "init_array": "0x63cce4"
       },
       "tu": {
         "name": "TargetMarker.cpp",
@@ -174886,7 +174985,8 @@
       "static_initializer": {
         "address": "0x357b4d",
         "size": 68,
-        "sha256": "5d51eb3846be2707e5fd2f15c437053195ca8de7064dbf9c193225989a16882c"
+        "sha256": "5d51eb3846be2707e5fd2f15c437053195ca8de7064dbf9c193225989a16882c",
+        "init_array": "0x63ce68"
       },
       "tu": {
         "name": "MenuManager_Map.cpp",
@@ -175738,7 +175838,8 @@
       "static_initializer": {
         "address": "0x3b0ba1",
         "size": 28,
-        "sha256": "292ccf7fb63d729ac0b1e9c57a880a63090cec25419b7b1787e838ddb3de4278"
+        "sha256": "292ccf7fb63d729ac0b1e9c57a880a63090cec25419b7b1787e838ddb3de4278",
+        "init_array": "0x63cf28"
       },
       "jump_tables": {
         ".rodata._ZN8RenderFX9SendEventERNS_5EventE": {
@@ -175778,7 +175879,8 @@
       "static_initializer": {
         "address": "0x365685",
         "size": 28,
-        "sha256": "d5927492a185be3297b0303e78c51eefbe0ec3b2900f3dad68463929982e6660"
+        "sha256": "d5927492a185be3297b0303e78c51eefbe0ec3b2900f3dad68463929982e6660",
+        "init_array": "0x63ce88"
       },
       "tu": {
         "name": "ASpriteData.cpp",
@@ -176453,7 +176555,8 @@
       "static_initializer": {
         "address": "0x3236bd",
         "size": 68,
-        "sha256": "d1ec236f8f6fec416a5651e63e06255733ac06beddf7fdd2033e8460b91f3e50"
+        "sha256": "d1ec236f8f6fec416a5651e63e06255733ac06beddf7fdd2033e8460b91f3e50",
+        "init_array": "0x63cdfc"
       },
       "tu": {
         "name": "Metro.cpp",
@@ -176577,7 +176680,8 @@
       "static_initializer": {
         "address": "0x2c120d",
         "size": 68,
-        "sha256": "2cdd9d309c7bfd438dc51fcec986017da220d8e268ed444836ccee76e0def5ce"
+        "sha256": "2cdd9d309c7bfd438dc51fcec986017da220d8e268ed444836ccee76e0def5ce",
+        "init_array": "0x63cd00"
       },
       "jump_tables": {
         ".rodata": {
@@ -176923,7 +177027,8 @@
       "static_initializer": {
         "address": "0x320da1",
         "size": 80,
-        "sha256": "74aeb1291bc53b85724b68f11a9f4c7154352ceda92e570f2289c02d8c636c65"
+        "sha256": "74aeb1291bc53b85724b68f11a9f4c7154352ceda92e570f2289c02d8c636c65",
+        "init_array": "0x63cdec"
       },
       "tu": {
         "name": "EnvZone.cpp",
@@ -177191,7 +177296,8 @@
       "static_initializer": {
         "address": "0x2c3c21",
         "size": 28,
-        "sha256": "6c50c5ec1d6109046c143d382c957034ff6f277dcb29a26e61179de00be2d146"
+        "sha256": "6c50c5ec1d6109046c143d382c957034ff6f277dcb29a26e61179de00be2d146",
+        "init_array": "0x63cd18"
       },
       "tu": {
         "name": "Grenade.cpp",
@@ -177461,7 +177567,8 @@
       "static_initializer": {
         "address": "0x2c9f29",
         "size": 68,
-        "sha256": "158396ff31031f8884007036d53df94444c8e7a05c37c1a4fddde91b56e719d2"
+        "sha256": "158396ff31031f8884007036d53df94444c8e7a05c37c1a4fddde91b56e719d2",
+        "init_array": "0x63cd40"
       },
       "tu": {
         "name": "WantedLevelManager.cpp",
@@ -177572,7 +177679,8 @@
       "static_initializer": {
         "address": "0x368029",
         "size": 28,
-        "sha256": "d583e464c729181ac484c2d150879162a695379e6283928aebb21419af479f92"
+        "sha256": "d583e464c729181ac484c2d150879162a695379e6283928aebb21419af479f92",
+        "init_array": "0x63ceac"
       },
       "tu": {
         "name": "TouchScreenIPhone.cpp",
@@ -177770,7 +177878,8 @@
       "static_initializer": {
         "address": "0x326ee9",
         "size": 28,
-        "sha256": "03a6f7dbcf91e15d2cab7dd26b5aa394af98c97060d11b6899134e6a1ecbd8ef"
+        "sha256": "03a6f7dbcf91e15d2cab7dd26b5aa394af98c97060d11b6899134e6a1ecbd8ef",
+        "init_array": "0x63ce04"
       },
       "tu": {
         "name": "Path.cpp",
@@ -177952,7 +178061,8 @@
       "static_initializer": {
         "address": "0x299051",
         "size": 28,
-        "sha256": "a2a76659c708c5300a41d0b668556a4e912a6f272873612334afe41f5a948ac1"
+        "sha256": "a2a76659c708c5300a41d0b668556a4e912a6f272873612334afe41f5a948ac1",
+        "init_array": "0x63cc18"
       },
       "tu": {
         "name": "GSBustedMenu.cpp",
@@ -178151,7 +178261,8 @@
       "static_initializer": {
         "address": "0x3709e9",
         "size": 44,
-        "sha256": "e70167973314ceb7f7a25f0d3b60c19fa1a3e70c58efe063c69f2cef19d18316"
+        "sha256": "e70167973314ceb7f7a25f0d3b60c19fa1a3e70c58efe063c69f2cef19d18316",
+        "init_array": "0x63cef0"
       },
       "tu": {
         "name": "EventManager.cpp",
@@ -178271,7 +178382,8 @@
       "static_initializer": {
         "address": "0x2b9451",
         "size": 28,
-        "sha256": "f98f8e6962cdff7842cbda148aa750d0b10d120a5f4a9086bf3f9c190e848898"
+        "sha256": "f98f8e6962cdff7842cbda148aa750d0b10d120a5f4a9086bf3f9c190e848898",
+        "init_array": "0x63cca4"
       },
       "tu": {
         "name": "Background.cpp",
@@ -178320,7 +178432,8 @@
       "static_initializer": {
         "address": "0x36a16d",
         "size": 28,
-        "sha256": "c7b1d47f4cece10bd25b02f2c20556278fb184054a3e67720b36eff8aa71fa33"
+        "sha256": "c7b1d47f4cece10bd25b02f2c20556278fb184054a3e67720b36eff8aa71fa33",
+        "init_array": "0x63ced8"
       },
       "tu": {
         "name": "Stream.cpp",
@@ -178433,7 +178546,8 @@
       "static_initializer": {
         "address": "0x2e64dd",
         "size": 68,
-        "sha256": "04e5ad1d527fd9a24dfd94b5402fea7611dcc3f5a3cb242f845a867eb8cbbd37"
+        "sha256": "04e5ad1d527fd9a24dfd94b5402fea7611dcc3f5a3cb242f845a867eb8cbbd37",
+        "init_array": "0x63cdb8"
       },
       "tu": {
         "name": "MissionConditionSetUsUpTheBomb.cpp",
@@ -178466,7 +178580,8 @@
       "static_initializer": {
         "address": "0x362fa1",
         "size": 28,
-        "sha256": "c1c80e96c3299b9d24fffd4c03777c5999bf0a25b9443134f149cbb230819f65"
+        "sha256": "c1c80e96c3299b9d24fffd4c03777c5999bf0a25b9443134f149cbb230819f65",
+        "init_array": "0x63ce74"
       },
       "tu": {
         "name": "Android.cpp",
@@ -179008,7 +179123,8 @@
       "static_initializer": {
         "address": "0x29d935",
         "size": 72,
-        "sha256": "eb7c823c86ea952a7a961c141e30d83ea05667c5cf4016c6fa3636ca89a55439"
+        "sha256": "eb7c823c86ea952a7a961c141e30d83ea05667c5cf4016c6fa3636ca89a55439",
+        "init_array": "0x63cc64"
       },
       "tu": {
         "name": "GameObjectManager.cpp",
@@ -179162,7 +179278,8 @@
       "static_initializer": {
         "address": "0x351ed9",
         "size": 68,
-        "sha256": "0a8d0fbd35bd65df037df2ed915f93b99b0f6f9cf89d1da9f5b89d3853837dc1"
+        "sha256": "0a8d0fbd35bd65df037df2ed915f93b99b0f6f9cf89d1da9f5b89d3853837dc1",
+        "init_array": "0x63ce50"
       },
       "tu": {
         "name": "FlyingCamera.cpp",
@@ -179426,7 +179543,8 @@
       "static_initializer": {
         "address": "0x29a565",
         "size": 28,
-        "sha256": "3677127af10ef52b0f6f9b43f25bd036ec43f86c66af6b614fe3b65b2ff6172a"
+        "sha256": "3677127af10ef52b0f6f9b43f25bd036ec43f86c66af6b614fe3b65b2ff6172a",
+        "init_array": "0x63cc34"
       },
       "tu": {
         "name": "GSInGameMenu.cpp",
@@ -179537,7 +179655,8 @@
       "static_initializer": {
         "address": "0x366d05",
         "size": 28,
-        "sha256": "e206e3e08cb352bd6ac30ceca1141a32601035d8b44db42dd810a743fa9670e2"
+        "sha256": "e206e3e08cb352bd6ac30ceca1141a32601035d8b44db42dd810a743fa9670e2",
+        "init_array": "0x63cea0"
       },
       "tu": {
         "name": "TouchScreenAndroid.cpp",
@@ -179704,7 +179823,8 @@
       "static_initializer": {
         "address": "0x2bac5d",
         "size": 28,
-        "sha256": "44b36485486e46f4e7931a424408b3f1f6c8eadc53abe4de6814209621ed7fad"
+        "sha256": "44b36485486e46f4e7931a424408b3f1f6c8eadc53abe4de6814209621ed7fad",
+        "init_array": "0x63ccc0"
       },
       "tu": {
         "name": "Map.cpp",
@@ -179819,7 +179939,8 @@
       "static_initializer": {
         "address": "0x2bcd3d",
         "size": 28,
-        "sha256": "4e89e3c5aa0eee9439ee2b531bc55717ce1f7566c0116214541ab3a76b5a39a3"
+        "sha256": "4e89e3c5aa0eee9439ee2b531bc55717ce1f7566c0116214541ab3a76b5a39a3",
+        "init_array": "0x63cccc"
       },
       "tu": {
         "name": "Radio.cpp",
@@ -179906,7 +180027,8 @@
       "static_initializer": {
         "address": "0x32fb75",
         "size": 28,
-        "sha256": "8dff95194d5afeb5b9c0655c201025186e305f00b4354ee69945aa0250000cdd"
+        "sha256": "8dff95194d5afeb5b9c0655c201025186e305f00b4354ee69945aa0250000cdd",
+        "init_array": "0x63ce1c"
       },
       "tu": {
         "name": "Transformation.cpp",
@@ -179980,7 +180102,8 @@
       "static_initializer": {
         "address": "0x2ba2b1",
         "size": 28,
-        "sha256": "174d5aa3def23d410567c9ff26a52638c6b4b02e745c13f24f4dfbb91879381e"
+        "sha256": "174d5aa3def23d410567c9ff26a52638c6b4b02e745c13f24f4dfbb91879381e",
+        "init_array": "0x63ccb4"
       },
       "tu": {
         "name": "HealthBar.cpp",
@@ -180192,7 +180315,8 @@
       "static_initializer": {
         "address": "0x2e7c35",
         "size": 68,
-        "sha256": "ef179ad820396c9d2f5dd3180839979f0489ae2ca34a39945940f0c00c4eacdd"
+        "sha256": "ef179ad820396c9d2f5dd3180839979f0489ae2ca34a39945940f0c00c4eacdd",
+        "init_array": "0x63cdcc"
       },
       "tu": {
         "name": "Script.cpp",
@@ -180311,7 +180435,8 @@
       "static_initializer": {
         "address": "0x299299",
         "size": 28,
-        "sha256": "acd72fb0a9ee60b6fa7e2d1a9b02f9d807b9c79df6395b94fc93ac810d97b91d"
+        "sha256": "acd72fb0a9ee60b6fa7e2d1a9b02f9d807b9c79df6395b94fc93ac810d97b91d",
+        "init_array": "0x63cc1c"
       },
       "tu": {
         "name": "GSCarRentalMenu.cpp",
@@ -180456,7 +180581,8 @@
       "static_initializer": {
         "address": "0x29aa05",
         "size": 28,
-        "sha256": "8caea099a428f3d112f00e98ddfeced4df0ccaee13b13a891a5bd91e6fac454b"
+        "sha256": "8caea099a428f3d112f00e98ddfeced4df0ccaee13b13a891a5bd91e6fac454b",
+        "init_array": "0x63cc38"
       },
       "jump_tables": {
         ".rodata._ZN18GSInterruptLoading4drawEPK12StateMachine": {
@@ -181810,7 +181936,8 @@
       "static_initializer": {
         "address": "0x32771d",
         "size": 68,
-        "sha256": "5d110c04a2a89711a954eb971c3d35c311c94add3827b692da14bbd05c92c00d"
+        "sha256": "5d110c04a2a89711a954eb971c3d35c311c94add3827b692da14bbd05c92c00d",
+        "init_array": "0x63ce08"
       },
       "tu": {
         "name": "Player.cpp",
@@ -182344,7 +182471,8 @@
       "static_initializer": {
         "address": "0x29f865",
         "size": 68,
-        "sha256": "21510211ebf1e7d7a69dba7d29f34aa5f55f54d6d0435aefa2a864809bd15fbd"
+        "sha256": "21510211ebf1e7d7a69dba7d29f34aa5f55f54d6d0435aefa2a864809bd15fbd",
+        "init_array": "0x63cc68"
       },
       "tu": {
         "name": "LevelObject.cpp",
@@ -182612,7 +182740,8 @@
       "static_initializer": {
         "address": "0x351561",
         "size": 28,
-        "sha256": "e08b3061214c01c70d06aa0f8696aaa64efef0a6d0359a11da5832edf1fd119a"
+        "sha256": "e08b3061214c01c70d06aa0f8696aaa64efef0a6d0359a11da5832edf1fd119a",
+        "init_array": "0x63ce4c"
       },
       "tu": {
         "name": "DebugCamera.cpp",
@@ -182717,7 +182846,8 @@
       "static_initializer": {
         "address": "0x2b4ed5",
         "size": 68,
-        "sha256": "b198f7428810c7cf374b900569b0fa1495a0886ea327f33b271673bb3d9c779d"
+        "sha256": "b198f7428810c7cf374b900569b0fa1495a0886ea327f33b271673bb3d9c779d",
+        "init_array": "0x63cc84"
       },
       "tu": {
         "name": "CDrivingHud.cpp",
@@ -182907,7 +183037,8 @@
       "static_initializer": {
         "address": "0x334d31",
         "size": 28,
-        "sha256": "8bd3aa0d6f1ee936c4caf2651a4e5af93d993963eff6d13114f02d47e25a49bb"
+        "sha256": "8bd3aa0d6f1ee936c4caf2651a4e5af93d993963eff6d13114f02d47e25a49bb",
+        "init_array": "0x63ce28"
       },
       "jump_tables": {
         ".rodata._ZN17CharacterAnimator12updateMotionEbbi": {
@@ -183044,7 +183175,8 @@
       "static_initializer": {
         "address": "0x2bfd7d",
         "size": 28,
-        "sha256": "c25f5d40efcf67920df7af8ad4a465152afbe7da7bb4d7bbaa7eb445612a408f"
+        "sha256": "c25f5d40efcf67920df7af8ad4a465152afbe7da7bb4d7bbaa7eb445612a408f",
+        "init_array": "0x63ccf4"
       },
       "tu": {
         "name": "WantedMeter.cpp",
@@ -183154,7 +183286,8 @@
       "static_initializer": {
         "address": "0x33565d",
         "size": 28,
-        "sha256": "6946ac922058ca867a60ab27a84c5322ea3293c9886f9f6e0d2b63386f304a3a"
+        "sha256": "6946ac922058ca867a60ab27a84c5322ea3293c9886f9f6e0d2b63386f304a3a",
+        "init_array": "0x63ce2c"
       },
       "tu": {
         "name": "SceneAnimationSet.cpp",
@@ -183232,7 +183365,8 @@
       "static_initializer": {
         "address": "0x2c8621",
         "size": 72,
-        "sha256": "c6aadb10a448ce42b98637fe427e87c5d489ba478632ce3bef484efc998d19b2"
+        "sha256": "c6aadb10a448ce42b98637fe427e87c5d489ba478632ce3bef484efc998d19b2",
+        "init_array": "0x63cd2c"
       },
       "tu": {
         "name": "AIController.cpp",
@@ -183354,7 +183488,8 @@
       "static_initializer": {
         "address": "0x2b98dd",
         "size": 28,
-        "sha256": "cf3e3e8d696be2f7566ed12858664ec124e217237879c804c8a516cd5f442d77"
+        "sha256": "cf3e3e8d696be2f7566ed12858664ec124e217237879c804c8a516cd5f442d77",
+        "init_array": "0x63ccac"
       },
       "tu": {
         "name": "Cash.cpp",
@@ -183466,7 +183601,8 @@
       "static_initializer": {
         "address": "0x2ba971",
         "size": 28,
-        "sha256": "718592e98652f35b5a9dac9262e9c36438b42e94dcd95c9ef9fdfe83e2597b6f"
+        "sha256": "718592e98652f35b5a9dac9262e9c36438b42e94dcd95c9ef9fdfe83e2597b6f",
+        "init_array": "0x63ccbc"
       },
       "tu": {
         "name": "HudElement.cpp",
@@ -183964,7 +184100,8 @@
       "static_initializer": {
         "address": "0x299941",
         "size": 68,
-        "sha256": "cb02c4a87457643aaf05f1a8c336f5047200cb2bb7db01a6236f98d5dfb0347f"
+        "sha256": "cb02c4a87457643aaf05f1a8c336f5047200cb2bb7db01a6236f98d5dfb0347f",
+        "init_array": "0x63cc28"
       },
       "tu": {
         "name": "GSFailure.cpp",
@@ -184168,7 +184305,8 @@
       "static_initializer": {
         "address": "0x299749",
         "size": 68,
-        "sha256": "6d0cd8655046ec9d906700c6319dba22dadb1e96361383d4ada3d6a6a88e4796"
+        "sha256": "6d0cd8655046ec9d906700c6319dba22dadb1e96361383d4ada3d6a6a88e4796",
+        "init_array": "0x63cc24"
       },
       "tu": {
         "name": "GSFade.cpp",
@@ -184244,7 +184382,8 @@
       "static_initializer": {
         "address": "0x366a91",
         "size": 28,
-        "sha256": "be20f8935b81eb3214324699397a7e17bb64e6ef74730f8dac37dd00103c7676"
+        "sha256": "be20f8935b81eb3214324699397a7e17bb64e6ef74730f8dac37dd00103c7676",
+        "init_array": "0x63ce9c"
       },
       "tu": {
         "name": "DataReloaderManager.cpp",
@@ -184289,7 +184428,8 @@
       "static_initializer": {
         "address": "0x32b845",
         "size": 28,
-        "sha256": "d263cf5b0d06668d8c78cbda661dbc46017fa87a4930e9a10fc892963dee408e"
+        "sha256": "d263cf5b0d06668d8c78cbda661dbc46017fa87a4930e9a10fc892963dee408e",
+        "init_array": "0x63ce0c"
       },
       "tu": {
         "name": "RenderObject.cpp",
@@ -184484,7 +184624,8 @@
       "static_initializer": {
         "address": "0x29b80d",
         "size": 28,
-        "sha256": "e8ee54ead1bd03a7577448e1494f39027bc278466adabe5a597a3059abbeb844"
+        "sha256": "e8ee54ead1bd03a7577448e1494f39027bc278466adabe5a597a3059abbeb844",
+        "init_array": "0x63cc44"
       },
       "tu": {
         "name": "GSMinisave.cpp",
@@ -184997,7 +185138,8 @@
       "static_initializer": {
         "address": "0x3727c9",
         "size": 196,
-        "sha256": "fd47a6d4f0c27c4965c50311229e32c8289d8b0a02df28f2ec93d3de7854d8c7"
+        "sha256": "fd47a6d4f0c27c4965c50311229e32c8289d8b0a02df28f2ec93d3de7854d8c7",
+        "init_array": "0x63cef4"
       },
       "jump_tables": {
         ".rodata._ZN10DP_Default15onKeyboardInputEN6glitch6SEvent9SKeyInputE": {
@@ -185197,7 +185339,8 @@
       "static_initializer": {
         "address": "0x36b925",
         "size": 68,
-        "sha256": "5e3d56fa25a735cd7ff9ff6404f05d89aaa3eb39e5472a3e2c3ebc74639e6fa1"
+        "sha256": "5e3d56fa25a735cd7ff9ff6404f05d89aaa3eb39e5472a3e2c3ebc74639e6fa1",
+        "init_array": "0x63cedc"
       },
       "tu": {
         "name": "CarSounds.cpp",
@@ -185428,7 +185571,8 @@
       "static_initializer": {
         "address": "0x2dcbf9",
         "size": 76,
-        "sha256": "2ce7b7a1a374939085b56e5e9490d1ff5576a11a440c74543db08fc8bc974861"
+        "sha256": "2ce7b7a1a374939085b56e5e9490d1ff5576a11a440c74543db08fc8bc974861",
+        "init_array": "0x63cd70"
       },
       "tu": {
         "name": "CustomSceneNodeAnimator.cpp",
@@ -185611,7 +185755,8 @@
       "static_initializer": {
         "address": "0x352579",
         "size": 28,
-        "sha256": "f30b8b32c585a8d624e8afcd13f86cf4f489078f6472c43ce7dd6e52013ba4b5"
+        "sha256": "f30b8b32c585a8d624e8afcd13f86cf4f489078f6472c43ce7dd6e52013ba4b5",
+        "init_array": "0x63ce54"
       },
       "jump_tables": {
         ".rodata._ZN12FollowCamera5_initEP11LevelObjecti": {
@@ -185689,7 +185834,8 @@
       "static_initializer": {
         "address": "0x369009",
         "size": 28,
-        "sha256": "967058edaf252c658505ca342c9565b74402200ec5046aac2ff6a704a78e1e31"
+        "sha256": "967058edaf252c658505ca342c9565b74402200ec5046aac2ff6a704a78e1e31",
+        "init_array": "0x63cec8"
       },
       "tu": {
         "name": "BufferStream.cpp",
@@ -185969,7 +186115,8 @@
       "static_initializer": {
         "address": "0x2c44b5",
         "size": 28,
-        "sha256": "426bcfbe540eea220c29dd776b0cd4516ec996a5fd073bab25d5356231cf18ac"
+        "sha256": "426bcfbe540eea220c29dd776b0cd4516ec996a5fd073bab25d5356231cf18ac",
+        "init_array": "0x63cd1c"
       },
       "tu": {
         "name": "Molotov.cpp",
@@ -186073,7 +186220,8 @@
       "static_initializer": {
         "address": "0x2b926d",
         "size": 28,
-        "sha256": "62b02af29f40a298275b522295be10d748e67636d442b6312ff56879dd138f33"
+        "sha256": "62b02af29f40a298275b522295be10d748e67636d442b6312ff56879dd138f33",
+        "init_array": "0x63cca0"
       },
       "tu": {
         "name": "ArmorBar.cpp",
@@ -186308,7 +186456,8 @@
       "static_initializer": {
         "address": "0x29ae3d",
         "size": 28,
-        "sha256": "cebc23fe2ea7f6f84d1d9bbc8a1ce34a20e9c1bc59c80cb6f31938a64fa512ce"
+        "sha256": "cebc23fe2ea7f6f84d1d9bbc8a1ce34a20e9c1bc59c80cb6f31938a64fa512ce",
+        "init_array": "0x63cc3c"
       },
       "jump_tables": {
         ".rodata._ZN9GSLoading4drawEPK12StateMachine": {
@@ -186385,7 +186534,8 @@
       "static_initializer": {
         "address": "0x29a229",
         "size": 28,
-        "sha256": "109e10bcb7cf4cf0e83605a962c8afb92ee91e484f598913ef78bcf1e1136d6f"
+        "sha256": "109e10bcb7cf4cf0e83605a962c8afb92ee91e484f598913ef78bcf1e1136d6f",
+        "init_array": "0x63cc30"
       },
       "tu": {
         "name": "GSIGP.cpp",
@@ -186412,7 +186562,8 @@
       "static_initializer": {
         "address": "0x2c9ad9",
         "size": 28,
-        "sha256": "7237c65340c3633b56fb7cf1fa8e22916a1473feb04d2303648fbd1dface8cfb"
+        "sha256": "7237c65340c3633b56fb7cf1fa8e22916a1473feb04d2303648fbd1dface8cfb",
+        "init_array": "0x63cd38"
       },
       "tu": {
         "name": "BehaviorState.cpp",
@@ -186510,7 +186661,8 @@
       "static_initializer": {
         "address": "0x2e6679",
         "size": 68,
-        "sha256": "f2efc4b63f8751c49d7b35cf5d00a1ff36f473631ab03fa758be5a1700d1cd16"
+        "sha256": "f2efc4b63f8751c49d7b35cf5d00a1ff36f473631ab03fa758be5a1700d1cd16",
+        "init_array": "0x63cdbc"
       },
       "tu": {
         "name": "MissionConditionSneakFrom.cpp",
@@ -187144,7 +187296,8 @@
       "static_initializer": {
         "address": "0x2b6bb1",
         "size": 92,
-        "sha256": "4a99487ac2b265778497e28664fd6cf2dd58796622b02f9af8e825c3f755e01b"
+        "sha256": "4a99487ac2b265778497e28664fd6cf2dd58796622b02f9af8e825c3f755e01b",
+        "init_array": "0x63cc8c"
       },
       "tu": {
         "name": "CHudManager.cpp",
@@ -187867,7 +188020,8 @@
       "static_initializer": {
         "address": "0x33a999",
         "size": 352,
-        "sha256": "59ebceee3a8e570e55d9fa9699cda2fd57ddc602ac2f27f8828ef2cd67903627"
+        "sha256": "59ebceee3a8e570e55d9fa9699cda2fd57ddc602ac2f27f8828ef2cd67903627",
+        "init_array": "0x63ce34"
       },
       "tu": {
         "name": "Car.cpp",
@@ -188420,7 +188574,8 @@
       "static_initializer": {
         "address": "0x32575d",
         "size": 68,
-        "sha256": "bb9d40eeeec95531610607ed718fcc66b546fbf743684a22c05fbb40edf5326c"
+        "sha256": "bb9d40eeeec95531610607ed718fcc66b546fbf743684a22c05fbb40edf5326c",
+        "init_array": "0x63ce00"
       },
       "tu": {
         "name": "NPC.cpp",
@@ -188928,7 +189083,8 @@
       "static_initializer": {
         "address": "0x2dcf35",
         "size": 68,
-        "sha256": "789886dbbf473c82cee788c279f3144e34ca939d56f4a15b6c1b619a2c033500"
+        "sha256": "789886dbbf473c82cee788c279f3144e34ca939d56f4a15b6c1b619a2c033500",
+        "init_array": "0x63cd78"
       },
       "jump_tables": {
         ".rodata": {
@@ -189341,7 +189497,8 @@
       "static_initializer": {
         "address": "0x2b341d",
         "size": 28,
-        "sha256": "3d476232a54c85ecc586ff5d4ad1550e2df076d2c63eef2a1eced6c58714dc6d"
+        "sha256": "3d476232a54c85ecc586ff5d4ad1550e2df076d2c63eef2a1eced6c58714dc6d",
+        "init_array": "0x63cc74"
       },
       "tu": {
         "name": "SceneNodeManager.cpp",
@@ -189664,7 +189821,8 @@
       "static_initializer": {
         "address": "0x2caa81",
         "size": 28,
-        "sha256": "dee29f326657fb2f54ab8069538754a0b295278422fe00dd8b22c07765d781c8"
+        "sha256": "dee29f326657fb2f54ab8069538754a0b295278422fe00dd8b22c07765d781c8",
+        "init_array": "0x63cd48"
       },
       "jump_tables": {
         ".rodata": {
@@ -189853,7 +190011,8 @@
       "static_initializer": {
         "address": "0x2bb3e9",
         "size": 28,
-        "sha256": "f756da6125dab88b2706235e796481427108a8e0bbc51d74c06e752e5bd1a716"
+        "sha256": "f756da6125dab88b2706235e796481427108a8e0bbc51d74c06e752e5bd1a716",
+        "init_array": "0x63ccc4"
       },
       "tu": {
         "name": "Message.cpp",
@@ -189963,7 +190122,8 @@
       "static_initializer": {
         "address": "0x36da1d",
         "size": 28,
-        "sha256": "5362e7f55d9b45fd5e107912c92201cc712cdf6d4974521d12ef38d5d42a2318"
+        "sha256": "5362e7f55d9b45fd5e107912c92201cc712cdf6d4974521d12ef38d5d42a2318",
+        "init_array": "0x63cee8"
       },
       "tu": {
         "name": "RadioStationController.cpp",
@@ -190177,7 +190337,8 @@
       "static_initializer": {
         "address": "0x29b431",
         "size": 28,
-        "sha256": "b5b1abaa0c2fa36df429aa6c4e55cb00237d703ffdf29f566b49dcbb4a99fb0b"
+        "sha256": "b5b1abaa0c2fa36df429aa6c4e55cb00237d703ffdf29f566b49dcbb4a99fb0b",
+        "init_array": "0x63cc40"
       },
       "tu": {
         "name": "GSMainMenu.cpp",
@@ -190248,7 +190409,8 @@
       "static_initializer": {
         "address": "0x2e2c1d",
         "size": 28,
-        "sha256": "9551f180e6fd5ed05ea35eab994a81ad06a8550d4b47c2219f4b4be900ddbcb3"
+        "sha256": "9551f180e6fd5ed05ea35eab994a81ad06a8550d4b47c2219f4b4be900ddbcb3",
+        "init_array": "0x63cd88"
       },
       "tu": {
         "name": "TrailMgr.cpp",
@@ -190510,7 +190672,8 @@
       "static_initializer": {
         "address": "0x32b911",
         "size": 68,
-        "sha256": "222c8b392ae498f3d356894e3b2cdaad9ed09e91b42da8e9ffeb7bb8cf56fac5"
+        "sha256": "222c8b392ae498f3d356894e3b2cdaad9ed09e91b42da8e9ffeb7bb8cf56fac5",
+        "init_array": "0x63ce10"
       },
       "tu": {
         "name": "Shop.cpp",
@@ -190605,7 +190768,8 @@
       "static_initializer": {
         "address": "0x2bf565",
         "size": 28,
-        "sha256": "5c48451268820386ccb8c93db446f77362b9e54f86ad3c5acf3c5146f12b58a6"
+        "sha256": "5c48451268820386ccb8c93db446f77362b9e54f86ad3c5acf3c5146f12b58a6",
+        "init_array": "0x63cce8"
       },
       "tu": {
         "name": "ThrowBar.cpp",
@@ -190681,7 +190845,8 @@
       "static_initializer": {
         "address": "0x2ba4b1",
         "size": 28,
-        "sha256": "10075840d6a48c04b1f221642f83172827af99e844b267bf96634f4b717c26c5"
+        "sha256": "10075840d6a48c04b1f221642f83172827af99e844b267bf96634f4b717c26c5",
+        "init_array": "0x63ccb8"
       },
       "tu": {
         "name": "HitWarning.cpp",
@@ -190853,7 +191018,8 @@
       "static_initializer": {
         "address": "0x2e4821",
         "size": 68,
-        "sha256": "f33f8c462c294aaeaa3302ef47e5cde62e4f2b992292a3e1f23efd2a1f8f586f"
+        "sha256": "f33f8c462c294aaeaa3302ef47e5cde62e4f2b992292a3e1f23efd2a1f8f586f",
+        "init_array": "0x63cd9c"
       },
       "tu": {
         "name": "TaxiSideMission.cpp",
@@ -190974,7 +191140,8 @@
       "static_initializer": {
         "address": "0x31de8d",
         "size": 28,
-        "sha256": "3e181050a629a3ecf6a31b3e9a56a7e9f8f51416e5712a30d8ea4b5b47afc7c3"
+        "sha256": "3e181050a629a3ecf6a31b3e9a56a7e9f8f51416e5712a30d8ea4b5b47afc7c3",
+        "init_array": "0x63cde4"
       },
       "tu": {
         "name": "CoverObject.cpp",
@@ -191035,7 +191202,8 @@
       "static_initializer": {
         "address": "0x368a89",
         "size": 28,
-        "sha256": "9ccbf8d8227e851d6c4036ee3dadcd922ea383845b759fe10587343bb383407f"
+        "sha256": "9ccbf8d8227e851d6c4036ee3dadcd922ea383845b759fe10587343bb383407f",
+        "init_array": "0x63cec0"
       },
       "tu": {
         "name": "AccelerometerIPhone.cpp",
@@ -191169,7 +191337,8 @@
       "static_initializer": {
         "address": "0x31dbc1",
         "size": 28,
-        "sha256": "505faa9316dc87817c6204dfb74454d6c61d030ca8e1e9bed5ebfd65f403e32f"
+        "sha256": "505faa9316dc87817c6204dfb74454d6c61d030ca8e1e9bed5ebfd65f403e32f",
+        "init_array": "0x63cde0"
       },
       "tu": {
         "name": "Checkpoint.cpp",
@@ -191334,7 +191503,8 @@
       "static_initializer": {
         "address": "0x32303d",
         "size": 28,
-        "sha256": "7edf54097caa1c3ad4da522828926e1f0dd7a566b628e966ba07fc867e061e7e"
+        "sha256": "7edf54097caa1c3ad4da522828926e1f0dd7a566b628e966ba07fc867e061e7e",
+        "init_array": "0x63cdf8"
       },
       "tu": {
         "name": "Lock.cpp",
@@ -194204,7 +194374,8 @@
       "static_initializer": {
         "address": "0x291021",
         "size": 392,
-        "sha256": "20e4f2dcb9f72618662847306229f44a3e39c0f15ba190ad10638debd4b512a5"
+        "sha256": "20e4f2dcb9f72618662847306229f44a3e39c0f15ba190ad10638debd4b512a5",
+        "init_array": "0x63cc10"
       },
       "jump_tables": {
         ".rodata": {
@@ -194435,7 +194606,8 @@
       "static_initializer": {
         "address": "0x2c0885",
         "size": 28,
-        "sha256": "abcfef876369d5fa968f1274df1e865a05aaecccc6d6ffb899da11c900f7221b"
+        "sha256": "abcfef876369d5fa968f1274df1e865a05aaecccc6d6ffb899da11c900f7221b",
+        "init_array": "0x63ccfc"
       },
       "tu": {
         "name": "Wheel.cpp",
@@ -194581,7 +194753,8 @@
       "static_initializer": {
         "address": "0x29cec1",
         "size": 68,
-        "sha256": "e926018896efbe38dc012fc5a04eb137f62cecdaaced8072329ce70baafc5a61"
+        "sha256": "e926018896efbe38dc012fc5a04eb137f62cecdaaced8072329ce70baafc5a61",
+        "init_array": "0x63cc5c"
       },
       "tu": {
         "name": "CollisionHelpers.cpp",
@@ -194712,7 +194885,8 @@
       "static_initializer": {
         "address": "0x368d69",
         "size": 28,
-        "sha256": "e4abd92c4f5cbf12d3a06696761c5832783f8ecf5cb7f743b0e11508f2e39d9c"
+        "sha256": "e4abd92c4f5cbf12d3a06696761c5832783f8ecf5cb7f743b0e11508f2e39d9c",
+        "init_array": "0x63cec4"
       },
       "tu": {
         "name": "FileSystemBase.cpp",
@@ -195503,7 +195677,8 @@
       "static_initializer": {
         "address": "0x2d41ad",
         "size": 476,
-        "sha256": "d592f8d343c391ff2d44a6be57af9ceb198062f8214380271af872827d0d3c00"
+        "sha256": "d592f8d343c391ff2d44a6be57af9ceb198062f8214380271af872827d0d3c00",
+        "init_array": "0x63cd58"
       },
       "tu": {
         "name": "CCustomBatchGridSceneNode.cpp",
@@ -195754,7 +195929,8 @@
       "static_initializer": {
         "address": "0x2e14cd",
         "size": 28,
-        "sha256": "e304efdfde8ec84b61a5cfc60643800b12f14fa24841a92079195867ebdf3523"
+        "sha256": "e304efdfde8ec84b61a5cfc60643800b12f14fa24841a92079195867ebdf3523",
+        "init_array": "0x63cd80"
       },
       "tu": {
         "name": "CStreamTextureManager.cpp",
@@ -195878,7 +196054,8 @@
       "static_initializer": {
         "address": "0x2c9081",
         "size": 28,
-        "sha256": "75bb22a0e3ac06ba6938e504045f8e96c753456bd1145a84ad7646d691a120bd"
+        "sha256": "75bb22a0e3ac06ba6938e504045f8e96c753456bd1145a84ad7646d691a120bd",
+        "init_array": "0x63cd34"
       },
       "tu": {
         "name": "BehaviorManager.cpp",
@@ -195968,7 +196145,8 @@
       "static_initializer": {
         "address": "0x2b45e9",
         "size": 28,
-        "sha256": "bd6860d8c96a4e1834d1423672eba97e481c89555e25d7ba6db545e280fc7506"
+        "sha256": "bd6860d8c96a4e1834d1423672eba97e481c89555e25d7ba6db545e280fc7506",
+        "init_array": "0x63cc7c"
       },
       "tu": {
         "name": "WorldDescriptor.cpp",
@@ -196066,7 +196244,8 @@
       "static_initializer": {
         "address": "0x2e62d5",
         "size": 68,
-        "sha256": "c1552dbbe9e6ea3f525f00ab79e2b7608977815e8c3eb43387b11cd393c56d97"
+        "sha256": "c1552dbbe9e6ea3f525f00ab79e2b7608977815e8c3eb43387b11cd393c56d97",
+        "init_array": "0x63cdb0"
       },
       "tu": {
         "name": "MissionConditionProtectCar.cpp",
@@ -196347,7 +196526,8 @@
       "static_initializer": {
         "address": "0x32f75d",
         "size": 104,
-        "sha256": "5418da3454b9000661dcb207079243bc62d11139cdce27181443255fb0fe6221"
+        "sha256": "5418da3454b9000661dcb207079243bc62d11139cdce27181443255fb0fe6221",
+        "init_array": "0x63ce18"
       },
       "tu": {
         "name": "Teleport.cpp",
@@ -196459,7 +196639,8 @@
       "static_initializer": {
         "address": "0x2e5a91",
         "size": 28,
-        "sha256": "7a77f43b8392ef3701e1b14a336e3c856f0687657fdba57102536fd5078a4cf6"
+        "sha256": "7a77f43b8392ef3701e1b14a336e3c856f0687657fdba57102536fd5078a4cf6",
+        "init_array": "0x63cda4"
       },
       "tu": {
         "name": "MissionConditionBeQuick.cpp",
@@ -196528,7 +196709,8 @@
       "static_initializer": {
         "address": "0x2beb11",
         "size": 28,
-        "sha256": "902e3a2c980164ed7feded66dd14438e695b204f128107ed7d65d2f174f557ea"
+        "sha256": "902e3a2c980164ed7feded66dd14438e695b204f128107ed7d65d2f174f557ea",
+        "init_array": "0x63ccdc"
       },
       "tu": {
         "name": "SpyGauge.cpp",
@@ -196659,7 +196841,8 @@
       "static_initializer": {
         "address": "0x2be039",
         "size": 28,
-        "sha256": "ec2b4df44a9343e51462bf524b18d6ce479fd952221def7a6db810de4e2f7f4a"
+        "sha256": "ec2b4df44a9343e51462bf524b18d6ce479fd952221def7a6db810de4e2f7f4a",
+        "init_array": "0x63ccd8"
       },
       "tu": {
         "name": "SlideControl.cpp",
@@ -196857,7 +197040,8 @@
       "static_initializer": {
         "address": "0x2b8435",
         "size": 28,
-        "sha256": "5f61e76dea5609e907dc444db96fe26cbd742eaddd98e15537f7a56999d8773e"
+        "sha256": "5f61e76dea5609e907dc444db96fe26cbd742eaddd98e15537f7a56999d8773e",
+        "init_array": "0x63cc98"
       },
       "tu": {
         "name": "AnalogStick.cpp",
@@ -198212,7 +198396,8 @@
       "static_initializer": {
         "address": "0x35631d",
         "size": 172,
-        "sha256": "46b8ac889700b4c19856a64a6c8f42b50b1d63f4d960fe90374e31c18266d08c"
+        "sha256": "46b8ac889700b4c19856a64a6c8f42b50b1d63f4d960fe90374e31c18266d08c",
+        "init_array": "0x63ce64"
       },
       "jump_tables": {
         ".rodata": {
@@ -198547,7 +198732,8 @@
       "static_initializer": {
         "address": "0x333255",
         "size": 28,
-        "sha256": "e8621bfcbbcfbaaab1c5c762e86fafb86062ea4783a1365c33a85d76189de400"
+        "sha256": "e8621bfcbbcfbaaab1c5c762e86fafb86062ea4783a1365c33a85d76189de400",
+        "init_array": "0x63ce24"
       },
       "tu": {
         "name": "AnimatorTree.cpp",
@@ -199326,7 +199512,8 @@
       "static_initializer": {
         "address": "0x3409cd",
         "size": 352,
-        "sha256": "96499b344ffdf8ed785187b8943ea05a6cab7e71686d5929b77d738334d713c8"
+        "sha256": "96499b344ffdf8ed785187b8943ea05a6cab7e71686d5929b77d738334d713c8",
+        "init_array": "0x63ce38"
       },
       "tu": {
         "name": "Helicopter.cpp",
@@ -199576,7 +199763,8 @@
       "static_initializer": {
         "address": "0x29bded",
         "size": 28,
-        "sha256": "36c84f887157fbcc83deaaa6fcefd8e4eac728c40cb2d593f04c961c3bb61aab"
+        "sha256": "36c84f887157fbcc83deaaa6fcefd8e4eac728c40cb2d593f04c961c3bb61aab",
+        "init_array": "0x63cc50"
       },
       "jump_tables": {
         ".rodata._ZN8GSSplash4drawEPK12StateMachine": {
@@ -200142,7 +200330,8 @@
       "static_initializer": {
         "address": "0x322d29",
         "size": 140,
-        "sha256": "a53caee90b0fee530287330e1c0857ef738f15d0f2ffcd401c3e5977d70e0ca6"
+        "sha256": "a53caee90b0fee530287330e1c0857ef738f15d0f2ffcd401c3e5977d70e0ca6",
+        "init_array": "0x63cdf4"
       },
       "jump_tables": {
         ".rodata": {
@@ -203137,7 +203326,8 @@
       "static_initializer": {
         "address": "0x285b75",
         "size": 300,
-        "sha256": "8a0150cc851c98c71c2a45f864cf7918cb0b0bb2c7848cbcf3c19628a1f8c16f"
+        "sha256": "8a0150cc851c98c71c2a45f864cf7918cb0b0bb2c7848cbcf3c19628a1f8c16f",
+        "init_array": "0x63cc00"
       },
       "tu": {
         "name": "Application.cpp",
@@ -203634,7 +203824,8 @@
       "static_initializer": {
         "address": "0x2da99d",
         "size": 72,
-        "sha256": "274e9aaab0aa6925d13792a13654090d3b7df3fa5ec2966199696eab4fb66fc8"
+        "sha256": "274e9aaab0aa6925d13792a13654090d3b7df3fa5ec2966199696eab4fb66fc8",
+        "init_array": "0x63cd68"
       },
       "tu": {
         "name": "CGameFactory.cpp",
@@ -204231,7 +204422,8 @@
       "static_initializer": {
         "address": "0x36e8d1",
         "size": 28,
-        "sha256": "8935c1aca1a16d739bd0092f33d90d2ae9cd0c9b7de93f262ee11dc874452830"
+        "sha256": "8935c1aca1a16d739bd0092f33d90d2ae9cd0c9b7de93f262ee11dc874452830",
+        "init_array": "0x63ceec"
       },
       "jump_tables": {
         ".rodata._ZN12SoundManager4initEv": {
@@ -204726,7 +204918,8 @@
       "static_initializer": {
         "address": "0x2d7149",
         "size": 68,
-        "sha256": "cecd5663d9b887e0ec13c964e2d47ffd48ddc40accef8fa82a951bd57dd9ccfd"
+        "sha256": "cecd5663d9b887e0ec13c964e2d47ffd48ddc40accef8fa82a951bd57dd9ccfd",
+        "init_array": "0x63cd64"
       },
       "tu": {
         "name": "CCustomSceneManager.cpp",
@@ -206689,7 +206882,8 @@
       "static_initializer": {
         "address": "0x31315d",
         "size": 268,
-        "sha256": "6780f2d71beee3a2da262b9226de0ffacd3e539fff138dcb7ec2429b0fcfdd3d"
+        "sha256": "6780f2d71beee3a2da262b9226de0ffacd3e539fff138dcb7ec2429b0fcfdd3d",
+        "init_array": "0x63cddc"
       },
       "jump_tables": {
         ".rodata._ZN9Character11applyDamageEiiP11LevelObject": {
@@ -208141,7 +208335,8 @@
       "static_initializer": {
         "address": "0x358b59",
         "size": 68,
-        "sha256": "31b6deb7f55b600101e6827974f5025f7767e3b3e13e207d7174b4bca610cfce"
+        "sha256": "31b6deb7f55b600101e6827974f5025f7767e3b3e13e207d7174b4bca610cfce",
+        "init_array": "0x63ce6c"
       },
       "jump_tables": {
         ".rodata": {
@@ -208411,7 +208606,8 @@
       "static_initializer": {
         "address": "0x321e4d",
         "size": 28,
-        "sha256": "a5bdb3c0567eab51ce4295dd046115fb1cc9ccbcdbfd5bd28fc2ed1a75b13fc4"
+        "sha256": "a5bdb3c0567eab51ce4295dd046115fb1cc9ccbcdbfd5bd28fc2ed1a75b13fc4",
+        "init_array": "0x63cdf0"
       },
       "tu": {
         "name": "FactionsManager.cpp",
@@ -208481,7 +208677,8 @@
       "static_initializer": {
         "address": "0x369e59",
         "size": 28,
-        "sha256": "48d13922544c35586c8344b5e556e166eea30fa5d61e8f2930efe80243894dc1"
+        "sha256": "48d13922544c35586c8344b5e556e166eea30fa5d61e8f2930efe80243894dc1",
+        "init_array": "0x63ced4"
       },
       "tu": {
         "name": "ResStream.cpp",
@@ -208817,7 +209014,8 @@
       "static_initializer": {
         "address": "0x2bb9bd",
         "size": 28,
-        "sha256": "a3adf8be32aab5a838835ad9636eb4c0a70831060e845c67db97895e5fbbf8f6"
+        "sha256": "a3adf8be32aab5a838835ad9636eb4c0a70831060e845c67db97895e5fbbf8f6",
+        "init_array": "0x63ccc8"
       },
       "tu": {
         "name": "MiniMap.cpp",
@@ -212263,7 +212461,8 @@
       "static_initializer": {
         "address": "0x2eb521",
         "size": 68,
-        "sha256": "5ea9734140cb522911e81a917a4d067d6c2f67f3ef247f63a931bd950df3cff8"
+        "sha256": "5ea9734140cb522911e81a917a4d067d6c2f67f3ef247f63a931bd950df3cff8",
+        "init_array": "0x63cdd0"
       },
       "jump_tables": {
         ".rodata": {
@@ -214333,7 +214532,8 @@
       "static_initializer": {
         "address": "0x2c9af5",
         "size": 28,
-        "sha256": "e5fe8771d9aad0a281a79722ed7f492e56035c1383615e5c202d2be05dc78fed"
+        "sha256": "e5fe8771d9aad0a281a79722ed7f492e56035c1383615e5c202d2be05dc78fed",
+        "init_array": "0x63cd3c"
       },
       "jump_tables": {
         ".rodata._ZN9Predicate8evaluateERPiPK11LevelObjectb": {

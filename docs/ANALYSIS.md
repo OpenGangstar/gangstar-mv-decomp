@@ -209,11 +209,13 @@ __aeabi_f2uiz and __fixunssfsi, which alias the same 84-byte routine.
 Explicit compiler-runtime API evidence now overrides the allocator
 source hint. Both aliases are excluded from game scope.
 
-Current game data coverage includes 67,204 classified file-backed
-object bytes. There are 151,873 stored bytes outside all named object
+At this audit baseline, game data coverage included 67,204 classified file-backed
+object bytes. There were 151,873 stored bytes outside all named object
 extents in the selected data sections. This includes unnamed data and
 possible padding, with ownership unresolved. BSS placement is outside
-the stored-data denominator. Game matching was zero at this audit baseline. See build/android-arm/progress.json for current verified coverage.
+the stored-data denominator. Game matching was zero. The data catalogue
+(config/data.tsv, [DATA.md](DATA.md)) has since settled ownership for every
+stored byte and replaces these figures.
 
 ## Tooling implications and remaining analysis
 

@@ -13,6 +13,8 @@ from .bytematch import export
 from .analyze import audit
 from .workflow import publish_catalogues, progress
 from .catalogue import inventory, split_sections
+from .data_catalogue import check_generated, publish as publish_data
+from .data_check import check_build
 from .elf import ElfError
 from .evidence import load_evidence, write_evidence
 from .disasm import DEFAULT_OUTPUT, generate
@@ -82,6 +84,7 @@ def main():
         if args.command == "ci":
             evidence = load_evidence(EVIDENCE)
             verify(evidence["symbols"])
+            check_build()
             export(evidence["inventory"], evidence["symbols"])
             return 0
         elf = load_retail(args.baselib)
@@ -118,6 +121,9 @@ def main():
                 verify(records, retail=elf)
                 if args.command == "record":
                     write_evidence(EVIDENCE, evidence)
+                    publish_data(elf)
+                else:
+                    check_generated(elf)
                 export(summary, records)
     except (BadZipFile, ElfError, OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"error: {error}", file=sys.stderr)

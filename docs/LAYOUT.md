@@ -8,6 +8,8 @@ current pinned-image tooling.
 | asm/functions.tsv | Committed game-only annotated listing index |
 | asm/<area>/*.s | Retail analysis listings retained after a match |
 | config/functions.tsv | All sized function extents, aliases, origin and status |
+| config/data.tsv | Every data object, its owner, origin, match and link status ([DATA.md](DATA.md)) |
+| config/data-units.tsv | Digest of the data that each verification unit placed |
 | config/files.tsv | Retail STT_FILE marker inventory |
 | config/symbols.tsv | Section-backed defined symbol map with attribution evidence |
 | config/android-arm.json | Fingerprint, source units, flags and addresses |

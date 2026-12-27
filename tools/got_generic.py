@@ -1473,15 +1473,18 @@ def check_clone_selection(compiled, name, symbol, spec, selected_sections):
 
 def static_initializer_of(spec):
     """The declared static initializer {address, size, sha256}, or None. Credited only through a
-    `symbols` entry (credited_initializer)."""
+    `symbols` entry (credited_initializer). got-tools-v3.8.0: an optional `init_array` is the retail
+    address of its .init_array word, where the link then places the unit's own entry."""
     if "static_initializer" not in spec:
         return None
     entry = spec["static_initializer"]
-    require(isinstance(entry, dict) and set(entry) == {"address", "size", "sha256"}
+    require(isinstance(entry, dict) and set(entry) - {"init_array"} == {"address", "size", "sha256"}
             and type(entry["size"]) is int and entry["size"] > 0 and entry["size"] % 2 == 0
             and isinstance(entry["sha256"], str) and SHA.fullmatch(entry["sha256"]) is not None,
             "static_initializer requires exactly address, size and sha256")
     value = _hex(entry["address"], "static_initializer address")
+    require("init_array" not in entry or _hex(entry["init_array"], "init_array address") % 4 == 0,
+            "static_initializer init_array must be the address of a word")
     require(value & 1 or entry["size"] % 4 == 0, "static_initializer ARM size must be a multiple of 4")
     return entry
 
@@ -1622,7 +1625,8 @@ def static_initializer_layout(compiled, spec):
                     f"{compiled.sections[site.target_section].name}+{site.location:#x}: "
                     "only .init_array may refer to the static initializer")
     return {"index": index, "array": array.index, "symbol": symbol, "section": section.name,
-            "address": value & ~1, "size": entry["size"], "sha256": entry["sha256"], "thumb": value & 1}
+            "address": value & ~1, "size": entry["size"], "sha256": entry["sha256"], "thumb": value & 1,
+            **({"init_array": int(entry["init_array"], 16)} if "init_array" in entry else {})}
 
 
 def validate_retail_static_initializer(retail, entry):
@@ -1646,6 +1650,9 @@ def validate_retail_static_initializer(retail, entry):
         words.append(struct.unpack("<I", retail.read_at(place, 4))[0])
     inside = [w for w in words if start <= (w & ~1) < start + size]
     require(inside == [value], "static_initializer: retail .init_array must name it exactly once")
+    require("init_array" not in entry
+            or int(entry["init_array"], 16) == array.sh_addr + 4 * words.index(value),
+            "static_initializer: another word of retail .init_array names it")
 
 
 def validate_linked_dynamic(linked, base):
@@ -1675,11 +1682,16 @@ def validate_linked_dynamic(linked, base):
 
 
 def validate_linked_static_initializer(linked, sinit):
-    """The placed initializer equals the retail bytes exactly (no masking); no init/fini output."""
-    require(not any(s.name in INIT_SECTION_NAMES or s.sh_type in (SHT_INIT_ARRAY, SHT_FINI_ARRAY, SHT_PREINIT_ARRAY)
+    """The placed initializer equals the retail bytes exactly (no masking); no init/fini output but
+    the declared .init_array word, which holds the initializer's address."""
+    word = sinit.get("init_array") if sinit is not None else None
+    require(not any(s.name in INIT_SECTION_NAMES or (word is None or s.name != INIT_WORD) and s.sh_type in (
+                        SHT_INIT_ARRAY, SHT_FINI_ARRAY, SHT_PREINIT_ARRAY)
                     for s in linked.sections), "linked image has an init/fini array section")
     if sinit is None:
         return
+    require(word is None or linked.read_at(word, 4) == struct.pack("<I", sinit["address"] | sinit["thumb"]),
+            "linked .init_array word does not hold the static initializer's address")
     require(digest(linked.read_at(sinit["address"], sinit["size"])) == sinit["sha256"],
             "static initializer: linked bytes differ from retail")
 
@@ -2837,7 +2849,8 @@ def analyze_object(compiled, spec, root=ROOT):
                            for name in companions],
             "oversize_relocations": oversize_sites,
             "static_initializer": None if sinit is None else {
-                key: sinit[key] for key in ("section", "address", "size", "sha256")},
+                key: sinit[key] for key in ("section", "address", "size", "sha256",
+                                            *(("thumb", "init_array") if "init_array" in sinit else ()))},
             "sections": {row_[0]: row_[1] for row_ in selected.values()},
             "section_sizes": {row_[0]: row_[2] for row_ in selected.values()}}
 
@@ -2887,6 +2900,11 @@ def early_context(base, context, removed, got_names):
     return "\n".join(lines) + "\n", expected
 
 
+# got-tools-v3.8.0: the output section of the unit's own .init_array word. Another name than
+# .init_array keeps ld from adding DT_INIT_ARRAY to the pinned .dynamic.
+INIT_WORD = ".sia"
+
+
 def unit_sections(placements, rodata, extras=(), sinit=None):
     """(output section, address, input section) for every unit input the script places."""
     rows = [(f".sel{i}", address_, section)
@@ -2905,6 +2923,8 @@ def unit_sections(placements, rodata, extras=(), sinit=None):
     if sinit is not None:
         require(NAME.fullmatch(sinit["section"]) is not None, "static initializer section name is not plain")
         rows.append((".sinit", sinit["address"], sinit["section"]))
+        if "init_array" in sinit:
+            rows.append((INIT_WORD, sinit["init_array"], ".init_array"))
     return rows
 
 
@@ -2932,7 +2952,7 @@ def render_script(placements, rodata, unit_object, extras=(), discarded=(), sini
     entries.append((PLT_ADDRESS, f" .plt {PLT_ADDRESS:#x} : {{ *(.plt) }}"))
     discard = [f" /DISCARD/ : {{ {row_pattern}({row_section}) }}" for row_pattern, row_section in
                [("*early-context.o", UNIT_NAMES), *((pattern, row["section"]) for row in discarded)]]
-    if sinit is not None:
+    if sinit is not None and "init_array" not in sinit:
         discard.append(f" /DISCARD/ : {{ {pattern}(.init_array) }}")
     lines = ["SECTIONS {", *discard, *(text for _, text in sorted(entries)), *FIXED_SECTIONS, "}", ""]
     return "\n".join(lines)
@@ -3105,6 +3125,8 @@ def fixed_spans(compiled, spec, analysis):
     sinit = analysis.get("static_initializer")
     if sinit is not None:
         spans.append((sinit["address"], sinit["address"] + sinit["size"], ".sinit"))
+        if "init_array" in sinit:
+            spans.append((sinit["init_array"], sinit["init_array"] + 4, INIT_WORD))
     return sorted(spans)
 
 
@@ -3570,13 +3592,17 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
                                          extra_definitions=frozenset([*(e["name"] for e in extras),
                                                                       *companions_of(spec),
                                                                       *unit_globals_of(spec)]))
-    validate_dynamic_relocation_sites(linked, extras, relro_spans(spec))
+    # got-tools-v3.8.0: the placed .init_array word has one R_ARM_RELATIVE, like a relro word.
+    pointers = relro_spans(spec)
+    if sinit is not None and "init_array" in sinit:
+        pointers[sinit["init_array"], 4] = [sinit["init_array"]]
+    validate_dynamic_relocation_sites(linked, extras, pointers)
     got = linked.section(".got")
     extra_sites = sum(1 for site in relocations(linked) if site.section == ".rel.dyn" and site.type_id
                       and not got.sh_addr <= site.location < got.sh_addr + got.sh_size
                       and any(e["address"] <= site.location < e["address"] + e["size"] for e in extras))
     validate_linked_rel_dyn(linked, sum(1 for row in context["got"]["relocations"] if row["section"] == ".rel.dyn"),
-                            sum(len(words) for words in relro_spans(spec).values()), extra_sites)
+                            sum(len(words) for words in pointers.values()), extra_sites)
     validate_linked_extras(linked, extras)
     validate_linked_extra_dynsym(linked, extras)
     referrer_proof = check_comdat_referrers(linked, compiled, spec, extras, comdat, retail)
@@ -5199,7 +5225,7 @@ def suggest(spec, compiled, retail, root=ROOT):
 
 
 def suggest_static_initializer(compiled, retail, anchors=None):
-    """({address, size, sha256}, section index) for the object's `_GLOBAL__I_` function: the one
+    """({address, size, sha256, init_array}, section index) for the object's `_GLOBAL__I_` function: the one
     retail .init_array target of the same size and mode whose bytes equal it outside relocation
     fields. A suggestion only; build_context compares the placed bytes exactly."""
     table = _symbol_table(compiled)
@@ -5230,7 +5256,7 @@ def suggest_static_initializer(compiled, retail, anchors=None):
         return True
 
     array = retail.section(".init_array")
-    words = {struct.unpack("<I", retail.read_at(place, 4))[0]
+    words = {struct.unpack("<I", retail.read_at(place, 4))[0]: place
              for place in range(array.sh_addr, array.sh_addr + array.sh_size, 4)}
     found = []
     for value in sorted(words):
@@ -5242,8 +5268,8 @@ def suggest_static_initializer(compiled, retail, anchors=None):
     if len(found) != 1:
         return None
     value = found[0]
-    return ({"address": hex(value), "size": len(body), "sha256": digest(retail.read_at(value & ~1, len(body)))},
-            section.index)
+    return ({"address": hex(value), "size": len(body), "sha256": digest(retail.read_at(value & ~1, len(body))),
+             "init_array": hex(words[value])}, section.index)
 
 
 def main(argv=None):
