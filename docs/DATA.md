@@ -39,8 +39,10 @@ verification by the single file whose compiled object emitted it.
 ## What is excluded
 
 - Rows whose `origin` is not `game`. A file that compiled any game function is
-  a game file. Other files belong to the library that `config/areas.json` or
-  their own functions prove. A named object in a game file is library data only
+  a game file. A file whose functions are all library code belongs to that
+  library, whatever its name (`ResumeManager.cpp` of `source/glitch/video` and
+  `PDomain.cpp` of `source/particlesystem`). For a file without functions,
+  `config/areas.json` decides. A named object in a game file is library data only
   when its own scope proves that, such as a `glitch::` class's vtable. The
   excluded rows stay in the table with their origin, so each exclusion can be
   reviewed.

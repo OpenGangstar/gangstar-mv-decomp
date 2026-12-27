@@ -101480,6 +101480,32 @@
           "sha256": "2160ba8e744da48c298c6598a490f9cf0dd1761b5031b94198adc3201da37fac"
         }
       }
+    },
+    "tu-adpcm-decoder": {
+      "source": "src/game/audio/AdpcmDecoder.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12AdpcmDecoder16cAdpcmIndexTableE": {
+          "kind": "data",
+          "address": "0x5f4830"
+        },
+        "_ZN12AdpcmDecoder19cAdpcmStepSizeTableE": {
+          "kind": "data",
+          "address": "0x5f4840"
+        }
+      }
     }
   }
 }

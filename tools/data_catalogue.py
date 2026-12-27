@@ -184,7 +184,8 @@ class Layout:
                      for name, counts in areas.items()}
         for file in self.files:
             area = AREA_BY_STEM.get(source_stem(file.name))
-            if area:
+            # A file name alone never makes a file whose functions are all library code a game file.
+            if area and file.name not in self.library:
                 self.area.setdefault(file.name, area)
 
     def code_owner(self, address):
