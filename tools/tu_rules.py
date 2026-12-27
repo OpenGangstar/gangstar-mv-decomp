@@ -599,6 +599,7 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
     errors = []
     owners = {}
     tu_units = {}
+    data_only = {}
     selected = {item for spec in units.values() for name, entry in spec["symbols"].items()
                 for item in (name, int(entry["address"], 0) & ~1)}
     for unit, spec in sorted(units.items()):
@@ -613,7 +614,10 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
             source = PurePosixPath(spec["source"]).name
             if (spec["symbols"] and all(entry["kind"] == "data" for entry in spec["symbols"].values())
                     and all(row["tu"] != source for row in rows.values())
-                    and any(item.tu == source for item in ranges)):
+                    and all(any(item.tu == source and item.start <= int(entry["address"], 0) < item.end
+                                for item in ranges) for entry in spec["symbols"].values())):
+                if data_only.setdefault(source, unit) != unit:
+                    errors.append(f"{unit}: {source} already has the unit {data_only[source]}")
                 continue
             if unit not in legacy:
                 errors.append(f"{unit}: a unit without \"tu\" must be on {LEGACY_LIST}")

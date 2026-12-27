@@ -358,7 +358,9 @@ def section_items(elf, section, layout):
             if not any(data[offset:end]) and b - a < 4 and a % 4 and b % 4 == 0:
                 kind = "padding"
             # The word that aligns the next object to 8 bytes is not part of the last string.
-            text_end = a + len(data[offset:end].rstrip(b"\0")) + 1
+            # A wide string's last character and its NUL are 4 bytes each.
+            wide = b - a >= 12 and not any(data[offset + 1:offset + 4]) and data[offset + 4]
+            text_end = a + len(data[offset:end].rstrip(b"\0")) + (7 if wide else 1)
             if kind == "string" and b in object_starts and b % 8 == 0 and b - (text_end + 3 & ~3) == 4:
                 items += [DataItem(a, b - a - 4, name, kind, owner), DataItem(b - 4, 4, name, "padding", owner)]
                 continue

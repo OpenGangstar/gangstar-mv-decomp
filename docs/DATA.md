@@ -28,7 +28,7 @@ Rows come from the retail ELF only. They tile `.rodata`, `.init_array`,
   then into `string` rows (one per NUL-terminated literal), `literal` rows
   (other constants) and `padding`. A wide string is one
   row. The zero word that aligns the next named object to 8 bytes is padding,
-  in `.bss` too.
+  also in `.bss`.
 - Each `.init_array` word is a row, named after its initializer function.
 
 `source_file` is the retail translation unit that owns the row. It comes from
@@ -49,6 +49,9 @@ verification by the single file whose compiled object emitted it.
   when its own scope proves that, such as a `glitch::` class's vtable. The
   excluded rows stay in the table with their origin, so each exclusion can be
   reviewed.
+- Library strings whose tail game code shares. The retail linker merged `"title"`
+  of `MenuManager.cpp` into the `"sub_title"` of `cIGP.cpp`, for example. Such a
+  string stays one library row, so its shared tail earns no credit either.
 - `padding` rows: alignment, not data.
 - Sections that no source file defines: `.got`, `.plt`, `.dynamic`, the dynamic
   symbol and relocation tables, and compiler unwind tables. Literal pools and
