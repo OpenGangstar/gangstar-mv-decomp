@@ -39048,9 +39048,7 @@
         }
       },
       "kept_weak": [
-        "_ZN12MetroManager9MetroPathC1ERKS0_",
-        "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_",
-        "_ZNK5Metro7getBodyEv"
+        "_ZN12MetroManager9MetroPathC1ERKS0_"
       ],
       "tu": {
         "name": "Metro.cpp",
@@ -39089,9 +39087,15 @@
         }
       },
       "extra_definitions": [
-        "_ZTVN4Data9MetroPathE"
+        "_ZTV5Metro",
+        "_ZTVN4Data9MetroPathE",
+        "g_useMetro"
       ],
       "comdat_referrers": {
+        "_ZTV5Metro": {
+          "relocations_sha256": "9786745d107d121dcfef1310d9555de4e3242b16277ce6505b0edb350ba6b51e",
+          "sha256": "d6a8a8927ed1e020671a87ac1419b8ffdb9bfcefe73636ff693b66e13e797eb2"
+        },
         "_ZTVN4Data9MetroPathE": {
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
           "sha256": "5d636cd0073bba2691f4434ef7d504e47249bace59599f14e7618dd5cf145029"
@@ -39106,7 +39110,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa63f0",
-          "size": 36,
+          "size": 44,
           "kind": "bss",
           "objects": [
             [
@@ -39128,6 +39132,18 @@
               28,
               8,
               "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              1,
+              "g_showPath",
+              "global"
+            ],
+            [
+              40,
+              4,
+              "_ZN12MetroManager10m_instanceE",
+              "global"
             ]
           ]
         }
