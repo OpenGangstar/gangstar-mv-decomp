@@ -33,7 +33,8 @@ Rows come from the retail ELF only. They tile `.rodata`, `.init_array`,
 the same `.symtab` anchors that attribute functions (`config/tu-data.tsv`).
 For a named class member the file named after the class wins, if there is one.
 Merged string sections have no local symbols, so an unnamed `.rodata` row is
-settled by the code and the pointer tables that reference it, and after
+settled by the code and the pointer tables that reference it (a reference into
+the middle of a row counts only when nothing refers to its start), and after
 verification by the single file whose compiled object emitted it.
 
 ## What is excluded
