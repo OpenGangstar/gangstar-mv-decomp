@@ -460,7 +460,8 @@ def unit_files(build_root, unit):
     """(image, compiled object, linker map) of a unit's verification link; the map can be missing."""
     base = Path(build_root) / "base"
     image, obj = base / f"{unit}.elf", base / f"{unit}.o"
-    maps = sorted(base.glob(f"{unit}*/**/*.map")) + sorted(base.glob(f"{unit}*.map"))
+    # All units share this folder, and tu-car is also the start of tu-car-bar.
+    maps = sorted(base.glob(f"{unit}.*/**/*.map")) + sorted(base.glob(f"{unit}.map"))
     if not image.is_file() or not obj.is_file():
         raise FileNotFoundError(f"{unit} has no verification image; run python -m tools build")
     return image, obj, maps[0] if len(maps) == 1 else None
