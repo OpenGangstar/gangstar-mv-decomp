@@ -4,8 +4,7 @@
 // CashSetColor.cpp, CashGetColor.cpp, CashAlign.cpp, HudElementStructors.cpp and
 // CashCtor.cpp, and the unintegrated legacy-b unit CashUpdate.cpp, on one class view.
 // Functions appear in retail address order.
-// The file also emits the draw2d non-virtual thunk, which is still verified in the legacy
-// unit cash-draw2d-thunk.
+// GCC also emits the draw2d non-virtual thunk here.
 //
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h and src/game/ui/Cash.cpp. See src/game/world/WCH-LICENSE.txt.
