@@ -40,9 +40,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 911010)
+            self.assertEqual(progress["linked_code_bytes"], 915850)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 8015)
+            self.assertEqual(report["measures"]["matched_functions"], 8016)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -167,14 +167,14 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(units["hud/HitWarning.cpp"]["metadata"]["progress_categories"], ["hud"])
 
             self.assertEqual(units["world/LevelObjectNodePoolIDs.cpp"]["measures"]["total_data"], 256)
-            # The open data and functions of a file are in the same unit as its matched functions.
+            # The open data of a file is in the same unit as its matched functions.
             level_object = units["world/LevelObject.cpp"]
             self.assertEqual(level_object["measures"]["total_data"], 732)
             self.assertEqual(level_object["measures"]["matched_data"], 0)
             self.assertEqual(level_object["metadata"]["source_path"], "src/game/world/LevelObject.cpp")
             self.assertEqual({f["fuzzy_match_percent"] for f in level_object["functions"]}, {100.0})
             batch_grid = units["rendering/CCustomBatchGridSceneNode.cpp"]
-            self.assertEqual({f["fuzzy_match_percent"] for f in batch_grid["functions"]}, {0.0, 100.0})
+            self.assertEqual({f["fuzzy_match_percent"] for f in batch_grid["functions"]}, {100.0})
 
             # GameObjectManager.cpp spans three areas; each share holds exactly its own verified functions.
             manager_path = "src/game/world/GameObjectManager.cpp"

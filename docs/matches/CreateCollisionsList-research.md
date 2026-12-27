@@ -1,10 +1,86 @@
 # CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c, 4840 B)
 
+## Update 2026-12-27: matched (r92-w1, attempts 243 to 248, 248 in total)
+
+`CCustomBatchGridSceneNode::CreateCollisionsList` (0x2d161c, 4840 bytes) is exact in the linked unit `tu-batch-grid`, and the 43 symbols selected before stay
+exact. The source is `src/game/rendering/CCustomBatchGridSceneNode.cpp`. The function is now a selected symbol and no longer an open extra. No unit flag was
+changed: the function is exact with the unit's `-finline-limit=200` and also with 186, 187, 189 and 190, but not with 184 or 185.
+
+Six attempts were used. Each had a written prediction. "Lines" are the lines of the listing that differ, all of them and with registers and slots masked; "bytes" are
+differing bytes outside relocations.
+
+| Attempt | Change | Size | Lines | Bytes | Result |
+|---|---|---:|---:|---:|---|
+| 243 | 230 with `max(count, oldSize)`, the local `first`, and the arms of the inner `std::min` exchanged | 4832 | 251 / 99 | 484 | 0x1012, 0x10f0 and 0x125a right. The start of `merged` is split into two variables |
+| 244 | 243 without `first` | 4832 | 250 / 99 | 482 | The same. Cause: a name of vrp2 (see below) |
+| 245 | 244 with one assert fewer in vrp2 (`relativeD = 0xffff` in front of its test) and the constructor of the vector in the order start, end of storage, finish | 4840 | 9 / 1 | 9 | 0x1012 to 0x1036 solved. 0x88, 0x8a and 0xd80 to 0xd8e are left |
+| 246 | relative indices in an object of their own, the flag member tested in the triangle arm, tolerance by reference | 5004 | 1912 / 686 | 2982 | Refuted. The PHI of the flag is not constant, and vrp2 loses 16 threads |
+| 247 | 245 with the local `found` and its test at the head of the triangle arm | 4840 | 8 / 6 | 9 | 0xd80 to 0xd8e solved. The arms of the inner min are the wrong way round again |
+| 248 | 247 with the plain `std::min`, the natural constructor, `ids` declared in front of `merged`, and `ids.d` cleared first | 4840 | 1 / 1 | 0 | Only the name of the stand-in for the clone differs. Exact in the linked unit |
+
+### Inferred and steering statements
+
+The match proves the bytes, not the wording. Each statement below was removed or replaced alone in the final source, with a linked run of the unit each time (not
+counted as attempts). Combinations were not tried.
+
+| Statement | Kind | Without it |
+|---|---|---|
+| `EmptyScope scope;` in front of the `push_back` | steering | 4840 bytes, first difference at 0x530 |
+| `__attribute__((pure))` on `isThinQuad` | steering | other size |
+| `if (__builtin_expect(found, false)) continue;` at the head of the triangle arm | steering | 4840 bytes, first difference at 0xd81 |
+| the same as `if (found) continue;` | steering | 4840 bytes, first difference at 0xd88 |
+| `ids.isQuad`, set and tested in the search loop, in place of a direct test | steering | other size |
+| `__builtin_expect(bytes != 0, 1)` in `copyTrivial` | steering | other size |
+| `extern template` for `squareroot` | steering | 4840 bytes, first difference at 0xa56 |
+| `extern template` for `readTriangle` | steering | other size |
+| `extern template` for `getAngleBetween` | steering | the objects in `.bss` differ |
+| `extern template` for `_M_insert_overflow` of the `b2Body*`, `SSegment*` and `CStreamTexture*` vectors | steering | CreateCollisions, doStream and updateTexturePool get another size |
+| `do ... while` in `isThinQuad` in place of `for` | inferred | other size |
+| two tests of `ids.d` in place of one | inferred | other size |
+| `ids` declared in front of `merged` in place of in the loop | inferred | 4840 bytes, first difference at 0xa52 |
+| `ids.d = 0xffff` as the first statement of `readTriangle` in place of the third | inferred | 4840 bytes, first difference at 0xa52 |
+| `center` constructed first and assigned then | inferred | 4840 bytes, first difference at 0x530 |
+| `max(count, oldSize)` in place of `max(oldSize, count)` | inferred | 4840 bytes, first difference at 0xd74 |
+| locals `ab` and `bc` in the triangle arm | inferred | other size |
+| order `a c b d` of the members of `SCollisionQuad` | inferred | other size |
+
+Also inferred, because no retail symbol shows them, and not tested one by one: the types `SCollisionQuad` and `SCollisionIndices`, the helpers `readTriangle`, `isThinQuad`,
+`getAngleBetween`, `getPlaneOffset`, `indexAt`, `setRelative` and `squareroot`, the sides in front of the test, and the count in both arms. `insertVertexIndexOverflow` stands in for
+retail's clone at 0x2cf858, as before.
+
+Removed again, because the unit stays exact without them: the member order `a b d c` of `SCollisionIndices` (now `a b c d`), `relativeD = 0xffff` in front of the test (now
+`relativeD = index`), the helper `unmapGeometry` with its `extern template` (now written out), and `dotProduct(*this)` in `getLength` (now `getLengthSQ()`).
+
+### Compiler facts (GCC 4.4.0)
+
+The dumps of these forms show them, and the match agrees with them.
+
+1. **An edge block that out of SSA makes.** When both edge blocks of a `std::min` are empty, the cleanup behind PRE removes the one with the lower number, and out of SSA makes it
+   again. `split_edge` puts the new block directly behind its source if the block in front of the join falls into the join; otherwise it goes in front of the join. So the block that
+   survives has to stand in front of the join when the critical edges are split (087t).
+2. **Keeping a block apart for some passes.** vrp1 threads the second of two equal tests and merges the head of its `else` arm into the block of the test. A test at the head of that
+   arm of a flag whose PHI is `<1, 0, 0, 0>` keeps the head apart, because the PHI only becomes constant when vrp2 has separated the classes. dom2 then folds it. The flag has to be
+   assigned constants. With `flag = (x != c); if (flag)` the comparison is still an argument of the PHI, and the threads of vrp2 are lost (246).
+3. **Order of the scalar names.** The late SRA (073t) gives names variable by variable, in the order of the declarations, and inside a variable in the reverse order of the first
+   uses of its members. An object declared earlier takes its names earlier. Moving `ids` in front of `merged` turned the operands of `_M_finish != _M_end_of_storage` without any
+   change in the constructor of the vector.
+4. **The order of the zeros at a loop header** follows the order of the PHIs, that is, of the member variables. Another order in the constructor changes the stores (0x88, 0x8a in 245).
+5. **Asserts of vrp2.** Their names are given back in the order of the blocks and taken again from the last one, for the old names in rising order. One assert more or fewer can put a PHI above or
+   below the name of another definition. Out of SSA joins pairs of equal cost in the order of the lower name, so this decides whether a variable is split (244, 245).
+
+Correction to rounds 88 and 90: the quad head is not the only block that can give `r0` in front of 0x1012 by the registers alone. The triangle head can as well, but its frequency as a copy
+is 12 (attempt 156), and the block order allows about 4.
+
+The research history follows. Statements there that the function does not match are out of date. Paths of `BatchGridCreateCollisionsList.cpp` and of the patches `-formN.patch` refer to
+the former files in `nonmatching/rendering`, which are in the Git history.
+
+## State before the match
+
 Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
 
-Status: nonmatching, 182 attempts. Round 80 (attempts 179 to 182, section at the end) corrected the model of the names: vrp1 takes the names of the statements that copyprop2 removes, in reverse order, and creates its asserts by the version of the tested name, not by the walk of the blocks. Guard classes for the two buffers keep the size of 4840 bytes but mix the pool (116 / 27 lines). No new form is saved; the base is still attempt 163. Earlier status: nonmatching, 178 attempts. Round 79 (attempts 176 to 178, section at the end) put the test of the plane into a helper that is inlined late: retail's code, size and block order stay, but the pool of names is mixed (110 / 21 lines); the arms of the search must be entered at about 29 percent, and no late helper gives the slot row. No new form is saved; the base is still attempt 163. Earlier status: nonmatching, 175 attempts. Round 78 (attempts 171 to 175, section at the end) refuted the window of round 77: no uniform factor on the whole search loop fits, because the triangle branch takes the rounded frequency of the loop's exit by `j` behind vrp2. A factor on the loop body alone gives the slot row and the block order (attempt 173) but moves seven registers of the numerator block. No new form is saved; the base is still attempt 163. Earlier status: nonmatching, 170 attempts. Round 77 (attempts 168 to 170, section at the end) tested the lead that the slot row 0x1182 follows from a lower frequency of the numerator block: the arithmetic holds for the slot alone, but X of `c` then loses r9 in the search loop (attempt 168). A uniform scale of the whole search loop between 0.88 and 0.923 is what the slot, the registers and the block order allow together; the folded tests known (0.85, 0.933) lie outside it, and a folded test at the loop entry mixes the names (attempts 169, 170). No new form is saved; the base is still attempt 163 (`-form163.patch`, 4840 bytes, 57 / 13 lines). Earlier status: nonmatching, 167 attempts. Round 76 (attempts 164 to 167, section at the end) found one natural statement that adds an insn in front of gcse1 and no code (the index buffer as a byte pointer, cast at the use: attempt 165, no byte changed, 1886 insns; 1888 are needed), showed that `int index` cannot be retail's spelling in any place of its conversion, and read from attempt 167 (`-form167.patch`, 4836 bytes, 62 / 19 lines, 473 buckets, no flag) that the row 0x5e6 carries only 0x5ea, 0x10d8, 0x10da and the restores of `sl` / `r8` on the exits. The base is still attempt 163 (`-form163.patch`, 4840 bytes, 57 / 13 lines). Earlier status: Round 75 (attempt 163, section at the end) confirmed the count of round 74: with the test of the search loop spelled through a member flag (`quad.isQuad = quad.id != 0xffff; if (quad.isQuad) break;`) the test block counts 16 in dom1 and 13 in vrp2, dom1 leaves it alone, vrp2 threads the `wb` arm, and the four slot rows 20 / 36 of attempt 143 are gone with no other row changed (`-form163.patch`, 4840 bytes, 57 / 13 lines; the new base). The flag replaces the steering store of 143 and is itself steering: no natural spelling that counts 16 was found. Earlier status: nonmatching, 162 attempts. Round 74 (attempt 162, section at the end) worked on plain locals in place of the quad struct. It found why attempt 126 lost its block order (the start of `merged` split into two variables at out-of-SSA, by the order of three names), that the 473 buckets of 126 were the three copies of that split and nothing else, and that a form with four plain vectors and four plain indices (`-form162.patch`, 4800 bytes, 158 / 65 lines) has retail's block order with no steering statement at all. It also shows that no form with an early scalar `id` can have retail's exit copies: vrp1 threads the `wb` arm before `c` is scalar. Attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. Earlier status: nonmatching, 161 attempts. Round 72 (attempts 160 and 161, section at the end) tried the engine's scoped mapping classes for the two buffers: retail has them in other units and its tail has their shape, but the form with them (`-form161.patch`, 69 / 15 lines) is 8 lines behind attempt 143 (`-form143.patch`, 61 / 13 lines), which stays the base. The round also adds the front part of the replay of the free list and shows with it that no single assert of the tail solves the names. Earlier status: nonmatching, 159 attempts. Round 71 (attempts 158 and 159, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. It found why vrp2 leaves the join behind the search loop alone when the `push_back` stands in the loop (the limit of 15 statements of `thread_across_edge`: 15 real PHIs and the test), that the join can be threaded by vrp1 only on a PHI of constants, and that such a form still has a frame of 388; it also gives the rule for the pointer asserts in the function's tail, which the name model needs. Earlier status: nonmatching, 157 attempts. Round 70 (attempts 154 to 157, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. It found where the names of `b`, `c` and X of `d` come from (the ASSERT_EXPRs of vrp1, less the live thread PHIs; three live ones in place of four give full solutions of the name condition in the model), that 0xd8a is decided by the block chain at reload (the store of `push_back` must follow its compare), and that this stands against the frequency 4 of the triangle branch on every structure compiled so far. Earlier status: nonmatching, 153 attempts. Round 69 (attempts 152 and 153, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. It found the exact rule for the top of the free list in 073t (which loop header gives which names, in which order) and that the late scalar replacement creates the PHIs of the aggregates in the order of their declarations: a quad declared in front of `merged` takes the top of the pool. Calculated and refuted: no local aggregate gets a header PHI at 069t by being declared in front of the outer loop. Compiled and refuted: the quad declared in front of the loop and reset by `quad = SCollisionQuad();` (152: block order kept, 89 / 20 lines, no creation order meets the condition on its pool) or by `quad.id = 0xffff;` (153: block order lost). Earlier status: nonmatching, 151 attempts. Round 68 (attempts 150 and 151, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base and 149 (53 / 16) the form with one more steering member. It listed the 13 PHIs of `merged` in 073t and found what the top of the free list is: the header PHIs that the header copy pass (070t) releases, plus four names that the pass takes and gives back, plus `k` of the first loop. No natural form around `merged` has 11 PHIs by calculation. Refuted by compile: `if (count > 0) { TriangleVector merged; for ... }` (150: 12 PHIs, but the entry block gets frequency 119 for 87, the second unmap block falls in line at 0x560, and the pool is another one) and `int j;` declared at the top of the function and not set in the else arm (151: one name earlier, not two, and `j` is copied at the latch of the outer loop, which retail does not do). Earlier status: nonmatching, 149 attempts. Round 67 (attempts 146 to 149, section at the end) corrected the name chain of the exit copies: retail needs `ic < cZ < id < dX < cY < dZ`, `id < cX`, `dY < dZ` on the names of the join inside the loop (the chain of rounds 62 and 65 had `cZ < ic` and `cX < id`, both wrong). Attempt 149 (`-form149.patch`, 4840 bytes, 53 / 16 lines) has the latch and the `wa`/`wc` exit right together for the first time and fails only `cZ < id` (the `wb` exit); attempt 143 (`-form143.patch`, 61 / 13 lines) has latch and `wb` exit right and fails only `id < dX`. 149 carries one more inferred member (`rd`) and is no better spelling; 143 stays the base without it. No creation order meets the whole chain on the pool of 143 / 146 with up to two extra scalars. Open besides: `sl`/`r8` at 0x5e6, the slots 20 / 36 / 52. Earlier status: nonmatching, 145 attempts. Round 65 (attempts 142 to 145, section at the end): attempt 143 (`-form143.patch`, 4840 bytes, retail's size, 61 / 13 lines) is the new base. It is attempt 129 with one store to a member of the quad on the break path of the search loop (`quad.other = j; break;`, never read, steering and marked). The store lives until the late scalar replacement, so the first jump threading pass threads the `wb` arm into its block, the block gets its PHIs by an SSA update, the store dies and the found code stands in front of the latch with no test and no dead arm. The round also found the rule for the predecessor order of the join behind the loop, which explains 119 to 121, 133 to 135 and 142. Open: the name order of the exit copies (no creation order solves it on this pool, with or without one or two extra scalars), `sl`/`r8` at 0x5e6, the slots 20 / 36 / 52, and a natural spelling of the statement on the break path. Earlier status: nonmatching, 141 attempts. Round 63 (attempts 136 to 141, section at the end) saved no new form; attempt 129 (`-form129.patch`, 4844 bytes, 72 / 17 lines) stays the base. It found the nearest mechanism so far for the exit copies: the first jump threading pass threads the `wb` arm through the test of `quad.id` into a block of one predecessor on the break path whose own test folds later (attempt 141, 4876 bytes, 112 / 30 lines; only that fold is missing, see the next step of round 63). Refuted: a store of `id` behind the arms (136 to 138) and a second test that stays inside the loop (139, 140). Earlier status: nonmatching, 135 attempts. Round 62 (attempts 131 to 135, section at the end) found how retail's join of the two break ways gets its PHIs: by an SSA update, in rising order of the names of the join inside the loop. Two forms give such a join (a conversion of the index in front of the arms, attempts 131 and 132; a statement on the break path, attempts 133 to 135); neither is retail's spelling, and the name order is still not retail's. Attempt 132 (`-form132.patch`, 4836 bytes, 60 / 19 lines) has the fewest differing lines; attempt 129 (`-form129.patch`, 4844 bytes, 72 / 17 lines) stays the base with the fewest masked lines and no refuted statement. Earlier status: nonmatching, 130 attempts. Round 61 (attempts 127 to 130, section at the end): attempt 129 (`-form129.patch`, 4844 bytes, 72 / 17 lines) is the new base. It is attempt 125 with the creation order `ib, ic, d, b, c, id` of the late scalar replacement, set by the member order and a dead preset of `ic` in the constructor; the comparisons with X of `b` and the index of `c` behind the loop are right with it. Open: the order of the exit copies (retail has `id` behind `d`, and `d` as Z, Y, X), `sl`/`r8` at 0x5e6 (one temporary short by calculation), slot 20 for 52. Earlier status: nonmatching, 126 attempts. Round 60 (attempts 121 to 126, section at the end) tested the style of the matched reader `CreateCollisions(void*)`: attempt 125 (`-form125.patch`, 4844 bytes, 83 / 25 lines) has raw mapped pointers, an inner block for `merged` and explicit unmap in place of the helper classes, at the line count of attempt 106; a list of `int`, plain locals with an index array, plain pointer reads and reference locals are refuted. Earlier status: 120 attempts. Round 59 (attempts 118 to 120, section at the end) refuted three natural spellings and saved no new form. Earlier status: 117 attempts. Attempt 116 (`-form116.patch`) has the retail size of 4840 bytes and every corner comparison right (83 / 35 lines), see the section of round 58 at the end. The best form by lines is still attempt 106 (`-form106.patch`, 4844 bytes, 82 / 28 lines), see the section of round 56. Attempt 105 (`-form105.patch`, 105 / 29 lines) has the retail size of 4840 bytes. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
+Status: nonmatching, 242 attempts. Round 91 (attempts 238 to 242, section at the end) solves 0xd74. The best form is attempt 240 (`-form240.patch`, 4840 bytes, 13 / 4 lines). In the present unit (`-form242-unit.patch`, limit 186, linked) all 43 neighbours stay exact and 20 of 4840 linked bytes differ, all from 0x1013 to 0x1037. Earlier status: nonmatching, 237 attempts. Round 90 (attempts 235 to 237, section at the end) has no closer body, but put attempt 234 into the present unit (`-form237-unit.patch`, limit 186, linked): all 43 neighbours stay exact, 0x12d4 is right, and 24 of 4840 linked bytes differ, at 0xd74 and at 0x1012 to 0x1036. Earlier status: nonmatching, 234 attempts. Round 89 (attempts 229 to 234, section at the end) has the closest form, attempt 234 (`-form234.patch`, 4840 bytes, 15 / 4 lines, 24 bytes different outside relocations). Left are two exchanged loads at 0xd74, the reload registers at 0x1012 to 0x1036 and the stand-in at 0x12d4. Earlier status: nonmatching, 228 attempts. Round 88 (attempts 223 to 228, section near the end) saved attempt 228 (`-form228.patch`, 4840 bytes, 42 / 4 lines). It is the first form with retail's registers at 0x1012 to 0x1036, and it has the fewest masked differences, but the exchange of `sl` and `r8` at 0x5e6 is back. By all lines 221 remains the closest form. Earlier status: nonmatching, 222 attempts. Round 87 (attempts 219 to 222, section at the end) has the new base, attempt 221 (`-form221.patch`, 4840 bytes, 20 / 6 lines). It has retail's block order, every name condition, the register order at 0x5e6, the exit copies at 0xd62 and slot 52 at 0x1182. Left are two exchanged loads at 0xd74, 0xd8a to 0xd90 with the `nop` at 0x10b2, 0x1012 to 0x1036 and the stand-in at 0x12d4. Earlier status: nonmatching, 218 attempts. Round 86 (attempts 213 to 218, section at the end) saved attempt 216 (`-form216.patch`, 4816 bytes, 448 / 173 lines). It is the first form with the structure of 210 that meets every name condition, but it loses the block order, because the start pointer of `merged` is joined differently out of SSA form. By lines 205 and 207 remain the closest forms. Earlier status: nonmatching, 212 attempts. Round 85 (attempts 207 to 212, section at the end) saved two forms: attempt 207 (`-form207.patch`, 4840 bytes, 38 / 10 lines) and attempt 210 (`-form210.patch`, 4844 bytes, 82 / 14 lines), which has slot 52 at 0x1182 without steering and is the better structure to continue from. By lines and register order at 0x5e6 together, 205 remains the closest form. Earlier status: nonmatching, 206 attempts. Round 84 (attempts 201 to 206, section at the end) has the new base, attempt 205 (`BatchGridCreateCollisionsList-form205.patch`, 4840 bytes, 40 / 12 lines): `sl` and `r8` at 0x5e6 and their followers are right, and the two scratch functions are gone. Left are 0xd62 to 0xd90, 0x1012 to 0x1036 and the slot at 0x1182; the flag `isQuad` stays as steering. Earlier status: nonmatching, 200 attempts. Round 83 (attempts 195 to 200) saved no new form. Earlier status: nonmatching, 194 attempts. Round 82 (attempts 189 to 194, section at the end) has the new base, attempt 194 (`BatchGridCreateCollisionsList-form194.patch`, 4840 bytes, 46 / 12 lines). The group 0x1200 to 0x1222 is exact now; the steering is still that of 188. Earlier status: nonmatching, 188 attempts. Round 81 (attempts 183 to 188, section at the end) reached a pool that meets every name condition. The new base is attempt 188 (`BatchGridCreateCollisionsList-form188.patch`, 4840 bytes, 48 / 13 lines): no preset any more, but the flag `isQuad` and two scratch functions that keep helpers inlined late. Open: `sl` / `r8` at 0x5e6 with its followers, the exit copies at 0xd62, the slot at 0x1182, and three groups of reload registers. Earlier status: nonmatching, 182 attempts. Round 80 (attempts 179 to 182, section at the end) corrected the model of the names: vrp1 takes the names of the statements that copyprop2 removes, in reverse order, and creates its asserts by the version of the tested name, not by the walk of the blocks. Guard classes for the two buffers keep the size of 4840 bytes but mix the pool (116 / 27 lines). No new form is saved; the base is still attempt 163. Earlier status: nonmatching, 178 attempts. Round 79 (attempts 176 to 178, section at the end) put the test of the plane into a helper that is inlined late: retail's code, size and block order stay, but the pool of names is mixed (110 / 21 lines); the arms of the search must be entered at about 29 percent, and no late helper gives the slot row. No new form is saved; the base is still attempt 163. Earlier status: nonmatching, 175 attempts. Round 78 (attempts 171 to 175, section at the end) refuted the window of round 77: no uniform factor on the whole search loop fits, because the triangle branch takes the rounded frequency of the loop's exit by `j` behind vrp2. A factor on the loop body alone gives the slot row and the block order (attempt 173) but moves seven registers of the numerator block. No new form is saved; the base is still attempt 163. Earlier status: nonmatching, 170 attempts. Round 77 (attempts 168 to 170, section at the end) tested the lead that the slot row 0x1182 follows from a lower frequency of the numerator block: the arithmetic holds for the slot alone, but X of `c` then loses r9 in the search loop (attempt 168). A uniform scale of the whole search loop between 0.88 and 0.923 is what the slot, the registers and the block order allow together; the folded tests known (0.85, 0.933) lie outside it, and a folded test at the loop entry mixes the names (attempts 169, 170). No new form is saved; the base is still attempt 163 (`-form163.patch`, 4840 bytes, 57 / 13 lines). Earlier status: nonmatching, 167 attempts. Round 76 (attempts 164 to 167, section at the end) found one natural statement that adds an insn in front of gcse1 and no code (the index buffer as a byte pointer, cast at the use: attempt 165, no byte changed, 1886 insns; 1888 are needed), showed that `int index` cannot be retail's spelling in any place of its conversion, and read from attempt 167 (`-form167.patch`, 4836 bytes, 62 / 19 lines, 473 buckets, no flag) that the row 0x5e6 carries only 0x5ea, 0x10d8, 0x10da and the restores of `sl` / `r8` on the exits. The base is still attempt 163 (`-form163.patch`, 4840 bytes, 57 / 13 lines). Earlier status: Round 75 (attempt 163, section at the end) confirmed the count of round 74: with the test of the search loop spelled through a member flag (`quad.isQuad = quad.id != 0xffff; if (quad.isQuad) break;`) the test block counts 16 in dom1 and 13 in vrp2, dom1 leaves it alone, vrp2 threads the `wb` arm, and the four slot rows 20 / 36 of attempt 143 are gone with no other row changed (`-form163.patch`, 4840 bytes, 57 / 13 lines; the new base). The flag replaces the steering store of 143 and is itself steering: no natural spelling that counts 16 was found. Earlier status: nonmatching, 162 attempts. Round 74 (attempt 162, section at the end) worked on plain locals in place of the quad struct. It found why attempt 126 lost its block order (the start of `merged` split into two variables at out-of-SSA, by the order of three names), that the 473 buckets of 126 were the three copies of that split and nothing else, and that a form with four plain vectors and four plain indices (`-form162.patch`, 4800 bytes, 158 / 65 lines) has retail's block order with no steering statement at all. It also shows that no form with an early scalar `id` can have retail's exit copies: vrp1 threads the `wb` arm before `c` is scalar. Attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. Earlier status: nonmatching, 161 attempts. Round 72 (attempts 160 and 161, section at the end) tried the engine's scoped mapping classes for the two buffers: retail has them in other units and its tail has their shape, but the form with them (`-form161.patch`, 69 / 15 lines) is 8 lines behind attempt 143 (`-form143.patch`, 61 / 13 lines), which stays the base. The round also adds the front part of the replay of the free list and shows with it that no single assert of the tail solves the names. Earlier status: nonmatching, 159 attempts. Round 71 (attempts 158 and 159, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. It found why vrp2 leaves the join behind the search loop alone when the `push_back` stands in the loop (the limit of 15 statements of `thread_across_edge`: 15 real PHIs and the test), that the join can be threaded by vrp1 only on a PHI of constants, and that such a form still has a frame of 388; it also gives the rule for the pointer asserts in the function's tail, which the name model needs. Earlier status: nonmatching, 157 attempts. Round 70 (attempts 154 to 157, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. It found where the names of `b`, `c` and X of `d` come from (the ASSERT_EXPRs of vrp1, less the live thread PHIs; three live ones in place of four give full solutions of the name condition in the model), that 0xd8a is decided by the block chain at reload (the store of `push_back` must follow its compare), and that this stands against the frequency 4 of the triangle branch on every structure compiled so far. Earlier status: nonmatching, 153 attempts. Round 69 (attempts 152 and 153, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base. It found the exact rule for the top of the free list in 073t (which loop header gives which names, in which order) and that the late scalar replacement creates the PHIs of the aggregates in the order of their declarations: a quad declared in front of `merged` takes the top of the pool. Calculated and refuted: no local aggregate gets a header PHI at 069t by being declared in front of the outer loop. Compiled and refuted: the quad declared in front of the loop and reset by `quad = SCollisionQuad();` (152: block order kept, 89 / 20 lines, no creation order meets the condition on its pool) or by `quad.id = 0xffff;` (153: block order lost). Earlier status: nonmatching, 151 attempts. Round 68 (attempts 150 and 151, section at the end) saved no new form; attempt 143 (`-form143.patch`, 61 / 13 lines) stays the base and 149 (53 / 16) the form with one more steering member. It listed the 13 PHIs of `merged` in 073t and found what the top of the free list is: the header PHIs that the header copy pass (070t) releases, plus four names that the pass takes and gives back, plus `k` of the first loop. No natural form around `merged` has 11 PHIs by calculation. Refuted by compile: `if (count > 0) { TriangleVector merged; for ... }` (150: 12 PHIs, but the entry block gets frequency 119 for 87, the second unmap block falls in line at 0x560, and the pool is another one) and `int j;` declared at the top of the function and not set in the else arm (151: one name earlier, not two, and `j` is copied at the latch of the outer loop, which retail does not do). Earlier status: nonmatching, 149 attempts. Round 67 (attempts 146 to 149, section at the end) corrected the name chain of the exit copies: retail needs `ic < cZ < id < dX < cY < dZ`, `id < cX`, `dY < dZ` on the names of the join inside the loop (the chain of rounds 62 and 65 had `cZ < ic` and `cX < id`, both wrong). Attempt 149 (`-form149.patch`, 4840 bytes, 53 / 16 lines) has the latch and the `wa`/`wc` exit right together for the first time and fails only `cZ < id` (the `wb` exit); attempt 143 (`-form143.patch`, 61 / 13 lines) has latch and `wb` exit right and fails only `id < dX`. 149 carries one more inferred member (`rd`) and is no better spelling; 143 stays the base without it. No creation order meets the whole chain on the pool of 143 / 146 with up to two extra scalars. Open besides: `sl`/`r8` at 0x5e6, the slots 20 / 36 / 52. Earlier status: nonmatching, 145 attempts. Round 65 (attempts 142 to 145, section at the end): attempt 143 (`-form143.patch`, 4840 bytes, retail's size, 61 / 13 lines) is the new base. It is attempt 129 with one store to a member of the quad on the break path of the search loop (`quad.other = j; break;`, never read, steering and marked). The store lives until the late scalar replacement, so the first jump threading pass threads the `wb` arm into its block, the block gets its PHIs by an SSA update, the store dies and the found code stands in front of the latch with no test and no dead arm. The round also found the rule for the predecessor order of the join behind the loop, which explains 119 to 121, 133 to 135 and 142. Open: the name order of the exit copies (no creation order solves it on this pool, with or without one or two extra scalars), `sl`/`r8` at 0x5e6, the slots 20 / 36 / 52, and a natural spelling of the statement on the break path. Earlier status: nonmatching, 141 attempts. Round 63 (attempts 136 to 141, section at the end) saved no new form; attempt 129 (`-form129.patch`, 4844 bytes, 72 / 17 lines) stays the base. It found the nearest mechanism so far for the exit copies: the first jump threading pass threads the `wb` arm through the test of `quad.id` into a block of one predecessor on the break path whose own test folds later (attempt 141, 4876 bytes, 112 / 30 lines; only that fold is missing, see the next step of round 63). Refuted: a store of `id` behind the arms (136 to 138) and a second test that stays inside the loop (139, 140). Earlier status: nonmatching, 135 attempts. Round 62 (attempts 131 to 135, section at the end) found how retail's join of the two break ways gets its PHIs: by an SSA update, in rising order of the names of the join inside the loop. Two forms give such a join (a conversion of the index in front of the arms, attempts 131 and 132; a statement on the break path, attempts 133 to 135); neither is retail's spelling, and the name order is still not retail's. Attempt 132 (`-form132.patch`, 4836 bytes, 60 / 19 lines) has the fewest differing lines; attempt 129 (`-form129.patch`, 4844 bytes, 72 / 17 lines) stays the base with the fewest masked lines and no refuted statement. Earlier status: nonmatching, 130 attempts. Round 61 (attempts 127 to 130, section at the end): attempt 129 (`-form129.patch`, 4844 bytes, 72 / 17 lines) is the new base. It is attempt 125 with the creation order `ib, ic, d, b, c, id` of the late scalar replacement, set by the member order and a dead preset of `ic` in the constructor; the comparisons with X of `b` and the index of `c` behind the loop are right with it. Open: the order of the exit copies (retail has `id` behind `d`, and `d` as Z, Y, X), `sl`/`r8` at 0x5e6 (one temporary short by calculation), slot 20 for 52. Earlier status: nonmatching, 126 attempts. Round 60 (attempts 121 to 126, section at the end) tested the style of the matched reader `CreateCollisions(void*)`: attempt 125 (`-form125.patch`, 4844 bytes, 83 / 25 lines) has raw mapped pointers, an inner block for `merged` and explicit unmap in place of the helper classes, at the line count of attempt 106; a list of `int`, plain locals with an index array, plain pointer reads and reference locals are refuted. Earlier status: 120 attempts. Round 59 (attempts 118 to 120, section at the end) refuted three natural spellings and saved no new form. Earlier status: 117 attempts. Attempt 116 (`-form116.patch`) has the retail size of 4840 bytes and every corner comparison right (83 / 35 lines), see the section of round 58 at the end. The best form by lines is still attempt 106 (`-form106.patch`, 4844 bytes, 82 / 28 lines), see the section of round 56. Attempt 105 (`-form105.patch`, 105 / 29 lines) has the retail size of 4840 bytes. Earlier status (round 54): Attempt 96 (`-form96.patch`, 129 / 55 lines) is close to attempt 78 by lines and has the ends of `push_back` right; attempts 94 and 95 (`-form94.patch`, `-form95.patch`) have nearly all corner comparisons, 0xd80, 0x1182 and the join at 0x1200 right. Earlier status: 90 forms and 93 attempts. See the section of round 53 at the end: attempts 87 to 90 are not better than attempt 86 by bytes; attempt 87 (`-form87.patch`) has the right order at 0xd80, and attempt 89 (`-form89.patch`) is the structure with the corners right. Earlier status: 86 forms and 89 attempts. The form to go on from is attempt 86 (`BatchGridCreateCollisionsList-form86.patch`): it has the retail size of 4840 bytes and the fewest differing bytes (716); see the section of round 52 at the end. Earlier status: 83 attempts. By line count the best form is still attempt 78 (`BatchGridCreateCollisionsList-form78.patch`, 4836 bytes). Attempts 82 and 83 (`-form82.patch`, `-form83.patch`) have the thin-quad block and nearly all corner comparisons right at the same time and are the better structure to go on from; see the section of round 51 at the end. Earlier status: 81 attempts, see the section of round 50. Earlier status: 77 attempts (see the section of round 49; attempts 68 to 76 are not better than attempt 65, and attempt 77 is an artificial diagnostic that must not be used as source). The best base is attempt 65 (`BatchGridCreateCollisionsList-form65.patch`, no artificial call); see the section of round 46 at the end. Earlier status: 64 attempts. The best base is attempt 64 (`BatchGridCreateCollisionsList-form64.patch`, one inferred empty call); attempt 62 (`-form62.patch`) is close to it without that call. See the section of round 45 at the end. Earlier status: 59 attempts. Attempt 59 (`BatchGridCreateCollisionsList-form59.patch`) is the best base: it has retail's angle loop latch, the thin-quad block and all six corner versions right; the known differences left are in register allocation. See the section of round 44 at the end. Earlier status: 57 attempts. Attempt 52 (`BatchGridCreateCollisionsList-form52.patch`) is still closest by instruction lines. Attempt 55 (`-form55.patch`) has retail's form of the angle loop's latch and a separate thin-quad block, but wrong
 versions of two corner parts. See the section of round 43 at the end. Earlier status: The best form is attempt 52, see the section of round 42. Earlier status: Attempts 34, 45 and 47 (`BatchGridCreateCollisionsList-form34.patch`, `-form45.patch`, `-form47.patch`) are about equally close, each with a different part right; see the section of round 41 at the end, which also
 corrects the open question of round 40. Earlier status: Attempt 41 (`BatchGridCreateCollisionsList-form41.patch`) solves the operand order of the corner comparisons but not the block order, see the section of round 40. The best base is attempt 34 (`BatchGridCreateCollisionsList-form34.patch`); attempt 35 (`-form35.patch`) has retail's place for the thin-quad
 `continue`. Both patches apply to the saved source. See the section of round 39 at the end. The saved source is attempt 29, to be compiled with `-finline-limit=186`. `BatchGridCreateCollisionsList-form32.patch` turns it into attempt 32, which has retail's first 0x520 bytes but one register. See the section of round 38 at the end.
@@ -3962,3 +4038,640 @@ Those of `-form163.patch`, unchanged. The classes and helpers of 180 to 182 are 
 ### Tools of this round
 
 `build/r80` (ignored by git) holds the sources `f165.cpp` and `f179.cpp` to `f182.cpp`, `notes.txt` with the predictions, and new: `eb.py DIR` (removed list, pops and asserts; writes `DIR.b2` and `DIR.info`), `cat.c` (combinations of a catalogue of named edits), `lin.c` (one edit set per line, for large grids), `c179.py` and `gen4.py` to `gen16.py` (catalogues), `sm.py` (summary of hits). The dump directories were deleted.
+
+## Round 81 (2026-12-27, r81-w1): attempts 183 to 188, 188 in total, parked
+
+Subject: a set of source choices that gives the pool of names retail needs, calculated with the model of round 80. Base: attempt 163 with the byte pointer of 165. 130, 147, 160, 165, 180 and 182 were rebuilt unchanged with dumps (no attempts) and gave the numbers of this note again. All six attempts of the visit were used. Ten compiles of unrelated snippets were used for the early inliner.
+
+Result: attempt 188 is the new best form (`-form188.patch`, applies to the saved source): 4840 bytes, 48 / 13 lines (163: 57 / 13), and the first good form that meets every name condition. It no longer needs the preset `ic(0xffff)`. It still needs the flag `isQuad`, and it needs two scratch functions that stand in for further users of two helpers, so it is not free of steering. The unit's other 30 functions are byte for byte those of form 165 outside relocations. No linked run was made. `src` is unchanged.
+
+### Attempts
+
+All have 1886 insns in front of gcse1 and 471 buckets (1888 to 1911 and 473 are wanted), and threads 47 / 4 / 14. So `sl` / `r8` at 0x5e6 is exchanged in all, and the slot at 0x1182 / 0x1192 is 20 (retail: 52) in all.
+
+| attempt | change | size | lines all / masked | name conditions | block order |
+|---|---|---|---|---|---|
+| 183 | 165 with members `a, c, b, d, ia, ib, ic, id`, no presets (`quad.id = 0xffff` behind the index reads), `firstVertex` converted once, vertex release in a member of `SVertexStream` | 4844 | 100 / 22 | fail | as 165 |
+| 184 | 183 with `getPlaneOffset(corner, center, normal)`, `quad.id = 0xffff` also at the top of the search loop, `next = k + 1` with `next % 4` written twice, one more user of the release helper | 4836 | 101 / 24 | two fail | as 165 |
+| 185 | 184 with 20 users of the release helper in a stand-in, so that it is inlined late | 4844 | 78 / 36 | one fails | block of the first `unmapImpl` call leaves 0x55a |
+| 186 | 185 with `firstVertex` converted at each use, `quad.id` and `normal.Z` read once into locals | 4848 | 65 / 24 | all met | as 185 |
+| 187 | 186 with one helper `unmapGeometry` for both buffers, `getLength()` through `squareroot(T)`, both inlined late, `firstVertex` converted once, `(k + 1) % 4` written twice, two squares read into locals | 4836 | 82 / 24 | two fail | as 165 |
+| 188 | 187 with `quad.id` and `normal.Z` read twice as in 165, and `next = k + 1` | 4840 | 48 / 13 | all met | as 165 |
+
+**183.** Predicted: own part of the pool three entries shorter, the asserts of the vertex buffer in the late class. The own part is four shorter. The second point is refuted: with two users the helper is still inlined early.
+
+**184.** Predicted and found: three names for `id`, `S left` 12, one entry more in the angle loop. Refuted: the helper is still inlined early with three users.
+
+**185.** Predicted and found: the vertex buffer asserts behind that of `k`. Refuted: one more own entry. Not predicted: the moved block, see the findings.
+
+**186.** Predicted: the pool, with all conditions met. Found exactly. The exit copies at 0xa52 become retail's except for the exchange of `sl` and `r8`. The prediction that 0xd62 follows from the names is refuted.
+
+**187.** Predicted: all conditions met. Refuted: the two locals for the squares give no entry. The rest of the pool, the estimates of the tail and the block at 0x55a are as predicted.
+
+**188.** Predicted: about 50 / 14 lines, 4840 bytes, all conditions met. Found: 48 / 13. The slots 20 and 36 were predicted wrong and are right.
+
+### Rows that 188 still has wrong
+
+| rows | state |
+|---|---|
+| 0x5e6, 0x5ea, 0xa5e, 0xa66, 0x10d8, 0x10da | one exchange of `sl` and `r8`; needs 473 buckets (two or more insns in front of gcse1) |
+| 0xd62 to 0xd7e | not decided by the names: the rows are those of 165 although all name conditions are now met. Round 76 saw retail's order of the stores here with other reload registers; whether they follow from `sl` / `r8` is open |
+| 0x1182, 0x1192 | slot 20 for 52 |
+| 0xd8a to 0xd90, 0x1012, 0x1018, 0x10b2, 0x1200 to 0x1222 | unchanged from 165, not moved by any pool |
+| 0x12d4 | name of the clone's stand-in |
+
+The rows 0xa52 to 0xa58, 0xa62, 0xa68 and 0xa74 to 0xa78 of 165 are gone. That confirms that they were the name condition.
+
+### Which redundant expressions a natural source can drop or add
+
+Places as in round 80. "Entries" is the change in the list of removed copies. No change adds an insn in front of gcse1: 1886 in all six forms.
+
+| places | source choice | entries | evidence |
+|---|---|---|---|
+| 0, 1 | `mapState` read once in `unmap` | -2 | calculated |
+| 2, 3 | second stream access through a member function | -1 | 183 |
+| 4 to 8, 10 to 13, 22 to 24, 50 to 61 | growth of the vectors, `std::min`, `std::max` | fixed by the library's source | read from the dumps |
+| 9 | `normal.Z` in a local | -1 | 186 |
+| 14 | `quad.id` in a local | -1 | 186 |
+| 15 to 17 | `firstVertex` converted once | -3 | 183 |
+| 18 to 21 | squares read into locals first | 0, not -1 to -4 | 187 |
+| 27 to 38 | `next % 4` written twice | +1 | 184 |
+| 42 to 49 | lengths through a root helper inlined late | +2 for each length | 187 |
+| 39 to 41 | components read again through `dotProduct(*this)` | +3 for each length | 187 |
+
+`nat.exe` searches products of these choices, also with every member order. From 184's pool no solution exists as long as the asserts of both buffers stay in the class of the own statements (up to six changes, all orders). With the vertex buffer or both buffers in the late class there are several; 186 and 188 are two of them. So the pool speaks for a release helper that is inlined late.
+
+### New compiler findings
+
+- GCC 4.4.0 inlines a helper early unless its growth over all users exceeds the size of its own body. A helper that only tests a pointer and calls `unmap` grows a caller by one or two insns and is inlined late from about nine or ten users; a guard destructor that also clears two members from five users; a helper that releases both buffers was late with five users.
+- A test at the end of a helper's own body gets the early return heuristic and 78.3 percent instead of 69.8. Inlined late, it keeps that estimate, and the block behind it moves to the end of the function. Retail has the block of the vertex buffer in line at 0x55a. So retail's test of the vertices does not stand at the end of a function of its own; one function that tests vertices and then indices fits.
+- A vector that lives in memory because a late helper takes it by reference leaves three more dead stores for the pool (`center`).
+
+### Inferred statements
+
+New in `-form188.patch`, marked there: `getPlaneOffset`, `squareroot`, `unmapGeometry`, the reset of `quad.id` per candidate, `base`, the locals `ab` and `bc` of the triangle branch (without any effect found, can go). No retail symbol shows the three helpers.
+
+Steering in it: the flag `isQuad` (from 163), and the scratch functions `unmapStandIn` (4 calls) and `rootStandIn` (24 calls). The last two exist only to make the helpers inlined late. They are not evidence of users in retail and must not go into `src`; the linked unit has to give the users itself or the helpers need another reason to be late.
+
+### Next steps
+
+1. Test whether `isQuad` is still needed: 188 with `if (quad.id != 0xffff) break;`. The names came right with the last attempt of this visit, so this was not compiled.
+2. Two to 25 insns more in front of gcse1 for 0x5e6 and its followers. None of the six forms adds one.
+3. Look in the unit for real users of a release helper and of the root function. If there are none, the late class of the two needs another explanation.
+4. The slot at 0x1182, and the reload rows 0x1012 and 0x1200 to 0x1222, do not depend on the pool. Do not search names for them again.
+5. Do not try again: a release helper for one buffer (185, 186), locals for the squares (187).
+
+### Tools of this round
+
+`build/r81` (ignored by git) holds the sources `f183.cpp` to `f188.cpp` with their generators `mk183.py` to `mk188.py`, `notes.txt` with the predictions, and new: `nat.c` (product search of named source choices on a `.b2`; `natw` also prints the failing conditions), `reg6.py` (choices per length and for the two buffers), `ev.sh NAME` (compile, pool, conditions, insns, buckets, differing lines), `secs.py` (compares all functions of two objects). The dump directories were deleted.
+
+## Round 82 (2026-12-27, r82-w1): attempts 189 to 194, 194 in total, parked
+
+Subject: the reload rows that 188 has wrong, read from the insn chain, and the jump threading of the two joins behind the search loop. Base: attempt 188, rebuilt unchanged with dumps (no attempt), same numbers as in round 81. All six attempts of the visit were used. Two unrelated snippets were compiled.
+
+Result: attempt 194 is the new best form (`-form194.patch`, applies to the saved source): 4840 bytes, 46 / 12 lines (188: 48 / 13), 573 bytes differ outside relocations (188: 591). The group 0x1200 to 0x1222 is exact. The gain is small, and the steering is that of 188: the flag `isQuad` and the two scratch functions. The other 32 functions of the compiled file are those of form 188 outside relocations. The patch, with its comments, was applied and compiled; the code is that of the attempt. No linked run was made. `src` is unchanged.
+
+J is the join behind the search loop, K the block that subtracts the first vertex, T the test block of the search loop.
+
+### Attempts
+
+Bytes are raw / outside relocations. Threads are vrp1 / dom1 / vrp2.
+
+| attempt | change | size | lines all / masked | bytes | insns / buckets | threads | names | block order |
+|---|---|---|---|---|---|---|---|---|
+| 189 | 188 with `CollisionVertexIndexVector& vertexIndices = ext->vertexIndices;` in front of `base` | 4884 | 469 / 168 | 3918 / 2609 | 1891 / 473 | 47 / 2 / 16 | met | lost |
+| 190 | 189 with the three subtractions in an inline member behind `base` | 4884 | 469 / 168 | 3918 / 2609 | 1891 / 473 | 47 / 2 / 16 | met | as 189 |
+| 191 | 188 with the member as the first statement of K, the reference behind it, `quad.id` read once; `merged.push_back(j); break;` in the loop, no else arm | 4920 | 1207 / 605 | 4235 / 2890 | 1910 / 477 | 47 / 4 / 10 | fail | lost |
+| 192 | 188 with the changes to K of 191, and the loop bound tested in the body | 4896 | 550 / 283 | 3795 / 2519 | 1891 / 473 | 47 / 2 / 16 | met | lost |
+| 193 | 192 without the local `positions` | 4852 | 168 / 135 | 3678 / 2377 | 1886 / 471 | 47 / 2 / 16 | met | 0x54a to 0x562 behind the loop |
+| 194 | 193 with the plain `for (j = i + 1; j < count; ++j)` | 4840 | 46 / 12 | 1708 / 573 | 1886 / 471 | 47 / 2 / 16 | met | retail's |
+
+At 0x5e6 all forms that keep the block order have `sl` and `r8` exchanged. The slot at 0x1182 / 0x1192 is 20 in all (retail: 52). In 193 and 194 the slots 20, 36 and 52 around the search loop and the exit copies at 0xa52 to 0xa78 are retail's, except for the exchange of `sl` and `r8`. In 189, 190 and 192 the exit copies are wrong. The frame is 380, in 191 it is 388.
+
+**189.** Predicted: vrp2 threads K in place of dom1 (held) and the triangle way keeps the original K (refuted, the quad way does).
+
+**190.** Predicted: the member call exchanges the predecessors of K. It did not, because the conversion to `base` still stood in front of the call.
+
+**191.** Predicted: J and K threaded by vrp2. K held in part (the triangle way keeps it, but dom1 threads it). J is not threaded at all, because the `push_back` in the loop gives it the PHIs of `merged`.
+
+**192.** Predicted and found: the found way keeps J, the triangle way keeps K. Refuted: 1888 insns and the block order; `merged._M_start` is two variables, as in 189.
+
+**193.** Predicted and found: `merged._M_start` is one variable again, 143 blocks. Refuted: 1888 insns, the block order.
+
+**194.** Predicted and found: block order, one start variable, 0x1200, fewer lines than 188. Refuted: 1888 insns, 0x5e6, 0x1012.
+
+### Rows that 194 still has wrong
+
+| rows | state |
+|---|---|
+| 0x5e6, 0x5ea, 0xa5e, 0xa66, 0x10d8, 0x10da | exchange of `sl` and `r8`; 471 buckets, 473 wanted. The guess that threading K in vrp2 brings the two missing insns is refuted: the surplus in 189 and 192 came from the split start variable |
+| 0xd62 to 0xd7e | explained, not reproduced, see 1 below |
+| 0xd8a to 0xd90 | explained in part, see 2 below |
+| 0x1012 to 0x1036 | reload registers, see 3 below; `r9` is copied to `r6` too early |
+| 0x10b2 | the `nop` aligns the literal pool at 0x10b4. Our code is two bytes longer in front of it (four insns for three at 0xd8a), so it needs none. It goes with 0xd8a |
+| 0x1182, 0x1192 | slot 20 for 52; its weight was not calculated again |
+| 0x12d4 | name of the clone's stand-in |
+
+1. Retail's registers at 0xd62 fit the rotation of the reload registers only if the copy of `fp` to sp+16 is one of the moves that ira places at the loop border. Then `index` and `quad.id` are one pseudo in retail. In 188 copyrename3 refuses the pair, because both are user variables, and it tries `index` with `quad.ic` first. A natural way would be a corner search in an inline function whose result is stored in `quad.id` at once. This is an inference from the rotation and was not compiled.
+2. In retail the store of `merged.push_back` follows its compare without a label. The found way keeping J (192, 193) is not sufficient: J is then merged into the dedicated exit block of the search loop, which stands behind T and in front of the latch, so the latch separates the compare from the store.
+3. The rotation at 0x1012 needs the copy of K for the quad way at the end of the chain, behind a block whose last reload register is `r0`. The triangle head as a copy at the end of the chain would give that, but then its frequency is 12 in place of 4 (193). The loop form of 193 changed the order as well, so the effect of the frequency alone is not separated.
+
+### New compiler findings
+
+- A join whose first statement is a call that the early inliner takes, with nothing in front of it, not even a conversion of an argument, and without a PHI at that time, gets its first two predecessors exchanged. That decides which way keeps the original block when vrp2 threads it.
+- vrp2 takes the names of its new PHIs from the list of released names, and the start pointer of `merged` behind K is the last one. In 189 and 192 the list is empty by then and the PHI gets a new, high version. Out of SSA then joins the pair with the new buffer first and splits the start into two variables, with three extra copies. Seven more released names cure it. Dropping the local `positions` gives seven copies that die in 062t, and by `natw` names released there do not touch the corner conditions.
+- An inline function template under an `extern template` declaration is not inlined early and is inlined late, with two users, and the object holds no copy of it. The same holds for a static member of a class template with one user. Taking the address also makes a template late, but leaves a copy in the object. This was seen on a snippet only (limit 186). It could replace the two scratch functions. Whether the engine's headers had such declarations is not known.
+
+### Inferred statements
+
+New in `-form194.patch`: the member `moveTriangle`, the reference `vertexIndices`, the local `id`, and `streams->getPositionStream()` at each use. No retail symbol shows them. The reference is wanted for its place, it keeps K at 16 statements in dom1; it is a real use, both `push_back` go through it. The other inferred statements and the steering are those of `-form188.patch`.
+
+### Not reached
+
+- `isQuad` was not tested: a form without it would have been a seventh attempt.
+- The late helpers were examined on the snippet only, not in the candidate. Real users in the unit were not looked for beyond a text search of `unmap`.
+- The weight of the slot at 0x1182.
+
+### Next steps
+
+1. 194 with `extern template` declarations for `squareroot<float>` and a class template for the release helper, without `unmapStandIn` and `rootStandIn`. The code should not change.
+2. 194 with `if (quad.id != 0xffff) break;` in place of the flag.
+3. `index` and `quad.id` as one variable (point 1 above).
+4. Two insns more in front of gcse1.
+5. Do not try again: `push_back` inside the search loop with this K (191), the bound tested in the body (192, 193).
+
+### Tools of this round
+
+`build/r82` (ignored by git) holds `f189.cpp` to `f194.cpp`, the generators `mk189.py` to `mk193.py`, `notes.txt` with the predictions, the snippets in `sn`, and new: `ev2.sh NAME` (compile and all figures), `tb.py DIR PASS` (blocks with frequency and predecessors), `rlr.py` and `rl2.py` (reload registers in chain order), `uidmap.py` (uid to address), `nn.py DIR A B` (names new between two passes), `fl.py DIR` (names in use for each pass). The dump directories were deleted.
+
+## Round 83 (2026-12-27, r83-w1): attempts 195 to 200, 200 in total, parked
+
+Base cc9c51d9. Six attempts, no match, and none is better than 194 by lines. `-form194.patch` stays the best saved form (4840 bytes, 46 / 12 lines). The question was point 3 of the last list: a natural source in which `index` and `quad.id` are one pseudo. 194 was first rebuilt unchanged and gave the figures of the note.
+
+| attempt | change | bytes | lines all / masked | insns / buckets | threads vrp1 / dom1 / vrp2 | names | block order |
+|---|---|---|---|---|---|---|---|
+| 195 | the arms store `quad.id` at once; behind the guard `index = quad.id; quad.id = 0xffff;` | 4840 | 127 / 62 | 1885 / 471 | 40 / 14 / 16 | 3 fail | retail's |
+| 196 | a static helper returns the index, the arms as in 195; both late helpers with `extern template` | 4840 | 735 / 592 | 1885 / 471 | 47 / 2 / 16 | 3 fail | other |
+| 197 | the helper returns nothing and stores `quad.id = index` as its last statement | 4840 | 620 / 537 | 1885 / 471 | 47 / 2 / 16 | 3 fail | other |
+| 198 | the whole neighbour test in the helper, `quad.id = index` behind the guard, 0xffff in the four ways that reject; the vertex buffer passed as a pointer | 4836 | 130 / 46 | 1885 / 471 | 47 / 2 / 16 | 3 fail | retail's |
+| 199 | `ab` and `ac` as four floats; both tests at the end in the function itself, only the release of the indices in a helper | 4848 | 119 / 27 | 1885 / 471 | 47 / 2 / 16 | 2 fail | retail's |
+| 200 | that release written out in the helper | 4844 | 93 / 30 | 1885 / 471 | 47 / 2 / 16 | 1 fails | other |
+
+The first compile of 198 stopped with a missing namespace and gave no object; it was corrected and compiled again as the same attempt. One unrelated snippet (`sn/s1.cpp`) was compiled.
+
+`sl` and `r8` at 0x5e6 are exchanged in all six. The slot at 0x1182 is 20 in 198, 199 and 200 (retail: 52).
+
+### What was learned
+
+- `quad.id = index` at or directly behind the guard joins the two in copyrename3 when `index` belongs to an inlined function (196 to 200). Without a variable `index` in front of the guard the names cannot be met: vrp1 then makes three PHI names fewer and `quad.id` has four PHIs in place of three (195).
+- Whether retail has one pseudo is still open. In 195 the copy from `fp` to sp+16 goes through `r3` as in retail, but later. In 199 and 200 the joined pseudo stands in sp+4 inside the search, where retail and 194 have `fp`. This may come from the names that still fail, or from the join itself; the two were not separated.
+- With `index` in a late helper its assert gets rank 33 of the pool of 194. Then the conditions need one own entry more (`quad.id` read twice in the subtraction of the first vertex), the asserts on the vertex buffer as own names and those on the index buffer as late ones. By `naty` on the real pool of 199 this gives no failure when only the index asserts are moved to the late place. No form has reached this yet.
+- The block order needs 69.8 % at the test of the vertices and 50 % in the plane tests. The estimate at the destructor of `merged` (69.8 or 78.3 %) has no influence on it, by simulation and in 198 and 199.
+
+### New compiler findings
+
+These come from dumps and simulation. No match proves them.
+
+- A helper that returns a constant in some ways gets the constant return prediction in its arms, and the copy of its return value takes one recycled SSA name. All later PHI names move by one place (196 against 197).
+- The early return prediction (61 %) also applies to jumps to a last block that holds other statements in front of the `return`. An arm of a helper must not end at that block if retail has 50 % there (197).
+- A store in front of the guard in the joined block is copied by the jump threading and takes two thread names more (197).
+- An aggregate passed by reference to a late helper keeps its member stores as virtual definitions until SRA. Their names (eight for `ab` and `ac`) stand in the free list in front of the thread names (198). Stores to `quad.id` in the rejecting ways cost nothing.
+- The sink pass does not move a load behind the test (198).
+- An `extern template` declaration alone does not make a helper late. The early inliner takes every helper that is no larger than its call; one load and one call are not enough, one test more is (199, `s1.cpp`). This corrects the finding of round 82.
+- `IBuffer::unmap` is taken early as soon as it has one caller only (200).
+
+### Inferred statements of these forms
+
+The helper `joinTriangle` (196, 197: `findFreeCorner`), its parameters, the stores of 0xffff in the rejecting ways, the helper for the index buffer, and both `extern template` declarations. No retail symbol shows any of them. `isQuad` was kept as marked steering.
+
+### Not reached
+
+- `extern template` on 194 itself, without the two scratch functions. It worked for both helpers inside 196 and 197 (late, no copy needed), but 194 was not compiled that way, so the claim that its code stays the same is unproven.
+- A form without `isQuad`.
+- The slot at 0x1182 and the insns in front of gcse1: all forms have 1885, 1888 are wanted.
+
+### Next steps
+
+1. 199 with the release of the index buffer late and `IBuffer::unmap` late for the vertices too. The helper must be larger than its call, and `unmap` needs a second user. The calculation gives no failure for that pool and the simulation gives retail's order.
+2. If the names are met there, compare 0x906, 0xa46 and 0xd62: `fp` in the search means one pseudo is possible, sp+4 means that it is not.
+3. 194 with `extern template` in place of the scratch functions, and 194 without `isQuad`.
+4. Do not try again: a helper that returns the index (196), the store as the last statement of the helper (197), aggregates by reference (198).
+
+### Tools of this round
+
+`build/r83` (ignored by git) holds `f195.cpp` to `f200.cpp`, the generators `mk195.py` to `mk200.py`, `notes.txt` with the predictions and results, and new: `naty.c` (names for a given number of PHIs of `quad.id`, run with `ANY=1 IDN=3 IDT=0`), `bt.py` (assert of `index` at another rank), `rk.py` (ranks with names), `cmpb.py A B` (two pools side by side), `mixsim.py`, `csim.py` and `csim2.py` (block order with single estimates changed). The dump directories were deleted.
+
+## Round 84 (2026-12-27, r84-w1): attempts 201 to 206, 206 in total, parked
+
+Base c160a381. Six attempts, no match. The new best form is attempt 205 (`-form205.patch`, applies to the saved source): 4840 bytes, 40 / 12 lines (194: 46 / 12), 567 bytes differ outside relocations (194: 573). 194, 199, 200, 187 and 128 were first rebuilt unchanged for their dumps; 194, 199 and 200 gave the figures of the note.
+
+| attempt | change | bytes | lines all / masked | insns / buckets | threads vrp1 / dom1 / vrp2 | offset / `i` pseudo | names | block order |
+|---|---|---|---|---|---|---|---|---|
+| 201 | 194 with `extern template` for `squareroot<float>` and a template `unmapGeometry` in place of the two scratch functions, and without `isQuad` | 4836 | 82 / 18 | 1886 / 471 | 47 / 12 / 7 | 213 / 363 | met | lost |
+| 202 | as 201 but with `isQuad`; relative indices as members of their own, set in `setRelative`; `bcSquare` and `acSquare` read into locals in front of `std::min`; `normal.Z` in a local | 4840 | 46 / 18 | 1886 / 471 | 47 / 2 / 16 | 207 / 364 | met | retail's |
+| 203 | 202 without the locals of `bcSquare`, `acSquare` and `normal.Z` | 4840 | 46 / 12 | 1886 / 471 | 47 / 2 / 16 | 209 / 363 | met | retail's |
+| 204 | 203 with `const float ac = acSquare;` and `middle = ac` | 4840 | 46 / 12 | 1886 / 471 | 47 / 2 / 16 | 209 / 363 | met | retail's |
+| 205 | 203 with `const int first = j * 3;` for the index reads of the search loop | 4840 | 40 / 12 | 1886 / 471 | 47 / 2 / 16 | 208 / 363 | met | retail's |
+| 206 | 205 with `index` and `quad.id` as one pseudo (`joinTriangle` of 199), vertices released in the function, indices in a late template | 4852 | 94 / 37 | 1885 / 471 | 47 / 2 / 16 | 209 / 361 | 1 fails | other |
+
+In all six the slot at 0x1182 is 20 (retail: 52). In 205 the rows 0x5e6, 0x5ea, 0xa5e, 0xa66, 0x10d8 and 0x10da are right, and every row that was right in 194 still is.
+
+### What was learned
+
+- The order at 0x5e6 needs no more insns. With 471 buckets the pseudo of the offset must be 208 or lower. 194 has 213, so five temporaries of the out-of-SSA pass had to go. Three go with the relative indices as own variables for `ia`, `ib`, `ic`, one with the same for `id` (203: 209).
+- The fifth is a temporary of PRE. `(int)(k + 1)` and its `& 3` in the angle loop share one variable, and out of SSA gives the variable to the lower version. The mask is substituted into its use and needs no pseudo; the cast does. ivopts writes the cast again and takes its name from the list of released names. Five copies of `j * 3` less in that list (205) give the cast a version below that of the mask (437 against 940), and the temporary is gone.
+- `isQuad` stays necessary. The PHIs of `acSquare` and `bcSquare` in the test block of the search loop are virtual (both are in memory), so without the flag the block counts 14, and dom1 threads it (201).
+- Values read in front of `std::min` get a lower version than `shortest`, and the comparisons 0x1266 to 0x1276 turn (202).
+- For 0xd62 the spill registers of retail run `r1` (sp+24), `r3` (sp+16, from `fp`), `r0` (sp+212), `r1` (sp+216), `r2` (sp+44), `r3` (sp+84). So the copy from `fp` to sp+16 stands among the moves IRA makes at the border of the loop. In 205 it is a copy of a PHI and stands behind them. This fits one pseudo for `index` and `quad.id`, but it is read from the listing and not tested.
+- 206 does not decide that question. The joined pseudo stands in sp+4 as in 199 and 200, but one name condition (`dX<cY`) still fails. The prediction was wrong by one pool entry: `relativeD = id; if (id != 0xffff) relativeD = id - base;` gives one entry, not two. By `naty` on the real pool of 206 one further entry gives no failure.
+- The slot at 0x1182: the weight of Y of `c` is 182 in 194 and 205, 183 in 206. It must be 178 or lower against the 179 of the byte size of `merged`.
+- 0x1012 to 0x1036 and 0xd8a to 0xd90 did not change with 0x5e6, so they do not follow from it.
+
+### New compiler findings
+
+These come from dumps and calculation. No match proves them.
+
+- A copy between two user variables is deleted by the early passes and leaves no name behind. A copy of a user variable that FRE makes lives until vrp1 (204).
+- Statements that FRE makes redundant can be removed in the source without a change of the name conditions, as long as their names lie more than about 70 places deep in the list that copyprop2 leaves. They still move the names that PRE, ivopts and vrp2 take.
+- `extern template` for `squareroot<float>` and `unmapGeometry` gives the pool of the scratch functions (201). This answers the first open point of round 83.
+
+### Steering and inferred statements of 205
+
+Steering: the flag `isQuad`, and the stand-in for the clone of `insertVertexIndexOverflow` at 0x12d4. Inferred: `setRelative` and the four members `relativeA` to `relativeD`, the local `first`, both `extern template` declarations, and those of `-form194.patch` that are left. No retail symbol shows any of them. None was tested for removal, because the function is not exact.
+
+### Next steps
+
+1. 206 with `relativeD = id - firstVertex` (the conversion written again gives the missing entry). Calculated: no failure, order `id ic ib d b c`. If the joined pseudo then still stands in sp+4, one pseudo is refuted. The release of the vertices needs its place in front of the loop's cold blocks again (0x51e to 0x562): `unmapGeometry` of 205 has it, the test in the function has not.
+2. The offset of that form: 209 in 206 (cast 735, mask 682). It needs the same shift of the list as 205.
+3. The slot at 0x1182: four units less for Y of `c`.
+4. Do not try again: `ac` as a further local (204), locals in front of `std::min` (202), the search loop without the flag (201).
+
+### Tools of this round
+
+`build/r84` (ignored by git) holds `f201.cpp` to `f206.cpp`, `mk201.py`, `mk202.py`, `mk203.py`, `mk206.py`, `notes.txt` with the predictions and results, and new: `pn.py` (pseudos of the offset and of `i`, buckets, temporaries), `nm.py` (names new and gone per pass from PRE on), `pc.py` (live names per pass), `bo.py` (blocks with estimates), `bbd.py` (insns of a block). No unrelated snippet was compiled. The dump directories were deleted.
+
+## Round 85 (2026-12-27, r85-w1): attempts 207 to 212
+
+Base: attempt 205. No match. Two new forms are saved. `-form207.patch` has the fewest different lines so far (38 / 10), but one more steering part than 205, and it loses the register order at 0x5e6 that 205 has. It is kept for the answer to point 2 below, not as a base. `-form210.patch` has more different lines (82 / 14) but reaches the slot at 0x1182 and `fp` for the free corner's index without steering. Six attempts, no unrelated snippets. Rebuilt unchanged, not counted: 193, 195, 205, 206, and the two patches of this round (same code as the attempts).
+
+| attempt | change | bytes | lines all / masked | relocation sites raw / outside | insns / buckets | threads vrp1 / dom1 / vrp2 | pseudos of offset / i |
+|---|---|---|---|---|---|---|---|
+| 207 | 205 with `__builtin_expect(side < 0.05f, 1)` in the three plane tests | 4840 | 38 / 10 | 1706 / 571 | 1886 / 471 | 47 / 2 / 16 | 209 / 363 |
+| 208 | 206 with `unmapGeometry` of 205, `joinTriangle` always inlined, and the expectation of 207 | 4848 | 43 / 10 | 2861 / 1647 | 1885 / 471 | 47 / 2 / 16 | 209 / 362 |
+| 209 | 205 with the search arms of 195: the arms store `quad.id`, the guard reads it, it is taken out behind the guard | 4840 | 119 / 62 | 2351 / 1160 | 1885 / 471 | 40 / 14 / 16 | 208 / 362 |
+| 210 | 209 without `quad.id = 0xffff;` at the head of the search loop | 4844 | 82 / 14 | 2187 / 1032 | 1885 / 471 | 40 / 2 / 27 | 209 / 362 |
+| 211 | 210 with `ib` declared between `a` and `c` | 4844 | 82 / 14 | 2187 / 1032 | as 210 | as 210 | as 210 |
+| 212 | 210 with the index reads in a constructor of the quad | 4776 | 711 / 240 | 4490 / 3116 | 1888 / 473 | 40 / 2 / 27 | 190 / 362 |
+
+The name conditions are met in 207. One fails in 208 (`ic < cZ`), several in 209 to 212. 207 to 211 have the block order of 205; 212 does not. The object of 211 is that of 210 byte for byte. The first compile of 212 stopped with a declaration error (`indexAt` used in front of its declaration) and gave no object; the function was moved up and the form compiled again. It is counted once.
+
+### What the dumps say
+
+None of this is proven by a match.
+
+1. **The question of one pseudo.** The requested combination, 206 with `relativeD = id - firstVertex` and `unmapGeometry` of 205, was not compiled: its calculated names have two failures (`cZ < id`, `TcZ < HcZ`), and no change of the number of entries from -6 to +6 cures them.
+2. **0xd62.** Inside the search loop the free corner's index gets `fp` in the colouring of IRA only when its weight n satisfies 8n - 32 >= 4n, that is n >= 8. 205 and 206 have 6. There `fp` comes from the secondary allocation, which makes no move at the border of the loop. 207 raises the weight and confirms the rule, but its separate `index` goes to r4. The forms in which `index` and `quad.id` are one pseudo (195, 208, 209, 210) show retail's move from `fp` to `[sp, #16]` between those of slots 24 and 212. So retail very likely has one pseudo.
+3. **Slot 52 at 0x1182 and 0x1192.** The Y of corner `c` weighs 171 plus the frequency of the common latch block of the rejecting ways. Retail's slot needs a frequency of 79 or less. It is 119 in 205 and 74 in 210, because without the store at the head of the search loop all guards are threaded in vrp2. 210 has slot 52 in both places.
+4. **Consequence for the source.** Arms that store `quad.id`, a guard that reads it, and no store at the head of the search loop explain 0xd62 and 0x1182 together. This is inferred.
+5. **0xd8a to 0xd90 (with the nop at 0x10b2).** Reload can inherit r2 only if no label stands between the compare block at 0xd80 and the store block in the reload chain. In 205 the exit block, with the latch and the blocks of the free corner, stands between them. No source change that moves it was found.
+6. **0x1012 to 0x1036.** The reload register used before this point in the chain is r0 in retail and r5 in 205. Keeping `j` in the found block (193) does not change that. No source change was found.
+7. **Products.** `wa`, `wb` and `wc` cannot come from an inlined helper: the inliner folds `D * scale` to `scale * D`, which 0x982, 0x9c8 and 0xa0e refute.
+8. **Names in the structure of 210.** `id` has no copy on the `wb` exit any more, so the conditions `cZ < id` and `id < cX` are replaced by `cZ < cX`. 210 creates the members in the order `id ic ib d b c`, with six calculated failures. The search over the pool of 210, with up to four changes of the kinds in the component file, found no solution without a failure. Orders that begin with `id ic d b c ib` have two failures, both only in the order of the exit copies.
+9. **Order of the members.** 211 confirms step 3 of round 72: the creation order is the reverse of the first references. The corners have constructors, so their declaration order counts; the indices have none, so theirs does not. 212 reached the calculated order `id ic d b c ib` with two failures as predicted, but index reads in a constructor lose the head of the outer loop, as in 111 and 122.
+
+### Steering and inferred statements
+
+- `-form207.patch`: those of 205, among them the flag `isQuad`, plus the three `__builtin_expect`. They have no evidence in retail and only answer point 2.
+- `-form210.patch`: the flag `isQuad`, the member order, the four sides in front of the test of `quad.id`, and the other inferred statements of 205. The local `index` in the arms and the store at the head of the search loop are gone. Whether `isQuad` is still needed was not tested.
+
+### Not reached, and next steps
+
+The function stays open and nothing went into `src`. No linked run was made. Left in 207: `sl` and `r8` exchanged at 0x5e6 with the followers 0xa5e, 0xa66, 0x10d8 and 0x10da (right in 205), the rows from 0xd64 to 0xd90 with 0x10b2, 0x1012 to 0x1036, and the slot at 0x1182 and 0x1192. Left in 210: the names, one temporary too many for `sl` / `r8` at 0x5e6 (offset 209, at most 208 is wanted), 0xd8a and 0x1012. The call at 0x12d4 differs in every form, because it goes to the stand-in for the clone.
+
+1. Work from 210. Look for a natural first reference of `ib` behind the constructors of `c`, `b` and `d` that keeps the head of the outer loop, or for another source of names in front of the quad.
+2. 209 has offset 208 and 210 has 209. Compare the expand dumps of the two to find the additional temporary.
+3. Compile 210 without `isQuad`.
+
+## Round 86 (2026-12-27, r86-w1): attempts 213 to 218
+
+Base: attempt 210 (`-form210.patch`). No match, parked. The task was to give the structure of 210 the right names. Attempt 216 does that, at the price of the block order. It is saved as `-form216.patch` to continue from, not as the closest form. 205 and 210 were first rebuilt unchanged for their dumps and gave the figures of the note. Six attempts, all scratch compiles with the limit 186, no linked run. Six small snippets (`sn1` to `sn6`) looked at what the early inliner takes. They are parts of the candidate (a helper and a caller), not the function.
+
+| attempt | change | bytes | lines all / masked | relocation sites raw / outside | insns / buckets | threads vrp1 / dom1 / vrp2 | offset / i | failed name conditions |
+|---|---|---|---|---|---|---|---|---|
+| 213 | 210 with the indices in a struct of their own with a constructor (order `a b d c`), a helper per arm that accepts the free corner, and `vector3df center;` assigned later | 4844 | 665 / 390 | 3951 / 2630 | 1888 / 473 | 40 / 2 / 27 | 209 / 362 | 2 (order `id ic ib`) |
+| 214 | 213 with the arms of 210 again and the index reads in a member template `read` with `extern template`, no constructor | 4812 | 528 / 187 | 3388 / 2123 | 1888 / 473 | 51 / 2 / 17 | 208 / 362 | several |
+| 215 | 214 with the reads and the three transformations in one static helper `readTriangle` | 4812 | 528 / 187 | 3388 / 2123 | 1888 / 473 | 51 / 2 / 17 | 208 / 367 | several |
+| 216 | 215 with `readTriangle` as a template and `extern template` | 4816 | 448 / 173 | 3898 / 2586 | 1888 / 473 | 40 / 2 / 27 | 209 / 367 | none |
+| 217 | 216 with `center` declared beside `normal` | 4816 | 448 / 173 | 3898 / 2586 | 1888 / 473 | 40 / 2 / 27 | 209 / 367 | none |
+| 218 | 217 with a helper `transformVertex(corner, const unsigned short& index, ...)` for the six transformations | 4816 | 640 / 176 | 3944 / 2632 | 1888 / 473 | 40 / 2 / 27 | 209 / 371 | 1 (Z of `b`) |
+
+The code of 215 is that of 214, and the code of 217 is that of 216.
+
+### What the dumps say
+
+None of this is proven by a match.
+
+1. **Correction to earlier rounds.** The solver of the rounds before (`natj`) allowed only 12 creation orders. Without that limit, and with changes of single list entries only, 210 still has no solution. So the leads (a), (b) and (c) of the search loop (no local `index`, take-out at another place, one store of 0xffff) are closed by calculation: they change entries, not the shape. They were not compiled.
+2. **The shape of the list decides.** `shape.py` rebuilds the front of the list from the number of memory variables with live PHIs at the outer and the inner loop header and the number of dead stores. With one more variable at both headers and three more dead stores, the order `relativeD ic id ib d b c` meets every condition. 213 has exactly that shape and 216 has the order too.
+3. **The search loop is right in 216.** Between 0x900 and 0xd62 only the exit copies at 0xa54 to 0xa6e differ. All corner comparisons and the latch copies at 0xb76 are retail's. The registers at 0xd80 to 0x1220 are shifted by the changed allocation.
+4. **Why the block order is lost.** The optimized dumps of 210 and 217 agree except for names and the order of operands. Out of SSA form joins equal costs in the order of the version numbers. In 216 the start pointer of `merged` at the join in the growth (`J1`) has a lower number than the join of the quad and the triangle (`J2`, renamed by vrp2), so the new buffer is joined first and the header no longer fits. That leaves three moves and a jump, 1888 insns, 473 buckets, and the reject blocks start at 0x44a in place of 0x49c.
+5. **Where those numbers come from.** `merged` takes the first 13 names of the list, and in this shape these are the old numbers of the memory PHIs at the two headers. The memory PHIs in turn take the names that 055t to 057t set free, variable by variable in declaration order: `center` 3 if it is declared in front, `merged` 4, the indices 7, the quad 6. `lo.py` lists them. Two conditions follow:
+   - 0xd80 (`finish` first): the inner header PHI of the quad must be lower than the outer header PHI of the indices.
+   - the start pointer: the inner header PHI of the indices must be higher than the name that vrp2 gives `J2` (89 in 205, 364 in 210, 731 in 216, 784 in 217, 727 in 218). That name cannot be calculated yet.
+6. **What sets names free there.** The zero stores to Z of `ab`, `ac`, `bc` and their squares (6), `bytes != 0` in the growth (2), and one for every `&quad->a` that a late helper passes on to a function that is itself inlined late. 216 has three of the last kind and 218 six. The prediction for 218 forgot that `center` takes three names when it is declared in front of the loops, so the names fell on other PHIs.
+7. **What the early inliner takes.** A helper with one caller is taken almost always, because the copy of its own disappears (215). `extern template` keeps it for the late inliner only when it is larger than the call (214 against 216). A helper with three callers can still be taken (sn6), with six it stays (sn5).
+8. **A label is not the cause.** 216 has the end label of the constructor of `center` at the head of a block, 217 has not, and the code is the same.
+9. **A helper per arm** changes the estimates: its second comparison is entered at 61 percent (early return in the callee, as in 176) and not at 50.
+
+### Steering and inferred statements of 216
+
+Steering: the flag `isQuad`, the stand-in at 0x12d4, and `extern template` for `readTriangle`, which is one steering part more than 210 has. Inferred: the struct `SCollisionIndices` with the order `a b d c`, the place of `ids.d = 0xffff` between the reads of `b` and `c`, the helper `readTriangle`, the separate declaration of `center`, and those of 210 that are left. No retail symbol shows any of them. None was tested for removal, because the function is not exact.
+
+### Not reached, and next steps
+
+0x5e6 still has offset 209 (208 is wanted with 471 buckets). 0xd8a and 0x1012 could not be judged, because the allocation of 216 differs there.
+
+1. Work from 216. Look for a form in which the names set free before 058t meet both conditions of point 5. Calculated for the free names of 216: five or six more that belong to late blocks (for example the angle loop) meet both, because the indices then get numbers above 1000. With three or four more from the head of the loop the first one holds, and the second depends on the name of `J2`.
+2. `transformVertex` with `center` in the loop (216 plus the helper of 218) is not a finished answer: the first condition holds (344 against 626), but the inner PHI of the indices would be 686 against about 727, and the condition on Z of `b` failed in 218 (575, where a name above 981 is needed).
+3. Calculate the name that vrp2 gives `J2`. It comes from the asserts that vrp2 removes.
+4. The offset: compare the temporaries of 214 (208) and 216 (209).
+5. Do not try again: the acceptance of the corner in a helper per arm (213), a constructor for the first object behind the search in `merged` as a source of the order (213), the place of `center` as a cure for the block order (217).
+
+### Tools of this round
+
+`build/r86` (ignored by git) holds `f213.cpp` to `f218.cpp`, `notes.txt` with the predictions and results, and new: `pool.py` (the list with the origin of every entry), `shape.py` and `chk.py` (the front of the list for a given shape), `sv.c` and `sr.c` (all creation orders, `sr.c` with `relativeD` anywhere), `srg.py` (orders for all shapes), `act.py` and `why.py` (the conditions on the real list of a form), and `lo.py` (free names and the memory PHIs that take them). The dump directories were deleted.
+
+## Round 87 (2026-12-27, r87-w1): attempts 219 to 222, 222 in total, parked
+
+Base: attempt 216 (`-form216.patch`). No match, parked. Attempt 221 is the new closest form and the new base. It is saved as `-form221.patch` (applies to the saved source): 4840 bytes, 20 / 6 lines (205: 40 / 12, 207: 38 / 10), 544 bytes differ outside relocations (205: 567), no failed name condition, retail's block order. 203, 205, 210, 216, 217 and 218 were first rebuilt unchanged for their dumps; 205 to 218 gave the figures of the note. Four of the six attempts were used, all scratch compiles with the limit 186, no snippets and no linked run. The other two were left, because no calculated form remained.
+
+| attempt | change | bytes | lines all / masked | relocation sites raw / outside | insns / buckets | threads vrp1 / dom1 / vrp2 | offset / i | failed name conditions |
+|---|---|---|---|---|---|---|---|---|
+| 219 | 216 with a helper `getAngleBetween` in `isThinQuad` that is inlined late and takes both sides and both lengths by reference, `const int next = (k + 1) % 4;` once, and the tolerance as a parameter of `isThinQuad` | 4836 | 72 / 18 | 2054 / 897 | 1885 / 471 | 40 / 2 / 27 | 208 / 366 | none |
+| 220 | 219 with `int next` (not const) and `j * 3` written out in the search loop (no local `first`) | 4840 | 28 / 11 | 1698 / 563 | 1885 / 471 | 40 / 2 / 27 | 208 / 367 | none |
+| 221 | 220 with the three vertices of `readTriangle` read through `indexAt(indices, first + n)` again, not through `ids.a`, `ids.b`, `ids.c` | 4840 | 20 / 6 | 1679 / 544 | 1885 / 471 | 40 / 2 / 27 | 208 / 367 | none |
+| 222 | 221 without the locals `ab` and `bc` of the triangle branch | 4836 | 100 / 23 | 2217 / 1049 | 1885 / 471 | 40 / 2 / 27 | 208 / 367 | 5 |
+
+The predictions for 219, 220 and 221 were calculated from the dumps before the compile and held (220 was predicted with 1886 insns and has 1885). The prediction for 222 (no change of the code) was wrong.
+
+### What is left in 221
+
+| rows | what | state |
+|---|---|---|
+| 0xd74, 0xd76 | the loads of sp+208 and sp+220 are exchanged | cause known, no source found (point 5) |
+| 0xd8a to 0xd90, 0x10b2 | the end of the list is loaded again; the `nop` follows from it | cause known (point 6) |
+| 0x1012 to 0x1036 | reload registers, `r9` copied to `r6` too early | probably the same cause as 0xd8a (point 6) |
+| 0x12d4 | name of the stand-in for the clone | needs the linked unit |
+
+Right in 221 and not in 205: the exit copies at 0xd62 to 0xd72 and the slot 52 at 0x1182 and 0x1192. The slots 20 and 36, 0x5e6, all corner comparisons and the latch copies are right as well.
+
+### What the dumps say
+
+None of this is proven by a match.
+
+1. **The name of `J2`.** vrp2 takes its names from the list that copyprop2 left, first for its 68 asserts, in rising order of the tested version. It releases them in the order of the block chain, and the SSA update takes them back from the last one, for the old names in rising order. In 205 and 210 the start of `merged` at the join is a high old name (1416, 1419), so `J2` comes behind all asserts, near the end of the list (89, 364). In 216, 217 and 218 its old name is 5 or 6, so `J2` is the 61st name taken back: that of the assert `i != merged[k]`. That lies in the first triangle's transformations, between about 720 and 830. This agrees with all five forms. So the inner header PHI of the indices has to be above about 830.
+2. **219: names from the angle loop.** The references `&sides[k]`, `&sides[next]`, `&lengths[k]` and `&lengths[next]` give four names that forwprop2 sets free, and `180.0f - tolerance` gives one in ccp2. The inner PHI of the indices then gets a name above 1100, that of the quad stays below the outer one of the indices, and the start pointer is joined as in 210. The result of the helper adds one dead copy to the list; computing `next` once takes one away. Without that one name condition fails.
+3. **220: the temporary at 0x5e6.** The cast of `k + 1` and its mask share one temporary of PRE when both have the same type. With `const int next` they have two types, the cast is folded into its use, and the latch at 0xf44 to 0xfc8 is wrong. With one type, the lower name keeps the variable, and that must be the cast, or the offset gets 209. Five dead copies of `j * 3` shift the list so that the cast gets 94 and the mask 906 (calculated: 92 or 93, and 897 or 901). In 205 the opposite change (the local `first`) did the same on another list.
+4. **221: X of `c` on the exits.** The partition with the lowest name keeps the variable `quad.c.X`, and the moves at the loop border follow the pseudo numbers. vrp2's PHI behind the numerator block had 854, the first value of the header 846. The repeated index reads are redundant in FRE and leave about ten dead copies between the places 270 and 315 of the list, so the PHI gets 760 against 860. The rows 0xa56 to 0xa6a are right with it.
+5. **0xd74.** Both loads have the same priority, so the scheduler keeps the order of the moves, which is that of the pseudos. Retail has the start of `merged` first, 221 the size. The size of the loop over `merged` (1377, a name from the loop header copying) and the size in the growth (1077) are both called `oldSize`; the lower one keeps the variable, so the loop's size becomes a new temporary with the low pseudo 189. Retail needs the loop's size to keep the variable or to have another one.
+6. **0xd8a and 0x1012.** The block between the test in the search loop and the join behind the loop is made when critical edges are split. It stands in front of the latch, because the block in front of the join (the latch) is a predecessor of the join itself. vrp2's copy of the join and the compare of `push_back` are merged into it, so the latch and the triangle head stand between compare and store. vrp2 leaves the join itself to the class of its first predecessor. For retail's chain the found class would keep the join, with two found predecessors, and the triangle head would be the copy at the end of the chain. That copy is also what 0x1012 needs (round 82, point 3). The obstacle is the known one: the triangle head then gets the sum of the guard edge and the natural end, 12, where less than 4.35 is needed.
+7. **Correction to round 81:** the locals `ab` and `bc` are not without effect. Without them the list gets four more dead copies in front of the names that count, and five name conditions fail (222).
+8. Rejected by calculation, not compiled: one function for the three transformations of both triangles (it moves asserts of the first triangle, Z of `b` fails with every variant), and the four address names alone (the indices then get 718, below `J2`).
+9. Point (4) of the task, 205 with the frequencies of 210, was not followed: 207 has the weight, but its separate `index` goes to `r4`, and 220 reaches `fp` without steering.
+
+### Steering and inferred statements of 221
+
+Steering: the flag `isQuad`, the stand-in at 0x12d4, and the `extern template` declarations of `squareroot`, `unmapGeometry`, `readTriangle` and, new, `getAngleBetween`. New and inferred: `getAngleBetween` with its reference parameters, the parameter `tolerance`, the single `next`, and the repeated index reads in `readTriangle`. Gone against 216: the local `first` of the search loop. The rest is as in 216. No retail symbol shows any of them. Only `ab` and `bc` were tested for removal (222), because the function is not exact. No simpler shape than `extern template` was found for `readTriangle`; the static helper of 215 is inlined early.
+
+### Next steps
+
+1. 0xd8a with 0x1012: a structure in which the found class keeps the join behind the loop with two found predecessors, and the triangle head has a frequency below 4.35. Calculate the frequencies first. The names have to be calculated again, because the threads of dom1 change.
+2. 0xd74: the size of the loop over `merged` with a name below that of the size in the growth, or with another variable. Changing the shared vector code for it would touch matched functions.
+3. If both hold: the linked unit with the clone, then the removal tests.
+4. Do not try again: removing `ab` and `bc`, `const int next`, the local `first` on this base.
+
+### Tools of this round
+
+`build/r87` (ignored by git) holds `f219.cpp` to `f222.cpp`, `notes.txt` with the predictions and results, and new: `ev87.py` and `ev219.py` (the list of 216 or 219 with edits, and the name conditions on it), `df87.py` (entries of the list that differ between two forms), `ch.py` (the block chain around `push_back` in a tree dump), `gone.py`, `tr.py` and `j2.py` (history of names), and `run1.sh` (compile and all figures), and the listing `f221.full.txt`. The dump directories were deleted.
+
+## Round 88 (2026-12-27, r88-w1): attempts 223 to 228, 228 in total, parked
+
+Base: attempt 221 (`-form221.patch`), rebuilt unchanged for its dumps. No match, parked, all six attempts used. Attempt 228 is saved as `-form228.patch` (applies to the saved source). It has more different lines than 221 (42 against 20), but fewer when registers and slots are masked (4 against 6), and the rows 0x1012 to 0x1036 are right for the first time. All compiles were scratch compiles with the limit 186. There was no linked run. Two sets of snippets were compiled (four and two forms), and one more snippet compile failed with a syntax error.
+
+| attempt | change | bytes | lines all / masked | relocation sites raw / outside | insns / buckets | threads vrp1 / dom1 / vrp2 | offset / i | failed name conditions |
+|---|---|---|---|---|---|---|---|---|
+| 221 | base, rebuilt | 4840 | 20 / 6 | 1679 / 544 | 1885 / 471 | 40 / 2 / 27 | 208 / 367 | none |
+| 223 | 221 with the `push_back` in a test of its own in front of the four sides, and the second test of `ids.d` behind them | 4980 | 1830 / 2176 | 4334 / 2998 | 1914 / 479 | 40 / 7 / 21 | 210 / 367 | 2 |
+| 224 | 221 with a local `bool isQuad`, set in the search loop together with `push_back` and `break`, and the sides inside `if (isQuad)` | 4960 | 1138 / 607 | 3857 / 2575 | 1897 / 475 | 43 / 12 / 13 | 207 / 374 | 9 |
+| 225 | 224 with `int corners` (3 or 4) in place of the bool | 4836 | 1275 / 679 | 4561 / 3180 | 1883 / 471 | 44 / 3 / 23 | 207 / 374 | 5 |
+| 226 | 221 with `if (ids.d != 0xffff) merged.push_back(j);` behind the sides, then `if (ids.d != 0xffff) { thin quad } else { triangle }`; `isThinQuad` marked pure | 4836 | 88 / 17 | 2762 / 1551 | 1885 / 471 | 43 / 2 / 27 | 208 / 367 | 3 |
+| 227 | 226 with `quad.a - quad.d` as an argument of `isThinQuad`, without the locals `ab` and `bc`, and with a local for `normal.Z` | 4840 | 336 / 124 | 2157 / 1010 | 1887 / 471 | 43 / 2 / 27 | 208 / 371 | 3 |
+| 228 | 226 with the loop of `isThinQuad` as `int k = 0; do { ... } while (++k < 4);` | 4840 | 42 / 4 | 1703 / 568 | 1885 / 471 | 42 / 2 / 27 | 209 / 367 | none |
+
+Predictions: the threads of 225 and the registers of 226 at 0x1012 were predicted and found, and so were the name conditions of 228. Refuted: 223 and 224 as a whole, the names of 227, and "0x5e6 stays right" for 228. The three parts of 227 were compiled together as a calculated set.
+
+### What is left in 228
+
+| rows | what | state |
+|---|---|---|
+| 0x5e6, 0x5ea, 0xa5e, 0xa66, 0xd78, 0xd7a, 0x10d8, 0x10da | `sl` and `r8` exchanged | cause known (point 5), new against 221 |
+| 0xd74, 0xd76 | the loads of sp+208 and sp+220 are exchanged | as in 221, not worked on in this round |
+| 0xd80 to 0xd8e, 0x10b2 | the end of the list is loaded again between compare and store; the `nop` follows from it | cause known (point 4) |
+| 0x10f0 to 0x10f8, 0x125a to 0x1262, 0x12a8 to 0x12c2 | reload registers one further in the rotation | probably a consequence of 0xd8a |
+| 0x12d4 | name of the stand-in for the clone | needs the linked unit |
+
+### What the dumps say
+
+None of this is proven by a match.
+
+1. **Correction to round 87, point 6: the copy at the end of the block chain is the head of the quad branch, not that of the triangle branch.** The registers at 0x1012 need the quad head (retail 0xd90, `r0`) directly in front of the later block at 0x1012, while the triangle head stays in its place. 226 and 228 have this and get retail's registers there.
+2. **How 226 gets it.** The second join holds only the test, so vrp1 can thread it. Its first predecessor is the edge of the triangle, so the triangle class keeps the join with its frequency of 4, and the quad class gets the copy. A join that begins with an inlined call has another order of predecessors after the cleanup (223), and then the wrong class keeps it. In 223 the second join also has 15 PHIs and the test, 16 in all, and vrp2 threads a join only up to 15.
+3. **A `push_back` inside the search loop is refuted for retail when the join is threaded before dom1 (224, 225).** The quad branch is then dominated by `count > i + 1`, dom1 threads the rejecting edge past the test of the outer loop, `i + 1` is computed twice, and ivopts takes a counter that starts at 1. The frame becomes 388. This also explains the frame of 388 in round 71. The join has to stay whole until vrp2.
+4. **0xd80 to 0xd8e.** The edge from the test in the search loop to the first join is split, and the block is merged with the compare of `push_back` and stands in front of the latch. So compare and store are not neighbours. For retail the found class has to keep the first join. The copy of the triangle edge must then not be merged with the triangle head, which needs its own frequency of 4 (the natural end and the else arm together have 12).
+5. **Names of 226 and 228.** In 226 the quad branch begins with the constructor loop of `sides[4]`, and the first test of the loop over `k` is threaded in vrp1. That leaves two PHIs with one argument (`k = 0` and the memory name) in the list of released names, and three conditions fail. With the do-while there is no first test of `k`, and all conditions hold. The shift of the list moves the mask of `k + 1` from 920 to 75, below the cast (95). The lower one keeps the shared temporary (round 87, point 3), so the offset gets 209 and `sl` and `r8` are exchanged.
+6. **227.** Without the fourth side in front of the test, that side is computed in front of the constructor loop. Retail has it behind (0xe0e to 0xe26), so all four sides belong in front of the test.
+
+### Steering and inferred statements of 228
+
+New against 221. Steering: `__attribute__((pure))` on `isThinQuad`; without it the call heuristic should move the estimate of the test from 72/28 to 51/49 (calculated, not compiled without it). Inferred: the test of its own for `push_back`, and the do-while in `isThinQuad`. The rest is as in 221, including the flag `isQuad`, the stand-in at 0x12d4 and the `extern template` declarations. No retail symbol shows any of them, and none was tested for removal in this round.
+
+### Next steps
+
+1. 0x5e6 on the base 228: shift the list so that the cast of `k + 1` gets a lower name than its mask, and keep the name conditions. `s4.py` and `s5.py` calculate the conditions, but not yet these two names; add them first.
+2. 0xd80 to 0xd8e: the found class first at the first join (for example with the bound of the search loop tested in its body, as in 192 and 193), together with something that keeps the triangle head a block of its own. Calculate the frequencies first.
+3. 0xd74 as in round 87, point 5.
+4. Then the linked unit with the clone, and the removal tests.
+5. Do not try again: `push_back` in the search loop with any flag, the second test behind the sides with the first in front of them, a side as an argument of `isThinQuad`.
+
+### Tools of this round
+
+`build/r88` (ignored by git) holds `f221.cpp` and `f223.cpp` to `f228.cpp`, `notes.txt` with the predictions and results, and new: `sb.py` (blocks of a tree dump), `pj.py` (the joins that test `ids.d`, for each pass), `df88.py` (origin of the names in two forms), `ev88.py` and `ev226.py` (the list of a chosen base with edits), `s3.py` to `s5.py` (searches on it), and `sn/` (snippets). The dump directories were deleted.
+
+## Round 89 (2026-12-27, r89-w1): attempts 229 to 234, 234 in total, parked
+
+Bases: attempts 228 and 221, rebuilt unchanged for their dumps. No match, parked, all six attempts used. Attempt 234 is saved as `-form234.patch` (applies to the saved source; the patched source was compiled and gives the same listing). It is the closest form so far: 4840 bytes, 15 lines different, 4 with registers and slots masked, 24 bytes different outside relocations. All compiles were scratch compiles with the limit 186. There was no linked run.
+
+| attempt | change | bytes | lines all / masked | relocation sites raw / outside | insns / buckets | threads vrp1 / dom1 / vrp2 | offset / i | failed name conditions |
+|---|---|---|---|---|---|---|---|---|
+| 228 | base, rebuilt | 4840 | 42 / 4 | 1703 / 568 | 1885 / 471 | 42 / 2 / 27 | 209 / 367 | none |
+| 229 | 228 with `goto found;` in the search loop (label in front of the four sides) and an object with an empty constructor at the head of the triangle arm | 4848 | 95 / 53 | 3675 / 2374 | 1885 / 471 | 42 / 2 / 27 | 209 / 367 | none |
+| 230 | 228 with that object in front of the `push_back` instead (no `goto`) | 4840 | 24 / 1 | 1101 / 27 | 1885 / 471 | 42 / 2 / 27 | 209 / 367 | none |
+| 231 | 230 with only `sideAB` in front of the test of the `push_back`, then `const bool isQuad = ids.d != 0xffff;`, the other three sides and `if (isQuad)` | 4812 | 479 / 188 | 3958 / 2617 | 1888 / 473 | 39 / 4 / 28 | 209 / 367 | see point 6 |
+| 232 | 231 with `vertexIndices` declared in front of `ids.setRelative(firstVertex)` | 4812 | 482 / 186 | 3957 / 2616 | 1888 / 473 | 39 / 4 / 28 | 209 / 367 | see point 6 |
+| 233 | 231 with `const int index = d;` in `setRelative` | 4816 | 514 / 174 | 3903 / 2591 | 1888 / 473 | 39 / 2 / 30 | 208 / 367 | see point 6 |
+| 234 | 221 with the object with the empty constructor in front of the `push_back`, nothing else | 4840 | 15 / 4 | 1098 / 24 | 1885 / 471 | 40 / 2 / 27 | 208 / 367 | none |
+
+Predictions: 234 was predicted row by row and found. For 229 the rows 0xd86 to 0xd8a were right and the block order was wrong. For 230 the rows 0xd8a to 0xd90, 0x10b2 and 0x12a8 were right; the registers at 0x10f0 and 0x125a were wrong. For 231 the blocks of the join were right and everything else was wrong. For 232 the count was wrong, because it took the virtual PHIs of `acSquare`, `bcSquare` and `lengths` for real ones. For 233 the threads and blocks were right and the names were left open.
+
+Snippets, not counted as attempts: about 25 compiles in the sets s1 to s3 (17 forms of a small skeleton) and c1, d1, e, h, k (20 forms). The second group is this function with the body of the search loop replaced by calls to an unknown function. It shows the blocks and threads of the real function, but not its names, registers or listing. If such a skeleton should count as an attempt, the limit of this round was passed.
+
+### What is left in 234
+
+| rows | what | state |
+|---|---|---|
+| 0xd74, 0xd76 | the loads of sp+208 and sp+220 are exchanged | cause known (round 87, point 5), not worked on in this round |
+| 0x1012 to 0x1036 | reload registers of the quad's copy of `setRelative` (`r0 r1 r2` for retail's `r1 r4 r0`), and the place of `mov r6, r9` | cause known (point 2) |
+| 0x12d4 | name of the stand-in for the clone | needs the linked unit |
+
+0x5e6, 0xd80 to 0xd90, 0x10b2, 0x10f0, 0x125a and 0x12a8 are all right in 234.
+
+### What the dumps say
+
+None of this is proven by a match.
+
+1. **0xd80 to 0xd90 with 0x10b2 is solved.** A constructor that is called directly in the function leaves a label when it is inlined. In front of the `push_back` that label keeps the compare from being merged into the exit block of the search loop. The compare then stands behind the triangle class and directly in front of the store, reload inherits the pointer to the end of the list, and the `nop` at 0x10b2 falls into place. The object itself is a steering part. A natural call with an inlined constructor at this place would do the same.
+2. **0x1012.** Reload hands out registers in rotation along the block chain. Retail needs `r0` as the last one in front of this block. In 228 and 230 the quad head (0xd92) is a copy at the end of the chain and gives it. In 221 and 234 the quad head stands behind the store, and the last one is `r5`.
+3. **0x10f0 and 0x125a contradict 228 and 230.** Retail has the edge block at 0x1260 directly behind the triangle head and the one at 0x10f6 behind the loop of the quad, as in 221 and 234. In 230 vrp1 threads the second test, the triangle head is merged into the block of that test in front of the quad loop, and the critical edge of the first `std::min` is split there. That copy is the one that is kept. So retail's second test, if there is one, is not threaded before the critical edges are split (087t).
+4. **A second test that survives until vrp2 gives all block positions at once.** dom1 leaves a block alone when it has 16 or more statements and PHIs (virtual PHIs do not count). One side in front of the first test and three behind it give 24 and 19 (counted at 074t, copies included). vrp2 then threads both tests, the 0x1260 block is at retail's place, the quad head is at the end of the chain, and the end of the list has the lower name in the compare at 0xd80 (228 to 230 have the two exchanged). The block of the second test has to begin with a statement that is not an inlined call; otherwise the order of its predecessors turns round and the quad class keeps it. With four sides in front of the first test vrp1 threads the second one. With two and two the second one has 13, and dom1 threads it.
+5. **The test in `setRelative`.** With the second test alive, the PHIs of `merged` are no longer in the block of `setRelative`, and dom1 threads its test (13 statements against 13 and 3 PHIs in 221). An `int` for the index keeps dom1 from folding the test, and vrp2 threads it as before (233).
+6. **Why 233 is still far away.** The three PHIs that are gone were also three names. `merged` takes 10 names of the list in front of 073t, where 221 and 234 take 13, and every scalar behind it moves by three. `why.py` counts 13 and so reports too few failures for 231 to 233 (it names two); with 10, 233 fails six conditions. By calculation (`s6.py`), no shift of the dead stores (-12 to 13) with one edit of the list, and none of 514668 random pairs of edits, gives fewer than three failures. With one or three names more in front of the indices, one dead store fewer or more and one more name give none. In addition the start of `merged` is joined wrongly out of SSA form (129t, "Fail due to conflict"): the PHI behind the `push_back` has the name 389, below that at the join of `setRelative` (764), and is joined with the new start first. In 221 and 230 it is above. That gives the three copies more (1888 insns, 473 buckets).
+7. **`goto found` (229)** turns the found edge into the first one, and the found class keeps the join. The copy for the triangle class then has the frequency 12. The simulator of the block order needs 0 for the block at 0x54a and 4 for the triangle head, so in retail the triangle class keeps the join. The same argument refutes next step 2 of round 88.
+8. **`pure` on `isThinQuad` and the do-while of 228 are not needed** in 234, which has one test and a plain `for` loop.
+9. A flag member that `readTriangle` clears and both tests read keeps the corners from being replaced by scalars at all (snippets k1, k2).
+
+### Steering and inferred statements of 234
+
+New against 221: `struct EmptyScope` and its object in the quad arm (steering). The rest is as in 221: the flag `isQuad`, the stand-in `insertVertexIndexOverflow` at 0x12d4, and the `extern template` declarations of the helpers (steering); the struct `SCollisionIndices` with its member order, `readTriangle`, `isThinQuad`, `getAngleBetween`, `getPlaneOffset`, `indexAt` and `setRelative`, the order of the sides in front of the test, and the count in both arms (inferred). No retail symbol shows any of them, and none was tested for removal in this round.
+
+### Next steps
+
+1. Decide between two bases. 234 needs another source of `r0` at the end of the block chain, in front of 0x1012. 233 has all blocks right but needs one or three more names taken in front of the indices, and a higher name for the start of `merged` behind the `push_back`.
+2. For 233, look first for a natural statement with a PHI of `merged` or of `relativeD` at the join of `setRelative`. It would bring the names back, and with 16 statements also make the `int` of point 5 unnecessary.
+3. 0xd74 as in round 87, point 5, on either base.
+4. A natural source for the label of point 1.
+5. Then the linked unit with the clone, and the removal tests.
+6. Do not try again: `goto found` in the search loop, the object at the head of the triangle arm, a second test directly behind the first, a flag member for both tests, two sides in front of and two behind the first test.
+
+### Tools of this round
+
+`build/r89` (ignored by git) holds the tools of round 88, `f229.cpp` to `f234.cpp`, `notes.txt` with the predictions and results, and new: `run1.sh` (compile and all figures), `w1.py` (block order with changed frequencies), `s6.py` (name conditions on the list of 233), `lastr2.py` (reload registers in chain order), and in `sn/`: `mk9.py` (small skeleton of the join), `mk10.py` with `one.sh` (this function with an opaque search loop), `j2.py` to `j4.py` (blocks, threads and predecessors for each pass), `ct.py` (statements of the block of `setRelative`) and `ms.py` (copies and PHIs of the start of `merged`). The dump directories were deleted.
+
+## Round 90 (2026-12-27, r90-w1): attempts 235 to 237, 237 in total, parked
+
+Base: attempt 234 (`-form234.patch`), rebuilt unchanged for its dumps, and 230 as a comparison. No match, parked. Three of six attempts were used; for the other three no form with a favourable prediction was found. Attempt 237 is 234 with its body unchanged, moved into the present unit in `src` and linked. It is saved as `-form237-unit.patch`, which applies to `src/game/rendering/CCustomBatchGridSceneNode.cpp` and `config/android-arm.json`, not to the saved source. `src` and `config` themselves are unchanged. No snippets were compiled.
+
+| attempt | change | bytes | lines all / masked | relocation sites raw / outside | insns / buckets | threads vrp1 / dom1 / vrp2 | offset / i | failed name conditions |
+|---|---|---|---|---|---|---|---|---|
+| 234 | base, rebuilt | 4840 | 15 / 4 | 1098 / 24 | 1885 / 471 | 40 / 2 / 27 | 208 / 367 | none |
+| 235 | 234 with `const unsigned int mergedCount = merged.size();` in front of the search over `merged`, the corners as `a b c d`, `center` initialised directly, the plane tests written out, `relativeD = index - base`, no locals `ab` and `bc` | 4812 | 599 / 262 | 3802 / 2490 | 1888 / 473 | 40 / 2 / 27 | 208 / 364 | 2 |
+| 236 | 234 with a late inlined template `contains(merged, i)` that has a local for the size, the plane tests written out, `relativeD = index - base` | 4816 | 572 / 263 | 3955 / 2643 | 1888 / 473 | 40 / 2 / 27 | 209 / 364 | 3 |
+| 237 | body of 234 in the present unit, limit 186, linked | 4840 | not counted | linked: 24 bytes differ, none in a relocation | as 234 | as 234 | as 234 | none |
+
+Predictions: 235 and 236 were refuted (the names, and the block order for 235). 237 was predicted and found. The first compile of 236 failed with an error (the vector class has no const `operator[]`), and the first run of 237 changed `updateTexturePool`, because the growth of the texture vector needs an `extern template` declaration as well. Both were repeated with that one correction and are counted once.
+
+### The linked unit (237)
+
+- The unit as it stands in `src` is exact for all 43 selected symbols with `-finline-limit=186` in a linked run. So one limit serves the unit and this function, and the comment in the source that asks for 200 is wrong.
+- With the body of 234 in it, the 43 symbols stay exact, and the linked function differs from retail in 24 of 4840 bytes: 0xd74 to 0xd77 and 0x1013 to 0x1037. No relocation differs.
+- **0x12d4 is solved.** `config` already gives `insertVertexIndexOverflow` the name, address and digest of the clone at 0x2cf859 as a local extra, so the linked call is retail's. A clone made by GCC is not needed, and the general `push_back` of attempt 110 is not either.
+- For a match, the function has to leave `extra_definitions` and `open_extras` and become a selected symbol.
+
+### What is left
+
+| rows | what | state |
+|---|---|---|
+| 0xd74, 0xd76 | the loads of sp+208 and sp+220 are exchanged | cause known (points 1 to 3) |
+| 0x1012 to 0x1036 | reload registers of the quad's copy of `setRelative`, and the place of `mov r6, r9` | cause known (points 4 to 6) |
+
+### What the dumps say
+
+None of this is proven by a match.
+
+1. **0xd74.** The header copy pass (070t) copies the test `k < merged.size()`, and the copy of the size gets a new high name (1378). The growth of `push_back` uses the same value (FRE). copyrename3 gives the loop's size, `oldSize` and the result of `std::max` one variable. Out of SSA form the partition with the lowest name keeps the variable. That is the result of `std::max` (1078), so the loop's size gets a temporary with a low pseudo. Retail needs a name of the loop's size below 1078 but above that of `k + 1`, because otherwise the compare at 0xb4 is turned round.
+2. **What this excludes.** Every form that calculates the size in the loop's test keeps the order of 234. An iterator loop has no size, and a signed bound gives a signed branch; retail has `bcc`. An `empty()` or a local in front removes the calculation from the header.
+3. **A local in front of the loop (235, 236)** gives the size a low name, but puts a statement at the start of the outer loop's body. The outer loop's header then has the block number 4, in front of the join of the growth. 073t names the header's start of `merged` first (1150), and the join of the growth gets the lowest name (7 in 235). Out of SSA form joins that one with the new buffer first, the start of `merged` falls into two variables, and there are three copies more (1888 insns, 473 buckets). With the late helper the statement ends up in the same block, and the size has a lower name than `k + 1`, so the compare is turned round as well. On the list of 235, no shape with one memory PHI more or less, one shift of the dead stores (-6 to 9) and one edit met the name conditions with the creation order of the source.
+4. **0x1012: only the quad head can give `r0`.** 234 has `r5` in front of the block, from 0x528; that is one step in the rotation. Of the blocks that end in `r0`, those at 0x90c, 0x10de, 0x1136, 0x1096 and 0x51c are needed where they stand by the registers behind them. Only the quad head (0xd92) can move behind the end of the function without a change elsewhere, as in 230. So 234 needs the quad head as a copy that jump threading makes.
+5. **234 nearly makes this copy.** vrp1 threads the entry of the constructor loop of `sides[4]` (`3 != -1`), and the copy stands at the end of the chain. But the join behind the `push_back` is still a block of its own: 054t makes it as the preheader of that loop, and the copy is merged into it. mergephi2 (063t) would remove the join only if each of its PHIs were used by the loop header alone, and its PHI for `merged` is used later. Without that PHI, both edges would go to the header, and the copy would stay at the end. No source form was found that does this: `merged` is not addressable at 058t, so the constructor loop cannot touch it.
+6. **230 cannot be repaired.** Its edge block of the first `std::min` stays in front of the quad loop because the cleanup removes the block with the lower number, which is the natural one. Retail needs the edge block directly behind the triangle head (0x1260 with `r1`, then 0xd80 with `r2`). An object at the triangle head or the triangle arm in front of the quad loop puts one of the two in the wrong place by calculation. What remains is a second test that is alive until vrp2 (231 to 233).
+
+### Steering and inferred statements
+
+As in 234. 237 adds only what the unit needs: `extern template` declarations for the growth of the segment and texture vectors, and the unit's limit of 186. No statement was tested for removal, because the function is not exact.
+
+### Next steps
+
+1. Continue from the unit form 237, so that each run also checks the neighbours.
+2. 0x1012: go on from 233. It needs the join behind the `push_back` to stay a block of its own in front of the second test. mergephi2 merges it there today, and that costs the three names of point 6 of round 89.
+3. 0xd74: look for a form in which the size is calculated in front of the loop, `k + 1` has a lower name than the size, and the outer header still has a higher block number than the join of the growth.
+4. When the function matches, these places count on it being open: `tests/test_reporting.py` (the row of `rendering/CCustomBatchGridSceneNode.cpp`), `extra_definitions` and `open_extras` of the unit, the comments at the head of the source and on the function, and `docs/matches/BatchGridStaticInitializer-research.md`. Other files in `docs/matches` that name the function were not read one by one.
+5. Do not try again: a size local in front of the loop, in the function or in a late helper; an iterator loop; a signed bound.
+
+### Tools of this round
+
+`build/r90` (ignored by git) holds the tools of round 89, `f235.cpp`, `f236.cpp`, `mk235.py` to `mk237.py`, `notes.txt` with the predictions and results, and new: `n90.py`, `o90.py` and `p90.py` (searches with realistic values for inserted names), `q90.py` (the same on the list of 235), `jq.py` (block chain of a tree dump) and `tb.py` (insns of a block after reload). `lastr2.py` needs `rlr.py` and `mks.sh` first. The dump directories were deleted.
+
+## Round 91 (2026-12-27, r91-w1): attempts 238 to 242, 242 in total, parked
+
+Base: attempt 234, rebuilt unchanged for its dumps. No match, parked. Five of six attempts were used; for the sixth no form with a favourable prediction was found. The best form is attempt 240, saved as `-form240.patch` (applies to the saved source). Attempt 242 is 240 with its body unchanged in the present unit, linked. It is saved as `-form242-unit.patch`, which applies to `src/game/rendering/CCustomBatchGridSceneNode.cpp` and `config/android-arm.json`. `src` and `config` themselves are unchanged.
+
+| attempt | change | bytes | lines all / masked | relocation sites raw / outside | insns / buckets | threads vrp1 / dom1 / vrp2 | offset / i | failed name conditions |
+|---|---|---|---|---|---|---|---|---|
+| 234 | base, rebuilt | 4840 | 15 / 4 | 1098 / 24 | 1885 / 471 | 40 / 2 / 27 | 208 / 367 | none |
+| 238 | 234 with `max(count, oldSize)` for `max(oldSize, count)` in `_M_insert_overflow` | 4840 | 17 / 4 | 1098 / 24 | 1885 / 471 | 40 / 2 / 27 | 207 / 366 | none |
+| 239 | 238 with a local `first = j * 3` for the three vertices of the search loop | 4840 | 17 / 4 | 1098 / 24 | 1885 / 471 | 40 / 2 / 27 | 207 / 366 | none |
+| 240 | 239 with `first + 1` and `first + 2` in the two arms that take these corners; the third arm keeps `j * 3` | 4840 | 13 / 4 | 1094 / 20 | 1885 / 471 | 40 / 2 / 27 | 208 / 366 | none |
+| 241 | 240 with the two tests of 233 (`pure`, the do-while loop, `int` in `setRelative`) and `ids.isQuad = true;` behind the `push_back` | 4836 | 73 / 19 | 2187 / 1032 | 1885 / 471 | 39 / 2 / 29 | 207 / 366 | 5 |
+| 242 | body of 240 in the present unit, limit 186, linked | 4840 | not counted | linked: 20 bytes differ, none in a relocation | as 240 | as 240 | as 240 | none |
+
+Block order: as 234 in 238 to 240, different in 241.
+
+Predictions: 238 was right for 0xd74 and did not foresee the exchange of two slots. 239 was refuted. 240 and 242 were found as predicted. 241 was right for the 13 names of `merged` and wrong for the block order, which was its purpose.
+
+Snippets, not counted: five compiles (t1 to t5) of small code that contains nothing of this function.
+
+### 0xd74 is solved
+
+This is confirmed by the listing of 240 and by the linked run, not by a match of the whole function.
+
+1. The size of `merged` and the result of `std::max` share a variable because of the PHI `<1, size>` between them. `max(oldSize, count)` compares `size < 1`; vrp1 turns that into `size == 0`, and phiopt1 then makes no MAX_EXPR. `max(count, oldSize)` compares `1 < size`, phiopt1 makes `MAX_EXPR <1, size>`, and the PHI is gone. RTL expansion gives the same compare, branch and move as before, and the two loads get retail's order.
+2. Without that PHI, PRE makes two representatives fewer. The PHIs of `lengths[k]` and `lengths[next]` then get names in the other order, and the slots 20 and 36 are exchanged at 0xe66, 0xeaa, 0xfc0 and 0xfca. Two redundant expressions fewer in the arms (the local `first`) put the names back.
+3. The names that copyprop2 frees are taken block by block from the end of the function, but forwards inside a block. Attempt 239 was predicted with the reverse order inside a block and failed because of it.
+
+### What is left
+
+Only 0x1012 to 0x1036: the reload registers of the quad's copy of `setRelative` (`r0 r1 r2` for retail's `r1 r4 r0`) and the place of `mov r6, r9`.
+
+### What was found about 0x1012
+
+Retail needs the quad head as a copy at the end of the block chain (round 90, points 4 and 5).
+
+1. **A join of its own in front of the second test does not help (241).** The statement keeps the join until vrp2, and `merged` takes 13 names again. But the join is then the only predecessor of the copy that vrp2 makes, and the copy is merged into it. The quad head stands at place 91 of the chain, and `r5` stays in front of 0x1012. This refutes next step 2 of round 90.
+2. **Removing the join in front of the constructor loop does not help either (snippet t4).** If the list stays addressable until vrp1, mergephi2 does remove the join, and both ways of the store enter the loop header. But vrp1 gives every loop a preheader before it threads. The join is back, and it takes in the copy of the header. In the snippet this holds with an address that sits in a PHI only vrp1 can fold; it was not compiled in this function.
+3. So, as far as these forms show, the copy of a loop header always has one predecessor and is merged. A copy that stays alone has to come from a block that is no loop header and is entered from both ways of the store. The second test of 231 to 233 is such a block, with the join merged into it. That is the cause of the three missing names of `merged`, so both cannot be had by keeping the join.
+4. A label in the join was not compiled. As the GCC source is remembered, jump threading does not copy labels, so the copy would have none that prevents the merge.
+
+### Steering and inferred statements of 240
+
+As in 234: `struct EmptyScope` and its object in the quad arm, the flag `isQuad`, the stand-in `insertVertexIndexOverflow` and the `extern template` declarations of the helpers are steering. The struct `SCollisionIndices` with its member order, `readTriangle`, `isThinQuad`, `getAngleBetween`, `getPlaneOffset`, `indexAt`, `setRelative`, the order of the sides in front of the test and the count in both arms are inferred. New: the order of the arguments of `std::max` is inferred. The local `first` is inferred, and its use in two of the three arms only is steering. No statement was tested for removal, because the function is not exact.
+
+### Next steps
+
+1. Continue from the unit form 242.
+2. Apply the changes of 240 to 233 without the kept join, and search its list for the three names of `merged` (`s6.py`). By the calculation of round 89 no small edit of the old list was enough, and the start of `merged` was joined wrongly there as well, so this needs a new idea for the PHIs of `merged`, not only a shift.
+3. Or look for another block between the `push_back` and the loop of `sides[4]` that is no loop header, tests something vrp1 or vrp2 can decide, and is entered from both ways of the store.
+4. Do not try again: a statement that keeps the join in front of the second test; an addressable `merged`; `max(oldSize, count)`.
+5. The places that count on the function being open are listed in round 90, next step 4.
+
+### Tools of this round
+
+`build/r91` (ignored by git) holds the tools of round 90, `f238.cpp` to `f241.cpp`, `notes.txt` with the predictions and results, and new: `g.py` (lines of a dump), `slist.py` (dead statements of dce1), `cl.py` (list of copyprop2 in the order it is taken), `defs2.py` (new names between two passes), `vb.py` (blocks of a dump without virtual operands) and `lk.py` (linked bytes against retail). The dump directories were deleted.

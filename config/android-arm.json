@@ -65088,6 +65088,10 @@
           "kind": "code",
           "address": "0x2d1085"
         },
+        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE": {
+          "kind": "code",
+          "address": "0x2d161d"
+        },
         "_Z32CreateCollisionCallbackWithSleepiPvS_": {
           "kind": "code",
           "address": "0x2d65f5"
@@ -65744,7 +65748,6 @@
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD1Ev"
       ],
       "extra_definitions": [
-        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene10ISceneNodeE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene14IMeshSceneNodeE",
@@ -65915,17 +65918,6 @@
         "address": "0x2d41ad",
         "size": 476,
         "sha256": "d592f8d343c391ff2d44a6be57af9ceb198062f8214380271af872827d0d3c00"
-      },
-      "open_extras": {
-        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE": [
-          "__aeabi_d2f",
-          "__aeabi_f2d",
-          "__aeabi_fcmpgt",
-          "__aeabi_uidiv",
-          "memmove",
-          "sqrt",
-          "sqrtf"
-        ]
       }
     },
     "tu-c-stream-texture-manager": {

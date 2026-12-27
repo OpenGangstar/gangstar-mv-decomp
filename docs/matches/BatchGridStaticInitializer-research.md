@@ -10,7 +10,7 @@ and `vHalf`. The unit uses `-fno-data-sections`; the evidence is in `UpdateBillb
 | 2 | attempt 1 in the merged unit | 476 bytes, 4 differ: `vHalf` at offset 12 of the anchor instead of 8 |
 | 3 | CreateCollisionCallbackWithSleep defined before CreateCollisionCallback | exact |
 
-The cause is described in `CreateCollisionCallbackWithSleep-research.md`. `countcol` comes from CreateCollisionsList, an open extra without credit.
+The cause is described in `CreateCollisionCallbackWithSleep-research.md`. `countcol` comes from CreateCollisionsList, which was an open extra without credit then and is matched since 2026-12-27.
 
 The two stand-ins `initializeEmptyDequeMap` (0x2d3414, 70 bytes) and `allocateDequeNode` (0x2cf62c, 18 bytes) are verified local extras: their linked bytes equal the retail clones. They
 earn no credit. The declarations `extern template ... ::~vector()` for the four vector types are inferred: retail's initializer refers to weak copies of these destructors that other

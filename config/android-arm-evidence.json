@@ -31572,6 +31572,10 @@
                 2945258
               ],
               [
+                2954780,
+                2959620
+              ],
+              [
                 2944856,
                 2944888
               ],
@@ -115207,6 +115211,15 @@
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-generic-v1"
       },
+      "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4840,
+        "sha256": "65057c707c5f9efab4c0d18be6388ac09506d37284d42fa4a27a2565aba3c7e3",
+        "verification": "got_linked_code",
+        "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+        "context_profile": "miami-got-generic-v1"
+      },
       "_Z32CreateCollisionCallbackWithSleepiPvS_": {
         "origin": "game",
         "section": ".text",
@@ -195300,7 +195313,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch2io26IAttributeExchangingObjectE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene10ISceneNodeE",
         "_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene14IMeshSceneNodeE",
@@ -195542,18 +195554,7 @@
       "kept_weak": [
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD0Ev",
         "_ZTv0_n24_N25CCustomBatchGridSceneNodeD1Ev"
-      ],
-      "open_extras": {
-        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE": [
-          "__aeabi_d2f",
-          "__aeabi_f2d",
-          "__aeabi_fcmpgt",
-          "__aeabi_uidiv",
-          "memmove",
-          "sqrt",
-          "sqrtf"
-        ]
-      }
+      ]
     },
     "tu-c-stream-texture-manager": {
       "external_functions": {
