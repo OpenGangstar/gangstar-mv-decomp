@@ -369,89 +369,6 @@
       "context": "config/android-arm-objective-localization-context.json",
       "context_sha256": "2afc13960defc2892c53a62199130778066f848617cea63d1d8c6f5e0bfe5520"
     },
-    "warmup-family": {
-      "source": "src/game/world/WarmUpFamily.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN4Item6WarmUpEv": {
-          "kind": "code",
-          "address": "0x3227f5"
-        },
-        "_ZN3NPC6WarmUpEv": {
-          "kind": "code",
-          "address": "0x326571"
-        }
-      },
-      "external_functions": {
-        "_ZN11LevelObject6WarmUpEv": {
-          "address": "0x29f665",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZN16SceneNodeManager11getInstanceEv": {
-          "address": "0x2b3929",
-          "size": 84,
-          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
-        },
-        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
-          "address": "0x2b3781",
-          "size": 148,
-          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
-        }
-      },
-      "external_globals": {
-        "_ZN11LevelObject12s_nodePoolIDE": {
-          "address": "0x6773f8",
-          "size": 256,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
-          "storage": {
-            "kind": "initialized_mutable",
-            "runtime_values": "unasserted",
-            "section": ".data",
-            "section_index": 15,
-            "section_type": 1,
-            "section_flags": 3,
-            "section_address": "0x677238",
-            "section_file_offset": "0x676238",
-            "section_size": 40472,
-            "section_alignment": 4,
-            "symbol_offset": "0x1c0",
-            "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
-            "load_segment": {
-              "index": 2,
-              "type": 1,
-              "offset": "0x63bbdc",
-              "address": "0x63cbdc",
-              "physical_address": "0x63cbdc",
-              "file_size": "0x44474",
-              "memory_size": "0x4a5c24",
-              "flags": 6,
-              "alignment": "0x1000",
-              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        }
-      },
-      "verification_mode": "miami_warmup_family_v1",
-      "context": "config/android-arm-warmup-family-context.json",
-      "context_sha256": "6b33462dd9712b56457c74d135fbdb9dc31d1f4c11e5ac2b59229239f54ec4d0"
-    },
     "character-free-blood-objects": {
       "source": "src/game/characters/CharacterFreeBloodObjects.cpp",
       "flags": [
@@ -56114,6 +56031,10 @@
         "_ZN3NPC5debugEPN6glitch5video12IVideoDriverE": {
           "kind": "code",
           "address": "0x325a91"
+        },
+        "_ZN3NPC6WarmUpEv": {
+          "kind": "code",
+          "address": "0x326571"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -56553,6 +56474,21 @@
           "size": 12,
           "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
           "plt_got": "0x673e94"
+        },
+        "_ZN11LevelObject6WarmUpEv": {
+          "address": "0x29f665",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN16SceneNodeManager11getInstanceEv": {
+          "address": "0x2b3929",
+          "size": 84,
+          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "size": 148,
+          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
         }
       },
       "external_globals": {
@@ -71952,6 +71888,10 @@
           "address": "0x3227e1",
           "kind": "code"
         },
+        "_ZN4Item6WarmUpEv": {
+          "kind": "code",
+          "address": "0x3227f5"
+        },
         "_ZN4Item20removeAllPlacedItemsEv": {
           "kind": "code",
           "address": "0x322829"
@@ -72398,6 +72338,16 @@
           "size": 12,
           "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
           "plt_got": "0x674028"
+        },
+        "_ZN11LevelObject6WarmUpEv": {
+          "address": "0x29f665",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "size": 148,
+          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
         }
       },
       "external_globals": {
@@ -72472,6 +72422,9 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "got_slot": "0x6759fc"
         }
       },
       "extra_definitions": [
@@ -72502,7 +72455,7 @@
             {
               "offset": 192,
               "size": 68,
-              "object": "CSWTCH.78"
+              "object": "CSWTCH.79"
             }
           ]
         }
