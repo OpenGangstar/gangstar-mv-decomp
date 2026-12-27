@@ -1,4 +1,8 @@
-"""Generate annotated per-function objdump listings from the pinned retail ELF."""
+"""Generate annotated per-function objdump listings from the pinned retail ELF.
+
+``asm/<area>/`` holds the listing of every indexed function that has no match
+yet. A listing is deleted when its function matches; ``asm/functions.tsv``
+keeps the row. Another output directory receives every listing."""
 
 import bisect
 import csv
@@ -17,6 +21,17 @@ INSTRUCTION = re.compile(r"^\s*([0-9a-fA-F]+):\s+[0-9a-fA-F]{2,8}\s")
 DEFAULT_OUTPUT = ROOT / "asm"
 
 
+def matched_extents(lines):
+    """(address, size, isa) of every matched function in the rows of config/functions.tsv."""
+    return {(int(row["address"], 16), int(row["size"]), row["isa"])
+            for row in csv.DictReader(lines, delimiter="\t") if row["status"] == "matched"}
+
+
+def listing_extent(row):
+    """The same key for a row of asm/functions.tsv, whose value includes the Thumb bit."""
+    return int(row["value"], 16) & ~1, int(row["size"]), row["isa"]
+
+
 def instruction_index(listing):
     instructions = {}
     for line in listing.splitlines():
@@ -33,7 +48,7 @@ def filename(symbol):
     return f"{symbol.st_value:08x}_{safe}_{suffix}.s"
 
 
-def generate(elf, out=DEFAULT_OUTPUT, limit=0, include_vendored=False):
+def generate(elf, out=DEFAULT_OUTPUT, limit=0, include_vendored=False, matched=frozenset()):
     if limit < 0:
         raise ValueError("limit must be zero or positive")
     BUILD.mkdir(parents=True, exist_ok=True)
@@ -85,6 +100,7 @@ def generate(elf, out=DEFAULT_OUTPUT, limit=0, include_vendored=False):
     preserved = 0
     rows = []
     skipped = 0
+    omitted = 0
     for (key, name), (index, symbol) in sorted(functions.items()):
         assigned = attribution[index]
         if not include_vendored and assigned.area in ("libraries", "unassigned"):
@@ -123,9 +139,13 @@ def generate(elf, out=DEFAULT_OUTPUT, limit=0, include_vendored=False):
         if assigned.component:
             directory /= assigned.component
         relative = directory / filename(symbol)
-        (out / directory).mkdir(parents=True, exist_ok=True)
         contents = "\n".join(header + body) + "\n"
-        (out / relative).write_text(contents, encoding="utf-8", newline="\n")
+        isa = "thumb" if symbol.is_thumb else "arm"
+        if (start, symbol.st_size, isa) in matched:
+            omitted += 1
+        else:
+            (out / directory).mkdir(parents=True, exist_ok=True)
+            (out / relative).write_text(contents, encoding="utf-8", newline="\n")
         legacy = Path("unassigned") / filename(symbol)
         old = previous.get(legacy.as_posix())
         if legacy != relative and old:
@@ -145,7 +165,7 @@ def generate(elf, out=DEFAULT_OUTPUT, limit=0, include_vendored=False):
                 else:
                     preserved += 1
         rows.append((index, name, hex(symbol.st_value), symbol.st_size,
-                     "thumb" if symbol.is_thumb else "arm", relative.as_posix(),
+                     isa, relative.as_posix(),
                      assigned.area, assigned.component, assigned.source_file, assigned.evidence))
         if limit and len(rows) >= limit:
             break
@@ -155,6 +175,7 @@ def generate(elf, out=DEFAULT_OUTPUT, limit=0, include_vendored=False):
         # Each path was resolved inside the output root and its generated
         # contents checked before removing the superseded unassigned copy.
         old_path.unlink()
-    print(f"Wrote {len(rows)} annotated listings under {out}; {skipped} empty spans skipped; "
+    print(f"Wrote {len(rows) - omitted} annotated listings under {out}; "
+          f"{omitted} matched functions indexed without a listing; {skipped} empty spans skipped; "
           f"{len(replacements)} unassigned copies migrated; {preserved} edited copies preserved")
     return len(rows)

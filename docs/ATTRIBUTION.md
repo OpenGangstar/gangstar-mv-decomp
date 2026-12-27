@@ -59,7 +59,7 @@ source. A similar name is not enough. The evidence for past changes is in
 ## Outputs and review
 
 Run `python -m tools disasm-all` with the pinned retail input. It generates
-`asm/<area>/*.s` and a game-only `asm/functions.tsv` index.
+a game-only `asm/functions.tsv` index and `asm/<area>/*.s` for each function without a match.
 With --include-vendored, it also writes library and unresolved listings. Each index row and listing includes an area,
 component, source candidate and attribution evidence. Existing unchanged
 indexed copies under `unassigned/` are migrated after generation. Edited

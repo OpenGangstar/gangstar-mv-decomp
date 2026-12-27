@@ -5,8 +5,8 @@ current pinned-image tooling.
 
 | Path | Purpose |
 | --- | --- |
-| asm/functions.tsv | Committed game-only annotated listing index |
-| asm/<area>/*.s | Retail analysis listings retained after a match |
+| asm/functions.tsv | Committed game-only listing index; keeps the rows of matched functions |
+| asm/<area>/*.s | Retail listings of indexed functions without a match; deleted when the function matches |
 | config/functions.tsv | All sized function extents, aliases, origin and status |
 | config/data.tsv | Every data object, its owner, origin, match and link status ([DATA.md](DATA.md)) |
 | config/data-units.tsv | Digest of the data that each verification unit placed |

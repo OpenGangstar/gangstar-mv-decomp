@@ -28,7 +28,7 @@ Compare symbol 18 in the object's static symbol table against Miami symbol
 60953. Clear the Thumb bit from each entry before reading its bytes. The
 object starts at offset zero in section 4. The Miami symbol starts at
 `0x2a1ec8` and ends just before `0x2a2138`. Use the complete symbol sizes,
-including alignment and literal pools. The [retail assembly](../../../asm/world/002a1ec9__ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15_a837b782aecb.s)
+including alignment and literal pools. The [retail assembly](https://github.com/OpenGangstar/gangstar-mv-decomp/blob/4ff0b299093f50a9660f5a4fa871eb729f763b35/asm/world/002a1ec9__ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15_a837b782aecb.s)
 remains the instruction reference.
 
 | Measurement | C1 object | Miami retail |

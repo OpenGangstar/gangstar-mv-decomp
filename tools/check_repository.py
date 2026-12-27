@@ -8,6 +8,7 @@ import io
 import subprocess
 from pathlib import Path
 
+from .disasm import listing_extent, matched_extents
 from .project import CONFIG, ROOT
 from .tu_rules import check_repository as check_tu_rules
 
@@ -64,6 +65,9 @@ def main():
     expected_assembly = {"asm/functions.tsv"}
     if "asm/functions.tsv" in entries:
         manifest = subprocess.check_output(["git", "cat-file", "blob", ":asm/functions.tsv"], cwd=ROOT)
+        functions = subprocess.check_output(["git", "cat-file", "blob", ":config/functions.tsv"], cwd=ROOT)
+        matched = matched_extents(io.StringIO(functions.decode("utf-8")))
+        finished = set()
         for row in csv.DictReader(io.StringIO(manifest.decode("utf-8")), delimiter="\t"):
             relative = Path(row["path"])
             if (row["area"] in ("libraries", "unassigned") or row["component"]
@@ -71,10 +75,14 @@ def main():
                     or len(relative.parts) != 2 or relative.parts[0] != row["area"]
                     or relative.suffix != ".s"):
                 raise SystemExit("Invalid game assembly index row: " + row["path"])
-            expected_assembly.add("asm/" + relative.as_posix())
+            listings = finished if listing_extent(row) in matched else expected_assembly
+            listings.add("asm/" + relative.as_posix())
         missing = expected_assembly - entries
         if missing:
             raise SystemExit("Indexed game listings missing from Git: " + ", ".join(sorted(missing)))
+        stale = finished & entries
+        if stale:
+            raise SystemExit("Delete the listings of matched functions: " + ", ".join(sorted(stale)))
     staged = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=ROOT)
     objects = []
     for record in staged.decode("utf-8").split("\0"):

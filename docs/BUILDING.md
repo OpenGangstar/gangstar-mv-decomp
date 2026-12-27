@@ -46,7 +46,9 @@ python -m tools disasm-all --asm-root build/disasm-preview --limit 10
 ```
 
 The default output is the committed `asm/<area>/` directory, with a
-`functions.tsv` index under `asm/`. Library components are placed under
+`functions.tsv` index under `asm/`. That directory receives no listing for a
+matched function, only its index row; any other output directory receives every
+listing. Library components are placed under
 `asm/libraries/<component>/`; unresolved functions use `asm/unassigned/`. Listings include original and
 demangled names, symbol values and sizes, instruction modes, source-marker
 evidence and objdump instruction lines. Bounded, address-qualified filenames
@@ -267,9 +269,10 @@ CI rebuilds against recorded retail hashes and uploads the game report as
 android-arm_report. The disasm-all command also selects game code by
 default. Use --include-vendored for the complete analysis listing set.
 
-Game-only listings and asm/functions.tsv are committed together. The
-repository check rejects excluded components, unexpected assembly paths,
-and index entries without a corresponding tracked listing.
+asm/functions.tsv is committed with the listings of the functions that have no
+match. The repository check rejects excluded components, unexpected assembly
+paths, listings of matched functions, and unmatched index entries without a
+tracked listing.
 
 ## Generic GOT verification (`miami_got_generic_v1`)
 

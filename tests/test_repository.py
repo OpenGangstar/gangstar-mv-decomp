@@ -17,7 +17,10 @@ class RepositoryChecks(unittest.TestCase):
             (root / "asm/world").mkdir(parents=True)
             manifest = root / "asm/functions.tsv"
             listing = root / "asm/world/test.s"
-            manifest.write_text("path\tarea\tcomponent\nworld/test.s\tworld\t\n")
+            manifest.write_text("value\tsize\tisa\tpath\tarea\tcomponent\n0x101\t4\tthumb\tworld/test.s\tworld\t\n")
+            (root / "config").mkdir()
+            functions = root / "config/functions.tsv"
+            functions.write_text("address\tsize\tisa\tstatus\n0x100\t4\tthumb\tpending\n")
             listing.write_text("/* Annotated listing */\n")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
             # The got-tools-v3.7 TU rules have their own tests (tests/test_tu_rules.py).
@@ -31,6 +34,14 @@ class RepositoryChecks(unittest.TestCase):
                     check_repository.main()
                 subprocess.run(["git", "-C", str(root), "rm", "--cached", "-q", "asm/world/test.s"], check=True)
                 with self.assertRaisesRegex(SystemExit, "Indexed game listings missing"):
+                    check_repository.main()
+                # A matched function keeps its index row and loses its listing.
+                functions.write_text("address\tsize\tisa\tstatus\n0x100\t4\tthumb\tmatched\n")
+                subprocess.run(["git", "-C", str(root), "add", "config"], check=True)
+                check_repository.main()
+                listing.write_text("/* Annotated listing */\n")
+                subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+                with self.assertRaisesRegex(SystemExit, "Delete the listings of matched functions: asm/world/test.s"):
                     check_repository.main()
 
     def test_tu_rule_errors_stop_the_check(self):
