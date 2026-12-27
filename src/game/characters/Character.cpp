@@ -3,9 +3,7 @@
 // per-function Character units (and the other Character.cpp functions they held: Player,
 // Vehicle, PhysicAttributes, CharacterAnimator and AllInOne helpers) on one class view.
 //
-// Not selected here: Character D0 and its thunk (the deleting-destructor residual unit;
-// the D1/D2 bodies here are stand-ins) and the bespoke-profile units (blood puddles, free
-// blood, OnSpawn, remove collisions). Two file-local helpers stand at the retail addresses
+// Two file-local helpers stand at the retail addresses
 // of GCC IPA clones as byte-verified, uncredited got-tools local extras: the CMatrix4 copy
 // constructor and setAroundZ (the quaternion::set(0, 0, z) clone).
 //
@@ -3033,6 +3031,8 @@ public:
     static bool b_isFireOn;
     static int s_bigWaterSplash;
     static int s_smallWaterSplash;
+    static void freeBloodObjects();
+    static void loadBloodObjects(const char* puddle, const char* splash);
     static bool b_isBloodOn;
     static int s_bloodsplash;
     static int s_bloodpuddle;
@@ -5466,6 +5466,27 @@ void Character::loadWaterObjects(const char* bigSplash, const char* smallSplash)
     s_smallWaterSplash = SceneNodeManager::getInstance()->findOrCreatePool(smallSplash, 8, 0);
 }
 
+void Character::freeBloodObjects()
+{
+    if (b_isBloodOn) {
+        SceneNodeManager::getInstance()->drop(s_bloodpuddle, 0);
+        SceneNodeManager::getInstance()->drop(s_bloodsplash, m_bloodSplash);
+        s_bloodpuddle = -1;
+        s_bloodsplash = -1;
+        m_bloodSplash = 0;
+    }
+}
+
+void Character::loadBloodObjects(const char* puddle, const char* splash)
+{
+    if (b_isBloodOn) {
+        SceneNodeManager* manager = SceneNodeManager::getInstance();
+        s_bloodpuddle = manager->findOrCreatePool(puddle, 8, CLightFactory::getInstance());
+        manager = SceneNodeManager::getInstance();
+        s_bloodsplash = manager->findOrCreatePool(splash, 8, CLightFactory::getInstance());
+    }
+}
+
 static const char kFireObjectsFile[] = "./p_fire_00.bdae";
 
 void Character::init()
@@ -5543,6 +5564,19 @@ void Character::init()
     removeBloodPuddle();
 }
 
+void Character::OnSpawn()
+{
+    if (s_nodePoolID[m_type] != 255 && !sceneNode)
+        grabSceneNode(0, 0);
+    LevelObject::m_flags |= 2;
+    LevelObject::OnSpawn();
+    sceneNode->setVisible(true);
+    m_shadow->setVisible(true);
+    init();
+    setAnimation2(83, 1.0f, false, 0, 0, 0);
+    setAnimation2(91, 1.0f, false, 0, 0, 0);
+}
+
 void Character::hearGunshot()
 {
     for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
@@ -5567,6 +5601,20 @@ void Character::resetCollisions()
     for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next) {
         shape->m_filter = collisionFilter;
         PhysicAttributes::s_world->Refilter(shape);
+    }
+}
+
+void Character::removeCollisions()
+{
+    if (!body)
+        return;
+    for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next) {
+        if (shape->m_filter.maskBits) {
+            shape->m_filter.groupIndex = 0;
+            shape->m_filter.categoryBits = 0;
+            shape->m_filter.maskBits = 0;
+            PhysicAttributes::s_world->Refilter(shape);
+        }
     }
 }
 
@@ -6742,6 +6790,16 @@ void Character::onGrenadeLaunched()
 
 void Character::onMolotovLaunched()
 {
+}
+
+void Character::removeBloodPuddle()
+{
+    if (b_isBloodOn && m_bloodPuddle) {
+        m_bloodPuddle->setVisible(false);
+        if (sceneNode)
+            sceneNode->removeChild(m_bloodPuddle);
+        m_bloodPuddle = 0;
+    }
 }
 
 void Character::moveUpdate()
