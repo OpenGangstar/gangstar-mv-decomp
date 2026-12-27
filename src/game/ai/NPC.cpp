@@ -1660,3 +1660,7 @@ bool NPC::hasMeleeToken() const
         return requestToken(this, unknown430);
     return true;
 }
+
+bool gDebugNPCToken;
+const NPC* NPC::s_currentTokenOwner;
+unsigned int NPC::s_tokenTimer;
