@@ -17,7 +17,7 @@ from .data_catalogue import check_generated, publish as publish_data
 from .data_check import check_build
 from .elf import ElfError
 from .evidence import load_evidence, write_evidence
-from .disasm import DEFAULT_OUTPUT, generate
+from .disasm import DEFAULT_OUTPUT, generate, matched_extents
 from .project import (
     BASE, BUILD, ROOT, address, assert_relocation_free, load_retail, select, symbol_bytes, write_json,
 )
@@ -100,7 +100,11 @@ def main():
                                     ROOT / "config/tu-data.tsv"))
             print(json.dumps(stats, indent=2))
         elif args.command == "disasm-all":
-            generate(elf, args.asm_root, args.limit, args.include_vendored)
+            matched = frozenset()
+            if args.asm_root.resolve() == DEFAULT_OUTPUT.resolve():
+                with (ROOT / "config/functions.tsv").open(encoding="utf-8", newline="") as stream:
+                    matched = matched_extents(stream)
+            generate(elf, args.asm_root, args.limit, args.include_vendored, matched)
         elif args.command == "disasm":
             disassemble(elf, args.symbol, args.address)
         elif args.command == "fallback":

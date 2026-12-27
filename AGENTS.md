@@ -26,8 +26,9 @@ Data is catalogued in config/data.tsv. Read docs/DATA.md before working on it:
 write real C++ definitions in the owning file, never opaque byte arrays, and
 let the tools set matched and linked.
 
-Retain game assembly listings as analysis evidence after matching. Commit
-asm/functions.tsv with its indexed listings. Keep retail binaries, assets,
+Delete asm/<area>/<listing>.s when its function matches, as West Coast Hustle
+does. Keep the row in asm/functions.tsv, and keep the listing of every function
+that is not matched. Keep retail binaries, assets,
 objects and downloaded tools local.
 
 The files under config/*.tsv are generated. Regenerate them with
@@ -61,7 +62,7 @@ research, MCP inspection and independent reviews can proceed in parallel.
 When a file or directory is no longer needed, verify its Git status,
 references, ownership and remaining research or reproducibility value.
 Permanently delete it once confirmed obsolete. Preserve active inputs,
-unrelated work, required assembly listings and useful original evidence.
+unrelated work, listings of unmatched functions and useful original evidence.
 Do not treat an ignored or untracked status alone as proof of obsolescence.
 
 ## Gates and Git

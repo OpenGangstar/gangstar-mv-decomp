@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from tools.disasm import generate
+from tools.disasm import generate, listing_extent, matched_extents
 from tools.attribution import Attribution
 from tools.elf import STT_FILE, STT_FUNC, Symbol
 
@@ -44,6 +44,14 @@ class DisassemblyTests(unittest.TestCase):
                 self.assertIn(" 104:", second)
                 self.assertIn("Instruction mode: Thumb", first)
                 self.assertIn("sample.cpp", first)
+                matched = matched_extents(["address\tsize\tisa\tstatus\n", "0x100\t4\tthumb\tmatched\n",
+                                           "0x104\t4\tthumb\tpending\n"])
+                self.assertEqual([listing_extent(row) in matched for row in rows], [True, False])
+                self.assertEqual(generate(elf, root / "queue", include_vendored=True, matched=matched), 2)
+                self.assertEqual((root / "queue/functions.tsv").read_bytes(),
+                                 (root / "asm/functions.tsv").read_bytes())
+                self.assertEqual([path.name for path in (root / "queue").rglob("*.s")],
+                                 [Path(rows[1]["path"]).name])
                 with self.assertRaisesRegex(ValueError, "zero or positive"):
                     generate(elf, root / "asm", -1)
 

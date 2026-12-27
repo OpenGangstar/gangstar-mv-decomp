@@ -31,7 +31,7 @@ object comparisons. The later raw diagnostic covers C2 only. Runtime behavior re
 Miami symbol 60948 is
 `_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb`.
 Its Thumb body spans `[0x2bc0ac, 0x2bc7ec)` in `.text`. The
-[original assembly](../../asm/hud/002bc0ad__ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4re_40f7bd3110b8.s)
+[original assembly](https://github.com/OpenGangstar/gangstar-mv-decomp/blob/4ff0b299093f50a9660f5a4fa871eb729f763b35/asm/hud/002bc0ad__ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4re_40f7bd3110b8.s)
 remains the catalogue reference. Both games' full Ghidra memory reads
 agreed with their retail ELF spans. Miami's decompiler stopped after
 198 bytes at a floating-point subtraction. The remainder was decoded

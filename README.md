@@ -119,7 +119,7 @@ are documented in [Attribution](docs/ATTRIBUTION.md).
 ```text
 asm/
   functions.tsv          committed game-only listing index
-  <area>/*.s             annotated game-function disassembly
+  <area>/*.s             disassembly of functions without a match
 config/
   android-arm.json       retail fingerprint and verification units
   android-arm-evidence.json
@@ -141,11 +141,12 @@ build/android-arm/       local catalogues, section slices, objects and reports
 Selected C/C++ reconstructions use the convention
 `src/game/<area>/<File>.cpp`. The sixteen areas follow the West Coast
 Hustle organization. Source-file candidates and area labels are recorded
-with evidence. Committed assembly remains analysis evidence after a match;
-progress is established by byte verification.
+with evidence. A function's listing is deleted when it matches, and its
+index row stays; progress is established by byte verification.
 
 Optional library and unresolved listings stay local. Generate the complete
-analysis set under an ignored output directory with:
+analysis set, including the listings of matched functions, under an ignored
+output directory with:
 
 ```sh
 python -m tools disasm-all --include-vendored --asm-root build/full-disassembly
@@ -224,7 +225,7 @@ default path rejects relocations; explicitly configured external Thumb-call
 units validate object relocations and require exact linked bytes. See
 [external Thumb calls](docs/BUILDING.md#external-thumb-calls).
 
-The retained original assembly is independent of match credit. A function
+Deleting a listing under `asm/` earns no match credit. A function
 earns credit after its compiler output and linked bytes verify against the
 pinned library.
 

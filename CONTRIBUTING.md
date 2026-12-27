@@ -58,9 +58,9 @@ python -m tools build
 ```
 
 Review config/android-arm-evidence.json and generated table changes with the
-source. Retain the original assembly as analysis evidence. Deleting a
-listing does not change match status. Only successful byte verification
-supports credit.
+source. Then delete the function's listing under asm/ and keep its row in
+asm/functions.tsv. Deleting a listing does not change match status. Only
+successful byte verification supports credit.
 
 ## Repository gates
 
@@ -87,7 +87,8 @@ hand. Game progress excludes engine, framework,
 runtime, third-party and unresolved entries. Calibration probes and
 assembly fallbacks earn zero game credit.
 
-Commit game assembly listings with asm/functions.tsv. Optional library
+The repository check requires a listing for every indexed function that is not
+matched, and rejects the listing of a matched one. Optional library
 analysis, objects, linked images, retail inputs and toolchains stay local.
 
 ## Commits and pull requests

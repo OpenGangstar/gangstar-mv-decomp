@@ -49,7 +49,7 @@ earns no match credit; later promotion still requires all exact-byte gates.
 
 ## Integrate
 
-Review affected existing matches and run all repository gates. Keep original
-assembly and its index. Update the function registry and include exact
+Review affected existing matches and run all repository gates. Delete the
+assembly listing of each matched function and keep its index row. Update the function registry and include exact
 verification output in the pull request. Report failures and unverified
 metadata plainly. Stop at the selected research task's completion condition.
