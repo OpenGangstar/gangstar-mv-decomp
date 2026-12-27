@@ -167,14 +167,14 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(units["hud/HitWarning.cpp"]["metadata"]["progress_categories"], ["hud"])
 
             self.assertEqual(units["world/LevelObjectNodePoolIDs.cpp"]["measures"]["total_data"], 256)
-            # The open data and functions of a file are in the same unit as its matched functions.
+            # The open data of a file is in the same unit as its matched functions.
             level_object = units["world/LevelObject.cpp"]
             self.assertEqual(level_object["measures"]["total_data"], 732)
             self.assertEqual(level_object["measures"]["matched_data"], 0)
             self.assertEqual(level_object["metadata"]["source_path"], "src/game/world/LevelObject.cpp")
             self.assertEqual({f["fuzzy_match_percent"] for f in level_object["functions"]}, {100.0})
             batch_grid = units["rendering/CCustomBatchGridSceneNode.cpp"]
-            self.assertEqual({f["fuzzy_match_percent"] for f in batch_grid["functions"]}, {0.0, 100.0})
+            self.assertEqual({f["fuzzy_match_percent"] for f in batch_grid["functions"]}, {100.0})
 
             # GameObjectManager.cpp spans three areas; each share holds exactly its own verified functions.
             manager_path = "src/game/world/GameObjectManager.cpp"
