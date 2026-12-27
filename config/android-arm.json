@@ -661,39 +661,6 @@
       "context": "config/android-arm-character-free-blood-context.json",
       "context_sha256": "8be6cfbf13d11a1a88d762adfd71bac0b37a66c08b7e3c64ed30c03511260b26"
     },
-    "hud-manager-blink": {
-      "source": "src/game/hud/CHudManagerBlink.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11CHudManager5blinkEi": {
-          "kind": "code",
-          "address": "0x2b5c05"
-        }
-      },
-      "external_functions": {
-        "_ZN10HudElement5blinkEbb": {
-          "address": "0x2ba939",
-          "size": 46,
-          "sha256": "f0dba6e29774b398ab529c75128d3503d609cec25e381dadb40352916308172a"
-        }
-      },
-      "external_globals": {},
-      "verification_mode": "miami_hud_blink_v1",
-      "context": "config/android-arm-hud-blink-context.json",
-      "context_sha256": "5f1861eb6188120c66824ec48b631c240ee962b50e60715040c664a23475e2f4"
-    },
     "file-manager-constructors": {
       "source": "src/game/persistence/FileManagerConstructors.cpp",
       "flags": [
@@ -54708,6 +54675,10 @@
           "kind": "code",
           "address": "0x2b6bb1",
           "binding": "local"
+        },
+        "_ZN11CHudManager5blinkEi": {
+          "kind": "code",
+          "address": "0x2b5c05"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -55246,31 +55217,6 @@
           "address": "0x5b98c4",
           "size": 76,
           "sha256": "dc9d804d076f2d8de6f9eb6579a6d9b865b4485b5974095c3915c2f05bdaa898"
-        },
-        ".rodata": {
-          "address": "0x5b97d4",
-          "size": 240,
-          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
-          "local_objects": [
-            [
-              0,
-              36,
-              "_ZN8gameloft2aiL17civ_vehicle_transE",
-              "named"
-            ],
-            [
-              36,
-              132,
-              "_ZN8gameloft2aiL17cop_vehicle_transE",
-              "named"
-            ],
-            [
-              168,
-              72,
-              "_ZN8gameloft2aiL22scripted_vehicle_transE",
-              "named"
-            ]
-          ]
         }
       },
       "local_data": {
@@ -55343,6 +55289,38 @@
         "size": 92,
         "sha256": "4a99487ac2b265778497e28664fd6cf2dd58796622b02f9af8e825c3f755e01b",
         "init_array": "0x63cc8c"
+      },
+      "jump_tables": {
+        ".rodata": {
+          "address": "0x5b97ac",
+          "size": 280,
+          "sha256": "be1123e50491bd2276b2781a55551ba40785af3309bf74a1c7780d9b51cd57d2",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 40,
+              "function": "_ZN11CHudManager5blinkEi"
+            },
+            {
+              "offset": 40,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 76,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 208,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
+        }
       }
     },
     "tu-car": {
