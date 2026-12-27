@@ -5,8 +5,8 @@
 `CCustomBatchGridSceneNode::updateBillboards` (0x2d1084, 1432 bytes) is exact in unit `tu-batch-grid`, and the 40 functions selected before stay exact. The
 source is `src/game/rendering/CCustomBatchGridSceneNode.cpp`. The code of the function is that of attempt 9; attempt 10 is the first compile in the merged unit.
 
-The function needs a second user of `IBuffer::unmap` in the file. That is CreateCollisionsList (0x2d161c), which does not match. It stands in the unit
-as an open extra with retail's size and earns no credit (see `nonmatching/rendering/BatchGridCreateCollisionsList.md`).
+The function needs a second user of `IBuffer::unmap` in the file. That is CreateCollisionsList (0x2d161c). It is matched since 2026-12-27; at that time it stood in the unit
+as an open extra with retail's size and earned no credit (see `CreateCollisionsList-research.md`).
 
 The unit now uses `-fno-data-sections` in place of `-fdata-sections`. The evidence from retail:
 

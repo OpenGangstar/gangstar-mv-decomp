@@ -19,7 +19,7 @@ takes over the original node; the other one gets a fresh copy and is expanded af
 initializer uses, so this function was expanded last. The definition before `CreateCollisionCallback` is inferred from that; the addresses of the functions in retail are in the other
 order.
 
-`countcol` of CreateCollisionsList also has to be in `.bss`. That function does not match and stands in the unit as an open extra without credit.
+`countcol` of CreateCollisionsList also has to be in `.bss`. That function stood in the unit as an open extra without credit then. It is matched since 2026-12-27.
 
 The rest of this file is the research history; statements there that the function does not match are out of date. The candidate
 source named there has been removed.

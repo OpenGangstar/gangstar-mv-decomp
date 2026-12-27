@@ -1,5 +1,81 @@
 # CCustomBatchGridSceneNode::CreateCollisionsList (0x2d161c, 4840 B)
 
+## Update 2026-12-27: matched (r92-w1, attempts 243 to 248, 248 in total)
+
+`CCustomBatchGridSceneNode::CreateCollisionsList` (0x2d161c, 4840 bytes) is exact in the linked unit `tu-batch-grid`, and the 43 symbols selected before stay
+exact. The source is `src/game/rendering/CCustomBatchGridSceneNode.cpp`. The function is now a selected symbol and no longer an open extra. No unit flag was
+changed: the function is exact with the unit's `-finline-limit=200` and also with 186, 187, 189 and 190, but not with 184 or 185.
+
+Six attempts were used. Each had a written prediction. "Lines" are the lines of the listing that differ, all of them and with registers and slots masked; "bytes" are
+differing bytes outside relocations.
+
+| Attempt | Change | Size | Lines | Bytes | Result |
+|---|---|---:|---:|---:|---|
+| 243 | 230 with `max(count, oldSize)`, the local `first`, and the arms of the inner `std::min` exchanged | 4832 | 251 / 99 | 484 | 0x1012, 0x10f0 and 0x125a right. The start of `merged` is split into two variables |
+| 244 | 243 without `first` | 4832 | 250 / 99 | 482 | The same. Cause: a name of vrp2 (see below) |
+| 245 | 244 with one assert fewer in vrp2 (`relativeD = 0xffff` in front of its test) and the constructor of the vector in the order start, end of storage, finish | 4840 | 9 / 1 | 9 | 0x1012 to 0x1036 solved. 0x88, 0x8a and 0xd80 to 0xd8e are left |
+| 246 | relative indices in an object of their own, the flag member tested in the triangle arm, tolerance by reference | 5004 | 1912 / 686 | 2982 | Refuted. The PHI of the flag is not constant, and vrp2 loses 16 threads |
+| 247 | 245 with the local `found` and its test at the head of the triangle arm | 4840 | 8 / 6 | 9 | 0xd80 to 0xd8e solved. The arms of the inner min are the wrong way round again |
+| 248 | 247 with the plain `std::min`, the natural constructor, `ids` declared in front of `merged`, and `ids.d` cleared first | 4840 | 1 / 1 | 0 | Only the name of the stand-in for the clone differs. Exact in the linked unit |
+
+### Inferred and steering statements
+
+The match proves the bytes, not the wording. Each statement below was removed or replaced alone in the final source, with a linked run of the unit each time (not
+counted as attempts). Combinations were not tried.
+
+| Statement | Kind | Without it |
+|---|---|---|
+| `EmptyScope scope;` in front of the `push_back` | steering | 4840 bytes, first difference at 0x530 |
+| `__attribute__((pure))` on `isThinQuad` | steering | other size |
+| `if (__builtin_expect(found, false)) continue;` at the head of the triangle arm | steering | 4840 bytes, first difference at 0xd81 |
+| the same as `if (found) continue;` | steering | 4840 bytes, first difference at 0xd88 |
+| `ids.isQuad`, set and tested in the search loop, in place of a direct test | steering | other size |
+| `__builtin_expect(bytes != 0, 1)` in `copyTrivial` | steering | other size |
+| `extern template` for `squareroot` | steering | 4840 bytes, first difference at 0xa56 |
+| `extern template` for `readTriangle` | steering | other size |
+| `extern template` for `getAngleBetween` | steering | the objects in `.bss` differ |
+| `extern template` for `_M_insert_overflow` of the `b2Body*`, `SSegment*` and `CStreamTexture*` vectors | steering | CreateCollisions, doStream and updateTexturePool get another size |
+| `do ... while` in `isThinQuad` in place of `for` | inferred | other size |
+| two tests of `ids.d` in place of one | inferred | other size |
+| `ids` declared in front of `merged` in place of in the loop | inferred | 4840 bytes, first difference at 0xa52 |
+| `ids.d = 0xffff` as the first statement of `readTriangle` in place of the third | inferred | 4840 bytes, first difference at 0xa52 |
+| `center` constructed first and assigned then | inferred | 4840 bytes, first difference at 0x530 |
+| `max(count, oldSize)` in place of `max(oldSize, count)` | inferred | 4840 bytes, first difference at 0xd74 |
+| locals `ab` and `bc` in the triangle arm | inferred | other size |
+| order `a c b d` of the members of `SCollisionQuad` | inferred | other size |
+
+Also inferred, because no retail symbol shows them, and not tested one by one: the types `SCollisionQuad` and `SCollisionIndices`, the helpers `readTriangle`, `isThinQuad`,
+`getAngleBetween`, `getPlaneOffset`, `indexAt`, `setRelative` and `squareroot`, the sides in front of the test, and the count in both arms. `insertVertexIndexOverflow` stands in for
+retail's clone at 0x2cf858, as before.
+
+Removed again, because the unit stays exact without them: the member order `a b d c` of `SCollisionIndices` (now `a b c d`), `relativeD = 0xffff` in front of the test (now
+`relativeD = index`), the helper `unmapGeometry` with its `extern template` (now written out), and `dotProduct(*this)` in `getLength` (now `getLengthSQ()`).
+
+### Compiler facts (GCC 4.4.0)
+
+The dumps of these forms show them, and the match agrees with them.
+
+1. **An edge block that out of SSA makes.** When both edge blocks of a `std::min` are empty, the cleanup behind PRE removes the one with the lower number, and out of SSA makes it
+   again. `split_edge` puts the new block directly behind its source if the block in front of the join falls into the join; otherwise it goes in front of the join. So the block that
+   survives has to stand in front of the join when the critical edges are split (087t).
+2. **Keeping a block apart for some passes.** vrp1 threads the second of two equal tests and merges the head of its `else` arm into the block of the test. A test at the head of that
+   arm of a flag whose PHI is `<1, 0, 0, 0>` keeps the head apart, because the PHI only becomes constant when vrp2 has separated the classes. dom2 then folds it. The flag has to be
+   assigned constants. With `flag = (x != c); if (flag)` the comparison is still an argument of the PHI, and the threads of vrp2 are lost (246).
+3. **Order of the scalar names.** The late SRA (073t) gives names variable by variable, in the order of the declarations, and inside a variable in the reverse order of the first
+   uses of its members. An object declared earlier takes its names earlier. Moving `ids` in front of `merged` turned the operands of `_M_finish != _M_end_of_storage` without any
+   change in the constructor of the vector.
+4. **The order of the zeros at a loop header** follows the order of the PHIs, that is, of the member variables. Another order in the constructor changes the stores (0x88, 0x8a in 245).
+5. **Asserts of vrp2.** Their names are given back in the order of the blocks and taken again from the last one, for the old names in rising order. One assert more or fewer can put a PHI above or
+   below the name of another definition. Out of SSA joins pairs of equal cost in the order of the lower name, so this decides whether a variable is split (244, 245).
+
+Correction to rounds 88 and 90: the quad head is not the only block that can give `r0` in front of 0x1012 by the registers alone. The triangle head can as well, but its frequency as a copy
+is 12 (attempt 156), and the block order allows about 4.
+
+The research history follows. Statements there that the function does not match are out of date. Paths of `BatchGridCreateCollisionsList.cpp` and of the patches `-formN.patch` refer to
+the former files in `nonmatching/rendering`, which are in the Git history.
+
+## State before the match
+
 Source: `BatchGridCreateCollisionsList.cpp`, a copy of the unit `tu-batch-grid` with the
 candidate added. At measure, the unit's other selected functions still have no differences
 outside relocations. No linked run was made.
