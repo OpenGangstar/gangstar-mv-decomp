@@ -8,12 +8,10 @@
 // The constructors, destructors, show and hide are reconstructed from Miami
 // retail assembly.
 //
-// Checkpoint's first declared virtual, grabSceneNode, is not matched yet and
-// is not defined here, so this file does not emit _ZTV10Checkpoint. The
-// retail-WEAK isDead, which only that vtable references, is kept_weak
-// (emitted with the used attribute); it has no WCH counterpart and is
-// reconstructed from the Miami retail assembly at 0x31dbbc.
-// grabSceneNode is kept under nonmatching/missions/.
+// Checkpoint's first declared virtual, grabSceneNode, is its key function, so
+// this file emits _ZTV10Checkpoint. The retail-WEAK isDead, which only that
+// vtable references, has no WCH counterpart and is reconstructed from the
+// Miami retail assembly at 0x31dbbc.
 
 namespace glitch {
 namespace core {
@@ -292,15 +290,13 @@ private:
 
 class Checkpoint : public Transformation {
 public:
-    virtual void* getBoundingBox();   // key function placeholder, not defined here: this file does not
-                                      // emit the vtable, which retail has in this file
     Checkpoint();
+    // The key function: this file emits the Checkpoint vtable.
     virtual void* grabSceneNode(int id, void*** parameters);
     virtual ~Checkpoint();
     virtual void SetPosition(const Vec3& position);
-    // Retail WEAK; only the vtable (not emitted here) references it, so it
-    // is kept_weak.
-    __attribute__((used)) virtual bool isDead() const { return false; }
+    // Retail WEAK; only the vtable references it.
+    virtual bool isDead() const { return false; }
     virtual void Update(int elapsed);
     virtual void enable();
     virtual void show();                                              // 52

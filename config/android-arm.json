@@ -39801,6 +39801,11 @@
           "address": "0x5bd8f8",
           "size": 164,
           "sha256": "f76fc2bfb7c6b6188997fe758d4135cea7f5581b959e6f9b431b09c89eed88be"
+        },
+        ".rodata._ZL19kSoundManagerHeader": {
+          "address": "0x5bd8bc",
+          "size": 60,
+          "sha256": "eef864667b52dec2f7e6498506b49b4157d1ed3f3a76a56a3afc36591d272b1a"
         }
       },
       "tu": {
@@ -39809,8 +39814,16 @@
       },
       "extra_definitions": [
         "_ZTV12EnvZoneTweak",
+        "_ZTV7EnvZone",
         "gBottomColor",
+        "gEnvZoneDayStart",
+        "gEnvZoneMgr",
+        "gEnvZoneNightStart",
+        "gEnvZoneOverride",
+        "gEnvZoneTransitionTime",
+        "gEnvZoneTweaks",
         "gMiddleColor",
+        "gTopBottomRatio",
         "gTopColor"
       ],
       "comdat_referrers": {
@@ -41014,7 +41027,10 @@
         "size": 28,
         "sha256": "03a6f7dbcf91e15d2cab7dd26b5aa394af98c97060d11b6899134e6a1ecbd8ef",
         "init_array": "0x63ce04"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV4Path"
+      ]
     },
     "tu-gs-busted-menu": {
       "source": "src/game/ui/GSBustedMenu.cpp",
@@ -60543,9 +60559,6 @@
           "got_slot": "0x676ddc"
         }
       },
-      "kept_weak": [
-        "_ZNK10Checkpoint6isDeadEv"
-      ],
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0xaa5fc8",
@@ -60565,6 +60578,15 @@
         "size": 28,
         "sha256": "505faa9316dc87817c6204dfb74454d6c61d030ca8e1e9bed5ebfd65f403e32f",
         "init_array": "0x63cde0"
+      },
+      "extra_definitions": [
+        "_ZTV10Checkpoint"
+      ],
+      "comdat_referrers": {
+        "_ZTV10Checkpoint": {
+          "relocations_sha256": "8dfdc4be9689aae666135144cfa82aa3bbdb17e299bad47cb5e2ab4099fbd2ce",
+          "sha256": "c5e69cf3979a27a972c4210babc54e81e5e1a4034add492dd3044314155dbae6"
+        }
       }
     },
     "tu-lock": {
