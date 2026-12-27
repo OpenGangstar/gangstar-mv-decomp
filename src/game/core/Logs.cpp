@@ -26,7 +26,11 @@ public:
     static void debug(const char*);
     static void trace(const char*, const char*);
     static void newPointer(void*, const char*, const char*, int);
+
+    static bool s_newSession;
 };
+
+bool Logs::s_newSession = true;
 
 void Logs::error(const char*) {}
 void Logs::warning(const char*) {}

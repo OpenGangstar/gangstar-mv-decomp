@@ -22,16 +22,36 @@ namespace glf {
 enum Event {};
 }
 
-extern bool ExitInitialised;
-extern bool KepPressed;
-extern bool g_bIntroVideoPlaying;
-extern bool g_SuspendMainLoop;
+// Keeps an initialised global in GCC's default per-object section, so that it links at its own address.
+#define OWN_DATA_SECTION(symbol) __attribute__((section(".data." symbol)))
+
+OWN_DATA_SECTION("g_bIntroVideoPlaying") bool g_bIntroVideoPlaying = true;
+OWN_DATA_SECTION("g_SuspendMainLoop") bool g_SuspendMainLoop = true;
+OWN_DATA_SECTION("g_InterruptState") int g_InterruptState = -1; // no function uses it
+
+int m_bOpenIGM;
+int m_bOGLLostContext;
+int m_bGamePause; // no function uses it, type inferred
+// No function uses the paths, the touch position or the two flags near them.
+char g_appPath[1024];
+char g_fullPath[1024];
+char g_savePath[255];
+bool g_toOpenIGM;
+int g_xcoord; // type inferred
+int g_ycoord; // type inferred
+bool ExitInitialised;
+bool g_recvSysTouchEvent;
+int m_timerForResume;
+int mTimeCallbackFinished;
+bool mouseLButtHeld; // no function uses it
+float mAccelerometerX;
+float mAccelerometerY;
+float mAccelerometerZ;
+int ResumeCount;
+bool KepPressed;
+
 extern bool isInIgp;
 extern bool gUseSounds;
-
-extern float mAccelerometerX;
-extern float mAccelerometerY;
-extern float mAccelerometerZ;
 
 void AndroidAddTouchEvent(int action, int x, int y, int id, int count);
 void IGPAddTouchEvent(int action, int x, int y, int id, int count);
@@ -44,8 +64,6 @@ void IGPupdate();
 void Androidmain();
 
 extern bool m_bPauseApp;
-extern int ResumeCount;
-extern int m_timerForResume;
 void ResumeFromInt();
 void PauseDueInt();
 void IGP_End();
