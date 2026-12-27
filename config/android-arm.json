@@ -67249,7 +67249,7 @@
       "local_data": {
         ".bss": {
           "address": "0xaa76a0",
-          "size": 48,
+          "size": 56,
           "kind": "bss",
           "objects": [
             [
@@ -67277,12 +67277,25 @@
               12,
               "s_teleports",
               "global"
+            ],
+            [
+              48,
+              4,
+              "s_teleportTimer",
+              "global"
+            ],
+            [
+              52,
+              1,
+              "s_teleportGateOpen",
+              "global"
             ]
           ]
         }
       },
       "extra_definitions": [
-        "_ZTV8Teleport"
+        "_ZTV8Teleport",
+        "s_teleportTime"
       ],
       "comdat_referrers": {
         "_ZTV8Teleport": {
