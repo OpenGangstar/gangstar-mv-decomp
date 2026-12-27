@@ -470,6 +470,9 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
 // of getInstance from GameObjectManager.cpp, which uses this spelling (0x5b92b4).
 static const char kAnimationManagerFile[] = "..\\..\\..\\project_vs2008/..\\sources/Game/Gangstar/AnimationManager.h";
 
+// The literal of this unit's own copy of getInstance, which the linker dropped.
+static const char kDroppedAnimationManagerFile[] __attribute__((used)) = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\/AnimationManager.h";
+
 class AnimationManager {
 public:
     AnimationManager();
@@ -582,8 +585,11 @@ static const char kLeftHandWeaponNode[] = "l_h_weapon-node";
 static const char kRightHandWeaponNode[] = "r_h_weapon-node";
 extern "C" char* strstr(const char* text, const char* pattern);
 void CustomFree(void* pointer, int hint);
-extern int gProgressionFrames;
-extern float gProgressionDistance;
+// Debug menu switches and tuning values.
+bool gDebugPlayerAnimation;
+bool gDebugNPCAnimation;
+int gProgressionFrames = 5;
+float gProgressionDistance = 400.0f;
 namespace glitch {
 namespace core {
 const float DEGTORAD = 3.14159265359f / 180.0f;
@@ -4753,8 +4759,8 @@ static const char kShadowNodeName[] = "shadow-node";
 
 glitch::video::IVideoDriver* GetVideoDriver();
 
-extern bool gUseAllInOneAnims;
-extern bool gTempFirstTime;
+bool gUseAllInOneAnims = true;
+bool gTempFirstTime = true;
 
 // The four all-in-one scenes and the number of characters that each one holds.
 static const char kPedestriansFemaleFile[] = "./char_pedestrians_female.bdae";
@@ -4889,6 +4895,15 @@ static inline glitch::core::quaternion rotationAroundZ(float z)
 }
 
 // ---- functions
+
+// Scene node pools of the effects, -1 while they are not loaded.
+int Character::s_bloodpuddle = -1;
+int Character::s_bloodsplash = -1;
+bool Character::b_isBloodOn = true;
+bool Character::b_isFireOn = true;
+int Character::s_bigWaterSplash = -1;
+int Character::s_smallWaterSplash = -1;
+glitch::scene::ISceneNode* Character::m_bloodSplash;
 
 bool Character::turnToward(CameraVector direction,float step)
 {
@@ -7760,7 +7775,7 @@ void Character::initPhysic()
 
 static const char kHeadNodeName[] = "Bip01_Head-node";
 
-extern int gNumAnim;
+int gNumAnim;
 
 void Character::bindAnimation(AnimationInfo& info, glitch::scene::ISceneNode* node, bool attachShadow)
 {

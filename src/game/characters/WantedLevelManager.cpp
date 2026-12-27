@@ -148,9 +148,6 @@ public:
     void recordBadgesEscaped(int count);
 };
 
-extern bool g_tweakWantedLevel;
-extern int g_tweakedWantedLevel;
-
 // Retail shares the header's path string with other units (0x5b76dc), so it is a
 // named array here.
 static const char stateMachineHeader[] __attribute__((section(".rodata._ZL18stateMachineHeader"))) = "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
@@ -240,6 +237,12 @@ private:
     bool locked;                     // +98
     bool clearRequested;             // +99
 };
+
+bool WantedLevelManager::s_bTutoWantedLevel;
+// Debug menu switch that forces the wanted level to g_tweakedWantedLevel.
+bool g_tweakWantedLevel;
+int g_tweakedWantedLevel;
+WantedLevelManager* WantedLevelManager::sWlm;
 
 // The pointer is cleared only when there was an instance.
 void WantedLevelManager::CleanInstance()
